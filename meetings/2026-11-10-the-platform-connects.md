@@ -799,6 +799,43 @@ peer-to-peer bulk. It still needs signalling (see above) and a TURN relay for th
 networks where hole-punching fails — which means "pure p2p with nothing in the middle" is not
 achievable in the real world, and pretending otherwise would cost us a redesign later.
 
+**On the off-grid protocol your friend named — "SCRT / SRT / CRT", researched 2026-11-14.** The
+letters and the description point at two different things, and they are not the same layer:
+
+- **Secret Network (SCRT)** is the literal acronym match: a privacy blockchain whose point is running
+  computation — and now AI *agents* — encrypted inside trusted execution environments ("Secret AI").
+  It is a place to run agent logic where the data stays confidential; it is **not** a transport or a
+  sync layer, so it sits orthogonal to git rather than being a mesh option. If this is the one, it
+  answers *where does an agent run privately*, not *how do nodes find and sync with each other*.
+- **Secure Scuttlebutt (SSB)** matches the *description* — completely off-grid, no central server,
+  peer-to-peer, spreading even without the internet's backbone (wifi, bluetooth, sneakernet). And it
+  lands precisely on what we already settled, three ways: identity is an Ed25519 **keypair** (exactly
+  §1's "identity is a keypair"); data is **append-only signed feeds you can only write with your own
+  key** — the single-writer class *enforced by cryptography*, where nobody can fork your feed; and
+  **gossip replication**, so replicas carry each other's feeds and propagate them even when the origin
+  is offline.
+
+**How SSB plays with git: complementary, not competing.** SSB is single-writer-append-only, so it
+*cannot* do the co-owned / mergeable-document class — which is exactly git's strength. The honest
+shape is SSB-style gossip + keypair identity for the sovereign single-writer feeds and off-grid
+propagation, with git carrying the co-owned mergeable documents on top. I am **not certain which
+protocol he meant** — SCRT matches the letters, SSB matches the description, and they live on
+different layers; worth pinning before it is leaned on.
+
+The gossip finding answers the mesh question directly:
+
+:::decision[Does an organization have a central node — and is it permanent, roaming (elected), or none (pure gossip)?]{id=d-orgmesh owner=you}
+**why it is a fork** — it is what the mesh actually looks like, and it decides whether an org has a
+single always-on machine others sync through, or a true leaderless diffusion.
+
+**my position** — "a central node for an org" is not the thing you rejected; that was a *global*
+authority. An org running its own always-on node is just sovereignty one level up. The real axis is
+availability: a **permanent** designated node is simplest but a single point of failure; **roaming /
+elected** is resilient but needs leader-election logic; **none** (pure gossip, SSB-style) removes the
+choice by letting data propagate through replicas — which is where an off-grid protocol earns its
+place, making "no central node" viable rather than aspirational.
+:::
+
 **DECIDE HERE:**
 1. Do you accept **something small in the middle for introductions only**, holding no data — or is
    "nothing in the middle, ever" a hard requirement I should design against?
