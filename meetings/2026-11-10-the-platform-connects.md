@@ -300,12 +300,6 @@ cannot describe who may join an organization, who may approve, or who may decide
 in this system is it written down how an organization works. Every objective in §1 and §2 is
 waiting on that, and no amount of block design substitutes for it.
 
-:::decision[Is voting part of the decision block, or a block of its own?]{id=d-voting state=decided chose="its own block, if and when it exists" over="extend ::decision with positions|a tally inside the decision" by=odion at=1794537600000}
-*"It needs a different block entirely for voting"* — the block's own founding rule applied again.
-`::decision` exists separately from `::approval` because deciding and sanctioning are different
-acts; collecting several parties' views and resolving them by a rule is a third act, and folding it
-into the decision would repeat exactly the conflation that made this block necessary.
-:::
 
 :::decision[What has to be written down about how an organization WORKS — and is it one model or three?]{id=d-orgdocs owner=you}
 §1 asks who may add a member and who may revoke one; §2 asks whose approval a visiting agent needs —
