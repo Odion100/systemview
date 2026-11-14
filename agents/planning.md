@@ -325,6 +325,13 @@ call — without waiting to be told and without waiting for it to be final. Clos
 act and his. What is captured is where the conversation LANDED — the settled concept, not a
 transcript of who said what.
 
+**And an acknowledgement is not a landing.** A finding reported and waved through — *"yeah, you
+know, whatever"* — converged on nothing: `chose=` with his name on it says he argued his way to that
+answer, and writing it over a shrug fabricates a decision he never made. The tell is a quote with no
+*because* — a real landing of his carries its reason, and a quote that cannot carry one is not
+evidence of a choice. When in doubt the block stays open with the case inside it, and the honest
+body says what actually happened: acknowledged, not decided.
+
 ## Closing one
 
 A plan is closed when every piece has become one of three things, and the document says which on
