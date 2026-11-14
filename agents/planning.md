@@ -220,9 +220,10 @@ somebody's summary is the weakest evidence here.
 
 ## Capturing what lands — `::decision`
 
-**A planning document's whole job is that the discussion lands somewhere instead of scrolling
-away.** Goals and landscapes are the setup; what makes it a record is the CHOICES, written where
-they were made.
+**The prose of a section is the LANDSCAPE; the decision blocks are where the conversation LANDS.**
+Goals, measured reality and the argument are the setup; what makes the document a record is the
+CHOICES, written where they were made — a planning document's whole job is that the discussion
+lands somewhere instead of scrolling away.
 
 A `**DECIDE HERE:**` list cannot do that, and the reasons are specific rather than stylistic:
 
@@ -236,12 +237,30 @@ A `**DECIDE HERE:**` list cannot do that, and the reasons are specific rather th
    but the road NOT taken was never in the file, so git cannot be the changelog for it, and it is
    the first thing anybody asks about a decision they did not sit in on.
 
+**The block holds the WHOLE CONCEPT, rich — the body IS the argument.** Not a stub beside the
+prose, not a label pointing at a section: everything the discussion produced about this choice lives
+inside the block, each move of the argument its own short bold-led paragraph — what drove it, the
+case for each road, what it costs, what follows, what it deliberately does not cover — with bullets,
+tables and the load-bearing quotes inline. A reader who opens the block alone gets the whole case,
+and a reader skimming the bold leads gets its skeleton. No process labels — a body that says *"why
+it is a decision"* or *"my position"* is narrating the meeting instead of recording the choice.
+
 ```markdown
-:::decision[Host's machine or sender's machine?]{id=d-runs owner=you}
-**why it is a decision** — everything in this section changes with it.
-**my position** — none; I can argue either, which is the tell that it is his.
+:::decision[What does the mesh really look like?]{id=d-mesh owner=odion state=open chose="a real peer-to-peer mesh — no central discovery, any node can play the meeting point" over="a directory somebody runs|a permanent central node per org" by=odion at=1794681800136}
+**Discovery is manual, and that is the point of peer-to-peer, not a hole in it** — no directory,
+no rendezvous service, nothing known-in-common that anybody runs. A human sends a friend the token
+and the address; from there the nodes know each other. The only piece that stays infrastructural
+is NAT traversal, and any node can play that introducer for others.
+
+**An org's own node is not the central thing that was rejected** — that was a global authority.
+The axis is availability: a permanent node is simplest and a single point of failure; none works
+because gossip lets data ride through the replicas. The efficiency logic is the open part.
 :::
 ```
+
+**One block per concept.** A concept with five questions inside it is ONE block carrying all five —
+the way one store-compliance block carries the bundle id, the policy, and who writes the terms.
+Fifteen fragments of one thing is a counter nobody can read and a case nobody can follow.
 
 **The attributes are `markdown.md`'s** — `id` the address, `owner` who owes it, `by` who made the
 call, `chose`/`over` the answer and the roads not taken, `state`, and `ratify`/`approved` for the
@@ -259,6 +278,21 @@ section is written well, and it stays prose under an *also to settle* list. Nine
 questions is forty-five presses, which is a gate nobody finishes — and a document of blocks with no
 argument in it is worse than the prose it replaced.
 
+Three ways a block is fake, each cheaper to catch at writing time than at the counter:
+
+- **A non-fork** — a question the structure already answers. An arc holds all its pieces and its
+  objectives' `needs` carry the order, so *"is X inside this arc"* chooses nothing; and which
+  document a piece of work becomes (its own RFC, a slice of another) is decided downstream where
+  that work is planned, never in the plan above it.
+- **An off-topic choice** — real somewhere, not in this document. It goes where that work lives;
+  a block that has nothing to do with the plan pads the counter and buries the forks that gate it.
+- **A stub** — a question line with attributes and a three-line body while its case sits in the
+  prose beside it. The block absorbed nothing, so the counter is counting a label.
+
+**And a fork put to the human IS a decision — never a `question` block beside one.** Two blocks
+asking one fork is two counters for one choice; the decision already carries the roads in `over=`
+and the answer in `chose=`.
+
 ### A SECTION SAYS ITS SUBSTANCE BEFORE IT SAYS WHAT LANDED
 
 **His correction, 2026-11-12:** *"I don't know how a section could lead with decisions. There was a
@@ -273,12 +307,15 @@ So the order inside a section is always:
 3. **What landed** — the `::decision` blocks, under their own heading when there are several.
 4. **What is still open** — kept apart from what landed, so neither reads as the other.
 
-### An answer can be captured without being closed
+### Capture the landing as it lands
 
-A decision carrying `chose=` and `by=` while still open is a real and useful state: *said in the
-room, not yet confirmed.* It is counted apart from plain open, because **"twelve open and all owed
-by him" is a different sentence when one of them already holds his answer.** Write what he said the
-moment he says it; closing it is a separate act and his.
+A decision carrying `chose=` and `by=` while still open is a real and useful state: *landed in the
+discussion, not yet confirmed.* It is counted apart from plain open, because **"twelve open and all
+owed by him" is a different sentence when one of them already holds his answer.** The moment a
+discussion converges, the landing goes on the block — `chose=` for where it landed, `by=` for whose
+call — without waiting to be told and without waiting for it to be final. Closing it is a separate
+act and his. What is captured is where the conversation LANDED — the settled concept, not a
+transcript of who said what.
 
 ## Closing one
 
