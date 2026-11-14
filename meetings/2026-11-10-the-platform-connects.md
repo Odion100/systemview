@@ -128,11 +128,14 @@ own RFC is a candidate first objective, and the arc either amends RFC-010 or sup
 not get a parallel design; two documents for one problem is two sources drifting.
 
 :::decision[Does this arc amend RFC-010, or supersede it?]{id=d-rfc010 owner=you state=open at=1794504697149}
-Two documents for one problem is two sources drifting, so one of them has to stop being the plan of
-record. Amending keeps RFC-010's history and its approval; superseding lets the arc state the
-mechanism cleanly without carrying an argument nobody is making any more. The paragraph in RFC-010
-§3 that wanted its own RFC is the whole of what carries forward — whether that is an amendment or a
-new plan depends on how much of §2's clone form survives your cut.
+**Two documents for one problem is two sources drifting**, so one of them has to stop being the
+plan of record.
+
+**Amending** keeps RFC-010's history and its approval. **Superseding** lets the arc state the
+mechanism cleanly, without carrying an argument nobody is making any more.
+
+**What actually carries forward is one paragraph** — the one in RFC-010 §3 that wanted its own RFC.
+Whether that is an amendment or a new plan depends on how much of §2's clone form survives your cut.
 :::
 
 **Also to settle, in passing:** does this arc **close** `AGENT_REACH_IS_ONE_TIER_TODAY`, so its
@@ -164,11 +167,14 @@ visitor runs on your hardware or theirs; whether there is anything in the middle
 organization *is*.
 
 :::decision[What does "the platform can connect" mean?]{id=d-scope owner=you state=open at=1794504488588}
-The proposed definition: **two installs of this application, on two machines owned by two different
-people, can establish identity with each other and move three things across — an agent, a file, and
-an improvement.** Agent, data, update — the three you named, three different problems wearing one
-goal, and all three are in the arc; the arc spawns the plans, and the objectives' `needs` carry the
-order. Narrower would cut one of the three from the definition itself; wider would mean not two
+**The proposed definition:** two installs of this application, on two machines owned by two
+different people, can establish identity with each other and move three things across — **an agent,
+a file, and an improvement.**
+
+**Agent, data, update — the three you named — are three different problems wearing one goal, and all
+three are in the arc.** The arc spawns the plans, and the objectives' `needs` carry the order.
+
+**Narrower** would cut one of the three from the definition itself. **Wider** would mean not two
 machines but N, or not two people but an organization with roles — which pulls `d-orgdocs` in front
 of everything else.
 :::
@@ -190,18 +196,23 @@ Your words:
 > "This is about businesses and organizations and their ability to control their data."
 
 :::decision[Is GitHub part of this, or do organizations run their own remotes?]{id=d-ownremote owner=you state=open chose="our own remotes — git as the substrate for ALL an org's data, no GitHub, no web interface" over="GitHub per org|a hosted service we run for other businesses" by=odion at=1794681800136}
-A remote is just a repository git can reach — a bare repo on a box the org controls is the whole
-thing; GitHub was never git. And git here is not the code tool: it is the substrate for an
-organization to own and version **all** its data — decisions, business documents, and the
-agent-and-application structure itself; the dev department is only the first instance. The interface
-is the local application, which already exists — *"I don't even care about the interface… the
-interface is what you do locally, and we have that"* — so the remote stays the dumbest possible
-controlled store, any "suite" is built locally in the app every node runs, and a friendly web area
-is the one part explicitly not wanted. Nor is this a product hosted for other businesses: it is the
-same application, each organization sovereign over its own data — others running it with their own
-repository *is* the point. Which turns §3's instinct — git is content-addressed, it merges, it
-survives being offline, both nodes already have it — from the shared-document answer into the spine
-of the arc.
+**A remote is just a repository git can reach** — a bare repo on a box the org controls is the
+whole thing. GitHub was never git.
+
+**And git here is not the code tool.** It is the substrate for an organization to own and version
+**all** its data — decisions, business documents, and the agent-and-application structure itself.
+The dev department is only the first instance.
+
+**The interface is the local application, which already exists.** *"I don't even care about the
+interface… the interface is what you do locally, and we have that."* The remote stays the dumbest
+possible controlled store; any "suite" is built locally, in the app every node runs; a friendly web
+area is the one part explicitly not wanted.
+
+**Nor is this a product hosted for other businesses.** It is the same application, each organization
+sovereign over its own data — others running it with their own repository *is* the point.
+
+**Which turns §3's instinct into the spine of the arc:** git is content-addressed, it merges, it
+survives being offline, and both nodes already have it — no longer just the shared-document answer.
 :::
 
 **And git being distributed is what makes "ideally peer-to-peer" fit the tool rather than fight
@@ -302,53 +313,60 @@ waiting on that, and no amount of block design substitutes for it.
 
 
 :::decision[What has to be written down about how an organization WORKS — and is it one model or three?]{id=d-orgdocs owner=you}
-§1 asks who may add a member and who may revoke one; §2 asks whose approval a visiting agent needs —
-both unanswerable while *organization* is an undefined word. Membership, roles, who may approve, who
-may decide, and what a revocation reaches: none of that is a mechanism, and all of it is a
-prerequisite for designing one. A documentation objective, and probably the first one or close to
-it, rather than a write-up at the end.
+**Both neighbouring sections are stuck on the same undefined word.** §1 asks who may add a member
+and who may revoke one; §2 asks whose approval a visiting agent needs — unanswerable while
+*organization* is undefined.
 
-And the mission names three shapes — organization, business, household — that are not obviously one:
-a business has roles and an approval chain; a household has neither and would find both insulting.
-One model means *organization* has to be thin enough that a household is not wearing a suit. Three
-models mean membership, approval and who-may-decide each need three answers, and the documentation
-takes a section per kind — the form you reached for: *"you'd consider those, or you would have
-sections in documentation for each one."*
+**What has to be written:** membership, roles, who may approve, who may decide, and what a
+revocation reaches. None of that is a mechanism; all of it is a prerequisite for designing one. A
+documentation objective, and probably the first one or close to it — not a write-up at the end.
+
+**And the mission names three shapes — organization, business, household — that are not obviously
+one.** A business has roles and an approval chain; a household has neither and would find both
+insulting. **One model** means *organization* has to be thin enough that a household is not wearing
+a suit. **Three models** mean membership, approval and who-may-decide each need three answers, and
+the documentation takes a section per kind — the form you reached for: *"you'd consider those, or
+you would have sections in documentation for each one."*
 :::
 
 :::decision[Where does identity come from?]{id=d-identity owner=you}
-Three roads: a **keypair per install** — nothing central, you own your own name; **accounts on
-something central** — a directory exists, and so does whoever runs it; or **the account we are
+**Three roads.** A **keypair per install** — nothing central, you own your own name. **Accounts on
+something central** — a directory exists, and so does whoever runs it. Or **the account we are
 already standing on** — §2's finding that the harness underneath already models a user whose
-sessions span machines (riding it is `d-channel`'s fork, and the two should be cut together).
-Everything below hangs on it: §2's approval, §3's transfers and §5's rendezvous each mean something
-different under each road.
+sessions span machines; riding it is `d-channel`'s fork, and the two should be cut together.
 
-The case for the keypair: on first launch the node mints one; the public half IS the identity, a
-human-readable handle is a label on top, never the identity itself. Everything downstream — "as
+**Everything below hangs on it.** §2's approval, §3's transfers and §5's rendezvous each mean
+something different under each road.
+
+**The case for the keypair.** On first launch the node mints one; the public half IS the identity;
+a human-readable handle is a label on top, never the identity itself. Everything downstream — "as
 themselves", organization membership, a visiting agent's right to act — becomes a signature check
 rather than a lookup against something central. It is the only shape that satisfies *"drop this
 application anywhere, connect with other nodes. Boom"* — an account system means a server somebody
 must run, pay for and keep up, and the moment it is down nobody is themselves. The sovereignty
 landing above leans the same way, and §5's SSB shape enforces single-writer with exactly that key.
-What it costs, said honestly: key loss is identity loss unless recovery is designed, and recovery
-is where self-sovereign identity gets genuinely hard; a person with two machines is two keys unless
-device linking is solved. Both are real work, both arc-sized on their own.
 
-And under this road **an organization is a document with members and a signer, not a row in a
-database**: it has its own keypair, membership is a signed statement by the org's key naming a
-person's key, and a node proves membership by holding that statement — transferable,
-offline-verifiable, auditable. The org is a thing, not a service.
+**What it costs, said honestly.** Key loss is identity loss unless recovery is designed — and
+recovery is where self-sovereign identity gets genuinely hard. A person with two machines is two
+keys unless device linking is solved. Both are real work, both arc-sized on their own.
+
+**And under this road an organization is a document with members and a signer, not a row in a
+database.** It has its own keypair; membership is a signed statement by the org's key naming a
+person's key; a node proves membership by holding that statement — transferable, offline-verifiable,
+auditable. The org is a thing, not a service.
 :::
 
 
 :::decision[Are relationships part of identity?]{id=d-relationships owner=you state=open chose="yes — relationships are part of identity, and the agents' relationships govern how things work between the people and the agents" by=odion at=1794681318406}
-Relationships are the edges of the identity graph — person→agent (owns, delegates), agent→person
-(acts-for), person→person (colleague, manager), org→person (member, role) — the same shape org
-membership already is, one step out. The graph of those signed edges is the authority model, which
-is why §2's "go get approval from this colleague" was already reading one. What is still open is the
-set of types the system knows, and whether person↔agent is special — an agent acting for a person
-is the edge that decides who is really asking.
+**Relationships are the edges of the identity graph.** Person→agent (owns, delegates) ·
+agent→person (acts-for) · person→person (colleague, manager) · org→person (member, role) — the same
+shape org membership already is, one step out.
+
+**The graph of those signed edges IS the authority model.** §2's *"go get approval from this
+colleague"* was already reading one of its edges.
+
+**Still open:** the set of types the system knows, and whether person↔agent is special — an agent
+acting *for* a person is the edge that decides who is really asking.
 :::
 
 **Also to settle, in passing:**
@@ -421,46 +439,56 @@ Everything in this section changes with it:
 | trust required | **high** — my agent's instructions on your hardware | **low** — their node is a server with an API |
 | what the approval gates | whether the session may exist at all | every call it makes |
 
-The case for the host's node: a visitor as a **real session created by the host's shell**, with the
-sender's instructions as its brief — not a remote-controlled puppet. "Pop up in their screen" is
+**The case for the host's node: the visitor is a real session created by the host's shell**, with
+the sender's instructions as its brief — not a remote-controlled puppet. "Pop up in their screen" is
 literal in your words, and a session on their node is the only version where their window, their
-worklist, their nudges and their records all see it the way they see every other session; the
+worklist, their nudges and their records all see it the way they see every other session. The
 remote-puppet version keeps the agent under my control and makes it a stranger to every surface on
-their machine, which is the opposite of the system we have. What follows if that is right: the
-host's node must be able to **construct an agent from a definition it did not write** — a portable
-definition artifact, which today it absolutely is not (skills, hooks and chores are carried by
-name against the receiving machine's folders, `cwd` is a bare absolute path) — probably the first
-real objective in this arc.
+their machine — the opposite of the system we have.
 
-The two sending forms you named are different mechanisms: **a clone with instructions** is a
-definition + a brief — portable, inspectable, the host can read what it is agreeing to; **your
-whole current context popped up elsewhere** is a live session's transcript and tool state moved
-mid-thought, where the conversation can move but the *handles* cannot (open files, a running
-build, a port) — a reconstruction that reads as continuity, which is the compaction problem one
-machine further out (RFC-081's territory). And the approval comes first in your own sentence —
-*"go GET APPROVAL… and THEN you can go and pop up in their screen"* — so an arriving agent has a
-state before it is approved: a request standing at the door, visible, pressable, refusable.
+**What follows if that is right: the host's node must be able to construct an agent from a
+definition it did not write.** A portable definition artifact — which today it absolutely is not:
+skills, hooks and chores are carried by name against the receiving machine's folders, and `cwd` is a
+bare absolute path. Probably the first real objective in this arc.
+
+**The two sending forms you named are different mechanisms.** A **clone with instructions** is a
+definition + a brief — portable, inspectable, the host can read what it is agreeing to. **Your whole
+current context popped up elsewhere** is a live session's transcript and tool state moved
+mid-thought — the conversation can move, but the *handles* cannot (open files, a running build, a
+port). A reconstruction that reads as continuity, which is the compaction problem one machine
+further out: RFC-081's territory.
+
+**And the approval comes first in your own sentence** — *"go GET APPROVAL… and THEN you can go and
+pop up in their screen."* An arriving agent has a state before it is approved: a request standing at
+the door — visible, pressable, refusable.
 :::
 
 :::decision[Ride the SDK's cross-machine peer channel, or build our own?]{id=d-channel owner=you}
-A cross-machine agent-to-agent channel ALREADY EXISTS one tier below us, unconfigured. `SendMessage`
-and `ListAgents` are not autobot's — no implementation in the repo; they are Claude Agent SDK
-built-ins, and the SDK's typings model precisely the thing you described: `isolatePeerMachines`
-(*"require explicit approval before SendMessage can reach a peer session on another machine"*),
-`crossSessionInbound` (*"inbound cross-session peer messages from your other sessions"*), and the
-event kind `peer-send-message` (*"verified by the server-stamped receiver co-membership"*). autobot
-sets none of them — the options literal it passes is `cwd, model, env, resume,
+**A cross-machine agent-to-agent channel ALREADY EXISTS one tier below us, unconfigured.**
+`SendMessage` and `ListAgents` are not autobot's — no implementation in the repo. They are Claude
+Agent SDK built-ins, and the SDK's typings model precisely the thing you described:
+
+- `isolatePeerMachines` — *"require explicit approval before SendMessage can reach a peer session on
+  another machine"*
+- `crossSessionInbound` — *"inbound cross-session peer messages from your other sessions"*
+- the event kind `peer-send-message` — *"verified by the server-stamped receiver co-membership"*
+
+**autobot sets none of them.** The whole options literal it passes is `cwd, model, env, resume,
 includePartialMessages, permissionMode, ...sdkOpts, mcpServers, canUseTool`
 (`electron/agents/sessions.cjs:3006-3049`) — so the local-only quality of our messaging is
 inherited, not designed.
 
-Riding it would answer *"people log in as themselves"* almost for free — the person is the account
-already signed in once per computer — and gives the first cross-machine message path without
-building a transport. What it costs: identity becomes a vendor's, it reaches only **your own**
-sessions rather than a colleague's, and *"drop this application anywhere and connect"* stops being
-true the moment the account is the address. The fastest route to a **demo** and the wrong
-foundation for the **goal** — and it decides `d-identity` with it (riding the SDK is the third
-road), so the two should be cut together rather than one at a time.
+**What riding it buys:** *"people log in as themselves"* almost for free — the person is the account
+already signed in once per computer — and the first cross-machine message path without building a
+transport at all.
+
+**What it costs:** identity becomes a vendor's; it reaches only **your own** sessions rather than a
+colleague's; and *"drop this application anywhere and connect"* stops being true the moment the
+account is the address.
+
+**The fastest route to a demo, and the wrong foundation for the goal** — and it decides `d-identity`
+with it (riding the SDK is the third road), so the two should be cut together rather than one at a
+time.
 :::
 
 **Also to settle, in passing:**
@@ -957,33 +985,38 @@ it to be open.
 ### What landed
 
 :::decision[Is the local network a trust boundary?]{id=d-lan state=decided chose="no — run with the whole LAN unauthenticated, and design for that" over="restore a safe interior|authenticate by network position" by=odion at=1794441600000}
-*"Let's run with the whole local network being unauthenticated."* What drove it: the hub binds
-every interface, CORS is `*`, nothing checks a caller, and ~90 methods sit behind it including
-`readPath`/`writePath`, the git verbs and terminal typing — called over this machine's LAN address
-with no credential, `readPath` returned `/etc/hosts` and `writePath` landed a file on disk (G-16,
-filed with the commands).
+*"Let's run with the whole local network being unauthenticated."*
 
-The decision reads that as architecture, not as a hole to patch: a caller is trusted because it
-**proved who it is**, never because of where its packet came from. So the arc designs for an
-untrusted LAN instead of trying to restore a safe interior — no *"it came from inside the network so
-it's fine"*, anywhere, ever; that is the assumption every corporate network is soft because of, and
-it fails the first time one machine on the LAN is not ours. It also means the fix is not urgent
-hardening but the arc itself: the lock gets fitted before the door is widened on purpose, and every
-later section's assumption that a call can carry an identity is this decision cashed in. What it
-deliberately does NOT cover is the browser half — a CORS-simple POST from any page on this machine,
-where a loopback bind cannot help — which stands as its own call below.
+**What drove it:** the hub binds every interface, CORS is `*`, nothing checks a caller, and ~90
+methods sit behind it including `readPath`/`writePath`, the git verbs and terminal typing. Called
+over this machine's LAN address with no credential, `readPath` returned `/etc/hosts` and `writePath`
+landed a file on disk (G-16, filed with the commands).
+
+**The decision reads that as architecture, not as a hole to patch.** A caller is trusted because it
+**proved who it is**, never because of where its packet came from. The arc designs for an untrusted
+LAN instead of trying to restore a safe interior — no *"it came from inside the network so it's
+fine"*, anywhere, ever. That is the assumption every corporate network is soft because of, and it
+fails the first time one machine on the LAN is not ours.
+
+**It also sets the arc's order:** the fix is not urgent hardening but the arc itself — the lock gets
+fitted before the door is widened on purpose, and every later section's assumption that a call can
+carry an identity is this decision cashed in.
+
+**What it deliberately does NOT cover:** the browser half — a CORS-simple POST from any page on this
+machine, where a loopback bind cannot help. That stands as its own call below.
 :::
 
 
 ### Still open here
 
 :::decision[The browser half of G-16 — close it now, or carry it inside the arc?]{id=d-browser owner=you}
-The only part of G-16 that is live today with no second node existing: any page in any browser on
-this machine can POST to the hub without a preflight, and a loopback bind cannot fix it because the
-browser is already on localhost. The case for closing it now, ahead of the arc: an `Origin`
-allow-list is small and independent of every open question above, where carrying it inside the arc
-means it stays open for as long as the arc takes. The case for inside: there it gets designed
-properly alongside identity instead of patched twice.
+**The only part of G-16 that is live today with no second node existing.** Any page in any browser
+on this machine can POST to the hub without a preflight, and a loopback bind cannot fix it — the
+browser is already on localhost.
+
+**Close it now:** an `Origin` allow-list is small and independent of every open question above.
+**Carry it inside the arc:** it gets designed properly alongside identity instead of patched twice —
+but it stays open for as long as the arc takes.
 :::
 
 **Also to settle, in passing:**
