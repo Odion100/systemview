@@ -348,6 +348,18 @@
       color: var(--sv-blue-deep);
     }
   }
+  // A RUN'S NAME sits in the namespace's slot — a run has no namespace, and the badge beside it was
+  // reading blank. Prose, not monospace: it is the run's title, the thing a saved test spells as a
+  // method path, so it reads like a name rather than like a call.
+  &__runtitle {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--sv-text-strong);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   &__badge {
     display: inline-flex;
     align-items: center;

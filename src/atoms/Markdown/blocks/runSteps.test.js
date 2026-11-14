@@ -1,4 +1,4 @@
-import { parseSteps, splitStepAttrs } from "./runSteps";
+import { parseSteps, splitStepAttrs, splitProse } from "./runSteps";
 import { toEvaluations } from "./RunBlock";
 
 // THE FIRST TESTS THE RUN GRAMMAR HAS HAD. Written while adding a step label — the thing a saved
@@ -154,5 +154,33 @@ describe("toEvaluations — naming a validator outright", () => {
     expect(toEvaluations(["results.label = some words here"])).toEqual([
       { namespace: "results.label", expected_type: "string", validations: [{ name: "strEquals", value: "some words here" }], save: true },
     ]);
+  });
+});
+
+describe("splitProse — the explanation above the steps", () => {
+  it("peels the leading prose off and leaves the steps whole", () => {
+    const src = "Seed the sum, then chain it.\nThe second call reads the first.\n\n- Math.add { \"a\": 2, \"b\": 3 }\n- use: chainUse";
+    const { prose, body } = splitProse(src);
+    expect(prose).toBe("Seed the sum, then chain it.\nThe second call reads the first.");
+    expect(parseSteps(body).length).toBe(2);
+  });
+
+  it("a body that is all steps has no prose", () => {
+    expect(splitProse("- Math.add { \"a\": 1 }\n- Math.add { \"a\": 2 }").prose).toBe("");
+  });
+
+  it("the prose never eats a step, and a bullet is where it stops", () => {
+    const { prose } = splitProse("why this runs\n- Math.ping()");
+    expect(prose).toBe("why this runs");
+  });
+
+  it("empty in, empty out — no throw, no phantom prose", () => {
+    expect(splitProse("").prose).toBe("");
+    expect(splitProse(undefined).prose).toBe("");
+  });
+
+  it("parseSteps still ignores leading prose directly, so the old path is unchanged", () => {
+    // the component passes raw src to parseSteps; prose lines must remain no-ops there
+    expect(parseSteps("an explanation\n- Math.add { \"a\": 1 }").length).toBe(1);
   });
 });

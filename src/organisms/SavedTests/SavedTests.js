@@ -458,7 +458,12 @@ export function SavedTestItem({ test, index, status, hidden, connectedServices, 
               and `nsLabel={null}` to drop the namespace entirely. Showing the first step's method
               there read as "this run is filed under Math.multiply", which is not a thing. */}
           <span className={`test-saved-section__kind test-saved-section__kind--${kindTone}`}>{kindLabel}</span>
-          {nsLabel === null ? null : nsLabel ? (
+          {/* A RUN HAS NO NAMESPACE, so the slot beside the badge is where its NAME goes — his
+              spot: *"the name of the test should be next to the action badge."* A saved test keeps
+              its namespace there; only the run (nsLabel===null) puts the title inline. */}
+          {nsLabel === null ? (
+            test.title ? <span className="test-saved-section__runtitle">{test.title}</span> : null
+          ) : nsLabel ? (
             <span className="test-saved-section__ns">{nsLabel}</span>
           ) : (
             <span className="test-saved-section__ns">
@@ -484,9 +489,10 @@ export function SavedTestItem({ test, index, status, hidden, connectedServices, 
           </button>
         </span>
       </div>
-      {/* A run block already carries its title in its own header — repeating it here read as two
-          different things stacked on each other. `showTitle={false}` drops the duplicate. */}
-      {showTitle && test.title && (
+      {/* The title-row BELOW is for a saved test (it has a namespace beside the badge, so its title
+          needs its own line). A run put its title inline next to the badge already, so it must not
+          also draw it here — `nsLabel === null` is exactly "this is a run". */}
+      {showTitle && test.title && nsLabel !== null && (
         <button type="button" className="test-saved-section__title-row" onClick={toggleFold}>
           {test.title}
         </button>

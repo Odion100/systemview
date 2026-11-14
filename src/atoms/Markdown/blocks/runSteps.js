@@ -28,6 +28,22 @@ export function splitStepAttrs(body) {
   return { body: String(body).slice(0, m.index).trim(), attrs: { [m[1]]: value } };
 }
 
+// A RUN BLOCK MAY OPEN WITH PROSE — his ask: *"if you can add prose to run blocks… when you look at
+// claims, sometimes those run blocks need an explanation. [Tell] the agents [there's an] area where
+// they explain the sequence, right under the title."* So the leading lines of a `:::run` body, up
+// to the first step bullet, are an EXPLANATION rather than steps — and splitting it out here keeps
+// the step parser unchanged: parseSteps already ignored non-bullet leading lines, this just names
+// what they were. Everything from the first `-`/`*` on is steps; a body that is all steps has no
+// prose and this returns "".
+export function splitProse(src) {
+  const lines = String(src || "").split("\n");
+  let first = lines.findIndex((l) => /^\s*[-*]\s+/.test(l));
+  if (first < 0) first = lines.length; // no steps at all — it is all prose (or empty)
+  const prose = lines.slice(0, first).join("\n").trim();
+  const body = lines.slice(first).join("\n");
+  return { prose, body };
+}
+
 export function parseSteps(src) {
   const lines = String(src || "").split("\n");
   const steps = [];

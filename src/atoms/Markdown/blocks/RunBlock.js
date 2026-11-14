@@ -44,7 +44,7 @@ import validationOptions from "../../../molecules/ValidationInput/ValidationOpti
 //
 // (`✓` was the original form. It reads well in a rendered document but nobody wants to type it, so
 // the parser takes any of them and the docs lead with the plain bullet.)
-import { parseSteps } from "./runSteps";
+import { parseSteps, splitProse } from "./runSteps";
 export { parseSteps };
 
 // Split on TOP-LEVEL commas only: quotes, braces, brackets and nested parens (a `tv(…)` reference is
@@ -297,6 +297,31 @@ export function toStep(parsed, scope, services) {
 // rows (run all in sequence, clear all). Without it the Proofs panel would have had to grow its own
 // runner for blocks that already know how to run — which is the duplication this reuse exists to
 // avoid. Optional: a block inside a document passes nothing and behaves exactly as before.
+// THE EXPLANATION IS RENDERED SAFELY and small: backtick `code` spans — the one bit of markdown a
+// sequence note actually reaches for (`seedSum` feeds `chainUse`) — and everything else is a plain
+// text node, which React escapes. No markdown pipeline is pulled in: RunBlock is imported BY the
+// markdown registry, so importing the renderer back would be a cycle. A blank line starts a new
+// paragraph; single newlines are soft breaks within one.
+function renderRunProse(text) {
+  const paras = String(text).split(/\n{2,}/);
+  return paras.map((para, pi) => (
+    <p key={pi}>
+      {para.split("\n").map((line, li) => (
+        <React.Fragment key={li}>
+          {li ? <br /> : null}
+          {line.split(/(`[^`]+`)/).map((seg, si) =>
+            seg.startsWith("`") && seg.endsWith("`") && seg.length > 1 ? (
+              <code key={si}>{seg.slice(1, -1)}</code>
+            ) : (
+              <React.Fragment key={si}>{seg}</React.Fragment>
+            ),
+          )}
+        </React.Fragment>
+      ))}
+    </p>
+  ));
+}
+
 const RunBlock = ({ kind, label, attrs = {}, src, storyRef }) => {
   const scope = useMarkdownScope();
   // HOST VOCABULARY, not a capability (his cutback): running a saved action is SystemView's own
@@ -310,6 +335,10 @@ const RunBlock = ({ kind, label, attrs = {}, src, storyRef }) => {
   const { docPath = "" } = useDocMembers() || {};
   const savedName = (label || attrs.use || attrs.action || "").trim();
   const inline = kind === "container";
+  // THE LEADING PROSE OF AN AD-HOC RUN is an explanation, not steps — rendered under the head, so a
+  // claim's run block can say what the sequence is FOR without the reader reverse-engineering it
+  // from the calls. Only the inline form has a body to carry one.
+  const prose = inline ? splitProse(src).prose : "";
 
   const [actions, setActions] = useState(null);
   // SavedTestItem shows pass/fail from a `status` prop its PARENT owns (the scratchpad keeps a results
@@ -457,13 +486,16 @@ const RunBlock = ({ kind, label, attrs = {}, src, storyRef }) => {
         {/* OUTER = the block in the document: a RUN. The card inside it is badged ACTIONS — the two
             must never say the same word, which is what "test inside test" was doing. */}
         <span className="md-embed__kind">{inline ? "run" : "saved action"}</span>
-        <span className="md-embed__title">{title}</span>
+        {/* THE NAME LIVES NEXT TO THE ACTIONS BADGE, not here — his call: the outer `run` badge
+            reads better with nothing beside it, and the name belongs on the card's own row where
+            the badge would otherwise sit blank. Passed down as the card's title (showTitle). */}
         {recorded && <span className="md-embed__ran">recorded run</span>}
         <span className="md-embed__scope">
           {inline ? "written here" : "from specs/actions"} · {stepCount} step{stepCount === 1 ? "" : "s"}
           {Object.keys(sections).length ? ` · ${Object.keys(sections).length} shared action${Object.keys(sections).length === 1 ? "" : "s"}` : ""}
         </span>
       </div>
+      {prose ? <div className="md-embed__note">{renderRunProse(prose)}</div> : null}
       {!ready ? (
         <div className="report-chart-empty">loading…</div>
       ) : stepCount || main.length ? (
@@ -480,7 +512,7 @@ const RunBlock = ({ kind, label, attrs = {}, src, storyRef }) => {
           kindLabel={inline ? "actions" : "action"}
           kindTone={inline ? "run" : "action"}
           nsLabel={inline ? null : savedName}
-          showTitle={false}
+          showTitle={inline}
           status={status}
           onResult={(_i, st) => {
             const next = st === undefined ? _i : st;
