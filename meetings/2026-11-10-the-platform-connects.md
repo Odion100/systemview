@@ -206,8 +206,7 @@ of the arc.
 
 **And git being distributed is what makes "ideally peer-to-peer" fit the tool rather than fight
 it.** Every clone is a complete repository; no node is intrinsically the source of truth, so the
-*data* needs no central hub at all — the mesh and discovery landings are §5's (`d-orgmesh`,
-`d-discovery`).
+*data* needs no central hub at all — the mesh landing is §5's (`d-mesh`).
 
 For telling the room when the purpose of connecting moves. Nothing else goes in here.
 
@@ -308,21 +307,19 @@ acts; collecting several parties' views and resolving them by a rule is a third 
 into the decision would repeat exactly the conflation that made this block necessary.
 :::
 
-:::decision[What does the arc need written down about how an organization WORKS?]{id=d-orgdocs owner=you}
+:::decision[What has to be written down about how an organization WORKS — and is it one model or three?]{id=d-orgdocs owner=you}
 §1 asks who may add a member and who may revoke one; §2 asks whose approval a visiting agent needs —
 both unanswerable while *organization* is an undefined word. Membership, roles, who may approve, who
 may decide, and what a revocation reaches: none of that is a mechanism, and all of it is a
 prerequisite for designing one. A documentation objective, and probably the first one or close to
 it, rather than a write-up at the end.
-:::
 
-:::decision[Organization, business, household — one model or three?]{id=d-orgkinds owner=you}
-The mission names all three and they are not obviously the same shape: a business has roles and an
-approval chain; a household has neither and would find both insulting. One model means
-*organization* has to be thin enough that a household is not wearing a suit. Three models mean
-membership, approval and who-may-decide each need three answers, and the documentation takes a
-section per kind — the form you reached for: *"you'd consider those, or you would have sections in
-documentation for each one."*
+And the mission names three shapes — organization, business, household — that are not obviously one:
+a business has roles and an approval chain; a household has neither and would find both insulting.
+One model means *organization* has to be thin enough that a household is not wearing a suit. Three
+models mean membership, approval and who-may-decide each need three answers, and the documentation
+takes a section per kind — the form you reached for: *"you'd consider those, or you would have
+sections in documentation for each one."*
 :::
 
 :::decision[Where does identity come from?]{id=d-identity owner=you}
@@ -688,7 +685,7 @@ any two copies says instantly who is ahead, who is behind, or whether they have 
 moment divergence is detected is just *which of the three classes the data is*.
 
 What this leaves open is the mesh shape underneath it: whether a class's policy needs an org to have
-a central node at all — that is §5's d-orgmesh — and what the efficiency logic looks like when it
+a central node at all — that is §5's `d-mesh` — and what the efficiency logic looks like when it
 does not.
 :::
 
@@ -752,11 +749,25 @@ peer-to-peer bulk. It still needs signalling (see above) and a TURN relay for th
 networks where hole-punching fails — which means "pure p2p with nothing in the middle" is not
 achievable in the real world, and pretending otherwise would cost us a redesign later.
 
-:::decision[Which protocol was it — SSB-style gossip, or Secret Network?]{id=d-protocol owner=you state=open at=1794681800136}
-Your friend named it "SCRT / SRT / CRT" — researched 2026-11-14, and the letters and the
-description point at two different things on two different layers:
+:::decision[What does the mesh really look like?]{id=d-mesh owner=you state=open chose="a real peer-to-peer mesh — no central discovery (humans come talk: you send your friend the token and the address), and no dedicated central server: any node can play the meeting point" over="a directory or rendezvous service somebody runs|a permanent central node per org|a roaming elected coordinator" by=odion at=1794681800136}
+**Discovery is manual, and that is the point of peer-to-peer, not a hole in it** — no directory, no
+rendezvous service, nothing known-in-common that anybody runs. A human sends a friend the token and
+the address; from there the nodes know each other. The only piece that stays infrastructural is NAT
+traversal — two machines behind home routers finding a path — and any node can play that introducer
+for others. This answers Q1 and Q3 of the DECIDE HERE list below: nothing in the middle, and the
+first connection is an invite.
 
-- **Secret Network (SCRT)** is the literal acronym match: a privacy blockchain running computation —
+**An org's own node is not the central thing that was rejected** — that was a global authority; an
+org running an always-on node is sovereignty one level up. The axis is availability: a **permanent**
+node is simplest and a single point of failure; **roaming / elected** is resilient and needs
+leader-election logic; **none** works because gossip lets data ride through the replicas and stay
+reachable even when its owner is offline. The efficiency logic — which node plays the meeting point,
+when, rotation — is the open part of the mesh.
+
+**The off-grid protocol your friend named ("SCRT / SRT / CRT") — researched 2026-11-14**, and the
+letters and the description point at two different things on two different layers:
+
+- **Secret Network (SCRT)**, the literal acronym match: a privacy blockchain running computation —
   now AI *agents* — encrypted inside trusted execution environments ("Secret AI"). A place to run
   agent logic where the data stays confidential; **not** a transport or a sync layer, so it sits
   orthogonal to git. If this is the one, it answers *where does an agent run privately*, not *how do
@@ -766,32 +777,14 @@ description point at two different things on two different layers:
   we already settled, three ways: identity is an Ed25519 **keypair** (§1's "identity is a keypair");
   data is **append-only signed feeds only your own key can write** — the single-writer class
   enforced by cryptography, nobody can fork your feed; and **gossip replication**, replicas carrying
-  each other's feeds even when the origin is offline.
+  each other's feeds even when the origin is offline — the very thing that makes "no central node"
+  viable rather than aspirational.
 
 With git they are complementary, not competing: SSB is single-writer-append-only, so it cannot do
 the shared-document class — exactly git's strength. The honest shape is SSB-style gossip + keypair
 identity for the sovereign single-writer feeds and the off-grid propagation, git carrying the shared
-mergeable documents on top. Pin which one he meant before any of it is leaned on.
-:::
-
-
-:::decision[Does an organization need a central node, or is it a real peer-to-peer mesh?]{id=d-orgmesh owner=you state=open chose="a real peer-to-peer mesh — any node can be the meeting point, no dedicated central server" over="a permanent central node per org|a roaming/elected coordinator" by=odion at=1794681318406}
-A central node *for an org* was never the thing you rejected — that was a global authority; an org
-running its own always-on node is just sovereignty one level up. The axis is availability: a
-**permanent** node is simplest and a single point of failure; **roaming / elected** is resilient and
-needs leader-election logic; **none** works because gossip lets data ride through the replicas and
-stay reachable even when its owner is offline — which is where an off-grid protocol earns its place,
-making "no central node" viable rather than aspirational. The efficiency logic — which node plays
-the meeting point, when, rotation — is the open part.
-:::
-
-:::decision[Is there a central way for nodes to find each other?]{id=d-discovery owner=you state=open chose="no — humans come talk; you send your friend the token and the address out of band" over="a directory|a rendezvous server|anything known-in-common we run" by=odion at=1794681800136}
-Discovery being manual is the point of peer-to-peer, not a hole in it — no directory, no rendezvous
-service, nothing known-in-common that anybody runs. A human sends a friend the token and the
-address; from there the nodes know each other. The only piece that stays infrastructural is NAT
-traversal — two machines behind home routers finding a path — and any node can play that introducer
-for others, no dedicated server. This answers Q1 and Q3 of the DECIDE HERE list below: nothing in
-the middle, and the first connection is an invite.
+mergeable documents on top. **Still to pin: which protocol he actually meant**, before any of it is
+leaned on.
 :::
 
 **DECIDE HERE:**
@@ -970,18 +963,23 @@ it to be open.
 ### What landed
 
 :::decision[Is the local network a trust boundary?]{id=d-lan state=decided chose="no — run with the whole LAN unauthenticated, and design for that" over="restore a safe interior|authenticate by network position" by=odion at=1794441600000}
-*"Let's run with the whole local network being unauthenticated."* A caller is trusted because it
-proved who it is, not because of where its packet came from — so the arc designs for an untrusted
-LAN instead of trying to restore a safe interior. No *"it came from inside the network so it's
-fine"*, anywhere, ever: that is the assumption every corporate network is soft because of, and it
-fails the first time one machine on the LAN is not ours.
+*"Let's run with the whole local network being unauthenticated."* What drove it: the hub binds
+every interface, CORS is `*`, nothing checks a caller, and ~90 methods sit behind it including
+`readPath`/`writePath`, the git verbs and terminal typing — called over this machine's LAN address
+with no credential, `readPath` returned `/etc/hosts` and `writePath` landed a file on disk (G-16,
+filed with the commands).
+
+The decision reads that as architecture, not as a hole to patch: a caller is trusted because it
+**proved who it is**, never because of where its packet came from. So the arc designs for an
+untrusted LAN instead of trying to restore a safe interior — no *"it came from inside the network so
+it's fine"*, anywhere, ever; that is the assumption every corporate network is soft because of, and
+it fails the first time one machine on the LAN is not ours. It also means the fix is not urgent
+hardening but the arc itself: the lock gets fitted before the door is widened on purpose, and every
+later section's assumption that a call can carry an identity is this decision cashed in. What it
+deliberately does NOT cover is the browser half — a CORS-simple POST from any page on this machine,
+where a loopback bind cannot help — which stands as its own call below.
 :::
 
-:::decision[Does the hub's door get its own RFC, or fit inside this arc?]{id=d-rfc state=decided chose="inside this arc" over="a separate RFC beside it" by=odion at=1794441600000}
-§6.2: the arc has to put identity on a service call anyway, so gating the hub's own door is not a
-detour — it is the arc's first objective wearing work clothes. A separate RFC would have designed
-the same mechanism twice, in two documents, with nothing keeping them in step.
-:::
 
 ### Still open here
 
