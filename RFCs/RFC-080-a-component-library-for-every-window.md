@@ -95,7 +95,18 @@ connect, and connect needs nothing else from the library.
 
 ::decision[Is the injected bundle Preact-aliased from day one, or React until the payload measurably hurts?]{id=d3 owner=systemview-test}
 
-::decision[Which organism migrates first — AgentChat (nearest to passing the test) or Markdown (the biggest payoff)?]{id=d4 owner=systemview-test}
+:::decision[Which organism migrates first — AgentChat (nearest to passing the test) or Markdown (the biggest payoff)?]{id=d4 owner=you chose="the chat — and autobot's side panel is its first consumer" by=odion at=1794687600000}
+**His words, 2026-11-14:** *"the way that I reach the agent [in autobot's side panel] needs to be
+completely replaced by the SystemView chat. We're gonna make a library of components out of what we
+use so that they can pop up anywhere. Other apps in the system — the workforce app, Blink — they're
+gonna have their own chat versions, and those same chat versions can be reached outside of their own
+system."*
+
+**What that decides:** the chat migrates first, and the first consumer is named — autobot's side
+panel drops its own chat for the library's. Each app's chat is its own styled version of the same
+component, reachable from outside its own system — which is the library's whole test (fed by props
+and a transport, styles self-carried) exercised three ways at once.
+:::
 
 ::decision[Is in-page injection part of v1, or does v1 stop at the two existing apps plus the floating panel?]{id=d5 owner=systemview-test}
 
