@@ -308,21 +308,23 @@ export function toStep(parsed, scope, services) {
 // markdown registry, so importing the renderer back would be a cycle. A blank line starts a new
 // paragraph; single newlines are soft breaks within one.
 function renderRunProse(text) {
-  const paras = String(text).split(/\n{2,}/);
+  // MARKDOWN SEMANTICS: a blank line is a paragraph break; a SINGLE newline is just source wrapping
+  // and collapses to a space. Getting this wrong was the "doesn't stretch across the component"
+  // bug — every source line break became a `<br>`, so hard-wrapped prose broke where the author's
+  // lines ended instead of flowing to the container edge. Collapse singles, keep the blanks.
+  const paras = String(text)
+    .split(/\n{2,}/)
+    .map((p) => p.replace(/\s*\n\s*/g, " ").trim())
+    .filter(Boolean);
   return paras.map((para, pi) => (
     <p key={pi}>
-      {para.split("\n").map((line, li) => (
-        <React.Fragment key={li}>
-          {li ? <br /> : null}
-          {line.split(/(`[^`]+`)/).map((seg, si) =>
-            seg.startsWith("`") && seg.endsWith("`") && seg.length > 1 ? (
-              <code key={si}>{seg.slice(1, -1)}</code>
-            ) : (
-              <React.Fragment key={si}>{seg}</React.Fragment>
-            ),
-          )}
-        </React.Fragment>
-      ))}
+      {para.split(/(`[^`]+`)/).map((seg, si) =>
+        seg.startsWith("`") && seg.endsWith("`") && seg.length > 1 ? (
+          <code key={si}>{seg.slice(1, -1)}</code>
+        ) : (
+          <React.Fragment key={si}>{seg}</React.Fragment>
+        ),
+      )}
     </p>
   ));
 }
