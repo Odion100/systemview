@@ -128,13 +128,11 @@ own RFC is a candidate first objective, and the arc either amends RFC-010 or sup
 not get a parallel design; two documents for one problem is two sources drifting.
 
 :::decision[Does this arc amend RFC-010, or supersede it?]{id=d-rfc010 owner=you state=open at=1794504697149}
-**why it is a decision** — two documents for one problem is two sources drifting, so one of them has to
-stop being the plan of record. Amending keeps its history and its approval; superseding lets the arc
-state the mechanism cleanly without carrying an argument nobody is making any more.
-
-**my position** — I do not have one yet. The paragraph in RFC-010 §3 that wanted its own RFC is the
-whole of what carries forward; whether that is an amendment or a new plan depends on how much of
-§2's clone form survives your cut.
+Two documents for one problem is two sources drifting, so one of them has to stop being the plan of
+record. Amending keeps RFC-010's history and its approval; superseding lets the arc state the
+mechanism cleanly without carrying an argument nobody is making any more. The paragraph in RFC-010
+§3 that wanted its own RFC is the whole of what carries forward — whether that is an amendment or a
+new plan depends on how much of §2's clone form survives your cut.
 :::
 
 **Also to settle, in passing:** does this arc **close** `AGENT_REACH_IS_ONE_TIER_TODAY`, so its
@@ -166,15 +164,11 @@ visitor runs on your hardware or theirs; whether there is anything in the middle
 organization *is*; and whether updates are in this arc at all or the one after.
 
 :::decision[Are agent, data AND update all inside the first arc?]{id=d-scope owner=you state=open at=1794504488588}
-**why it is a decision** — it decides what gets built before anything is built. Three problems wearing
-one goal, and the update feedback loop is the one with no bottom.
-
-**my position** — no. The first arc is *two nodes can identify each other and one agent can cross
-with approval*; data-at-scale and the update loop are arc two. §5 argues it and §4.1 is the same
-question asked from the update side.
-
-**instead** — all three in one arc is a plan that cannot be finished, and an unfinishable arc tells
-you nothing when it stalls.
+It decides what gets built before anything is built — three problems wearing one goal, and the
+update feedback loop is the one with no bottom. The case for no: the first arc is *two nodes can
+identify each other and one agent can cross with approval*; data-at-scale and the update loop are
+arc two. All three in one arc is a plan that cannot be finished, and an unfinishable arc tells you
+nothing when it stalls. §5 argues it, and §4.1 is the same question asked from the update side.
 :::
 
 :::question[Is that definition what you mean?]{id=q-definition options="as written|narrower|wider"}
@@ -205,34 +199,23 @@ Your words:
 
 :::decision[Is GitHub part of this, or do organizations run their own remotes?]{id=d-ownremote owner=you state=open chose="our own remotes — git as the substrate for ALL an org's data, no GitHub, no web interface" over="GitHub per org|a hosted service we run for other businesses" by=odion at=1794681800136}
 A remote is just a repository git can reach — a bare repo on a box the org controls is the whole
-thing. The interface is the local application, which already exists; a friendly web area is the one
-part explicitly not wanted. And this is not dev-only: decisions, business documents and the
-agent-and-application structure all version the same way — the dev department is just the first
-instance.
+thing; GitHub was never git. And git here is not the code tool: it is the substrate for an
+organization to own and version **all** its data — decisions, business documents, and the
+agent-and-application structure itself; the dev department is only the first instance. The interface
+is the local application, which already exists — *"I don't even care about the interface… the
+interface is what you do locally, and we have that"* — so the remote stays the dumbest possible
+controlled store, any "suite" is built locally in the app every node runs, and a friendly web area
+is the one part explicitly not wanted. Nor is this a product hosted for other businesses: it is the
+same application, each organization sovereign over its own data — others running it with their own
+repository *is* the point. Which turns §3's instinct — git is content-addressed, it merges, it
+survives being offline, both nodes already have it — from the shared-document answer into the spine
+of the arc.
 :::
 
-Three things that are landed, not open:
-
-- **Git here is not the code tool — it is the substrate for an organization to own and version ALL
-  its data**: decisions, business documents, and the agent-and-application structure itself. The dev
-  department is only the first instance. This is why §3's instinct — *"git already does this… it is
-  content-addressed, it merges, it survives being offline, and both nodes already have it"* — is the
-  spine of the arc, not just the answer to the shared-document question.
-- **The interface is the local application, which already exists — there is no GitHub to rebuild.**
-  Your words: *"I don't even care about the interface… the interface is what you do locally, and we
-  have that."* The remote is the dumbest possible controlled store; any "suite" is what gets built
-  locally, in the app every node runs. A friendly web area is the one part explicitly not wanted.
-- **This is not a product hosted for other businesses — it is the same application, each
-  organization sovereign over its own data.** Others running it with their own repository *is* the
-  point, not a service you operate for them.
-
-**And git being distributed is what makes "ideally peer-to-peer" fit the tool rather than fight it.**
-Every clone is a complete repository; no node is intrinsically the source of truth, so the *data*
-needs no central hub at all. That is the same conclusion §5 reaches from the other side — pure p2p
-for everything carrying content, with only *introductions* needing something in the middle. The
-direction you set this conversation: **the introducer need not be a dedicated server — any node can
-play it, a real mesh** — with the efficiency logic (which node, when, rotation) still to be worked
-out. That sharpens §5's Q1 and §3's Q3; it does not replace them.
+**And git being distributed is what makes "ideally peer-to-peer" fit the tool rather than fight
+it.** Every clone is a complete repository; no node is intrinsically the source of truth, so the
+*data* needs no central hub at all — the mesh and discovery landings are §5's (`d-orgmesh`,
+`d-discovery`).
 
 For telling the room when the purpose of connecting moves. Nothing else goes in here.
 
@@ -345,50 +328,37 @@ in this system is it written down how an organization works. Every objective in 
 waiting on that, and no amount of block design substitutes for it.
 
 :::decision[Is voting part of the decision block, or a block of its own?]{id=d-voting state=decided chose="its own block, if and when it exists" over="extend ::decision with positions|a tally inside the decision" by=odion at=1794537600000}
-**his words** — *"it needs a different block entirely for voting."*
-
-**why, and it is the block's own founding rule applied again** — `::decision` exists separately from
-`::approval` because deciding and sanctioning are different acts. Collecting several parties' views
-and resolving them by a rule is a THIRD act, and folding it into the decision would repeat exactly
-the conflation that made this block necessary.
-
-**instead** — I proposed adding positions to `::decision` while arguing against votes, which is
-incoherent: either multi-party resolution belongs in this block or it does not, and it does not.
+*"It needs a different block entirely for voting"* — the block's own founding rule applied again.
+`::decision` exists separately from `::approval` because deciding and sanctioning are different
+acts; collecting several parties' views and resolving them by a rule is a third act, and folding it
+into the decision would repeat exactly the conflation that made this block necessary.
 :::
 
 :::decision[What does the arc need written down about how an organization WORKS?]{id=d-orgdocs owner=you}
-**why it blocks the arc** — §1 asks who may add a member and who may revoke one; §2 asks whose
-approval a visiting agent needs. Both are unanswerable while *organization* is an undefined word.
-This is a documentation objective, and it is probably an early one rather than a write-up at the
-end.
-
-**my position** — it is the first objective or close to it. Membership, roles, who may approve, who
-may decide, and what a revocation reaches. None of that is a mechanism; all of it is a prerequisite
-for designing one.
+§1 asks who may add a member and who may revoke one; §2 asks whose approval a visiting agent needs —
+both unanswerable while *organization* is an undefined word. Membership, roles, who may approve, who
+may decide, and what a revocation reaches: none of that is a mechanism, and all of it is a
+prerequisite for designing one. A documentation objective, and probably the first one or close to
+it, rather than a write-up at the end.
 :::
 
 :::decision[Organization, business, household — one model or three?]{id=d-orgkinds owner=you}
-**why it belongs beside `d-orgdocs`** — the mission names all three and they are not obviously the
-same shape. A business has roles and an approval chain; a household has neither and would find both
-insulting. If they are ONE model, *organization* has to be thin enough that a household is not
-wearing a suit. If they are THREE, then membership, approval and who-may-decide each need three
-answers, and the documentation takes a section per kind — the form you reached for: *"you'd consider
-those, or you would have sections in documentation for each one."*
-
-**my position** — none. I want to know which you have in mind before I argue for thin.
+The mission names all three and they are not obviously the same shape: a business has roles and an
+approval chain; a household has neither and would find both insulting. One model means
+*organization* has to be thin enough that a household is not wearing a suit. Three models mean
+membership, approval and who-may-decide each need three answers, and the documentation takes a
+section per kind — the form you reached for: *"you'd consider those, or you would have sections in
+documentation for each one."*
 :::
 
 :::decision[Where does identity come from?]{id=d-identity owner=you}
-**the three roads** — a **keypair per install** (nothing central, you own your own name) · **accounts
-on something central** (a directory exists, and so does whoever runs it) · **the account we are
-already standing on** (§2's finding: the harness underneath already models a user whose sessions
-span machines).
-
-**why it is first** — everything below hangs on it. §2's approval, §3's transfers and §5's
-rendezvous each mean something different under each road.
-
-**my position** — none yet, and that is deliberate: the third road only appeared when I read the
-harness, and I would rather you cut it than have me argue for the one I found last.
+Three roads: a **keypair per install** — nothing central, you own your own name; **accounts on
+something central** — a directory exists, and so does whoever runs it; or **the account we are
+already standing on** — §2's finding that the harness underneath already models a user whose
+sessions span machines. Everything below hangs on it: §2's approval, §3's transfers and §5's
+rendezvous each mean something different under each road. The sovereignty landing above leans the
+first — a keypair is the only shape with nothing central to run, and the SSB shape in §5 enforces
+single-writer with exactly that key.
 :::
 
 
@@ -523,19 +493,15 @@ door, visible, pressable, refusable. That is a surface in the window, and it is 
 section I think is unambiguous.
 
 :::decision[Does a visiting agent RUN on the host's machine or the sender's?]{id=d-runs owner=you}
-**why it is a decision** — everything in this section changes with it. On the host's hardware a visitor
-is a process somebody else's machine is paying for and must contain; on the sender's it is a remote
-hand reaching in, and every verb it calls has to cross the wire with its identity attached.
-
-**my position** — none. I can argue either and that is the tell that it is yours.
+Everything in this section changes with it. On the host's hardware a visitor is a process somebody
+else's machine is paying for and must contain; on the sender's it is a remote hand reaching in, and
+every verb it calls has to cross the wire with its identity attached.
 :::
 
 :::decision[Ride the SDK's cross-machine peer channel, or build our own?]{id=d-channel owner=you}
-**why it is a decision** — fast path versus own foundation, and it **decides the identity question with
-it**: riding the SDK means standing on the account it already models, which is one of the three
-roads in `d-identity`.
-
-**my position** — none, and these two should be cut together rather than one at a time.
+Fast path versus own foundation — and it decides the identity question with it: riding the SDK
+means standing on the account it already models, one of the three roads in `d-identity`. The two
+should be cut together rather than one at a time.
 :::
 
 **Also to settle, in passing:**
@@ -818,51 +784,46 @@ peer-to-peer bulk. It still needs signalling (see above) and a TURN relay for th
 networks where hole-punching fails — which means "pure p2p with nothing in the middle" is not
 achievable in the real world, and pretending otherwise would cost us a redesign later.
 
-**On the off-grid protocol your friend named — "SCRT / SRT / CRT", researched 2026-11-14.** The
-letters and the description point at two different things, and they are not the same layer:
-
-- **Secret Network (SCRT)** is the literal acronym match: a privacy blockchain whose point is running
-  computation — and now AI *agents* — encrypted inside trusted execution environments ("Secret AI").
-  It is a place to run agent logic where the data stays confidential; it is **not** a transport or a
-  sync layer, so it sits orthogonal to git rather than being a mesh option. If this is the one, it
-  answers *where does an agent run privately*, not *how do nodes find and sync with each other*.
-- **Secure Scuttlebutt (SSB)** matches the *description* — completely off-grid, no central server,
-  peer-to-peer, spreading even without the internet's backbone (wifi, bluetooth, sneakernet). And it
-  lands precisely on what we already settled, three ways: identity is an Ed25519 **keypair** (exactly
-  §1's "identity is a keypair"); data is **append-only signed feeds you can only write with your own
-  key** — the single-writer class *enforced by cryptography*, where nobody can fork your feed; and
-  **gossip replication**, so replicas carry each other's feeds and propagate them even when the origin
-  is offline.
-
-**How SSB plays with git: complementary, not competing.** SSB is single-writer-append-only, so it
-*cannot* do the co-owned / mergeable-document class — which is exactly git's strength. The honest
-shape is SSB-style gossip + keypair identity for the sovereign single-writer feeds and off-grid
-propagation, with git carrying the co-owned mergeable documents on top. I am **not certain which
-protocol he meant** — SCRT matches the letters, SSB matches the description, and they live on
-different layers; worth pinning before it is leaned on.
-
 :::decision[Which protocol was it — SSB-style gossip, or Secret Network?]{id=d-protocol owner=you state=open at=1794681800136}
-SCRT matches the letters (private agent execution in TEEs — a different layer, orthogonal to
-transport); Secure Scuttlebutt matches the description — off-grid, no central server, keypair
-identity, single-writer signed feeds, gossip replication. If it is SSB-shape, it carries the
-single-writer class and the off-grid propagation, with git carrying the co-owned mergeable
-documents on top. Pin which one he meant before it is leaned on.
+Your friend named it "SCRT / SRT / CRT" — researched 2026-11-14, and the letters and the
+description point at two different things on two different layers:
+
+- **Secret Network (SCRT)** is the literal acronym match: a privacy blockchain running computation —
+  now AI *agents* — encrypted inside trusted execution environments ("Secret AI"). A place to run
+  agent logic where the data stays confidential; **not** a transport or a sync layer, so it sits
+  orthogonal to git. If this is the one, it answers *where does an agent run privately*, not *how do
+  nodes find and sync with each other*.
+- **Secure Scuttlebutt (SSB)** matches the description — completely off-grid, no central server,
+  spreading even without the internet's backbone (wifi, bluetooth, sneakernet). And it lands on what
+  we already settled, three ways: identity is an Ed25519 **keypair** (§1's "identity is a keypair");
+  data is **append-only signed feeds only your own key can write** — the single-writer class
+  enforced by cryptography, nobody can fork your feed; and **gossip replication**, replicas carrying
+  each other's feeds even when the origin is offline.
+
+With git they are complementary, not competing: SSB is single-writer-append-only, so it cannot do
+the shared-document class — exactly git's strength. The honest shape is SSB-style gossip + keypair
+identity for the sovereign single-writer feeds and the off-grid propagation, git carrying the shared
+mergeable documents on top. Pin which one he meant before any of it is leaned on.
 :::
 
-And it answers the mesh question directly: gossip is what lets an org avoid a *permanent* central
-node — data rides through the replicas and stays reachable even when its owner is offline.
 
 :::decision[Does an organization need a central node, or is it a real peer-to-peer mesh?]{id=d-orgmesh owner=you state=open chose="a real peer-to-peer mesh — any node can be the meeting point, no dedicated central server" over="a permanent central node per org|a roaming/elected coordinator" by=odion at=1794681318406}
-A central node *for an org* was never the thing you rejected (that was a global authority); an org
+A central node *for an org* was never the thing you rejected — that was a global authority; an org
 running its own always-on node is just sovereignty one level up. The axis is availability: a
-**permanent** node is simplest but a single point of failure; **roaming / elected** is resilient but
-needs leader-election logic; **none** (pure gossip, SSB-style) removes the choice by letting data
-propagate through replicas. The efficiency logic — which node, when, rotation — is the open part.
+**permanent** node is simplest and a single point of failure; **roaming / elected** is resilient and
+needs leader-election logic; **none** works because gossip lets data ride through the replicas and
+stay reachable even when its owner is offline — which is where an off-grid protocol earns its place,
+making "no central node" viable rather than aspirational. The efficiency logic — which node plays
+the meeting point, when, rotation — is the open part.
 :::
 
 :::decision[Is there a central way for nodes to find each other?]{id=d-discovery owner=you state=open chose="no — humans come talk; you send your friend the token and the address out of band" over="a directory|a rendezvous server|anything known-in-common we run" by=odion at=1794681800136}
-Discovery being manual is the point of peer-to-peer, not a hole in it. This answers Q1 and Q3 of the
-DECIDE HERE list below: nothing in the middle, and the first connection is an invite.
+Discovery being manual is the point of peer-to-peer, not a hole in it — no directory, no rendezvous
+service, nothing known-in-common that anybody runs. A human sends a friend the token and the
+address; from there the nodes know each other. The only piece that stays infrastructural is NAT
+traversal — two machines behind home routers finding a path — and any node can play that introducer
+for others, no dedicated server. This answers Q1 and Q3 of the DECIDE HERE list below: nothing in
+the middle, and the first connection is an invite.
 :::
 
 **DECIDE HERE:**
@@ -1041,37 +1002,28 @@ it to be open.
 ### What landed
 
 :::decision[Is the local network a trust boundary?]{id=d-lan state=decided chose="no — run with the whole LAN unauthenticated, and design for that" over="restore a safe interior|authenticate by network position" by=odion at=1794441600000}
-**his words** — *"let's run with the whole local network being unauthenticated."*
-
-**why it is architecture and not a shrug** — a caller is trusted because it proved who it is, not
-because of where its packet came from. So the arc designs for an untrusted LAN instead of trying to
-restore a safe interior — no *"it came from inside the network so it's fine"*, anywhere, ever. That
-is the assumption every corporate network is soft because of.
-
-**instead** — the other road is a soft interior, and it fails the first time one machine on the LAN
-is not ours.
+*"Let's run with the whole local network being unauthenticated."* A caller is trusted because it
+proved who it is, not because of where its packet came from — so the arc designs for an untrusted
+LAN instead of trying to restore a safe interior. No *"it came from inside the network so it's
+fine"*, anywhere, ever: that is the assumption every corporate network is soft because of, and it
+fails the first time one machine on the LAN is not ours.
 :::
 
 :::decision[Does the hub's door get its own RFC, or fit inside this arc?]{id=d-rfc state=decided chose="inside this arc" over="a separate RFC beside it" by=odion at=1794441600000}
-**why** — §6.2: the arc has to put identity on a service call anyway. Gating the hub's own door is
-not a detour from the arc, it is the arc's first objective wearing work clothes.
-
-**instead** — a separate RFC would have designed the same mechanism twice, in two documents, with
-nothing keeping them in step.
+§6.2: the arc has to put identity on a service call anyway, so gating the hub's own door is not a
+detour — it is the arc's first objective wearing work clothes. A separate RFC would have designed
+the same mechanism twice, in two documents, with nothing keeping them in step.
 :::
 
 ### Still open here
 
 :::decision[The browser half of G-16 — close it now, or carry it inside the arc?]{id=d-browser owner=you}
-**why it is a decision and not a detail** — it is the only part of G-16 that is **live today with no
-second node existing.** Any page in any browser on this machine can POST to the hub without a
-preflight, and a loopback bind cannot fix it because the browser is already on localhost.
-
-**my position** — close it ahead of the arc with an `Origin` allow-list. It is small, it is
-independent of every open question above, and carrying it inside the arc means it stays open for as
-long as the arc takes.
-
-**instead** — inside the arc it gets designed properly alongside identity, and stays open meanwhile.
+The only part of G-16 that is live today with no second node existing: any page in any browser on
+this machine can POST to the hub without a preflight, and a loopback bind cannot fix it because the
+browser is already on localhost. The case for closing it now, ahead of the arc: an `Origin`
+allow-list is small and independent of every open question above, where carrying it inside the arc
+means it stays open for as long as the arc takes. The case for inside: there it gets designed
+properly alongside identity instead of patched twice.
 :::
 
 **Also to settle, in passing:**
