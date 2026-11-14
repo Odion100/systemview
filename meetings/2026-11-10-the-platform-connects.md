@@ -128,7 +128,7 @@ own RFC is a candidate first objective, and the arc either amends RFC-010 or sup
 not get a parallel design; two documents for one problem is two sources drifting.
 
 :::decision[Does this arc amend RFC-010, or supersede it?]{id=d-rfc010 owner=you state=open at=1794504697149}
-**why it is a fork** — two documents for one problem is two sources drifting, so one of them has to
+**why it is a decision** — two documents for one problem is two sources drifting, so one of them has to
 stop being the plan of record. Amending keeps its history and its approval; superseding lets the arc
 state the mechanism cleanly without carrying an argument nobody is making any more.
 
@@ -166,7 +166,7 @@ visitor runs on your hardware or theirs; whether there is anything in the middle
 organization *is*; and whether updates are in this arc at all or the one after.
 
 :::decision[Are agent, data AND update all inside the first arc?]{id=d-scope owner=you state=open at=1794504488588}
-**why it is a fork** — it decides what gets built before anything is built. Three problems wearing
+**why it is a decision** — it decides what gets built before anything is built. Three problems wearing
 one goal, and the update feedback loop is the one with no bottom.
 
 **my position** — no. The first arc is *two nodes can identify each other and one agent can cross
@@ -202,6 +202,14 @@ Your words:
 > "when you start with your organization, you want that to be something you control."
 
 > "This is about businesses and organizations and their ability to control their data."
+
+:::decision[Is GitHub part of this, or do organizations run their own remotes?]{id=d-ownremote owner=you state=open chose="our own remotes — git as the substrate for ALL an org's data, no GitHub, no web interface" over="GitHub per org|a hosted service we run for other businesses" by=odion at=1794681800136}
+A remote is just a repository git can reach — a bare repo on a box the org controls is the whole
+thing. The interface is the local application, which already exists; a friendly web area is the one
+part explicitly not wanted. And this is not dev-only: decisions, business documents and the
+agent-and-application structure all version the same way — the dev department is just the first
+instance.
+:::
 
 Three things that are landed, not open:
 
@@ -331,18 +339,6 @@ the **node** (an install on a machine — a person may hold several), and the **
 with a definition). When my agent appears on your screen, your window should be able to say all
 three: *Odion's* agent, from *Odion's studio machine*, acting as *systemview-test*.
 
-**And identity is not only the nodes — it is the edges between them.** Relationships are the part we
-left out, and they belong IN identity. Your words: *"the agents' relationships now become a part of
-identity, and that can play out how things work in the system between the people and the agents."*
-Person, node and agent are the *who*; a relationship is the *who-to-whom*, and it is what actually
-governs behaviour — whose instruction an agent takes, whose approval it must fetch, whose screen it
-may appear on. It is the shape §1 already uses for org membership, generalized one step: membership
-is *a signed statement by the org's key naming a person's key*, and a relationship is any identity
-signing a statement about its standing to another — person→agent (owns, delegates), agent→person
-(acts-for), person→person (colleague, manager), org→person (member, role). The graph of those signed
-edges IS the authority model, and §2's *"go get approval from this colleague"* is already reading one
-of its edges.
-
 **And what this section is actually short of is not a mechanism — it is DOCUMENTATION.** The arc
 cannot describe who may join an organization, who may approve, or who may decide, because nowhere
 in this system is it written down how an organization works. Every objective in §1 and §2 is
@@ -393,6 +389,16 @@ rendezvous each mean something different under each road.
 
 **my position** — none yet, and that is deliberate: the third road only appeared when I read the
 harness, and I would rather you cut it than have me argue for the one I found last.
+:::
+
+
+:::decision[Are relationships part of identity?]{id=d-relationships owner=you state=open chose="yes — relationships are part of identity, and the agents' relationships govern how things work between the people and the agents" by=odion at=1794681318406}
+Relationships are the edges of the identity graph — person→agent (owns, delegates), agent→person
+(acts-for), person→person (colleague, manager), org→person (member, role) — the same shape org
+membership already is, one step out. The graph of those signed edges is the authority model, which
+is why §2's "go get approval from this colleague" was already reading one. What is still open is the
+set of types the system knows, and whether person↔agent is special — an agent acting for a person
+is the edge that decides who is really asking.
 :::
 
 **Also to settle, in passing:**
@@ -517,7 +523,7 @@ door, visible, pressable, refusable. That is a surface in the window, and it is 
 section I think is unambiguous.
 
 :::decision[Does a visiting agent RUN on the host's machine or the sender's?]{id=d-runs owner=you}
-**why it is a fork** — everything in this section changes with it. On the host's hardware a visitor
+**why it is a decision** — everything in this section changes with it. On the host's hardware a visitor
 is a process somebody else's machine is paying for and must contain; on the sender's it is a remote
 hand reaching in, and every verb it calls has to cross the wire with its identity attached.
 
@@ -525,7 +531,7 @@ hand reaching in, and every verb it calls has to cross the wire with its identit
 :::
 
 :::decision[Ride the SDK's cross-machine peer channel, or build our own?]{id=d-channel owner=you}
-**why it is a fork** — fast path versus own foundation, and it **decides the identity question with
+**why it is a decision** — fast path versus own foundation, and it **decides the identity question with
 it**: riding the SDK means standing on the account it already models, which is one of the three
 roads in `d-identity`.
 
@@ -749,6 +755,13 @@ genuinely diverged (no fast-forward = a fork). So detection is not the thing to 
 decide is the **policy at the moment divergence is detected**, and that policy is just *which of the
 three classes the data is*.
 
+:::decision[How is forking avoided in a leaderless mesh?]{id=d-forkpolicy owner=you state=open chose="per class, all three genuine: single-writer for an org's own data, converge-by-structure for co-owned documents, signed releases adopted on trust for the application and skills" over="one universal sync/merge policy|prevent forks globally" by=odion at=1794681800136}
+Detection is free — git ancestry says instantly who is ahead, behind, or diverged. The policy at the
+moment divergence is detected is just which class the data is. Still open inside the co-owned class:
+does a shared document push and pull like a shared repo, or pull-only with each node holding its own
+variation.
+:::
+
 This feeds §3's Q3 (is anything kept in sync, and why not git) and §4 (how updates propagate).
 
 For telling the room when the forking-and-versions policy moves. Nothing else goes in here.
@@ -832,12 +845,29 @@ propagation, with git carrying the co-owned mergeable documents on top. I am **n
 protocol he meant** — SCRT matches the letters, SSB matches the description, and they live on
 different layers; worth pinning before it is leaned on.
 
+:::decision[Which protocol was it — SSB-style gossip, or Secret Network?]{id=d-protocol owner=you state=open at=1794681800136}
+SCRT matches the letters (private agent execution in TEEs — a different layer, orthogonal to
+transport); Secure Scuttlebutt matches the description — off-grid, no central server, keypair
+identity, single-writer signed feeds, gossip replication. If it is SSB-shape, it carries the
+single-writer class and the off-grid propagation, with git carrying the co-owned mergeable
+documents on top. Pin which one he meant before it is leaned on.
+:::
+
 And it answers the mesh question directly: gossip is what lets an org avoid a *permanent* central
-node — data rides through the replicas and stays reachable even when its owner is offline. A central
-node *for an org* was never the thing you rejected (that was a global authority); an org running its
-own always-on node is just sovereignty one level up — so permanent vs roaming vs none is an
-availability tradeoff, and a gossip protocol is what makes **none** a real option rather than an
-aspiration.
+node — data rides through the replicas and stays reachable even when its owner is offline.
+
+:::decision[Does an organization need a central node, or is it a real peer-to-peer mesh?]{id=d-orgmesh owner=you state=open chose="a real peer-to-peer mesh — any node can be the meeting point, no dedicated central server" over="a permanent central node per org|a roaming/elected coordinator" by=odion at=1794681318406}
+A central node *for an org* was never the thing you rejected (that was a global authority); an org
+running its own always-on node is just sovereignty one level up. The axis is availability: a
+**permanent** node is simplest but a single point of failure; **roaming / elected** is resilient but
+needs leader-election logic; **none** (pure gossip, SSB-style) removes the choice by letting data
+propagate through replicas. The efficiency logic — which node, when, rotation — is the open part.
+:::
+
+:::decision[Is there a central way for nodes to find each other?]{id=d-discovery owner=you state=open chose="no — humans come talk; you send your friend the token and the address out of band" over="a directory|a rendezvous server|anything known-in-common we run" by=odion at=1794681800136}
+Discovery being manual is the point of peer-to-peer, not a hole in it. This answers Q1 and Q3 of the
+DECIDE HERE list below: nothing in the middle, and the first connection is an invite.
+:::
 
 **DECIDE HERE:**
 1. Do you accept **something small in the middle for introductions only**, holding no data — or is
@@ -1037,7 +1067,7 @@ nothing keeping them in step.
 ### Still open here
 
 :::decision[The browser half of G-16 — close it now, or carry it inside the arc?]{id=d-browser owner=you}
-**why it is a fork and not a detail** — it is the only part of G-16 that is **live today with no
+**why it is a decision and not a detail** — it is the only part of G-16 that is **live today with no
 second node existing.** Any page in any browser on this machine can POST to the hub without a
 preflight, and a loopback bind cannot fix it because the browser is already on localhost.
 
