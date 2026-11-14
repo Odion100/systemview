@@ -160,25 +160,17 @@ right about):
 > the two nodes on purpose, and an improvement made on one node can reach the other.
 
 **What that definition DOES NOT say, deliberately** — and each is a live question below: whether the
-visitor runs on your hardware or theirs; whether there is anything in the middle; what an
-organization *is*; and whether updates are in this arc at all or the one after.
+visitor runs on your hardware or theirs; whether there is anything in the middle; and what an
+organization *is*.
 
-:::decision[Are agent, data AND update all inside the first arc?]{id=d-scope owner=you state=open at=1794504488588}
-It decides what gets built before anything is built — three problems wearing one goal, and the
-update feedback loop is the one with no bottom. The case for no: the first arc is *two nodes can
-identify each other and one agent can cross with approval*; data-at-scale and the update loop are
-arc two. All three in one arc is a plan that cannot be finished, and an unfinishable arc tells you
-nothing when it stalls. §5 argues it, and §4.1 is the same question asked from the update side.
-:::
-
-:::question[Is that definition what you mean?]{id=q-definition options="as written|narrower|wider"}
-The definition above is: **two installs of this application, on two machines owned by two different
+:::decision[What does "the platform can connect" mean?]{id=d-scope owner=you state=open at=1794504488588}
+The proposed definition: **two installs of this application, on two machines owned by two different
 people, can establish identity with each other and move three things across — an agent, a file, and
-an improvement.**
-
-**Narrower** would cut one of the three, most likely the improvement — §4 argues updates are arc
-two. **Wider** would mean it is not two machines but N, or not two people but an organization with
-roles, which pulls `d-orgdocs` in front of everything else.
+an improvement.** Agent, data, update — the three you named, three different problems wearing one
+goal, and all three are in the arc; the arc spawns the plans, and the objectives' `needs` carry the
+order. Narrower would cut one of the three from the definition itself; wider would mean not two
+machines but N, or not two people but an organization with roles — which pulls `d-orgdocs` in front
+of everything else.
 :::
 
 For telling the room when the definition of the goal itself moves. Nothing else goes in here.
@@ -295,27 +287,9 @@ becomes, it is not a remote browser pointed at somebody's hub.
 Agent definitions live at `~/.autobot/agents` (`electron/agents/definitions.cjs:28`) — files on
 this disk, addressable by nothing but a local path.
 
-**How it might work — my opening proposal, blunt enough to cut.**
-
-**Identity is a keypair the install generates, and the person is the holder.** Not an account on a
-server we run. On first launch the node mints a keypair; the public half IS the identity; a
-human-readable handle is a label on top of it, never the identity itself. Everything downstream —
-"as themselves", organization membership, a visiting agent's right to act — becomes a signature
-check rather than a lookup against something central.
-
-**Why I'd start there:** it is the only shape that satisfies *"drop this application anywhere,
-connect with other nodes. Boom."* An account system means a server we must run, pay for, and keep
-up — and the moment it is down, nobody is themselves. A keypair means the node is self-sufficient
-and a directory becomes a convenience, not a dependency.
-
-**What it costs, said honestly:** key loss is identity loss unless we design recovery, and
-recovery is where self-sovereign identity gets genuinely hard. A person with two machines is two
-keys unless we solve device linking. Both are real work and both are arc-sized on their own.
-
-**An organization, in this proposal, is a document with members and a signer** — not a row in a
-database. It has its own keypair; membership is a signed statement by the org's key naming a
-person's key; a node proves it is in the org by holding that statement. That makes an org
-transferable, offline-verifiable, and auditable — and it means **the org is a thing, not a service**.
+**How it might work — my opening proposal, blunt enough to cut: identity is a keypair the install
+generates, and the person is the holder.** The case, the costs and the roads are in `d-identity`
+below.
 
 **Three identities, not one, and this is the part I think is easy to get wrong:** the **person**,
 the **node** (an install on a machine — a person may hold several), and the **agent** (a session
@@ -355,10 +329,25 @@ documentation for each one."*
 Three roads: a **keypair per install** — nothing central, you own your own name; **accounts on
 something central** — a directory exists, and so does whoever runs it; or **the account we are
 already standing on** — §2's finding that the harness underneath already models a user whose
-sessions span machines. Everything below hangs on it: §2's approval, §3's transfers and §5's
-rendezvous each mean something different under each road. The sovereignty landing above leans the
-first — a keypair is the only shape with nothing central to run, and the SSB shape in §5 enforces
-single-writer with exactly that key.
+sessions span machines (riding it is `d-channel`'s fork, and the two should be cut together).
+Everything below hangs on it: §2's approval, §3's transfers and §5's rendezvous each mean something
+different under each road.
+
+The case for the keypair: on first launch the node mints one; the public half IS the identity, a
+human-readable handle is a label on top, never the identity itself. Everything downstream — "as
+themselves", organization membership, a visiting agent's right to act — becomes a signature check
+rather than a lookup against something central. It is the only shape that satisfies *"drop this
+application anywhere, connect with other nodes. Boom"* — an account system means a server somebody
+must run, pay for and keep up, and the moment it is down nobody is themselves. The sovereignty
+landing above leans the same way, and §5's SSB shape enforces single-writer with exactly that key.
+What it costs, said honestly: key loss is identity loss unless recovery is designed, and recovery
+is where self-sovereign identity gets genuinely hard; a person with two machines is two keys unless
+device linking is solved. Both are real work, both arc-sized on their own.
+
+And under this road **an organization is a document with members and a signer, not a row in a
+database**: it has its own keypair, membership is a signed statement by the org's key naming a
+person's key, and a node proves membership by holding that statement — transferable,
+offline-verifiable, auditable. The org is a thing, not a service.
 :::
 
 
@@ -410,35 +399,8 @@ and `agent:<slot>` only mean anything against this machine's project map and `~/
 A clone that arrives carrying notes scoped to a project the host does not have is carrying notes
 addressed to nowhere, and that is a real design constraint on the clone format rather than a detail.
 
-**THE FINDING THAT CHANGES THIS SECTION: a cross-machine agent-to-agent channel ALREADY EXISTS one
-tier below us, and we have not configured it.**
-
-`SendMessage` and `ListAgents` are not autobot's — a grep of the whole repo finds no implementation.
-They are **Claude Agent SDK built-ins**, and the SDK's own typings model precisely the thing you
-described wanting:
-
-- `isolatePeerMachines` — *"Require explicit approval before SendMessage can reach a peer session
-  **on another machine** via Remote Control."*
-- `crossSessionInbound` — *"Inbound cross-session peer messages (SendMessage from **your other
-  sessions**)."*
-- and the event kind `peer-send-message`, described as *"model-authored text from another of **the
-  same user's** sessions, verified by the **server-stamped receiver co-membership**."*
-
-**autobot sets none of them.** The whole options literal it passes is
-`cwd, model, env, resume, includePartialMessages, permissionMode, ...sdkOpts, mcpServers, canUseTool`
-(`electron/agents/sessions.cjs:3006-3049`); a grep for any of those option names across autobot
-returns nothing. So the local-only quality of our messaging is **inherited, not designed** — and the
-layer we inherited it from already has a user-account identity, a cross-machine reach, and a
-server-side membership check.
-
-**That is a genuine fork and it belongs at the top of §1, not buried here.** Riding it would answer
-*"people log in as themselves"* almost for free — the person is the account that is already signed
-in once per computer — and it would give the first cross-machine message path without us building a
-transport at all. What it costs: identity becomes a vendor's, it reaches only **your own** sessions
-rather than a colleague's, and *"drop this application anywhere and connect"* stops being true the
-moment the account is the address. My position: it is the fastest route to a **demo** and the wrong
-foundation for the **goal** — but I would not want to decide that without you, because one of those
-two is what you actually want first and I do not know which.
+**And the second block below is a finding, not a preference: a cross-machine peer channel already
+exists one tier down, unconfigured** — the case is in `d-channel`.
 
 **What a DEFINITION would have to carry, now measured.** A definition is
 `~/.autobot/agents/<id>.json` (`electron/agents/definitions.cjs:30`) — but an agent is **six layers
@@ -453,55 +415,61 @@ clone form: the portable thing is not the definition file, it is the definition 
 layers resolved. `cwd` is a bare absolute path. Subscriptions carry absolute epoch deadlines and
 would arrive already expiring.
 
-**THE QUESTION EVERYTHING ELSE DEPENDS ON: where does the visitor RUN?**
+**THE QUESTION EVERYTHING ELSE DEPENDS ON — where does the visitor RUN — is the first block below.**
 
-| | **Visitor runs on the HOST's machine** | **Visitor runs on MINE, reaching into theirs** |
+
+
+:::decision[Does a visiting agent RUN on the host's machine or the sender's?]{id=d-runs owner=you}
+Everything in this section changes with it:
+
+| | **on the HOST's machine** | **on MINE, reaching into theirs** |
 |---|---|---|
 | compute + model cost | the host pays | the sender pays |
 | what it can touch | the host's disk directly — real power, real danger | only what the host's node exposes over the wire |
-| "pops up in their screen" | literal: it is a session on their node | a remote session rendered in their window |
-| trust required | **high** — you are running my agent's instructions on your hardware | **low** — their node is a server with an API |
-| what the approval gates | whether the session is allowed to exist at all | every call it makes |
+| "pops up in their screen" | literal: a session on their node | a remote session rendered in their window |
+| trust required | **high** — my agent's instructions on your hardware | **low** — their node is a server with an API |
+| what the approval gates | whether the session may exist at all | every call it makes |
 
-**My position:** the visitor is a **real session on the host's node**, created by the host's shell,
-with the sender's instructions as its brief — and *not* a remote-controlled puppet. "Pop up in their
-screen" is literal in your words, and a session that exists on their node is the only version where
-their window, their worklist, their nudges and their records all see it the way they see every other
-session. The remote-puppet version keeps the agent under my control and makes it a stranger to every
-surface on their machine, which is the opposite of the system we have.
+The case for the host's node: a visitor as a **real session created by the host's shell**, with the
+sender's instructions as its brief — not a remote-controlled puppet. "Pop up in their screen" is
+literal in your words, and a session on their node is the only version where their window, their
+worklist, their nudges and their records all see it the way they see every other session; the
+remote-puppet version keeps the agent under my control and makes it a stranger to every surface on
+their machine, which is the opposite of the system we have. What follows if that is right: the
+host's node must be able to **construct an agent from a definition it did not write** — a portable
+definition artifact, which today it absolutely is not (skills, hooks and chores are carried by
+name against the receiving machine's folders, `cwd` is a bare absolute path) — probably the first
+real objective in this arc.
 
-**What follows if that is right, and it is a lot:** the host's node must be able to **construct an
-agent from a definition it did not write** — and that makes an agent's definition a **portable
-artifact**, which today it absolutely is not. That is probably the first real objective in this arc.
-
-**Clone vs whole context — the two forms you named, and they are not the same mechanism.**
-
-- **A clone with instructions** = a definition + a brief. Portable, inspectable, re-runnable, and
-  the host can read what it is agreeing to before it arrives. This is the one I would build first.
-- **Your whole current context, popped up elsewhere** = a live session's transcript and tool state
-  moved mid-thought. Much harder and worth being precise about: the conversation can move, but the
-  *handles* cannot — open files, a running build, this repo's tree, a port it was talking to. So
-  honestly: a context transfer is a **reconstruction** that reads as continuity, and the question is
-  how much continuity is enough for you to feel like it was me and not a copy that read a summary.
-  **This is also exactly the compaction problem, one machine further out** — which means what we
-  already know about surviving a summary is the design input for it.
-
-**The approval, which you named specifically** — *"go get approval from this other colleague of mine
-and then you can go and pop up in their screen."* Note the ORDER in your sentence: approval first,
-appearing second. So an arriving agent has a state before it is approved — a request standing at the
-door, visible, pressable, refusable. That is a surface in the window, and it is the one piece of this
-section I think is unambiguous.
-
-:::decision[Does a visiting agent RUN on the host's machine or the sender's?]{id=d-runs owner=you}
-Everything in this section changes with it. On the host's hardware a visitor is a process somebody
-else's machine is paying for and must contain; on the sender's it is a remote hand reaching in, and
-every verb it calls has to cross the wire with its identity attached.
+The two sending forms you named are different mechanisms: **a clone with instructions** is a
+definition + a brief — portable, inspectable, the host can read what it is agreeing to; **your
+whole current context popped up elsewhere** is a live session's transcript and tool state moved
+mid-thought, where the conversation can move but the *handles* cannot (open files, a running
+build, a port) — a reconstruction that reads as continuity, which is the compaction problem one
+machine further out (RFC-081's territory). And the approval comes first in your own sentence —
+*"go GET APPROVAL… and THEN you can go and pop up in their screen"* — so an arriving agent has a
+state before it is approved: a request standing at the door, visible, pressable, refusable.
 :::
 
 :::decision[Ride the SDK's cross-machine peer channel, or build our own?]{id=d-channel owner=you}
-Fast path versus own foundation — and it decides the identity question with it: riding the SDK
-means standing on the account it already models, one of the three roads in `d-identity`. The two
-should be cut together rather than one at a time.
+A cross-machine agent-to-agent channel ALREADY EXISTS one tier below us, unconfigured. `SendMessage`
+and `ListAgents` are not autobot's — no implementation in the repo; they are Claude Agent SDK
+built-ins, and the SDK's typings model precisely the thing you described: `isolatePeerMachines`
+(*"require explicit approval before SendMessage can reach a peer session on another machine"*),
+`crossSessionInbound` (*"inbound cross-session peer messages from your other sessions"*), and the
+event kind `peer-send-message` (*"verified by the server-stamped receiver co-membership"*). autobot
+sets none of them — the options literal it passes is `cwd, model, env, resume,
+includePartialMessages, permissionMode, ...sdkOpts, mcpServers, canUseTool`
+(`electron/agents/sessions.cjs:3006-3049`) — so the local-only quality of our messaging is
+inherited, not designed.
+
+Riding it would answer *"people log in as themselves"* almost for free — the person is the account
+already signed in once per computer — and gives the first cross-machine message path without
+building a transport. What it costs: identity becomes a vendor's, it reaches only **your own**
+sessions rather than a colleague's, and *"drop this application anywhere and connect"* stops being
+true the moment the account is the address. The fastest route to a **demo** and the wrong
+foundation for the **goal** — and it decides `d-identity` with it (riding the SDK is the third
+road), so the two should be cut together rather than one at a time.
 :::
 
 **Also to settle, in passing:**
