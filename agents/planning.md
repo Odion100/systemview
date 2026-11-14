@@ -294,10 +294,11 @@ Three ways a block is fake, each cheaper to catch at writing time than at the co
 `answer=` where it lands. It is for PICKS: a bundle id, a minimum version, which countries at
 launch — things whose whole output is the value, with nothing to track once it is given. A
 `::decision` records a CHOICE as an act — `state`, `chose=`/`over=`, who made it, what still awaits
-ratification — and is what `::decisions` counts. So a section's concept-level fork is a decision,
-and the enumerable picks that feed it sit beside it as questions, each body carrying its case just
-as richly: the measured floor, the width budget, what each option costs, why only two of the
-answers are real. What the two kinds never do is ask the SAME fork twice — one fork, one block,
+ratification — and is what `::decisions` counts. So a section's concept-level fork is a decision
+written as a CONTAINER (`::::decision`, one fence deeper), and the enumerable picks that feed it
+NEST INSIDE it as `:::question` blocks — the decision's prose introduces them, each question's body
+carrying its case just as richly: the measured floor, the width budget, what each option costs, why
+only two of the answers are real. What the two kinds never do is ask the SAME fork twice — one fork, one block,
 whichever kind fits its output.
 
 ### A SECTION SAYS ITS SUBSTANCE BEFORE IT SAYS WHAT LANDED
