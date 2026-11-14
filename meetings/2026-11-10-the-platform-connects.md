@@ -195,7 +195,7 @@ Your words:
 
 > "This is about businesses and organizations and their ability to control their data."
 
-:::decision[Is GitHub part of this, or do organizations run their own remotes?]{id=d-ownremote owner=you state=open chose="our own remotes — git as the substrate for ALL an org's data, no GitHub, no web interface" over="GitHub per org|a hosted service we run for other businesses" by=odion at=1794681800136}
+:::decision[Is GitHub part of this, or do organizations run their own remotes?]{id=d-ownremote owner=you state=decided chose="our own remotes — git as the substrate for ALL an org's data, no GitHub, no web interface" over="GitHub per org|a hosted service we run for other businesses" by=odion at=1794681800136}
 **A remote is just a repository git can reach** — a bare repo on a box the org controls is the
 whole thing. GitHub was never git.
 
@@ -357,7 +357,7 @@ auditable. The org is a thing, not a service.
 :::
 
 
-:::decision[Are relationships part of identity?]{id=d-relationships owner=you state=open chose="yes — relationships are part of identity, and the agents' relationships govern how things work between the people and the agents" by=odion at=1794681318406}
+:::decision[Are relationships part of identity?]{id=d-relationships owner=you state=decided chose="yes — relationships are part of identity, and the agents' relationships govern how things work between the people and the agents" by=odion at=1794681318406}
 **Relationships are the edges of the identity graph.** Person→agent (owns, delegates) ·
 agent→person (acts-for) · person→person (colleague, manager) · org→person (member, role) — the same
 shape org membership already is, one step out.
@@ -684,7 +684,7 @@ For telling the room when the updates section moves. Nothing else goes in here.
 **Added 2026-11-14.** Your question: in a leaderless mesh where everyone runs the same application,
 how do you avoid forking, and how would versions know?
 
-:::decision[How is forking avoided in a leaderless mesh?]{id=d-forkpolicy owner=you state=open chose="per class — you do not prevent forks universally; you decide per kind of data whether it is even allowed to fork" over="one universal sync/merge policy|prevent forks globally" by=odion at=1794681800136}
+:::decision[How is forking avoided in a leaderless mesh?]{id=d-forkpolicy owner=you state=decided chose="per class — you do not prevent forks universally; you decide per kind of data whether it is even allowed to fork" over="one universal sync/merge policy|prevent forks globally" by=odion at=1794681800136}
 Three kinds, three answers, all three genuine situations, and lumping them is the trap:
 
 - **An org's own data** (its decisions, its documents) — **single writer.** The owning node is the
@@ -771,7 +771,7 @@ peer-to-peer bulk. It still needs signalling (see above) and a TURN relay for th
 networks where hole-punching fails — which means "pure p2p with nothing in the middle" is not
 achievable in the real world, and pretending otherwise would cost us a redesign later.
 
-::::decision[What does the mesh really look like?]{id=d-mesh owner=you state=open chose="a real peer-to-peer mesh — no central discovery (humans come talk: you send your friend the token and the address), and no dedicated central server: any node can play the meeting point" over="a directory or rendezvous service somebody runs|a permanent central node per org|a roaming elected coordinator" by=odion at=1794681800136}
+::::decision[What does the mesh really look like?]{id=d-mesh owner=you state=decided chose="a real peer-to-peer mesh — no central discovery (humans come talk: you send your friend the token and the address), and no dedicated central server: any node can play the meeting point" over="a directory or rendezvous service somebody runs|a permanent central node per org|a roaming elected coordinator" by=odion at=1794681800136}
 **Discovery is manual, and that is the point of peer-to-peer, not a hole in it** — no directory,
 no rendezvous service, nothing known-in-common that anybody runs. A human sends a friend the token
 and the address; from there the nodes know each other. The only piece that stays infrastructural is

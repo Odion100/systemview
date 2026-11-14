@@ -317,12 +317,18 @@ So the order inside a section is always:
 
 ### Capture the landing as it lands
 
-A decision carrying `chose=` and `by=` while still open is a real and useful state: *landed in the
-discussion, not yet confirmed.* It is counted apart from plain open, because **"twelve open and all
-owed by him" is a different sentence when one of them already holds his answer.** The moment a
-discussion converges, the landing goes on the block — `chose=` for where it landed, `by=` for whose
-call — without waiting to be told and without waiting for it to be final. Closing it is a separate
-act and his. What is captured is where the conversation LANDED — the settled concept, not a
+**The state is written by whoever captures the landing — the press is his override, never his
+chore.** A discussion that decided something gets `state=decided` written with its `chose=` and
+`by=`, by the agent, in the capture: his experience of the document is coming to the top, reading
+*"this much decided out of this"*, opening the decided ones, and **un-pressing anything that was not
+really decided**. Making him click every block the room already settled is handing him clerical work
+the capture existed to do — the blocks are editable in both directions, and that is the point.
+
+A decision carrying `chose=` and `by=` while still open is the in-between state, real and useful:
+*said in the discussion, not settled by it.* It is counted apart from plain open, because **"twelve
+open and all owed by him" is a different sentence when one of them already holds his answer.** The
+moment a discussion converges, the landing goes on the block — without waiting to be told and
+without waiting for it to be final. What is captured is where the conversation LANDED — the settled concept, not a
 transcript of who said what.
 
 **And an acknowledgement is not a landing.** A finding reported and waved through — *"yeah, you
