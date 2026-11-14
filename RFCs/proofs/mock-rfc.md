@@ -101,8 +101,11 @@ unanswered while the document called itself approved.
 
 ## Every claim state at once — the styling surface
 
-A claim is met when it is marked met **and** carries the proof its kind owes. Five rows, five things
-a claims bar can say — if one renders wrong, it renders wrong here first.
+A claim is met when it is marked met **and** carries the proof its kind owes. The rows below are
+every state a claims bar can say — met, not-met, experiential-met, unchecked — so if one renders
+wrong, it renders wrong here first. Each mark is HONEST: a claim with nothing to prove it is not
+marked met, because a met mark the bar would only derive back to unproved is a standing lie the
+work-audit rightly catches.
 
 ::::claim[a behavioural claim, marked met, carrying a spec → counts as met]{id=m1 state=met by=systemview-test|you note="the run block below is the spec — it re-runs and can go red on its own"}
 :::run{title="MOCK — a claim's own spec, collected and runnable"}
@@ -117,9 +120,9 @@ thing work — so it is never collected into a headless run, because executing s
 and reporting it as a passing proof is the failure the distinction exists to prevent. If something a
 cmd does needs defending, wrap it in a run block, which is what this claim now does.
 
-::claim[a behavioural claim marked met with nothing in it → reads UNPROVED, never met]{id=m2 state=met by=systemview-test|you note="marked, with no body to put evidence in"}
+::claim[a behavioural claim with nothing in it → not met, because met owes a spec]{id=m2 state=unmet by=systemview-test|you note="a met mark here would derive UNPROVED — the bar refuses it, so the honest mark is not-met"}
 
-::::claim[a behavioural claim backed only by a picture → still unproved; shown is not a spec]{id=m3 state=met by=systemview-test|you note="a picture is evidence and it is not a spec"}
+::::claim[a behavioural claim backed only by a picture → not met; shown is not a spec]{id=m3 state=unmet by=systemview-test|you note="a picture is evidence and it is not a spec — a behavioural claim owes a run or a test"}
 ::file[RFCs/proofs/hww-trails.png]
 ::::
 
@@ -129,7 +132,7 @@ cmd does needs defending, wrap it in a run block, which is what this claim now d
 
 ::claim[a claim marked NOT met → the valuable outcome]{id=m5 state=unmet by=systemview-test|you note="nothing happens, which is the finding"}
 
-::claim[a claim nobody looked at → unchecked, never the same as met]{id=m6 state=met by=you at=1793317773522}
+::claim[a claim nobody looked at → unchecked, never the same as met]{id=m6}
 
 ::claims
 

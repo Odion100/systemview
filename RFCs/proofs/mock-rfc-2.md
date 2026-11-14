@@ -20,6 +20,10 @@ A fixture's verdict decides nothing; it exists so the chip has a station.
 grep -c "arc=MOCK-ARC-O3" RFCs/proofs/mock-rfc-2.md
 :::
 :::run{title="MOCK — O3 · the first of two plans"}
+This is the explanation line the new look adds — a run block can open with prose
+now, above its steps. It renders under the head and beside the `ACTIONS` card, so
+a reader knows what the sequence is checking before reading the calls: here, that
+`Math.add` of `2` and `3` returns a `sum` of `5`.
 - Math.add { "a": 2, "b": 3 }
   - results.sum = 5
 :::

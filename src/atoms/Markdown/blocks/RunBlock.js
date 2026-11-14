@@ -11,10 +11,15 @@ import validationOptions from "../../../molecules/ValidationInput/ValidationOpti
 //
 //   AD-HOC (the point):  steps written ON THE FLY in the document, for you to press Run on.
 //     :::run{title="Seed and chain"}
+//     Seed a sum, then chain it — the second call reads the first.   ← PROSE: EXPLAIN THE SEQUENCE.
 //     - Math.add { "a": 2, "b": 3 }
 //     - use: seedSum                                   ← pull a saved action in as a step
 //     - Math.chainUse { "base": tv(test.main[0].results.sum) }
 //     :::
+//
+//   THE LEADING LINES, up to the first `-` step, EXPLAIN THE SEQUENCE — not steps themselves. A run
+//   is usually several calls, and a line or two on what the sequence does spares a claim's reader
+//   from reconstructing it. `code` spans render; a blank line is a paragraph break.
 //
 //   SAVED (a reference):  ::run[seedSum] — replays a saved action by name, unchanged.
 //
@@ -495,7 +500,7 @@ const RunBlock = ({ kind, label, attrs = {}, src, storyRef }) => {
           {Object.keys(sections).length ? ` · ${Object.keys(sections).length} shared action${Object.keys(sections).length === 1 ? "" : "s"}` : ""}
         </span>
       </div>
-      {prose ? <div className="md-embed__note">{renderRunProse(prose)}</div> : null}
+      {prose ? <div className="md-embed__explain">{renderRunProse(prose)}</div> : null}
       {!ready ? (
         <div className="report-chart-empty">loading…</div>
       ) : stepCount || main.length ? (

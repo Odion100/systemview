@@ -182,10 +182,10 @@ checks that `tv(…)` carries a value across steps.
 :::
 ```
 
-- **The lines ABOVE the first step are PROSE — the explanation of what the run verifies.** A run in
-  a claim's fold is checked by a reader who did not write it, so say what the sequence is FOR rather
-  than leaving them to reconstruct it from the calls. `code` spans render; a blank line is a
-  paragraph break. Everything from the first `-` on is steps.
+- **The lines ABOVE the first step are PROSE — explain the SEQUENCE.** A run is usually several
+  steps, and a reader in a claim's fold did not write them; one or two lines saying what the
+  sequence does, and why, beats making them reconstruct it from the calls. `code` spans render; a
+  blank line is a paragraph break. Everything from the first `-` on is steps.
 - A step is a **method call with as many arguments as the method takes** — positional, comma
   separated. `Module.method { … }` is shorthand for one object argument.
 - **`{title="…"}` on the end of a step labels it**, and the label is what a reader sees over the

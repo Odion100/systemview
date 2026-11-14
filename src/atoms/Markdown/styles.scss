@@ -828,11 +828,13 @@
       font-family: Monaco, Consolas, monospace;
       font-size: 11px;
     }
-    // THE EXPLANATION — the leading prose of a run, under the head and above the card. It is the
-    // reader's prose, not the engine's, so it reads like the document around it rather than like
-    // the monospace scope line: smaller than body, muted, and quiet. Sits inside the run container
-    // but outside the ACTIONS card, which is the empty strip it was filling.
-    &__note {
+    // THE EXPLANATION — the leading prose of a run, under the head and above the card. Its OWN
+    // class, not `__note`: that one is the file embed's salmon warning line, and reusing it painted
+    // this red in dark mode (his catch). It reads like the document around it — muted, quiet,
+    // spanning the whole block (`display: block`, no width cap), not the monospace scope line.
+    &__explain {
+      display: block;
+      width: 100%;
       margin: -2px 0 9px;
       color: var(--sv-text-muted);
       font-size: 12px;
@@ -1005,6 +1007,11 @@
       }
       &__note {
         color: #d08b7c;
+      }
+      // The run EXPLANATION is not a warning — muted, like the body around it, never the salmon the
+      // file embed's `__note` wears.
+      &__explain {
+        color: var(--sv-text-muted);
       }
       &__view {
         background: #2c313a;
