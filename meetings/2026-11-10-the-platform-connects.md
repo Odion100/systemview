@@ -771,7 +771,7 @@ peer-to-peer bulk. It still needs signalling (see above) and a TURN relay for th
 networks where hole-punching fails — which means "pure p2p with nothing in the middle" is not
 achievable in the real world, and pretending otherwise would cost us a redesign later.
 
-:::decision[What does the mesh really look like?]{id=d-mesh owner=you state=open chose="a real peer-to-peer mesh — no central discovery (humans come talk: you send your friend the token and the address), and no dedicated central server: any node can play the meeting point" over="a directory or rendezvous service somebody runs|a permanent central node per org|a roaming elected coordinator" by=odion at=1794681800136}
+::::decision[What does the mesh really look like?]{id=d-mesh owner=you state=open chose="a real peer-to-peer mesh — no central discovery (humans come talk: you send your friend the token and the address), and no dedicated central server: any node can play the meeting point" over="a directory or rendezvous service somebody runs|a permanent central node per org|a roaming elected coordinator" by=odion at=1794681800136}
 **Discovery is manual, and that is the point of peer-to-peer, not a hole in it** — no directory,
 no rendezvous service, nothing known-in-common that anybody runs. A human sends a friend the token
 and the address; from there the nodes know each other. The only piece that stays infrastructural is
@@ -790,7 +790,6 @@ mesh.
 **And the mesh carries contracts, never components** — whatever the wire is, the data stays git
 (single-writer feeds and shared repos per `d-forkpolicy`), and the protocol underneath is a carrier,
 not a second store.
-:::
 
 :::question[Which protocol did your friend actually mean?]{id=q-protocol options="Secure Scuttlebutt — the off-grid gossip shape|Secret Network (SCRT) — private agent execution|neither — something else"}
 Researched 2026-11-14: the letters and the description point at two different things, on two
@@ -812,6 +811,7 @@ With git they are complementary, not competing: SSB is single-writer-append-only
 the shared-document class — exactly git's strength. SSB-shape gossip for the sovereign feeds and the
 off-grid propagation, git for the shared mergeable documents.
 :::
+::::
 
 **DECIDE HERE:**
 1. Do you accept **something small in the middle for introductions only**, holding no data — or is
