@@ -985,11 +985,7 @@ CORS is `*`, and a write needs no CORS cooperation whatsoever. **A loopback bind
 because the browser is already on localhost. It is open today and no second node has to exist for
 it to be open.
 
-:::decision[What do we do about the hub's open door — and when?]{id=d-hubdoor owner=you}
-**Nothing here has landed.** What exists is a measured hole and an acknowledgement: when G-16 was
-filed you read the finding and did not order emergency hardening. That is where things stand, not a
-decision — this stays open until you cut it.
-
+:::decision[What do we do about the hub's open door — and when?]{id=d-hubdoor owner=you state=open at=1794683895261}
 **The two halves of the hole are different problems:**
 
 - **The LAN half** — any device on the network can call ~90 methods with no credential: `readPath`

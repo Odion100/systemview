@@ -329,8 +329,8 @@ transcript of who said what.
 know, whatever"* — converged on nothing: `chose=` with his name on it says he argued his way to that
 answer, and writing it over a shrug fabricates a decision he never made. The tell is a quote with no
 *because* — a real landing of his carries its reason, and a quote that cannot carry one is not
-evidence of a choice. When in doubt the block stays open with the case inside it, and the honest
-body says what actually happened: acknowledged, not decided.
+evidence of a choice. When in doubt the block stays open with
+the case inside it — the state already says not-landed, and the body never narrates it.
 
 ## Closing one
 
