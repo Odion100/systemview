@@ -331,6 +331,18 @@ the **node** (an install on a machine — a person may hold several), and the **
 with a definition). When my agent appears on your screen, your window should be able to say all
 three: *Odion's* agent, from *Odion's studio machine*, acting as *systemview-test*.
 
+**And identity is not only the nodes — it is the edges between them.** Relationships are the part we
+left out, and they belong IN identity. Your words: *"the agents' relationships now become a part of
+identity, and that can play out how things work in the system between the people and the agents."*
+Person, node and agent are the *who*; a relationship is the *who-to-whom*, and it is what actually
+governs behaviour — whose instruction an agent takes, whose approval it must fetch, whose screen it
+may appear on. It is the shape §1 already uses for org membership, generalized one step: membership
+is *a signed statement by the org's key naming a person's key*, and a relationship is any identity
+signing a statement about its standing to another — person→agent (owns, delegates), agent→person
+(acts-for), person→person (colleague, manager), org→person (member, role). The graph of those signed
+edges IS the authority model, and §2's *"go get approval from this colleague"* is already reading one
+of its edges.
+
 **And what this section is actually short of is not a mechanism — it is DOCUMENTATION.** The arc
 cannot describe who may join an organization, who may approve, or who may decide, because nowhere
 in this system is it written down how an organization works. Every objective in §1 and §2 is
@@ -381,6 +393,18 @@ rendezvous each mean something different under each road.
 
 **my position** — none yet, and that is deliberate: the third road only appeared when I read the
 harness, and I would rather you cut it than have me argue for the one I found last.
+:::
+
+:::decision[Is a relationship a first-class part of identity — and what kinds, especially person↔agent?]{id=d-relationships owner=you}
+**why it is a fork** — if relationships are signed edges in the identity graph, then authority,
+approval and what-an-agent-may-do are all reads of that one graph rather than separate rules. If
+they are not, each needs its own mechanism. Your point that relationships govern "how things work
+between the people and the agents" makes this load-bearing, not cosmetic.
+
+**my position** — they belong in identity, as signed edges, because §2's approval already depends on
+one. The open part is the TYPES the system knows (owns, delegates, acts-for, colleague, member/role)
+and whether person↔agent is special — an agent acting FOR a person is the edge that decides who is
+really asking, which is exactly #3 below asked from the relationship side.
 :::
 
 **Also to settle, in passing:**
