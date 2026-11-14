@@ -791,25 +791,24 @@ mesh.
 (single-writer feeds and shared repos per `d-forkpolicy`), and the protocol underneath is a carrier,
 not a second store.
 
-:::question[Which protocol did your friend actually mean?]{id=q-protocol options="Secure Scuttlebutt — the off-grid gossip shape|Secret Network (SCRT) — private agent execution|neither — something else"}
-Researched 2026-11-14: the letters and the description point at two different things, on two
-different layers, and the design leans on the answer.
+:::question[What carries the off-grid layer — SSB-shape gossip, or something else?]{id=q-protocol options="SSB-shape gossip — keypair feeds, replicas carry each other|Secret Network — TEE-encrypted agent execution|something else / our own"}
+Researched 2026-11-14 — the two named candidates sit on different layers, and the mesh only gets its
+"no central node" from one of them:
 
-- **Secret Network (SCRT)**, the literal acronym match: a privacy blockchain running computation —
-  now AI *agents* — encrypted inside trusted execution environments ("Secret AI"). A place to run
-  agent logic where the data stays confidential; **not** a transport or a sync layer, so it sits
-  orthogonal to git. If this is the one, it answers *where does an agent run privately*, not *how do
-  nodes find and sync with each other* — and the mesh still needs a gossip story from somewhere else.
-- **Secure Scuttlebutt (SSB)** matches the description — completely off-grid, no central server,
-  spreading even without the internet's backbone (wifi, bluetooth, sneakernet). And it lands on what
-  we already settled, three ways: identity is an Ed25519 **keypair** (§1's "identity is a keypair");
-  data is **append-only signed feeds only your own key can write** — the single-writer class of
-  `d-forkpolicy`, enforced by cryptography; and **gossip replication** — the very thing that makes
-  `d-mesh`'s "no central node" viable rather than aspirational.
+- **SSB-shape gossip** is the one that fits the mesh: identity is an Ed25519 **keypair** (§1's
+  "identity is a keypair"); data is **append-only signed feeds only your own key can write** — the
+  single-writer class of `d-forkpolicy`, enforced by cryptography; and **gossip replication** —
+  replicas carry each other's feeds even when the origin is offline, which is exactly what makes
+  "no central node" viable rather than aspirational. Completely off-grid: wifi, bluetooth,
+  sneakernet.
+- **Secret Network (SCRT)** is a different layer entirely: a privacy blockchain running computation —
+  now AI *agents* — encrypted inside trusted execution environments. A place to run agent logic
+  where the data stays confidential; **not** a transport or a sync layer. Picking it answers *where
+  does an agent run privately*, and the mesh still needs a gossip story from somewhere else.
 
-With git they are complementary, not competing: SSB is single-writer-append-only, so it cannot do
-the shared-document class — exactly git's strength. SSB-shape gossip for the sovereign feeds and the
-off-grid propagation, git for the shared mergeable documents.
+Whatever carries it, it is complementary with git, not competing: gossip-style feeds are
+single-writer-append-only, so they cannot do the shared-document class — exactly git's strength.
+Gossip for the sovereign feeds and the off-grid propagation; git for the shared mergeable documents.
 :::
 ::::
 
