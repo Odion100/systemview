@@ -708,6 +708,43 @@ For telling the room when the updates section moves. Nothing else goes in here.
 
 ---
 
+## Forking and versions — three classes of data, three policies
+
+**Added 2026-11-14.** Your question: in a leaderless mesh where everyone runs the same application,
+**how do you avoid forking, and how would versions know?** The answer that holds is you do not
+prevent forks universally — you decide, per kind of data, whether it is even *allowed* to fork.
+Three kinds, three answers, and lumping them is the trap:
+
+- **An org's own data** (its decisions, its documents) — **single writer.** The owning node is the
+  only one that edits it; every other node holds a read-only replica. It cannot fork, because there
+  is no second writer to diverge from. Not a mechanism bolted on — it falls straight out of the
+  sovereignty framing above: *you own your data* means *you are the only one who writes it*. Forking
+  only ever threatens a thing two nodes both write.
+- **Genuinely co-owned documents** — the rare case, and exactly what §3 already named as "the
+  expensive one": a thing two nodes both have that must stay one definition instead of two quietly
+  drifting. The honest fix is data that **converges by structure** — per-block identity so two edits
+  to different blocks never collide, and a stated rule for when they touch the same one. Decisions
+  and documents already carry ids, so the spine exists.
+- **The application and shared skills** — the "everyone has the same version" class. Not a merge
+  problem, a **trust** one: a version is a signed release a node **adopts when it trusts it**, not
+  something merged in ad hoc. That is §4's update loop and the ratification machinery already here —
+  a skill or a release propagates through the mesh, and *is this the version* is a decision, not a
+  guess.
+
+**And "how would versions know" is already answered by git for free.** Its history is a DAG:
+ancestry between any two copies says instantly who is ahead, who is behind, or whether they have
+genuinely diverged (no fast-forward = a fork). So detection is not the thing to build — the thing to
+decide is the **policy at the moment divergence is detected**, and that policy is just *which of the
+three classes the data is*.
+
+This feeds §3's Q3 (is anything kept in sync, and why not git) and §4 (how updates propagate). It is
+not a decision block yet because the fork it implies — single-writer vs converge-by-structure for a
+given kind of document — is one you have not cut.
+
+For telling the room when the forking-and-versions policy moves. Nothing else goes in here.
+
+---
+
 ## 5 · The transport — peer-to-peer, a hub, IRC, WebRTC
 
 **Where the project is — READ.** Three things in this repo assume there is one hub and it is on
