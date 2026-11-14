@@ -395,18 +395,6 @@ rendezvous each mean something different under each road.
 harness, and I would rather you cut it than have me argue for the one I found last.
 :::
 
-:::decision[Is a relationship a first-class part of identity — and what kinds, especially person↔agent?]{id=d-relationships owner=you}
-**why it is a fork** — if relationships are signed edges in the identity graph, then authority,
-approval and what-an-agent-may-do are all reads of that one graph rather than separate rules. If
-they are not, each needs its own mechanism. Your point that relationships govern "how things work
-between the people and the agents" makes this load-bearing, not cosmetic.
-
-**my position** — they belong in identity, as signed edges, because §2's approval already depends on
-one. The open part is the TYPES the system knows (owns, delegates, acts-for, colleague, member/role)
-and whether person↔agent is special — an agent acting FOR a person is the edge that decides who is
-really asking, which is exactly #3 below asked from the relationship side.
-:::
-
 **Also to settle, in passing:**
 2. Is an organization a **set of people**, a **set of nodes**, or a **set of agents**? Who can add a
    member, and who can revoke one — and does a revocation have to reach a node to take effect?
@@ -761,9 +749,7 @@ genuinely diverged (no fast-forward = a fork). So detection is not the thing to 
 decide is the **policy at the moment divergence is detected**, and that policy is just *which of the
 three classes the data is*.
 
-This feeds §3's Q3 (is anything kept in sync, and why not git) and §4 (how updates propagate). It is
-not a decision block yet because the fork it implies — single-writer vs converge-by-structure for a
-given kind of document — is one you have not cut.
+This feeds §3's Q3 (is anything kept in sync, and why not git) and §4 (how updates propagate).
 
 For telling the room when the forking-and-versions policy moves. Nothing else goes in here.
 
@@ -846,19 +832,12 @@ propagation, with git carrying the co-owned mergeable documents on top. I am **n
 protocol he meant** — SCRT matches the letters, SSB matches the description, and they live on
 different layers; worth pinning before it is leaned on.
 
-The gossip finding answers the mesh question directly:
-
-:::decision[Does an organization have a central node — and is it permanent, roaming (elected), or none (pure gossip)?]{id=d-orgmesh owner=you}
-**why it is a fork** — it is what the mesh actually looks like, and it decides whether an org has a
-single always-on machine others sync through, or a true leaderless diffusion.
-
-**my position** — "a central node for an org" is not the thing you rejected; that was a *global*
-authority. An org running its own always-on node is just sovereignty one level up. The real axis is
-availability: a **permanent** designated node is simplest but a single point of failure; **roaming /
-elected** is resilient but needs leader-election logic; **none** (pure gossip, SSB-style) removes the
-choice by letting data propagate through replicas — which is where an off-grid protocol earns its
-place, making "no central node" viable rather than aspirational.
-:::
+And it answers the mesh question directly: gossip is what lets an org avoid a *permanent* central
+node — data rides through the replicas and stays reachable even when its owner is offline. A central
+node *for an org* was never the thing you rejected (that was a global authority); an org running its
+own always-on node is just sovereignty one level up — so permanent vs roaming vs none is an
+availability tradeoff, and a gossip protocol is what makes **none** a real option rather than an
+aspiration.
 
 **DECIDE HERE:**
 1. Do you accept **something small in the middle for introductions only**, holding no data — or is
