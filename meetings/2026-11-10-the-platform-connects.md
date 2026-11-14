@@ -985,41 +985,32 @@ CORS is `*`, and a write needs no CORS cooperation whatsoever. **A loopback bind
 because the browser is already on localhost. It is open today and no second node has to exist for
 it to be open.
 
-### What landed
+:::decision[What do we do about the hub's open door — and when?]{id=d-hubdoor owner=you}
+**Nothing here has landed.** What exists is a measured hole and an acknowledgement: when G-16 was
+filed you read the finding and did not order emergency hardening. That is where things stand, not a
+decision — this stays open until you cut it.
 
-:::decision[Is the local network a trust boundary?]{id=d-lan state=decided chose="no — run with the whole LAN unauthenticated, and design for that" over="restore a safe interior|authenticate by network position" by=odion at=1794441600000}
-*"Let's run with the whole local network being unauthenticated."*
+**The two halves of the hole are different problems:**
 
-**What drove it:** the hub binds every interface, CORS is `*`, nothing checks a caller, and ~90
-methods sit behind it including `readPath`/`writePath`, the git verbs and terminal typing. Called
-over this machine's LAN address with no credential, `readPath` returned `/etc/hosts` and `writePath`
-landed a file on disk (G-16, filed with the commands).
+- **The LAN half** — any device on the network can call ~90 methods with no credential: `readPath`
+  returned `/etc/hosts`, `writePath` landed a file on disk, the git and terminal verbs sit on the
+  same door.
+- **The browser half** — live with no second device existing: the hub accepts `text/plain`, which
+  makes a POST **CORS-simple** — no preflight — so any page in any browser on this machine can read
+  and write through it, and a loopback bind cannot help because the browser is already on localhost.
 
-**The decision reads that as architecture, not as a hole to patch.** A caller is trusted because it
-**proved who it is**, never because of where its packet came from. The arc designs for an untrusted
-LAN instead of trying to restore a safe interior — no *"it came from inside the network so it's
-fine"*, anywhere, ever. That is the assumption every corporate network is soft because of, and it
-fails the first time one machine on the LAN is not ours.
+**The roads:**
 
-**It also sets the arc's order:** the fix is not urgent hardening but the arc itself — the lock gets
-fitted before the door is widened on purpose, and every later section's assumption that a call can
-carry an identity is this decision cashed in.
+- **Harden now** — an `Origin` allow-list closes the browser half: small, independent of every open
+  question in this document. The LAN half can be closed crudely with a bind plus a shared credential.
+- **Fold into the arc** — identity on every call (§1, §6) is the real fix, and gating the hub's own
+  door is arguably the arc's first objective wearing work clothes. The cost: the door stays open for
+  as long as the arc takes.
+- **Split the halves** — close the browser half now because it is live today; carry the LAN half
+  into the arc, where calls gain identity properly instead of being patched twice.
 
-**What it deliberately does NOT cover:** the browser half — a CORS-simple POST from any page on this
-machine, where a loopback bind cannot help. That stands as its own call below.
-:::
-
-
-### Still open here
-
-:::decision[The browser half of G-16 — close it now, or carry it inside the arc?]{id=d-browser owner=you}
-**The only part of G-16 that is live today with no second node existing.** Any page in any browser
-on this machine can POST to the hub without a preflight, and a loopback bind cannot fix it — the
-browser is already on localhost.
-
-**Close it now:** an `Origin` allow-list is small and independent of every open question above.
-**Carry it inside the arc:** it gets designed properly alongside identity instead of patched twice —
-but it stays open for as long as the arc takes.
+**Either way, every later section assumes a call can carry an identity — this is where that becomes
+true.**
 :::
 
 **Also to settle, in passing:**
