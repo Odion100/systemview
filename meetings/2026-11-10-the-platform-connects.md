@@ -191,6 +191,45 @@ For telling the room when the definition of the goal itself moves. Nothing else 
 
 ---
 
+## Data sovereignty — what connecting is FOR, and why git is its shape
+
+**Added 2026-11-14, from the conversation where the git question turned out not to be about git.**
+§0 says what "connect" *does*; this says what it is *for*, and it reframes how to read §3 and §5.
+
+The purpose under all three transfers is one thing: **an organization controlling its own data.**
+Your words:
+
+> "when you start with your organization, you want that to be something you control."
+
+> "This is about businesses and organizations and their ability to control their data."
+
+Three things that are landed, not open:
+
+- **Git here is not the code tool — it is the substrate for an organization to own and version ALL
+  its data**: decisions, business documents, and the agent-and-application structure itself. The dev
+  department is only the first instance. This is why §3's instinct — *"git already does this… it is
+  content-addressed, it merges, it survives being offline, and both nodes already have it"* — is the
+  spine of the arc, not just the answer to the shared-document question.
+- **The interface is the local application, which already exists — there is no GitHub to rebuild.**
+  Your words: *"I don't even care about the interface… the interface is what you do locally, and we
+  have that."* The remote is the dumbest possible controlled store; any "suite" is what gets built
+  locally, in the app every node runs. A friendly web area is the one part explicitly not wanted.
+- **This is not a product hosted for other businesses — it is the same application, each
+  organization sovereign over its own data.** Others running it with their own repository *is* the
+  point, not a service you operate for them.
+
+**And git being distributed is what makes "ideally peer-to-peer" fit the tool rather than fight it.**
+Every clone is a complete repository; no node is intrinsically the source of truth, so the *data*
+needs no central hub at all. That is the same conclusion §5 reaches from the other side — pure p2p
+for everything carrying content, with only *introductions* needing something in the middle. The
+direction you set this conversation: **the introducer need not be a dedicated server — any node can
+play it, a real mesh** — with the efficiency logic (which node, when, rotation) still to be worked
+out. That sharpens §5's Q1 and §3's Q3; it does not replace them.
+
+For telling the room when the purpose of connecting moves. Nothing else goes in here.
+
+---
+
 ## 1 · Identity — "people log in as themselves", and "log in to organizations"
 
 **Where the project is — READ.** **Nothing in this system has ever had a user, and it is worse than
