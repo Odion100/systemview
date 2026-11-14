@@ -772,41 +772,45 @@ networks where hole-punching fails — which means "pure p2p with nothing in the
 achievable in the real world, and pretending otherwise would cost us a redesign later.
 
 :::decision[What does the mesh really look like?]{id=d-mesh owner=you state=open chose="a real peer-to-peer mesh — no central discovery (humans come talk: you send your friend the token and the address), and no dedicated central server: any node can play the meeting point" over="a directory or rendezvous service somebody runs|a permanent central node per org|a roaming elected coordinator" by=odion at=1794681800136}
-**Discovery is manual, and that is the point of peer-to-peer, not a hole in it** — no directory, no
-rendezvous service, nothing known-in-common that anybody runs. A human sends a friend the token and
-the address; from there the nodes know each other. The only piece that stays infrastructural is NAT
-traversal — two machines behind home routers finding a path — and any node can play that introducer
-for others. This answers Q1 and Q3 of the DECIDE HERE list below: nothing in the middle, and the
-first connection is an invite.
+**Discovery is manual, and that is the point of peer-to-peer, not a hole in it** — no directory,
+no rendezvous service, nothing known-in-common that anybody runs. A human sends a friend the token
+and the address; from there the nodes know each other. The only piece that stays infrastructural is
+NAT traversal — two machines behind home routers finding a path — and any node can play that
+introducer for others. This answers Q1 and Q3 of the DECIDE HERE list below: nothing in the middle,
+and the first connection is an invite.
 
 **An org's own node is not the central thing that was rejected** — that was a global authority; an
 org running an always-on node is sovereignty one level up. The axis is availability: a **permanent**
 node is simplest and a single point of failure; **roaming / elected** is resilient and needs
-leader-election logic; **none** works because gossip lets data ride through the replicas and stay
-reachable even when its owner is offline. The efficiency logic — which node plays the meeting point,
-when, rotation — is the open part of the mesh.
+leader-election logic; **none** works if data can ride through the replicas gossip-style and stay
+reachable even when its owner is offline — which is what the protocol pick below has to deliver.
+The efficiency logic — which node plays the meeting point, when, rotation — is the open part of the
+mesh.
 
-**The off-grid protocol your friend named ("SCRT / SRT / CRT") — researched 2026-11-14**, and the
-letters and the description point at two different things on two different layers:
+**And the mesh carries contracts, never components** — whatever the wire is, the data stays git
+(single-writer feeds and shared repos per `d-forkpolicy`), and the protocol underneath is a carrier,
+not a second store.
+:::
+
+:::question[Which protocol did your friend actually mean?]{id=q-protocol options="Secure Scuttlebutt — the off-grid gossip shape|Secret Network (SCRT) — private agent execution|neither — something else"}
+Researched 2026-11-14: the letters and the description point at two different things, on two
+different layers, and the design leans on the answer.
 
 - **Secret Network (SCRT)**, the literal acronym match: a privacy blockchain running computation —
   now AI *agents* — encrypted inside trusted execution environments ("Secret AI"). A place to run
   agent logic where the data stays confidential; **not** a transport or a sync layer, so it sits
   orthogonal to git. If this is the one, it answers *where does an agent run privately*, not *how do
-  nodes find and sync with each other*.
+  nodes find and sync with each other* — and the mesh still needs a gossip story from somewhere else.
 - **Secure Scuttlebutt (SSB)** matches the description — completely off-grid, no central server,
   spreading even without the internet's backbone (wifi, bluetooth, sneakernet). And it lands on what
   we already settled, three ways: identity is an Ed25519 **keypair** (§1's "identity is a keypair");
-  data is **append-only signed feeds only your own key can write** — the single-writer class
-  enforced by cryptography, nobody can fork your feed; and **gossip replication**, replicas carrying
-  each other's feeds even when the origin is offline — the very thing that makes "no central node"
-  viable rather than aspirational.
+  data is **append-only signed feeds only your own key can write** — the single-writer class of
+  `d-forkpolicy`, enforced by cryptography; and **gossip replication** — the very thing that makes
+  `d-mesh`'s "no central node" viable rather than aspirational.
 
 With git they are complementary, not competing: SSB is single-writer-append-only, so it cannot do
-the shared-document class — exactly git's strength. The honest shape is SSB-style gossip + keypair
-identity for the sovereign single-writer feeds and the off-grid propagation, git carrying the shared
-mergeable documents on top. **Still to pin: which protocol he actually meant**, before any of it is
-leaned on.
+the shared-document class — exactly git's strength. SSB-shape gossip for the sovereign feeds and the
+off-grid propagation, git for the shared mergeable documents.
 :::
 
 **DECIDE HERE:**
