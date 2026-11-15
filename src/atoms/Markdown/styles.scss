@@ -5539,10 +5539,15 @@
 }
 // NO ELEVATION — tried, disliked, removed ("let's just get rid of it"). The float says itself with
 // the background fade alone.
-// HIS BORDER, LANDED IN DEVTOOLS: 2px, one colour that works across light and dark.
+// HIS BORDER, LANDED IN DEVTOOLS: one colour that works across light and dark — 1px at rest,
+// 2px while pinned, so the weight says the card is riding.
 .markdown .md-decisions.md-pin,
 .markdown--dark .md-decisions.md-pin {
-  border: 2px solid #dadde4;
+  border: 1px solid #dadde4;
+}
+.markdown .md-decisions.md-pin.is-pinned,
+.markdown--dark .md-decisions.md-pin.is-pinned {
+  border-width: 2px;
 }
 // While DECISIONS float in dark, they lift onto the canvas the arc progress sits on — his colour,
 // by the variable it already lives in (#1e2127).
