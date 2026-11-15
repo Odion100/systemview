@@ -5484,7 +5484,7 @@
 }
 .md-block:has(> .md-claims-ledger.is-pinned) {
   position: sticky;
-  top: 0;
+  top: 5px;
   z-index: 6;
   > .md-pin { margin-top: 0; }
 }
