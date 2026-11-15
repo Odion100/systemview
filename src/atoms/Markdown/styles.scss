@@ -4375,6 +4375,7 @@
   border-left: 4px solid #b0b7c9;
   border-radius: 6px;
   overflow: hidden;
+  padding-bottom: 5px; // the proofs were riding the bottom edge — his five
   // THE STATEMENT IS BODY TEXT. It was 13px against the document's 15px and he found the list
   // harder to read than the numbered one it replaced — same font, same size, bold count.
   font-size: inherit;
@@ -5591,7 +5592,10 @@
     font-size: 10.5px;
   }
 }
-.md-claim__kind {
+// THE HEADER'S KIND WORD HAS ITS OWN NAME, because `.md-claim__kind` was already taken — it is the
+// behavioural/experiential classification CHIP, a pill by design. Reusing the name put the chip's
+// clothes on the header's word (the pill he kept seeing). Plain small-caps, as decision's kind is.
+.md-claim__head-kind {
   color: var(--sv-text-muted);
   font-size: 9.5px;
   font-weight: 700;
