@@ -403,16 +403,16 @@ describe("what the claim owes — spec'd, owed, or by eye", () => {
   // MARKED IS NOT MET, ON THE DOCUMENT. `metClaims` counts only marked-AND-proved, so a claim
   // marked met with nothing embedded lands in the row's `unproved` — and the document used to look
   // exactly like one that was held. This is the gap closing.
-  it("says `unproved` on a claim marked met with no proof embedded", () => {
+  it("says `unproved` on a claim marked met with no proof embedded — in the header, where he moved it", () => {
     at(2, { id: "c1", state: "met", by: "sv", at: "1" });
-    expect(screen.getByText("unproved")).toBeTruthy();
+    expect(document.querySelector(".md-claim__head .md-claim__unproved")).toBeTruthy();
   });
 
   it("and the worst case it was invisible in: experiential, marked met, nothing shown", () => {
     at(10, { id: "c5", kind: "experiential", state: "met", by: "you", at: "1" }, "container");
     expect(screen.getByText("by eye")).toBeTruthy();
     expect(screen.queryByText("no spec")).toBeNull(); // right — no spec is owed
-    expect(screen.getByText("unproved")).toBeTruthy(); // but a PROOF was, and nothing was shown
+    expect(document.querySelector(".md-claim__head .md-claim__unproved")).toBeTruthy(); // but a PROOF was, and nothing was shown
   });
 
   it("stays silent on a claim that really is held — a fold with a spec", () => {
