@@ -5506,11 +5506,11 @@
   // page instead of dissolving into it. The claims bar stays flat on the page's own surface: it is
   // a thin strip and wears the float without needing the shift (his read). First pass is "a little
   // bit darker"; if it does not hit, the arc-progress colour is the named fallback.
-  // his colour, and it is already the variable he suspected: the page canvas the arc progress
-  // sits on — whitesmoke light, #1e2127 dark.
+  // his colour, and it is the variable he suspected — but only the DARK half shifts: light stays
+  // the document's white (his call, and the arc component reads the same way), dark lifts onto the
+  // canvas the arc progress sits on.
   &.is-stuck.md-decisions,
   &.is-stuck.md-progress {
-    background: var(--sv-bg, whitesmoke);
     .markdown--dark & {
       background: var(--sv-bg, #1e2127);
     }
