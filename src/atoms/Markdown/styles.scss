@@ -5488,13 +5488,17 @@
 }
 .md-pin {
   position: relative; // the pin button anchors HERE, pinned or not — unpinning must not orphan it
+  // THE DOCUMENT's surface, always — not only when stuck. A roll-up that floats over scrolling
+  // text with no backdrop is text over text; matching the page means invisible in place, solid in
+  // flight. The document's own colours, not the app theme's — .markdown is explicitly light or
+  // dark by class, and a token here would half-theme a dark document in a light app.
+  background: #fff;
+  .markdown--dark & {
+    background: #282c34;
+  }
   &.is-stuck {
-    // the DOCUMENT's surface, not the app theme's — .markdown is explicitly light or dark by class,
-    // and a token here would half-theme a dark document in a light app
-    background: #fff;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
     .markdown--dark & {
-      background: #282c34;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
     }
   }
@@ -5504,6 +5508,8 @@
   &.is-stuck .md-progress__ledger {
     display: none;
   }
+  // ALWAYS THERE — grayed when off, coloured when on. A control that hides until hovered is a
+  // control that reads as gone the moment it is pressed off (his catch).
   &__btn {
     position: absolute;
     top: 6px;
@@ -5515,14 +5521,13 @@
     line-height: 1;
     padding: 2px;
     cursor: pointer;
-    opacity: 0;
+    opacity: 0.35;
     filter: grayscale(1);
     transition: opacity 120ms;
-    &.is-on { filter: none; }
+    &.is-on {
+      filter: none;
+      opacity: 0.7;
+    }
+    &:hover { opacity: 1; }
   }
-  &:hover .md-pin__btn,
-  &.is-stuck .md-pin__btn {
-    opacity: 0.6;
-  }
-  .md-pin__btn:hover { opacity: 1; }
 }
