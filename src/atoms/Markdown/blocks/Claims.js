@@ -68,7 +68,7 @@ const Claims = ({ attrs = {} }) => {
       <div className="pl__head">
         <div className="pl__headline">
           <span className="pl__pct">{view.pct}%</span>
-          <span className="pl__id">claims</span>
+          <span className="pl__id">claims settled</span>
           {/* RUN THIS DOCUMENT'S SPECS, from the document. The same control the arc carries, so
               the press, the colour and the hover mean one thing wherever they appear. */}
           {docId && projectCode ? (

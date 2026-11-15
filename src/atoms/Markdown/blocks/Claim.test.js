@@ -417,17 +417,17 @@ describe("what the claim owes — spec'd, owed, or by eye", () => {
 
   it("stays silent on a claim that really is held — a fold with a spec", () => {
     at(3, { id: "c2", state: "met", by: "sv", at: "1" }, "container");
-    expect(screen.queryByText("unproved")).toBeNull();
+    expect(document.querySelector(".md-claim__head .md-claim__unproved")).toBeNull();
   });
 
   it("and on an experiential claim that shows something — the file IS its proof", () => {
     at(6, { id: "c3", kind: "experiential", state: "met", by: "you", at: "1" }, "container");
-    expect(screen.queryByText("unproved")).toBeNull();
+    expect(document.querySelector(".md-claim__head .md-claim__unproved")).toBeNull();
   });
 
   it("never says unproved about a claim nobody marked — there is no claim of met to fail", () => {
     at(9, { id: "c4" });
-    expect(screen.queryByText("unproved")).toBeNull();
+    expect(document.querySelector(".md-claim__head .md-claim__unproved")).toBeNull();
   });
 
   // AND THE WRITER HEARS IT — the row said `unproved` to the reader while the agent that made the
@@ -459,7 +459,7 @@ describe("what the claim owes — spec'd, owed, or by eye", () => {
   it("the READER is not made to wait — the badge is there immediately", () => {
     jest.useFakeTimers();
     at(2, { id: "c1", state: "met", by: "sv", at: "1" });
-    expect(screen.getByText("unproved")).toBeTruthy(); // no timers advanced
+    expect(document.querySelector(".md-claim__head .md-claim__unproved")).toBeTruthy(); // no timers advanced
     jest.useRealTimers();
   });
 
@@ -507,7 +507,7 @@ describe("what the claim owes — spec'd, owed, or by eye", () => {
   it("takes the green off a cmd-proved claim — met, not unproved, and still not held", () => {
     at(13, { id: "c7", state: "met", by: "sv", at: "1" }, "container");
     expect(screen.getByText("no spec")).toBeTruthy();
-    expect(screen.queryByText("unproved")).toBeNull(); // a cmd IS proof — this claim is met
+    expect(document.querySelector(".md-claim__head .md-claim__unproved")).toBeNull(); // a cmd IS proof — this claim is met
     const card = document.querySelector(".md-claim");
     expect(card.className).toContain("md-claim--unheld"); // and it is still not defended
   });
