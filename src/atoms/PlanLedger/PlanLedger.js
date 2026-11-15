@@ -18,6 +18,14 @@ import "./styles.scss";
 
 export const SAID = { pass: "passed", fail: "FAILED", running: "running now", "": "not run in this window" };
 
+// THE STATE IS A WORD, derived and coloured — never a glyph (*"what do these symbols mean? They
+// don't mean anything to me"*), and never a press: an objective completes when the plans serving
+// it settle, so this is the DERIVATION's word, standing beside the typed one the block's own
+// button carries.
+export const toneOf = (o) => (o.cycle ? "cycle" : o.complete ? "done" : o.ready ? "ready" : o.state || "open");
+export const wordOf = (o) =>
+  o.cycle ? "cycle" : o.complete ? "done" : o.ready ? "ready" : o.state === "doing" ? "in progress" : o.state || "open";
+
 /**
  * THE WORST THING UNDER A GROUP, so one control can speak for many — red wins, then moving.
  *

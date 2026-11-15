@@ -34,9 +34,13 @@ export const nextState = (raw) => {
   return RING[(RING.indexOf(s) + 1) % RING.length];
 };
 
-// AN ADDRESS IS `ARC-004-O2`, and across repos `autobot/ARC-002-O1`. It is "the one part of this
+// AN ADDRESS IS `<arc>-O<n>`, and across repos `autobot/ARC-002-O1`. It is "the one part of this
 // that is still a format" (RFC-072 §4), so it gets a parser rather than a regex at each call site.
-const ADDRESS = /^(?:([A-Za-z][\w.-]*)\/)?(ARC-\d+)-(O\d+)$/;
+// THE ARC IS WHATEVER PRECEDES THE `-O<n>` SUFFIX — the hub's settled rule (api/proofs.js), which
+// this parser disagreed with by demanding `ARC-\d+`: the same mistake the hub already fixed in its
+// own words ("matched nothing in the fixture whose arc is MOCK-ARC"), found here when MOCK-ARC's
+// plans could never attach in the window while the hub's collector saw them fine.
+const ADDRESS = /^(?:([A-Za-z][\w.-]*)\/)?([A-Za-z][\w.-]*?)-(O\d+)$/;
 
 export const addressOf = (arcId, objectiveId, project = "") =>
   `${project ? `${project}/` : ""}${arcId}-${String(objectiveId).replace(/^O?/, "O")}`;

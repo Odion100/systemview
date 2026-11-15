@@ -53,6 +53,11 @@ describe("an address is the one part of this that is still a format", () => {
     expect(parseAddress("autobot/ARC-002-O1")).toMatchObject({ project: "autobot", arc: "ARC-002", objective: "O1" });
   });
 
+  it("an arc id is NOT required to look like ARC-004 — the hub's rule: the arc is whatever precedes -O<n>", () => {
+    expect(parseAddress("MOCK-ARC-O1")).toMatchObject({ project: "", arc: "MOCK-ARC", objective: "O1" });
+    expect(parseAddress("p/MOCK-ARC-O3")).toMatchObject({ project: "p", arc: "MOCK-ARC", objective: "O3" });
+  });
+
   it("refuses something that merely looks like one", () => {
     expect(parseAddress("ARC-004")).toBe(null);
     expect(parseAddress("O2")).toBe(null);

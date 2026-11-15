@@ -1,7 +1,6 @@
 # MOCK — an arc you can push around
 
-<!-- mock off — bring it back with: node RFCs/proofs/mock.js arc on -->
-<!-- mock-leaf: ::arc{id=MOCK-ARC owner=systemview-test title="MOCK — an arc you can push around"} -->
+::arc{id=MOCK-ARC owner=systemview-test title="MOCK — an arc you can push around"}
 
 An arc to mess with — and the one kind whose forward states **you cannot press**, because they
 derive UPWARD from the plans attached to its objectives. The walk below moves the arc by moving the
@@ -88,7 +87,7 @@ MOCK — `doing`, with `mock-rfc-4` attached and its claims not all met.
 MOCK — a plan attached (`mock-rfc-5`) and nothing started.
 :::
 
-:::objective{id=O6 owner=systemview-test state=blocked blocked="MOCK — waiting on a decision only the walk can fake" title="A blocked objective"}
+:::objective{id=O6 owner=systemview-test state=done blocked="MOCK — waiting on a decision only the walk can fake" title="A blocked objective"}
 MOCK — blocked is written, never derived, and it is unplanned: dashed on the map.
 :::
 

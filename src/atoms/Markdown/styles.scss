@@ -4200,10 +4200,9 @@
 .md-objective {
   padding: 9px 11px;
 
-  // The state wash — barely there, and on the whole card rather than one edge. A tracker you can
-  // read at a glance is one where state is a property of the ROW, not a stripe beside it.
-  &--doing { background: color-mix(in srgb, var(--sv-blue) 5%, transparent); }
-  &--blocked { background: color-mix(in srgb, var(--sv-amber) 6%, transparent); }
+  // NO STATE WASH ON THE CARD (his call, 2026-11-15: "the indicators take on color, the side
+  // border takes on color — the card doesn't need it on its background"). State lives on the
+  // SPINE and in the coloured words; the card's surface stays the page's.
 
   &__head {
     gap: 7px;
@@ -5717,26 +5716,48 @@
   &--open { color: var(--sv-text-muted); }
 }
 
-// THE LEDGER ROW, ON THE OBJECTIVE CARD — the counts, the plans and the stoppers moved here as
-// they were (the `pl` vocabulary draws them); this is only their seat on the card.
+// THE LEDGER ROW, ON THE OBJECTIVE CARD — the derived state word in its colour, the counts with
+// their nouns, the plans and the stoppers, moved here as they were (the `pl` vocabulary draws
+// them). A SECTION OF THE CARD, not a float inside it: the card is full-bleed and every section
+// pads itself — head, body, and this — which is what gives the strip the same breathing room as
+// the rest instead of sitting flush against the clip.
 .md-objective__ledger {
-  margin: 2px 0 6px;
+  margin: 0;
+  padding: 7px 11px 6px;
+  border-top: 1px solid var(--sv-border-soft);
   background: none;
 
   .md-objective__counts {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 12px;
+    font-size: 12px;
   }
-  .pl__plans { margin-top: 4px; }
+  // the derived state word leads the strip — the ledger row's spine said it as a colour down the
+  // left; the card says the word itself in that colour (the `.is-*` rules are the ledger's own)
+  .pl__state { min-width: 0; }
+  .pl__plans { margin-top: 5px; }
+  .pl__why { margin-top: 3px; }
 }
-// CLAIMS ALL MET, NOT MARKED DONE — the derived frontier, beside the typed state it is about to
-// overtake. The ledger said it as a dimmed accent word; the card says it the same way.
-.md-objective__ready {
+// THE SPINE TAKES THE DERIVED TONE — the ledger's own palette, on the edge the card already owns.
+// The typed-state colours above still stand where no derivation exists (outside an arc); when the
+// strip is on the card, the derivation's word and the spine agree.
+.md-objective:has(> .md-objective__ledger.is-done) { border-left-color: #3f9e6a; }
+.md-objective:has(> .md-objective__ledger.is-ready) { border-left-color: rgba(63, 158, 106, 0.65); }
+.md-objective:has(> .md-objective__ledger.is-doing) { border-left-color: #3b6fd4; }
+.md-objective:has(> .md-objective__ledger.is-blocked) { border-left-color: #c07f14; }
+.md-objective:has(> .md-objective__ledger.is-cycle) { border-left-color: #e05757; }
+// THE INDICATORS TAKE THE COLOUR (his call): on the card, "no plan attached" is the same amber the
+// bar's "N with no plan" wears — the ledger dimmed it to keep a scanned column quiet, and on a
+// card that read as no styling at all.
+.md-objective__ledger .pl__why .is-unplanned { color: var(--pl-warn); }
+// A COUNT'S NOUN — quiet, in front of its mark. The ledger dropped the words to keep a scannable
+// row narrow; a card is read, and three bare marks named nothing (his catch).
+.md-objective__noun {
+  font-style: normal;
   font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #3f9e6a;
-  opacity: 0.75;
+  color: var(--pl-text-quiet);
 }

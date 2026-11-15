@@ -89,19 +89,20 @@ describe("the objective card shows the plans serving it", () => {
     expect(container.querySelector(".pl__plan .pl__play")).toBeNull();
   });
 
-  it("every count wears its KIND as a mark — a page for plans, `c` for claims", async () => {
+  it("every count wears its NOUN and its mark — a card is read, not scanned", async () => {
     const { container } = mountWith([rfcRow()]);
     await screen.findByText("RFC-2");
     const counts = [...container.querySelectorAll(".md-objective__counts > .pl__n")];
-    expect(counts.map((e) => e.textContent)).toEqual(["1", "c2/2", "1"]);
+    expect(counts.map((e) => e.textContent)).toEqual(["plans1", "claimsc2/2", "specs1"]);
     expect(counts[0].querySelector(".pl__doc")).not.toBeNull();
     expect(counts[1].querySelector(".pl__kind").textContent).toBe("c");
   });
 
-  it("every claim met but nobody pressed done — the card says READY beside the typed word", async () => {
-    mountWith([rfcRow()]);
+  it("the strip leads with the DERIVED state word in its tone — ready when claims are met and nobody pressed done", async () => {
+    const { container } = mountWith([rfcRow()]);
     await screen.findByText("RFC-2");
-    expect(screen.getByText("ready")).toBeInTheDocument();
+    expect(container.querySelector(".md-objective__ledger").className).toContain("is-ready");
+    expect(container.querySelector(".md-objective__ledger .pl__state").textContent).toBe("ready");
     // the press stays the person's: the typed word is still on the state control
     expect(screen.getByTitle(/Read-only here/).textContent).toBe("open");
   });

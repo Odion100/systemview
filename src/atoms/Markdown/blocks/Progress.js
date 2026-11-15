@@ -73,10 +73,14 @@ const Progress = () => {
           {/* THE ARC'S OWN STATION — derived UPWARD the same way an objective is: approved with
               objectives unplanned, inProgress while a plan still moves, settled when every plan is. */}
           {plan.arc && plan.arc.station ? <span className={`pl__station is-${plan.arc.station}`}>{plan.arc.station}</span> : null}
-          <span className={`pl__n${totals.specs ? "" : " is-none"}`} title={`${totals.specs} specs in this arc`}>
-            <SpecDot tone={allTone} />
-            {totals.specs}
-          </span>
+          {/* ONLY WHEN THERE ARE SPECS — a `0` beside the pin read as a random zero (his catch):
+              on the slim bar a count of nothing is noise, not honesty. */}
+          {totals.specs ? (
+            <span className="pl__n" title={`${totals.specs} specs in this arc`}>
+              <SpecDot tone={allTone} />
+              {totals.specs}
+            </span>
+          ) : null}
           {allTone ? (
             <button type="button" className="pl__clear" title="clear these results" onClick={clearMarks}>
               clear

@@ -5,7 +5,7 @@ import { planOf, stoppersOf } from "../arcPlan";
 import { useAttachedPlans } from "../arcPlans";
 import { openAddress } from "../openRef";
 import { askProofs, subscribe } from "../../../utils/proofsBus";
-import { DocMark, ClaimMark, SpecDot, Play, rollup, SAID } from "../../PlanLedger/PlanLedger";
+import { DocMark, ClaimMark, SpecDot, Play, rollup, SAID, toneOf, wordOf } from "../../PlanLedger/PlanLedger";
 import "../../PlanLedger/styles.scss";
 
 // RFC-072 §4 — `::objective{id=O2 owner=autobot state=open needs=ARC-004-O1}`.
@@ -102,9 +102,6 @@ const Objective = ({ attrs = {}, line, children }) => {
         >
           {state}
         </button>
-        {/* CLAIMS ALL MET, NOT MARKED DONE — the frontier, derived, beside the typed word it is
-            about to overtake. The press stays the person's; this is the derivation saying "yours". */}
-        {row && row.ready ? <span className="md-objective__ready">ready</span> : null}
         {attrs.owner ? <span className="md-objective__owner">{attrs.owner}</span> : null}
         {needs.length ? (
           <span className="md-objective__needs">
@@ -138,15 +135,19 @@ const Objective = ({ attrs = {}, line, children }) => {
         </div>
       ) : null}
       {row ? (
-        // THE LEDGER ROW, ON THE CARD — the counts, the plans serving this, and the run, exactly
-        // as the arc's ledger drew them (`.pl` carries the vocabulary so a mark means one thing on
-        // either surface). No toggle: the card IS the open row.
-        <div className="pl md-objective__ledger">
+        // THE LEDGER ROW, ON THE CARD — the derived state word in its colour, the counts with
+        // their nouns, the plans serving this, and the run, as the arc's ledger drew them (`.pl`
+        // carries the vocabulary so a mark means one thing on either surface). The counts wear
+        // NOUNS here because a card is read, not scanned — the ledger dropped the words to keep a
+        // row narrow, and three bare marks on a card named nothing (his catch).
+        <div className={`pl md-objective__ledger is-${toneOf(row)}`}>
           <div className="md-objective__counts">
+            <span className="pl__state">{wordOf(row)}</span>
             <span
               className={`pl__n${row.plans.length ? "" : " is-none"}`}
               title={`${row.plans.length} ${row.plans.length === 1 ? "plan serves" : "plans serve"} this objective`}
             >
+              <i className="md-objective__noun">plans</i>
               <DocMark station={row.plans.length ? "approved" : "draft"} />
               {row.plans.length}
             </span>
@@ -154,6 +155,7 @@ const Objective = ({ attrs = {}, line, children }) => {
               className={`pl__n${row.claims.total ? "" : " is-none"}`}
               title={`${row.claims.met} of ${row.claims.total} claims settled across every plan serving this objective`}
             >
+              <i className="md-objective__noun">claims</i>
               <ClaimMark />
               {row.claims.total ? `${row.claims.met}/${row.claims.total}` : "0"}
             </span>
@@ -161,6 +163,7 @@ const Objective = ({ attrs = {}, line, children }) => {
               className={`pl__n${specRows.length ? "" : " is-none"}`}
               title={`${specRows.length} ${specRows.length === 1 ? "spec" : "specs"} across this objective's plans${specTone ? ` — last run: ${SAID[specTone]}` : ""}`}
             >
+              <i className="md-objective__noun">specs</i>
               <SpecDot tone={specTone} />
               {specRows.length}
             </span>
