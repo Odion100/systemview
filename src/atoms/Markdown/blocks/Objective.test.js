@@ -1,0 +1,118 @@
+import React from "react";
+import { render, screen, fireEvent } from "@testing-library/react";
+import Objective from "./Objective";
+import { MarkdownMembersProvider, MarkdownWriteProvider } from "../context";
+import { rollup } from "../../PlanLedger/PlanLedger";
+import { getAgent } from "../../../utils/hub";
+import { askProofs } from "../../../utils/proofsBus";
+import { openAddress } from "../openRef";
+
+// THE LEDGER ROW, ON THE CARD — these guards moved here WITH the behavior (2026-11-15: the arc
+// ledger's per-objective rows became the objective cards' own detail; `::progress` slimmed to the
+// roll-up). Same assertions, new seat: the plans serving an objective, each with its own station,
+// name and counts; the arc-qualified run address; each plan running and opening its OWN document.
+
+jest.mock("../../../utils/hub", () => ({ getAgent: jest.fn() }));
+jest.mock("../../../utils/proofsBus", () => ({
+  askProofs: jest.fn(),
+  clear: jest.fn(),
+  subscribe: jest.fn(() => () => {}),
+}));
+jest.mock("../openRef", () => ({ openAddress: jest.fn() }));
+
+const SOURCE = [
+  "::arc{id=ARC-9 owner=systemview-test title=\"a test arc\"}",
+  "",
+  ":::objective{id=O1 owner=alpha state=open title=\"first\"}",
+  "the body",
+  ":::",
+].join("\n");
+
+// A registry row the shape `plansByObjective` keys on — the plan points at the objective by its
+// ARC-QUALIFIED address on its own leaf, never the bare id.
+const rfcRow = (over = {}) => ({
+  id: "RFC-2",
+  title: "every document walks a lifecycle",
+  arc: "ARC-9-O1",
+  project: "p",
+  path: "a.md",
+  state: { claims: { met: 2, total: 2 } },
+  specs: [{ line: 9, kind: "run", title: "the walk" }],
+  ...over,
+});
+
+const mountWith = (rows, { attrs = { id: "O1", owner: "alpha", state: "open", title: "first" } } = {}) => {
+  getAgent.mockReturnValue({
+    documentsRegistry: ({ kind }) => Promise.resolve(kind === "rfc" ? rows : []),
+  });
+  return render(
+    <MarkdownMembersProvider value={{ source: SOURCE, projectCode: "systemview-test" }}>
+      <MarkdownWriteProvider value={{ editable: false, setAttr: jest.fn() }}>
+        <Objective attrs={attrs} line={3} />
+      </MarkdownWriteProvider>
+    </MarkdownMembersProvider>,
+  );
+};
+
+describe("the objective card shows the plans serving it", () => {
+  it("each plan with its own station, NAME and counts — never only the objective's roll-up", async () => {
+    const { container } = mountWith([rfcRow()]);
+    await screen.findByText("RFC-2");
+    expect(screen.getByText("every document walks a lifecycle")).toBeInTheDocument();
+    expect(container.querySelector(".pl__plan .pl__station").textContent).toBe("draft");
+    expect([...container.querySelectorAll(".pl__plan .pl__n")].map((e) => e.textContent)).toEqual(["c2/2", "1"]);
+    // the stopper is gone — a planned objective owes no "no plan attached"
+    expect(screen.queryByText(/no plan attached/)).toBeNull();
+  });
+
+  it("the objective's run is ARC-QUALIFIED — `O1` alone matches nothing; plans point at ARC-9-O1", async () => {
+    const { container } = mountWith([rfcRow()]);
+    await screen.findByText("RFC-2");
+    fireEvent.click(container.querySelector(".md-objective__counts .pl__play"));
+    expect(askProofs).toHaveBeenCalledWith("systemview-test", { kind: "objective", id: "ARC-9-O1" });
+  });
+
+  it("each plan row runs its OWN document, and opens it", async () => {
+    const { container } = mountWith([rfcRow()]);
+    await screen.findByText("RFC-2");
+    fireEvent.click(container.querySelector(".pl__plan .pl__play"));
+    expect(askProofs).toHaveBeenCalledWith("systemview-test", { kind: "document", id: "RFC-2" });
+    fireEvent.click(container.querySelector(".pl__plan-open"));
+    expect(openAddress).toHaveBeenCalledWith(expect.objectContaining({ projectCode: "p", path: "a.md" }));
+  });
+
+  it("a plan that has agreed NO claims reads quiet, never as a score it did not get", async () => {
+    const { container } = mountWith([rfcRow({ state: { claims: { met: 0, total: 0 } }, specs: [] })]);
+    await screen.findByText("RFC-2");
+    expect(container.querySelector(".pl__plan .pl__n").className).toContain("is-none");
+    // nothing to run, no control — a button that can do nothing is a lie
+    expect(container.querySelector(".pl__plan .pl__play")).toBeNull();
+  });
+
+  it("every count wears its KIND as a mark — a page for plans, `c` for claims", async () => {
+    const { container } = mountWith([rfcRow()]);
+    await screen.findByText("RFC-2");
+    const counts = [...container.querySelectorAll(".md-objective__counts > .pl__n")];
+    expect(counts.map((e) => e.textContent)).toEqual(["1", "c2/2", "1"]);
+    expect(counts[0].querySelector(".pl__doc")).not.toBeNull();
+    expect(counts[1].querySelector(".pl__kind").textContent).toBe("c");
+  });
+
+  it("every claim met but nobody pressed done — the card says READY beside the typed word", async () => {
+    mountWith([rfcRow()]);
+    await screen.findByText("RFC-2");
+    expect(screen.getByText("ready")).toBeInTheDocument();
+    // the press stays the person's: the typed word is still on the state control
+    expect(screen.getByTitle(/Read-only here/).textContent).toBe("open");
+  });
+});
+
+describe("the roll-up rule — one control speaking for many", () => {
+  it("PART-RUN IS NOT RUNNING: a group only partly answered has not all passed and is not going", () => {
+    expect(rollup(["a", "b"], { a: "pass" })).toBe("");
+    expect(rollup(["a", "b"], { a: "pass", b: "pass" })).toBe("pass");
+    expect(rollup(["a", "b"], { a: "pass", b: "fail" })).toBe("fail");
+    expect(rollup(["a", "b"], { a: "running", b: "pass" })).toBe("running");
+    expect(rollup(["a"], {})).toBe("");
+  });
+});

@@ -4086,6 +4086,9 @@
 }
 
 // RFC-072 §5 — a document showing its own state. Both recount from the blocks above them.
+// `::progress` IS A ROLL-UP NOW — the decisions/claims shape, drawn by the `pl` vocabulary and the
+// rules near the sticky section at the end of this file. What remains here is the empty case: a
+// document with no objectives says so, quietly.
 .md-progress {
   margin: 8px 0;
   padding: 8px 10px;
@@ -4097,45 +4100,6 @@
     color: var(--sv-text-faint);
     font-style: italic;
   }
-
-  &__head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 5px;
-  }
-  &__count { font-weight: 700; }
-  &__pct { margin-left: auto; color: var(--sv-text-faint); }
-  &__tag {
-    padding: 0 6px;
-    border-radius: 999px;
-    border: 1px solid var(--sv-border-soft);
-    font-size: 10px;
-    color: var(--sv-text-faint);
-    &--blocked { border-style: dashed; }
-  }
-
-  &__bar {
-    height: 6px;
-    border-radius: 999px;
-    background: var(--sv-border-soft);
-    overflow: hidden;
-    & i { display: block; height: 100%; background: var(--sv-blue); }
-  }
-
-  &__owners {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    margin: 6px 0 0;
-    padding: 0;
-    list-style: none;
-
-    & li { display: inline-flex; gap: 5px; font-size: 11px; }
-    // Unowned work is shown, never hidden — but it should look like a question.
-    & li.is-unowned .md-progress__owner { font-style: italic; color: var(--sv-text-faint); }
-  }
-  &__owner-count { color: var(--sv-text-faint); }
 }
 
 .md-timeline {
@@ -4186,10 +4150,9 @@
   }
 }
 
-// A BLOCK NAMES ITSELF. `::progress` and `::timeline` rendered unlabelled next to each other read
-// as one thing — "I see progress time, I guess that's the timeline" — so each carries a caption of
-// its own rather than depending on a markdown heading somebody remembered to write above it.
-.md-progress__label,
+// A BLOCK NAMES ITSELF. `::timeline` carries a caption of its own rather than depending on a
+// markdown heading somebody remembered to write above it (`::progress` now says its name in its
+// own headline, the way the claims bar does).
 .md-timeline__label {
   margin-bottom: 6px;
   // NOT THE DOCUMENT'S FAINT GREEN. `--sv-text-faint` is #42a942 inside a rendered document, and
@@ -4200,21 +4163,6 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-// THE LEDGER IS THE BLOCK'S BODY, so the block is the only frame. It carries the surface, the
-// edge and the lift; the ledger inside it draws no card of its own.
-.md-progress--ledger {
-  padding: 11px 13px 7px;
-  background: var(--pl-block, #f8f9fd);
-  border-color: var(--pl-block-edge, #e2e7f0);
-  box-shadow: 0 1px 2px rgba(28, 34, 56, 0.05), 0 6px 18px rgba(28, 34, 56, 0.07);
-}
-
-:root.sv-dark .md-progress--ledger {
-  --pl-block: #2f343f;
-  --pl-block-edge: #434a59;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 5px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.32);
 }
 
 .md-timeline-wrap {
@@ -5506,6 +5454,25 @@
 .md-block:has(> .md-claims-ledger.is-pinned) > .md-pin:is(.markdown--dark *) {
   border-bottom: 1px solid #25272a;
 }
+// `::progress` IS THE THIRD ROLL-UP (his design, 2026-11-15 — the ledger rows moved onto the
+// objective cards; the bar slimmed to the claims shape). It takes exactly the claims treatment:
+// flush at the edge with the breathing room standing INSIDE, and the fold-line border while pinned.
+.md-block:has(> .md-progress-ledger.is-pinned) {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  > .md-pin { margin-top: 0; }
+}
+.markdown .md-progress-ledger.md-pin {
+  padding-top: 5px;
+}
+.md-block:has(> .md-progress-ledger.is-pinned) > .md-pin {
+  border-bottom: 1px solid #e9ebef;
+}
+.markdown--dark .md-block:has(> .md-progress-ledger.is-pinned) > .md-pin,
+.md-block:has(> .md-progress-ledger.is-pinned) > .md-pin:is(.markdown--dark *) {
+  border-bottom: 1px solid #25272a;
+}
 .md-pin {
   position: relative; // the pin button anchors HERE, pinned or not — unpinning must not orphan it
   transition: background-color 0.35s ease; // the float fades in — visible as you scroll, never a reflow
@@ -5687,4 +5654,89 @@
   &--unheld { color: #b8860b; }
   &--unmet { color: #e05757; }
   &--unchecked { color: var(--sv-text-muted); }
+}
+
+// THE PROGRESS ROLL-UP'S LINKS ROW — the same grammar again (grouped, monospace addresses, dot
+// separators, toned, hover underline), spoken by its own rules because its tones are the plan
+// ledger's vocabulary, not the claims bar's: an objective can be moving or blocked, which no claim
+// can be.
+.md-progress__links {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--sv-border-soft);
+}
+.md-progress__group {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.md-progress__who {
+  min-width: 7rem;
+  color: var(--sv-text);
+  font-weight: 600;
+  font-size: 11.5px;
+  // Unowned work is shown, never hidden — but it should look like a question.
+  &.is-unowned { font-style: italic; font-weight: 400; color: var(--sv-text-faint); }
+}
+.md-progress__list {
+  color: var(--sv-text-muted);
+  font-size: 11px;
+  font-family: "SF Mono", Menlo, monospace;
+}
+.md-progress-ledger .md-progress__sep {
+  opacity: 0.55;
+}
+// SCOPED UNDER THE LEDGER ON PURPOSE — the roll-up's root carries `.pl`, whose bare `button` reset
+// outweighs a lone class (the same measured fight the claims links had).
+.md-progress-ledger .md-progress__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--sv-blue);
+    border-bottom-color: var(--sv-blue);
+    outline: none;
+  }
+
+  // THE TONES ARE THE LEDGER'S — the same hues the objective card's own marks wear, so a link and
+  // the card it jumps to say the same thing in the same colour.
+  &--done { color: #3f9e6a; }
+  &--ready { color: #3f9e6a; opacity: 0.7; }
+  &--doing { color: #3b6fd4; }
+  &--blocked { color: #c07f14; }
+  &--cycle { color: #e05757; }
+  &--open { color: var(--sv-text-muted); }
+}
+
+// THE LEDGER ROW, ON THE OBJECTIVE CARD — the counts, the plans and the stoppers moved here as
+// they were (the `pl` vocabulary draws them); this is only their seat on the card.
+.md-objective__ledger {
+  margin: 2px 0 6px;
+  background: none;
+
+  .md-objective__counts {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .pl__plans { margin-top: 4px; }
+}
+// CLAIMS ALL MET, NOT MARKED DONE — the derived frontier, beside the typed state it is about to
+// overtake. The ledger said it as a dimmed accent word; the card says it the same way.
+.md-objective__ready {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #3f9e6a;
+  opacity: 0.75;
 }

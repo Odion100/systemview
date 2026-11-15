@@ -34,6 +34,8 @@ node RFCs/proofs/mock.js rfc off
 <!-- mock off — bring it back with: node RFCs/proofs/mock.js rfc on -->
 <!-- mock-leaf: ::rfc{id=MOCK-RFC title="MOCK — an RFC you can push around" retired=2026-10-30 retiredAs=shelf arc=MOCK-ARC-O1 settled=2026-10-30} -->
 
+::claims
+
 ## Walk it — one press per state, in the table's order
 
 Watch the trail on the leaf above after each press.
@@ -133,8 +135,6 @@ cmd does needs defending, wrap it in a run block, which is what this claim now d
 ::claim[a claim marked NOT met → the valuable outcome]{id=m5 state=unmet by=systemview-test|you note="nothing happens, which is the finding"}
 
 ::claim[a claim nobody looked at → unchecked, never the same as met]{id=m6}
-
-::claims
 
 ## When you are done — back to a spec
 

@@ -8,6 +8,8 @@ derive UPWARD from the plans attached to its objectives. The walk below moves th
 PLANS (`mock-rfc.md` serves O1, `mock-plan.md` serves O2), which is the whole lesson: the arc's own
 file never claims a state; the plans' settling is what settles it.
 
+::progress
+
 ## Walk it — the table's order, and the file that changes is never this one
 
 **`draft`** — no verdict. An arc nobody approved is a proposal; it stops nothing being built, only
@@ -93,8 +95,6 @@ MOCK — blocked is written, never derived, and it is unplanned: dashed on the m
 :::objective{id=O7 owner=systemview-test state=open title="The one that makes the second row"}
 MOCK — unplanned, here so the map wraps on any pane the others would have fit.
 :::
-
-::progress
 
 ## Run the specs — from the diagram, not the bar
 

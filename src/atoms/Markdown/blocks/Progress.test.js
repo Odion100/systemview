@@ -1,0 +1,93 @@
+import React from "react";
+import { render, screen } from "@testing-library/react";
+import Progress from "./Progress";
+import Objective from "./Objective";
+import { MarkdownMembersProvider, MarkdownWriteProvider } from "../context";
+
+// THE THIRD ROLL-UP — `::progress` in the decisions/claims shape: the bar counts and NAVIGATES,
+// the objective cards carry the state. These guard the two derivations that moved in the split:
+// the links' owner grouping (total, because `owner=` is required at write time — unowned is the
+// finding, not the default) and the per-card ledger strip reading the SAME composition as the bar.
+//
+// No registry here (jsdom has no agent), which is itself the honest case: every objective reads
+// unplanned, exactly what `planOf` derives when nothing attaches.
+
+const ARC = [
+  "::arc{id=ARC-9 owner=systemview-test title=\"a test arc\"}",
+  "",
+  ":::objective{id=O1 owner=alpha state=open title=\"first\"}",
+  "the body",
+  ":::",
+  "",
+  ":::objective{id=O2 owner=beta state=doing title=\"second\"}",
+  ":::",
+  "",
+  ":::objective{id=O3 state=blocked blocked=\"waiting on a verdict\" title=\"third\"}",
+  ":::",
+  "",
+  "::progress",
+].join("\n");
+
+const mount = (ui, source = ARC) =>
+  render(
+    <MarkdownMembersProvider value={{ source, projectCode: "systemview-test" }}>
+      <MarkdownWriteProvider value={{ editable: false, setAttr: jest.fn() }}>{ui}</MarkdownWriteProvider>
+    </MarkdownMembersProvider>,
+  );
+
+describe("::progress — the roll-up counts and navigates", () => {
+  it("says its name, the settled counts, and the holes", () => {
+    mount(<Progress />);
+    expect(screen.getByText("progress")).toBeTruthy();
+    expect(screen.getByText("settled")).toBeTruthy();
+    // nothing attaches in jsdom, so every objective is a hole — and the bar says so
+    expect(screen.getByText("3 with no plan")).toBeTruthy();
+    expect(screen.getByText("1 blocked")).toBeTruthy();
+  });
+
+  it("groups the links by owner, unowned last, each wearing its derived tone", () => {
+    const { container } = mount(<Progress />);
+    const whos = [...container.querySelectorAll(".md-progress__who")].map((n) => n.textContent);
+    expect(whos).toEqual(["alpha", "beta", "unowned"]);
+    const linkOf = (id) =>
+      [...container.querySelectorAll(".md-progress__link")].find((n) => n.textContent === id);
+    expect(linkOf("O1").className).toContain("md-progress__link--open");
+    expect(linkOf("O2").className).toContain("md-progress__link--doing");
+    expect(linkOf("O3").className).toContain("md-progress__link--blocked");
+  });
+
+  it("a document with no objectives says so instead of a 0/0 bar", () => {
+    mount(<Progress />, "just prose\n\n::progress");
+    expect(screen.getByText("no objectives in this document yet")).toBeTruthy();
+  });
+});
+
+describe("::objective — the card carries the ledger's detail", () => {
+  it("in an arc, wears the counts and says what is stopping it — no plan attached", () => {
+    const { container } = mount(
+      <Objective attrs={{ id: "O1", owner: "alpha", state: "open", title: "first" }} line={3} />,
+    );
+    expect(container.querySelector(".md-objective__ledger")).toBeTruthy();
+    expect(screen.getByText(/no plan attached/)).toBeTruthy();
+    // three counts, all honestly empty — nothing attaches in jsdom
+    expect(container.querySelectorAll(".md-objective__counts .pl__n.is-none").length).toBe(3);
+  });
+
+  it("says blocked ONCE — its own line, not the stopper's copy", () => {
+    const { container } = mount(
+      <Objective attrs={{ id: "O3", state: "blocked", blocked: "waiting on a verdict", title: "third" }} line={10} />,
+    );
+    expect(screen.getByText("Blocked — waiting on a verdict")).toBeTruthy();
+    const why = [...container.querySelectorAll(".pl__why li")].map((n) => n.textContent);
+    expect(why.some((t) => /waiting on a verdict|marked blocked/.test(t))).toBe(false);
+  });
+
+  it("outside an arc the card stays plain — no false holes in a planning document", () => {
+    const { container } = mount(
+      <Objective attrs={{ id: "O1", owner: "alpha", state: "open", title: "first" }} line={1} />,
+      ":::objective{id=O1 owner=alpha state=open title=\"first\"}\n:::",
+    );
+    expect(container.querySelector(".md-objective__ledger")).toBeNull();
+    expect(screen.queryByText(/no plan attached/)).toBeNull();
+  });
+});
