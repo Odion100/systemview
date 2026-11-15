@@ -33,7 +33,29 @@ import { unfenced } from "./unfenced";
 // `::decision[the fork, in one line]{attrs}` — leaf or container, two or more colons. The label is
 // the QUESTION and it stays the question after the choice is made: a record that overwrote its own
 // fork with the answer would lose the thing that makes it worth keeping.
-const DECISION = /^\s*:{2,}decision\[(.*)\](?:\{([^}]*)\})?\s*$/;
+const DECISION = /^\s*(:{2,})decision\[(.*)\](?:\{([^}]*)\})?\s*$/;
+
+// THE PICKS INSIDE — `:::question` blocks nested in a decision container, each a fork still open
+// until its press writes `answer=`. They are what the decision's CURRENT state derives from.
+const QUESTION = /^\s*:{2,}question\[.*\](?:\{([^}]*)\})?\s*$/;
+
+/**
+ * The question blocks inside one decision container: from the line after the opener to the fence
+ * that closes it (same colon depth, bare). A leaf decision has no body and no picks.
+ */
+function picksOf(lines, i, colons) {
+  const picks = { total: 0, open: 0 };
+  if (colons.length < 3) return picks; // two colons is a leaf — nothing nests in it
+  const close = new RegExp(`^\\s*:{${colons.length}}\\s*$`);
+  for (let j = i + 1; j < lines.length; j += 1) {
+    if (close.test(lines[j])) break;
+    const q = QUESTION.exec(lines[j]);
+    if (!q) continue;
+    picks.total += 1;
+    if (!attrOf(q[1] || "", "answer")) picks.open += 1;
+  }
+  return picks;
+}
 
 export const STATES = ["decided", "reversed"];
 
@@ -85,15 +107,24 @@ export function parseDecisions(source) {
   for (let i = 0; i < lines.length; i += 1) {
     const m = DECISION.exec(lines[i]);
     if (!m) continue;
-    const attrs = m[2] || "";
-    const state = normalizeState(attrOf(attrs, "state"));
+    const attrs = m[3] || "";
+    const written = normalizeState(attrOf(attrs, "state"));
+    // DECIDED IS A CURRENT STATE, AND CURRENT STATES DERIVE (his ruling, 2026-11-15: "decided is a
+    // current state" — he adds picks to a decided block and should not have to remember to uncheck
+    // it). An open `:::question` inside the fold means the concept carries an unanswered fork, so
+    // the block reads open again — backward derivation, same as an objective gaining a new plan.
+    // Answer the last pick and the written word resurfaces on its own; nothing re-presses, nothing
+    // annotates. `reversed` stands regardless: an overturning is an ending, not a reading.
+    const picks = picksOf(lines, i, m[1]);
+    const state = written === "decided" && picks.open ? "open" : written;
     const ratify = names(attrOf(attrs, "ratify"));
     const approved = names(attrOf(attrs, "approved"));
     const chose = attrOf(attrs, "chose").trim();
     out.push({
       n: out.length + 1,
       line: i + 1,
-      question: m[1].trim(),
+      question: m[2].trim(),
+      picks,
       id: attrOf(attrs, "id"),
       state,
       // TWO PARTIES, NOT ONE ATTRIBUTE WEARING TWO MEANINGS. `owner` is who OWES the answer while

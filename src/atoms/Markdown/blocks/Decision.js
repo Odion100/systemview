@@ -1,6 +1,6 @@
 import React from "react";
-import { useMarkdownWrite } from "../context";
-import { normalizeState, nextState, names } from "../decisions";
+import { useMarkdownWrite, useDocMembers } from "../context";
+import { normalizeState, nextState, names, parseDecisions } from "../decisions";
 
 // `::decision[the fork]{id=d3 state=decided chose="…" over="…" owner=you by=… at=… ratify=…}`
 //
@@ -31,7 +31,16 @@ import { normalizeState, nextState, names } from "../decisions";
 // out loud rather than pretending the fork closed cleanly.
 const Decision = ({ attrs = {}, label = "", line, children }) => {
   const { editable, setAttr } = useMarkdownWrite();
-  const state = normalizeState(attrs.state);
+  const { source: docSource = "" } = useDocMembers() || {};
+  const written = normalizeState(attrs.state);
+  // DECIDED IS A CURRENT STATE, AND CURRENT STATES DERIVE (his ruling, 2026-11-15): an open
+  // `:::question` inside the fold is an unanswered fork, so a decided block carrying one reads
+  // open again — and resurfaces decided on its own when the last pick is answered. The parse is
+  // the roll-up's own (`parseDecisions`), so the card and the bar cannot disagree; the row is
+  // found by the line the renderer already hands every block.
+  const row = line ? parseDecisions(String(docSource || "")).find((r) => r.line === line) : null;
+  const picks = (row && row.picks) || { total: 0, open: 0 };
+  const state = row ? row.state : written;
   const id = attrs.id || "";
   const chose = String(attrs.chose || "").trim();
   const over = names(attrs.over);
@@ -42,8 +51,12 @@ const Decision = ({ attrs = {}, label = "", line, children }) => {
   const awaiting = state === "decided" && ratify.length > 0 && !ratify.every((r) => approved.includes(r));
   const at = Number(attrs.at) || 0;
 
+  // WHILE PICKS ARE OPEN THE STATE IS DERIVED, so the press has nothing honest to write — a press
+  // on a derived state is a hand overruling a derivation (the objective's rule, here too). The
+  // picks are where this block gets answered; the press returns when they close.
+  const derivedNow = picks.open > 0 && written === "decided";
   const press = () => {
-    if (!editable || !line) return;
+    if (!editable || !line || derivedNow) return;
     const to = nextState(state);
     // THE CLOCK IS STAMPED WITH THE STATE, in one write — `setAttr` takes an object for exactly
     // this reason. A record whose WHEN is missing is the half of a record that ages badly: "we
@@ -63,16 +76,23 @@ const Decision = ({ attrs = {}, label = "", line, children }) => {
         <button
           type="button"
           className={`md-decision__state md-decision__state--${state}`}
-          disabled={!editable}
+          disabled={!editable || derivedNow}
           onClick={press}
           title={
-            editable
+            derivedNow
+              ? `open — ${picks.open} of ${picks.total} picks still open inside; answering them is what decides this`
+              : editable
               ? `${state} — press for ${nextState(state)}`
               : "Read-only here — this surface has nothing to save to"
           }
         >
           {state}
         </button>
+        {picks.open ? (
+          <span className="md-decision__picks">
+            {picks.open} of {picks.total} picks open
+          </span>
+        ) : null}
         {when ? <span className="md-decision__when">{when}</span> : null}
         {/* WHO OWED IT vs WHO MADE IT. Two names, never folded into one, because a decision taken
             by somebody it was not assigned to is exactly what a record has to be able to show. */}

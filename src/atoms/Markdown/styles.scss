@@ -5601,6 +5601,13 @@
   color: var(--sv-text-muted);
   font-size: 10.5px;
 }
+// THE OPEN PICKS, counted beside the state they demote — current-state detail, not history: a
+// decided block that gained picks reads open, and this is the why at a glance. Amber because open
+// picks are work somebody owes.
+.md-decision__picks {
+  font-size: 10.5px;
+  color: #c07f14;
+}
 
 // THE ROLL-UP'S LINKS ROW — every claim, pressable, always rendered. The same visual language as
 // the decisions row — monospace addresses, dim at rest, toned, hover underline, dot separators —
