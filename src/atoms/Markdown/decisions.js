@@ -109,14 +109,15 @@ export function parseDecisions(source) {
     if (!m) continue;
     const attrs = m[3] || "";
     const written = normalizeState(attrOf(attrs, "state"));
-    // DECIDED IS A CURRENT STATE, AND CURRENT STATES DERIVE (his ruling, 2026-11-15: "decided is a
-    // current state" — he adds picks to a decided block and should not have to remember to uncheck
-    // it). An open `:::question` inside the fold means the concept carries an unanswered fork, so
-    // the block reads open again — backward derivation, same as an objective gaining a new plan.
-    // Answer the last pick and the written word resurfaces on its own; nothing re-presses, nothing
-    // annotates. `reversed` stands regardless: an overturning is an ending, not a reading.
+    // QUESTIONS INSIDE MAKE IT QUESTION-DRIVEN (his rule, 2026-11-15: "if there's questions in
+    // there, then it's question driven"). The state derives from them in BOTH directions: any open
+    // → the block reads open, whatever was pressed; all answered → it reads decided, with no press
+    // needed, because the answers ARE the deciding. Backward is as honest as forward — add a
+    // question to a decided block and it is open again; nobody unchecks and nobody re-presses.
+    // A block with no questions keeps its written word (nothing to derive from), and `reversed`
+    // stands regardless: an overturning is a hand's ending, not a reading.
     const picks = picksOf(lines, i, m[1]);
-    const state = written === "decided" && picks.open ? "open" : written;
+    const state = written === "reversed" || !picks.total ? written : picks.open ? "open" : "decided";
     const ratify = names(attrOf(attrs, "ratify"));
     const approved = names(attrOf(attrs, "approved"));
     const chose = attrOf(attrs, "chose").trim();
@@ -139,8 +140,9 @@ export function parseDecisions(source) {
       over: names(attrOf(attrs, "over")),
       // DECIDED WITH NOTHING SAID IS A STATE, NOT AN ERROR — rendered as such, the way an
       // unexplained blocked objective is. A reader cannot otherwise tell "nobody wrote what was
-      // chosen" from "there was nothing to choose".
-      unsaid: state === "decided" && !chose,
+      // chosen" from "there was nothing to choose". A QUESTION-DRIVEN decided is never unsaid:
+      // its saying is the answers on its own question blocks.
+      unsaid: state === "decided" && !chose && !picks.total,
       // THE MIRROR OF `unsaid`, and it came out of the first live meeting that used this block: an
       // OPEN decision already carrying the answer somebody gave in the room. It is a legitimate
       // state — captured, not confirmed — and counting it as plainly "open" told him 12 were owed

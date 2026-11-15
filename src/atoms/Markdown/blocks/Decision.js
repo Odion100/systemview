@@ -51,10 +51,12 @@ const Decision = ({ attrs = {}, label = "", line, children }) => {
   const awaiting = state === "decided" && ratify.length > 0 && !ratify.every((r) => approved.includes(r));
   const at = Number(attrs.at) || 0;
 
-  // WHILE PICKS ARE OPEN THE STATE IS DERIVED, so the press has nothing honest to write — a press
-  // on a derived state is a hand overruling a derivation (the objective's rule, here too). The
-  // picks are where this block gets answered; the press returns when they close.
-  const derivedNow = picks.open > 0 && written === "decided";
+  // QUESTIONS INSIDE MAKE IT QUESTION-DRIVEN — the state derives from them in both directions, so
+  // the press has nothing honest to write either way (a press on a derived state is a hand
+  // overruling a derivation, the objective's rule here too). The questions are where this block
+  // gets answered. A reversal still stands above the derivation, so the press stays live on a
+  // reversed block.
+  const derivedNow = picks.total > 0 && written !== "reversed";
   const press = () => {
     if (!editable || !line || derivedNow) return;
     const to = nextState(state);
@@ -80,7 +82,9 @@ const Decision = ({ attrs = {}, label = "", line, children }) => {
           onClick={press}
           title={
             derivedNow
-              ? `open — ${picks.open} of ${picks.total} questions still open inside; answering them is what decides this`
+              ? picks.open
+                ? `open — ${picks.open} of ${picks.total} questions still open inside; answering them is what decides this`
+                : `decided — question driven: every question inside is answered`
               : editable
               ? `${state} — press for ${nextState(state)}`
               : "Read-only here — this surface has nothing to save to"

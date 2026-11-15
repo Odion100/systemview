@@ -181,10 +181,24 @@ describe("decided is a CURRENT state, and current states derive from the picks i
     expect(d.chose).toBe("host");
   });
 
-  it("answer the last pick and the written word resurfaces on its own — no re-press", () => {
+  it("answer the last pick and it reads decided on its own — no re-press", () => {
     const [d] = parseDecisions(container([':::question[which port?]{id=q1 options="a|b" answer=a}', ":::"]));
     expect(d.state).toBe("decided");
     expect(d.picks).toEqual({ total: 1, open: 0 });
+  });
+
+  it("QUESTION DRIVEN both ways: never pressed at all, every question answered → decided by itself", () => {
+    const src = [
+      "::::decision[where does it run?]{id=d9}",
+      "the argument.",
+      ':::question[which port?]{options="a|b" answer=a}',
+      ":::",
+      "::::",
+    ].join("\n");
+    const [d] = parseDecisions(src);
+    expect(d.state).toBe("decided");
+    // and its saying is the answers on its own questions — never "unsaid"
+    expect(d.unsaid).toBe(false);
   });
 
   it("a leaf decision has no body, so nothing demotes it — and a reversed block stands regardless", () => {

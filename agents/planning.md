@@ -301,10 +301,11 @@ carrying its case just as richly: the measured floor, the width budget, what eac
 only two of the answers are real. What the two kinds never do is ask the SAME fork twice — one fork, one block,
 whichever kind fits its output.
 
-**And `decided` is a CURRENT state, derived from those picks.** A decided block that gains an open
-`:::question` reads open again on its own — nobody unchecks anything — and goes back into the owed
-counts; answer the last pick and the written word resurfaces, `chose=` and `by=` standing untouched
-throughout. Deciding is the act; the state is a reading of now.
+**And questions inside make it QUESTION-DRIVEN** — the state derives from them in both directions,
+and nobody presses it: any question open and the block reads open, whatever was pressed before;
+every question answered and it reads decided by itself, because the answers ARE the deciding.
+`chose=` and `by=` stand untouched throughout. A block with no questions keeps its written word.
+Deciding is the act; the state is a reading of now.
 
 ### A SECTION SAYS ITS SUBSTANCE BEFORE IT SAYS WHAT LANDED
 
