@@ -5428,54 +5428,56 @@
   p:last-child { margin-bottom: 0; }
 }
 
-// DECISIONS AND CLAIMS STICK (stickyRollup.js carries the why, and why `is-stuck` may only ever
-// change a colour). Measured in the live window, 2026-11-15: every block renders inside its own
-// `.md-block` wrapper, and a sticky element can only stick within its PARENT's box — so sticky on
-// the roll-up itself has a range of zero. The WRAPPER holds the edge (`:has()` finds the one
-// carrying a pinned roll-up). Offsets are his: decisions ride a touch below the edge, claims flush.
-.md-block:has(> .md-decisions.is-pinned) {
+// THE ROLL-UPS ALWAYS STICK — THE PIN SAYS WHAT SHOWS (stickyRollup.js carries the why, and why
+// nothing at the boundary may change height). Measured in the live window, 2026-11-15: every block
+// renders inside its own `.md-block` wrapper, and a sticky element can only stick within its
+// PARENT's box — so sticky on the roll-up itself has a range of zero. The WRAPPER holds the edge
+// (`:has()` finds the one carrying a roll-up). Offsets are his: decisions ride a touch below the
+// edge, claims and progress flush.
+.md-block:has(> .md-decisions.md-pin) {
   position: sticky;
   top: 3px; // shy of the edge, barely — it just doesn't touch
   z-index: 6;
   > .md-pin { margin-top: 0; }
 }
-.md-block:has(> .md-claims-ledger.is-pinned) {
+.md-block:has(> .md-claims-ledger.md-pin),
+.md-block:has(> .md-progress-ledger.md-pin) {
   position: sticky;
   top: 0; // flush — the breathing room lives INSIDE the card, standing, so nothing resizes at the boundary
   z-index: 6;
   > .md-pin { margin-top: 0; }
 }
-.markdown .md-claims-ledger.md-pin {
-  padding-top: 5px;
-}
-// HIS, FROM DEVTOOLS: a border a shade off the background under the pinned claims — reads as a
-// fold line, the faintest elevation without a shadow. Standing while pinned (1px constant, so the
-// boundary still never resizes); the light value follows the same close-to-the-background rule.
-.md-block:has(> .md-claims-ledger.is-pinned) > .md-pin {
-  border-bottom: 1px solid #e9ebef;
-}
-.markdown--dark .md-block:has(> .md-claims-ledger.is-pinned) > .md-pin,
-.md-block:has(> .md-claims-ledger.is-pinned) > .md-pin:is(.markdown--dark *) {
-  border-bottom: 1px solid #25272a;
-}
-// `::progress` IS THE THIRD ROLL-UP (his design, 2026-11-15 — the ledger rows moved onto the
-// objective cards; the bar slimmed to the claims shape). It takes exactly the claims treatment:
-// flush at the edge with the breathing room standing INSIDE, and the fold-line border while pinned.
-.md-block:has(> .md-progress-ledger.is-pinned) {
-  position: sticky;
-  top: 0;
-  z-index: 6;
-  > .md-pin { margin-top: 0; }
-}
+.markdown .md-claims-ledger.md-pin,
 .markdown .md-progress-ledger.md-pin {
   padding-top: 5px;
 }
-.md-block:has(> .md-progress-ledger.is-pinned) > .md-pin {
+// HIS, FROM DEVTOOLS: a border a shade off the background under the shown claims/progress — reads
+// as a fold line, the faintest elevation without a shadow. Standing while the card shows (1px
+// constant, so the boundary never resizes); keyed to `.is-pinned` because a HIDDEN float paints
+// nothing at all, fold included.
+.md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin,
+.md-block:has(> .md-progress-ledger.md-pin.is-pinned) > .md-pin {
   border-bottom: 1px solid #e9ebef;
 }
-.markdown--dark .md-block:has(> .md-progress-ledger.is-pinned) > .md-pin,
-.md-block:has(> .md-progress-ledger.is-pinned) > .md-pin:is(.markdown--dark *) {
+.markdown--dark .md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin,
+.md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin:is(.markdown--dark *),
+.markdown--dark .md-block:has(> .md-progress-ledger.md-pin.is-pinned) > .md-pin,
+.md-block:has(> .md-progress-ledger.md-pin.is-pinned) > .md-pin:is(.markdown--dark *) {
   border-bottom: 1px solid #25272a;
+}
+// HIDDEN WHILE FLOATING — the pin is the only thing still painted. `visibility`, never display or
+// height: the invisible card keeps its slot in the flow, so neither the scroll past the boundary
+// nor the press itself reflows anything (the scroll-shake rule, held). It paints nothing and
+// catches no clicks; the content scrolls visibly beneath it, and the lone grayed pin at the top
+// edge is the handle that brings the card back.
+.md-pin.is-stuck:not(.is-pinned) > :not(.md-pin__btn) {
+  visibility: hidden;
+}
+// …and the invisible card must not swallow the page under it: the root passes clicks through to
+// the content scrolling beneath, and only the pin itself stays pressable.
+.md-pin.is-stuck:not(.is-pinned) {
+  pointer-events: none;
+  > .md-pin__btn { pointer-events: auto; }
 }
 .md-pin {
   position: relative; // the pin button anchors HERE, pinned or not — unpinning must not orphan it
@@ -5506,11 +5508,12 @@
 // you scroll (his ask). `.markdown` prefixes the light rules because `.pl` paints itself
 // transparent in a later stylesheet at tied specificity — the prefix is what lets white win.
 // A colour and nothing else: no fold, no padding, no shadow games — layout at the boundary is
-// untouchable.
-.markdown .md-pin.is-stuck {
+// untouchable. Keyed to `.is-pinned` since the pin now says what shows: a hidden float paints no
+// ground either.
+.markdown .md-pin.is-pinned.is-stuck {
   background: #fff;
 }
-.markdown--dark .md-pin.is-stuck {
+.markdown--dark .md-pin.is-pinned.is-stuck {
   background: #282c34;
 }
 // NO ELEVATION — tried, disliked, removed ("let's just get rid of it"). The float says itself with
