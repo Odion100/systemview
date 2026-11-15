@@ -168,7 +168,12 @@ const Claims = ({ attrs = {} }) => {
                       {i ? <span className="md-claims__sep"> · </span> : null}
                       <button
                         type="button"
-                        className={`md-claims__link md-claims__link--${r.state || "unchecked"}`}
+                        className={`md-claims__link md-claims__link--${
+                          // THE CARD KNOWS BETTER THAN THE MARK (his catch): a met claim whose
+                          // proof is missing wears amber on its own edge, so its link must not
+                          // wear green — same derivation the card uses, met only when held.
+                          r.state === "met" ? (r.proved && !r.owed ? "met" : "unheld") : r.state || "unchecked"
+                        }`}
                         title={r.statement}
                         onClick={(e) =>
                           revealBlock(

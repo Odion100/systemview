@@ -5672,6 +5672,8 @@
   // THE TONES ARE THE BAR'S — met wears the bar's green, unmet its red, unchecked the dim
   // remainder, exactly as the decisions row tones off its own bar.
   &--met { color: #3f9e6a; }
+  // met and NOT HELD — the card's amber edge, said at link size: marked, and nothing defends it
+  &--unheld { color: #b8860b; }
   &--unmet { color: #e05757; }
   &--unchecked { color: var(--sv-text-muted); }
 }
