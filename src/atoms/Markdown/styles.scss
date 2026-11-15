@@ -5582,19 +5582,19 @@
     font-weight: 700;
     letter-spacing: 0.03em;
   }
-  // THE STATE WEARS THE OUTLINE PILL — symmetric to the decision header's decided/open/reversed
-  // chip (his call; the pill that had to die was the KIND WORD, not the state).
+  // THE STATE IS A FILLED PILL — the decision chip's SHAPE, claims' own FILL (his: "all it needed
+  // was to become the same shape; it needs its fill"). Not a copy of the outline chip.
   .md-claim__state {
     padding: 0 7px;
-    border: 1px solid var(--sv-border);
+    border: 0;
     border-radius: 999px;
-    background: transparent;
-    color: var(--sv-text-muted);
+    color: #fff;
+    background: #b0b7c9;
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    &--met { border-color: #3f9e6a; color: #3f9e6a; background: transparent; }
-    &--unmet { border-color: #e05757; color: #e05757; background: transparent; }
+    &--met { background: #3f9e6a; }
+    &--unmet { background: #e05757; }
   }
   // who made the claim, at the right edge — the same place the decision header says `by odion`
   .md-claim__who {
