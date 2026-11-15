@@ -5497,9 +5497,22 @@
     background: #282c34;
   }
   &.is-stuck {
+    // room to breathe at the edge it holds — inside the card, so nothing slides through a gap
+    padding-top: 12px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
     .markdown--dark & {
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    }
+  }
+  // DECISIONS AND PROGRESS SHIFT A STEP DARKER WHILE THEY FLOAT — the card reads as lifted off the
+  // page instead of dissolving into it. The claims bar stays flat on the page's own surface: it is
+  // a thin strip and wears the float without needing the shift (his read). First pass is "a little
+  // bit darker"; if it does not hit, the arc-progress colour is the named fallback.
+  &.is-stuck.md-decisions,
+  &.is-stuck.md-progress {
+    background: #f3f5f9;
+    .markdown--dark & {
+      background: #22262d;
     }
   }
   // the detail folds while stuck — each roll-up names its own long half
