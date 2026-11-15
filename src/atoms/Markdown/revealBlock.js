@@ -29,14 +29,35 @@ export const revealBlock = (root, line, { flashMs = FLASH_MS, now = null } = {})
   if (!el) return null;
   // jsdom has no scrollIntoView, and neither does a detached node — the flash is the part that
   // matters for a claim, so the scroll is attempted and never required.
+  let scrolled = false;
   try {
-    if (typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (typeof el.scrollIntoView === "function") {
+      // A PINNED ROLL-UP OWNS THE TOP OF THE SCROLL, so "into view" must mean "right under the
+      // card" (his spec) — scroll-margin the height of whatever is pinned, and land at start.
+      // Without one, center is still the kindest landing.
+      let pinned = null;
+      try { pinned = root.querySelector(".md-block:has(> .md-pin.is-pinned)"); } catch {}
+      const h = pinned && pinned !== el ? pinned.offsetHeight || 0 : 0;
+      if (h > 0) {
+        el.style.scrollMarginTop = `${h + 10}px`;
+        el.scrollIntoView({ block: "start", behavior: "smooth" });
+      } else {
+        el.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+      scrolled = true;
+    }
   } catch {}
   try {
-    el.classList.add(FLASH_CLASS);
+    const on = () => el.classList.add(FLASH_CLASS);
     const off = () => el.classList.remove(FLASH_CLASS);
-    if (typeof now === "function") now(off);
-    else setTimeout(off, flashMs);
+    if (typeof now === "function") { on(); now(off); }
+    else if (scrolled) {
+      // THE FLASH WAITS FOR ARRIVAL — fired at click it plays mid-scroll and is over before the
+      // block is on screen (his catch). Smooth scrolls have no reliable end event everywhere, so
+      // a beat that covers the travel is the honest timer.
+      setTimeout(on, 450);
+      setTimeout(off, 450 + flashMs);
+    } else { on(); setTimeout(off, flashMs); }
   } catch {}
   return el;
 };
