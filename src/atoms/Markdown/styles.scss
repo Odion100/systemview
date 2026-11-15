@@ -5478,7 +5478,7 @@
 // carrying a pinned roll-up). Offsets are his: decisions ride a touch below the edge, claims flush.
 .md-block:has(> .md-decisions.is-pinned) {
   position: sticky;
-  top: 6px;
+  top: 3px; // shy of the edge, barely — it just doesn't touch
   z-index: 6;
   > .md-pin { margin-top: 0; }
 }

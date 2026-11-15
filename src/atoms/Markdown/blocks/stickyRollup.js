@@ -13,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 // stick happen — measured in the live window, 2026-11-15); stuck means clipped past the stick line
 // from above.
 const KEY = "sv-rollup-pin";
-const STICK_TOP = 6; // the decisions offset — the scss wrapper rule carries the same number
+const STICK_TOP = 3; // the decisions offset — the scss wrapper rule carries the same number
 const prefOn = () => {
   try { return localStorage.getItem(KEY) !== "0"; } catch { return true; }
 };
