@@ -5632,10 +5632,13 @@
   font-size: 11px;
   font-family: "SF Mono", Menlo, monospace;
 }
-.md-claims__sep {
+.md-claims-ledger .md-claims__sep {
   opacity: 0.55;
 }
-.md-claims__link {
+// SCOPED UNDER THE LEDGER ON PURPOSE — the roll-up's root carries `.pl`, whose bare `button` reset
+// (`color: inherit; border: 0`) outweighs a lone class. Measured: every tone and the hover
+// underline were being silently stripped. Two classes beat class+element; that is the whole fix.
+.md-claims-ledger .md-claims__link {
   padding: 0;
   border: 0;
   background: none;
