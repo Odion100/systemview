@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDocMembers, useMarkdownWrite } from "../context";
+import { useStickyRollup, PinToggle } from "./stickyRollup";
 import { claimsOf } from "../claims";
 import { rowsOf } from "../claimRows";
 import { fillStyle } from "../../meterWidth";
@@ -44,11 +45,13 @@ const Claims = ({ attrs = {} }) => {
 
   // The same marks the side panel's cards write — so a spec run anywhere lights the claim it
   // defends, without this block knowing a run exists.
+  const { ref: stickyRef, pinned: stickyPinned, stuck: stickyStuck, toggle: stickyToggle } = useStickyRollup();
   const [marks, setMarks] = useState({});
   useEffect(() => subscribe((st) => setMarks(st.marks || {})), []);
   const tone = rollupOf(Object.keys(marks), marks);
 
   if (!view.total) return <div className="md-claims md-claims--empty">no claims in this document yet</div>;
+
 
   const hasStatus = /^##\s*STATUS/m.test(source);
   const allMet = view.met === view.total;
@@ -59,7 +62,8 @@ const Claims = ({ attrs = {} }) => {
   };
 
   return (
-    <div className="pl md-claims-ledger">
+    <div ref={stickyRef} className={`pl md-claims-ledger md-pin${stickyPinned ? " is-pinned" : ""}${stickyStuck ? " is-stuck" : ""}`}>
+      <PinToggle pinned={stickyPinned} toggle={stickyToggle} />
       <div className="pl__head">
         <div className="pl__headline">
           <span className="pl__pct">{view.pct}%</span>

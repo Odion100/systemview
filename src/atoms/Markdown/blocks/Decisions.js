@@ -3,6 +3,7 @@ import { useDocMembers } from "../context";
 import { decisionsOf, decisionsByWho } from "../decisions";
 import { fillStyle } from "../../meterWidth";
 import { revealBlock } from "../revealBlock";
+import { useStickyRollup, PinToggle } from "./stickyRollup";
 
 // `::decisions` — WHAT THIS DOCUMENT HAS SETTLED AND WHAT IT STILL OWES, recounted off the
 // `::decision` blocks in the same document on every render.
@@ -37,6 +38,7 @@ const Decisions = () => {
   const { source = "" } = useDocMembers() || {};
   const got = decisionsOf(source);
   const groups = decisionsByWho(source);
+  const { ref, pinned, stuck, toggle } = useStickyRollup();
 
   if (!got.total)
     // ABSENCE STATED, never a blank. A document carrying this block and no decisions is a real
@@ -50,7 +52,8 @@ const Decisions = () => {
     );
 
   return (
-    <div className="md-decisions">
+    <div ref={ref} className={`md-decisions md-pin${pinned ? " is-pinned" : ""}${stuck ? " is-stuck" : ""}`}>
+      <PinToggle pinned={pinned} toggle={toggle} />
       <div className="md-decisions__head">
         <span className="md-decisions__kind">decisions</span>
         <span className="md-decisions__total">{got.total}</span>

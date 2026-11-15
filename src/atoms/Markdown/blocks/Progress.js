@@ -1,3 +1,4 @@
+import { useStickyRollup, PinToggle } from "./stickyRollup";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { pctStyle } from "../../meterWidth";
 import { useDocMembers } from "../context";
@@ -73,6 +74,7 @@ const Progress = ({ attrs = {} }) => {
   const arc = parseArc(src);
   const { byObj, arcRow } = useAttachedPlans(arc && arc.id, projectCode);
   const rootRef = useRef(null);
+  const { pinned: stickyPinned, stuck: stickyStuck, toggle: stickyToggle } = useStickyRollup(rootRef);
 
   // ONE COMPOSITION, read three times — the header's percent, the bar's segments and every row's
   // fill are the same object. Recomputed when the document or the registry moves, and not per
@@ -104,7 +106,8 @@ const Progress = ({ attrs = {} }) => {
   // short form and the long form cannot disagree either.
   if (!wantLedger)
     return (
-      <div className="md-progress" ref={rootRef}>
+      <div className={`md-progress md-pin${stickyPinned ? " is-pinned" : ""}${stickyStuck ? " is-stuck" : ""}`} ref={rootRef}>
+        <PinToggle pinned={stickyPinned} toggle={stickyToggle} />
         <div className="md-progress__label">Progress</div>
         <div className="md-progress__head">
           <span className="md-progress__count">
@@ -140,7 +143,8 @@ const Progress = ({ attrs = {} }) => {
   return (
     // ONE FRAME, NOT TWO. The ledger carried its own card and this block already had one, so it
     // rendered as a box inside a box. The block is the surface; the ledger sits on it.
-    <div className="md-progress md-progress--ledger" ref={rootRef}>
+    <div className={`md-progress md-progress--ledger md-pin${stickyPinned ? " is-pinned" : ""}${stickyStuck ? " is-stuck" : ""}`} ref={rootRef}>
+      <PinToggle pinned={stickyPinned} toggle={stickyToggle} />
       <div className="md-progress__label">Progress</div>
       <PlanLedger
         className="md-progress__ledger"

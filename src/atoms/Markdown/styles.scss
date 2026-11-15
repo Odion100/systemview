@@ -5470,3 +5470,49 @@
   p { margin: 0 0 6px; }
   p:last-child { margin-bottom: 0; }
 }
+
+// THE ROLL-UPS STICK (stickyRollup.js carries the why). `.is-pinned` is the preference; `.is-stuck`
+// is the fact, and the fact is what compacts: a roll-up holding the top edge shows its bar and
+// counts, never its whole list — the list is one scroll-up away, where it always was.
+.md-pin {
+  &.is-pinned {
+    position: sticky;
+    top: -1px;
+    z-index: 6;
+  }
+  &.is-pinned.is-stuck {
+    background: var(--sv-surface, #fff);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    :root.sv-dark & {
+      background: var(--sv-bg, #1e2127);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    }
+  }
+  // the detail folds while stuck — each roll-up names its own long half
+  &.is-stuck .md-decisions__owed,
+  &.is-stuck .md-progress__owners,
+  &.is-stuck .md-progress__ledger {
+    display: none;
+  }
+  &__btn {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    z-index: 2;
+    border: none;
+    background: none;
+    font-size: 11px;
+    line-height: 1;
+    padding: 2px;
+    cursor: pointer;
+    opacity: 0;
+    filter: grayscale(1);
+    transition: opacity 120ms;
+    &.is-on { filter: none; }
+  }
+  &:hover .md-pin__btn,
+  &.is-stuck .md-pin__btn {
+    opacity: 0.6;
+  }
+  .md-pin__btn:hover { opacity: 1; }
+}
