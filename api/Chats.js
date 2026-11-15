@@ -842,12 +842,6 @@ module.exports = function Chats({ chatFor } = {}) {
     // `live` = the room's OWN agent holds the line; `agents` = the full roster of identities
     // currently in (home + visitors); `visiting` = rooms this project's agent is off in.
     presence(pc, opts = {}) {
-      // Still holding a line here, right now — the only thing a stale hold may still prove.
-      const held = (p, chat, identity) => {
-        const seen = liveSeen.get(key(p, chat));
-        const ts = seen && seen.get(identity);
-        return !!ts && Date.now() - ts <= LIVE_GRACE;
-      };
       const now = Date.now();
       const out = {};
       const entry = (chat) =>
