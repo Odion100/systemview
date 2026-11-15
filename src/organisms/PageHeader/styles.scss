@@ -26,9 +26,9 @@
   }
   // THE WORD ITSELF, wrapped so the shimmer's background-clip reaches only these letters — the
   // subtitle is absolutely positioned INSIDE the brand, and clip-to-text on the parent would pull
-  // it into the gradient. A periodic GLINT, not a perpetual swirl: the band sweeps through in the
-  // last fifth of a 7s cycle and the word is plain indigo the rest of the time, so the compositor
-  // mostly idles and the effect reads as a catch of light rather than an animation.
+  // it into the gradient. A RARE glint, his spec: "every once in a while, out of nowhere you
+  // realize it's in the background" — so one ~1.6s sweep a minute, and plain indigo the rest. Not
+  // something you see; something you catch.
   &__brand-word {
     background: linear-gradient(
       105deg,
@@ -41,7 +41,7 @@
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    animation: sv-brand-shimmer 7s linear infinite;
+    animation: sv-brand-shimmer 64s linear infinite;
     @media (prefers-reduced-motion: reduce) {
       animation: none; // position rests at 120%, which is the plain brand colour
     }
@@ -135,13 +135,12 @@
   &:hover { background: #c96257; }
 }
 
-// The glint: hold off-canvas for ~80% of the cycle, sweep through, rest again.
+// The glint: off-canvas for ~62 of every 64 seconds, then one quick pass.
 @keyframes sv-brand-shimmer {
   0%,
-  80% {
+  97.5% {
     background-position: 120% 0;
   }
-  96%,
   100% {
     background-position: -30% 0;
   }
