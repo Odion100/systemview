@@ -144,16 +144,17 @@ const Claims = ({ attrs = {} }) => {
       {rows.length ? (
         <div className="md-claims__links">
           {(() => {
-            // EVERY CLAIM UNDER THE LAST PERSON WHO CHECKED IT OFF — one home per claim (his
-            // rule). `by=` grows as countersigns land, so the LAST name is the most recent check;
-            // grouping under every signer gave a claim a new line per signature, which read as the
-            // countersigner claiming it. The unchecked gather at the end under their own state
-            // word, because nothing will ever chase those and they must not head the list.
+            // A CLAIM LIVES UNDER THE AGENT WHO MADE IT — the FIRST signature, the one whose work
+            // it was. One home per claim, and it never moves: a countersign is a review, not
+            // authorship, so pressing met adds a name and relocates nothing (grouping by the
+            // newest signature made his own review jump his group to the top — measured, hated).
+            // The unchecked gather at the end under their own state word, because nothing will
+            // ever chase those and they must not head the list.
             const names = (raw) => String(raw || "").split(/[|,]/).map((x) => x.trim()).filter(Boolean);
             const groups = new Map();
             rows.forEach((r, i) => {
               const row = { ...r, i };
-              const w = names(r.by).slice(-1)[0] || "unchecked";
+              const w = names(r.by)[0] || "unchecked";
               groups.set(w, [...(groups.get(w) || []), row]);
             });
             const named = [...groups.entries()].filter(([w]) => w !== "unchecked");
