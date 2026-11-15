@@ -5493,7 +5493,7 @@
 }
 .md-pin {
   position: relative; // the pin button anchors HERE, pinned or not — unpinning must not orphan it
-  transition: background-color 0.35s ease, box-shadow 0.35s ease; // the float fades in — visible as you scroll, never a reflow
+  transition: background-color 0.35s ease; // the float fades in — visible as you scroll, never a reflow
   &__btn {
     position: absolute;
     top: 6px;
@@ -5527,20 +5527,8 @@
 .markdown--dark .md-pin.is-stuck {
   background: #282c34;
 }
-// IN FLIGHT, THE SURFACES SAY SO — claims with a soft shadow under its strip, decisions with real
-// elevation, both modes. Shadow rides the same transition as the colour; neither touches layout.
-.markdown .md-claims-ledger.is-stuck {
-  box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.22);
-}
-.markdown--dark .md-claims-ledger.is-stuck {
-  box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.55);
-}
-.markdown .md-decisions.is-stuck {
-  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.16);
-}
-.markdown--dark .md-decisions.is-stuck {
-  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.5);
-}
+// NO ELEVATION — tried, disliked, removed ("let's just get rid of it"). The float says itself with
+// the background fade alone.
 // While DECISIONS float in dark, they lift onto the canvas the arc progress sits on — his colour,
 // by the variable it already lives in (#1e2127).
 .markdown--dark .md-decisions.is-stuck {
