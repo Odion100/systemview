@@ -5471,20 +5471,30 @@
   p:last-child { margin-bottom: 0; }
 }
 
-// THE ROLL-UPS STICK (stickyRollup.js carries the why). `.is-pinned` is the preference; `.is-stuck`
-// is the fact, and the fact is what compacts: a roll-up holding the top edge shows its bar and
-// counts, never its whole list — the list is one scroll-up away, where it always was.
+// THE ROLL-UPS STICK (stickyRollup.js carries the why). Measured in the live window, 2026-11-15:
+// every block renders inside its own `.md-block` wrapper, and a sticky element can only stick
+// within its PARENT's box — so sticky on the roll-up itself had a range of zero and never stuck.
+// The WRAPPER is what holds the top edge (`:has()` finds the one carrying a pinned roll-up), which
+// makes the sticking range the whole document. `.is-pinned` is the preference; `.is-stuck` is the
+// fact, and the fact is what compacts: a roll-up holding the top shows its bar and counts, never
+// its whole list — the list is one scroll-up away, where it always was.
+.md-block:has(> .md-pin.is-pinned) {
+  position: sticky;
+  top: -1px;
+  z-index: 6;
+  // the inner margin would hold the roll-up's own edge below the fold line, and the stuck
+  // detector watches that edge — flush, or the fact never registers
+  > .md-pin { margin-top: 0; }
+}
 .md-pin {
-  &.is-pinned {
-    position: sticky;
-    top: -1px;
-    z-index: 6;
-  }
-  &.is-pinned.is-stuck {
-    background: var(--sv-surface, #fff);
+  position: relative; // the pin button anchors HERE, pinned or not — unpinning must not orphan it
+  &.is-stuck {
+    // the DOCUMENT's surface, not the app theme's — .markdown is explicitly light or dark by class,
+    // and a token here would half-theme a dark document in a light app
+    background: #fff;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
-    :root.sv-dark & {
-      background: var(--sv-bg, #1e2127);
+    .markdown--dark & {
+      background: #282c34;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
     }
   }
