@@ -200,14 +200,17 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
 
   return (
     <div className={cls} data-claim-id={attrs.id || undefined}>
-      <div className="md-claim__row">
-        {/* THE ID, NOT THE POSITION. A claim is addressed OUT LOUD — "c14b", "the c6/c13/c20
-            split" — and the ordinal silently stops agreeing with the id the moment a document
-            inserts one. RFC-075 has a c14b, so the row reading 15 WAS c14b, 16 was c15, and 21 was
-            c20: ids said and positions shown agreed for fourteen rows and then diverged with no
-            tell. No `id=` falls back to the place, which is all there is to show. Not aria-hidden
-            any more either — as a position it was decoration, as an id it is the row's name. */}
+      {/* THE HEADER — the decision card's grammar on the claim card: what it is, which one it is,
+          where it stands. The id up here is the card's NAME (the id, not the position — "c14b" is
+          addressed out loud, and ordinals diverge the moment a document inserts one; no `id=`
+          falls back to the place). The state word rides beside it: the definitive state, first. */}
+      <div className="md-claim__head">
+        <span className="md-claim__kind">claim</span>
         <span className="md-claim__n">{attrs.id || n || "·"}</span>
+        <span className={`md-claim__state md-claim__state--${mark.state || "unchecked"}`}>{word}</span>
+        {mark.at ? <span className="md-claim__when">{when(mark.at)}</span> : null}
+      </div>
+      <div className="md-claim__row">
         {/* The rendered label when there is one — inline code keeps its look — else the flat text.
             A CONTAINER's children are its proof, never its statement: the flat label is the row. */}
         <span className="md-claim__statement">
@@ -215,7 +218,6 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
             ? children
             : statement || <em>an empty claim — the statement goes in the brackets</em>}
         </span>
-        <span className={`md-claim__state md-claim__state--${mark.state || "unchecked"}`}>{word}</span>
         <span className="md-claim__actions">
           <button
             type="button"

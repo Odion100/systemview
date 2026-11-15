@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useDocMembers, useMarkdownWrite } from "../context";
 import { useStickyRollup, PinToggle } from "./stickyRollup";
-import { claimsOf } from "../claims";
+import { revealBlock } from "../revealBlock";
+import { parseClaims, claimsOf } from "../claims";
 import { rowsOf } from "../claimRows";
 import { fillStyle } from "../../meterWidth";
 import { askProofs, clear as clearMarks, subscribe } from "../../../utils/proofsBus";
@@ -42,6 +43,7 @@ const Claims = ({ attrs = {} }) => {
   const projectCode = useEffectiveProject(attrs.projectCode);
   const c = claimsOf(source);
   const view = rowsOf(c);
+  const rows = parseClaims(source);
 
   // The same marks the side panel's cards write — so a spec run anywhere lights the claim it
   // defends, without this block knowing a run exists.
@@ -134,7 +136,31 @@ const Claims = ({ attrs = {} }) => {
           ) : null}
         </div>
       </div>
-
+      {/* EVERY CLAIM, PRESSABLE — the roll-up's own links row, always rendered (the pin has nothing
+          to do with whether these exist; on decisions the ids are simply part of the block). Each
+          chip is the claim's id — its NAME when the document named it, its place when it did not —
+          wearing the claim's state, with the statement on hover so choosing is reading, not
+          guessing. Press lands under whatever is pinned, with the arrival flash. */}
+      {rows.length ? (
+        <div className="md-claims__links">
+          {rows.map((r, i) => (
+            <button
+              key={`${r.id || i}-${r.line}`}
+              type="button"
+              className={`md-claims__link md-claims__link--${r.state || "unchecked"}`}
+              title={r.statement}
+              onClick={(e) =>
+                revealBlock(
+                  e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest(".markdown") : null,
+                  r.line,
+                )
+              }
+            >
+              {r.id || `#${i + 1}`}
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 };

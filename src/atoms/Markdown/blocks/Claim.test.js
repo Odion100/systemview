@@ -107,10 +107,12 @@ describe("the press — his press is the evidence; the note is optional", () => 
     expect(screen.queryByText(/what happens instead/)).toBeNull();
   });
 
-  it("the badge stays in the ROW (his call); the stamp carries only the signature chips", () => {
+  it("the badge lives in the HEAD — kind, name, state (his header); the stamp carries only the signature chips", () => {
     mount({ attrs: { id: "c2", state: "met", by: "systemview-test|you", at: "1", note: "saw it" }, label: "x", line: 3 });
-    const row = document.querySelector(".md-claim__row");
-    expect(row.querySelector(".md-claim__state")).toBeTruthy();
+    const head = document.querySelector(".md-claim__head");
+    expect(head.querySelector(".md-claim__kind").textContent).toBe("claim");
+    expect(head.querySelector(".md-claim__n").textContent).toBe("c2");
+    expect(head.querySelector(".md-claim__state")).toBeTruthy();
     const stamp = document.querySelector(".md-claim__stamp");
     expect(stamp.querySelector(".md-claim__state")).toBeNull();
     expect([...stamp.children][0].className.split(" ")[0]).toBe("md-claim__signer");

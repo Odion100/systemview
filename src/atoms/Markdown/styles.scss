@@ -5551,3 +5551,50 @@
 }
 // The dark float colour on decisions is retired — the pinned border carries the signal now, and
 // the card keeps the document's own surface so it blends in.
+
+// THE CLAIM CARD'S HEADER — the decision card's grammar: kind, name, definitive state. Same inset
+// strip so the two cards read as siblings.
+.md-claim__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  background: var(--sv-inset);
+  border-bottom: 1px solid var(--sv-border-soft);
+  font-size: 11px;
+  .md-claim__n { font-weight: 700; }
+}
+.md-claim__kind {
+  color: var(--sv-text-muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.md-claim__when {
+  color: var(--sv-text-faint);
+  font-size: 10px;
+}
+
+// THE ROLL-UP'S LINKS ROW — every claim, pressable, always rendered. State-toned the way the bar
+// already speaks: green met, red unmet, quiet unchecked. The hover carries the statement, so
+// choosing is reading.
+.md-claims__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 7px;
+}
+.md-claims__link {
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 10.5px;
+  padding: 1px 8px;
+  cursor: pointer;
+  color: var(--sv-text-muted);
+  &--met { color: #3f9e6a; border-color: color-mix(in srgb, #3f9e6a 45%, transparent); }
+  &--unmet { color: #e05757; border-color: color-mix(in srgb, #e05757 45%, transparent); }
+  &:hover { background: var(--sv-hover, rgba(127, 127, 127, 0.08)); }
+}
