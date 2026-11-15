@@ -205,7 +205,7 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
           addressed out loud, and ordinals diverge the moment a document inserts one; no `id=`
           falls back to the place). The state word rides beside it: the definitive state, first. */}
       <div className="md-claim__head">
-        <span className="md-claim__kind">claim</span>
+        <span className="md-claim__head-kind">claim</span>
         <span className="md-claim__n">{attrs.id || n || "·"}</span>
         <span className={`md-claim__state md-claim__state--${mark.state || "unchecked"}`}>{word}</span>
         {mark.at ? <span className="md-claim__when">{when(mark.at)}</span> : null}

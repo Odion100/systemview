@@ -110,7 +110,7 @@ describe("the press — his press is the evidence; the note is optional", () => 
   it("the badge lives in the HEAD — kind, name, state (his header); the stamp carries only the signature chips", () => {
     mount({ attrs: { id: "c2", state: "met", by: "systemview-test|you", at: "1", note: "saw it" }, label: "x", line: 3 });
     const head = document.querySelector(".md-claim__head");
-    expect(head.querySelector(".md-claim__kind").textContent).toBe("claim");
+    expect(head.querySelector(".md-claim__head-kind").textContent).toBe("claim");
     expect(head.querySelector(".md-claim__n").textContent).toBe("c2");
     expect(head.querySelector(".md-claim__state")).toBeTruthy();
     const stamp = document.querySelector(".md-claim__stamp");
