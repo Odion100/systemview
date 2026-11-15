@@ -12,6 +12,8 @@ import { useEffect, useRef, useState } from "react";
 // ratio dips below 1. The fact drives the compaction (a stuck roll-up shows its bar and counts,
 // not its whole list); the preference drives whether any of this happens.
 const KEY = "sv-rollup-pin";
+// Where the hold is, below the container's top edge — the scss wrapper rule carries the same number.
+export const STICK_TOP = 8;
 const prefOn = () => {
   try { return localStorage.getItem(KEY) !== "0"; } catch { return true; }
 };
@@ -28,9 +30,19 @@ export function useStickyRollup(externalRef) {
       setStuck(false);
       return undefined;
     }
+    // THE ROOT IS THE REAL SCROLL CONTAINER, NOT THE VIEWPORT — the panel's scroller sits well
+    // below the window top, so a viewport-rooted observer never sees the stick happen (measured:
+    // is-stuck never fired in the code pane). And the stick line is STICK_TOP below the container
+    // edge — "top padding when sticky" is the offset of the hold, not padding in the card — so the
+    // root's top margin pulls in past it, and crossing that line is the fact.
+    let root = null;
+    for (let n = el.parentElement; n; n = n.parentElement) {
+      const o = getComputedStyle(n).overflowY;
+      if ((o === "auto" || o === "scroll") && n.scrollHeight > n.clientHeight) { root = n; break; }
+    }
     const ob = new IntersectionObserver(
-      ([e]) => setStuck(e.intersectionRatio < 1 && e.boundingClientRect.top < (e.rootBounds ? e.rootBounds.top + 1 : 1)),
-      { threshold: [1] },
+      ([e]) => setStuck(e.intersectionRatio < 1 && e.intersectionRect.top > e.boundingClientRect.top),
+      { root, rootMargin: `-${STICK_TOP + 2}px 0px 0px 0px`, threshold: [1] },
     );
     ob.observe(el);
     return () => ob.disconnect();
