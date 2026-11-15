@@ -5470,14 +5470,14 @@
 // nor the press itself reflows anything (the scroll-shake rule, held). It paints nothing and
 // catches no clicks; the content scrolls visibly beneath it, and the lone grayed pin at the top
 // edge is the handle that brings the card back.
-.md-pin.is-stuck:not(.is-pinned) > :not(.md-pin__btn) {
-  visibility: hidden;
-}
-// …and the invisible card must not swallow the page under it: the root passes clicks through to
-// the content scrolling beneath, and only the pin itself stays pressable.
+// The ROOT hides, not its children — a first cut hid `> *` and the decisions card kept painting
+// its own border, because the border sits on the root itself (his catch: "close, but no cigar").
+// `visibility` is the one property a descendant can turn back ON, which is exactly the trick: the
+// whole card vanishes — border, background, fold, everything — and the pin re-shows itself.
+// Hidden paint catches no clicks, so the content scrolling beneath stays pressable for free.
 .md-pin.is-stuck:not(.is-pinned) {
-  pointer-events: none;
-  > .md-pin__btn { pointer-events: auto; }
+  visibility: hidden;
+  > .md-pin__btn { visibility: visible; }
 }
 .md-pin {
   position: relative; // the pin button anchors HERE, pinned or not — unpinning must not orphan it
