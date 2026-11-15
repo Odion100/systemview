@@ -4069,6 +4069,9 @@
     border: 1px solid var(--sv-border-soft);
 
     &--met { color: var(--sv-blue-deep); border-color: var(--sv-blue-deep); }
+    // met ON SOMEBODY'S WORD — the target is written done and its plans have not settled. The tick
+    // stays (a mark counts), the amber says it is unproved — the claim card's own vocabulary.
+    &--said { color: #b8860b; border-color: #b8860b; }
     &--waiting { color: var(--sv-text); }
     &--elsewhere { font-style: italic; }
     // THE SAME COLOUR AND THE SAME DASHED EDGE AS `.md-chip--dead`, on purpose: that is already

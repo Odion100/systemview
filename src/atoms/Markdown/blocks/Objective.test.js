@@ -130,6 +130,33 @@ describe("the colours say what is true", () => {
     expect(wordOf({ ready: true, state: "open" })).toBe("ready");
   });
 
+  it("a met need is a MARK, and a mark can be unproved — written done over unsettled plans wears the amber tick", async () => {
+    // O1 needs O2; O2 is written done but its plan is a draft — met on somebody's word
+    const src = [
+      "::arc{id=ARC-9}",
+      "",
+      ":::objective{id=O1 owner=alpha state=open title=\"first\" needs=ARC-9-O2}",
+      ":::",
+      ":::objective{id=O2 owner=beta state=done title=\"second\"}",
+      ":::",
+    ].join("\n");
+    getAgent.mockReturnValue({
+      documentsRegistry: ({ kind }) =>
+        Promise.resolve(kind === "rfc" ? [rfcRow({ arc: "ARC-9-O2", state: { claims: { met: 0, total: 2 } } })] : []),
+    });
+    const { container } = render(
+      <MarkdownMembersProvider value={{ source: src, projectCode: "systemview-test" }}>
+        <MarkdownWriteProvider value={{ editable: false, setAttr: jest.fn() }}>
+          <Objective attrs={{ id: "O1", owner: "alpha", state: "open", title: "first", needs: "ARC-9-O2" }} />
+        </MarkdownWriteProvider>
+      </MarkdownMembersProvider>,
+    );
+    await screen.findByText(/ARC-9-O2/);
+    const need = container.querySelector(".md-objective__need");
+    expect(need.className).toContain("md-objective__need--said");
+    expect(need.textContent).toContain("✓"); // the mark still counts — it is testimony, not nothing
+  });
+
   it("the plan-count mark wears the WORST station under it — green only when every plan earned it", () => {
     expect(worstStation([{ station: "draft" }, { station: "settled" }])).toBe("draft");
     expect(worstStation([{ station: "approved" }, { station: "settled" }])).toBe("approved");

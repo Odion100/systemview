@@ -100,24 +100,34 @@ const Objective = ({ attrs = {}, children }) => {
         {attrs.owner ? <span className="md-objective__owner">{attrs.owner}</span> : null}
         {needs.length ? (
           <span className="md-objective__needs">
-            {needs.map((n) => (
-              // AN ADDRESS THAT DOES NOT RESOLVE SAYS SO. Rendering an unresolved need as nothing
-              // would read as "no dependency", and work started in the wrong order is the failure
-              // this whole field exists to prevent.
-              <span
-                key={n.address || Math.random()}
-                className={`md-objective__need md-objective__need--${n.status}`}
-                title={
-                  n.status === "unresolved"
-                    ? `${n.address || "this need"} — ${n.why || "does not resolve"}`
-                    : n.status === "elsewhere"
-                    ? `${n.address} — in another arc or repo; this document cannot see its state`
-                    : `${n.address} — ${n.status}`
-                }
-              >
-                {n.status === "met" ? "✓" : n.status === "unresolved" ? "⚠" : "↳"} {n.address || String(n.address || "?")}
-              </span>
-            ))}
+            {needs.map((n) => {
+              // A MET NEED IS A MARK, AND A MARK CAN BE UNPROVED (his rule — the claims grammar,
+              // one level up): the target's written `done` counts as met, but when its plans have
+              // not settled the chip wears the unproved amber instead of a clean tick. Testimony
+              // counts; it just says it is testimony.
+              const target = n.status === "met" && plan ? plan.objectives.find((o) => o.id === n.objective) : null;
+              const said = !!target && !target.complete;
+              return (
+                // AN ADDRESS THAT DOES NOT RESOLVE SAYS SO. Rendering an unresolved need as nothing
+                // would read as "no dependency", and work started in the wrong order is the failure
+                // this whole field exists to prevent.
+                <span
+                  key={n.address || Math.random()}
+                  className={`md-objective__need md-objective__need--${said ? "said" : n.status}`}
+                  title={
+                    n.status === "unresolved"
+                      ? `${n.address || "this need"} — ${n.why || "does not resolve"}`
+                      : n.status === "elsewhere"
+                      ? `${n.address} — in another arc or repo; this document cannot see its state`
+                      : said
+                      ? `${n.address} — written done, and its plans have not settled: met on somebody's word, unproved`
+                      : `${n.address} — ${n.status}`
+                  }
+                >
+                  {n.status === "met" ? "✓" : n.status === "unresolved" ? "⚠" : "↳"} {n.address || String(n.address || "?")}
+                </span>
+              );
+            })}
           </span>
         ) : null}
       </div>
