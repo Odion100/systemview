@@ -144,20 +144,22 @@ const Claims = ({ attrs = {} }) => {
       {rows.length ? (
         <div className="md-claims__links">
           {rows.map((r, i) => (
-            <button
-              key={`${r.id || i}-${r.line}`}
-              type="button"
-              className={`md-claims__link md-claims__link--${r.state || "unchecked"}`}
-              title={r.statement}
-              onClick={(e) =>
-                revealBlock(
-                  e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest(".markdown") : null,
-                  r.line,
-                )
-              }
-            >
-              {r.id || `#${i + 1}`}
-            </button>
+            <React.Fragment key={`${r.id || i}-${r.line}`}>
+              {i ? <span className="md-claims__sep"> · </span> : null}
+              <button
+                type="button"
+                className={`md-claims__link md-claims__link--${r.state || "unchecked"}`}
+                title={r.statement}
+                onClick={(e) =>
+                  revealBlock(
+                    e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest(".markdown") : null,
+                    r.line,
+                  )
+                }
+              >
+                {r.id || `#${i + 1}`}
+              </button>
+            </React.Fragment>
           ))}
         </div>
       ) : null}

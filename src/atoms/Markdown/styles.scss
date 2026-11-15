@@ -5576,25 +5576,42 @@
   font-size: 10px;
 }
 
-// THE ROLL-UP'S LINKS ROW — every claim, pressable, always rendered. State-toned the way the bar
-// already speaks: green met, red unmet, quiet unchecked. The hover carries the statement, so
-// choosing is reading.
+// THE ROLL-UP'S LINKS ROW — every claim, pressable, always rendered. The same visual language as
+// the decisions row — monospace addresses, dim at rest, toned, hover underline, dot separators —
+// SPOKEN BY ITS OWN RULES: the two blocks are different things (a bordered card, a flat strip that
+// blends) and claims' rows will grow their own facts, so sharing a component would make them fight.
+// The language is shared; the component is not.
 .md-claims__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 6px;
   margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--sv-border-soft);
+  color: var(--sv-text-muted);
+  font-size: 11px;
+  font-family: "SF Mono", Menlo, monospace;
+  line-height: 1.8;
+}
+.md-claims__sep {
+  opacity: 0.55;
 }
 .md-claims__link {
-  border: 1px solid var(--sv-border-soft);
-  border-radius: 999px;
+  padding: 0;
+  border: 0;
   background: none;
+  color: inherit;
   font: inherit;
-  font-size: 10.5px;
-  padding: 1px 8px;
   cursor: pointer;
-  color: var(--sv-text-muted);
-  &--met { color: #3f9e6a; border-color: color-mix(in srgb, #3f9e6a 45%, transparent); }
-  &--unmet { color: #e05757; border-color: color-mix(in srgb, #e05757 45%, transparent); }
-  &:hover { background: var(--sv-hover, rgba(127, 127, 127, 0.08)); }
+  border-bottom: 1px solid transparent;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--sv-blue);
+    border-bottom-color: var(--sv-blue);
+    outline: none;
+  }
+
+  // THE TONES ARE THE BAR'S — met wears the bar's green, unmet its red, unchecked the dim
+  // remainder, exactly as the decisions row tones off its own bar.
+  &--met { color: #3f9e6a; }
+  &--unmet { color: #e05757; }
+  &--unchecked { color: var(--sv-text-muted); }
 }
