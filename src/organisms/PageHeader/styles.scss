@@ -24,6 +24,28 @@
       text-shadow: none;
     }
   }
+  // THE WORD ITSELF, wrapped so the shimmer's background-clip reaches only these letters — the
+  // subtitle is absolutely positioned INSIDE the brand, and clip-to-text on the parent would pull
+  // it into the gradient. A periodic GLINT, not a perpetual swirl: the band sweeps through in the
+  // last fifth of a 7s cycle and the word is plain indigo the rest of the time, so the compositor
+  // mostly idles and the effect reads as a catch of light rather than an animation.
+  &__brand-word {
+    background: linear-gradient(
+      105deg,
+      var(--sv-indigo) 42%,
+      #e9edff 50%,
+      var(--sv-indigo) 58%
+    );
+    background-size: 250% 100%;
+    background-position: 120% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: sv-brand-shimmer 7s linear infinite;
+    @media (prefers-reduced-motion: reduce) {
+      animation: none; // position rests at 120%, which is the plain brand colour
+    }
+  }
   // "SystemLynx IDE", tucked in after the Y — no width, no height of its own.
   &__brand-sub {
     // His placement, tuned in DevTools 2026-08-30.
@@ -111,4 +133,16 @@
   cursor: pointer;
 
   &:hover { background: #c96257; }
+}
+
+// The glint: hold off-canvas for ~80% of the cycle, sweep through, rest again.
+@keyframes sv-brand-shimmer {
+  0%,
+  80% {
+    background-position: 120% 0;
+  }
+  96%,
+  100% {
+    background-position: -30% 0;
+  }
 }

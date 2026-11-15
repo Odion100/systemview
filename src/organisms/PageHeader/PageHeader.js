@@ -59,7 +59,7 @@ const PageHeader = ({ current, projectCode }) => {
           letters (his call: right after the Y), absolutely positioned inside the brand so it costs
           no layout space at all. The numbers below are a starting point; he tunes them in DevTools. */}
       <span className="page-header__brand">
-        SystemView
+        <span className="page-header__brand-word">SystemView</span>
         <span className="page-header__brand-sub" aria-hidden="true">
           The <span className="page-header__brand-lynx">SystemLynx</span> IDE
         </span>
