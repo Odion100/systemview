@@ -208,6 +208,10 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
         <span className="md-claim__head-kind">claim</span>
         <span className="md-claim__n">{attrs.id || n || "·"}</span>
         <span className={`md-claim__state md-claim__state--${mark.state || "unchecked"}`}>{word}</span>
+        {/* THE UNPROVED INDICATOR, IN THE HEADER (his) — the same condition as the card's amber
+            edge and the link's amber tone: marked met, held by nothing. The owes lines below keep
+            the full sentences; this is the word you see without reading. */}
+        {mark.state === "met" && !held ? <span className="md-claim__unproved">unproved</span> : null}
         {mark.at ? <span className="md-claim__when">{when(mark.at)}</span> : null}
         {signersOf(mark.by).length ? (
           <span className="md-claim__who">by {signersOf(mark.by).join(" · ")}</span>
