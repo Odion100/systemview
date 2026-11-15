@@ -162,7 +162,8 @@ describe("the press — his press is the evidence; the note is optional", () => 
     const { setAttr } = mount({ attrs: { id: "c2", state: "met", by: "systemview-test", at: "1", note: "saw it run" }, line: 3 });
     fireEvent.click(screen.getAllByTitle("Agree — adds your signature")[0]); // corner ✓ and your badge agree alike
     expect(setAttr).toHaveBeenCalledWith(3, { by: "systemview-test|you" });
-    expect(screen.getByText(/systemview-test/).className).toContain("md-claim__signer--signed");
+    // the header's `by …` line also names the signer now, so the query narrows to the badge
+    expect(screen.getByText(/✓ systemview-test/).className).toContain("md-claim__signer--signed");
     expect(screen.getByText(/✓ you/).className).toContain("md-claim__signer--signed"); // same fill as any signature
     expect(screen.getByText("saw it run")).toBeTruthy();
   });

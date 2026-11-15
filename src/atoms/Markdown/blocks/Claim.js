@@ -209,6 +209,9 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
         <span className="md-claim__n">{attrs.id || n || "·"}</span>
         <span className={`md-claim__state md-claim__state--${mark.state || "unchecked"}`}>{word}</span>
         {mark.at ? <span className="md-claim__when">{when(mark.at)}</span> : null}
+        {signersOf(mark.by).length ? (
+          <span className="md-claim__who">by {signersOf(mark.by).join(" · ")}</span>
+        ) : null}
       </div>
       <div className="md-claim__row">
         {/* The rendered label when there is one — inline code keeps its look — else the flat text.

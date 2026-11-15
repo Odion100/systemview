@@ -143,24 +143,46 @@ const Claims = ({ attrs = {} }) => {
           guessing. Press lands under whatever is pinned, with the arrival flash. */}
       {rows.length ? (
         <div className="md-claims__links">
-          {rows.map((r, i) => (
-            <React.Fragment key={`${r.id || i}-${r.line}`}>
-              {i ? <span className="md-claims__sep"> · </span> : null}
-              <button
-                type="button"
-                className={`md-claims__link md-claims__link--${r.state || "unchecked"}`}
-                title={r.statement}
-                onClick={(e) =>
-                  revealBlock(
-                    e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest(".markdown") : null,
-                    r.line,
-                  )
-                }
-              >
-                {r.id || `#${i + 1}`}
-              </button>
-            </React.Fragment>
-          ))}
+          {(() => {
+            // EVERY CLAIM UNDER WHO CLAIMED IT — the decisions grammar with claims' own facts: the
+            // signers are the groups, the unchecked gather at the end under their own state word,
+            // because nothing will ever chase those and they must not head the list.
+            const names = (raw) => String(raw || "").split(/[|,]/).map((x) => x.trim()).filter(Boolean);
+            const groups = new Map();
+            rows.forEach((r, i) => {
+              const row = { ...r, i };
+              (names(r.by).length ? names(r.by) : ["unchecked"]).forEach((w) =>
+                groups.set(w, [...(groups.get(w) || []), row]),
+              );
+            });
+            const named = [...groups.entries()].filter(([w]) => w !== "unchecked");
+            const rest = [...groups.entries()].filter(([w]) => w === "unchecked");
+            return [...named, ...rest].map(([who, list]) => (
+              <span key={who} className="md-claims__group">
+                <span className="md-claims__who">{who}</span>
+                <span className="md-claims__list">
+                  {list.map((r, i) => (
+                    <React.Fragment key={`${r.id || r.i}-${r.line}`}>
+                      {i ? <span className="md-claims__sep"> · </span> : null}
+                      <button
+                        type="button"
+                        className={`md-claims__link md-claims__link--${r.state || "unchecked"}`}
+                        title={r.statement}
+                        onClick={(e) =>
+                          revealBlock(
+                            e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest(".markdown") : null,
+                            r.line,
+                          )
+                        }
+                      >
+                        {r.id || `#${r.i + 1}`}
+                      </button>
+                    </React.Fragment>
+                  ))}
+                </span>
+              </span>
+            ));
+          })()}
         </div>
       ) : null}
     </div>

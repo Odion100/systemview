@@ -5581,18 +5581,14 @@
     font-weight: 700;
     letter-spacing: 0.03em;
   }
-  // the state wears the decision header's outline chip — coloured edge and word, not a filled tag
-  .md-claim__state {
-    padding: 0 7px;
-    border: 1px solid var(--sv-border);
-    border-radius: 999px;
-    background: transparent;
+  // THE STATE IS NOT A PILL. The pill is the grammar of a CONTROL — the decision header's state is
+  // one because pressing it cycles the state. This is a reading, so it keeps claims' own filled
+  // tag; dressing it as a pill lies about clickability (his catch).
+  // who made the claim, at the right edge — the same place the decision header says `by odion`
+  .md-claim__who {
+    margin-left: auto;
     color: var(--sv-text-muted);
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    &--met { border-color: #3f9e6a; color: #3f9e6a; background: transparent; }
-    &--unmet { border-color: #e05757; color: #e05757; background: transparent; }
+    font-size: 10.5px;
   }
 }
 .md-claim__kind {
@@ -5613,13 +5609,28 @@
 // blends) and claims' rows will grow their own facts, so sharing a component would make them fight.
 // The language is shared; the component is not.
 .md-claims__links {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   margin-top: 7px;
   padding-top: 6px;
   border-top: 1px solid var(--sv-border-soft);
+}
+.md-claims__group {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.md-claims__who {
+  min-width: 7rem;
+  color: var(--sv-text);
+  font-weight: 600;
+  font-size: 11.5px;
+}
+.md-claims__list {
   color: var(--sv-text-muted);
   font-size: 11px;
   font-family: "SF Mono", Menlo, monospace;
-  line-height: 1.8;
 }
 .md-claims__sep {
   opacity: 0.55;
