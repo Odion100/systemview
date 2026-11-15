@@ -5549,8 +5549,5 @@
 .markdown--dark .md-decisions.md-pin.is-pinned {
   border: 1px solid #dadde4;
 }
-// While DECISIONS float in dark, they lift onto the canvas the arc progress sits on — his colour,
-// by the variable it already lives in (#1e2127).
-.markdown--dark .md-decisions.is-stuck {
-  background: var(--sv-bg, #1e2127);
-}
+// The dark float colour on decisions is retired — the pinned border carries the signal now, and
+// the card keeps the document's own surface so it blends in.
