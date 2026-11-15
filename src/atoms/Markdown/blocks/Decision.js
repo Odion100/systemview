@@ -88,9 +88,11 @@ const Decision = ({ attrs = {}, label = "", line, children }) => {
         >
           {state}
         </button>
-        {picks.open ? (
-          <span className="md-decision__picks">
-            {picks.open} of {picks.total} questions open
+        {/* amber while any question is open, GREEN once all are answered (his call) — the closed
+            set is a positive fact, not an absence */}
+        {picks.total ? (
+          <span className={`md-decision__picks${picks.open ? "" : " is-answered"}`}>
+            {picks.open ? `${picks.open} of ${picks.total} questions open` : `${picks.total} ${picks.total === 1 ? "question" : "questions"} answered`}
           </span>
         ) : null}
         {when ? <span className="md-decision__when">{when}</span> : null}

@@ -5607,6 +5607,8 @@
 .md-decision__picks {
   font-size: 10.5px;
   color: #c07f14;
+  // every question answered — the closed set turns the accent green (his call)
+  &.is-answered { color: #3f9e6a; }
 }
 
 // THE ROLL-UP'S LINKS ROW — every claim, pressable, always rendered. The same visual language as
