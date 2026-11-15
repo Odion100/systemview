@@ -4007,15 +4007,14 @@
   border-left: 3px solid var(--sv-border);
   border-radius: 8px;
 
-  &--doing { border-left-color: var(--sv-blue); }
-  &--done  { border-left-color: var(--sv-blue-deep); }
-  // Blocked is WRITTEN, never derived — so it is allowed to look like a statement rather than a
-  // shade of in-progress.
-  // BLOCKED IS NOT FAINT AND IT DOES NOT RECEDE. It keyed off `--sv-text-faint`, which this file
-  // overrides to #42a942 inside the markdown dark theme — so a stopped objective rendered the same
-  // GREEN as the owner chip, reading as go. And the 0.8 opacity pushed it back, which is exactly
-  // backwards: a blocked objective is the one somebody has to do something about.
-  &--blocked { border-left-color: var(--sv-amber); }
+  // THE SPINE WEARS THE DERIVED TONE — the plan ledger's palette, one vocabulary across the card,
+  // its strip and the bar's links. Blocked is the one WRITTEN state; amber because somebody has to
+  // act. (The old faint-blocked bug stays fixed: a stopped objective never recedes.)
+  &--doing { border-left-color: #3b6fd4; }
+  &--ready { border-left-color: rgba(63, 158, 106, 0.65); }
+  &--done  { border-left-color: #3f9e6a; }
+  &--blocked { border-left-color: #c07f14; }
+  &--cycle { border-left-color: #e05757; }
 
   &__head {
     display: flex;
@@ -4030,26 +4029,25 @@
     letter-spacing: 0.03em;
   }
 
+  // AN INDICATOR, NOT A BUTTON (his ruling, 2026-11-15): the state is derived from the plans, so
+  // there is nothing to press — a press here was a hand overruling a derivation. Same chip shape,
+  // the ledger's tones, no cursor, no hover invitation. Open stays quiet: untouched is not a colour.
   &__state {
     padding: 0 7px;
     border: 1px solid var(--sv-border);
     border-radius: 999px;
     background: transparent;
     color: var(--sv-text-faint);
-    font: inherit;
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    cursor: pointer;
+    white-space: nowrap;
 
-    &:hover:not(:disabled) { border-color: var(--sv-blue); color: var(--sv-blue); }
-    &:disabled { cursor: default; }
-    // THE BUTTON WEARS THE LEDGER'S TONES (his catch: "these buttons take on no indication
-    // color") — the same hues the strip's word and the spine wear, so the typed state and the
-    // derived one speak one palette. Open stays quiet: untouched is not a colour.
     &--doing { border-color: #3b6fd4; color: #3b6fd4; }
+    &--ready { border-color: rgba(63, 158, 106, 0.65); color: #3f9e6a; }
     &--done  { border-color: #3f9e6a; color: #3f9e6a; }
     &--blocked { border-color: #c07f14; color: #c07f14; }
+    &--cycle { border-color: #e05757; color: #e05757; }
   }
 
   &__owner { color: var(--sv-text-faint); }
@@ -5751,14 +5749,6 @@
   .pl__plans { margin-top: 5px; }
   .pl__why { margin-top: 3px; }
 }
-// THE SPINE TAKES THE DERIVED TONE — the ledger's own palette, on the edge the card already owns.
-// The typed-state colours above still stand where no derivation exists (outside an arc); when the
-// strip is on the card, the derivation's word and the spine agree.
-.md-objective:has(> .md-objective__ledger.is-done) { border-left-color: #3f9e6a; }
-.md-objective:has(> .md-objective__ledger.is-ready) { border-left-color: rgba(63, 158, 106, 0.65); }
-.md-objective:has(> .md-objective__ledger.is-doing) { border-left-color: #3b6fd4; }
-.md-objective:has(> .md-objective__ledger.is-blocked) { border-left-color: #c07f14; }
-.md-objective:has(> .md-objective__ledger.is-cycle) { border-left-color: #e05757; }
 // THE INDICATORS TAKE THE COLOUR (his call): on the card, "no plan attached" is the same amber the
 // bar's "N with no plan" wears — the ledger dimmed it to keep a scanned column quiet, and on a
 // card that read as no styling at all.

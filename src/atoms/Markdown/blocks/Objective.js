@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { useMarkdownWrite, useDocMembers, useInDocument } from "../context";
-import { nextState, normalizeState, parseObjectives, parseArc, resolveNeeds } from "../objectives";
+import { useDocMembers, useInDocument } from "../context";
+import { normalizeState, parseObjectives, parseArc, resolveNeeds } from "../objectives";
 import { planOf, stoppersOf } from "../arcPlan";
 import { useAttachedPlans } from "../arcPlans";
 import { openAddress } from "../openRef";
@@ -10,10 +10,13 @@ import "../../PlanLedger/styles.scss";
 
 // RFC-072 §4 — `::objective{id=O2 owner=autobot state=open needs=ARC-004-O1}`.
 //
-// THE BLOCK IS THE RECORD. There is no issue store behind this and no row in a database that the
-// markdown describes: the attributes ARE the fields, the document IS the state, and this renderer
-// is the only view. That is why pressing the state writes back into the file — marking an
-// objective done is a step somebody performs, not something a surface derives.
+// THE BLOCK IS THE RECORD — and THE STATE IS DERIVED, NOT PRESSED (his ruling, 2026-11-15: *"you
+// don't make it a button, you make it an indicator"*). An objective's state is a reading of the
+// plans serving it: a plan past draft or a claim landing is in progress, every plan settled is
+// done, and attaching a new plan to a done objective honestly derives it backward. The one state a
+// person SAYS is `blocked`, written into the file with its reason — there is no press, because a
+// press on a derived state is a hand overruling a derivation (the rule the old ledger already
+// carried, which this block alone had kept breaking).
 //
 // THE SPLIT IS THE DESIGN: attributes carry what the MACHINE addresses — `id`, `owner`, `state`,
 // `needs` — and the content carries what a PERSON reads: the what, the **why**, the **requirements**. The
@@ -30,8 +33,7 @@ import "../../PlanLedger/styles.scss";
 // serving it, their claims and specs, a run for this objective, and what is stopping it — read off
 // `arcPlan.planOf`, the SAME composition `::progress` reads, so the bar and the card can never
 // disagree about one objective.
-const Objective = ({ attrs = {}, line, children }) => {
-  const { editable, setAttr } = useMarkdownWrite();
+const Objective = ({ attrs = {}, children }) => {
   const inDoc = useInDocument();
   // THE WHOLE DOCUMENT, not this block's slice. `src` is the block's own text — "a block cannot
   // see past its own slice" — and `needs` is a question about the document, so it is answered
@@ -76,32 +78,25 @@ const Objective = ({ attrs = {}, line, children }) => {
         })
       : undefined;
 
-  const press = () => {
-    if (!editable || !line) return;
-    setAttr(line, "state", nextState(state));
-  };
+  // ONE STATE, SAID ONCE, DERIVED EVERYWHERE — the card's word, its spine, the strip's tones and
+  // the bar's link all read the same toneOf off the same planOf, so no two surfaces can disagree
+  // about one objective. Outside an arc there is nothing to derive from, so the typed word stands.
+  const tone = row ? toneOf(row) : state;
+  const word = row ? wordOf(row) : state;
 
   return (
-    <div className={`md-objective md-objective--${state}`}>
+    <div className={`md-objective md-objective--${tone}`}>
       <div className="md-objective__head">
         {/* IT SAYS WHAT IT IS. `::progress` and `::timeline` name themselves and this did not, so a
             card with an id, a title and a state could be anything — his: *"make it say objective."* */}
         <span className="md-objective__kind">objective</span>
         {id ? <span className="md-objective__id">{id}</span> : null}
         {attrs.title ? <span className="md-objective__title">{attrs.title}</span> : null}
-        <button
-          type="button"
-          className={`md-objective__state md-objective__state--${state}`}
-          disabled={!editable}
-          onClick={press}
-          title={
-            editable
-              ? `${state} — press for ${nextState(state)}`
-              : "Read-only here — this surface has nothing to save to"
-          }
-        >
-          {state}
-        </button>
+        {/* AN INDICATOR, NOT A BUTTON (his ruling): the derived word, in its tone, nothing to
+            press — a press on a derived state is a hand overruling a derivation. */}
+        <span className={`md-objective__state md-objective__state--${tone}`} title={row ? "derived from the plans serving this objective" : "as written — nothing here to derive from"}>
+          {word}
+        </span>
         {attrs.owner ? <span className="md-objective__owner">{attrs.owner}</span> : null}
         {needs.length ? (
           <span className="md-objective__needs">
@@ -142,9 +137,8 @@ const Objective = ({ attrs = {}, line, children }) => {
         // this, and the run, as the arc's ledger drew them (`.pl` carries the vocabulary so a
         // mark means one thing on either surface). The counts wear NOUNS because a card is read,
         // not scanned — three bare marks on a card named nothing (his catch).
-        <div className={`pl md-objective__ledger is-${toneOf(row)}`}>
+        <div className="pl md-objective__ledger">
           <div className="md-objective__counts">
-            <span className="pl__state">{wordOf(row)}</span>
             <span
               className={`pl__n${row.plans.length ? "" : " is-none"}`}
               title={`${row.plans.length} ${row.plans.length === 1 ? "plan serves" : "plans serve"} this objective`}

@@ -88,6 +88,12 @@ export function planOf(source, { byObj, arcRow } = {}) {
     const planStates = rows.map((r) => stateOf("rfc", r));
     const complete = rows.length > 0 && planStates.every((st) => st === "settled");
     const saysDone = o.state === "done";
+    // MOVING IS DERIVED TOO (his table, 2026-11-15): a plan past draft, or any claim landing. The
+    // typed word stops carrying open/doing/done entirely — the plans are the only deriver, and the
+    // derivation runs BACKWARD as honestly as forward: attach a new plan to a done objective and
+    // it reads in progress again. `blocked` stays the one written state: a person's statement.
+    const moving =
+      planStates.some((st) => st !== "draft" && st !== "rejected" && st !== "retired") || claims.met > 0;
     const specs = rows.reduce((n, r) => n + (r.specs || []).length, 0);
     const r = rankOf(o);
     rank.set(o.id, r);
@@ -99,8 +105,15 @@ export function planOf(source, { byObj, arcRow } = {}) {
       line: o.line || 0,
       title: o.title || "",
       owner: o.owner || "",
-      // The word the document typed, kept as written — the row needs both to show a disagreement.
-      state: complete ? "done" : o.state === "done" ? "doing" : o.state,
+      // THE STATE IS A READING OF THE PLANS, never the typed word — except `blocked`, which is
+      // written. A typed `done` over unsettled plans derives to doing and the stopper says why.
+      state: complete
+        ? "done"
+        : o.state === "blocked"
+        ? "blocked"
+        : saysDone || moving
+        ? "doing"
+        : "open",
       saysDone,
       complete,
       // EVERY PLAN SETTLED? and if not, what is holding it. One sentence, not a state word.

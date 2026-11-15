@@ -52,7 +52,9 @@ describe("::progress — the roll-up counts and navigates", () => {
     const linkOf = (id) =>
       [...container.querySelectorAll(".md-progress__link")].find((n) => n.textContent === id);
     expect(linkOf("O1").className).toContain("md-progress__link--open");
-    expect(linkOf("O2").className).toContain("md-progress__link--doing");
+    // O2 is WRITTEN doing and nothing serves it — the typed word carries nothing but blocked, so
+    // with no plan moving and no claim met the derivation says open (his table, 2026-11-15)
+    expect(linkOf("O2").className).toContain("md-progress__link--open");
     expect(linkOf("O3").className).toContain("md-progress__link--blocked");
   });
 

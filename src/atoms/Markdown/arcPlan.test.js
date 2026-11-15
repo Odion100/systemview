@@ -74,7 +74,10 @@ describe("one composition, so the two progress numbers cannot disagree", () => {
     // NONE are complete: O3 is written `done` and both its plans are merely approved. RFC-076 §2 —
     // an objective completes when every plan serving it has SETTLED, read off the plans' own rows.
     expect(totals.complete).toBe(0);
-    expect(totals.doing).toBe(2); // O4, and O3 demoted off its own word
+    // DOING IS DERIVED (his table, 2026-11-15): a plan past draft or a claim landing — the typed
+    // word carries nothing but `blocked`. O1–O5 all hold approved plans, so all five are moving,
+    // whatever their lines say; O6 is written blocked and O7 has nothing, so it is open.
+    expect(totals.doing).toBe(5);
     expect(totals.blocked).toBe(1);
     // the number the chips used to sum to, 200px away from the header's own
     expect(totals.claims).toEqual({ met: 5, total: 16 });

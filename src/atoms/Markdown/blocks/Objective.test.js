@@ -98,13 +98,15 @@ describe("the objective card shows the plans serving it", () => {
     expect(counts[1].querySelector(".pl__kind").textContent).toBe("c");
   });
 
-  it("the strip leads with the DERIVED state word in its tone — ready when claims are met and nobody pressed done", async () => {
+  it("the state is an INDICATOR, not a button — the derived word, in its tone, nothing to press", async () => {
     const { container } = mountWith([rfcRow()]);
     await screen.findByText("RFC-2");
-    expect(container.querySelector(".md-objective__ledger").className).toContain("is-ready");
-    expect(container.querySelector(".md-objective__ledger .pl__state").textContent).toBe("ready");
-    // the press stays the person's: the typed word is still on the state control
-    expect(screen.getByTitle(/Read-only here/).textContent).toBe("open");
+    const state = container.querySelector(".md-objective__state");
+    expect(state.tagName).toBe("SPAN"); // a press on a derived state is a hand overruling a derivation
+    expect(state.textContent).toBe("ready"); // claims met, plans not settled, nobody said done
+    expect(state.className).toContain("md-objective__state--ready");
+    // the card's spine wears the same derivation
+    expect(container.querySelector(".md-objective").className).toContain("md-objective--ready");
   });
 });
 
