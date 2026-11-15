@@ -5490,13 +5490,7 @@
 }
 .md-pin {
   position: relative; // the pin button anchors HERE, pinned or not — unpinning must not orphan it
-  // The document's surface, always — a roll-up floating over scrolling text with no backdrop is
-  // text over text. The document's own colours, not the app theme's: .markdown is explicitly light
-  // or dark by class, and a token here would half-theme a dark document in a light app.
-  background: #fff;
-  .markdown--dark & {
-    background: #282c34;
-  }
+  transition: background-color 0.35s ease; // the float fades in — visible as you scroll, never a reflow
   &__btn {
     position: absolute;
     top: 6px;
@@ -5518,9 +5512,20 @@
     &:hover { opacity: 1; }
   }
 }
-// WHILE DECISIONS FLOAT, dark lifts onto the canvas the arc progress sits on — his colour, by the
-// variable it already lives in (#1e2127). Light stays the document's white. A colour and nothing
-// else: no fold, no padding, no shadow games — layout at the boundary is untouchable.
+// AT REST THE ROLL-UPS ARE TRANSPARENT — they sit on the page, so there is nothing to paint. IN
+// FLIGHT they go solid, and the transition above makes the change visible as a slight fade while
+// you scroll (his ask). `.markdown` prefixes the light rules because `.pl` paints itself
+// transparent in a later stylesheet at tied specificity — the prefix is what lets white win.
+// A colour and nothing else: no fold, no padding, no shadow games — layout at the boundary is
+// untouchable.
+.markdown .md-pin.is-stuck {
+  background: #fff;
+}
+.markdown--dark .md-pin.is-stuck {
+  background: #282c34;
+}
+// While DECISIONS float in dark, they lift onto the canvas the arc progress sits on — his colour,
+// by the variable it already lives in (#1e2127).
 .markdown--dark .md-decisions.is-stuck {
   background: var(--sv-bg, #1e2127);
 }
