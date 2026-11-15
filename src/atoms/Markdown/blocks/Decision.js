@@ -80,7 +80,7 @@ const Decision = ({ attrs = {}, label = "", line, children }) => {
           onClick={press}
           title={
             derivedNow
-              ? `open — ${picks.open} of ${picks.total} picks still open inside; answering them is what decides this`
+              ? `open — ${picks.open} of ${picks.total} questions still open inside; answering them is what decides this`
               : editable
               ? `${state} — press for ${nextState(state)}`
               : "Read-only here — this surface has nothing to save to"
@@ -90,7 +90,7 @@ const Decision = ({ attrs = {}, label = "", line, children }) => {
         </button>
         {picks.open ? (
           <span className="md-decision__picks">
-            {picks.open} of {picks.total} picks open
+            {picks.open} of {picks.total} questions open
           </span>
         ) : null}
         {when ? <span className="md-decision__when">{when}</span> : null}
