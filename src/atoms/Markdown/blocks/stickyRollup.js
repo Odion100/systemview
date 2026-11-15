@@ -29,10 +29,16 @@ export function useStickyRollup() {
       setStuck(false);
       return undefined;
     }
+    // The root is the ancestor that CAN scroll — its overflow style, which never changes — not one
+    // that happens to be scrollable right now. The old test added `scrollHeight > clientHeight`,
+    // and a block mounting before the content below it laid out found the pane not-yet-scrollable,
+    // rooted at the viewport, and never saw the stick happen until a refresh re-ran the walk
+    // against settled layout (his report, 2026-11-15: "they don't gain their background when I
+    // scroll... if I refresh the page it will start").
     let root = null;
     for (let n = el.parentElement; n; n = n.parentElement) {
       const o = getComputedStyle(n).overflowY;
-      if ((o === "auto" || o === "scroll") && n.scrollHeight > n.clientHeight) { root = n; break; }
+      if (o === "auto" || o === "scroll") { root = n; break; }
     }
     const ob = new IntersectionObserver(
       ([e]) => setStuck(e.intersectionRatio < 1 && e.intersectionRect.top > e.boundingClientRect.top),
