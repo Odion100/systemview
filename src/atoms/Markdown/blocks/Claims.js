@@ -144,16 +144,17 @@ const Claims = ({ attrs = {} }) => {
       {rows.length ? (
         <div className="md-claims__links">
           {(() => {
-            // EVERY CLAIM UNDER WHO CLAIMED IT — the decisions grammar with claims' own facts: the
-            // signers are the groups, the unchecked gather at the end under their own state word,
-            // because nothing will ever chase those and they must not head the list.
+            // EVERY CLAIM UNDER THE LAST PERSON WHO CHECKED IT OFF — one home per claim (his
+            // rule). `by=` grows as countersigns land, so the LAST name is the most recent check;
+            // grouping under every signer gave a claim a new line per signature, which read as the
+            // countersigner claiming it. The unchecked gather at the end under their own state
+            // word, because nothing will ever chase those and they must not head the list.
             const names = (raw) => String(raw || "").split(/[|,]/).map((x) => x.trim()).filter(Boolean);
             const groups = new Map();
             rows.forEach((r, i) => {
               const row = { ...r, i };
-              (names(r.by).length ? names(r.by) : ["unchecked"]).forEach((w) =>
-                groups.set(w, [...(groups.get(w) || []), row]),
-              );
+              const w = names(r.by).slice(-1)[0] || "unchecked";
+              groups.set(w, [...(groups.get(w) || []), row]);
             });
             const named = [...groups.entries()].filter(([w]) => w !== "unchecked");
             const rest = [...groups.entries()].filter(([w]) => w === "unchecked");

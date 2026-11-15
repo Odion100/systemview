@@ -5582,9 +5582,20 @@
     font-weight: 700;
     letter-spacing: 0.03em;
   }
-  // THE STATE IS NOT A PILL. The pill is the grammar of a CONTROL — the decision header's state is
-  // one because pressing it cycles the state. This is a reading, so it keeps claims' own filled
-  // tag; dressing it as a pill lies about clickability (his catch).
+  // THE STATE WEARS THE OUTLINE PILL — symmetric to the decision header's decided/open/reversed
+  // chip (his call; the pill that had to die was the KIND WORD, not the state).
+  .md-claim__state {
+    padding: 0 7px;
+    border: 1px solid var(--sv-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sv-text-muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    &--met { border-color: #3f9e6a; color: #3f9e6a; background: transparent; }
+    &--unmet { border-color: #e05757; color: #e05757; background: transparent; }
+  }
   // who made the claim, at the right edge — the same place the decision header says `by odion`
   .md-claim__who {
     margin-left: auto;
