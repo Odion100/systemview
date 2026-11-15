@@ -28,7 +28,7 @@ const UNPROVED_GRACE_MS = 60000;
 const when = (ms) => {
   if (!ms) return "";
   const d = new Date(Number(ms));
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 };
 
 const Claim = ({ attrs = {}, kind, label, line, children }) => {

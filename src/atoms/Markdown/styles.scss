@@ -4368,10 +4368,13 @@
 // when, and the statement every mark must carry.
 .md-claim {
   margin: 6px 0;
-  padding: 6px 10px 6px 8px;
+  // NO PADDING ON THE CARD — the decision card's architecture: the card clips, and each inner
+  // container pads itself, which is what lets the header run edge-to-edge and BE a header instead
+  // of a strip floating inside the card's padding (his catch).
   border: 1px solid var(--sv-border-soft);
   border-left: 4px solid #b0b7c9;
   border-radius: 6px;
+  overflow: hidden;
   // THE STATEMENT IS BODY TEXT. It was 13px against the document's 15px and he found the list
   // harder to read than the numbered one it replaced — same font, same size, bold count.
   font-size: inherit;
@@ -4392,6 +4395,7 @@
     display: flex;
     align-items: baseline;
     gap: 8px;
+    padding: 7px 10px 6px 8px; // the card's old padding, now the row's own
   }
   &__n {
     flex: none;
@@ -4455,7 +4459,7 @@
   // quotations: pressed here, run here, their exit and output kept here. It opens directly under
   // its header.
   &__proof {
-    margin: 4px 0 2px 30px;
+    margin: 4px 10px 8px 30px;
     padding: 2px 0 2px 10px;
     border-left: 2px solid var(--sv-border-soft);
   }
@@ -4463,7 +4467,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    margin: 6px 0 2px 30px;
+    margin: 6px 10px 8px 30px;
     flex-wrap: wrap;
   }
   &__note-input {
@@ -4479,7 +4483,7 @@
   }
   &__rule { font-size: 11px; color: var(--sv-text-muted); font-style: italic; }
   &__stamp {
-    margin: 4px 0 0 30px;
+    margin: 4px 10px 8px 30px;
     font-size: 12px;
     color: var(--sv-text-muted);
     display: flex;
@@ -5552,17 +5556,44 @@
 // The dark float colour on decisions is retired — the pinned border carries the signal now, and
 // the card keeps the document's own surface so it blends in.
 
-// THE CLAIM CARD'S HEADER — the decision card's grammar: kind, name, definitive state. Same inset
-// strip so the two cards read as siblings.
+// THE CLAIM CARD'S HEADER — the decision card's grammar, mirrored exactly: the same full-bleed
+// inset strip (the card clips, the head pads itself), the same chip for the identifier, the same
+// outline chip for the state — `claim · c-x · met` symmetric to `decision · d-x · decided`.
 .md-claim__head {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 11px;
+  padding: 7px 11px;
   background: var(--sv-inset);
   border-bottom: 1px solid var(--sv-border-soft);
   font-size: 11px;
-  .md-claim__n { font-weight: 700; }
+
+  // the identifier wears the decision header's chip, not the row's bare monospace
+  .md-claim__n {
+    min-width: 0;
+    text-align: left;
+    font-family: inherit;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--sv-bg);
+    color: var(--sv-text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  // the state wears the decision header's outline chip — coloured edge and word, not a filled tag
+  .md-claim__state {
+    padding: 0 7px;
+    border: 1px solid var(--sv-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sv-text-muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    &--met { border-color: #3f9e6a; color: #3f9e6a; background: transparent; }
+    &--unmet { border-color: #e05757; color: #e05757; background: transparent; }
+  }
 }
 .md-claim__kind {
   color: var(--sv-text-muted);
@@ -5572,8 +5603,8 @@
   text-transform: uppercase;
 }
 .md-claim__when {
-  color: var(--sv-text-faint);
-  font-size: 10px;
+  color: var(--sv-text-muted);
+  font-size: 10.5px;
 }
 
 // THE ROLL-UP'S LINKS ROW — every claim, pressable, always rendered. The same visual language as
