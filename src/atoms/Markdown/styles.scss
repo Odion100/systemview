@@ -4044,8 +4044,12 @@
 
     &:hover:not(:disabled) { border-color: var(--sv-blue); color: var(--sv-blue); }
     &:disabled { cursor: default; }
-    &--doing { border-color: var(--sv-blue); color: var(--sv-blue); }
-    &--done  { border-color: var(--sv-blue-deep); color: var(--sv-blue-deep); }
+    // THE BUTTON WEARS THE LEDGER'S TONES (his catch: "these buttons take on no indication
+    // color") — the same hues the strip's word and the spine wear, so the typed state and the
+    // derived one speak one palette. Open stays quiet: untouched is not a colour.
+    &--doing { border-color: #3b6fd4; color: #3b6fd4; }
+    &--done  { border-color: #3f9e6a; color: #3f9e6a; }
+    &--blocked { border-color: #c07f14; color: #c07f14; }
   }
 
   &__owner { color: var(--sv-text-faint); }
