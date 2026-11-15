@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { pctStyle } from "../../meterWidth";
+import { pctStyle, fillStyle } from "../../meterWidth";
 import { useDocMembers } from "../context";
 import { parseArc } from "../objectives";
 import { planOf } from "../arcPlan";
@@ -7,7 +7,7 @@ import { useAttachedPlans } from "../arcPlans";
 import { useStickyRollup, PinToggle } from "./stickyRollup";
 import { revealBlock } from "../revealBlock";
 import { askProofs, clear as clearMarks, subscribe } from "../../../utils/proofsBus";
-import { rollup, SpecDot, Play, SAID } from "../../PlanLedger/PlanLedger";
+import { rollup, SpecDot, Play, SAID, toneOf } from "../../PlanLedger/PlanLedger";
 import "../../PlanLedger/styles.scss";
 
 // RFC-072 §5 — `::progress`. THE ROLL-UP, IN THE DECISIONS/CLAIMS SHAPE (his design, 2026-11-15):
@@ -46,11 +46,8 @@ const Progress = () => {
     marks,
   );
 
-  // The tone is the card's own vocabulary, said at link size — done and ready in the accent,
-  // moving in cyan, blocked in amber, a cycle in coral, untouched quiet. Derived the way the
-  // ledger derived its spine: complete wins over the typed word.
-  const toneOf = (o) =>
-    o.complete ? "done" : o.cycle ? "cycle" : o.state === "blocked" ? "blocked" : o.ready ? "ready" : o.state === "doing" ? "doing" : "open";
+  // The link's tone is the card's — the SAME toneOf the strip's word wears (one derivation, so a
+  // link and the card it jumps to can never say two things).
 
   // AN OBJECTIVE LIVES UNDER ITS OWNER — `owner=` is required at write time (arc-planning's four
   // parts), so unlike claims there is nothing to earn: the grouping is total from the document's
@@ -77,8 +74,16 @@ const Progress = () => {
               running lives at the far end of the meta line below. */}
           {plan.arc && plan.arc.station ? <span className={`pl__station is-${plan.arc.station}`}>{plan.arc.station}</span> : null}
         </div>
-        <div className="pl__bar" aria-hidden="true">
-          <i style={pctStyle(totals.pct)} />
+        {/* THE BAR HAS LAYERS, like the claims bar and for the same reason (his: the claims bar
+            carries nuance the progress bar lost). The PALE band is the claims walked across every
+            plan — testimony-weight progress. The SOLID band is objectives whose plans have
+            SETTLED — the hard number. The amber tail from the right is the blocked share: work
+            somebody has to unstick. The gap between pale and solid is how much of this arc is
+            marked but not landed. */}
+        <div className="pl__bar pl__bar--layered" aria-hidden="true">
+          <i className="is-marked" style={pctStyle(totals.pct)} />
+          <i className="is-reviewed" style={fillStyle(totals.complete, totals.objectives)} />
+          {totals.blocked ? <i className="is-stalled" style={fillStyle(totals.blocked, totals.objectives)} /> : null}
         </div>
         {/* SETTLED IS THE WORD — what the system already calls a finished objective and a walked
             claim. The counts name what the cards hold; the NAMES are on the cards themselves. */}

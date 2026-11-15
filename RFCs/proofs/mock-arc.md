@@ -74,8 +74,13 @@ both serve O3, `mock-rfc-4` is mid-flight on O4, `mock-rfc-5` sits untouched on 
 by hand, and O7 stays unplanned.
 
 :::objective{id=O1 owner=systemview-test state=open title="The feed shows every session's last act"}
-One row per live session, carrying its most recent act and an age that moves without a refresh.
-He asks every agent "where are you?" by hand today; this is that question answered in one glance.
+One row per live session, carrying its most recent act and an age that moves without a refresh —
+"where are you?" answered for every agent in one glance.
+
+**requirements**
+- three sessions running → three rows, each naming its session and its last act
+- the age moves without a refresh
+- a dead session's row says so, where it died
 :::
 
 :::objective{id=O2 owner=systemview-test state=done title="A quiet hour collapses to one row"}

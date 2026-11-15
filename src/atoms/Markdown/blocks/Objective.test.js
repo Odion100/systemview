@@ -2,7 +2,7 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import Objective from "./Objective";
 import { MarkdownMembersProvider, MarkdownWriteProvider } from "../context";
-import { rollup } from "../../PlanLedger/PlanLedger";
+import { rollup, toneOf, wordOf, worstStation } from "../../PlanLedger/PlanLedger";
 import { getAgent } from "../../../utils/hub";
 import { askProofs } from "../../../utils/proofsBus";
 import { openAddress } from "../openRef";
@@ -115,5 +115,22 @@ describe("the roll-up rule — one control speaking for many", () => {
     expect(rollup(["a", "b"], { a: "pass", b: "fail" })).toBe("fail");
     expect(rollup(["a", "b"], { a: "running", b: "pass" })).toBe("running");
     expect(rollup(["a"], {})).toBe("");
+  });
+});
+
+describe("the colours say what is true", () => {
+  it("THE DISAGREEMENT OUTRANKS READY — written done over unsettled plans is a conflict, not a green word", () => {
+    // written done, plans not settled, claims all met: the old order said "ready" in green beside
+    // an amber "written done, but…" — two signals fighting (his catch)
+    expect(wordOf({ saysDone: true, ready: true, state: "doing" })).toBe("in progress");
+    expect(toneOf({ saysDone: true, ready: true, state: "doing" })).toBe("doing");
+    // ready still fires when nobody has pressed done
+    expect(wordOf({ ready: true, state: "open" })).toBe("ready");
+  });
+
+  it("the plan-count mark wears the WORST station under it — green only when every plan earned it", () => {
+    expect(worstStation([{ station: "draft" }, { station: "settled" }])).toBe("draft");
+    expect(worstStation([{ station: "approved" }, { station: "settled" }])).toBe("approved");
+    expect(worstStation([{ station: "settled" }, { station: "settled" }])).toBe("settled");
   });
 });

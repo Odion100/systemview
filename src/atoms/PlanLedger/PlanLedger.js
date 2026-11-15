@@ -22,9 +22,30 @@ export const SAID = { pass: "passed", fail: "FAILED", running: "running now", ""
 // don't mean anything to me"*), and never a press: an objective completes when the plans serving
 // it settle, so this is the DERIVATION's word, standing beside the typed one the block's own
 // button carries.
-export const toneOf = (o) => (o.cycle ? "cycle" : o.complete ? "done" : o.ready ? "ready" : o.state || "open");
+//
+// THE DISAGREEMENT OUTRANKS READY (his catch, 2026-11-15: an objective written done over a draft
+// plan read "ready" in green beside an amber "written done, but…" — two signals fighting). Ready
+// means "claims all met, nobody has pressed done"; once somebody HAS pressed done and the plans
+// disagree, the honest word is the conflict, which the stopper spells out.
+export const toneOf = (o) =>
+  o.cycle ? "cycle" : o.complete ? "done" : o.saysDone ? "doing" : o.ready ? "ready" : o.state || "open";
 export const wordOf = (o) =>
-  o.cycle ? "cycle" : o.complete ? "done" : o.ready ? "ready" : o.state === "doing" ? "in progress" : o.state || "open";
+  o.cycle ? "cycle"
+    : o.complete ? "done"
+    : o.saysDone ? "in progress"
+    : o.ready ? "ready"
+    : o.state === "doing" ? "in progress"
+    : o.state || "open";
+
+// THE WORST STATION UNDER A GROUP of plans — the rank a "these are planned" mark may honestly
+// wear. It was hardcoded "approved" the moment one plan existed, which painted a green page over
+// a pile of drafts (his catch, same day).
+const STATION_RANK = { draft: 0, rejected: 0, retired: 0, approved: 1, inProgress: 1, settled: 2 };
+export const worstStation = (plans) =>
+  (plans || []).reduce(
+    (w, p) => ((STATION_RANK[p.station] ?? 0) < (STATION_RANK[w] ?? 0) ? p.station || "draft" : w),
+    "settled",
+  );
 
 /**
  * THE WORST THING UNDER A GROUP, so one control can speak for many — red wins, then moving.

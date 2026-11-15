@@ -56,6 +56,15 @@ describe("::progress — the roll-up counts and navigates", () => {
     expect(linkOf("O3").className).toContain("md-progress__link--blocked");
   });
 
+  it("the bar has LAYERS, like the claims bar — pale claims-walked, solid plans-settled, amber blocked tail", () => {
+    const { container } = mount(<Progress />);
+    const bar = container.querySelector(".pl__bar--layered");
+    expect(bar).toBeTruthy();
+    expect(bar.querySelector(".is-marked")).toBeTruthy();
+    expect(bar.querySelector(".is-reviewed")).toBeTruthy();
+    expect(bar.querySelector(".is-stalled")).toBeTruthy(); // O3 is blocked in the fixture
+  });
+
   it("a document with no objectives says so instead of a 0/0 bar", () => {
     mount(<Progress />, "just prose\n\n::progress");
     expect(screen.getByText("no objectives in this document yet")).toBeTruthy();

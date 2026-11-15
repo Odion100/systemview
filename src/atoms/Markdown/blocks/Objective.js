@@ -5,7 +5,7 @@ import { planOf, stoppersOf } from "../arcPlan";
 import { useAttachedPlans } from "../arcPlans";
 import { openAddress } from "../openRef";
 import { askProofs, subscribe } from "../../../utils/proofsBus";
-import { DocMark, ClaimMark, SpecDot, Play, rollup, SAID, toneOf, wordOf } from "../../PlanLedger/PlanLedger";
+import { DocMark, ClaimMark, SpecDot, Play, rollup, SAID, toneOf, wordOf, worstStation } from "../../PlanLedger/PlanLedger";
 import "../../PlanLedger/styles.scss";
 
 // RFC-072 §4 — `::objective{id=O2 owner=autobot state=open needs=ARC-004-O1}`.
@@ -150,7 +150,9 @@ const Objective = ({ attrs = {}, line, children }) => {
               title={`${row.plans.length} ${row.plans.length === 1 ? "plan serves" : "plans serve"} this objective`}
             >
               <i className="md-objective__noun">plans</i>
-              <DocMark station={row.plans.length ? "approved" : "draft"} />
+              {/* the mark wears the WORST station under it — green only when every plan has
+                  earned it; "approved" the moment one plan existed painted green over drafts */}
+              <DocMark station={row.plans.length ? worstStation(row.plans) : "draft"} />
               {row.plans.length}
             </span>
             <span

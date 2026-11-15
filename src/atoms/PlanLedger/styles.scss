@@ -153,6 +153,9 @@
       .is-marked { background: var(--pl-done); opacity: 0.3; }
       .is-reviewed { background: var(--pl-done); }
       .is-unmet { left: auto; right: 0; background: var(--pl-fail); }
+      // the blocked share, from the right — amber because somebody has to act, not red: blocked
+      // is a person's statement, never a failure
+      .is-stalled { left: auto; right: 0; background: var(--pl-warn); opacity: 0.55; }
     }
   }
 
@@ -385,12 +388,15 @@
     &.is-retired, &.is-rejected { opacity: 0.5; }
   }
 
+  // THE NAME IS NOT A VERDICT — it wore the accent unconditionally, so a draft's name read "good"
+  // when green is the one positive ink (his catch). The station word and the page mark carry the
+  // tone; the name is just the name.
   &__plan-id {
     flex: 0 0 auto;
     font-size: 11.5px;
     font-weight: 650;
     font-variant-numeric: tabular-nums;
-    color: var(--pl-accent);
+    color: var(--pl-text-strong);
   }
 
   &__plan-title {
