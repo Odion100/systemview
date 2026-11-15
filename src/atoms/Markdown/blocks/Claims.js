@@ -45,13 +45,12 @@ const Claims = ({ attrs = {} }) => {
 
   // The same marks the side panel's cards write — so a spec run anywhere lights the claim it
   // defends, without this block knowing a run exists.
-  const { ref: stickyRef, pinned: stickyPinned, stuck: stickyStuck, toggle: stickyToggle } = useStickyRollup();
+  const { pinned: stickyPinned, toggle: stickyToggle } = useStickyRollup();
   const [marks, setMarks] = useState({});
   useEffect(() => subscribe((st) => setMarks(st.marks || {})), []);
   const tone = rollupOf(Object.keys(marks), marks);
 
   if (!view.total) return <div className="md-claims md-claims--empty">no claims in this document yet</div>;
-
 
   const hasStatus = /^##\s*STATUS/m.test(source);
   const allMet = view.met === view.total;
@@ -62,7 +61,7 @@ const Claims = ({ attrs = {} }) => {
   };
 
   return (
-    <div ref={stickyRef} className={`pl md-claims-ledger md-pin${stickyPinned ? " is-pinned" : ""}${stickyStuck ? " is-stuck" : ""}`}>
+    <div className={`pl md-claims-ledger md-pin${stickyPinned ? " is-pinned" : ""}`}>
       <PinToggle pinned={stickyPinned} toggle={stickyToggle} />
       <div className="pl__head">
         <div className="pl__headline">

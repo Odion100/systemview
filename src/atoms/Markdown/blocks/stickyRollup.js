@@ -1,26 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 
-// THE ROLL-UPS STICK — `::decisions`, `::claims`, `::progress` pin to the top of the scroll while
-// the document runs on underneath, so the counts stay in view exactly when they are being read
-// against the blocks below. One mechanism for all three, because three blocks inventing three
-// sticky behaviours is how one of them ends up subtly wrong.
+// DECISIONS AND CLAIMS STICK — those two, deliberately: the arc progress is large, and stuck it
+// would own the page, so it stays out until he asks. THE LIST STAYS, ALWAYS: the pressable ids are
+// the navigation — the whole reason the block sticks is so you can jump the page from it. CSS does
+// the sticking (the `.md-block` wrapper holds the edge — a sticky element can only stick within
+// its parent, and the wrapper's parent is the document).
 //
-// TWO STATES, TWO QUESTIONS. `pinned` is the PREFERENCE — the toggle, kept in localStorage so it
-// holds across documents (his ask: "maybe they could have a toggle on them"). `stuck` is the FACT —
-// is the block actually holding the top edge right now — detected by the -1px trick: the sticky
-// top is -1px, so the moment it pins, its own top edge leaves the viewport and the observer's
-// ratio dips below 1. The fact drives the compaction (a stuck roll-up shows its bar and counts,
-// not its whole list); the preference drives whether any of this happens.
+// `stuck` MAY ONLY EVER CHANGE A COLOUR. A version that folded the list away changed the block's
+// height right at the sticky line, and the page reflowed against its own scroll — shaking he had
+// to fight. A colour swap does not reflow. The observer roots at the REAL scroll container (the
+// panel's scroller sits well below the window top, so a viewport-rooted observer never sees the
+// stick happen — measured in the live window, 2026-11-15); stuck means clipped past the stick line
+// from above.
 const KEY = "sv-rollup-pin";
-// Where the hold is, below the container's top edge — the scss wrapper rule carries the same number.
-export const STICK_TOP = 8;
+const STICK_TOP = 6; // the decisions offset — the scss wrapper rule carries the same number
 const prefOn = () => {
   try { return localStorage.getItem(KEY) !== "0"; } catch { return true; }
 };
 
-export function useStickyRollup(externalRef) {
-  const ownRef = useRef(null);
-  const ref = externalRef || ownRef;
+export function useStickyRollup() {
+  const ref = useRef(null);
   const [pinned, setPinned] = useState(prefOn);
   const [stuck, setStuck] = useState(false);
 
@@ -30,11 +29,6 @@ export function useStickyRollup(externalRef) {
       setStuck(false);
       return undefined;
     }
-    // THE ROOT IS THE REAL SCROLL CONTAINER, NOT THE VIEWPORT — the panel's scroller sits well
-    // below the window top, so a viewport-rooted observer never sees the stick happen (measured:
-    // is-stuck never fired in the code pane). And the stick line is STICK_TOP below the container
-    // edge — "top padding when sticky" is the offset of the hold, not padding in the card — so the
-    // root's top margin pulls in past it, and crossing that line is the fact.
     let root = null;
     for (let n = el.parentElement; n; n = n.parentElement) {
       const o = getComputedStyle(n).overflowY;
@@ -46,7 +40,7 @@ export function useStickyRollup(externalRef) {
     );
     ob.observe(el);
     return () => ob.disconnect();
-  }, [ref, pinned]);
+  }, [pinned]);
 
   const toggle = () => {
     const next = !pinned;
@@ -54,12 +48,11 @@ export function useStickyRollup(externalRef) {
     setStuck(false);
     try { localStorage.setItem(KEY, next ? "1" : "0"); } catch {}
   };
-
   return { ref, pinned, stuck, toggle };
 }
 
-// The one control — top-right of the roll-up, quiet until hovered. Pressing it answers for every
-// roll-up at once: one preference, not three drifting ones.
+// The one control — top-right of the roll-up, always there: grayed when off, coloured when on.
+// A control that hides until hovered reads as gone the moment it is pressed off (his catch).
 export function PinToggle({ pinned, toggle }) {
   return (
     <button

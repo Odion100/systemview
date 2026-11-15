@@ -5471,58 +5471,32 @@
   p:last-child { margin-bottom: 0; }
 }
 
-// THE ROLL-UPS STICK (stickyRollup.js carries the why). Measured in the live window, 2026-11-15:
-// every block renders inside its own `.md-block` wrapper, and a sticky element can only stick
-// within its PARENT's box — so sticky on the roll-up itself had a range of zero and never stuck.
-// The WRAPPER is what holds the top edge (`:has()` finds the one carrying a pinned roll-up), which
-// makes the sticking range the whole document. `.is-pinned` is the preference; `.is-stuck` is the
-// fact, and the fact is what compacts: a roll-up holding the top shows its bar and counts, never
-// its whole list — the list is one scroll-up away, where it always was.
-.md-block:has(> .md-pin.is-pinned) {
+// DECISIONS AND CLAIMS STICK (stickyRollup.js carries the why, and why `is-stuck` may only ever
+// change a colour). Measured in the live window, 2026-11-15: every block renders inside its own
+// `.md-block` wrapper, and a sticky element can only stick within its PARENT's box — so sticky on
+// the roll-up itself has a range of zero. The WRAPPER holds the edge (`:has()` finds the one
+// carrying a pinned roll-up). Offsets are his: decisions ride a touch below the edge, claims flush.
+.md-block:has(> .md-decisions.is-pinned) {
   position: sticky;
-  top: 8px; // the hold is shy of the edge — his "top padding when sticky" is this offset, not padding
+  top: 6px;
   z-index: 6;
-  // the inner margin would hold the roll-up's own edge below the fold line, and the stuck
-  // detector watches that edge — flush, or the fact never registers
+  > .md-pin { margin-top: 0; }
+}
+.md-block:has(> .md-claims-ledger.is-pinned) {
+  position: sticky;
+  top: 0;
+  z-index: 6;
   > .md-pin { margin-top: 0; }
 }
 .md-pin {
   position: relative; // the pin button anchors HERE, pinned or not — unpinning must not orphan it
-  // THE DOCUMENT's surface, always — not only when stuck. A roll-up that floats over scrolling
-  // text with no backdrop is text over text; matching the page means invisible in place, solid in
-  // flight. The document's own colours, not the app theme's — .markdown is explicitly light or
-  // dark by class, and a token here would half-theme a dark document in a light app.
+  // The document's surface, always — a roll-up floating over scrolling text with no backdrop is
+  // text over text. The document's own colours, not the app theme's: .markdown is explicitly light
+  // or dark by class, and a token here would half-theme a dark document in a light app.
   background: #fff;
   .markdown--dark & {
     background: #282c34;
   }
-  &.is-stuck {
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
-    .markdown--dark & {
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
-    }
-  }
-  // DECISIONS AND PROGRESS SHIFT A STEP DARKER WHILE THEY FLOAT — the card reads as lifted off the
-  // page instead of dissolving into it. The claims bar stays flat on the page's own surface: it is
-  // a thin strip and wears the float without needing the shift (his read). First pass is "a little
-  // bit darker"; if it does not hit, the arc-progress colour is the named fallback.
-  // his colour, and it is the variable he suspected — but only the DARK half shifts: light stays
-  // the document's white (his call, and the arc component reads the same way), dark lifts onto the
-  // canvas the arc progress sits on.
-  &.is-stuck.md-decisions,
-  &.is-stuck.md-progress {
-    .markdown--dark & {
-      background: var(--sv-bg, #1e2127);
-    }
-  }
-  // the detail folds while stuck — each roll-up names its own long half
-  &.is-stuck .md-decisions__owed,
-  &.is-stuck .md-progress__owners,
-  &.is-stuck .md-progress__ledger {
-    display: none;
-  }
-  // ALWAYS THERE — grayed when off, coloured when on. A control that hides until hovered is a
-  // control that reads as gone the moment it is pressed off (his catch).
   &__btn {
     position: absolute;
     top: 6px;
@@ -5543,4 +5517,10 @@
     }
     &:hover { opacity: 1; }
   }
+}
+// WHILE DECISIONS FLOAT, dark lifts onto the canvas the arc progress sits on — his colour, by the
+// variable it already lives in (#1e2127). Light stays the document's white. A colour and nothing
+// else: no fold, no padding, no shadow games — layout at the boundary is untouchable.
+.markdown--dark .md-decisions.is-stuck {
+  background: var(--sv-bg, #1e2127);
 }
