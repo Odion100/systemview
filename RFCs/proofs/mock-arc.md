@@ -66,33 +66,85 @@ node RFCs/proofs/mock.js arc approval-
 
 ## The objectives
 
-:::objective{id=O1 owner=systemview-test state=open title="The half mock-rfc serves"}
-Attached by its ADDRESS — `arc=MOCK-ARC-O1` on the plan's own leaf, never `arc=MOCK-ARC`.
+Written the way a real arc writes them — **what / requirements / for** — so the cards can be judged
+on real reading, not placeholder text. The fixture roles stay the same underneath: `mock-rfc`
+serves O1 and `mock-plan` serves O2 (unplanned until the walk's inProgress step), `mock-rfc-2` and
+`mock-rfc-3` both serve O3, `mock-rfc-4` is mid-flight on O4, `mock-rfc-5` sits untouched on O5,
+O6 is blocked by hand, and O7 stays unplanned.
+
+:::objective{id=O1 owner=systemview-test state=open title="The feed shows every session's last act"}
+**what** — one row per live session in the activity feed, carrying the session's most recent act
+and when it happened.
+
+**requirements** — open the feed with three sessions running: three rows, each naming its session,
+its last act, and an age that moves without a refresh.
+
+**for** — he runs several agents at once and asks each one "where are you?" by hand; the feed is
+that question answered for all of them in one glance.
 :::
 
-:::objective{id=O2 owner=systemview-test state=done title="The half mock-plan serves"}
-Unplanned until the walk's inProgress step — which is what holds the arc at approved before it.
+:::objective{id=O2 owner=systemview-test state=done title="A quiet hour collapses to one row"}
+**what** — consecutive feed entries from the same session with nothing between them fold into a
+single row that says how long the quiet held.
+
+**requirements** — a session idle for an hour shows one row reading "quiet since", not sixty
+heartbeat lines; the fold opens on a press.
+
+**for** — a feed that scrolls sixty quiet lines buries the one loud one — the whole surface exists
+for the loud one.
 :::
 
-:::objective{id=O3 owner=systemview-test state=done title="Two plans serve one objective"}
-MOCK — exists so the map shows two chips under one card. `mock-rfc-2` and `mock-rfc-3` both carry
-`arc=MOCK-ARC-O3` on their leaves.
+:::objective{id=O3 owner=systemview-test state=done title="The feed and the band read one source"}
+**what** — the activity feed and the window's band derive from the same event stream, so the two
+surfaces can never disagree about what a session just did.
+
+**requirements** — kill a session and watch both surfaces say so in the same second; grep finds one
+reader, not two.
+
+**for** — two derivations of "what just happened" drift, and a band that says running over a feed
+that says dead is worse than either alone.
 :::
 
-:::objective{id=O4 owner=systemview-test state=doing title="An objective mid-flight"}
-MOCK — `doing`, with `mock-rfc-4` attached and its claims not all met.
+:::objective{id=O4 owner=systemview-test state=doing title="A row opens the session it describes"}
+**what** — pressing a feed row lands in that session's transcript at the act the row names.
+
+**requirements** — press a row, arrive at the line; press a row for a dead session, arrive at where
+it died.
+
+**for** — the feed is a table of contents, and a table of contents nobody can press is a list of
+things you now have to go find.
 :::
 
-:::objective{id=O5 owner=systemview-test state=open title="Planned but untouched"}
-MOCK — a plan attached (`mock-rfc-5`) and nothing started.
+:::objective{id=O5 owner=systemview-test state=open title="The feed survives a hub restart"}
+**what** — feed history rides the disk, not the hub's memory, so a restart changes nothing a reader
+can see.
+
+**requirements** — restart the hub mid-scroll: the rows stand, and the first new act appends where
+it should.
+
+**for** — the hub restarts often and on purpose; a surface that blanks on every restart teaches
+people not to trust it.
 :::
 
-:::objective{id=O6 owner=systemview-test state=blocked blocked="MOCK — waiting on a decision only the walk can fake" title="A blocked objective"}
-MOCK — blocked is written, never derived, and it is unplanned: dashed on the map.
+:::objective{id=O6 owner=systemview-test state=blocked blocked="MOCK — waiting on a decision only the walk can fake" title="A feed row can be pinned"}
+**what** — a row he marks stays at the top of the feed until he unpins it, whatever scrolls
+underneath.
+
+**requirements** — pin a row, pour an hour of activity in, the pin has not moved.
+
+**for** — the feed's job is surfacing what matters, and sometimes he already knows what matters —
+the pin is him telling it.
 :::
 
-:::objective{id=O7 owner=systemview-test state=open title="The one that makes the second row"}
-MOCK — unplanned, here so the map wraps on any pane the others would have fit.
+:::objective{id=O7 owner=systemview-test state=open title="The feed trims itself"}
+**what** — feed history older than its window is folded into a daily summary line and the raw rows
+retired.
+
+**requirements** — a feed left running for a month holds days, not fifty thousand rows, and the
+summaries say what each day held.
+
+**for** — an append-only surface grows until it is the slowest thing in the window; retiring is a
+feature, not a cleanup.
 :::
 
 ## Run the specs — from the diagram, not the bar

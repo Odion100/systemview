@@ -71,30 +71,11 @@ const Progress = () => {
           <span className="pl__pct">{totals.pct}%</span>
           <span className="pl__id">progress</span>
           {/* THE ARC'S OWN STATION — derived UPWARD the same way an objective is: approved with
-              objectives unplanned, inProgress while a plan still moves, settled when every plan is. */}
+              objectives unplanned, inProgress while a plan still moves, settled when every plan is.
+              NOTHING ELSE RIDES THE HEADLINE: the run control crowded the pin's corner and an
+              empty spec count read as a random zero (his catch) — the pin keeps the corner, and
+              running lives at the far end of the meta line below. */}
           {plan.arc && plan.arc.station ? <span className={`pl__station is-${plan.arc.station}`}>{plan.arc.station}</span> : null}
-          {/* ONLY WHEN THERE ARE SPECS — a `0` beside the pin read as a random zero (his catch):
-              on the slim bar a count of nothing is noise, not honesty. */}
-          {totals.specs ? (
-            <span className="pl__n" title={`${totals.specs} specs in this arc`}>
-              <SpecDot tone={allTone} />
-              {totals.specs}
-            </span>
-          ) : null}
-          {allTone ? (
-            <button type="button" className="pl__clear" title="clear these results" onClick={clearMarks}>
-              clear
-            </button>
-          ) : null}
-          {/* RUN — collects the scope into the side panel and asks its ▶ Run all to drive it; the
-              dots here read the marks those cards write as they go. */}
-          {plan.arc && totals.specs ? (
-            <Play
-              tone={allTone}
-              title={`run all ${totals.specs} specs in ${plan.arc.id}, in the side panel\n${SAID[allTone || ""]}`}
-              onRun={() => askProofs(projectCode, { kind: "arc", id: plan.arc.id })}
-            />
-          ) : null}
         </div>
         <div className="pl__bar" aria-hidden="true">
           <i style={pctStyle(totals.pct)} />
@@ -113,6 +94,29 @@ const Progress = () => {
           ) : null}
           {totals.blocked ? <span className="is-warn">{totals.blocked} blocked</span> : null}
           {totals.unplanned ? <span className="is-warn">{totals.unplanned} with no plan</span> : null}
+          {/* RUN ALL, at the far end of the counts (his placement) — collects the scope into the
+              side panel and asks its ▶ Run all to drive it; the dot reads the marks those cards
+              write as they go. Only when there are specs: a control that can do nothing is a lie. */}
+          {totals.specs ? (
+            <span className="md-progress__run">
+              <span className="pl__n" title={`${totals.specs} specs in this arc`}>
+                <SpecDot tone={allTone} />
+                {totals.specs}
+              </span>
+              {allTone ? (
+                <button type="button" className="pl__clear" title="clear these results" onClick={clearMarks}>
+                  clear
+                </button>
+              ) : null}
+              {plan.arc ? (
+                <Play
+                  tone={allTone}
+                  title={`run all ${totals.specs} specs in ${plan.arc.id}, in the side panel\n${SAID[allTone || ""]}`}
+                  onRun={() => askProofs(projectCode, { kind: "arc", id: plan.arc.id })}
+                />
+              ) : null}
+            </span>
+          ) : null}
         </div>
       </div>
       {/* EVERY OBJECTIVE, PRESSABLE — the roll-up's own links row, the same grammar as decisions

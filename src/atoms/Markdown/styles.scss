@@ -5692,6 +5692,14 @@
 .md-progress-ledger .md-progress__sep {
   opacity: 0.55;
 }
+// RUN ALL lives at the FAR END of the meta line (his placement) — the headline's corner belongs to
+// the pin, and a control jammed beside it read as a random zero.
+.md-progress-ledger .md-progress__run {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
 // SCOPED UNDER THE LEDGER ON PURPOSE — the roll-up's root carries `.pl`, whose bare `button` reset
 // outweighs a lone class (the same measured fight the claims links had).
 .md-progress-ledger .md-progress__link {

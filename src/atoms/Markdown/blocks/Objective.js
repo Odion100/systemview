@@ -134,12 +134,14 @@ const Objective = ({ attrs = {}, line, children }) => {
           {attrs.blocked ? `Blocked — ${attrs.blocked}` : "Blocked, and no reason was given"}
         </div>
       ) : null}
+      <div className="md-objective__body">{children}</div>
       {row ? (
-        // THE LEDGER ROW, ON THE CARD — the derived state word in its colour, the counts with
-        // their nouns, the plans serving this, and the run, as the arc's ledger drew them (`.pl`
-        // carries the vocabulary so a mark means one thing on either surface). The counts wear
-        // NOUNS here because a card is read, not scanned — the ledger dropped the words to keep a
-        // row narrow, and three bare marks on a card named nothing (his catch).
+        // THE LEDGER ROW, ON THE CARD, UNDER THE PROSE (his call: the prose says what the
+        // objective IS; the indicators say where it STANDS, and standing pops up underneath) —
+        // the derived state word in its colour, the counts with their nouns, the plans serving
+        // this, and the run, as the arc's ledger drew them (`.pl` carries the vocabulary so a
+        // mark means one thing on either surface). The counts wear NOUNS because a card is read,
+        // not scanned — three bare marks on a card named nothing (his catch).
         <div className={`pl md-objective__ledger is-${toneOf(row)}`}>
           <div className="md-objective__counts">
             <span className="pl__state">{wordOf(row)}</span>
@@ -238,7 +240,6 @@ const Objective = ({ attrs = {}, line, children }) => {
           ) : null}
         </div>
       ) : null}
-      <div className="md-objective__body">{children}</div>
     </div>
   );
 };
