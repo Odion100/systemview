@@ -102,6 +102,26 @@ click stream is a macro with authority, and whatever refuses live must refuse id
 replay, or replay is a privilege escalation.
 ::::
 
+::::decision[Feedback is the DOM DELTA — the isolated change a command caused, not a screenshot and not the page]{id=d-delta state=decided chose="arm a MutationObserver around each command, collect until the page settles, filter the churn, and land the isolated change in the block as the result" by=odion at=1795046400000}
+**His instinct, and it is the right one:** *"since we have the DOM, can't we easily see the change
+between before the click and after — filter out, isolate whatever changed, as a way to easily get
+feedback on if the click was successful?"* The browser half is nearly free: `MutationObserver`
+streams the delta natively, no two-snapshot diff needed. The filtered delta is the perfect result
+payload for the block's slot — *"cart-badge text 0→1, a toast appeared saying 'Added to cart'"* —
+small, semantic, digestible, where a screenshot is pixels to re-read and the full DOM is noise.
+**"Nothing changed" is a first-class answer**: click, empty delta → dead button or wrong element,
+absence stated. Expectations assert against the DELTA, not the page, so unrelated movement cannot
+fail them. **And the replay tie-in is the strongest consequence**: the recorded delta from the
+first run becomes the EXPECTED delta on replay — diff of diffs is divergence detection with no
+hand-written assertions. The transcript specs itself by having been run once.
+
+The plan's work, named: a settle window (clicks cascade through network before the DOM finishes —
+"still mutating" is a state); noise filtering (sample the idle churn as a baseline and subtract it;
+rank what remains by proximity to the acted-on node and by semantic weight, text/aria over style);
+compacting framework re-renders to the NET change (React swaps 400 nodes to change one word); and
+the channels that are not DOM at all — URL moved, request fired, download started.
+::::
+
 ## What the plan still owes — why this is a skeleton
 
 The command grammar itself (what a block looks like, how args and expectations are written), the
