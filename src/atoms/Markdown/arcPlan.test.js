@@ -478,3 +478,64 @@ d
     ]);
   });
 });
+
+// 2026-11-16 — ARCS NEST. A child arc attaches to a parent objective as a plan
+// (`arc=<PARENT>-O-<name>` on its own leaf) and derives in ITS OWN vocabulary: the arc trail has
+// no `built`, carries no `settled` flag, and its settled is counts under a granted verdict.
+// Reading it as an rfc called an inProgress child "draft" — these pin the branch shut.
+describe("a child arc is a plan, derived in the arc vocabulary", () => {
+  const SRC = `
+::arc{id=ARC-P owner=sv}
+
+:::objective{id=O-one owner=sv state=open title="Served by a child arc"}
+a
+:::
+`;
+  const childRow = (objectives, extra = {}) => ({
+    id: "ARC-C",
+    kind: "arc",
+    path: "RFCs/arcs/ARC-C.md",
+    project: "sv",
+    arc: "ARC-P-O-one",
+    state: { verdict: "approved", objectives, claims: { met: 3, total: 4 } },
+    specs: [],
+    ...extra,
+  });
+
+  it("an inProgress child reads inProgress — not draft, which the rfc reading would say", () => {
+    const byObj = new Map([["O-one", [childRow({ total: 2, planned: 2, complete: 1 })]]]);
+    const o = planOf(SRC, { byObj }).objectives[0];
+    expect(o.plans[0].kind).toBe("arc");
+    expect(o.plans[0].station).toBe("inProgress");
+    expect(o.state).toBe("doing");
+    expect(o.complete).toBe(false);
+  });
+
+  it("a settled child completes the parent objective — the same rule one level up", () => {
+    const byObj = new Map([["O-one", [childRow({ total: 2, planned: 2, complete: 2 })]]]);
+    const o = planOf(SRC, { byObj }).objectives[0];
+    expect(o.plans[0].station).toBe("settled");
+    expect(o.complete).toBe(true);
+    expect(o.state).toBe("done");
+  });
+
+  it("the child's rolled-up claims feed the parent's bar — 0/0 over met work is the bar lying", () => {
+    const byObj = new Map([["O-one", [childRow({ total: 2, planned: 2, complete: 1 })]]]);
+    const got = planOf(SRC, { byObj });
+    expect(got.objectives[0].claims).toEqual({ met: 3, total: 4 });
+    expect(got.totals.claims).toEqual({ met: 3, total: 4 });
+  });
+
+  it("an rfc beside a child arc still derives as an rfc — two vocabularies, one objective", () => {
+    const byObj = new Map([
+      ["O-one", [childRow({ total: 1, planned: 1, complete: 1 }), {
+        id: "RFC-9", kind: "rfc", path: "RFCs/RFC-9.md", project: "sv", arc: "ARC-P-O-one",
+        state: { verdict: "approved", settled: true, claims: { met: 2, total: 2 } }, specs: [],
+      }]],
+    ]);
+    const o = planOf(SRC, { byObj }).objectives[0];
+    expect(o.plans.map((p) => p.station)).toEqual(["settled", "settled"]);
+    expect(o.complete).toBe(true);
+    expect(o.claims).toEqual({ met: 5, total: 6 });
+  });
+});

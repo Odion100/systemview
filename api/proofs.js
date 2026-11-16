@@ -58,10 +58,42 @@ const arcOf = (address) => {
  * report twice as many proofs as exist.
  */
 function scopeDocuments(rows, { document, arc, objective } = {}) {
+  // AN ARC SCOPE GOES ALL THE WAY DOWN (2026-11-16). A child arc attaches to a parent objective as
+  // a plan (`arc=<PARENT>-O-<name>` on its own leaf), so "run this arc's proofs" means the arc,
+  // its plans, its child arcs, THEIR plans — the closure, not one level. Computed as a set over
+  // the rows, which is also the cycle guard: an arc already in the set is never walked again, so
+  // A→B→A terminates — and it REFUSES LOUDLY rather than quietly converging, because a cycle is a
+  // fact about the documents somebody has to fix, not a shape this walk can silently absorb.
+  const inScope = new Set();
+  if (arc) {
+    inScope.add(String(arc).toUpperCase());
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const r of rows) {
+        if (String((r && r.kind) || "") !== "arc") continue;
+        const id = String((r && r.id) || "").toUpperCase();
+        const parent = arcOf(r.arc);
+        if (!id || !parent || !inScope.has(parent)) continue;
+        if (inScope.has(id)) {
+          // Already collected via another path. Two shapes land here: a DIAMOND (two parents
+          // share a child — legal, skipped quietly) and a CYCLE — the scoped arc itself turning
+          // up as a descendant's plan, which is the loud half.
+          if (id === String(arc).toUpperCase()) {
+            // eslint-disable-next-line no-console
+            console.warn(`[proofs] arc cycle refused: ${id} is a plan inside its own scope — collection stops at the repeat`);
+          }
+          continue;
+        }
+        inScope.add(id);
+        grew = true;
+      }
+    }
+  }
   const wanted = (r) => {
     if (document) return r.id === document;
     if (objective) return String(r.arc || "").toUpperCase() === String(objective).toUpperCase();
-    if (arc) return r.id === String(arc).toUpperCase() || arcOf(r.arc) === String(arc).toUpperCase();
+    if (arc) return inScope.has(String(r.id || "").toUpperCase()) || inScope.has(arcOf(r.arc));
     return true;
   };
   const seen = new Set();

@@ -142,6 +142,38 @@ describe("collectProofs — the scope picks the documents", () => {
     );
   });
 
+  // 2026-11-16 — ARCS NEST. A child arc attaches to a parent objective as a plan
+  // (`arc=<PARENT>-O-<name>` on its own leaf), so an arc scope is the CLOSURE: the arc, its plans,
+  // its child arcs, their plans, all the way down — and a cycle terminates instead of looping.
+  describe("an arc scope recurses through child arcs", () => {
+    const CHILD = { id: "ARC-910", kind: "arc", project: "sv", path: "RFCs/arcs/child.md", arc: "ARC-900-O2", specs: [{ kind: "run", line: 3, end: 5, attrs: {} }] };
+    const GRANDPLAN = { id: "RFC-911", kind: "rfc", project: "sv", path: "RFCs/RFC-911.md", arc: "ARC-910-O-the-piece", specs: [{ kind: "run", line: 3, end: 5, attrs: {} }] };
+
+    test("a child arc and ITS plans are collected — all the way down, named objective ids included", () => {
+      const rows = [...ROWS, CHILD, GRANDPLAN];
+      assert.deepStrictEqual(
+        scopeDocuments(rows, { arc: "ARC-900" }).map((r) => r.id).sort(),
+        ["ARC-900", "ARC-910", "RFC-900", "RFC-911"],
+        "the parent's scope holds the child arc and the grandchild plan",
+      );
+      assert.deepStrictEqual(
+        scopeDocuments(rows, { arc: "ARC-910" }).map((r) => r.id).sort(),
+        ["ARC-910", "RFC-911"],
+        "the child filtered on its own stays its own scope — depth is navigated, never drawn",
+      );
+    });
+
+    test("a cycle terminates at the repeat instead of looping — A→B→A collects each once", () => {
+      const A = { id: "ARC-A", kind: "arc", project: "sv", path: "a.md", arc: "ARC-B-O1", specs: [{ kind: "run", line: 1, end: 2, attrs: {} }] };
+      const B = { id: "ARC-B", kind: "arc", project: "sv", path: "b.md", arc: "ARC-A-O1", specs: [{ kind: "run", line: 1, end: 2, attrs: {} }] };
+      assert.deepStrictEqual(
+        scopeDocuments([A, B], { arc: "ARC-A" }).map((r) => r.id).sort(),
+        ["ARC-A", "ARC-B"],
+        "both documents, each exactly once — the walk refuses the second visit",
+      );
+    });
+  });
+
   test("a document carrying two leaves is collected ONCE — deduped by path, not by row", () => {
     const ids = collectProofs({ projectCode: "sv" }, deps).documents.map((d) => d.id);
     assert.ok(ids.includes("FIX-900") && !ids.includes("MOCK-RFC-900"), "one of the pair, never both");

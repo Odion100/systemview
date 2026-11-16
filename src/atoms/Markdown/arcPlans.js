@@ -41,7 +41,14 @@ export function useAttachedPlans(arcId, projectCode) {
           // ONE ANSWER TO "WHICH PLAN SERVES THIS OBJECTIVE", and it is `objectives.js`'s. A local
           // `startsWith(arcId + "-")` disagreed with it in both directions — it accepted
           // `ARC-001-notanobjective` and missed every cross-repo plan (`autobot/ARC-001-O2`).
-          const byObj = new Map(Object.entries(plansByObjective(rfcs || [], arcId)));
+          //
+          // A CHILD ARC IS A PLAN TOO (his rebuttal, 2026-11-16): an arc carrying
+          // `arc=<PARENT>-O-<name>` on its own leaf serves that objective exactly as an RFC does —
+          // decomposition of one multi-piece objective, derived by the same rule one level up. The
+          // arc's OWN row is excluded by id, because a leaf pointing at its own objective would
+          // otherwise count the document as its own plan.
+          const plans = (rfcs || []).concat((arcs || []).filter((r) => r.id !== arcId));
+          const byObj = new Map(Object.entries(plansByObjective(plans, arcId)));
           const arcRow = (arcs || []).find((r) => r.id === arcId) || null;
           e.data = { byObj, arcRow };
           e.subs.forEach((fn) => fn(e.data));

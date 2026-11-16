@@ -16,6 +16,12 @@ import { specKeyOf } from "../../utils/specRun";
 // RFC-072 — and nothing but its own test file ever read it. ARC-001 has three real edges
 // (`O2→O1`, `O3→O1`, `O5→O4`) that were computed and thrown away on every render. They arrive here.
 
+// A PLAN ROW DERIVES IN ITS OWN KIND'S VOCABULARY. A child arc attached to an objective
+// (`arc=<PARENT>-O-<name>` on its leaf) is a plan like any RFC, but its stations are the arc
+// trail's — reading it as an rfc would call an inProgress child "draft" for want of a verdict
+// shape it never carries. Default rfc, because every row here was an rfc until 2026-11-16.
+const kindOf = (r) => (String((r && r.kind) || "").toLowerCase() === "arc" ? "arc" : "rfc");
+
 /** The claims an attached plan agrees and has checked, summed over a list of registry rows. */
 const claimsOf = (rows) =>
   rows.reduce(
@@ -85,7 +91,7 @@ export function planOf(source, { byObj, arcRow } = {}) {
     // the bar painted full on a hand. A typed word over evidence that disagrees is the exact
     // defect this whole system exists to remove, so the derivation wins and the disagreement is
     // said out loud rather than silently resolved either way.
-    const planStates = rows.map((r) => stateOf("rfc", r));
+    const planStates = rows.map((r) => stateOf(kindOf(r), r));
     const complete = rows.length > 0 && planStates.every((st) => st === "settled");
     const saysDone = o.state === "done";
     // MOVING IS DERIVED TOO (his table, 2026-11-15): a plan past draft, or any claim landing. The
@@ -148,7 +154,10 @@ export function planOf(source, { byObj, arcRow } = {}) {
           // ITS OWN NAME. A plan card showing only an identifier makes the reader open the document
           // to find out what it is, which is the trip the card exists to save.
           title: row.title || "",
-          station: stateOf("rfc", row),
+          // WHICH KIND OF PLAN — an rfc, or a child arc. The card says so, because "open this and
+          // find a whole arc" is a different trip from "open this and find a design".
+          kind: kindOf(row),
+          station: stateOf(kindOf(row), row),
           met: c.met || 0,
           total: c.total || 0,
           specs: (row.specs || []).length,

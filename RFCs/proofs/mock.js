@@ -20,7 +20,7 @@ const path = require("path");
 
 const DIR = __dirname;
 const file = (kind) => path.join(DIR, `mock-${kind}.md`);
-const LEAF = { rfc: "::rfc", arc: "::arc", gap: "::gap", report: "::report", plan: "::rfc" };
+const LEAF = { rfc: "::rfc", arc: "::arc", gap: "::gap", report: "::report", plan: "::rfc", "arc-child": "::arc", "rfc-6": "::rfc", "rfc-7": "::rfc" };
 
 function today() {
   return new Date().toISOString().slice(0, 10);
@@ -76,6 +76,30 @@ const STATES = {
       verdicts: ["approved"],
       attrs: { retired: null, retiredAs: null },
       plans: { rfc: { arc: "MOCK-ARC-O-last-act", settled: true }, plan: { arc: "MOCK-ARC-O-quiet-fold", settled: true } },
+    },
+    retired: { verdicts: ["approved"], attrs: { retired: today(), retiredAs: "cancelled" } },
+  },
+  // THE NESTED FIXTURE (2026-11-16) — a child arc is a PLAN of a parent objective
+  // (`arc=MOCK-ARC-O-self-trim` on mock-arc-child's own leaf), so this walk is the arc walk one
+  // level down: the child's states are reached by moving ITS plan (`mock-rfc-6`), and the PARENT
+  // moves because the child derived — three documents, no press anywhere.
+  "arc-child": {
+    draft: { verdicts: [null], attrs: { retired: null, retiredAs: null }, plans: { "rfc-6": null, "rfc-7": null } },
+    approved: { verdicts: ["approved"], attrs: { retired: null, retiredAs: null }, plans: { "rfc-6": null, "rfc-7": null } },
+    // O-day-summary stays unplanned here ON PURPOSE — the stopper, one level down — which is also
+    // why the child cannot derive settled yet: planned === total is the floor, at every depth.
+    inProgress: {
+      verdicts: ["approved"],
+      attrs: { retired: null, retiredAs: null },
+      plans: { "rfc-6": { arc: "MOCK-ARC-CHILD-O-raw-retire", settled: false }, "rfc-7": null },
+    },
+    settled: {
+      verdicts: ["approved"],
+      attrs: { retired: null, retiredAs: null },
+      plans: {
+        "rfc-6": { arc: "MOCK-ARC-CHILD-O-raw-retire", settled: true },
+        "rfc-7": { arc: "MOCK-ARC-CHILD-O-day-summary", settled: true },
+      },
     },
     retired: { verdicts: ["approved"], attrs: { retired: today(), retiredAs: "cancelled" } },
   },
@@ -342,6 +366,7 @@ if (!kind || !state) {
   for (const [k, v] of Object.entries(STATES))
     console.log(`  ${k.padEnd(7)} ${Object.keys(v).concat(["off", "on", "approval+", "approval-"]).join(" · ")}`);
   console.log(`  plan    (moved by the arc's states — it serves MOCK-ARC-O-quiet-fold)`);
+  console.log(`  rfc-6   (moved by arc-child's states — it serves MOCK-ARC-CHILD-O-raw-retire)`);
   console.log(`  all     off · on   EVERY mock-*.md at once, including the numbered plans`);
   process.exit(0);
 }
