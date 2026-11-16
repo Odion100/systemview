@@ -1,10 +1,10 @@
 # Reports
 
 
-## Every report opens with the same eight fields
+## Every report opens with the same nine fields
 
-`:::glance`, directly under the leaf — **agent · run · new features · fixes · corrections ·
-decisions · live · checked** — all eight, in that order, in every report, including the ones with
+`:::glance`, directly under the leaf — **agent · run · agenda · new features · fixes · corrections ·
+decisions · live · checked** — all nine, in that order, in every report, including the ones with
 nothing to say.
 
 The fixed shape is the whole feature. A reader learns the positions once and after two reports
@@ -22,6 +22,9 @@ Three rules that are not style:
   on reports that were corrections.
 - **`run` is what opened the work** — the job, the skill, the RFC execution, or his ask. On those
   same 34, not one had recorded it.
+- **`agenda` is what the sitting SET OUT to do** — the intent the rest of the header is read
+  against. `run` says what opened the door; `agenda` says what the work walked in to get. It is the
+  one field `none` cannot honestly fill: every sitting had one.
 
 `report-authoring` §1 is the procedure; `agents/markdown.md` has the block's syntax.
 

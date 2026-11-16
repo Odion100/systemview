@@ -791,6 +791,7 @@ Clicking a chosen answer or verdict again CLEARS it — the attribute is removed
 :::glance
 - **agent** — systemview-test
 - **run** — the proactive-development job
+- **agenda** — the file-opening card off the board
 - **new features** — none
 - **fixes** — the URL decides whether a file is open, not a prop a render behind
 - **corrections** — none
@@ -800,7 +801,7 @@ Clicking a chosen answer or verdict again CLEARS it — the attribute is removed
 :::
 ```
 
-Renders as a ruled label/value table directly under the report's leaf. **Eight fields, in that
+Renders as a ruled label/value table directly under the report's leaf. **Nine fields, in that
 order, in every report, including the ones with nothing to say** — the fixed shape is the point: a
 reader learns the positions once and stops reading labels.
 
