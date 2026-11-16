@@ -4,7 +4,7 @@
 
 An arc to mess with — and the one kind whose forward states **you cannot press**, because they
 derive UPWARD from the plans attached to its objectives. The walk below moves the arc by moving the
-PLANS (`mock-rfc.md` serves O1, `mock-plan.md` serves O2), which is the whole lesson: the arc's own
+PLANS (`mock-rfc.md` serves O-last-act, `mock-plan.md` serves O-quiet-fold), which is the whole lesson: the arc's own
 file never claims a state; the plans' settling is what settles it.
 
 ::objectives
@@ -18,8 +18,8 @@ the record from claiming the direction was agreed.
 node RFCs/proofs/mock.js arc draft
 :::
 
-**`approved`** — the verdict lands and O1 gains a plan, O2 has none. An objective with no plan is
-incomplete, so the arc holds here however done O1 gets — this is the state an arc sits in for most
+**`approved`** — the verdict lands and O-last-act gains a plan, O-quiet-fold has none. An objective with no plan is
+incomplete, so the arc holds here however done O-last-act gets — this is the state an arc sits in for most
 of its life.
 
 :::cmd
@@ -68,12 +68,12 @@ node RFCs/proofs/mock.js arc approval-
 
 Stated plainly — the objective, then a line of why — so the cards can be judged on real reading.
 (The body is open prose; a real arc's blocks usually carry the fuller **what / requirements / for**
-shape from the planning doctrine.) The fixture roles underneath: `mock-rfc` serves O1 and
-`mock-plan` serves O2 (unplanned until the walk's inProgress step), `mock-rfc-2` and `mock-rfc-3`
-both serve O3, `mock-rfc-4` is mid-flight on O4, `mock-rfc-5` sits untouched on O5, O6 is blocked
-by hand, and O7 stays unplanned.
+shape from the planning doctrine.) The fixture roles underneath: `mock-rfc` serves O-last-act and
+`mock-plan` serves O-quiet-fold (unplanned until the walk's inProgress step), `mock-rfc-2` and `mock-rfc-3`
+both serve O-one-source, `mock-rfc-4` is mid-flight on O-row-opens, `mock-rfc-5` sits untouched on O-restart-proof, O-pinned-row is blocked
+by hand, and O-self-trim stays unplanned.
 
-:::objective{id=O1 owner=systemview-test state=open title="The feed shows every session's last act"}
+:::objective{id=O-last-act owner=systemview-test state=open title="The feed shows every session's last act"}
 One row per live session, carrying its most recent act and an age that moves without a refresh —
 "where are you?" answered for every agent in one glance.
 
@@ -83,32 +83,32 @@ One row per live session, carrying its most recent act and an age that moves wit
 - a dead session's row says so, where it died
 :::
 
-:::objective{id=O2 owner=systemview-test state=done title="A quiet hour collapses to one row"}
+:::objective{id=O-quiet-fold owner=systemview-test state=done title="A quiet hour collapses to one row"}
 Consecutive quiet entries from one session fold into a single "quiet since" row that opens on a
 press. Sixty heartbeat lines bury the one loud line the feed exists for.
 :::
 
-:::objective{id=O3 owner=systemview-test state=done title="The feed and the band read one source"}
+:::objective{id=O-one-source owner=systemview-test state=done title="The feed and the band read one source"}
 Both surfaces derive from the same event stream, so they can never disagree about what a session
 just did. A band that says running over a feed that says dead is worse than either alone.
 :::
 
-:::objective{id=O4 owner=systemview-test state=doing title="A row opens the session it describes"}
+:::objective{id=O-row-opens owner=systemview-test state=doing title="A row opens the session it describes"}
 Pressing a feed row lands in that session's transcript at the act the row names — a table of
 contents nobody can press is a list of things you now have to go find.
 :::
 
-:::objective{id=O5 owner=systemview-test state=open title="The feed survives a hub restart"}
+:::objective{id=O-restart-proof owner=systemview-test state=open title="The feed survives a hub restart"}
 History rides the disk, not the hub's memory: restart mid-scroll and the rows stand, the next act
 appending where it should. A surface that blanks on every restart teaches people not to trust it.
 :::
 
-:::objective{id=O6 owner=systemview-test state=blocked blocked="MOCK — waiting on a decision only the walk can fake" title="A feed row can be pinned"}
+:::objective{id=O-pinned-row owner=systemview-test state=blocked blocked="MOCK — waiting on a decision only the walk can fake" title="A feed row can be pinned"}
 A row he marks stays at the top until he unpins it, whatever scrolls underneath. The feed's job is
 surfacing what matters, and sometimes he already knows what matters.
 :::
 
-:::objective{id=O7 owner=systemview-test state=open title="The feed trims itself"}
+:::objective{id=O-self-trim owner=systemview-test state=open title="The feed trims itself"}
 History older than the window folds into a daily summary and the raw rows retire. An append-only
 surface grows until it is the slowest thing in the window.
 :::
@@ -119,7 +119,7 @@ surface grows until it is the slowest thing in the window.
 node you pressed:
 
 - the **arc** chip — this document plus every plan attached to any of its objectives
-- an **objective** — only the plans pointed at that objective's address (press O3 for the two that
+- an **objective** — only the plans pointed at that objective's address (press O-one-source for the two that
   share one)
 - a **plan** chip — that document alone
 

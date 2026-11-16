@@ -1,8 +1,8 @@
 # MOCK — a plan mid-flight
 
-::rfc{id=MOCK-RFC-4 arc=MOCK-ARC-O4 title="MOCK — a plan mid-flight"}
+::rfc{id=MOCK-RFC-4 arc=MOCK-ARC-O-row-opens title="MOCK — a plan mid-flight"}
 
-**This document exists to be looked at, not read.** It serves `MOCK-ARC-O4`, the objective marked
+**This document exists to be looked at, not read.** It serves `MOCK-ARC-O-row-opens`, the objective marked
 `doing` — one plan, claims partly met, the most common shape a real arc wears.
 
 :::approval{ask="MOCK — approve this fixture?"}
@@ -24,7 +24,7 @@ this plan's proofs means collecting this block. The `:::cmd` blocks above are NO
 cmd is a command to press, and running one headless would execute something nobody pressed and
 call it a passing proof.
 
-:::run{title="MOCK — O4 · the plan mid-flight"}
+:::run{title="MOCK — O-row-opens · the plan mid-flight"}
 - Math.multiply { "a": 6, "b": 7 }
   - results.product = 42
 :::

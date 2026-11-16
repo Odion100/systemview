@@ -65,17 +65,17 @@ const STATES = {
     approved: {
       verdicts: ["approved"],
       attrs: { retired: null, retiredAs: null },
-      plans: { rfc: { arc: "MOCK-ARC-O1", settled: false }, plan: null },
+      plans: { rfc: { arc: "MOCK-ARC-O-last-act", settled: false }, plan: null },
     },
     inProgress: {
       verdicts: ["approved"],
       attrs: { retired: null, retiredAs: null },
-      plans: { rfc: { arc: "MOCK-ARC-O1", settled: true }, plan: { arc: "MOCK-ARC-O2", settled: false } },
+      plans: { rfc: { arc: "MOCK-ARC-O-last-act", settled: true }, plan: { arc: "MOCK-ARC-O-quiet-fold", settled: false } },
     },
     settled: {
       verdicts: ["approved"],
       attrs: { retired: null, retiredAs: null },
-      plans: { rfc: { arc: "MOCK-ARC-O1", settled: true }, plan: { arc: "MOCK-ARC-O2", settled: true } },
+      plans: { rfc: { arc: "MOCK-ARC-O-last-act", settled: true }, plan: { arc: "MOCK-ARC-O-quiet-fold", settled: true } },
     },
     retired: { verdicts: ["approved"], attrs: { retired: today(), retiredAs: "cancelled" } },
   },
@@ -304,7 +304,7 @@ function apply(kind, state) {
   // IT RAISES A LEAF IT NEEDS, AND IT ONLY REPORTS WHAT IT WROTE. A plan whose leaf is torn down has
   // no line to edit, and this loop used to write the file back unchanged and announce the attachment
   // anyway — `mock-rfc.md` rests as a SPEC with its rfc leaf commented out, so every arc walk
-  // claimed to attach O1's plan and attached nothing, while the map showed O1 unplanned. A fixture
+  // claimed to attach O-last-act's plan and attached nothing, while the map showed O-last-act unplanned. A fixture
   // that testifies instead of reading state is the one bug it cannot be allowed to have.
   for (const [doc, plan] of Object.entries(spec.plans || {})) {
     const has = () => readLines(doc).some((l) => l.startsWith(LEAF[doc] + "{"));
@@ -341,7 +341,7 @@ if (!kind || !state) {
   console.log("usage: node RFCs/proofs/mock.js <kind> <state>\n");
   for (const [k, v] of Object.entries(STATES))
     console.log(`  ${k.padEnd(7)} ${Object.keys(v).concat(["off", "on", "approval+", "approval-"]).join(" · ")}`);
-  console.log(`  plan    (moved by the arc's states — it serves MOCK-ARC-O2)`);
+  console.log(`  plan    (moved by the arc's states — it serves MOCK-ARC-O-quiet-fold)`);
   console.log(`  all     off · on   EVERY mock-*.md at once, including the numbered plans`);
   process.exit(0);
 }

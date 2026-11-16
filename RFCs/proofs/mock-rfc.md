@@ -8,7 +8,7 @@ by hand in the order of RFC-076 §2's table. The walk below RAISES a mock RFC in
 RFC through every state, and tears it back down to this spec. While the test runs, the document
 carries two leaves and two registry rows — each row deriving by its own kind (RFC-073), and the
 spec row standing untouched through all of it. The id says MOCK so nobody has to wonder. While
-raised, it also serves the mock arc's O1, so the arc's own walk moves this leaf — that is the
+raised, it also serves the mock arc's O-last-act, so the arc's own walk moves this leaf — that is the
 upward derivation being demonstrated, not interference.
 
 ::prompt[demo this fixture]{text="Run the full demo of the mock-rfc fixture, live in my window: raise it, walk the lifecycle forward with the facilitation ladder, show the gate and a backward path, and tear it down to the spec. Use the fixture's own commands and verify the stage before each beat."}
@@ -30,7 +30,7 @@ finished walk wants it): strip the leaf, the row follows, the document is a spec
 node RFCs/proofs/mock.js rfc off
 :::
 
-::rfc{id=MOCK-RFC title="MOCK — an RFC you can push around" retired=2026-10-30 retiredAs=shelf arc=MOCK-ARC-O1 settled=2026-11-15}
+::rfc{id=MOCK-RFC title="MOCK — an RFC you can push around" retired=2026-10-30 retiredAs=shelf arc=MOCK-ARC-O-last-act settled=2026-11-16}
 
 ::claims
 

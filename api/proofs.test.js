@@ -190,6 +190,12 @@ describe("arcOf — a plan's objective address names its arc", () => {
     assert.strictEqual(arcOf("SOME-LONG-NAME-O12"), "SOME-LONG-NAME");
   });
 
+  test("THE OBJECTIVE ID IS A NAME, NOT A POSITION — O-feed-rows reduces like O2 does, at the LAST -O", () => {
+    assert.strictEqual(arcOf("MOCK-ARC-O-feed-rows"), "MOCK-ARC");
+    assert.strictEqual(arcOf("A-O-x-O-y"), "A-O-X", "greedy: an arc carrying -O in its own id splits at the last suffix");
+    assert.strictEqual(arcOf("MOCK-ARC-O-"), "", "a bare O- with nothing after it is not an address");
+  });
+
   test("anything that is not an objective address names no arc", () => {
     assert.strictEqual(arcOf("RFC-073"), "", "a plan with no objective suffix serves no objective");
     assert.strictEqual(arcOf("ARC-004"), "", "an arc id is matched by the row's own id, not through here");

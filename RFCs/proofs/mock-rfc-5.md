@@ -1,8 +1,8 @@
 # MOCK — a plan attached and untouched
 
-::rfc{id=MOCK-RFC-5 arc=MOCK-ARC-O5 title="MOCK — a plan attached and untouched"}
+::rfc{id=MOCK-RFC-5 arc=MOCK-ARC-O-restart-proof title="MOCK — a plan attached and untouched"}
 
-**This document exists to be looked at, not read.** It serves `MOCK-ARC-O5`: attached by address,
+**This document exists to be looked at, not read.** It serves `MOCK-ARC-O-restart-proof`: attached by address,
 nothing started — the card is planned (solid border) and its count sits at zero.
 
 ## Claims
@@ -19,7 +19,7 @@ this plan's proofs means collecting this block. The `:::cmd` blocks above are NO
 cmd is a command to press, and running one headless would execute something nobody pressed and
 call it a passing proof.
 
-:::run{title="MOCK — O5 · attached and untouched"}
+:::run{title="MOCK — O-restart-proof · attached and untouched"}
 - Math.combine({ "a": 2, "label": "first" }, { "b": 3 })
   - results.sum = 5
   - results.inputs.a.label = "first"

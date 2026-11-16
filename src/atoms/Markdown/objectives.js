@@ -34,13 +34,17 @@ export const nextState = (raw) => {
   return RING[(RING.indexOf(s) + 1) % RING.length];
 };
 
-// AN ADDRESS IS `<arc>-O<n>`, and across repos `autobot/ARC-002-O1`. It is "the one part of this
-// that is still a format" (RFC-072 §4), so it gets a parser rather than a regex at each call site.
-// THE ARC IS WHATEVER PRECEDES THE `-O<n>` SUFFIX — the hub's settled rule (api/proofs.js), which
-// this parser disagreed with by demanding `ARC-\d+`: the same mistake the hub already fixed in its
-// own words ("matched nothing in the fixture whose arc is MOCK-ARC"), found here when MOCK-ARC's
-// plans could never attach in the window while the hub's collector saw them fine.
-const ADDRESS = /^(?:([A-Za-z][\w.-]*)\/)?([A-Za-z][\w.-]*?)-(O\d+)$/;
+// AN ADDRESS IS `<arc>-O<n>` or `<arc>-O-<name>`, and across repos `autobot/ARC-002-O1`. It is
+// "the one part of this that is still a format" (RFC-072 §4), so it gets a parser rather than a
+// regex at each call site.
+// THE ARC IS WHATEVER PRECEDES THE LAST `-O…` SUFFIX — the hub's settled rule (api/proofs.js),
+// which this parser disagreed with twice: first by demanding `ARC-\d+` (the mistake the hub had
+// already fixed — "matched nothing in the fixture whose arc is MOCK-ARC"), then by matching lazily
+// where the hub matches greedily. Greedy on both sides now, one rule.
+// AND THE OBJECTIVE ID IS A NAME, NOT A POSITION (his rule, the claims' rule one record over,
+// 2026-11-16): `O-feed-rows` beats `O2` the same way `c-resolver-elsewhere` beats `c1`. Digits
+// stay legal — every existing address keeps resolving.
+const ADDRESS = /^(?:([A-Za-z][\w.-]*)\/)?([A-Za-z][\w.-]*)-(O(?:\d+|-[a-z0-9][\w-]*))$/;
 
 export const addressOf = (arcId, objectiveId, project = "") =>
   `${project ? `${project}/` : ""}${arcId}-${String(objectiveId).replace(/^O?/, "O")}`;

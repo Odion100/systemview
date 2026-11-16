@@ -36,7 +36,9 @@ const { matchNamespace } = require("../cli/utils/matchNamespace");
 // An arc id ITSELF is handled by the caller (a row whose id equals the arc), so this answers only
 // the objective-address question and returns "" for anything that is not one.
 const arcOf = (address) => {
-  const m = /^(.+)-O\d+$/i.exec(String(address || "").trim());
+  // `O<digits>` or `O-<name>` — the objective id is a name, not a position (the claims' rule, one
+  // record over), and digits stay legal so every existing address keeps resolving.
+  const m = /^(.+)-(O(?:\d+|-[a-z0-9][\w-]*))$/i.exec(String(address || "").trim());
   return m ? m[1].toUpperCase() : "";
 };
 

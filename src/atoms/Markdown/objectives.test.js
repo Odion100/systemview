@@ -53,9 +53,18 @@ describe("an address is the one part of this that is still a format", () => {
     expect(parseAddress("autobot/ARC-002-O1")).toMatchObject({ project: "autobot", arc: "ARC-002", objective: "O1" });
   });
 
-  it("an arc id is NOT required to look like ARC-004 — the hub's rule: the arc is whatever precedes -O<n>", () => {
+  it("an arc id is NOT required to look like ARC-004 — the hub's rule: the arc is whatever precedes the -O suffix", () => {
     expect(parseAddress("MOCK-ARC-O1")).toMatchObject({ project: "", arc: "MOCK-ARC", objective: "O1" });
     expect(parseAddress("p/MOCK-ARC-O3")).toMatchObject({ project: "p", arc: "MOCK-ARC", objective: "O3" });
+  });
+
+  it("the objective id is a NAME, not a position — O-feed-rows resolves like O2 does, and the LAST -O splits", () => {
+    expect(parseAddress("MOCK-ARC-O-feed-rows")).toMatchObject({ project: "", arc: "MOCK-ARC", objective: "O-feed-rows" });
+    expect(parseAddress("autobot/ARC-002-O-handoff")).toMatchObject({ project: "autobot", arc: "ARC-002", objective: "O-handoff" });
+    // greedy, the hub's way: an arc whose own id carries -O still splits at the LAST suffix
+    expect(parseAddress("A-O-x-O-y")).toMatchObject({ arc: "A-O-x", objective: "O-y" });
+    // bare O- with nothing after it is not an address
+    expect(parseAddress("MOCK-ARC-O-")).toBe(null);
   });
 
   it("refuses something that merely looks like one", () => {
