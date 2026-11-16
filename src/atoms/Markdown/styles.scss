@@ -5494,6 +5494,7 @@
     padding: 2px;
     cursor: pointer;
     opacity: 0.2;
+    filter: grayscale(1); // back on the unselected pin (his second pass — colour at .2 still read as a mark)
     transition: opacity 120ms;
     &.is-on {
       filter: none;
