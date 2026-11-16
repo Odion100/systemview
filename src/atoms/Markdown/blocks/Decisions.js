@@ -67,7 +67,6 @@ const Decisions = () => {
           could have showed progress too."* */}
       <div className="md-decisions__bar" aria-hidden="true">
         <i className="is-decided" style={fillStyle(got.decided, got.total)} />
-        <i className="is-answered" style={fillStyle(got.answered, got.total)} />
         <i className="is-awaiting" style={fillStyle(got.awaiting, got.total)} />
         <i className="is-reversed" style={fillStyle(got.reversed, got.total)} />
       </div>
@@ -76,9 +75,12 @@ const Decisions = () => {
         <span className={`md-decisions__count md-decisions__count--open${got.open ? "" : " is-zero"}`}>
           {got.open} open
         </span>
-        {got.answered ? (
-          <span className="md-decisions__count md-decisions__count--answered">
-            {got.answered} answered, not closed
+        {/* HOW MANY QUESTIONS STILL WAIT, across every decision — the planning-completeness meter
+            (his ask, replacing "N answered, not closed", which told him nothing). Zero hides: a
+            document with no questions owes none. */}
+        {got.questions.open ? (
+          <span className="md-decisions__count md-decisions__count--questions">
+            {got.questions.open} {got.questions.open === 1 ? "question" : "questions"} unanswered
           </span>
         ) : null}
         {got.awaiting ? (

@@ -179,6 +179,13 @@ export function decisionsOf(source) {
     // because "12 open and all owed by him" is a different sentence when one of them already holds
     // his answer.
     answered: all.filter((d) => d.answered).length,
+    // THE QUESTIONS INSIDE, summed — the bar's own meter for "is this planning session done": a
+    // question-driven document is finished when this reads zero, and "N questions unanswered" is a
+    // sentence anybody can act on (his catch: "1 answered, not closed" told him nothing).
+    questions: {
+      open: all.reduce((n, d) => n + ((d.picks && d.picks.open) || 0), 0),
+      total: all.reduce((n, d) => n + ((d.picks && d.picks.total) || 0), 0),
+    },
   };
 }
 

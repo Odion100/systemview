@@ -5292,9 +5292,6 @@
     // a 35-point separation in one channel, which at 11px is two shades of blue-grey. His: *"I
     // can see the colour but it's still hard to distinguish."*
     .is-decided { background: #3f9e6a; }
-    // Answered-not-closed is the same blue, held back — it is the same answer without the press,
-    // and a different hue would claim it is a different KIND of thing.
-    .is-answered { background: var(--sv-blue); opacity: 0.45; }
     .is-awaiting { background: var(--sv-amber); }
     .is-reversed { background: var(--sv-dead); }
   }
@@ -5320,7 +5317,9 @@
       color: #c0801c;
       font-weight: 600;
     }
-    &--answered { border-style: dashed; border-color: var(--sv-blue); color: var(--sv-blue); }
+    // the questions still waiting inside the decisions — dashed because they are not a band of the
+    // bar (a question is not a decision; the chips ARE the legend, and this chip has no segment)
+    &--questions { border-style: dashed; border-color: #c07f14; color: #c07f14; }
     &--reversed { border-color: var(--sv-dead); color: var(--sv-dead); }
     &--unsaid {
       border-color: var(--sv-danger);

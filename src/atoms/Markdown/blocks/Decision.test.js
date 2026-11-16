@@ -148,10 +148,29 @@ describe("the ::decisions roll-up", () => {
     expect(container.querySelector(".pl__bar")).toBeNull();
     const bar = container.querySelector(".md-decisions__bar");
     expect(bar).toBeTruthy();
-    // 1 of 4 closed, 1 of 4 answered-not-closed — two separate segments, never summed into one
+    // 1 of 4 closed — and the answered band is retired: an open decision holding an answer is not
+    // a segment (his catch: the chip told him nothing), the questions chip below carries the meter
     expect(bar.querySelector(".is-decided").style.width).toBe("25%");
-    expect(bar.querySelector(".is-answered").style.width).toBe("25%");
-    expect(screen.getByText("1 answered, not closed")).toBeInTheDocument();
+    expect(bar.querySelector(".is-answered")).toBeNull();
+    expect(screen.queryByText(/answered, not closed/)).toBeNull();
+  });
+
+  it("the bar counts the QUESTIONS still waiting across every decision — the planning meter", () => {
+    const { container } = roll(
+      [
+        "::::decision[where?]{id=d1 state=decided chose=x}",
+        ':::question[port?]{options="a|b"}',
+        ":::",
+        ':::question[region?]{options="a|b" answer=a}',
+        ":::",
+        "::::",
+        "::decision[plain]{id=d2}",
+      ].join("\n"),
+    );
+    expect(screen.getByText("1 question unanswered")).toBeInTheDocument();
+    // and a document with no questions owes none — the chip hides at zero
+    const { container: c2 } = roll("::decision[a]{id=d1 state=decided chose=x}");
+    expect(c2.querySelector(".md-decisions__count--questions")).toBeNull();
   });
 
   it("leaves OPEN as the empty remainder of the track, never as a segment", () => {
