@@ -1,0 +1,103 @@
+# Markdown commands — blocks that are function calls
+
+::rfc{id=markdown-commands title="Markdown commands — blocks that are function calls"}
+
+**A DRAFT SKELETON, on purpose.** This captures a side conversation (2026-11-16) while it was
+fresh. The ideas below are landed as far as the conversation took them; **the whole implementation
+plan — the command grammar, the slices, the claims — is still owed**, and this document's job is to
+stand here saying so until that plan is argued out. Nothing here authorizes building.
+
+(Its id leads with the NAME, not the kind — his ask while creating this one: *"make the identifier
+lead with something that helps you identify it."* The leaf says what kind it is.)
+
+## The idea, in his words
+
+> "We're going to create a whole class of commands that are markdown commands. It's an upgrade on
+> function calling. You guys work with text really well — imagine if a markdown is a function call,
+> and in our system it already is."
+
+> "When an agent do things, like with the queue now, I can replay the queue. So if you did some
+> work, I could literally just replay the entire chat and watch you do the same thing you did
+> verbatim."
+
+> "It can edit the same location, meaning that your chat history changes. You're able to move on,
+> but you're able to see the results of the actions — which will probably come in as quick as you
+> come back and forth."
+
+> "If you click something and you don't get the right result, you might be able to correct your
+> actions."
+
+## Where the system already is
+
+Markdown here is already a call surface — the class exists implicitly, unnamed:
+
+- `::cue` executes a directed action and the queue REPLAYS — the embryo of the whole idea (and
+  improperly named; the rename is part of this work).
+- `:::cmd` runs and lands its output **in the block** — resolution-in-place already works inside
+  documents; this design extends it to the chat and to agent-emitted calls.
+- `:::run` / `::test` are commands with EXPECTATIONS — act plus assert — which is the shape a
+  browser command likely borrows so replay can say *diverged here* instead of clicking blindly.
+- A press writes state into a file: blocks already act.
+
+What does not exist is the declared class: a family of blocks whose contract is *emitting me is
+calling me*, with the result landing in the block that called.
+
+## What landed
+
+::::decision[Markdown blocks become a declared class of COMMANDS — an upgrade on function calling]{id=d-commands state=decided chose="a block class whose contract is: emitting the block IS the call, and the result lands in the block" by=odion at=1794960000000}
+**The call and its record are one artifact.** A JSON tool call vanishes into a log nobody reads; a
+command block sits in the transcript a human reads anyway — no second store, which is already the
+house rule everywhere else. **And the transcript becomes a program**: a chat full of command blocks
+is a script that can be re-run, edited before re-running, and diffed against its own prior results.
+The class boundary wants naming in the plan: blocks that RECORD (a decision), blocks that CONTROL
+(a press writes state), blocks that COMMAND (execute, with a result slot) — all three exist today,
+implicitly.
+::::
+
+::::decision[The first class is browser manipulation and automation]{id=d-first-class state=decided chose="aim the command class at web automation first — clicking, filling forms, running jobs" by=odion at=1794960000000}
+**Automation is where every property pays at once.** Replay (watch the same work happen verbatim),
+results-in-place (see what the click did without stopping), and self-correction (a wrong result
+behind you is a visible thing to react to). His: *"as you click buttons — that's going to be the
+first class of them. It's going to be aimed at that."* A command probably carries its EXPECTATION
+beside the act, the `::test` shape one level up, so a replay against a changed page says
+*diverged here* rather than clicking blindly — and so a live run can tell a wrong result from a
+pending one.
+::::
+
+::::decision[Resolution edits IN PLACE — the chat history is a live document]{id=d-inplace state=decided chose="the result lands back in the emitted block; the agent moves on and the answers fill in behind it" by=odion at=1794960000000}
+**Non-blocking by construction**: emit the command, keep working, the result arrives into the block
+you already wrote — *"you're able to move on, but you're able to see the results of the actions."*
+For the agent this is a different I/O model: its own history carries the answers next time it
+looks, so firing five commands and reading five results needs no orchestration. **The fork he
+opened — mutate in place vs adopt results as new history — resolves as both, in the two layers that
+already exist**: the SURFACE mutates (working and correcting read current state, and call+result in
+one place is what makes replay diff), while the LEDGER underneath appends — the session's event
+stream is append-only by construction, so *what the agent saw when it acted* stays answerable
+there. The document is the state; the log is the changelog. Two obligations for the plan: a block
+must wear a visible PENDING state (unresolved and resolved-to-nothing must never look alike), and
+the forensics story — which layer answers which question — is written down, not assumed.
+::::
+
+::::decision[The transcript replays — verbatim, and as a harness]{id=d-replay state=decided chose="a chat of command blocks can be replayed whole: watch the same work happen, or re-run it against today's state and diff the results" by=odion at=1794960000000}
+**Replay turns testimony into evidence** — the same move claims made when proofs got embedded: work
+that can be re-demonstrated is work nobody has to trust. With results living in the blocks, a
+replay diffs its own prior outputs — regression testing for agent work, free: replay yesterday's
+flow and the block that diverges shows exactly where the site changed. Verbatim and parameterized
+replay fall out of one design, because the attrs are the args — edit a block, replay, and the
+transcript is a program you fixed. One bound the plan must carry: **refusals ride into replay** — a
+click stream is a macro with authority, and whatever refuses live must refuse identically on
+replay, or replay is a privilege escalation.
+::::
+
+## What the plan still owes — why this is a skeleton
+
+The command grammar itself (what a block looks like, how args and expectations are written), the
+executor (what runs a browser command, and where), the pending/result/diverged states and their
+rendering, the replay mechanism and its scope controls, the `::cue` rename, and the whole slice
+order. None of it is designed. **This document is the reminder that a full plan is owed before
+anything builds.**
+
+:::approval{ask="Approve the markdown-commands direction?"}
+What approving commits to — deliberately unpressed while this is a skeleton: a declared class of
+command blocks, aimed first at browser automation, resolving in place, replayable as a harness.
+:::
