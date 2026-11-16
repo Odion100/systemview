@@ -5325,6 +5325,13 @@
       border-color: var(--sv-danger);
       color: var(--sv-danger);
     }
+    // THE CHIPS ARE BUTTONS NOW — steppers (press → the next block in that category). Same
+    // clothes whichever element wears them; the hover tint is the only affordance added.
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+    &:hover { background: var(--sv-inset); }
+
     // NOTHING OPEN IS WORTH SEEING AS ZERO, not worth hiding — a plan reading `0 open` is the
     // thing you want to be able to see from across the room.
     &.is-zero { opacity: 0.5; }

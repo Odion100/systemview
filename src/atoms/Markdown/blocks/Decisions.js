@@ -40,6 +40,22 @@ const Decisions = () => {
   const groups = decisionsByWho(source);
   const { ref, pinned, stuck, toggle } = useStickyRollup();
 
+  // THE CHIPS ARE STEPPERS (his ask: "clickable, and it just jumps from one to the next — next,
+  // next, next"). Each press reveals the next block in that chip's category, wrapping at the end:
+  // decided walks the decided blocks, open the open ones, and the questions chip steps through the
+  // UNANSWERED QUESTION BLOCKS themselves. The cursor is a ref — stepping is navigation, not
+  // state, and a re-render must not send anyone back to the start.
+  const cursors = React.useRef({});
+  const step = (key, lines) => (e) => {
+    if (!lines.length) return;
+    const i = (cursors.current[key] || 0) % lines.length;
+    cursors.current[key] = i + 1;
+    revealBlock(e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest(".markdown") : null, lines[i]);
+  };
+  const decidedLines = got.all.filter((d) => d.state === "decided").map((d) => d.line);
+  const openLines = got.all.filter((d) => d.state === "open").map((d) => d.line);
+  const questionLines = got.all.flatMap((d) => (d.picks && d.picks.openLines) || []);
+
   if (!got.total)
     // ABSENCE STATED, never a blank. A document carrying this block and no decisions is a real
     // state — a plan whose forks have not been named yet — and saying so is more useful than
@@ -71,17 +87,34 @@ const Decisions = () => {
         <i className="is-reversed" style={fillStyle(got.reversed, got.total)} />
       </div>
       <div className="md-decisions__counts">
-        <span className="md-decisions__count md-decisions__count--decided">{got.decided} decided</span>
-        <span className={`md-decisions__count md-decisions__count--open${got.open ? "" : " is-zero"}`}>
+        <button
+          type="button"
+          className="md-decisions__count md-decisions__count--decided"
+          title={got.decided ? "jump to the next decided block" : "nothing decided yet"}
+          onClick={step("decided", decidedLines)}
+        >
+          {got.decided} decided
+        </button>
+        <button
+          type="button"
+          className={`md-decisions__count md-decisions__count--open${got.open ? "" : " is-zero"}`}
+          title={got.open ? "jump to the next open decision" : "nothing open"}
+          onClick={step("open", openLines)}
+        >
           {got.open} open
-        </span>
+        </button>
         {/* HOW MANY QUESTIONS STILL WAIT, across every decision — the planning-completeness meter
             (his ask, replacing "N answered, not closed", which told him nothing). Zero hides: a
             document with no questions owes none. */}
         {got.questions.open ? (
-          <span className="md-decisions__count md-decisions__count--questions">
+          <button
+            type="button"
+            className="md-decisions__count md-decisions__count--questions"
+            title="jump to the next unanswered question"
+            onClick={step("questions", questionLines)}
+          >
             {got.questions.open} {got.questions.open === 1 ? "question" : "questions"} unanswered
-          </span>
+          </button>
         ) : null}
         {got.awaiting ? (
           <span className="md-decisions__count md-decisions__count--awaiting">

@@ -176,7 +176,7 @@ describe("decided is a CURRENT state, and current states derive from the picks i
   it("an open pick inside a decided block reads it open again — backward derivation, nothing unchecked by hand", () => {
     const [d] = parseDecisions(container([':::question[which port?]{id=q1 options="a|b"}', ":::"]));
     expect(d.state).toBe("open");
-    expect(d.picks).toEqual({ total: 1, open: 1 });
+    expect(d.picks).toMatchObject({ total: 1, open: 1 });
     // the landing stays in the record untouched — chose and by are the capture, not history
     expect(d.chose).toBe("host");
   });
@@ -184,7 +184,7 @@ describe("decided is a CURRENT state, and current states derive from the picks i
   it("answer the last pick and it reads decided on its own — no re-press", () => {
     const [d] = parseDecisions(container([':::question[which port?]{id=q1 options="a|b" answer=a}', ":::"]));
     expect(d.state).toBe("decided");
-    expect(d.picks).toEqual({ total: 1, open: 0 });
+    expect(d.picks).toMatchObject({ total: 1, open: 0 });
   });
 
   it("QUESTION DRIVEN both ways: never pressed at all, every question answered → decided by itself", () => {
@@ -204,7 +204,7 @@ describe("decided is a CURRENT state, and current states derive from the picks i
   it("a leaf decision has no body, so nothing demotes it — and a reversed block stands regardless", () => {
     const [leaf] = parseDecisions("::decision[q]{id=d2 state=decided chose=x}");
     expect(leaf.state).toBe("decided");
-    expect(leaf.picks).toEqual({ total: 0, open: 0 });
+    expect(leaf.picks).toMatchObject({ total: 0, open: 0 });
     const [rev] = parseDecisions(
       ["::::decision[q]{id=d3 state=reversed}", ':::question[pick?]{options="a|b"}', ":::", "::::"].join("\n"),
     );
@@ -228,6 +228,6 @@ describe("decided is a CURRENT state, and current states derive from the picks i
     ].join("\n");
     const [d] = parseDecisions(src);
     expect(d.state).toBe("decided");
-    expect(d.picks).toEqual({ total: 0, open: 0 });
+    expect(d.picks).toMatchObject({ total: 0, open: 0 });
   });
 });

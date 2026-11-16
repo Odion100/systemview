@@ -44,7 +44,9 @@ const QUESTION = /^\s*:{2,}question\[.*\](?:\{([^}]*)\})?\s*$/;
  * that closes it (same colon depth, bare). A leaf decision has no body and no picks.
  */
 function picksOf(lines, i, colons) {
-  const picks = { total: 0, open: 0 };
+  // `openLines` carries WHERE each unanswered question sits (1-indexed, like every block line),
+  // so the bar's questions chip can step a reader from one to the next.
+  const picks = { total: 0, open: 0, openLines: [] };
   if (colons.length < 3) return picks; // two colons is a leaf — nothing nests in it
   const close = new RegExp(`^\\s*:{${colons.length}}\\s*$`);
   for (let j = i + 1; j < lines.length; j += 1) {
@@ -52,7 +54,10 @@ function picksOf(lines, i, colons) {
     const q = QUESTION.exec(lines[j]);
     if (!q) continue;
     picks.total += 1;
-    if (!attrOf(q[1] || "", "answer")) picks.open += 1;
+    if (!attrOf(q[1] || "", "answer")) {
+      picks.open += 1;
+      picks.openLines.push(j + 1);
+    }
   }
   return picks;
 }

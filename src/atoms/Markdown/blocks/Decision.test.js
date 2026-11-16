@@ -1,6 +1,10 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { FLASH_CLASS } from "../revealBlock";
+import { FLASH_CLASS, revealBlock } from "../revealBlock";
+
+// The reveal itself is scroll mechanics the jsdom cannot do — mocked so the steppers can assert
+// WHERE each press went. requireActual keeps FLASH_CLASS the real constant.
+jest.mock("../revealBlock", () => ({ ...jest.requireActual("../revealBlock"), revealBlock: jest.fn() }));
 import Decision from "./Decision";
 import Decisions from "./Decisions";
 import { MarkdownWriteProvider, MarkdownMembersProvider } from "../context";
@@ -155,6 +159,42 @@ describe("the ::decisions roll-up", () => {
     expect(screen.queryByText(/answered, not closed/)).toBeNull();
   });
 
+  it("the chips are STEPPERS — next, next, next, wrapping (his ask)", () => {
+    roll(
+      [
+        "::decision[a]{id=d1 state=decided chose=x}",
+        "::decision[b]{id=d2}",
+        "::decision[c]{id=d3 state=decided chose=y}",
+      ].join("\n"),
+    );
+    const chip = screen.getByText("2 decided");
+    expect(chip.tagName).toBe("BUTTON");
+    fireEvent.click(chip);
+    fireEvent.click(chip);
+    fireEvent.click(chip); // wraps back to the first
+    expect(revealBlock.mock.calls.map((c) => c[1])).toEqual([1, 3, 1]);
+  });
+
+  it("the questions chip steps through the UNANSWERED QUESTION BLOCKS themselves", () => {
+    roll(
+      [
+        "::::decision[where?]{id=d1 state=decided chose=x}",
+        ':::question[port?]{options="a|b"}',
+        ":::",
+        ':::question[region?]{options="a|b" answer=a}',
+        ":::",
+        ':::question[tier?]{options="a|b"}',
+        ":::",
+        "::::",
+      ].join("\n"),
+    );
+    const chip = screen.getByText("2 questions unanswered");
+    fireEvent.click(chip);
+    fireEvent.click(chip);
+    // the two open questions' own lines — the answered one is skipped
+    expect(revealBlock.mock.calls.map((c) => c[1])).toEqual([2, 6]);
+  });
+
   it("the bar counts the QUESTIONS still waiting across every decision — the planning meter", () => {
     const { container } = roll(
       [
@@ -201,7 +241,10 @@ describe("the ::decisions roll-up", () => {
       </div>,
     );
     fireEvent.click(screen.getByRole("button", { name: "d2" }));
-    expect(container.querySelector("#two").className).toContain(FLASH_CLASS);
+    // the reveal is mocked for the stepper tests, so the press-through asserts the CALL: the
+    // second block's own line, inside the markdown root (FLASH_CLASS behavior is revealBlock's
+    // own test's to hold)
+    expect(revealBlock).toHaveBeenCalledWith(expect.anything(), 3);
     expect(container.querySelector("#one").className).not.toContain(FLASH_CLASS);
   });
 
