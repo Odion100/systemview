@@ -31,8 +31,9 @@ needs him, say so in the chat, not by expecting a notification to reach him.
 
 **What an arc is.** The deliverable, and it is its OWN kind of document — not an RFC. It carries an
 `::arc` leaf, and inside it one `::objective` block per ownable piece, each with an owner, its
-requirements and what the work is for. An RFC comes later and one level down: the plan an
-objective's owner writes to serve it. The shape is in "What an arc looks like" below.
+requirements and what the work is for. The plan an objective's owner writes to serve it comes later
+and one level down — normally an RFC, or a CHILD ARC when that one objective is honestly several
+pieces. The shape is in "What an arc looks like" below.
 
 The report embeds the arc back with `::file[…]` so it reads inline — **relative when the arc is in
 this repo, absolute when it is in another**, which is the common case for a cross-repo goal.
@@ -350,9 +351,12 @@ A plan is closed when every piece has become one of three things, and the docume
 the section's first line — `ARC → ARC-nnn`, `CARRIED → <where>`, or `PARKED → <why>` — so the
 document can be read for what landed without reading every thread. Nothing is deleted.
 
-**Each owner writes its own arc**, in its own repo. The conductor conducts the close; it does not
-author somebody else's implementation detail into an RFC. An `ARC →` pointing at nothing is a
-section that only looks finished.
+**ONE arc carries all of it, and one person carries the arc.** A goal touching three projects is
+one arc holding objectives with three `owner` values, in the carrier's repo — an owner finds theirs
+through the registry (`registry({kind: "arc", member: "<project code>"})`), never by having the
+file. What each owner writes is the PLAN for what they own: an RFC, or a child arc where their one
+objective decomposed. The conductor conducts the close; it does not author somebody else's
+implementation detail. An `ARC →` pointing at nothing is a section that only looks finished.
 
 ### Embedding an arc, and attaching its decision
 
@@ -386,9 +390,11 @@ A board card belongs to the project whose board it is; an RFC belongs to the rep
 it. So the close ends by asking **every owner** the same four questions, and their answers land in
 their own threads — which is what makes the dispatch auditable.
 
-1. **Does your arc exist, in your repo?** Its own document with an `::arc` leaf, holding one
-   `::objective` block per piece you own — embedded back here with `::file`. The RFCs that serve
-   those objectives come after, and an RFC is implementation detail; a plan without it is a report.
+1. **Are your objectives in the arc, and do your plans exist?** One arc carries every objective,
+   wherever its owners live; what you write is the plan serving each piece you own — an RFC, or a
+   child arc (`arc=<ARC>-O-<objective>` on its own `::arc` leaf) where one objective is honestly
+   several pieces. A plan is implementation detail; an objective without one reads unplanned, and
+   the arc says so.
 2. **How does this arc change your board?** `board({projectCode, add, title})`, titled, one line per
    piece too small to be an arc.
 3. **Do you owe a gap to another project?** A gap goes in the **other** project's repo, never your
@@ -400,8 +406,10 @@ A close where only the conductor wrote anything is a plan that produced one agen
 ## What an arc looks like
 
 The planning document is where a shape is argued. The **arc** is what comes out of it: the epic that
-holds the objectives. Every project that has work gets its own — projects are separate repos, and an
-arc written somewhere central is one its builder does not have, cannot commit and will not find.
+holds the objectives. ONE arc carries the whole goal, however many projects own objectives inside
+it — it lives in its carrier's repo, a cross-repo owner finds it through the registry
+(`registry({kind: "arc", member: "<project code>"})`) rather than by having the file, and the
+carrier is the only one who commits it.
 
 **An arc registers off its `::arc` leaf the moment the file is saved, and that is the whole of it.**
 The leaf is the identity (RFC-073): no path makes a document an arc and no path stops one, so there
@@ -449,6 +457,25 @@ a surface to it.
 will be renamed the first time somebody sharpens the wording, which is why nothing ever stores the
 path. Work points at the address: `attach({ kind: "arc", ref: "ARC-004-O2", project })` on the run
 doing it, and the arc answers "what is serving O2" from the attachments, with no second index.
+
+### An arc can spawn arcs
+
+A plan serving an objective is normally an RFC. **When one objective is honestly several pieces of
+work, its owner writes a CHILD ARC instead** — attached exactly the way an RFC is, by the address on
+its own leaf: `::arc{id=ARC-NNN … arc=<PARENT-ARC>-O-<objective>}`. From that moment the child IS a
+plan of that objective — counted, folded, its rolled-up claims feeding the parent's bar, its own
+derived settling what completes the objective. The test for writing one is the arc test applied
+again: can you name the pieces, and is there more than one?
+
+- **It is decomposition, never duplication.** One arc still carries the goal, one carrier each —
+  what stays forbidden is a goal copied into an arc per project.
+- **No second planning session.** The child points its `:file[…]` at the SAME planning report the
+  parent came out of; the decomposition was decided there, and re-arguing it is re-opening a settled
+  section.
+- **Depth is navigated, never drawn.** Filtering an arc shows its DIRECT plans — RFC chips and
+  child-arc chips; the child is its own filter when you want its inside. No surface draws a tree.
+- **No cycles.** An arc attached inside its own descendants is refused loudly by the machinery —
+  a fact about the documents somebody has to fix, never something a derivation absorbs.
 
 ### `needs` has four answers, not two
 
