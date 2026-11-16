@@ -5455,18 +5455,15 @@
 // as a fold line, the faintest elevation without a shadow. Standing while the card shows (1px
 // constant, so the boundary never resizes); keyed to `.is-pinned` because a HIDDEN float paints
 // nothing at all, fold included.
-.md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin {
-  border-bottom: 1px solid #e9ebef;
-}
-.markdown--dark .md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin,
-.md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin:is(.markdown--dark *) {
-  border-bottom: 1px solid #25272a;
-}
-// The objectives bar's bottom edge reads STRONGER than the claims fold (his ask: "more visible") —
-// the decisions border hue in light, a clear step off the float in dark.
+// Both bars' bottom edges read STRONG (his calls, in sequence: the objectives bar first, then
+// "that same border" on claims) — the decisions border hue in light, a clear step off the float
+// in dark. The faint fold is retired.
+.md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin,
 .md-block:has(> .md-objectives-ledger.md-pin.is-pinned) > .md-pin {
   border-bottom: 1px solid #dadde4;
 }
+.markdown--dark .md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin,
+.md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin:is(.markdown--dark *),
 .markdown--dark .md-block:has(> .md-objectives-ledger.md-pin.is-pinned) > .md-pin,
 .md-block:has(> .md-objectives-ledger.md-pin.is-pinned) > .md-pin:is(.markdown--dark *) {
   border-bottom: 1px solid #3a3f4a;
