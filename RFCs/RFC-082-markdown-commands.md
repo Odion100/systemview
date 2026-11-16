@@ -49,6 +49,15 @@ calling me*, with the result landing in the block that called.
 command block sits in the transcript a human reads anyway — no second store, which is already the
 house rule everywhere else. **And the transcript becomes a program**: a chat full of command blocks
 is a script that can be re-run, edited before re-running, and diffed against its own prior results.
+
+**For the agent it removes a translation layer, not just a format** — his: *"imagine how much
+simpler it would be to respond and do things at the same time — interactive markdown blocks in the
+middle of your paragraphs, function calling in the middle of your paragraphs."* Text generation is
+the only act a model has; function calling was always a second grammar bolted beside the first.
+Commands in prose make the action grammar the speech grammar: the reasoning sits beside the act in
+one output stream, one emission carries the narrative and N calls with no round-trip per act, and a
+replay reads like someone working aloud — the script narrates itself.
+
 The class boundary wants naming in the plan: blocks that RECORD (a decision), blocks that CONTROL
 (a press writes state), blocks that COMMAND (execute, with a result slot) — all three exist today,
 implicitly.
@@ -97,7 +106,5 @@ rendering, the replay mechanism and its scope controls, the `::cue` rename, and 
 order. None of it is designed. **This document is the reminder that a full plan is owed before
 anything builds.**
 
-:::approval{ask="Approve the markdown-commands direction?"}
 What approving commits to — deliberately unpressed while this is a skeleton: a declared class of
 command blocks, aimed first at browser automation, resolving in place, replayable as a harness.
-:::
