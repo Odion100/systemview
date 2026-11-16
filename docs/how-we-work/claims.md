@@ -86,7 +86,7 @@ checked:
 |---|---|
 | Attachments are general | Attach a report to a lane's run and to a card — both take it |
 | The arc document is the single state | Edit an objective's state in the file; the band row changes with no other write |
-| Progress is derived, not stored | Delete every run record for an arc; `::progress` still counts correctly |
+| Progress is derived, not stored | Delete every run record for an arc; `::objectives` still counts correctly |
 | The parser is shared | Grep for a second objective parser; there is one |
 
 The shape that works: **do this → this should happen.** If you cannot write the "do this" half, the

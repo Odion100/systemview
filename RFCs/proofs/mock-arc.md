@@ -7,7 +7,7 @@ derive UPWARD from the plans attached to its objectives. The walk below moves th
 PLANS (`mock-rfc.md` serves O1, `mock-plan.md` serves O2), which is the whole lesson: the arc's own
 file never claims a state; the plans' settling is what settles it.
 
-::progress
+::objectives
 
 ## Walk it — the table's order, and the file that changes is never this one
 

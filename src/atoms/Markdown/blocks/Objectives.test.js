@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
-import Progress from "./Progress";
+import Objectives from "./Objectives";
 import Objective from "./Objective";
 import { MarkdownMembersProvider, MarkdownWriteProvider } from "../context";
 
@@ -35,10 +35,10 @@ const mount = (ui, source = ARC) =>
     </MarkdownMembersProvider>,
   );
 
-describe("::progress — the roll-up counts and navigates", () => {
+describe("::objectives — the roll-up counts and navigates", () => {
   it("says its name, the settled counts, and the holes", () => {
-    mount(<Progress />);
-    expect(screen.getByText("progress")).toBeTruthy();
+    mount(<Objectives />);
+    expect(screen.getByText("objectives")).toBeTruthy();
     expect(screen.getByText("settled")).toBeTruthy();
     // nothing attaches in jsdom, so every objective is a hole — and the bar says so
     expect(screen.getByText("3 with no plan")).toBeTruthy();
@@ -46,20 +46,20 @@ describe("::progress — the roll-up counts and navigates", () => {
   });
 
   it("groups the links by owner, unowned last, each wearing its derived tone", () => {
-    const { container } = mount(<Progress />);
-    const whos = [...container.querySelectorAll(".md-progress__who")].map((n) => n.textContent);
+    const { container } = mount(<Objectives />);
+    const whos = [...container.querySelectorAll(".md-objectives__who")].map((n) => n.textContent);
     expect(whos).toEqual(["alpha", "beta", "unowned"]);
     const linkOf = (id) =>
-      [...container.querySelectorAll(".md-progress__link")].find((n) => n.textContent === id);
-    expect(linkOf("O1").className).toContain("md-progress__link--open");
+      [...container.querySelectorAll(".md-objectives__link")].find((n) => n.textContent === id);
+    expect(linkOf("O1").className).toContain("md-objectives__link--open");
     // O2 is WRITTEN doing and nothing serves it — the typed word carries nothing but blocked, so
     // with no plan moving and no claim met the derivation says open (his table, 2026-11-15)
-    expect(linkOf("O2").className).toContain("md-progress__link--open");
-    expect(linkOf("O3").className).toContain("md-progress__link--blocked");
+    expect(linkOf("O2").className).toContain("md-objectives__link--open");
+    expect(linkOf("O3").className).toContain("md-objectives__link--blocked");
   });
 
   it("the bar has LAYERS, like the claims bar — pale claims-walked, solid plans-settled, amber blocked tail", () => {
-    const { container } = mount(<Progress />);
+    const { container } = mount(<Objectives />);
     const bar = container.querySelector(".pl__bar--layered");
     expect(bar).toBeTruthy();
     expect(bar.querySelector(".is-marked")).toBeTruthy();
@@ -68,7 +68,7 @@ describe("::progress — the roll-up counts and navigates", () => {
   });
 
   it("a document with no objectives says so instead of a 0/0 bar", () => {
-    mount(<Progress />, "just prose\n\n::progress");
+    mount(<Objectives />, "just prose\n\n::progress");
     expect(screen.getByText("no objectives in this document yet")).toBeTruthy();
   });
 });

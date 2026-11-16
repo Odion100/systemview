@@ -4094,7 +4094,7 @@
 // `::progress` IS A ROLL-UP NOW — the decisions/claims shape, drawn by the `pl` vocabulary and the
 // rules near the sticky section at the end of this file. What remains here is the empty case: a
 // document with no objectives says so, quietly.
-.md-progress {
+.md-objectives {
   margin: 8px 0;
   padding: 8px 10px;
   border: 1px solid var(--sv-border-soft);
@@ -4570,7 +4570,7 @@
 }
 
 // the progress block wears the how-we-work page's dark paper, so the map reads as it does there
-:root.sv-dark .md-progress {
+:root.sv-dark .md-objectives {
   background: var(--sv-bg);
 }
 
@@ -5441,14 +5441,14 @@
   > .md-pin { margin-top: 0; }
 }
 .md-block:has(> .md-claims-ledger.md-pin),
-.md-block:has(> .md-progress-ledger.md-pin) {
+.md-block:has(> .md-objectives-ledger.md-pin) {
   position: sticky;
   top: 0; // flush — the breathing room lives INSIDE the card, standing, so nothing resizes at the boundary
   z-index: 6;
   > .md-pin { margin-top: 0; }
 }
 .markdown .md-claims-ledger.md-pin,
-.markdown .md-progress-ledger.md-pin {
+.markdown .md-objectives-ledger.md-pin {
   padding-top: 5px;
 }
 // HIS, FROM DEVTOOLS: a border a shade off the background under the shown claims/progress — reads
@@ -5456,13 +5456,13 @@
 // constant, so the boundary never resizes); keyed to `.is-pinned` because a HIDDEN float paints
 // nothing at all, fold included.
 .md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin,
-.md-block:has(> .md-progress-ledger.md-pin.is-pinned) > .md-pin {
+.md-block:has(> .md-objectives-ledger.md-pin.is-pinned) > .md-pin {
   border-bottom: 1px solid #e9ebef;
 }
 .markdown--dark .md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin,
 .md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin:is(.markdown--dark *),
-.markdown--dark .md-block:has(> .md-progress-ledger.md-pin.is-pinned) > .md-pin,
-.md-block:has(> .md-progress-ledger.md-pin.is-pinned) > .md-pin:is(.markdown--dark *) {
+.markdown--dark .md-block:has(> .md-objectives-ledger.md-pin.is-pinned) > .md-pin,
+.md-block:has(> .md-objectives-ledger.md-pin.is-pinned) > .md-pin:is(.markdown--dark *) {
   border-bottom: 1px solid #25272a;
 }
 // HIDDEN WHILE FLOATING — the pin is the only thing still painted. `visibility`, never display or
@@ -5675,7 +5675,7 @@
 // separators, toned, hover underline), spoken by its own rules because its tones are the plan
 // ledger's vocabulary, not the claims bar's: an objective can be moving or blocked, which no claim
 // can be.
-.md-progress__links {
+.md-objectives__links {
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -5683,12 +5683,12 @@
   padding-top: 6px;
   border-top: 1px solid var(--sv-border-soft);
 }
-.md-progress__group {
+.md-objectives__group {
   display: flex;
   align-items: baseline;
   gap: 7px;
 }
-.md-progress__who {
+.md-objectives__who {
   min-width: 7rem;
   color: var(--sv-text);
   font-weight: 600;
@@ -5696,17 +5696,17 @@
   // Unowned work is shown, never hidden — but it should look like a question.
   &.is-unowned { font-style: italic; font-weight: 400; color: var(--sv-text-faint); }
 }
-.md-progress__list {
+.md-objectives__list {
   color: var(--sv-text-muted);
   font-size: 11px;
   font-family: "SF Mono", Menlo, monospace;
 }
-.md-progress-ledger .md-progress__sep {
+.md-objectives-ledger .md-objectives__sep {
   opacity: 0.55;
 }
 // RUN ALL lives at the FAR END of the meta line (his placement) — the headline's corner belongs to
 // the pin, and a control jammed beside it read as a random zero.
-.md-progress-ledger .md-progress__run {
+.md-objectives-ledger .md-objectives__run {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
@@ -5714,7 +5714,7 @@
 }
 // SCOPED UNDER THE LEDGER ON PURPOSE — the roll-up's root carries `.pl`, whose bare `button` reset
 // outweighs a lone class (the same measured fight the claims links had).
-.md-progress-ledger .md-progress__link {
+.md-objectives-ledger .md-objectives__link {
   padding: 0;
   border: 0;
   background: none;

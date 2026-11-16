@@ -22,7 +22,7 @@ import "../../PlanLedger/styles.scss";
 // header while handing the diagram a second, differently-derived count — `1/7 done · 14%` two
 // hundred pixels from chips summing `5/16 · 31%`. Never again: every number on this surface is a
 // field of the one object.
-const Progress = () => {
+const Objectives = () => {
   const { source = "", projectCode = "" } = useDocMembers() || {};
   const src = String(source || "");
   const arc = parseArc(src);
@@ -38,7 +38,7 @@ const Progress = () => {
   // A document with no objectives says so. A bar at 0/0 reading 100% complete is the kind of
   // cheerful lie this system refuses everywhere else.
   if (!plan.totals.objectives)
-    return <div className="md-progress md-progress--empty">no objectives in this document yet</div>;
+    return <div className="md-objectives md-objectives--empty">no objectives in this document yet</div>;
 
   const { totals, objectives } = plan;
   const allTone = rollup(
@@ -61,12 +61,12 @@ const Progress = () => {
   const rest = [...groups.entries()].filter(([w]) => w === "unowned");
 
   return (
-    <div ref={stickyRef} className={`pl md-progress-ledger md-pin${pinned ? " is-pinned" : ""}${stuck ? " is-stuck" : ""}`}>
+    <div ref={stickyRef} className={`pl md-objectives-ledger md-pin${pinned ? " is-pinned" : ""}${stuck ? " is-stuck" : ""}`}>
       <PinToggle pinned={pinned} toggle={toggle} />
       <div className="pl__head">
         <div className="pl__headline">
           <span className="pl__pct">{totals.pct}%</span>
-          <span className="pl__id">progress</span>
+          <span className="pl__id">objectives</span>
           {/* THE ARC'S OWN STATION — derived UPWARD the same way an objective is: approved with
               objectives unplanned, inProgress while a plan still moves, settled when every plan is.
               NOTHING ELSE RIDES THE HEADLINE: the run control crowded the pin's corner and an
@@ -103,7 +103,7 @@ const Progress = () => {
               side panel and asks its ▶ Run all to drive it; the dot reads the marks those cards
               write as they go. Only when there are specs: a control that can do nothing is a lie. */}
           {totals.specs ? (
-            <span className="md-progress__run">
+            <span className="md-objectives__run">
               <span className="pl__n" title={`${totals.specs} specs in this arc`}>
                 <SpecDot tone={allTone} />
                 {totals.specs}
@@ -128,17 +128,17 @@ const Progress = () => {
           and claims (spoken by its own rules: the blocks are different things and these rows carry
           their own tones). The title on hover so choosing is reading; press lands under whatever
           is pinned, with the arrival flash. */}
-      <div className="md-progress__links">
+      <div className="md-objectives__links">
         {[...named, ...rest].map(([who, list]) => (
-          <span key={who} className="md-progress__group">
-            <span className={`md-progress__who${who === "unowned" ? " is-unowned" : ""}`}>{who}</span>
-            <span className="md-progress__list">
+          <span key={who} className="md-objectives__group">
+            <span className={`md-objectives__who${who === "unowned" ? " is-unowned" : ""}`}>{who}</span>
+            <span className="md-objectives__list">
               {list.map((o, i) => (
                 <React.Fragment key={o.id}>
-                  {i ? <span className="md-progress__sep"> · </span> : null}
+                  {i ? <span className="md-objectives__sep"> · </span> : null}
                   <button
                     type="button"
-                    className={`md-progress__link md-progress__link--${toneOf(o)}`}
+                    className={`md-objectives__link md-objectives__link--${toneOf(o)}`}
                     title={o.title ? `${o.title} — ${toneOf(o)}` : toneOf(o)}
                     onClick={(e) =>
                       revealBlock(
@@ -159,4 +159,4 @@ const Progress = () => {
   );
 };
 
-export default Progress;
+export default Objectives;

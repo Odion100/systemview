@@ -38,7 +38,7 @@ const WIRED = [
   "organisms/AgentProfile/AgentProfile.js",
   "organisms/AgentWorkbench/Feed.js",
   "pages/Reports/Reports.js",
-  "atoms/Markdown/blocks/Progress.js",
+  "atoms/Markdown/blocks/Objectives.js",
 ];
 
 describe("the segment floor is actually wired", () => {

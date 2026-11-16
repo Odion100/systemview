@@ -230,7 +230,7 @@ A `**DECIDE HERE:**` list cannot do that, and the reasons are specific rather th
 1. **No address.** Nothing can point at it — not an objective it blocks, not a commit that
    implements it, not a later decision that reverses it.
 2. **No state**, in a document whose doctrine is that the document IS the state.
-3. **Nothing can count it.** An arc has `::progress`, an RFC has `::claims`; a plan had nothing, so
+3. **Nothing can count it.** An arc has `::objectives`, an RFC has `::claims`; a plan had nothing, so
    its first screen could not say how many choices were open or whose they were. Reading every
    section was the only way to find out, so nobody did.
 4. **The answer erases the question.** Rewriting the section is right for describing a mechanism —
@@ -419,7 +419,7 @@ a surface to it.
 ```markdown
 ::arc{id=ARC-004 owner=systemview-test title="Arcs become trackable"}
 
-::progress
+::objectives
 ::timeline
 
 :::objective{id=O1 owner=systemview-test state=done}
@@ -439,7 +439,7 @@ a surface to it.
 - **`::objective`** is a CONTAINER — it wraps the prose a person reads, so it opens at three colons
   and closes. Getting those two the wrong way round is the commonest mistake against this
   vocabulary.
-- **`::progress`** recounts the objectives in its own document every time, so it cannot disagree
+- **`::objectives`** recounts the objectives in its own document every time, so it cannot disagree
   with the blocks above it. **`::timeline`** orders them by `needs`, so the reading order is the
   doing order; a circular dependency is emitted and says so rather than looping or vanishing.
 

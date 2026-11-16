@@ -26,7 +26,7 @@ import Arc from "./blocks/Arc";
 import Rfc from "./blocks/Rfc";
 import Report from "./blocks/Report";
 import Gap from "./blocks/Gap";
-import Progress from "./blocks/Progress";
+import Objectives from "./blocks/Objectives";
 import Claim from "./blocks/Claim";
 import Claims from "./blocks/Claims";
 import Decision from "./blocks/Decision";
@@ -127,7 +127,11 @@ export const BLOCKS = {
   prompt: { Component: Prompt },
   // Both RECOUNT from the objectives in their own document on every render — there is no stored
   // total anywhere, so neither can disagree with the blocks above it.
-  progress: { Component: Progress },
+  // `::objectives` is the arc's roll-up — the card/roll-up pair by one name, like decision/decisions
+  // and claim/claims (his call, 2026-11-16). `::progress` stays as a quiet alias so the documents
+  // written before the rename still render; everything current says objectives.
+  objectives: { Component: Objectives },
+  progress: { Component: Objectives },
   // CLAIMS — a statement somebody can check, and the mark written back into its line. `::claim[…]`
   // is the numbered claim an RFC used to end in, made pressable: met / not met / unchecked, each
   // mark carrying who, when and — required — a statement of what was done and seen. `::claims`
