@@ -1,4 +1,4 @@
-::report{id="One word, one meaning — the suites say assertions" as=audit retain=7d}
+::report{id="One word, one meaning — the suites say assertions" as=audit retain=7d retired=2026-11-16 retiredAs=expired}
 
 ::members{who=systemview-test}
 

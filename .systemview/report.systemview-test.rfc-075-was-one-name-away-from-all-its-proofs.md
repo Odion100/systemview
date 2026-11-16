@@ -1,4 +1,4 @@
-::report{id="RFC-075 was one name away from all its proofs" as=audit retain=7d}
+::report{id="RFC-075 was one name away from all its proofs" as=audit retain=7d retired=2026-11-16 retiredAs=expired}
 
 ::members{who=systemview-test}
 
