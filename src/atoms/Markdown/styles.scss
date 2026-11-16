@@ -5455,18 +5455,15 @@
 // as a fold line, the faintest elevation without a shadow. Standing while the card shows (1px
 // constant, so the boundary never resizes); keyed to `.is-pinned` because a HIDDEN float paints
 // nothing at all, fold included.
-// Both bars' bottom edges read STRONG (his calls, in sequence: the objectives bar first, then
-// "that same border" on claims) — the decisions border hue in light, a clear step off the float
-// in dark. The faint fold is retired.
+// Both bars' bottom edges read STRONG, off ONE variable (his calls, in sequence: objectives first,
+// "that same border" on claims, then "they should share a variable") — the decisions border hue in
+// light, a clear step off the float in dark. The variable inherits, so dark needs no selector
+// gymnastics and a third bar would wear it by using it.
+.markdown { --sv-bar-edge: #dadde4; }
+.markdown--dark { --sv-bar-edge: #3a3f4a; }
 .md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin,
 .md-block:has(> .md-objectives-ledger.md-pin.is-pinned) > .md-pin {
-  border-bottom: 1px solid #dadde4;
-}
-.markdown--dark .md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin,
-.md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin:is(.markdown--dark *),
-.markdown--dark .md-block:has(> .md-objectives-ledger.md-pin.is-pinned) > .md-pin,
-.md-block:has(> .md-objectives-ledger.md-pin.is-pinned) > .md-pin:is(.markdown--dark *) {
-  border-bottom: 1px solid #3a3f4a;
+  border-bottom: 1px solid var(--sv-bar-edge);
 }
 // HIDDEN WHILE FLOATING — the pin is the only thing still painted. `visibility`, never display or
 // height: the invisible card keeps its slot in the flow, so neither the scroll past the boundary
