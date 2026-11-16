@@ -826,17 +826,16 @@ const ContextStack = () => {
 
 const PAGES = [
   {
-    // THE INTRODUCTION — it names SystemView and talks TO you (his call, 2026-10-28: "it's just
-    // that YOU direct a team of agents… this is about introducing SystemView"). The lede does the
-    // three enablers in order — one medium, nothing invisible, nothing on trust — and stays ONE
-    // paragraph, because the tallest header sets the height of all nine: the rail's own caption
-    // and the manual-not-dashboard note live in the body now, where length is free.
+    // THE INTRODUCTION — the title says Arc Development, so the lede opens by saying what an ARC
+    // IS (his call, 2026-11-16: "say something like an arc is a large body of work, and then the
+    // rest will flow" — "you direct a team of agents" opens the Agents page instead, where it
+    // belongs). Still one paragraph, because the tallest header sets the height of all nine.
     id: "flow",
     label: "The flow",
     // "the shape of the work" / SystemView — the kicker he liked stays; the title names the thing.
     kicker: "the shape of the work",
     title: "Arc Development",
-    lede: "You direct a team of agents. The work moves as documents — plans, decisions, claims, proofs — the agents build from them, and everything they run shows up here as it happens. And none of it asks for your trust: every document is pressable, and every state is read off a fact in one, so what the system says is what the disk says.",
+    lede: "An arc is a large body of work, broken into objectives that agents build toward. The work moves as documents — plans, decisions, claims, proofs — the agents build from them, and everything they run shows up here as it happens. And none of it asks for your trust: every document is pressable, and every state is read off a fact in one, so what the system says is what the disk says.",
     // THE FIRST PAGE'S BUTTON IS THE FULL-TOUR DOOR (his call, 2026-10-29: "I don't want
     // click-every-page to be the only option") — same "teach me" face as every other header, but
     // its ask is the whole walk. The skill breaks the walk into two halves and asks before the
