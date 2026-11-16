@@ -5463,7 +5463,7 @@
 .markdown--dark { --sv-bar-edge: #3a3f4a; }
 .md-block:has(> .md-claims-ledger.md-pin.is-pinned) > .md-pin,
 .md-block:has(> .md-objectives-ledger.md-pin.is-pinned) > .md-pin {
-  border-bottom: 1px solid var(--sv-bar-edge);
+  border-bottom: 2px solid var(--sv-bar-edge); // 2px — his, tried in devtools
 }
 // HIDDEN WHILE FLOATING — the pin is the only thing still painted. `visibility`, never display or
 // height: the invisible card keeps its slot in the flow, so neither the scroll past the boundary
