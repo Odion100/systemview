@@ -58,6 +58,10 @@ Commands in prose make the action grammar the speech grammar: the reasoning sits
 one output stream, one emission carries the narrative and N calls with no round-trip per act, and a
 replay reads like someone working aloud — the script narrates itself.
 
+**And it is a FAMILY of named blocks, never one `::command` with a verb argument** (his): each
+command is its own markdown — the block name IS the function name — exactly the way `::cue`,
+`:::cmd` and `:::run` are already distinct blocks rather than modes of one.
+
 The class boundary wants naming in the plan: blocks that RECORD (a decision), blocks that CONTROL
 (a press writes state), blocks that COMMAND (execute, with a result slot) — all three exist today,
 implicitly.
