@@ -30,10 +30,10 @@ report is ready because it is his repo and the document is open in his window �
 needs him, say so in the chat, not by expecting a notification to reach him.
 
 **What an arc is.** The deliverable, and it is its OWN kind of document — not an RFC. It carries an
-`::arc` leaf, and inside it one `::objective` block per ownable piece, each with an owner, its
-requirements and what the work is for. The plan an objective's owner writes to serve it comes later
-and one level down — normally an RFC, or a CHILD ARC when that one objective is honestly several
-pieces. The shape is in "What an arc looks like" below.
+`::arc` leaf, and inside it one `::objective` block per ownable piece, each with an owner, what is
+being built and the requirements that say when it is done. The plan an objective's owner writes to
+serve it comes later and one level down — normally an RFC, or a CHILD ARC when that one objective is
+honestly several pieces. The shape is in "What an arc looks like" below.
 
 The report embeds the arc back with `::file[…]` so it reads inline — **relative when the arc is in
 this repo, absolute when it is in another**, which is the common case for a cross-repo goal.
@@ -213,7 +213,7 @@ somebody's summary is the weakest evidence here.
   easily left in the chat, and a decision that lives in a transcript was never made as far as the
   document is concerned.
 - **An objective that becomes definitive is written down the moment it is definitive** — as an
-  `::objective` block carrying what, its owner, its requirements and what it is for. A line could
+  `::objective` block carrying what is being built, its owner, and its requirements. A line could
   only be read by eye; a block carries an ADDRESS, which is what lets the work point back at it.
   Never planned in advance, never a list of what the planning ought to decide.
 - **Nothing about the mapping is rigid.** An objective can cover two goals; a goal can need three;
@@ -431,17 +431,34 @@ a surface to it.
 ::timeline
 
 :::objective{id=O1 owner=systemview-test state=done}
-**what** — the attachment shape: `{kind, ref, project}`.
-**requirements** — an arc attachment round-trips on a run record.
-**for** — slices 2 and 3 both depend on it.
+**what we are building** — the attachment shape, `{kind, ref, project}`, carried on the run record
+rather than in a second index. Nine of his lists show steps and no way to reach what they made,
+and both of the slices below depend on this one landing first.
+
+**requirements**
+
+- an arc attachment round-trips on a run record
+- `attach` is refused on a closed run, so the order is part of the contract
 :::
 
 :::objective{id=O2 owner=autobot state=open needs=ARC-004-O1}
-**what** — attachments carried on the run record.
-**requirements** — a skill run with an attached report opens it from the row.
-**for** — nine of his lists show steps and no way to reach what they made.
+**what we are building** — the row that reads the attachment: a finished skill run opens what it
+produced from the strip, so a procedure never points at nothing.
+
+**requirements**
+
+- a skill run with an attached report opens it from the row
+- a run with no attachment draws no chip, rather than a dead one
 :::
 ```
+
+**The two labels, and nothing else.** `**what we are building**` — prose, as long as it needs to be —
+then `**requirements**` as a checkable list. `**what we are DOING**` when the objective is an
+investigation, a proof or an upgrade rather than a thing that will exist. **There is no `for`
+paragraph**: the objective travels alone, so the reason it matters goes inside what we are building,
+where a reader meets it. And **objectives are not meant to be small** — one body of work is one
+objective, and its contents are not objectives of their own. A page is not a piece of work; one line
+in a config is not a piece of work.
 
 - **`::arc`** is a LEAF — one line, the same shape as `::members`. It says which arc this is.
 - **`::objective`** is a CONTAINER — it wraps the prose a person reads, so it opens at three colons
