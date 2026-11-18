@@ -164,13 +164,20 @@ const Objectives = () => {
           <span key={who} className="md-objectives__group">
             <span className={`md-objectives__who${who === "unowned" ? " is-unowned" : ""}`}>{who}</span>
             <span className="md-objectives__list">
-              {list.map((o, i) => (
+              {list.map((o, i) => {
+                // THE WARNING NEVER LOSES TO THE COMFORT COLOR (his ruling, 2026-11-17 — the
+                // disagreement-outranks-ready rule again): blocked and cycle keep their ink on a
+                // reviewed link. Reviewing a stuck objective does not unstick it — the review
+                // still counts in the chip; the amber stays scannable.
+                const t = toneOf(o);
+                const checked = o.reviewed && t !== "blocked" && t !== "cycle";
+                return (
                 <React.Fragment key={o.id}>
                   {i ? <span className="md-objectives__sep"> · </span> : null}
                   <button
                     type="button"
-                    className={`md-objectives__link md-objectives__link--${toneOf(o)}${o.reviewed ? " is-checked" : ""}`}
-                    title={`${o.title ? `${o.title} — ${toneOf(o)}` : toneOf(o)}${o.reviewed ? ` · reviewed ${o.reviewed}` : " · not reviewed yet"}`}
+                    className={`md-objectives__link md-objectives__link--${t}${checked ? " is-checked" : ""}`}
+                    title={`${o.title ? `${o.title} — ${t}` : t}${o.reviewed ? ` · reviewed ${o.reviewed}` : " · not reviewed yet"}`}
                     onClick={(e) =>
                       revealBlock(
                         e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest(".markdown") : null,
@@ -181,7 +188,8 @@ const Objectives = () => {
                     {o.id}
                   </button>
                 </React.Fragment>
-              ))}
+                );
+              })}
             </span>
           </span>
         ))}
