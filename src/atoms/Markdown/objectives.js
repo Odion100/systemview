@@ -105,6 +105,10 @@ export function parseObjectives(source) {
       // their prose cannot be read down. Optional — an objective with no title still addresses.
       title: attrOf(attrs, "title"),
       owner: attrOf(attrs, "owner"),
+      // ONE OBJECTIVE CAN HAVE SEVERAL HANDS (his ask, 2026-11-17): `owner=buapi|systemview-test`,
+      // the same pipe/comma list `needs` already takes. `owner` above stays the raw string — the
+      // address of what was written — and this is the reading every tally and grouping uses.
+      owners: attrList(attrOf(attrs, "owner")),
       state: normalizeState(attrOf(attrs, "state")),
       // WHY IT IS BLOCKED. `blocked` is the one state that is WRITTEN rather than derived, on the
       // grounds that it is a statement about the world — and a statement with no content is not
@@ -240,11 +244,16 @@ export function progressOf(source) {
   objectives.forEach((o) => {
     // An objective with no owner is not "unowned, therefore nobody's problem" — it is a real row
     // under a name that says it needs one, because the alternative is work that no listing shows.
-    const key = o.owner || "unowned";
-    const row = owners.get(key) || { owner: key, total: 0, done: 0 };
-    row.total += 1;
-    if (o.state === "done") row.done += 1;
-    owners.set(key, row);
+    // SEVERAL OWNERS MEANS SEVERAL ANSWERS — a two-owner objective counts under BOTH, because
+    // "who has what" is asked per owner and each one owes it. The tallies can therefore sum past
+    // the objective count, which is true rather than double-counted.
+    const keys = o.owners && o.owners.length ? o.owners : ["unowned"];
+    keys.forEach((key) => {
+      const row = owners.get(key) || { owner: key, total: 0, done: 0 };
+      row.total += 1;
+      if (o.state === "done") row.done += 1;
+      owners.set(key, row);
+    });
   });
   return {
     total: objectives.length,

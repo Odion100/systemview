@@ -111,6 +111,9 @@ export function planOf(source, { byObj, arcRow } = {}) {
       line: o.line || 0,
       title: o.title || "",
       owner: o.owner || "",
+      // THE LIST READING — one objective can have several hands (`owner=buapi|sv`). `owner` stays
+      // the raw string; every grouping below reads this.
+      owners: o.owners && o.owners.length ? o.owners : [],
       // THE STATE IS A READING OF THE PLANS, never the typed word — except `blocked`, which is
       // written. A typed `done` over unsettled plans derives to doing and the stopper says why.
       state: complete
@@ -198,11 +201,15 @@ export function planOf(source, { byObj, arcRow } = {}) {
   // it needs one, because the alternative is work no listing shows.
   const owners = new Map();
   objectives.forEach((o) => {
-    const key = o.owner || "unowned";
-    const row = owners.get(key) || { owner: key, total: 0, done: 0 };
-    row.total += 1;
-    if (o.complete) row.done += 1;
-    owners.set(key, row);
+    // A TWO-OWNER OBJECTIVE COUNTS UNDER BOTH — "who has what" is asked per owner and each one
+    // owes it, so the tallies may sum past the objective count, which is true, not double-counted.
+    const keys = o.owners.length ? o.owners : ["unowned"];
+    keys.forEach((key) => {
+      const row = owners.get(key) || { owner: key, total: 0, done: 0 };
+      row.total += 1;
+      if (o.complete) row.done += 1;
+      owners.set(key, row);
+    });
   });
   return {
     arc: arc

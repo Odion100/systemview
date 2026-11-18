@@ -30,8 +30,9 @@ report is ready because it is his repo and the document is open in his window �
 needs him, say so in the chat, not by expecting a notification to reach him.
 
 **What an arc is.** The deliverable, and it is its OWN kind of document — not an RFC. It carries an
-`::arc` leaf, and inside it one `::objective` block per ownable piece, each with an owner, what is
-being built and the requirements that say when it is done. The plan an objective's owner writes to
+`::arc` leaf, and inside it one `::objective` block per ownable piece, each with an owner — one or
+more project codes, `owner=buapi|systemview-test` when a piece genuinely takes two hands, and every
+owner named owes it — what is being built and the requirements that say when it is done. The plan an objective's owner writes to
 serve it comes later and one level down — normally an RFC, or a CHILD ARC when that one objective is
 honestly several pieces. The shape is in "What an arc looks like" below.
 

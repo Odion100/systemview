@@ -52,10 +52,13 @@ const Objectives = () => {
   // AN OBJECTIVE LIVES UNDER ITS OWNER — `owner=` is required at write time (arc-planning's four
   // parts), so unlike claims there is nothing to earn: the grouping is total from the document's
   // first version. The unowned gather at the end under the name that says they need one.
+  // SEVERAL OWNERS, SEVERAL ROWS: a two-owner objective appears under BOTH names, because each
+  // owner reading their own group has to find everything they owe — one shared link beats one
+  // owner scanning somebody else's group for work that is also theirs.
   const groups = new Map();
   objectives.forEach((o) => {
-    const w = o.owner || "unowned";
-    groups.set(w, [...(groups.get(w) || []), o]);
+    const keys = o.owners && o.owners.length ? o.owners : ["unowned"];
+    keys.forEach((w) => groups.set(w, [...(groups.get(w) || []), o]));
   });
   const named = [...groups.entries()].filter(([w]) => w !== "unowned");
   const rest = [...groups.entries()].filter(([w]) => w === "unowned");

@@ -539,3 +539,22 @@ a
     expect(o.claims).toEqual({ met: 5, total: 6 });
   });
 });
+
+// 2026-11-17 — several hands on one objective: the derived tally counts it under each owner.
+describe("multi-owner objectives in the derived tally", () => {
+  it("byOwner counts a shared objective under both names", () => {
+    const src = [
+      "::arc{id=A}",
+      "",
+      ":::objective{id=O1 owner=sv|autobot state=open}",
+      "a",
+      ":::",
+    ].join("\n");
+    const got = planOf(src, {});
+    expect(got.objectives[0].owners).toEqual(["sv", "autobot"]);
+    expect(got.totals.byOwner).toEqual([
+      { owner: "autobot", total: 1, done: 0 },
+      { owner: "sv", total: 1, done: 0 },
+    ]);
+  });
+});

@@ -97,7 +97,19 @@ const Objective = ({ attrs = {}, children }) => {
         <span className={`md-objective__state md-objective__state--${tone}`} title={row ? "derived from the plans serving this objective" : "as written — nothing here to derive from"}>
           {word}
         </span>
-        {attrs.owner ? <span className="md-objective__owner">{attrs.owner}</span> : null}
+        {/* ONE CHIP PER OWNER — `owner=buapi|sv` is two hands, and a raw "buapi|sv" is a name
+            nobody has. */}
+        {attrs.owner
+          ? String(attrs.owner)
+              .split(/[|,]/)
+              .map((w) => w.trim())
+              .filter(Boolean)
+              .map((w) => (
+                <span key={w} className="md-objective__owner">
+                  {w}
+                </span>
+              ))
+          : null}
         {needs.length ? (
           <span className="md-objective__needs">
             {needs.map((n) => {

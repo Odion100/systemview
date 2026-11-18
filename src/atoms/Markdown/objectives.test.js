@@ -478,3 +478,36 @@ describe("plansByObjective is the one answer to which plan serves which objectiv
     expect(plansByObjective(null, "ARC-001")).toEqual({});
   });
 });
+
+// 2026-11-17 — ONE OBJECTIVE, SEVERAL HANDS. `owner=buapi|systemview-test` is a list (the same
+// pipe/comma split `needs` takes): every owner named owes the objective, so tallies count it under
+// each of them and may honestly sum past the objective count.
+describe("an objective can have several owners", () => {
+  it("parses owner as a list, keeping the raw string", () => {
+    const o = parseObjectives(":::objective{id=O1 owner=buapi|systemview-test}\nx\n:::\n")[0];
+    expect(o.owner).toBe("buapi|systemview-test");
+    expect(o.owners).toEqual(["buapi", "systemview-test"]);
+    const single = parseObjectives(":::objective{id=O1 owner=buapi}\nx\n:::\n")[0];
+    expect(single.owners).toEqual(["buapi"]);
+    expect(parseObjectives(":::objective{id=O1}\nx\n:::\n")[0].owners).toEqual([]);
+  });
+
+  it("progressOf counts a shared objective under BOTH owners", () => {
+    const src = [
+      "::arc{id=A}",
+      "",
+      ":::objective{id=O1 owner=sv|autobot state=done}",
+      "a",
+      ":::",
+      "",
+      ":::objective{id=O2 owner=sv state=open}",
+      "b",
+      ":::",
+    ].join("\n");
+    expect(progressOf(src).byOwner).toEqual([
+      { owner: "sv", total: 2, done: 1 },
+      { owner: "autobot", total: 1, done: 1 },
+    ]);
+    expect(progressOf(src).total).toBe(2);
+  });
+});
