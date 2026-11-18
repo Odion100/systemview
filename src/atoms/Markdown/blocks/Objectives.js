@@ -178,10 +178,6 @@ const Objectives = () => {
                       )
                     }
                   >
-                    {/* HIS TICK IN THE NAVIGATION (his ask: "I should be able to see that that's
-                        checked off under the progress bar") — the same fact the card's check
-                        wrote, read off the same row. */}
-                    {o.reviewed ? <i className="md-objectives__tick">✓</i> : null}
                     {o.id}
                   </button>
                 </React.Fragment>

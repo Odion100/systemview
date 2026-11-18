@@ -4248,10 +4248,12 @@
     svg { width: 11px; height: 11px; stroke: currentColor; opacity: 0.45; }
     &:hover { border-color: var(--sv-text-muted); }
 
+    // REVIEWED IS BLUE — one color for one meaning, here, on the bar's chip and on the links
+    // (his call: green is done's and ready's; the review's blue is its own).
     &.is-on {
-      color: #3f9e6a;
-      border-color: rgba(63, 158, 106, 0.45);
-      background: rgba(63, 158, 106, 0.08);
+      color: var(--sv-blue);
+      border-color: var(--sv-blue);
+      background: rgba(104, 134, 186, 0.1);
       svg { opacity: 1; }
     }
   }
@@ -5710,50 +5712,27 @@
 // ledger's vocabulary, not the claims bar's: an objective can be moving or blocked, which no claim
 // can be.
 // HIS REVIEW METER — the stepper chip on the objectives bar (2026-11-17). The decisions chips'
-// clothes: a bordered count that is a button, press → the next UNREVIEWED card, wrapping. Amber
-// while anything is unchecked (work a hand still owes), green when the walk is done.
+// clothes: a bordered count that is a button, press → the next UNREVIEWED card, wrapping. The
+// review's BLUE throughout (his call) — dashed while cards are still unchecked, solid once the
+// walk is done.
 .md-objectives__toreview {
   padding: 0 7px;
-  border: 1px dashed #c07f14;
+  border: 1px dashed var(--sv-blue);
   border-radius: 9px;
   background: none;
   font-family: inherit;
   font-size: 11px;
-  color: #c07f14;
+  color: var(--sv-blue);
   cursor: pointer;
 
   b { font-weight: 650; }
   &:hover { background: var(--sv-inset); }
 
   &.is-done {
-    border: 1px solid rgba(63, 158, 106, 0.45);
-    color: #3f9e6a;
+    border-style: solid;
     cursor: default;
   }
 }
-
-:root.sv-dark .md-objectives__toreview {
-  border-color: #efac47;
-  color: #efac47;
-  &.is-done { border-color: rgba(107, 199, 146, 0.5); color: #6bc792; }
-}
-
-:root.sv-dark .md-objective__reviewed.is-on {
-  color: #6bc792;
-  border-color: rgba(107, 199, 146, 0.5);
-  background: rgba(107, 199, 146, 0.1);
-}
-
-// THE TICK ON A LINK — reviewed, visible from the bar's own navigation. The link keeps its work
-// tone; the tick is the review's, green, and carries no other claim.
-.md-objectives__tick {
-  font-style: normal;
-  font-size: 10px;
-  margin-right: 2px;
-  color: #3f9e6a;
-}
-
-:root.sv-dark .md-objectives__tick { color: #6bc792; }
 
 .md-objectives__links {
   display: flex;
@@ -5819,6 +5798,12 @@
   &--blocked { color: #c07f14; }
   &--cycle { color: #e05757; }
   &--open { color: var(--sv-text-muted); }
+
+  // REVIEWED IS A COLOR, and the color is the review's blue (his call: "just give it a color —
+  // green is taken, and ready's; the equivalent blue isn't used"). It outranks the work tone on
+  // this row because this row is where he reviews: scan it, and blue is read, everything else is
+  // not yet.
+  &.is-checked { color: var(--sv-blue); }
 }
 
 // THE LEDGER ROW, ON THE OBJECTIVE CARD — the derived state word in its colour, the counts with
