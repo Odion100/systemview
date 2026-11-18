@@ -396,7 +396,10 @@ their own threads — which is what makes the dispatch auditable.
    wherever its owners live; what you write is the plan serving each piece you own — an RFC, a
    child arc (`arc=<ARC>-O-<objective>` on its own `::arc` leaf) where one objective is honestly
    several pieces, or a gap carrying the same address where the piece is a bug that needs to die.
-   A plan is implementation detail; an objective without one reads unplanned, and the arc says so.
+   **A multi-owner objective normally takes ONE shared plan** — a back-and-front piece between two
+   projects is one RFC carrying both halves, one owner carrying the file, everyone on it — never a
+   plan per project. A plan is implementation detail; an objective without one reads unplanned, and
+   the arc says so.
 2. **How does this arc change your board?** `board({projectCode, add, title})`, titled, one line per
    piece too small to be an arc.
 3. **Do you owe a gap to another project?** A gap goes in the **other** project's repo, never your
