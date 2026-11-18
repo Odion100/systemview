@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useDocMembers, useInDocument } from "../context";
+import { useDocMembers, useInDocument, useMarkdownWrite } from "../context";
 import { normalizeState, parseObjectives, parseArc, resolveNeeds } from "../objectives";
 import { planOf, stoppersOf } from "../arcPlan";
 import { useAttachedPlans } from "../arcPlans";
@@ -33,8 +33,22 @@ import "../../PlanLedger/styles.scss";
 // serving it, their claims and specs, a run for this objective, and what is stopping it — read off
 // `arcPlan.planOf`, the SAME composition `::progress` reads, so the bar and the card can never
 // disagree about one objective.
-const Objective = ({ attrs = {}, children }) => {
+const Objective = ({ attrs = {}, line, children }) => {
   const inDoc = useInDocument();
+  // HIS READING MARK (2026-11-17: "a way to check off objectives as I'm reviewing them"). A check
+  // that writes `reviewed=<date>` into the block — a fact about the REVIEW, never a state of the
+  // work, which stays derived from the plans. Pressing it again takes it back (the approval's
+  // rule: the first click must not be a trap). The local echo is Approval's too — the write is
+  // the record, the echo is just not waiting for the reparse.
+  const { editable, setAttr } = useMarkdownWrite() || {};
+  const [localRev, setLocalRev] = useState(null);
+  const reviewed = localRev != null ? localRev : String(attrs.reviewed || "");
+  const toggleReviewed = () => {
+    if (!editable || line == null) return;
+    const next = reviewed ? "" : new Date().toISOString().slice(0, 10);
+    setLocalRev(next);
+    setAttr(line, "reviewed", next || null);
+  };
   // THE WHOLE DOCUMENT, not this block's slice. `src` is the block's own text — "a block cannot
   // see past its own slice" — and `needs` is a question about the document, so it is answered
   // from the source the atom already parses once and hands down.
@@ -97,6 +111,24 @@ const Objective = ({ attrs = {}, children }) => {
         <span className={`md-objective__state md-objective__state--${tone}`} title={row ? "derived from the plans serving this objective" : "as written — nothing here to derive from"}>
           {word}
         </span>
+        {/* HIS CHECK — reviewed, or not yet. A reading mark, so it sits quiet: hollow until he
+            presses it, a green tick and the date once he has, pressable again to take it back.
+            Rendered even read-only (the fact still shows); the press only works where edits do. */}
+        <button
+          type="button"
+          className={`md-objective__reviewed${reviewed ? " is-on" : ""}`}
+          title={
+            reviewed
+              ? `reviewed ${reviewed} — press to take it back`
+              : "not reviewed yet — press when you have read this one"
+          }
+          onClick={toggleReviewed}
+        >
+          <svg viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M3 7.4 6 10.4 11 4.4" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {reviewed ? "reviewed" : "review"}
+        </button>
         {/* ONE CHIP PER OWNER — `owner=buapi|sv` is two hands, and a raw "buapi|sv" is a name
             nobody has. */}
         {attrs.owner

@@ -74,7 +74,7 @@ both serve O-one-source, `mock-rfc-4` is mid-flight on O-row-opens, `mock-rfc-5`
 by hand, and O-self-trim is served by a CHILD ARC — `mock-arc-child.md`, an arc attached as a plan,
 with its own walk (`node RFCs/proofs/mock.js arc-child <state>`).
 
-:::objective{id=O-last-act owner=systemview-test state=open title="The feed shows every session's last act"}
+:::objective{id=O-last-act owner=systemview-test state=open reviewed=2026-11-17 title="The feed shows every session's last act"}
 One row per live session, carrying its most recent act and an age that moves without a refresh —
 "where are you?" answered for every agent in one glance.
 
@@ -84,7 +84,7 @@ One row per live session, carrying its most recent act and an age that moves wit
 - a dead session's row says so, where it died
 :::
 
-:::objective{id=O-quiet-fold owner=systemview-test state=done title="A quiet hour collapses to one row"}
+:::objective{id=O-quiet-fold owner=systemview-test state=done reviewed=2026-11-17 title="A quiet hour collapses to one row"}
 Consecutive quiet entries from one session fold into a single "quiet since" row that opens on a
 press. Sixty heartbeat lines bury the one loud line the feed exists for.
 :::

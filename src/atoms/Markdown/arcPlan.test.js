@@ -558,3 +558,23 @@ describe("multi-owner objectives in the derived tally", () => {
     ]);
   });
 });
+
+// 2026-11-17 — the roll-up's review meter: how many he has checked, beside the work's own counts.
+describe("the reviewed count in totals", () => {
+  it("counts reviewed objectives and carries the mark on each row", () => {
+    const src = [
+      "::arc{id=A}",
+      "",
+      ":::objective{id=O1 owner=sv state=open reviewed=2026-11-17}",
+      "a",
+      ":::",
+      "",
+      ":::objective{id=O2 owner=sv state=open}",
+      "b",
+      ":::",
+    ].join("\n");
+    const got = planOf(src, {});
+    expect(got.objectives.map((o) => !!o.reviewed)).toEqual([true, false]);
+    expect(got.totals.reviewed).toBe(1);
+  });
+});

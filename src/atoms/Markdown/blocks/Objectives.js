@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { pctStyle, fillStyle } from "../../meterWidth";
 import { useDocMembers } from "../context";
 import { parseArc } from "../objectives";
@@ -34,6 +34,10 @@ const Objectives = () => {
   const { ref: stickyRef, pinned, stuck, toggle } = useStickyRollup();
   const [marks, setMarks] = useState({});
   useEffect(() => subscribe((s) => setMarks(s.marks || {})), []);
+
+  // HIS REVIEW CURSOR — the decisions chips' stepper, on the reviewed count: press, and it jumps
+  // to the next objective he has NOT checked off, wrapping. "So I can see where I haven't looked."
+  const revCursor = useRef(0);
 
   // A document with no objectives says so. A bar at 0/0 reading 100% complete is the kind of
   // cheerful lie this system refuses everywhere else.
@@ -102,6 +106,30 @@ const Objectives = () => {
           ) : null}
           {totals.blocked ? <span className="is-warn">{totals.blocked} blocked</span> : null}
           {totals.unplanned ? <span className="is-warn">{totals.unplanned} with no plan</span> : null}
+          {/* HIS REVIEW METER (2026-11-17) — how much of this he has actually read, and a STEPPER:
+              press, and it jumps to the next unreviewed card, wrapping. Green only when every card
+              is checked; until then it carries the amber of work a hand still owes. */}
+          <button
+            type="button"
+            className={`md-objectives__toreview${totals.reviewed === totals.objectives ? " is-done" : ""}`}
+            title={
+              totals.reviewed === totals.objectives
+                ? "every objective reviewed"
+                : `${totals.objectives - totals.reviewed} not reviewed yet — press to jump to the next one`
+            }
+            onClick={(e) => {
+              const left = objectives.filter((o) => !o.reviewed && o.line);
+              if (!left.length) return;
+              const i = revCursor.current % left.length;
+              revCursor.current = i + 1;
+              revealBlock(
+                e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest(".markdown") : null,
+                left[i].line,
+              );
+            }}
+          >
+            <b>{totals.reviewed}</b> of {totals.objectives} reviewed
+          </button>
           {/* RUN ALL, at the far end of the counts (his placement) — collects the scope into the
               side panel and asks its ▶ Run all to drive it; the dot reads the marks those cards
               write as they go. Only when there are specs: a control that can do nothing is a lie. */}

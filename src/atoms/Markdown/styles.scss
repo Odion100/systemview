@@ -4228,6 +4228,34 @@
     line-height: 1.3;
   }
 
+  // HIS READING MARK — the review check (2026-11-17). Far corner of the head (margin-left:auto),
+  // because it is HIS mark among derived indicators: hollow and quiet until pressed, a green tick
+  // once he has. Never a state — the state word three chips left stays the derivation's.
+  &__reviewed {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 9px;
+    background: none;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.03em;
+    color: var(--sv-text-muted);
+
+    svg { width: 11px; height: 11px; stroke: currentColor; opacity: 0.45; }
+    &:hover { border-color: var(--sv-text-muted); }
+
+    &.is-on {
+      color: #3f9e6a;
+      border-color: rgba(63, 158, 106, 0.45);
+      background: rgba(63, 158, 106, 0.08);
+      svg { opacity: 1; }
+    }
+  }
 }
 
 // WHY IT IS BLOCKED, ON THE BLOCK. A state that cannot say what is holding it leaves every reader
@@ -5682,6 +5710,41 @@
 // separators, toned, hover underline), spoken by its own rules because its tones are the plan
 // ledger's vocabulary, not the claims bar's: an objective can be moving or blocked, which no claim
 // can be.
+// HIS REVIEW METER — the stepper chip on the objectives bar (2026-11-17). The decisions chips'
+// clothes: a bordered count that is a button, press → the next UNREVIEWED card, wrapping. Amber
+// while anything is unchecked (work a hand still owes), green when the walk is done.
+.md-objectives__toreview {
+  padding: 0 7px;
+  border: 1px dashed #c07f14;
+  border-radius: 9px;
+  background: none;
+  font-family: inherit;
+  font-size: 11px;
+  color: #c07f14;
+  cursor: pointer;
+
+  b { font-weight: 650; }
+  &:hover { background: var(--sv-inset); }
+
+  &.is-done {
+    border: 1px solid rgba(63, 158, 106, 0.45);
+    color: #3f9e6a;
+    cursor: default;
+  }
+}
+
+:root.sv-dark .md-objectives__toreview {
+  border-color: #efac47;
+  color: #efac47;
+  &.is-done { border-color: rgba(107, 199, 146, 0.5); color: #6bc792; }
+}
+
+:root.sv-dark .md-objective__reviewed.is-on {
+  color: #6bc792;
+  border-color: rgba(107, 199, 146, 0.5);
+  background: rgba(107, 199, 146, 0.1);
+}
+
 .md-objectives__links {
   display: flex;
   flex-direction: column;

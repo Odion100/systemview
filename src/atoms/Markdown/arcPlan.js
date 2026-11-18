@@ -130,6 +130,8 @@ export function planOf(source, { byObj, arcRow } = {}) {
       // WHY IT IS BLOCKED, carried as a first-class field rather than a hover. It reached the
       // screen only as a `title=` on a 10px state word — the one thing he asked to be able to see.
       because: o.because || "",
+      // HIS READING MARK — carried so the roll-up can say where he has not looked yet.
+      reviewed: o.reviewed || "",
       cycle: !!o.cycle,
       rank: r,
       waits: (o.blockedBy || []).filter((b) => b.status !== "met").map(waitLabel),
@@ -243,6 +245,8 @@ export function planOf(source, { byObj, arcRow } = {}) {
       blocked: count((o) => o.state === "blocked"),
       unplanned: count((o) => o.unplanned),
       ready: count((o) => o.ready),
+      // How many he has checked off — the review's own count, beside the work's.
+      reviewed: count((o) => o.reviewed),
       claims,
       specs: sum((o) => o.specs),
       // Stable order: most work first, then alphabetical, so the list does not reshuffle on a press.

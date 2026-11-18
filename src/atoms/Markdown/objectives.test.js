@@ -511,3 +511,11 @@ describe("an objective can have several owners", () => {
     expect(progressOf(src).total).toBe(2);
   });
 });
+
+// 2026-11-17 — HIS READING MARK: `reviewed=` says a person looked, never what the work is.
+describe("an objective carries his review mark", () => {
+  it("parses reviewed= and defaults it empty", () => {
+    expect(parseObjectives(":::objective{id=O1 reviewed=2026-11-17}\nx\n:::\n")[0].reviewed).toBe("2026-11-17");
+    expect(parseObjectives(":::objective{id=O1}\nx\n:::\n")[0].reviewed).toBe("");
+  });
+});

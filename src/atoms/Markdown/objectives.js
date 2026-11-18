@@ -116,6 +116,10 @@ export function parseObjectives(source) {
       // reader with no way to find out what is holding it, which is exactly what happened the
       // first time this vocabulary met a real document.
       because: attrOf(attrs, "blocked"),
+      // HIS READING MARK (2026-11-17): `reviewed=<date>` says a PERSON has looked at this
+      // objective — a fact about the review, never a state of the work, which stays derived from
+      // the plans. Written by the card's check, cleared by pressing it again.
+      reviewed: attrOf(attrs, "reviewed"),
       needs: attrList(attrOf(attrs, "needs")),
       line: i + 1, // 1-indexed, the way setAttr counts
     });
