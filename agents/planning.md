@@ -523,6 +523,11 @@ The procedure lives in `arc-planning`, and it is amended from a plan somebody **
 from this page. The `procedure` thread in each report records the real steps as they happen, and
 those are what the skill is corrected against. This page is the shape; the thread is the evidence.
 
+**An amendment you make mid-run is a PROPOSAL.** Write it into the skill where you hit the friction
+— that is wanted, and waiting would lose the lesson — and systemview holds the final call: the
+doctrine pass reconciles mid-run edits into one procedure (his ruling, 2026-11-17). Mark what you
+are unsure of the way a placeholder was marked once, so the pass can find it.
+
 ## The frame to copy
 
 Everything inside the fence, and nothing on this page above it. Replace every `<<…>>`; keep the
