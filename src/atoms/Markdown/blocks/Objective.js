@@ -237,15 +237,16 @@ const Objective = ({ attrs = {}, line, children }) => {
                     <button
                       type="button"
                       className="pl__plan-open"
-                      title={`open ${p.id}${p.title ? ` — ${p.title}` : ""}${p.kind === "arc" ? "\na child arc — a whole arc serving this objective as a plan" : ""}`}
+                      title={`open ${p.id}${p.title ? ` — ${p.title}` : ""}${p.kind === "arc" ? "\na child arc — a whole arc serving this objective as a plan" : p.kind === "gap" ? "\na gap — closing it is what serves this objective; resolved is its settled" : ""}`}
                       onClick={() => open({ project: p.project, path: p.path })}
                     >
                       <DocMark station={p.station || "draft"} />
                       <span className="pl__plan-id">{p.id}</span>
                       {/* WHICH KIND OF PLAN. "Open this and find a whole arc" is a different trip
-                          from "open this and find a design", and the reader decides before the
-                          click — a word, because a glyph would mean nothing (his rule). */}
-                      {p.kind === "arc" ? <span className="pl__plan-kind">arc</span> : null}
+                          from "open this and find a design" or "find a bug to kill", and the
+                          reader decides before the click — a word, because a glyph would mean
+                          nothing (his rule). An rfc is the unmarked case. */}
+                      {p.kind === "arc" || p.kind === "gap" ? <span className="pl__plan-kind">{p.kind}</span> : null}
                       {p.title ? <span className="pl__plan-title">{p.title}</span> : null}
                     </button>
                     <span className={`pl__station is-${p.station || "draft"}`}>{p.station || "draft"}</span>

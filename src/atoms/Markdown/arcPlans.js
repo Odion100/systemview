@@ -36,7 +36,10 @@ export function useAttachedPlans(arcId, projectCode) {
         Promise.all([
           Promise.resolve(agent.documentsRegistry({ projectCode: projectCode || undefined, kind: "rfc" })).catch(() => []),
           Promise.resolve(agent.documentsRegistry({ projectCode: projectCode || undefined, kind: "arc" })).catch(() => []),
-        ]).then(([rfcs, arcs]) => {
+          // A GAP CAN SERVE AN OBJECTIVE TOO (2026-11-17) — some objectives are mostly a bug that
+          // needs to die, so a gap carrying `arc=<ARC>-O-<name>` is a plan like the other two.
+          Promise.resolve(agent.documentsRegistry({ projectCode: projectCode || undefined, kind: "gap" })).catch(() => []),
+        ]).then(([rfcs, arcs, gaps]) => {
           if (!entries.has(key)) return;
           // ONE ANSWER TO "WHICH PLAN SERVES THIS OBJECTIVE", and it is `objectives.js`'s. A local
           // `startsWith(arcId + "-")` disagreed with it in both directions — it accepted
@@ -47,7 +50,7 @@ export function useAttachedPlans(arcId, projectCode) {
           // decomposition of one multi-piece objective, derived by the same rule one level up. The
           // arc's OWN row is excluded by id, because a leaf pointing at its own objective would
           // otherwise count the document as its own plan.
-          const plans = (rfcs || []).concat((arcs || []).filter((r) => r.id !== arcId));
+          const plans = (rfcs || []).concat((arcs || []).filter((r) => r.id !== arcId), gaps || []);
           const byObj = new Map(Object.entries(plansByObjective(plans, arcId)));
           const arcRow = (arcs || []).find((r) => r.id === arcId) || null;
           e.data = { byObj, arcRow };

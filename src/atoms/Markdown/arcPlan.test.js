@@ -578,3 +578,53 @@ describe("the reviewed count in totals", () => {
     expect(got.totals.reviewed).toBe(1);
   });
 });
+
+// 2026-11-17 — A GAP IS A PLAN TOO, derived in the gap vocabulary: resolved is its settled, and an
+// open gap is planned-but-still (filing a problem is not progress on it).
+describe("a gap serves an objective", () => {
+  const SRC = `
+::arc{id=ARC-P owner=sv}
+
+:::objective{id=O-one owner=sv state=open title="Mostly a bug that needs to die"}
+a
+:::
+`;
+  const gapRow = (state) => ({
+    id: "G-9",
+    kind: "gap",
+    path: "gaps/G-9.md",
+    project: "sv",
+    arc: "ARC-P-O-one",
+    state: { claims: { met: 0, total: 1 }, ...state },
+    specs: [],
+  });
+
+  it("an open gap plans the objective without moving it — open, not in progress", () => {
+    const byObj = new Map([["O-one", [gapRow({})]]]);
+    const o = planOf(SRC, { byObj }).objectives[0];
+    expect(o.plans[0].kind).toBe("gap");
+    expect(o.plans[0].station).toBe("open");
+    expect(o.unplanned).toBe(false);
+    expect(o.state).toBe("open");
+  });
+
+  it("a claim landing on the gap moves it", () => {
+    const byObj = new Map([["O-one", [gapRow({ claims: { met: 1, total: 1 } })]]]);
+    expect(planOf(SRC, { byObj }).objectives[0].state).toBe("doing");
+  });
+
+  it("a resolved gap completes the objective — resolved is the gap's settled", () => {
+    const byObj = new Map([["O-one", [gapRow({ done: true, resolvedDeclared: true, hasProof: true, claims: { met: 1, total: 1 } })]]]);
+    const o = planOf(SRC, { byObj }).objectives[0];
+    expect(o.plans[0].station).toBe("resolved");
+    expect(o.complete).toBe(true);
+    expect(o.state).toBe("done");
+  });
+
+  it("a rejected gap is an ending, never a completion", () => {
+    const byObj = new Map([["O-one", [gapRow({ rejected: true })]]]);
+    const o = planOf(SRC, { byObj }).objectives[0];
+    expect(o.plans[0].station).toBe("rejected");
+    expect(o.complete).toBe(false);
+  });
+});

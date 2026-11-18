@@ -381,7 +381,8 @@
       .pl__doc-leaf { fill: var(--pl-accent-dim); stroke: var(--pl-accent); }
       .pl__doc-fold, .pl__doc-rule { stroke: var(--pl-accent); }
     }
-    &.is-settled {
+    // A gap's resolved is its settled — same ink, same claim: finished with proof behind it.
+    &.is-settled, &.is-resolved {
       .pl__doc-leaf { fill: var(--pl-accent); stroke: var(--pl-accent); }
       .pl__doc-fold, .pl__doc-rule { stroke: var(--pl-surface); }
     }
@@ -435,7 +436,7 @@
     background: var(--pl-track);
     color: var(--pl-text-quiet);
 
-    &.is-approved, &.is-inProgress, &.is-settled { background: var(--pl-accent-dim); color: var(--pl-accent); }
+    &.is-approved, &.is-inProgress, &.is-settled, &.is-resolved { background: var(--pl-accent-dim); color: var(--pl-accent); }
     &.is-retired, &.is-rejected { opacity: 0.6; }
   }
 

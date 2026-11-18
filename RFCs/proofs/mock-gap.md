@@ -1,6 +1,6 @@
 # MOCK — a gap you can push around
 
-::gap{id=MOCK-GAP title="MOCK — a gap you can push around"}
+::gap{id=MOCK-GAP title="MOCK — a gap you can push around" arc=MOCK-ARC-O-restart-proof}
 
 A gap to mess with. Its trail FORKS — two endings, and only one of them needs evidence: `resolved`
 is the one state in the whole system a press cannot outrun.

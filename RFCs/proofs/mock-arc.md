@@ -70,7 +70,8 @@ Stated plainly — the objective, then a line of why — so the cards can be jud
 (The body is open prose; a real arc's blocks usually carry the fuller **what / requirements / for**
 shape from the planning doctrine.) The fixture roles underneath: `mock-rfc` serves O-last-act and
 `mock-plan` serves O-quiet-fold (unplanned until the walk's inProgress step), `mock-rfc-2` and `mock-rfc-3`
-both serve O-one-source, `mock-rfc-4` is mid-flight on O-row-opens, `mock-rfc-5` sits untouched on O-restart-proof, O-pinned-row is blocked
+both serve O-one-source, `mock-rfc-4` is mid-flight on O-row-opens, `mock-rfc-5` sits untouched on O-restart-proof — where
+`mock-gap` ALSO serves (a gap attached as a plan: resolved is its settled, and its own walk moves it) — O-pinned-row is blocked
 by hand, and O-self-trim is served by a CHILD ARC — `mock-arc-child.md`, an arc attached as a plan,
 with its own walk (`node RFCs/proofs/mock.js arc-child <state>`).
 

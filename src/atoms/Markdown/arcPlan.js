@@ -19,8 +19,22 @@ import { specKeyOf } from "../../utils/specRun";
 // A PLAN ROW DERIVES IN ITS OWN KIND'S VOCABULARY. A child arc attached to an objective
 // (`arc=<PARENT>-O-<name>` on its leaf) is a plan like any RFC, but its stations are the arc
 // trail's — reading it as an rfc would call an inProgress child "draft" for want of a verdict
-// shape it never carries. Default rfc, because every row here was an rfc until 2026-11-16.
-const kindOf = (r) => (String((r && r.kind) || "").toLowerCase() === "arc" ? "arc" : "rfc");
+// shape it never carries. A GAP attaches too (2026-11-17): its trail is open → resolved, and
+// resolved is its settled. Default rfc, because every row here was an rfc until 2026-11-16.
+const kindOf = (r) => {
+  const k = String((r && r.kind) || "").toLowerCase();
+  return k === "arc" || k === "gap" ? k : "rfc";
+};
+
+// FINISHED, ACROSS THE THREE VOCABULARIES: an rfc or arc station says "settled"; a gap says
+// "resolved" — already gated on the declaration AND a proof AND a claim, which is what makes it
+// the honest equivalent. Rejected and retired are endings, never completions.
+const settledLike = (kind, station) => station === "settled" || (kind === "gap" && station === "resolved");
+
+// NOT-MOVING, PER KIND. An rfc sits still in draft (nothing agreed yet); a gap sits still OPEN —
+// filing a problem is not progress on it, so an untouched gap must not flip its objective to
+// "in progress" the way an approved rfc does. Work on a gap shows the moment a claim lands.
+const stillWords = (kind) => (kind === "gap" ? ["open", "rejected", "retired"] : ["draft", "rejected", "retired"]);
 
 /** The claims an attached plan agrees and has checked, summed over a list of registry rows. */
 const claimsOf = (rows) =>
@@ -92,14 +106,15 @@ export function planOf(source, { byObj, arcRow } = {}) {
     // defect this whole system exists to remove, so the derivation wins and the disagreement is
     // said out loud rather than silently resolved either way.
     const planStates = rows.map((r) => stateOf(kindOf(r), r));
-    const complete = rows.length > 0 && planStates.every((st) => st === "settled");
+    const complete = rows.length > 0 && planStates.every((st, i) => settledLike(kindOf(rows[i]), st));
     const saysDone = o.state === "done";
-    // MOVING IS DERIVED TOO (his table, 2026-11-15): a plan past draft, or any claim landing. The
-    // typed word stops carrying open/doing/done entirely — the plans are the only deriver, and the
+    // MOVING IS DERIVED TOO (his table, 2026-11-15): a plan past its still words, or any claim
+    // landing — per kind, because an rfc's still is draft and a gap's still is open. The typed
+    // word stops carrying open/doing/done entirely — the plans are the only deriver, and the
     // derivation runs BACKWARD as honestly as forward: attach a new plan to a done objective and
     // it reads in progress again. `blocked` stays the one written state: a person's statement.
     const moving =
-      planStates.some((st) => st !== "draft" && st !== "rejected" && st !== "retired") || claims.met > 0;
+      planStates.some((st, i) => !stillWords(kindOf(rows[i])).includes(st)) || claims.met > 0;
     const specs = rows.reduce((n, r) => n + (r.specs || []).length, 0);
     const r = rankOf(o);
     rank.set(o.id, r);
@@ -303,7 +318,7 @@ export function stoppersOf(plan) {
       out.push({
         ...at,
         kind: "claimed",
-        text: `written done, but ${(o.plans || []).filter((p) => p.station !== "settled").map((p) => `${p.id} is ${p.station || "draft"}`).join(" · ")} — an objective completes when its plans settle`,
+        text: `written done, but ${(o.plans || []).filter((p) => !settledLike(p.kind, p.station)).map((p) => `${p.id} is ${p.station || "draft"}`).join(" · ")} — an objective completes when its plans settle`,
       });
   }
   return out.sort((a, b) => (SEVERITY[a.kind] ?? 9) - (SEVERITY[b.kind] ?? 9));

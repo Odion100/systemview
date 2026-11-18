@@ -33,8 +33,9 @@ needs him, say so in the chat, not by expecting a notification to reach him.
 `::arc` leaf, and inside it one `::objective` block per ownable piece, each with an owner — one or
 more project codes, `owner=buapi|systemview-test` when a piece genuinely takes two hands, and every
 owner named owes it — what is being built and the requirements that say when it is done. The plan an objective's owner writes to
-serve it comes later and one level down — normally an RFC, or a CHILD ARC when that one objective is
-honestly several pieces. The shape is in "What an arc looks like" below.
+serve it comes later and one level down — normally an RFC, a CHILD ARC when that one objective is
+honestly several pieces, or a GAP when it is mostly a bug that needs to die (a gap's resolved —
+declaration, proof and claim — is its settled). The shape is in "What an arc looks like" below.
 
 The report embeds the arc back with `::file[…]` so it reads inline — **relative when the arc is in
 this repo, absolute when it is in another**, which is the common case for a cross-repo goal.
@@ -392,10 +393,10 @@ it. So the close ends by asking **every owner** the same four questions, and the
 their own threads — which is what makes the dispatch auditable.
 
 1. **Are your objectives in the arc, and do your plans exist?** One arc carries every objective,
-   wherever its owners live; what you write is the plan serving each piece you own — an RFC, or a
+   wherever its owners live; what you write is the plan serving each piece you own — an RFC, a
    child arc (`arc=<ARC>-O-<objective>` on its own `::arc` leaf) where one objective is honestly
-   several pieces. A plan is implementation detail; an objective without one reads unplanned, and
-   the arc says so.
+   several pieces, or a gap carrying the same address where the piece is a bug that needs to die.
+   A plan is implementation detail; an objective without one reads unplanned, and the arc says so.
 2. **How does this arc change your board?** `board({projectCode, add, title})`, titled, one line per
    piece too small to be an arc.
 3. **Do you owe a gap to another project?** A gap goes in the **other** project's repo, never your

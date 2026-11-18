@@ -40,7 +40,9 @@ export const wordOf = (o) =>
 // THE WORST STATION UNDER A GROUP of plans — the rank a "these are planned" mark may honestly
 // wear. It was hardcoded "approved" the moment one plan existed, which painted a green page over
 // a pile of drafts (his catch, same day).
-const STATION_RANK = { draft: 0, rejected: 0, retired: 0, approved: 1, inProgress: 1, settled: 2 };
+// A gap's stations rank beside the others: open sits with draft (a filed problem is not progress
+// on it), resolved sits with settled (it is the gap's settled — declaration, proof and claim).
+const STATION_RANK = { draft: 0, open: 0, rejected: 0, retired: 0, approved: 1, inProgress: 1, settled: 2, resolved: 2 };
 export const worstStation = (plans) =>
   (plans || []).reduce(
     (w, p) => ((STATION_RANK[p.station] ?? 0) < (STATION_RANK[w] ?? 0) ? p.station || "draft" : w),
