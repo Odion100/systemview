@@ -393,13 +393,14 @@ it. So the close ends by asking **every owner** the same four questions, and the
 their own threads — which is what makes the dispatch auditable.
 
 1. **Are your objectives in the arc, and do your plans exist?** One arc carries every objective,
-   wherever its owners live; what you write is the plan serving each piece you own — an RFC, a
-   child arc (`arc=<ARC>-O-<objective>` on its own `::arc` leaf) where one objective is honestly
-   several pieces, or a gap carrying the same address where the piece is a bug that needs to die.
-   **A multi-owner objective normally takes ONE shared plan** — a back-and-front piece between two
-   projects is one RFC carrying both halves, one owner carrying the file, everyone on it — never a
-   plan per project. A plan is implementation detail; an objective without one reads unplanned, and
-   the arc says so.
+   wherever its owners live; what you write is the planning for each piece you own — **one or more
+   plans, in whatever mix the work takes**: an RFC for what needs designing, a gap for the bug that
+   needs dying, a child arc where the piece decomposed. Several documents on one objective is a
+   normal state; each attaches by the address on its own leaf, and the objective completes when all
+   of them finish. **A multi-owner objective normally takes ONE shared plan** — a back-and-front
+   piece between two projects is one RFC carrying both halves, one owner carrying the file,
+   everyone on it — never a plan per project. A plan is implementation detail; an objective without
+   one reads unplanned, and the arc says so.
 2. **How does this arc change your board?** `board({projectCode, add, title})`, titled, one line per
    piece too small to be an arc.
 3. **Do you owe a gap to another project?** A gap goes in the **other** project's repo, never your
