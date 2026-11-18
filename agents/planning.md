@@ -30,9 +30,9 @@ report is ready because it is his repo and the document is open in his window �
 needs him, say so in the chat, not by expecting a notification to reach him.
 
 **What an arc is.** The deliverable, and it is its OWN kind of document — not an RFC. It carries an
-`::arc` leaf, and inside it one `::objective` block per ownable piece, each with an owner — one or
-more project codes, `owner=buapi|systemview-test` when a piece genuinely takes two hands, and every
-owner named owes it — what is being built and the requirements that say when it is done. The plan an objective's owner writes to
+`::arc` leaf, and inside it one `::objective` block per ownable piece, each with an owner — who
+owes that piece's planning, all of it — what is being built and the requirements that say when it
+is done. The plan an objective's owner writes to
 serve it comes later and one level down — normally an RFC, a CHILD ARC when that one objective is
 honestly several pieces, or a GAP when it is mostly a bug that needs to die (a gap's resolved —
 declaration, proof and claim — is its settled). The shape is in "What an arc looks like" below.
@@ -397,9 +397,10 @@ their own threads — which is what makes the dispatch auditable.
    plans, in whatever mix the work takes**: an RFC for what needs designing, a gap for the bug that
    needs dying, a child arc where the piece decomposed. Several documents on one objective is a
    normal state; each attaches by the address on its own leaf, and the objective completes when all
-   of them finish. **A multi-owner objective normally takes ONE shared plan** — a back-and-front
-   piece between two projects is one RFC carrying both halves, one owner carrying the file,
-   everyone on it — never a plan per project. A plan is implementation detail; an objective without
+   of them finish. **The owner's RFC carries the whole piece, across project lines** — a
+   back-and-front piece is one RFC with both halves designed in it, the other project on the
+   document; what must change in another project's tree goes to it as a gap from the owner, on the
+   same objective — never a plan per project. A plan is implementation detail; an objective without
    one reads unplanned, and the arc says so.
 2. **How does this arc change your board?** `board({projectCode, add, title})`, titled, one line per
    piece too small to be an arc.

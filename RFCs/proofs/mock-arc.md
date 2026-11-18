@@ -90,7 +90,7 @@ Consecutive quiet entries from one session fold into a single "quiet since" row 
 press. Sixty heartbeat lines bury the one loud line the feed exists for.
 :::
 
-:::objective{id=O-one-source owner=systemview-test|autobot state=done title="The feed and the band read one source"}
+:::objective{id=O-one-source owner=systemview-test state=done title="The feed and the band read one source"}
 Both surfaces derive from the same event stream, so they can never disagree about what a session
 just did. A band that says running over a feed that says dead is worse than either alone.
 :::
