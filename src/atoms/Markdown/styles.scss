@@ -4016,6 +4016,12 @@
   &--blocked { border-left-color: #c07f14; }
   &--cycle { border-left-color: #e05757; }
 
+  // REVIEWED TAKES THE SPINE (his call, 2026-11-17: the card's most prominent indicator should
+  // carry the review while he reviews). Declared AFTER the tones so the review's blue wins —
+  // except blocked and cycle, which never put the class on (the warning never loses to the
+  // comfort color; the rule set on the links, applied here).
+  &.is-checked { border-left-color: var(--sv-blue); }
+
   &__head {
     display: flex;
     align-items: center;

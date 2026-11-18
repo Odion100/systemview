@@ -98,8 +98,12 @@ const Objective = ({ attrs = {}, line, children }) => {
   const tone = row ? toneOf(row) : state;
   const word = row ? wordOf(row) : state;
 
+  // THE SPINE TAKES THE REVIEW (his call): reviewed paints the card's left border the review's
+  // blue — except blocked and cycle, where the warning keeps the spine (the links' rule, here).
+  const spineChecked = reviewed && tone !== "blocked" && tone !== "cycle";
+
   return (
-    <div className={`md-objective md-objective--${tone}`}>
+    <div className={`md-objective md-objective--${tone}${spineChecked ? " is-checked" : ""}`}>
       <div className="md-objective__head">
         {/* IT SAYS WHAT IT IS. `::progress` and `::timeline` name themselves and this did not, so a
             card with an id, a title and a state could be anything — his: *"make it say objective."* */}
