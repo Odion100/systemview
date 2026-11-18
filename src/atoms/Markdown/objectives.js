@@ -158,8 +158,17 @@ export function parseArc(source) {
  *   { status: "unresolved" } nothing here answers to that address, or it is not an address at all
  */
 export function resolveNeed(raw, { objectives = [], arc = null } = {}) {
-  const addr = parseAddress(raw);
-  if (!addr) return { status: "unresolved", address: String(raw || "").trim(), why: "not an address" };
+  const s = String(raw || "").trim();
+  // A BARE OBJECTIVE ID NAMES A SIBLING (2026-11-17). Inside the document that holds both blocks,
+  // `needs=O-sdk-54` is unambiguous — and refusing it rendered a real arc's ENTIRE critical path
+  // "nothing here answers to it" in red for hours, ten dependencies dead on screen while the
+  // source text read fine. Cross-arc and cross-repo still take the full address, because there a
+  // bare id genuinely answers to nothing this document can see.
+  const bare = /^O(?:\d+|-[a-z0-9][\w-]*)$/.test(s);
+  const addr = bare
+    ? { project: "", arc: (arc && arc.id) || "", objective: s, address: arc && arc.id ? `${arc.id}-${s}` : s }
+    : parseAddress(s);
+  if (!addr) return { status: "unresolved", address: s, why: "not an address" };
   if (addr.project) return { status: "elsewhere", ...addr };
   // An address naming a different arc cannot be checked from inside this document either.
   if (arc && arc.id && addr.arc !== arc.id) return { status: "elsewhere", ...addr };

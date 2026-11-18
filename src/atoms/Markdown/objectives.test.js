@@ -519,3 +519,47 @@ describe("an objective carries his review mark", () => {
     expect(parseObjectives(":::objective{id=O1}\nx\n:::\n")[0].reviewed).toBe("");
   });
 });
+
+// 2026-11-17 — A BARE OBJECTIVE ID NAMES A SIBLING. needs=O-sdk-54 inside the arc that holds both
+// blocks is unambiguous; refusing it rendered a real arc's whole critical path "nothing here
+// answers to it" while the source read fine. Cross-arc still takes the full address.
+describe("a bare needs id resolves against the document's own arc", () => {
+  const ctx = {
+    arc: { id: "ARC-001" },
+    objectives: [
+      { id: "O-sdk-54", state: "done" },
+      { id: "O-feed", state: "open" },
+    ],
+  };
+
+  it("resolves met and waiting from the bare id", () => {
+    expect(resolveNeed("O-sdk-54", ctx)).toMatchObject({ status: "met", objective: "O-sdk-54", address: "ARC-001-O-sdk-54" });
+    expect(resolveNeed("O-feed", ctx)).toMatchObject({ status: "waiting", state: "open" });
+    expect(resolveNeed("O2", ctx)).toMatchObject({ status: "unresolved", why: "no objective here answers to it" });
+  });
+
+  it("still answers elsewhere for a FULL address naming another arc, and unresolved for junk", () => {
+    expect(resolveNeed("ARC-999-O1", ctx).status).toBe("elsewhere");
+    expect(resolveNeed("not an id", ctx).status).toBe("unresolved");
+  });
+
+  it("works with no arc leaf at all — a planning report's objectives resolve among themselves", () => {
+    expect(resolveNeed("O-sdk-54", { objectives: ctx.objectives, arc: null }).status).toBe("met");
+  });
+
+  it("orders the timeline off bare sibling needs", () => {
+    const src = [
+      "::arc{id=ARC-001}",
+      "",
+      ":::objective{id=O-a owner=sv state=open needs=O-b}",
+      "x",
+      ":::",
+      "",
+      ":::objective{id=O-b owner=sv state=open}",
+      "y",
+      ":::",
+    ].join("\n");
+    expect(timelineOf(src).map((o) => o.id)).toEqual(["O-b", "O-a"]);
+    expect(timelineOf(src).every((o) => !o.cycle)).toBe(true);
+  });
+});
