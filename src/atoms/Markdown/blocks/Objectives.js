@@ -169,8 +169,8 @@ const Objectives = () => {
                   {i ? <span className="md-objectives__sep"> · </span> : null}
                   <button
                     type="button"
-                    className={`md-objectives__link md-objectives__link--${toneOf(o)}`}
-                    title={o.title ? `${o.title} — ${toneOf(o)}` : toneOf(o)}
+                    className={`md-objectives__link md-objectives__link--${toneOf(o)}${o.reviewed ? " is-checked" : ""}`}
+                    title={`${o.title ? `${o.title} — ${toneOf(o)}` : toneOf(o)}${o.reviewed ? ` · reviewed ${o.reviewed}` : " · not reviewed yet"}`}
                     onClick={(e) =>
                       revealBlock(
                         e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest(".markdown") : null,
@@ -178,6 +178,10 @@ const Objectives = () => {
                       )
                     }
                   >
+                    {/* HIS TICK IN THE NAVIGATION (his ask: "I should be able to see that that's
+                        checked off under the progress bar") — the same fact the card's check
+                        wrote, read off the same row. */}
+                    {o.reviewed ? <i className="md-objectives__tick">✓</i> : null}
                     {o.id}
                   </button>
                 </React.Fragment>

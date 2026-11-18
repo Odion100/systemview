@@ -4228,11 +4228,10 @@
     line-height: 1.3;
   }
 
-  // HIS READING MARK — the review check (2026-11-17). Far corner of the head (margin-left:auto),
-  // because it is HIS mark among derived indicators: hollow and quiet until pressed, a green tick
-  // once he has. Never a state — the state word three chips left stays the derivation's.
+  // HIS READING MARK — the review check (2026-11-17). RIGHT BESIDE THE STATE WORD (his placement:
+  // "put review right next to the state"): hollow and quiet until pressed, a green tick once he
+  // has. Never a state — the word it sits beside stays the derivation's.
   &__reviewed {
-    margin-left: auto;
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -5744,6 +5743,17 @@
   border-color: rgba(107, 199, 146, 0.5);
   background: rgba(107, 199, 146, 0.1);
 }
+
+// THE TICK ON A LINK — reviewed, visible from the bar's own navigation. The link keeps its work
+// tone; the tick is the review's, green, and carries no other claim.
+.md-objectives__tick {
+  font-style: normal;
+  font-size: 10px;
+  margin-right: 2px;
+  color: #3f9e6a;
+}
+
+:root.sv-dark .md-objectives__tick { color: #6bc792; }
 
 .md-objectives__links {
   display: flex;
