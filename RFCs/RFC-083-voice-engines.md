@@ -146,6 +146,12 @@ wanted — so an external engine's process belongs to the app layer, not to the 
   provider stays a hand's act.
 - An engine row MAY name its app entry; a row with no app (a box on the LAN, a paid API) is just
   as legal — the app link is for providers that live on this machine.
+- **And ADD-APP is POINTING, never installing** — the install and whatever licenses it carries
+  happen outside the browser, in the app's own world. The add-app form grows to ask what the door
+  already accepts (`addApp({title, url, start, autostart, …})` takes it all today; only the form
+  never asks): the URL, a name **offered from the page it finds** — title and favicon, typed over
+  freely — the start command for a local app that needs launching, the health URL, the autostart
+  toggle. Point at it, boom, the row pops up — the registry already reads by mtime.
 
 ## 3 · Slices, in landing order
 
@@ -164,9 +170,11 @@ wanted — so an external engine's process belongs to the app layer, not to the 
    half so the capability door's shape is settled by use before a second ability rides it.
 5. **The drawer section** — rows CRUD and the transcriber picker. Last because everything above
    works from hand-written config, and a settings UI over unproven mechanics is paint on wet wood.
-6. **The provider as an app** — the hosted page for a provider that serves a UI, and the app-entry
-   launch so a local engine's "down" can offer its own start. Last of all because every slice above
-   is honest without it: the probe already says absent, and a hand can start the app.
+6. **The provider as an app, and the add-app form that points at it** — the hosted page for a
+   provider that serves a UI, the app-entry launch so a local engine's "down" can offer its own
+   start, and the form asking for what the door already takes (URL → offered name and icon, start
+   command, health, autostart). Last of all because every slice above is honest without it: the
+   probe already says absent, and a hand can start the app and write the entry.
 
 ## 4 · What this does NOT add
 
