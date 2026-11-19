@@ -68,11 +68,21 @@ The shell exposes the file through the preload door the window already drinks fr
 `window.systemview.voiceEngines.list() -> {engines, transcriber}` (read-only in the window; writes
 happen in the settings surface, 2.5).
 
-### 2.2 · The window's remote engine — one adapter behind the existing contract
+### 2.2 · The remote engine is a HOST capability — the shell owns it, surfaces drink from it
 
-`src/utils/remoteVoiceEngine.js` implements the four-verb contract of `src/utils/voice.js`
-(`available / voices / speak / stop`) once, parameterized by a config row — Kokoro's peer, not its
-replacement:
+**This is harness machinery, not SystemView's.** The standing rule — already written into the
+dictation seam, and the reason this design lands where it does: *capabilities belong to the
+browser, surfaces belong to the app.* The shell implements the remote-engine adapter once and
+exposes it through the same preload family dictation uses:
+
+```
+window.systemview.voice.voices()                    -> [{engineId, voiceId, name, tag}]
+window.systemview.voice.speak(text, addr) -> handle    // addr = "<engineId>:<voiceId>"
+window.systemview.voice.stop(handle)
+```
+
+Every hosted surface — SystemView today, any app the browser hosts tomorrow — gets external voices
+by calling the door, with no per-app integration. Behind it, one adapter per configured row:
 
 - `voices()` — `GET {url}/voices`, falling back to `GET {url}/audio/voices`, falling back to the
   row's hand-typed `voices` list. **Listing is the one hole in the lingua franca** — OpenAI's
@@ -90,8 +100,9 @@ standing rule).
 
 ### 2.3 · The merge — one picker, natives permanent
 
-`voice.js` composes: **natives first** (Kokoro's 28, graded as today), then each configured TTS
-engine's voices, each row tagged with its engine's display name. One list, one picker, no modes.
+SystemView's `voice.js` composes as a SURFACE: **its own natives first** (in-page Kokoro's 28,
+graded as today — a surface may carry a native engine of its own), then everything the host door
+serves, each row tagged with its engine's display name. One list, one picker, no modes.
 A remote voice is addressed as `<engineId>:<voiceId>` internally so `speak()` routes without a
 registry; the picker shows the tag, not the address. The chosen voice persists as it does today;
 if its engine is down at speak time, the call falls to the default native voice and says nothing
@@ -124,15 +135,15 @@ re-reads on its availability TTL).
    `voiceEngines.list()`. First because both halves read it and nothing else can land without it;
    rows are hand-written json until slice 5, which is a feature — the mechanics are testable
    before any UI exists.
-2. **The window's remote TTS adapter + the merge** — `remoteVoiceEngine.js`, composition in
-   `voice.js`, the tagged picker. All window code, natives untouched; lands and is judged by ear
-   against a real local engine.
+2. **The host voice capability + SystemView's merge** — the shell's remote-engine adapter behind
+   `window.systemview.voice.*`, and `voice.js` consuming the door beside its in-page Kokoro, the
+   tagged picker. The capability is autobot's; SystemView is the first surface on it, judged by ear
+   against a real local engine. Both halves ride one shell restart with slice 1.
 3. **Degradation proven** — the TTL probe, down-engine voices absent, speak-time fallback to
    native. Separate from 2 because it is the half that lies if rushed: a list that errors or a cue
    that goes silent is worse than no feature.
 4. **The transcriber slot** — the shell's final-pass routing with in-call fallback. After the TTS
-   half because it is cross-repo (autobot) and rides a shell restart; the config door from slice 1
-   is already warm.
+   half so the capability door's shape is settled by use before a second ability rides it.
 5. **The drawer section** — rows CRUD and the transcriber picker. Last because everything above
    works from hand-written config, and a settings UI over unproven mechanics is paint on wet wood.
 
