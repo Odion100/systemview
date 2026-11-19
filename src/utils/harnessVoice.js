@@ -58,13 +58,29 @@ const asVoice = (v) => ({
   gender: v.gender,
 });
 
-const generate = async (text, { voice, speed }) => {
+// Exported for its test: the routing decision (external falls to native, native failure is said)
+// is this function's, and driving it through the full player would be testing an AudioContext.
+export const generate = async (text, { voice, speed }) => {
   const api = door();
   if (!api) throw new Error("the harness is not here");
-  const r = await api.speak(text, { voice, speed });
-  if (!r || !r.audio) throw new Error("the harness returned no audio");
-  READY = true;
-  return { audio: decode(r.audio), sampleRate: r.sampleRate };
+  try {
+    const r = await api.speak(text, { voice, speed });
+    if (!r || !r.audio) throw new Error("the harness returned no audio");
+    READY = true;
+    return { audio: decode(r.audio), sampleRate: r.sampleRate };
+  } catch (e) {
+    // AN EXTERNAL VOICE THAT FAILS FALLS TO THE NATIVE DEFAULT, in the same call — degradation is
+    // the design (voice-engines plan): the chosen engine being down costs the voice, never the
+    // sentence. Natives get no such retry: a native failure is the capability itself failing,
+    // and that must be SAID (the contract's one obligation), not papered over.
+    if (String(voice || "").includes(":")) {
+      const r = await api.speak(text, { voice: bestVoice().id, speed });
+      if (!r || !r.audio) throw new Error("the harness returned no audio");
+      READY = true;
+      return { audio: decode(r.audio), sampleRate: r.sampleRate };
+    }
+    throw e;
+  }
 };
 
 // PREWARM IS A STATUS CALL, NOT A DOWNLOAD. The shell may already hold the weights from another
@@ -84,10 +100,46 @@ const prewarm = async () => {
   }
 };
 
+// EXTERNAL VOICES COME OVER THE DOOR, and only over the door — the voice-engines plan: the shell
+// merges every configured live engine's voices behind `api.voices()`, each row tagged and
+// addressed `<engineId>:<voiceId>`. The static table above stays the INSTANT half (the picker
+// draws 28 rows with no round trip, same as always); this cache is the configured half, refreshed
+// in the background and present from the second read on. A window outside the harness never has
+// externals, which is correct: the capability is the shell's.
+let _external = [];
+let _externalAt = 0;
+const EXTERNAL_TTL = 20000;
+function refreshExternal() {
+  const api = door();
+  if (!api || Date.now() - _externalAt < EXTERNAL_TTL) return;
+  _externalAt = Date.now();
+  Promise.resolve(api.voices())
+    .then((list) => {
+      _external = (Array.isArray(list) ? list : [])
+        .filter((v) => v && v.engine) // only the tagged external rows — natives are the table's
+        .map((v) => ({
+          id: v.id,
+          // THE TAG RIDES THE NAME so the picker says where a voice comes from without learning
+          // a new field — "Nova — Voice Studio" reads at a glance.
+          name: v.tag ? `${v.name} — ${v.tag}` : v.name,
+          lang: v.lang || "",
+          local: v.local !== false,
+          grade: v.grade || "",
+          gender: v.gender || "",
+        }));
+    })
+    .catch(() => {
+      /* a down shell answer keeps the last list; absence arrives on the next refresh */
+    });
+}
+
 const harness = makeSpeechEngine({
   name: "harness",
   generate,
-  voices: () => KOKORO_VOICES.map(asVoice),
+  voices: () => {
+    refreshExternal();
+    return [...KOKORO_VOICES.map(asVoice), ..._external];
+  },
   available,
   ready: () => READY,
   loading: () => !!door() && !READY,

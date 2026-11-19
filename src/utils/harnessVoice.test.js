@@ -127,3 +127,48 @@ describe("speaking", () => {
     expect(String(ends[0] && ends[0].message)).toContain("the voice exited");
   });
 });
+
+// THE CONFIGURED HALF (voice-engines plan): the shell merges external engines' voices behind the
+// door, tagged and addressed <engineId>:<voiceId>; the window keeps its instant static 28 and
+// folds the externals in from a background refresh. Down costs the voice, never the sentence.
+describe("external voices over the door", () => {
+  const externalRow = { id: "studio:nova", name: "Nova", tag: "Voice Studio", engine: "studio", local: true };
+
+  it("merges tagged external rows beside the static table, tag riding the name", async () => {
+    window.AudioContext = function C() {};
+    window.systemview = { voice: { voices: async () => [{ id: "af_heart", name: "Heart" }, externalRow], speak: () => {}, status: () => {} } };
+    harness.voices(); // first read kicks the refresh
+    await new Promise((r) => setTimeout(r, 0));
+    const got = harness.voices();
+    expect(got.length).toBe(KOKORO_VOICES.length + 1);
+    const ext = got.find((v) => v.id === "studio:nova");
+    expect(ext.name).toBe("Nova — Voice Studio");
+    // the door's native rows never double the static table — only tagged engine rows merge
+    expect(got.filter((v) => v.id === "af_heart").length).toBe(1);
+  });
+
+  it("an external voice that fails falls to the native default in the same call — a native failure still throws", async () => {
+    window.AudioContext = function C() {};
+    const calls = [];
+    window.systemview = {
+      voice: {
+        speak: async (text, { voice }) => {
+          calls.push(voice);
+          if (voice.includes(":")) throw new Error("engine down");
+          return { sampleRate: 24000, audio: b64OfSamples(4) };
+        },
+        status: () => {},
+      },
+    };
+    const { generate } = await import("./harnessVoice");
+    const got = await generate("One line.", { voice: "studio:nova", speed: 1 });
+    expect(got.sampleRate).toBe(24000);
+    expect(calls[0]).toBe("studio:nova");
+    expect(calls.length).toBe(2);
+    expect(calls[1].includes(":")).toBe(false);
+
+    // a NATIVE failure is the capability failing — said, never retried
+    window.systemview.voice.speak = async () => { throw new Error("model died"); };
+    await expect(generate("One line.", { voice: "af_heart", speed: 1 })).rejects.toThrow("model died");
+  });
+});
