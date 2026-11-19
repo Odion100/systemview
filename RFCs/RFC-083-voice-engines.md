@@ -129,6 +129,24 @@ transcriber picker (native + every `asr` row). Writes land in `voice-engines.jso
 pick changes up without restart (the shell re-reads per transcription; the window's adapter
 re-reads on its availability TTL).
 
+### 2.6 · The provider is an APP — running and shown through the app layer, not ours to interface
+
+A config row points at an address; nothing in a row makes the address ANSWER. In this browser the
+unit that runs and shows is an **app** — SystemView is the native one, the rest are pulled in when
+wanted — so an external engine's process belongs to the app layer, not to the voice machinery:
+
+- **Hosting the face is the existing half.** A provider that serves a web UI is hosted as an app
+  page at its own URL, in its own tab, exactly like any local application — the first engine
+  tested serves its entire studio at the same port its API answers on, so there is no interface
+  for us to build and nothing of it inside our surfaces.
+- **Keeping it running is the new half, and it is small**: the app entry carries how the provider
+  starts (its CLI or binary, headless), so "engine down" on a configured row can say *its app is
+  not running* — and offer the start — instead of reading as a mystery absence. Until that lands,
+  the row's TTL probe already tells the truth (voices absent while down), and starting the
+  provider stays a hand's act.
+- An engine row MAY name its app entry; a row with no app (a box on the LAN, a paid API) is just
+  as legal — the app link is for providers that live on this machine.
+
 ## 3 · Slices, in landing order
 
 1. **The config file and its doors** — the json shape, the shell reading it, the preload exposing
@@ -146,6 +164,9 @@ re-reads on its availability TTL).
    half so the capability door's shape is settled by use before a second ability rides it.
 5. **The drawer section** — rows CRUD and the transcriber picker. Last because everything above
    works from hand-written config, and a settings UI over unproven mechanics is paint on wet wood.
+6. **The provider as an app** — the hosted page for a provider that serves a UI, and the app-entry
+   launch so a local engine's "down" can offer its own start. Last of all because every slice above
+   is honest without it: the probe already says absent, and a hand can start the app.
 
 ## 4 · What this does NOT add
 
