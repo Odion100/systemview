@@ -60,7 +60,15 @@
 
     & i {
       width: 2px;
-      height: 3px;
+      // FULL height, scaled DOWN by transform — so the animation rides the compositor instead of
+      // relaying out the flex row every frame. Measured 2026-11-19: animating `height` on these
+      // three bars held this page at ~38% main-thread busy and a hot GPU process continuously
+      // (CDP Performance.getMetrics; all-off dropped it to 4%, this animation alone accounted for
+      // 33 of those points). scaleY from a bottom origin is the same wave, at ~0% — transform and
+      // opacity are the only properties that composite (perf-triage §4).
+      height: 10px;
+      transform-origin: bottom;
+      transform: scaleY(0.3);
       border-radius: 1px;
       background: currentColor;
       animation: speak-reply-bar 0.9s ease-in-out infinite;
@@ -77,11 +85,11 @@
 @keyframes speak-reply-bar {
   0%,
   100% {
-    height: 3px;
+    transform: scaleY(0.3);
     opacity: 0.55;
   }
   50% {
-    height: 10px;
+    transform: scaleY(1);
     opacity: 1;
   }
 }
