@@ -1,8 +1,9 @@
-# RFC-083 — Voice engines: speak and transcribe become transferable
+# Voice engines — speak and transcribe become transferable
 
-::rfc{id=voice-engines title="Voice engines: speak and transcribe become transferable"}
+::report{id="Voice engines — speak and transcribe become transferable" as=planning retain=permanent}
 
-::claims
+His call, 2026-11-19: no RFC — the work is wanted, this document is its plan. The design below was
+converged in conversation and stands as the record; the slices in §3 are the build order.
 
 ## 0 · The objective
 
@@ -190,20 +191,4 @@ wanted — so an external engine's process belongs to the app layer, not to the 
 - **No LAN/auth story beyond the key field.** A remote engine on another machine works if its URL
   answers; securing that is the connect arc's ground, not this one's.
 
-:::approval{ask="Approve RFC-083 — speak and transcribe become transferable to configured external engines?"}
-Approving commits to the design above — enough to reduce it to claims and build from it.
 
-The piece most worth rejecting is §2.2's voice listing: the OpenAI dialect standardizes synthesis
-but NOT voice listing, so the adapter probes two conventional paths and falls back to hand-typed
-ids. If that fallback is unacceptable — if every engine must list its own voices live — v1 needs a
-per-provider listing adapter, which reintroduces exactly the provider-specific code this design
-exists to avoid.
-:::
-
-## Claims
-
-:::approval{ask="Is this the complete list of claims for RFC-083?"}
-Pressing this fixes the set of claims as the contract — as agreed now, editable later in the open
-when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
-is NOT here.
-:::
