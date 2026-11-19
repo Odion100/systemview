@@ -43,6 +43,22 @@ export const InterimLine = ({ store, fallback = "listening…" }) => {
   return <>{v || fallback}</>;
 };
 
+// WHICH TRANSCRIBER ANSWERED, said in the recording bar. The value is the engine the SHELL measured
+// answering the last final pass — `native` for the local model, otherwise the engine's own name.
+// Blank until the first segment commits (we have not heard from one yet, so we claim nothing — the
+// honesty rule: absence stated beats a config name shown as if it were the truth). A fall-through
+// to native after choosing an engine shows here as `native`, which is exactly the tell he wanted.
+export const EngineTag = ({ store, className }) => {
+  const by = useInterim(store);
+  if (!by) return null;
+  const label = by === "native" ? "native" : by;
+  return (
+    <span className={className} title={`transcribed by ${label}`}>
+      {label}
+    </span>
+  );
+};
+
 // The big mic overlay's text. IT OWNS ITS OWN SCROLL PINNING — the ref callback has to run when the
 // words change, and the words no longer change the parent, so the whole element lives here.
 export const MicText = ({ store, input, className }) => {

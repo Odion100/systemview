@@ -100,7 +100,12 @@ const WATCH_EVERY = 100;
 // never settles is what left the recorder stuck.
 const FINAL_TRANSCRIBE_MS = 20000;
 
-export async function startHostRecording({ onDraft = null, onSegment = null, pauseMs = null } = {}) {
+// `onEngine(by)` fires ONLY on a FINAL pass (a committed segment or the stop pass), never on a
+// draft — a draft always runs the native tiny model, so letting it set the tag would make the
+// transcriber read "native" mid-sentence and flip to the real engine at the pause. The value is
+// the engine's own name as the shell measured it, which is the whole point: config says what we
+// ASKED for, this says what ANSWERED, and a quiet fall-through to native is visible because of it.
+export async function startHostRecording({ onDraft = null, onSegment = null, onEngine = null, pauseMs = null } = {}) {
   // THE HOST DOES ALL OF IT when it can. Everything below this branch — capture, the analyser, the
   // segment machine, the draft loop — is the fallback for a host that only transcribes.
   if (hostListens()) {
@@ -122,9 +127,10 @@ export async function startHostRecording({ onDraft = null, onSegment = null, pau
             onDraft(text);
           }
         : null,
-      onSegment: (text) => {
+      onSegment: (text, by) => {
         lastCommit = Date.now();
         const t = String(text || "").trim();
+        if (by && onEngine) onEngine(by); // the listen() host may hand the engine alongside the text
         if (!t) return;
         if (catching) catching.push(t);
         if (onSegment) onSegment(t);
@@ -221,6 +227,7 @@ export async function startHostRecording({ onDraft = null, onSegment = null, pau
         const { bytes, type } = await bytesSoFar();
         const res = await window.systemview.dictation.transcribe(bytes, type);
         text = ((res && res.text) || "").trim();
+        if (res && res.by && onEngine) onEngine(res.by); // which engine actually answered this pass
       }
     } catch {
       /* a lost segment is bad, but throwing here would also cost the rest of the recording */
@@ -344,6 +351,7 @@ export async function startHostRecording({ onDraft = null, onSegment = null, pau
             new Promise((r) => setTimeout(() => r(null), FINAL_TRANSCRIBE_MS)),
           ]);
           const text = ((res && res.text) || "").trim();
+          if (res && res.by && onEngine) onEngine(res.by);
           if (text && onSegment) onSegment(text);
         } catch {
           /* a lost last segment is bad; a stuck microphone is worse */

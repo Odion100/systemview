@@ -11,7 +11,7 @@ import ServiceContext from "../../ServiceContext";
 import BLOCKS from "../../atoms/Markdown/registry";
 import { fenceLangOf } from "./chatFence";
 import { fillBar } from "./usageFill";
-import { createInterimStore, InterimLine, MicText } from "./interimStore";
+import { createInterimStore, InterimLine, MicText, EngineTag } from "./interimStore";
 import { createSticking } from "./sticking";
 import { laneVerdict, laneChip, laneReceipt, laneConfirm } from "./laneVerdict";
 import { MarkdownWriteProvider, MarkdownScopeProvider } from "../../atoms/Markdown/context";
@@ -2815,6 +2815,13 @@ function BotBubble({ projectCode, index }) {
   // could feel in the recorder. The store's subscribers are the two leaves that draw the words.
   const interimStore = useRef(createInterimStore()).current;
   const setInterim = interimStore.set;
+  // WHICH TRANSCRIBER ACTUALLY ANSWERED — his ask: *"I just wonder if it's the one that's actually
+  // subscribed transcribing now… maybe you can say it there."* Config says what we ASKED for; this
+  // holds what the shell MEASURED answering the last final pass, so a silent fall-through to native
+  // reads as native. Same store shape as the interim line, for the same reason — it paints one leaf
+  // in the recording bar, never the panel. Held across recordings so the last-known engine stands
+  // between takes.
+  const engineStore = useRef(createInterimStore()).current;
   // A SEND PRESSED BEFORE ITS WORDS ARRIVED. Holds the moment he pressed it; the effect below fires
   // it as soon as the transcript lands. Short-lived on purpose — an intention from four seconds ago
   // is not an intention, and a stale one would send the NEXT thing he starts saying.
@@ -2893,6 +2900,7 @@ function BotBubble({ projectCode, index }) {
         hostMicRef.current = await startHostRecording({
           onDraft: (t) => setInterim(t),
           onSegment: commitSpoken,
+          onEngine: (by) => engineStore.set(by),
         });
         setInterim("");
         setListening(true);
@@ -8072,6 +8080,7 @@ const countdown = (str, now = Date.now()) => {
             <div className={`${CLASSNAME}__interim`}>
               <span className={`${CLASSNAME}__interim-dot`} />
               <InterimLine store={interimStore} />
+              <EngineTag store={engineStore} className={`${CLASSNAME}__interim-engine`} />
             </div>
           )}
           {/* THE BUTTON HE ASKED FOR — one press to stop talking through the room and start talking

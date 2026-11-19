@@ -2741,6 +2741,24 @@ $sv-board-states: (
     align-self: center;
     animation: sv-dot-breathe 1.4s ease-in-out infinite;
   }
+  // WHICH TRANSCRIBER ANSWERED — a quiet pill at the end of the recording line. Pushed right so it
+  // never crowds the words. Font-style normal against the italic transcript, so it reads as a
+  // label and not as part of what was said.
+  &__interim-engine {
+    flex: none;
+    margin-left: auto;
+    align-self: center;
+    font-style: normal;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: lowercase;
+    color: var(--sv-text-faint);
+    border: 1px solid var(--sv-border);
+    border-radius: 10px;
+    padding: 1px 8px 2px;
+    white-space: nowrap;
+  }
   &__mic {
     border-radius: 7px;
     font-size: 21px;
