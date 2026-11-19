@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { listDefs } from "../../utils/hostAgents";
+import VoiceEngineSettings from "./VoiceEngineSettings";
 import { FIELDS, sourceChoices, UNITS, patchFor, summaryOf, toggleSource, toggleMember, usable } from "./nudgeSettings";
 import {
   FIELDS as COMPACTION_FIELDS,
@@ -125,6 +126,8 @@ const BandSettings = () => {
   const TABS = [
     { key: "worklist", label: "worklist settings" },
     { key: "compaction", label: "auto-compaction" },
+    // Voice & dictation — the engine rows and the transcriber picker (the voice-engines plan).
+    { key: "voice", label: "voice & dictation" },
   ];
 
   return (
@@ -310,6 +313,11 @@ const BandSettings = () => {
               <div className="agent-chat__bandcog-foot">{compactionSummaryOf(compactionCfg)}</div>
             </>
           )}
+        </div>
+
+        {/* ── VOICE & DICTATION — engine rows and the transcriber picker (voice-engines plan) ── */}
+        <div className={`agent-chat__bandcog-sec${tab === "voice" ? "" : " agent-chat__bandcog-sec--off"}`}>
+          <VoiceEngineSettings />
         </div>
       </div>
     </div>
