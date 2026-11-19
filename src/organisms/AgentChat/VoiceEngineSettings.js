@@ -95,7 +95,7 @@ const VoiceEngineSettings = () => {
           in-call), so switching is safe to try. */}
       <label className={`agent-chat__bandcog-row${saving ? " agent-chat__bandcog-row--saving" : ""}`}>
         <span className="agent-chat__bandcog-label">transcriber — the final dictation pass</span>
-        <select value={cfg.transcriber} onChange={(e) => send({ ...cfg, transcriber: e.target.value })}>
+        <select className="agent-chat__voice-select" value={cfg.transcriber} onChange={(e) => send({ ...cfg, transcriber: e.target.value })}>
           <option value="native">native (local whisper)</option>
           {asr.map((e) => (
             <option key={e.id} value={e.id}>
@@ -140,7 +140,7 @@ const VoiceEngineSettings = () => {
             <input type="checkbox" checked={e.kinds.includes("asr")} onChange={() => toggleKind(e, "asr")} />
             transcribes
           </label>
-          <button type="button" className="agent-chat__voice-remove" title="remove this engine" onClick={() => removeEngine(e.id)}>
+          <button type="button" className="agent-chat__voice-btn agent-chat__voice-btn--remove" title="remove this engine" onClick={() => removeEngine(e.id)}>
             remove
           </button>
         </div>
@@ -166,6 +166,7 @@ const VoiceEngineSettings = () => {
           />
           <button
             type="button"
+            className="agent-chat__voice-btn agent-chat__voice-btn--save"
             disabled={!draft.name.trim() || !/^https?:\/\//i.test(draft.url)}
             onClick={() => {
               const id = idFrom(draft.name, cfg.engines.map((e) => e.id));
@@ -175,14 +176,14 @@ const VoiceEngineSettings = () => {
           >
             add
           </button>
-          <button type="button" onClick={() => setDraft(null)}>
+          <button type="button" className="agent-chat__voice-btn" onClick={() => setDraft(null)}>
             cancel
           </button>
         </div>
       ) : (
-        <div className="agent-chat__bandcog-row">
-          <button type="button" onClick={() => setDraft(blank())}>
-            add an engine…
+        <div className="agent-chat__bandcog-row agent-chat__voice-addrow">
+          <button type="button" className="agent-chat__voice-addengine" onClick={() => setDraft(blank())}>
+            + add a voice engine
           </button>
         </div>
       )}

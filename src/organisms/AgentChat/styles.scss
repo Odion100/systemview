@@ -6038,36 +6038,109 @@ $sv-board-states: (
 }
 
 // ── VOICE & DICTATION (voice-engines plan) — the engine rows in the band cog ────────────────────
-// The bandcog's own clothes: rows, quiet labels. An engine row holds three text fields inline —
-// name, address, key — so the row reads like the sentence it is: "this name, at this address".
+// EVERY COLOUR HERE IS A TOKEN, so the tab reads in light and dark alike — the first cut hardcoded
+// a border and an amber and left the buttons on browser chrome, which in dark mode was a white
+// button on a near-black panel (his catch: "they're not taken into light in dark mode").
+
+// THE TRANSCRIBER PICKER — a real control, not the browser's default select.
+.agent-chat__voice-select {
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--sv-text);
+  background: var(--sv-bg);
+  border: 1px solid var(--sv-border);
+  border-radius: 5px;
+  padding: 3px 6px;
+  cursor: pointer;
+  &:hover { border-color: var(--sv-text-muted); }
+  &:focus-visible { outline: 2px solid var(--sv-blue); outline-offset: 1px; }
+}
+
+// An engine row holds three text fields inline — name, address, key — so the row reads like the
+// sentence it is: "this name, at this address".
 .agent-chat__voice-engine {
+  flex-wrap: wrap;
+  gap: 5px 6px;
+
   input[type="text"] {
     flex: 1 1 90px;
     min-width: 70px;
-    padding: 2px 6px;
-    border: 1px solid var(--sv-border, #d7dbe6);
-    border-radius: 4px;
-    background: none;
-    color: inherit;
+    padding: 3px 7px;
+    border: 1px solid var(--sv-border);
+    border-radius: 5px;
+    background: var(--sv-bg);
+    color: var(--sv-text);
     font: inherit;
     font-size: 11.5px;
+    &::placeholder { color: var(--sv-text-faint); }
+    &:hover { border-color: var(--sv-text-muted); }
+    &:focus-visible { outline: 2px solid var(--sv-blue); outline-offset: 1px; border-color: var(--sv-blue); }
   }
   input[type="text"]:nth-of-type(2) { flex: 2 1 160px; } // the address earns the room
 
   .agent-chat__voice-kind {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: 4px;
     font-size: 10.5px;
-    opacity: 0.85;
+    color: var(--sv-text-muted);
+    cursor: pointer;
+    accent-color: var(--sv-blue);
+  }
+}
+
+// THE BUTTONS — one family. A quiet bordered chip that themes; the save variant wears the accent,
+// the remove variant the danger token (only on hover, so a row full of remove buttons is not a row
+// of red).
+.agent-chat__voice-btn {
+  font: inherit;
+  font-size: 10.5px;
+  color: var(--sv-text-muted);
+  background: var(--sv-surface);
+  border: 1px solid var(--sv-border);
+  border-radius: 6px;
+  padding: 3px 11px;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+  &:hover { color: var(--sv-text); border-color: var(--sv-text-muted); background: var(--sv-hover); }
+
+  &--save {
+    color: #fff;
+    background: var(--sv-blue);
+    border-color: var(--sv-blue);
+    &:hover { background: var(--sv-blue-hover); border-color: var(--sv-blue-hover); color: #fff; }
+    &:disabled {
+      color: var(--sv-text-faint);
+      background: var(--sv-bg);
+      border-color: var(--sv-border);
+      cursor: not-allowed;
+    }
   }
 
-  .agent-chat__voice-remove {
-    background: none;
-    border: none;
-    color: #c0801c;
-    font-size: 10.5px;
-    cursor: pointer;
-    &:hover { text-decoration: underline; }
+  &--remove {
+    &:hover { color: var(--sv-danger); border-color: var(--sv-danger); background: color-mix(in srgb, var(--sv-danger) 10%, transparent); }
   }
+}
+
+// ADD A VOICE ENGINE — his spec: rounded corners and a dashed border. The dash reads as "this makes
+// a new thing" the way the add-app door does — an invitation, not a committed control.
+.agent-chat__voice-addrow { justify-content: flex-start; }
+.agent-chat__voice-addengine {
+  width: 100%;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--sv-text-muted);
+  background: none;
+  border: 1.5px dashed var(--sv-border);
+  border-radius: 9px;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+  &:hover {
+    color: var(--sv-blue);
+    border-color: var(--sv-blue);
+    background: color-mix(in srgb, var(--sv-blue) 7%, transparent);
+  }
+  &:focus-visible { outline: 2px solid var(--sv-blue); outline-offset: 2px; }
 }
