@@ -65,6 +65,26 @@ describe("the objective card shows the plans serving it", () => {
     expect(screen.queryByText(/no plan attached/)).toBeNull();
   });
 
+  it("shows a plan that lives in ANOTHER repo — the read must NOT be scoped to the arc's project", async () => {
+    // The real failure, modeled: an arc's plans are cross-repo, and a project-scoped registry read
+    // excludes a row whose project is not the arc's. The arc here is systemview-test; the plan's
+    // project is "p". The mock answers only an UNSCOPED read, so if the hook ever reattaches the
+    // arc's projectCode, RFC-2 never arrives and the objective renders as a hole it is not.
+    getAgent.mockReturnValue({
+      documentsRegistry: ({ kind, projectCode }) =>
+        Promise.resolve(kind === "rfc" && !projectCode ? [rfcRow()] : []),
+    });
+    render(
+      <MarkdownMembersProvider value={{ source: SOURCE, projectCode: "systemview-test" }}>
+        <MarkdownWriteProvider value={{ editable: false, setAttr: jest.fn() }}>
+          <Objective attrs={{ id: "O1", owner: "alpha", state: "open", title: "first" }} line={3} />
+        </MarkdownWriteProvider>
+      </MarkdownMembersProvider>,
+    );
+    await screen.findByText("RFC-2");
+    expect(screen.queryByText(/no plan attached/)).toBeNull();
+  });
+
   it("the objective's run is ARC-QUALIFIED — `O1` alone matches nothing; plans point at ARC-9-O1", async () => {
     const { container } = mountWith([rfcRow()]);
     await screen.findByText("RFC-2");

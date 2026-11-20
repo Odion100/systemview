@@ -32,13 +32,21 @@ export function useAttachedPlans(arcId, projectCode) {
     if (!e) {
       e = { subs: new Set(), data: EMPTY, timer: 0 };
       entries.set(key, e);
+      // THE READ IS NOT SCOPED TO THE ARC'S PROJECT, and that is the whole point of an arc. An arc's
+      // plans are deliberately cross-repo: a consumer's RFC in one repo, a child arc in another, a
+      // gap filed INTO the repo that owns the obligation — all carrying `arc=<ARC>-O-<name>` and all
+      // serving the same objective. Scoping this read to `projectCode` (the arc document's own repo)
+      // threw every cross-repo plan away before `plansByObjective` saw it, so an objective planned
+      // from another repo rendered as a hole — a surface accusing agents of skipping work they did.
+      // Ids are globally unique, so an unscoped read cannot collide; `plansByObjective` filters by
+      // the arc id, which is the only filter that belongs here.
       const read = () =>
         Promise.all([
-          Promise.resolve(agent.documentsRegistry({ projectCode: projectCode || undefined, kind: "rfc" })).catch(() => []),
-          Promise.resolve(agent.documentsRegistry({ projectCode: projectCode || undefined, kind: "arc" })).catch(() => []),
+          Promise.resolve(agent.documentsRegistry({ kind: "rfc" })).catch(() => []),
+          Promise.resolve(agent.documentsRegistry({ kind: "arc" })).catch(() => []),
           // A GAP CAN SERVE AN OBJECTIVE TOO (2026-11-17) — some objectives are mostly a bug that
           // needs to die, so a gap carrying `arc=<ARC>-O-<name>` is a plan like the other two.
-          Promise.resolve(agent.documentsRegistry({ projectCode: projectCode || undefined, kind: "gap" })).catch(() => []),
+          Promise.resolve(agent.documentsRegistry({ kind: "gap" })).catch(() => []),
         ]).then(([rfcs, arcs, gaps]) => {
           if (!entries.has(key)) return;
           // ONE ANSWER TO "WHICH PLAN SERVES THIS OBJECTIVE", and it is `objectives.js`'s. A local
