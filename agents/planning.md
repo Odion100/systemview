@@ -483,6 +483,24 @@ where a reader meets it. And **objectives are not meant to be small** — one bo
 objective, and its contents are not objectives of their own. A page is not a piece of work; one line
 in a config is not a piece of work.
 
+**When an objective's work crosses projects, split the requirements under project-code headings** —
+`**BUApp**`, `**buAPI**`, a code on both sides, never "the app" on one and a code on the other,
+because the heading is what a reader matches against themselves. This is the companion to the
+consumer-owns rule, and it is NOT that rule in reverse — say both in the same breath, because they
+sound alike and get conflated. The boundary rule is about the objective's OWNER (the consumer owns
+the whole thing). THIS is about making one objective's obligations legible to both parties inside
+it: the consumer still owns it, but a provider's work now sits inside somebody else's objective, and
+prose is read once where a list is walked. Split by code and the provider opens the objective, sees
+exactly what is theirs, and acts — without waiting for the owner to file the gap. The gap channel
+still exists; this stops it being the ONLY way their work ever surfaces. **A handoff is TWO
+requirements, not one** — *"whether the step can be skipped is served, not compiled in"* hides a
+server obligation and a client one that can each be missed independently; under headings it splits
+into *"buAPI serves the value"* and *"BUApp renders the step with or without the skip"*.
+**But split only when the provider has a workload here with nowhere else to see it.** If their half
+is already a whole objective of its own next door, the flat list is right — turning a five-item list
+into one provider line is scaffolding, not legibility. The test is that one question, not the mere
+fact that two codes are touched.
+
 - **`::arc`** is a LEAF — one line, the same shape as `::members`. It says which arc this is.
 - **`::objective`** is a CONTAINER — it wraps the prose a person reads, so it opens at three colons
   and closes. Getting those two the wrong way round is the commonest mistake against this
