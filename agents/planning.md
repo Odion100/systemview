@@ -218,6 +218,22 @@ somebody's summary is the weakest evidence here.
   `::objective` block carrying what is being built, its owner, and its requirements. A line could
   only be read by eye; a block carries an ADDRESS, which is what lets the work point back at it.
   Never planned in advance, never a list of what the planning ought to decide.
+- **An objective that spans two projects is owned by the side that CONSUMES, not the side that
+  provides.** The front end owns anything whose point is a user-facing flow, however much backend
+  work sits inside it. This is mechanism, not preference: the dependency has a channel in only ONE
+  direction. The consuming owner hits something the provider must supply and FILES A GAP into the
+  provider's repo, where its owner meets it and plans against it — machinery that already exists.
+  Flip the ownership and there is no equivalent: a provider has no way to request front-end work
+  (a gap is not that), so the user-facing half sits in prose with nothing pulling on it and the
+  objective quietly completes without it. And naming the gap's direction is also what makes the
+  provider reliably do their part — the plan names it; the reverse is not reliable, because an owner
+  thinks in their own layer's terms and the other half is what silently does not get built.
+- **Do not split an objective by layer — assign it to the consuming layer.** Redrawing an
+  objective's boundary around which side renders a pixel is the error. The objective says WHAT is
+  being built and what it owes; the RFC is where the cross-repo workflow lives and a statement about
+  who DRIVES it (front-end-leads is about the RFC, not the objective's boundary); the gap is how the
+  other layer's half gets pulled in. One flow is one objective, owned by its consumer, with the
+  provider's part named in its prose — not two objectives cut along the repo line.
 - **Nothing about the mapping is rigid.** An objective can cover two goals; a goal can need three;
   a goal can need none.
 
