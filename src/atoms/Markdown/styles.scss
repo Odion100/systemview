@@ -5810,6 +5810,12 @@
   // this row because this row is where he reviews: scan it, and blue is read, everything else is
   // not yet.
   &.is-checked { color: var(--sv-blue); }
+
+  // PLANNED STANDS OUT, the holes by its absence — a station that has a plan wears a persistent
+  // underline in its own tone (currentColor), so planned-and-reviewed is a blue underlined id and a
+  // hole is a bare blue id beside it. It is the hover affordance made permanent on purpose: the
+  // objectives with somewhere to go show they do, and the gaps are what is left plain.
+  &.is-planned { border-bottom-color: currentColor; }
 }
 
 // THE LEDGER ROW, ON THE OBJECTIVE CARD — the derived state word in its colour, the counts with

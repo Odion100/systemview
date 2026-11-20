@@ -171,13 +171,19 @@ const Objectives = () => {
                 // still counts in the chip; the amber stays scannable.
                 const t = toneOf(o);
                 const checked = o.reviewed && t !== "blocked" && t !== "cycle";
+                // A PLANNED OBJECTIVE HAS SOMEWHERE TO GO — one or more plans serve it, so its
+                // station wears a persistent underline in its own tone and the holes are the bare
+                // ids beside it. The holes stand out by the absence of the mark on the plans, which
+                // is the simplest signal: nothing new to colour, nothing to count (the bar already
+                // counts), and it layers on the review/work tone rather than replacing it.
+                const planned = (o.plans || []).length > 0;
                 return (
                 <React.Fragment key={o.id}>
                   {i ? <span className="md-objectives__sep"> · </span> : null}
                   <button
                     type="button"
-                    className={`md-objectives__link md-objectives__link--${t}${checked ? " is-checked" : ""}`}
-                    title={`${o.title ? `${o.title} — ${t}` : t}${o.reviewed ? ` · reviewed ${o.reviewed}` : " · not reviewed yet"}`}
+                    className={`md-objectives__link md-objectives__link--${t}${checked ? " is-checked" : ""}${planned ? " is-planned" : ""}`}
+                    title={`${o.title ? `${o.title} — ${t}` : t}${planned ? ` · ${(o.plans || []).length} plan${(o.plans || []).length > 1 ? "s" : ""}` : " · no plan yet"}${o.reviewed ? ` · reviewed ${o.reviewed}` : " · not reviewed yet"}`}
                     onClick={(e) =>
                       revealBlock(
                         e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest(".markdown") : null,

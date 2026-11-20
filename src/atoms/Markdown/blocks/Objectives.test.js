@@ -1,8 +1,14 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import Objectives from "./Objectives";
 import Objective from "./Objective";
 import { MarkdownMembersProvider, MarkdownWriteProvider } from "../context";
+import { getAgent } from "../../../utils/hub";
+
+jest.mock("../../../utils/hub", () => ({ getAgent: jest.fn() }));
+// Default: no agent, so nothing attaches — the honest jsdom case every test below but the planned
+// one relies on. mockReset returns getAgent to undefined between tests.
+beforeEach(() => getAgent.mockReset());
 
 // THE THIRD ROLL-UP — `::progress` in the decisions/claims shape: the bar counts and NAVIGATES,
 // the objective cards carry the state. These guard the two derivations that moved in the split:
@@ -43,6 +49,23 @@ describe("::objectives — the roll-up counts and navigates", () => {
     // nothing attaches in jsdom, so every objective is a hole — and the bar says so
     expect(screen.getByText("3 with no plan")).toBeTruthy();
     expect(screen.getByText("1 blocked")).toBeTruthy();
+  });
+
+  it("a station with a plan wears is-planned; the holes beside it stay bare", async () => {
+    getAgent.mockReturnValue({
+      documentsRegistry: ({ kind }) =>
+        Promise.resolve(
+          kind === "rfc"
+            ? [{ id: "RFC-1", arc: "ARC-9-O1", project: "p", path: "a.md", state: { claims: { met: 0, total: 0 } } }]
+            : [],
+        ),
+    });
+    const { container } = mount(<Objectives />);
+    const linkOf = (id) =>
+      [...container.querySelectorAll(".md-objectives__link")].find((n) => n.textContent === id);
+    await waitFor(() => expect(linkOf("O1").className).toContain("is-planned"));
+    expect(linkOf("O2").className).not.toContain("is-planned");
+    expect(linkOf("O3").className).not.toContain("is-planned");
   });
 
   it("groups the links by owner, unowned last, each wearing its derived tone", () => {
