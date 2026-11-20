@@ -46,6 +46,7 @@ import { normalizeFences, wrapLines, wrapLinesInThread } from "./docEdit";
 //                    are a code registry) passes nothing, and its checkboxes stay read-only.
 
 import { setDirectiveAttr } from "./attrBag";
+import { clearAllReviews, reviewedCountOf } from "./objectives";
 
 // Every directive lands here as one element; the registry decides what it becomes.
 const SvBlock = ({ dname, dtype, dattrs, dlabel, dline, dend, dsrc, children }) => {
@@ -230,15 +231,16 @@ const Drawer = ({ name, options, loading, onPick, onBack }) => {
   );
 };
 
-const DocMenu = ({ at, onPick, onClose, canThread, canAddMember, canRegister, threadCount = 0, openDrawer, drawer }) => {
+const DocMenu = ({ at, onPick, onClose, canThread, canAddMember, canRegister, threadCount = 0, reviewedCount = 0, openDrawer, drawer }) => {
   // WHAT IS OFFERED IS `menuOffers`' ANSWER, not this render's. The conditions used to be the JSX's
   // own and so nothing could assert them — this component cannot be mounted in a test, which made
   // every verb it gates unspec'able (found proving RFC-075 c4: a proof is offered on a leaf claim
   // and withheld on a container one, and neither half was assertable). The rendering is still here;
   // the deciding is not.
-  const offers = menuOffers(at, { canThread, canAddMember, canRegister, threadCount });
+  const offers = menuOffers(at, { canThread, canAddMember, canRegister, threadCount, reviewedCount });
   const [armed, setArmed] = useState(false);
   const [armedClear, setArmedClear] = useState(false); // two-step confirm on removal
+  const [armedRev, setArmedRev] = useState(false); // same, for taking a whole review pass back
   const rootRef = useRef(null);
   useEffect(() => {
     const inside = (e) => rootRef.current && e.target instanceof Node && rootRef.current.contains(e.target);
@@ -346,6 +348,21 @@ const DocMenu = ({ at, onPick, onClose, canThread, canAddMember, canRegister, th
             ? `Really clear ${threadCount} thread${threadCount === 1 ? "" : "s"} and their replies?`
             : `🧹 Clear all threads (${threadCount})`}
           {!armedClear ? <span className="md-menu__hint">keeps what they wrapped</span> : null}
+        </button>
+      ) : null}
+      {/* TAKE THE WHOLE REVIEW PASS BACK (his ask) — `reviewed=` is HIS reading mark, so re-reading
+          an arc starts by clearing it. The card's own check takes one back; 23 objectives need one
+          gesture. Armed like the others: a stray right-click must not erase a pass he has done. */}
+      {offers.clearReviews ? (
+        <button
+          type="button"
+          className={`md-menu__item md-menu__item--lead${armedRev ? " md-menu__item--armed" : ""}`}
+          onClick={() => (armedRev ? onPick({ kind: "clear-reviews" }) : setArmedRev(true))}
+        >
+          {armedRev
+            ? `Really unmark ${reviewedCount} review${reviewedCount === 1 ? "" : "s"}?`
+            : `☑️ Unmark all reviews (${reviewedCount})`}
+          {!armedRev ? <span className="md-menu__hint">so you can review them again</span> : null}
         </button>
       ) : null}
       {/* RFC-075 — a leaf claim grows a proof. Offered only on a claim that has none: a container
@@ -859,6 +876,12 @@ const Markdown = ({ children, dark = false, scope = null, onSourceChange = null,
     } else if (choice.kind === "clear-threads") {
       const next = clearAllThreads(src);
       if (next != null) save(next);
+    } else if (choice.kind === "clear-reviews") {
+      // ONE WRITE for every objective — sequential setAttr calls each start from the source as it
+      // was before the save and clobber each other, which is why the whole pass is composed here
+      // and saved once.
+      const next = clearAllReviews(src, setDirectiveAttr);
+      if (next != null) save(next);
     } else if (choice.kind === "add-proof") {
       // RFC-075 — the leaf line rewrites in place as its container form; the statement and any
       // existing mark survive verbatim because only the colons change.
@@ -1030,6 +1053,8 @@ const Markdown = ({ children, dark = false, scope = null, onSourceChange = null,
             canAddMember={writeApi.editable}
             canRegister={writeApi.editable && !leafLineNo(String(children || ""))}
             threadCount={docMembers.threads.length}
+            // Only where it can be written — the verb edits the markdown, unlike listening.
+            reviewedCount={writeApi.editable ? reviewedCountOf(String(children || "")) : 0}
             drawer={drawer}
             openDrawer={openDrawer}
             onPick={pickMenu}

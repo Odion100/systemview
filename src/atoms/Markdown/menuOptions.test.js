@@ -99,3 +99,19 @@ describe("listening is offered wherever there is something to read", () => {
     expect(menuOffers({}, { canThread: true }).listen).toBe(false);
   });
 });
+
+// HIS REVIEW PASS — offered only when there is something to take back, so the item is never a
+// no-op sitting in the menu. It is a DOCUMENT verb (every objective in it), not a block's, so it
+// does not depend on what the press landed on.
+describe("unmarking a review pass", () => {
+  it("is offered when objectives carry the mark, and withheld when none do", () => {
+    expect(menuOffers({ start: 0, end: 0 }, { reviewedCount: 3 }).clearReviews).toBe(true);
+    expect(menuOffers({ start: 0, end: 0 }, { reviewedCount: 0 }).clearReviews).toBe(false);
+    expect(menuOffers({ start: 0, end: 0 }).clearReviews).toBe(false);
+  });
+
+  it("does not depend on which block was hit — the marks are the document's", () => {
+    expect(menuOffers(block("objective", "container"), { reviewedCount: 2 }).clearReviews).toBe(true);
+    expect(menuOffers({ start: 9, end: 9 }, { reviewedCount: 2 }).clearReviews).toBe(true);
+  });
+});

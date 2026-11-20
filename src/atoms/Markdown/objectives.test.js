@@ -1,7 +1,9 @@
 import {
   STATES, normalizeState, nextState, addressOf, parseAddress,
   parseObjectives, parseArc, resolveNeed, resolveNeeds, isBlockedByNeeds, arcProgress, plansByObjective,
+  clearAllReviews, reviewedCountOf,
 } from "./objectives";
+import { setDirectiveAttr } from "./attrBag";
 
 // RFC-072's own example, verbatim from the document — if the shape the RFC shows does not parse,
 // nothing built on it is worth anything.
@@ -561,5 +563,49 @@ describe("a bare needs id resolves against the document's own arc", () => {
     ].join("\n");
     expect(timelineOf(src).map((o) => o.id)).toEqual(["O-b", "O-a"]);
     expect(timelineOf(src).every((o) => !o.cycle)).toBe(true);
+  });
+});
+
+// HIS READING MARK, TAKEN BACK IN ONE GESTURE — `reviewed=` says a person read an objective, so
+// re-reading an arc starts by clearing the pass. The card's check clears one; this clears them all.
+describe("clearAllReviews — taking a whole review pass back", () => {
+  const ARC = [
+    "::arc{id=ARC-7 owner=sv}",
+    "",
+    ":::objective{id=O1 owner=sv state=open reviewed=2026-11-19}",
+    "a",
+    ":::",
+    "",
+    ":::objective{id=O2 owner=sv state=open}",
+    "b",
+    ":::",
+    "",
+    ":::objective{id=O3 owner=sv state=blocked blocked=\"waiting\" reviewed=2026-11-20}",
+    "c",
+    ":::",
+  ].join("\n");
+
+  it("counts only what carries the mark", () => {
+    expect(reviewedCountOf(ARC)).toBe(2);
+    expect(reviewedCountOf("::arc{id=ARC-7}")).toBe(0);
+  });
+
+  it("takes every reviewed= off, in ONE returned source, and leaves everything else alone", () => {
+    const next = clearAllReviews(ARC, setDirectiveAttr);
+    expect(next).not.toBeNull();
+    expect(reviewedCountOf(next)).toBe(0);
+    const after = parseObjectives(next);
+    // the objectives survive, with their ids, owners and states — only the mark went
+    expect(after.map((o) => o.id)).toEqual(["O1", "O2", "O3"]);
+    expect(after.map((o) => o.state)).toEqual(["open", "open", "blocked"]);
+    // the blocked reason is untouched — a review pass is not an edit to the work
+    expect(after[2].because).toBe("waiting");
+    expect(next).toContain("a");
+  });
+
+  it("answers null when nothing is marked — a no-op must never dirty the document", () => {
+    const clean = clearAllReviews(ARC, setDirectiveAttr);
+    expect(clearAllReviews(clean, setDirectiveAttr)).toBeNull();
+    expect(clearAllReviews("::arc{id=ARC-7}\n", setDirectiveAttr)).toBeNull();
   });
 });

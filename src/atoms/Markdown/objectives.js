@@ -214,6 +214,31 @@ export const resolveNeeds = (objective, ctx) =>
 export const isBlockedByNeeds = (objective, ctx) =>
   resolveNeeds(objective, ctx).some((r) => r.status !== "met");
 
+/**
+ * TAKE A WHOLE REVIEW PASS BACK — every `reviewed=` off every objective, in one write.
+ *
+ * `reviewed=` is the human's reading mark, not a state of the work, so re-reading an arc starts by
+ * clearing it. The card's own check takes one back; an arc of 23 needs one gesture, and it is the
+ * DOCUMENT's verb rather than a block's. Pure, like everything else here: the caller saves.
+ *
+ * Answers `null` when nothing was marked, matching the `clearAllThreads` contract the menu's other
+ * clear-everything verb already uses — the caller's `if (next != null) save(next)` then writes
+ * nothing, so a no-op can never dirty a document (or push an undo step that changes no text).
+ */
+export function clearAllReviews(source, setAttr) {
+  const marked = parseObjectives(source).filter((o) => o.reviewed);
+  if (!marked.length) return null;
+  let next = String(source);
+  for (const o of marked) {
+    const n = setAttr(next, o.line, "reviewed", null);
+    if (n != null) next = n;
+  }
+  return next === String(source) ? null : next;
+}
+
+/** How many objectives carry the human's reading mark — what the menu's count shows. */
+export const reviewedCountOf = (source) => parseObjectives(source).filter((o) => o.reviewed).length;
+
 /** What a document says about itself: how many objectives, and how many are done. */
 export function arcProgress(source) {
   const objectives = parseObjectives(source);
@@ -233,6 +258,8 @@ const objectives = {
   resolveNeeds,
   plansByObjective,
   isBlockedByNeeds,
+  clearAllReviews,
+  reviewedCountOf,
   arcProgress,
   progressOf,
   timelineOf,

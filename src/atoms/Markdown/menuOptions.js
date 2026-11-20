@@ -100,7 +100,10 @@ export const TEMPLATES = {
 // `at` is the menu's own state as `openMenu` built it from the DOM: `{ start, end, label, thread,
 // block }`, where `start` is 0 when the press landed off every block (the document itself) and
 // `block.kind` is "container" | "leaf".
-export function menuOffers(at = {}, { canThread = false, canAddMember = false, canRegister = false, threadCount = 0 } = {}) {
+export function menuOffers(
+  at = {},
+  { canThread = false, canAddMember = false, canRegister = false, threadCount = 0, reviewedCount = 0 } = {},
+) {
   const block = at.block || null;
   const onHost = !!at.start;
   const inThread = !!at.thread;
@@ -114,6 +117,12 @@ export function menuOffers(at = {}, { canThread = false, canAddMember = false, c
     // one question.
     addMember: !!canAddMember,
     clearThreads: threadCount > 0,
+    // THE REVIEW MARK IS HIS, AND IT IS A PASS — `reviewed=` says a person read this objective, so
+    // re-reading an arc means taking the marks off and going again. One press per card is the
+    // single-objective door; an arc of 23 needs the whole pass cleared in one gesture, and it is
+    // the DOCUMENT's verb (every objective in it) rather than a block's. Offered only when there
+    // is something to clear, so the item never appears as a no-op.
+    clearReviews: reviewedCount > 0,
     // RFC-075 c4 — ONLY A LEAF CLAIM GROWS A PROOF. A container claim already holds its fold, and
     // this gesture is the one way a statement gains one without being retyped.
     addProof: !!block && block.name === "claim" && block.kind === "leaf",
