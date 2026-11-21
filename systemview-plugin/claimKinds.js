@@ -31,8 +31,18 @@ const CONTRACT_BLOCKS = ["test", "run"];
 // THREE DISTINCTIONS, and they differ by WHO ANSWERS and HOW THE ANSWER ROTS:
 //
 //   contractual   the system runs it, from inside the document      re-runs forever
-//   programmatic  a person runs a command, out of band              true only when somebody runs it
+//   behavioural   a person runs a command, out of band              true only when somebody runs it
 //   experiential  a human looked                                    a snapshot of one moment
+//
+// CONTRACTUAL WAS ADDED ABOVE BEHAVIOURAL; behavioural was not renamed into it. Behavioural has
+// always accepted a command line or above and still does — what it never did was promise a defence
+// the change loop re-runs, and that promise is what the new kind names. The two were one word, so a
+// claim defended by a saved test and a claim resting on a shell command somebody has to remember
+// read identically. They are a tier apart and they rot a tier apart.
+//
+// AND CONTRACTUAL SUPERSEDES BEHAVIOURAL, which is why a test or run resolves a behavioural claim:
+// the stronger proof satisfies the weaker obligation. Declaring DOWN is always allowed; the strict
+// default is what stops a claim claiming UP by saying nothing.
 //
 // SILENCE IS THE STRICTEST SIDE. A claim with no `kind=` reads contractual, so an author declares
 // their way DOWN to a weaker proof and that declaration is a visible edit somebody can question.
@@ -46,10 +56,7 @@ const CONTRACT_BLOCKS = ["test", "run"];
 const KINDS = [
   {
     name: "contractual",
-    // `behavioral` is an alias because it is what this kind was called first: that word described
-    // the claim's SUBJECT, where `contractual` describes the OBLIGATION, which is what the reader
-    // needs. Documents written before the rename keep meaning what they meant.
-    aliases: ["contractual", "contract", "behavioral", "behavioural"],
+    aliases: ["contractual", "contract"],
     proof: CONTRACT_BLOCKS,
     // Does the change loop defend it with nobody remembering to? Only this kind.
     defended: true,
@@ -58,15 +65,19 @@ const KINDS = [
       "front of whoever broke it. Owes a ::test chip or a :::run block; a :::cmd is not a spec.",
   },
   {
-    name: "programmatic",
-    aliases: ["programmatic", "program", "suite", "command"],
-    // A cmd satisfies it, and so does a stronger spec — declaring down is allowed, claiming up is
-    // what the strict default prevents.
+    name: "behavioral",
+    // `programmatic` was briefly this kind's name and resolves here, because the word is in a few
+    // documents written while it was.
+    aliases: ["behavioral", "behavioural", "programmatic", "program", "suite", "command"],
+    // A COMMAND LINE OR ABOVE. This is what behavioural has always accepted, and the kind keeps its
+    // name because it keeps its meaning: something programmatic answers it. A contractual proof
+    // satisfies it too — contractual SUPERSEDES behavioural, so the stronger proof resolves the
+    // weaker claim, and declaring DOWN is always allowed.
     proof: PROOF_KINDS.spec,
     defended: false,
     says:
-      "programmatic — a program answers it, but out of band: the project's own suite, run by a " +
-      "person. True only while somebody runs it. Owes a :::cmd, or a spec block, which is stronger.",
+      "behavioural — something programmatic answers it: a :::cmd, or a spec block, which is stronger. " +
+      "True while somebody runs it. It does not promise a defence the change loop re-runs on its own.",
   },
   {
     name: "experiential",

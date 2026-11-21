@@ -215,7 +215,7 @@ describe("::claims — all met is a moment, never a silent jump (RFC-075 round t
     // c2 IS DECLARED PROGRAMMATIC, because a cmd is the proof that kind owes. Silent, it would
     // read contractual — the strictest — and a cmd would be evidence of the wrong level, so this
     // fixture would stop being "all met" for a reason that has nothing to do with the moment.
-    '::::claim[b]{id=c2 kind=programmatic state=met by=sv at=1 note="n"}',
+    '::::claim[b]{id=c2 kind=behavioral state=met by=sv at=1 note="n"}',
     ":::cmd",
     "echo the evidence",
     ":::",
@@ -356,7 +356,7 @@ describe("what the claim owes — contract, by suite, or by eye", () => {
     ":::claim[a cmd somebody has to remember to press]{id=c7 state=met by=sv at=1}", // 13
     "::cmd[yarn test]",                                                      // 14
     ":::",                                                                   // 15
-    ":::claim[the suite answers it, and it says so]{id=c8 kind=programmatic state=met by=sv at=1}", // 16
+    ":::claim[the suite answers it, and it says so]{id=c8 kind=behavioral state=met by=sv at=1}", // 16
     "::cmd[yarn test]",                                                      // 17
     ":::",                                                                   // 18
   ].join("\n");
@@ -395,14 +395,14 @@ describe("what the claim owes — contract, by suite, or by eye", () => {
   // THE OBLIGATION IS A FIELD, so the claim says which one it is under either way. Before this, only
   // `experiential` drew anything — so a behavioural claim was indistinguishable from one nobody had
   // configured, and the declaration could only be seen when it was VIOLATED (`no spec`).
-  it("names the obligation on a contractual claim, declared or not — and the old spelling still reads", () => {
+  it("names the obligation on a BEHAVIOURAL claim, declared — it is its own kind, not contractual", () => {
     at(12, { id: "c6", kind: "behavioral" });
-    expect(screen.getByText("contract")).toBeTruthy();
+    expect(screen.getByText("behavioural")).toBeTruthy();
   });
 
-  it("names the third kind on its own claim — `by suite`, neither a contract nor his eye", () => {
-    at(16, { id: "c8", kind: "programmatic", state: "met", by: "sv", at: "1" }, "container");
-    expect(screen.getByText("by suite")).toBeTruthy();
+  it("names the middle kind on its own claim — behavioural, neither a contract nor his eye", () => {
+    at(16, { id: "c8", kind: "behavioral", state: "met", by: "sv", at: "1" }, "container");
+    expect(screen.getByText("behavioural")).toBeTruthy();
     expect(screen.queryByText("no spec")).toBeNull(); // it never promised a defended spec
     expect(document.querySelector(".md-claim__head .md-claim__unproved")).toBeNull(); // a cmd IS its proof
   });
@@ -545,15 +545,15 @@ describe("what the claim owes — contract, by suite, or by eye", () => {
     expect(document.querySelector(".md-claim__kind--behavioral")).toBeNull();
   });
 
-  it("and the contractual one names itself too, declared or not", () => {
+  it("and the behavioural one names itself too", () => {
     at(12, { id: "c6", kind: "behavioral" });
-    expect(document.querySelector(".md-claim__kind--contractual")).toBeTruthy();
+    expect(document.querySelector(".md-claim__kind--behavioral")).toBeTruthy();
     expect(document.querySelector(".md-claim__kind--experiential")).toBeNull();
   });
 
   it("each kind wears its OWN class, so the three are told apart at a swipe", () => {
-    at(16, { id: "c8", kind: "programmatic", state: "met", by: "sv", at: "1" }, "container");
-    expect(document.querySelector(".md-claim__kind--programmatic")).toBeTruthy();
+    at(16, { id: "c8", kind: "behavioral", state: "met", by: "sv", at: "1" }, "container");
+    expect(document.querySelector(".md-claim__kind--behavioral")).toBeTruthy();
     expect(document.querySelector(".md-claim__kind--contractual")).toBeNull();
   });
 });

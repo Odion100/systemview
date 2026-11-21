@@ -11792,8 +11792,9 @@ systemlynx@3.6.1:
     socket.io "^4.8.1"
     socket.io-client "^4.8.1"
 
-"systemview-plugin@file:./systemview-plugin":
-  version "2.23.0"
+"systemview-plugin@link:./systemview-plugin":
+  version "0.0.0"
+  uid ""
 
 tailwindcss@^3.0.2:
   version "3.4.19"

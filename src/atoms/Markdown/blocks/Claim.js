@@ -8,7 +8,7 @@ import { useBlockFailure } from "../blockFailure";
 // THE BADGE WORD PER KIND. `by eye` was his word for the experiential one and it stays, because it
 // says WHO answers in two syllables; the other two say what the proof is. Short on purpose — the
 // chip exists to be scanned, not read.
-const KIND_WORD = { contractual: "contract", programmatic: "by suite", experiential: "by eye" };
+const KIND_WORD = { contractual: "contract", behavioral: "behavioural", experiential: "by eye" };
 
 // HOW LONG A MARK MAY SIT UNPROVED BEFORE ITS AUTHOR IS TOLD. Long enough to cover mark-then-prove
 // as one motion, short enough that a mark genuinely left bare still gets reported while the window

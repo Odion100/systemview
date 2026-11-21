@@ -175,7 +175,7 @@ describe("kind, and the proof each one owes", () => {
     "::file[RFCs/proofs/the-badge.png]",
     ":::",
     "",
-    ":::claim[the project's own suite answers it]{id=c6 kind=programmatic state=met by=sv at=1}",
+    ":::claim[the project's own suite answers it]{id=c6 kind=behavioral state=met by=sv at=1}",
     ":::cmd",
     "yarn test --watchAll=false",
     ":::",
@@ -184,13 +184,13 @@ describe("kind, and the proof each one owes", () => {
   it("defaults to CONTRACTUAL, and reads both written declarations", () => {
     const c = parseClaims(DOC);
     expect(c.map((x) => x.kind)).toEqual([
-      "contractual", "contractual", "contractual", "contractual", "experiential", "programmatic",
+      "contractual", "contractual", "contractual", "contractual", "experiential", "behavioral",
     ]);
   });
 
-  it("the old spelling still resolves — a document written before the rename keeps its meaning", () => {
-    expect(parseClaims("::claim[x]{id=c kind=behavioral}")[0].kind).toBe("contractual");
-    expect(parseClaims("::claim[x]{id=c kind=behavioural}")[0].kind).toBe("contractual");
+  it("BEHAVIOURAL IS ITS OWN KIND — contractual was added above it, not renamed from it", () => {
+    expect(parseClaims("::claim[x]{id=c kind=behavioral}")[0].kind).toBe("behavioral");
+    expect(parseClaims("::claim[x]{id=c kind=behavioural}")[0].kind).toBe("behavioral");
   });
 
   it("A CMD PROVES A PROGRAMMATIC CLAIM AND NOT A CONTRACTUAL ONE — the whole point of the third kind", () => {
@@ -203,7 +203,7 @@ describe("kind, and the proof each one owes", () => {
   it("declaring DOWN is allowed, claiming UP is what the strict default prevents", () => {
     // a programmatic claim carrying a real spec is proved — a stronger proof than it owed
     const up = parseClaims([
-      ":::claim[stronger than it owed]{id=cu kind=programmatic state=met by=sv at=1}",
+      ":::claim[stronger than it owed]{id=cu kind=behavioral state=met by=sv at=1}",
       "::test[Math.chainUse]",
       ":::",
     ].join("\n"));
@@ -239,13 +239,11 @@ describe("kind, and the proof each one owes", () => {
     expect(c.total).toBe(6);
     expect(c.contractual).toBe(4);
     expect(c.experiential).toBe(1);
-    expect(c.programmatic).toBe(1);
+    expect(c.behavioral).toBe(1);
     // COUNTED PER KIND, NOT BY SUBTRACTION — the old arithmetic absorbed every unknown kind into
     // the last one, so a third kind would have been silently counted as experiential.
-    expect(c.byKind).toEqual({ contractual: 4, programmatic: 1, experiential: 1 });
-    expect(c.contractual + c.programmatic + c.experiential).toBe(c.total);
-    // the pre-rename name still answers, with the right number
-    expect(c.behavioral).toBe(4);
+    expect(c.byKind).toEqual({ contractual: 4, behavioral: 1, experiential: 1 });
+    expect(c.contractual + c.behavioral + c.experiential).toBe(c.total);
     expect(c.specd).toBe(2);
     expect(c.owed).toBe(2);
   });
@@ -285,8 +283,11 @@ describe("normalizeKind", () => {
     expect(normalizeKind("judgment")).toBe("experiential");
     expect(normalizeKind("")).toBe("contractual");
     expect(normalizeKind("nonsense")).toBe("contractual");
-    expect(normalizeKind("programmatic")).toBe("programmatic");
-    expect(normalizeKind("behavioral")).toBe("contractual");
+    expect(normalizeKind("behavioral")).toBe("behavioral");
+    expect(normalizeKind("behavioural")).toBe("behavioral");
+    // the word this kind briefly wore still resolves to it
+    expect(normalizeKind("programmatic")).toBe("behavioral");
+    
   });
 });
 

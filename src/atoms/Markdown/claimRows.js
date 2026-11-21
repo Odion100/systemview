@@ -50,8 +50,8 @@ export function owesOf(c) {
       text:
         c.kind === "experiential"
           ? "marked met with nothing shown — an experiential claim owes the evidence, even though it owes no spec"
-          : c.kind === "programmatic"
-            ? "marked met with no command in its body — the mark is one agent's word until the suite call somebody can run is embedded"
+          : c.kind === "behavioral"
+            ? "marked met with no command in its body — the mark is one agent's word until the command somebody can run is embedded"
             : "marked met with no ::test or :::run in its body — the mark is one agent's word until the evidence is embedded, and a cmd is not the evidence a contractual claim owes",
     });
   // NO SPEC, AND IT SAYS SO IN AMBER. Two corrections live in these two lines. The words: the
@@ -102,9 +102,8 @@ export function rowsOf(input) {
     // counting the same thing is what the shared kind module exists to stop.
     byKind: c.byKind || {},
     contractual: c.contractual || 0,
-    programmatic: c.programmatic || 0,
+    behavioral: c.behavioral || 0,
     experiential: c.experiential || 0,
-    behavioral: c.contractual || 0,
     owed: c.owed || 0,
     rows: claims.map((x) => ({ ...x, word: wordOf(x), tone: toneOf(x), owes: owesOf(x) })),
   };

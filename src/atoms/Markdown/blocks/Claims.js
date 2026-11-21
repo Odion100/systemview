@@ -104,9 +104,14 @@ const Claims = ({ attrs = {} }) => {
           <span>
             <b>{view.met}</b> of {view.total} claims
           </span>
-          {view.behavioral ? (
+          {/* THE DENOMINATOR IS THE CLAIMS THAT OWE A SPEC — the CONTRACTUAL ones, which are the
+              only kind promising a defence the change loop re-runs. It used to read `behavioral`
+              back when that was the one name for everything stricter than his eye; now behavioural
+              is its own middle kind that owes a command, so counting it here would report a
+              shortfall against a promise it never made. */}
+          {view.contractual ? (
             <span>
-              <b>{view.specd}</b> of {view.behavioral} spec&apos;d
+              <b>{view.specd}</b> of {view.contractual} spec&apos;d
             </span>
           ) : null}
           {view.owed ? <span className="is-warn">{view.owed} owed</span> : null}

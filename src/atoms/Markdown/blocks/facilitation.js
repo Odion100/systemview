@@ -146,7 +146,7 @@ const stepStatus = (source) => ({
 // few by name, then the rest by count with the place to find them. Never a bare number.
 function stepSpecs(claims) {
   // THE CONTRACTUAL ONES ALONE. Only that kind promised a defence the change loop re-runs, so a
-  // programmatic or experiential claim with no spec is not owing anything — counting it here would
+  // behavioural or experiential claim with no spec is not owing anything — counting it here would
   // hold the settled button hostage to a promise nobody made.
   const owing = claims.filter((c) => c.kind === "contractual" && !c.hasSpec);
   const named = owing.slice(0, 6).map((c) => c.id || `#${c.n}`);

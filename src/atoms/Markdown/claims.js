@@ -53,21 +53,10 @@ export const normalizeState = (raw) => {
   return "";
 };
 
-// WHAT KIND OF ASSERTION THIS IS — declared, never inferred, and SILENCE IS THE STRICT SIDE.
+// WHAT KIND OF ASSERTION THIS IS — the three kinds, their proof and their reasoning all live in
+// `systemview-plugin/claimKinds`, because the host answers the same question about the same
+// document and two copies of this rule have already disagreed about it once.
 //
-// A claim that asserts BEHAVIOUR owes a living spec: a defence that rides the change loop, so
-// breaking its contract next month goes red in front of whoever broke it. A claim concluded by the
-// human's own eye — *"the dashed badge reads as an invitation"*, *"it could be bolder"* — cannot
-// have one, and forcing a test on it produces the worthless translation (`expect(badge).toHaveClass
-// ("--invite")` is true and claims nothing the claim claimed). So the exemption exists, and it is
-// WRITTEN: absence reads behavioural, exactly as an unmarked claim reads unchecked. Silence never
-// buys a pass here either.
-//
-// AND IT IS DECLARED AT AUTHORING, not when the proof comes due. An agent facing a spec it would
-// rather not write will discover the claim was experiential all along; at authoring nobody yet
-// knows which proof is inconvenient, so the classification costs nothing to make truthfully — and
-// the claims-completeness press freezes it, which makes a later exemption a visible edit to an
-// approved contract rather than a quiet one.
 // Re-exported, not re-implemented: callers in this folder keep importing it from here, and there is
 // still exactly one place the rule is written.
 export const normalizeKind = sharedNormalizeKind;
@@ -162,7 +151,7 @@ export function parseClaims(source) {
       proved,
       // OWED is the honest gap: a CONTRACTUAL claim someone marked met with no defended spec behind
       // it. It reads met today and is defended by nobody once the conversation ends. Only this kind
-      // can be owed — a programmatic claim never promised the change loop would defend it, and an
+      // can be owed — a behavioural claim never promised the change loop would defend it, and an
       // experiential one never promised a spec at all, so holding either to one would be a demand
       // nobody made.
       owed: kindOf(kind).defended && !!state && !hasSpec,
@@ -221,11 +210,10 @@ export function claimsOf(source) {
     unchecked: all.length - met - unproved - unmet,
     reviewed,
     byKind,
-    // Named per kind as well, because callers read `.contractual` the way they read `.met`.
+    // Named per kind as well, because callers read `.contractual` the way they read `.met`. This
+    // spread is the ONLY source of the per-kind counts: a hand-written `behavioral:` line beside it
+    // would shadow the real one, which is exactly what a compatibility alias did for one commit.
     ...byKind,
-    // `behavioral` was this count's name before the kind was renamed; kept so a caller that still
-    // asks for it gets the right number instead of undefined.
-    behavioral: byKind.contractual,
     // SPEC'D is asked of the contractual claims alone — they are the only ones that promised a
     // defence the change loop runs. Counting it over every claim would read as a shortfall against
     // a promise the other two kinds never made.
