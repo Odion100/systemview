@@ -145,11 +145,13 @@ describe("normalizeState", () => {
   });
 });
 
-// A CLAIM DECLARES ITS KIND, AND SILENCE IS THE STRICT SIDE. A behavioural claim owes a living
-// spec — a defence the change loop runs without anybody remembering to; an experiential one is
-// concluded by the human's eye and must SAY so. Absence reads behavioural, exactly as an unmarked
-// claim reads unchecked: silence never buys a pass.
-describe("kind, and the spec a behavioural claim owes", () => {
+// A CLAIM DECLARES ITS KIND, AND SILENCE IS THE STRICT SIDE. Three kinds, differing by who answers
+// and how the answer rots: CONTRACTUAL owes a test or run the system itself re-runs; PROGRAMMATIC
+// owes at least a command somebody presses, true only while somebody runs it; EXPERIENTIAL is
+// concluded by the human's eye and must SAY so. Absence reads contractual — the strictest — exactly
+// as an unmarked claim reads unchecked: silence never buys a pass, and an author declares their way
+// DOWN in a visible edit.
+describe("kind, and the proof each one owes", () => {
   const DOC = [
     "# RFC-9",
     "",
@@ -172,39 +174,78 @@ describe("kind, and the spec a behavioural claim owes", () => {
     ":::claim[his eye is the instrument]{id=c5 kind=experiential state=met by=you at=1}",
     "::file[RFCs/proofs/the-badge.png]",
     ":::",
+    "",
+    ":::claim[the project's own suite answers it]{id=c6 kind=programmatic state=met by=sv at=1}",
+    ":::cmd",
+    "yarn test --watchAll=false",
+    ":::",
   ].join("\n");
 
-  it("defaults to behavioural, and reads the written exemption", () => {
+  it("defaults to CONTRACTUAL, and reads both written declarations", () => {
     const c = parseClaims(DOC);
-    expect(c.map((x) => x.kind)).toEqual(["behavioral", "behavioral", "behavioral", "behavioral", "experiential"]);
+    expect(c.map((x) => x.kind)).toEqual([
+      "contractual", "contractual", "contractual", "contractual", "experiential", "programmatic",
+    ]);
   });
 
-  it("counts a spec from ::test or :::run in the fold — and never from a cmd", () => {
+  it("the old spelling still resolves — a document written before the rename keeps its meaning", () => {
+    expect(parseClaims("::claim[x]{id=c kind=behavioral}")[0].kind).toBe("contractual");
+    expect(parseClaims("::claim[x]{id=c kind=behavioural}")[0].kind).toBe("contractual");
+  });
+
+  it("A CMD PROVES A PROGRAMMATIC CLAIM AND NOT A CONTRACTUAL ONE — the whole point of the third kind", () => {
     const c = parseClaims(DOC);
-    expect(c.map((x) => x.hasSpec)).toEqual([false, true, true, false, false]);
+    // c4 is contractual with only a cmd: not proved. c6 is the same body declared programmatic: proved.
+    expect(c[3].proved).toBe(false);
+    expect(c[5].proved).toBe(true);
+  });
+
+  it("declaring DOWN is allowed, claiming UP is what the strict default prevents", () => {
+    // a programmatic claim carrying a real spec is proved — a stronger proof than it owed
+    const up = parseClaims([
+      ":::claim[stronger than it owed]{id=cu kind=programmatic state=met by=sv at=1}",
+      "::test[Math.chainUse]",
+      ":::",
+    ].join("\n"));
+    expect(up[0].proved).toBe(true);
+    // and an unknown kind reads contractual rather than inventing a fourth
+    expect(parseClaims("::claim[x]{id=c kind=nonsense}")[0].kind).toBe("contractual");
+  });
+
+  it("counts a spec from ::test or :::run in the fold — and never from a cmd, whatever the kind", () => {
+    const c = parseClaims(DOC);
+    expect(c.map((x) => x.hasSpec)).toEqual([false, true, true, false, false, false]);
   });
 
   it("a leaf carries no spec by construction — it has no body to hold one", () => {
     expect(parseClaims(DOC)[0].hasSpec).toBe(false);
   });
 
-  it("OWED is the honest gap: marked behavioural with no spec behind it", () => {
+  it("OWED is the honest gap: marked CONTRACTUAL with no defended spec behind it", () => {
     const c = parseClaims(DOC);
-    // c1 (leaf, met), c4 (cmd only, met) are owed; the two spec'd ones are not; c5 is exempt
-    expect(c.map((x) => x.owed)).toEqual([true, false, false, true, false]);
+    // c1 (leaf, met) and c4 (cmd only, met) are owed; the two spec'd are not; c5 and c6 never
+    // promised a defence, so holding them to one would be a demand nobody made
+    expect(c.map((x) => x.owed)).toEqual([true, false, false, true, false, false]);
   });
 
-  it("an UNMARKED behavioural claim is not owed yet — nobody has concluded anything", () => {
+  it("an UNMARKED contractual claim is not owed yet — nobody has concluded anything", () => {
     const c = parseClaims(["::claim[nobody looked]{id=c9}"].join("\n"));
-    expect(c[0].kind).toBe("behavioral");
+    expect(c[0].kind).toBe("contractual");
     expect(c[0].owed).toBe(false);
   });
 
   it("claimsOf carries the third axis beside met and reviewed", () => {
     const c = claimsOf(DOC);
-    expect(c.total).toBe(5);
-    expect(c.behavioral).toBe(4);
+    expect(c.total).toBe(6);
+    expect(c.contractual).toBe(4);
     expect(c.experiential).toBe(1);
+    expect(c.programmatic).toBe(1);
+    // COUNTED PER KIND, NOT BY SUBTRACTION — the old arithmetic absorbed every unknown kind into
+    // the last one, so a third kind would have been silently counted as experiential.
+    expect(c.byKind).toEqual({ contractual: 4, programmatic: 1, experiential: 1 });
+    expect(c.contractual + c.programmatic + c.experiential).toBe(c.total);
+    // the pre-rename name still answers, with the right number
+    expect(c.behavioral).toBe(4);
     expect(c.specd).toBe(2);
     expect(c.owed).toBe(2);
   });
@@ -238,12 +279,14 @@ describe("kind, and the spec a behavioural claim owes", () => {
 });
 
 describe("normalizeKind", () => {
-  it("reads the exemption's spellings and defaults everything else to behavioural", () => {
+  it("reads every spelling and defaults everything else to CONTRACTUAL", () => {
     expect(normalizeKind("experiential")).toBe("experiential");
     expect(normalizeKind("Experience")).toBe("experiential");
     expect(normalizeKind("judgment")).toBe("experiential");
-    expect(normalizeKind("")).toBe("behavioral");
-    expect(normalizeKind("nonsense")).toBe("behavioral");
+    expect(normalizeKind("")).toBe("contractual");
+    expect(normalizeKind("nonsense")).toBe("contractual");
+    expect(normalizeKind("programmatic")).toBe("programmatic");
+    expect(normalizeKind("behavioral")).toBe("contractual");
   });
 });
 

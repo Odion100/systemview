@@ -212,7 +212,10 @@ describe("::claims — all met is a moment, never a silent jump (RFC-075 round t
     ":::claim[a]{id=c1 state=met by=you at=1}",
     "::test[Test.Proofs.claimKind]",
     ":::",
-    '::::claim[b]{id=c2 state=met by=sv at=1 note="n"}',
+    // c2 IS DECLARED PROGRAMMATIC, because a cmd is the proof that kind owes. Silent, it would
+    // read contractual — the strictest — and a cmd would be evidence of the wrong level, so this
+    // fixture would stop being "all met" for a reason that has nothing to do with the moment.
+    '::::claim[b]{id=c2 kind=programmatic state=met by=sv at=1 note="n"}',
     ":::cmd",
     "echo the evidence",
     ":::",
@@ -336,7 +339,7 @@ describe(":::claim — the proof, folded", () => {
 // runs without anybody remembering to — so one marked met with nothing but a screenshot or a grep
 // in its fold must not read identical to a claim something actually defends. An experiential claim
 // says what IT is instead: his eye is the instrument, and no spec is owed or possible.
-describe("what the claim owes — spec'd, owed, or by eye", () => {
+describe("what the claim owes — contract, by suite, or by eye", () => {
   const DOC = [
     "# RFC-9",                                                               // 1
     "::claim[a leaf nobody can defend]{id=c1 state=met by=sv at=1}",         // 2
@@ -353,6 +356,9 @@ describe("what the claim owes — spec'd, owed, or by eye", () => {
     ":::claim[a cmd somebody has to remember to press]{id=c7 state=met by=sv at=1}", // 13
     "::cmd[yarn test]",                                                      // 14
     ":::",                                                                   // 15
+    ":::claim[the suite answers it, and it says so]{id=c8 kind=programmatic state=met by=sv at=1}", // 16
+    "::cmd[yarn test]",                                                      // 17
+    ":::",                                                                   // 18
   ].join("\n");
 
   const at = (line, attrs, kind = "leaf") =>
@@ -389,15 +395,22 @@ describe("what the claim owes — spec'd, owed, or by eye", () => {
   // THE OBLIGATION IS A FIELD, so the claim says which one it is under either way. Before this, only
   // `experiential` drew anything — so a behavioural claim was indistinguishable from one nobody had
   // configured, and the declaration could only be seen when it was VIOLATED (`no spec`).
-  it("names the obligation on a behavioural claim, declared or not", () => {
+  it("names the obligation on a contractual claim, declared or not — and the old spelling still reads", () => {
     at(12, { id: "c6", kind: "behavioral" });
-    expect(screen.getByText("behavioural")).toBeTruthy();
+    expect(screen.getByText("contract")).toBeTruthy();
   });
 
-  it("wears a question mark when nothing was declared — silence READS behavioural, visibly", () => {
+  it("names the third kind on its own claim — `by suite`, neither a contract nor his eye", () => {
+    at(16, { id: "c8", kind: "programmatic", state: "met", by: "sv", at: "1" }, "container");
+    expect(screen.getByText("by suite")).toBeTruthy();
+    expect(screen.queryByText("no spec")).toBeNull(); // it never promised a defended spec
+    expect(document.querySelector(".md-claim__head .md-claim__unproved")).toBeNull(); // a cmd IS its proof
+  });
+
+  it("wears a question mark when nothing was declared — silence READS contractual, visibly", () => {
     at(9, { id: "c4" });
-    expect(screen.getByText("behavioural?")).toBeTruthy();
-    expect(screen.queryByText("behavioural")).toBeNull();
+    expect(screen.getByText("contract?")).toBeTruthy();
+    expect(screen.queryByText("contract")).toBeNull();
   });
 
   // MARKED IS NOT MET, ON THE DOCUMENT. `metClaims` counts only marked-AND-proved, so a claim
@@ -504,12 +517,15 @@ describe("what the claim owes — spec'd, owed, or by eye", () => {
   // PROOF — so the claim is legitimately met and `unproved` never fires — but nothing re-runs it,
   // so the claim is not DEFENDED. It wore a full green edge directly above its own `no spec` chip,
   // on 42 of RFC-076's claims. His: *"as soon as there's a spec, a spec, not a CMD"*.
-  it("takes the green off a cmd-proved claim — met, not unproved, and still not held", () => {
+  // THE CHANGE THE THIRD KIND MADE. A cmd under a claim that declared nothing is evidence of the
+  // wrong level: silence reads contractual, which owes a test or run. So it is no longer met, it
+  // says `no spec`, and the remedy is one attribute — declare it programmatic, as c8 does.
+  it("a cmd under a SILENT claim no longer proves it — contractual owes a spec, and the claim says so", () => {
     at(13, { id: "c7", state: "met", by: "sv", at: "1" }, "container");
     expect(screen.getByText("no spec")).toBeTruthy();
-    expect(document.querySelector(".md-claim__head .md-claim__unproved")).toBeNull(); // a cmd IS proof — this claim is met
+    expect(document.querySelector(".md-claim__head .md-claim__unproved")).toBeTruthy();
     const card = document.querySelector(".md-claim");
-    expect(card.className).toContain("md-claim--unheld"); // and it is still not defended
+    expect(card.className).toContain("md-claim--unheld");
   });
 
   // An UNMET claim's edge stays red. Amber would downgrade the stronger statement to a debt.
@@ -529,10 +545,16 @@ describe("what the claim owes — spec'd, owed, or by eye", () => {
     expect(document.querySelector(".md-claim__kind--behavioral")).toBeNull();
   });
 
-  it("and the behavioural one names itself too, declared or not", () => {
+  it("and the contractual one names itself too, declared or not", () => {
     at(12, { id: "c6", kind: "behavioral" });
-    expect(document.querySelector(".md-claim__kind--behavioral")).toBeTruthy();
+    expect(document.querySelector(".md-claim__kind--contractual")).toBeTruthy();
     expect(document.querySelector(".md-claim__kind--experiential")).toBeNull();
+  });
+
+  it("each kind wears its OWN class, so the three are told apart at a swipe", () => {
+    at(16, { id: "c8", kind: "programmatic", state: "met", by: "sv", at: "1" }, "container");
+    expect(document.querySelector(".md-claim__kind--programmatic")).toBeTruthy();
+    expect(document.querySelector(".md-claim__kind--contractual")).toBeNull();
   });
 });
 

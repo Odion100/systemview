@@ -50,16 +50,18 @@ export function owesOf(c) {
       text:
         c.kind === "experiential"
           ? "marked met with nothing shown — an experiential claim owes the evidence, even though it owes no spec"
-          : "marked met with no proof in its body — the mark is one agent's word until the evidence is embedded",
+          : c.kind === "programmatic"
+            ? "marked met with no command in its body — the mark is one agent's word until the suite call somebody can run is embedded"
+            : "marked met with no ::test or :::run in its body — the mark is one agent's word until the evidence is embedded, and a cmd is not the evidence a contractual claim owes",
     });
   // NO SPEC, AND IT SAYS SO IN AMBER. Two corrections live in these two lines. The words: the
   // LIVING SPEC is the claim carrying its proof — the whole arrangement — not the test inside it,
   // so calling the missing test "a living spec" named the wrong thing. And the colour: this was
-  // grey, which reads as a note. A behavioural claim standing with no spec is defended by nobody
+  // grey, which reads as a note. A contractual claim standing with no spec is defended by nobody
   // the moment the conversation ends, and that is a person-must-act condition, not a remark.
   if (c.owed && c.proved)
     out.push({ kind: "blocked", text: "no spec — nothing re-checks this once the conversation ends" });
-  if (c.owed && !c.proved && c.kind === "behavioral")
+  if (c.owed && !c.proved && c.kind === "contractual")
     out.push({ kind: "blocked", text: "no spec — a proof that does not re-run defends nothing tomorrow" });
   // AN UNMET CLAIM OWES AN ACCOUNT — from an AGENT. An agent's word is only as good as what it
   // rests on, so `by=` with no `note=` is testimony. HIS press is its own evidence and his note
@@ -96,7 +98,13 @@ export function rowsOf(input) {
     unchecked: c.unchecked || 0,
     reviewed: c.reviewed || 0,
     specd: c.specd || 0,
-    behavioral: c.behavioral || 0,
+    // Per kind, straight off the bar's own counts — never re-derived here, because two places
+    // counting the same thing is what the shared kind module exists to stop.
+    byKind: c.byKind || {},
+    contractual: c.contractual || 0,
+    programmatic: c.programmatic || 0,
+    experiential: c.experiential || 0,
+    behavioral: c.contractual || 0,
     owed: c.owed || 0,
     rows: claims.map((x) => ({ ...x, word: wordOf(x), tone: toneOf(x), owes: owesOf(x) })),
   };

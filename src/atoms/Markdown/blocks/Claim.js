@@ -1,8 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { useDocMembers, useMarkdownWrite } from "../context";
 import { normalizeState, normalizeKind, ordinalOf, claimAt } from "../claims";
+import { kindOf, DEFAULT_KIND } from "systemview-plugin/claimKinds";
 import { owesOf } from "../claimRows";
 import { useBlockFailure } from "../blockFailure";
+
+// THE BADGE WORD PER KIND. `by eye` was his word for the experiential one and it stays, because it
+// says WHO answers in two syllables; the other two say what the proof is. Short on purpose — the
+// chip exists to be scanned, not read.
+const KIND_WORD = { contractual: "contract", programmatic: "by suite", experiential: "by eye" };
 
 // HOW LONG A MARK MAY SIT UNPROVED BEFORE ITS AUTHOR IS TOLD. Long enough to cover mark-then-prove
 // as one motion, short enough that a mark genuinely left bare still gets reported while the window
@@ -61,7 +67,7 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
   // and that is honest rather than missing.
   const claimKind = normalizeKind(attrs.kind);
   const parsed = claimAt(source, line);
-  const owesSpec = claimKind === "behavioral" && !!mark.state && !(parsed && parsed.hasSpec);
+  const owesSpec = kindOf(attrs.kind).defended && !!mark.state && !(parsed && parsed.hasSpec);
   // MARKED IS NOT MET, AND THE CLAIM HAS TO SAY SO ON ITSELF. `metClaims` counts only claims that
   // are marked met AND carry their proof, so one marked met with nothing embedded does not count —
   // it lands in the row's `unproved` and the document looked identical to a claim that was held.
@@ -310,25 +316,15 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
             {glyph} you
           </button>
         )}
-        {claimKind === "experiential" ? (
-          <span
-            className="md-claim__kind md-claim__kind--experiential"
-            title="experiential — concluded by your own eye; no spec can be written for it, and none is owed. It still owes a PROOF: something shown."
-          >
-            by eye
-          </span>
-        ) : (
-          <span
-            className="md-claim__kind md-claim__kind--behavioral"
-            title={
-              attrs.kind
-                ? "behavioural, declared — it owes a living spec: a ::test or :::run in its fold that the change loop re-runs"
-                : "behavioural by default — nothing declared, and silence reads behavioural, so it owes a living spec all the same"
-            }
-          >
-            {attrs.kind ? "behavioural" : "behavioural?"}
-          </span>
-        )}
+        {/* THE KIND, SAID ON THE CLAIM — one span driven by the shared kind list rather than a
+            branch per kind, so a fourth arriving in `claimKinds` renders without touching this
+            file. The word and its explanation are the kind's own; only the LOOK is this file's. */}
+        <span
+          className={`md-claim__kind md-claim__kind--${claimKind}`}
+          title={attrs.kind ? kindOf(attrs.kind).says : `${kindOf("").says} Nothing was declared, and silence reads ${DEFAULT_KIND} — the strictest — so it owes that proof all the same.`}
+        >
+          {attrs.kind ? KIND_WORD[claimKind] : `${KIND_WORD[claimKind]}?`}
+        </span>
         {unproved ? (
           <span
             className="md-claim__unproved"
@@ -340,7 +336,7 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
         {owesSpec ? (
           <span
             className="md-claim__owed"
-            title="behavioural and marked, with no ::test or :::run in its fold — nothing the change loop runs defends this claim once the conversation ends"
+            title="contractual and marked, with no ::test or :::run in its fold — nothing the change loop runs defends this claim once the conversation ends"
           >
             no spec
           </span>

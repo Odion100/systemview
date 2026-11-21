@@ -37,6 +37,7 @@
     "remark-directive": "^2.0.1",
     "systemlynx": "3.6.1",
     "systemlynx-client": "^3.1.1",
+    "systemview-plugin": "file:./systemview-plugin",
     "unist-util-visit": "^4.1.2",
     "web-vitals": "^0.2.4"
   },

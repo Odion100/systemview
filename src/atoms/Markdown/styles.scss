@@ -4533,7 +4533,11 @@
   // BEHAVIOURAL IS THE MAJORITY, so it is outlined rather than filled — a document of claims must
   // not become a wall of colour. Slate, which is neither the amber of a shortfall beside it nor
   // the violet of the other kind. The undeclared form wears the question mark its title explains.
-  &__kind--behavioral { color: #5c7f9a; }
+  &__kind--contractual { color: #5c7f9a; }
+  // PROGRAMMATIC SITS BETWEEN THEM and must not read as either: not the violet of his own eye, not
+  // the slate of a defended contract, and not the amber of a shortfall beside it — it is a kind,
+  // not a fault. Teal, outlined like contractual because it is also a majority shape on a client.
+  &__kind--programmatic { color: #3f8f8a; }
   &__owed { color: #b8860b; border: 1px solid currentColor; }
   // UNPROVED IS A COUNT, NOT A SUGGESTION — this claim says met and does not count as met, which is
   // the one state that used to be invisible on the document while the row reported it. Solid, and

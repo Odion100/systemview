@@ -118,7 +118,7 @@ describe("a claim whose fold closes early says so before anything else", () => {
   it("still says everything else it owes — the jam is added, never a replacement", () => {
     const out = owesOf(claim({ jammed: true, hasSpec: false, proved: false, owed: true, state: "met" }));
     expect(out.length).toBeGreaterThan(1);
-    expect(out.some((o) => o.text.includes("no proof in its body"))).toBe(true);
+    expect(out.some((o) => o.text.includes("one agent's word"))).toBe(true);
   });
 
   it("says nothing about a claim whose fences are properly nested", () => {

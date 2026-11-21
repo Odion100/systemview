@@ -1,4 +1,9 @@
 import { unfenced } from "./unfenced";
+// THE KIND VOCABULARY IS NOT THIS FILE'S — it is shared with the HOST, which derives the registry
+// row for the same document with no window open. It used to be mirrored here by hand, and the two
+// drifted: this bar read `4/7 met` while the row honestly said `2`. One definition now, in a module
+// that belongs to neither side.
+import { normalizeKind as sharedNormalizeKind, kindOf, proofRe, CONTRACT_RE, KIND_NAMES } from "systemview-plugin/claimKinds";
 
 // CLAIMS — a statement somebody can check, written so the checking can be written back.
 //
@@ -63,31 +68,20 @@ export const normalizeState = (raw) => {
 // knows which proof is inconvenient, so the classification costs nothing to make truthfully — and
 // the claims-completeness press freezes it, which makes a later exemption a visible edit to an
 // approved contract rather than a quiet one.
-export const normalizeKind = (raw) => {
-  const s = String(raw || "").trim().toLowerCase();
-  if (s === "experiential" || s === "experience" || s === "judgment" || s === "judgement") return "experiential";
-  return "behavioral";
-};
+// Re-exported, not re-implemented: callers in this folder keep importing it from here, and there is
+// still exactly one place the rule is written.
+export const normalizeKind = sharedNormalizeKind;
+export { KIND_NAMES };
 
-// THE SPEC BLOCKS, AND ONLY THEY. `::test` embeds a saved test (addressable by namespace, run by
-// the suite); `:::run` is the in-fold walk. A `:::cmd` is NOT counted, deliberately: a cmd running
-// the project's suite and a cmd running `grep` are indistinguishable at parse level, and a
-// heuristic behind a lifecycle gate is worse than an honest absence. So this says "carries a
-// spec", never "is proved" — a jest-suite cmd reads as NO SPEC, which is true, and whether the
-// pinned case suffices is a reviewer's call and not a parser's.
-const SPEC_BLOCK = /^\s*:{2,}(test|run)\b/;
-
-// WHAT COUNTS AS PROOF FOR BEING MET — the HOST's vocabulary (`PROOF_KINDS` in autobot's
-// blocks.cjs), mirrored exactly, because the registry row and this bar answer the same question
-// about the same document and the window read `4/7 met` while the row said 2. Marked is not met: a
-// claim is met when it is marked met AND it carries the proof its kind owes inside its own body —
-// a SPEC (test/run/cmd — something that presses and answers) for a behavioural claim, and for an
-// experiential one any evidence at all, SHOWN included (a picture is evidence the eye settles).
-// `cmd` counts HERE and not in SPEC_BLOCK above, because these are different questions: met asks
-// "is there evidence in the fold", spec'd asks "does the change loop defend it without anybody
-// remembering to" — and a cmd is pressable evidence nothing re-runs on its own.
-const PROOF_SPEC = /^\s*:{2,}(test|run|cmd)\b/;
-const PROOF_SHOWN = /^\s*:{2,}(image|file|diff|logs|branch)\b/;
+// THE SPEC BLOCKS, AND ONLY THEY — `CONTRACT_RE` is the shared module's, and it is the `test`/`run`
+// pair with `cmd` deliberately out: *"the CMDs are not really specs. It's only run blocks and test
+// blocks. If there is something that a CMD do, you should wrap it in one of those."* The line is
+// LEVEL OF CONTRACT — a test or run asserts the published surface and re-runs with nobody
+// remembering to; a cmd is pressable evidence that re-runs on its own never.
+//
+// So this says "carries a DEFENDED spec", never "is proved": whether a claim is proved depends on
+// what its KIND owes, which is `proofRe` below and lives with the kinds.
+const SPEC_BLOCK = CONTRACT_RE;
 
 /**
  * Every `::claim` in a document, in the order written — which IS its number — with the line it sits
@@ -110,8 +104,10 @@ export function parseClaims(source) {
     // ambiguity to resolve. A leaf (`::claim`) has no body and carries no spec by construction.
     const fence = ((/^\s*(:+)/.exec(lines[i]) || ["", ""])[1] || "").length;
     let hasSpec = false;
-    let proofSpec = false;
-    let proofShown = false;
+    // The body lines, kept because whether they PROVE anything depends on the kind, and the kind is
+    // read off the attributes below. Collecting first and judging after is what lets one rule in one
+    // module answer for three kinds.
+    const body = [];
     // JAMMED — this claim's body was closed early by a container opened at its OWN fence depth.
     //
     // The rule of container directives is that an outer fence must be LONGER than every fence
@@ -139,15 +135,19 @@ export function parseClaims(source) {
         // correctly nested never reaches this.
         if (sameDepthOpen.test(lines[j])) jammed = true;
         if (SPEC_BLOCK.test(lines[j])) hasSpec = true;
-        if (PROOF_SPEC.test(lines[j])) proofSpec = true;
-        if (PROOF_SHOWN.test(lines[j])) proofShown = true;
+        body.push(lines[j]);
       }
     }
     const kind = normalizeKind(attrOf(attrs, "kind"));
-    // PROVED, by the claim's own declaration: behavioural owes a spec, experiential owes anything
-    // shown. A leaf claim has no body, so it can never be proved — there is nowhere in it for
-    // evidence to live, which is the point.
-    const proved = kind === "experiential" ? proofSpec || proofShown : proofSpec;
+    // PROVED, by the claim's own declaration — and each of the three kinds owes something different:
+    // a CONTRACTUAL claim owes a test or run the system itself re-runs, a PROGRAMMATIC one owes at
+    // least a command somebody presses, an EXPERIENTIAL one owes anything shown. The rule is the
+    // shared module's, so the registry row cannot disagree with this bar about the same document.
+    //
+    // A leaf claim has no body, so it can never be proved — there is nowhere in it for evidence to
+    // live, which is the point.
+    const accepts = proofRe(kind);
+    const proved = body.some((l) => accepts.test(l));
     out.push({
       n: out.length + 1,
       line: i + 1,
@@ -160,9 +160,12 @@ export function parseClaims(source) {
       // PROVED — the proof its kind owes is embedded. MARKED IS NOT MET: `met` below requires this,
       // because the window once said 4/7 met over a row that honestly said 2.
       proved,
-      // OWED is the honest gap: a behavioural claim someone marked met with no spec behind it. It
-      // reads met today and is defended by nobody once the conversation ends.
-      owed: kind === "behavioral" && !!state && !hasSpec,
+      // OWED is the honest gap: a CONTRACTUAL claim someone marked met with no defended spec behind
+      // it. It reads met today and is defended by nobody once the conversation ends. Only this kind
+      // can be owed — a programmatic claim never promised the change loop would defend it, and an
+      // experiential one never promised a spec at all, so holding either to one would be a demand
+      // nobody made.
+      owed: kindOf(kind).defended && !!state && !hasSpec,
       // JAMMED is a fact about the DOCUMENT, not about the claim's work: its fold closes early, so
       // every count taken off this claim is answering about a shorter body than the author wrote.
       // It travels beside `owed` rather than replacing it, because both are true and they ask for
@@ -201,9 +204,15 @@ export function claimsOf(source) {
   const reviewed = all.filter((c) => c.reviewed).length;
   // THE THIRD AXIS. Marked is the builder's word; reviewed means it was signed; SPEC'D means a
   // defence stands that the change loop will run without anybody remembering to. A document whose
-  // behavioural claims carry no specs is a document of commitments nothing defends — which is what
+  // contractual claims carry no specs is a document of commitments nothing defends — which is what
   // `settled` has to mean something against.
-  const behavioral = all.filter((c) => c.kind === "behavioral");
+  //
+  // COUNTED PER KIND, EXPLICITLY, NEVER BY SUBTRACTION. This used to read
+  // `experiential: all.length - behavioral.length`, which is only correct while there are exactly
+  // two kinds — the arithmetic silently absorbs every kind it has not heard of into the last one.
+  // A third arrived; counts derived from the kind list cannot miss a fourth.
+  const byKind = Object.fromEntries(KIND_NAMES.map((k) => [k, all.filter((c) => c.kind === k).length]));
+  const contractual = all.filter((c) => c.kind === "contractual");
   return {
     total: all.length,
     met,
@@ -211,9 +220,16 @@ export function claimsOf(source) {
     unproved,
     unchecked: all.length - met - unproved - unmet,
     reviewed,
-    behavioral: behavioral.length,
-    experiential: all.length - behavioral.length,
-    specd: behavioral.filter((c) => c.hasSpec).length,
+    byKind,
+    // Named per kind as well, because callers read `.contractual` the way they read `.met`.
+    ...byKind,
+    // `behavioral` was this count's name before the kind was renamed; kept so a caller that still
+    // asks for it gets the right number instead of undefined.
+    behavioral: byKind.contractual,
+    // SPEC'D is asked of the contractual claims alone — they are the only ones that promised a
+    // defence the change loop runs. Counting it over every claim would read as a shortfall against
+    // a promise the other two kinds never made.
+    specd: contractual.filter((c) => c.hasSpec).length,
     owed: all.filter((c) => c.owed).length,
     // JAMMED — claims whose fold closes early on a fence at their own depth. Counted at the
     // document level because it changes how every OTHER number on this line should be read: a
