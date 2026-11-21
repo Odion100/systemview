@@ -32,8 +32,7 @@ yarn test --watchAll=false --testPathPattern=claims.test
 An **experiential** claim owes something shown. A human's eye settles it, nothing re-runs it, and a
 picture is still evidence.
 
-::::claim[Look at the three kind badges on this page → each wears its own word and its own hue, tellable apart without reading them]{id=c-experiential kind=experiential state=unmet by=systemview-test at=1795300000000 note="unmet until he has looked — the eye is the instrument and nobody else can mark it"}
-::file[RFCs/proofs/mock-claim-kinds.md]
+::::claim[Look at the three kind badges on this page → each wears its own word and its own hue, tellable apart without reading them]{id=c-experiential kind=experiential state=unmet by=systemview-test at=1795300000000 note="unmet until he has looked — the eye is the instrument and nobody else can mark it. Its evidence is the page you are on: the three claims above this one."}
 ::::
 
 ## And the one that declares nothing
