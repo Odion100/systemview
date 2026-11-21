@@ -146,7 +146,7 @@ green suite that proved most of them ran on every change.
 didn't.** Where to spend the effort is a judgment (see below — a proof is EARNED, and proofs on every
 claim grow ceremonial ones); what is not a judgment is whether the document tells the truth about it.
 A claim you chose not to prove reads `unproved` for as long as it stands, which is the debt stated
-rather than the debt denied — and `kind=experiential` changes WHICH evidence counts, the human's own
+rather than the debt denied — and `kind=` changes WHICH evidence counts, the human's own
 eye instead of a runnable spec, never whether evidence is what closes the gap.
 
 ## Leaving the proof — the check made pressable
@@ -244,7 +244,7 @@ plus a pinned render case IS the honest proof — say so rather than faking a Ly
 spec-proofs are the unit-test trap wearing the right brand.
 
 **That paragraph is about a proof's SHAPE, never a second exemption.** A fold rendering is still a
-behavioural claim; it just gets a thinner defence. The temptation is to read "no live door" as
+contractual claim; it just gets a thinner defence. The temptation is to read "no live door" as
 licence to skip the obligation, and there is exactly ONE exemption — the next section's — so a
 claim whose altitude is awkward owes a pinned case, not silence.
 
@@ -300,7 +300,7 @@ the file.
 
 **And the instruction that did not have this answer made an agent invent evidence.** RFC-075's c1
 claims a claim with a proof still draws as one line. The reader was looking at one. The rule said
-every behavioural claim owes a living spec, there was no third answer, so a jsdom harness got built
+every claim stricter than his eye owed a living spec, there was no third answer, so a jsdom harness got built
 with its own fake document to model the thing already on screen — *"you're saying that this expands,
 and that alone probably would mean it needs no spec."* A rule with no honest answer for a case
 produces a dishonest one.
@@ -318,23 +318,43 @@ from outside the room the claim is about.
 
 ## A claim declares which obligation it is under
 
-`kind=experiential` on the
-claim line says the human's own eye concludes it — no spec can be written, and none is owed.
-Anything else, including silence, reads **behavioural** and owes a living spec: silence never buys
-a pass, exactly as an unmarked claim never reads met.
+**THREE KINDS, AND A READER SAYS THEM OUT LOUD: a contractual claim, a behavioural claim, an
+experiential claim.** They differ by who answers and by how the answer rots, which is the thing a
+reader needs and the thing one word could never carry:
 
-**IT EXEMPTS THE SPEC, NEVER THE PROOF** — *"whether it was behavioral or experiential, they both
-need to have some type of proof inside of it, one requiring a spec."* The two kinds owe different
-evidence, and both owe some:
+| `kind=` | owes | who answers | how it rots |
+|---|---|---|---|
+| **contractual** (default, silence included) | a **spec** — `::test` or `:::run` | the system, from inside the document | it does not; breaking it goes red in front of whoever broke it |
+| **behavioural** | a **command line or above** — `:::cmd`, or a spec, which is stronger | a person runs it, out of band | true only while somebody runs it |
+| **experiential** | **shown** evidence — `::image`, `::file`, `::diff`, `::logs`, `::branch` | a human's eye | it is a snapshot of one moment |
 
-| | owes | |
-|---|---|---|
-| behavioural (default, silence included) | a **spec** — `::test`, `:::run`, `:::cmd` | something presses it and it answers, so it can go red on its own |
-| `kind=experiential` | **shown** evidence — `::image`, `::file`, `::diff`, `::logs`, `::branch` | the eye settles it; nothing re-runs it, and a picture is still evidence |
+**CONTRACTUAL GREW ABOVE BEHAVIOURAL; it is not behavioural renamed.** Behavioural was one word
+doing two jobs and they disagreed: a cmd made the claim read **met**, while the same claim was
+flagged `no spec` for having nothing the change loop re-runs. So a claim could sit permanently
+met-and-owed with no declaration that resolved it. Now the author chooses — behavioural, where a
+command satisfies it honestly, or contractual, where `no spec` means it genuinely is not met yet.
+**And contractual SUPERSEDES behavioural**, so a stronger proof always resolves a weaker claim:
+declaring DOWN is allowed, and the strict default is what stops a claim claiming UP by saying
+nothing.
+
+**SILENCE IS THE STRICTEST SIDE.** Nothing declared reads contractual, exactly as an unmarked claim
+reads unchecked — so nothing lands in a weaker tier by writing nothing, and every step down is a
+visible edit somebody can question.
+
+**AND THE DECLARATION EXEMPTS THE SPEC, NEVER THE PROOF** — *"whether it was behavioral or
+experiential, they both need to have some type of proof inside of it, one requiring a spec."* All
+three owe evidence in their own body; `kind=` only picks which evidence counts.
+
+**A CLIENT IS WHERE THE LOWER TIERS ARE HONEST RATHER THAN LAZY.** *"Anything that's UI is for me to
+experience. I don't know how the fuck you think you're gonna write a spec to answer these
+questions."* Where no test surface exists even in principle, a high proportion of experiential
+claims is a reading of what the project can prove — not an author avoiding work. What still holds:
+anything inside such a claim that a pure function could answer is pulled out and claimed separately,
+because leaving it in is how a checkable thing becomes unchecked by association.
 
 **And this is now a CONDITION, not a convention.** A claim counts as met only when it is marked met
 *and* its own body holds the evidence its kind owes — `metClaims` in autobot's `blocks.cjs`, reading
-one vocabulary (`PROOF_KINDS`) that a gap's `resolved` reads too. The row carries
+one vocabulary — `systemview-plugin/claimKinds`, which the window's bar reads too, so the row and the bar can no longer disagree about the same document — and which a gap's `resolved` reads as well. The row carries
 `claims: {total, met, unproved}`, where **`unproved` is how many marks are resting on nothing.** A
 one-line `::claim[…]` can therefore never read met: there is nowhere in it for evidence to live.
 
@@ -512,8 +532,8 @@ the service it belongs to, and the rules the UI enforces on save.
 
 ## The separation — you are not the only vote on your own claim
 
-Two judgments about your own claim would serve you if they went one way: **whether it is behavioural
-or experiential** (experiential exempts you from writing a spec) and **whether the list is
+Two judgments about your own claim would serve you if they went one way: **which KIND it is**
+(every step down from contractual exempts you from something) and **whether the list is
 complete** (a shorter list is less work). Those are the cases a second opinion exists for, and it is
 blind or it is worth nothing.
 

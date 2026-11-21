@@ -12,7 +12,7 @@ It is not a review and it signs nothing. It is one independent pass, asked blind
 Not everywhere. One test: **does this step produce a judgment, and would one of the answers serve
 the agent making it?**
 
-- A classification that decides whether you owe work — *behavioural or experiential* on your own
+- A classification that decides whether you owe work — *which KIND* a claim is, on your own
   claim, where "experiential" exempts you from writing a spec.
 - A verdict on your own build — met, not met, complete.
 - A completeness call — "is this the whole list", where a shorter list is less work.
@@ -26,7 +26,7 @@ naming the RIGHT question is most of the value:
 
 | the step | the question only an outsider can ask |
 |---|---|
-| classifying your own claims | behavioural or experiential — by the law, not by what it would cost you |
+| classifying your own claims | contractual, behavioural or experiential — by the law, not by what the proof would cost you |
 | walking your own claims | which marks does the `note=` not actually support |
 | audit findings (line-level) | a violation of a written convention, or the auditor's taste |
 | audit findings (structural) | one problem solved twice, or two problems that merely rhyme |

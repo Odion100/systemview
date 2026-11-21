@@ -1,0 +1,266 @@
+---
+name: rfc-execution
+description: Execute an APPROVED RFC end to end — one sourced run that reads the RFC, lands its slices in order, walks its claims with marks, leaves proofs on the load-bearing ones, and closes with a dated STATUS. Use it the moment an approved RFC is handed to you to build ("execute RFC-075", "build what we approved", "go do the RFC"), and for the check pass on an RFC whose build just landed. Do NOT use it to WRITE or converge an RFC — that is rfc-authoring; this one starts where the verdict already exists. A claim's proof is this skill's; BUStudio's rendered-pixel proof documents are proof-authoring's.
+---
+
+# Executing an RFC
+
+An RFC's execution had no procedure and no run, and that is exactly why work died at slice
+boundaries: slices rode general work, the claims walk happened when somebody remembered, and "I did
+slice one" looked like an ending. This skill is the missing half rfc-authoring names at its own §7:
+one sourced run per RFC, from verdict to STATUS. The run is also what the idle nudge keeps alive —
+an agent that stops mid-list with the run open gets pointed back at it.
+
+## Executing this skill
+
+**The worklist is how this skill starts, advances and finishes.** Not a log written afterwards: the
+system reads the list to know whether the procedure was followed, and this skill is complete when
+every item on it is done — nothing else marks it complete.
+
+1. **Before step 1**, put your plan for this run on the worklist with `source: "skill:rfc-execution"` —
+   the real steps you are about to take, named for the work in front of you, covering the steps
+   below without transcribing them. A copied-out procedure records nothing; a list of what you are
+   actually doing shows how you read it, which is where a misread becomes visible before the output
+   is wrong. `job:`, `skill:`, `lane:` and `assignment:` are the prefixes YOU write. There is
+   a fifth the system reads — `correction:`, written by the assign verb when work is handed to
+   ANOTHER agent, never chosen for a list of your own. Any other prefix is written to disk, draws
+   no row, and is never nudged, so it runs unheld and invisible.
+2. **Mark one active** as you reach it and **done** as you finish it. `set` REPLACES the whole
+   list, so send every item every time — one omitted item is one deleted item. A list written once
+   and never moved is indistinguishable from a procedure abandoned at step 1.
+3. **The list is yours — every item is work you do.** Human confirmation is not on it: a step only
+   somebody else can check off never reaches done, so the procedure could never complete.
+4. **Attach what the run produced BEFORE the write that finishes it** — `attach({kind, ref})`, by
+   address, never a path. The write that marks the last item done CLOSES the run, and `attach` is
+   refused on a closed one, so the order is not style: attach late and the run is a finished
+   procedure pointing at nothing.
+5. **A run ends exactly two ways.** Every item done — or `attach` the account and then
+   `status("abandoned — <why>")`. There is no third. A status of "blocked" does not stop the
+   nudging, and neither does stopping quietly: an open run is nudged until it closes or is
+   declared. If the work is genuinely waiting on him, that IS the abandoned path — say what it
+   waits on and from whom, and reopen it later by writing the list again under the same source.
+6. **If you stop early, leave the list where it stopped.** Do not tidy it, and never mark an item
+   done to quiet a nudge. Where a procedure dies is the single most useful thing it can tell
+   anyone — declare it (5) rather than dressing it.
+
+## 1 · The verdict is the gate
+
+Open the RFC and read the whole thing — the design, the slices AND THEIR ORDERING REASONS, the
+what-this-does-NOT-add, the approval block. Then check the gate:
+
+- **`verdict=approved` on its approval block, or the human's explicit go in this conversation.** No
+  verdict means draft, and building from a draft is building from your own opinion with a
+  document-shaped alibi. Stop and say so.
+- **The document is registered** (`::rfc{id=…}` leaf, a row in `~/.autobot/documents.json`) — your
+  claim marks fire to the document's audience only if the registry knows it. An unregistered RFC
+  gets its leaf first, and you write it — a document registers by carrying its leaf and being
+  saved, never by a verb. (The right-click menu is the human's way to the same thing.)
+- **A claims list exists.** If the verdict is in and the claims are not, extract them now —
+  rfc-authoring §5 is the procedure and the claims chapter (`context("what is a claim in an RFC")`)
+  is the definition. Claims before building, because they are what "done" will mean.
+
+## 2 · Land the slices, in the RFC's order, to completion
+
+The slices and their order are the approved design — the ordering reasons are in the text, and
+re-deriving a "better" order is re-arguing a settled argument. Build each slice whole:
+
+- **The entire work, not slice one.** A slice boundary is a checkpoint, never a stopping place: do
+  not stop to report, do not offer a commit, do not declare partial victory. The run ends when the
+  STATUS heading is written, and commits belong to the human after HE verifies.
+- **Verify as you land** — run the tests the slice touches, run the thing itself. A slice handed
+  forward unverified poisons every claim that depends on it.
+- **Change only what the RFC decided.** Adjacent cleanup nobody approved is a second change hiding
+  inside the first; the what-this-does-NOT-add section is binding.
+- **Blocked is a finding, not an ending.** A slice that cannot land records WHY on the worklist and
+  the run moves to what can — and if nothing can, the run says what it is waiting on and from whom.
+
+**IF THE SLICE CROSSES A WIRE, IT SHOULD BE A SERVICE MODULE — and if it does not, leave it alone.**
+That is the whole test, and it is narrow on purpose. Does this code do client↔server communication:
+browser to hub, shell to hub, process to process? Then it belongs at a module on a SystemLynx
+service, because that communication IS the problem the framework exists to solve once. An Express
+route, a hand-rolled `fetch`, a reimplemented wire protocol — each is that problem solved again,
+locally, so a fix in the framework reaches nobody.
+
+**Code called DIRECTLY — in-process, no wire — is not a candidate, and wrapping it for testing is the
+right answer.** Which rung that wrapper sits on is `spec-authoring`'s call. The failure to guard
+against here is the inverse of the one above and it reads as diligence: hunting a namespace for a
+plain in-process function, and inventing a service to hold it. A low rung on direct code is not a
+finding. A low rung on something that already crosses a wire is.
+
+**Ask it on both sides of the wire.** Publishing at a namespace while every caller still hand-rolls
+HTTP has moved the problem, not solved it — and the tell is in the CALLER, so it never shows up while
+you are reading the service. Measured on RFC-078: a capability shipped as a route left three callers
+hand-rolling `fetch`, each with its own URL building, its own query encoding, and its own ladder of
+what a down hub, a 404 and a junk shape mean — a degradation ladder hand-written and pinned seven
+ways in tests, when reconnect, failover and response-marker validation are what a SystemLynx client
+already does.
+
+The convention was already recorded before any of that was written — `context("call SystemLynx
+services via the client, never hand-rolled HTTP")` — which is the second lesson: a thing the store
+answers is not a thing to derive from source.
+
+## 3 · Walk the claims — mark, then prove
+
+After the slices, walk the claims list in order. Every claim gets ONE of three marks written onto
+its block (the window press for him, `mcp__systemview__mark` for an agent):
+
+- **met** — `state=met by=<projectCode> at=<ms> note="what was done and what was seen"`. Your mark
+  carries a statement or it is not a mark: `by=` without `note=` counts as unchecked, and the verb
+  refuses it.
+- **not met** — `state=unmet … note="what happens instead"`. The valuable outcome. Never soften it.
+- **unchecked** — untouched, with the reason said in the report. Honest, and never the same as met.
+
+**Then the proofs, on the load-bearing marks — verify, mark, THEN prove.** Where your mark will be
+doubted in three months, fold the distilled one-press check into the claim — grow `::claim` to
+`:::claim` with result blocks as its body, which is an edit to the document and nothing else. (The
+right-click *add a proof* menu is the human's way to the same thing.) The sequence, shapes and
+approach are the claims chapter's — `context("how do I leave a proof on a claim")`.
+
+**EVERY CLAIM CARRIES A PROOF INSIDE ITSELF, OR IT IS NOT MET.** This is not advice and it is not
+earned — it is the CONDITION the state is derived from, and the host enforces it: `met` counts a
+claim only when it is marked met *and* `::::claim` has evidence in its body. Mark all forty and
+embed nothing and the row reads `met: 0, unproved: 40`. There is no version of this you can talk
+past, which is deliberate — see below for why.
+
+**`kind=` decides WHICH proof is owed, never WHETHER one is:**
+
+| | owes | because |
+|---|---|---|
+| **contractual** (the default, silence included) | a **spec** — `::test` or `:::run` ONLY | these assert the contract at the level the claim is about |
+| **behavioural** | a **`:::cmd`**, or a spec, which is stronger | something programmatic answers it, but a person has to run it |
+| **experiential** | **shown** evidence — `::image`, `::file`, `::diff`, `::logs`, `::branch` | the human's eye settles it; nothing re-runs it, and a picture is still evidence |
+
+**THE LINE BETWEEN THE FIRST TWO IS LEVEL OF CONTRACT**, and it is why they are separate kinds. A
+`::test` asserts the published SURFACE — the highest level of contract, the thing the claim is
+about, and what SystemLynx exists for. A command line can run anything — a unit test, a grep, a
+script — and makes no statement about which level it exercised.
+
+So a `:::cmd` proves a BEHAVIOURAL claim and leaves a CONTRACTUAL one unproved. That used to be one
+kind demanding a test and accepting a command, which left claims permanently met-and-owed; now it is
+the author's declaration. **Contractual supersedes behavioural**, so a spec always resolves a
+behavioural claim — declaring down is allowed, claiming up is what the strict default prevents.
+
+The declaration exempts the SPEC, never the proof. A contractual claim backed only by a screenshot
+is `unproved`, and an experiential claim with an empty body is too.
+
+**The spec can be an existing test, a test you edited, or a new one** — his words. Nothing requires
+it to be written fresh; it requires it to be *in the claim*, pressable, where the next reader stands.
+**How you write that spec is `spec-authoring`'s** — which door to press, when to wrap a method that
+has none, which rung of purity the check sits on, and whether to extend a test that runs or write a
+new one. This skill says a claim owes a spec; that skill says how the spec is built. Reach for it
+the moment a mark needs evidence and you are deciding what to run.
+
+**The proof is EMBEDDED in the claim, and met is DERIVED.** A mark with nothing in its own fold
+reads unproved — the host counts it, there is nothing to remember and nothing to honour. **And a
+proof answers two different obligations, not a menu**: the LIVING SPEC — a
+SystemLynx test capturing the contract and the implementation walk, re-running and going red on its
+own (buAPI's `specs/tests/` is the model; the runner already exists) — and REVIEW FACILITATION, the
+screenshot/link/cmd that makes the human's check easy now. The strong fold carries both; where the
+claim's altitude has no live door, the reviewer half plus a pinned case is the honest proof — never
+fake the spec shape. The living spec is YOURS to write — the executor's, part of taking the work on
+— and the reviewer owes it nothing: their signature rides whatever proof serves them. A contract
+that outlives the RFC goes in the spec library as a FILE, the fold carrying `::test` pointed at it;
+`:::run` is the narrow case — a walk that only means anything as this claim's verification.
+
+**THE CLAIM ALREADY SAYS WHICH IT OWES** — and silence says contractual, the strictest, so a claim
+that declared nothing owes a spec. You do not get to reclassify at proof time: changing a pressed
+claim's `kind=` is a visible edit to an approved contract, which is exactly what makes it reviewable
+rather than a quiet downgrade when the proof turns out inconvenient. The bar reports it
+(`N/M spec'd`, counted over the contractual claims alone), and a contractual claim you mark met with
+nothing addressable behind it wears `no spec` on its own row.
+
+**Which block a check becomes — `::test` or `:::run` — is `spec-authoring`'s decision, not this
+skill's.** What this skill owns is RUNNING them: `runProofs({projectCode, document})` collects a
+document's `:::run` blocks and `::test` chips and runs them headless — scope it with `document`,
+`objective`, `arc`, or none for the whole project; `dryRun` lists what would run. Walking a built
+RFC's claims starts there: one call answers every spec the document carries, in the same shape
+`runTests` gives. (`context("where does a living spec live")` for the routes — SystemLynx hosts the OBJECT you
+already have, so there is usually no harness to write; `context("how do I write a saved test")` for
+the spec's own format, which is written down and must not be re-derived from source.) **A claim
+about what a WINDOW renders is not exempt** — the shell serves a read-only door onto the live page,
+so "I cannot test a render" is an answer that stopped being true: `context("how do I check what the
+window actually rendered")`. A proof-writing SUBAGENT is permitted, never required: brief it with the
+claim, its mark, its note, the chapter's approach section and the project's doors — never tools alone,
+or it writes harness-shaped proofs instead of doors — and have it REPORT the rung it had to settle
+for, because a subject with no namespace is a fact about the build that the executor needs back.
+A claim that RESISTS proving is a finding — it names
+a missing observable, and that goes in the report as work, not as an excuse.
+
+**Before the STATUS, get a SECOND OPINION on your own walk** — one blind subagent pass, briefed
+with the claim statements and your marks' NOTES but not with your verdicts, asked which marks the
+note does not actually support, what is ambiguous, what should be split, and what reads false on
+its own. You are the party with an interest in every mark you just wrote. `context("a second
+opinion")` for the procedure; it signs nothing, and you reconcile visibly in the document.
+
+**Assign a reviewer where your own mark should not stand alone** — another AGENT, never a subagent:
+`reviewers=<projectCode>` on the claim line. You built it, so on the load-bearing claims a peer's
+unfilled badge should stand there until that agent independently signs — and naming one is telling
+one (reviewers join the claim's fire audience). If the approved list came without reviewers, add
+them where they are earned during the walk.
+
+**Name a reviewer by STAKE, never at random.** A qualified-but-uninvolved agent is the wrong
+reviewer: reading one claim forces them to swap in a whole world that is not theirs, their context
+gets polluted with it, and a signature from someone who had to reconstruct the context to read the
+claim is a weak signature. The right reviewer is someone the claim is ALREADY in the domain of —
+and on a cross-project objective the dispatch hands you exactly that person: the provider named
+under their project-code heading owns the half those claims cover, so reviewing them costs nothing
+extra because it is already their work. Where no peer holds a stake, do NOT draft one in — a blind
+subagent does the cheap omission-and-drift check (it signs nothing, §3), and the claim stands on its
+proof. A reviewer badge is for a second MIND with a reason to be there, not a second opinion
+conscripted to fill the slot.
+
+## 4 · Close with STATUS, and report
+
+**THE RFC CARRIES ITS OWN COMMIT RECORDS — that is the document saying back what built it.** Each
+slice commits as it lands with a `Serves:` trailer naming what it served (commit → document), and
+the RFC holds a `::commit{sha=}` record for it (document → commit). Both halves, because a commit
+whose only back-link is a trailer is one you can only reach by grepping git log — and the RFC is
+the durable artifact, so the walk-back belongs on it, not in a chat that scrolls away.
+
+**The records sit WITH the claims they discharged, not in one pile at the bottom.** The design
+already nests outward — a claim sits beside the design it checks — and the commit is the next ring:
+it sits beside the claim it made checkable. A slice lands, its claims go met, and its commit folds
+in right there, so the walk is local — design, the claim about it, the commit that built it, in one
+place — instead of a stack of shas at STATUS you cross-reference back up.
+
+**Each goes in a `:::details` fold**, because a slice can be several commits and a wall of shas
+buries the claim the reader came for. The fold keeps the record on the document and out of the way:
+
+```markdown
+::claim[press the approval → every member hears it once]{id=c4 state=met by=you …}
+
+:::details{summary="what built c4"}
+::commit{sha=a1b2c3d}
+::commit{sha=e4f5a6b}
+:::
+```
+
+Then the dated heading at the end, the count derived, never typed:
+
+```markdown
+## STATUS — built 2026-10-26
+
+::claims
+```
+
+Where a claim is not met, the STATUS text says which and what happens instead.
+
+**THIS SKILL FILES NO REPORT DOCUMENT, and `report-authoring` is not invoked here.** A report exists
+for work with no durable document behind it; an RFC execution has the RFC — its record is the STATUS
+heading, the marked claims, and the folded commit records. A filed report would be a second copy,
+drifting from the document that is actually read.
+
+Then the account, in the CHAT: what landed per slice, the claims count as the document now derives
+it, what you could not do or verify, and what (if anything) resists proving — conversation, not the
+record, which is already on the RFC. What waits on him is the PUSH and the claims he marks with his
+own eye, never the account of work that is already in the tree.
+
+## Done when
+
+- Every slice the RFC ordered is built and verified, or its blocker is named on the run
+- Every claim carries met / not met, or its unchecked reason is in the report
+- **Every spec this run wrote is POINTED AT by the claims it covers** — the mapping was made before
+  the marks, and no claim rests on a note where a green assertion already existed
+- The load-bearing marks carry proofs that run clean where they stand
+- One dated `## STATUS` heading ends the file with `::claims` under it
+- The report is delivered — and the worklist run is all-done, which is what closes it

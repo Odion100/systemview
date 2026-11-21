@@ -1,0 +1,299 @@
+---
+name: claim-authoring
+description: Write the CLAIMS a document owes — the checkable statements somebody walks later to find out whether it does what was agreed. CLAIMS ARE NOT ONLY AN RFC'S: an approved plan carries them (walk the design, after the verdict) and a spec report carries them (read off the diff, for work already landed). Use it when a verdict lands and a plan owes its contract ("RFC-075 is approved, write its claims", "extract the claims"), when an approved document still has none, when a spec report owes claims for work nobody scheduled, and to migrate claims that are numbered lines. One claim per thing somebody would check in a single look; experiential ones are declared here and nowhere later. Do NOT use it to write or converge the plan itself (rfc-authoring ends at the verdict and hands here), to MARK a claim met while building (rfc-execution), to write the spec proving one (spec-authoring), to walk pressed claims for drift (spec-maintenance), or for a gap's single claim, written when the gap is filed (gap-authoring).
+---
+
+# Writing claims
+
+A claim is a statement somebody can walk afterwards to find out whether the thing does what was
+agreed. Writing them is its own step, with its own run.
+
+**CLAIMS ARE NOT ONLY AN RFC'S.** Three kinds of document carry them, the three `claims.md` names —
+an RFC carries claims, a report carries claims, and a gap carries one — and they are written at
+different moments, from different sources, in different numbers. Work out which you are in before
+step 1, because the source of a claim is the thing that decides what it may say:
+
+| you are writing | from | when | how many |
+|---|---|---|---|
+| **an approved plan's** — an RFC, or a child arc's own design | the DESIGN, because the design is what was approved | after the verdict | §1 below |
+| **a spec report's** — the receipt for work nobody scheduled | WHAT WAS BUILT, read off the diff | after the work, there is no first phase | §1's granularity, the chapter's method |
+| **a gap's** | the outcome its fix will be checked against | when the gap is filed | exactly ONE |
+
+- **A plan's claims are §1 of this file** — walk the design, because a claim with no design behind it
+  is one nobody agreed to.
+- **A spec report's are the receipt's way and the method is the chapter's** —
+  `context("how do I write the claims for a spec report")`. One difference is load-bearing enough to
+  state here: the same agent wrote the work and now writes its claims looking at what it built, so
+  the blind pass is handed the **DIFF** and asked *what should this be claiming* — otherwise the list
+  is quietly fitted to whatever already passes. Everything in §1 about grammar, granularity,
+  placement and the experiential declaration still applies.
+- **A gap's single claim is `gap-authoring`'s** — one sentence, naming the OUTCOME and never the
+  mechanism, because the fix belongs to whoever owns that repo and they may know something you do
+  not. Do not restate its rules here.
+
+**This is its own step because it happens at its own time.** For a plan, authoring ends at the
+verdict — the document sits with an approval block waiting, and that run closes, because the next
+move is a press and nobody should be chasing a human. When the verdict lands, the claims are
+written, in their own run, so the work never sits in a procedure that cannot finish.
+
+**The definition of a claim is not in this file.** It lives in the `how-we-work` corpus and is
+retrieved — `context("what is a claim in an RFC and how do I write one")` — because every agent
+reading *any* document with claims needs it and only the author of one needs this procedure. One
+definition, or it drifts into two.
+
+## Executing this skill
+
+**The worklist is how this skill starts, advances and finishes.** Not a log written afterwards: the
+system reads the list to know whether the procedure was followed, and this skill is complete when
+every item on it is done — nothing else marks it complete.
+
+1. **Before step 1**, put your plan for this run on the worklist with `source: "skill:claim-authoring"` —
+   the real steps you are about to take, named for the work in front of you, covering the steps
+   below without transcribing them. A copied-out procedure records nothing; a list of what you are
+   actually doing shows how you read it, which is where a misread becomes visible before the output
+   is wrong. `job:`, `skill:`, `lane:` and `assignment:` are the prefixes YOU write. There is
+   a fifth the system reads — `correction:`, written by the assign verb when work is handed to
+   ANOTHER agent, never chosen for a list of your own. Any other prefix is written to disk, draws
+   no row, and is never nudged, so it runs unheld and invisible.
+2. **Mark one active** as you reach it and **done** as you finish it. `set` REPLACES the whole
+   list, so send every item every time — one omitted item is one deleted item. A list written once
+   and never moved is indistinguishable from a procedure abandoned at step 1.
+3. **The list is yours — every item is work you do.** Human confirmation is not on it: a step only
+   somebody else can check off never reaches done, so the procedure could never complete.
+4. **Attach what the run produced BEFORE the write that finishes it** — `attach({kind, ref})`, by
+   address, never a path. The write that marks the last item done CLOSES the run, and `attach` is
+   refused on a closed one, so the order is not style: attach late and the run is a finished
+   procedure pointing at nothing.
+5. **A run ends exactly two ways.** Every item done — or `attach` the account and then
+   `status("abandoned — <why>")`. There is no third. A status of "blocked" does not stop the
+   nudging, and neither does stopping quietly: an open run is nudged until it closes or is
+   declared. If the work is genuinely waiting on him, that IS the abandoned path — say what it
+   waits on and from whom, and reopen it later by writing the list again under the same source.
+6. **If you stop early, leave the list where it stopped.** Do not tidy it, and never mark an item
+   done to quiet a nudge. Where a procedure dies is the single most useful thing it can tell
+   anyone — declare it (5) rather than dressing it.
+
+## 1 · Walk the source — each piece becomes one or more claims
+
+**For a plan, the source is the DESIGN** — walk it section by section, because the design is what was
+approved and a claim with no design behind it is one nobody agreed to. For a spec report it is the
+diff (the chapter's method, the table above). Everything from here down — the granularity rule, the
+grammar, placement, the experiential declaration, the second opinion, the evaluation and the
+completeness press — applies whichever source you walked.
+
+**THE UNIT OF A CLAIM IS A UNIT OF CHECKING, NOT A UNIT OF DESIGN — one claim per thing somebody
+would check in a single look.** That is the test, and it is the whole of the granularity rule.
+Indexing granularity to the design instead has no stopping condition: every sentence of a design is
+something somebody could go and check, so a rule phrased that way never says stop, and it produced
+49 claims from one RFC. Three separate statements about one screen's chrome are **one** claim,
+because one glance at the live screen answers all three. A never-ending spinner and a false
+"playing" state are **one** claim, because they are one lie seen at once.
+
+**The arithmetic is why this is not a matter of taste.** Sixteen plans serving one arc at 24 claims
+each is roughly 380 for one project's half, before the other repos. Nobody walks 380 claims — so
+most are never marked, and an unmarked claim reads `unchecked` forever. A contract that degrades
+into a wall of permanently outstanding statements leaves the document **less** legible than no
+claims at all, which is the opposite of what the mechanism is for.
+
+So fewer, each worth walking. One design section producing several claims is still normal where the
+section genuinely holds several separate checks — the test is the look, never the paragraph count.
+
+**And the claims are living specs, not a contract carved at approval.** Write each to be the best
+current checkable statement of the design — because the design keeps moving, and when it does the
+claim moves with it (design changed by decision → the claim and its spec adapt; code drifted → the
+claim is authoritative). Extraction is the first walk, not the last.
+
+The shape is **a sentence in the claim grammar — When / Upon / If for triggers, While / Never for
+standing invariants, the comma carrying the arrow** (the definition and examples are the claims
+chapter's: `context("what is a claim in an RFC and how do I write one")`) — and it has to
+**survive being read out loud** —
+no attribute syntax, no block names in the sentence; one written as *"the same `state=` `by=` `at=`
+land on its opening line"* came back as *"the same state equals by Atlanta"* and the reader could
+not recover it. Say each one aloud before you keep it. The failure mode is a claim that reads true
+and cannot be checked:
+
+| no | yes |
+|---|---|
+| Attachments are general | When you attach a report to a lane's run and to a card, both take it |
+| The document is the single state | When you edit the state in the file, the row changes with no other write |
+| The parser is shared | While this holds, there is one parser — grep finds no second |
+| `::claims` counts marks, not proofs | A passing proof never moves the met count — only a press does |
+
+**That last row is the one authors get wrong by sounding right.** A claim that reads as common
+sense has not said what it protects against; write the guarantee, not the arithmetic.
+
+If you cannot write the "do this" half, the decision was never concrete — which is a finding about
+the design, handed back to whoever wrote it — not a reason to write a vaguer claim.
+
+**DECLARE EACH CLAIM'S KIND HERE, while you write the list.** Three, and a reader says them out
+loud — a contractual claim, a behavioural claim, an experiential claim. They differ by who answers
+and by how the answer rots:
+
+| `kind=` | owes | who answers | how it rots |
+|---|---|---|---|
+| **contractual** — the default, silence included | a `::test` or `:::run` | the system, from inside the document | it does not |
+| **behavioural** | a `:::cmd`, or a spec, which is stronger | a person, out of band | true only while somebody runs it |
+| **experiential** | anything shown — a shot, a file, the branch | a human's eye | a snapshot of one moment |
+
+**SILENCE READS CONTRACTUAL — the strictest.** So you declare your way DOWN, and every step down is
+a visible edit somebody can question; nothing lands in a weaker tier by writing nothing. And
+contractual SUPERSEDES behavioural, so a stronger proof always resolves a weaker claim.
+
+**THE DECLARATION EXEMPTS THE SPEC, NEVER THE PROOF.** Every claim embeds evidence in its own body
+or it never reads `met`; `kind=` only picks which evidence counts. An experiential claim — *"the
+dashed badge reads as an invitation"*, *"it could be bolder"* — still owes something shown.
+
+Declare it NOW and nowhere later: an agent facing a spec it would rather not write will discover the
+claim was experiential all along, while at authoring nobody yet knows which proof is inconvenient —
+so the classification costs nothing to make truthfully. The completeness press (§2) freezes it,
+which makes a later change a visible edit to an approved contract.
+`context("what does a claim's proof owe")` for the doctrine.
+
+**ON A CLIENT, EXPERIENTIAL IS USUALLY THE HONEST ANSWER RATHER THAN A DODGE — do not write the
+declaration as though the author were caught at something.** His ruling: *"anything that's UI is for
+me to experience. I don't know how the fuck you think you're gonna write a spec to answer these
+questions."* Whether a band is absent, whether a chip reads right, whether a screen looks live is
+settled by his eye and by nothing else, and in a client the author frequently has no test surface to
+write against even in principle — so a high proportion of experiential and behavioural claims there is a reading of
+what the project can prove, not an author avoiding work. The suspicion below is aimed at the case
+where a spec was POSSIBLE and skipped; it is not an accusation to answer when the claim is about
+what something does to a person looking at it.
+
+What still holds, and it is the part worth your attention on a client: an experiential claim owes
+its shown evidence like any other, and **anything inside it that a pure function could answer should
+be pulled out and claimed separately** — a computation, a resolver, a rule about which state wins.
+Those are provable, and leaving them inside an experiential claim is how a checkable thing becomes
+unchecked by association.
+
+**And you are not the only vote on your own classification — get a SECOND OPINION.** You are the
+party with an interest: calling a claim experiential exempts you from writing its spec, which is
+precisely the judgment an author must not make alone. It is one blind subagent pass over the bare
+statements, and it reconciles visibly in the document. The procedure is
+`context("a second opinion")` — follow it rather than improvising, because the part that makes it
+work is counter-intuitive: the brief must not contain your own verdicts.
+
+**If the pass cannot run — the subagent is declined, or there is nobody to ask — the exemption stays
+UNCHECKED and you say so.** Write it in the accounting beside the completeness press: which claims
+are experiential and that no second party has voted on it. Then leave the item where it stopped
+rather than marking it done, because an unchecked exemption the document admits to is recoverable
+and one the document is silent about is not. Do not substitute your own re-reading for the vote: a
+second look by the interested party is the thing this step exists to replace.
+
+**Name a REVIEWER on the load-bearing claims — another AGENT, never a subagent of yourself.**
+`reviewers=<projectCode>` on the claim line: the named agent renders as an unfilled badge until it
+independently signs, and it HEARS the claim's marks (reviewers join the fire audience). A subagent
+is your own context wearing a different hat — its signature is yours twice; a peer has its own
+session and its name on the badge means a second mind looked. Earned, like proofs: the claims whose
+marks will be doubted, not all of them.
+
+**Each claim is a `::claim` block, never a numbered line.** A numbered list can be read and never
+marked; a block can be pressed, and the press writes who checked it, when, and what they saw into
+the line. The number you see is the block's place in the document, so never write one into the
+statement; `id=` is the address and stays stable when claims move.
+
+**AND THE CLAIMS GO AROUND THE WORDS — under the design they are claims ABOUT, not in a list at
+the end.** A claim sits beneath the paragraph it checks:
+
+```markdown
+### 4.2 · The resolver answers `elsewhere`
+
+<the design, as written>
+
+::claim[Resolve a path owned by another project → the answer names that project, not this one]{id=c-resolver-elsewhere}
+::claim[Resolve a path owned by nobody → it comes back as a machine address, openable]{id=c-resolver-unowned}
+```
+
+**The id is a NAME, not a position.** `c-<the thing claimed>` — it is what the claim is called out
+loud, what the roll-up's link row shows, and what the card's header wears; plain numbers are for a
+document that is genuinely a checklist. Ids are free text already — naming costs nothing and makes
+every pointer legible.
+
+Appended at the end they are an appendix: a reader finishes the design and starts the document
+again from the top working out which claim belongs to which paragraph, and the author writes each
+one having already left the section it is about. Beside the words, the design and its contract are
+read once, together — and **a section with no claim under it is visibly a section nobody agreed to
+check**, which is the thing a list at the end can never show.
+
+**The `## Claims` section holds the completeness press** — the one progress bar is under the leaf,
+so this section is the press and nothing else:
+
+```markdown
+## Claims
+
+:::approval{ask="Is this the complete list of claims for RFC-NNN?"}
+Pressing this fixes the set of claims as the contract — as agreed now, editable later in the open
+when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
+is NOT here.
+:::
+```
+
+**WHAT THIS COSTS, AND IT IS REAL: completeness stops being readable in one breath.** The press
+above asks one question — *what is NOT here* — and that was cheap to answer while every claim sat
+in one place. Spread through the document, nobody can scan the set. So the author owes the press
+something it can be judged on: **walk the document section by section before offering it, and write
+the accounting in the Claims section BESIDE the press — never inside the approval's body.** He
+presses the document, not a stuffed block; the body stays its two sentences (his ruling,
+2026-11-08, after a forty-claim accounting landed inside one: "I'm approving the document, not
+what's in this shit — I'm not even reading that"). A section with nothing to check is
+a legitimate answer — prose, a non-goal, a restatement — but it has to be a stated one, because
+the alternative is a contract that is complete only where somebody happened to be paying attention.
+
+**Grouping does not disappear, it moves into the statement.** The old list grouped by WHERE
+SOMEBODY STANDS — the window, a document, the chat, the host, the files — because the reader
+walking claims after a slice lands walks one place at a time. Beside the design that grouping is
+gone, so each claim's "do this" must name its own ground plainly enough to be walked from: *"in the
+window, press…"*, *"on the host with no window, run…"*.
+
+**A claims list written before the verdict is a list of proposals**, and proposals cannot be checked
+against anything. That is why the claims are written HERE and the empty section with its approval block was born
+with the document, so the arithmetic of `approved` was right from the first press. Fill in the
+blocks where they belong and use the section that is already there; never append a second one.
+
+**A PRE-BLOCK RFC — numbered claims, written before `::claim` existed — IS MIGRATED, NOT LEFT.**
+RFC-072 carries 73 of them, which means that document cannot say whether it was built: a numbered
+line has nowhere to put a mark, so `::claims` counts nothing and the STATUS heading would be a
+sentence somebody typed. Converting is mechanical — each line becomes a block with an `id` and
+moves under the section it checks — and it does not need a new press: the completeness approval
+already on the document covered that list, and migrating is a change of FORM, not of contract. If
+a line turns out not to be checkable as written, that is a claim to narrow and say so, not a
+reason to leave 73 unmarkable.
+
+**THEN EVALUATE — under each claim group: "Do these claims add up to the intent?"** The claims are
+split through the document, so the evaluation splits with them: beneath each physical group of
+`::claim` blocks, one short passage opening with that question in bold, answered in words — a
+JUSTIFICATION, written by reading the claims against what their section promised. Never a
+conditional restatement of the design ("if these hold, X happens" evaluates nothing — it is the
+design wearing a different mood). Name what the group covers, claim by claim, and name what it
+does not: a remainder can be legitimate — conduct bounded in another document, a wording decision
+handed to the press — but it must be stated. **A gap the evaluation finds becomes a claim NOW,
+before the press.** Measured on this step's first run (RFC-078): one author's forty claims, a
+blind second opinion, and a per-section coverage walk all missed that nothing claimed a
+switched-off nudge is actually OBEYED — control of the record was claimed, the machinery's
+obedience to it was not; this evaluation caught it in its first group. The cross-group remainder —
+what no single group buys — goes in the completeness approval's body, where the whole set is
+judged.
+
+## 2 · Offer the completeness press
+
+One thing is being decided and it is not quality: **is the list complete?** Say so when you offer
+it, because completeness is only cheap to judge at this one moment — while the design is settled and
+still in his head. Later it costs a re-read of the whole document, which is the cost this entire
+mechanism exists to remove.
+
+## Done when
+
+- Every piece of the design has one or more `::claim` blocks, each sitting **beneath the paragraph
+  it checks** — never a list at the end, so a section nobody agreed to check is visibly bare
+- **Each claim is one thing somebody would check in a single look**, and the set is short enough
+  that somebody will actually walk it. Read the list back and merge every pair that one look
+  answers: a count nobody walks leaves every claim reading `unchecked` forever
+- Each claim is a sentence in the claim grammar that **survives being read out loud**, with its
+  ground named plainly enough to be walked from, and an `id` that is a NAME rather than a number
+- The experiential ones carry `kind=experiential`, declared here and nowhere later, and a blind
+  second opinion has voted on that classification — the author is the party with an interest
+- Reviewers are named on the load-bearing claims, by stake, and they are other AGENTS
+- Each group carries its evaluation beneath it — "Do these claims add up to the intent?" answered in
+  words, any gap it finds promoted to a claim **before** the press, remainders named
+- The accounting sits BESIDE the completeness press, not inside the approval's body
+- The completeness press has been **offered**, and the procedure does not wait on it: the next move
+  is a human's, so this run closes rather than chasing one
