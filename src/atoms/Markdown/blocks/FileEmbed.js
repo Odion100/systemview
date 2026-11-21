@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useCapability, useCapabilityState } from "../capabilities";
 import { useMarkdownScope } from "../context";
 import { openAddress } from "../openRef";
-import { useInDocument, InEmbedProvider } from "../context";
+import { useInDocument, InEmbedProvider, EmbedPathProvider, useWouldCycle } from "../context";
 import { parseFileSpec } from "./FileLink";
 import CodeEditor from "../../CodeView/CodeEditor";
 import DiffView from "../../DiffView/DiffView";
@@ -71,6 +71,8 @@ const Embed = ({ label, attrs = {}, opens }) => {
   const voiced = attrs.voice !== undefined || attrs.read !== undefined;
   const projectCode = attrs.project || scope.projectCode;
   const host = useFileHost(attrs, scope, isMachinePath);
+  // THE CYCLE GUARD, read before anything renders: is this file already open above us?
+  const wouldCycle = useWouldCycle(specPath);
   const [editorDark] = useEditorDark("docs");
   const raw = label || attrs.path || "";
   const { path, lines } = parseFileSpec(raw);
@@ -348,6 +350,17 @@ const Embed = ({ label, attrs = {}, opens }) => {
   };
 
   if (!path) return <div className="md-embed md-embed--dead">::{opens} — name a path</div>;
+  // A FILE ALREADY OPEN ABOVE THIS ONE IS REFUSED, AND THE REFUSAL IS SHOWN. Rendering it would
+  // render this embed again, and so on until the main thread is gone — measured once, as a
+  // document carrying its own path for evidence. The author is told which file and why, because
+  // that is the sentence that says what to fix; a silent drop would read as a broken reference.
+  if (wouldCycle)
+    return (
+      <div className="md-embed md-embed--dead">
+        ::{opens}[{specPath}] — already open above this one, so embedding it would never end. A
+        document cannot quote itself; link it with a <code>:file</code> chip instead.
+      </div>
+    );
   const range = lines ? `:${lines[0]}${lines[1] !== lines[0] ? `-${lines[1]}` : ""}` : "";
   const diffOn = view === "diff";
   const changed = !!state && !!state.label;
@@ -457,13 +470,17 @@ const Embed = ({ label, attrs = {}, opens }) => {
                 in these lines must RENDER without acting, because it is another document's identity
                 being shown, not this one's. */}
             <InEmbedProvider>
-              <Markdown
-                dark={editorDark}
-                scope={{ projectCode: host ? host.projectCode : projectCode, serviceId: host ? host.serviceId : null }}
-                commentKey={`file-${path}`}
-              >
-                {content}
-              </Markdown>
+              {/* AND THIS FILE JOINS THE ANCESTOR SET, so a `::file` nested inside the markdown we
+                  are about to render can see that it would be reopening something already open. */}
+              <EmbedPathProvider path={path}>
+                <Markdown
+                  dark={editorDark}
+                  scope={{ projectCode: host ? host.projectCode : projectCode, serviceId: host ? host.serviceId : null }}
+                  commentKey={`file-${path}`}
+                >
+                  {content}
+                </Markdown>
+              </EmbedPathProvider>
             </InEmbedProvider>
           </div>
         ) : (

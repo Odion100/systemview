@@ -85,6 +85,40 @@ export function InEmbedProvider({ value = true, children }) {
 
 export const useInEmbed = () => useContext(InEmbed);
 
+// WHICH FILES ARE ALREADY OPEN ABOVE THIS ONE — the cycle guard, and it exists because a document
+// can embed ITSELF.
+//
+// `InEmbed` above is a boolean: it says "you are inside a quotation" and cannot say WHAT is being
+// quoted, so it cannot notice that a file is quoting itself. An embedded `.md` renders as markdown,
+// markdown renders its `::file` blocks, and a path that points at its own document recurses until
+// the main thread is gone.
+//
+// MEASURED 2026-11-21: one fixture carried its own path as a claim's shown evidence. The renderer
+// pegged at 120% and could not answer a single CDP metrics request in seven seconds; sample(1)
+// showed one JS recursion holding the whole main thread, and scrolling ANY document took seconds.
+// A typo in a document should never be able to take his window down.
+//
+// So the guard is a SET OF ANCESTORS rather than a depth limit. A depth limit would also stop the
+// hang and would lie about why — it reads as "this document is too deep" when the truth is "this
+// file is already open above you", which is the sentence that tells the author what to fix. Two
+// documents legitimately quoting each other's lines is the same cycle and the same refusal.
+const EmbedPath = createContext([]);
+
+export function EmbedPathProvider({ path, children }) {
+  const seen = useContext(EmbedPath);
+  const next = useMemo(() => (path ? [...seen, String(path)] : seen), [seen, path]);
+  return <EmbedPath.Provider value={next}>{children}</EmbedPath.Provider>;
+}
+
+/** The files open above this one, outermost first — `[]` at the top of a document. */
+export const useEmbedPath = () => useContext(EmbedPath);
+
+/** Would embedding this path close a cycle? True when it is already open above you. */
+export const useWouldCycle = (path) => {
+  const seen = useContext(EmbedPath);
+  return !!path && seen.includes(String(path));
+};
+
 // IS THIS DOCUMENT THE ONE HE SELECTED — not "is it in the DOM", which stopped being the same
 // question the moment the centre could split.
 //
