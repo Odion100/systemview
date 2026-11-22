@@ -3,6 +3,7 @@ import { useDocMembers, useMarkdownWrite } from "../context";
 import { useStickyRollup, PinToggle } from "./stickyRollup";
 import { revealBlock } from "../revealBlock";
 import { parseClaims, claimsOf } from "../claims";
+import { kindOf } from "systemview-plugin/claimKinds";
 import { rowsOf } from "../claimRows";
 import { fillStyle } from "../../meterWidth";
 import { askProofs, clear as clearMarks, subscribe } from "../../../utils/proofsBus";
@@ -51,11 +52,28 @@ const Claims = ({ attrs = {} }) => {
   const [marks, setMarks] = useState({});
   useEffect(() => subscribe((st) => setMarks(st.marks || {})), []);
   const tone = rollupOf(Object.keys(marks), marks);
+  // THE LENS — one grouping for the links row, nudged left-right, never a second view. Each phase
+  // of a document has one natural question, so the DEFAULT follows the phase: a fresh contract
+  // (nothing signed) reads by KIND — what's what, behavioural or contractual; work in flight
+  // reads by OWNER — the unchecked are the live question and the owner is who owes each one; a
+  // finished document reads by WHO CHECKED — it is a record now, and the record's question is who
+  // signed. A nudge wins while you are looking; a fresh open re-derives from the phase.
+  const [chosenLens, setChosenLens] = useState(null);
 
   if (!view.total) return <div className="md-claims md-claims--empty">no claims in this document yet</div>;
 
   const hasStatus = /^##\s*STATUS/m.test(source);
   const allMet = view.met === view.total;
+  const LENSES = ["kind", "owner", "by"];
+  const LENS_LABEL = { kind: "by kind", owner: "by owner", by: "by checked" };
+  // FRESH IS READ OFF THE RAW MARKS, not the bar's counts — the bar's `met` carries its own
+  // doctrine (a mark needs its proof, a foreign name needs its note), and a contract is fresh in
+  // the plain sense the moment nobody has signed anything at all.
+  const signed = rows.some((r) => String(r.by || "").trim());
+  const phaseLens = !signed ? "kind" : allMet ? "by" : "owner";
+  const lens = chosenLens || phaseLens;
+  const nudgeLens = (dir) =>
+    setChosenLens(LENSES[(LENSES.indexOf(lens) + dir + LENSES.length) % LENSES.length]);
   const today = () => {
     const d = new Date();
     const p = (x) => String(x).padStart(2, "0");
@@ -148,22 +166,39 @@ const Claims = ({ attrs = {} }) => {
           guessing. Press lands under whatever is pinned, with the arrival flash. */}
       {rows.length ? (
         <div className="md-claims__links">
+          <span className="md-claims__lens">
+            <button type="button" className="md-claims__lens-nudge" aria-label="previous grouping" onClick={() => nudgeLens(-1)}>‹</button>
+            <span className="md-claims__lens-word">{LENS_LABEL[lens]}</span>
+            <button type="button" className="md-claims__lens-nudge" aria-label="next grouping" onClick={() => nudgeLens(1)}>›</button>
+          </span>
           {(() => {
-            // A CLAIM LIVES UNDER THE AGENT WHO MADE IT — the FIRST signature, the one whose work
-            // it was. One home per claim, and it never moves: a countersign is a review, not
-            // authorship, so pressing met adds a name and relocates nothing (grouping by the
-            // newest signature made his own review jump his group to the top — measured, hated).
-            // The unchecked gather at the end under their own state word, because nothing will
-            // ever chase those and they must not head the list.
+            // UNDER "BY CHECKED", A CLAIM LIVES UNDER THE AGENT WHO MADE IT — the FIRST signature,
+            // the one whose work it was. One home per claim, and it never moves: a countersign is
+            // a review, not authorship, so pressing met adds a name and relocates nothing
+            // (grouping by the newest signature made his own review jump his group to the top —
+            // measured, hated). Each lens has the same tail rule: whatever ANSWERS gathers first,
+            // whatever is silent gathers at the end under its own word — `unchecked` for
+            // signatures, `owner?` for an undeclared owner (the same word the claim's header
+            // wears). Kind has no tail: silence reads contractual, so every claim answers.
             const names = (raw) => String(raw || "").split(/[|,]/).map((x) => x.trim()).filter(Boolean);
+            const KIND_ORDER = ["contractual", "behavioral", "experiential"];
+            const keyOf =
+              lens === "kind"
+                ? (r) => kindOf(r.kind).word
+                : lens === "owner"
+                ? (r) => names(r.owner)[0] || "owner?"
+                : (r) => names(r.by)[0] || "unchecked";
+            const tailWords = new Set(["unchecked", "owner?"]);
             const groups = new Map();
+            // The kind lens groups in the law's own descent, not first-appearance order.
+            if (lens === "kind") KIND_ORDER.forEach((k) => groups.set(kindOf(k).word, []));
             rows.forEach((r, i) => {
-              const row = { ...r, i };
-              const w = names(r.by)[0] || "unchecked";
-              groups.set(w, [...(groups.get(w) || []), row]);
+              const w = keyOf(r);
+              groups.set(w, [...(groups.get(w) || []), { ...r, i }]);
             });
-            const named = [...groups.entries()].filter(([w]) => w !== "unchecked");
-            const rest = [...groups.entries()].filter(([w]) => w === "unchecked");
+            const filled = [...groups.entries()].filter(([, list]) => list.length);
+            const named = filled.filter(([w]) => !tailWords.has(w));
+            const rest = filled.filter(([w]) => tailWords.has(w));
             return [...named, ...rest].map(([who, list]) => (
               <span key={who} className="md-claims__group">
                 <span className="md-claims__who">{who}</span>

@@ -5722,6 +5722,31 @@
   align-items: baseline;
   gap: 7px;
 }
+// THE LENS — the one control on the links row: a word and two nudges that re-key the grouping.
+// Subtle on purpose; it changes how the same chips are organized, never what exists.
+.md-claims__lens {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 10.5px;
+  color: var(--sv-text-faint);
+}
+.md-claims__lens-word {
+  min-width: 5.2rem;
+  text-align: center;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+.md-claims-ledger .md-claims__lens-nudge {
+  padding: 0 3px;
+  border: 0;
+  background: none;
+  color: var(--sv-text-faint);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+  &:hover { color: var(--sv-text); }
+}
 .md-claims__who {
   min-width: 7rem;
   color: var(--sv-text);
