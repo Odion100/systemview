@@ -43,6 +43,31 @@ identity and aim differ.
 whether `permissionMode`/`cwd` carry constraints a spawn must ask about. The autobot owner knows
 this half; it arrives at dispatch.
 
+## What a template actually holds — the fields, off disk
+
+Measured across all nine agent defs in `~/.autobot/agents/`. **A template is this table's TEMPLATE
+column; spawning asks for the IDENTITY column and writes both into a new `<id>.json`.**
+
+| field | what it holds | template or asked at spawn |
+|---|---|---|
+| `id` | the address everything points at — hooks, grants, runs all compare ids | **asked** |
+| `name` | the display name | **asked** |
+| `projectCode` | which project it owns | **asked** |
+| `cwd` | the folder it works in | **asked** |
+| `def.description` | one line: what this agent is | **asked** — it names THIS agent, not the shape |
+| `def.prompt` | **the role document** — the whole of what makes it an expert | **template** |
+| `def.hooks` | the hooks it carries | **template** |
+| `def.chores` | its standing procedures | **template** |
+| `def.mcpServers` | the servers it reaches | **template** |
+| `permissionMode` | every agent on this machine is `bypassPermissions` | **template** |
+| `createdAt` · `updatedAt` · `adopted` | stamps the verb writes; `adopted` marks a def captured from a running session rather than authored | **neither** |
+
+**Two things this table corrects in the proposal below.** It names `skills`, `tools`, `model` and
+`effort` as part of a def — **none of those appear in any def on disk**; the carried-skills list is
+not stored there, so a template cannot carry one until that is checked. And `def.prompt` is on six
+of nine agents, not all: a def with no prompt is a real shape, so a template whose whole value is
+the prompt is a template of the six.
+
 ## The proposal
 
 **A template is a def with the identity blanked.** Everything that makes an agent an EXPERT — the
