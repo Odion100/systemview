@@ -444,7 +444,9 @@ Every step down from contractual exempts the author from writing a spec, so the 
 exactly the judgment they have an interest in. An author who picks first and is reviewed second has
 not been checked: the opinion arrives at an anchor already set, and the reconciliation hands the
 last word back to the interested party. So the statements go out bare, the pass decides, and the
-document says that it did.
+document records that they were decided blind — a fact about the method, not a name. A subagent
+advises and signs nothing, so there is nobody to credit; what a reader needs to know is that the
+author did not pick.
 
 It is classified while the list is being written, not later, because an agent facing a spec it
 would rather not write will discover the claim was experiential all along — at authoring nobody yet
