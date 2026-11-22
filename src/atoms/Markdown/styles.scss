@@ -5727,6 +5727,8 @@
 .md-claims__lens {
   display: flex;
   align-items: baseline;
+  // The links column is a flex column; the lens rides its right edge, out of the chips' way.
+  align-self: flex-end;
   gap: 2px;
   font-size: 10.5px;
   color: var(--sv-text-faint);
