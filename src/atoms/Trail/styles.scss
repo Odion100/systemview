@@ -82,7 +82,7 @@
       height: 68px;
       pointer-events: none;
       background: linear-gradient(
-        to bottom right,
+        to top right,
         transparent calc(50% - 0.75px),
         var(--sv-border) calc(50% - 0.75px),
         var(--sv-border) calc(50% + 0.75px),
@@ -91,7 +91,7 @@
     }
     &.is-at::before {
       background: linear-gradient(
-        to bottom right,
+        to top right,
         transparent calc(50% - 0.75px),
         color-mix(in srgb, var(--accent) 55%, transparent) calc(50% - 0.75px),
         color-mix(in srgb, var(--accent) 55%, transparent) calc(50% + 0.75px),
