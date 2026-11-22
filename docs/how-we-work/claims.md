@@ -329,11 +329,11 @@ reader needs and the thing one word could never carry:
 | **behavioural** | a **command line or above** — `:::cmd`, or a spec, which is stronger | a person runs it, out of band | true only while somebody runs it |
 | **experiential** | **shown** evidence — `::image`, `::file`, `::diff`, `::logs`, `::branch` | a human's eye | it is a snapshot of one moment |
 
-**CONTRACTUAL GREW ABOVE BEHAVIOURAL; it is not behavioural renamed.** Behavioural was one word
-doing two jobs and they disagreed: a cmd made the claim read **met**, while the same claim was
-flagged `no spec` for having nothing the change loop re-runs. So a claim could sit permanently
-met-and-owed with no declaration that resolved it. Now the author chooses — behavioural, where a
-command satisfies it honestly, or contractual, where `no spec` means it genuinely is not met yet.
+**THE DECLARATION IS WHAT KEEPS A CLAIM FROM READING MET AND OWED AT ONCE.** A `:::cmd` is enough
+for a behavioural claim to read **met**, and a cmd is not a spec — so an undeclared claim resting on
+one reads met and is flagged `no spec` at the same time, with nothing able to resolve it. Declaring
+settles which of those is true: behavioural, where a command satisfies it honestly, or contractual,
+where `no spec` means it genuinely is not met yet.
 **And contractual SUPERSEDES behavioural**, so a stronger proof always resolves a weaker claim:
 declaring DOWN is allowed, and the strict default is what stops a claim claiming UP by saying
 nothing.

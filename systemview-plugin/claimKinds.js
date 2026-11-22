@@ -34,11 +34,10 @@ const CONTRACT_BLOCKS = ["test", "run"];
 //   behavioural   a person runs a command, out of band              true only when somebody runs it
 //   experiential  a human looked                                    a snapshot of one moment
 //
-// CONTRACTUAL WAS ADDED ABOVE BEHAVIOURAL; behavioural was not renamed into it. Behavioural has
-// always accepted a command line or above and still does — what it never did was promise a defence
-// the change loop re-runs, and that promise is what the new kind names. The two were one word, so a
-// claim defended by a saved test and a claim resting on a shell command somebody has to remember
-// read identically. They are a tier apart and they rot a tier apart.
+// THE TOP TWO ARE A TIER APART BECAUSE THEY ROT A TIER APART. A claim defended by a saved test and
+// a claim resting on a shell command somebody has to remember are not the same promise: behavioural
+// accepts a command line or above, and only contractual promises a defence the change loop re-runs
+// with nobody remembering to. One word over both of them cannot say which you are holding.
 //
 // AND CONTRACTUAL SUPERSEDES BEHAVIOURAL, which is why a test or run resolves a behavioural claim:
 // the stronger proof satisfies the weaker obligation. Declaring DOWN is always allowed; the strict
@@ -78,13 +77,11 @@ const KINDS = [
   },
   {
     name: "behavioral",
-    // `programmatic` was briefly this kind's name and resolves here, because the word is in a few
-    // documents written while it was.
+    // The words an author reaches for when they mean "something programmatic answers it".
     aliases: ["behavioral", "behavioural", "programmatic", "program", "suite", "command"],
-    // A COMMAND LINE OR ABOVE. This is what behavioural has always accepted, and the kind keeps its
-    // name because it keeps its meaning: something programmatic answers it. A contractual proof
-    // satisfies it too — contractual SUPERSEDES behavioural, so the stronger proof resolves the
-    // weaker claim, and declaring DOWN is always allowed.
+    // A COMMAND LINE OR ABOVE — a :::cmd, or a spec block, which is stronger: contractual SUPERSEDES
+    // behavioural, so the stronger proof resolves the weaker claim and declaring DOWN is always
+    // allowed.
     proof: PROOF_KINDS.spec,
     defended: false,
     says:

@@ -188,20 +188,20 @@ describe("kind, and the proof each one owes", () => {
     ]);
   });
 
-  it("BEHAVIOURAL IS ITS OWN KIND — contractual was added above it, not renamed from it", () => {
+  it("BEHAVIOURAL IS ITS OWN KIND, spelled either way", () => {
     expect(parseClaims("::claim[x]{id=c kind=behavioral}")[0].kind).toBe("behavioral");
     expect(parseClaims("::claim[x]{id=c kind=behavioural}")[0].kind).toBe("behavioral");
   });
 
-  it("A CMD PROVES A PROGRAMMATIC CLAIM AND NOT A CONTRACTUAL ONE — the whole point of the third kind", () => {
+  it("A CMD PROVES A BEHAVIOURAL CLAIM AND NOT A CONTRACTUAL ONE — the line between the two tiers", () => {
     const c = parseClaims(DOC);
-    // c4 is contractual with only a cmd: not proved. c6 is the same body declared programmatic: proved.
+    // c4 is contractual with only a cmd: not proved. c6 is the same body declared behavioural: proved.
     expect(c[3].proved).toBe(false);
     expect(c[5].proved).toBe(true);
   });
 
   it("declaring DOWN is allowed, claiming UP is what the strict default prevents", () => {
-    // a programmatic claim carrying a real spec is proved — a stronger proof than it owed
+    // a behavioural claim carrying a real spec is proved — a stronger proof than it owed
     const up = parseClaims([
       ":::claim[stronger than it owed]{id=cu kind=behavioral state=met by=sv at=1}",
       "::test[Math.chainUse]",

@@ -196,10 +196,10 @@ export function claimsOf(source) {
   // contractual claims carry no specs is a document of commitments nothing defends — which is what
   // `settled` has to mean something against.
   //
-  // COUNTED PER KIND, EXPLICITLY, NEVER BY SUBTRACTION. This used to read
-  // `experiential: all.length - behavioral.length`, which is only correct while there are exactly
-  // two kinds — the arithmetic silently absorbs every kind it has not heard of into the last one.
-  // A third arrived; counts derived from the kind list cannot miss a fourth.
+  // COUNTED PER KIND, EXPLICITLY, NEVER BY SUBTRACTION. Deriving one kind as "all the others"
+  // (`all.length - behavioral.length`) is only correct while there are exactly two, and it fails
+  // silently: the arithmetic absorbs every kind it has not heard of into the last one. Counts
+  // driven off the kind list cannot miss a kind that is added to the list.
   const byKind = Object.fromEntries(KIND_NAMES.map((k) => [k, all.filter((c) => c.kind === k).length]));
   const contractual = all.filter((c) => c.kind === "contractual");
   return {

@@ -135,10 +135,11 @@ past, which is deliberate — see below for why.
 about, and what SystemLynx exists for. A command line can run anything — a unit test, a grep, a
 script — and makes no statement about which level it exercised.
 
-So a `:::cmd` proves a BEHAVIOURAL claim and leaves a CONTRACTUAL one unproved. That used to be one
-kind demanding a test and accepting a command, which left claims permanently met-and-owed; now it is
-the author's declaration. **Contractual supersedes behavioural**, so a spec always resolves a
-behavioural claim — declaring down is allowed, claiming up is what the strict default prevents.
+So a `:::cmd` proves a BEHAVIOURAL claim and leaves a CONTRACTUAL one unproved — which is what the
+declaration settles, because an undeclared claim resting on a cmd otherwise reads met and `no spec`
+at the same time and nothing can resolve it. **Contractual supersedes behavioural**, so a spec
+always resolves a behavioural claim — declaring down is allowed, claiming up is what the strict
+default prevents.
 
 The declaration exempts the SPEC, never the proof. A contractual claim backed only by a screenshot
 is `unproved`, and an experiential claim with an empty body is too.
