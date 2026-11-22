@@ -259,13 +259,17 @@ fold as EVIDENCE.** An experiential claim accepts any evidence, a spec included.
 out into a claim of its own: a unit test is not a claim, and a separate claim at that level buys a
 stronger-looking tier by saying something smaller than what you meant.
 
-**SEND THE BARE STATEMENTS OUT TO BE CLASSIFIED.** One blind subagent pass: the statements and
-nothing else, told to retrieve the law itself rather than trust your account of it, asked for each
-claim's kind and the reason. Give it what it cannot know and you can — what test surface this repo
-actually has, which doors exist, what is wrappable — as RAW MATERIAL, never as a conclusion. The
-procedure is `context("a second opinion")`; follow it rather than improvising, because the part that
-makes it work is counter-intuitive and this skill now depends on it entirely: the brief must not
-contain a verdict of yours, and you have none to leak because you did not make any.
+**SEND THE BARE STATEMENTS OUT TO BE CLASSIFIED.** One blind subagent pass, told to retrieve the
+law itself rather than trust your account of it, asked for each claim's kind and the reason. It has
+the statements, it has the plan, and it has the codebase — what is wrappable and which doors exist
+are things it finds by looking, the same way you would. Hand it nothing else. The procedure is
+`context("a second opinion")`; follow it rather than improvising, because the part that makes it
+work is counter-intuitive and this skill now depends on it entirely: the brief must not contain a
+verdict of yours, and you have none to leak because you did not make any.
+
+**If it comes back asking what a claim means, that is a finding about the claim.** A statement a
+reader with the plan and the codebase cannot place is one nobody can check later either — fix the
+sentence rather than explaining it in the brief.
 
 **Then write its answers in.** The pass decides the kinds; that is the whole of it. You do not
 override it and the document says nothing about any of this — it is the procedure, and a line
