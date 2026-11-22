@@ -65,7 +65,7 @@ const Claims = ({ attrs = {} }) => {
   const hasStatus = /^##\s*STATUS/m.test(source);
   const allMet = view.met === view.total;
   const LENSES = ["kind", "owner", "by"];
-  const LENS_LABEL = { kind: "by kind", owner: "by owner", by: "by checked" };
+  const LENS_LABEL = { kind: "kind", owner: "owner", by: "checked" };
   // FRESH IS READ OFF THE RAW MARKS, not the bar's counts — the bar's `met` carries its own
   // doctrine (a mark needs its proof, a foreign name needs its note), and a contract is fresh in
   // the plain sense the moment nobody has signed anything at all.

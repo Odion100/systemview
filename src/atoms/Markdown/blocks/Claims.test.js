@@ -29,7 +29,7 @@ const FRESH = [
 describe("the lens defaults by phase", () => {
   it("a fresh contract reads BY KIND, in the law's own descent", () => {
     const { container } = mount(FRESH);
-    expect(lensWord(container)).toBe("by kind");
+    expect(lensWord(container)).toBe("kind");
     // the law's words, in the descent's order — not first-appearance, not the attribute spelling
     expect(groupWords(container)).toEqual(["contractual", "behavioural", "experiential"]);
   });
@@ -41,7 +41,7 @@ describe("the lens defaults by phase", () => {
       "::claim[Look at the page]{id=c-three kind=experiential}",
     ].join("\n\n");
     const { container } = mount(src);
-    expect(lensWord(container)).toBe("by owner");
+    expect(lensWord(container)).toBe("owner");
     expect(groupWords(container)).toEqual(["buapi", "owner?"]);
   });
 
@@ -62,7 +62,7 @@ describe("the lens defaults by phase", () => {
       "::::",
     ].join("\n");
     const { container } = mount(src);
-    expect(lensWord(container)).toBe("by checked");
+    expect(lensWord(container)).toBe("checked");
     expect(groupWords(container)).toEqual(["sv-3", "buapi-7"]);
   });
 });
@@ -73,12 +73,12 @@ describe("the nudge", () => {
     const chips = () => [...container.querySelectorAll(".md-claims__link")].map((e) => e.textContent);
     const before = chips().sort();
     fireEvent.click(container.querySelector('[aria-label="next grouping"]'));
-    expect(lensWord(container)).toBe("by owner"); // kind → owner
+    expect(lensWord(container)).toBe("owner"); // kind → owner
     expect(chips().sort()).toEqual(before);
     fireEvent.click(container.querySelector('[aria-label="next grouping"]'));
-    expect(lensWord(container)).toBe("by checked"); // owner → by
+    expect(lensWord(container)).toBe("checked"); // owner → by
     expect(groupWords(container)).toEqual(["unchecked"]); // nothing signed in a fresh contract
     fireEvent.click(container.querySelector('[aria-label="previous grouping"]'));
-    expect(lensWord(container)).toBe("by owner"); // and back
+    expect(lensWord(container)).toBe("owner"); // and back
   });
 });
