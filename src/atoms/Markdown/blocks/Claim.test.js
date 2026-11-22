@@ -709,3 +709,32 @@ describe("the owner, said in the header", () => {
     expect(document.querySelector(".md-claim__owner")).toBeNull();
   });
 });
+
+describe("the note is an attribute, so its small markdown has to be rendered", () => {
+  it("renders **bold** inside a note as bold, not as asterisks", () => {
+    mount({
+      attrs: { id: "c1", state: "met", by: "you", at: "1792956000000", note: "the tier is answered: **yes it does**, so it stays" },
+    });
+    const note = document.querySelector(".md-claim__note");
+    expect(note.querySelector("strong").textContent).toBe("yes it does");
+    expect(note.textContent).not.toContain("**");
+  });
+
+  it("renders `code` in a note, and breaks a literal backslash-n", () => {
+    mount({
+      attrs: { id: "c2", state: "met", by: "you", at: "1792956000000", note: "spec at `specs/tests/x.json`\\nsecond line" },
+    });
+    const note = document.querySelector(".md-claim__note");
+    expect(note.querySelector("code").textContent).toBe("specs/tests/x.json");
+    expect(note.querySelectorAll("br").length).toBe(1);
+    expect(note.textContent).not.toContain("\\n");
+  });
+
+  it("a plain note is unchanged — no stray elements for text that had no markup", () => {
+    mount({ attrs: { id: "c3", state: "met", by: "you", at: "1792956000000", note: "ran it, saw it" } });
+    const note = document.querySelector(".md-claim__note");
+    expect(note.textContent).toBe("ran it, saw it");
+    expect(note.querySelector("strong")).toBeNull();
+    expect(note.querySelector("br")).toBeNull();
+  });
+});

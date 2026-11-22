@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useDocMembers, useMarkdownWrite } from "../context";
 import { normalizeState, normalizeKind, ordinalOf, claimAt } from "../claims";
 import { kindOf, DEFAULT_KIND } from "systemview-plugin/claimKinds";
+import { inlineParts } from "../inlineText";
 import { owesOf } from "../claimRows";
 import { useBlockFailure } from "../blockFailure";
 
@@ -357,7 +358,29 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
           </span>
         ) : null}
         {mark.state && mark.at ? <span className="md-claim__at">{when(mark.at)}</span> : null}
-        {mark.state && mark.note ? <span className="md-claim__note">{mark.note}</span> : null}
+        {/* THE NOTE IS AN ATTRIBUTE, so everything in it arrives as literal characters — a note
+            written with **bold** or a `\n` rendered the asterisks and the backslash. `inlineParts`
+            gives back the small grammar an attribute can carry and nothing more; a note wanting
+            more than bold, code and a break is a note that should be shorter with a longer body
+            above the proof, where the real renderer is already running. */}
+        {mark.state && mark.note ? (
+          <span className="md-claim__note">
+            {inlineParts(mark.note).map((lineParts, i) => (
+              <React.Fragment key={`n${i}`}>
+                {i ? <br /> : null}
+                {lineParts.map((part) =>
+                  part.strong ? (
+                    <strong key={part.key}>{part.strong}</strong>
+                  ) : part.code ? (
+                    <code key={part.key}>{part.code}</code>
+                  ) : (
+                    <React.Fragment key={part.key}>{part.text}</React.Fragment>
+                  ),
+                )}
+              </React.Fragment>
+            ))}
+          </span>
+        ) : null}
       </div>
       {/* WHAT IT OWES, ON THE CLAIM. These were rows under `::claims` for one build and that was
           the wrong home twice over: a document with three RFCs' worth of claims grew a wall of
