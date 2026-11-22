@@ -81,9 +81,9 @@ diff (the chapter's method, the table above). Everything from here down — the 
 grammar, placement, the experiential declaration, the second opinion, the evaluation and the
 completeness press — applies whichever source you walked.
 
-**A UNIT TEST IS NOT A CLAIM.** A claim speaks at the level of a contract — **API level or user
-level**: what a client gets back when it asks, or what a user gets. That is what the human reads to
-confirm things are how they are. So before asking how big a claim should be, ask whether the behaviour belongs in a
+**A UNIT TEST IS NOT A CLAIM.** A claim speaks at the level of a contract — **the published
+surface**: API level, user level, an SDK you can wrap. What a client gets back when it asks, or what
+a user gets. That is what the human reads to confirm things are how they are. So before asking how big a claim should be, ask whether the behaviour belongs in a
 spec at all.
 
 **And *below the level a spec speaks at* is a better reason to drop a claim than *hard to prove*.**

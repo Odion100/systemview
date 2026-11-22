@@ -139,9 +139,9 @@ document toward *built*, because only a person's press may do that. Same fact, a
 tell why anyone claimed it. If the statement sounds unarguable, you have written the arithmetic and
 not the guarantee.
 
-**A UNIT TEST IS NOT A CLAIM.** A claim speaks at the level of a contract — **API level or user
-level**: what a client gets back when it asks, or what a user gets. That is what the human reads to
-confirm things are how they are. So before asking how big a claim should be, ask whether the behaviour belongs in a
+**A UNIT TEST IS NOT A CLAIM.** A claim speaks at the level of a contract — **the published
+surface**: API level, user level, an SDK you can wrap. What a client gets back when it asks, or what
+a user gets. That is what the human reads to confirm things are how they are. So before asking how big a claim should be, ask whether the behaviour belongs in a
 spec at all.
 
 **And *below the level a spec speaks at* is a better reason to drop a claim than *hard to prove*.**
