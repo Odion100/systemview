@@ -49,9 +49,9 @@ Measured across all nine defs in `~/.autobot/agents/`.
 
 | field | what it is | preset |
 |---|---|---|
-| `id` | the ADDRESS — hooks, grants and runs all compare ids, never names | no — asked |
-| `name` | what the window calls it | no — asked |
-| `projectCode` | the project it owns and answers for | no — asked |
+| `id` | the ADDRESS, lowercased — hooks, grants and runs compare ids. `buapi`, not `buAPI` | no — asked |
+| `name` | the DISPLAY name, free text, resolves to nothing. Wrong here is cosmetic | no — asked |
+| `projectCode` | a KEY in `~/.autobot/projects.json`, which maps it to a path. Decides which repo, board and registry are its. Wrong here and the agent reads the wrong project or none — so a spawn must VALIDATE it, not accept it | no — asked |
 | `cwd` | the folder it starts in | no — asked |
 | `def.description` | one line: what this agent is | no — asked |
 | `def.prompt` | **the role document** — the whole of what makes it an expert | **yes, the body** |
@@ -62,6 +62,17 @@ Measured across all nine defs in `~/.autobot/agents/`.
 | `createdAt` · `updatedAt` · `adopted` | stamps; `adopted` marks a def captured from a session | neither |
 
 **A preset is five fields and a role document, and the spawn form asks five.**
+
+**`name` and `projectCode` are identical strings on all nine agents today, and that is a
+coincidence of how they were made, not a rule.** One is free text; the other has to resolve. A
+spawn form that treats them as one field ships the bug the day somebody wants an agent whose name
+is not its project's.
+
+:::question[Can two agents share a projectCode?]{id=q-shared-project options="no — a spawn claims an unowned project, and the second manager needs a project of its own|yes — projectCode says which project an agent READS, and two agents can answer for one"}
+It decides what the spawn form asks for. Every project on this machine has exactly one agent today,
+so the question has never been put — and the first spawn is a SECOND manager, which is the first
+case that could want to share one.
+:::
 
 **Two corrections to the proposal below.** It names `skills`, `tools`, `model` and `effort` — none
 of those appear in any def on disk, so a preset cannot carry a skills list until that is chased.
