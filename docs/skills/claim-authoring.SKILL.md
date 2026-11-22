@@ -121,6 +121,24 @@ record that is not there, it gets back an answer saying so.*
 handled; they do nothing. *When a document is saved* has dropped its subject, and the sentence it
 wants names who saved it, or who is looking at the result.
 
+**So most of these sentences open one of a few ways.** Not a closed list — if yours starts somewhere
+else and still names who is acting, keep it. But a claim that fits none of these is usually one that
+has lost its subject:
+
+| opening | for |
+|---|---|
+| *When a user…* | a person doing something |
+| *When a signed-in user… / When a user who has…* | when which user it is changes the answer |
+| *When the app asks… / When a client asks…* | the asking side of a call |
+| *When the hub is asked… / When a service is asked…* | the answering side of the same call |
+| *When nobody has… / When a user has never…* | the empty case, which is where most of them break |
+| *While a user… / Never…* | a standing state rather than a trigger |
+
+**And it finishes with that same actor on the receiving end** — *they get*, *they see*, *it gets
+back*, *they are told*. A right-hand side with no verb is the same dropped subject at the other end
+of the arrow: *"→ a playlist and a reason with words in it"* leaves the reader working out who ends
+up holding either one.
+
 The failure mode is a claim that reads true and cannot be checked:
 
 | no | yes |
