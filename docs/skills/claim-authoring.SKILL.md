@@ -213,6 +213,12 @@ reachability, it is a different project. Measured on one client RFC: a first pas
 *could a test be written* classified sixteen of twenty-one contractual; asked what each one would
 ADDRESS, eleven moved back down.
 
+**A door is not only a method.** A spec's Events section subscribes to what a service emits — a step
+whose method is `on`, asserting the payload — so a claim about something being ANNOUNCED is
+addressable. And a facilitator you could write is a door: a function that drives a surface the
+system cannot dial directly is still a real client of it. Unwrapped is not unreachable, the same way
+unwritten is not.
+
 **AND THE REASON THE LOWER TIERS EXIST IS THAT FORCING A PROOF A CLAIM CANNOT CARRY PRODUCES A
 WORTHLESS TRANSLATION.** *"The dashed badge reads as an invitation"* can be made to pass
 `expect(badge).toHaveClass("--invite")` — true, and claiming nothing the claim claimed. One tier up
@@ -270,7 +276,9 @@ the statements, it has the plan, and it has the codebase — what is wrappable a
 are things it finds by looking, the same way you would. Hand it nothing else. The procedure is
 `context("a second opinion")`; follow it rather than improvising, because the part that makes it
 work is counter-intuitive and this skill now depends on it entirely: the brief must not contain a
-verdict of yours, and you have none to leak because you did not make any.
+verdict of yours, and you have none to leak because you did not make any. Nothing labelled
+*context* or *relevant realities* either — that is where a verdict travels when you have agreed not
+to send one.
 
 **If it comes back asking what a claim means, that is a finding about the claim.** A statement a
 reader with the plan and the codebase cannot place is one nobody can check later either — fix the

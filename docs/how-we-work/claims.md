@@ -419,6 +419,12 @@ nobody asked for is not reachability. Measured on one client RFC: reading step 1
 written* produced sixteen contractual of twenty-one; asked what each would ADDRESS, eleven moved
 back down.
 
+**A door is not only a method.** A spec's Events section subscribes to what a service emits — a step
+whose method is `on`, asserting the payload — so a claim about something being ANNOUNCED is
+addressable. And a facilitator you could write is a door: a function that drives a surface the
+system cannot dial directly is still a real client of it. Unwrapped is not unreachable, the same way
+unwritten is not.
+
 **AND THE REASON THE LOWER TIERS EXIST IS THAT FORCING A PROOF A CLAIM CANNOT CARRY PRODUCES A
 WORTHLESS TRANSLATION** — *"the dashed badge reads as an invitation"* can be made to pass
 `expect(badge).toHaveClass("--invite")`, which is true and claims nothing the claim claimed; and a
