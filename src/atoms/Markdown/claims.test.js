@@ -285,8 +285,6 @@ describe("normalizeKind", () => {
     expect(normalizeKind("nonsense")).toBe("contractual");
     expect(normalizeKind("behavioral")).toBe("behavioral");
     expect(normalizeKind("behavioural")).toBe("behavioral");
-    // the word this kind briefly wore still resolves to it
-    expect(normalizeKind("programmatic")).toBe("behavioral");
     
   });
 });

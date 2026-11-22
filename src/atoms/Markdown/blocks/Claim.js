@@ -8,7 +8,6 @@ import { useBlockFailure } from "../blockFailure";
 // THE BADGE WORD PER KIND. `by eye` was his word for the experiential one and it stays, because it
 // says WHO answers in two syllables; the other two say what the proof is. Short on purpose — the
 // chip exists to be scanned, not read.
-const KIND_WORD = { contractual: "contract", behavioral: "behavioural", experiential: "by eye" };
 
 // HOW LONG A MARK MAY SIT UNPROVED BEFORE ITS AUTHOR IS TOLD. Long enough to cover mark-then-prove
 // as one motion, short enough that a mark genuinely left bare still gets reported while the window
@@ -213,6 +212,18 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
       <div className="md-claim__head">
         <span className="md-claim__head-kind">claim</span>
         <span className="md-claim__n">{attrs.id || n || "·"}</span>
+        {/* WHAT KIND OF CLAIM THIS IS, AHEAD OF WHERE IT STANDS (his) — the kind is what the claim
+            IS and the state is where it got to, so the header reads in that order: contractual,
+            unchecked. One span driven by the shared kind list rather than a branch per kind, so a
+            fourth arriving in `claimKinds` renders without touching this file; the word and its
+            explanation are the kind's own and only the LOOK is here. An undeclared claim wears the
+            question mark its title explains — it is the strictest kind by silence, not by choice. */}
+        <span
+          className={`md-claim__kind md-claim__kind--${claimKind}`}
+          title={attrs.kind ? kindOf(attrs.kind).says : `${kindOf("").says} Nothing was declared, and silence reads ${DEFAULT_KIND} — the strictest — so it owes that proof all the same.`}
+        >
+          {attrs.kind ? kindOf(claimKind).word : `${kindOf(claimKind).word}?`}
+        </span>
         <span className={`md-claim__state md-claim__state--${mark.state || "unchecked"}`}>{word}</span>
         {/* THE UNPROVED INDICATOR, IN THE HEADER (his) — the same condition as the card's amber
             edge and the link's amber tone: marked met, held by nothing. The owes lines below keep
@@ -316,15 +327,6 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
             {glyph} you
           </button>
         )}
-        {/* THE KIND, SAID ON THE CLAIM — one span driven by the shared kind list rather than a
-            branch per kind, so a fourth arriving in `claimKinds` renders without touching this
-            file. The word and its explanation are the kind's own; only the LOOK is this file's. */}
-        <span
-          className={`md-claim__kind md-claim__kind--${claimKind}`}
-          title={attrs.kind ? kindOf(attrs.kind).says : `${kindOf("").says} Nothing was declared, and silence reads ${DEFAULT_KIND} — the strictest — so it owes that proof all the same.`}
-        >
-          {attrs.kind ? KIND_WORD[claimKind] : `${KIND_WORD[claimKind]}?`}
-        </span>
         {unproved ? (
           <span
             className="md-claim__unproved"

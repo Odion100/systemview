@@ -254,11 +254,10 @@ ends by deciding what should be DELIVERED unasked:
 
 ## 3.6 · Read the board, prune it, THEN add to it
 
-**The prune is a step, not a footnote.** It used to be the last paragraph of an add-only section,
-and the result was exactly what you would predict: 37 cards, nine of them closed by work that had
-already landed, pruned only when he noticed the number climbing and asked (his ruling, 2026-10-19:
-*"prune should be a required step in context maintenance"*). A pass that only ever adds makes the
-card count grow monotonically, and the count is the only thing the board promises.
+**The prune is a step, not a footnote** — *"prune should be a required step in context
+maintenance"*. A pass that only ever adds makes the card count grow monotonically, and the count is
+the only thing the board promises: measured once at 37 cards, nine of them closed by work that had
+already landed, and nothing in the pass was looking for them.
 
 **The pass walks the WHOLE board** — every card, whatever state it is in. The states are not a
 filter on what you care about; they are how you focus while you walk it, and each one asks a

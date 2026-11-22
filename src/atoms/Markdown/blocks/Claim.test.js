@@ -339,7 +339,7 @@ describe(":::claim — the proof, folded", () => {
 // runs without anybody remembering to — so one marked met with nothing but a screenshot or a grep
 // in its fold must not read identical to a claim something actually defends. An experiential claim
 // says what IT is instead: his eye is the instrument, and no spec is owed or possible.
-describe("what the claim owes — contract, by suite, or by eye", () => {
+describe("what the claim owes — contractual, behavioural, or experiential", () => {
   const DOC = [
     "# RFC-9",                                                               // 1
     "::claim[a leaf nobody can defend]{id=c1 state=met by=sv at=1}",         // 2
@@ -380,16 +380,16 @@ describe("what the claim owes — contract, by suite, or by eye", () => {
     expect(screen.queryByText("no spec")).toBeNull();
   });
 
-  it("says `by eye` on an experiential claim, and never asks it for a spec", () => {
+  it("says `experiential` on an experiential claim, and never asks it for a spec", () => {
     at(6, { id: "c3", kind: "experiential", state: "met", by: "you", at: "1" }, "container");
-    expect(screen.getByText("by eye")).toBeTruthy();
+    expect(screen.getByText("experiential")).toBeTruthy();
     expect(screen.queryByText("no spec")).toBeNull();
   });
 
   it("asks nothing of an UNMARKED claim — nobody has concluded anything to defend", () => {
     at(9, { id: "c4" });
     expect(screen.queryByText("no spec")).toBeNull();
-    expect(screen.queryByText("by eye")).toBeNull();
+    expect(screen.queryByText("experiential")).toBeNull();
   });
 
   // THE OBLIGATION IS A FIELD, so the claim says which one it is under either way. Before this, only
@@ -409,8 +409,8 @@ describe("what the claim owes — contract, by suite, or by eye", () => {
 
   it("wears a question mark when nothing was declared — silence READS contractual, visibly", () => {
     at(9, { id: "c4" });
-    expect(screen.getByText("contract?")).toBeTruthy();
-    expect(screen.queryByText("contract")).toBeNull();
+    expect(screen.getByText("contractual?")).toBeTruthy();
+    expect(screen.queryByText("contractual")).toBeNull();
   });
 
   // MARKED IS NOT MET, ON THE DOCUMENT. `metClaims` counts only marked-AND-proved, so a claim
@@ -423,7 +423,7 @@ describe("what the claim owes — contract, by suite, or by eye", () => {
 
   it("and the worst case it was invisible in: experiential, marked met, nothing shown", () => {
     at(10, { id: "c5", kind: "experiential", state: "met", by: "you", at: "1" }, "container");
-    expect(screen.getByText("by eye")).toBeTruthy();
+    expect(screen.getByText("experiential")).toBeTruthy();
     expect(screen.queryByText("no spec")).toBeNull(); // right — no spec is owed
     expect(document.querySelector(".md-claim__head .md-claim__unproved")).toBeTruthy(); // but a PROOF was, and nothing was shown
   });
@@ -519,7 +519,7 @@ describe("what the claim owes — contract, by suite, or by eye", () => {
   // on 42 of RFC-076's claims. His: *"as soon as there's a spec, a spec, not a CMD"*.
   // THE CHANGE THE THIRD KIND MADE. A cmd under a claim that declared nothing is evidence of the
   // wrong level: silence reads contractual, which owes a test or run. So it is no longer met, it
-  // says `no spec`, and the remedy is one attribute — declare it programmatic, as c8 does.
+  // says `no spec`, and the remedy is one attribute — declare it behavioural, as c8 does.
   it("a cmd under a SILENT claim no longer proves it — contractual owes a spec, and the claim says so", () => {
     at(13, { id: "c7", state: "met", by: "sv", at: "1" }, "container");
     expect(screen.getByText("no spec")).toBeTruthy();
@@ -537,7 +537,7 @@ describe("what the claim owes — contract, by suite, or by eye", () => {
   });
 
   // THE TWO KINDS MUST BE TOLD APART AT A SWIPE (his), which a shared class and an opacity could
-  // never do: `by eye` carried no modifier at all, so the only difference in the markup was the
+  // never do: the kind word carried no modifier at all, so the only difference in the markup was the
   // word. Each kind now names itself, which is what lets the two wear different hues.
   it("gives each kind its own class — the distinction cannot collapse into one look", () => {
     at(6, { id: "c3", kind: "experiential", state: "met", by: "you", at: "1" }, "container");
@@ -598,10 +598,10 @@ describe("::claims — the bar reports spec'd and owed, beside met and reviewed"
   });
 });
 
-// c19's untested half — `by eye` rides the KIND ALONE. Every other case here marks the claim
+// c19's untested half — the kind word rides the KIND ALONE. Every other case here marks the claim
 // first, so "marked or not" was half-covered: an unmarked experiential claim is still his eye's to
 // conclude, and the row must say so before anybody has concluded anything.
-describe("by eye on an experiential claim that nobody has marked yet", () => {
+describe("the kind word on an experiential claim that nobody has marked yet", () => {
   const DOC = [
     "# RFC-9",
     ":::claim[his eye decides, unmarked]{id=c1 kind=experiential}",
@@ -609,7 +609,7 @@ describe("by eye on an experiential claim that nobody has marked yet", () => {
     ":::",
   ].join("\n");
 
-  it("says `by eye` with no mark anywhere, and still asks for no spec", () => {
+  it("says `experiential` with no mark anywhere, and still asks for no spec", () => {
     render(
       <MarkdownMembersProvider value={{ source: DOC }}>
         <MarkdownWriteProvider value={{ editable: true, setAttr: jest.fn() }}>
@@ -617,7 +617,7 @@ describe("by eye on an experiential claim that nobody has marked yet", () => {
         </MarkdownWriteProvider>
       </MarkdownMembersProvider>,
     );
-    expect(screen.getByText("by eye")).toBeTruthy();
+    expect(screen.getByText("experiential")).toBeTruthy();
     expect(screen.queryByText("no spec")).toBeNull();
   });
 });

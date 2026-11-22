@@ -14,13 +14,12 @@ sentence that scrolled past, and this skill exists to make sure one is open.
 drawer, its own switch in the worklist settings, and the long retention a job and a lane get,
 because an assignment has an artifact somebody may come back to.
 
-**IT USED TO BE `skill:assignment`, and the reason is worth keeping:** `assignment:` was an invented
-prefix that nothing read — written to disk, no row, never nudged — and a run sourced
-`assignment:run-the-proofs` sat four-of-thirteen and unheld for eleven days on 29 October because of
-exactly that. The fix at the time was to use a prefix the system knew. The fix now is that the
-system knows this one: the kinds are data (`runKinds.cjs`), and the tab, the switch, the retention
-window and the sourced-write door's own advice all derive from that one list. Runs already open
-under `skill:assignment` keep working — `skill:` is still a kind — so nothing has to be migrated.
+**WRITE THAT PREFIX AND NOTHING ELSE, because a prefix the system does not know is a run nothing
+holds:** it is written to disk, draws no row, and is never nudged. One sourced
+`assignment:run-the-proofs` before the system knew the word sat four-of-thirteen and unheld for
+eleven days. The kinds are data (`runKinds.cjs`), and the tab, the switch, the retention window and
+the sourced-write door's own advice all derive from that one list — so `skill:` works too, and any
+spelling of your own invention does not.
 
 A **job** is a written procedure, given. A **board card** is a fact nobody scheduled. An assignment
 is a task handed over in passing, on context you already hold — cheap to give, easy to lose.
@@ -39,6 +38,15 @@ assignment that produces something should decide what, before you are the party 
 the answer being cheap. It is not a requirement that every assignment have one. Standing work — keep
 this honest, keep that current, keep going — is a legitimate assignment with no artifact at the end,
 and its run stays open because the work does.
+
+**THE TWO LEVELS ARE BOTH DOING A JOB, and he endorsed the split by watching it work** (2026-11-17:
+*"I like how everything you're doing is on assignment… the larger worklist tracks what you're doing
+overall, while the targeted worklist tracks your runs"*). The DEFAULT list — the sourceless one — is
+the session's overall track: where you are across everything, rewritten as the ground shifts, never
+finished. The TARGETED runs are the pieces: each handed task opens its own named `assignment:` run,
+every item is that task's real steps, and closing it is the account of that piece. One run open at a
+time, growing while it is open; when it closes, the next piece opens its own — so the drawer reads
+as a history of pieces held to completion, and the default list reads as where you stand.
 
 ## Executing this skill
 

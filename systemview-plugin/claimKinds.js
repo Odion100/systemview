@@ -67,6 +67,10 @@ const CONTRACT_BLOCKS = ["test", "run"];
 const KINDS = [
   {
     name: "contractual",
+    // THE WORD A READER SAYS OUT LOUD, and it is the kind's own rather than the renderer's: a
+    // badge that shortens it to "contract" says a different word from the one the law, the skill
+    // and the author's `kind=` all use, and the reader has to work out they are the same thing.
+    word: "contractual",
     aliases: ["contractual", "contract"],
     proof: CONTRACT_BLOCKS,
     // Does the change loop defend it with nobody remembering to? Only this kind.
@@ -77,8 +81,9 @@ const KINDS = [
   },
   {
     name: "behavioral",
-    // The words an author reaches for when they mean "something programmatic answers it".
-    aliases: ["behavioral", "behavioural", "programmatic", "program", "suite", "command"],
+    // Spelled the way the documents spell it; `name` is the attribute value and stays as parsed.
+    word: "behavioural",
+    aliases: ["behavioral", "behavioural", "program", "suite", "command"],
     // A COMMAND LINE OR ABOVE — a :::cmd, or a spec block, which is stronger: contractual SUPERSEDES
     // behavioural, so the stronger proof resolves the weaker claim and declaring DOWN is always
     // allowed.
@@ -90,6 +95,7 @@ const KINDS = [
   },
   {
     name: "experiential",
+    word: "experiential",
     aliases: ["experiential", "experience", "judgment", "judgement", "eye", "by eye"],
     // Any evidence at all — a picture is evidence the eye settles.
     proof: [...PROOF_KINDS.spec, ...PROOF_KINDS.shown],

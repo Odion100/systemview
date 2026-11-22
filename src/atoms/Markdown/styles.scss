@@ -4509,10 +4509,10 @@
   // it signs is "not met, and I checked".
   &--unmet &__signer--signed { background: #e05757; border-color: #e05757; }
   &__note { color: var(--sv-text); }
-  // WHAT THIS CLAIM OWES, said on the claim. `by eye` is a STATEMENT — experiential, his judgment
-  // is the instrument, no spec can exist and none is owed — so it reads as quiet as a date.
-  // `no spec` is a SHORTFALL: behavioural, marked, and nothing in the fold the change loop runs.
-  // Amber, bordered, the same grammar the claims bar's shortfall wears.
+  // THE KIND AND THE SHORTFALL WEAR THE SAME PILL GRAMMAR AND MEAN OPPOSITE THINGS, which is why
+  // only the colour separates them: `contractual` / `behavioural` / `experiential` is a
+  // CLASSIFICATION the author declared, while `no spec` is a DEBT the document found — contractual,
+  // marked, and nothing in the fold the change loop runs. Amber is reserved for the debt.
   &__kind,
   &__owed {
     font-size: 10px;
@@ -4520,19 +4520,19 @@
     border-radius: 999px;
     white-space: nowrap;
   }
-  // THE TWO KINDS HAVE TO BE TOLD APART AT A SWIPE — *"I could swipe by and say, oh, there's one
-  // that's experiential"* — so each wears its own hue and the fade is GONE. Fading `behavioural`
-  // was the wrong instrument: `by eye` was already written to read as quiet as a date, so both
-  // kinds ended up quiet and the only thing carrying the distinction was 10px of text you had to
-  // stop and read. Dashed is spent too — it is the signer badges' INVITATION grammar, and a
-  // classification is not an invitation.
+  // THE THREE KINDS HAVE TO BE TOLD APART AT A SWIPE — *"I could swipe by and say, oh, there's one
+  // that's experiential"* — so each wears its own hue rather than a fade. A fade cannot carry a
+  // three-way distinction: it leaves the whole set quiet and the only thing separating them is
+  // 10px of text you have to stop and read. Dashed is spent too — it is the signer badges'
+  // INVITATION grammar, and a classification is not an invitation.
   &__kind { border: 1px solid currentColor; font-weight: 600; }
   // EXPERIENTIAL IS THE RARE ONE AND THE ONE HE SCANS FOR, so it is FILLED: his own eye is the
   // instrument, which is a different kind of guarantee from a spec and must not look like one.
   &__kind--experiential { background: #6a74c4; border-color: #6a74c4; color: #fff; }
-  // BEHAVIOURAL IS THE MAJORITY, so it is outlined rather than filled — a document of claims must
-  // not become a wall of colour. Slate, which is neither the amber of a shortfall beside it nor
-  // the violet of the other kind. The undeclared form wears the question mark its title explains.
+  // CONTRACTUAL IS THE DEFAULT AND THEREFORE THE MAJORITY, so it is outlined rather than filled —
+  // a document of claims must not become a wall of colour. Slate: neither the amber of a shortfall
+  // beside it nor the violet of his eye. The undeclared form wears the question mark its title
+  // explains, because silence reads contractual by order, not by choice.
   &__kind--contractual { color: #5c7f9a; }
   // BEHAVIOURAL SITS BETWEEN THEM and must not read as either: not the violet of his own eye, not
   // the slate of a defended contract, and not the amber of a shortfall beside it — it is a kind,
@@ -5636,6 +5636,13 @@
 // THE HEADER'S KIND WORD HAS ITS OWN NAME, because `.md-claim__kind` was already taken — it is the
 // behavioural/experiential classification CHIP, a pill by design. Reusing the name put the chip's
 // clothes on the header's word (the pill he kept seeing). Plain small-caps, as decision's kind is.
+// THE KIND PILL IN THE HEADER — same pill as everywhere else, nudged onto the header's baseline:
+// the header runs at 11px with 7px gaps and the pill is 10px, so without this it rides high next
+// to the id chip and the state word.
+.md-claim__head .md-claim__kind {
+  flex: 0 0 auto;
+  line-height: 16px;
+}
 .md-claim__head-kind {
   color: var(--sv-text-muted);
   font-size: 9.5px;
