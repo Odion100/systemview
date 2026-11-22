@@ -54,6 +54,16 @@ So if you have just done unscheduled work and there is no design document, you h
 in a spec report, and the procedure for writing them is a report's rather than a plan's:
 `context("how do I write the claims for a spec report")`.
 
+**AN RFC CARRIES EXACTLY TWO APPROVALS AND THEY ARE NOT THE SAME DECISION. The FIRST approves the
+DESIGN; the SECOND fixes the CLAIMS.** The design press backs the mechanism as argued, enough to
+build from. The completeness press fixes the SET as the contract — read it for what is NOT there,
+because a behaviour missing from the list is one we agreed not to check.
+
+**So the document reads `approved` only when both carry a verdict, and that is the point rather than
+the arithmetic: an RFC is not approved until its contract is.** One press and a missing second means
+a design somebody backed and a contract nobody fixed — which is exactly the state a mark made in it
+is `provisional` about.
+
 | where | what is peculiar to it | its procedure |
 |---|---|---|
 | an **RFC** | nothing may be claimed before the verdict (until then it is a proposal), and the SET is frozen by a completeness press — the list becomes the contract | `context("how does an RFC write and press its claims")` |

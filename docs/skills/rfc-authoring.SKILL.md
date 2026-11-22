@@ -178,7 +178,8 @@ Sections, each earning its place:
   go in the ordering and the reason goes in the text.
 - **What this does NOT add.** The cheapest section to write and the one that stops scope being
   re-argued every time somebody reads the document.
-- **The approval block**, last:
+- **The approval block**, last — and it is the FIRST of the two this file is born with: it approves
+  the DESIGN. The second, below, fixes the claims.
 
 ```markdown
 :::approval{ask="Approve RFC-NNN — <the thing in one line>?"}
