@@ -267,10 +267,6 @@ are things it finds by looking, the same way you would. Hand it nothing else. Th
 work is counter-intuitive and this skill now depends on it entirely: the brief must not contain a
 verdict of yours, and you have none to leak because you did not make any.
 
-**If it comes back asking what a claim means, that is a finding about the claim.** A statement a
-reader with the plan and the codebase cannot place is one nobody can check later either — fix the
-sentence rather than explaining it in the brief.
-
 **Then write its answers in.** The pass decides the kinds; that is the whole of it. You do not
 override it and the document says nothing about any of this — it is the procedure, and a line
 repeating it on every document carries no information.
