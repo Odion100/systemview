@@ -71,7 +71,9 @@ export const PHASES = [
 const PHASE_OF = {
   rfc: { draft: "proposed", approved: "agreed", built: "moving", settled: "landed", rejected: "setdown", retired: "setdown" },
   arc: { draft: "proposed", approved: "agreed", inProgress: "moving", settled: "landed", rejected: "setdown", retired: "setdown" },
-  gap: { open: "proposed", resolved: "landed", rejected: "setdown", retired: "setdown" },
+  // ACCEPTED IS A GAP'S `agreed` — the same column an approved RFC and an approved arc sit in,
+  // because it is the same promise: somebody committed to doing this.
+  gap: { open: "proposed", accepted: "agreed", resolved: "landed", rejected: "setdown", retired: "setdown" },
   report: { filed: "landed", retired: "setdown" },
 };
 

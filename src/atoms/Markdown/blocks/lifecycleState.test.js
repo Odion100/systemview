@@ -181,6 +181,7 @@ describe("declaredOn — the leaf's own attributes, read as state", () => {
   // fact the leaf cannot carry: a proof somewhere in the document.
   it("a gap's resolved= declares its own half, and done is no longer the leaf's to give", () => {
     expect(declaredOn("gap", { resolved: "2026-10-27" })).toEqual({
+      accepted: false,
       resolvedDeclared: true,
       rejected: false,
       retired: false,
@@ -457,17 +458,20 @@ describe("a gap's second ending — rejected, with a reason", () => {
 describe("stepsFor — a trail never draws a station the document cannot reach", () => {
   it("from open, both of a gap's endings are drawn, and rejected is marked an alternative", () => {
     const { steps, alt } = stepsFor("gap", "open");
-    expect(steps).toEqual(["open", "resolved", "rejected", "retired"]);
+    expect(steps).toEqual(["open", "accepted", "resolved", "rejected", "retired"]);
     expect(alt).toEqual(["rejected"]);
   });
   // THE SHAPE NEVER CHANGES ON AN ENDING (his ruling): the drawing is the whole lifecycle, the
   // accent lights the road taken, and the untaken fork reads grey — not gone. Swapping to a
   // shorter trail made the document change shape under his press.
   it("an ending lights the drawing, it does not reshape it — the fork stays", () => {
-    expect(stepsFor("gap", "resolved").steps).toEqual(["open", "resolved", "rejected", "retired"]);
+    const whole = ["open", "accepted", "resolved", "rejected", "retired"];
+    expect(stepsFor("gap", "resolved").steps).toEqual(whole);
     expect(stepsFor("gap", "resolved").alt).toEqual(["rejected"]);
-    expect(stepsFor("gap", "rejected").steps).toEqual(["open", "resolved", "rejected", "retired"]);
+    expect(stepsFor("gap", "rejected").steps).toEqual(whole);
     expect(stepsFor("gap", "rejected").alt).toEqual(["rejected"]);
+    // And from the new station too — standing on accepted draws the same whole shape.
+    expect(stepsFor("gap", "accepted").steps).toEqual(whole);
   });
   // THE ONE THAT WOULD HAVE BEEN A LIE. A retired gap drawn with both endings marks BOTH as past —
   // the trail claiming the document walked through two mutually exclusive states.
@@ -514,12 +518,18 @@ describe("stepsFor — a trail never draws a station the document cannot reach",
   it("a retired gap draws which ending it took on the way", () => {
     expect(stepsFor("gap", "retired", { state: { rejected: true } }).steps).toEqual(["open", "rejected", "retired"]);
     expect(stepsFor("gap", "retired", { state: { done: true } }).steps).toEqual(["open", "resolved", "retired"]);
+    // TAKEN, THEN SHELVED — a real ending, and the bare two-station draw loses that anybody ever
+    // picked it up.
+    expect(stepsFor("gap", "retired", { state: { accepted: true } }).steps).toEqual(["open", "accepted", "retired"]);
     expect(stepsFor("gap", "retired", { state: {} }).steps).toEqual(["open", "retired"]);
   });
   // Every station a trail can draw must be one `stateOf` can actually return, or the lit station
   // would never match and the trail would read as un-started forever.
   it("every drawn station is one stateOf can return", () => {
-    const sayable = { rfc: ["draft", "approved", "built", "settled", "retired"], gap: ["open", "resolved", "rejected", "retired"] };
+    const sayable = {
+      rfc: ["draft", "approved", "built", "settled", "retired"],
+      gap: ["open", "accepted", "resolved", "rejected", "retired"],
+    };
     Object.entries(sayable).forEach(([kind, words]) => {
       ["open", "draft", "resolved", "rejected", "retired", "built", "settled"].forEach((from) => {
         stepsFor(kind, from).steps.forEach((s) => expect(words).toContain(s));

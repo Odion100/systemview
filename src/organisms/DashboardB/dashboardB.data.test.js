@@ -156,7 +156,7 @@ describe("the tracks are the trails that already exist", () => {
   it("draws the kind's own trail, not one invented here", () => {
     expect(stationsFor("rfc")).toEqual(["draft", "approved", "built", "settled", "retired"]);
     expect(stationsFor("arc")).toEqual(["draft", "approved", "inProgress", "settled", "retired"]);
-    expect(stationsFor("gap")).toEqual(["open", "resolved", "rejected", "retired"]);
+    expect(stationsFor("gap")).toEqual(["open", "accepted", "resolved", "rejected", "retired"]);
   });
 
   // A REPORT DOES NOT PROGRESS, IT AGES. `filed → retired` is two stations and the second is its

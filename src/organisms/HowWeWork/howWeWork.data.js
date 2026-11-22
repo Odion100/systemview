@@ -132,7 +132,7 @@ export const LEAVES = [
     one: "a problem somebody found",
     life: [
       { st: "the problem", is: "what went wrong, or what is missing — filed INTO the project where the fix lives" },
-      { st: "the decision", is: "resolved or rejected \u2014 and rejected carries its reason" },
+      { st: "the decision", is: "accepted and then resolved, or rejected \u2014 and rejected carries its reason" },
       { st: "the proofs", is: "a gap closes with a spec, like an RFC's claims \u2014 the evidence of the fix sits in the document" },
     ],
   },
@@ -288,6 +288,17 @@ export const LIFECYCLES = [
         press: "Backward only, and it names the person: remove `resolved=` or `rejected=`, each with a line saying who closed it and when.",
         pressable: true,
         means: "Where every gap starts. One line of body is enough — it is a message from outside, filed where the fix lives.",
+      },
+      {
+        id: "accepted",
+        reads: "`accepted=` on the leaf, with neither ending declared",
+        moves: "accepted when the owning project takes it on — a gap's `approved`, and the first thing that shows it moved",
+        press: "Pressing it writes `accepted=` with the date. Pressing resolved or rejected straight from open still works — this is a station, not a gate.",
+        pressable: true,
+        means:
+          "Somebody picked it up. Without this a gap had ONE station before an ending, so a gap being " +
+          "fixed read exactly like one nobody had opened — and an objective served by a gap could never " +
+          "colour the way one served by an approved RFC does.",
       },
       {
         id: "resolved",

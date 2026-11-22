@@ -180,6 +180,17 @@ describe("the colours say what is true", () => {
   it("the plan-count mark wears the WORST station under it — green only when every plan earned it", () => {
     expect(worstStation([{ station: "draft" }, { station: "settled" }])).toBe("draft");
     expect(worstStation([{ station: "approved" }, { station: "settled" }])).toBe("approved");
+    // AN ACCEPTED GAP RANKS WITH AN APPROVED PLAN — it is the gap's first movement, and the whole
+    // reason the station exists is that an objective served by a gap could not otherwise colour
+    // the way one served by an approved RFC does.
+    //
+    // THE ASSERTION THAT DISCRIMINATES is the pair against `approved`: at the same rank neither
+    // displaces the other, so the group keeps `approved`. Rank accepted with `open` instead and
+    // this flips — which is the first version of this test, and it passed either way.
+    expect(worstStation([{ station: "approved" }, { station: "accepted" }])).toBe("approved");
+    expect(worstStation([{ station: "accepted" }, { station: "settled" }])).toBe("accepted");
+    // And it still ranks ABOVE open — a filed gap nobody took on is not progress on it.
+    expect(worstStation([{ station: "open" }, { station: "accepted" }])).toBe("open");
     expect(worstStation([{ station: "settled" }, { station: "settled" }])).toBe("settled");
   });
 });

@@ -18,7 +18,7 @@ export const DECLARED = {
   arc: { retired: "retired" },
   // RFC-076 §4.5 — a gap has TWO endings and they fork: `rejected=` is declined-on-purpose and
   // shares no term with `resolved`, which is what makes the end of this trail a fork and not a line.
-  gap: { resolved: "resolved", rejected: "rejected", retired: "retired" },
+  gap: { accepted: "accepted", resolved: "resolved", rejected: "rejected", retired: "retired" },
   report: { retired: "retired" },
 };
 
@@ -34,6 +34,7 @@ const FLAG_OF = {
   retired: "retired",
   resolved: "resolvedDeclared",
   rejected: "rejected",
+  accepted: "accepted",
 };
 
 /**
@@ -44,6 +45,7 @@ const FLAG_OF = {
  * test doing.
  */
 export const STATE_WORDS = new Set([
+  "accepted",
   "draft",
   "approved",
   "built",
@@ -63,7 +65,7 @@ export const STATE_WORDS = new Set([
 // handles resolving a gap that was rejected; it does not handle the other direction, because
 // `rejected` sits after `resolved`. Nothing may read as both — a gap carrying two endings is a
 // contradiction no press should be able to create.
-const EXCLUDES = { gap: { resolved: ["rejected"], rejected: ["resolved"] } };
+const EXCLUDES = { gap: { resolved: ["rejected"], rejected: ["resolved", "accepted"] } };
 
 // What each kind can be, in the order it becomes them. These are the registry's own derivations
 // (the shell's `deriveState`) given their reading names — not a parallel state machine.
@@ -79,7 +81,15 @@ export const TRAILS = {
   // RFC-076 §4.5 — four states, and the middle two are a FORK. The order matters to `pressTo`,
   // which clears everything past its target: resolving therefore un-rejects for free, and the
   // other direction is handled by `EXCLUDES` above. `stepsFor` is what decides how it DRAWS.
-  gap: ["open", "resolved", "rejected", "retired"],
+  // ACCEPTED IS A GAP'S `approved` — the owner taking it on. Without it a gap had ONE station
+  // before an ending, so it could never show movement: a gap being fixed read identical to one
+  // nobody had opened, and an objective served by a gap could not colour the way one served by an
+  // approved RFC does. Rejection forks from OPEN rather than from accepted — you read a gap and
+  // decline it; you do not take it on first.
+  //
+  // ORDER IS pressTo's, which clears everything PAST its target: accepted before resolved before
+  // rejected means resolving un-rejects, and accepting un-rejects and un-resolves, both for free.
+  gap: ["open", "accepted", "resolved", "rejected", "retired"],
   // A report is never done — it is a view, it only gets old. Two stations.
   report: ["filed", "retired"],
 };
@@ -119,7 +129,7 @@ export const RETIRE_ATTR = "retiredAs";
 // `cancelled`, and a spec report whose subject is gone is `out of service`. So a report offers
 // both, and that is stated rather than inferred.
 const FINISHED = new Set(["built", "settled", "resolved"]);
-const UNFINISHED = new Set(["draft", "approved", "inProgress", "open", "rejected"]);
+const UNFINISHED = new Set(["draft", "approved", "inProgress", "open", "accepted", "rejected"]);
 const classOf = (station) => (FINISHED.has(station) ? "finished" : UNFINISHED.has(station) ? "unfinished" : "");
 
 /**
@@ -275,8 +285,12 @@ export function stateOf(kind, row, leaf = null) {
     // The leaf declares the first half. `hasProof` and the claim count are not on the leaf — they
     // are facts about the whole document — so the row answers them, and the row is the only thing
     // that can.
-    if (st.resolvedDeclared != null) return st.resolvedDeclared && st.hasProof && hasClaim(st) ? "resolved" : "open";
-    return st.done ? "resolved" : "open";
+    // ACCEPTED IS THE FLOOR, not an ending — so it answers only when neither ending does, and a
+    // gap declared resolved without its proof falls back to `accepted` rather than all the way to
+    // `open`. Somebody took it on; that fact does not evaporate because the proof is missing.
+    const floor = st.accepted ? "accepted" : "open";
+    if (st.resolvedDeclared != null) return st.resolvedDeclared && st.hasProof && hasClaim(st) ? "resolved" : floor;
+    return st.done ? "resolved" : floor;
   }
   return "filed";
 }
@@ -316,9 +330,12 @@ export function stepsFor(kind, current, row = null, leaf = null) {
       const st = { ...((row && row.state) || {}), ...(leaf || {}) };
       if (st.rejected) return { steps: ["open", "rejected", "retired"], alt: [] };
       if (st.resolvedDeclared || st.done) return { steps: ["open", "resolved", "retired"], alt: [] };
+      // TAKEN, THEN SHELVED is a real ending and the bare two-station draw loses it — the gap reads
+      // as though nobody ever picked it up.
+      if (st.accepted) return { steps: ["open", "accepted", "retired"], alt: [] };
       return { steps: ["open", "retired"], alt: [] };
     }
-    return { steps: ["open", "resolved", "rejected", "retired"], alt: ["rejected"] };
+    return { steps: ["open", "accepted", "resolved", "rejected", "retired"], alt: ["rejected"] };
   }
   return { steps: TRAILS[kind] || [], alt: [] };
 }
