@@ -738,3 +738,46 @@ describe("the note is an attribute, so its small markdown has to be rendered", (
     expect(note.querySelector("br")).toBeNull();
   });
 });
+
+describe("a mark on a document whose contract is still moving", () => {
+  const withSource = (src, attrs) => {
+    const setAttr = jest.fn();
+    render(
+      <MarkdownMembersProvider value={{ source: src }}>
+        <MarkdownWriteProvider value={{ editable: true, setAttr }}>
+          <Claim attrs={attrs} label="a thing" line={src.split("\n").findIndex((l) => l.includes("::claim")) + 1} />
+        </MarkdownWriteProvider>
+      </MarkdownMembersProvider>,
+    );
+  };
+  const MARK = { id: "c1", state: "met", by: "you", at: "1792956000000" };
+
+  it("reads PROVISIONAL when an approval in the document carries no verdict", () => {
+    withSource(
+      [':::approval{ask="approve the design?" verdict=approved by=you}', ":::", '', ':::approval{ask="is this the complete list of claims?"}', ":::", '', "::claim[a thing]{id=c1 state=met by=you at=1792956000000}"].join("\n"),
+      MARK,
+    );
+    expect(document.querySelector(".md-claim__provisional")).toBeTruthy();
+  });
+
+  it("does NOT once every approval carries a verdict", () => {
+    withSource(
+      [':::approval{ask="approve the design?" verdict=approved by=you}', ":::", '', ':::approval{ask="is this the complete list of claims?" verdict=approved by=you}', ":::", '', "::claim[a thing]{id=c1 state=met by=you at=1792956000000}"].join("\n"),
+      MARK,
+    );
+    expect(document.querySelector(".md-claim__provisional")).toBeNull();
+  });
+
+  it("A DOCUMENT WITH NO APPROVALS IS NOT PROVISIONAL — a spec report's claims are never pressed by anybody", () => {
+    withSource("::claim[a thing]{id=c1 state=met by=you at=1792956000000}", MARK);
+    expect(document.querySelector(".md-claim__provisional")).toBeNull();
+  });
+
+  it("an UNMARKED claim says nothing — provisional is about a mark, not about the document", () => {
+    withSource(
+      [':::approval{ask="is this the complete list of claims?"}', ":::", '', "::claim[a thing]{id=c1}"].join("\n"),
+      { id: "c1" },
+    );
+    expect(document.querySelector(".md-claim__provisional")).toBeNull();
+  });
+});

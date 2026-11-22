@@ -74,6 +74,30 @@ export function parseApprovals(source) {
  * row, sourced from the page instead of the cache. `leaf` is the leaf line's declared flags
  * (declaredOn), which carry settled/retired; everything else is in the text.
  */
+/**
+ * ARE THIS DOCUMENT'S MARKS PROVISIONAL — is its contract still moving under them?
+ *
+ * A claim can be marked met, proved, and built against while the SET it belongs to has not been
+ * pressed. Measured 2026-11-22: a peer marked a claim met and committed a saved spec for it, and a
+ * third project registered three more, on a document reading `approvals: 1` — the design pressed,
+ * the completeness press still open. Two of those claims were then dropped and one was split. No
+ * rule was broken, because every rule about timing is about WRITING claims, not marking them.
+ *
+ * THIS SAYS SO RATHER THAN REFUSING THE PRESS, which is the same posture every other claim fault
+ * here takes: `unproved` and `no spec` both report a real debt and neither blocks anything. Work
+ * legitimately starts before a completeness press; what must not happen is a mark that LOOKS final
+ * while the sentence above it can still change.
+ *
+ * The signal is the document's own arithmetic — the one `approved` already uses. A document with no
+ * approvals at all is not provisional and never was: a spec report's claims are never pressed by
+ * anybody, so marks there are as final as they will ever be.
+ */
+export function marksProvisional(source) {
+  const approvals = parseApprovals(source);
+  if (!approvals.length) return false;
+  return approvals.some((a) => !a.verdict);
+}
+
 export function rfcCurrent(source, leaf = {}) {
   if (leaf.retired) return "retired";
   const approvals = parseApprovals(source);

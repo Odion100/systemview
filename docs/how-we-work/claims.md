@@ -195,6 +195,18 @@ rather than the debt denied — and `kind=` changes WHICH evidence counts, down 
 descent of three (contractual, behavioural, experiential), never whether evidence is what closes
 the gap.
 
+**A MARK MADE BEFORE THE SET IS PRESSED IS PROVISIONAL, AND THE CLAIM SAYS SO.** Every rule about
+timing here is about WRITING claims; nothing stops one being marked, proved and built against while
+the list it belongs to can still change. Measured: a claim marked met with a saved spec committed
+for it, and three more registered elsewhere, on a document whose completeness press was still open —
+two of those claims were then dropped and one was split, and no rule was broken by any of it.
+
+So a marked claim in a document carrying an unpressed approval wears `provisional`. It is not a
+refusal and not a fault: the press works, the proof counts, the work was real. What a reader could
+not otherwise tell is that the sentence above the mark can still move — and nothing re-opens a mark
+when its claim is reworded. A document with no approvals at all is not provisional and never was: a
+spec report's claims are never pressed by anybody, so its marks are as final as they will ever be.
+
 ## Leaving the proof — the check made pressable
 
 **A proof is a claim's check made pressable** (RFC-075). A mark's `note=` is a sentence about work

@@ -4,6 +4,7 @@ import { normalizeState, normalizeKind, ordinalOf, claimAt } from "../claims";
 import { kindOf, DEFAULT_KIND } from "systemview-plugin/claimKinds";
 import { inlineParts } from "../inlineText";
 import { owesOf } from "../claimRows";
+import { marksProvisional } from "./facilitation";
 import { useBlockFailure } from "../blockFailure";
 
 // THE BADGE WORD PER KIND. `by eye` was his word for the experiential one and it stays, because it
@@ -202,7 +203,13 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
   // THE LIVE MARK, not the parsed one. `parsed` is the file as it was read; `mark` is what the
   // press just wrote and has not been re-parsed yet — so `by` has to come from the mark or his
   // own press is still read as an agent's and asked for an account it does not owe.
-  const owes = parsed ? owesOf({ ...parsed, state: mark.state, note: mark.note, by: mark.by }) : [];
+  // A MARK ON A DOCUMENT WHOSE CONTRACT IS STILL MOVING. Not a fault and not refused — the press
+  // works, the proof counts, the work was real. What it is not yet is final, and a reader cannot
+  // tell that from the mark alone.
+  const provisional = !!mark.state && marksProvisional(source);
+  const owes = parsed
+    ? owesOf({ ...parsed, state: mark.state, note: mark.note, by: mark.by, provisional })
+    : [];
 
   return (
     <div className={cls} data-claim-id={attrs.id || undefined}>
@@ -347,6 +354,14 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
             title="marked met with no proof embedded — it does NOT count as met; the row reports it as unproved. The mark is a statement, the proof is what pays it."
           >
             unproved
+          </span>
+        ) : null}
+        {provisional ? (
+          <span
+            className="md-claim__provisional"
+            title="this document's claims are not pressed yet, so the set can still change under this mark — a claim can still be reworded, split or dropped. The mark stands; it is just not final."
+          >
+            provisional
           </span>
         ) : null}
         {owesSpec ? (

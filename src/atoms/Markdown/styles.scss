@@ -4553,6 +4553,17 @@
   // not a fault. Teal, outlined like contractual because it is also a majority shape on a client.
   &__kind--behavioral { color: #3f8f8a; }
   &__owed { color: #b8860b; border: 1px solid currentColor; }
+  // PROVISIONAL IS NOT A DEBT AND MUST NOT WEAR AMBER. The mark is good and the proof counts; the
+  // set above it has simply not been pressed. Muted and outlined, the quietest thing on the row —
+  // it says "not final yet", not "something is wrong here".
+  &__provisional {
+    font-size: 10px;
+    padding: 0 5px;
+    border-radius: 999px;
+    white-space: nowrap;
+    color: var(--sv-text-muted);
+    border: 1px solid currentColor;
+  }
   // UNPROVED IS A COUNT, NOT A SUGGESTION — this claim says met and does not count as met, which is
   // the one state that used to be invisible on the document while the row reported it. Solid, and
   // the same family as `no spec` rather than a louder colour: it is a debt, not a failure.

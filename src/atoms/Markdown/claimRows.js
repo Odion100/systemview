@@ -44,6 +44,15 @@ export function owesOf(c) {
       text:
         "this claim's fold closes early — a fence at its own depth ends it, so anything after that line is outside the claim. Widen the claim's fence by one colon",
     });
+  // WORTH SAYING AFTER the fence fault and before anything about proof: a jammed claim is malformed,
+  // but a provisional one is fine and merely unfinished, and conflating the two would make a normal
+  // state read as an error.
+  if (c.provisional)
+    out.push({
+      kind: "note",
+      text:
+        "this document's claims are not pressed yet, so the set can still change under this mark — reworded, split or dropped. The mark stands; it is not final",
+    });
   if (c.state === "met" && !c.proved)
     out.push({
       kind: "blocked",
