@@ -5710,12 +5710,21 @@
 // blends) and claims' rows will grow their own facts, so sharing a component would make them fight.
 // The language is shared; the component is not.
 .md-claims__links {
+  // TWO COLUMNS: the groups keep the left, the lens stands beside them — a control on its own
+  // row bought a whole empty line for 110px of small caps.
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  align-items: flex-start;
+  gap: 12px;
   margin-top: 7px;
   padding-top: 6px;
   border-top: 1px solid var(--sv-border-soft);
+}
+.md-claims__groups {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 .md-claims__group {
   display: flex;
@@ -5727,8 +5736,7 @@
 .md-claims__lens {
   display: flex;
   align-items: baseline;
-  // The links column is a flex column; the lens rides its right edge, out of the chips' way.
-  align-self: flex-end;
+  flex: none;
   gap: 2px;
   font-size: 10.5px;
   color: var(--sv-text-faint);

@@ -166,11 +166,10 @@ const Claims = ({ attrs = {} }) => {
           guessing. Press lands under whatever is pinned, with the arrival flash. */}
       {rows.length ? (
         <div className="md-claims__links">
-          <span className="md-claims__lens">
-            <button type="button" className="md-claims__lens-nudge" aria-label="previous grouping" onClick={() => nudgeLens(-1)}>‹</button>
-            <span className="md-claims__lens-word">{LENS_LABEL[lens]}</span>
-            <button type="button" className="md-claims__lens-nudge" aria-label="next grouping" onClick={() => nudgeLens(1)}>›</button>
-          </span>
+          {/* THE GROUPS ARE THE LEFT COLUMN, THE LENS THE RIGHT — not its own row, which bought a
+              whole empty line for a 110px control. Beside the list it stands in space the chips
+              rarely reach, so the list keeps its shape. */}
+          <span className="md-claims__groups">
           {(() => {
             // UNDER "BY CHECKED", A CLAIM LIVES UNDER THE AGENT WHO MADE IT — the FIRST signature,
             // the one whose work it was. One home per claim, and it never moves: a countersign is
@@ -230,6 +229,12 @@ const Claims = ({ attrs = {} }) => {
               </span>
             ));
           })()}
+          </span>
+          <span className="md-claims__lens">
+            <button type="button" className="md-claims__lens-nudge" aria-label="previous grouping" onClick={() => nudgeLens(-1)}>‹</button>
+            <span className="md-claims__lens-word">{LENS_LABEL[lens]}</span>
+            <button type="button" className="md-claims__lens-nudge" aria-label="next grouping" onClick={() => nudgeLens(1)}>›</button>
+          </span>
         </div>
       ) : null}
     </div>
