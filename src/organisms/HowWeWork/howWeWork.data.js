@@ -285,7 +285,7 @@ export const LIFECYCLES = [
         id: "open",
         reads: "no `resolved=` and no `rejected=` on the leaf",
         moves: "open is the initial state — somebody files it, into the project where the fix lives",
-        press: "Backward only, and it names the person: remove `resolved=` or `rejected=`, each with a line saying who closed it and when.",
+        press: "Backward from anywhere — pressing open clears `accepted=`, `resolved=` and `rejected=`, so a station pressed by accident has a way back. Every station is reachable in both directions.",
         pressable: true,
         means: "Where every gap starts. One line of body is enough — it is a message from outside, filed where the fix lives.",
       },

@@ -363,9 +363,12 @@ export const DERIVED_FROM = {
     inProgress: "every objective having a plan attached, with one still moving",
     settled: "every objective's plans being settled, in their own documents",
   },
-  // RFC-076 §4.5 — `resolved` is the one state a press cannot outrun, and the reason it gives is
-  // an INSTRUCTION rather than a dead end: the missing half is something you can go and add.
-  gap: { open: "resolved= not being set" },
+  // A GAP'S `open` IS PRESSABLE, and marking it derived was a lie the affordance told. Open is the
+  // absence of every declaration, and a press CAN produce that absence: going back clears
+  // `accepted=`, `resolved=` and `rejected=`, which is what the teaching page has always said —
+  // *"backward only… remove `resolved=` or `rejected=`"*. Derived gave it the dead glyph and a
+  // title reading "this cannot set it", so an accidental press had no visible way back.
+  gap: {},
   report: { filed: "the document existing" },
 };
 
