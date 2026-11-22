@@ -70,7 +70,9 @@ plainly that the finding is wrong.
 
 ## What a countersignature means, and what it cannot tell you
 
-When a claim names a reviewer in `reviewers=`, that badge renders **unfilled** until that name lands
+A claim can name two different agents and they answer different questions: `owner=` is who owes the
+WORK and makes the mark, `reviewers=` is who checks that the mark is honest. This chapter is about
+the second. When a claim names a reviewer in `reviewers=`, that badge renders **unfilled** until that name lands
 in `by=` — an open obligation anyone can see. The reviewer signing is a separate act from being
 named, and naming is telling: a declared reviewer joins the claim's audience.
 

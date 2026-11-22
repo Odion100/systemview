@@ -46,3 +46,18 @@ resolves by declaring down — not by quietly getting the weaker bar for free.
 echo "a command is not a spec"
 :::
 ::::
+
+## And the one another repo owns
+
+A claim can name an OWNER — the repo that owes the work, writes the proof and makes the mark. The
+header says so where the reader lands. Silence means this document's own project, so the four
+claims above say nothing and this one does.
+
+::claim[When a user of another repo's surface asks for something this document promised, they get it — and that repo's agent is the one who says so]{id=c-owned owner=buapi kind=behavioral}
+
+## And the one that is owned AND reviewed
+
+The two are different questions: `owner=` is who owes the work, `reviewers=` is who checks the mark
+is honest. They sit side by side and neither absorbs the other.
+
+::claim[When a claim names both, the header says who owns it and the signer row still waits on the reviewer]{id=c-owned-and-reviewed owner=buapi reviewers=bustudio kind=experiential}

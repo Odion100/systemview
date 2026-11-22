@@ -564,6 +564,47 @@ means the spec was right and the world moved; superseding means another document
 (`superseded=RFC-nnn` on the leaf); retiring means nobody needs this check any more. Leaving it red
 is not a fourth answer.
 
+## A claim can be OWNED by another repo — and owning is not reviewing
+
+**`owner=buapi` on the claim line names who owes the work.** The owner builds the thing, writes the
+proof into the fold, and makes the mark. Silence means this document's own project, which is why
+there is no `unowned` anywhere to count: a claim with nothing said is the authoring repo's own, and
+that is nearly always true. Naming an owner is how a claim crosses a repo boundary, not a field
+every claim carries.
+
+**WHY A CLAIM NEEDS THIS AT ALL: a claim's KIND is a property of WHERE IT IS CHECKED, not of the
+document it sits in.** A plan is deliberately cross-repo, so one document routinely describes
+behaviour whose provable half lives somewhere else — a client-side claim with no door to call is
+experiential in the repo that wrote it and contractual in the repo that serves it. Without an owner
+the whole contract reads at the weakest tier the authoring repo can reach, and the defended half
+goes unnamed. With one, each claim is tiered by where it actually lands and the contract stays in
+one document.
+
+**AND IT BEATS PUSHING CROSS-REPO WORK INTO GAPS, for a reason that is easy to miss.** A gap is a
+problem to FIX. When the other repo's verb already works there is no gap to file — and still a
+behaviour worth claiming. Routing every cross-repo commitment through gaps means the only ones ever
+stated are the broken ones.
+
+**THE OWNER IS THE ONE WHO MARKS IT MET.** Same press, same `state= by= at= note=` written into the
+line; what changes is whose it is to make. So an owned claim's state is not something the document's
+author can assert — they wrote the claim, the owner says whether it is true, and that is the right
+way round. `owner=` joins the claim's fire audience for a sharper reason than `reviewers=` does: a
+reviewer who misses a fire has failed to co-sign something that happened, while an owner who misses
+it was never told there is work, so the claim sits unmarked and nothing says why.
+
+**HOW THE WORK ACTUALLY REACHES THEM, and it is not a new mechanism.** The main door is the one
+already open: you are running `rfc-execution` on your own document, you walk its claims, you reach
+one you do not own — and you hand it to its owner to run `rfc-execution` on. Same skill, both ends;
+the driver dispatches, the owner executes on their one claim. The hook is the second door, for when
+nobody told you: the fire reaches you as owner and you go find the claim.
+
+**The failure to design against is a claim nobody marks.** An author writing claims FOR a repo that
+never agreed produces exactly the wall of permanently-unchecked statements the granularity rule
+exists to prevent — so the handoff is told, not assumed, and a claim nobody accepted is a claim the
+driver still owes somebody a conversation about.
+
+## Who signs — a reviewer is a second mind, never the one who owes the work
+
 **A claim can declare its reviewers** — `reviewers=buapi` on the claim line. Each declared name
 renders as a hollow badge until its signature lands in `by=`, the human's badge is always offered
 implicitly, and `reviewers=` joins the claim's fire audience, so being named is being told. Use it
@@ -573,6 +614,14 @@ never a subagent of the builder** — a subagent is the builder's own context we
 hat, so its signature is the same word twice; a peer has its own session and project code, and its
 badge filling means a second mind looked. The authoring and execution skills both instruct naming
 one on the load-bearing claims.
+
+**AND IT IS A DIFFERENT QUESTION FROM OWNERSHIP, which is the mistake to avoid when both are on one
+line.** Owner answers *who owes the work*; reviewer answers *who checks that the mark is honest*.
+An agent named because it would have to BUILD the thing is an owner wearing the wrong label, and
+the tell is simple: ask whether they would be writing code or reading somebody else's. The two
+coincide in one case only — an owner in another repo is already the independent party, so a claim
+they own and mark needs no separate reviewer. An owner marking a claim in its OWN document is the
+author signing their own work, and that one still earns a second name.
 
 **Proof-writing may be delegated; verification may not.** A subagent is permitted, never required —
 briefed with the claim, its mark, its `note=`, THIS section, and the project's door inventory; never

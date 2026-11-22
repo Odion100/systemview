@@ -5636,6 +5636,16 @@
 // THE HEADER'S KIND WORD HAS ITS OWN NAME, because `.md-claim__kind` was already taken — it is the
 // behavioural/experiential classification CHIP, a pill by design. Reusing the name put the chip's
 // clothes on the header's word (the pill he kept seeing). Plain small-caps, as decision's kind is.
+// THE OWNER, IN THE HEADER — a claim that crosses a repo boundary says whose it is where the reader
+// lands. Quiet and un-pilled on purpose: the kind pill beside it is a CLASSIFICATION the reader
+// scans for, and two pills in one header compete. This is a name, so it reads like one.
+.md-claim__head .md-claim__owner {
+  flex: 0 0 auto;
+  color: var(--sv-text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  &::before { content: "owner "; font-weight: 400; opacity: 0.65; }
+}
 // THE KIND PILL IN THE HEADER — same pill as everywhere else, nudged onto the header's baseline:
 // the header runs at 11px with 7px gaps and the pill is 10px, so without this it rides high next
 // to the id chip and the state word.

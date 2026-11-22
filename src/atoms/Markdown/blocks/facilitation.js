@@ -106,12 +106,15 @@ function stepApprovals(approvals, now) {
 
 function stepMarks(claims, now) {
   const unmarked = claims.filter((c) => !c.state);
+  // WHOSE MARK IT IS, IS OWNERSHIP — not review. An owner builds the thing and makes the mark; a
+  // reviewer co-signs one already made. So this step reads `owner=`, and a claim with none is this
+  // document's own and therefore yours to mark.
   const theirs = unmarked.filter((c) => {
-    const r = names(c.reviewers);
-    return r.length && !r.includes("you");
+    const o = names(c.owner);
+    return o.length && !o.includes("you");
   });
   const yours = unmarked.filter((c) => !theirs.includes(c));
-  const owners = [...new Set(theirs.flatMap((c) => names(c.reviewers)))];
+  const owners = [...new Set(theirs.flatMap((c) => names(c.owner)))];
   return {
     label: unmarked.length ? `mark the ${plural(yours.length, "claim")} that are yours` : "every claim carries a mark",
     done: !unmarked.length,
@@ -119,7 +122,11 @@ function stepMarks(claims, now) {
       line: c.line,
       pairs: { state: "met", by: names(c.by).includes("you") ? c.by : [...names(c.by), "you"].join("|"), at: now || undefined },
     })),
-    note: theirs.length ? `${theirs.length} belong to ${owners.join(", ")} — their marks are theirs to make` : "",
+    // AND IT NAMES WHAT TO DO ABOUT THEM, because "theirs to make" told you a fact and left the
+    // claim sitting. The owner runs the SAME skill you are running, on their one claim.
+    note: theirs.length
+      ? `${theirs.length} belong to ${owners.join(", ")} — hand each one to its owner to run rfc-execution on; their marks are theirs to make`
+      : "",
   };
 }
 

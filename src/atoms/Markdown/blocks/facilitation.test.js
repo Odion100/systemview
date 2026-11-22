@@ -13,7 +13,7 @@ body
 :::
 
 ::claim[a thing works]{id=c1}
-::claim[another thing works]{id=c2 reviewers=buapi}
+::claim[another thing works]{id=c2 owner=buapi}
 ::claim[a third, already marked]{id=c3 state=met by=agent note="seen"}
 `;
 
@@ -75,7 +75,7 @@ describe("facilitation — the ladder", () => {
 
   it("settled from built: your reviews are a button, the declaration carries the waiting list", () => {
     const marked = APPROVED.replace("{id=c1}", '{id=c1 state=met by=agent note="n"}').replace(
-      "{id=c2 reviewers=buapi}",
+      "{id=c2 owner=buapi}",
       '{id=c2 reviewers=buapi state=met by=agent note="n"}',
     );
     const built = `${marked}\n## STATUS — built 2026-10-29\n`;
@@ -93,7 +93,7 @@ describe("facilitation — the ladder", () => {
     const held = (id, extra = "") =>
       `:::claim[a thing]{id=${id} state=met by=${extra || "you"} note="n"}\n::test[Math.chainUse]\n:::`;
     const signed = `${APPROVED.replace("::claim[a thing works]{id=c1}", held("c1"))
-      .replace("::claim[another thing works]{id=c2 reviewers=buapi}", `:::claim[another]{id=c2 reviewers=buapi state=met by=you note="n"}\n::test[Math.chainUse]\n:::`)
+      .replace("::claim[another thing works]{id=c2 owner=buapi}", `:::claim[another]{id=c2 reviewers=buapi state=met by=you note="n"}\n::test[Math.chainUse]\n:::`)
       .replace('::claim[a third, already marked]{id=c3 state=met by=agent note="seen"}', held("c3", "agent|you"))}\n## STATUS — built 2026-10-29\n`;
     const p = facilitate("rfc", "settled", "built", signed, 7, {}, "2026-10-29");
     const declare = p.steps.find((s) => s.leafPairs);
@@ -105,7 +105,7 @@ describe("facilitation — the ladder", () => {
   // and every review signable in one press while nothing in it re-ran — measured on RFC-076, 42 of
   // its 45 claims carrying `no spec` and this column saying nothing about any of them.
   const SPEC_DOC = `${APPROVED.replace("{id=c1}", '{id=c1 state=met by=you note="n"}')
-    .replace("{id=c2 reviewers=buapi}", '{id=c2 state=met by=you note="n"}')
+    .replace("{id=c2 owner=buapi}", '{id=c2 state=met by=you note="n"}')
     .replace('::claim[a third, already marked]{id=c3 state=met by=agent note="seen"}', '::claim[a third]{id=c3 state=met by=you note="seen"}')}\n## STATUS — built 2026-10-29\n`;
 
   // THE REGRESSION THAT SHIPPED FOR ONE BUILD, and the reason the order is load-bearing.
@@ -114,7 +114,7 @@ describe("facilitation — the ladder", () => {
   // withdrew his "check off all 45 reviews" button. His reviews were never the thing gated.
   it("leaves the review button FIRST and pressable while specs are owed", () => {
     const unsigned = `${APPROVED.replace("{id=c1}", '{id=c1 state=met by=agent note="n"}').replace(
-      "{id=c2 reviewers=buapi}",
+      "{id=c2 owner=buapi}",
       '{id=c2 state=met by=agent note="n"}',
     )}\n## STATUS — built 2026-10-29\n`;
     const p = facilitate("rfc", "settled", "built", unsigned, 7, {}, "2026-10-29");
@@ -188,7 +188,7 @@ describe("facilitation — the ladder", () => {
     // everything crossed: approvals signed, claims marked, nothing between approved and built but
     // the press itself (the STATUS step IS still open — so this stays a plan)
     const all = APPROVED.replace("{id=c1}", '{id=c1 state=met by=you}').replace(
-      "{id=c2 reviewers=buapi}",
+      "{id=c2 owner=buapi}",
       '{id=c2 reviewers=buapi state=met by=you}',
     );
     const p = facilitate("rfc", "built", "approved", all, 7);
@@ -310,7 +310,7 @@ body
 
 ::claim[one that is mine]{id=c1}
 ::claim[another of mine]{id=c2}
-::claim[theirs to mark]{id=c3 reviewers=buapi}
+::claim[theirs to mark]{id=c3 owner=buapi}
 
 ## STATUS — built 2026-11-01
 `;
@@ -322,7 +322,7 @@ body
     expect(marks.writes).toHaveLength(2);
     expect(marks.writes.every((w) => w.pairs.state === "met" && w.pairs.by.split("|").includes("you"))).toBe(true);
     // the one that is not yours is NAMED with its owner — and never written for them
-    expect(marks.note).toMatch(/1 belong to buapi — their marks are theirs to make/);
+    expect(marks.note).toMatch(/1 belong to buapi — hand each one to its owner to run rfc-execution on/);
     expect(marks.writes.some((w) => w.line === BUILT.split("\n").findIndex((l) => l.includes("id=c3")) + 1)).toBe(false);
   });
 });

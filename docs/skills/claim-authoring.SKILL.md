@@ -247,12 +247,31 @@ rather than marking it done, because an unchecked exemption the document admits 
 and one the document is silent about is not. Do not substitute your own re-reading for the vote: a
 second look by the interested party is the thing this step exists to replace.
 
+**NAME AN OWNER ON ANY CLAIM YOUR REPO CANNOT BUILD.** `owner=<projectCode>` on the claim line.
+Plans are cross-repo on purpose, so a document routinely describes behaviour whose provable half
+lives somewhere else — and a claim's kind follows WHERE IT IS CHECKED, not where the document sits.
+Unowned, the whole contract reads at the weakest tier your repo can reach and the defended half goes
+unnamed. The owner builds it, writes its proof, and makes its mark; silence means your own project,
+so this is written only where the claim crosses a boundary. Do not route these to gaps instead — a
+gap is a problem to FIX, and when the other repo's verb already works there is no gap to file and
+still a behaviour worth claiming.
+
+**And the owner has to be TOLD, not just named.** `owner=` joins the claim's fire audience, but the
+handoff is yours to make: when the document is being executed, each claim you do not own goes to
+its owner to run `rfc-execution` on. A claim assigned to a repo that never agreed is a claim nobody
+marks, which is the wall of permanently-unchecked this skill's granularity rule exists to prevent.
+
 **Name a REVIEWER on the load-bearing claims — another AGENT, never a subagent of yourself.**
 `reviewers=<projectCode>` on the claim line: the named agent renders as an unfilled badge until it
 independently signs, and it HEARS the claim's marks (reviewers join the fire audience). A subagent
 is your own context wearing a different hat — its signature is yours twice; a peer has its own
 session and its name on the badge means a second mind looked. Earned, like proofs: the claims whose
 marks will be doubted, not all of them.
+
+**Owner and reviewer answer different questions and the tell is simple:** would they be writing code
+or reading somebody else's? Writing is an owner; reading is a reviewer. They coincide in one case —
+an owner in another repo is already the independent party, so a claim they own and mark needs no
+separate reviewer. A claim you own in your OWN document still earns one.
 
 **Each claim is a `::claim` block, never a numbered line.** A numbered list can be read and never
 marked; a block can be pressed, and the press writes who checked it, when, and what they saw into

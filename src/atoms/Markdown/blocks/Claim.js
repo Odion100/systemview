@@ -212,6 +212,19 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
       <div className="md-claim__head">
         <span className="md-claim__head-kind">claim</span>
         <span className="md-claim__n">{attrs.id || n || "·"}</span>
+        {/* WHO OWES THE WORK, ON THE CLAIM ITSELF (his). The owner builds the thing, writes the
+            proof into the fold and makes the mark — so a claim crossing a repo boundary says whose
+            it is where the reader lands, not in a table further down. Silence means this document's
+            own project, which is why nothing renders for the common case: a badge on every claim
+            saying "ours" is a badge nobody reads. */}
+        {attrs.owner ? (
+          <span
+            className="md-claim__owner"
+            title={`${attrs.owner} owns this claim — theirs to build, to prove, and to mark. A reviewer co-signs a mark; an owner makes it.`}
+          >
+            {attrs.owner}
+          </span>
+        ) : null}
         {/* WHAT KIND OF CLAIM THIS IS, AHEAD OF WHERE IT STANDS (his) — the kind is what the claim
             IS and the state is where it got to, so the header reads in that order: contractual,
             unchecked. One span driven by the shared kind list rather than a branch per kind, so a

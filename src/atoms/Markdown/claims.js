@@ -85,6 +85,16 @@ export function parseClaims(source) {
     const attrs = m[2] || "";
     const by = attrOf(attrs, "by");
     const reviewers = attrOf(attrs, "reviewers");
+    // WHO OWES THIS CLAIM THE WORK — and it is a different question from who co-signs it. The owner
+    // builds the thing, writes the proof into the fold, and makes the mark; a REVIEWER is a second
+    // mind on a mark that will be doubted. An owner who also authored the claim still earns a
+    // reviewer; an owner in another repo is already the independent party, by construction.
+    //
+    // SILENCE MEANS THE DOCUMENT'S OWN PROJECT, which is why there is no third `unowned` state to
+    // count anywhere. A claim written in an RFC with nothing said is the authoring repo's own, and
+    // that is nearly always true — naming an owner is how a claim crosses a repo boundary, not a
+    // field every claim has to carry.
+    const owner = attrOf(attrs, "owner");
     const names = (raw) => String(raw || "").split(/[|,]/).map((x) => x.trim()).filter(Boolean);
     const state = normalizeState(attrOf(attrs, "state"));
     // THE BODY'S EXTENT, for a container claim. The fence length is on the opening line, and
@@ -164,6 +174,7 @@ export function parseClaims(source) {
       at: Number(attrOf(attrs, "at")) || 0,
       note: attrOf(attrs, "note"),
       reviewers,
+      owner,
       // REVIEWED is the second axis (RFC-075 round two, his: "green is all met, but I didn't check
       // off everything"): marked is the builder's word; reviewed means the human signed AND every
       // declared reviewer did. A mark alone must never read as done.

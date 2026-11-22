@@ -691,3 +691,21 @@ describe("a claim whose fence is jammed tells the agent that wrote it", () => {
     ).toEqual([]);
   });
 });
+
+describe("the owner, said in the header", () => {
+  it("renders the owner in the header when the claim names one", () => {
+    mount({ attrs: { id: "c1", owner: "buapi" } });
+    const head = document.querySelector(".md-claim__head");
+    expect(head.querySelector(".md-claim__owner").textContent).toBe("buapi");
+  });
+
+  it("says nothing on a claim that names none — silence is this document's own project", () => {
+    mount();
+    expect(document.querySelector(".md-claim__owner")).toBeNull();
+  });
+
+  it("A REVIEWER IS NOT AN OWNER — naming a reviewer puts no owner in the header", () => {
+    mount({ attrs: { id: "c3", reviewers: "buapi" } });
+    expect(document.querySelector(".md-claim__owner")).toBeNull();
+  });
+});

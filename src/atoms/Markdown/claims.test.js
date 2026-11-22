@@ -373,3 +373,24 @@ describe("a fence at the claim's own depth is reported, not quietly reinterprete
     expect(claimsOf(teaching).jammed).toBe(0);
   });
 });
+
+describe("owner — who owes the work, which is not who co-signs it", () => {
+  it("parses owner=, and silence means the document's own project rather than a third state", () => {
+    expect(parseClaims("::claim[x]{id=c owner=buapi}")[0].owner).toBe("buapi");
+    expect(parseClaims("::claim[x]{id=c}")[0].owner).toBe("");
+  });
+
+  it("OWNER AND REVIEWER ARE SEPARATE AXES — naming one never names the other", () => {
+    const c = parseClaims("::claim[x]{id=c owner=buapi reviewers=bustudio}")[0];
+    expect(c.owner).toBe("buapi");
+    expect(c.reviewers).toBe("bustudio");
+    // a reviewer alone leaves the claim unowned, which means it is this document's own
+    const r = parseClaims("::claim[x]{id=c reviewers=buapi}")[0];
+    expect(r.owner).toBe("");
+  });
+
+  it("an owner does not satisfy the REVIEWED axis — a mark by the owner is still one signature", () => {
+    const c = parseClaims('::claim[x]{id=c owner=buapi reviewers=bustudio state=met by=you|buapi at=1}')[0];
+    expect(c.reviewed).toBe(false);
+  });
+});

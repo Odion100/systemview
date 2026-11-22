@@ -91,7 +91,7 @@ export const STAGES = [
     artifact: "a plan that answers for itself",
     leaf: "settled=2026-10-27",
     body:
-      "The claims get walked and marked, the reviewers co-sign, and the plan settles — the " +
+      "The claims get walked and marked by whoever owns each one, the reviewers co-sign, and the plan settles — the " +
       "modification stops because nothing is left to modify. Then the objective it was attached to " +
       "completes, and when every objective is complete the arc is too.",
     note: "Settled is never derived from quiet. A document nobody touched out of neglect would read as finished.",

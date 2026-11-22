@@ -79,6 +79,8 @@ Two different instruments, and swapping them breaks both:
 
 - **A second opinion** is a subagent. It advises, it signs nothing, and nothing in the record says
   it approved anything.
+- **An owner** is another agent that owes the WORK. It builds the thing, writes the proof and makes
+  the mark — `owner=` on the claim. It is not a second opinion on anything; it is the first one.
 - **A reviewer** is another agent that owns its own project. It SIGNS — its name lands on the claim
   and it is accountable for the signature. A subagent can never be a reviewer: it is yours, it
   reports to you, and a signature you spawned is your own wearing a second name.

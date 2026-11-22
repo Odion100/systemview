@@ -193,6 +193,17 @@ note does not actually support, what is ambiguous, what should be split, and wha
 its own. You are the party with an interest in every mark you just wrote. `context("a second
 opinion")` for the procedure; it signs nothing, and you reconcile visibly in the document.
 
+**HAND EVERY CLAIM YOU DO NOT OWN TO ITS OWNER, and tell them to run this same skill on it.** A
+claim carrying `owner=<projectCode>` is theirs to build, to prove and to MARK — their mark, not
+yours, and the document is not finished while you are standing on someone else's claim waiting for
+it to resolve itself. You are the driver; dispatching is part of the walk. Send them the claim, the
+document it lives in, and what the design commits them to, and say to run `rfc-execution` on it —
+the owner's entry point is one claim, not a whole RFC.
+
+**And if you were handed one claim rather than a document, you are that owner** — walk it, prove it,
+mark it, and the parts of this skill about slices and the STATUS are not yours. The fire is the
+other door: a claim naming you as owner reaches you whether or not anybody remembered to send it.
+
 **Assign a reviewer where your own mark should not stand alone** — another AGENT, never a subagent:
 `reviewers=<projectCode>` on the claim line. You built it, so on the load-bearing claims a peer's
 unfilled badge should stand there until that agent independently signs — and naming one is telling
