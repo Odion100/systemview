@@ -36,7 +36,7 @@ export { TRAILS, stateOf } from "./lifecycleState";
 // The row for THIS document, by identity — the id is the address everything points at. Re-read when
 // `nonce` moves, which is how a press sees its own write land: the document write triggers the
 // shell's parse, the parse rewrites the row, and this asks again.
-export function useRegistryRow(kind, id, nonce = 0) {
+export function useRegistryRow(kind, id, nonce = 0, docStamp = "") {
   const { projectCode = "" } = useDocMembers() || {};
   const [row, setRow] = useState(null);
   useEffect(() => {
@@ -70,12 +70,15 @@ export function useRegistryRow(kind, id, nonce = 0) {
         return null;
       });
     askAndRetry([1500, 4000]);
-    if (nonce) timers.push(setTimeout(ask, 1200));
+    // A WRITE LANDS BEFORE THE SHELL'S PARSE DOES, so the first read after either kind of press is
+    // usually the state as it WAS. One late ask covers the parse lag — for this trail's own press
+    // (`nonce`) and for a write anywhere else in the document (`docStamp`) alike.
+    if (nonce || docStamp) timers.push(setTimeout(ask, 1200));
     return () => {
       dead = true;
       timers.forEach(clearTimeout);
     };
-  }, [kind, id, projectCode, nonce]);
+  }, [kind, id, projectCode, nonce, docStamp]);
   return row;
 }
 
@@ -148,9 +151,19 @@ export const LifecycleTrail = ({ kind, id, line, attrs = {} }) => {
   // live source, so a button that just wrote 23 marks comes back as the next step, not a stale one.
   const [helping, setHelping] = useState("");
   const panelRef = useRef(null);
-  const row = useRegistryRow(kind, id, nonce);
   const { editable, setAttr, setAttrs, appendEnd } = useMarkdownWrite() || {};
   const { source = "", projectCode = "" } = useDocMembers() || {};
+  // THE ROW IS RE-READ WHEN THE DOCUMENT MOVES, NOT ONLY WHEN THIS TRAIL IS PRESSED. `nonce` covers
+  // the trail's own presses; a verdict landing in an APPROVAL BLOCK is a different component
+  // writing the same file, and the row it derives is this leaf's. Without the source in the ask,
+  // pressing the last approval left the leaf reading `draft` while the registry already said
+  // approved — correct again only after closing and reopening the document, which is a surface
+  // asking for a refresh (his, twice).
+  //
+  // The source is the SAVED document, so this moves on a write and not on a keystroke — and the
+  // whole source rather than a verdict count, because a mark, a STATUS line and a `resolved=` all
+  // move the derived state too and a signal tuned to one of them would be a fix for one press.
+  const row = useRegistryRow(kind, id, nonce, source);
   // An arc's steps are about documents that are not this one — the registry is the only place
   // those live. Fetched for an arc whose panel is open — and for a SETTLED arc standing still,
   // because the settled station carries no press (c22) and the panel owes the explanation instead:

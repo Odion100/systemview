@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { stateOf, LifecycleTrail } from "./lifecycle";
 import { MarkdownMembersProvider, MarkdownWriteProvider } from "../context";
 import { setHub } from "../../../utils/hub";
@@ -463,5 +463,58 @@ describe("a settled arc (c22)", () => {
     mountWritable("arc", "ARC-8", { setAttr: jest.fn() }, { id: "ARC-8" });
     await screen.findByText(/in progress/);
     expect(screen.queryByRole("note")).toBeNull();
+  });
+});
+
+describe("the leaf re-reads its row when the DOCUMENT is written, not only when the trail is pressed", () => {
+  it("a verdict landing in an approval block elsewhere moves the leaf without a remount", async () => {
+    // The row the registry answers with changes between the two reads, the way the shell's parse
+    // rewrites it after a document write. Nothing about the TRAIL is pressed here — the press was
+    // in an approval block, which is a different component writing the same file.
+    let rows = [{ id: "RFC-900", kind: "rfc", state: {} }];
+    setHub({ Agent: { documentsRegistry: async () => rows }, SystemView: {} });
+
+    const { rerender } = render(
+      <MarkdownMembersProvider value={{ projectCode: "systemview-test", source: "before the press" }}>
+        <LifecycleTrail kind="rfc" id="RFC-900" />
+      </MarkdownMembersProvider>,
+    );
+    await act(async () => {});
+    // THE LIT STATION IS THE ASSERTION, not the presence of the word — every station's label
+    // renders in the trail, so matching text proves nothing about what is current.
+    expect(document.querySelector(".sv-trail__st.is-at").textContent).toMatch(/draft/i);
+
+    rows = [{ id: "RFC-900", kind: "rfc", state: { verdict: "approved" } }];
+    rerender(
+      <MarkdownMembersProvider value={{ projectCode: "systemview-test", source: "after the press — a verdict landed" }}>
+        <LifecycleTrail kind="rfc" id="RFC-900" />
+      </MarkdownMembersProvider>,
+    );
+    await act(async () => {});
+    expect(document.querySelector(".sv-trail__st.is-at").textContent).toMatch(/approved/i);
+  });
+
+  it("AND AN UNCHANGED DOCUMENT DOES NOT RE-ASK — the source is the signal, not the render", async () => {
+    let asks = 0;
+    setHub({
+      Agent: {
+        documentsRegistry: async () => {
+          asks += 1;
+          return [{ id: "RFC-901", kind: "rfc", state: { verdict: "approved" } }];
+        },
+      },
+      SystemView: {},
+    });
+    const tree = (
+      <MarkdownMembersProvider value={{ projectCode: "systemview-test", source: "unchanged" }}>
+        <LifecycleTrail kind="rfc" id="RFC-901" />
+      </MarkdownMembersProvider>
+    );
+    const { rerender } = render(tree);
+    await act(async () => {});
+    const afterFirst = asks;
+    rerender(tree);
+    await act(async () => {});
+    expect(asks).toBe(afterFirst);
   });
 });
