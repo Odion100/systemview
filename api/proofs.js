@@ -9,11 +9,11 @@
 // consumer of it rather than the only place it exists.
 //
 // WHAT COUNTS AS A SPEC, and it is not everything that looks runnable: `test` and `run`, nothing
-// else. "The CMDs are not really specs. It's only run blocks and test blocks. If there is something
-// that a CMD do, you should wrap it in one of those." A `cmd` is experiential facilitation — a
-// command HE presses to feel a thing work — so collecting one here would execute shell nobody
-// pressed and report it as a proof that passed. The vocabulary lives once, in the shell's
-// `blocks.cjs SPECS`, and reaches here through the registry row rather than being re-decided.
+// else. A `cmd` is the BEHAVIOURAL tier's proof — a person presses it, and it is true while
+// somebody does — so collecting one here would execute shell nobody pressed and report it as a
+// defence that passed, which is the one claim a cmd never makes. The vocabulary lives once, in
+// the shell's `blocks.cjs SPECS`, and reaches here through the registry row rather than being
+// re-decided.
 //
 // NOTHING HERE PARSES MARKDOWN. The shell's watcher already parses every registered document to
 // derive its row, so the row carries the inventory — kind, label, title, attrs and an exact

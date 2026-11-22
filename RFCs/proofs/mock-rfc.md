@@ -114,15 +114,17 @@ work-audit rightly catches.
 :::
 ::::
 
-A `:::run` and not a `:::cmd`, and the difference is the one worth learning here: **only run blocks
-and test blocks are specs.** A cmd is experiential facilitation — a command you press to feel the
-thing work — so it is never collected into a headless run, because executing shell nobody pressed
-and reporting it as a passing proof is the failure the distinction exists to prevent. If something a
-cmd does needs defending, wrap it in a run block, which is what this claim now does.
+A `:::run` and not a `:::cmd`, and the difference is the one worth learning here: **every kind's
+proof satisfies its own tier, and only run blocks and test blocks are DEFENCES** — the pair the
+change loop re-runs with nobody remembering to. A cmd is the behavioural tier's own proof — a
+person presses it, and it is true while somebody does — so it is never collected into a headless
+run, because executing shell nobody pressed and reporting it as a passing defence is the failure
+the line exists to prevent. If something a cmd does needs defending after the conversation ends,
+wrap it in a run block, which is what this claim now does.
 
-::claim[a behavioural claim with nothing in it → not met, because met owes a spec]{id=m2 state=unmet by=systemview-test|you note="a met mark here would derive UNPROVED — the bar refuses it, so the honest mark is not-met"}
+::claim[a behavioural claim with nothing in it → not met, because met owes a proof]{id=m2 state=unmet by=systemview-test|you note="a met mark here would derive UNPROVED — the bar refuses it, so the honest mark is not-met"}
 
-::::claim[a behavioural claim backed only by a picture → not met; shown is not a spec]{id=m3 state=unmet by=systemview-test|you note="a picture is evidence and it is not a spec — a behavioural claim owes a run or a test"}
+::::claim[a behavioural claim backed only by a picture → not met; shown evidence is the eye's tier]{id=m3 state=unmet by=systemview-test|you note="a picture is the experiential tier's evidence — a behavioural claim owes something programmatic, a :::cmd or above"}
 ::file[RFCs/proofs/hww-trails.png]
 ::::
 

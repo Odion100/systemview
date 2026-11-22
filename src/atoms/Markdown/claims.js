@@ -63,10 +63,10 @@ export const normalizeKind = sharedNormalizeKind;
 export { KIND_NAMES };
 
 // THE SPEC BLOCKS, AND ONLY THEY — `CONTRACT_RE` is the shared module's, and it is the `test`/`run`
-// pair with `cmd` deliberately out: *"the CMDs are not really specs. It's only run blocks and test
-// blocks. If there is something that a CMD do, you should wrap it in one of those."* The line is
-// LEVEL OF CONTRACT — a test or run asserts the published surface and re-runs with nobody
-// remembering to; a cmd is pressable evidence that re-runs on its own never.
+// pair with `cmd` deliberately out. The line is WHO RE-RUNS IT: a test or run is a defence the
+// change loop re-runs with nobody remembering to; a cmd is the behavioural tier's own proof —
+// pressed by a person, true while somebody runs it, defending nothing once the conversation ends.
+// Every kind's proof satisfies its own tier; only this pair is a DEFENCE.
 //
 // So this says "carries a DEFENDED spec", never "is proved": whether a claim is proved depends on
 // what its KIND owes, which is `proofRe` below and lives with the kinds.

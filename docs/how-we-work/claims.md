@@ -396,8 +396,9 @@ behavioural claim's proof is what it looks like — `context("what is a run bloc
 different from a cmd block")`.
 
 **THE DECLARATION IS WHAT KEEPS A CLAIM FROM READING MET AND OWED AT ONCE.** A `:::cmd` is enough
-for a behavioural claim to read **met**, and a cmd is not a spec — so an undeclared claim resting on
-one reads met and is flagged `no spec` at the same time, with nothing able to resolve it. Declaring
+for a behavioural claim to read **met**, and it is not the defended spec a contractual claim owes —
+so an undeclared claim resting on one reads met and is flagged `no spec` at the same time, with
+nothing able to resolve it. Declaring
 settles which of those is true: behavioural, where a command satisfies it honestly, or contractual,
 where `no spec` means it genuinely is not met yet.
 **And contractual SUPERSEDES behavioural**, so a stronger proof always resolves a weaker claim:

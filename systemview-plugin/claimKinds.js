@@ -15,11 +15,11 @@
 // disguise.
 
 // THE BLOCK VOCABULARY, and it is the host's — one list, so a kind's proof is expressed in the same
-// names the parser already yields. `spec` carries `cmd`; the CONTRACT set does not, and that
-// distinction is a ruling rather than a parsing convenience: *"the CMDs are not really specs. It's
-// only run blocks and test blocks. If there is something that a CMD do, you should wrap it in one
-// of those."* The line is LEVEL OF CONTRACT — a test or run asserts the published surface and
-// re-runs on its own; a cmd is a command somebody presses.
+// names the parser already yields. `spec` carries `cmd`; the CONTRACT set does not, and the line
+// between them is WHO RE-RUNS IT: a test or run is a defence the change loop re-runs with nobody
+// remembering to, and a cmd is the behavioural tier's own proof — a person presses it, and it is
+// true while somebody does. All three kinds' proofs satisfy their own tier; only the contract set
+// defends anything after the conversation ends, which is why it is the pair the loop collects.
 const PROOF_KINDS = {
   spec: ["test", "run", "cmd"],
   shown: ["image", "file", "diff", "logs", "branch"],
@@ -77,7 +77,8 @@ const KINDS = [
     defended: true,
     says:
       "contractual — the system runs its proof from inside the document, so breaking it goes red in " +
-      "front of whoever broke it. Owes a ::test chip or a :::run block; a :::cmd is not a spec.",
+      "front of whoever broke it. Owes a ::test chip or a :::run block — the proofs that re-run on " +
+      "their own; a :::cmd satisfies behavioural, the tier below.",
   },
   {
     name: "behavioral",

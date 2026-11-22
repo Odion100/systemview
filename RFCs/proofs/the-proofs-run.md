@@ -29,10 +29,10 @@ node test/service/index.js &
 
 ## What a spec is, and what is deliberately not one
 
-**Only `:::run` and `::test` are collected.** A `:::cmd` is experiential facilitation — a command you
-press to feel the thing work — and collecting one into a headless run would execute shell nobody
-pressed and report it as a passing proof. If something a cmd does needs defending, wrap it in a run
-block.
+**Only `:::run` and `::test` are collected.** A `:::cmd` is the behavioural tier's own proof — a
+person presses it, and it is true while somebody does — and collecting one into a headless run
+would execute shell nobody pressed and report it as a passing defence. If something a cmd does
+needs defending after the conversation ends, wrap it in a run block.
 
 That distinction is the one definition, in the shell's `blocks.cjs SPECS`, and it is not
 `PROOF_KINDS.spec` — which carries `cmd` as well, because "is there evidence in this claim's fold"

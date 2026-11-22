@@ -43,7 +43,7 @@ resolves by declaring down — not by quietly getting the weaker bar for free.
 
 ::::claim[Mark a claim met with only a command and no declaration → it does not read met, and the document says why]{id=c-silent state=met by=systemview-test at=1795300000000 note="deliberately left undeclared and under-proved; this claim is SUPPOSED to read unproved"}
 :::cmd
-echo "a command is not a spec"
+echo "a command does not satisfy a contractual claim"
 :::
 ::::
 

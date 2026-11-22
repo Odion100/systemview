@@ -370,5 +370,6 @@ document in the project; `bail` stops at the first failure and `dryRun` lists wh
 Two things it does that matter when you read the output. It **names any spec it could not build**
 rather than dropping it — a `::test` chip pointing at another project's namespace comes back as
 "no saved test matching …", which is a finding and not a silent pass. And it **never collects a
-`:::cmd`**: that is a command for a human to press, not a spec, so anything a cmd does that needs
-defending has to be wrapped in a run block.
+`:::cmd`**: a cmd is the behavioural tier's proof — a person presses it — while only `test` and
+`run` are defences the loop re-runs by itself, so anything a cmd does that needs defending has to
+be wrapped in a run block.
