@@ -87,7 +87,7 @@ already says what becomes true, the objective section's job is to point at it, n
 attachment`. Abandoned alone keeps the chase alive. This is an autobot change (the worklist/nudge
 machinery in `electron/agents/`), and it is the settings panel's own help text becoming true.
 
-::::claim[When a run is declared abandoned with nothing attached, the chase continues exactly as if nothing had been said]{id=c13 reviewers=autobot state=met by=systemview-test|autobot at=1794157325231 note="Was already true (the slice's first finding — his observation overturned): excusedOf required the word AND the record from the start. Now pinned starts-with too (a mid-sentence 'abandon' never excuses). nudge.cjs:171-176 read with my own eyes; smoke:nudge 27 assertions green under my hands; mutation seen red. autobot cd2d84c0." told=autobot|systemview-test}
+::::claim[When a run is declared abandoned with nothing attached, the chase continues exactly as if nothing had been said]{id=c13 reviewers=autobot state=met by=systemview-test|autobot|you at=1794157325231 note="Was already true (the slice's first finding — his observation overturned): excusedOf required the word AND the record from the start. Now pinned starts-with too (a mid-sentence 'abandon' never excuses). nudge.cjs:171-176 read with my own eyes; smoke:nudge 27 assertions green under my hands; mutation seen red. autobot cd2d84c0." told=autobot|systemview-test}
 :::run{title="the real excusedOf over declared runs — the word alone is nothing, and a mention is not a declaration"}
 - Test.Nudging.excused({ "status": "abandoned — blocked on his review", "attachments": [] }){title="declared abandoned with nothing attached — not excused, the chase continues"}
   - results.excused = false
@@ -754,5 +754,3 @@ REFUSAL has never been exercised by a live session that is not the manager — t
 gate on all four of its calls and cannot see that branch by construction, so c68 rests on the suite
 alone and closing it needs another agent. And the blank-authority state (c67) is asserted the same
 way, because the field on his machine is not blank.
-
-::claims
