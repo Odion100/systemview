@@ -55,8 +55,8 @@ in a spec report, and the procedure for writing them is a report's rather than a
 `context("how do I write the claims for a spec report")`.
 
 **AN RFC CARRIES TWO APPROVALS AND THEY ARE DIFFERENT DECISIONS: the FIRST approves the DESIGN, the
-SECOND fixes the CLAIMS.** It reads `approved` only when both carry a verdict — an RFC is not
-approved until its contract is.
+SECOND approves the CLAIMS.** It reads `approved` only when both carry a verdict — an RFC is not
+approved until its claims are.
 
 | where | what is peculiar to it | its procedure |
 |---|---|---|
