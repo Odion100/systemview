@@ -135,9 +135,29 @@ and by how the answer rots:
 | **behavioural** | a `:::cmd`, or a spec, which is stronger | a person, out of band | true only while somebody runs it |
 | **experiential** | anything shown — a shot, a file, the branch | a human's eye | a snapshot of one moment |
 
-**SILENCE READS CONTRACTUAL — the strictest.** So you declare your way DOWN, and every step down is
-a visible edit somebody can question; nothing lands in a weaker tier by writing nothing. And
-contractual SUPERSEDES behavioural, so a stronger proof always resolves a weaker claim.
+**HOW YOU CHOOSE: start at the top and descend only when the tier above is IMPOSSIBLE.** One
+question per step, in this order, and the first yes is the kind:
+
+1. **Could a `::test` or `:::run` answer this?** Is there a door the system can call — or one you
+   could wrap? If yes it is **contractual**, and it stays contractual while the spec is merely
+   UNWRITTEN. Unwritten is not unreachable, and that distinction is the whole of this step.
+2. **Could any program answer it, by a command somebody runs?** The project's own suite, a script, a
+   grep that settles it. If yes it is **behavioural**.
+3. **Otherwise only a person's eye settles it** — it is **experiential**.
+
+**THE ONLY LEGITIMATE REASON TO DESCEND IS THAT THE TIER ABOVE CANNOT BE REACHED, NEVER THAT IT
+WOULD BE WORK.** Both failures are easy and they look nothing alike: descending because a test is
+inconvenient is how a contract becomes a screenshot, and refusing to descend when there is genuinely
+nothing to address is how a claim sits unproved forever while everybody agrees it is true. So before
+you descend, ask the one question that moves a claim back UP: **is part of this answerable by a pure
+function?** A computation, a resolver, a rule about which state wins. Pull that part out, claim it
+separately, and it is contractual — the rest descends on its own merits. Five of twenty-four claims
+on one client RFC were recovered exactly that way, all genuinely provable, none provable as written.
+
+**AND THAT ORDER IS WHY SILENCE READS CONTRACTUAL — the strictest.** You begin at the top, so saying
+nothing leaves you there; every step down is a visible edit somebody can question, and nothing lands
+in a weaker tier by writing nothing. Contractual SUPERSEDES behavioural, so a stronger proof always
+resolves a weaker claim — descending is allowed, claiming up by silence is what the default stops.
 
 **THE DECLARATION EXEMPTS THE SPEC, NEVER THE PROOF.** Every claim embeds evidence in its own body
 or it never reads `met`; `kind=` only picks which evidence counts. An experiential claim — *"the

@@ -337,9 +337,20 @@ command satisfies it honestly, or contractual, where `no spec` means it genuinel
 declaring DOWN is allowed, and the strict default is what stops a claim claiming UP by saying
 nothing.
 
-**SILENCE IS THE STRICTEST SIDE.** Nothing declared reads contractual, exactly as an unmarked claim
-reads unchecked — so nothing lands in a weaker tier by writing nothing, and every step down is a
-visible edit somebody can question.
+**THE KINDS ARE ORDERED, AND THE ORDER IS HOW ONE IS CHOSEN: start at the top and descend only when
+the tier above is IMPOSSIBLE.** Could a test or run answer it — is there a door, or one you could
+wrap? Then contractual, and it stays contractual while the spec is merely UNWRITTEN, because
+unwritten is not unreachable. Could any program answer it by a command somebody runs? Then
+behavioural. Otherwise a person's eye settles it and it is experiential. **The only legitimate
+reason to descend is that the tier above cannot be reached, never that it would be work** — and the
+question that moves a claim back up is whether part of it is answerable by a pure function, which is
+pulled out and claimed separately. (The authoring procedure is `claim-authoring`'s; this is the
+reading a judge of somebody else's claim needs.)
+
+**SILENCE IS THE STRICTEST SIDE** — which falls out of that order rather than being a separate rule.
+You begin at the top, so nothing declared reads contractual, exactly as an unmarked claim reads
+unchecked: nothing lands in a weaker tier by writing nothing, and every step down is a visible edit
+somebody can question.
 
 **AND THE DECLARATION EXEMPTS THE SPEC, NEVER THE PROOF** — *"whether it was behavioral or
 experiential, they both need to have some type of proof inside of it, one requiring a spec."* All
