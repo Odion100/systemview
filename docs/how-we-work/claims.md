@@ -44,7 +44,7 @@ It is the same statement standing one level up, where a person can read it.
 **Claims are not an RFC's furniture.** An RFC carries them, a REPORT carries them (usually
 `as=spec`, the receipt for unscheduled work), and a GAP carries one as the statement its fix is
 checked against. **Only two things differ anywhere and both are the RFC's: nothing is a claim before
-the verdict, and the completeness press fixes the SET as the contract — as agreed now, not as a
+the verdict, and the completeness press settles the SET as the contract — as agreed now, not as a
 lock, because the spec goes on living and a later design change edits the set in the open.**
 Everything else on this page applies in all three.
 
@@ -471,7 +471,7 @@ and a line repeating it on every document carries no information.
 It is classified while the list is being written, not later, because an agent facing a spec it
 would rather not write will discover the claim was experiential all along — at authoring nobody yet
 knows which proof is inconvenient, so the classification costs nothing to make truthfully, and the
-completeness press fixes it as agreed. A `kind=` changed afterwards is not forbidden — it is a
+completeness press settles it as agreed. A `kind=` changed afterwards is not forbidden — it is a
 visible edit to an approved contract, which is what the press is for: it makes the change show, it
 does not prevent it.
 
