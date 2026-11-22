@@ -118,6 +118,31 @@ feature's first real output — the spawn that demonstrates the spawn. What the 
 the shape, not the aim.
 ::::
 
+::::decision[How you address an agent — our own roster beside Claude Code's]{id=d-roster state=open owner=odion}
+**`ListAgents` is Claude Code's, not ours, and the name it publishes is the `cwd` folder lowercased
+— not the agent's id and not its display name.** Proven by the one agent where they differ: id
+`systemview-test`, cwd `…/Systemly/systemview`, peer name `systemview-f3`. So renaming an agent
+changes nothing an agent can see, and there is no field we own that would.
+
+**His call: have our own method, and keep theirs on.** Ours lists the agents he actually runs,
+named the way he says them out loud; theirs stays because it is the only thing that catches a
+session running outside this system — which he wants to see.
+
+**The constraint that decides the shape: `SendMessage` is Claude Code's too and routes on the peer
+name.** A roster that returns "work manager, projectCode manager" and not `manager-a8` is a prettier
+list nobody can act on, so the mapping from what he calls it to the address that works IS the
+product.
+
+Not `disallowedTools` on `ListAgents`: turning it off makes the outside-my-system case invisible to
+the agent that would notice it, and the failure is silent — the list just looks complete.
+
+:::question[What our roster returns, and where it stands]{id=q-roster options="an MCP verb beside the others — id, display name, projectCode, cwd, live peer address, idle or not|that, plus agents with no live session, as ones he could wake|a wrapper that enriches ListAgents' rows rather than a second verb"}
+Two unknowns to chase either way: whether autobot can see the live peer address at all (it does not
+set it — Claude Code derives it from `cwd`, so we would be inferring it back), and whether a
+not-yet-running agent belongs in a list whose other rows are live sessions.
+:::
+::::
+
 ## What this is not
 
 Not subagents (those are in-process, brief-fed, and already exist), not the connect arc's clone
@@ -128,6 +153,7 @@ SystemView-side store — autobot owns the functionality, his sentence.
 
 - `q-store` — where templates live
 - `q-spawn` — what a spawn creates
+- `q-roster` — what our own agents list returns, and whether it wraps theirs
 - the second manager's aim, said at spawn time
 
 *(this file: `/Users/odionedwards/Systemly/systemview/meetings/2026-11-16-expert-agents.md`)*
