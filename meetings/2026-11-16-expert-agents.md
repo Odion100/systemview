@@ -43,34 +43,29 @@ identity and aim differ.
 whether `permissionMode`/`cwd` carry constraints a spawn must ask about. The autobot owner knows
 this half; it arrives at dispatch.
 
-## What an agent IS, field by field — and what a preset holds of it
+## What an agent IS — and what a preset holds of it
 
-Measured across all nine defs in `~/.autobot/agents/`. The left two columns define an agent; the
-right column is the preset.
+Measured across all nine defs in `~/.autobot/agents/`.
 
-| field | what it is | in the preset |
+| field | what it is | preset |
 |---|---|---|
-| `id` | the agent's ADDRESS. Every hook, grant, run and worklist compares ids, never display names — so this is the one field a rename must never touch | **no** — asked at spawn, and refused if it already exists |
-| `name` | what the window calls it | **no** — asked |
-| `projectCode` | the project this agent owns and answers for; decides which board, which registry, which documents are "its" | **no** — asked |
-| `cwd` | the folder its shell and its reads start in | **no** — asked |
-| `permissionMode` | how far it may act without being asked. All nine on this machine are `bypassPermissions` | **yes**, verbatim |
-| `def.description` | one line naming what THIS agent is — read in the agent list | **no** — asked, because it names the agent and not the shape |
-| `def.prompt` | **the role document**: who it is, what it owns, what it owes, who it works with. The whole of what makes an expert an expert, and the only field whose value is prose | **yes** — this is the preset's body |
-| `def.hooks` | the hooks it carries, by name. A hook exists for everybody and fires for nobody until an agent carries it, so this list is a standing behaviour | **yes** |
-| `def.chores` | its standing procedures — what it is expected to keep current, due again each period | **yes** |
-| `def.mcpServers` | the MCP servers it can reach | **yes** |
-| `createdAt` · `updatedAt` | stamps | **neither** — the create verb writes them |
-| `adopted` | marks a def captured from a running session rather than authored, so the panel can say "adopted, not yet configured" | **neither** |
+| `id` | the ADDRESS — hooks, grants and runs all compare ids, never names | no — asked |
+| `name` | what the window calls it | no — asked |
+| `projectCode` | the project it owns and answers for | no — asked |
+| `cwd` | the folder it starts in | no — asked |
+| `def.description` | one line: what this agent is | no — asked |
+| `def.prompt` | **the role document** — the whole of what makes it an expert | **yes, the body** |
+| `def.hooks` | the hooks it carries | yes |
+| `def.chores` | its standing procedures | yes |
+| `def.mcpServers` | the servers it reaches | yes |
+| `permissionMode` | how far it acts unasked — all nine are `bypassPermissions` | yes |
+| `createdAt` · `updatedAt` · `adopted` | stamps; `adopted` marks a def captured from a session | neither |
 
-**So a preset is five fields and a role document, and the spawn form asks five.** That is the whole
-mechanism — which is why this stays a planning report and never becomes an RFC.
+**A preset is five fields and a role document, and the spawn form asks five.**
 
-**Two corrections to the proposal below.** It names `skills`, `tools`, `model` and `effort` as part
-of a def — **none of those appear in any def on disk**, so the carried-skills list is not stored
-here and a preset cannot carry one until that is chased. And `def.prompt` is on six of nine agents
-rather than all: a def with no prompt is a real shape, so a preset whose whole value is the prompt
-is a preset of the six.
+**Two corrections to the proposal below.** It names `skills`, `tools`, `model` and `effort` — none
+of those appear in any def on disk, so a preset cannot carry a skills list until that is chased.
+And `def.prompt` is on six of nine agents, not all.
 
 ## The proposal
 
