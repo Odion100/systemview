@@ -146,8 +146,9 @@ green suite that proved most of them ran on every change.
 didn't.** Where to spend the effort is a judgment (see below — a proof is EARNED, and proofs on every
 claim grow ceremonial ones); what is not a judgment is whether the document tells the truth about it.
 A claim you chose not to prove reads `unproved` for as long as it stands, which is the debt stated
-rather than the debt denied — and `kind=` changes WHICH evidence counts, the human's own
-eye instead of a runnable spec, never whether evidence is what closes the gap.
+rather than the debt denied — and `kind=` changes WHICH evidence counts, down an ordered
+descent of three (contractual, behavioural, experiential), never whether evidence is what closes
+the gap.
 
 ## Leaving the proof — the check made pressable
 
@@ -341,8 +342,14 @@ nothing.
 the tier above is IMPOSSIBLE.** Could a test or run answer it — is there a door, or one you could
 wrap? Then contractual, and it stays contractual while the spec is merely UNWRITTEN, because
 unwritten is not unreachable. Could any program answer it by a command somebody runs? Then
-behavioural. Otherwise a person's eye settles it and it is experiential. **The only legitimate
-reason to descend is that the tier above cannot be reached, never that it would be work** — and the
+behavioural. Otherwise a person's eye settles it and it is experiential.
+
+**AND THE REASON THE LOWER TIERS EXIST IS THAT FORCING A PROOF A CLAIM CANNOT CARRY PRODUCES A
+WORTHLESS TRANSLATION** — *"the dashed badge reads as an invitation"* can be made to pass
+`expect(badge).toHaveClass("--invite")`, which is true and claims nothing the claim claimed; and a
+cmd wrapped in a test chip to look contractual asserts that a command exited zero, not that the
+published surface behaves. Descending is accuracy, not concession. **Which is why the only
+legitimate reason to descend is that the tier above cannot be reached, never that it would be work** — and the
 question that moves a claim back up is whether part of it is answerable by a pure function, which is
 pulled out and claimed separately. (The authoring procedure is `claim-authoring`'s; this is the
 reading a judge of somebody else's claim needs.)
