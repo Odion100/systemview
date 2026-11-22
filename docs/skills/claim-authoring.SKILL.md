@@ -128,14 +128,11 @@ has lost its subject:
 | opening | for |
 |---|---|
 | *When a user…* | a person doing something |
-| *When a signed-in user… / When a user who has…* | when which user it is changes the answer |
-| *When the app asks… / When a client asks…* | the asking side of a call |
-| *When the hub is asked… / When a service is asked…* | the answering side of the same call |
-| *When nobody has… / When a user has never…* | the empty case, which is where most of them break |
+| *If a signed-in user… / If a user who has…* | when which user it is changes the answer |
+| *Upon a client asking… / When the app asks…* | the asking side of a call |
+| *When the hub is asked… / Upon a service being asked…* | the answering side of the same call |
+| *If nobody has… / When a user has never…* | the empty case, which is where most of them break |
 | *While a user… / Never…* | a standing state rather than a trigger |
-
-The trigger word itself is free — *When*, *Upon* and *If* all open the same sentence, and the column
-above is about WHO comes after it, not which of the three you reached for.
 
 **And it finishes with that same actor on the receiving end** — *they get*, *they see*, *it gets
 back*, *they are told*. A right-hand side with no verb is the same dropped subject at the other end
