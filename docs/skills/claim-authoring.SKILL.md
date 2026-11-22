@@ -81,11 +81,10 @@ diff (the chapter's method, the table above). Everything from here down — the 
 grammar, placement, the experiential declaration, the second opinion, the evaluation and the
 completeness press — applies whichever source you walked.
 
-**A CLAIM SPEAKS AT THE LEVEL OF A CONTRACT.** The published surface — what a user gets, or what a
-client gets back when it asks. Unit-level is for whoever is writing the code; write all the unit
-tests you like, they are not what a claim is for. So before asking how big a claim should be, ask
-whether the behaviour belongs in a spec at all: something that can only be stated at the unit level
-is not a claim.
+**A UNIT TEST IS NOT A CLAIM.** A claim speaks at the level of a contract: the published surface,
+what a user gets, or what a client gets back when it asks — what the human reads to confirm things
+are how they are. So before asking how big a claim should be, ask whether the behaviour belongs in a
+spec at all.
 
 **And *below the level a spec speaks at* is a better reason to drop a claim than *hard to prove*.**
 The second is about your convenience; the first is about what a spec is, and it is a judgment you
@@ -211,11 +210,14 @@ exactly why it must be driven by what is reachable and never by what is convenie
 **THE ONLY LEGITIMATE REASON TO DESCEND IS THAT THE TIER ABOVE CANNOT BE REACHED, NEVER THAT IT
 WOULD BE WORK.** Both failures are easy and they look nothing alike: descending because a test is
 inconvenient is how a contract becomes a screenshot, and refusing to descend when there is genuinely
-nothing to address is how a claim sits unproved forever while everybody agrees it is true. So before
-you descend, ask the one question that moves a claim back UP: **is part of this answerable by a pure
-function?** A computation, a resolver, a rule about which state wins. Pull that part out, claim it
-separately, and it is contractual — the rest descends on its own merits. Five of twenty-four claims
-on one client RFC were recovered exactly that way, all genuinely provable, none provable as written.
+nothing to address is how a claim sits unproved forever while everybody agrees it is true.
+
+**And when part of what a claim rests on IS answerable by a pure function — a computation, a
+resolver, a rule about which state wins — that function's test is EVIDENCE for this claim, in its
+fold.** It does not become a claim of its own. Splitting it out looks like recovering a tier and is
+the reaching-down this section exists to stop: you buy a stronger-looking kind by claiming something
+smaller than what you meant, and the thing a person actually experiences goes unclaimed. Every kind
+accepts a spec as evidence, so the checkable part is still checked.
 
 **AND THAT ORDER IS WHY SILENCE READS CONTRACTUAL — the strictest.** You begin at the top, so saying
 nothing leaves you there; every step down is a visible edit somebody can question, and nothing lands
@@ -243,10 +245,11 @@ where a spec was POSSIBLE and skipped; it is not an accusation to answer when th
 what something does to a person looking at it.
 
 What still holds, and it is the part worth your attention on a client: an experiential claim owes
-its shown evidence like any other, and **anything inside it that a pure function could answer should
-be pulled out and claimed separately** — a computation, a resolver, a rule about which state wins.
-Those are provable, and leaving them inside an experiential claim is how a checkable thing becomes
-unchecked by association.
+its shown evidence like any other, and **where a pure function answers part of what the claim rests
+on — a computation, a resolver, a rule about which state wins — that function's test goes in the
+fold as EVIDENCE.** An experiential claim accepts any evidence, a spec included. Do not split it
+out into a claim of its own: a unit test is not a claim, and a separate claim at that level buys a
+stronger-looking tier by saying something smaller than what you meant.
 
 **And you are not the only vote on your own classification — get a SECOND OPINION.** You are the
 party with an interest: calling a claim experiential exempts you from writing its spec, which is

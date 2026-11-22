@@ -139,11 +139,10 @@ document toward *built*, because only a person's press may do that. Same fact, a
 tell why anyone claimed it. If the statement sounds unarguable, you have written the arithmetic and
 not the guarantee.
 
-**A CLAIM SPEAKS AT THE LEVEL OF A CONTRACT.** The published surface — what a user gets, or what a
-client gets back when it asks. Unit-level is for whoever is writing the code; write all the unit
-tests you like, they are not what a claim is for. So before asking how big a claim should be, ask
-whether the behaviour belongs in a spec at all: something that can only be stated at the unit level
-is not a claim.
+**A UNIT TEST IS NOT A CLAIM.** A claim speaks at the level of a contract: the published surface,
+what a user gets, or what a client gets back when it asks — what the human reads to confirm things
+are how they are. So before asking how big a claim should be, ask whether the behaviour belongs in a
+spec at all.
 
 **And *below the level a spec speaks at* is a better reason to drop a claim than *hard to prove*.**
 The second is about your convenience; the first is about what a spec is, and it is a judgment you
@@ -404,9 +403,10 @@ WORTHLESS TRANSLATION** — *"the dashed badge reads as an invitation"* can be m
 `expect(badge).toHaveClass("--invite")`, which is true and claims nothing the claim claimed; and a
 cmd wrapped in a test chip to look contractual asserts that a command exited zero, not that the
 published surface behaves. Descending is accuracy, not concession. **Which is why the only
-legitimate reason to descend is that the tier above cannot be reached, never that it would be work** — and the
-question that moves a claim back up is whether part of it is answerable by a pure function, which is
-pulled out and claimed separately. (The authoring procedure is `claim-authoring`'s; this is the
+legitimate reason to descend is that the tier above cannot be reached, never that it would be work** — and if
+part of what the claim rests on is answerable by a pure function, that function's test is EVIDENCE
+in the claim's fold. It does not become a second claim: a unit test is not a claim, and splitting
+one out to harvest a tier is the reaching-down this whole section exists to stop. (The authoring procedure is `claim-authoring`'s; this is the
 reading a judge of somebody else's claim needs.)
 
 **SILENCE IS THE STRICTEST SIDE** — which falls out of that order rather than being a separate rule.
@@ -422,8 +422,9 @@ three owe evidence in their own body; `kind=` only picks which evidence counts.
 experience. I don't know how the fuck you think you're gonna write a spec to answer these
 questions."* Where no test surface exists even in principle, a high proportion of experiential
 claims is a reading of what the project can prove — not an author avoiding work. What still holds:
-anything inside such a claim that a pure function could answer is pulled out and claimed separately,
-because leaving it in is how a checkable thing becomes unchecked by association.
+where a pure function answers part of what such a claim rests on, its test belongs in the claim's
+fold as evidence. An experiential claim accepts any evidence, a spec included — so the checkable
+part is checked and the claim still says the thing a person actually experiences.
 
 **And this is now a CONDITION, not a convention.** A claim counts as met only when it is marked met
 *and* its own body holds the evidence its kind owes — `metClaims` in autobot's `blocks.cjs`, reading
