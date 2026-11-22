@@ -72,7 +72,11 @@
     &::before {
       content: "";
       position: absolute;
-      left: -34px;
+      // ANCHORED TO THE RING, NOT THE BOX EDGE. The station box is a full column wide with the
+      // ring centered in it, so a fixed offset from the box's left edge lands half a column away
+      // from the ring and the stroke floats in space. 50% is the ring; the stroke spans from the
+      // un-offset ring above (50% − 34px, undoing this station's translateX) to this ring at 50%.
+      left: calc(50% - 34px);
       width: 34px;
       top: -54px;
       height: 68px;
