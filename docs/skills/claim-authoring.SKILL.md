@@ -162,7 +162,7 @@ The failure mode is a claim that reads true and cannot be checked:
 |---|---|
 | Attachments are general | When you attach a report to a lane's run and to a card, both take it |
 | The document is the single state | When you edit the state in the file, the row changes with no other write |
-| The parser is shared | While this holds, there is one parser — grep finds no second |
+| The parser is shared | Never two parsers — a grep for a second finds nothing |
 | `::claims` counts marks, not proofs | A passing proof never moves the met count — only a press does |
 
 **That last row is the one authors get wrong by sounding right.** A claim that reads as common
@@ -188,6 +188,11 @@ behavioural claim, an experiential claim. They differ by who answers and by how 
 | **contractual** — the default, silence included | a `::test` or `:::run` | the system, from inside the document | it does not |
 | **behavioural** | a `:::cmd`, or a spec, which is stronger | a person, out of band | true only while somebody runs it |
 | **experiential** | anything shown — a shot, a file, the branch | a human's eye | a snapshot of one moment |
+
+
+A `:::cmd` and a `:::run` are not the same instrument and the difference decides whether a
+behavioural claim's proof is what it looks like — `context("what is a run block and how is it
+different from a cmd block")`.
 
 **HOW YOU CHOOSE: start at the top and descend only when the tier above is IMPOSSIBLE.** One
 question per step, in this order, and the first yes is the kind:

@@ -87,7 +87,7 @@ checked:
 | Attachments are general | Attach a report to a lane's run and to a card — both take it |
 | The arc document is the single state | Edit an objective's state in the file; the band row changes with no other write |
 | Progress is derived, not stored | Delete every run record for an arc; `::objectives` still counts correctly |
-| The parser is shared | Grep for a second objective parser; there is one |
+| The parser is shared | Never two objective parsers — a grep for a second finds nothing |
 
 The shape that works: **do this → this should happen.** If you cannot write the "do this" half, the
 thing being claimed is not concrete yet — which is a finding about the design or the work, not a
@@ -373,6 +373,11 @@ reader needs and the thing one word could never carry:
 | **contractual** (default, silence included) | a **spec** — `::test` or `:::run` | the system, from inside the document | it does not; breaking it goes red in front of whoever broke it |
 | **behavioural** | a **command line or above** — `:::cmd`, or a spec, which is stronger | a person runs it, out of band | true only while somebody runs it |
 | **experiential** | **shown** evidence — `::image`, `::file`, `::diff`, `::logs`, `::branch` | a human's eye | it is a snapshot of one moment |
+
+
+A `:::cmd` and a `:::run` are not the same instrument and the difference decides whether a
+behavioural claim's proof is what it looks like — `context("what is a run block and how is it
+different from a cmd block")`.
 
 **THE DECLARATION IS WHAT KEEPS A CLAIM FROM READING MET AND OWED AT ONCE.** A `:::cmd` is enough
 for a behavioural claim to read **met**, and a cmd is not a spec — so an undeclared claim resting on
