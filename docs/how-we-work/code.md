@@ -27,11 +27,12 @@ direct code is not a finding. A low rung on something that already crosses a wir
 
 ## Why this chapter is method and not the framework's own business
 
-Because it is what makes the rest of this corpus possible. `claims.md` asks a behavioural claim for
-a living spec — something addressable that re-runs and goes red on its own. **A method reached by a
-hand-rolled request has no namespace, so there is nothing to address, so there is no spec anybody
-else can run.** The claim then falls back to a `cmd` or a screenshot and the document quietly loses
-the half that would have caught a regression.
+Because it is what makes the rest of this corpus possible. `claims.md` asks a CONTRACTUAL claim for
+a living spec — something addressable that re-runs and goes red on its own, which is what separates
+that kind from the two below it. **A method reached by a hand-rolled request has no namespace, so
+there is nothing to address, so there is no spec anybody else can run.** The claim then has to
+declare down to behavioural and rest on a `cmd`, or to experiential and rest on a screenshot — both
+honest, and both a tier short of a defence that re-runs with nobody remembering to.
 
 So a wire crossed without the framework does not cost you tidiness. It costs the claim its proof,
 one rung at a time, and the bill arrives in a document weeks later.
