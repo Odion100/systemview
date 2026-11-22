@@ -377,7 +377,8 @@
     .pl__doc-fold { stroke: var(--pl-open); }
     .pl__doc-rule { stroke: var(--pl-open); opacity: 0.8; }
 
-    &.is-approved, &.is-inProgress {
+    // A gap's accepted is its approved — somebody took it on, the same promise, the same ink.
+    &.is-approved, &.is-accepted, &.is-inProgress {
       .pl__doc-leaf { fill: var(--pl-accent-dim); stroke: var(--pl-accent); }
       .pl__doc-fold, .pl__doc-rule { stroke: var(--pl-accent); }
     }
@@ -436,7 +437,7 @@
     background: var(--pl-track);
     color: var(--pl-text-quiet);
 
-    &.is-approved, &.is-inProgress, &.is-settled, &.is-resolved { background: var(--pl-accent-dim); color: var(--pl-accent); }
+    &.is-approved, &.is-accepted, &.is-inProgress, &.is-settled, &.is-resolved { background: var(--pl-accent-dim); color: var(--pl-accent); }
     &.is-retired, &.is-rejected { opacity: 0.6; }
   }
 
