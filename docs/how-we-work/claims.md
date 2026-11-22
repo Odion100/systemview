@@ -140,7 +140,7 @@ tell why anyone claimed it. If the statement sounds unarguable, you have written
 not the guarantee.
 
 **A UNIT TEST IS NOT A CLAIM.** A claim speaks at the level of a contract — **the published
-surface**: API level, user level, an SDK you can wrap. What a client gets back when it asks, or what
+surface**: API level, user experience level, an SDK you can wrap. What a client gets back when it asks, or what
 a user gets. That is what the human reads to confirm things are how they are. So before asking how big a claim should be, ask whether the behaviour belongs in a
 spec at all.
 
