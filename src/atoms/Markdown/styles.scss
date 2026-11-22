@@ -5664,6 +5664,11 @@
 // THE OWNER, IN THE HEADER — a claim that crosses a repo boundary says whose it is where the reader
 // lands. Quiet and un-pilled on purpose: the kind pill beside it is a CLASSIFICATION the reader
 // scans for, and two pills in one header compete. This is a name, so it reads like one.
+.md-claim__head .md-claim__owner--undeclared {
+  opacity: 0.55;
+  font-weight: 400;
+  font-style: italic;
+}
 .md-claim__head .md-claim__owner {
   flex: 0 0 auto;
   color: var(--sv-text-muted);

@@ -225,14 +225,16 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
             it is where the reader lands, not in a table further down. Silence means this document's
             own project, which is why nothing renders for the common case: a badge on every claim
             saying "ours" is a badge nobody reads. */}
-        {attrs.owner ? (
-          <span
-            className="md-claim__owner"
-            title={`${attrs.owner} owns this claim — theirs to build, to prove, and to mark. A reviewer co-signs a mark; an owner makes it.`}
-          >
-            {attrs.owner}
-          </span>
-        ) : null}
+        <span
+          className={`md-claim__owner${attrs.owner ? "" : " md-claim__owner--undeclared"}`}
+          title={
+            attrs.owner
+              ? `${attrs.owner} owns this claim — theirs to build, to prove, and to mark. A reviewer co-signs a mark; an owner makes it.`
+              : "nobody declared an owner, so this reads as this document's own project. Every claim names one — the undeclared ones are where an author assumed the work was theirs without checking."
+          }
+        >
+          {attrs.owner || "owner?"}
+        </span>
         {/* WHAT KIND OF CLAIM THIS IS, AHEAD OF WHERE IT STANDS (his) — the kind is what the claim
             IS and the state is where it got to, so the header reads in that order: contractual,
             unchecked. One span driven by the shared kind list rather than a branch per kind, so a

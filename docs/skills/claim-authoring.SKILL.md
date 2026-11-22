@@ -291,12 +291,12 @@ document is silent about is not. **And do not fill the gap yourself.** Classifyi
 have something" is the exact act this step exists to replace, and it is worse than leaving them
 undeclared because a kind written by the interested party looks identical to one that was decided.
 
-**NAME AN OWNER ON ANY CLAIM YOUR REPO CANNOT BUILD.** `owner=<projectCode>` on the claim line.
+**NAME AN OWNER ON EVERY CLAIM.** `owner=<projectCode>` on the claim line, written out on all of
+them — not only the ones that leave your repo.
 Plans are cross-repo on purpose, so a document routinely describes behaviour whose provable half
 lives somewhere else — and a claim's kind follows WHERE IT IS CHECKED, not where the document sits.
 Unowned, the whole contract reads at the weakest tier your repo can reach and the defended half goes
-unnamed. The owner builds it, writes its proof, and makes its mark; silence means your own project,
-so this is written only where the claim crosses a boundary. Do not route these to gaps instead — a
+unnamed. The owner builds it, writes its proof, and makes its mark. Do not route these to gaps instead — a
 gap is a problem to FIX, and when the other repo's verb already works there is no gap to file and
 still a behaviour worth claiming.
 

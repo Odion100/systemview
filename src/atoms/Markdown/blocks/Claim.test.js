@@ -699,14 +699,18 @@ describe("the owner, said in the header", () => {
     expect(head.querySelector(".md-claim__owner").textContent).toBe("buapi");
   });
 
-  it("says nothing on a claim that names none — silence is this document's own project", () => {
+  it("SHOWS THE GAP when no owner is declared, rather than quietly reading as ours", () => {
     mount();
-    expect(document.querySelector(".md-claim__owner")).toBeNull();
+    const owner = document.querySelector(".md-claim__owner");
+    expect(owner).toBeTruthy();
+    expect(owner.className).toContain("md-claim__owner--undeclared");
+    expect(owner.textContent).toBe("owner?");
   });
 
-  it("A REVIEWER IS NOT AN OWNER — naming a reviewer puts no owner in the header", () => {
+  it("A REVIEWER IS NOT AN OWNER — naming a reviewer leaves the owner undeclared", () => {
     mount({ attrs: { id: "c3", reviewers: "buapi" } });
-    expect(document.querySelector(".md-claim__owner")).toBeNull();
+    const owner = document.querySelector(".md-claim__owner");
+    expect(owner.className).toContain("md-claim__owner--undeclared");
   });
 });
 

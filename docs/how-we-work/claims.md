@@ -612,10 +612,10 @@ is not a fourth answer.
 ## A claim can be OWNED by another repo — and owning is not reviewing
 
 **`owner=buapi` on the claim line names who owes the work.** The owner builds the thing, writes the
-proof into the fold, and makes the mark. Silence means this document's own project, which is why
-there is no `unowned` anywhere to count: a claim with nothing said is the authoring repo's own, and
-that is nearly always true. Naming an owner is how a claim crosses a repo boundary, not a field
-every claim carries.
+proof into the fold, and makes the mark. **Every claim names one, including the ones your own repo
+owns** — an owner written only on the claims that leave is an owner nobody had to think about on the
+ones that stayed. An undeclared one reads as this document's own project and the header
+says `owner?`, so the gap is visible rather than assumed.
 
 **WHY A CLAIM NEEDS THIS AT ALL: a claim's KIND is a property of WHERE IT IS CHECKED, not of the
 document it sits in.** A plan is deliberately cross-repo, so one document routinely describes
