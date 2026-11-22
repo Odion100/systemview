@@ -65,19 +65,19 @@
     // GREY UNLESS THE DOCUMENT ENDED HERE — a fork is a road not taken until it is the ending, and
     // colouring it by default pointed the drawing's one accent at the road the document avoided.
     // When it IS the ending, `--dead.is-at` has already overridden --accent to the dead colour.
-    // OFFSET RIGHT, so the dive is a real diagonal rather than a vertical drop — and rightward
-    // because leftward runs off the page on the first column, which is exactly where a gap's fork
-    // lives.
-    transform: translateX(34px);
+    // THE FORK SITS ONE FULL COLUMN OUT — directly under the next station over — and the stroke
+    // stretches from the forked ring down to it. translateX(100%) moves this station's box one
+    // column right (the box IS a column wide), which puts its ring exactly under the next ring on
+    // the line; the stroke then spans ring to ring: from the un-offset ring (50% − 100% = −50% of
+    // this box) to this ring at 50% — which is the original left:-50%/width:100% geometry, kept.
+    // Rightward, because a gap's fork hangs off `open`, the FIRST column: there is nothing to the
+    // left to stretch toward, and off the page is where a leftward stroke measurably went.
+    transform: translateX(100%);
     &::before {
       content: "";
       position: absolute;
-      // ANCHORED TO THE RING, NOT THE BOX EDGE. The station box is a full column wide with the
-      // ring centered in it, so a fixed offset from the box's left edge lands half a column away
-      // from the ring and the stroke floats in space. 50% is the ring; the stroke spans from the
-      // un-offset ring above (50% − 34px, undoing this station's translateX) to this ring at 50%.
-      left: calc(50% - 34px);
-      width: 34px;
+      left: -50%;
+      width: 100%;
       top: -54px;
       height: 68px;
       pointer-events: none;
