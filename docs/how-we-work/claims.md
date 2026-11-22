@@ -344,6 +344,15 @@ wrap? Then contractual, and it stays contractual while the spec is merely UNWRIT
 unwritten is not unreachable. Could any program answer it by a command somebody runs? Then
 behavioural. Otherwise a person's eye settles it and it is experiential.
 
+**AND REACHABLE MEANS ADDRESSABLE — the step turns on this and it is the one an author gets wrong.**
+A `::test` names a NAMESPACE on a running service, never a file path, and a `:::run` is a sequence
+of live calls. So the question is not *could a test be written for this*, it is **is there a door to
+call, or one I could wrap**. A repo whose claims are about what a screen shows, with no service
+behind them, has no contractual door until somebody builds one — and building a testing layer
+nobody asked for is not reachability. Measured on one client RFC: reading step 1 as *could a test be
+written* produced sixteen contractual of twenty-one; asked what each would ADDRESS, eleven moved
+back down.
+
 **AND THE REASON THE LOWER TIERS EXIST IS THAT FORCING A PROOF A CLAIM CANNOT CARRY PRODUCES A
 WORTHLESS TRANSLATION** — *"the dashed badge reads as an invitation"* can be made to pass
 `expect(badge).toHaveClass("--invite")`, which is true and claims nothing the claim claimed; and a

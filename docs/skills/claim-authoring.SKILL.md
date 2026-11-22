@@ -145,6 +145,15 @@ question per step, in this order, and the first yes is the kind:
    grep that settles it. If yes it is **behavioural**.
 3. **Otherwise only a person's eye settles it** — it is **experiential**.
 
+**AND REACHABLE MEANS ADDRESSABLE, WHICH IS WHERE THIS STEP IS ACTUALLY DECIDED.** A `::test` names
+a NAMESPACE on a running service — not a file path — and a `:::run` is a sequence of live calls. So
+step 1 is not *could a test be written for this*; it is **is there a door to call, or one I could
+wrap**. A repo whose claims are all about what a screen shows, with no service behind them, has no
+contractual door until somebody builds one — and building a testing layer nobody asked for is not
+reachability, it is a different project. Measured on one client RFC: a first pass reading step 1 as
+*could a test be written* classified sixteen of twenty-one contractual; asked what each one would
+ADDRESS, eleven moved back down.
+
 **AND THE REASON THE LOWER TIERS EXIST IS THAT FORCING A PROOF A CLAIM CANNOT CARRY PRODUCES A
 WORTHLESS TRANSLATION.** *"The dashed badge reads as an invitation"* can be made to pass
 `expect(badge).toHaveClass("--invite")` — true, and claiming nothing the claim claimed. One tier up
