@@ -5742,7 +5742,9 @@
   color: var(--sv-text-faint);
 }
 .md-claims__lens-word {
-  min-width: 5.2rem;
+  // Sized to the longest word (checked), so the arrows hold still while cycling — and no wider:
+  // the slack here is width the groups column beside it could be using.
+  min-width: 3.4rem;
   text-align: center;
   font-variant: small-caps;
   letter-spacing: 0.04em;
