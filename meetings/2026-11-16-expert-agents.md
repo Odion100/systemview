@@ -43,30 +43,34 @@ identity and aim differ.
 whether `permissionMode`/`cwd` carry constraints a spawn must ask about. The autobot owner knows
 this half; it arrives at dispatch.
 
-## What a template actually holds — the fields, off disk
+## What an agent IS, field by field — and what a preset holds of it
 
-Measured across all nine agent defs in `~/.autobot/agents/`. **A template is this table's TEMPLATE
-column; spawning asks for the IDENTITY column and writes both into a new `<id>.json`.**
+Measured across all nine defs in `~/.autobot/agents/`. The left two columns define an agent; the
+right column is the preset.
 
-| field | what it holds | template or asked at spawn |
+| field | what it is | in the preset |
 |---|---|---|
-| `id` | the address everything points at — hooks, grants, runs all compare ids | **asked** |
-| `name` | the display name | **asked** |
-| `projectCode` | which project it owns | **asked** |
-| `cwd` | the folder it works in | **asked** |
-| `def.description` | one line: what this agent is | **asked** — it names THIS agent, not the shape |
-| `def.prompt` | **the role document** — the whole of what makes it an expert | **template** |
-| `def.hooks` | the hooks it carries | **template** |
-| `def.chores` | its standing procedures | **template** |
-| `def.mcpServers` | the servers it reaches | **template** |
-| `permissionMode` | every agent on this machine is `bypassPermissions` | **template** |
-| `createdAt` · `updatedAt` · `adopted` | stamps the verb writes; `adopted` marks a def captured from a running session rather than authored | **neither** |
+| `id` | the agent's ADDRESS. Every hook, grant, run and worklist compares ids, never display names — so this is the one field a rename must never touch | **no** — asked at spawn, and refused if it already exists |
+| `name` | what the window calls it | **no** — asked |
+| `projectCode` | the project this agent owns and answers for; decides which board, which registry, which documents are "its" | **no** — asked |
+| `cwd` | the folder its shell and its reads start in | **no** — asked |
+| `permissionMode` | how far it may act without being asked. All nine on this machine are `bypassPermissions` | **yes**, verbatim |
+| `def.description` | one line naming what THIS agent is — read in the agent list | **no** — asked, because it names the agent and not the shape |
+| `def.prompt` | **the role document**: who it is, what it owns, what it owes, who it works with. The whole of what makes an expert an expert, and the only field whose value is prose | **yes** — this is the preset's body |
+| `def.hooks` | the hooks it carries, by name. A hook exists for everybody and fires for nobody until an agent carries it, so this list is a standing behaviour | **yes** |
+| `def.chores` | its standing procedures — what it is expected to keep current, due again each period | **yes** |
+| `def.mcpServers` | the MCP servers it can reach | **yes** |
+| `createdAt` · `updatedAt` | stamps | **neither** — the create verb writes them |
+| `adopted` | marks a def captured from a running session rather than authored, so the panel can say "adopted, not yet configured" | **neither** |
 
-**Two things this table corrects in the proposal below.** It names `skills`, `tools`, `model` and
-`effort` as part of a def — **none of those appear in any def on disk**; the carried-skills list is
-not stored there, so a template cannot carry one until that is checked. And `def.prompt` is on six
-of nine agents, not all: a def with no prompt is a real shape, so a template whose whole value is
-the prompt is a template of the six.
+**So a preset is five fields and a role document, and the spawn form asks five.** That is the whole
+mechanism — which is why this stays a planning report and never becomes an RFC.
+
+**Two corrections to the proposal below.** It names `skills`, `tools`, `model` and `effort` as part
+of a def — **none of those appear in any def on disk**, so the carried-skills list is not stored
+here and a preset cannot carry one until that is chased. And `def.prompt` is on six of nine agents
+rather than all: a def with no prompt is a real shape, so a preset whose whole value is the prompt
+is a preset of the six.
 
 ## The proposal
 
