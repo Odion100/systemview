@@ -443,10 +443,10 @@ place.**
 Every step down from contractual exempts the author from writing a spec, so the classification is
 exactly the judgment they have an interest in. An author who picks first and is reviewed second has
 not been checked: the opinion arrives at an anchor already set, and the reconciliation hands the
-last word back to the interested party. So the statements go out bare, the pass decides, and the
-document records that they were decided blind — a fact about the method, not a name. A subagent
-advises and signs nothing, so there is nobody to credit; what a reader needs to know is that the
-author did not pick.
+last word back to the interested party. So the statements go out bare and the pass decides. The
+document says nothing about that having happened — it is the procedure, and a line repeating it on
+every document carries no information. Only the departures are worth writing down: a disagreement
+and its reason, or a pass that could not run.
 
 It is classified while the list is being written, not later, because an agent facing a spec it
 would rather not write will discover the claim was experiential all along — at authoring nobody yet

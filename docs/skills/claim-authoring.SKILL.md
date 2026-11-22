@@ -267,11 +267,11 @@ procedure is `context("a second opinion")`; follow it rather than improvising, b
 makes it work is counter-intuitive and this skill now depends on it entirely: the brief must not
 contain a verdict of yours, and you have none to leak because you did not make any.
 
-**Then write its answers in, and say in the document that the kinds were decided by a blind pass
-over the bare statements and not by you.** That is a fact about the METHOD, not a name — a subagent
-advises and signs nothing, so there is nobody to credit and nothing to point at except how it was
-done. If you disagree with one, the disagreement goes in the document with your reason — and the stricter reading stands unless
-the document says why not, because the party reconciling is still the party with the interest.
+**Then write its answers in, and write NOTHING about having done so.** That the kinds were decided
+blind is the procedure, not news — a line saying it would land on every document and carry no
+information. What goes in the document is only the DEPARTURES: where you disagreed with the pass and
+why. The stricter reading stands unless you say why not, because the party reconciling is still the
+party with the interest.
 
 **If the pass cannot run — the subagent is declined, or there is nobody to ask — the claims stay
 UNDECLARED and you say so.** Undeclared reads contractual, the strictest, so nothing gets a weaker
