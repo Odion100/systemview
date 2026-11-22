@@ -109,8 +109,19 @@ chapter's: `context("what is a claim in an RFC and how do I write one")`) — an
 **survive being read out loud** —
 no attribute syntax, no block names in the sentence; one written as *"the same `state=` `by=` `at=`
 land on its opening line"* came back as *"the same state equals by Atlanta"* and the reader could
-not recover it. Say each one aloud before you keep it. The failure mode is a claim that reads true
-and cannot be checked:
+not recover it. Say each one aloud before you keep it.
+
+**WRITE IT FROM THE USER'S POINT OF VIEW.** You are building software for users, so the claim says
+what a user does and what they get: *When a user asks for something the system cannot give them,
+they get a reason in words rather than a spinner.* The client's point of view counts the same way,
+because a client asking a server for something is a user of it: *When the app asks the hub for a
+record that is not there, it gets back an answer saying so.*
+
+**And the subject is never the thing being acted on.** A record, a row, a document — those are
+handled; they do nothing. *When a document is saved* has dropped its subject, and the sentence it
+wants names who saved it, or who is looking at the result.
+
+The failure mode is a claim that reads true and cannot be checked:
 
 | no | yes |
 |---|---|
