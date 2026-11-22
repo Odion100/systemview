@@ -139,6 +139,21 @@ document toward *built*, because only a person's press may do that. Same fact, a
 tell why anyone claimed it. If the statement sounds unarguable, you have written the arithmetic and
 not the guarantee.
 
+**A CLAIM SPEAKS AT THE LEVEL OF A CONTRACT.** The published surface — what a user gets, or what a
+client gets back when it asks. Unit-level is for whoever is writing the code; write all the unit
+tests you like, they are not what a claim is for. So before asking how big a claim should be, ask
+whether the behaviour belongs in a spec at all: something that can only be stated at the unit level
+is not a claim.
+
+**And *below the level a spec speaks at* is a better reason to drop a claim than *hard to prove*.**
+The second is about your convenience; the first is about what a spec is, and it is a judgment you
+can defend. The trap it catches is reaching DOWN to the unit to find something provable — which
+satisfies every rule about evidence and inverts the point of having a spec.
+
+This is the same rule as writing from the user's side, arriving from the other direction: **a unit
+has no user**, so a claim written from a user's point of view is hard to write at the wrong level in
+the first place.
+
 **Granularity comes from whatever the claim answers to.** On an RFC that is the verdict block: each
 thing approving committed to becomes one or more claims — rarely one, because a design commitment is
 usually three checkable behaviours, and four commitments producing twelve claims is normal. On a
