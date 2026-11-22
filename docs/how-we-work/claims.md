@@ -116,6 +116,9 @@ has lost its subject:
 | *When nobody has… / When a user has never…* | the empty case, which is where most of them break |
 | *While a user… / Never…* | a standing state rather than a trigger |
 
+The trigger word itself is free — *When*, *Upon* and *If* all open the same sentence, and the column
+above is about WHO comes after it, not which of the three you reached for.
+
 **And it finishes with that same actor on the receiving end** — *they get*, *they see*, *it gets
 back*, *they are told*. A right-hand side with no verb is the same dropped subject at the other end
 of the arrow: *"→ a playlist and a reason with words in it"* leaves the reader working out who ends
