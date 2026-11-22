@@ -49,6 +49,18 @@ const CONTRACT_BLOCKS = ["test", "run"];
 // Nothing lands in the weak tier by writing nothing — the same reason an unmarked claim reads
 // unchecked rather than met.
 //
+// WHY THE LOWER TIERS EXIST AT ALL, and this is the argument the whole descent rests on: FORCING A
+// PROOF A CLAIM CANNOT CARRY PRODUCES A WORTHLESS TRANSLATION. A claim concluded by the human's own
+// eye — "the dashed badge reads as an invitation", "it could be bolder" — can be made to pass a
+// test (`expect(badge).toHaveClass("--invite")`) and that test is true while claiming nothing the
+// claim claimed. The same holds one tier up: a cmd wrapped in a test chip to look contractual
+// asserts that a command exited zero, not that the published surface behaves.
+//
+// So descending is not a concession, it is accuracy — and it is why the ONLY legitimate reason to
+// descend is that the tier above cannot be reached, never that it would be work. Both failures are
+// easy: descend for convenience and a contract becomes a screenshot; refuse to descend when there
+// is nothing to address and the claim sits unproved forever while everybody agrees it is true.
+//
 // AND THE KIND IS DECLARED AT AUTHORING, never when the proof comes due. An agent facing a spec it
 // would rather not write will discover the claim was experiential all along; at authoring nobody
 // yet knows which proof is inconvenient, so the classification costs nothing to make truthfully —

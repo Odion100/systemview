@@ -145,6 +145,13 @@ question per step, in this order, and the first yes is the kind:
    grep that settles it. If yes it is **behavioural**.
 3. **Otherwise only a person's eye settles it** — it is **experiential**.
 
+**AND THE REASON THE LOWER TIERS EXIST IS THAT FORCING A PROOF A CLAIM CANNOT CARRY PRODUCES A
+WORTHLESS TRANSLATION.** *"The dashed badge reads as an invitation"* can be made to pass
+`expect(badge).toHaveClass("--invite")` — true, and claiming nothing the claim claimed. One tier up
+it is the same move: a cmd wrapped in a test chip to look contractual asserts that a command exited
+zero, not that the published surface behaves. So descending is accuracy, not concession, which is
+exactly why it must be driven by what is reachable and never by what is convenient.
+
 **THE ONLY LEGITIMATE REASON TO DESCEND IS THAT THE TIER ABOVE CANNOT BE REACHED, NEVER THAT IT
 WOULD BE WORK.** Both failures are easy and they look nothing alike: descending because a test is
 inconvenient is how a contract becomes a screenshot, and refusing to descend when there is genuinely
