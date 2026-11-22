@@ -439,12 +439,19 @@ just never got embedded, so every reader had to take one agent's word for what a
 checked. **A rule about honesty that an agent has to remember is a rule written in the wrong
 place.**
 
-Declare it while writing the list, because an
-agent facing a spec it would rather not write will discover the claim was experiential all along —
-at authoring nobody yet knows which proof is inconvenient, so the classification costs nothing to
-make truthfully, and the completeness press fixes it as agreed. A `kind=` added afterwards is not
-forbidden — it is a visible edit to an approved contract, which is what the press is for: it makes
-the change show, it does not prevent it.
+**THE AUTHOR DOES NOT CHOOSE THE KIND — A BLIND PASS DOES, and the author writes its answer in.**
+Every step down from contractual exempts the author from writing a spec, so the classification is
+exactly the judgment they have an interest in. An author who picks first and is reviewed second has
+not been checked: the opinion arrives at an anchor already set, and the reconciliation hands the
+last word back to the interested party. So the statements go out bare, the pass decides, and the
+document says that it did.
+
+It is classified while the list is being written, not later, because an agent facing a spec it
+would rather not write will discover the claim was experiential all along — at authoring nobody yet
+knows which proof is inconvenient, so the classification costs nothing to make truthfully, and the
+completeness press fixes it as agreed. A `kind=` changed afterwards is not forbidden — it is a
+visible edit to an approved contract, which is what the press is for: it makes the change show, it
+does not prevent it.
 
 **What a surface may say about it.** `claims.js` derives *carries a spec* from the fold holding a
 `::test` or `:::run` — never from a `:::cmd`, because a cmd running the suite and a cmd running

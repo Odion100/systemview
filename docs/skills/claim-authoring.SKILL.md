@@ -171,9 +171,17 @@ sense has not said what it protects against; write the guarantee, not the arithm
 If you cannot write the "do this" half, the decision was never concrete — which is a finding about
 the design, handed back to whoever wrote it — not a reason to write a vaguer claim.
 
-**DECLARE EACH CLAIM'S KIND HERE, while you write the list.** Three, and a reader says them out
-loud — a contractual claim, a behavioural claim, an experiential claim. They differ by who answers
-and by how the answer rots:
+**YOU DO NOT CHOOSE THE KIND. A BLIND SUBAGENT DOES, AND YOU WRITE ITS ANSWER IN.** Write the
+statements; leave `kind=` off every one of them. The classification is the judgment you have an
+interest in — every step down from contractual exempts you from writing a spec — so it is not yours
+to make and then have checked. An opinion bought after you have already picked is not a check on
+your pick; it is an opinion arriving at an anchor you set, and the reconciliation hands the last
+word back to the party with the interest. Choosing first and reviewing second launders the bias
+instead of removing it.
+
+The rest of this section is what the subagent needs to be able to decide, and what you need in order
+to read its answer. Three kinds, and a reader says them out loud — a contractual claim, a
+behavioural claim, an experiential claim. They differ by who answers and by how the answer rots:
 
 | `kind=` | owes | who answers | how it rots |
 |---|---|---|---|
@@ -228,10 +236,10 @@ resolves a weaker claim — descending is allowed, claiming up by silence is wha
 or it never reads `met`; `kind=` only picks which evidence counts. An experiential claim — *"the
 dashed badge reads as an invitation"*, *"it could be bolder"* — still owes something shown.
 
-Declare it NOW and nowhere later: an agent facing a spec it would rather not write will discover the
-claim was experiential all along, while at authoring nobody yet knows which proof is inconvenient —
-so the classification costs nothing to make truthfully. The completeness press (§2) freezes it,
-which makes a later change a visible edit to an approved contract.
+**AND IT IS CLASSIFIED NOW, nowhere later.** An agent facing a spec it would rather not write will
+discover the claim was experiential all along; at authoring nobody yet knows which proof is
+inconvenient, so the classification costs nothing to make truthfully. The completeness press (§2)
+freezes it, which makes a later change a visible edit to an approved contract.
 `context("what does a claim's proof owe")` for the doctrine.
 
 **ON A CLIENT, EXPERIENTIAL IS USUALLY THE HONEST ANSWER RATHER THAN A DODGE — do not write the
@@ -251,19 +259,28 @@ fold as EVIDENCE.** An experiential claim accepts any evidence, a spec included.
 out into a claim of its own: a unit test is not a claim, and a separate claim at that level buys a
 stronger-looking tier by saying something smaller than what you meant.
 
-**And you are not the only vote on your own classification — get a SECOND OPINION.** You are the
-party with an interest: calling a claim experiential exempts you from writing its spec, which is
-precisely the judgment an author must not make alone. It is one blind subagent pass over the bare
-statements, and it reconciles visibly in the document. The procedure is
-`context("a second opinion")` — follow it rather than improvising, because the part that makes it
-work is counter-intuitive: the brief must not contain your own verdicts.
+**SEND THE BARE STATEMENTS OUT TO BE CLASSIFIED.** One blind subagent pass: the statements and
+nothing else, told to retrieve the law itself rather than trust your account of it, asked for each
+claim's kind and the reason. Give it what it cannot know and you can — what test surface this repo
+actually has, which doors exist, what is wrappable — as RAW MATERIAL, never as a conclusion. The
+procedure is `context("a second opinion")`; follow it rather than improvising, because the part that
+makes it work is counter-intuitive and this skill now depends on it entirely: the brief must not
+contain a verdict of yours, and you have none to leak because you did not make any.
 
-**If the pass cannot run — the subagent is declined, or there is nobody to ask — the exemption stays
-UNCHECKED and you say so.** Write it in the accounting beside the completeness press: which claims
-are experiential and that no second party has voted on it. Then leave the item where it stopped
-rather than marking it done, because an unchecked exemption the document admits to is recoverable
-and one the document is silent about is not. Do not substitute your own re-reading for the vote: a
-second look by the interested party is the thing this step exists to replace.
+**Then write its answers in, and say in the document that it decided them.** If you disagree with
+one, the disagreement goes in the document with your reason — and the stricter reading stands unless
+the document says why not, because the party reconciling is still the party with the interest.
+
+**If the pass cannot run — the subagent is declined, or there is nobody to ask — the claims stay
+UNDECLARED and you say so.** Undeclared reads contractual, the strictest, so nothing gets a weaker
+obligation for free while the question is open; what the document owes is a line saying the
+classification has not been made and by whom it was not made.
+
+Write it in the accounting beside the completeness press, and leave the item where it stopped rather
+than marking it done — a missing classification the document admits to is recoverable, and one the
+document is silent about is not. **And do not fill the gap yourself.** Classifying them "just to
+have something" is the exact act this step exists to replace, and it is worse than leaving them
+undeclared because a kind written by the interested party looks identical to one that was decided.
 
 **NAME AN OWNER ON ANY CLAIM YOUR REPO CANNOT BUILD.** `owner=<projectCode>` on the claim line.
 Plans are cross-repo on purpose, so a document routinely describes behaviour whose provable half
