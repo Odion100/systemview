@@ -43,8 +43,14 @@
     }
   }
   // THE FORK IS DRAWN AS A FORK. A fork station is a second ENDING, not a step — it shares a
-  // column with the state it diverges from: the line runs through the one on it, and the fork's
-  // stroke leaves the PREVIOUS node and dives to this ring. Nothing leaves it — a dead end.
+  // column with the state it diverges from, sitting below it, and the stroke dives from THAT
+  // station's ring to this one. Nothing leaves it — a dead end.
+  //
+  // IT DIVES FROM THE NODE ABOVE IT, NOT FROM THE PREVIOUS COLUMN. The stroke used to reach back
+  // half a column, which read correctly while every fork hung off a mid-trail station. A gap's
+  // fork belongs on `open` — the branch is at the first decision — and open is the FIRST column,
+  // so there is no previous node to leave: the line started off the left edge of the page and
+  // arrived from outside the document.
   &__col--split {
     display: flex;
     flex-direction: column;
@@ -59,16 +65,20 @@
     // GREY UNLESS THE DOCUMENT ENDED HERE — a fork is a road not taken until it is the ending, and
     // colouring it by default pointed the drawing's one accent at the road the document avoided.
     // When it IS the ending, `--dead.is-at` has already overridden --accent to the dead colour.
+    // OFFSET RIGHT, so the dive is a real diagonal rather than a vertical drop — and rightward
+    // because leftward runs off the page on the first column, which is exactly where a gap's fork
+    // lives.
+    transform: translateX(34px);
     &::before {
       content: "";
       position: absolute;
-      left: -50%;
-      width: 100%;
+      left: -34px;
+      width: 34px;
       top: -54px;
       height: 68px;
       pointer-events: none;
       background: linear-gradient(
-        to top right,
+        to bottom right,
         transparent calc(50% - 0.75px),
         var(--sv-border) calc(50% - 0.75px),
         var(--sv-border) calc(50% + 0.75px),
@@ -77,7 +87,7 @@
     }
     &.is-at::before {
       background: linear-gradient(
-        to top right,
+        to bottom right,
         transparent calc(50% - 0.75px),
         color-mix(in srgb, var(--accent) 55%, transparent) calc(50% - 0.75px),
         color-mix(in srgb, var(--accent) 55%, transparent) calc(50% + 0.75px),
