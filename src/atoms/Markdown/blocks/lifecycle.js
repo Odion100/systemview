@@ -7,6 +7,7 @@ import {
   stateOf,
   pressTo,
   declaredOn,
+  DECLARED,
   DERIVED_FROM,
   reasonsFor,
   reasonOf,
@@ -121,13 +122,17 @@ export const LifecycleTrail = ({ kind, id, line, attrs = {} }) => {
   // this used to read it once at mount, so a `settled=` that changed in the file never moved the
   // trail — and a press then argued with the stale copy. These come from the parse of the document
   // on screen, so they are never behind it.
+  // THE MEMO'S KEYS COME FROM THE KIND'S OWN DECLARATION LIST — derived, never hand-typed. The
+  // declared attributes are the only ones that matter here, and keying on a list typed out by hand
+  // failed the same way twice: `rejected` had to join it, and `accepted` never did — a press that
+  // wrote only accepted= re-rendered this block with fresh attrs and the memo handed back the
+  // stale leaf, so the trail held the old station in both directions with no refusal to say why.
+  // `kind` is fixed for the life of a leaf, so the spread's length never changes under React.
+  const declaredKeys = Object.values(DECLARED[kind] || {});
   const leaf = useMemo(
     () => declaredOn(kind, attrs),
-    // The declared attributes are the only ones that matter here, so the memo keys on their values
-    // rather than on the attrs object, which is new on every render. `rejected` joined the list
-    // with RFC-076 §4.5 — a gap's second ending is declared on the leaf like the first.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [kind, attrs.settled, attrs.retired, attrs.resolved, attrs.rejected]
+    [kind, ...declaredKeys.map((k) => attrs[k])]
   );
   const [nonce, setNonce] = useState(0);
   const [refused, setRefused] = useState("");
@@ -179,9 +184,11 @@ export const LifecycleTrail = ({ kind, id, line, attrs = {} }) => {
     // ladder's own guard against that beat is the standing lines' (below); a pressed panel keeps
     // its old behaviour of deriving from what it has.
     () => ({ rows: planRows || [], id, project: projectCode, attrs }),
-    // keyed on the attribute VALUES a step reads, not the object, which is new every render
+    // keyed on the attribute VALUES a step reads, not the object, which is new every render — and
+    // the declared ones come off the kind's list, the same derivation as the leaf memo above, so a
+    // station joining a kind can never leave this holding a stale copy.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [planRows, id, projectCode, attrs.resolved, attrs.rejected, attrs.by, attrs.why]
+    [planRows, id, projectCode, attrs.by, attrs.why, ...declaredKeys.map((k) => attrs[k])]
   );
   const canPress = !!editable && !!line && !!setAttr && !!row;
 

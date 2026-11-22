@@ -518,3 +518,32 @@ describe("the leaf re-reads its row when the DOCUMENT is written, not only when 
     expect(asks).toBe(afterFirst);
   });
 });
+
+describe("the trail follows the LEAF'S OWN attributes — every declared one, not a hand-picked list", () => {
+  it("a gap pressed to accepted moves without a remount, and back", async () => {
+    // THE ROW NEVER CHANGES in this test, deliberately — the host that derives it can predate the
+    // station (measured live 2026-11-22: a shell older than the accepted derivation). The leaf's
+    // own attribute is the live half, and the memo that reads it keyed on a hand-typed list that
+    // `accepted` never joined: the press wrote the file and the trail held the old station, in
+    // both directions, with no refusal to say why.
+    withRegistry([{ id: "G-900", kind: "gap", state: {} }]);
+    const at = () => document.querySelector(".sv-trail__st.is-at").textContent;
+    const gapAt = (attrs, source) => (
+      <MarkdownMembersProvider value={{ projectCode: "systemview-test", source }}>
+        <LifecycleTrail kind="gap" id="G-900" attrs={attrs} />
+      </MarkdownMembersProvider>
+    );
+    const { rerender } = render(gapAt({}, "an open gap"));
+    await act(async () => {});
+    expect(at()).toMatch(/open/i);
+
+    rerender(gapAt({ accepted: "2026-11-22" }, "pressed to accepted"));
+    await act(async () => {});
+    expect(at()).toMatch(/accepted/i);
+
+    // AND BACK — everywhere is goable, and the back-press CLEARS the attribute
+    rerender(gapAt({}, "pressed back to open"));
+    await act(async () => {});
+    expect(at()).toMatch(/open/i);
+  });
+});
