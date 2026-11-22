@@ -290,6 +290,17 @@ export const LIFECYCLES = [
         means: "Where every gap starts. One line of body is enough — it is a message from outside, filed where the fix lives.",
       },
       {
+        id: "rejected",
+        fork: true,
+        reads: "`rejected=` on the leaf, with a reason",
+        moves: "rejected when a hand declines it, with a reason — a rejection without one is refused. Nothing derives a rejection",
+        press: "The reason is the step, not a confirm. Backward clears it and lands back on open — reopening a declined gap is a real move.",
+        pressable: true,
+        means:
+          "Declined on purpose. Without the reason it is indistinguishable from a gap nobody ever " +
+          "looked at, which is the exact failure a gap exists to prevent.",
+      },
+      {
         id: "accepted",
         reads: "`accepted=` on the leaf, with neither ending declared",
         moves: "accepted when the owning project takes it on — a gap's `approved`, and the first thing that shows it moved",
@@ -314,17 +325,6 @@ export const LIFECYCLES = [
           "run block, because nothing else can answer. **And that is what makes a resolved gap a " +
           "living spec**: the proof stays in the document and can be rerun, so “is this still " +
           "fixed?” always has an answer.",
-      },
-      {
-        id: "rejected",
-        fork: true,
-        reads: "`rejected=` on the leaf, with a reason",
-        moves: "rejected when a hand declines it, with a reason — a rejection without one is refused. Nothing derives a rejection",
-        press: "The reason is the step, not a confirm. Backward clears it and lands back on open — reopening a declined gap is a real move.",
-        pressable: true,
-        means:
-          "Declined on purpose. Without the reason it is indistinguishable from a gap nobody ever " +
-          "looked at, which is the exact failure a gap exists to prevent.",
       },
       {
         id: "retired",

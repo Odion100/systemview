@@ -335,7 +335,14 @@ export function stepsFor(kind, current, row = null, leaf = null) {
       if (st.accepted) return { steps: ["open", "accepted", "retired"], alt: [] };
       return { steps: ["open", "retired"], alt: [] };
     }
-    return { steps: ["open", "accepted", "resolved", "rejected", "retired"], alt: ["rejected"] };
+    // THE FORK COMES OFF `open`, SO IT IS DRAWN THERE. `alt` marks a station as an ALTERNATIVE to
+    // the one before it, so putting `rejected` after `resolved` drew a road reading accepted →
+    // resolved → rejected: a gap taking an ending and then taking the other one. You read a gap and
+    // decline it, or you take it on and resolve it — the branch is at the first decision.
+    //
+    // This order is the DRAWING only. `TRAILS.gap` keeps its own order because that is what
+    // `pressTo` clears against, and the two answer different questions.
+    return { steps: ["open", "rejected", "accepted", "resolved", "retired"], alt: ["rejected"] };
   }
   return { steps: TRAILS[kind] || [], alt: [] };
 }

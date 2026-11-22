@@ -458,14 +458,16 @@ describe("a gap's second ending — rejected, with a reason", () => {
 describe("stepsFor — a trail never draws a station the document cannot reach", () => {
   it("from open, both of a gap's endings are drawn, and rejected is marked an alternative", () => {
     const { steps, alt } = stepsFor("gap", "open");
-    expect(steps).toEqual(["open", "accepted", "resolved", "rejected", "retired"]);
+    expect(steps).toEqual(["open", "rejected", "accepted", "resolved", "retired"]);
     expect(alt).toEqual(["rejected"]);
   });
   // THE SHAPE NEVER CHANGES ON AN ENDING (his ruling): the drawing is the whole lifecycle, the
   // accent lights the road taken, and the untaken fork reads grey — not gone. Swapping to a
   // shorter trail made the document change shape under his press.
   it("an ending lights the drawing, it does not reshape it — the fork stays", () => {
-    const whole = ["open", "accepted", "resolved", "rejected", "retired"];
+    // THE FORK IS DRAWN OFF `open`: alt marks a station as an alternative to the one BEFORE it, so
+    // rejected sits second or the drawing says a gap resolved and then rejected.
+    const whole = ["open", "rejected", "accepted", "resolved", "retired"];
     expect(stepsFor("gap", "resolved").steps).toEqual(whole);
     expect(stepsFor("gap", "resolved").alt).toEqual(["rejected"]);
     expect(stepsFor("gap", "rejected").steps).toEqual(whole);
@@ -528,7 +530,7 @@ describe("stepsFor — a trail never draws a station the document cannot reach",
   it("every drawn station is one stateOf can return", () => {
     const sayable = {
       rfc: ["draft", "approved", "built", "settled", "retired"],
-      gap: ["open", "accepted", "resolved", "rejected", "retired"],
+      gap: ["open", "rejected", "accepted", "resolved", "retired"],
     };
     Object.entries(sayable).forEach(([kind, words]) => {
       ["open", "draft", "resolved", "rejected", "retired", "built", "settled"].forEach((from) => {
