@@ -134,6 +134,9 @@ has lost its subject:
 | *If nobody has… / When a user has never…* | the empty case, which is where most of them break |
 | *While a user… / Never…* | a standing state rather than a trigger |
 
+*When*, *If* and *Upon* are interchangeable, as the rows show — the column is about WHO comes after
+one, never which of the three you reached for.
+
 **And it finishes with that same actor on the receiving end** — *they get*, *they see*, *it gets
 back*, *they are told*. A right-hand side with no verb is the same dropped subject at the other end
 of the arrow: *"→ a playlist and a reason with words in it"* leaves the reader working out who ends
