@@ -94,11 +94,14 @@ of the DEFINITION — set at spawn, visible on the agent, instead of accruing by
 | **hooks carried** | a procedure pointer that meets it at an event | `def.hooks` (already in the def table) | yes |
 | **chores** | the standing procedures it keeps current | `def.chores` (already in the def table) | yes |
 
-Hooks and chores already sit IN the def, so the two halves meet there — the only layer the def
-cannot carry today is the first and sharpest one: **corpora audiences live on the corpora**, not
-on the agent, so the spawn verb has to write the new id into each named corpus's audience (or the
-roster of carried corpora becomes a field the def owns and the indexer reads — either way, one of
-the two sides has to own it). And nothing today answers "what does this agent feed on?" in one
+Hooks and chores already sit IN the def, and that pattern decides the open layer (settled here,
+2026-11-23): **carrying lives on the agent.** A hook exists for everybody and fires only for its
+carriers — the content central, the carrying in the def — and corpora take the same shape: the
+def gains `corpora: [...]` beside `hooks` and `chores`, the search side resolves an unscoped
+`context()` as def-carried ∪ published-to-everyone, and the corpus keeps exactly one audience
+notion: `everyone`, so publishing a new corpus never means editing nine defs. Per-agent audience
+lists on corpora retire. Spawn becomes self-contained — one def file carries both halves — and
+the profile can answer "what does this agent feed on" from the def alone. And nothing today answers "what does this agent feed on?" in one
 place — it is smeared across `docsList` audiences, the subscriptions shelf, the hooks list and
 note scopes. The agent profile is the natural seat for that answer once the composition is part
 of the definition.
