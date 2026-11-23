@@ -39,6 +39,25 @@ export async function removeDef(id) {
   return sv().agent.removeDef(id);
 }
 
+// ─── TEMPLATES AND THE SPAWN (expert-agents) — the shelf's verbs, all autobot's ────────────────
+export async function listTemplates() {
+  const a = sv() && sv().agent;
+  if (!a || !a.templates) return [];
+  try { return (await a.templates()) || []; } catch { return []; }
+}
+export async function createTemplate(name, fromAgentId) {
+  return sv().agent.createTemplate(name, fromAgentId);
+}
+export async function removeTemplate(name) {
+  return sv().agent.removeTemplate(name);
+}
+// The spawn makes a DEF only — created, not running; the refusals (known id, unresolvable or
+// claimed project) come back as {ok:false, error} and the surface SHOWS them, never retries past.
+export async function createAgent(input) {
+  return sv().agent.createAgent(input);
+}
+export const hasTemplates = () => !!(sv() && sv().agent && typeof sv().agent.templates === "function");
+
 // Every doc feeding the agent — the def prompt plus the CLAUDE.md stack at its cwd —
 // with content, so the profile shows them as chips that open in the doc panel.
 // Returns NULL when the harness can't answer (old harness, no API) — the surface must tell

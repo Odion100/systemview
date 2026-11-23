@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import "./styles.scss";
-import { hasAgents, listDefs, liveSessions, agentRuns, killSession } from "../../utils/hostAgents";
+import { hasAgents, listDefs, liveSessions, agentRuns, killSession, hasTemplates, listTemplates, createTemplate, removeTemplate, createAgent } from "../../utils/hostAgents";
 import { spotId, useDockOrder, orderProjects, moveInDock } from "../AgentChat/navDock";
 
 // THE AGENT PANEL, IN THE NAV. His ask: the little card the browser's agent panel shows
@@ -32,6 +32,16 @@ const AgentPanel = () => {
   // ending a session is destructive — TWO steps, like every delete (his rule: the
   // confirmation IS the safety). First click arms, second ends, anything else disarms.
   const [armedEnd, setArmedEnd] = useState(null);
+  // THE TEMPLATE SHELF (expert-agents). Templates are harness state like the defs above; the
+  // shelf reads and writes autobot's store and owns nothing. `spawning` holds which template's
+  // form is open; `spawnErr` is the host's refusal, shown verbatim — a refusal is surfaced,
+  // never retried past.
+  const [tpls, setTpls] = useState([]);
+  const [spawning, setSpawning] = useState(null);
+  const [spawn, setSpawn] = useState({ id: "", name: "", projectCode: "", cloneFrom: "" });
+  const [spawnErr, setSpawnErr] = useState("");
+  const [tplFrom, setTplFrom] = useState("");
+  const [tplName, setTplName] = useState("");
   const toggleSection = (k) =>
     setExpanded((cur) => {
       const next = new Set(cur);
@@ -41,10 +51,11 @@ const AgentPanel = () => {
     });
 
   const refresh = useCallback(async () => {
-    const [d, l, r] = await Promise.all([listDefs(), liveSessions(), agentRuns()]);
+    const [d, l, r, t] = await Promise.all([listDefs(), liveSessions(), agentRuns(), hasTemplates() ? listTemplates() : []]);
     setDefs(d);
     setLive(l);
     setRuns(r);
+    setTpls(t || []);
   }, []);
 
   useEffect(() => {
@@ -240,6 +251,79 @@ const AgentPanel = () => {
         );
       })}
       {!cards.length && <div className="agent-panel__none">No agents defined yet.</div>}
+      {/* THE TEMPLATE SHELF — create a template from an agent's shape, and SPAWN: a form asking
+          only the blanks. The spawn makes a def, never a session (created, not running — the
+          first chat is a choice made at the agent). Every refusal the host answers is shown
+          in its own words. */}
+      {hasTemplates() && (
+        <div className="agent-panel__shelf">
+          <div className="agent-panel__shelf-head">templates · {tpls.length}</div>
+          {tpls.map((t) => (
+            <div key={t.name} className="agent-panel__tpl">
+              <div className="agent-panel__tpl-row">
+                <span className="agent-panel__tpl-name">{t.name}</span>
+                {t.description ? <span className="agent-panel__tpl-desc">{t.description}</span> : null}
+                <button type="button" className="agent-panel__tpl-spawn" onClick={() => { setSpawning(spawning === t.name ? null : t.name); setSpawnErr(""); }}>
+                  {spawning === t.name ? "close" : "spawn"}
+                </button>
+                <button type="button" className="agent-panel__tpl-x" title={`remove template ${t.name}`} onClick={async () => { await removeTemplate(t.name); refresh(); }}>×</button>
+              </div>
+              {spawning === t.name && (
+                <div className="agent-panel__spawn">
+                  <input placeholder="id — lowercase, dashes" value={spawn.id} onChange={(e) => setSpawn({ ...spawn, id: e.target.value })} />
+                  <input placeholder="display name (defaults to id)" value={spawn.name} onChange={(e) => setSpawn({ ...spawn, name: e.target.value })} />
+                  <input placeholder="projectCode — must resolve, must be unowned" value={spawn.projectCode} onChange={(e) => setSpawn({ ...spawn, projectCode: e.target.value })} />
+                  <select value={spawn.cloneFrom} onChange={(e) => setSpawn({ ...spawn, cloneFrom: e.target.value })}>
+                    <option value="">clone nothing</option>
+                    {defs.map((d) => (
+                      <option key={d.id} value={d.id}>clone {d.id}'s field — corpora, hooks, chores</option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setSpawnErr("");
+                      const r = await createAgent({ template: t.name, id: spawn.id, name: spawn.name, projectCode: spawn.projectCode, cloneFrom: spawn.cloneFrom || undefined });
+                      if (r && r.ok === false) { setSpawnErr(r.error || "refused"); return; }
+                      setSpawning(null);
+                      setSpawn({ id: "", name: "", projectCode: "", cloneFrom: "" });
+                      refresh();
+                    }}
+                  >
+                    create — def only, you open its first chat
+                  </button>
+                  {spawnErr ? <div className="agent-panel__spawn-err">{spawnErr}</div> : null}
+                </div>
+              )}
+            </div>
+          ))}
+          <div className="agent-panel__tpl-new">
+            <select value={tplFrom} onChange={(e) => setTplFrom(e.target.value)}>
+              <option value="">＋ template from agent…</option>
+              {defs.map((d) => (
+                <option key={d.id} value={d.id}>{d.id}</option>
+              ))}
+            </select>
+            {tplFrom && (
+              <>
+                <input placeholder="template name" value={tplName} onChange={(e) => setTplName(e.target.value)} />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const r = await createTemplate(tplName, tplFrom);
+                    if (r && r.ok === false) { setSpawnErr(r.error || "refused"); return; }
+                    setTplFrom(""); setTplName(""); setSpawnErr("");
+                    refresh();
+                  }}
+                >
+                  create template
+                </button>
+              </>
+            )}
+          </div>
+          {spawnErr && !spawning ? <div className="agent-panel__spawn-err">{spawnErr}</div> : null}
+        </div>
+      )}
     </div>
   );
 };

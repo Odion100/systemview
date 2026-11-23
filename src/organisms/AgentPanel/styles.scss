@@ -206,3 +206,58 @@
     padding: 8px 2px;
   }
 }
+
+// ─── the template shelf (expert-agents) ─────────────────────────────────────
+.agent-panel__shelf {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sv-border);
+}
+.agent-panel__shelf-head {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sv-text-muted);
+  margin-bottom: 5px;
+}
+.agent-panel__tpl-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 2px 0;
+}
+.agent-panel__tpl-name { font-weight: 650; font-size: 12px; }
+.agent-panel__tpl-desc { color: var(--sv-text-muted); font-size: 11px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-panel__tpl-spawn, .agent-panel__tpl-x, .agent-panel__tpl-new button, .agent-panel__spawn button {
+  font-size: 11px;
+  padding: 1px 7px;
+  border: 1px solid var(--sv-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--sv-text);
+  cursor: pointer;
+  &:hover { border-color: var(--sv-text-muted); }
+}
+.agent-panel__tpl-x { border: 0; padding: 0 3px; color: var(--sv-text-faint); &:hover { color: var(--sv-dead); } }
+.agent-panel__spawn {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 0 4px 10px;
+  input, select {
+    font: inherit;
+    font-size: 12px;
+    padding: 3px 7px;
+    border: 1px solid var(--sv-border);
+    border-radius: 4px;
+    background: var(--sv-surface);
+    color: var(--sv-text);
+  }
+}
+// THE REFUSAL, IN THE HOST'S OWN WORDS — a spawn the harness declines says why, right here,
+// and nothing retries past it.
+.agent-panel__spawn-err { color: var(--sv-dead); font-size: 11.5px; padding: 2px 0 0 10px; }
+.agent-panel__tpl-new { display: flex; gap: 6px; margin-top: 6px; align-items: center;
+  select, input { font: inherit; font-size: 11.5px; padding: 2px 6px; border: 1px solid var(--sv-border); border-radius: 4px; background: var(--sv-surface); color: var(--sv-text); }
+}
