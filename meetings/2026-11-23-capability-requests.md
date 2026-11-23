@@ -42,12 +42,17 @@ approved. No prose convention survives 3am; a derived state does.
 :::
 ::::
 
-::::decision[Three resolutions — the request is a junction, not a feature]{id=d-resolutions state=open owner=odion}
-**Granted** — his: a key, an account, an access; the press writes the grant into the block.
-**Built** — it becomes work and routes into machinery that exists: another repo's missing door
-resolves into a GAP filed there; new infrastructure becomes an objective or an RFC. The block then
-points at where it went — the record that the need was called, never a second copy of the work.
-**Declined** — with the reason, in the open; the plan adapts.
+::::decision[Two kinds of request, split at the filing]{id=d-two-kinds state=decided chose="capability request = it does not exist, build it; access request = it exists, grant it — decided when the request is written, not at resolution" by=odion at=1795500000000}
+**You already know, writing the request, whether the thing exists** — so the fork lives at the
+filing, not at the end. A **CAPABILITY REQUEST** asks for something that does not exist: a door, a
+verb, an automation, control of the simulator — it becomes build work, a design is owed, and most
+of these land on the system side, because capabilities are mostly tooling. An **ACCESS REQUEST**
+asks for something that exists: an API key, an account, email access, a tool already built — the
+fulfiller is him, the resolution is a grant, and no design is owed.
+
+**And the need is the PLAN'S, not the agent's** — "it might not be the agent needs; it's the
+project needs, its plan needs. We need API key." The request rises from the work being planned and
+lives in the plan's document, whoever ends up executing.
 ::::
 
 ::::decision[The requester writes the NEED — the fulfiller designs]{id=d-who-designs state=open owner=odion}
@@ -57,16 +62,34 @@ design — and when the capability is another repo's missing door, the request r
 and the receiving doctrine takes over: acceptance obliges the design.
 ::::
 
-::::decision[A lifecycle of its own, and it is the gap's shape]{id=d-lifecycle state=open owner=odion}
-His sketch — "not granted, then approved, and then granted" — is two different facts deserving two
-stations: **approved** = yes, this should exist (his verdict on the ask); **granted** = it is in
-hand (the key delivered, the feature built, the access wired). So: **requested → approved →
-granted**, with **declined** forking off the first decision as a dead end — the accepted→resolved
-split gaps already have, drawn by the same trail.
+::::decision[A capability request is a gap under the hood — the lifecycle is not borrowed, it is the same one]{id=d-gap-backed state=decided chose="capability requests use the gap machinery under the hood — the gap's lifecycle, acceptance obliging the design, the rejected fork — while reading as capability requests at the surface" by=odion at=1795500000001}
+**The mapping is 1:1.** `requested → approved → granted` with declined forking IS
+`open → accepted → resolved` with rejected forking: *approved* = "yes, this should exist" =
+acceptance, which already obliges the design under the receiving doctrine; *granted* = "it is in
+hand" = resolved with its proof; *declined* = rejected — red, quiet, reason kept. The trail, the
+fork, the ledger inks, arc attachment and gap-processing all exist and run today. "It fits the
+whole logic of a gap."
+
+**It is not a gap at the surface — that is the distinction.** It renders and reads as a
+capability request; gaps are the machinery underneath. Which is also why the one exception holds:
+this may be the case where a gap is written INTO ITS OWN PROJECT — a system plan needing a system
+capability self-files, and nothing misreads it as "a message from outside" because it never
+presents as a gap.
+
+**Most of these land on the system side.** The need rises during planning and development, and
+capabilities are mostly system doors — so capability requests are mostly systemview gaps, filed
+from whichever project's plan hit the wall.
+
+**Access requests do not ride this.** No design is owed and the fulfiller is him — the block's own
+stations carry it (requested → approved → granted), and the gap machinery would be dead weight.
+
+Still soft, flagged not settled: whether the plan's block IS the registered thing or POINTS at the
+gap it opened — the no-second-copy rule wants exactly one answer.
 
 :::question[Does a declined request stay in the document?]{id=q-declined options="stays, quiet and red with its reason — the rejected-gap precedent; a vanished denial teaches the next agent to re-ask or workaround (the agent's lean)|removed once declined — the plan adapts and the ask leaves with it; git remembers"}
 He went both ways in one breath — "I wouldn't want to keep it… no, maybe it would be a good
-changelog, I don't know" — so this is genuinely his to cut.
+changelog, I don't know" — so this is genuinely his to cut. The gap backing now supplies a
+precedent default: a rejected gap stays, red, with its reason.
 :::
 ::::
 
