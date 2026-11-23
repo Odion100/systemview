@@ -119,6 +119,13 @@ everything that makes it THIS agent: id, name, projectCode, cwd, and the role pr
 identity answers → a complete `agents/<id>.json`, written by a new `agent:create` verb that refuses
 an id it already knows (the skill-create symmetry).
 
+**And spawning can CLONE.** Beside "fill the blanks", the spawn form can name an EXISTING agent
+as a source and copy selected layers from it — the context composition is what makes this
+meaningful: carried corpora, hooks, chores, starter subscriptions, copied onto the new def while
+the role document still comes from the template. A clone is a new agent that starts with another
+agent's field, not its identity. Whether a clone can also seed from the source's CHAT history is
+deliberately left open — he leaned both ways in one breath, and nothing below depends on it.
+
 **autobot owns both verbs; the window is the place you stand.** The agents page (beside the
 "defining agents" walkthrough that already lives there) gains the template shelf: create a template,
 edit one, and **spawn** — a form asking only the blanks. SystemView adds no store of its own; the
@@ -128,7 +135,7 @@ surface reads and writes autobot's, like skills and hooks already do.
 Two honest shapes. The body of an expert — the role prompt — is a DOCUMENT, and documents here are
 markdown, which argues for templates being readable files rather than json blobs.
 
-:::question[Template store shape]{id=q-store options="~/.autobot/agents/templates/<name>.json — the def shape verbatim, blanks marked|~/.autobot/agents/templates/<name>/ — a folder: template.json for fields + prompt.md as markdown|a def flagged template:true in the agents dir itself"}
+:::question[Template store shape]{id=q-store options="~/.autobot/agents/templates/<name>.json — the def shape verbatim, blanks marked|~/.autobot/agents/templates/<name>/ — a folder: template.json for fields + prompt.md as markdown|a def flagged template:true in the agents dir itself" answer="~/.autobot/agents/templates/<name>.json — the def shape verbatim, blanks marked. One template, one JSON document" by=odion at=1795422114945}
 The folder form keeps the role prompt editable as a document (and diffable); the flat json is the
 smallest build; the flag-on-def reuses everything but makes the agent list carry non-agents.
 :::
