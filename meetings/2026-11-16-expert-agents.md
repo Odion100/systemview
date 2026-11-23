@@ -123,8 +123,10 @@ an id it already knows (the skill-create symmetry).
 as a source and copy selected layers from it — the context composition is what makes this
 meaningful: carried corpora, hooks, chores, starter subscriptions, copied onto the new def while
 the role document still comes from the template. A clone is a new agent that starts with another
-agent's field, not its identity. Whether a clone can also seed from the source's CHAT history is
-deliberately left open — he leaned both ways in one breath, and nothing below depends on it.
+agent's field, not its identity. And created-not-running is what makes chat-seeding free: a
+created agent's first session is a choice you make at the agent — a new chat, or pulling in an
+existing one — so cloning a conversation needs no spawn feature at all, and the pulled-in chat
+belongs to the NEW agent's address, never the source's.
 
 **autobot owns both verbs; the window is the place you stand.** The agents page (beside the
 "defining agents" walkthrough that already lives there) gains the template shelf: create a template,
@@ -144,7 +146,7 @@ smallest build; the flag-on-def reuses everything but makes the agent list carry
 ::::decision[What a spawn creates]{id=d-spawn state=open owner=odion}
 The def alone is inert — something must make it a live agent.
 
-:::question[Spawn depth]{id=q-spawn options="the def only — it appears in the agents list and he opens its first session himself|def + session: spawning also opens the first session, so a spawned agent is immediately alive"}
+:::question[Spawn depth]{id=q-spawn options="the def only — it appears in the agents list and he opens its first session himself|def + session: spawning also opens the first session, so a spawned agent is immediately alive" answer="the def only — it appears in the agents list and he opens its first session himself" by=odion at=1795422713858}
 Def-only is smaller and keeps the first open a human act; def+session is the "spawn" the word
 promises. The session half is autobot's machinery either way, and its owner should size it.
 :::
