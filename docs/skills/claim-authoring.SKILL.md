@@ -313,6 +313,20 @@ handoff is yours to make: when the document is being executed, each claim you do
 its owner to run `rfc-execution` on. A claim assigned to a repo that never agreed is a claim nobody
 marks, which is the wall of permanently-unchecked this skill's granularity rule exists to prevent.
 
+**THEN WALK THE CLAIMS THAT LEAVE THE REPO — each is a DESIGN or an ASK, and the asks owe gaps.**
+This walk sits here because naming the owners is the moment you first know which claims leave. Of
+each one, a single question: does THIS document design the thing — the shape, the fields, the
+order, concretely enough that the owner builds what is specified — or does it only name the need,
+with the mechanism left theirs to choose? A designed claim is the contract and nothing more is
+owed. An ask owes a GAP filed into the owner's repo (`gap-authoring`), because a gap is where an
+undesigned need lives: the owner meets it in their own repo, and accepting it is what obliges
+their design. A gap and a claim stating the SAME outcome is correct rather than duplication — one
+is the need where the owner lives, the other is the contract in the plan — and if the two
+sentences disagree, that is a finding. Measured: five gaps were once retired against cross-repo
+claims; four held, because the RFCs specified the mechanism, and the fifth's own evaluation said
+the verb's shape was "theirs to design" — that one had to be restored. Filing the gap at
+authoring is what makes it an output of the contract instead of an accident somebody notices.
+
 **Name a REVIEWER on the load-bearing claims — another AGENT, never a subagent of yourself.**
 `reviewers=<projectCode>` on the claim line: the named agent renders as an unfilled badge until it
 independently signs, and it HEARS the claim's marks (reviewers join the fire audience). A subagent
