@@ -387,7 +387,13 @@
       .pl__doc-leaf { fill: var(--pl-accent); stroke: var(--pl-accent); }
       .pl__doc-fold, .pl__doc-rule { stroke: var(--pl-surface); }
     }
-    &.is-retired, &.is-rejected { opacity: 0.5; }
+    // A REJECTED GAP GOES RED THE WAY AN ACCEPTED ONE GOES GREEN — the fork taken is a verdict,
+    // not a fade. Retired keeps the fade: it left the stage, it is not shouting anything.
+    &.is-rejected {
+      .pl__doc-leaf { fill: var(--pl-fail-dim); stroke: var(--pl-fail); }
+      .pl__doc-fold, .pl__doc-rule { stroke: var(--pl-fail); }
+    }
+    &.is-retired { opacity: 0.5; }
   }
 
   // THE NAME IS NOT A VERDICT — it wore the accent unconditionally, so a draft's name read "good"
@@ -438,7 +444,20 @@
     color: var(--pl-text-quiet);
 
     &.is-approved, &.is-accepted, &.is-inProgress, &.is-settled, &.is-resolved { background: var(--pl-accent-dim); color: var(--pl-accent); }
-    &.is-retired, &.is-rejected { opacity: 0.6; }
+    &.is-rejected { background: var(--pl-fail-dim); color: var(--pl-fail); }
+    &.is-retired { opacity: 0.6; }
+  }
+
+  // THE × ON A REJECTED GAP'S ROW — quiet until hovered, red when it is, because the act it
+  // offers is taking a declined road off the drawing.
+  button#{&}__detach {
+    flex: 0 0 auto;
+    font-size: 13px;
+    line-height: 1;
+    padding: 0 3px;
+    color: var(--pl-text-quiet);
+    cursor: pointer;
+    &:hover { color: var(--pl-fail); }
   }
 
   // ─── why a row is stuck, said on the row ────────────────────────────────────

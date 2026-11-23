@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useDocMembers, useInDocument, useMarkdownWrite } from "../context";
 import { normalizeState, parseObjectives, parseArc, resolveNeeds } from "../objectives";
-import { planOf, stoppersOf } from "../arcPlan";
+import { planOf, stoppersOf, detachGapFromArc } from "../arcPlan";
+import { hostFiles } from "../../../utils/hostFiles";
 import { useAttachedPlans } from "../arcPlans";
 import { openAddress } from "../openRef";
 import { askProofs, subscribe } from "../../../utils/proofsBus";
@@ -78,6 +79,20 @@ const Objective = ({ attrs = {}, line, children }) => {
   // The same marks the side panel's cards write — so a spec run anywhere lights this objective's
   // dot and play, without the card knowing a run exists.
   const [marks, setMarks] = useState({});
+  // GAPS DETACHED FROM THIS OBJECTIVE IN THIS SITTING — the write went to the gap's own file, and
+  // the registry catches up on its next parse; this hides the row in the meantime so the press
+  // visibly did something. State the row re-derives from is the file, never this set.
+  const [detached, setDetached] = useState(() => new Set());
+  const detachGap = async (p) => {
+    try {
+      const files = hostFiles(p.project);
+      const { content } = await files.readFile({ path: p.path });
+      const next = detachGapFromArc(content);
+      if (next == null) return;
+      await files.writeFile({ path: p.path, content: next });
+      setDetached((prev) => new Set([...prev, p.id]));
+    } catch {}
+  };
   useEffect(() => subscribe((st) => setMarks(st.marks || {})), []);
   const specRows = row ? (row.plans || []).flatMap((p) => p.specRows || []) : [];
   const specTone = rollup(specRows.map((sp) => sp.key), marks);
@@ -233,7 +248,7 @@ const Objective = ({ attrs = {}, line, children }) => {
           </div>
           {row.plans.length ? (
             <ul className="pl__plans">
-              {row.plans.map((p) => {
+              {row.plans.filter((p) => !detached.has(p.id)).map((p) => {
                 const keys = (p.specRows || []).map((r) => r.key);
                 const ptone = rollup(keys, marks);
                 return (
@@ -254,6 +269,21 @@ const Objective = ({ attrs = {}, line, children }) => {
                       {p.title ? <span className="pl__plan-title">{p.title}</span> : null}
                     </button>
                     <span className={`pl__station is-${p.station || "draft"}`}>{p.station || "draft"}</span>
+                    {/* A DECLINED FORK CAN BE TAKEN OFF THE OBJECTIVE. The × strips arc= from the
+                        gap's own leaf — the document and every reason in it stay where the filer
+                        reads them; only the attachment goes, so this objective stops counting a
+                        road the repo declined to walk. Rejected only: a live gap leaves by being
+                        resolved, not by being swept out of view. */}
+                    {p.kind === "gap" && p.station === "rejected" ? (
+                      <button
+                        type="button"
+                        className="pl__detach"
+                        title={`remove ${p.id} from this objective — clears arc= on the gap; the document and its reason stay in ${p.project}`}
+                        onClick={() => detachGap(p)}
+                      >
+                        ×
+                      </button>
+                    ) : null}
                     <span className="pl__gap" />
                     <span
                       className={`pl__n${p.total ? "" : " is-none"}`}

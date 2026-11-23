@@ -296,6 +296,25 @@ export function planOf(source, { byObj, arcRow } = {}) {
  */
 const SEVERITY = { cycle: 0, claimed: 1, blocked: 2, waiting: 3, elsewhere: 4, unresolved: 5, unplanned: 6 };
 
+/**
+ * TAKE A GAP OFF ITS OBJECTIVE — strip `arc=` from the ::gap leaf, touching nothing else. The
+ * document and every reason written in it stay exactly where the filer can read them; only the
+ * attachment goes, so the objective stops counting a fork the repo declined to walk. Returns the
+ * new source, or null when there is no gap leaf or no arc= to strip — a caller that writes on
+ * null would be rewriting a file to say what it already says.
+ */
+export function detachGapFromArc(source) {
+  const lines = String(source || "").split("\n");
+  for (let i = 0; i < lines.length; i += 1) {
+    if (!/^\s*:{2,}gap\{/.test(lines[i])) continue;
+    const next = lines[i].replace(/\s+arc=("[^"]*"|'[^']*'|[^\s}]*)/, "");
+    if (next === lines[i]) return null;
+    lines[i] = next;
+    return lines.join("\n");
+  }
+  return null;
+}
+
 export function stoppersOf(plan) {
   const out = [];
   for (const o of (plan && plan.objectives) || []) {

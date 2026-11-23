@@ -628,3 +628,19 @@ a
     expect(o.complete).toBe(false);
   });
 });
+
+describe("detachGapFromArc — the × on a rejected gap's row", () => {
+  const { detachGapFromArc } = require("./arcPlan");
+  it("strips arc= from the gap leaf and nothing else", () => {
+    const src = '# A gap\n\n::gap{id=G-18 title="A title" arc=ARC-001-O-studio subscribe=buapi rejected=2026-11-23}\n\nbody';
+    const out = detachGapFromArc(src);
+    expect(out).toContain('::gap{id=G-18 title="A title" subscribe=buapi rejected=2026-11-23}');
+    expect(out).toContain("body");
+  });
+  it("answers null when there is nothing to strip — a write on this would be a no-op rewrite", () => {
+    expect(detachGapFromArc("::gap{id=G-9 subscribe=x}\n")).toBeNull();
+    expect(detachGapFromArc("# no leaf at all\n")).toBeNull();
+    // an arc= in body prose is not the leaf's
+    expect(detachGapFromArc("prose saying arc=ARC-1\n::gap{id=G-9}\n")).toBeNull();
+  });
+});
