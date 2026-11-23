@@ -43,7 +43,14 @@ identity and aim differ.
 whether `permissionMode`/`cwd` carry constraints a spawn must ask about. The autobot owner knows
 this half; it arrives at dispatch.
 
-## What an agent IS — and what a preset holds of it
+## What an agent IS — two halves, and a preset holds both
+
+An agent is its DEF — the role, the reach, the permissions — and its CONTEXT COMPOSITION — what
+comes back when it asks a question, what meets it at moments, what it is expected to keep current.
+The def gives it a role; the context half gives it a field. A spawn that writes only the def
+mints an expert with amnesia about its own domain.
+
+### The def half
 
 Measured across all nine defs in `~/.autobot/agents/`.
 
@@ -74,15 +81,38 @@ so the question has never been put — and the first spawn is a SECOND manager, 
 case that could want to share one.
 :::
 
+### The context half
+
+The levers all exist today; none of them is new machinery. What is new is treating them as part
+of the DEFINITION — set at spawn, visible on the agent, instead of accruing by accident.
+
+| layer | what it does for expertise | where it is set | preset |
+|---|---|---|---|
+| **corpora carried** | an unscoped `context()` reads only what the agent CARRIES — what it knows without asking by name | the `agents:` audience field per corpus (`docsIndex`) | **yes — the domain's corpora, named; the spawn adds the new id to each** |
+| **agent-scoped notes** | lessons for whoever holds the slot | `remember(scope: agent:<id>)` | no — accrue by working; the slot starts clean |
+| **subscriptions** | context DELIVERED at moments — session-start, post-compaction | the per-agent shelf | yes — the template may name starters |
+| **hooks carried** | a procedure pointer that meets it at an event | `def.hooks` (already in the def table) | yes |
+| **chores** | the standing procedures it keeps current | `def.chores` (already in the def table) | yes |
+
+Hooks and chores already sit IN the def, so the two halves meet there — the only layer the def
+cannot carry today is the first and sharpest one: **corpora audiences live on the corpora**, not
+on the agent, so the spawn verb has to write the new id into each named corpus's audience (or the
+roster of carried corpora becomes a field the def owns and the indexer reads — either way, one of
+the two sides has to own it). And nothing today answers "what does this agent feed on?" in one
+place — it is smeared across `docsList` audiences, the subscriptions shelf, the hooks list and
+note scopes. The agent profile is the natural seat for that answer once the composition is part
+of the definition.
+
 **Two corrections to the proposal below.** It names `skills`, `tools`, `model` and `effort` — none
 of those appear in any def on disk, so a preset cannot carry a skills list until that is chased.
 And `def.prompt` is on six of nine agents, not all.
 
 ## The proposal
 
-**A template is a def with the identity blanked.** Everything that makes an agent an EXPERT — the
-role prompt's shape, the carried skills, tools, model, effort — minus everything that makes it THIS
-agent: id, name, projectCode, cwd, and the role prompt's specifics. Spawning = template + the
+**A template is a def with the identity blanked — BOTH halves.** Everything that makes an agent an
+EXPERT — the role prompt's shape, the carried skills, tools, model, effort, AND the context
+composition: the corpora it carries, its starter subscriptions, its hooks and chores — minus
+everything that makes it THIS agent: id, name, projectCode, cwd, and the role prompt's specifics. Spawning = template + the
 identity answers → a complete `agents/<id>.json`, written by a new `agent:create` verb that refuses
 an id it already knows (the skill-create symmetry).
 
