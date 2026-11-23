@@ -313,9 +313,10 @@ handoff is yours to make: when the document is being executed, each claim you do
 its owner to run `rfc-execution` on. A claim assigned to a repo that never agreed is a claim nobody
 marks, which is the wall of permanently-unchecked this skill's granularity rule exists to prevent.
 
-**THEN WALK THE CLAIMS THAT LEAVE THE REPO — each is a DESIGN or an ASK, and the asks owe gaps.**
-This walk sits here because naming the owners is the moment you first know which claims leave. Of
-each one, a single question: does THIS document design the thing — the shape, the fields, the
+**AFTER THE CLAIMS APPROVAL, WALK THE CLAIMS THAT LEAVE THE REPO — each is a DESIGN or an ASK,
+and the asks owe gaps.** The review sits at the end, once the completeness press lands, because
+that is the moment the set stops moving — the walk reads the final contract, not a draft of it.
+Of each one, a single question: does THIS document design the thing — the shape, the fields, the
 order, concretely enough that the owner builds what is specified — or does it only name the need,
 with the mechanism left theirs to choose? A designed claim is the contract and nothing more is
 owed. An ask owes a GAP filed into the owner's repo (`gap-authoring`), because a gap is where an

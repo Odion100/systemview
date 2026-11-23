@@ -66,6 +66,16 @@ else's fix: it reads met while the real fix goes further.
 which is the whole value of it being yours. A gap that arrives without one still closes — whoever
 resolves it writes the claim then. What the system asks for is that a claim exists.
 
+**And the receiving side answers it — a gap is a collaborated document.** The filer owns the
+problem and the claim; the repo that ACCEPTS it owes the design — the mechanism, written into the
+gap under its own heading, or one pointer line when the design already lives in a pressed RFC.
+Rejection is an answer too, and it carries its reason where the filer will read it — including
+"solved by RFC-NN", which is what a gap deserves when a plan has since designed the thing it asked
+for. None of this is enforced by any press: the presses stay free, and the obligations ride the
+procedure (`gap-processing`), which enters at whatever state the document is in and stops at
+ANSWERED — building what an accepted gap describes is the work that comes later, not the
+processing.
+
 **And `resolved=` alone does not close it.** The leaf's declaration plus something RUNNABLE in the
 document is what derives `done` — a declaration with nothing behind it made the hardest state in the
 system the easiest to claim. The row says which half is missing rather than refusing the write.
