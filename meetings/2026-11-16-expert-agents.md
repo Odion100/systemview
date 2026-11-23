@@ -75,9 +75,11 @@ coincidence of how they were made, not a rule.** One is free text; the other has
 spawn form that treats them as one field ships the bug the day somebody wants an agent whose name
 is not its project's.
 
-**One agent per project.** A spawn claims an UNOWNED project: the form validates the code twice —
-it resolves in the registry, and nobody already owns it. The second manager gets a project of its
-own.
+:::question[Can two agents share a projectCode?]{id=q-shared-project options="no — a spawn claims an unowned project, and the second manager needs a project of its own|yes — projectCode says which project an agent READS, and two agents can answer for one" answer="no — a spawn claims an unowned project, and the second manager needs a project of its own" by=odion at=1795421940528}
+It decides what the spawn form asks for. Every project on this machine has exactly one agent today,
+so the question has never been put — and the first spawn is a SECOND manager, which is the first
+case that could want to share one.
+:::
 
 ### The context half
 
@@ -133,7 +135,7 @@ surface reads and writes autobot's, like skills and hooks already do.
 Two honest shapes. The body of an expert — the role prompt — is a DOCUMENT, and documents here are
 markdown, which argues for templates being readable files rather than json blobs.
 
-:::question[Template store shape]{id=q-store options="~/.autobot/agents/templates/<name>.json — the def shape verbatim, blanks marked|~/.autobot/agents/templates/<name>/ — a folder: template.json for fields + prompt.md as markdown|a def flagged template:true in the agents dir itself" by=odion at=1795422114945}
+:::question[Template store shape]{id=q-store options="~/.autobot/agents/templates/<name>.json — the def shape verbatim, blanks marked|~/.autobot/agents/templates/<name>/ — a folder: template.json for fields + prompt.md as markdown|a def flagged template:true in the agents dir itself" by=odion at=1795422114945 answer="~/.autobot/agents/templates/<name>.json — the def shape verbatim, blanks marked"}
 The folder form keeps the role prompt editable as a document (and diffable); the flat json is the
 smallest build; the flag-on-def reuses everything but makes the agent list carry non-agents.
 :::
