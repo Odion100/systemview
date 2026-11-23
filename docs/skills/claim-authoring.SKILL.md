@@ -319,9 +319,10 @@ that is the moment the set stops moving — the walk reads the final contract, n
 Of each one, a single question: does THIS document design the thing — the shape, the fields, the
 order, concretely enough that the owner builds what is specified — or does it only name the need,
 with the mechanism left theirs to choose? A designed claim is the contract and nothing more is
-owed. An ask owes a GAP filed into the owner's repo (`gap-authoring`), because a gap is where an
-undesigned need lives: the owner meets it in their own repo, and accepting it is what obliges
-their design. A gap and a claim stating the SAME outcome is correct rather than duplication — one
+owed. An ask owes a GAP filed into the owner's repo (`gap-authoring`, whose gate also checks the
+need is not already filed or already designed there — at most one gap per need, ever), because a
+gap is where an undesigned need lives: the owner meets it in their own repo, and accepting it is
+what obliges their design. A gap and a claim stating the SAME outcome is correct rather than duplication — one
 is the need where the owner lives, the other is the contract in the plan — and if the two
 sentences disagree, that is a finding. Measured: five gaps were once retired against cross-repo
 claims; four held, because the RFCs specified the mechanism, and the fifth's own evaluation said
