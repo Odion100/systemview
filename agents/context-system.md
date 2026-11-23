@@ -185,3 +185,34 @@ paste material. The pipeline that closes the loop:
 **Every project has a handbook corpus, whether it has been born yet or not** — this folder,
 `agents/`, is SystemView's. A codebase with no docs is a handbook at age zero, and the same
 lifecycle above gives it its first.
+
+## What a corpus holds — the law of the fold
+
+**A corpus holds MECHANISM and METHOD** — what the code supports, how work is done here, why a
+rejected approach was rejected — the knowledge that stays true after the conversation that
+produced it is gone. Folding is the one write-amplifying act in the whole pipeline: a mediocre
+note is one agent's clutter, but a mediocre note folded in becomes doctrine served confidently to
+every agent, and nothing about the answer looks stale. So the fold has law, and it is the same
+law wherever the folding happens:
+
+- **Notes are demand signals, never content.** The fold re-derives the truth from the code and
+  the system as they are now; a note only says where to look. Factual rot dies here, because the
+  code is re-read.
+- **A MOMENT wearing a rule's grammar never folds.** The test, of every candidate: would this
+  still be true if the conversation that produced it had gone slightly differently? A conclusion
+  that only makes sense against what was on screen that day is a memory, not a law — folded in,
+  it makes the corpus confidently wrong about a case nobody was talking about, and the code
+  re-read cannot catch it, because a situational note is often perfectly true about its moment.
+  Measured once: fifteen of twenty-six notes in one agent's scope were situational conclusions
+  hardened into rules, several contradicting each other.
+- **BEHAVIOURAL content never folds.** How to act and when to be cautious is DELIVERED — a
+  subscription, a skill — never retrieved: nobody searches a handbook for conduct at the moment
+  conduct matters, so a chapter of it is a chapter nobody will ever read.
+- **THE FIT SEARCH is a step, not a vibe.** Before folding, ask the corpora the candidate's own
+  question — `context(corpus: …)`, phrased as the candidate would be searched for. Three answers,
+  each decisive: a chapter already answers it (a duplicate — do not fold; sharpen that chapter if
+  the candidate knows more); a chapter is the obvious home (fold there); or NOTHING fits. No-fit
+  is first a QUALITY VERDICT — if no corpus wants it, ask what it is before assuming the system
+  needs a new shelf. A genuinely new subject earning its first chapter is real and rare, and it
+  is argued in the pass's report — never defaulted into existence because a nomination named no
+  home.
