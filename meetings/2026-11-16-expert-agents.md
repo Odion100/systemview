@@ -178,7 +178,7 @@ product.
 Not `disallowedTools` on `ListAgents`: turning it off makes the outside-my-system case invisible to
 the agent that would notice it, and the failure is silent — the list just looks complete.
 
-:::question[What our roster returns, and where it stands]{id=q-roster options="an MCP verb beside the others — id, display name, projectCode, cwd, live peer address, idle or not|that, plus agents with no live session, as ones he could wake|a wrapper that enriches ListAgents' rows rather than a second verb" answer="every agent, always — liveness is a COLUMN, never a filter: the roster lists each agent with its live address when one exists and stands the rest as wakeable. Answered by the tool's user: addressing an agent must never require knowing its liveness first" by=systemview-test at=1795422967547}
+:::question[What our roster returns, and where it stands]{id=q-roster options="an MCP verb beside the others — id, display name, projectCode, cwd, live peer address, idle or not|that, plus agents with no live session, as ones he could wake|a wrapper that enriches ListAgents' rows rather than a second verb" answer="that, plus agents with no live session, as ones he could wake" by=systemview-test at=1795422967547}
 Two unknowns to chase either way: whether autobot can see the live peer address at all (it does not
 set it — Claude Code derives it from `cwd`, so we would be inferring it back), and whether a
 not-yet-running agent belongs in a list whose other rows are live sessions.
