@@ -17,6 +17,13 @@ const Gap = ({ attrs = {}, line }) => (
     <span className="md-arc__who">
       <span className="md-arc__kind">gap</span>
       <span className="md-arc__id">{attrs.id || "gap"}</span>
+      {/* WHO FILED IT, PROMINENTLY — a gap is a message from outside, and a message whose sender
+          is unrecorded cannot be answered, thanked or asked a question. `by=` on the leaf is the
+          filer; absence renders as a visible question rather than silence, because the question
+          is what gets the attribute written (the same pressure as a claim's `owner?`). */}
+      <span className={`md-arc__filer${attrs.by ? "" : " md-arc__filer--unrecorded"}`}>
+        filed by <b>{attrs.by || "?"}</b>
+      </span>
       {attrs.title ? <span className="md-arc__title">{attrs.title}</span> : null}
     </span>
     <LifecycleTrail kind="gap" id={attrs.id} line={line} attrs={attrs} />

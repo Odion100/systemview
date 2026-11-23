@@ -53,7 +53,9 @@ goes later (a report is deleted; an RFC or arc is his to delete).
 ## A gap is written into the OTHER project's repo
 
 A bug, or a missing feature, found in another project while doing work that needed it: write a
-document INTO THAT PROJECT'S repo carrying `::gap{id=…}`. It is a message from outside, filed where
+document INTO THAT PROJECT'S repo carrying `::gap{id=… by=<your projectCode>}` — the id is the
+address and `by=` is the sender's name on the message, rendered prominently where the receiver
+reads it. It is a message from outside, filed where
 the fix lives, for that project's owner to pick up. A gap is **not** a board card — the board is the
 owner's own notes.
 

@@ -1,6 +1,6 @@
 # MOCK — a gap's lifecycle, pressable
 
-::gap{id=G-MOCK-TRAIL arc=MOCK-ARC-O-restart-proof accepted=2026-11-22}
+::gap{id=G-MOCK-TRAIL by=systemview-test arc=MOCK-ARC-O-restart-proof accepted=2026-11-22}
 
 **This document is the fixture for the gap trail.** It exists so the lifecycle can be pressed on a
 real page without writing state into anybody's live gap: open ⇄ accepted, the fork diving to

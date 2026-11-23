@@ -3802,6 +3802,20 @@
   &__owner,
   &__count { color: var(--sv-text-faint); font-size: 11px; }
 
+  // WHO FILED A GAP — prominent, because a message from outside carries its sender. The pill
+  // weight matches the id's importance tier, not the faint periphery; unrecorded wears the same
+  // asking-amber as a claim's owner?, which is what gets the attribute written.
+  &__filer {
+    padding: 1px 8px;
+    border: 1px solid var(--sv-border);
+    border-radius: 999px;
+    font-size: 11px;
+    color: var(--sv-text);
+    b { font-weight: 700; }
+
+    &--unrecorded { color: var(--sv-amber); border-style: dashed; }
+  }
+
   // EVERYTHING THAT OPENS LIVES HERE, in a row of its own under the bar. One container for the
   // refusal, the reason menu and the facilitation steps, because they are all the same thing from
   // the bar's point of view: a second line that appeared, which must never cost the first one a
