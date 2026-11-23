@@ -50,6 +50,26 @@ points at where it went — the record that the need was called, never a second 
 **Declined** — with the reason, in the open; the plan adapts.
 ::
 
+::decision[The requester writes the NEED — the fulfiller designs]{id=d-who-designs state=open owner=odion}
+The gap rule, verbatim, for the same reason: the requester is the outsider to the thing being
+built, so the request names the OUTCOME and never the mechanism. Whoever takes it on owns the
+design — and when the capability is another repo's missing door, the request resolves into a gap
+and the receiving doctrine takes over: acceptance obliges the design.
+::
+
+::decision[A lifecycle of its own, and it is the gap's shape]{id=d-lifecycle state=open owner=odion}
+His sketch — "not granted, then approved, and then granted" — is two different facts deserving two
+stations: **approved** = yes, this should exist (his verdict on the ask); **granted** = it is in
+hand (the key delivered, the feature built, the access wired). So: **requested → approved →
+granted**, with **declined** forking off the first decision as a dead end — the accepted→resolved
+split gaps already have, drawn by the same trail.
+
+:::question[Does a declined request stay in the document?]{id=q-declined options="stays, quiet and red with its reason — the rejected-gap precedent; a vanished denial teaches the next agent to re-ask or workaround (the agent's lean)|removed once declined — the plan adapts and the ask leaves with it; git remembers"}
+He went both ways in one breath — "I wouldn't want to keep it… no, maybe it would be a good
+changelog, I don't know" — so this is genuinely his to cut.
+:::
+::
+
 ## Deliberately open — his bound: don't limit it
 
 :::question[Does a grant become part of the agent's def?]{id=q-def options="yes — the context half carries corpora, hooks, and granted capabilities, which is how 'streamlined later' happens with no new machinery|no — a grant is per-document, read where it was asked"}
@@ -57,6 +77,11 @@ points at where it went — the record that the need was called, never a second 
 
 :::question[Do open requests surface system-wide?]{id=q-surface options="yes — one list across projects: what does the fleet need from me|no — a request lives only in its document, met when the document is read"}
 :::
+
+**And the fulfilment mechanics stay unsketched on purpose** — "somehow you've got to have access":
+how a granted key actually reaches the agent (an env var, a def field, a service door) is the part
+nobody has designed, and freestyling it tonight would be the mechanism-first mistake the rest of
+this document legislates against.
 
 ## Where this goes
 
