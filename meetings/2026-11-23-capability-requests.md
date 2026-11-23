@@ -70,11 +70,12 @@ hand" = resolved with its proof; *declined* = rejected — red, quiet, reason ke
 fork, the ledger inks, arc attachment and gap-processing all exist and run today. "It fits the
 whole logic of a gap."
 
-**It is not a gap at the surface — that is the distinction.** It renders and reads as a
-capability request; gaps are the machinery underneath. Which is also why the one exception holds:
-this may be the case where a gap is written INTO ITS OWN PROJECT — a system plan needing a system
-capability self-files, and nothing misreads it as "a message from outside" because it never
-presents as a gap.
+**At the end of the day it is a gap, attached.** However the UI surfaces it, the plan is attaching
+a gap — no new kind of thing. And the self-file exception now holds for a structural reason: gaps
+were never written into your own repo because nobody could accept one — accept did not exist, and
+accepting your own gap is no acceptance at all. Accept exists now, and in this scenario **the
+acceptor is the USER**: he presses accepted or rejected on the capability gap, the lifecycle shows
+it, and from there it is a gap being worked — design, resolution, proof.
 
 **Most of these land on the system side.** The need rises during planning and development, and
 capabilities are mostly system doors — so capability requests are mostly systemview gaps, filed
