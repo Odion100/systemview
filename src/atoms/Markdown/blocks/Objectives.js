@@ -31,7 +31,7 @@ const Objectives = () => {
 
   // The same marks the side panel's cards write — a spec run anywhere fills the dot and the play
   // here, without this block knowing a run exists.
-  const { ref: stickyRef, pinned, stuck, toggle } = useStickyRollup();
+  const { ref: stickyRef, pinned, stuck, toggle } = useStickyRollup(source);
   const [marks, setMarks] = useState({});
   useEffect(() => subscribe((s) => setMarks(s.marks || {})), []);
 

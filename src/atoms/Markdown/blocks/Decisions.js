@@ -38,7 +38,7 @@ const Decisions = () => {
   const { source = "" } = useDocMembers() || {};
   const got = decisionsOf(source);
   const groups = decisionsByWho(source);
-  const { ref, pinned, stuck, toggle } = useStickyRollup();
+  const { ref, pinned, stuck, toggle } = useStickyRollup(source);
 
   // THE CHIPS ARE STEPPERS (his ask: "clickable, and it just jumps from one to the next — next,
   // next, next"). Each press reveals the next block in that chip's category, wrapping at the end:

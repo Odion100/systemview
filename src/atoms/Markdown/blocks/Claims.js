@@ -48,7 +48,7 @@ const Claims = ({ attrs = {} }) => {
 
   // The same marks the side panel's cards write — so a spec run anywhere lights the claim it
   // defends, without this block knowing a run exists.
-  const { ref: stickyRef, pinned: stickyPinned, stuck: stickyStuck, toggle: stickyToggle } = useStickyRollup();
+  const { ref: stickyRef, pinned: stickyPinned, stuck: stickyStuck, toggle: stickyToggle } = useStickyRollup(source);
   const [marks, setMarks] = useState({});
   useEffect(() => subscribe((st) => setMarks(st.marks || {})), []);
   const tone = rollupOf(Object.keys(marks), marks);

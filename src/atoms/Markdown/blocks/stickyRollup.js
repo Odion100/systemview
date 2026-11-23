@@ -25,7 +25,7 @@ const prefOn = () => {
   try { return localStorage.getItem(KEY) !== "0"; } catch { return true; }
 };
 
-export function useStickyRollup() {
+export function useStickyRollup(signal) {
   const ref = useRef(null);
   const [pinned, setPinned] = useState(prefOn);
   const [stuck, setStuck] = useState(false);
@@ -46,13 +46,43 @@ export function useStickyRollup() {
       const o = getComputedStyle(n).overflowY;
       if (o === "auto" || o === "scroll") { root = n; break; }
     }
+    // THE TRUTH, OFF GEOMETRY, RIGHT NOW. The observer below reports threshold CROSSINGS — and
+    // when new content lands in the document, the bar can be CARRIED into or out of the stuck
+    // zone by reflow without ever crossing while observed, so the class froze until the file was
+    // closed and reopened (his report, 2026-11-23: "the background doesn't come in... until I
+    // open and close the file"). A synchronous read at every (re)arm anchors the state to where
+    // the bar actually is; the observer then keeps it current between arms.
+    const truth = () => {
+      const r = el.getBoundingClientRect();
+      const top = root ? root.getBoundingClientRect().top : 0;
+      setStuck(r.top <= top + STICK_TOP + 2 && r.bottom > top);
+    };
     const ob = new IntersectionObserver(
       ([e]) => setStuck(e.intersectionRatio < 1 && e.intersectionRect.top > e.boundingClientRect.top),
       { root, rootMargin: `-${STICK_TOP + 2}px 0px 0px 0px`, threshold: [1] },
     );
     ob.observe(el);
-    return () => ob.disconnect();
-  }, []);
+    truth();
+    // AND THE SCROLL ITSELF RE-READS IT — the observer has measurably missed crossings (a fast
+    // jump lands with no report; reflow carries the bar across the line unreported), and a
+    // missed crossing here is a background that never comes in. One rAF-throttled read per
+    // scroll frame: three roll-ups per document, four numbers each — paint-cheap, and the state
+    // can no longer be wrong for longer than a frame.
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; truth(); });
+    };
+    const scrollHost = root || window;
+    scrollHost.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      ob.disconnect();
+      scrollHost.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+    // `signal` re-arms on a document change — the caller passes its source, so new content
+    // re-reads the geometry it just moved.
+  }, [signal]);
 
   const toggle = () => {
     const next = !pinned;
