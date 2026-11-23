@@ -610,9 +610,21 @@ objective reaching `done`, or a claim being marked.
 **The offer is still the agent's to write and HIS to press.** There is no `systemview commit` and
 no `systemview push` — that absence is deliberate, and it is what keeps that decision his.
 
-**Offer it standalone, not buried mid-prose.** Twice a block embedded after a long paragraph did not
-render, and a clean re-offer of just the block worked immediately. Put it in its own message, or
-clearly on its own line at the top.
+### A `::commit` that renders as NOTHING — the silent parse failures
+
+A broken commit block never errors: it renders as nothing at all, or as raw text, and the message
+reads fine to its author. If a commit block is not showing, not working, or absent from the window,
+it is one of these:
+
+1. **It was not on its own line.** `::commit` is a leaf directive and only parses at the START of a
+   line. Ending a sentence with one — *"Landed. `::commit{sha=…}`"* — parses as nothing: no chip, no
+   "no such commit", just absent. Measured 2026-11-23, six records dropped inline in one session,
+   none rendered. Standalone, own line, always — its own message is safest.
+2. **A newline inside a quoted attribute.** The attribute bag is tokenized at end of line, so a
+   `message="…"` containing a newline never closes the bag and the whole block renders as raw text.
+   Put the subject in the LABEL — `::commit[subject]{…}` — which takes text without the bag.
+3. **The project written in the label.** `::commit[systemview]{message="…"}` renders broken — the
+   project goes in `project=<code>`, and the code must be a registered one.
 
 Write it when he asked for a commit message, or when the work in front of him is genuinely ready to
 land — it is not a report footer, and stapling one to every report is noise. When it runs, the sha
