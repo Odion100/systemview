@@ -1,9 +1,14 @@
-# Planning — the report, and the arc it produces
+# Planning in this window — the room, and the arc
 
-**Planning happens in a PLANNING REPORT — `::report{as=planning}`.** That is the kind, and it is
-how the document registers and how anything finds it. It exists to produce an **arc**,
-and an arc is a document too, so both are described here in one reference: split across two, the
-dispatch was written in one and the thing it dispatched lived in the other.
+**The METHOD of planning is the handbook's, not this page's** — what a planning report is, opening
+one, the landscape sections, capturing decisions, closing: `docs/how-we-work/planning.md`, or ask
+`context("how does a planning report work and how are decisions captured in one")`. One definition,
+or it drifts. What a planning report produces can be an arc, an RFC, gaps and cards, or nothing but
+the record — the handbook says so and this page does not re-decide it.
+
+**This page is the window's half**: how members and fires reach a room, the frames to copy, and the
+**arc** — the document a season of planning commonly produces, whose shape and dispatch live here
+beside the surfaces that draw them.
 
 **It is planning, and the document is a planning report** — not an event, a room, or a call. The
 threads carry the conversation, and the pinned row in the document's top-right corner tells anyone
@@ -40,69 +45,9 @@ declaration, proof and claim — is its settled). The shape is in "What an arc l
 The report embeds the arc back with `::file[…]` so it reads inline — **relative when the arc is in
 this repo, absolute when it is in another**, which is the common case for a cross-repo goal.
 
-## Why you would open one
-
-Two reasons, and the second is not a lesser one.
-
-- **To turn goals into arcs** — he states the goals, the room plans against the project as it is,
-  and the pieces that earn a document get one.
-- **To leave a record of the collaboration.** Two agents working something out together open one so
-  the exchange LEAVES SOMETHING: a document saying what was considered, by whom, and what they
-  settled. Otherwise it lives in two transcripts nobody reads again and all that survives is one
-  agent's account, which is the weakest evidence here. A plan whose only output is the record is
-  finished, not failed.
-
-**Whoever opens it conducts it.** Not a room set up for other people to use — the opener gets the
-goals, writes the landscape, keeps each section current as plans land, closes
-every piece and dispatches the work. Nobody else picks it up if they stop.
-
-## Opening one
-
-1. **Give it its leaf.** `::report{id="<Subject>" as=planning retain=7d}` at the top. The leaf is
-   what makes the document exist to the system — it registers on
-   save, and from that moment the registry finds it, the band lists it, and anything can point at
-   it. **A planning document with no leaf is not merely unlisted, it is invisible**, and then the
-   only way anybody finds it is remembering where you put it.
-
-   **Which is why the folder is not a decision.** Put the file where it belongs to a reader —
-   `meetings/<date>-<subject>.md` in the repo whose agent is opening it, visible, never in
-   `.systemview/`. One copy, never mirrored into other repos; the frame carries the absolute path
-   so members elsewhere can read it. The leaf decides its life, not its directory: 7d is the
-   deciding window, and promoting it to `permanent` is one of its legitimate endings, chosen at
-   close rather than at opening.
-2. **Members only when updates should flow — most planning reports need none.** `::members` exists
-   to deliver fires; a report without it still registers, renders and closes. (A member is a
-   project code, and only a CONNECTED project is one — an unknown code renders fine and delivers
-   to nobody.)
-3. **Write his goals in his words** — quoted. If you were handed a subject rather than goals, the
-   report is NOT ready to open: say so and ask him for the goal. An agent that converts a request
-   into a goal has made the decision the planning exists to make.
-4. **Write the landscape sections** — one per goal, headed by that goal, and a piece that cuts
-   across several goals gets its own section named for the thing. The next chapter is what goes in
-   one. **A document of empty headings is not an opened plan.**
-
-## What goes in a landscape section
-
-**Researched reality, then your proposal, then room for the plans.** In that order, and leaving any
-of the three out breaks the section in a different way.
-
-1. **Where the project is on this goal** — what exists and how it actually works, mostly the code,
-   read the way you read before doing any other work. Not a survey of cards and RFCs: that
-   describes what somebody intended rather than what is there.
-2. **How it might work** — your own initial proposal as the opener, written out far enough to be
-   disagreed with. A section with no proposal is a status report, and nobody can answer a status
-   report. The proposal is what gives the room something to answer.
-3. **The plans.** The landscape sets the plan up; the plans lay the **implementation detail** out —
-   the files and paths, the order, the mechanism, what has to exist first, what is needed from
-   somebody else. One per agent, each signed by whoever wrote it, nobody rewriting anybody else's.
-
-**Detail is not optional, because the arc is written FROM these.** An RFC is implementation detail —
-a plan without it is a report — so a section full of intentions cannot become an arc at close and
-the planning quietly produces nothing. If you cannot say how, say what you would have to find out
-first: that is a plan, and "we should improve X" is not.
-
-**Cite, do not summarise.** A file by `path` or `path:line`, a card by its title, an RFC by its
-number, a lane by its branch. A claim with no address is an opinion.
+**Members only when updates should flow — most planning reports need none.** `::members` exists to
+deliver fires; a report without it still registers, renders and closes. (A member is a project
+code, and only a CONNECTED project is one — an unknown code renders fine and delivers to nobody.)
 
 ## `auto` and `managed` — the gate, per member
 
@@ -210,10 +155,12 @@ somebody's summary is the weakest evidence here.
 - **The landscape is rewritten as things settle**, by whoever opened it, so somebody arriving late
   reads the section instead of the whole thread. Every rewrite makes the members *behind* (their
   corner lights up), which is how anyone knows to come back.
-- **A DECISION THAT LANDS IS WRITTEN DOWN WHERE IT LANDED**, as a `::decision` block — the same
-  instant and for the same reason an objective is. See the chapter below; this is the part most
-  easily left in the chat, and a decision that lives in a transcript was never made as far as the
-  document is concerned.
+- **A DECISION THAT LANDS IS WRITTEN DOWN WHERE IT LANDED**, as a decision block — the same
+  instant and for the same reason an objective is. The capture doctrine (the block shape, the
+  nested questions, the fence depths, question-driven state) is the handbook's:
+  `context("how are decisions captured in a planning report")`. This is the part most easily left
+  in the chat, and a decision that lives in a transcript was never made as far as the document is
+  concerned.
 - **An objective that becomes definitive is written down the moment it is definitive** — as an
   `::objective` block carrying what is being built, its owner, and its requirements. A line could
   only be read by eye; a block carries an ADDRESS, which is what lets the work point back at it.
@@ -237,137 +184,11 @@ somebody's summary is the weakest evidence here.
 - **Nothing about the mapping is rigid.** An objective can cover two goals; a goal can need three;
   a goal can need none.
 
-## Capturing what lands — `::decision`
+## Closing one — the arc's half
 
-**The prose of a section is the LANDSCAPE; the decision blocks are where the conversation LANDS.**
-Goals, measured reality and the argument are the setup; what makes the document a record is the
-CHOICES, written where they were made — a planning document's whole job is that the discussion
-lands somewhere instead of scrolling away.
-
-A `**DECIDE HERE:**` list cannot do that, and the reasons are specific rather than stylistic:
-
-1. **No address.** Nothing can point at it — not an objective it blocks, not a commit that
-   implements it, not a later decision that reverses it.
-2. **No state**, in a document whose doctrine is that the document IS the state.
-3. **Nothing can count it.** An arc has `::objectives`, an RFC has `::claims`; a plan had nothing, so
-   its first screen could not say how many choices were open or whose they were. Reading every
-   section was the only way to find out, so nobody did.
-4. **The answer erases the question.** Rewriting the section is right for describing a mechanism —
-   but the road NOT taken was never in the file, so git cannot be the changelog for it, and it is
-   the first thing anybody asks about a decision they did not sit in on.
-
-**The block holds the WHOLE CONCEPT, rich — the body IS the argument.** Not a stub beside the
-prose, not a label pointing at a section: everything the discussion produced about this choice lives
-inside the block, each move of the argument its own short bold-led paragraph — what drove it, the
-case for each road, what it costs, what follows, what it deliberately does not cover — with bullets,
-tables and the load-bearing quotes inline. A reader who opens the block alone gets the whole case,
-and a reader skimming the bold leads gets its skeleton. No process labels — a body that says *"why
-it is a decision"* or *"my position"* is narrating the meeting instead of recording the choice.
-
-```markdown
-:::decision[What does the mesh really look like?]{id=d-mesh owner=odion state=open chose="a real peer-to-peer mesh — no central discovery, any node can play the meeting point" over="a directory somebody runs|a permanent central node per org" by=odion at=1794681800136}
-**Discovery is manual, and that is the point of peer-to-peer, not a hole in it** — no directory,
-no rendezvous service, nothing known-in-common that anybody runs. A human sends a friend the token
-and the address; from there the nodes know each other. The only piece that stays infrastructural
-is NAT traversal, and any node can play that introducer for others.
-
-**An org's own node is not the central thing that was rejected** — that was a global authority.
-The axis is availability: a permanent node is simplest and a single point of failure; none works
-because gossip lets data ride through the replicas. The efficiency logic is the open part.
-:::
-```
-
-**One block per concept.** A concept with five questions inside it is ONE block carrying all five —
-the way one store-compliance block carries the bundle id, the policy, and who writes the terms.
-Fifteen fragments of one thing is a counter nobody can read and a case nobody can follow.
-
-**The attributes are `markdown.md`'s** — `id` the address, `owner` who owes it, `by` who made the
-call, `chose`/`over` the answer and the roads not taken, `state`, and `ratify`/`approved` for the
-signature a decision may still owe. Read them there; they are not repeated here, because two copies
-of an attribute table drift the week one of them gains a field.
-
-**`::decisions` at the top recounts them** — a bar, the counts, and who still owes which, with every
-id pressable through to its block. The number is derived on every render and stored nowhere, so it
-can never disagree with the blocks below it. **Never type a count beside it.**
-
-### Only a real choice earns a block
-
-**Two answers, two different systems.** Everything else is detail that settles itself once the
-section is written well, and it stays prose under an *also to settle* list. Nine sections times five
-questions is forty-five presses, which is a gate nobody finishes — and a document of blocks with no
-argument in it is worse than the prose it replaced.
-
-Three ways a block is fake, each cheaper to catch at writing time than at the counter:
-
-- **A non-fork** — a question the structure already answers. An arc holds all its pieces and its
-  objectives' `needs` carry the order, so *"is X inside this arc"* chooses nothing; and which
-  document a piece of work becomes (its own RFC, a slice of another) is decided downstream where
-  that work is planned, never in the plan above it.
-- **An off-topic choice** — real somewhere, not in this document. It goes where that work lives;
-  a block that has nothing to do with the plan pads the counter and buries the forks that gate it.
-- **A stub** — a question line with attributes and a three-line body while its case sits in the
-  prose beside it. The block absorbed nothing, so the counter is counting a label.
-
-**Questions and decisions compose, and the line between them is what the block OUTPUTS.** A
-`:::question` puts a closed set to the human and captures the ANSWER — `options=` he can press,
-`answer=` where it lands. It is for PICKS: a bundle id, a minimum version, which countries at
-launch — things whose whole output is the value, with nothing to track once it is given. A
-`::decision` records a CHOICE as an act — `state`, `chose=`/`over=`, who made it, what still awaits
-ratification — and is what `::decisions` counts. So a section's concept-level fork is a decision
-written as a CONTAINER (`::::decision`, one fence deeper), and the enumerable picks that feed it
-NEST INSIDE it as `:::question` blocks — the decision's prose introduces them, each question's body
-carrying its case just as richly: the measured floor, the width budget, what each option costs, why
-only two of the answers are real. What the two kinds never do is ask the SAME fork twice — one fork, one block,
-whichever kind fits its output.
-
-**And questions inside make it QUESTION-DRIVEN** — the state derives from them in both directions,
-and nobody presses it: any question open and the block reads open, whatever was pressed before;
-every question answered and it reads decided by itself, because the answers ARE the deciding.
-`chose=` and `by=` stand untouched throughout. A block with no questions keeps its written word.
-Deciding is the act; the state is a reading of now.
-
-### A SECTION SAYS ITS SUBSTANCE BEFORE IT SAYS WHAT LANDED
-
-**His correction, 2026-11-12:** *"I don't know how a section could lead with decisions. There was a
-distinction between what was there before, or what the conversation was, and then what things would
-land."* A section that opens with its decision blocks has lost its own voice — the blocks absorb the
-prose that explained why any of it matters, and a reader arriving cold meets a verdict with no case.
-
-So the order inside a section is always:
-
-1. **What is there** — the landscape, measured, cited.
-2. **What the conversation was** — the argument, the positions, the thing worth disagreeing with.
-3. **What landed** — the `::decision` blocks, under their own heading when there are several.
-4. **What is still open** — kept apart from what landed, so neither reads as the other.
-
-### Capture the landing as it lands
-
-**The state is written by whoever captures the landing — the press is his override, never his
-chore.** A discussion that decided something gets `state=decided` written with its `chose=` and
-`by=`, by the agent, in the capture: his experience of the document is coming to the top, reading
-*"this much decided out of this"*, opening the decided ones, and **un-pressing anything that was not
-really decided**. Making him click every block the room already settled is handing him clerical work
-the capture existed to do — the blocks are editable in both directions, and that is the point.
-
-A decision carrying `chose=` and `by=` while still open is the in-between state, real and useful:
-*said in the discussion, not settled by it.* It is counted apart from plain open, because **"twelve
-open and all owed by him" is a different sentence when one of them already holds his answer.** The
-moment a discussion converges, the landing goes on the block — without waiting to be told and
-without waiting for it to be final. What is captured is where the conversation LANDED — the settled concept, not a
-transcript of who said what.
-
-**And an acknowledgement is not a landing.** A finding reported and waved through — *"yeah, you
-know, whatever"* — converged on nothing: `chose=` with his name on it says he argued his way to that
-answer, and writing it over a shrug fabricates a decision he never made. The tell is a quote with no
-*because* — a real landing of his carries its reason, and a quote that cannot carry one is not
-evidence of a choice. When in doubt the block stays open with
-the case inside it — the state already says not-landed, and the body never narrates it.
-
-## Closing one
-
-A plan is closed when every piece has become one of three things, and the document says which on
-the section's first line — `ARC → ARC-nnn`, `CARRIED → <where>`, or `PARKED → <why>` — so the
-document can be read for what landed without reading every thread. Nothing is deleted.
+What closing a plan means — the endings a section can carry and the fact that a plan producing no
+arc still closes — is the handbook's. This section is what closing looks like when the ending IS
+an arc.
 
 **ONE arc carries all of it, and one person carries the arc.** A goal touching three projects is
 one arc holding objectives with three `owner` values, in the carrier's repo — an owner finds theirs
@@ -397,10 +218,6 @@ silently embeds nothing.
 `verdict=approved|rejected` and `answer=…` are written back into the blocks, so the document carries
 the decision and there is nowhere else to check. **Quote any value containing a space** — an
 unquoted space kills the directive silently and it renders as literal text.
-
-**A plan that produced no arc still closes.** Every section carries `CARRIED` or `PARKED` and the
-document stands as the record. An RFC nobody needs is worse than a record saying the room looked and
-found nothing to build.
 
 ### The dispatch is instructed, not done for them
 

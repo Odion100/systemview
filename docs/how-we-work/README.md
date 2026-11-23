@@ -16,6 +16,7 @@ the context stack. It is not a SystemView document.
 
 | | |
 |---|---|
+| `planning.md` | A planning report — the vehicle the argument lands in, capturing decisions, and its endings |
 | `rfcs.md` | An RFC — what makes one, the lifecycle, and the claims list that makes it checkable |
 | `claims.md` | A claim, its mark, and the proof it owes — the largest chapter here |
 | `registration.md` | The four leaves, what makes a document registered, fires, and the commit convention |

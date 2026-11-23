@@ -229,7 +229,7 @@ window costs nothing: the clock starts at the first open, and DIVERT restarts it
 ## What each kind attaches — the records that let somebody trace the work back
 
 **EVERY REPORT OVER WORK THAT LANDED ATTACHES ITS COMMITS — a `::commit{sha=}` record each** (an
-`account` and a `spec` always; a `planning` report attaches the arc or RFC its conclusions became, an
+`account` and a `spec` always; a `planning` report attaches whatever its conclusions became, an
 `audit` the command that regenerates its count, a `brief` its lane's branch). A report that names no
 commit cannot be walked back to, which is most of what a report is for.
 
@@ -240,7 +240,7 @@ this chapter's is WHICH report owes which attachment.
 
 | `as=` | what it attaches |
 |---|---|
-| `planning` | the arc or RFC its conclusions became — the report is finished when that pointer exists |
+| `planning` | whatever its conclusions became — an arc, an RFC, gaps or cards. A plan the work proceeds from directly attaches nothing: the record itself is the output, and the commits point back at it |
 | `account` | a `::commit` record per commit, plus `::file` chips for what was touched and what could not be verified |
 | `audit` | the `:::cmd` that regenerates the count, and the gaps or cards its findings left for |
 | `brief` | the lane's branch (`::branch`), so the brief and the work it commissioned are one press apart |

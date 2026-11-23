@@ -321,7 +321,7 @@ stored nowhere — **never type a number beside it.**
 **Only a real choice earns a block** — two answers, two different systems. Detail that settles
 itself once a section is written stays prose. And **a section says its own substance before it says
 what landed**; one that opens with its decisions has lost its own voice. How a planning discussion
-uses all of this is `planning.md` → *Capturing what lands*.
+uses all of this is the handbook's: `docs/how-we-work/planning.md` → *Capturing what lands*.
 
 **It takes PROSE when it needs to.** Written with one more colon it is a container, and the body
 sits BETWEEN the question and the options — what is being asked, what you need to know, then the
