@@ -308,11 +308,6 @@ unnamed. The owner builds it, writes its proof, and makes its mark. Do not route
 gap is a problem to FIX, and when the other repo's verb already works there is no gap to file and
 still a behaviour worth claiming.
 
-**And the owner has to be TOLD, not just named.** `owner=` joins the claim's fire audience, but the
-handoff is yours to make: when the document is being executed, each claim you do not own goes to
-its owner to run `rfc-execution` on. A claim assigned to a repo that never agreed is a claim nobody
-marks, which is the wall of permanently-unchecked this skill's granularity rule exists to prevent.
-
 **AFTER THE CLAIMS APPROVAL, WALK THE CLAIMS THAT LEAVE THE REPO — each is a DESIGN or an ASK,
 and the asks owe gaps.** The review sits at the end, once the completeness press lands, because
 that is the moment the set stops moving — the walk reads the final contract, not a draft of it.
