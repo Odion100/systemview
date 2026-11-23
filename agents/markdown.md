@@ -253,6 +253,13 @@ An ordinary task list. Ticking one **writes back into the markdown** — there i
 
 `answer=…` is written into the block, so the document carries the decision.
 
+**Writing `answer=` by file edit: the value is one of `options=` VERBATIM.** The renderer lights
+the chosen option by matching the string — a paraphrased or enriched answer matches nothing, so
+the block derives answered while NO option shows chosen, which reads as "decided with no click."
+The reasoning goes in the chat or the commit, never into the attribute. And `by=` on a
+hand-written answer is whoever actually decided — his name only if he said the words; your slot
+when the call was yours.
+
 **QUOTE any value containing a space.** An unquoted space kills the whole directive **silently** —
 it renders as literal text and nothing tells you why.
 
@@ -314,6 +321,12 @@ Open with a `chose=` is a real state — **answered in the room, not yet closed*
 apart from plain open. A `decided` with no `chose=` is the wrong half of a record and says so on its
 own face.
 
+**A decision with `:::question` blocks inside is QUESTION-DRIVEN — its state DERIVES, and the
+press goes quiet.** Any pick open and the block reads open, whatever was pressed before; the last
+pick answered and it reads decided on its own, because the answers ARE the deciding. Nobody sets
+the derived state by hand — you answer the questions inside — and `chose=`/`by=` stand untouched
+throughout. `reversed` is the one word that still stands above the derivation.
+
 **`::decisions`** recounts every block in the document on every render: a bar in its own vocabulary,
 the counts, and who still owes which with each id pressable through to its block. Derived always,
 stored nowhere — **never type a number beside it.**
@@ -361,15 +374,27 @@ row, never duplicates it. `arc=` on an RFC is the one relationship kept: "what i
 this arc" is a read. They render as a one-line header with nothing to press — carrying the
 document's **lifecycle trail** (RFC-075): the kind's states with the current one lit, read from the
 registry's derived state (rfc: draft → approved → built → settled → retired; arc: open → done →
-retired; gap: open → resolved → retired; report: filed → retired). `settled=<date>` on an rfc leaf
-declares the spec stopped moving — a declaration, never derived from quiet. A document with no
-registry row shows no trail — absence stated, never invented.
+retired; gap: open → accepted → resolved → retired, with **rejected forking off open**; report:
+filed → retired). `settled=<date>` on an rfc leaf declares the spec stopped moving — a declaration,
+never derived from quiet. A document with no registry row shows no trail — absence stated, never
+invented.
 
 A **gap** is a bug or missing feature you hit in ANOTHER project, written INTO THAT PROJECT'S repo
-(one line of body is enough); it is done when its leaf carries `resolved=`, and the resolution fires
-to the document's audience. An RFC is done at its `verdict=`, an arc when every objective is done, a
-report never — it only ages out. Humans insert a leaf from the right-click menu (*Register this
-document*); an agent writes the leaf itself as the document's first line.
+(one line of body is enough). Its leaf carries the collaboration: **`by=<projectCode>` is the
+FILER**, rendered prominently in the header — *filed by ?*, dashed and amber, when absent, because
+a message whose sender is unrecorded cannot be answered. **`accepted=<date>` is the owner taking it
+on** — the gap's "approved", the station that lets a gap being worked read differently from one
+nobody has met (and acceptance is what obliges the design — the receiving doctrine is the
+handbook's: `context("what does accepting a gap oblige")`). **`rejected=<date>` is declined on
+purpose, with the reason in the body** — it forks off open, draws red, and is a real ending: a gap
+never carries two endings at once, and un-rejecting is its own deliberate step. `resolved=` stays
+the done — and a gap reads fully resolved when the declaration has a PROOF beside it, not on the
+word alone. On an arc's objective, an accepted gap tints like an approved plan and a rejected one
+tints red — and a rejected gap's row offers a **detach ×** that strips its `arc=`, taking the dead
+ask off the objective without touching the gap file's record. An RFC is done at its `verdict=`, an
+arc when every objective is done, a report never — it only ages out. Humans insert a leaf from the
+right-click menu (*Register this document*); an agent writes the leaf itself as the document's
+first line.
 
 ## `subscribe=` and `told=` — who hears a block, and the receipt
 
@@ -416,6 +441,23 @@ marks by writing the attributes onto the line itself, `by=<projectCode>`, and **
 word is only as good as what it rests on. An unmarked claim reads **unchecked** — visibly, and never
 the same as met.
 
+**A claim carries its KIND — `kind=contractual|behavioral|experiential` — and silence reads
+contractual, the strictest.** The three are an ordered descent of trust, and each kind's proof
+satisfies its own tier: contractual owes a `::test` or `:::run` (the pair the proofs loop can
+RE-RUN — the only two that are standing defences), behavioral owes a `:::cmd` or better (a command
+is behavioral's own proof, not a lesser one), experiential owes evidence SHOWN — a screenshot, a
+branch, a thing he saw — because its judge is the human eye, and that exempts it from a runnable
+spec, never from proof. The kind renders in the claim's header before the state, so a reader meets
+what tier of trust the sentence claims before meeting whether it held. **The author never chooses
+the kind** — classification is a blind pass's, because an author's kind choice decides what the
+author owes (`context("what does a claim's proof owe")` for the law).
+
+**And a claim names its OWNER — `owner=<projectCode>`, on every claim, not only the ones that
+leave the repo.** The owner builds the thing, writes its proof, and makes its MARK — their mark,
+never the driver's — and `owner=` joins the claim's fire audience, so being named is being told. A
+different fact from `reviewers=` on purpose: the owner does the work; a reviewer is a second mind
+on it.
+
 **A claim can declare its REVIEWERS** — `::claim[…]{id=c7 reviewers=buapi}` — who owe it a look.
 The badge grammar is his: a **dashed badge with the check** (`✓ buapi`, dashed border) is the
 INVITATION — "click this and you've checked it" — and signing **fills** it solid, in the state's
@@ -454,6 +496,13 @@ approach and shapes: `context("how do I leave a proof on a claim")`.
 Recounts every `::claim` in the same document on each render: met / not met / unchecked, and a bar.
 Stored nowhere, so it cannot disagree with the blocks under it — this is what replaces a typed
 "claims 11/12 met" in an RFC's STATUS line. Unchecked is its own count, never folded into either side.
+
+**The bar carries a LENS — ‹ kind | owner | checked ›, a subtle left-right at its right edge**
+that regroups the claim rows without being three views: one grouping, nudged. The groups render in
+their own column beside the list, bare words (`kind`, `owner`, `checked` — no "by"). Unchosen, the
+lens follows the document's PHASE: no signatures yet → **kind** (reading the contract: what tiers
+is this made of); marks in flight → **owner** (who owes what); everything met → **checked** (who
+signed). A chosen lens overrides until the document changes phase under it.
 
 ## `::::thread{id=…}` and `:::reply{…}` — a conversation in the document
 
