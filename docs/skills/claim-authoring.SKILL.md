@@ -9,7 +9,7 @@ A claim is a statement somebody can walk afterwards to find out whether the thin
 agreed. Writing them is its own step, with its own run.
 
 **CLAIMS ARE NOT ONLY AN RFC'S.** Three kinds of document carry them, the three `claims.md` names —
-an RFC carries claims, a report carries claims, and a gap carries one — and they are written at
+an RFC carries claims, a report carries claims, and a gap carries them too — and they are written at
 different moments, from different sources, in different numbers. Work out which you are in before
 step 1, because the source of a claim is the thing that decides what it may say:
 
@@ -17,7 +17,7 @@ step 1, because the source of a claim is the thing that decides what it may say:
 |---|---|---|---|
 | **an approved plan's** — an RFC, or a child arc's own design | the DESIGN, because the design is what was approved | after the verdict | §1 below |
 | **a spec report's** — the receipt for work nobody scheduled | WHAT WAS BUILT, read off the diff | after the work, there is no first phase | §1's granularity, the chapter's method |
-| **a gap's** | the outcome its fix will be checked against | when the gap is filed | exactly ONE |
+| **a gap's** | the outcomes its fix will be checked against | when the gap is filed | one per checkable outcome of the need — usually one, never capped |
 
 - **A plan's claims are §1 of this file** — walk the design, because a claim with no design behind it
   is one nobody agreed to.
