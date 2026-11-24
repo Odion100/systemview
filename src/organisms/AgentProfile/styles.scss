@@ -64,14 +64,19 @@
     font-weight: 600;
     &:hover { background: color-mix(in srgb, #8e5aa8 12%, transparent); }
     :root.sv-dark & { color: #b48ad2; border-color: #b48ad2; }
-    // SELECTED = held, and DEEPER than hover (his correction once he saw it live: "the selection
-    // color should be deeper when you're in the Define Agents tab" — hover-level 12% read too
-    // faint for a state you are IN). Solid border says area, not link.
+    // SELECTED, split by theme (his calls, in order): LIGHT inverts like the agent chips —
+    // plum fill, white text, no ambiguity about being in the area. DARK stays the deep wash —
+    // "the selection color right now for dark mode is actually perfect." Own colors throughout:
+    // plum, never the agents' blue.
     &--on {
-      background: color-mix(in srgb, #8e5aa8 28%, transparent);
-      border-style: solid;
-      color: #6d3f85;
-      :root.sv-dark & { color: #d7bce8; background: color-mix(in srgb, #b48ad2 30%, transparent); }
+      background: #8e5aa8;
+      color: #fff;
+      border: 1px solid #8e5aa8;
+      :root.sv-dark & {
+        background: color-mix(in srgb, #b48ad2 30%, transparent);
+        color: #d7bce8;
+        border-color: #b48ad2;
+      }
     }
   }
   // the defining area — the template studio in the profile's slot
