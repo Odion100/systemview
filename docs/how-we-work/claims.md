@@ -364,9 +364,8 @@ the file.
 **And the instruction that did not have this answer made an agent invent evidence.** RFC-075's c1
 claims a claim with a proof still draws as one line. The reader was looking at one. The rule said
 every claim stricter than his eye owed a living spec, there was no third answer, so a jsdom harness got built
-with its own fake document to model the thing already on screen — *"you're saying that this expands,
-and that alone probably would mean it needs no spec."* A rule with no honest answer for a case
-produces a dishonest one.
+with its own fake document to model the thing already on screen. A rule with no honest answer for
+a case produces a dishonest one.
 
 **The guard, because this is the most abusable paragraph here.** It is available ONLY for what the
 reader can confirm by looking at this document. The moment a claim reaches past the page — another

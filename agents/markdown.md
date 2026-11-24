@@ -147,7 +147,7 @@ badge. Play re-runs it fresh.
 ::diff[api/index.js]{project=systemview-test}
 ```
 
-Read-only in a document. **Not for reports** (his ruling, 2026-10-18): a `::file` embed already
+Read-only in a document. **Not for reports**: a `::file` embed already
 carries the diff view and reads better — every `::diff` in a report makes him switch to the file
 anyway. Reach for `::diff` only where the diff IS the subject and no file stands behind it.
 
@@ -567,7 +567,7 @@ it travels with the file, and you see it change in a diff. There is no second st
 **Two levels.** This block is the document's subscription and a thread can carry a narrower one.
 How they relate — and why you should almost never write the lower one — is its own section below.
 
-**General prose sends no updates. Period** (his ruling, 2026-11-06). There is no version hash and
+**General prose sends no updates. Period.** There is no version hash and
 no per-member `sent=` any more, because there is no "behind on the text" to measure — blocks are
 the only senders. A decision block or a reply FIRES when its answer lands; the engine delivers it
 by the subscribe ladder, and for members who arrive through this line's fallback, `auto=` decides

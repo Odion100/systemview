@@ -382,9 +382,9 @@ above asks one question — *what is NOT here* — and that was cheap to answer 
 in one place. Spread through the document, nobody can scan the set. So the author owes the press
 something it can be judged on: **walk the document section by section before offering it, and write
 the accounting in the Claims section BESIDE the press — never inside the approval's body.** He
-presses the document, not a stuffed block; the body stays its two sentences (his ruling,
-2026-11-08, after a forty-claim accounting landed inside one: "I'm approving the document, not
-what's in this shit — I'm not even reading that"). A section with nothing to check is
+presses the document, not a stuffed block; the body stays its two sentences — an approval body
+stuffed with forty claims of accounting is the one part of the document a presser refuses to
+read, so anything inside it was never reviewed. A section with nothing to check is
 a legitimate answer — prose, a non-goal, a restatement — but it has to be a stated one, because
 the alternative is a contract that is complete only where somebody happened to be paying attention.
 

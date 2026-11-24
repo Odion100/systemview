@@ -278,8 +278,7 @@ pick up. Read the whole board to decide; read one state to act.
 **Reviewing an `open` card is three acts and all three are required**, in the same motion:
 
 1. **Title it, in HIS words** — `board({projectCode, at: <id>, title: "…"})`. Titling is the
-   agent's job on ANY card, including his (his ruling, 2026-10-19: *"now it's the agent's
-   responsibility to put it in on any card"*). His arrive untitled, and `at:` takes a title — so an
+   agent's job on ANY card, including his. His arrive untitled, and `at:` takes a title — so an
    untitled card is one neither of you can point at out loud.
 2. **Stamp it** — `board({projectCode, at: <id>, status: "reviewed — <what it actually is>"})`.
 3. **Say what the work on it owes** — `board({projectCode, at: <id>, report: "spec"})`, one of
@@ -333,7 +332,7 @@ So read it first — `board({projectCode})` — and walk every card against what
   having decided. Say which cards those are in the report (§4) so the re-ask is cheap rather than
   invisible.
 
-There is no done state by design (his ruling, 2026-10-14): everything on the board is outstanding,
+There is no done state by design: everything on the board is outstanding,
 so a finished card left sitting there costs every future reader a re-read to reject it.
 
 **Name every card you removed and its account in the report** (§4). The removal is the claim; the

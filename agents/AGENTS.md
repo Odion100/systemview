@@ -447,16 +447,15 @@ mcp__systemview__board({ projectCode, name, add, at, replyText })
 **`retain=` IS REQUIRED AND THERE IS NO DEFAULT** — a leaf missing it registers `invalid — no
 retention` and never starts a clock, so nothing sweeps it and it becomes furniture. RFC-076 §2 chose
 explicit over a default on purpose: *"a default is a decision nobody can see on the document."* But
-nothing suggested a number either, so the number came out of nowhere — and his ruling, 2026-10-31:
-*"most reports die soon. I don't know why you'd be thinking that shit got to last as long as you'd
-be thinking it needed to last."*
+nothing suggested a number either, so the number came out of nowhere. Most reports die soon —
+nothing about one says it has to last as long as the instinct to keep it assumes.
 
 **THE WINDOW ANSWERS HOW LONG THIS COULD BE EVIDENCE, not how long it is worth reading.** Most
 reports are never read — the system runs unattended and nobody can read all of it. A report is there
 for when something goes wrong: you open it, its `::commit` records take you into the diff, the
 commit's `Serves:` trailer takes you back. So ask how long somebody could need this as evidence.
 
-**Short is still the default for everything whose successor is durable** — his ruling stands, and the
+**Short is still the default for everything whose successor is durable** — and the
 clock starts at his FIRST OPEN, not at filing, with **divert** to restart it from now. What the
 evidence question changes is the two kinds that are the ONLY record of why something happened.
 
