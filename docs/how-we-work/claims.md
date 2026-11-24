@@ -63,7 +63,7 @@ approved until its claims are.
 |---|---|---|
 | an **RFC** | nothing may be claimed before the verdict (until then it is a proposal), and the SET is frozen by a completeness press — the list becomes the contract | `context("how does an RFC write and press its claims")` |
 | a **report**, usually `as=spec` | the work exists before the claim does, and nobody may ever press it — so the claim has to be useful UNMARKED | `context("how do I write the claims for a spec report")` |
-| a **gap** | closing it owes evidence, so its claims are the statements the fix is checked against — usually one, never capped at one | `context("what does a gap owe to close")` |
+| a **gap** | closing it owes evidence, so its claims are the statements the fix is checked against | `context("what does a gap owe to close")` |
 
 Everything else on this page is the same wherever the claim sits.
 

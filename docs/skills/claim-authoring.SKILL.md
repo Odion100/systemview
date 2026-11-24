@@ -17,7 +17,7 @@ step 1, because the source of a claim is the thing that decides what it may say:
 |---|---|---|---|
 | **an approved plan's** — an RFC, or a child arc's own design | the DESIGN, because the design is what was approved | after the verdict | §1 below |
 | **a spec report's** — the receipt for work nobody scheduled | WHAT WAS BUILT, read off the diff | after the work, there is no first phase | §1's granularity, the chapter's method |
-| **a gap's** | the outcomes its fix will be checked against | when the gap is filed | one per checkable outcome of the need — usually one, never capped |
+| **a gap's** | the outcomes its fix will be checked against | when the gap is filed | one per checkable outcome of the need |
 
 - **A plan's claims are §1 of this file** — walk the design, because a claim with no design behind it
   is one nobody agreed to.
