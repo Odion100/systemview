@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { fillStyle } from "../../atoms/meterWidth";
 import "./styles.scss";
-import TemplateShelf from "./TemplateShelf";
 import {
   hasAgents,
   listDefs,
@@ -1294,10 +1293,6 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
           </span>
         )}
       </div>
-
-      {/* The template shelf — spawn a new agent from a template, right under the roster it
-          grows. First shipped inside a component nothing mounted; the page is the door. */}
-      <TemplateShelf agents={defs} onSpawned={refresh} />
 
       {wiped && <div className="agent-profile__wiped">{wiped}</div>}
 

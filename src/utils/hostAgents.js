@@ -40,6 +40,16 @@ export async function removeDef(id) {
 }
 
 // ─── TEMPLATES AND THE SPAWN (expert-agents) — the shelf's verbs, all autobot's ────────────────
+export async function getTemplate(name) {
+  const a = sv() && sv().agent;
+  if (!a || typeof a.getTemplate !== "function") return null;
+  try {
+    return await a.getTemplate(name);
+  } catch {
+    return null;
+  }
+}
+
 export async function listTemplates() {
   const a = sv() && sv().agent;
   if (!a || !a.templates) return [];
