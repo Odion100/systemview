@@ -234,6 +234,13 @@ are none to write yet rather than a list waiting to be filled.
 
 ## 4 · Offer the verdict, and stop
 
+**The DEFINITIONS SWEEP comes first — the author's last pass before anyone else reads.** Sweep the
+document for jargon and shorthand a reader hits cold — VOD, TTL, lease, CORS, any term of art — and
+define each in a **Terms** block at the TOP, right after the leaf and status: a bulleted list, one
+term per line, the term as bold inline-code, an em-dash, a one-line definition. Only terms the
+document actually uses — never a glossary. The recorded convention with his styling:
+`context("documents close with a definitions sweep")`; the live example is buAPI's RFC-048.
+
 Offer the RFC for his press — a `::file` chip to the document, one line on what it decides, and the
 one choice most worth rejecting. **Then stop.** No verdict means draft; a draft authorizes nothing,
 and building from one is building from your own opinion with a document-shaped alibi.
