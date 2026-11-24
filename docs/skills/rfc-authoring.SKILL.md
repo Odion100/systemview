@@ -68,8 +68,9 @@ The corpus is the registry embedded, so it searches exactly the documents the sy
 grep stays the tool for an exact symbol, never for "has this been designed".
 
 An existing RFC on the subject is **amended or superseded, never duplicated** — two documents for
-one design is two sources drifting. And `verdict=rejected` means **closed**: do not mine it, do not
-cite it, do not reopen it as a draft.
+one design is two sources drifting. And a DECLINED one is a dead draft, not a quarry: the verdict
+on its approval was a decision, so do not mine it, do not cite it, and do not build from it — a
+duplicate of a declined design re-argues a settled no.
 
 Then the test that decides whether this is an RFC at all: **implementation detail.** Files, shapes,
 the algorithm, the order things land in. A document that argues a position without committing to

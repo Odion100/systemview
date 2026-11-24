@@ -90,11 +90,21 @@ load-bearing choice and what collapses if it is wrong.
 
 **No verdict means draft.** It is not weak approval and it does not authorize anything.
 
-## A rejected RFC is closed
+## A declined approval leaves a DRAFT — there is no rejected station
 
-`verdict=rejected` means **closed** — do not mine it, do not cite it, do not gate work on it. A
-rejection is a decision, not a pause, and a rejected document that keeps getting quoted is a
-decision being relitigated by whoever read it last.
+A plan he does not approve is a **draft**. There is no rejected station on an RFC or an arc: the
+verdict is a fact about the APPROVAL — `verdict=rejected` stays on the block with its reason — and
+the document's own state derives `draft`, the trail drawing the ordinary lifecycle. A station that
+offers nothing pressable exists only to be looked at; he deletes a dead draft or leaves it where
+it is.
+
+What the declined verdict still governs, and this is the part that survives: **do not build from a
+declined design, do not gate work on it, and do not re-argue it by quoting it as if it were
+decided** — every state above draft needs an approval that was granted, and a declined one has not
+granted it.
+
+A **gap** still forks, deliberately: a gap is declined on purpose, that decision carries its
+reason in the document, and reversing it is a real step of its own.
 
 
 ## Claims — what is peculiar to an RFC
