@@ -44,16 +44,23 @@ const NAMES = Object.keys(NAMED).sort((a, b) => b.length - a.length); // longest
 
 // `\b` is wrong for the hex case — `#` is already a non-word char, so `\b#fff` never matches. The
 // guard that matters is the one AFTER: a hex colour must not be followed by another hex digit.
+// The LITERAL notations, named colours excluded — split out so the markdown lens can decorate
+// prose without lighting up the English word "red" in a sentence. One list builds both regexes;
+// a second copy of these strings would be a second parser quietly drifting.
+const LITERAL_PARTS = [
+  "#[0-9a-fA-F]{8}(?![0-9a-fA-F])",
+  "#[0-9a-fA-F]{6}(?![0-9a-fA-F])",
+  "#[0-9a-fA-F]{4}(?![0-9a-fA-F])",
+  "#[0-9a-fA-F]{3}(?![0-9a-fA-F])",
+  // rgb/rgba and hsl/hsla, both the comma form and the CSS4 space form, with an optional
+  // `/ alpha`. Deliberately permissive about whitespace, because real files are.
+  "rgba?\\(\\s*[-\\d.%]+(?:\\s*[, ]\\s*[-\\d.%]+){2}(?:\\s*[,/]\\s*[\\d.%]+)?\\s*\\)",
+  "hsla?\\(\\s*[-\\d.]+(?:deg|rad|turn|grad)?(?:\\s*[, ]\\s*[-\\d.%]+){2}(?:\\s*[,/]\\s*[\\d.%]+)?\\s*\\)",
+];
+export const COLOR_LITERAL_RE = new RegExp(LITERAL_PARTS.join("|"), "g");
 export const COLOR_RE = new RegExp(
   [
-    "#[0-9a-fA-F]{8}(?![0-9a-fA-F])",
-    "#[0-9a-fA-F]{6}(?![0-9a-fA-F])",
-    "#[0-9a-fA-F]{4}(?![0-9a-fA-F])",
-    "#[0-9a-fA-F]{3}(?![0-9a-fA-F])",
-    // rgb/rgba and hsl/hsla, both the comma form and the CSS4 space form, with an optional
-    // `/ alpha`. Deliberately permissive about whitespace, because real files are.
-    "rgba?\\(\\s*[-\\d.%]+(?:\\s*[, ]\\s*[-\\d.%]+){2}(?:\\s*[,/]\\s*[\\d.%]+)?\\s*\\)",
-    "hsla?\\(\\s*[-\\d.]+(?:deg|rad|turn|grad)?(?:\\s*[, ]\\s*[-\\d.%]+){2}(?:\\s*[,/]\\s*[\\d.%]+)?\\s*\\)",
+    ...LITERAL_PARTS,
     // A named colour needs word boundaries on BOTH sides or `red` matches inside `borderRadius`.
     `\\b(?:${NAMES.join("|")})\\b`,
   ].join("|"),

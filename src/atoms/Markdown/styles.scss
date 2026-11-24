@@ -5957,3 +5957,24 @@
   text-transform: uppercase;
   color: var(--pl-text-quiet);
 }
+// THE COLOUR LENS — a literal in any markdown surface wears its colour as a chip (his ask:
+// "like the code blocks… in the markdown files"). The chip is the control; the text stays text,
+// selectable and copyable. Checkerboard under the chip so a transparent/alpha colour reads as
+// alpha instead of as white.
+.md-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: baseline;
+}
+.md-color__chip {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  flex: none;
+  border-radius: 3px;
+  border: 1px solid rgba(128, 128, 128, 0.55);
+  cursor: pointer;
+  background-image: conic-gradient(rgba(128, 128, 128, 0.25) 0 25%, transparent 0 50%, rgba(128, 128, 128, 0.25) 0 75%, transparent 0);
+  background-size: 8px 8px;
+}

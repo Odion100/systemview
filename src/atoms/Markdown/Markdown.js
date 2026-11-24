@@ -30,6 +30,9 @@ import ServiceContext from "../../ServiceContext";
 import BLOCKS from "./registry";
 import TaskItem from "./blocks/TaskItem";
 import { findTaskBox, stripTaskBox } from "./taskBox";
+import { colorParts, recolorAt, rehypeColorLens } from "./colorLens";
+import { parseColor, formatColor } from "../CodeView/colorTokens";
+import { openColorPicker } from "../CodeView/colorPicker";
 
 import "./styles.scss";
 import { normalizeFences, wrapLines, wrapLinesInThread } from "./docEdit";
@@ -535,6 +538,91 @@ export function insertAfterLine(source, line, text) {
 
 export { normalizeFences, wrapLines, wrapLinesInThread };
 
+// THE COLOUR SWATCH — the code editor's lens, in markdown (his ask, 2026-11-24: "you know how in
+// the code blocks, you can show the colors and make them selectable — I need a similar ability in
+// the markdown files"). A chip wearing the colour sits with the literal; clicking it opens the
+// SAME picker the code editor uses, and the pick writes back in the notation the author wrote
+// (`#fff` stays three digits — colorTokens' write-back rule). Where the surface cannot save, or
+// the literal carries no source address (line 0), the chip is a lens only and does not invite.
+// the colour painted as a layer OVER the chip's checkerboard (a flat gradient), so an alpha
+// colour reads as alpha — a plain `background:` shorthand would wipe the checkerboard under it
+const chipPaint = (c) =>
+  `linear-gradient(${c}, ${c}), conic-gradient(rgba(128,128,128,.25) 0 25%, transparent 0 50%, rgba(128,128,128,.25) 0 75%, transparent 0)`;
+
+const ColorSwatch = ({ raw, line, col, editable, onRecolor }) => {
+  const ref = useRef(null);
+  const chipRef = useRef(null);
+  // The picker opens EVERYWHERE — his call: in the chat it is a way to point at a colour while
+  // talking ("it might be a way for me to talk to you and pick a color"). Only the WRITE needs
+  // a saveable source and an address; without one the chip repaints locally and a refresh takes
+  // it back, which is the honest version of "not saved".
+  const canWrite = editable && line > 0 && typeof onRecolor === "function";
+  return (
+    <span ref={ref} className="md-color" title={canWrite ? `${raw} — click the chip to change it` : `${raw} — click to try a colour (not saved here)`}>
+      <i
+        ref={chipRef}
+        className="md-color__chip"
+        style={{ backgroundImage: chipPaint(raw), backgroundSize: "auto, 8px 8px" }}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const parsed = parseColor(raw) || { kind: "hex6", alpha: 1 };
+          openColorPicker({
+            anchor: ref.current,
+            raw,
+            // live and free — repainting the chip touches no document
+            onPreview: (hex, alpha) => {
+              if (chipRef.current) chipRef.current.style.backgroundImage = chipPaint(formatColor(hex, { ...parsed, alpha }));
+            },
+            // once, when the gesture ends — the write where there is one, the repaint where not
+            onPick: (hex, alpha) => {
+              const next = formatColor(hex, { ...parsed, alpha });
+              if (chipRef.current) chipRef.current.style.backgroundImage = chipPaint(next);
+              if (canWrite) onRecolor(line, col, raw, next);
+            },
+          });
+        }}
+      />
+      {raw}
+    </span>
+  );
+};
+
+// FENCED CODE GETS THE SAME LENS, through the highlighter's own token walk — no second tokenizer.
+// Prism keeps a hex literal in one token so those swatch cleanly; an `rgb(…)` Prism split across
+// tokens stays plain, a stated limit rather than a reason to re-parse. `pos` runs cumulatively
+// over the emitted text, which IS the fence body, so line/col stay true for the write-back.
+const fenceText = (value, pos, keyBase, swatch) => {
+  const out = [];
+  colorParts(String(value == null ? "" : value), { named: true }).forEach((p, j) => {
+    if (p.text != null) {
+      out.push(p.text);
+      for (const ch of p.text) {
+        if (ch === "\n") {
+          pos.line += 1;
+          pos.col = 1;
+        } else pos.col += 1;
+      }
+    } else {
+      out.push(swatch(p.color, pos.line, pos.col, `${keyBase}-c${j}`));
+      pos.col += p.color.length;
+    }
+  });
+  return out;
+};
+const fenceNodes = (nodes, stylesheet, pos, keyBase, swatch) =>
+  (nodes || []).map((n, i) => {
+    const key = `${keyBase}-${i}`;
+    if (n.type === "text") return <React.Fragment key={key}>{fenceText(n.value, pos, key, swatch)}</React.Fragment>;
+    const cls = (n.properties && n.properties.className) || [];
+    const style = cls.reduce((s, c) => ({ ...s, ...((stylesheet && stylesheet[c]) || {}) }), {});
+    return (
+      <span key={key} className={cls.join(" ")} style={style}>
+        {fenceNodes(n.children, stylesheet, pos, key, swatch)}
+      </span>
+    );
+  });
+
 // One counter per window, so two documents listening cannot name the same item.
 let listenSeq = 0;
 
@@ -555,6 +643,16 @@ const Markdown = ({ children, dark = false, scope = null, onSourceChange = null,
     if (!can) return;
     const next = toggleTaskLine(src, line);
     if (next != null) save(next);
+  }, []);
+
+  // The colour lens's write — same shape as onToggle: address in, whole document back out.
+  // recolorAt refuses (null) when the literal is not on that line anymore; a refused write
+  // changes nothing, which beats guessing at somebody's document.
+  const onRecolor = useCallback((line, col, raw, next) => {
+    const { source: src, onSourceChange: save, editable: can } = live.current;
+    if (!can) return;
+    const out = recolorAt(src, line, col, raw, next);
+    if (out != null) save(out);
   }, []);
 
   // ONE ATTRIBUTE, OR SEVERAL IN ONE WRITE. `setAttr(line, key, value)` is the original door; a
@@ -683,6 +781,23 @@ const Markdown = ({ children, dark = false, scope = null, onSourceChange = null,
           </li>
         );
       },
+      // THE COLOUR LENS's prose half — rehypeColorLens wraps literals in spans carrying their
+      // source address; every other span passes through untouched.
+      span({ node, children, ...props }) {
+        const pr = (node && node.properties) || {};
+        if (pr.dataSvColor != null) {
+          return (
+            <ColorSwatch
+              raw={String(pr.dataSvColor)}
+              line={Number(pr.dataSvLine) || 0}
+              col={Number(pr.dataSvCol) || 1}
+              editable={editable}
+              onRecolor={onRecolor}
+            />
+          );
+        }
+        return <span {...props}>{children}</span>;
+      },
       code({ node, inline, className, children, ...props }) {
         const match = /language-(\w+)/.exec(className || "");
         // A ```markdown fence is almost always us SHOWING the source of a block, and Prism's markdown
@@ -691,22 +806,62 @@ const Markdown = ({ children, dark = false, scope = null, onSourceChange = null,
         // there is nothing worth colouring in a two-line snippet of our own syntax.
         if (!inline && match && /^(markdown|md)$/i.test(match[1]))
           return <pre className="md-code-plain">{String(children).replace(/\n$/, "")}</pre>;
-        return !inline && match ? (
-          <SyntaxHighlighter
-            children={String(children).replace(/\n$/, "")}
-            style={dracula}
-            language={match[1]}
-            PreTag="div"
-            {...props}
-          />
-        ) : (
+        if (!inline && match) {
+          const codeText = String(children).replace(/\n$/, "");
+          // fence content starts the line AFTER the opening ``` — that offset is the write address
+          const startLine = node && node.position && node.position.start ? node.position.start.line + 1 : 0;
+          return (
+            <SyntaxHighlighter
+              children={codeText}
+              style={dracula}
+              language={match[1]}
+              PreTag="div"
+              renderer={({ rows, stylesheet }) => {
+                const pos = { line: startLine, col: 1 };
+                return fenceNodes(rows, stylesheet, pos, "fr", (raw, ln, cl, key) => (
+                  <ColorSwatch key={key} raw={raw} line={startLine ? ln : 0} col={cl} editable={editable} onRecolor={onRecolor} />
+                ));
+              }}
+              {...props}
+            />
+          );
+        }
+        // INLINE CODE — named colours light up here too (`plum` in a code span is a colour, in a
+        // sentence it is a word). Coordinates are a best guess past the backtick; recolorAt's
+        // closest-occurrence rule absorbs the off-by-a-backtick, and a multi-line span gets line 0.
+        const flat = React.Children.toArray(children);
+        const txt = flat.length && flat.every((c) => typeof c === "string") ? flat.join("") : null;
+        const parts = txt != null ? colorParts(txt, { named: true }) : null;
+        if (parts && parts.some((p) => p.color)) {
+          const st = node && node.position && node.position.start;
+          const oneLine = txt.indexOf("\n") === -1;
+          return (
+            <code className={className} {...props}>
+              {parts.map((p, j) =>
+                p.text != null ? (
+                  p.text
+                ) : (
+                  <ColorSwatch
+                    key={j}
+                    raw={p.color}
+                    line={st && oneLine ? st.line : 0}
+                    col={st && oneLine ? st.column + 1 + p.at : 1}
+                    editable={editable}
+                    onRecolor={onRecolor}
+                  />
+                )
+              )}
+            </code>
+          );
+        }
+        return (
           <code className={className} {...props}>
             {children}
           </code>
         );
       },
     }),
-    [editable, onToggle]
+    [editable, onToggle, onRecolor]
   );
 
   // RIGHT-CLICK anywhere in a document you can save. The block you aimed at comes off the DOM
@@ -1068,6 +1223,9 @@ const Markdown = ({ children, dark = false, scope = null, onSourceChange = null,
           // NOTE: no rehype-raw — raw HTML stays off. Directives are the only extension point, which
           // is what keeps agent- and disk-authored markdown from being an injection surface.
           remarkPlugins={[remarkGfm, remarkDirective, remarkSvBlocks]}
+          // the colour lens — wraps colour literals in prose with addressed spans (code spans
+          // and fences are handled by the `code` component itself, with the named-colour policy)
+          rehypePlugins={[rehypeColorLens]}
           components={components}
         >
           {children}
