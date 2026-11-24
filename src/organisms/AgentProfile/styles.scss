@@ -62,7 +62,17 @@
     font-weight: 600;
     &:hover { background: color-mix(in srgb, #8e5aa8 12%, transparent); }
     :root.sv-dark & { color: #b48ad2; border-color: #b48ad2; }
+    // SELECTED = the hover color, HELD (his words: "it remains with the selected color, which is
+    // currently the hover color — so that you're in that area"). Solid border says it's an area
+    // you are in, not a link you pressed.
+    &--on {
+      background: color-mix(in srgb, #8e5aa8 12%, transparent);
+      border-style: solid;
+    }
   }
+  // the defining area — the template studio in the profile's slot
+  &__defining { margin-top: 14px; }
+  &__defining-help { margin-bottom: 10px; }
   // the liveness tell — green means a session is running right now
   &__dot {
     width: 7px;

@@ -3,7 +3,6 @@ import { useParams, useHistory, useLocation } from "react-router-dom";
 import PageHeader from "../../organisms/PageHeader/PageHeader";
 import AgentNav from "../../organisms/AgentNav/AgentNav";
 import AgentProfile from "../../organisms/AgentProfile/AgentProfile";
-import TemplateStudioB from "../../organisms/TemplateStudioB/TemplateStudioB";
 import ContextManager from "../../organisms/ContextManager/ContextManager";
 import CallStats from "../../organisms/CallStats/CallStats";
 import CenterTabs, { useOpenByPath } from "../../organisms/CenterTabs/CenterTabs";
@@ -60,7 +59,7 @@ const Context = ({ params = null }) => {
   // panel landed in the scope row: store stats belong beside the store because they are ABOUT the
   // store, but "are these tools being used properly" is about the system and you should not have to
   // scroll past a notes list to reach it. URL-backed like everything else on this page.
-  const [view, setView] = useState(["stats", "templates"].includes(seed.view) ? seed.view : "agents");
+  const [view, setView] = useState(seed.view === "stats" ? "stats" : "agents");
   const [agentId, setAgentId] = useState(seed.agent);
   // THE SAME TABS, THE SAME STATE (his correction, twice, 2026-10-15: *"it needs to actually be
   // the same component everywhere — meaning the same state"*). This view subscribes to the SAME
@@ -257,7 +256,7 @@ const Context = ({ params = null }) => {
         <div className="center-panel ctx-center">
           <div className="ctx-page">
             <div className="ctx-page__views">
-              {[["agents", "Agents & context"], ["stats", "Statistics"], ["templates", "Templates"]].map(([k, label]) => (
+              {[["agents", "Agents & context"], ["stats", "Statistics"]].map(([k, label]) => (
                 <button
                   key={k}
                   className={`ctx-page__view${view === k ? " ctx-page__view--on" : ""}`}
@@ -272,12 +271,6 @@ const Context = ({ params = null }) => {
             </div>
 
             {view === "stats" && <CallStats projectCode={projectCode} agentId={agentId} />}
-
-            {/* Templates — the Profile Dossier, his pick of three competing lane builds
-                (2026-11-24): every profile on a rail wearing its composition fingerprint, the
-                open one a dossier of numbered sections that edit in place. */}
-            {view === "templates" && <TemplateStudioB />}
-
 
             {/* HIDDEN, NOT UNMOUNTED. Gating this on `view` with a conditional threw the profile
                 away on every tab switch — and remounting re-read the MOUNT-TIME url seed, which
