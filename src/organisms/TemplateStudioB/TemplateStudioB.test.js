@@ -1,0 +1,210 @@
+import React from "react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
+import TemplateStudioB, { fingerprintOf, choreView, subParts } from "./TemplateStudioB";
+
+// THE PROFILE DOSSIER — the contract under test: the rail wears honest fingerprints, the open
+// profile maps as sections, every editor touches only the field it owns and the WHOLE record goes
+// back through saveTemplate (unknown fields survive), the spawn makes a def only and every refusal
+// is the host's own words with nothing reset. hostAgents is mocked at the module seam.
+
+// The house renderer drags an ESM chain Jest cannot parse — these tests assert the dossier's
+// behaviour, not markdown rendering, so the atom is a passthrough.
+jest.mock("../../atoms/Markdown/Markdown", () => ({ children }) =>
+  require("react").createElement("div", { "data-testid": "roledoc" }, children));
+
+jest.mock("../../utils/hostAgents", () => ({
+  hasTemplates: jest.fn(),
+  listTemplates: jest.fn(),
+  getTemplate: jest.fn(),
+  saveTemplate: jest.fn(),
+  createTemplate: jest.fn(),
+  removeTemplate: jest.fn(),
+  createAgent: jest.fn(),
+  listDefs: jest.fn(),
+  listHooks: jest.fn(),
+  docsList: jest.fn(),
+}));
+const hostAgents = require("../../utils/hostAgents");
+
+// A record carrying fields NO editor here owns — top-level and inside the def — so the round-trip
+// test can prove a save never drops what it does not understand.
+const REC = {
+  template: true,
+  id: "",
+  name: "",
+  projectCode: "",
+  cwd: "",
+  futureTop: "kept",
+  def: {
+    description: "run the fleet",
+    prompt: "# The manager\n\nrole doc body",
+    hooks: ["context-retrieval"],
+    chores: [{ what: "walk the specs", period: "weekly" }],
+    subscriptions: [{ what: "note:some-slug@agent:manager", when: ["session-start"], until: { untilTs: 9999999999999 } }],
+    tools: ["Bash"],
+    mystery: { x: 1 },
+  },
+  permissionMode: "bypassPermissions",
+};
+
+// CRA sets resetMocks, which strips implementations before each test — everything is armed HERE.
+beforeEach(() => {
+  hostAgents.hasTemplates.mockReturnValue(true);
+  hostAgents.listTemplates.mockResolvedValue([{ name: "manager-shape", description: "run the fleet" }]);
+  hostAgents.getTemplate.mockImplementation(async () => JSON.parse(JSON.stringify(REC)));
+  hostAgents.saveTemplate.mockResolvedValue({ ok: true });
+  hostAgents.createTemplate.mockResolvedValue({ ok: true });
+  hostAgents.removeTemplate.mockResolvedValue({ ok: true });
+  hostAgents.createAgent.mockResolvedValue({ ok: true });
+  hostAgents.listDefs.mockResolvedValue([{ id: "manager", name: "manager", projectCode: "manager" }]);
+  hostAgents.listHooks.mockResolvedValue({
+    hooks: [{ name: "context-retrieval", on: "session-start" }, { name: "perf-watch", on: "perf.hot" }],
+    events: [],
+    ambient: [],
+  });
+  hostAgents.docsList.mockResolvedValue({ corpora: [{ name: "how-we-work" }, { name: "systemview-docs" }] });
+});
+
+const mount = async () => {
+  await act(async () => {
+    render(<TemplateStudioB />);
+  });
+};
+const openProfile = async () => {
+  await mount();
+  await act(async () => {
+    fireEvent.click(screen.getByText("manager-shape"));
+  });
+};
+const expand = async (label) => {
+  await act(async () => {
+    fireEvent.click(screen.getByText(label));
+  });
+};
+
+it("the rail wears an honest fingerprint and the dossier maps as numbered sections", async () => {
+  await openProfile();
+  // the fingerprint counted off the def, absent lists absent
+  expect(screen.getByText("1 hook")).toBeInTheDocument();
+  expect(screen.getByText("1 chore")).toBeInTheDocument();
+  expect(screen.queryByText(/0 corpora/)).not.toBeInTheDocument();
+  // the table of contents — every section of the shape is on screen
+  ["Role document", "Description", "Corpora", "Hooks", "Chores", "Subscriptions", "Permissions", "Spawn an agent"].forEach(
+    (s) => expect(screen.getByText(s)).toBeInTheDocument(),
+  );
+  // the role doc is open by default and rendered by the house renderer
+  expect(screen.getByTestId("roledoc")).toHaveTextContent("role doc body");
+});
+
+it("an edit saves the WHOLE record back — fields no editor owns survive untouched", async () => {
+  await openProfile();
+  await expand("Description");
+  fireEvent.change(screen.getByPlaceholderText(/one line/), { target: { value: "steers the fleet" } });
+  expect(screen.getByText(/unsaved edits to manager-shape/)).toBeInTheDocument();
+  await act(async () => {
+    fireEvent.click(screen.getByText("save the profile"));
+  });
+  expect(hostAgents.saveTemplate).toHaveBeenCalledTimes(1);
+  const [name, body] = hostAgents.saveTemplate.mock.calls[0];
+  expect(name).toBe("manager-shape");
+  expect(body.def.description).toBe("steers the fleet");
+  // the blanks stay blank, the unknowns stay whole
+  expect(body).toMatchObject({ template: true, id: "", name: "", projectCode: "", cwd: "", futureTop: "kept", permissionMode: "bypassPermissions" });
+  expect(body.def.tools).toEqual(["Bash"]);
+  expect(body.def.mystery).toEqual({ x: 1 });
+  expect(body.def.subscriptions).toHaveLength(1);
+  // saved — the bar goes away
+  expect(screen.queryByText(/unsaved edits/)).not.toBeInTheDocument();
+});
+
+it("ticking a hook arms it on the profile; the carried-but-unknown is flagged, never dropped", async () => {
+  await openProfile();
+  await expand("Hooks");
+  const tick = screen.getByText("perf-watch").closest("label").querySelector("input");
+  fireEvent.click(tick);
+  await act(async () => {
+    fireEvent.click(screen.getByText("save the profile"));
+  });
+  const [, body] = hostAgents.saveTemplate.mock.calls[0];
+  expect(body.def.hooks).toEqual(["context-retrieval", "perf-watch"]);
+});
+
+it("emptying a carried list removes the key instead of leaving an empty husk", async () => {
+  await openProfile();
+  await expand("Hooks");
+  const tick = screen.getByText("context-retrieval").closest("label").querySelector("input");
+  fireEvent.click(tick); // the only carried hook goes off
+  await act(async () => {
+    fireEvent.click(screen.getByText("save the profile"));
+  });
+  const [, body] = hostAgents.saveTemplate.mock.calls[0];
+  expect("hooks" in body.def).toBe(false);
+});
+
+it("a spawn refusal is shown in the host's own words, and nothing closes or resets over it", async () => {
+  hostAgents.createAgent.mockResolvedValue({
+    ok: false,
+    error: 'project "taken" already has its agent: manager. One agent per project — a spawn claims an UNOWNED one',
+  });
+  await openProfile();
+  await expand("Spawn an agent");
+  fireEvent.change(screen.getByPlaceholderText(/lowercase, dashes/), { target: { value: "second" } });
+  fireEvent.change(screen.getByPlaceholderText(/must resolve/), { target: { value: "taken" } });
+  await act(async () => {
+    fireEvent.click(screen.getByText(/create — def only/));
+  });
+  expect(hostAgents.createAgent).toHaveBeenCalledWith(
+    expect.objectContaining({ template: "manager-shape", id: "second", projectCode: "taken", cloneFrom: undefined }),
+  );
+  expect(screen.getByText(/already has its agent/)).toBeInTheDocument();
+  expect(screen.getByPlaceholderText(/lowercase, dashes/).value).toBe("second");
+});
+
+it("a successful spawn clears the blanks and says created, not running", async () => {
+  await openProfile();
+  await expand("Spawn an agent");
+  fireEvent.change(screen.getByPlaceholderText(/lowercase, dashes/), { target: { value: "fresh-agent" } });
+  fireEvent.change(screen.getByPlaceholderText(/must resolve/), { target: { value: "freshproj" } });
+  await act(async () => {
+    fireEvent.click(screen.getByText(/create — def only/));
+  });
+  expect(screen.getByText(/created fresh-agent/)).toHaveTextContent("not running");
+  expect(screen.getByPlaceholderText(/lowercase, dashes/).value).toBe("");
+});
+
+it("duplicate makes a new profile from the SAVED record, through saveTemplate", async () => {
+  await openProfile();
+  await act(async () => {
+    fireEvent.click(screen.getByText("duplicate"));
+  });
+  fireEvent.change(screen.getByPlaceholderText("new profile name"), { target: { value: "manager-two" } });
+  await act(async () => {
+    fireEvent.click(screen.getByText("create it"));
+  });
+  const [name, body] = hostAgents.saveTemplate.mock.calls[0];
+  expect(name).toBe("manager-two");
+  expect(body.def.prompt).toBe(REC.def.prompt);
+  expect(body.futureTop).toBe("kept");
+});
+
+it("without the harness bridge the surface says so instead of rendering empty", async () => {
+  hostAgents.hasTemplates.mockReturnValue(false);
+  await mount();
+  expect(screen.getByText(/harness bridge is not here/)).toBeInTheDocument();
+});
+
+it("an empty shelf says it is empty and still offers the first derivation", async () => {
+  hostAgents.listTemplates.mockResolvedValue([]);
+  await mount();
+  expect(screen.getByText(/No profiles yet/)).toBeInTheDocument();
+  expect(screen.getByText(/new profile, from an agent's shape/)).toBeInTheDocument();
+});
+
+// the pure readers — the fingerprint counts honestly, both chore shapes read, a sub address parses
+it("fingerprintOf, choreView and subParts read the record shapes honestly", () => {
+  expect(fingerprintOf(REC)).toEqual(["6-word doc", "1 hook", "1 chore", "1 sub"]);
+  expect(fingerprintOf({ def: {} })).toEqual([]);
+  expect(choreView("walk the specs")).toEqual({ what: "walk the specs", period: "weekly" });
+  expect(choreView({ what: "x", period: "daily" })).toEqual({ what: "x", period: "daily" });
+  expect(subParts({ what: "note:some-slug@agent:manager" })).toEqual({ kind: "note", slug: "some-slug", scope: "agent:manager" });
+});

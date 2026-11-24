@@ -3,7 +3,7 @@ import { useParams, useHistory, useLocation } from "react-router-dom";
 import PageHeader from "../../organisms/PageHeader/PageHeader";
 import AgentNav from "../../organisms/AgentNav/AgentNav";
 import AgentProfile from "../../organisms/AgentProfile/AgentProfile";
-import TemplateShelf from "../../organisms/AgentProfile/TemplateShelf";
+import TemplateStudioB from "../../organisms/TemplateStudioB/TemplateStudioB";
 import ContextManager from "../../organisms/ContextManager/ContextManager";
 import CallStats from "../../organisms/CallStats/CallStats";
 import CenterTabs, { useOpenByPath } from "../../organisms/CenterTabs/CenterTabs";
@@ -273,9 +273,10 @@ const Context = ({ params = null }) => {
 
             {view === "stats" && <CallStats projectCode={projectCode} agentId={agentId} />}
 
-            {/* Templates — spawning an agent is deliberate and occasional, so it reads like a
-                page: see a template's role doc and what travels before filling the blanks. */}
-            {view === "templates" && <TemplateShelf />}
+            {/* Templates — the Profile Dossier, his pick of three competing lane builds
+                (2026-11-24): every profile on a rail wearing its composition fingerprint, the
+                open one a dossier of numbered sections that edit in place. */}
+            {view === "templates" && <TemplateStudioB />}
 
 
             {/* HIDDEN, NOT UNMOUNTED. Gating this on `view` with a conditional threw the profile

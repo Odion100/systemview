@@ -58,6 +58,18 @@ export async function listTemplates() {
 export async function createTemplate(name, fromAgentId) {
   return sv().agent.createTemplate(name, fromAgentId);
 }
+// Save writes the WHOLE record back — the caller spreads the loaded template and replaces only the
+// fields its editors own, so a field this window never heard of still round-trips untouched.
+// Answers {ok:true,name} or {ok:false,error} — the host's refusal shape, shown, never retried past.
+export async function saveTemplate(name, body) {
+  const a = sv() && sv().agent;
+  if (!a || typeof a.saveTemplate !== "function") return { ok: false, error: "no harness — templates live on the shell" };
+  try {
+    return (await a.saveTemplate(name, body)) || { ok: false, error: "save failed" };
+  } catch (e) {
+    return { ok: false, error: String((e && e.message) || e) };
+  }
+}
 export async function removeTemplate(name) {
   return sv().agent.removeTemplate(name);
 }

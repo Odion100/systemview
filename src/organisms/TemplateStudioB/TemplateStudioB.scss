@@ -1,0 +1,338 @@
+// THE PROFILE DOSSIER (variant B) — a rail of profiles wearing honest fingerprints, and the open
+// profile mapped as numbered expands. Collapsed, the dossier reads as a table of contents of the
+// agent's shape; open, every section edits in place. Tokens only — both themes must read well.
+
+.tsb {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 10px 14px 60px;
+  max-width: 1180px;
+}
+
+// ── the rail ─────────────────────────────────────────────────────────────────────────────────────
+.tsb__rail {
+  width: 300px;
+  flex: 0 0 300px;
+  position: sticky;
+  top: 8px;
+}
+.tsb__intro {
+  color: var(--sv-text-muted);
+  font-size: 12px;
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+.tsb__card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--sv-border);
+  border-radius: 8px;
+  background: var(--sv-surface);
+  color: var(--sv-text);
+  cursor: pointer;
+  &:hover { border-color: var(--sv-text-muted); background: var(--sv-hover); }
+  &--open {
+    border-color: var(--sv-accent);
+    box-shadow: inset 2px 0 0 var(--sv-accent);
+  }
+}
+.tsb__card-name {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--sv-text-strong);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.tsb__card-dirty { color: var(--sv-amber); font-size: 11px; }
+.tsb__card-desc { color: var(--sv-text-muted); font-size: 12px; line-height: 1.4; }
+.tsb__card-fp { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.tsb__fp-chip {
+  font-size: 10px;
+  padding: 0 7px;
+  line-height: 16px;
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 8px;
+  color: var(--sv-text-muted);
+  background: var(--sv-inset);
+  &--none { border-style: dashed; color: var(--sv-text-faint); background: transparent; }
+}
+
+// new profile, from an agent's shape
+.tsb__new {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sv-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.tsb__new-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--sv-text-muted);
+}
+.tsb__new-name {
+  width: 100%;
+}
+
+// ── the dossier ──────────────────────────────────────────────────────────────────────────────────
+.tsb__main { flex: 1; min-width: 0; }
+.tsb__blank {
+  border: 1px dashed var(--sv-border);
+  border-radius: 8px;
+  padding: 38px 30px;
+  text-align: center;
+}
+.tsb__blank-title { font-size: 15px; font-weight: 700; color: var(--sv-text-strong); margin-bottom: 8px; }
+.tsb__blank-sub { color: var(--sv-text-muted); font-size: 12.5px; line-height: 1.6; max-width: 480px; margin: 0 auto; }
+
+.tsb__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.tsb__title { margin: 0 0 3px; font-size: 17px; color: var(--sv-text-strong); }
+.tsb__head-desc { color: var(--sv-text-muted); font-size: 12.5px; }
+.tsb__head-acts { display: flex; gap: 8px; flex: 0 0 auto; }
+
+.tsb__dup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px dashed var(--sv-border);
+  border-radius: 6px;
+}
+.tsb__dup-label { color: var(--sv-text-muted); font-size: 12px; }
+
+// ── numbered sections: the neat little expands ───────────────────────────────────────────────────
+.tsb__sec {
+  border: 1px solid var(--sv-border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  background: var(--sv-surface);
+  overflow: hidden;
+  // open, a section speaks the same accent language the rail card already does
+  &--open {
+    border-color: var(--sv-accent);
+    box-shadow: inset 2px 0 0 var(--sv-accent);
+  }
+}
+.tsb__sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  background: transparent;
+  border: 0;
+  color: var(--sv-text);
+  cursor: pointer;
+  text-align: left;
+  &:hover { background: var(--sv-hover); }
+}
+.tsb__sec-num {
+  // the index IS the dossier — it must not be the dimmest glyph on its own row
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--sv-text-muted);
+  flex: 0 0 auto;
+}
+.tsb__sec-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--sv-text-strong);
+  flex: 0 0 auto;
+}
+.tsb__sec-summary {
+  color: var(--sv-text-muted);
+  font-size: 12px;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tsb__sec-disclose { color: var(--sv-text-faint); font-size: 10px; margin-left: auto; }
+.tsb__sec-body {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--sv-border-soft);
+}
+
+.tsb__hint { color: var(--sv-text-muted); font-size: 12px; line-height: 1.5; margin-bottom: 8px; }
+.tsb__quiet { color: var(--sv-text-muted); font-size: 12px; padding: 6px 0; }
+
+// the role document — read in a bounded well, edit in a monospace sheet
+.tsb__doc-tools { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.tsb__doc-read {
+  max-height: 440px;
+  overflow: auto;
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 6px;
+  padding: 8px 14px;
+  background: var(--sv-inset);
+}
+.tsb__doc-edit {
+  width: 100%;
+  min-height: 320px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  padding: 10px 12px;
+  border: 1px solid var(--sv-border);
+  border-radius: 6px;
+  background: var(--sv-inset);
+  color: var(--sv-text);
+  box-sizing: border-box;
+}
+
+.tsb__desc-edit { width: 100%; box-sizing: border-box; }
+
+// tick lists — corpora and hooks
+.tsb__ticks { display: flex; flex-direction: column; gap: 2px; }
+.tsb__tick {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  color: var(--sv-text-muted);
+  cursor: pointer;
+  &:hover { background: var(--sv-hover); }
+  input { cursor: pointer; }
+  &--on { color: var(--sv-text); }
+  &--on .tsb__tick-name { color: var(--sv-text-strong); font-weight: 600; }
+}
+.tsb__tick-on { color: var(--sv-text-faint); font-size: 11px; }
+// a warning badge carries a wash — amber text alone fails contrast in the light theme
+.tsb__tick-flag {
+  color: var(--sv-amber);
+  background: color-mix(in srgb, var(--sv-amber) 14%, transparent);
+  font-size: 11px;
+  border: 1px dashed var(--sv-amber);
+  border-radius: 8px;
+  padding: 0 6px;
+}
+
+// chores
+.tsb__chore {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+  input { flex: 1; }
+}
+
+// subscriptions
+.tsb__sub {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  font-size: 12px;
+  &:hover { background: var(--sv-hover); }
+}
+.tsb__sub-slug {
+  color: var(--sv-text);
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tsb__sub-scope { color: var(--sv-text-faint); font-size: 11px; }
+.tsb__sub-when { color: var(--sv-text-muted); font-size: 11px; }
+.tsb__sub-until { color: var(--sv-text-faint); font-size: 11px; &--dead { color: var(--sv-amber); } }
+
+// the spawn — labeled blanks, because a human fills these
+.tsb__spawn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(200px, 1fr));
+  gap: 10px 14px;
+  max-width: 620px;
+  label { display: flex; flex-direction: column; gap: 3px; }
+  label > span {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--sv-text-muted);
+  }
+}
+
+// shared controls
+.tsb input,
+.tsb textarea {
+  font: inherit;
+  font-size: 12.5px;
+  padding: 5px 9px;
+  border: 1px solid var(--sv-border);
+  border-radius: 5px;
+  background: var(--sv-surface);
+  color: var(--sv-text);
+  &:focus { outline: none; border-color: var(--sv-accent); }
+}
+.tsb__btn {
+  font-size: 12px;
+  padding: 4px 12px;
+  border: 1px solid var(--sv-border);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--sv-text);
+  cursor: pointer;
+  &:hover { border-color: var(--sv-text-muted); }
+  &:disabled { opacity: 0.5; cursor: default; }
+  &--go { border-color: var(--sv-accent); color: var(--sv-accent); &:hover { background: var(--sv-hover); } }
+  &--danger { color: var(--sv-text-muted); &:hover { color: var(--sv-danger); border-color: var(--sv-danger); } }
+  &--armed { color: var(--sv-danger); border-color: var(--sv-danger); }
+}
+.tsb__x {
+  border: 0;
+  background: transparent;
+  color: var(--sv-text-faint);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 4px;
+  &:hover { color: var(--sv-danger); }
+}
+
+// the refusal and the receipt — the host's words, never paraphrased
+.tsb__err { color: var(--sv-danger); font-size: 12px; line-height: 1.5; }
+.tsb__created { color: var(--sv-text); font-size: 12px; }
+.tsb__spawn .tsb__err, .tsb__spawn .tsb__created { grid-column: 1 / -1; }
+
+// the save bar — whole-record, sticky, impossible to miss and easy to ignore
+.tsb__savebar {
+  position: sticky;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--sv-border);
+  border-left: 3px solid var(--sv-amber);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--sv-amber) 10%, var(--sv-surface));
+}
+.tsb__savebar-note { flex: 1; color: var(--sv-text-muted); font-size: 12px; }
+
+.tsb__none { color: var(--sv-text-muted); font-size: 12.5px; padding: 12px 14px; }

@@ -1,0 +1,660 @@
+import React, { useCallback, useEffect, useState } from "react";
+import Markdown from "../../atoms/Markdown/Markdown";
+import SvSelect from "../../atoms/SvSelect/SvSelect";
+import { useAppDark } from "../../atoms/appTheme";
+import {
+  hasTemplates,
+  listTemplates,
+  getTemplate,
+  saveTemplate,
+  createTemplate,
+  removeTemplate,
+  createAgent,
+  listDefs,
+  listHooks,
+  docsList,
+} from "../../utils/hostAgents";
+import "./TemplateStudioB.scss";
+
+// THE PROFILE DOSSIER (variant B of the template studio). His reframe is the design: "instead of
+// thinking of templates, think of PROFILES... create new profiles based on all profiles. But you
+// could edit it right there... these are neat little expands... if this is mapped out nicely."
+//
+// So the surface is a dossier, not a form: a rail of profiles each wearing an honest composition
+// fingerprint, and the open profile mapped as NUMBERED SECTIONS — role document, description,
+// corpora, hooks, chores, subscriptions, permissions, spawn. Collapsed, each section is a summary
+// line, so the closed dossier reads as a table of contents of the agent's shape. Open, each one
+// edits IN PLACE. One sticky bar saves the WHOLE record back (load → replace only what an editor
+// owns → save whole), so fields no editor here knows about survive a save untouched.
+//
+// The spawn keeps its contract: createAgent makes a DEF only (created, not running — the first
+// chat is a choice made at the agent); every refusal the host answers is shown verbatim, never
+// retried past, and never resets what was typed.
+
+const PERIODS = ["daily", "weekly", "monthly"];
+const MODES = ["default", "acceptEdits", "plan", "bypassPermissions"];
+
+const deep = (v) => JSON.parse(JSON.stringify(v));
+const asList = (v) => (Array.isArray(v) ? v : []);
+
+// A chore line may be a bare string or { what, period } — read both, write back only what changed.
+export const choreView = (c) =>
+  typeof c === "string" ? { what: c, period: "weekly" } : { what: (c && c.what) || "", period: (c && c.period) || "weekly" };
+
+// A subscription's `what` is an address — "note:<slug>@<scope>" — shown as its parts, never edited here.
+export const subParts = (s) => {
+  const w = String((s && s.what) || "");
+  const m = /^(\w+):(.+)@([^@]+)$/.exec(w);
+  return m ? { kind: m[1], slug: m[2], scope: m[3] } : { kind: "", slug: w, scope: "" };
+};
+
+// The fingerprint a rail card wears — counted honestly off the def; absent lists appear as nothing.
+export const fingerprintOf = (rec) => {
+  const def = (rec && rec.def) || {};
+  const words = def.prompt ? String(def.prompt).split(/\s+/).filter(Boolean).length : 0;
+  const count = (list, one, many) => (asList(list).length ? `${asList(list).length} ${asList(list).length === 1 ? one : many}` : null);
+  return [
+    words ? `${words}-word doc` : null,
+    count(def.corpora, "corpus", "corpora"),
+    count(def.hooks, "hook", "hooks"),
+    count(def.chores, "chore", "chores"),
+    count(def.subscriptions, "sub", "subs"),
+  ].filter(Boolean);
+};
+
+// One numbered expand. Collapsed it is a summary line — the dossier's table of contents.
+const Section = ({ num, label, summary, open, onToggle, children }) => (
+  <div className={`tsb__sec${open ? " tsb__sec--open" : ""}`}>
+    <button type="button" className="tsb__sec-head" onClick={onToggle} aria-expanded={open}>
+      <span className="tsb__sec-num">{num}</span>
+      <span className="tsb__sec-label">{label}</span>
+      {!open && <span className="tsb__sec-summary">{summary}</span>}
+      <span className="tsb__sec-disclose">{open ? "▾" : "▸"}</span>
+    </button>
+    {open && <div className="tsb__sec-body">{children}</div>}
+  </div>
+);
+
+const TemplateStudioB = () => {
+  const [dark] = useAppDark();
+  const [tpls, setTpls] = useState(null); // null = still asking, [] = answered "none"
+  const [recs, setRecs] = useState({}); // name -> the whole record, as saved
+  const [drafts, setDrafts] = useState({}); // name -> the record being edited (whole, deep copy)
+  const [defs, setDefs] = useState([]); // the roster, for deriving and cloneFrom
+  const [corpora, setCorpora] = useState([]); // corpus names the store knows
+  const [hookLib, setHookLib] = useState([]); // the hook library — { name, on }
+  const [sel, setSel] = useState(null);
+  const [secs, setSecs] = useState({ doc: true });
+  const [docEdit, setDocEdit] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveErr, setSaveErr] = useState("");
+  const [spawn, setSpawn] = useState({ id: "", name: "", projectCode: "", cloneFrom: "" });
+  const [spawnErr, setSpawnErr] = useState("");
+  const [created, setCreated] = useState("");
+  const [dupOpen, setDupOpen] = useState(false);
+  const [dupName, setDupName] = useState("");
+  const [newFrom, setNewFrom] = useState("");
+  const [newName, setNewName] = useState("");
+  const [railErr, setRailErr] = useState("");
+  const [armedDel, setArmedDel] = useState(false);
+
+  const refresh = useCallback(async () => {
+    if (!hasTemplates()) return;
+    const list = (await listTemplates()) || [];
+    setTpls(list);
+    const pairs = await Promise.all(list.map(async (t) => [t.name, await getTemplate(t.name)]));
+    setRecs(Object.fromEntries(pairs.filter(([, r]) => r)));
+    setDefs((await listDefs()) || []);
+    const dl = await docsList();
+    setCorpora(asList(dl && dl.corpora).map((c) => c && c.name).filter(Boolean));
+    const hk = await listHooks();
+    setHookLib(asList(hk && hk.hooks));
+  }, []);
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  if (!hasTemplates()) return <div className="tsb__none">The harness bridge is not here — profiles live on the shell.</div>;
+
+  const draft = sel ? drafts[sel] : null;
+  const savedRec = sel ? recs[sel] : null;
+  const dirtyOf = (name) => !!(drafts[name] && recs[name] && JSON.stringify(drafts[name]) !== JSON.stringify(recs[name]));
+  const dirty = sel ? dirtyOf(sel) : false;
+
+  const open = async (name) => {
+    if (sel === name) {
+      setSel(null); // clicking the open profile again closes the dossier — the minimize
+      return;
+    }
+    setSel(name);
+    setSecs({ doc: true });
+    setDocEdit(false);
+    setSaveErr("");
+    setSpawnErr("");
+    setCreated("");
+    setArmedDel(false);
+    setDupOpen(false);
+    let rec = recs[name];
+    if (!rec) {
+      rec = await getTemplate(name);
+      if (rec) setRecs((m) => ({ ...m, [name]: rec }));
+    }
+    if (rec && !drafts[name]) setDrafts((m) => ({ ...m, [name]: deep(rec) }));
+  };
+
+  // Every editor goes through these two, so only owned fields are ever replaced — the rest of the
+  // record rides through a save untouched.
+  const patchDraft = (patch) => setDrafts((m) => ({ ...m, [sel]: { ...m[sel], ...patch } }));
+  const patchDef = (patch) => setDrafts((m) => ({ ...m, [sel]: { ...m[sel], def: { ...(m[sel].def || {}), ...patch } } }));
+  const setDefList = (key, arr) =>
+    setDrafts((m) => {
+      const def = { ...(m[sel].def || {}) };
+      if (arr && arr.length) def[key] = arr;
+      else delete def[key]; // an emptied list leaves no key behind, so untouched stays untouched
+      return { ...m, [sel]: { ...m[sel], def } };
+    });
+
+  const saveWhole = async () => {
+    setSaving(true);
+    setSaveErr("");
+    const r = await saveTemplate(sel, drafts[sel]);
+    setSaving(false);
+    if (r && r.ok === false) {
+      setSaveErr(r.error || "the save was refused");
+      return;
+    }
+    setRecs((m) => ({ ...m, [sel]: deep(drafts[sel]) }));
+  };
+  const discard = () => {
+    setDrafts((m) => ({ ...m, [sel]: deep(recs[sel]) }));
+    setSaveErr("");
+  };
+
+  const def = (draft && draft.def) || {};
+  const toggleSec = (k) => setSecs((s) => ({ ...s, [k]: !s[k] }));
+
+  // Carried names the pickers do not know are still shown — ticked, flagged — never dropped.
+  const corporaRows = [...corpora, ...asList(def.corpora).filter((n) => !corpora.includes(n))];
+  const hookNames = hookLib.map((h) => h.name);
+  const hookRows = [
+    ...hookLib,
+    ...asList(def.hooks)
+      .filter((n) => !hookNames.includes(n))
+      .map((name) => ({ name, unknown: true })),
+  ];
+
+  const docWords = def.prompt ? String(def.prompt).split(/\s+/).filter(Boolean).length : 0;
+  const modeOpts = (MODES.includes(draft && draft.permissionMode) ? MODES : [draft && draft.permissionMode, ...MODES].filter(Boolean)).map(
+    (v) => ({ value: v, label: v, hot: v === "bypassPermissions" }),
+  );
+
+  return (
+    <div className="tsb">
+      {/* ── THE RAIL: every profile, wearing its composition fingerprint ─────────────────────── */}
+      <div className="tsb__rail">
+        <div className="tsb__intro">
+          A profile is an agent's shape with the identity blanked — the role document and the carried
+          composition travel; id, name and project are filled at spawn.
+        </div>
+        {tpls === null && <div className="tsb__quiet">reading the shelf…</div>}
+        {tpls && !tpls.length && <div className="tsb__quiet">No profiles yet — derive the first one from an agent below.</div>}
+        {(tpls || []).map((t) => {
+          const rec = recs[t.name];
+          const fp = fingerprintOf(rec);
+          return (
+            <button
+              key={t.name}
+              type="button"
+              className={`tsb__card${sel === t.name ? " tsb__card--open" : ""}`}
+              onClick={() => open(t.name)}
+            >
+              <span className="tsb__card-name">
+                {t.name}
+                {dirtyOf(t.name) ? <span className="tsb__card-dirty" title="unsaved edits">●</span> : null}
+              </span>
+              {(rec && rec.def && rec.def.description) || t.description ? (
+                <span className="tsb__card-desc">{(rec && rec.def && rec.def.description) || t.description}</span>
+              ) : null}
+              {rec ? (
+                <span className="tsb__card-fp">
+                  {fp.length ? fp.map((c) => <span key={c} className="tsb__fp-chip">{c}</span>) : <span className="tsb__fp-chip tsb__fp-chip--none">carries nothing yet</span>}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+
+        <div className="tsb__new">
+          <div className="tsb__new-label">new profile, from an agent's shape</div>
+          <SvSelect
+            className="tsb__new-from"
+            value={newFrom}
+            onChange={(v) => setNewFrom(v)}
+            options={[{ value: "", label: "which agent…" }, ...defs.map((d) => ({ value: d.id, label: d.id }))]}
+          />
+          {newFrom && (
+            <>
+              <input
+                className="tsb__new-name"
+                placeholder="profile name"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+              />
+              <button
+                type="button"
+                className="tsb__btn"
+                onClick={async () => {
+                  setRailErr("");
+                  const r = await createTemplate(newName, newFrom);
+                  if (r && r.ok === false) {
+                    setRailErr(r.error || "refused");
+                    return;
+                  }
+                  setNewFrom("");
+                  setNewName("");
+                  refresh();
+                }}
+              >
+                derive the profile
+              </button>
+            </>
+          )}
+          {railErr ? <div className="tsb__err">{railErr}</div> : null}
+        </div>
+      </div>
+
+      {/* ── THE DOSSIER: the open profile, mapped as numbered expands ────────────────────────── */}
+      <div className="tsb__main">
+        {!sel && (
+          <div className="tsb__blank">
+            <div className="tsb__blank-title">Open a profile</div>
+            <div className="tsb__blank-sub">
+              Each one maps out as numbered sections — read it collapsed, edit it in place, save it whole.
+              Spawning from it creates a def only; the new agent is created, not running.
+            </div>
+          </div>
+        )}
+
+        {sel && !draft && <div className="tsb__quiet">reading {sel}…</div>}
+
+        {sel && draft && (
+          <>
+            <div className="tsb__head">
+              <div className="tsb__head-id">
+                <h2 className="tsb__title">{sel}</h2>
+                <div className="tsb__head-desc">{def.description || "no one-line description yet — section 02"}</div>
+              </div>
+              <div className="tsb__head-acts">
+                <button type="button" className="tsb__btn" onClick={() => { setDupOpen(!dupOpen); setDupName(""); }}>
+                  duplicate
+                </button>
+                <button
+                  type="button"
+                  className={`tsb__btn tsb__btn--danger${armedDel ? " tsb__btn--armed" : ""}`}
+                  onClick={async () => {
+                    if (!armedDel) {
+                      setArmedDel(true);
+                      return;
+                    }
+                    await removeTemplate(sel);
+                    setSel(null);
+                    setDrafts((m) => {
+                      const n = { ...m };
+                      delete n[sel];
+                      return n;
+                    });
+                    refresh();
+                  }}
+                >
+                  {armedDel ? "press again to remove" : "remove profile"}
+                </button>
+              </div>
+            </div>
+            {dupOpen && (
+              <div className="tsb__dup">
+                <span className="tsb__dup-label">a new profile based on this one, as saved</span>
+                <input placeholder="new profile name" value={dupName} onChange={(e) => setDupName(e.target.value)} />
+                <button
+                  type="button"
+                  className="tsb__btn"
+                  onClick={async () => {
+                    setSaveErr("");
+                    const r = await saveTemplate(dupName, savedRec || draft);
+                    if (r && r.ok === false) {
+                      setSaveErr(r.error || "refused");
+                      return;
+                    }
+                    setDupOpen(false);
+                    setDupName("");
+                    refresh();
+                  }}
+                >
+                  create it
+                </button>
+              </div>
+            )}
+
+            <Section
+              num="01"
+              label="Role document"
+              summary={docWords ? `${docWords} words, rendered below — the always-loaded "who you are"` : "none — an agent spawned from this arrives with no doc"}
+              open={!!secs.doc}
+              onToggle={() => toggleSec("doc")}
+            >
+              <div className="tsb__doc-tools">
+                <button type="button" className="tsb__btn" onClick={() => setDocEdit(!docEdit)}>
+                  {docEdit ? "preview" : "edit"}
+                </button>
+                {docEdit && <span className="tsb__hint">markdown — it becomes def.prompt, loaded on every turn</span>}
+              </div>
+              {docEdit ? (
+                <textarea
+                  className="tsb__doc-edit"
+                  value={def.prompt || ""}
+                  onChange={(e) => patchDef({ prompt: e.target.value })}
+                  spellCheck={false}
+                />
+              ) : def.prompt ? (
+                <div className="tsb__doc-read">
+                  <Markdown dark={dark}>{def.prompt}</Markdown>
+                </div>
+              ) : (
+                <div className="tsb__quiet">this profile carries no role document — press edit to write one</div>
+              )}
+            </Section>
+
+            <Section
+              num="02"
+              label="Description"
+              summary={def.description || "none — the one-liner the rail and the roster wear"}
+              open={!!secs.desc}
+              onToggle={() => toggleSec("desc")}
+            >
+              <input
+                className="tsb__desc-edit"
+                placeholder="one line — what an agent cut from this profile is for"
+                value={def.description || ""}
+                onChange={(e) => patchDef({ description: e.target.value })}
+              />
+            </Section>
+
+            <Section
+              num="03"
+              label="Corpora"
+              summary={
+                asList(def.corpora).length
+                  ? `carries ${asList(def.corpora).length} of ${corporaRows.length} known — ${asList(def.corpora).join(", ")}`
+                  : `carries none — ${corpora.length} known to the store`
+              }
+              open={!!secs.corpora}
+              onToggle={() => toggleSec("corpora")}
+            >
+              <div className="tsb__hint">ticked corpora ride the spawn — the new agent searches them without naming them</div>
+              {!corporaRows.length && <div className="tsb__quiet">the store lists no corpora here</div>}
+              <div className="tsb__ticks">
+                {corporaRows.map((name) => {
+                  const on = asList(def.corpora).includes(name);
+                  const known = corpora.includes(name);
+                  return (
+                    <label key={name} className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        onChange={() =>
+                          setDefList(
+                            "corpora",
+                            on ? asList(def.corpora).filter((n) => n !== name) : [...asList(def.corpora), name],
+                          )
+                        }
+                      />
+                      <span className="tsb__tick-name">{name}</span>
+                      {!known && <span className="tsb__tick-flag">not in this store</span>}
+                    </label>
+                  );
+                })}
+              </div>
+            </Section>
+
+            <Section
+              num="04"
+              label="Hooks"
+              summary={
+                asList(def.hooks).length
+                  ? `carries ${asList(def.hooks).length} of ${hookRows.length} in the library — ${asList(def.hooks).join(", ")}`
+                  : `carries none — ${hookLib.length} in the library`
+              }
+              open={!!secs.hooks}
+              onToggle={() => toggleSec("hooks")}
+            >
+              <div className="tsb__hint">a hook exists for everybody and fires only for who carries it — ticking here arms it on every agent spawned from this</div>
+              {!hookRows.length && <div className="tsb__quiet">the library is empty</div>}
+              <div className="tsb__ticks">
+                {hookRows.map((h) => {
+                  const on = asList(def.hooks).includes(h.name);
+                  return (
+                    <label key={h.name} className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        onChange={() =>
+                          setDefList(
+                            "hooks",
+                            on ? asList(def.hooks).filter((n) => n !== h.name) : [...asList(def.hooks), h.name],
+                          )
+                        }
+                      />
+                      <span className="tsb__tick-name">{h.name}</span>
+                      {h.on ? <span className="tsb__tick-on">on {h.on}</span> : null}
+                      {h.unknown && <span className="tsb__tick-flag">not in the library</span>}
+                    </label>
+                  );
+                })}
+              </div>
+            </Section>
+
+            <Section
+              num="05"
+              label="Chores"
+              summary={
+                asList(def.chores).length
+                  ? asList(def.chores).map((c) => choreView(c).what).filter(Boolean).join(" · ") || `${asList(def.chores).length} lines`
+                  : "none — the standing list starts empty"
+              }
+              open={!!secs.chores}
+              onToggle={() => toggleSec("chores")}
+            >
+              <div className="tsb__hint">standing procedures, due again each period — ticked off only by a real run closing, never by hand</div>
+              {asList(def.chores).map((c, i) => {
+                const v = choreView(c);
+                const write = (patch) => {
+                  const next = asList(def.chores).slice();
+                  next[i] = { what: v.what, period: v.period, ...patch };
+                  setDefList("chores", next);
+                };
+                return (
+                  <div key={i} className="tsb__chore">
+                    <input
+                      placeholder="what — e.g. walk the specs"
+                      value={v.what}
+                      onChange={(e) => write({ what: e.target.value })}
+                    />
+                    <SvSelect
+                      value={v.period}
+                      onChange={(p) => write({ period: p })}
+                      options={PERIODS.map((p) => ({ value: p, label: p }))}
+                    />
+                    <button
+                      type="button"
+                      className="tsb__x"
+                      title="remove this chore"
+                      onClick={() => setDefList("chores", asList(def.chores).filter((_, j) => j !== i))}
+                    >
+                      ×
+                    </button>
+                  </div>
+                );
+              })}
+              <button
+                type="button"
+                className="tsb__btn"
+                onClick={() => setDefList("chores", [...asList(def.chores), { what: "", period: "weekly" }])}
+              >
+                + chore
+              </button>
+            </Section>
+
+            <Section
+              num="06"
+              label="Subscriptions"
+              summary={
+                asList(def.subscriptions).length
+                  ? `${asList(def.subscriptions).length} notes delivered unasked — most templates should carry few`
+                  : "none — notes are findable without being delivered"
+              }
+              open={!!secs.subs}
+              onToggle={() => toggleSec("subs")}
+            >
+              <div className="tsb__hint">
+                each row is a note DELIVERED at a moment, inherited from the agent this shape was cut from — prune what a
+                fresh agent should not be born carrying
+              </div>
+              {!asList(def.subscriptions).length && <div className="tsb__quiet">no subscriptions travel with this profile</div>}
+              {asList(def.subscriptions).map((s, i) => {
+                const p = subParts(s);
+                const ts = s && s.until && s.until.untilTs;
+                const expired = ts && ts < Date.now();
+                return (
+                  <div key={i} className="tsb__sub">
+                    <span className="tsb__sub-slug" title={String((s && s.what) || "")}>{p.slug || "(unreadable address)"}</span>
+                    {p.scope ? <span className="tsb__sub-scope">@{p.scope}</span> : null}
+                    <span className="tsb__sub-when">{asList(s && s.when).join(", ") || "—"}</span>
+                    {ts ? (
+                      <span className={`tsb__sub-until${expired ? " tsb__sub-until--dead" : ""}`}>
+                        {expired ? "expired" : `until ${new Date(ts).toLocaleDateString()}`}
+                      </span>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="tsb__x"
+                      title="this note will not ride the spawn"
+                      onClick={() => setDefList("subscriptions", asList(def.subscriptions).filter((_, j) => j !== i))}
+                    >
+                      ×
+                    </button>
+                  </div>
+                );
+              })}
+            </Section>
+
+            <Section
+              num="07"
+              label="Permissions"
+              summary={`${draft.permissionMode || "default"}${draft.permissionMode === "bypassPermissions" ? " — nothing asks first" : ""}`}
+              open={!!secs.perm}
+              onToggle={() => toggleSec("perm")}
+            >
+              <div className="tsb__hint">the mode every agent spawned from this starts with — bypassPermissions means nothing asks first</div>
+              <SvSelect value={draft.permissionMode || "default"} onChange={(v) => patchDraft({ permissionMode: v })} options={modeOpts} />
+            </Section>
+
+            <Section
+              num="08"
+              label="Spawn an agent"
+              summary="fill id, name, project — creates a def only, never a session"
+              open={!!secs.spawn}
+              onToggle={() => toggleSec("spawn")}
+            >
+              <div className="tsb__hint">
+                the blanks are the identity this profile left open. Creating makes a DEF: the agent appears on the roster,
+                not running — its first chat is a choice made at the agent.
+              </div>
+              <div className="tsb__spawn">
+                <label>
+                  <span>agent id</span>
+                  <input
+                    placeholder="lowercase, dashes — the slot's name"
+                    value={spawn.id}
+                    onChange={(e) => setSpawn({ ...spawn, id: e.target.value })}
+                  />
+                </label>
+                <label>
+                  <span>display name</span>
+                  <input
+                    placeholder="defaults to the id"
+                    value={spawn.name}
+                    onChange={(e) => setSpawn({ ...spawn, name: e.target.value })}
+                  />
+                </label>
+                <label>
+                  <span>project code</span>
+                  <input
+                    placeholder="must resolve, and must not already have its agent"
+                    value={spawn.projectCode}
+                    onChange={(e) => setSpawn({ ...spawn, projectCode: e.target.value })}
+                  />
+                </label>
+                <label>
+                  <span>clone a field</span>
+                  <SvSelect
+                    value={spawn.cloneFrom}
+                    onChange={(v) => setSpawn({ ...spawn, cloneFrom: v })}
+                    options={[
+                      { value: "", label: "clone nothing" },
+                      ...defs.map((d) => ({ value: d.id, label: `${d.id} — its composition, never its identity` })),
+                    ]}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="tsb__btn tsb__btn--go"
+                  onClick={async () => {
+                    setSpawnErr("");
+                    setCreated("");
+                    const r = await createAgent({
+                      template: sel,
+                      id: spawn.id,
+                      name: spawn.name,
+                      projectCode: spawn.projectCode,
+                      cloneFrom: spawn.cloneFrom || undefined,
+                    });
+                    if (r && r.ok === false) {
+                      setSpawnErr(r.error || "refused"); // the host's words, and the form keeps its answers
+                      return;
+                    }
+                    setCreated(spawn.id);
+                    setSpawn({ id: "", name: "", projectCode: "", cloneFrom: "" });
+                    refresh();
+                  }}
+                >
+                  create — def only, you open its first chat
+                </button>
+                {spawnErr ? <div className="tsb__err">{spawnErr}</div> : null}
+                {created && !spawnErr ? (
+                  <div className="tsb__created">
+                    created {created} — on the roster now, not running; open its first chat from Agents &amp; context
+                  </div>
+                ) : null}
+              </div>
+            </Section>
+
+            {(dirty || saveErr) && (
+              <div className="tsb__savebar">
+                <span className="tsb__savebar-note">
+                  {saveErr ? saveErr : `unsaved edits to ${sel} — the whole record saves back, untouched fields and all`}
+                </span>
+                <button type="button" className="tsb__btn" onClick={discard}>
+                  discard
+                </button>
+                <button type="button" className="tsb__btn tsb__btn--go" disabled={saving || !dirty} onClick={saveWhole}>
+                  {saving ? "saving…" : "save the profile"}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default TemplateStudioB;
