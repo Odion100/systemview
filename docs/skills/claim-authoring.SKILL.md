@@ -1,6 +1,6 @@
 ---
 name: claim-authoring
-description: Write the CLAIMS a document owes — the checkable statements somebody walks later to find out whether it does what was agreed. CLAIMS ARE NOT ONLY AN RFC'S: an approved plan carries them (walk the design, after the verdict) and a spec report carries them (read off the diff, for work already landed). Use it when a verdict lands and a plan owes its contract ("RFC-075 is approved, write its claims", "extract the claims"), when an approved document still has none, when a spec report owes claims for work nobody scheduled, and to migrate claims that are numbered lines. One claim per thing somebody would check in a single look; experiential ones are declared here and nowhere later. Do NOT use it to write or converge the plan itself (rfc-authoring ends at the verdict and hands here), to MARK a claim met while building (rfc-execution), to write the spec proving one (spec-authoring), to walk pressed claims for drift (spec-maintenance), or for a gap's single claim, written when the gap is filed (gap-authoring).
+description: Write the CLAIMS a document owes — the checkable statements somebody walks later to find out whether it does what was agreed. CLAIMS ARE NOT ONLY AN RFC'S: an approved plan carries them (walk the design, after the verdict) and a spec report carries them (read off the diff, for work already landed). Use it when a verdict lands and a plan owes its contract ("RFC-075 is approved, write its claims", "extract the claims"), when an approved document still has none, when a spec report owes claims for work nobody scheduled, and to migrate claims that are numbered lines. One claim per thing somebody would check in a single look; experiential ones are declared here and nowhere later. Do NOT use it to write or converge the plan itself (rfc-authoring ends at the verdict and hands here), to MARK a claim met while building (rfc-execution), to write the spec proving one (spec-authoring), to walk pressed claims for drift (spec-maintenance), or for a gap's claims, written when the gap is filed (gap-authoring).
 ---
 
 # Writing claims
@@ -27,7 +27,7 @@ step 1, because the source of a claim is the thing that decides what it may say:
   the blind pass is handed the **DIFF** and asked *what should this be claiming* — otherwise the list
   is quietly fitted to whatever already passes. Everything in §1 about grammar, granularity,
   placement and the experiential declaration still applies.
-- **A gap's single claim is `gap-authoring`'s** — one sentence, naming the OUTCOME and never the
+- **A gap's claims are `gap-authoring`'s** — one per checkable outcome of the need, naming the OUTCOME and never the
   mechanism, because the fix belongs to whoever owns that repo and they may know something you do
   not. Do not restate its rules here.
 

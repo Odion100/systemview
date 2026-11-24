@@ -42,8 +42,9 @@ It is the same statement standing one level up, where a person can read it.
 ## Where claims live — an RFC, a report, or a gap
 
 **Claims are not an RFC's furniture.** An RFC carries them, a REPORT carries them (usually
-`as=spec`, the receipt for unscheduled work), and a GAP carries one as the statement its fix is
-checked against. **Only two things differ anywhere and both are the RFC's: nothing is a claim before
+`as=spec`, the receipt for unscheduled work), and a GAP carries them too — one or more, the
+statements its fix is checked against: one gap is one NEED, but a need with several checkable
+outcomes gets a claim per outcome, like anything else. **Only two things differ anywhere and both are the RFC's: nothing is a claim before
 the verdict, and the completeness press settles the SET as the contract — as agreed now, not as a
 lock, because the spec goes on living and a later design change edits the set in the open.**
 Everything else on this page applies in all three.
@@ -62,7 +63,7 @@ approved until its claims are.
 |---|---|---|
 | an **RFC** | nothing may be claimed before the verdict (until then it is a proposal), and the SET is frozen by a completeness press — the list becomes the contract | `context("how does an RFC write and press its claims")` |
 | a **report**, usually `as=spec` | the work exists before the claim does, and nobody may ever press it — so the claim has to be useful UNMARKED | `context("how do I write the claims for a spec report")` |
-| a **gap** | closing it owes evidence, so its claim is the statement the fix is checked against | `context("what does a gap owe to close")` |
+| a **gap** | closing it owes evidence, so its claims are the statements the fix is checked against — usually one, never capped at one | `context("what does a gap owe to close")` |
 
 Everything else on this page is the same wherever the claim sits.
 
