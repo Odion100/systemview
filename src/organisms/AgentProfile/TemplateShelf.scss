@@ -1,0 +1,55 @@
+// The template shelf on the Agents & context page — autobot's template store, read and written
+// through the host bridge. Owns nothing; a refusal renders in the host's own words.
+.tpl-shelf {
+  margin: 8px 0 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sv-border);
+}
+.tpl-shelf__head {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sv-text-muted);
+  margin-bottom: 5px;
+}
+.tpl-shelf__row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 2px 0;
+}
+.tpl-shelf__name { font-weight: 650; font-size: 12px; }
+.tpl-shelf__desc { color: var(--sv-text-muted); font-size: 11px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tpl-shelf__spawn-btn, .tpl-shelf__x, .tpl-shelf__new button, .tpl-shelf__form button {
+  font-size: 11px;
+  padding: 1px 7px;
+  border: 1px solid var(--sv-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--sv-text);
+  cursor: pointer;
+  &:hover { border-color: var(--sv-text-muted); }
+}
+.tpl-shelf__x { border: 0; padding: 0 3px; color: var(--sv-text-faint); &:hover { color: var(--sv-dead); } }
+.tpl-shelf__form {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 0 4px 10px;
+  input, select {
+    font: inherit;
+    font-size: 12px;
+    padding: 3px 7px;
+    border: 1px solid var(--sv-border);
+    border-radius: 4px;
+    background: var(--sv-surface);
+    color: var(--sv-text);
+  }
+}
+// THE REFUSAL, IN THE HOST'S OWN WORDS — a spawn the harness declines says why, right here,
+// and nothing retries past it.
+.tpl-shelf__err { color: var(--sv-dead); font-size: 11.5px; padding: 2px 0 0 10px; }
+.tpl-shelf__new { display: flex; gap: 6px; margin-top: 6px; align-items: center;
+  select, input { font: inherit; font-size: 11.5px; padding: 2px 6px; border: 1px solid var(--sv-border); border-radius: 4px; background: var(--sv-surface); color: var(--sv-text); }
+}

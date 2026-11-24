@@ -1,18 +1,15 @@
 import React from "react";
 import { render, screen, fireEvent, act } from "@testing-library/react";
-import AgentPanel from "./AgentPanel";
+import TemplateShelf from "./TemplateShelf";
 
 // THE TEMPLATE SHELF — the spawn makes a def only, and every refusal the host answers is SHOWN
-// in its own words, never retried past. hostAgents is mocked at the module seam: the panel owns
-// no store and these tests own no harness.
+// in its own words, never retried past. hostAgents is mocked at the module seam: the shelf owns
+// no store and these tests own no harness. The shelf lives on the Agents & context page — it
+// first shipped inside a component nothing mounted, which is why these tests also assert the
+// shelf renders standalone from its props alone.
 
 jest.mock("../../utils/hostAgents", () => ({
-  hasAgents: () => true,
   hasTemplates: () => true,
-  listDefs: async () => [{ id: "manager", name: "manager", projectCode: "manager" }],
-  liveSessions: async () => [],
-  agentRuns: async () => ({}),
-  killSession: async () => {},
   listTemplates: async () => [{ name: "manager-shape", description: "run the fleet" }],
   createTemplate: async () => ({ ok: true }),
   removeTemplate: async () => ({ ok: true }),
@@ -20,8 +17,10 @@ jest.mock("../../utils/hostAgents", () => ({
 }));
 const hostAgents = require("../../utils/hostAgents");
 
+const AGENTS = [{ id: "manager", name: "manager", projectCode: "manager" }];
+
 // CRA sets resetMocks, which strips factory implementations before each test — so the refusal is
-// armed HERE, not in the factory, or the mock answers undefined and the panel reads success.
+// armed HERE, not in the factory, or the mock answers undefined and the shelf reads success.
 beforeEach(() => {
   hostAgents.createAgent.mockResolvedValue({
     ok: false,
@@ -30,7 +29,7 @@ beforeEach(() => {
 });
 
 it("lists the templates and opens the spawn form", async () => {
-  await act(async () => { render(<AgentPanel />); });
+  await act(async () => { render(<TemplateShelf agents={AGENTS} />); });
   expect(screen.getByText("manager-shape")).toBeInTheDocument();
   fireEvent.click(screen.getByText("spawn"));
   expect(screen.getByPlaceholderText(/id — lowercase/)).toBeInTheDocument();
@@ -39,7 +38,7 @@ it("lists the templates and opens the spawn form", async () => {
 });
 
 it("a refusal is shown in the host's own words, and nothing closes over it", async () => {
-  await act(async () => { render(<AgentPanel />); });
+  await act(async () => { render(<TemplateShelf agents={AGENTS} />); });
   fireEvent.click(screen.getByText("spawn"));
   fireEvent.change(screen.getByPlaceholderText(/id — lowercase/), { target: { value: "second" } });
   fireEvent.change(screen.getByPlaceholderText(/projectCode/), { target: { value: "taken" } });
@@ -48,4 +47,16 @@ it("a refusal is shown in the host's own words, and nothing closes over it", asy
   expect(screen.getByText(/already has its agent/)).toBeInTheDocument();
   // the form is still open — a refusal never silently resets the answers
   expect(screen.getByPlaceholderText(/id — lowercase/).value).toBe("second");
+});
+
+it("a successful spawn clears the form and tells the page", async () => {
+  hostAgents.createAgent.mockResolvedValue({ ok: true, id: "second" });
+  const onSpawned = jest.fn();
+  await act(async () => { render(<TemplateShelf agents={AGENTS} onSpawned={onSpawned} />); });
+  fireEvent.click(screen.getByText("spawn"));
+  fireEvent.change(screen.getByPlaceholderText(/id — lowercase/), { target: { value: "second" } });
+  fireEvent.change(screen.getByPlaceholderText(/projectCode/), { target: { value: "fresh" } });
+  await act(async () => { fireEvent.click(screen.getByText(/create — def only/)); });
+  expect(onSpawned).toHaveBeenCalled();
+  expect(screen.queryByPlaceholderText(/id — lowercase/)).not.toBeInTheDocument();
 });
