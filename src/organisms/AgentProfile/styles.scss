@@ -15,10 +15,22 @@
   }
 
   &__roster {
+    // ONE ROW (his call): no wrap, ever — wrapping pushed the defining-agents chip down a line.
+    // The agent chips scroll sideways in their own strip; the defining chip stays at the end.
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
     margin-bottom: 18px;
+    min-width: 0;
+  }
+  &__roster-scroll {
+    display: flex;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    .agent-profile__chip { flex: none; } // a chip never squeezes — it scrolls instead
   }
   &__chip {
     display: inline-flex;
@@ -46,6 +58,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    flex: none; // the defining chip never shrinks and never wraps — the agents scroll, it stands
   }
   // HELP — human-side only now (the agent-side System context moved down into the docs). Plum,
   // pill-shaped, deliberately NOT the doc-chip look: this is guidance for you, not an artifact

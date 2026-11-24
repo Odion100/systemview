@@ -1270,17 +1270,22 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
       {/* The roster — every defined agent. Click opens; clicking the active one closes (that IS
           minimize). Green dot = running right now. */}
       <div className="agent-profile__roster">
-        {defs.map((r) => (
-          <button
-            key={r.id}
-            className={`agent-profile__chip${draft && draft.id === r.id ? " agent-profile__chip--on" : ""}`}
-            onClick={() => open(r)}
-          >
-            <span className={`agent-profile__dot${liveOf(r.id).length ? " agent-profile__dot--live" : ""}`} />
-            {r.name}
-          </button>
-        ))}
-        {!defs.length && <span className="agent-profile__none">No agents defined yet.</span>}
+        {/* ONE ROW, ALWAYS (his call): the agent chips scroll sideways inside this strip instead
+            of wrapping — wrapping pushed the defining-agents chip down a line. That chip sits
+            OUTSIDE the scroll strip, so it stands at the end of the row whatever the scroll. */}
+        <div className="agent-profile__roster-scroll">
+          {defs.map((r) => (
+            <button
+              key={r.id}
+              className={`agent-profile__chip${draft && draft.id === r.id ? " agent-profile__chip--on" : ""}`}
+              onClick={() => open(r)}
+            >
+              <span className={`agent-profile__dot${liveOf(r.id).length ? " agent-profile__dot--live" : ""}`} />
+              {r.name}
+            </button>
+          ))}
+          {!defs.length && <span className="agent-profile__none">No agents defined yet.</span>}
+        </div>
         {/* THE SAME CHIP IT ALWAYS WAS — one button, repurposed, never a second one (adding a
             twin next to it put two "defining agents" on one screen; his call was for THIS one to
             do the new thing). It used to open the help doc — a placeholder. Now it SELECTS: it
