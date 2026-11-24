@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Markdown from "../../atoms/Markdown/Markdown";
+import { useAppDark } from "../../atoms/appTheme";
 import { hasTemplates, listTemplates, getTemplate, createTemplate, removeTemplate, createAgent, listDefs } from "../../utils/hostAgents";
 import "./TemplateShelf.scss";
 
@@ -25,6 +26,9 @@ const carriesOf = (def = {}) => [
 ].filter(Boolean);
 
 const TemplateShelf = ({ agents: agentsProp, onSpawned }) => {
+  // The role doc rides the app's theme like every other document — the atom styles itself off the
+  // prop, not off :root, so forgetting this renders a light document inside a dark window.
+  const [dark] = useAppDark();
   const [tpls, setTpls] = useState([]);
   // The roster, for the clone and from-agent selects — the tab loads it itself so the page
   // threads nothing; a test may hand the list in as a prop instead.
@@ -91,7 +95,7 @@ const TemplateShelf = ({ agents: agentsProp, onSpawned }) => {
 
                     {def.prompt ? (
                       <div className="tpl-tab__doc">
-                        <Markdown>{def.prompt}</Markdown>
+                        <Markdown dark={dark}>{def.prompt}</Markdown>
                       </div>
                     ) : (
                       <div className="tpl-tab__loading">this template carries no role document</div>
