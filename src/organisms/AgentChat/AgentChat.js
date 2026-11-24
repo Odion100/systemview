@@ -18,6 +18,8 @@ import { MarkdownWriteProvider, MarkdownScopeProvider } from "../../atoms/Markdo
 import ReportLink from "../../atoms/Markdown/blocks/ReportLink";
 import useWallPanel from "../WallPanel/useWallPanel";
 import { onCodePage, openReportInPanel } from "../../atoms/Markdown/openRef";
+import { ColorSwatch } from "../../atoms/Markdown/Markdown";
+import { colorParts } from "../../atoms/Markdown/colorLens";
 import NsLink from "../../atoms/Markdown/blocks/NsLink";
 import FileLink from "../../atoms/Markdown/blocks/FileLink";
 import BranchBlock from "../../atoms/Markdown/blocks/BranchBlock";
@@ -191,6 +193,19 @@ function ChatLink({ href, children }) {
 // longer reads this shape (it used to, and keeping React elements was what forced it to group a
 // message's links into one row); it scans the same grammar through `chatLinks.linkRefs` and gets
 // plain descriptors back, so one link is one row and a row can be deduped.
+// COLOURS IN THE BUBBLE — the document lens's chat half (his ask: "if you throw some colors in
+// the chat… even if it's not selectable, it should still show the color"). Same splitter, same
+// swatch as the documents; line 0 ON PURPOSE: a sent bubble has no source to write back to, so
+// the picker repaints the chip locally — a way to point at a colour while talking — and a
+// refresh honestly takes it back. Named colours only where `named` is true (code, fences).
+const chatColors = (s, kp, named) => {
+  const parts = colorParts(s, { named });
+  if (!parts.some((p) => p.color)) return [s];
+  return parts.map((p, i) =>
+    p.text != null ? p.text : <ColorSwatch key={`${kp}c${i}`} raw={p.color} line={0} col={1} editable={false} onRecolor={null} />,
+  );
+};
+
 function renderChatText(text, kp = "l") {
   const out = [];
   let last = 0;
@@ -198,7 +213,7 @@ function renderChatText(text, kp = "l") {
   let m;
   LINKISH.lastIndex = 0;
   while ((m = LINKISH.exec(text))) {
-    if (m.index > last) out.push(text.slice(last, m.index));
+    if (m.index > last) out.push(...chatColors(text.slice(last, m.index), `${kp}x${k++}`, false));
     if (m[1] !== undefined) {
       // THE WHOLE ATTRIBUTE BAG, not one key of it. This read `title` and dropped everything else,
       // so `:file[Profiles/…]{project=buAPI}` lost its project on the way in and the chip fell back
@@ -232,7 +247,7 @@ function renderChatText(text, kp = "l") {
     }
     last = LINKISH.lastIndex;
   }
-  if (last < text.length) out.push(text.slice(last));
+  if (last < text.length) out.push(...chatColors(text.slice(last), `${kp}x${k++}`, false));
   return out;
 }
 
@@ -252,7 +267,7 @@ function renderInline(text, kp) {
   while ((m = INLINE.exec(text))) {
     if (m.index > last) out.push(...renderChatText(text.slice(last, m.index), `${kp}t${k++}-`));
     const key = `${kp}m${k++}`;
-    if (m[1] !== undefined) out.push(<code key={key} className="chat-md__code">{m[1]}</code>);
+    if (m[1] !== undefined) out.push(<code key={key} className="chat-md__code">{chatColors(m[1], key, true)}</code>);
     else if (m[2] !== undefined) out.push(<strong key={key}>{m[2]}</strong>);
     else if (m[3] !== undefined) out.push(<del key={key}>{m[3]}</del>);
     else out.push(<em key={key}>{m[4]}</em>);
@@ -404,7 +419,7 @@ export function renderChatMessage(text, base = 0) {
         out.push(
           <pre key={`f${k++}`} className="chat-md__fence" {...span(fence.from, at(i))}>
             {fence.lang ? <span className="chat-md__fence-tag">{fence.lang}</span> : null}
-            {fence.lines.join("\n")}
+            {chatColors(fence.lines.join("\n"), `f${k}`, true)}
           </pre>,
         );
         fence = null;

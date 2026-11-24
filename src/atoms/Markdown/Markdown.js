@@ -549,7 +549,7 @@ export { normalizeFences, wrapLines, wrapLinesInThread };
 const chipPaint = (c) =>
   `linear-gradient(${c}, ${c}), conic-gradient(rgba(128,128,128,.25) 0 25%, transparent 0 50%, rgba(128,128,128,.25) 0 75%, transparent 0)`;
 
-const ColorSwatch = ({ raw, line, col, editable, onRecolor }) => {
+export const ColorSwatch = ({ raw, line, col, editable, onRecolor }) => {
   const ref = useRef(null);
   const chipRef = useRef(null);
   // The picker opens EVERYWHERE — his call: in the chat it is a way to point at a colour while
