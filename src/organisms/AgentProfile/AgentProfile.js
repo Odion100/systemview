@@ -1281,23 +1281,29 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
           </button>
         ))}
         {!defs.length && <span className="agent-profile__none">No agents defined yet.</span>}
-        {/* DEFINING AGENTS — a selectable AREA at the end of the roster, not a doc link. Clicking
-            it holds the selected color (you are IN that area) and opens the template studio
-            underneath, in the profile's slot; clicking it again closes, same as an agent chip.
-            The help doc it used to open moved inside the area, so nothing got lost. */}
-        <span className="agent-profile__help-slot">
-          <button
-            className={`agent-profile__help-chip${defining ? " agent-profile__help-chip--on" : ""}`}
-            title="Define agent templates — and spawn agents from them"
-            onClick={() => {
-              if (defining) return setDefining(false);
-              close(); // the area takes the profile's slot, so the open agent minimizes
-              setDefining(true);
-            }}
-          >
-            {defining ? "defining agents" : "define agents"}
-          </button>
-        </span>
+        {/* THE SAME CHIP IT ALWAYS WAS — one button, repurposed, never a second one (adding a
+            twin next to it put two "defining agents" on one screen; his call was for THIS one to
+            do the new thing). It used to open the help doc — a placeholder. Now it SELECTS: it
+            holds its hover color, the open agent minimizes, and the template studio renders in
+            the profile's slot. Click again closes, same as an agent chip. */}
+        {humanHelp.length > 0 && (
+          <span className="agent-profile__help-slot">
+            {humanHelp.map((h) => (
+              <button
+                key={h.key}
+                className={`agent-profile__help-chip${defining ? " agent-profile__help-chip--on" : ""}`}
+                title="Define agent templates — and spawn agents from them"
+                onClick={() => {
+                  if (defining) return setDefining(false);
+                  close(); // the area takes the profile's slot, so the open agent minimizes
+                  setDefining(true);
+                }}
+              >
+                ? {h.label}
+              </button>
+            ))}
+          </span>
+        )}
       </div>
 
       {wiped && <div className="agent-profile__wiped">{wiped}</div>}
@@ -1306,20 +1312,6 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
           renders for an agent. Nothing about the profile changed; the templates moved here. */}
       {defining && (
         <div className="agent-profile__defining">
-          {humanHelp.length > 0 && (
-            <div className="agent-profile__defining-help">
-              {humanHelp.map((h) => (
-                <button
-                  key={h.key}
-                  className="agent-profile__help-chip"
-                  title={`Help for defining agents — ${h.where}`}
-                  onClick={() => openPageDoc(h)}
-                >
-                  ? {h.label}
-                </button>
-              ))}
-            </div>
-          )}
           <TemplateStudioB />
         </div>
       )}

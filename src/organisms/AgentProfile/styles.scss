@@ -2,9 +2,11 @@
 .agent-profile {
   // tight at the bottom (his call): the knowledge section leads STRAIGHT into the context
   // section below — dead space between them broke the flow.
+  // FULL WIDTH, NO CENTERED COLUMN (his call, 2026-11-24): the chat and the documents panel sit
+  // beside this page and squeeze it — a 920px column centered in whatever is left hoarded the
+  // space as gutters when wide and still overflowed when narrow. The page uses its space and
+  // shrinks with the row; min-width:0 upstream (.ctx-center) is what lets it.
   padding: 16px 20px 4px;
-  max-width: 920px;
-  margin: 0 auto;
   color: var(--sv-text);
 
   &--empty {

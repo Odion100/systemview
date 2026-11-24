@@ -1,9 +1,8 @@
 // the context surface. Reads on the app's own tokens so it sits in the same world as
 // the codebase nav and the reports, light and dark, without a second palette to keep in sync.
 .ctx-mgr {
+  // full width with the page — the centered 920px column is gone (his call, 2026-11-24)
   padding: 16px 20px 60px;
-  max-width: 920px;
-  margin: 0 auto;
   color: var(--sv-text);
 
   &--empty {

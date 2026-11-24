@@ -6,14 +6,14 @@
   display: flex;
   gap: 18px;
   align-items: flex-start;
-  padding: 10px 14px 60px;
-  max-width: 1180px;
+  padding: 10px 0 60px; // the hosting page already pads its sides — doubling it re-made gutters
 }
 
 // ── the rail ─────────────────────────────────────────────────────────────────────────────────────
 .tsb__rail {
-  width: 300px;
-  flex: 0 0 300px;
+  // shrinks with the page instead of forcing a horizontal overflow when the side panels squeeze
+  flex: 0 1 300px;
+  min-width: 190px;
   position: sticky;
   top: 8px;
 }

@@ -25,8 +25,7 @@
   padding-top: 12px;
 }
 .ctx-store__head {
-  max-width: 920px;
-  margin: 0 auto;
+  // full width with the rest of the page — the centered 920px column is gone everywhere here
   padding: 0 20px;
   font-size: 11px;
   text-transform: uppercase;
@@ -82,8 +81,6 @@
 .ctx-page__views {
   display: flex;
   gap: 6px;
-  max-width: 920px;
-  margin: 0 auto;
   padding: 12px 20px 0;
 }
 .ctx-page__view {
