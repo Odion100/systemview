@@ -1,6 +1,6 @@
 # Expert agents — templates, and spawning from them
 
-::report{id="Expert agents — templates, and spawning from them" as=planning retain=7d}
+::report{id="Expert agents — templates, and spawning from them" as=planning retain=7d retired=2026-11-24 retiredAs=expired}
 
 ## The goals, in his words
 
