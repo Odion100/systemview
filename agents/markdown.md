@@ -12,13 +12,46 @@ quotes, rules, tables and code spans in a chat reply go through a line parser in
 `src/organisms/AgentChat/AgentChat.js` (with its classifier in `chatBlocks.js` and its type scale in
 `src/atoms/Markdown/chat-md.scss`), because a bubble wants its own typography — not the document's
 28px h1. So fixing how a chat heading or a nested list renders means editing THERE; editing
-`src/atoms/Markdown` changes every document and leaves the chat exactly as it was.
+`src/atoms/Markdown` changes every document and leaves the chat exactly as it was. The split cuts
+the other way too: a feature added to the atom's pipeline does not reach the bubble until the chat's
+parser is wired to it — the colour lens shipped, lit every document, and the chat stayed dark until
+`AgentChat.js` imported the same swatch and splitter. Shared pieces are IMPORTED across the split
+(`ColorSwatch`, `colorParts`), never copied: one definition, two parsers.
 
 Live worked examples you can open in the UI: `docs/interactive-markdown.md` (the playground, every
 block rendered) and `systemview-test.md` (the dogfood project doc). Siblings: [AGENTS.md](AGENTS.md),
 [tests.md](tests.md), [namespaces.md](namespaces.md).
 
 ---
+
+## Colours wear swatches — the colour lens
+
+Every colour literal in any markdown surface renders with a clickable chip beside it, and the chip
+opens the code editor's own picker. His ask, verbatim: *"you know how in the code blocks, you can
+show the colors and make them selectable — I need a similar ability in the markdown files."*
+
+**Where colours light up:**
+
+- `#hex`, `rgb()`/`rgba()`, `hsl()`/`hsla()` — **anywhere**: prose, inline code, fenced code.
+- **Named colours (`plum`, `tomato`) only inside code spans and fences.** In a sentence, "red" is a
+  word; decorating it teaches readers to ignore swatches.
+
+**What clicking does depends on where the document can save:**
+
+- **A saveable document** (the doc tab, a file pane): the picker writes the pick back into the
+  markdown source, in the notation the author wrote — `#fff` stays three digits, `rgba()` stays
+  `rgba()`. The write targets the literal's own line and the occurrence closest to its recorded
+  column; if the literal is no longer there, the write REFUSES and the document is untouched —
+  never a guess at somebody's writing.
+- **The chat, or any surface with no save path**: the picker still opens — it is a way to point at
+  a colour while talking — but the chip only repaints locally, and a refresh takes it back.
+
+**One definition, no second parser.** What counts as a colour is `src/atoms/CodeView/colorTokens.js`
+(`COLOR_RE`, and the literal-only `COLOR_LITERAL_RE` built from the same parts); the markdown half
+is `src/atoms/Markdown/colorLens.js` (pure, tested) with the thin React wiring in `Markdown.js`,
+and the chat imports the same `ColorSwatch` and `colorParts`. A stated limit: in fenced code,
+an `rgb(…)` that Prism splits across highlight tokens stays plain text — hex literals, the common
+case, swatch cleanly.
 
 ## The syntax
 

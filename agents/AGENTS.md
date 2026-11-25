@@ -384,6 +384,30 @@ against a newer vocabulary degrades honestly.
   actually DOES: your documentation, tests, and your room's chat module — restart your service
   after upgrading for those. (An `init`-hosted project has no process of its own; the hub refresh covers it.)
 
+## 5.2 · A pipeline eats the exit code you are gating on — gate on the ARTIFACT
+
+The one shell rule in this repo that keeps costing outages. A pipeline's exit status is its LAST
+command's, so anything piped after a build or a test suite makes `&&` test the pager — which always
+succeeds:
+
+```bash
+# all three of these shipped broken bundles or built on red:
+react-scripts build 2>&1 | tail -20 && rm -rf build && mv build.next build   # swap ran on a FAILED build
+yarn test ... | grep -E "Tests:" && <build>                                   # built with 5 failing tests
+cmd | tail; echo "EXIT=${PIPESTATUS[0]}"                                      # prints EMPTY in a compound — reads as a pass
+```
+
+Nine-plus incidents, three of them his window left with no JS. The two guards that actually work:
+
+- **Gate on the artifact, never the code recovered across a pipe:** after a build,
+  `ls build.next/static/js/main.*.js` — the bundle either exists or it does not. A failed CRA build
+  LEAVES `build.next` behind, so `[ -d build.next ]` is not a gate either; test for the JS file.
+- **Or redirect to a log and read `$?` on the very next line** — never from inside the same
+  compound command.
+
+`yarn verify` exists because of this class: its `build:check` builds to `build.check`, so a failed
+run can never leave something a later `mv build.next build` would publish by accident.
+
 ## 5.5 · The worklist — your plan, on his screen
 
 Some sessions carry a worklist tool — `mcp__worklist__set` (an MCP tool; if ToolSearch doesn't find
