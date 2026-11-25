@@ -35,6 +35,20 @@ const PageHeader = ({ current, projectCode }) => {
     return () => clearInterval(t);
   }, []);
 
+  // THE GLINT IS SCHEDULED, NOT TICKED. The shimmer used to be a 64s infinite animation whose
+  // keyframes held a static background-position for 97.5% of the cycle — which still forced a
+  // style recalculation EVERY FRAME, on EVERY page, to animate nothing 62.4 seconds out of 64.
+  // Measured 2026-11-25 on his idling docs tab: ~60 recalcs/s with nobody touching anything,
+  // half of the burn behind his beachball (perf-triage; toggle proof 30.5 → 0.0 recalc/s in a
+  // headless repro). Same spec as before — "a rare glint… one ~1.6s sweep a minute" — but now
+  // the animation only EXISTS for the 1.6s it is visibly sweeping: a timer flips the class on,
+  // animationend flips it off, and the other 62 seconds cost literally zero.
+  const [glint, setGlint] = useState(false);
+  useEffect(() => {
+    const t = setInterval(() => setGlint(true), 64000);
+    return () => clearInterval(t);
+  }, []);
+
   return (
     <div className="page-header">
       {/* IS THIS TAB RUNNING THE CURRENT BUILD? His question, and a fair one after a night of me
@@ -59,7 +73,12 @@ const PageHeader = ({ current, projectCode }) => {
           letters (his call: right after the Y), absolutely positioned inside the brand so it costs
           no layout space at all. The numbers below are a starting point; he tunes them in DevTools. */}
       <span className="page-header__brand">
-        <span className="page-header__brand-word">SystemView</span>
+        <span
+          className={`page-header__brand-word${glint ? " page-header__brand-word--glint" : ""}`}
+          onAnimationEnd={() => setGlint(false)}
+        >
+          SystemView
+        </span>
         <span className="page-header__brand-sub" aria-hidden="true">
           The <span className="page-header__brand-lynx">SystemLynx</span> IDE
         </span>

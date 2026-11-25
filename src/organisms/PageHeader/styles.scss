@@ -41,9 +41,16 @@
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    animation: sv-brand-shimmer 64s linear infinite;
-    @media (prefers-reduced-motion: reduce) {
-      animation: none; // position rests at 120%, which is the plain brand colour
+    // NO STANDING ANIMATION. The 64s infinite version held a static position for 97.5% of its
+    // cycle and still ticked a style recalc every frame on every page — measured at ~60/s on an
+    // idle tab (perf-triage 2026-11-25). The glint now exists only while it sweeps: PageHeader
+    // adds `--glint` once a minute, animationend takes it off, and the rest of the time this is
+    // a static gradient costing nothing.
+    &--glint {
+      animation: sv-brand-shimmer-once 1.6s linear;
+      @media (prefers-reduced-motion: reduce) {
+        animation: none; // position rests at 120%, which is the plain brand colour
+      }
     }
   }
   // "SystemLynx IDE", tucked in after the Y — no width, no height of its own.
@@ -136,12 +143,13 @@
 }
 
 // The glint: off-canvas for ~62 of every 64 seconds, then one quick pass.
-@keyframes sv-brand-shimmer {
-  0%,
-  97.5% {
+// One sweep, run only while `--glint` is on — the old keyframes' 0–97.5% hold is now simply the
+// animation not existing.
+@keyframes sv-brand-shimmer-once {
+  from {
     background-position: 120% 0;
   }
-  100% {
+  to {
     background-position: -30% 0;
   }
 }
