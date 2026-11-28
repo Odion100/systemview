@@ -614,7 +614,11 @@ $dba-grid: repeat(5, minmax(0, 1fr)) 210px;
 }
 .dba-mark.is-press::after {
   border-color: var(--dba-press);
-  animation: dba-pulse 2s ease-out infinite;
+  // CLAMPED, NOT REMOVED (his call, 2026-11-28: "don't take it away, but turn it off… put a
+  // clamp on it"). An infinite ripple per pressable mark ticked a style recalc every frame for
+  // as long as the dashboard stood open — he closed the tab and felt the machine come back.
+  // Four ripples when the mark appears catch the eye; then the mark says press-needed statically.
+  animation: dba-pulse 2s ease-out 4;
 }
 .dba-mark.is-work::after { border-color: var(--sv-text-faint); }
 // MOVEMENT, AND IT IS THE ONLY HONEST ONE ON THE PAGE: the registry row is a cache of the last

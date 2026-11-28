@@ -189,9 +189,11 @@
     border-color: var(--dbc-seg);
     background: transparent;
     // THE ONLY THING ON THE PAGE THAT PULSES, because it is the only thing that DESTROYS something
-    // by being ignored. Opacity on one small pill — no transform, no filter, nothing the
-    // compositor has to repaint a layer for.
-    animation: dbc-pulse 2.4s ease-in-out infinite;
+    // by being ignored. Opacity on one small pill — and CLAMPED to five cycles (his call,
+    // 2026-11-28): even a cheap opacity pulse ticks a main-thread style recalc every frame, and
+    // an always-open dashboard paid it forever — he closed the tab and felt the machine come
+    // back. Five pulses on arrival, then the urgent colour stands on its own.
+    animation: dbc-pulse 2.4s ease-in-out 5;
   }
   // THE OUTSTANDING FAMILY, and it is one quiet treatment for all of them on purpose. The head
   // broke "10 outstanding" into what the work IS — mine, blocked, no plan, undecidable, claims
@@ -488,7 +490,7 @@ $dbc-foot: 30px;
   }
   &.is-urgent {
     box-shadow: 0 0 0 2px var(--sv-surface), 0 0 0 3px var(--dbc-debt);
-    animation: dbc-pulse 2.4s ease-in-out infinite;
+    animation: dbc-pulse 2.4s ease-in-out 5;
   }
 }
 
@@ -605,7 +607,7 @@ $dbc-foot: 30px;
 
     > b {
       color: var(--dbc-stop);
-      &.is-urgent { color: var(--dbc-debt); animation: dbc-pulse 2.4s ease-in-out infinite; }
+      &.is-urgent { color: var(--dbc-debt); animation: dbc-pulse 2.4s ease-in-out 5; }
     }
     > i {
       font-style: normal;
@@ -697,7 +699,7 @@ $dbc-foot: 30px;
     margin-left: auto;
     color: var(--dbc-stop);
     font-size: 12px;
-    &.is-urgent { color: var(--dbc-debt); animation: dbc-pulse 2.4s ease-in-out infinite; }
+    &.is-urgent { color: var(--dbc-debt); animation: dbc-pulse 2.4s ease-in-out 5; }
   }
   &__title {
     font-size: 12.5px;
