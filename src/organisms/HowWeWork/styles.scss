@@ -434,11 +434,24 @@
   .hww-flow__node.is-at .hww-flow__label { color: var(--sv-text-strong); }
   .hww-flow__node.is-past .hww-flow__link { background: var(--hww-rfc); }
 
-  // the current, only while nothing has taken the wheel
+  // the current, only while nothing has taken the wheel. THE MARCH RIDES THE COMPOSITOR (his
+  // slowness hunt, 2026-11-28): animating `background-position` repainted the wire every frame —
+  // one of several standing infinite animations each adding ~60 style recalcs/sec to whatever
+  // page was open. The dashes now live on a pseudo twice the wire's width, clipped, and TRANSLATE
+  // — a transform is the one thing the compositor animates without a per-frame recalc. Same
+  // marching ants, same infinite "live" cadence, no main-thread tick.
   &__rail--live .hww-flow__node.is-at .hww-flow__link {
-    background-image: repeating-linear-gradient(90deg, var(--hww-rfc) 0 6px, transparent 6px 16px);
-    background-size: 16px 2px;
-    animation: hww-march 0.9s linear infinite;
+    position: relative;
+    overflow: hidden;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 200%;
+      background-image: repeating-linear-gradient(90deg, var(--hww-rfc) 0 6px, transparent 6px 16px);
+      background-size: 16px 2px;
+      animation: hww-march 0.9s linear infinite;
+    }
   }
 
   &__card {
@@ -480,8 +493,8 @@
 
 }
 @keyframes hww-march {
-  from { background-position: 0 0; }
-  to { background-position: 16px 0; }
+  from { transform: translateX(0); }
+  to { transform: translateX(-16px); } // one gradient period — seamless loop, on the compositor
 }
 @keyframes hww-rise {
   from { opacity: 0; transform: translateY(5px); }
