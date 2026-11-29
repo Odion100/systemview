@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useDocMembers, useMarkdownWrite } from "../context";
 import { normalizeState, normalizeKind, ordinalOf, claimAt } from "../claims";
-import { kindOf, DEFAULT_KIND } from "systemview-plugin/claimKinds";
+import { kindOf, DEFAULT_KIND, KIND_NAMES } from "systemview-plugin/claimKinds";
 import { inlineParts } from "../inlineText";
 import { owesOf } from "../claimRows";
 import { marksProvisional } from "./facilitation";
@@ -180,6 +180,20 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
     setAttr(line, pairs);
   };
 
+  // CLICK THE KIND BADGE TO RECLASSIFY — his ask, 2026-11-29 ("it shows me if it's behaviour or
+  // whatever; I just click to toggle it myself"). The kind was display-only; a human pressing it
+  // is the deliberate reclassify the blind pass otherwise owns, written straight into the document
+  // like any other mark. It cycles the declared kinds in rot order — contractual → behavioural →
+  // experiential → back — and an UNDECLARED claim's first press DECLARES the default explicitly
+  // (drops the question mark) before the cycle begins, so every click is a visible change.
+  const cycleKind = () => {
+    if (!editable) return;
+    const next = attrs.kind
+      ? KIND_NAMES[(KIND_NAMES.indexOf(normalizeKind(attrs.kind)) + 1) % KIND_NAMES.length]
+      : KIND_NAMES[0];
+    setAttr(line, { kind: next });
+  };
+
   // On an UNMET claim the badges wear the ✗ (his): a signature there signs "not met, and I
   // checked" — the glyph says what is being signed, the fill says it was.
   const glyph = mark.state === "unmet" ? "✗" : "✓";
@@ -241,12 +255,23 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
             fourth arriving in `claimKinds` renders without touching this file; the word and its
             explanation are the kind's own and only the LOOK is here. An undeclared claim wears the
             question mark its title explains — it is the strictest kind by silence, not by choice. */}
-        <span
-          className={`md-claim__kind md-claim__kind--${claimKind}`}
-          title={attrs.kind ? kindOf(attrs.kind).says : `${kindOf("").says} Nothing was declared, and silence reads ${DEFAULT_KIND} — the strictest — so it owes that proof all the same.`}
-        >
-          {attrs.kind ? kindOf(claimKind).word : `${kindOf(claimKind).word}?`}
-        </span>
+        {editable ? (
+          <button
+            type="button"
+            className={`md-claim__kind md-claim__kind--${claimKind} md-claim__kind--editable`}
+            onClick={cycleKind}
+            title={`${attrs.kind ? kindOf(attrs.kind).says : `${kindOf("").says} Nothing was declared, and silence reads ${DEFAULT_KIND} — the strictest — so it owes that proof all the same.`}\n\nClick to reclassify: contractual → behavioural → experiential.`}
+          >
+            {attrs.kind ? kindOf(claimKind).word : `${kindOf(claimKind).word}?`}
+          </button>
+        ) : (
+          <span
+            className={`md-claim__kind md-claim__kind--${claimKind}`}
+            title={attrs.kind ? kindOf(attrs.kind).says : `${kindOf("").says} Nothing was declared, and silence reads ${DEFAULT_KIND} — the strictest — so it owes that proof all the same.`}
+          >
+            {attrs.kind ? kindOf(claimKind).word : `${kindOf(claimKind).word}?`}
+          </span>
+        )}
         <span className={`md-claim__state md-claim__state--${mark.state || "unchecked"}`}>{word}</span>
         {/* THE UNPROVED INDICATOR, IN THE HEADER (his) — the same condition as the card's amber
             edge and the link's amber tone: marked met, held by nothing. The owes lines below keep
