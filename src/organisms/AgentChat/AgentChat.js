@@ -1051,6 +1051,46 @@ function useNudgeEta({ source = "", runKey = "", projectCode = "", off = false }
   return { eta, windowSec };
 }
 
+// THE DRAWER-HEADER NUDGE — his ask, 2026-11-29: a nudge about to happen, visible on the band's
+// own header beside "2 lanes out", without opening the drawer. The nudge door already picks ONE
+// run per project (the soonest), so the drawer-level countdown is that pick's `dueAt` — no
+// per-row matching, no minimum across rows to compute. One read, one countdown, the next nudge
+// this project will get. Older shells with no picks map get nothing here (the worklist rows still
+// carry their own), rather than a guess.
+function useProjectNudge(projectCode) {
+  const [eta, setEta] = useState(null);
+  const [windowSec, setWindowSec] = useState(null);
+  useEffect(() => {
+    const api = typeof window !== "undefined" && window.systemview && window.systemview.nudge;
+    if (!api || typeof api.read !== "function" || !projectCode) return undefined;
+    let alive = true;
+    let dueAt = 0;
+    const pull = () =>
+      Promise.resolve(api.read())
+        .then((r) => {
+          if (!alive || !r || !r.ok) return;
+          const cfg = r.settings || null;
+          const pick = r.picks ? r.picks[projectCode] || null : undefined;
+          dueAt = pick ? Number(pick.dueAt) || 0 : 0; // undefined (old shell) or null (nothing picked) → no bar
+          setWindowSec(cfg && cfg.idleMin ? cfg.idleMin * 60 : null);
+        })
+        .catch(() => {});
+    const tick = () => {
+      if (!alive) return;
+      setEta(dueAt ? Math.ceil((dueAt - Date.now()) / 1000) : null);
+    };
+    pull().then(tick);
+    const poll = setInterval(pull, 5000);
+    const t = setInterval(tick, 1000);
+    return () => {
+      alive = false;
+      clearInterval(poll);
+      clearInterval(t);
+    };
+  }, [projectCode]);
+  return { eta, windowSec };
+}
+
 // HOW LONG A SUBAGENT MAY BE QUIET — his number, read from the harness that owns it.
 //
 // The row's amber used to come from `mins >= 10` hardcoded inside `laneLiveness`, which made the
@@ -1350,8 +1390,13 @@ function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", 
 // A SEGMENT IS A DOOR into its own tab — his flow since the first head: the line says "2 lanes
 // out", you press it, you are looking at the lanes. "nothing in flight" names an empty set, so it
 // is text: a button that opens a tab that does not exist is a press that answers nothing.
-function WorkbandHead({ open, segs = [], onToggle, onPick }) {
+function WorkbandHead({ open, segs = [], onToggle, onPick, projectCode = "" }) {
   const door = (s) => !!s.tab;
+  // THE NUDGE, ON THE DRAWER'S OWN HEADER (his ask, 2026-11-29 — and his correction when I first
+  // put it on the WORKLIST header instead: this band head, the "2 lanes out" strip, is the one he
+  // meant). A thin bar that drains toward the project's next nudge, hot in the last breath, so a
+  // nudge about to fire is seen here without opening the drawer.
+  const { eta: nudgeEta, windowSec: nudgeWindow } = useProjectNudge(projectCode);
   return (
     // THE HEAD IS WHAT IT WAS, with doors in it. His correction: *"you weren't supposed to change
     // the style of the headers. You're just supposed to make them clickable."* It reads exactly as
@@ -1389,6 +1434,18 @@ function WorkbandHead({ open, segs = [], onToggle, onPick }) {
           </React.Fragment>
         ))}
       </span>
+      {nudgeEta != null && nudgeWindow ? (
+        <span
+          className={`agent-chat__workband-nudge${nudgeEta > 0 && nudgeEta <= 10 ? " agent-chat__workband-nudge--soon" : ""}`}
+          title={nudgeEta > 0 ? `next nudge ~${nudgeEta}s — the bar drains toward it` : "nudge due — next idle tick"}
+          onClick={(e) => e.stopPropagation()}
+          role="presentation"
+        >
+          <span className="agent-chat__workband-nudgebar">
+            <span className="agent-chat__workband-nudgefill" style={fillStyle(nudgeEta, nudgeWindow)} />
+          </span>
+        </span>
+      ) : null}
       <span className={`agent-chat__swap-chev${open ? "" : " agent-chat__swap-chev--up"}`}>›</span>
     </div>
   );
@@ -7824,6 +7881,7 @@ const countdown = (str, now = Date.now()) => {
               <WorkbandHead
                 open
                 segs={headSegs}
+                projectCode={projectCode}
                 onPick={pickBandTab}
                 onToggle={() => setStripOpen(false)}
               />
@@ -8114,6 +8172,7 @@ const countdown = (str, now = Date.now()) => {
               <WorkbandHead
                 open={false}
                 segs={headSegs}
+                projectCode={projectCode}
                 onPick={pickBandTab}
                 onToggle={() => setStripOpen(true)}
               />
