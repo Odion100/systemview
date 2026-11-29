@@ -267,10 +267,17 @@ function renderInline(text, kp) {
   while ((m = INLINE.exec(text))) {
     if (m.index > last) out.push(...renderChatText(text.slice(last, m.index), `${kp}t${k++}-`));
     const key = `${kp}m${k++}`;
+    // CODE IS TERMINAL — its content is never re-parsed (a URL in backticks stays literal, by
+    // design). EMPHASIS IS NOT: a link, a :file[…] or :ns[…] chip, or a colour inside **bold**,
+    // ~~strike~~ or *italic* must still reach the link/colour pass. Emitting the captured content
+    // as a plain string made emphasis terminal, so `**[label](url)**` rendered as dead text while
+    // the same link unwrapped worked — silent, and invisible to the agent that wrote it until the
+    // human says the link is dead. Routing the content back through renderChatText fixes it;
+    // renderChatText never re-enters renderInline, so there is no loop.
     if (m[1] !== undefined) out.push(<code key={key} className="chat-md__code">{chatColors(m[1], key, true)}</code>);
-    else if (m[2] !== undefined) out.push(<strong key={key}>{m[2]}</strong>);
-    else if (m[3] !== undefined) out.push(<del key={key}>{m[3]}</del>);
-    else out.push(<em key={key}>{m[4]}</em>);
+    else if (m[2] !== undefined) out.push(<strong key={key}>{renderChatText(m[2], `${key}b`)}</strong>);
+    else if (m[3] !== undefined) out.push(<del key={key}>{renderChatText(m[3], `${key}s`)}</del>);
+    else out.push(<em key={key}>{renderChatText(m[4], `${key}i`)}</em>);
     last = INLINE.lastIndex;
   }
   if (last < text.length) out.push(...renderChatText(text.slice(last), `${kp}t${k++}-`));
