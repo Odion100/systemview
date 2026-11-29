@@ -1004,6 +1004,10 @@ function useRunDelete({ onDelete, done = 0, total = 0, abandoned = false, accoun
 
 function useNudgeEta({ source = "", runKey = "", projectCode = "", off = false }) {
   const [eta, setEta] = useState(null);
+  // The idle window in seconds (idleMin × 60) — the DENOMINATOR for the countdown bar: a bar that
+  // shrinks toward the nudge needs to know the whole it is a fraction of. Same number for both the
+  // selector path and the older eligibility path, because the nudge's window is idleMin either way.
+  const [windowSec, setWindowSec] = useState(null);
   useEffect(() => {
     const api = typeof window !== "undefined" && window.systemview && window.systemview.nudge;
     if (!api || typeof api.read !== "function" || off || !source) return undefined;
@@ -1018,6 +1022,7 @@ function useNudgeEta({ source = "", runKey = "", projectCode = "", off = false }
           cfg = r.settings || null;
           quietSince = Number((r.quiet || {})[projectCode]) || 0;
           pick = r.picks ? r.picks[projectCode] || null : undefined;
+          setWindowSec(cfg && cfg.idleMin ? cfg.idleMin * 60 : null);
         })
         .catch(() => {});
     const tick = () => {
@@ -1043,7 +1048,7 @@ function useNudgeEta({ source = "", runKey = "", projectCode = "", off = false }
       clearInterval(t);
     };
   }, [source, runKey, off, projectCode]);
-  return eta;
+  return { eta, windowSec };
 }
 
 // HOW LONG A SUBAGENT MAY BE QUIET — his number, read from the harness that owns it.
@@ -1099,7 +1104,7 @@ function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", 
   // A MUTED LIST SHOWS NO COUNTDOWN, because there is nothing coming. A clock still ticking beside
   // a muted row would be the surface contradicting the record — the exact failure the whole nudge
   // vocabulary is built to avoid.
-  const eta = useNudgeEta({ source, runKey, projectCode, off: complete0 || muted || (abandoned && accounted) });
+  const { eta, windowSec: nudgeWindow } = useNudgeEta({ source, runKey, projectCode, off: complete0 || muted || (abandoned && accounted) });
   // His 🗑 — deletes the RECORD (the × beside it only clears the view). Done deletes plain;
   // not-done arms into the confirm. See useRunDelete.
   const runDel = useRunDelete({
@@ -1185,12 +1190,30 @@ function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", 
           </span>
         ) : null}
         {eta != null ? (
-          <span
-            className={`${CLASSNAME}__worklist-nudgeeta`}
-            title="when the idle nudge is due — the selector picked THIS run"
-          >
-            {eta > 0 ? `nudge ~${eta}s` : "nudge due — next idle tick"}
-          </span>
+          <>
+            {/* THE COUNTDOWN AS A BAR — his ask, 2026-11-29: the skinny header is the place for one,
+                and a bar is SEEN where a number is read. It SHRINKS toward the nudge (fill =
+                eta/window), so a nudge about to fire is a sliver and goes hot in the last breath —
+                the tell he wants for catching a nudge before it lands and tuning it away. Width
+                moves on the 1s tick, never per frame: no standing animation, nothing repainted. */}
+            {nudgeWindow ? (
+              <span
+                className={`${CLASSNAME}__worklist-nudgebar${eta > 0 && eta <= 10 ? ` ${CLASSNAME}__worklist-nudgebar--soon` : ""}`}
+                title="the bar shrinks toward the idle nudge"
+              >
+                <span
+                  className={`${CLASSNAME}__worklist-nudgefill`}
+                  style={fillStyle(eta, nudgeWindow)}
+                />
+              </span>
+            ) : null}
+            <span
+              className={`${CLASSNAME}__worklist-nudgeeta`}
+              title="when the idle nudge is due — the selector picked THIS run"
+            >
+              {eta > 0 ? `nudge ~${eta}s` : "nudge due — next idle tick"}
+            </span>
+          </>
         ) : null}
         {/* The ACTIVE item is the line — not "3 tasks", which says nothing about what is happening.
             With nothing active (finished, or not started yet) it says so plainly. */}

@@ -5253,6 +5253,28 @@ $sv-board-states: (
   color: var(--sv-text-muted);
   white-space: nowrap;
 }
+// THE NUDGE COUNTDOWN AS A BAR (his ask, 2026-11-29) — same shape as the worklist progress bar on
+// the same header, so one skinny row reads two things the same way. It DRAINS toward the nudge:
+// the fill is eta/window, left-anchored, so its right edge walks left as the nudge nears and the
+// bar is a sliver at the end. Amber — a clock running down, never a success fill — and it turns
+// hot in the last ~10s. The width steps on the 1s tick with a matched glide; nothing animates per
+// frame (the perf rule: no standing repaint).
+.agent-chat__worklist-nudgebar {
+  flex: 0 1 48px;
+  min-width: 24px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(128, 128, 128, 0.18);
+  overflow: hidden;
+}
+.agent-chat__worklist-nudgefill {
+  display: block;
+  height: 100%;
+  background: #d9a441;
+  border-radius: 3px;
+  transition: width 1000ms linear;
+}
+.agent-chat__worklist-nudgebar--soon .agent-chat__worklist-nudgefill { background: #e05252; }
 
 // THE DECLARED ENDING, WORN. A run marked abandoned with its account attached is an honest ending
 // (solid, muted); the word without the record is a declaration the nudging rightly ignores — it
