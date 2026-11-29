@@ -6,9 +6,10 @@ all. Framework API detail is not here: ask `context("systemlynx <the thing>")` f
 second copy of an API drifts and the copy in the document nobody runs is the one that goes wrong
 quietly.
 
-It has two halves and they turn out to be one rule. The first is about services and what crosses
-a wire; the second is about components. They were written years apart in practice and nobody had
-noticed they were the same thing until 2026-11-29.
+It has two halves and they are one rule. The first is about services and what crosses a wire; the
+second is about components. Both say the same thing: a piece of code is written where it is first
+needed and graduates outward as consumers appear, so depth records demand rather than a design
+drawn up front.
 
 ## Does it cross a wire? — the one question that decides whether something is a service
 
