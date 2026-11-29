@@ -146,10 +146,17 @@ has lost its subject:
 | *Upon a client asking… / When the app asks…* | the asking side of a call |
 | *When the hub is asked… / Upon a service being asked…* | the answering side of the same call |
 | *If nobody has… / When a user has never…* | the empty case, which is where most of them break |
-| *While a user… / Never…* | a standing state rather than a trigger |
+| *While a user… / A user never…* | a standing invariant — the actor leads, *never* is the verb |
 
 *When*, *If* and *Upon* are interchangeable, as the rows show — the column is about WHO comes after
 one, never which of the three you reached for.
+
+**Never *open* on a bare *"Never…"*.** It drops the subject before the sentence starts — the failure
+this table is about, hidden in a word that sounds like a rule. It is reaching for one of two
+subject-carrying sentences: a standing invariant (*"A signed-in user never sees another user's
+data"*) or a negative trigger (*"When a user doesn't confirm in the window, → the draft is
+discarded"*). The full spelling is the claims chapter's — `context("how do I open a claim so it
+keeps its subject")`.
 
 **And it finishes with that same actor on the receiving end** — *they get*, *they see*, *it gets
 back*, *they are told*. A right-hand side with no verb is the same dropped subject at the other end
