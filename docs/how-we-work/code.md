@@ -161,7 +161,7 @@ reading the thing they just built.
 So the question is asked twice: does this cross a wire, and does everything that calls it go
 through the client.
 
-## Atoms, molecules, organisms — what a thing is MADE OF, not who may use it
+## Atoms, molecules, organisms — the names for what a component is made of
 
 | | |
 |---|---|
@@ -169,78 +169,57 @@ through the client.
 | **molecule** | atoms composed into a unit that means something |
 | **organism** | a working section, composed of atoms and molecules in any mix |
 
-**An organism is not screen-bound.** It is often the most reused thing in the product, and it can be
-made directly of atoms — nothing requires a molecule in between. What belongs to one screen is the
-**screen**, which is a composition of organisms and has no atomic name because it is not a
-component.
+An organism can be built from atoms directly, and is often the most reused thing in a product. A
+screen is a composition of organisms; it has no atomic name because it is not a component.
 
-So the tiers are not a coupling ladder — and the real relationship to the backend half is stronger
-than a resemblance. **It is the same rule, and one side happens to have names for the result.**
+**These are the same rule the backend half states as depth, with names for the result.** A file
+graduates out of a module into a service's `common/` and up to the repo root as consumers appear, so
+depth records demand. A component moves the same way — written inside the screen that needs it,
+pulled out when a second screen wants it, pulled out again when it turns out to be a piece rather
+than a section. **Atom, molecule and organism name where a component has got to.** The ladder is the
+record, not the design.
 
-A file graduates out of a module into a service's `common/` and then to the repo root as consumers
-appear; that is already how the tree is built, and depth ends up recording demand rather than a
-design somebody drew up front. A component does exactly that — written inside the screen that needs
-it, pulled out when a second screen wants it, pulled out again when it turns out to be a piece
-rather than a section. **Atom, molecule and organism are just the names for where a component has
-got to.** Nobody designs the ladder; the ladder is the record.
+**Build at the tier you know the thing to be.** A large composed section nothing else will consume is
+an organism on the day it is written, and belongs there. What the tier states is composition, so it
+costs nothing and claims nothing.
 
-**A TIER IS NOT A COUPLING CLAIM, so building at a high one is not skipping anything.** You can know
-while writing that a thing is an organism — a large composed section nothing else will ever consume —
-and build it there. Starting everything as an atom because atoms are the bottom of a diagram is the
-reading to avoid; it treats a size as a permission. The backend half's *a file that was BORN shared*
-still applies here, but only to its actual subject: something placed in the SHARED layer, claiming
-general reuse, with no second consumer. That is about REACH, not about tier.
+**What claims something is REACH.** A component in the shared layer says a second consumer exists;
+with one consumer it is the front end's form of *a file that was born shared*, and it survives for
+the same reason — nothing breaks, and every reader after it takes the placement as settled.
 
-**And the movement runs both ways.** A component built high and unwieldy gets refactored into atoms
-on the inside and stays an organism — same thing from outside, neater within. That is decomposition,
-not graduation, and it is the common direction in practice. Graduation names one movement that
-happens; it is not a path anything is required to walk.
+**Movement runs both ways.** A component built high and unwieldy is refactored into atoms on the
+inside and stays an organism — the same thing from outside, neater within. Decomposition downward is
+the common direction; graduation upward is what reach costs.
 
-Which means the discipline is the same discipline, not a second one to learn: written where it is
-first needed, moved up when a second consumer appears, and the reason moves with it. A component
-arriving in the shared layer without the comment saying why it exists gets used for a shape it was
-never built for.
+**What moves with a component is the comment saying why it exists.** One arriving in the shared layer
+without it gets used for a shape it was never built for.
 
 ## A look change is a composition change. It is never a rewrite.
 
-This is the rule the rest of the page exists for, and it is the one that keeps being broken.
+Something needs to look different, so it gets rewritten; the rewrite is built for the new look and
+does less than the thing it replaced. What is lost is the edge case the original had already solved,
+which is why nobody notices.
 
-The failure has a shape: something needs to look different, so it gets rewritten; the rewrite is
-built for the new look and quietly does less than the thing it replaced. Nobody notices, because
-what was lost was the edge case the original had already solved.
+**A variant is a prop. A second copy is a bug with a delay on it.** An abstraction is a solved
+problem, sealed, and every copy of it quietly un-solves it — cheap editing makes a private copy more
+dangerous, not more acceptable. Before touching any behaviour: *whose solved problem is this?*
 
-**A variant is a prop. A second copy is a bug with a delay on it.** Cheap editing makes a private
-copy MORE dangerous, not more acceptable — an abstraction is a solved problem, sealed, and every
-copy of it quietly un-solves it. Before touching any behaviour the question is *whose solved
-problem is this?*
+**Measured in one client codebase in a week:**
 
-**Measured in this codebase, in one week:**
+- **Three private `initials()` helpers**, each drawing a profile by hand in a panel that already had
+  a component for it. The tell is the helper itself: a local one exists because somebody is about to
+  redraw something that already draws itself.
+- **Forty colour variants of eighteen shapes** shipped as separate image files — one ball exported
+  five times, forty-three marker files for about five drawings. Each of those is a prop.
+- **Six style rules silently not applying**, each because a second copy of a selector sat further
+  down the file and won on specificity.
 
-- **Three private `initials()` functions**, each drawing a profile by hand, in panels that already
-  had a component for it. The tell is always the same: a locally-defined helper only exists because
-  somebody is about to redraw something that already draws itself.
-- **40 colour variants of 18 shapes** in `src/assets/images`, as separate files — `basketball`
-  exported five times, 43 marker files for about five drawings. Every one of those is a prop.
-- **Six instances of a style rule silently not applying**, because a second copy of a selector sat
-  further down the file and won on specificity.
+## Replacing a private copy: look for what it did that the shared one does not
 
-## Replacing a private copy: check what it did that the shared one does not
+A card panel had a private face component that layered the initials BEHIND the photo, so a face URL
+that failed to load degraded to letters rather than a grey hole. The shared component it was replaced
+with picks image OR initials at render time, so a broken URL shows a broken image. Consolidating made
+the whole product consistent at the weaker behaviour.
 
-The ProfileFace case, and it is the reason this section exists rather than being obvious.
-
-`e-cards` had a private `Face` that layered the initials BEHIND the photo, so a face URL that failed
-to load degraded to letters instead of a grey hole. It was replaced with the shared `ProfileFace`,
-which picks image OR initials at render time — so a broken URL now shows a broken image. The private
-copy was BETTER, and consolidating onto the shared one made the whole site consistent at the weaker
-behaviour.
-
-**Removing duplication is not automatically an improvement.** The private copy exists for a reason
-often enough that the reason has to be looked for. Either carry the behaviour into the shared
-component, or file what was lost — never delete it silently because the shared one "already does
-this."
-
-## What this does not say
-
-Nothing about folder names, nothing about a component library, nothing about how to break a design
-down ahead of building it. Decomposition happens when a second consumer appears, not in advance —
-the same reason the backend half says depth is a record of demand rather than a design.
+**A private copy exists for a reason often enough that the reason has to be looked for.** Carry the
+behaviour into the shared component, or file what was lost.
