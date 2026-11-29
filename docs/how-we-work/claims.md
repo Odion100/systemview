@@ -119,10 +119,23 @@ has lost its subject:
 | *Upon a client asking… / When the app asks…* | the asking side of a call |
 | *When the hub is asked… / Upon a service being asked…* | the answering side of the same call |
 | *If nobody has… / When a user has never…* | the empty case, which is where most of them break |
-| *While a user… / Never…* | a standing state rather than a trigger |
+| *While a user… / A user never…* | a standing state rather than a trigger |
 
 *When*, *If* and *Upon* are interchangeable, as the rows show — the column is about WHO comes after
 one, never which of the three you reached for.
+
+**The last row is the one that goes wrong, so it is the one spelled out.** A bare *"Never…"* has
+dropped its subject before the sentence starts — the exact failure this whole section is about, hidden
+inside a word that sounds like a rule. It is almost always reaching for one of two sentences, and both
+keep their subject:
+
+- **A standing invariant** — the actor leads, *never* is the verb: *"A signed-in user never sees
+  another user's data"*, *"A client never holds a session the hub has dropped."*
+- **A negative trigger** — a *When* on the absence of an action: *"When a user doesn't confirm within
+  the window, → the draft is discarded."*
+
+*Never* is a verb or a trigger's object, never the opening word. If the sentence will not start with
+who is acting, it has lost the subject — rename it, don't bless it.
 
 **And it finishes with that same actor on the receiving end** — *they get*, *they see*, *it gets
 back*, *they are told*. A right-hand side with no verb is the same dropped subject at the other end
