@@ -6,7 +6,9 @@ all. Framework API detail is not here: ask `context("systemlynx <the thing>")` f
 second copy of an API drifts and the copy in the document nobody runs is the one that goes wrong
 quietly.
 
-There is one rule so far and it earns a chapter because nothing else in this corpus could hold it.
+It has two halves and they turn out to be one rule. The first is about services and what crosses
+a wire; the second is about components. They were written years apart in practice and nobody had
+noticed they were the same thing until 2026-11-29.
 
 ## Does it cross a wire? — the one question that decides whether something is a service
 
@@ -158,3 +160,79 @@ reading the thing they just built.
 
 So the question is asked twice: does this cross a wire, and does everything that calls it go
 through the client.
+
+## Atoms, molecules, organisms — what a thing is MADE OF, not who may use it
+
+| | |
+|---|---|
+| **atom** | one thing, composed of nothing — a label, a face, a chip, a button |
+| **molecule** | atoms composed into a unit that means something |
+| **organism** | a working section, composed of atoms and molecules in any mix |
+
+**An organism is not screen-bound.** It is often the most reused thing in the product, and it can be
+made directly of atoms — nothing requires a molecule in between. What belongs to one screen is the
+**screen**, which is a composition of organisms and has no atomic name because it is not a
+component.
+
+So the tiers are not a coupling ladder — and the real relationship to the backend half is stronger
+than a resemblance. **It is the same rule, and one side happens to have names for the result.**
+
+A file graduates out of a module into a service's `common/` and then to the repo root as consumers
+appear; that is already how the tree is built, and depth ends up recording demand rather than a
+design somebody drew up front. A component does exactly that — written inside the screen that needs
+it, pulled out when a second screen wants it, pulled out again when it turns out to be a piece
+rather than a section. **Atom, molecule and organism are just the names for where a component has
+got to.** Nobody designs the ladder; the ladder is the record.
+
+Which makes *a file that was BORN shared* — above — the front end's defect too, and the commoner of
+the two here: a component placed in the shared layer because the tier felt obvious, skipping
+graduation, with exactly one consumer. Same tell, same reason it survives.
+
+Which means the discipline is the same discipline, not a second one to learn: written where it is
+first needed, moved up when a second consumer appears, and the reason moves with it. A component
+arriving in the shared layer without the comment saying why it exists gets used for a shape it was
+never built for.
+
+## A look change is a composition change. It is never a rewrite.
+
+This is the rule the rest of the page exists for, and it is the one that keeps being broken.
+
+The failure has a shape: something needs to look different, so it gets rewritten; the rewrite is
+built for the new look and quietly does less than the thing it replaced. Nobody notices, because
+what was lost was the edge case the original had already solved.
+
+**A variant is a prop. A second copy is a bug with a delay on it.** Cheap editing makes a private
+copy MORE dangerous, not more acceptable — an abstraction is a solved problem, sealed, and every
+copy of it quietly un-solves it. Before touching any behaviour the question is *whose solved
+problem is this?*
+
+**Measured in this codebase, in one week:**
+
+- **Three private `initials()` functions**, each drawing a profile by hand, in panels that already
+  had a component for it. The tell is always the same: a locally-defined helper only exists because
+  somebody is about to redraw something that already draws itself.
+- **40 colour variants of 18 shapes** in `src/assets/images`, as separate files — `basketball`
+  exported five times, 43 marker files for about five drawings. Every one of those is a prop.
+- **Six instances of a style rule silently not applying**, because a second copy of a selector sat
+  further down the file and won on specificity.
+
+## Replacing a private copy: check what it did that the shared one does not
+
+The ProfileFace case, and it is the reason this section exists rather than being obvious.
+
+`e-cards` had a private `Face` that layered the initials BEHIND the photo, so a face URL that failed
+to load degraded to letters instead of a grey hole. It was replaced with the shared `ProfileFace`,
+which picks image OR initials at render time — so a broken URL now shows a broken image. The private
+copy was BETTER, and consolidating onto the shared one made the whole site consistent at the weaker
+behaviour.
+
+**Removing duplication is not automatically an improvement.** The private copy exists for a reason
+often enough that the reason has to be looked for. Either carry the behaviour into the shared
+component, or file what was lost — never delete it silently because the shared one "already does
+this."
+
+## What this does not say
+
+Nothing about folder names, nothing about a component library, nothing about how to break a design
+down ahead of building it. Decomposition happens when a second consumer appears, not in advance —
+the same reason the backend half says depth is a record of demand rather than a design.
