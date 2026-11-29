@@ -184,9 +184,17 @@ it, pulled out when a second screen wants it, pulled out again when it turns out
 rather than a section. **Atom, molecule and organism are just the names for where a component has
 got to.** Nobody designs the ladder; the ladder is the record.
 
-Which makes *a file that was BORN shared* — above — the front end's defect too, and the commoner of
-the two here: a component placed in the shared layer because the tier felt obvious, skipping
-graduation, with exactly one consumer. Same tell, same reason it survives.
+**A TIER IS NOT A COUPLING CLAIM, so building at a high one is not skipping anything.** You can know
+while writing that a thing is an organism — a large composed section nothing else will ever consume —
+and build it there. Starting everything as an atom because atoms are the bottom of a diagram is the
+reading to avoid; it treats a size as a permission. The backend half's *a file that was BORN shared*
+still applies here, but only to its actual subject: something placed in the SHARED layer, claiming
+general reuse, with no second consumer. That is about REACH, not about tier.
+
+**And the movement runs both ways.** A component built high and unwieldy gets refactored into atoms
+on the inside and stays an organism — same thing from outside, neater within. That is decomposition,
+not graduation, and it is the common direction in practice. Graduation names one movement that
+happens; it is not a path anything is required to walk.
 
 Which means the discipline is the same discipline, not a second one to learn: written where it is
 first needed, moved up when a second consumer appears, and the reason moves with it. A component
