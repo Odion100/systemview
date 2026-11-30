@@ -114,6 +114,10 @@ now carries the kill switch, including custom-prompt agents whose string prompt 
 - **Measured before**: 16 memory dirs had regrown since the gap author's deletion of 345 files;
   one agent (`RelativeScaleTheory`) was carrying 3 live memory files at fix time.
 
+::commit{sha=07c16f8 project=autobot}
+
+::commit{sha=13f802cc}
+
 **Still open, tracked on the board — not done here:**
 
 1. **SEE** — a SystemView surface that reads `~/.claude/projects/<slug>/memory/` so the one store
