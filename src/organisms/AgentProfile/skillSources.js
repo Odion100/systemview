@@ -31,6 +31,13 @@ const row = (src, skills) => {
   const discoverable = yes(src.discoverable);
   return {
     name: src.name || null,
+    // WHICH `where` A SKILL CREATED HERE IS ADDRESSED BY — the SAME value the host stamps on each
+    // skill (`definitions.cjs`: "ours" → "user", every other source keeps its name). Without it the
+    // "＋ new skill" button read `row.where` off a row that never carried one, so EVERY create fell
+    // through to "user" — the first project skill silently landed user-level, visible to every agent
+    // and absent from the project section (measured on BUApp, 2026-11-30). A null/unnamed source
+    // (the old-harness flat row) is "user", which is where its one writable folder has always been.
+    where: !src.name || src.name === "ours" ? "user" : src.name,
     pattern: src.pattern || "",
     note: src.note || "",
     dirs: asList(src.dirs),

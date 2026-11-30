@@ -46,6 +46,21 @@ describe("groupSkillsBySource", () => {
     expect(rows[0].status).toBe("ok");
   });
 
+  // THE `where` A NEW SKILL IS CREATED WITH — the row must carry it, or '+ new skill' reads undefined
+  // and every create falls through to user level (the first project skill landed user-level, 2026-11-30).
+  it("carries the create `where`: a project source is `project`, ours is `user`, an unheaded row is `user`", () => {
+    const named = groupSkillsBySource(
+      [skill("x", "project"), skill("y", "ours")],
+      [{ name: "project" }, { name: "ours" }],
+    );
+    expect(named.find((r) => r.name === "project").where).toBe("project");
+    expect(named.find((r) => r.name === "ours").where).toBe("user");
+    // an EMPTY project source still offers `project` — this is the first-skill case that was broken
+    expect(groupSkillsBySource([], [{ name: "project", unresolved: true, dirs: [] }])[0].where).toBe("project");
+    // the old-harness flat row has no name; its one writable folder is user-level
+    expect(groupSkillsBySource([{ name: "a", where: "~/a" }], null)[0].where).toBe("user");
+  });
+
   it("singularizes the count label and pluralizes it otherwise", () => {
     const one = groupSkillsBySource([skill("x", "ours")], [{ name: "ours" }]);
     const two = groupSkillsBySource([skill("x", "ours"), skill("y", "ours")], [{ name: "ours" }]);
