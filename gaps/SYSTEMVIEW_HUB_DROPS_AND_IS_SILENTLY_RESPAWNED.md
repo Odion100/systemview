@@ -89,3 +89,18 @@ a rejecting test in a three-test run no longer takes the process down and shows 
 This gap dies when a full buAPI sweep survives a stale-client rejection live. The two mitigation
 lanes (`lane/truncated-run-tells`, autobot `lane/hub-respawn-evidence`) still stand and still earn
 their place — crashes have more than one cause, and the stamps make the next one a log-read too.
+
+---
+
+## UPDATE — 2026-11-30: the fix is committed AND now guarded
+
+Two things have moved since 10-18. The `.catch` is no longer "pending his commit" — it is in the
+committed tree (`testing-utilities/FullTestController.js`). And it was unguarded: no test in the
+project exercised `runFullTest`, so removing the catch left every suite green. That hole is closed —
+`testing-utilities/FullTestController.test.js` now drives the real runner and goes red the instant
+the catch is gone (proven: a no-catch replica reproduces the unhandled rejection). See the account
+report *"A regression guard for the fix that stopped the hub dying mid-run"*.
+
+**What remains for closure is unchanged and is yours:** a hub restart to load the committed fix, then
+a full buAPI sweep surviving a stale-client rejection live. The mechanism is fixed and now defended;
+only the live end-to-end confirmation is outstanding.
