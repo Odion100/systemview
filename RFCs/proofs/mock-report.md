@@ -3,6 +3,18 @@
 <!-- mock off — bring it back with: node RFCs/proofs/mock.js all on -->
 <!-- mock-leaf: ::report{id=MOCK-REPORT as=notice retain=14d title="MOCK — a report you can push around" retired=2026-11-16 retiredAs=expired} -->
 
+:::glance
+- **agent** — systemview-test
+- **run** — the report lifecycle walk (a fixture)
+- **agenda** — a report to push through filed → retired and watch the row agree
+- **new features** — none
+- **fixes** — none
+- **corrections** — none
+- **decisions** — none
+- **live** — nothing; it is a fixture
+- **checked** — pressed by hand; `markdown-state.js` pins the states
+:::
+
 A report to mess with. Two states, and existence is the first — nothing can press a document into
 existing, so `filed` is never a button.
 

@@ -2,6 +2,18 @@
 
 ::report{id=MOCK-CLAIM-KINDS as=spec retain=permanent title="MOCK — the three claim kinds, side by side"}
 
+:::glance
+- **agent** — systemview-test
+- **run** — the claim-kinds fixture
+- **agenda** — one claim of each kind, each holding the proof its kind owes and nothing more
+- **new features** — none
+- **fixes** — none
+- **corrections** — none
+- **decisions** — none
+- **live** — nothing; it is a fixture
+- **checked** — the bar reads it; `markdown-state.js` pins the kinds
+:::
+
 **This document is the fixture for `kind=`.** It carries one claim of each kind, each holding the
 proof its kind owes and nothing more, so the three can be told apart at a swipe and the bar's
 per-kind counts can be read off a real page rather than a test fixture. Nothing here decides

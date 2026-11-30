@@ -2,6 +2,18 @@
 
 ::report{id=MOCK-RFC-SPEC as=spec retain=permanent title="MOCK — an RFC you can push around"}
 
+:::glance
+- **agent** — systemview-test
+- **run** — the RFC lifecycle walk (a fixture)
+- **agenda** — carry the blocks an RFC's lifecycle reads, so every state can be walked
+- **new features** — none
+- **fixes** — none
+- **corrections** — none
+- **decisions** — none
+- **live** — nothing; it is a fixture pushed through states by hand
+- **checked** — the walk's `cmd` presses, plus `lifecycleState.test.js`
+:::
+
 **At rest, this document is a SPEC.** It is the fixture for the RFC lifecycle: it decides nothing
 and designs nothing — it carries the blocks an RFC's lifecycle reads, so every state can be walked
 by hand in the order of RFC-076 §2's table. The walk below RAISES a mock RFC inside it, pushes that

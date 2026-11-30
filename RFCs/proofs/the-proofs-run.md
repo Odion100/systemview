@@ -2,6 +2,18 @@
 
 ::report{id=proofs-run as=spec retain=permanent title="The proofs run — a living spec of the collector and the runner"}
 
+:::glance
+- **agent** — systemview-test
+- **run** — the proofs-run living spec
+- **agenda** — exercise the collector that gathers a document's `:::run`/`::test` blocks, and the runner
+- **new features** — none
+- **fixes** — none
+- **corrections** — none
+- **decisions** — none
+- **live** — the mechanism it exercises is live; this document is current-or-drifted
+- **checked** — its own run blocks, re-run by the proofs loop
+:::
+
 **This is a living spec, not an account.** It is never done — it is *current or drifted*. It exercises
 the mechanism that collects the `:::run` and `::test` blocks a project's documents carry and runs
 them through the one test engine, from three places: in a document, in the side panel, and with no

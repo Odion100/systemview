@@ -2,6 +2,18 @@
 
 ::report{id=lifecycle-walk as=spec retain=permanent title="The lifecycle walk — a living spec of RFC-076"}
 
+:::glance
+- **agent** — systemview-test
+- **run** — the lifecycle walk
+- **agenda** — drive the four mock documents through every state in RFC-076 §2's tables
+- **new features** — none
+- **fixes** — none
+- **corrections** — none
+- **decisions** — none
+- **live** — the lifecycle it walks is live; this document is current-or-drifted
+- **checked** — the walks are pressable `cmd` blocks; `lifecycleState.test.js` + `markdown-state.js` pin the transitions
+:::
+
 **This is a living spec, not an account.** It is never done — it is *current or drifted* — and the
 difference is pressable: the walks below drive the four mock documents through every state in
 RFC-076 §2's tables, and the trails either light where this document says they will, or the design
