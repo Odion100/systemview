@@ -39,9 +39,15 @@ const MODES = ["default", "acceptEdits", "plan", "bypassPermissions"];
 const deep = (v) => JSON.parse(JSON.stringify(v));
 const asList = (v) => (Array.isArray(v) ? v : []);
 
-// A chore line may be a bare string or { what, period } — read both, write back only what changed.
-export const choreView = (c) =>
-  typeof c === "string" ? { what: c, period: "weekly" } : { what: (c && c.what) || "", period: (c && c.period) || "weekly" };
+// A chore line may be a bare string or { what, period, count } — read all, write back only what
+// changed. `count` (times per period, his "twice weekly") is carried only when >1, so a once-per-
+// period line stays exactly { what, period } and nothing on disk changes shape.
+export const choreView = (c) => {
+  const base =
+    typeof c === "string" ? { what: c, period: "weekly" } : { what: (c && c.what) || "", period: (c && c.period) || "weekly" };
+  const count = Math.min(30, Math.max(1, Math.floor(Number(c && c.count) || 1)));
+  return count > 1 ? { ...base, count } : base;
+};
 
 // A subscription's `what` is an address — "note:<slug>@<scope>" — shown as its parts, never edited here.
 export const subParts = (s) => {
@@ -522,8 +528,10 @@ const TemplateStudioB = () => {
               {asList(def.chores).map((c, i) => {
                 const v = choreView(c);
                 const write = (patch) => {
+                  const merged = { what: v.what, period: v.period, ...(v.count > 1 ? { count: v.count } : {}), ...patch };
+                  if (!(Number(merged.count) > 1)) delete merged.count; // once-per-period writes no count field
                   const next = asList(def.chores).slice();
-                  next[i] = { what: v.what, period: v.period, ...patch };
+                  next[i] = merged;
                   setDefList("chores", next);
                 };
                 return (
@@ -537,6 +545,16 @@ const TemplateStudioB = () => {
                       value={v.period}
                       onChange={(p) => write({ period: p })}
                       options={PERIODS.map((p) => ({ value: p, label: p }))}
+                    />
+                    {/* times per period — his "twice weekly"; 1 writes no field */}
+                    <input
+                      type="number"
+                      min={1}
+                      max={30}
+                      className="tsb__chore-count"
+                      title="how many times per period — twice weekly, three times a month"
+                      value={v.count || 1}
+                      onChange={(e) => write({ count: Math.min(30, Math.max(1, Math.floor(Number(e.target.value) || 1))) })}
                     />
                     <button
                       type="button"

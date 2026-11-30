@@ -689,8 +689,13 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
     return {
       what,
       period: String(line.period || "daily"),
+      // HOW MANY TIMES per period it is due — his "twice weekly". 1 is once; the board counts the
+      // rest (need/doneCount) and the editor lets him set it.
+      count: Math.min(30, Math.max(1, Number(line.count) || 1)),
       done: !!(hit && hit.done),
       at: (hit && hit.at) || 0,
+      need: (hit && hit.need) || Math.min(30, Math.max(1, Number(line.count) || 1)),
+      doneCount: (hit && typeof hit.doneCount === "number") ? hit.doneCount : 0,
       resetAt: (hit && hit.resetAt) || Number(line.resetAt) || 0,
       known: !!hit,
     };
@@ -728,7 +733,7 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
   const writeChores = async (rows) => {
     // `resetAt` RIDES ALONG. Dropping it here would mean changing a line's period silently
     // un-resets it — the field is on the line, so every write has to carry the whole line.
-    const chores = rows.map((r) => ({ what: r.what, period: r.period, ...(r.resetAt ? { resetAt: r.resetAt } : {}) }));
+    const chores = rows.map((r) => ({ what: r.what, period: r.period, ...(Number(r.count) > 1 ? { count: Number(r.count) } : {}), ...(r.resetAt ? { resetAt: r.resetAt } : {}) }));
     // THE ROW IS NEVER THE AUTHORITY — only disk is. An optimistic `setDef` here would paint the
     // line the moment he picked it and keep painting it after a failed write, which is exactly the
     // silence he hit: he added a chore, the board showed it, and `def.chores` was undefined.
@@ -2016,7 +2021,13 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
                       row.known ? (row.done ? " agent-profile__chore-pill--done" : " agent-profile__chore-pill--owed") : " agent-profile__chore-pill--new"
                     }`}
                   >
-                    {row.known ? (row.done ? "done" : "due") : "new"}
+                    {row.known
+                      ? row.need > 1
+                        ? `${row.doneCount}/${row.need}`
+                        : row.done
+                          ? "done"
+                          : "due"
+                      : "new"}
                   </span>
                   {/* WHY it is due, when the answer is "because you said so". Without this a line
                       you reset two minutes after running it looks like the tick machinery failed. */}
@@ -2048,6 +2059,20 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
                       (pd) => ({ value: pd, label: pd }),
                     )}
                   />
+                  {/* HOW MANY TIMES per period — his "twice weekly". A plain stepper, default 1
+                      (once, the field is not even written then), so the common line reads exactly as
+                      it always did and the frequency is one edit away when he wants it. */}
+                  <span className="agent-profile__chore-times" title="how many times per period — twice weekly, three times a month">
+                    <input
+                      type="number"
+                      min={1}
+                      max={30}
+                      className="agent-profile__chore-count"
+                      value={row.count}
+                      onChange={(e) => setChore(i, { count: Math.min(30, Math.max(1, Math.floor(Number(e.target.value) || 1))) })}
+                    />
+                    <span className="agent-profile__chore-times-x">× </span>
+                  </span>
                   {/* WHAT THE DISK SAYS, and it is the only thing allowed to say it. Short now:
                       the pill carries the verdict, so this only has to carry the DATE. A sentence
                       here wrapped every row and buried the one thing it added. */}

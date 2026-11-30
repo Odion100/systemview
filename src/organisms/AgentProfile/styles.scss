@@ -1291,6 +1291,27 @@
   font-size: 11px;
   color: var(--sv-text-muted);
 }
+// times-per-period — a compact stepper so "every week" can become "twice weekly"
+.agent-profile__chore-times {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 11px;
+  color: var(--sv-text-muted);
+}
+.agent-profile__chore-count {
+  width: 3.1em;
+  padding: 2px 4px;
+  border: 1px solid var(--sv-border);
+  border-radius: 4px;
+  background: var(--sv-surface);
+  color: var(--sv-text);
+  font: inherit;
+  font-size: 11px;
+  text-align: center;
+  &:focus { outline: none; border-color: var(--sv-accent); }
+}
+.agent-profile__chore-times-x { color: var(--sv-text-faint); }
 .agent-profile__chore-state {
   font-family: ui-monospace, Menlo, monospace;
   font-size: 10.5px;

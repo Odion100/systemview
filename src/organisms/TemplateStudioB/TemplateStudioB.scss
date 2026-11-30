@@ -238,6 +238,8 @@
   align-items: center;
   margin-bottom: 6px;
   input { flex: 1; }
+  // the times-per-period stepper is fixed-width — it must not stretch like the `what` field
+  input.tsb__chore-count { flex: 0 0 auto; width: 3.6em; text-align: center; }
 }
 
 // subscriptions
