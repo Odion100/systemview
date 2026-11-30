@@ -60,3 +60,8 @@ The `api/` half rides a hub restart (done this sitting).
 Verified in his window by opening a record and clicking a file (shot in the handover).
 
 ::commit{sha=a4bcb766}
+
+The abandoned lane's separate `CommitGutter.js` — superseded by CodePane's own gutter — was removed
+as a dead orphan.
+
+::commit{sha=45f0e543}

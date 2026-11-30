@@ -19,9 +19,8 @@ abandoned lane's *separate* gutter component — and the feature shipped a diffe
 native gutter, same pipeline), so CommitGutter's whole design is already live. Ending: **do
 something else than the card implied** — not wire the orphan in, but remove it. It was imported by
 nothing, in no barrel, with no test; its SCSS block was equally dead. Removed, verify green, card
-removed.
-
-::commit{sha=45f0e543}
+removed. That removal (commit `45f0e543`) is accounted on the file-at-commit report it served,
+not here.
 
 ## 2 · FullTestController exists twice — diagnosed + the hub half shrank
 

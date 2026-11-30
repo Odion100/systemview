@@ -44,3 +44,7 @@ To see it: open any document with a `::claim` carrying no `owner=` — the badge
 `<project>?` instead of `owner?`, still amber, still flagged.
 
 ::commit{sha=000cec4b}
+
+The served bundle, rebuilt to carry it into the window:
+
+::commit{sha=08c5fa98}

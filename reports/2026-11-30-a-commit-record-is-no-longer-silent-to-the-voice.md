@@ -51,3 +51,7 @@ To hear it: open a reply or report carrying a `::commit{sha=…}` record and pre
 now says it is a commit that was made, rather than being skipped in silence.
 
 ::commit{sha=943321ff}
+
+The served bundle, rebuilt to carry it into the window:
+
+::commit{sha=d70d6c15}
