@@ -31,6 +31,7 @@ import { listJobs, jobRuns, rateJobRun, hasHostJobs, saveJob } from "../../utils
 import SvSelect from "../../atoms/SvSelect/SvSelect";
 import { raiseKeyed, clearKeyed } from "../../atoms/Banner/bannerStore";
 import TemplateStudioB from "../TemplateStudioB/TemplateStudioB";
+import { carriesSkill as carriesSkillFn, nextSkills } from "../../utils/skillCarry";
 
 // THE AGENT PROFILE. One window where he sees and changes EVERYTHING feeding an agent.
 // The rules this page runs on (all his):
@@ -655,25 +656,12 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
   // this one is the CHOICE (edited here, saved through the definition door, lands at the next
   // re-init); the gray --off above is the REPORT (what the running session actually loaded).
   // Absent or empty list = carries ALL — today's behavior, so every existing def keeps working.
+  // The carry rule (empty = all, and the collapse back to it) is ONE definition in skillCarry.js,
+  // shared with the template studio, because a second copy of that collapse drifts silently.
   const defSkills = asList(d.skills);
-  const carriesSkill = (name) => !defSkills.length || defSkills.includes(name);
+  const carriesSkill = (name) => carriesSkillFn(defSkills, name);
   const toggleSkill = (name) => {
-    let next;
-    if (!defSkills.length) {
-      // carries-all has no list to edit — the first exclusion materializes the full list minus
-      // this one, so what stays carried is exactly what was carried before.
-      next = (skills || []).map((s) => s.name).filter((n) => n !== name);
-    } else if (defSkills.includes(name)) {
-      next = defSkills.filter((n) => n !== name);
-    } else {
-      next = [...defSkills, name];
-    }
-    // Re-carrying the last exclusion collapses back to "carries all" — the field disappears, so
-    // the def round-trips to exactly what it was (and future skills arrive automatically again).
-    // The same collapse guards the other end: an EMPTY list also reads as "all" (the schema has
-    // no "none"), so excluding the last carried skill lands on all — and the chips show it.
-    const everyName = new Set((skills || []).map((s) => s.name));
-    if (!next.length || [...everyName].every((n) => next.includes(n))) next = undefined;
+    const next = nextSkills(defSkills, (skills || []).map((s) => s.name), name);
     setDef({ skills: next });
   };
 

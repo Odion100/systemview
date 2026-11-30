@@ -22,6 +22,7 @@ jest.mock("../../utils/hostAgents", () => ({
   createAgent: jest.fn(),
   listDefs: jest.fn(),
   listHooks: jest.fn(),
+  listSkills: jest.fn(),
   docsList: jest.fn(),
 }));
 const hostAgents = require("../../utils/hostAgents");
@@ -63,6 +64,10 @@ beforeEach(() => {
     ambient: [],
   });
   hostAgents.docsList.mockResolvedValue({ corpora: [{ name: "how-we-work" }, { name: "systemview-docs" }] });
+  hostAgents.listSkills.mockResolvedValue([
+    { name: "delegation", where: "user" },
+    { name: "rfc-authoring", where: "user" },
+  ]);
 });
 
 const mount = async () => {

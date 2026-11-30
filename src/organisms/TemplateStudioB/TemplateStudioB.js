@@ -12,8 +12,10 @@ import {
   createAgent,
   listDefs,
   listHooks,
+  listSkills,
   docsList,
 } from "../../utils/hostAgents";
+import { carriesSkill, nextSkills } from "../../utils/skillCarry";
 import "./TemplateStudioB.scss";
 
 // THE PROFILE DOSSIER (variant B of the template studio). His reframe is the design: "instead of
@@ -83,6 +85,7 @@ const TemplateStudioB = () => {
   const [defs, setDefs] = useState([]); // the roster, for deriving and cloneFrom
   const [corpora, setCorpora] = useState([]); // corpus names the store knows
   const [hookLib, setHookLib] = useState([]); // the hook library — { name, on }
+  const [skillLib, setSkillLib] = useState([]); // the skills known here — { name, description, where/source }
   const [sel, setSel] = useState(null);
   const [secs, setSecs] = useState({ doc: true });
   const [docEdit, setDocEdit] = useState(false);
@@ -104,11 +107,18 @@ const TemplateStudioB = () => {
     setTpls(list);
     const pairs = await Promise.all(list.map(async (t) => [t.name, await getTemplate(t.name)]));
     setRecs(Object.fromEntries(pairs.filter(([, r]) => r)));
-    setDefs((await listDefs()) || []);
+    const defList = (await listDefs()) || [];
+    setDefs(defList);
     const dl = await docsList();
     setCorpora(asList(dl && dl.corpora).map((c) => c && c.name).filter(Boolean));
     const hk = await listHooks();
     setHookLib(asList(hk && hk.hooks));
+    // SKILLS ARE SHARED FILES, not per-agent state (SDK + system + project), so the set is listed
+    // off a reference agent — the global skills are the same for everyone, and a template is not
+    // tied to one agent. A profile carries NAMES (def.skills, opt-out: empty = all); which skills
+    // exist where a spawned agent lands is the project's, not the template's to fix.
+    const ref = (defList[0] && defList[0].id) || "";
+    setSkillLib(asList(await listSkills(ref)));
   }, []);
   useEffect(() => {
     refresh();
@@ -182,6 +192,15 @@ const TemplateStudioB = () => {
       .filter((n) => !hookNames.includes(n))
       .map((name) => ({ name, unknown: true })),
   ];
+  const skillNames = skillLib.map((s) => s.name);
+  const skillRows = [
+    ...skillLib,
+    ...asList(def.skills)
+      .filter((n) => !skillNames.includes(n))
+      .map((name) => ({ name, unknown: true })),
+  ];
+  // the collapse-to-all needs every name the toggle could land on — listed plus any carried-but-unlisted
+  const skillAll = [...new Set([...skillNames, ...asList(def.skills)])];
 
   const docWords = def.prompt ? String(def.prompt).split(/\s+/).filter(Boolean).length : 0;
   const modeOpts = (MODES.includes(draft && draft.permissionMode) ? MODES : [draft && draft.permissionMode, ...MODES].filter(Boolean)).map(
@@ -454,6 +473,42 @@ const TemplateStudioB = () => {
 
             <Section
               num="05"
+              label="Skills"
+              summary={
+                asList(def.skills).length
+                  ? `carries ${asList(def.skills).length} of ${skillRows.length} — ${asList(def.skills).join(", ")}`
+                  : `carries ALL ${skillRows.length} known — no list means every skill`
+              }
+              open={!!secs.skills}
+              onToggle={() => toggleSec("skills")}
+            >
+              <div className="tsb__hint">
+                skills are shared files at three levels — the SDK's, system, and a project's. A profile with
+                NO list carries them all; tick to narrow it, and clearing the selection means all again (there
+                is no "none"). Future skills arrive carried automatically while the list is empty.
+              </div>
+              {!skillRows.length && <div className="tsb__quiet">no skills known here</div>}
+              <div className="tsb__ticks">
+                {skillRows.map((s) => {
+                  const on = carriesSkill(asList(def.skills), s.name);
+                  return (
+                    <label key={s.name} className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        onChange={() => setDefList("skills", nextSkills(asList(def.skills), skillAll, s.name))}
+                      />
+                      <span className="tsb__tick-name">{s.name}</span>
+                      {s.where ? <span className="tsb__tick-on">{s.where}</span> : null}
+                      {s.unknown && <span className="tsb__tick-flag">not found here</span>}
+                    </label>
+                  );
+                })}
+              </div>
+            </Section>
+
+            <Section
+              num="06"
               label="Chores"
               summary={
                 asList(def.chores).length
@@ -504,7 +559,7 @@ const TemplateStudioB = () => {
             </Section>
 
             <Section
-              num="06"
+              num="07"
               label="Subscriptions"
               summary={
                 asList(def.subscriptions).length
@@ -547,7 +602,7 @@ const TemplateStudioB = () => {
             </Section>
 
             <Section
-              num="07"
+              num="08"
               label="Permissions"
               summary={`${draft.permissionMode || "default"}${draft.permissionMode === "bypassPermissions" ? " — nothing asks first" : ""}`}
               open={!!secs.perm}
@@ -558,7 +613,7 @@ const TemplateStudioB = () => {
             </Section>
 
             <Section
-              num="08"
+              num="09"
               label="Spawn an agent"
               summary="fill id, name, project — creates a def only, never a session"
               open={!!secs.spawn}
