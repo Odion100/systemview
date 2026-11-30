@@ -71,3 +71,37 @@ produces zero messages in any live session.
 
 - Whether `enterBySpeaking` should itself be gated harder (his design call, not a test's) — the
   current behavior is deliberate per its comment; the tests were simply never moved.
+
+---
+
+## 2026-11-30 — the gate was never an integration test's to begin with
+
+The earlier fixes (throwaway fixture rooms, `fixturesRunning`) were patching the wrong layer. The
+question is not *how do we make a gate test over the wire stop spraying* — it is *why is a pure
+decision being tested over the wire at all*. `resolveSpeaker` reads two facts (is `as` a connected
+project; is it kicked) and returns an identity or throws. The only reason it needed a fixture was
+that it was a closure in `index.js`, reachable solely by standing a second service up — so the test
+spawned `LogSuite` on :5558 just to make a projectCode answer "known", and its `as:buAPI` probe is
+what relayed "driveby" into a live session.
+
+**Fixed (commit `b695411c`):**
+
+- `resolveSpeaker` extracted to `api/resolveSpeaker.js`, taking `{isKnownProject, chats}`; `index.js`
+  wires the real deps. `api/resolveSpeaker.test.js` proves every branch with stubs — unknown refused,
+  kicked refused with a *when*, a known project admitted and recorded as entered, the home agent
+  untouched. No process, no wire, nothing that can reach a room.
+- The `chatSpeakingGate` integration spec **and** its fixture-spawning method are deleted — the
+  gating it proved is now a unit test, and fixture stand-up belongs to `npm run services`, not inside
+  a gate test. The source-scrape substitute in `Chats.kick.test.js` (which read `index.js` as text
+  because the gate "could not be imported without standing a hub up") went with it. `test:api` 456→464.
+
+**Verified live, with the fixtures up (`npm run services`):** the four remaining chat specs ran against
+the hub with **zero spray** — `chatDeliveryRules` passes in the fixture's sessionless room,
+`chatPluginRoom` and `chatTvReadsCurrent` pass. `chatOutboxFlush` is the one red, and it is honest, not
+noise: `fixturesRunning: false`, `why: "no service in BUApp answered with a SystemViewChat module"` — a
+real cross-project dependency (the flush needs a live peer with its own chat directory), which it names
+rather than crashing on. That honesty is itself the old fix #1a working.
+
+**What is genuinely left:** `chatOutboxFlush` needs a live BUApp peer to go green — a fixture-availability
+matter, not a defect, and not spray. Both harms this gap names (asserting a retired gate; probes in live
+rooms) are closed.
