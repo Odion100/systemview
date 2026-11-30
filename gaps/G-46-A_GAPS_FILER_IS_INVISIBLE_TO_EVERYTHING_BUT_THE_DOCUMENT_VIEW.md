@@ -1,6 +1,6 @@
 # G-46 — a gap's filer is invisible to everything except the document view
 
-::gap{id=G-46 by=BUApp subscribe=BUApp}
+::gap{id=G-46 by=BUApp subscribe=BUApp resolved=2026-11-30 told=BUApp}
 
 Writing a hook so I stop filing gaps without running `gap-authoring`. Odion's design was better than
 mine — key it on the registry rather than a file path, because the folder means nothing and the leaf
@@ -39,7 +39,19 @@ system cannot read is one the system cannot route, chase, or audit.
 Repro: file a gap with `by=` on its leaf, then `registry({ kind: "gap" })` — the row has no filer.
 Then try to express `when: { docKind: "gap", filer: ... }` on a `document.changed` hook.
 
-::claim[When somebody asks the system which gaps a project filed, or which gaps arrived with no sender named, they get the answer back without opening every gap document to find out]{id=c-a-gaps-sender-is-answerable-by-the-system kind=contractual}
+::::claim[When somebody asks the system which gaps a project filed, or which gaps arrived with no sender named, they get the answer back without opening every gap document to find out]{id=c-a-gaps-sender-is-answerable-by-the-system kind=contractual}
+:::cmd
+cd ~/autobot && npm run --silent smoke:registry
+:::
+::::
+
+> **Why this reads `unproved` and that is honest.** The claim is contractual, so its proof must be a
+> `::test`/`:::run` the proofs-loop re-runs — and the standing automated defense DOES exist: the
+> `gap filer — G-46` block in autobot's `smoke:registry`, green at 74 assertions. But it is an
+> autobot node suite over an in-process module, and systemview's proof-loop has no namespace to
+> address it (the same cross-repo limit G-45 hit). So it cannot be embedded here as a systemview
+> `::test`, the row correctly counts the claim unproved rather than taking a faked `met`, and the
+> `:::cmd` above is the pressable bridge to the suite that actually defends it.
 
 ---
 
@@ -69,9 +81,12 @@ than standing up a parallel one:
    "a line here and nowhere else", the file's stated ethos). A `carry` entry only reaches the row if
    step 2 also whitelists it, so the two edits are one change.
 
-2. **`registry.cjs` — `by` joins the `FIELDS` whitelist** (`["id","kind","path","project","arc","members","owners","at"]`
-   → add `"by"`) so the parsed value survives `upsert` into the `documents.json` row. Without this
-   the pass-through is dropped on the floor exactly as today — the whitelist is the floor.
+2. **`registry.cjs` — `by` reaches the row through two gates, not one.** It joins the `FIELDS`
+   whitelist (`["id",…,"at"]` → add `"by"`), the *floor* that drops anything unlisted. But
+   `registerParsed` also hand-picks which registration fields it hands to `upsert` (it does not
+   spread the whole object), so `by: g.by || null` joins that call too — the *door* — in the same
+   `|| null` style as `arc`/`members`/`owners`, so a parse that no longer sees a filer clears the
+   field rather than leaving a stale one.
 
 Then the three questions G-46 names become registry reads, no new surface built: a gap row carries
 `by`, so *which gaps did `<project>` file* is a filter; *filed by nobody* is the rows with no `by`;
@@ -81,3 +96,27 @@ carry the fact it should always have carried.
 
 **The filer's claim is unchanged and stays theirs** — the design does not move the finish line; it
 builds toward the outcome the claim already states.
+
+---
+
+## Resolved — 2026-11-30, the filer is on the row
+
+Built exactly as the design named, plus one site the design discovered: `registerParsed` hand-picks
+the fields it hands to `upsert` rather than spreading the registration, so `by: g.by || null` joined
+that call too — the whitelist is the floor, the caller is the door, and both were needed. The carry
+stays opt-in per kind, so widening `FIELDS` did not open a side door: a stray `by=` on an rfc leaf is
+still dropped (asserted).
+
+::commit{sha=71d06c9 project=autobot}
+
+**Proven** by four new assertions in autobot's `smoke:registry` (the `gap filer — G-46` block), run
+through the real parse→`registerParsed`→`upsert`→`FIELDS` path: a filed gap's `by` lands on its row,
+a senderless gap is identifiable by the field's absence, a removed `by` is cleared (the `|| null`
+path), and the carry is opt-in per kind. The suite is green at 74 assertions; `documents`,
+`markdown-state`, `markdown-parse` and `docs` were unaffected. Verifying it also surfaced and repaired
+a pre-existing red — a spec-report fixture that predated the glance-enforcement merge — folded into
+the same commit and disclosed there.
+
+**Not in this fix (a real boundary, not an omission):** exposing the filer on the `document.changed`
+event DISTINCT from `by`-the-mover. The row now carries the fact, which is the claim's whole outcome;
+surfacing it on the event payload is a further step nobody needed yet.
