@@ -42,3 +42,5 @@ BUILD_PATH=build.next NODE_OPTIONS=--max-old-space-size=4096 ./node_modules/.bin
 
 To see it: open any document with a `::claim` carrying no `owner=` — the badge now reads
 `<project>?` instead of `owner?`, still amber, still flagged.
+
+::commit{sha=000cec4b}
