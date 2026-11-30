@@ -83,3 +83,46 @@ record of what happened and nothing injects them into a prompt. This is specific
 store and its `MEMORY.md` index, which is loaded as instruction.
 
 There is no `~/.claude/CLAUDE.md` on this machine, so that layer is clean.
+
+---
+
+## STOP half landed — 2026-11-30 (the violation ends at the next shell restart)
+
+The gap named two halves — **nothing can STOP it** and **nothing can SEE it** — and said which
+belongs where is the owner's call. The decisive half is STOP: as long as the preset keeps writing
+and injecting the store, a surface onto it only *watches* a violation his own ruling says should not
+exist. So STOP went first, at the root.
+
+**Where the knob was.** The SDK exposes it directly — `sdk.d.ts`: `autoMemoryEnabled` *"Enable
+auto-memory for this project. When false, Claude will not read from or write to the auto-memory
+directory."* The `settings` query option is the highest-priority user layer ("flag settings"), so an
+inline value wins over any `settings.json`. autobot's `sdkOptionsOf` (electron/agents/sessions.cjs)
+composes the options for **every** session — definition or ad-hoc — and passed no `settings` at all.
+
+**The fix.** One line in that single composition point:
+`o.settings = { autoMemoryEnabled: false, autoDreamEnabled: false }` — read and write both off, and
+background consolidation (auto-dream) with them. It does **not** touch `settingSources`, so CLAUDE.md
+and the real settings still load; only the hidden memory is severed. Every session the shell opens
+now carries the kill switch, including custom-prompt agents whose string prompt replaces the preset.
+
+- **autobot commit** `07c16f8` — `feat(sessions): no session builds a hidden auto-memory store`
+  (Serves: G-17). Rides the next shell restart (electron; no press arms it).
+- **Proven** — `tests/sdk-options.js` (`npm run smoke:sdk-options`, 3 checks): the options object
+  disables auto-memory for an ad-hoc session, for a custom-prompt agent, and without clobbering a
+  definition's other options. `smoke:defs` and `smoke:documents` (both require the substrate) stay
+  green.
+- **Measured before**: 16 memory dirs had regrown since the gap author's deletion of 345 files;
+  one agent (`RelativeScaleTheory`) was carrying 3 live memory files at fix time.
+
+**Still open, tracked on the board — not done here:**
+
+1. **SEE** — a SystemView surface that reads `~/.claude/projects/<slug>/memory/` so the one store
+   nobody curates is at least one nobody is blind to. With STOP live it becomes a *legacy* viewer
+   rather than a monitor of an ongoing leak.
+2. **The legacy sweep** — the pre-existing stores on disk persist. They must be swept **after** the
+   restart, not before: a session opened before the fix still has auto-memory on and would rewrite
+   anything deleted now.
+
+`resolved=` is deliberately left unset until the sweep clears the existing stores and the SEE
+decision is made — the STOP half is the fix, but the on-disk residue is still invisible context
+until it is gone.
