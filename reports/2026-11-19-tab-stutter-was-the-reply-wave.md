@@ -26,8 +26,8 @@ frame, forever. Fixed by moving the animation to `transform: scaleY()`, which ri
 before building by injecting the transform version over the running page: **37% → 12%** (the bars'
 share from ~33 points to ~3). `transform` and `opacity` are the only properties that composite.
 
-::commit[9ea01b14]
-::commit[5ac9ae10]
+::commit{sha=9ea01b14}
+::commit{sha=5ac9ae10}
 
 ## What is NOT yet confirmed
 
