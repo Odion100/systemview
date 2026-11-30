@@ -40,7 +40,7 @@ const when = (ms) => {
 
 const Claim = ({ attrs = {}, kind, label, line, children }) => {
   const { editable, setAttr } = useMarkdownWrite();
-  const { source = "" } = useDocMembers() || {};
+  const { source = "", projectCode = "" } = useDocMembers() || {};
   const [local, setLocal] = useState(null); // { state, by, at, note } after a press, until the save lands
   // RFC-075 — THE PROOF, folded. A container claim is the same claim grown a body: the children are
   // ordinary result blocks (`:::cmd`, `:::run`, `::test`) rendered live through the registry, so
@@ -244,10 +244,14 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
           title={
             attrs.owner
               ? `${attrs.owner} owns this claim — theirs to build, to prove, and to mark. A reviewer co-signs a mark; an owner makes it.`
-              : "nobody declared an owner, so this reads as this document's own project. Every claim names one — the undeclared ones are where an author assumed the work was theirs without checking."
+              : `nobody declared an owner, so this reads as ${projectCode ? `${projectCode}, this document's own project` : "this document's own project"}. Every claim names one — the undeclared ones are where an author assumed the work was theirs without checking.`
           }
         >
-          {attrs.owner || "owner?"}
+          {/* UNDECLARED NAMES THE DEFAULT AND FLAGS IT, the way the kind badge reads `contractual?`:
+              the project this claim falls back to, with a `?` that says nobody chose it. A bare
+              `owner?` named the gap without naming what it defaults TO. Falls back to the bare word
+              only off-scope (no project in context — a Router-free read where none is known). */}
+          {attrs.owner || (projectCode ? `${projectCode}?` : "owner?")}
         </span>
         {/* WHAT KIND OF CLAIM THIS IS, AHEAD OF WHERE IT STANDS (his) — the kind is what the claim
             IS and the state is where it got to, so the header reads in that order: contractual,

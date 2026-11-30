@@ -704,7 +704,22 @@ describe("the owner, said in the header", () => {
     const owner = document.querySelector(".md-claim__owner");
     expect(owner).toBeTruthy();
     expect(owner.className).toContain("md-claim__owner--undeclared");
+    // off-scope (no project in context) falls back to the bare word — still flagged
     expect(owner.textContent).toBe("owner?");
+  });
+
+  it("NAMES THE DEFAULT PROJECT it falls back to, flagged — buapi? not owner?", () => {
+    // the project rides the SAME doc-members context `source` already does — no router needed
+    render(
+      <MarkdownMembersProvider value={{ source: SOURCE, projectCode: "buapi" }}>
+        <MarkdownWriteProvider value={{ editable: true, setAttr: jest.fn() }}>
+          <Claim attrs={{ id: "c1" }} label="Open the list → rows show when parsed" line={2} />
+        </MarkdownWriteProvider>
+      </MarkdownMembersProvider>,
+    );
+    const owner = document.querySelector(".md-claim__owner");
+    expect(owner.className).toContain("md-claim__owner--undeclared");
+    expect(owner.textContent).toBe("buapi?");
   });
 
   it("A REVIEWER IS NOT AN OWNER — naming a reviewer leaves the owner undeclared", () => {
