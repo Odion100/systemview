@@ -9,7 +9,6 @@ import { useHistory, useLocation } from "react-router-dom";
 import { paramsOf } from "../../utils/routeParams";
 import ServiceContext from "../../ServiceContext";
 import BLOCKS from "../../atoms/Markdown/registry";
-import { fenceLangOf } from "./chatFence";
 import { fillBar } from "./usageFill";
 import { createInterimStore, InterimLine, MicText, EngineTag } from "./interimStore";
 import { createSticking } from "./sticking";
@@ -47,7 +46,7 @@ import useAgentSession from "../AgentWorkbench/useAgentSession";
 import { CTX_MARK, CTX_WARN, CTX_DUE, tokensShort, parseUsageLines, foldEvents, laneLog } from "../AgentWorkbench/feedRows";
 import laneCook from "./laneCook";
 import { laneWork, laneFollow, laneLiveness, laneFolds, laneFoldOrder, laneChanges, etaWords } from "./laneBlock";
-import { headingLevel, listItem, nestList, startsNewList } from "./chatBlocks";
+import { createChatMessageRenderer } from "./chatMessage";
 import { visStyle } from "../AgentWorkbench/visitorColor";
 import { formatReceipt } from "../AgentWorkbench/cmdReceipt";
 import { readImagesFrom, readImageFile, hasImages } from "../../utils/imageAttach";
@@ -144,68 +143,10 @@ const langFromPath = (p = "") => {
 // parser `renderChatMessage` below (shared with Board and CodePane) calls these.
 const { renderInline, chatColors } = createChatInline({ REF_BLOCKS, ColorSwatch });
 
-// HEADINGS AND LIST ITEMS ARE CLASSIFIED IN `chatBlocks.js`, not by a regex here. The level of a
-// heading and the depth of a list item are the two facts this parser used to throw away, and both
-// are worth asserting — which a 9,000-line component cannot be.
-const QUOTE_RE = /^\s*>\s?(.*)$/;
+// THE BLOCK PARSER, ITS LIST COMPONENT AND TABLE HELPERS MOVED TO chatMessage.js so they can be
+// unit-tested without AgentChat's un-importable (ESM) Markdown chain — the same move chatInline.js
+// made for the inline renderer (board 1796063060070). AgentChat wires and re-exports them below.
 
-// A LIST, AT ANY DEPTH, DRAWN BY ONE FUNCTION. It recurses, so a sub-list is the same code as the
-// outer one and cannot drift from it — and a sub-list may be a different KIND from its parent,
-// which is the common "- a point / 1. its steps" shape.
-function ChatList({ node, kp = "l", ...rest }) {
-  const Tag = node.ordered ? "ol" : "ul";
-  return (
-    <Tag
-      className="chat-md__list"
-      // `start` ONLY ON AN ORDERED LIST — it is not a valid attribute on `ul`, and a list that
-      // genuinely begins at 3 was being renumbered to 1 before this.
-      start={node.ordered && node.start && node.start !== 1 ? node.start : undefined}
-      {...rest}
-    >
-      {node.items.map((it, i) => (
-        <li key={i}>
-          {renderInline(it.text, `${kp}i${i}-`)}
-          {it.children ? <ChatList node={it.children} kp={`${kp}i${i}c`} /> : null}
-        </li>
-      ))}
-    </Tag>
-  );
-}
-
-// TABLES (his call: "I do not think tables are too hard to do in these bubbles, just render it
-// the right format for this section"). A table is only a table when a separator row PROVES it —
-// otherwise a sentence with a pipe in it would turn into a one-cell grid. Alignment markers are
-// honored because a stats column reads wrong left-aligned.
-const splitRow = (line) => {
-  let s = line.trim();
-  if (s.startsWith("|")) s = s.slice(1);
-  if (s.endsWith("|")) s = s.slice(0, -1);
-  return s.split("|").map((c) => c.trim());
-};
-// ONE dash is a legal separator cell — `:-:` is the shortest way to write a centered column, and
-// demanding two silently degraded the ENTIRE table to raw pipes (found live: every table with a
-// centered column). A colon alone still isn't a separator; a dash must be present.
-const isTableSep = (line) =>
-  !!line && line.indexOf("|") !== -1 && splitRow(line).every((c) => /^:?-+:?$/.test(c));
-const alignOf = (c) => (/^:.*:$/.test(c) ? "center" : /:$/.test(c) ? "right" : undefined);
-
-// Block pass: fenced code, headings (as bold lines — an h1 inside a bubble is absurd), tight
-// lists, quotes, rules. Anything else is prose, and prose keeps its own newlines because the
-// bubble is `white-space: pre-wrap`; blank lines become block spacing instead of dead height.
-// THE SAME BLOCKS THE TV RENDERS, in the chat. His call, once the chat started reading
-// like a document: *"I think it can take interactive markdown elements — sometimes it's a report,
-// sometimes you could just offer me a commit right in the chat, show me files."*
-//
-// The registry is the ONE implementation; the chat dispatches to it rather than growing its own
-// copy of a commit block. What the chat keeps is its TYPOGRAPHY — his spacing, his bubbles — which
-// is the thing he told me not to touch when I reached for `atoms/Markdown` wholesale. So: prose
-// renders here, blocks render there, and there is only ever one CommitBlock in this codebase.
-//
-//   :file[cli/index.js]            inline, mid-sentence
-//   ::commit{message="…"}          a leaf on its own line
-//   :::approval{id=x} … :::        a container wrapping what is being decided
-const LEAF_RE = /^\s*(:{2,3})([a-z][\w-]*)(?:\[([^\]]*)\])?(?:\{([^}]*)\})?\s*$/;
-const INLINE_RE = /:([a-z][\w-]*)\[([^\]]*)\](?:\{([^}]*)\})?/;
 // Attributes, parsed the way the directive syntax actually works: a quoted value may hold spaces
 // and pipes, an unquoted one stops at the first space. Getting this wrong is what silently ate a
 // `::question` on RFC-049, so the chat uses the same rule rather than a looser one.
@@ -237,193 +178,20 @@ function SvChatBlock({ name, label, attrs, line, from = 0, to = 0, children, kin
   );
 }
 
-// EVERY ELEMENT CARRIES ITS SOURCE LINES — `data-md-start/end`, 1-based, the same stamp the
-// document renderer puts on its blocks. It is what lets anything point at a paragraph of a reply:
-// karaoke (RFC-074) lights the block the voice is reading by exactly these. `base` is where this
-// text sits in the outer message, so a container's body stamps absolute lines, not its own.
+
+// THE BLOCK PARSER, WIRED. The logic lives in chatMessage.js (unit-tested without AgentChat's
+// un-importable Markdown chain); here it gets the real deps — the inline emitters, the directive
+// attr parser, the block registry and the block component. renderChatMessage stays a HOISTED export
+// so Board and CodePane keep importing it from AgentChat and the import cycle resolves at call time.
+const { renderChatMessage: _renderChatMessage } = createChatMessageRenderer({
+  renderInline,
+  chatColors,
+  parseAttrs,
+  BLOCKS,
+  SvChatBlock,
+});
 export function renderChatMessage(text, base = 0) {
-  const lines = String(text || "").split("\n");
-  const out = [];
-  let para = [];
-  let paraFrom = 0;
-  let paraTo = 0;
-  let list = null; // { ordered, items: [], from, to }
-  let fence = null; // { lines: [], from }
-  let k = 0;
-  const at = (i) => base + i + 1;
-  const span = (from, to) => ({ "data-md-start": from, "data-md-end": to });
-  const flushPara = () => {
-    if (!para.length) return;
-    out.push(
-      <span key={`p${k++}`} className="chat-md__p" {...span(paraFrom, paraTo)}>
-        {renderInline(para.join("\n"), `p${k}-`)}
-      </span>,
-    );
-    para = [];
-  };
-  const flushList = () => {
-    if (!list) return;
-    const tree = nestList(list.rows);
-    if (tree) out.push(<ChatList key={`l${k++}`} node={tree} kp={`l${k}`} {...span(list.from, list.to)} />);
-    list = null;
-  };
-  const flushAll = () => {
-    flushPara();
-    flushList();
-  };
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (fence) {
-      if (/^\s*```/.test(line)) {
-        out.push(
-          <pre key={`f${k++}`} className="chat-md__fence" {...span(fence.from, at(i))}>
-            {fence.lang ? <span className="chat-md__fence-tag">{fence.lang}</span> : null}
-            {chatColors(fence.lines.join("\n"), `f${k}`, true)}
-          </pre>,
-        );
-        fence = null;
-      } else fence.lines.push(line);
-      continue;
-    }
-    if (/^\s*```/.test(line)) {
-      flushAll();
-      // THE INFO STRING WAS BEING THROWN AWAY. ```` ```md ```` opened a fence that could never say
-      // what it was, which is the whole of his complaint: *"what are you supposed to be rendering
-      // in it?"* A fence holding our own block syntax (`::::thread`, `:::reply`) is the case that
-      // bites — it looks like a block that failed to render rather than a sample being shown
-      // literally, and the only thing that can settle which is the label the author already wrote.
-      fence = { lines: [], from: at(i), lang: fenceLangOf(line) };
-      continue;
-    }
-    // A table claims its own lines, so it is checked before the single-line block matchers.
-    if (line.indexOf("|") !== -1 && isTableSep(lines[i + 1])) {
-      flushAll();
-      const tFrom = at(i);
-      const head = splitRow(line);
-      const aligns = splitRow(lines[i + 1]).map(alignOf);
-      const rows = [];
-      i += 2;
-      while (i < lines.length && lines[i].trim() && lines[i].indexOf("|") !== -1) {
-        rows.push(splitRow(lines[i]));
-        i++;
-      }
-      i--; // the loop's own increment lands on the line that ended the table
-      const tk = k++;
-      out.push(
-        // A div, not a span: `<table>` is flow content and has no business inside phrasing.
-        <div key={`tw${tk}`} className="chat-md__tablewrap" {...span(tFrom, at(i))}>
-          <table className="chat-md__table">
-            <thead>
-              <tr>
-                {head.map((c, ci) => (
-                  <th key={ci} style={aligns[ci] ? { textAlign: aligns[ci] } : undefined}>
-                    {renderInline(c, `t${tk}h${ci}-`)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r, ri) => (
-                <tr key={ri}>
-                  {r.map((c, ci) => (
-                    <td key={ci} style={aligns[ci] ? { textAlign: aligns[ci] } : undefined}>
-                      {renderInline(c, `t${tk}r${ri}c${ci}-`)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>,
-      );
-      continue;
-    }
-    // A DIRECTIVE ON ITS OWN LINE. `::commit{…}` is a leaf; `:::approval{…}` opens a container that
-    // wraps whatever is being decided, and its body renders through this same function so a proposal
-    // inside an approval still reads like the rest of the chat.
-    const dir = line.match(LEAF_RE);
-    if (dir && BLOCKS[dir[2]]) {
-      flushAll();
-      const [, fence, name, dlabel, dattrs] = dir;
-      const attrs = parseAttrs(dattrs);
-      const dFrom = at(i);
-      const bodyBase = base + i + 1;
-      let body = null;
-      if (fence === ":::") {
-        const close = [];
-        let j = i + 1;
-        for (; j < lines.length; j++) {
-          if (lines[j].trim() === ":::") break;
-          close.push(lines[j]);
-        }
-        body = close.join("\n");
-        i = j; // the loop's own increment steps past the closing fence
-      }
-      out.push(
-        <SvChatBlock key={`d${k++}`} name={name} label={dlabel || ""} attrs={attrs} line={i + 1} from={dFrom} to={at(Math.min(i, lines.length - 1))} kind={fence === ":::" ? "container" : "leaf"} src={body || ""}>
-          {body ? renderChatMessage(body, bodyBase) : null}
-        </SvChatBlock>,
-      );
-      continue;
-    }
-    const h = headingLevel(line);
-    const row = listItem(line);
-    const q = line.match(QUOTE_RE);
-    if (row) {
-      flushPara();
-      // NESTING IS NOT A NEW LIST. Only a kind change at the TOP level starts one; an indented
-      // item of either kind belongs to the list already open, which is what used to cut one list
-      // into three.
-      if (startsNewList(list, row)) flushList();
-      if (!list) list = { ordered: row.ordered, rows: [], from: at(i), to: at(i) };
-      list.to = at(i);
-      list.rows.push(row);
-      continue;
-    }
-    flushList();
-    if (h) {
-      flushPara();
-      out.push(
-        // THE LEVEL RIDES THE ELEMENT. It used to be parsed and dropped, so six levels rendered as
-        // one bold body-size line and no stylesheet could tell them apart. `data-lvl` is for
-        // anything reading the DOM; the modifier class is what the type scale hangs on.
-        <span
-          key={`h${k++}`}
-          className={`chat-md__h chat-md__h--${h.level}`}
-          data-lvl={h.level}
-          {...span(at(i), at(i))}
-        >
-          {renderInline(h.text, `h${k}-`)}
-        </span>,
-      );
-    } else if (q) {
-      flushPara();
-      out.push(
-        <span key={`q${k++}`} className="chat-md__quote" {...span(at(i), at(i))}>
-          {renderInline(q[1], `q${k}-`)}
-        </span>,
-      );
-    } else if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
-      flushPara();
-      out.push(<span key={`r${k++}`} className="chat-md__rule" {...span(at(i), at(i))} />);
-    } else if (!line.trim()) {
-      flushPara(); // a blank line ENDS a paragraph; spacing comes from CSS, not empty lines
-    } else {
-      if (!para.length) paraFrom = at(i);
-      paraTo = at(i);
-      para.push(line);
-    }
-  }
-  // An unterminated fence still shows its content — a half-typed message shouldn't vanish.
-  if (fence)
-    out.push(
-      <pre key={`f${k++}`} className="chat-md__fence" {...span(fence.from, at(lines.length - 1))}>
-        {fence.lang ? <span className="chat-md__fence-tag">{fence.lang}</span> : null}
-        {fence.lines.join("\n")}
-      </pre>,
-    );
-  flushAll();
-  return out;
+  return _renderChatMessage(text, base);
 }
 
 // How much of the screen a filled TV leaves under itself. Small on purpose — "fill" should reach
