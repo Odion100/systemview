@@ -99,3 +99,42 @@ whether a second node ever exists. It is the one item here that is not arc-shape
 The reason (1) is not merely a stopgap: a node that is reachable *before* it can say who is calling
 is the wrong order to build this in. Closing it now means the arc widens the door on purpose, with
 the lock already fitted.
+
+---
+
+## BROWSER HALF — measured again, corrected, and fixed 2026-11-30
+
+Re-measured against the running hub, and the original diagnosis was half right:
+
+| probe | result |
+|---|---|
+| `application/json` POST, `Origin: http://evil.example`, `readPath /etc/hosts` | **`ok:true`, the file's bytes** — unauthenticated, cross-origin |
+| preflight `OPTIONS` for that request | **200**, `Access-Control-Allow-Origin: *`, `Allow-Methods: GET,POST,PUT,DELETE`, `Allow-Headers: …content-type…` |
+| `text/plain` POST (CORS-simple) with the same body | **`ok:false`** — the body is never parsed into args, so no path arrives |
+
+So the gap's "`text/plain` makes it a simple request that reads files" was wrong: a `text/plain` body
+is not parsed, so a CORS-*simple* request cannot deliver a path. **The real vector is
+`application/json`**, which is not simple and triggers a preflight — and the preflight *passes*
+(`ACAO:*` + `content-type` allowed), so a foreign page reads, writes or deletes arbitrary files all
+the same. The severity the gap claimed is real; only the mechanism was misread.
+
+**And CORS cannot fix it** — the header governs only whether the page may *read* the reply; the
+server runs the method either way, so a write or delete lands even when the answer is blocked. The
+fix has to refuse the request.
+
+**The fix — `api/originGate.js`, a hub middleware on the API route.** A browser sends an `Origin`;
+server-to-server, agents and the CLI do not. So: **no `Origin` → allow** (your LAN-unauthenticated
+decision, and every agent call, untouched), **the hub's own origin → allow** (the window), **any
+other origin on a file verb → 403 before the method runs.** The guarded set is the file-touching
+verbs (`readPath`/`writePath`/`deletePath`/`listPath`/`readFile`/`writeFile`/`deleteFile`/`listFiles`/
+`searchFiles`); the terminal verbs already carry their own grant. This closes the browser half
+*only* — it is orthogonal to the LAN half, which stays the arc's.
+
+::commit{sha=40b1c42e}
+
+Proven by `api/originGate.test.js` (9 checks, incl. end-to-end through a throwaway express app:
+foreign-origin file verb → 403 before the handler; window origin, no-Origin, and foreign-origin
+non-file verb all pass). **Rides the next hub restart** (an `api/` change; no bundle, no press).
+
+**`resolved=` stays unset:** the LAN half is the connect arc's, and the browser-half gate does not
+take effect until the hub restarts — until then the measured hole above is still live.
