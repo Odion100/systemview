@@ -1,8 +1,4 @@
-const Test = require("./Test.class");
-
-const sections = ["Before", "Main", "Events", "After"];
-
-module.exports = function FullTestController({ FullTest, connectedServices } = {}) {
+module.exports = function FullTestController({ FullTest } = {}) {
   // a test is `{ sections, order }`. Loop the **run-order** (a list of section names), flatten
   // the referenced sections into one sequential run. No hardcoded `[...Before,...Events,...Main,...After]`
   // — the order is data, so a named section runs wherever the list places it.
@@ -35,62 +31,10 @@ module.exports = function FullTestController({ FullTest, connectedServices } = {
     return test;
   };
 
-  function validateTest({ title, evaluations, shouldValidate }, section, index) {
-    if (!title)
-      return {
-        message: `${sections[section]}: Action ${index + 1} description is required`,
-        error: true,
-      };
-    if (shouldValidate && !evaluations.filter((e) => e.save).length)
-      return {
-        message: `${sections[section]}: Action ${index + 1} validations required`,
-        error: true,
-      };
-
-    return { error: false };
-  }
-  this.saveTests = async (Tests = FullTest) => {
-    const { title, getConnection, namespace, index } = Tests[1][0];
-
-    for (let i = 0; i < Tests.length; i++) {
-      for (let x = 0; x < Tests.length; x++) {
-        const res = Tests[i][x] ? validateTest(Tests[i][x], i, x) : {};
-        if (res.error) return res;
-      }
-    }
-
-    const { connection } = getConnection(connectedServices);
-
-    const { Plugin } = connection[namespace.serviceId];
-
-    if (Plugin) {
-      const [Before, Main, Events, After] = Tests.map((testSection) =>
-        testSection.map((test) => {
-          const { args, evaluations, namespace, title } = test;
-          //resetting scope of test
-          Object.assign(test, new Test(test));
-          return {
-            args,
-            namespace,
-            title,
-            savedEvaluations: evaluations
-              .filter((e) => e.save)
-              .map(({ namespace, expected_type, validations, save, indexed }) => ({
-                namespace,
-                expected_type,
-                validations,
-                save,
-                indexed,
-              })),
-          };
-        })
-      );
-
-      const testIndex = await Plugin.saveTest(
-        { Before, Main, Events, After, title, namespace },
-        index
-      );
-      return { message: "Test Saved!", error: false, testIndex };
-    } else return { message: "Plugin Plugin not connected!", error: true };
-  };
+  // NOTE: this controller carried a `saveTests`/`validateTest` pair for the OLD array-of-sections
+  // shape (`Tests[1][0]`). Nothing on the hub path ever called them — api/runTests.js and
+  // cli/runTests.js destructure only `runFullTest` — and saving is a window-only action handled by
+  // src/organisms/TestPanel/components/FullTestController.js against the current `{sections, order}`
+  // shape. The dead pair was the hub half of this file's "two result shapes" drift; removed so the
+  // one method the hub actually uses is all that is here. (board 1793400131924)
 };
