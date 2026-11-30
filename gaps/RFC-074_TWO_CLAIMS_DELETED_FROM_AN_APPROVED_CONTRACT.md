@@ -1,4 +1,4 @@
-::gap{id=G-13 from="spec-maintenance walk of RFC-075, 2026-11-08" resolved=2026-11-30}
+::gap{id=G-13 from="spec-maintenance walk of RFC-075, 2026-11-08"}
 
 # RFC-074 lost two claims from under an approved completeness verdict, silently
 
@@ -37,16 +37,3 @@ document whose red is the finding, and re-pinning it to 59 would be erasing the 
 The commit that wrote this document carries `Serves: G-13`, and until now nothing here said it
 back — which read as a **crossed** link, because the sitting's own account carried the sha while
 the gap it names did not. One wrong label, not two faults.
-
-## RESOLVED — 2026-11-30, by restoration
-
-Took the first of the two offered resolutions: **restored c9 and c15 to RFC-074 verbatim** as they
-stood at approval (`git show d2bf2d6c^ -- RFCs/RFC-074-karaoke.md`), each back in its original slot —
-c9 between c8 and c10, c15 between c14 and c16. Not the second option (a supersession note deciding
-their removal), because the blind ruling of 2026-11-08 already called the deletion DRIFT, not an
-amendment: a frozen contract shed two claims inside a commit about retention planning, with no
-decision on the record. Restoring returns the approved list to what was approved; it decides nothing
-new.
-
-The tripwire confirms it: `Test.Proofs.leavesInTheOtherRfcsStillParse` now reads **61**, green —
-the count RFC-075 pinned, no longer the 59 that was the finding.
