@@ -917,6 +917,7 @@ async function writeFile(projectCode, { path: rel, content, root } = {}) {
 // ── THE MACHINE DOOR lives in ./machineDoors.js — extracted whole so a suite can
 // hold its claims without booting the hub; behavior unchanged, this require is the only seam.
 const { machinePath, readPath, writePath, deletePath, listPath } = require("./machineDoors");
+const { originGate } = require("./originGate");
 
 async function deleteFile(projectCode, { path: rel, root } = {}) {
   const cwd = rootOf(projectCode, root);
@@ -3080,6 +3081,13 @@ module.exports = function launchSystemView(port = 3000) {
       },
     }),
   );
+
+  // THE BROWSER GATE (gaps/THE_HUB_ANSWERS…, G-16 browser half) — mounted on the API route BEFORE
+  // the service's own method routes, so a foreign-origin call to a file verb is refused before the
+  // method runs. No Origin (server-to-server, agents, CLI) and the hub's own origin (the window)
+  // pass untouched, so his LAN-unauthenticated decision and the window are both intact. See
+  // api/originGate.js for the measurement and the reasoning.
+  server.use(`/${route}`, originGate(port));
 
   App.startService({
     route,
