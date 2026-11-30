@@ -1,22 +1,19 @@
 import Test from "./Test.class";
 import loadServiceWithHeaders from "../../../utils/loadService";
+import { runSteps, flattenSteps } from "../../../shared/fullTestRun";
 
 const LABEL = { before: "Before", main: "Main", events: "Events", after: "After" };
 
 export default function FullTestController({ FullTest, connectedServices } = {}) {
-  // FullTest is `{ sections, order }`. Loop the run-order (a list of section names) and run each
-  // section's steps in sequence. No hardcoded `[...Before,...Events,...Main,...After]`. `onStep` (optional)
-  // re-renders between steps so the scratchpad shows each step go live.
+  // THE WINDOW'S HALF OF THE ONE TEST ENGINE (board 1793400131924). The run loop is SHARED with the
+  // hub (src/shared/fullTestRun.js), so a spec run in the test window is crash-safe and shaped
+  // exactly like the same spec run from a document. This loop used to be the window's own — with no
+  // catch, so one rejected step (a missing module/method, a stale cached client) threw out of the
+  // whole run and left every later step unrun. It now continues past a rejected step and records it,
+  // the same as the hub. `onStep` (optional) re-renders the scratchpad between steps so each one goes
+  // live. `saveTests` below is window-only — it needs connected browser services.
   this.runFullTest = async (onStep) => {
-    const { sections = {}, order = [] } = FullTest || {};
-    const flat = order.reduce((all, name) => all.concat(sections[name] || []), []);
-    for (let i = 0; i < flat.length; i++) {
-      flat[i].running = true;
-      if (onStep) onStep();
-      await flat[i].runTest();
-      flat[i].running = false;
-      if (onStep) onStep();
-    }
+    await runSteps(flattenSteps(FullTest), onStep);
     return FullTest;
   };
 
