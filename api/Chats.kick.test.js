@@ -1,7 +1,5 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const fs = require("fs");
-const path = require("path");
 const Chats = require("./Chats");
 
 // THE KICK HAD NO SECOND HALF.
@@ -68,20 +66,8 @@ test("the cooldown LAPSES, and lapses on read so the map cannot only grow", () =
   assert.strictEqual(C.kickedOut("p", "room", "visitor"), null, "and the entry is GONE, not merely ignored");
 });
 
-// THE REFUSAL WITH THE VOICE IS IN `resolveSpeaker`, and it cannot be unit-tested here: requiring
-// `api/index.js` stands a hub up. So this asserts the callsite the way `hostFiles.callsites.test.js`
-// does — the honest substitute when the module under test cannot be imported.
-test("resolveSpeaker consults the bounce and THROWS, rather than declining in silence", () => {
-  const src = fs.readFileSync(path.join(__dirname, "index.js"), "utf8");
-  const fn = src.slice(src.indexOf("function resolveSpeaker("));
-  const body = fn.slice(0, fn.indexOf("\n}\n") + 2);
-  assert.ok(body.includes("Chats.kickedOut("), "the gate has to be asked, or the kick is decoration again");
-  assert.match(body, /throw new Error\(\s*\n?\s*`"\$\{as\}" was kicked/, "a refusal that is swallowed is the fault this fixes");
-  assert.ok(body.includes("bounced.remaining"), "and it says WHEN, because a refusal with no way forward is a wall");
-  // ORDER MATTERS: the bounce is checked BEFORE entry is marked, or a kicked identity is recorded
-  // as present on its way to being refused.
-  assert.ok(
-    body.indexOf("Chats.kickedOut(") < body.indexOf("Chats.enterBySpeaking("),
-    "the bounce is read before arrival is marked",
-  );
-});
+// THE REFUSAL WITH THE VOICE lives in `resolveSpeaker`, and it is now a real unit test —
+// `api/resolveSpeaker.test.js` drives the gate directly with stubbed deps. This used to be a
+// source-scrape of `index.js` (the honest substitute back when the gate could only be reached by
+// standing a hub up); extracting the gate into its own module retired the scrape. The bounce it
+// relied on is still proven below.

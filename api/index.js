@@ -541,34 +541,14 @@ function canonIdentity(projectCode, as) {
 // guard correctly delivered it to NOBODY, and it still looked sent. Both refuse now, and the
 // refusal carries the fix. Reading (join/inbox/presence) keeps canonIdentity's forgiving collapse
 // — a bad name there costs nothing but its own cursor.
-function resolveSpeaker(projectCode, chat, as) {
-  if (!as || as === projectCode) return projectCode; // the room's own agent — file-mode included
-  let known = false;
-  try {
-    known = ConnectedServices.getAllConnections().some((c) => c.projectCode === as);
-  } catch {}
-  if (!known)
-    throw new Error(
-      `"${as}" is not a connected project — identities ARE project codes. Speak as your own project (--as <yourProjectCode>), or drop --as to speak as ${projectCode}'s own agent.`,
-    );
-  // AND THE BOUNCE IS HONOURED HERE, where a refusal has a voice. `kick()` has written to a
-  // `kicked` map since it was built and nothing ever read it, so the cooldown the visiting
-  // etiquette rests on did not exist — a kicked identity could speak again in the next second.
-  // This is the gate because this is where a refusal reaches the caller as a sentence: the
-  // identity check above already throws one carrying its own fix, and a kick that does not stop
-  // the messages is worse than no kick, which the kick's own comments say three ways.
-  const bounced = Chats.kickedOut(projectCode, chat || Chats.DEFAULT_CHAT, as);
-  if (bounced)
-    throw new Error(
-      `"${as}" was kicked from this room and cannot speak in it for another ${Math.ceil(bounced.remaining / 60000)} minute(s). The cooldown lapses on its own — nothing needs to be undone.`,
-    );
-  // Arriving IS entering. The pre-entry gate was a proof-of-presence built on holds, and holds are
-  // what this replaced; the identity check above is the proof that survives. The visit is still
-  // recorded, so presence and the "who jumped into whose chat" display stay honest.
-  if (!Chats.hasEntered(projectCode, chat || Chats.DEFAULT_CHAT, as))
-    Chats.enterBySpeaking(projectCode, chat || Chats.DEFAULT_CHAT, as);
-  return as;
-}
+// The speaking door moved to its own module (api/resolveSpeaker.js) so the one thing it decides —
+// who may speak as whom — can be exercised as a unit with stubbed deps, instead of by standing a
+// second service up and talking to the running hub. Here it is wired to the real deps: "known" is
+// a connected project, and the Chats instance carries the bounce and the entry record.
+const resolveSpeaker = require("./resolveSpeaker")({
+  isKnownProject: (as) => ConnectedServices.getAllConnections().some((c) => c.projectCode === as),
+  chats: Chats,
+});
 // Presence with the identity-canon predicate — a "join:claude" cursor is the HOME agent's
 // (canonIdentity collapses unknown/self names to the room), so `pending` counts against the
 // right cursor everywhere presence is computed.
