@@ -101,6 +101,14 @@ it("the rail wears an honest fingerprint and the dossier maps as numbered sectio
   expect(screen.getByTestId("roledoc")).toHaveTextContent("role doc body");
 });
 
+it("the save affordance is present the moment a profile opens — before any edit, so editing visibly persists", async () => {
+  await openProfile();
+  // clean profile: the bar says edits save, and the control exists but is nothing to press yet
+  expect(screen.getByText(/edits to any section save to manager-shape/)).toBeInTheDocument();
+  expect(screen.queryByText(/unsaved edits/)).not.toBeInTheDocument();
+  expect(screen.getByText("saved")).toBeDisabled();
+});
+
 it("an edit saves the WHOLE record back — fields no editor owns survive untouched", async () => {
   await openProfile();
   await expand("Description");

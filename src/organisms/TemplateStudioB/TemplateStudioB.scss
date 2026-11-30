@@ -262,6 +262,50 @@
 .tsb__sub-when { color: var(--sv-text-muted); font-size: 11px; }
 .tsb__sub-until { color: var(--sv-text-faint); font-size: 11px; &--dead { color: var(--sv-amber); } }
 
+// ── the launch: a call-to-action, not a numbered config section ───────────────────────────────────
+// set apart from 01–08 by a top rule and accent treatment — pressing it CREATES, it does not configure
+.tsb__launch {
+  margin: 14px 0 8px;
+  border: 1px solid var(--sv-accent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--sv-accent) 7%, var(--sv-surface));
+  overflow: hidden;
+}
+.tsb__launch-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  background: transparent;
+  border: 0;
+  color: var(--sv-text);
+  cursor: pointer;
+  text-align: left;
+  &:hover { background: var(--sv-hover); }
+}
+.tsb__launch-icon {
+  flex: 0 0 auto;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--sv-accent);
+  font-weight: 700;
+}
+.tsb__launch-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.tsb__launch-title { font-size: 13px; font-weight: 700; color: var(--sv-text-strong); }
+.tsb__launch-sub { font-size: 11.5px; color: var(--sv-text-muted); line-height: 1.45; }
+.tsb__launch-disclose {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--sv-accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tsb__launch-body {
+  padding: 4px 14px 14px;
+  border-top: 1px solid color-mix(in srgb, var(--sv-accent) 25%, transparent);
+}
+
 // the spawn — labeled blanks, because a human fills these
 .tsb__spawn {
   display: grid;
@@ -319,7 +363,8 @@
 .tsb__created { color: var(--sv-text); font-size: 12px; }
 .tsb__spawn .tsb__err, .tsb__spawn .tsb__created { grid-column: 1 / -1; }
 
-// the save bar — whole-record, sticky, impossible to miss and easy to ignore
+// the save bar — whole-record, sticky, ALWAYS present with a profile open so editing visibly persists.
+// Muted when clean (the affordance is seen, not shouting); amber when there are edits to save.
 .tsb__savebar {
   position: sticky;
   bottom: 10px;
@@ -329,9 +374,13 @@
   margin-top: 12px;
   padding: 9px 12px;
   border: 1px solid var(--sv-border);
-  border-left: 3px solid var(--sv-amber);
+  border-left: 3px solid var(--sv-border);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--sv-amber) 10%, var(--sv-surface));
+  background: var(--sv-surface);
+  &--dirty {
+    border-left-color: var(--sv-amber);
+    background: color-mix(in srgb, var(--sv-amber) 10%, var(--sv-surface));
+  }
 }
 .tsb__savebar-note { flex: 1; color: var(--sv-text-muted); font-size: 12px; }
 

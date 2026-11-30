@@ -612,18 +612,26 @@ const TemplateStudioB = () => {
               <SvSelect value={draft.permissionMode || "default"} onChange={(v) => patchDraft({ permissionMode: v })} options={modeOpts} />
             </Section>
 
-            <Section
-              num="09"
-              label="Spawn an agent"
-              summary="fill id, name, project — creates a def only, never a session"
-              open={!!secs.spawn}
-              onToggle={() => toggleSec("spawn")}
-            >
-              <div className="tsb__hint">
-                the blanks are the identity this profile left open. Creating makes a DEF: the agent appears on the roster,
-                not running — its first chat is a choice made at the agent.
-              </div>
-              <div className="tsb__spawn">
+            {/* ── the launch: an ACTION, not a config section — the profile's shape is 01–08, this MAKES
+                   a new agent from it, so it reads as a call-to-action and stays collapsed until pressed ── */}
+            <div className={`tsb__launch${secs.spawn ? " tsb__launch--open" : ""}`}>
+              <button type="button" className="tsb__launch-head" onClick={() => toggleSec("spawn")} aria-expanded={!!secs.spawn}>
+                <span className="tsb__launch-icon">＋</span>
+                <span className="tsb__launch-text">
+                  <span className="tsb__launch-title">Spawn an agent</span>
+                  <span className="tsb__launch-sub">
+                    from this profile — creates a def only, the agent appears on the roster, not running
+                  </span>
+                </span>
+                <span className="tsb__launch-disclose">{secs.spawn ? "close" : "fill the blanks ▸"}</span>
+              </button>
+              {secs.spawn && (
+                <div className="tsb__launch-body">
+                  <div className="tsb__hint">
+                    the blanks are the identity this profile left open. Creating makes a DEF: the agent appears on the roster,
+                    not running — its first chat is a choice made at the agent.
+                  </div>
+                  <div className="tsb__spawn">
                 <label>
                   <span>agent id</span>
                   <input
@@ -684,27 +692,33 @@ const TemplateStudioB = () => {
                   create — def only, you open its first chat
                 </button>
                 {spawnErr ? <div className="tsb__err">{spawnErr}</div> : null}
-                {created && !spawnErr ? (
-                  <div className="tsb__created">
-                    created {created} — on the roster now, not running; open its first chat from Agents &amp; context
+                  {created && !spawnErr ? (
+                    <div className="tsb__created">
+                      created {created} — on the roster now, not running; open its first chat from Agents &amp; context
+                    </div>
+                  ) : null}
                   </div>
-                ) : null}
-              </div>
-            </Section>
+                </div>
+              )}
+            </div>
 
-            {(dirty || saveErr) && (
-              <div className="tsb__savebar">
-                <span className="tsb__savebar-note">
-                  {saveErr ? saveErr : `unsaved edits to ${sel} — the whole record saves back, untouched fields and all`}
-                </span>
-                <button type="button" className="tsb__btn" onClick={discard}>
-                  discard
-                </button>
-                <button type="button" className="tsb__btn tsb__btn--go" disabled={saving || !dirty} onClick={saveWhole}>
-                  {saving ? "saving…" : "save the profile"}
-                </button>
-              </div>
-            )}
+            {/* the save affordance is ALWAYS present with a profile open — muted when clean, amber when
+                dirty — so editing a section visibly persists rather than leaving the human unsure it saved */}
+            <div className={`tsb__savebar${dirty || saveErr ? " tsb__savebar--dirty" : ""}`}>
+              <span className="tsb__savebar-note">
+                {saveErr
+                  ? saveErr
+                  : dirty
+                    ? `unsaved edits to ${sel} — the whole record saves back, untouched fields and all`
+                    : `edits to any section save to ${sel} — the whole record, untouched fields and all`}
+              </span>
+              <button type="button" className="tsb__btn" onClick={discard} disabled={!dirty}>
+                discard
+              </button>
+              <button type="button" className="tsb__btn tsb__btn--go" disabled={saving || !dirty} onClick={saveWhole}>
+                {saving ? "saving…" : dirty ? "save the profile" : "saved"}
+              </button>
+            </div>
           </>
         )}
       </div>
