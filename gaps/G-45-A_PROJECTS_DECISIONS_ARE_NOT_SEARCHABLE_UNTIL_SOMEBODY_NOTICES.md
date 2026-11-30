@@ -96,3 +96,9 @@ nine above are seeded live now; the boot trigger **arms on the next shell restar
 electron).
 
 ::commit{sha=4ac9583 project=autobot}
+
+**The proof `resolved=` owes** (RFC-076 §4.5 — a resolution is not done until something runnable stands behind it). The sweep's resolution logic is proven by its suite:
+
+:::cmd
+cd ~/autobot && npm run --silent smoke:doc-registry
+:::
