@@ -71,6 +71,11 @@ const CodePane = ({ file, onClose }) => {
   // at /sv-raw for the ::image block, so the pane just points an <img> at the same route — no read,
   // no base64, no megabyte of mangled binary through the service call.
   const isImage = /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico)$/i.test(file.path || "");
+  // OPENED FROM A COMMIT RECORD. `file.sha` means this is the file AS IT STOOD at that commit, not
+  // the working copy — same pane, same display, a different version loaded. It is read-only (the
+  // past does not take edits), the freshness pulse does not touch it (a commit is immutable), and
+  // its gutter stripes mark what THAT commit changed. The sha chip in the header drops back to live.
+  const atCommit = !!file.sha;
   // Markdown opens in PREVIEW by default (the rendered document) — the per-file memory now stores
   // the opt-OUT, so only an explicit flip to Edit sticks.
   const [preview, setPreview] = useState(
@@ -169,6 +174,26 @@ const CodePane = ({ file, onClose }) => {
     let live = true;
     (async () => {
       try {
+        // THE FILE AT A COMMIT — one call answers everything the pane needs: the content as it stood
+        // at `sha`, and `parent` (one commit earlier) as the base the gutter stripes diff against, so
+        // the same change-mark pipeline the working copy uses marks exactly what THIS commit changed.
+        if (atCommit && Plugin.fileAtCommit) {
+          const r = await Plugin.fileAtCommit(file.sha, file.path);
+          if (!live) return;
+          if (r && r.ok === false) {
+            setError(r.error || `could not read ${file.path} at ${String(file.sha).slice(0, 8)}`);
+            return;
+          }
+          const body = (r && r.gone) ? "" : (r && r.content) || "";
+          setContent(body);
+          setSavedContent(body);
+          const parent = r && r.parent != null ? r.parent : null;
+          setBase(parent);
+          setIndex(null); // a commit has no index — its stripes are parent → this commit, nothing staged
+          setHasDiff(parent != null && parent !== body);
+          setDiffData(parent != null ? { base: parent, language: langFor(file.path) } : null);
+          return;
+        }
         const res = await Plugin.readFile({ path: file.path });
         if (!live) return;
         setContent(res.content);
@@ -194,7 +219,7 @@ const CodePane = ({ file, onClose }) => {
     })();
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [file.projectCode, file.serviceId, file.path, !!host]);
+  }, [file.projectCode, file.serviceId, file.path, file.sha, !!host]);
 
   // THE WINDOW KEEPS ITSELF FRESH — his rule, said with heat about this exact pane: *"whenever you
   // change something like system context, I always have to refresh the fucking page… We should be
@@ -206,7 +231,9 @@ const CodePane = ({ file, onClose }) => {
   const freshRef = useRef({ content, savedContent });
   useEffect(() => { freshRef.current = { content, savedContent }; });
   useEffect(() => {
-    if (!host || isImage) return undefined;
+    // A commit is immutable, so there is nothing to re-read — and reading the working copy here
+    // would quietly swap the historical content for today's under a header that still names the sha.
+    if (!host || isImage || atCommit) return undefined;
     let busy = false;
     const tick = async () => {
       if (busy || document.visibilityState !== "visible") return;
@@ -243,7 +270,7 @@ const CodePane = ({ file, onClose }) => {
     const t = setInterval(tick, 4000);
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [file.path, !!host, isImage]);
+  }, [file.path, !!host, isImage, atCommit]);
 
   // Which lines differ from HEAD, recomputed against what's on screen — so a line you just typed
   // marks itself without saving first. Cheap: trimmed prefix/suffix, then LCS on what's left.
@@ -907,6 +934,25 @@ const CodePane = ({ file, onClose }) => {
         >
           {badge.label}
         </span>
+        {/* AT A COMMIT — the one line that says this is not the live file, and the way back out. His
+            design: same pane, a version loaded, and the sha chip is the exit. Clicking it re-opens
+            the file with no sha, so the URL drops `fsha` and the working copy returns. */}
+        {atCommit && (
+          <button
+            type="button"
+            className={`${CLASSNAME}__atcommit`}
+            title={`${file.path} as it stood at ${file.sha} — click to return to the live file`}
+            onClick={() =>
+              window.dispatchEvent(
+                new CustomEvent("sv:openFileInNav", {
+                  detail: { projectCode: file.projectCode, serviceId: file.serviceId, path: file.path },
+                }),
+              )
+            }
+          >
+            at <code>{String(file.sha).slice(0, 8)}</code> <span className={`${CLASSNAME}__atcommit-x`}>✕</span>
+          </button>
+        )}
         {/* THE ONE QUIET LINE a machine file gets instead of dead git controls:
             outside every project, so nothing project-shaped exists here — said once, in the
             header, never as a broken button. */}
@@ -1473,7 +1519,7 @@ const CodePane = ({ file, onClose }) => {
               head={content}
               language={diffData.language}
               dark={editorDark}
-              onChange={setContent}
+              onChange={atCommit ? undefined : setContent}
               faded={file.side === "unstaged" && index != null && hunks ? hunks.filter((h) => h.staged) : null}
             />
           )
@@ -1487,8 +1533,9 @@ const CodePane = ({ file, onClose }) => {
               scope={{ projectCode: file.projectCode, serviceId: file.serviceId, docPath: file.path }}
               commentKey={`file-${file.path}`}
               // A checklist toggled in Preview saves the file — same writeFile the editor uses.
+              // Not at a commit: a toggle there would write last month's content over the live file.
               onSourceChange={
-                Plugin
+                !atCommit && Plugin
                   ? async (next) => {
                       setContent(next);
                       try {
@@ -1525,11 +1572,12 @@ const CodePane = ({ file, onClose }) => {
             // over. Whenever the path has an extension we recognise, the path is the answer.
             language={langFor(file.path) !== "text" ? langFor(file.path) : file.language || "text"}
             onChange={setContent}
+            readOnly={atCommit}
             dark={editorDark}
             focusLines={jump || (rangeOff ? null : file.lines) || null}
             changeMarks={changeMarks}
             hunks={hunks}
-            onStageHunk={stageHunkAt}
+            onStageHunk={atCommit ? undefined : stageHunkAt}
             comments={threads}
             commentsOn={commentsOn}
             onComment={onComment}

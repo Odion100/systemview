@@ -1258,22 +1258,28 @@ async function fileAtCommit(projectCode, opts = {}) {
   if (!rel) return { ok: false, error: "a file needs a path" };
   const parents = await git(cwd, ["rev-list", "--parents", "-n", "1", sha]);
   const base = String(parents.out || "").trim().split(/\s+/)[1] || "";
-  const [blob, diff] = await Promise.all([
+  const [blob, diff, parentBlob] = await Promise.all([
     git(cwd, ["show", `${sha}:${rel}`]),
     // A ROOT COMMIT HAS NO PARENT, so there is nothing to diff against and the empty-tree hash is
     // the standard stand-in — everything in the file is then an addition, which is the truth.
     git(cwd, ["diff", "--unified=0", "--no-renames", base || "4b825dc642cb6eb9a060e54bf8d69288fbee4904", sha, "--", rel]),
+    // THE FILE AS IT STOOD ONE COMMIT EARLIER — `parent` is the base the viewer diffs against so the
+    // gutter stripes mark exactly the lines THIS commit changed (no parent, or added here, → empty,
+    // which reads as all-additions, the truth). It is the version-control lens's `base`, at a sha.
+    base ? git(cwd, ["show", `${base}:${rel}`]) : Promise.resolve({ ok: false, out: "" }),
   ]);
   const marks = marksFromDiff(diff.out || "");
+  const parent = parentBlob && parentBlob.ok ? parentBlob.out : "";
   // DELETED BY THIS COMMIT: the blob does not exist at `sha`, and that is an answer, not a failure.
   if (!blob.ok) {
-    return { ok: true, path: rel, sha, gone: true, content: "", marks: { added: [], removed: [], binary: marks.binary } };
+    return { ok: true, path: rel, sha, gone: true, content: "", parent, marks: { added: [], removed: [], binary: marks.binary } };
   }
   return {
     ok: true,
     path: rel,
     sha,
     content: blob.out,
+    parent,
     marks,
     added: marks.added.length,
     removed: (marks.removed || []).reduce((n, r) => n + r.count, 0),
