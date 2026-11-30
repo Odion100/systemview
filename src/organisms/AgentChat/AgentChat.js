@@ -19,7 +19,7 @@ import ReportLink from "../../atoms/Markdown/blocks/ReportLink";
 import useWallPanel from "../WallPanel/useWallPanel";
 import { onCodePage, openReportInPanel } from "../../atoms/Markdown/openRef";
 import { ColorSwatch } from "../../atoms/Markdown/Markdown";
-import { colorParts } from "../../atoms/Markdown/colorLens";
+import { createChatInline, ChatLink, parseAttrs } from "./chatInline";
 import NsLink from "../../atoms/Markdown/blocks/NsLink";
 import FileLink from "../../atoms/Markdown/blocks/FileLink";
 import BranchBlock from "../../atoms/Markdown/blocks/BranchBlock";
@@ -68,7 +68,7 @@ import BandSettings from "./BandSettings";
 import { unseenSubagents } from "./unseenSubagents";
 import { deleteReport as deleteReportFile, reportIndexSets, listReports } from "../../utils/reportOps";
 import SEND_ICON from "../../assets/send.png";
-import { LINKISH, shortUrl, collectLinks, pathHref } from "./chatLinks";
+import { collectLinks } from "./chatLinks";
 import { joinSpoken } from "./spokenJoin";
 import "./styles.scss";
 
@@ -137,152 +137,12 @@ const langFromPath = (p = "") => {
   );
 };
 
-// Internal links (`/specs/…`) PUSH through the router — a chat link must never reload the page
-// unless it genuinely leaves the app (http…), and those open a new tab.
-// SAME ORIGIN IS NOT EXTERNAL. `/^https?:\/\//` called every absolute URL external — including
-// links to THIS app, which is the form every link an agent writes takes (`http://localhost:3000/
-// specs/...`, because that is what it copies out of the address bar). So the app's own links
-// opened a SECOND tab and reloaded the whole app instead of routing in place: his report,
-// *"there's several links that are not working."* They "worked" the way a new browser window is
-// a working link.
-//
-// The test is the ORIGIN, not the scheme: our own origin routes through the router with its path,
-// anything else opens away in a new tab. A malformed href falls through to external rather than
-// throwing inside a render.
-const sameOrigin = (href) => {
-  if (!/^https?:\/\//i.test(href)) return true; // a bare path is ours by definition
-  try {
-    return new URL(href, window.location.origin).origin === window.location.origin;
-  } catch {
-    return false;
-  }
-};
-// What the router should be handed: our own links carry only path + query + hash, never the origin
-// (history.push with a full URL pushes a literal, unmatched route and lands on a blank page).
-const routerPath = (href) => {
-  try {
-    const u = new URL(href, window.location.origin);
-    return `${u.pathname}${u.search}${u.hash}`;
-  } catch {
-    return href;
-  }
-};
-function ChatLink({ href, children }) {
-  const history = useHistory();
-  const external = !sameOrigin(href);
-  const onClick = (e) => {
-    e.stopPropagation();
-    if (external) return;
-    e.preventDefault();
-    history.push(routerPath(href));
-  };
-  return (
-    <a
-      className="md-chip md-chip--link"
-      href={href}
-      target={external ? "_blank" : undefined}
-      rel="noreferrer"
-      onClick={onClick}
-    >
-      <span className="md-chip__kind">link</span>
-      {children}
-    </a>
-  );
-}
-// The link scanner — a FLAT array of strings and chip elements, for the BUBBLE. The collector no
-// longer reads this shape (it used to, and keeping React elements was what forced it to group a
-// message's links into one row); it scans the same grammar through `chatLinks.linkRefs` and gets
-// plain descriptors back, so one link is one row and a row can be deduped.
-// COLOURS IN THE BUBBLE — the document lens's chat half (his ask: "if you throw some colors in
-// the chat… even if it's not selectable, it should still show the color"). Same splitter, same
-// swatch as the documents; line 0 ON PURPOSE: a sent bubble has no source to write back to, so
-// the picker repaints the chip locally — a way to point at a colour while talking — and a
-// refresh honestly takes it back. Named colours only where `named` is true (code, fences).
-const chatColors = (s, kp, named) => {
-  const parts = colorParts(s, { named });
-  if (!parts.some((p) => p.color)) return [s];
-  return parts.map((p, i) =>
-    p.text != null ? p.text : <ColorSwatch key={`${kp}c${i}`} raw={p.color} line={0} col={1} editable={false} onRecolor={null} />,
-  );
-};
 
-function renderChatText(text, kp = "l") {
-  const out = [];
-  let last = 0;
-  let k = 0;
-  let m;
-  LINKISH.lastIndex = 0;
-  while ((m = LINKISH.exec(text))) {
-    if (m.index > last) out.push(...chatColors(text.slice(last, m.index), `${kp}x${k++}`, false));
-    if (m[1] !== undefined) {
-      // THE WHOLE ATTRIBUTE BAG, not one key of it. This read `title` and dropped everything else,
-      // so `:file[Profiles/…]{project=buAPI}` lost its project on the way in and the chip fell back
-      // to the ROOM's project — a reference into a sibling repo silently opened the same path in the
-      // repo you were standing in (BUApp's report, and they were right). Same parser the leaf
-      // directives use, so `{…}` means one thing in a bubble whichever weight it's written at.
-      const attrs = parseAttrs(m[3] || "");
-      const Ref = REF_BLOCKS[m[1]] || ReportLink;
-      out.push(<Ref key={`${kp}${k++}`} label={m[2]} attrs={attrs} />);
-    } else if (m[4] !== undefined) {
-      // A MARKDOWN LINK WHOSE TARGET IS A PATH DRAWS THE FILE CHIP — the same component `:file[...]`
-      // uses, so a reference means one thing however it was written. The decision is `pathHref`'s and
-      // only `pathHref`'s; the collector reads the same rule, or the panel would list a row the
-      // bubble never drew.
-      const asPath = pathHref(m[5]);
-      out.push(
-        asPath ? (
-          <FileLink key={`${kp}${k++}`} label={asPath} attrs={{}} />
-        ) : (
-          <ChatLink key={`${kp}${k++}`} href={m[5]}>
-            {m[4]}
-          </ChatLink>
-        ),
-      );
-    } else {
-      out.push(
-        <ChatLink key={`${kp}${k++}`} href={m[6]}>
-          {shortUrl(m[6])}
-        </ChatLink>,
-      );
-    }
-    last = LINKISH.lastIndex;
-  }
-  if (last < text.length) out.push(...chatColors(text.slice(last), `${kp}x${k++}`, false));
-  return out;
-}
-
-// INLINE marks. Conservative on purpose (his risk: old messages re-render through this, and a
-// stray asterisk turning half a bubble bold is worse than no italics): `code` first so its
-// contents are never re-parsed, **bold** with doubled stars only, ~~strike~~, and *italic* that
-// refuses to match across whitespace edges. `_underscores_` are NOT italic — they're too common
-// in identifiers and paths to gamble on.
-const INLINE = /`([^`\n]+)`|\*\*([^*\n]+)\*\*|~~([^~\n]+)~~|\*([^\s*][^*\n]*[^\s*]|[^\s*])\*/g;
-
-function renderInline(text, kp) {
-  const out = [];
-  let last = 0;
-  let k = 0;
-  let m;
-  INLINE.lastIndex = 0;
-  while ((m = INLINE.exec(text))) {
-    if (m.index > last) out.push(...renderChatText(text.slice(last, m.index), `${kp}t${k++}-`));
-    const key = `${kp}m${k++}`;
-    // CODE IS TERMINAL — its content is never re-parsed (a URL in backticks stays literal, by
-    // design). EMPHASIS IS NOT: a link, a :file[…] or :ns[…] chip, or a colour inside **bold**,
-    // ~~strike~~ or *italic* must still reach the link/colour pass. Emitting the captured content
-    // as a plain string made emphasis terminal, so `**[label](url)**` rendered as dead text while
-    // the same link unwrapped worked — silent, and invisible to the agent that wrote it until the
-    // human says the link is dead. Routing the content back through renderChatText fixes it;
-    // renderChatText never re-enters renderInline, so there is no loop.
-    if (m[1] !== undefined) out.push(<code key={key} className="chat-md__code">{chatColors(m[1], key, true)}</code>);
-    else if (m[2] !== undefined) out.push(<strong key={key}>{renderChatText(m[2], `${key}b`)}</strong>);
-    else if (m[3] !== undefined) out.push(<del key={key}>{renderChatText(m[3], `${key}s`)}</del>);
-    else out.push(<em key={key}>{renderChatText(m[4], `${key}i`)}</em>);
-    last = INLINE.lastIndex;
-  }
-  if (last < text.length) out.push(...renderChatText(text.slice(last), `${kp}t${k++}-`));
-  return out;
-}
+// THE INLINE RENDERER lives in `chatInline.js` so it can be unit-tested — AgentChat.js cannot be
+// imported under jest (its chain reaches react-markdown). It is wired here with the two deps that
+// would otherwise drag that weight into it: the chip registry and the colour swatch. The block
+// parser `renderChatMessage` below (shared with Board and CodePane) calls these.
+const { renderInline, chatColors } = createChatInline({ REF_BLOCKS, ColorSwatch });
 
 // HEADINGS AND LIST ITEMS ARE CLASSIFIED IN `chatBlocks.js`, not by a regex here. The level of a
 // heading and the depth of a list item are the two facts this parser used to throw away, and both
@@ -349,16 +209,8 @@ const INLINE_RE = /:([a-z][\w-]*)\[([^\]]*)\](?:\{([^}]*)\})?/;
 // Attributes, parsed the way the directive syntax actually works: a quoted value may hold spaces
 // and pipes, an unquoted one stops at the first space. Getting this wrong is what silently ate a
 // `::question` on RFC-049, so the chat uses the same rule rather than a looser one.
-export function parseAttrs(src) {
-  const out = {};
-  const re = /([\w-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s]+)))?/g;
-  let m;
-  while ((m = re.exec(String(src || "")))) {
-    const [, k, dq, sq, bare] = m;
-    out[k] = dq !== undefined ? dq : sq !== undefined ? sq : bare !== undefined ? bare : "true";
-  }
-  return out;
-}
+// parseAttrs moved to chatInline.js (the renderer uses it); re-exported here for any caller.
+export { parseAttrs };
 
 // One directive → one registry component. Unknown names render as the literal text they were, so a
 // sentence that merely looks like a directive is never swallowed.
