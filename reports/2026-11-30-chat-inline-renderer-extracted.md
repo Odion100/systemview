@@ -41,3 +41,15 @@ engine and the speaking gate were in — load-bearing logic trapped behind an un
 - [ ] `chatInline.test.js` — the emphasis-link cases that could not be written before.
 - [ ] Pull it (`lanes` bring-in) or discard it — it is not in your tree, and nothing depends on it
       landing.
+
+## Landed — it is in your tree now, not waiting
+
+The framing above ("on a branch… waits for your pull") is superseded: the refactor was brought in
+and is live in the tree — `src/organisms/AgentChat/chatInline.js`, `chatInline.test.js` and the
+slimmed `AgentChat.js` are all committed to the line. Nothing waits on you; the lane and its branch
+are gone. (Recorded here because the account had no `::commit` and still read as waiting — a report
+that says "waiting on you" for landed work is a report that lies.)
+
+::commit{sha=13310c42}
+
+::file[~/Systemly/systemview/src/organisms/AgentChat/chatInline.js]
