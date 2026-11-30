@@ -11,7 +11,10 @@ export function buildRoute(t, fallbackPc, currentSearch) {
   // you already are — the dashboard shows the same thing from any of them.
   const pc = tabPc(t, fallbackPc) || fallbackPc;
   const p = new URLSearchParams(currentSearch || "");
-  ["file", "fproj", "fsvc", "flang", "flines", "fside", "fnav", "ftab", "fmachine", "help"].forEach((k) => p.delete(k));
+  // `fsha` is in this wipe for the same reason `flang`/`fside` are: it is the LAST file's answer,
+  // and a tab switch that leaves it behind pins the next file you land on to a commit it has nothing
+  // to do with — every tab opening "at a sha" with no way out (measured in his window 2026-11-30).
+  ["file", "fproj", "fsvc", "flang", "flines", "fside", "fsha", "fnav", "ftab", "fmachine", "help"].forEach((k) => p.delete(k));
   if (t.kind === "file") {
     const f = t.file || {};
     p.set("tab", "docs");
@@ -22,6 +25,7 @@ export function buildRoute(t, fallbackPc, currentSearch) {
     if (f.language) p.set("flang", f.language);
     if (f.lines && f.lines[0]) p.set("flines", f.lines.join("-"));
     if (f.side) p.set("fside", f.side);
+    if (f.sha) p.set("fsha", f.sha); // a tab opened from a commit record carries ITS sha, and only its own
     return { pathname: `/specs/${pc}`, search: `?${p.toString()}` };
   }
   if (t.kind === "stats") {

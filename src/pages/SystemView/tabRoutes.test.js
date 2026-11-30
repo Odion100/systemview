@@ -28,9 +28,23 @@ describe("buildRoute", () => {
   });
 
   it("clears every file param when routing away — a file's leftovers never ride into stats", () => {
-    const prior = "?tab=docs&file=a.js&fproj=pc2&flang=js&flines=1-2&fside=left&fmachine=1&fnav=1&ftab=x&help=y";
+    const prior = "?tab=docs&file=a.js&fproj=pc2&flang=js&flines=1-2&fside=left&fsha=abc123&fmachine=1&fnav=1&ftab=x&help=y";
     const r = buildRoute({ kind: "stats" }, "pc", prior);
     expect(q(r)).toEqual({ tab: "stats" });
+  });
+
+  // THE REGRESSION: a stale `fsha` left in the URL pinned the NEXT file you switched to at that
+  // commit — every tab opening "at a sha" with no exit. A file tab with no sha must clear it; a tab
+  // that IS at a commit carries its OWN sha, never the one left over from somewhere else.
+  it("clears a stale fsha when the file tab is not at a commit", () => {
+    const r = buildRoute({ kind: "file", file: { path: "a.js", projectCode: "pc" } }, "pc", "?file=b.js&fsha=deadbeef");
+    expect(q(r).fsha).toBeUndefined();
+    expect(q(r)).toMatchObject({ file: "a.js" });
+  });
+
+  it("a file tab at a commit carries its OWN sha, replacing any stale one", () => {
+    const r = buildRoute({ kind: "file", file: { path: "a.js", projectCode: "pc", sha: "9ea01b14" } }, "pc", "?fsha=deadbeef");
+    expect(q(r).fsha).toBe("9ea01b14");
   });
 
   it("routes board/links/cmds to their own tab and drops any open report", () => {

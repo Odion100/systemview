@@ -3382,6 +3382,7 @@ function BotBubble({ projectCode, index }) {
           p.set("tab", "docs"); // the file IS the centre now — not selected behind the Stage
           p.delete("help");
           p.delete("rdoc"); // …and not behind a report either
+          p.delete("fsha"); // a plain file open is the live file — never inherit the last record's commit
           p.set("file", args.file);
           // the hub resolved this file before the command reached us. A machine file has
           // no project and needs no service; a file the resolver placed in ANOTHER project carries
