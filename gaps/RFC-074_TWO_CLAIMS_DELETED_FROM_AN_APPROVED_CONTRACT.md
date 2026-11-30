@@ -50,3 +50,5 @@ new.
 
 The tripwire confirms it: `Test.Proofs.leavesInTheOtherRfcsStillParse` now reads **61**, green —
 the count RFC-075 pinned, no longer the 59 that was the finding.
+
+::commit{sha=cfb83177}
