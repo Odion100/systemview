@@ -212,6 +212,17 @@ const SPOKEN = {
   // Measured across the registry: branch, run, file, image, test and report have the same pair,
   // and every one of them is handled the same way below.
   commit: ({ label, attrs }) => {
+    // A RECORD (`sha=`, no message) was SILENT — the handler only knew the press form and returned
+    // the empty string, so the reader skipped a whole class of block he had chosen to hear. The
+    // subject lives in git, not in the block, and this is a pure function with no hub — but the
+    // block is still announceable from the document alone: it is a commit that already happened,
+    // named by its sha. Say that, and read a subject only when the document carries one (a
+    // hand-written label, or a `subject=` were one ever stamped at press time).
+    if (attrs.sha) {
+      const subj = (label && label !== attrs.sha ? label : "") || attrs.subject || "";
+      const short = String(attrs.sha).slice(0, 7);
+      return subj ? `A commit that was made: ${subj}.` : `A commit that was made, ${short}.`;
+    }
     const message = label || attrs.message;
     return message ? `A commit you can press, with the message: ${message}.` : "";
   },

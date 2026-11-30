@@ -42,6 +42,18 @@ describe("the blocks speak their intent, never their syntax", () => {
     );
   });
 
+  // A RECORD IS NOT AN OFFER AND IT USED TO BE SILENT. `sha=` with no message returned "" and the
+  // reader skipped it — a whole class of block, inaudible. It is announceable from the document
+  // alone: a commit that happened, named by its sha, with its subject read when one is in the block.
+  it("announces a commit record by its sha — the silent class made audible", () => {
+    expect(spokenForm("::commit{sha=a4bcb766}")).toBe("A commit that was made, a4bcb76.");
+  });
+  it("reads a record's subject when the document carries one in the label", () => {
+    expect(spokenForm("::commit[feat(codepane): a file opens at its commit]{sha=a4bcb766}")).toBe(
+      "A commit that was made: feat(codepane): a file opens at its commit.",
+    );
+  });
+
   // THE BODY OF A `:::cmd` IS VERBATIM SHELL and it is the least speakable string in the
   // vocabulary. The title is what the command is FOR, and that is the whole announcement.
   it("announces a command by its purpose and never reads the shell", () => {
