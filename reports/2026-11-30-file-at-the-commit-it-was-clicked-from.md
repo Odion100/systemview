@@ -58,3 +58,5 @@ The `api/` half rides a hub restart (done this sitting).
 | `fileAtCommit`'s new `parent` field, in isolation | **not unit-tested** — the function lives inside the hub's launch closure and is not exported; proven end-to-end in the window instead |
 
 Verified in his window by opening a record and clicking a file (shot in the handover).
+
+::commit{sha=a4bcb766}
