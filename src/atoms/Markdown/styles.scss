@@ -5046,27 +5046,6 @@
   text-align: center;
   font-weight: 700;
 }
-// THE FILE ITSELF, with the commit's changes down the side. Not a diff.
-.md-commit__gutterfile {
-  margin: 0 0 4px;
-  max-height: 360px;
-  overflow: auto;
-  background: var(--sv-bg);
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 11px;
-  line-height: 1.5;
-}
-.md-commit__gline { display: flex; align-items: flex-start; border-left: 3px solid transparent; }
-.md-commit__gline--add { border-left-color: #3fb950; background: rgba(63, 185, 80, 0.08); }
-.md-commit__gn { flex: none; width: 46px; padding-right: 10px; text-align: right; color: var(--sv-text-faint); user-select: none; }
-.md-commit__gcode { flex: 1 1 auto; white-space: pre; padding-right: 10px; }
-// A DELETION HAS NO LINE HERE, so it is the gap it left — a wedge at the boundary.
-.md-commit__gap {
-  display: block;
-  height: 3px;
-  border-left: 3px solid #d0603f;
-  background: linear-gradient(to right, rgba(208, 96, 63, 0.35), transparent 70px);
-}
 // A RECORD POINTING AT A COMMIT THAT IS NOT THERE. It says so in the message slot, because that
 // is where the commit's words would have been — and a dead record must not read as a slow one.
 .md-commit__message--gone { color: #d0603f; font-style: italic; }
