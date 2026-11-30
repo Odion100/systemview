@@ -49,3 +49,5 @@ BUILD_PATH=build.next NODE_OPTIONS=--max-old-space-size=4096 ./node_modules/.bin
 
 To hear it: open a reply or report carrying a `::commit{sha=…}` record and press Listen — the record
 now says it is a commit that was made, rather than being skipped in silence.
+
+::commit{sha=943321ff}
