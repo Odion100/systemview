@@ -93,10 +93,14 @@ function SvAgentChat(props) {
   // IS the chat. `embedded` ON is the tight drop-in that fills a panel and hides the hovering agent,
   // for a host like autobot's side panel that wants the fill.
   const embedded = props.embedded === "" || props.embedded === "true";
+  // The host may seed the bot's initial position (RFC-080: the host places the component), so its
+  // downward-opening panels land on-screen in a foreign host rather than off the viewport corner.
+  const sx = Number(props.x), sy = Number(props.y);
+  const seedPos = Number.isFinite(sx) && Number.isFinite(sy) && props.x !== "" && props.y !== "" ? { x: sx, y: sy } : null;
   const inner =
     projectCode === "*"
       ? React.createElement(mod.default)
-      : React.createElement(mod.BotBubble, { projectCode, index: 0, embedded });
+      : React.createElement(mod.BotBubble, { projectCode, index: 0, embedded, seedPos });
 
   // The providers the chat reaches for, supplied HERE so the element is self-standing — this is the
   // whole of "wrapping": the boundary gives it a sealed root, this gives it the context it needs. The
@@ -139,6 +143,10 @@ defineReactComponent("sv-agent-chat", SvAgentChat, {
       alias: true,
       description: "the original name for `agent`; still honoured for autobot's embed.",
     },
+    // Host-seeded initial position (viewport coords). Hidden from the controls — it is placement the
+    // host sets, not a user knob — but observed, so the host can position the hovering bot with room.
+    x: { type: "number", default: "", label: "x", hidden: true, description: "host-seeded bot x (viewport px)" },
+    y: { type: "number", default: "", label: "y", hidden: true, description: "host-seeded bot y (viewport px)" },
   },
 });
 

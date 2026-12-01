@@ -46,7 +46,7 @@ function labelFor(tag) {
 function controlProps(manifest) {
   return Object.keys(manifest).filter((name) => {
     const p = manifest[name] || {};
-    return p.alias !== true && p.attr !== false;
+    return p.alias !== true && p.attr !== false && p.hidden !== true;
   });
 }
 
@@ -289,6 +289,17 @@ export function buildGallery(root, tags = catalogueTags()) {
     const el = document.createElement(tag);
     const manifest = manifestFor(tag);
     applyDefaults(el, manifest);
+    // A component that accepts a host-seeded position (hidden x/y, e.g. the hovering chat) is placed
+    // at the TOP of the stage, so its downward-opening panels land in view rather than off the bottom
+    // of the viewport. Set BEFORE mount — the component reads the seed once, at mount. Viewport coords,
+    // because a floating component is position:fixed.
+    if (manifest.x && manifest.x.hidden && manifest.y && manifest.y.hidden) {
+      const sr = stageInner.getBoundingClientRect();
+      if (sr.width > 0) {
+        el.setAttribute("x", String(Math.round(sr.left + 24)));
+        el.setAttribute("y", String(Math.round(sr.top + 24)));
+      }
+    }
     currentEl = el;
     applyChromeTheme(el);
     stageInner.appendChild(el);

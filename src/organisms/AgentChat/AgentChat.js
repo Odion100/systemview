@@ -1987,7 +1987,7 @@ export function BotHub() {
 // tags the root `--embedded`. Everything inside — transcript, composer, model, compaction, voice,
 // conversation strip, attach — is the same chat; only its placement changes, which is the whole
 // point of the library.
-export function BotBubble({ projectCode, index, embedded }) {
+export function BotBubble({ projectCode, index, embedded, seedPos }) {
   const location = useLocation();
   const history = useHistory();
   // NOT the route-match hook. The wall renders above the <Switch> so that switching Code/Agents
@@ -2846,16 +2846,21 @@ export function BotBubble({ projectCode, index, embedded }) {
   // Position: null = the default dock (stacked bottom-right). Persisted per project. A saved spot
   // is CLAMPED back into the viewport on load — a bubble must never wake up stuck off-screen.
   const [pos, setPos] = useState(() => {
+    const clamp = (p) => p && {
+      x: Math.max(DOCK_EDGE, Math.min(p.x, window.innerWidth - 96 - DOCK_EDGE)),
+      y: Math.max(DOCK_EDGE, Math.min(p.y, window.innerHeight - 72 - DOCK_EDGE)),
+    };
     try {
       const saved = JSON.parse(localStorage.getItem(`sv.chatPos.${projectCode}`));
-      if (!saved) return null;
-      return {
-        // Same padding on the way back in — a spot you were allowed to drag to must survive a
-        // reload, and this was pulling saved positions back off the corner by 18.
-        x: Math.max(DOCK_EDGE, Math.min(saved.x, window.innerWidth - 96 - DOCK_EDGE)),
-        y: Math.max(DOCK_EDGE, Math.min(saved.y, window.innerHeight - 72 - DOCK_EDGE)),
-      };
-    } catch { return null; }
+      // Same padding on the way back in — a spot you were allowed to drag to must survive a reload,
+      // and this was pulling saved positions back off the corner by 18.
+      if (saved) return clamp(saved);
+    } catch {}
+    // NO SAVED SPOT → the HOST may seed one (RFC-080: the host places the component). The window
+    // leaves it null = the default dock (bottom-right). A foreign host whose bot would otherwise pin
+    // to the viewport corner — leaving its downward-opening panels off the fold — seeds a spot with
+    // room (the gallery, an OS panel). Still clamped, still draggable, still persisted once moved.
+    return seedPos ? clamp(seedPos) : null;
   });
   // WHERE IT IS SURVIVES A REFRESH — including where an errand walked it to. Only dragging used to
   // be written down, so a bot that had walked across the screen snapped back on reload, which is
