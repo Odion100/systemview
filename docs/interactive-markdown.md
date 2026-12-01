@@ -233,6 +233,46 @@ into — except inside a single document. Columns collapse to one on a narrow pa
 
 ---
 
+## `:::::instructions` / `::::step` — a step-numbered procedure
+
+A formatted procedure whose steps number themselves (a CSS counter) and **keep counting** while
+runnable `:::cmd`s, `::file` chips and `:::callout`s live inside each step. A layout, like the
+others — note the colon count: `instructions` wraps `step` (4 colons), which wraps `:::cmd` (3).
+
+```markdown
+:::::instructions{title="Rebuild the bundle"}
+::::step[Build it]
+Run the build, then check the artifact exists — never gate on a pager's exit status.
+:::cmd
+ls build.next/static/js/main.*.js
+:::
+::::
+::::step[Swap it in]
+::file[src/App.js#L1-20]
+:::callout
+The window self-updates and holds the swap until it costs you nothing — never force a reload.
+:::
+::::
+:::::
+```
+
+:::::instructions{title="Rebuild the bundle"}
+::::step[Build it]
+Run the build, then check the artifact exists — never gate on a pager's exit status.
+:::cmd
+ls build.next/static/js/main.*.js
+:::
+::::
+::::step[Swap it in]
+::file[src/App.js#L1-20]
+:::callout
+The window self-updates and holds the swap until it costs you nothing — never force a reload.
+:::
+::::
+:::::
+
+---
+
 ## `::chart{…}` and `::test[…]` — live embeds
 
 ```markdown

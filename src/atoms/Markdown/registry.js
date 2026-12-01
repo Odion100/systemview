@@ -32,6 +32,7 @@ import Claims from "./blocks/Claims";
 import Decision from "./blocks/Decision";
 import Decisions from "./blocks/Decisions";
 import CmdBlock from "./blocks/CmdBlock";
+import { Instructions, Step } from "./blocks/Instructions";
 
 // `file` is TWO things depending on how it's written — the same split `run` has. Inline is a
 // reference (`:file[path]` → a chip that points at it); block is the thing itself (`::file[path]` →
@@ -165,6 +166,11 @@ export const BLOCKS = {
   // delivery block.
   branch: { Component: BranchBlock },
   // structure
+  // RFC-080 slice 1 — `:::::instructions` / `::::step`, a step-numbered procedure layout. A LAYOUT
+  // block, not a library component: steps number themselves with a CSS counter and keep counting
+  // while `:::cmd`s, `::file` chips and `:::callout`s live inside each one. See blocks/Instructions.js.
+  instructions: { Component: Instructions },
+  step: { Component: Step },
   callout: { Component: Callout },
   // THE REPORT HEADER — the same fields in the same order in every report, so a reader's eye lands
   // in the same place twice. Its own block rather than a dressed-up callout: a callout is a thing

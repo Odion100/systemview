@@ -5969,3 +5969,88 @@
   background-image: conic-gradient(rgba(128, 128, 128, 0.25) 0 25%, transparent 0 50%, rgba(128, 128, 128, 0.25) 0 75%, transparent 0);
   background-size: 8px 8px;
 }
+
+// ── RFC-080 slice 1 — :::::instructions / ::::step ────────────────────────────────────────────────
+// A step-numbered procedure layout. The number is a CSS COUNTER on the list, incremented per step,
+// so steps number themselves 1..N in document order and keep counting no matter what (prose, cmds,
+// callouts) sits between them. Appended FLAT at the root (styles.scss ends at depth 0) — see the
+// SCSS note on why a nested insert lands in a dead selector.
+.md-steps {
+  margin: 14px 0;
+
+  &__title {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--sv-text-strong);
+    margin-bottom: 10px;
+  }
+
+  // The counter is reset HERE and incremented on each step below, so a step's number is its
+  // position among steps — not its position among all children.
+  &__list {
+    counter-reset: sv-step;
+  }
+
+  &__step {
+    counter-increment: sv-step;
+    display: flex;
+    gap: 12px;
+    padding: 0 0 4px 0;
+    position: relative;
+
+    // The connective rail between the numbered badges, so a reader's eye follows 1 → 2 → 3.
+    &::before {
+      content: "";
+      position: absolute;
+      left: 13px;
+      top: 28px;
+      bottom: -4px;
+      width: 2px;
+      background: var(--sv-border-soft);
+    }
+    &:last-child::before {
+      display: none;
+    }
+  }
+
+  // The number badge — a circle carrying the counter's value.
+  &__num {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--sv-accent);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    z-index: 1;
+
+    &::before {
+      content: counter(sv-step);
+    }
+  }
+
+  &__body {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-top: 3px;
+    padding-bottom: 10px;
+  }
+
+  &__head {
+    font-weight: 650;
+    font-size: 13.5px;
+    color: var(--sv-text-strong);
+    margin: 0 0 6px 0;
+  }
+
+  // Nested blocks (cmd, file chips, callouts) and prose sit here; tighten the leading margin of
+  // the first child so the step title and its body read as one unit.
+  &__content > :first-child {
+    margin-top: 0;
+  }
+}
