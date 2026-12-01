@@ -74,7 +74,7 @@ export function place({ component, props, target, slot }) {
 // (RFC-080 placement layer — one of the targets for c-place-at-target). `anchor` is a live DOM node
 // or a SEMANTIC address resolved the same way the spotlight resolves what an agent points at (a
 // region name like "scratchpad", a {selector}, a {namespace}) — never raw coordinates, so it lands
-// right at any window size and does nothing honestly when the thing is not on screen. The panel is
+// right at any window size and refuses honestly when the anchor does not resolve to an element. The panel is
 // a fixed container positioned beside the anchor, flipped above when it would fall off the bottom
 // and clamped to the viewport (the same positioning the colour picker uses), repositioned on scroll
 // and resize. unplace() removes the panel AND its listeners.

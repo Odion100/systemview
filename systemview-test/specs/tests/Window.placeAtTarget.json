@@ -1,6 +1,6 @@
 [
   {
-    "title": "RFC-080 c-place-at-target: the mount primitive places a catalogued component at a target — a DOM node and a floating panel anchored to an element by a semantic address — and refuses an uncatalogued component, a non-DOM target, and an off-screen anchor",
+    "title": "RFC-080 c-place-at-target: the mount primitive places a catalogued component LIVE at a target — a DOM node and a floating panel anchored to an element by a semantic address, each rendering in its shadow — and refuses an uncatalogued component, a non-DOM target, and an anchor that does not resolve",
     "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "placeAtTarget" },
     "Before": [],
     "Main": [
@@ -16,7 +16,7 @@
           { "namespace": "results.refusesANonDomTarget", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
           { "namespace": "results.floatingPanelBesideADomAnchor", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
           { "namespace": "results.semanticAnchorResolves", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
-          { "namespace": "results.offscreenAnchorRefused", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true }
+          { "namespace": "results.unresolvedAnchorRefused", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true }
         ]
       }
     ]

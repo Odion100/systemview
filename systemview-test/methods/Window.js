@@ -300,7 +300,7 @@ module.exports = {
       refusesANonDomTarget: passed(run, "refuses a target that is not a DOM node"),
       floatingPanelBesideADomAnchor: passed(run, "places a component in a fixed panel beside a live DOM anchor"),
       semanticAnchorResolves: passed(run, "resolves a SEMANTIC anchor"),
-      offscreenAnchorRefused: passed(run, "does nothing-but-refuse when the anchor is not on screen"),
+      unresolvedAnchorRefused: passed(run, "refuses an anchor that does not resolve"),
       cases: run.tests || 0,
     };
   },

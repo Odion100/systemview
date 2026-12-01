@@ -1,6 +1,10 @@
+import React from "react";
+import ReactDOM from "react-dom";
+import { act } from "react-dom/test-utils";
 import { place, createPlacedElement, resolveTag, restoreSlot, placeFloating } from "./place";
 import { savePlacement, loadPlacement, clearPlacement } from "./placements";
 import { CATALOGUE } from "./index";
+import ComponentBlock from "../atoms/Markdown/blocks/ComponentBlock";
 
 // RFC-080 slice 4 — the mount primitive. Both faces of placement (the markdown `::component`
 // directive and the agent build-and-place verb) resolve through here, so proving the primitive
@@ -109,6 +113,9 @@ describe("placeFloating — a panel anchored to an element", () => {
     expect(handle.container.style.position).toBe("fixed");
     expect(handle.container.style.left).not.toBe(""); // positioned beside the anchor (clamped in jsdom)
     expect(handle.container.querySelector("sv-agent-chat")).toBe(handle.element); // the component is in it
+    // …and it is LIVE there, not just created: the boundary upgraded it and it rendered content.
+    expect(handle.element.shadowRoot).toBeTruthy();
+    expect(handle.element.shadowRoot.textContent).toMatch(/transport/i);
 
     handle.unplace();
     expect(document.body.querySelector(".sv-floating-placement")).toBeNull(); // panel gone on unplace
@@ -126,7 +133,40 @@ describe("placeFloating — a panel anchored to an element", () => {
     region.remove();
   });
 
-  it("does nothing-but-refuse when the anchor is not on screen", () => {
+  it("refuses an anchor that does not resolve rather than placing into nothing", () => {
     expect(() => placeFloating({ component: "sv-agent-chat", props: {}, anchor: "nowhere-region" })).toThrow(/did not resolve/);
+  });
+});
+
+// c-directive-is-a-mount — the ::component markdown directive places through the SAME primitive the
+// mount verb uses, so a directive places exactly as the verb would. Rendering the block IS the test.
+describe("::component directive is a mount", () => {
+  it("mounts the catalogued element its label names, with attrs applied as props", () => {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    act(() => {
+      ReactDOM.render(
+        React.createElement(ComponentBlock, { label: "sv-agent-chat", attrs: { "project-code": "systemview" } }),
+        root,
+      );
+    });
+    const el = root.querySelector("sv-agent-chat");
+    expect(el).toBeTruthy(); // the directive placed the custom element inline
+    expect(el.getAttribute("project-code")).toBe("systemview"); // its attr bag became props
+    // …and it is LIVE: the boundary upgraded it and it rendered, same as the imperative path.
+    expect(el.shadowRoot).toBeTruthy();
+    expect(el.shadowRoot.textContent).toMatch(/transport/i);
+    act(() => ReactDOM.unmountComponentAtNode(root));
+    root.remove();
+  });
+
+  it("shows an error chip for an uncatalogued component rather than mounting nothing", () => {
+    const root = document.createElement("div");
+    act(() => {
+      ReactDOM.render(React.createElement(ComponentBlock, { label: "sv-nope", attrs: {} }), root);
+    });
+    expect(root.querySelector("sv-nope")).toBeNull();
+    expect(root.textContent).toMatch(/did not place/);
+    act(() => ReactDOM.unmountComponentAtNode(root));
   });
 });
