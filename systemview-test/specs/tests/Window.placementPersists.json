@@ -1,0 +1,22 @@
+[
+  {
+    "title": "RFC-080 c-placement-persists: a slot's binding is recorded and survives a reload; re-pointing a slot replaces its binding; only serializable props persist (a live transport is re-injected on restore, never written)",
+    "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "placementPersists" },
+    "Before": [],
+    "Main": [
+      {
+        "title": "run the place suite headlessly and read the named persistence cases out of its result",
+        "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "placementPersists" },
+        "args": [],
+        "savedEvaluations": [
+          { "namespace": "results.suiteProducedResults", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.failed", "expected_type": "number", "validations": [], "save": true },
+          { "namespace": "results.recordsABindingOnSlot", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.storesOnlySerializableProps", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.restoresAcrossAReload", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.rePointingReplacesTheBinding", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true }
+        ]
+      }
+    ]
+  }
+]

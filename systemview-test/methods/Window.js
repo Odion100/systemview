@@ -283,6 +283,59 @@ module.exports = {
     };
   },
 
+  // RFC-080 slice 4 — the placement layer. Each runs the real place/placements/directive suite and
+  // transcribes its NAMED cases (jest-adapter), so each claim is loop-addressable. The suite is the
+  // source of truth; these just make which cases carry which claim legible to runProofs.
+
+  // c-place-at-target — the mount primitive places a catalogued component at a target: a DOM node, a
+  // floating panel anchored to an element (semantic anchor, never coordinates), refusing off target.
+  async placeAtTarget() {
+    const run = jest("components/place\\.test");
+    return {
+      suiteProducedResults: (run.tests || 0) > 0,
+      failed: run.failed || 0,
+      whyNot: run.why || "",
+      placesAtADomTargetThroughTheBoundary: passed(run, "places a catalogued component at a target"),
+      refusesAnUncataloguedComponent: passed(run, "refuses a component that is not in the catalogue"),
+      refusesANonDomTarget: passed(run, "refuses a target that is not a DOM node"),
+      floatingPanelBesideADomAnchor: passed(run, "places a component in a fixed panel beside a live DOM anchor"),
+      semanticAnchorResolves: passed(run, "resolves a SEMANTIC anchor"),
+      offscreenAnchorRefused: passed(run, "does nothing-but-refuse when the anchor is not on screen"),
+      cases: run.tests || 0,
+    };
+  },
+
+  // c-placement-persists — a slot binding survives a reload; re-pointing replaces it; only
+  // serializable props persist (a live transport is re-injected on restore, never written).
+  async placementPersists() {
+    const run = jest("components/place\\.test");
+    return {
+      suiteProducedResults: (run.tests || 0) > 0,
+      failed: run.failed || 0,
+      whyNot: run.why || "",
+      recordsABindingOnSlot: passed(run, "records a binding when a placement names a slot"),
+      storesOnlySerializableProps: passed(run, "stores only serializable props"),
+      restoresAcrossAReload: passed(run, "restores the slot after a 'reload'"),
+      rePointingReplacesTheBinding: passed(run, "re-pointing a slot replaces its binding"),
+      cases: run.tests || 0,
+    };
+  },
+
+  // c-directive-is-a-mount — the ::component markdown directive places through the SAME primitive the
+  // mount verb uses, so a directive places exactly as the verb would. Rendering the block is the test.
+  async directiveIsAMount() {
+    const run = jest("components/place\\.test");
+    return {
+      suiteProducedResults: (run.tests || 0) > 0,
+      failed: run.failed || 0,
+      whyNot: run.why || "",
+      primitiveRegistersAndPlaces: passed(run, "catalogues sv-agent-chat and registers its tag"),
+      directiveMountsTheLabelledElementWithAttrsAsProps: passed(run, "mounts the catalogued element its label names"),
+      uncataloguedDirectiveShowsAnErrorChip: passed(run, "shows an error chip for an uncatalogued component"),
+      cases: run.tests || 0,
+    };
+  },
+
   // c-boundary-seals (reach-in half) — a CSS cascade property jsdom cannot resolve, observed in real
   // Chrome: the host's `.greet` rule does NOT cross into the shadow, and the component's own wins.
   async boundaryReachIn() {

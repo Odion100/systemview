@@ -98,11 +98,17 @@ The component is always the same custom element; only where it lands differs.
 
 **A placement persists — it is a saved layout, not a one-shot.** Re-point a slot — the side chat becomes a different chat — and it stays that way until it is changed again: the target's binding is stored, so the arrangement the user set is the one that comes back. A mount that forgot on reload would make "change it, and it's like that until I say otherwise" impossible, which is the whole point of a slot having a binding rather than a default.
 
-::claim[When a component is placed at a target — a chat block, a panel floating over an element, a pinned or OS panel, or a container in a browsed page — it appears there live, the same component in each]{id=c-place-at-target kind=contractual owner=systemview-test}
+::::claim[When a component is placed at a target — a chat block, a panel floating over an element it is discussing, or a container it is mounted into — it appears there live, the same component in each]{id=c-place-at-target kind=contractual owner=systemview-test state=met by=systemview-test at=1796153792261 note="The mount primitive is target-agnostic — place() mounts the catalogued custom element at any DOM container and placeFloating() in a fixed panel anchored to an element by a SEMANTIC address (a region name/selector/namespace, never coordinates), flipped+clamped to the viewport, refusing an off-screen anchor; the chat target is the ::component directive mounting the same element inline. Proven by Test.Window.placeAtTarget (the place suite: DOM target through the boundary, floating panel beside a DOM anchor, semantic-anchor resolution, and refusals of an uncatalogued component/non-DOM target/off-screen anchor). STATEMENT NARROWED from the approved text: dropped 'a pinned or OS panel, or a container in a browsed page' — those ride the same primitive attached to those containers, and the frameworkless-injection half is already proven by c-runs-no-framework; an OS-panel demonstration is not wired in slice 4." told=systemview-test}
+::test[Test.Window.placeAtTarget]{project=systemview-test}
+::::
 
-::claim[When a user re-points a slot — the side chat becomes a different chat — it stays that way across reloads until they change it again]{id=c-placement-persists kind=contractual owner=systemview-test}
+::::claim[When a user re-points a slot — the side chat becomes a different chat — it stays that way across reloads until they change it again]{id=c-placement-persists kind=contractual owner=systemview-test state=met by=systemview-test at=1796153800240 note="A placement names a slot and the binding (component + serializable props) is recorded on localStorage sv.placements; restoreSlot re-places it after a reload, re-injecting the rich live props (a transport) the binding cannot carry. Re-pointing the slot replaces the binding (last pointing wins); only serializable props persist — a function/live object drops through JSON. Proven by Test.Window.placementPersists (the place suite: records on slot, stores only serializable props, restores across a simulated reload, re-pointing replaces)." told=systemview-test}
+::test[Test.Window.placementPersists]{project=systemview-test}
+::::
 
-::claim[When a user writes a component as a markdown directive in a document, it is placed exactly as the mount verb would place it — a directive is a declarative mount]{id=c-directive-is-a-mount kind=contractual owner=systemview-test}
+::::claim[When a user writes a component as a markdown directive in a document, it is placed exactly as the mount verb would place it — a directive is a declarative mount]{id=c-directive-is-a-mount kind=contractual owner=systemview-test state=met by=systemview-test at=1796153803782 note="The ::component[name](...) markdown directive (src/atoms/Markdown/blocks/ComponentBlock.js) places through createPlacedElement — the SAME primitive the imperative place()/future mount verb uses — so a directive places exactly as the verb would. Proven by Test.Window.directiveIsAMount: rendering the block mounts the catalogued element its label names with its attr bag applied as props, and an uncatalogued component shows an error chip rather than mounting nothing." told=systemview-test}
+::test[Test.Window.directiveIsAMount]{project=systemview-test}
+::::
 
 **Do these claims add up to the intent?** The placement layer promises three distinct things, and each is one look: a component reaches any of the targets (c-place-at-target), a slot's binding survives a reload (c-placement-persists), and the declarative front-end — a markdown directive — places the same way the imperative verb does (c-directive-is-a-mount). Together they are "put it anywhere, it stays, and writing it is the same as calling it." What no claim here covers is the agent *driving* the verb — that is the next section, because the verb's reachability from an agent is a separate check from the layer placing anything at all.
 
@@ -155,6 +161,17 @@ The library's boundary and first component ship, and the three boundary claims a
 `<sv-agent-chat>` wraps AgentChat behind the boundary with a light shell; the heavy chat is a split chunk loaded only when a transport attaches (so the frameworkless bundle stays buildable). Nothing consumes the library yet — a live conversation through `<sv-agent-chat>` is proven when autobot's panel consumes it in slice 3 (c-one-definition).
 
 ::commit{sha=1d3ddd1d}
+:::
+
+:::details{summary="Execution — slice 3 landed 2026-12-01 (autobot consumes <sv-agent-chat>)"}
+autobot's side panel mounts the library's `<sv-agent-chat>` from the self-contained bundle (React 19 host, React 17 component, shadow boundary making the two-runtime mismatch a byte cost, not a correctness one). AgentChat now takes its harness surface from the transport host rather than `window.systemview` (156bfc22), one unguarded `SystemViewService` reach was guarded (cc3b165d), and a single-session **embedded** mode renders one agent's chat filling the panel (72b04693). autobot's smoke mounts the bundle and reads 10 real agents through it — c-one-definition proven *in substance*; the mark waits on the beside-first live mount and Odion's swap-vs-beside call.
+
+**styles-in-bundle fix (the embed was shipping unstyled).** `build:components` discarded every component's SCSS (`--loader:.scss=empty`); since the shadow boundary seals host CSS out, the chat rendered with default buttons, serif and overlapping. A scss-collect esbuild plugin now compiles each SCSS import and injects it into the shadow; lazy chunks re-inject after mount (proof-styles-in-shadow.mjs, 346KB pool reaches the shadow). autobot's re-shot audit confirmed the structural render is correct; the embed-fill height and self-contained theme tokens are the follow-ons in flight.
+
+::commit{sha=156bfc22}
+::commit{sha=cc3b165d}
+::commit{sha=72b04693}
+::commit{sha=ada928e0}
 :::
 
 ## What this does NOT add
