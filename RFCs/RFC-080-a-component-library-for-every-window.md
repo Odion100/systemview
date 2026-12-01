@@ -36,7 +36,11 @@ A **catalogue** — the surfaces that exist, each a self-standing component — 
 
 Every component is a **custom element with a shadow root**. `customElements.define("sv-agent-chat", …)`; used as `<sv-agent-chat session="…">`; props arrive as attributes (and properties for non-string data). Shadow DOM carries the styles, so the component drops into a page that ships no framework and nothing bleeds either way. This is the contract, and it is the same contract RFC-004 §3 already set for travelling components — framework-free at the tag, a framework allowed inside if fully bundled.
 
-::claim[When any HTML page mounts a library component as `<sv-x prop=…>`, it renders with those inputs applied and its styles sealed inside the shadow boundary — the host page's CSS cannot reach in and the component's cannot leak out]{id=c-boundary-seals kind=contractual owner=systemview-test reviewers=autobot}
+::::claim[When any HTML page mounts a library component as `<sv-x prop=…>`, it renders with those inputs applied and its styles sealed inside the shadow boundary — the host page's CSS cannot reach in and the component's cannot leak out]{id=c-boundary-seals kind=contractual owner=systemview-test reviewers=autobot state=met by=systemview-test at=1796140352660 note="Proven by src/components/boundary.test.js (jsdom/jest): a component mounts inside an open shadow root, an attribute applies as a prop, the component's styles stay in the shadow and never reach document.head, and a property (the transport) applies. 6 green." told=autobot|systemview-test}
+:::cmd
+cd ~/Systemly/systemview && CI=true yarn test --watchAll=false --testPathPattern="components/boundary"
+:::
+::::
 
 **Do these claims add up to the intent?** The boundary's whole promise is that a component is consumable by any HTML with nothing bleeding either way; one claim carries it, because rendering, inputs-from-attributes, and style isolation are one look at one mounted tag. What it does not cover — that the tag works where there is NO framework at all — is a separate look and lives under "runs anywhere" below.
 
@@ -44,7 +48,11 @@ Every component is a **custom element with a shadow root**. `customElements.defi
 
 The existing organisms — the chat, documents, the markdown vocabulary — are React, thousands of lines of it, so they stay React: the library hosts them, it does not rewrite them. A new component, or one an agent compiles in the moment, may be plain DOM, or `lit`, or any library it bundles. React is the reuse path, not a requirement the boundary imposes — the custom element does not know or care what renders inside it.
 
-::claim[When a component is authored in plain DOM or any self-bundled library instead of React, it registers and mounts through the same boundary as a React one — nothing on the boundary requires React]{id=c-inside-any-stack kind=contractual owner=systemview-test}
+::::claim[When a component is authored in plain DOM or any self-bundled library instead of React, it registers and mounts through the same boundary as a React one — nothing on the boundary requires React]{id=c-inside-any-stack kind=contractual owner=systemview-test state=met by=systemview-test at=1796140354507 note="Same suite: a plain-DOM component (no React) registers via defineElement and mounts through the identical boundary — shadow root, observed-attribute re-render, styles sealed — proving nothing on the boundary requires React." told=systemview-test}
+:::cmd
+cd ~/Systemly/systemview && CI=true yarn test --watchAll=false --testPathPattern="components/boundary"
+:::
+::::
 
 **Do these claims add up to the intent?** The intent is that React is a reuse choice, not a law. One claim checks that the boundary accepts a non-React inside identically — which is the whole of the guarantee. It deliberately does not claim any particular non-React component exists yet; it claims the door is open to one.
 
@@ -57,7 +65,11 @@ What makes a component run in a page that has no React is that its compiled bund
 
 And a third reach that no web standard covers — **over other applications** — is an OS-level frameless, always-on-top Electron panel: the smallest possible consumer of the same library, not a separate mechanism.
 
-::claim[When a component is placed into a page that ships no framework of its own, it still renders — its compiled bundle carries whatever runtime it needs]{id=c-runs-no-framework kind=contractual owner=systemview-test reviewers=autobot}
+::::claim[When a component is placed into a page that ships no framework of its own, it still renders — its compiled bundle carries whatever runtime it needs]{id=c-runs-no-framework kind=contractual owner=systemview-test reviewers=autobot state=met by=systemview-test at=1796140356331 note="Proven live by tools/proof-no-framework.mjs: the esbuild self-contained bundle loads as a module in a page with window.React undefined, sv-agent-chat upgrades, seals a shadow root and renders its content. Exit 0." told=autobot|systemview-test}
+:::cmd
+cd ~/Systemly/systemview && yarn build:components && node tools/proof-no-framework.mjs
+:::
+::::
 
 ::claim[When the app that normally hosts a chat is wedged, a user can still reach that agent's chat from another window or an OS panel — the chat does not die with the app that raised it]{id=c-chat-survives-app kind=contractual owner=systemview-test reviewers=autobot}
 
@@ -135,6 +147,16 @@ The step-numbered instruction block ships and is verified live in the playground
 
 ::commit{sha=7794f7ae}
 ::commit{sha=95ae08b2}
+:::
+
+:::details{summary="Execution — slice 2 landed 2026-12-01 (the boundary + <sv-agent-chat>)"}
+The library's boundary and first component ship, and the three boundary claims are met with proofs.
+
+**Topology decided here (an open fork the design left to execution):** the library lives at `src/components/` in the systemview repo — CRA-native so SystemView's own window source-imports it (shared React 17), plus an esbuild lib build (`yarn build:components`) that emits a self-contained bundle for autobot (React 19) and foreign pages. This settles "where the workspace package lives" without a repo restructure: the React-version mismatch between the two apps is exactly what the shadow-DOM-boundary + self-contained-bundle design makes invisible, so no monorepo and no npm publish is required. Reversible if a true workspace is later wanted.
+
+`<sv-agent-chat>` wraps AgentChat behind the boundary with a light shell; the heavy chat is a split chunk loaded only when a transport attaches (so the frameworkless bundle stays buildable). Nothing consumes the library yet — a live conversation through `<sv-agent-chat>` is proven when autobot's panel consumes it in slice 3 (c-one-definition).
+
+::commit{sha=1d3ddd1d}
 :::
 
 ## What this does NOT add
