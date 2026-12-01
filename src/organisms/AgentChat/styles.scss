@@ -6198,27 +6198,40 @@ $sv-board-states: (
 // instead of the floating/dockable bubble it is in SystemView's own window. Reset the floating
 // position to static-fill and drop the collapsed-bubble chrome (the panel is always open here).
 // Appended flat at the root (styles.scss ends at depth 0).
+// The whole embedded chain is a flex COLUMN with min-height:0 at every level, so the panel fills
+// the host's height and the conversation (.agent-chat__list, flex:1 overflow:auto) SCROLLS inside
+// it instead of growing to content and pushing the composer below the fold (autobot measured the
+// composer at y=1320 in a 900px window before this). A flex item that is itself a column defaults
+// to min-height:auto = min-content and refuses to shrink; min-height:0 is what lets each level give.
 .agent-chat--embedded {
   position: static;
   inset: auto;
   width: 100%;
   height: 100%;
   z-index: auto;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 }
 .agent-chat--embedded .agent-chat__panel-anchor {
   position: static;
   inset: auto;
   transform: none;
   width: 100%;
-  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 .agent-chat--embedded .agent-chat__panel {
   position: static;
   inset: auto;
   transform: none;
   width: 100%;
-  height: 100%;
+  height: auto; // flex gives the height; height:100% would reintroduce the % that needs a definite parent
+  flex: 1 1 auto;
+  min-height: 0;
   max-width: none;
   max-height: none;
   margin: 0;

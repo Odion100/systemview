@@ -24,13 +24,14 @@ import shadowThemeCss from "../sass/theme.scss";
 //   - `service`      (PROPERTY) the ServiceContext value — the transport host. Absent → empty state.
 //   - `project-code` (ATTRIBUTE) which agent this chat is for.
 const STYLES = `
-  /* Fill the host however the host is sized: a flex column so the embedded chat (height:100%)
-     has a definite parent height. Without this the boundary's .sv-host container is auto-height
-     and the chat collapses to its header (measured 420x61 in a 420x900 panel). The host element
-     itself must still be GIVEN a height by its page — height:100% in a definite-height parent, or
-     flex:1 in a flex column — which the component cannot invent for it. */
-  :host { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-  .sv-host { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  /* Fill the host however the host is sized. :host is the WEAKEST declaration in the cascade — a
+     page rule on the tag name (sv-agent-chat{display:block}) silently overrides :host{display:flex}
+     and collapses the fill (measured by autobot). So .sv-host — which lives in the shadow and the
+     page cannot reach — carries height:100% as well as flex, so the fill holds even when a page
+     overrides :host's display. The host element itself must still be GIVEN a height by its page. */
+  :host { display: flex; flex-direction: column; height: 100%; min-height: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif; }
+  .sv-host { height: 100%; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   .sv-host > * { flex: 1 1 auto; min-height: 0; }
   .sv-agent-chat__empty {
     flex: 1 1 auto;
