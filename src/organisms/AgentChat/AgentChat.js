@@ -6231,6 +6231,11 @@ const countdown = (str, now = Date.now()) => {
   // screen wide: it starts at the screen's left edge (`-pos.x` from the bot) and its padding puts
   // the first panel at the bot.
   const rowStyle = (() => {
+    // Embedded fills its host via the stylesheet (.agent-chat--embedded …); emit NO inline
+    // positioning, because an inline style outranks every class rule and would re-float the panel
+    // (RFC-080 slice 3/4 — measured: an inline top:calc(100%+10px)/width:100vw here put the
+    // composer offscreen at y=1320 no matter how the embedded class rules were written).
+    if (embedded) return undefined;
     if (inNav) return undefined;
     const r = rootRef.current && rootRef.current.getBoundingClientRect();
     if (inRail) {
@@ -6802,15 +6807,17 @@ const countdown = (str, now = Date.now()) => {
           // to the space that actually exists so it never runs off the top or bottom.
           // Docked, the COLUMN decides the width — a stored 340 would hang out over the nav's edge.
           style={
-            inNav
-              ? { width: "auto", height: inTabsNav ? size.h : Math.min(size.h, 420) }
-              : {
-                  width: size.w,
-                  height: size.h,
-                  // It keeps the height you gave it. Tying the cap to how close the bot was to an
-                  // edge is what squeezed the panel as you moved down and cut its bottom off.
-                  maxHeight: window.innerHeight - 40,
-                }
+            embedded
+              ? undefined // fill via .agent-chat--embedded .agent-chat__panel; no inline size to outrank it
+              : inNav
+                ? { width: "auto", height: inTabsNav ? size.h : Math.min(size.h, 420) }
+                : {
+                    width: size.w,
+                    height: size.h,
+                    // It keeps the height you gave it. Tying the cap to how close the bot was to an
+                    // edge is what squeezed the panel as you moved down and cut its bottom off.
+                    maxHeight: window.innerHeight - 40,
+                  }
           }
         >
           <ResizeBorder start={panelResize} onReset={panelReset} />
