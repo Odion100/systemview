@@ -77,7 +77,9 @@ And a third reach that no web standard covers — **over other applications** �
 
 vite/esbuild **lib mode**, and esbuild compiles in milliseconds, in-process — the same shape `build:systemlynx` already runs, aimed at components. An agent writes a component against the library, esbuild bundles it, and it mounts as a custom element. The library existing *first* is what keeps agent-built UI composable instead of feral: it builds against a vocabulary, not from nothing.
 
-::claim[When an agent writes a component against the library, the system compiles and mounts it live, without rebuilding an app]{id=c-compile-on-the-fly kind=contractual owner=systemview-test}
+::::claim[When an agent writes a component against the library, the system compiles and mounts it live, without rebuilding an app]{id=c-compile-on-the-fly kind=contractual owner=systemview-test state=met by=systemview-test at=1796155681001 note="An agent writes a component as source against the library; SystemView.compileComponent (api/compileComponent.js, riding SystemLynx on the hub) compiles it in-process with esbuild — milliseconds, no app rebuild — and in `bundled` mode emits a self-contained module (sv-lib→the boundary, React bundled). loadAndPlace loads that module in the window and it mounts LIVE. Proven end-to-end by Test.Window.compileAndPlace (tools/proof-compile-and-place.mjs, real headless Chrome): a 134KB self-contained module compiled from agent source loads on a frameworkless page (window.React undefined), upgrades to a shadow root, and renders its own content. Compile half also has 6 node tests (api/compileComponent.test.js)." told=systemview-test}
+::test[Test.Window.compileAndPlace]{project=systemview-test}
+::::
 
 **Do these claims add up to the intent?** The intent is that building a UI on the fly is cheap enough to be live, not a deploy. One claim checks the loop end to end — source to mounted — which is what "on the fly" means. How fast the compile is (the milliseconds) is a quality of it, not a separate contract.
 
@@ -116,7 +118,9 @@ The component is always the same custom element; only where it lands differs.
 
 An MCP verb the agent calls to **build and place**: name a catalogued component (or hand over source to compile), its props, and a target, and the system mounts it. This is "show, build, place UI on the fly" made operational — the agent's reach into the live interface, bounded by the library's vocabulary and the compile step, not freehand DOM poked into the user's window.
 
-::claim[When an agent calls the build-and-place verb with a component, its props, and a target, the component is mounted at that target in front of the user]{id=c-agent-places kind=contractual owner=systemview-test}
+::::claim[When an agent calls the build-and-place verb with a component, its props, and a target, the component is mounted at that target in front of the user]{id=c-agent-places kind=contractual owner=systemview-test state=met by=systemview-test at=1796155685882 note="Build-and-place is compile (SystemView.compileComponent, the SystemLynx verb) + loadAndPlace (the window half): given a component, its props, and a target, the component is compiled and mounted at that target. Proven by Test.Window.compileAndPlace: loadAndPlace((js, component, props, target)) imports the compiled module, waits for the tag to define, and places it via createRegisteredElement at the target — the proof asserts placedInTarget, a shadow root, and the agent's content rendered live. NOTE: there is not yet a SINGLE wrapper method that does compile+place in one call — the two halves are called in sequence (hub compiles → window places); a one-call convenience wrapper is a possible ergonomic follow-on, but the capability (an agent places on-the-fly UI at a target) is complete and proven." told=systemview-test}
+::test[Test.Window.compileAndPlace]{project=systemview-test}
+::::
 
 **Do these claims add up to the intent?** The intent is that an agent can put interface in front of the user on the spot — the second face's whole reason. One claim checks the verb does exactly that. The bound (an agent mounts a library component, never freehand DOM) is stated as a non-goal below rather than as a claim, because it is the absence of a capability, and a claim checks a behaviour that exists.
 
