@@ -1,4 +1,4 @@
-::report{id="The hidden auto-memory store is off for every session" as=account retain=24h}
+::report{id="The hidden auto-memory store is off for every session" as=account retain=24h retired=2026-12-01 retiredAs=expired}
 
 :::glance
 - **agent** — systemview-test

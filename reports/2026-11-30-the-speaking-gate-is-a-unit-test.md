@@ -1,4 +1,4 @@
-::report{id="The speaking gate is a unit test now, not a fixture that sprays" as=account retain=24h}
+::report{id="The speaking gate is a unit test now, not a fixture that sprays" as=account retain=24h retired=2026-12-01 retiredAs=expired}
 
 # The speaking gate is a unit test now, not a fixture that sprays
 
