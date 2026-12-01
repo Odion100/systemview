@@ -2,7 +2,7 @@
 
 ::rfc{id=RFC-080}
 
-**Status:** design, for Odion's review — 2026-12-01.
+**Status:** approved 2026-12-01 (both approval blocks pressed) — in execution. Slices 1–2 landed; the per-claim marks and the execution folds are the live state.
 
 ::claims
 
@@ -65,7 +65,7 @@ cd ~/Systemly/systemview && CI=true yarn test --watchAll=false --testPathPattern
 
 What makes a component run in a page that has no React is that its compiled bundle **carries its own runtime**. That gives two cases that must not be confused:
 
-- **Inside autobot and SystemView** — both are already React, so the runtime is present; these bundles share it and stay lean.
+- **Inside autobot and SystemView** — both are already React, so the runtime is present; these bundles share it and stay lean. **Amended in slice 3 (autobot's review):** the two apps are React 17 (SystemView) and React 19 (autobot), and the shared-runtime leanness assumes one version. Until the library migrates to React 19 (its own later slice), autobot consumes the *self-contained* bundle mounted inside the shadow boundary — two React runtimes on one page, which the boundary makes a byte cost, not a correctness one (no DOM or CSS crosses, proven). The lean shared-runtime path is the post-migration state, not today's.
 - **Injected into a foreign page** — the bundle self-contains, Preact-aliased (~4KB) so the payload is cheap enough to ride the wire.
 
 And a third reach that no web standard covers — **over other applications** — is an OS-level frameless, always-on-top Electron panel: the smallest possible consumer of the same library, not a separate mechanism.
