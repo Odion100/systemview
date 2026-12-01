@@ -1,121 +1,106 @@
-# RFC-080 — a component library for every window
+# RFC-080 — every surface is a component that runs anywhere, and an agent can place one on the spot
 
 ::rfc{id=RFC-080}
 
-**DRAFT. Nothing here is approved and nothing is built.** Parked 2026-11-14 so the argument is not
-re-derived. It came out of the same conversation that parked RFC-079, and it stands completely
-separate from the connect arc — where the two touch is one seam, named at the bottom.
+**Status:** design, for Odion's review — 2026-12-01.
 
-## The idea, in his words
+::claims
 
-> *"What if we created a system of components — componentizing all these different things, from the
-> chat to documents to everything. Every portion. You have a component library and you make sure
-> these components are written in a way that can stand on their own, anywhere… I already know that I
-> wanted to be able to make agents pop up in different windows — whether I'm browsing the internet,
-> whether I'm in another application."*
+## Terms
 
-And the two forward-looking halves:
+- **custom element** — a browser-native tag (`customElements.define("sv-x", …)`) usable as `<sv-x prop="…">` in any HTML, with no framework required of the host
+- **shadow DOM** — a style boundary the platform enforces: the host page's CSS cannot reach in, the component's cannot leak out
+- **transport** — the object a component sits on to reach its data (`AgentChat` takes `{transport, history}` and renders; it does not know where the session lives)
+- **lib mode** — a vite/esbuild build that emits a consumable library bundle rather than an app
+- **Preact-alias** — building React source against Preact's ~4KB-compatible runtime, same API, for payloads that ride into foreign pages
+- **mount target** — where a placed component lands: a chat block, a panel floating over an element, an injected container in a browsed page, a pinned OS panel
 
-> *"I also want to give the ability eventually in the future for agents to be able to create UIs on
-> the fly, and we have to build and compile them."*
+## The objective
 
-> *"This component library would have a UI, or another app, where you can actually literally test it
-> and see the different components."*
+Any part of the system's interface can appear wherever it is needed — a second window, another app, a page being browsed — without being rebuilt for that place; and an agent can put interface in front of the user on the spot, not only the fixed set of things the chat already knows how to render. One definition of each surface, not a copy per app.
 
-## Why it is already owed
+## The problem, as what it costs now
 
-- **Two UIs are drifting today.** SystemView's `src/` (CRA) and autobot's `electron/ui` (vite) are
-  two React apps. Anything both need is written twice — one definition, or it drifts.
-- **The property already exists in exactly one place**, which is why the idea is buildable rather
-  than aspirational: `AgentChat` is fed by a TRANSPORT — `openAgent()` hands back
-  `{transport, history}`, the component subscribes and renders. It does not know where its session
-  lives, which is why the same chat works docked, in the workbench, and in the strip. Most other
-  organisms reach into the hub directly and therefore only work in the window that raised them.
-- **The qualifying test is therefore concrete:** fed only by props and a transport · no reach into
-  the host app's globals · styles self-carried.
+- **Two interfaces already drift.** SystemView's `src/` (CRA) and autobot's `electron/ui` (vite) are two React apps, and anything both need is written twice. The chat exists in both; the side panel's chat and SystemView's chat are separate code that must be kept in agreement by hand.
+- **Most surfaces only work in the window that raised them.** The qualifying property exists in exactly one organism today: `AgentChat` is fed by a transport — `openAgent()` returns `{transport, history}`, the component subscribes and renders, and it does not reach into the hub. That is why the same chat works docked, in the workbench, and in the strip. Every other organism reaches into the host's globals directly and therefore cannot leave its window.
+- **An agent can only show the user what the chat's vocabulary already contains.** The 43 blocks are a fixed set. A thing an agent wants to put on screen that is not one of them — a small custom readout, a live control built for one moment, a panel hovering over the element being discussed — has nowhere to go. The chat is the only placement surface, and its contents are closed.
 
-## The architecture — React inside, web components at the boundary
+## The design
 
-They are not competitors; they are the inside and the outside of one library.
+### Two faces of one library
 
-| layer | choice | why |
-|---|---|---|
-| authoring | **React** | the 43-block markdown vocabulary, the chat, the workbench already are; a rewrite buys a second mental model and nothing visible |
-| boundary | **custom elements + shadow DOM** | `<sv-agent-chat session="…">` is consumable by ANY html — a browsed page, another app, a bare popup. Shadow DOM is "styles self-carried" enforced by the platform: the host page's CSS cannot bleed in, ours cannot bleed out |
-| build | **vite/esbuild lib mode** | autobot already uses esbuild (`build:systemlynx`); the library must not inherit CRA |
-| injected payload | optionally **Preact-aliased** | same API, ~4KB — matters when the bundle rides into browsed pages |
+A **catalogue** — the surfaces that exist, each a self-standing component — and a **placement layer** — the hand that puts a component somewhere live. The catalogue is what can be rendered; the placement layer is an agent (or the system) rendering it, on the fly, wherever. They share one build and one boundary.
 
-**Components never travel — contracts do.** The vocabulary is installed everywhere; what crosses a
-wire is the session address, the document, the event stream. Interactive markdown already proved the
-model: the document travels as text, any window carrying the renderer shows it alive.
+### The boundary is the only fixed part
 
-## "Pops up anywhere" is two mechanisms, kept apart
+Every component is a **custom element with a shadow root**. `customElements.define("sv-agent-chat", …)`; used as `<sv-agent-chat session="…">`; props arrive as attributes (and properties for non-string data). Shadow DOM carries the styles, so the component drops into a page that ships no framework and nothing bleeds either way. This is the contract, and it is the same contract RFC-004 §3 already set for travelling components — framework-free at the tag, a framework allowed inside if fully bundled.
 
-1. **Inside the shell's browser** — injection: a container plus the custom element dropped into the
-   page being browsed. This is where shadow DOM earns its place.
-2. **Over OTHER applications** — no web standard reaches there. That is an OS-level frameless
-   always-on-top Electron panel, which is simply the smallest possible consumer of the same library.
+### Inside each component is its own choice
 
-Both collapse to the same sentence: the host carries the library, the session address is what
-arrives.
+The existing organisms — the chat, documents, the markdown vocabulary — are React, thousands of lines of it, so they stay React: the library hosts them, it does not rewrite them. A new component, or one an agent compiles in the moment, may be plain DOM, or `lit`, or any library it bundles. React is the reuse path, not a requirement the boundary imposes — the custom element does not know or care what renders inside it.
 
-## Agents building UIs on the fly
+### "Runs anywhere" is a self-contained bundle, and two placements are kept apart
 
-esbuild compiles in milliseconds, in-process. An agent writes a component against the library,
-esbuild bundles it, it mounts as a custom element wherever. The pipeline is essentially what
-`build:systemlynx` does today, aimed at components. The library existing FIRST is what makes
-agent-built UIs composable rather than feral — they build against the vocabulary.
+What makes a component run in a page that has no React is that its compiled bundle **carries its own runtime**. That gives two cases that must not be confused:
 
-## The gallery
+- **Inside autobot and SystemView** — both are already React, so the runtime is present; these bundles share it and stay lean.
+- **Injected into a foreign page** — the bundle self-contains, Preact-aliased (~4KB) so the payload is cheap enough to ride the wire.
 
-The thing that makes a library real instead of a folder: every component visible, in every state,
-with knobs. Two candidates, genuinely open (d2 below): **Storybook** — standard, free prop-knobs,
-fastest to stand up — or **our own story surface** — SystemView already carries a story canvas, and
-a gallery that is DOCUMENTS (each component demoed in interactive markdown) matches how everything
-else here works and is agent-readable for free.
+And a third reach that no web standard covers — **over other applications** — is an OS-level frameless, always-on-top Electron panel: the smallest possible consumer of the same library, not a separate mechanism.
 
-## Structure
+### The compile pipeline is what makes on-the-fly real
 
-A workspace package — `components/` — consumed by: SystemView's window, autobot's `electron/ui`
-(killing the two-apps drift), the injection bundle, and the floating panel. Library first; consumers
-migrate organism by organism. Nothing big-bangs.
+vite/esbuild **lib mode**, and esbuild compiles in milliseconds, in-process — the same shape `build:systemlynx` already runs, aimed at components. An agent writes a component against the library, esbuild bundles it, and it mounts as a custom element. The library existing *first* is what keeps agent-built UI composable instead of feral: it builds against a vocabulary, not from nothing.
 
-## The one seam with connect
+### The placement layer — one primitive, several targets
 
-The connect meeting's `d-channel` decides what rides the wire between machines. This library is that
-channel's consumer: whatever the channel is, it has to be able to carry a TRANSPORT the components
-can sit on. That constraint is the whole relationship — the library needs nothing else from
-connect, and connect needs nothing else from the library.
+A single mount primitive — give it a component (catalogued or freshly compiled), its props, and a **target** — places it live:
 
-## Open — none of this is settled
+- **the chat** — as a block in the conversation (the existing interactive-markdown surface is the first target, and the one that works today)
+- **a floating panel** — anchored to and hovering over an element being discussed
+- **a pinned panel** — parked in a window, or the OS panel over another app
+- **an injected container** — dropped into a page being browsed
 
-::decision[Where does the package live — a workspace inside systemview, inside autobot, or its own repo?]{id=d1 owner=systemview-test}
+The component is always the same custom element; only where it lands differs.
 
-::decision[Is the gallery Storybook, or our own story surface grown into one?]{id=d2 owner=systemview-test}
+### Agent facilitation — the hand
 
-::decision[Is the injected bundle Preact-aliased from day one, or React until the payload measurably hurts?]{id=d3 owner=systemview-test}
+An MCP verb the agent calls to **build and place**: name a catalogued component (or hand over source to compile), its props, and a target, and the system mounts it. This is "show, build, place UI on the fly" made operational — the agent's reach into the live interface, bounded by the library's vocabulary and the compile step, not freehand DOM poked into the user's window.
 
-:::decision[Which organism migrates first — AgentChat (nearest to passing the test) or Markdown (the biggest payoff)?]{id=d4 owner=you chose="the chat — and autobot's side panel is its first consumer" by=odion at=1794687600000}
-**His words, 2026-11-14:** *"the way that I reach the agent [in autobot's side panel] needs to be
-completely replaced by the SystemView chat. We're gonna make a library of components out of what we
-use so that they can pop up anywhere. Other apps in the system — the workforce app, Blink — they're
-gonna have their own chat versions, and those same chat versions can be reached outside of their own
-system."*
+### The gallery
 
-**What that decides:** the chat migrates first, and the first consumer is named — autobot's side
-panel drops its own chat for the library's. Each app's chat is its own styled version of the same
-component, reachable from outside its own system — which is the library's whole test (fed by props
-and a transport, styles self-carried) exercised three ways at once.
+Every component visible, in every state, with knobs — what makes a library real rather than a folder. Either Storybook (standard, free prop-knobs) or a gallery built from our own story surface as interactive-markdown documents (agent-readable for free, matches how everything else here works). This is the UI "where you can literally test it and see the components."
+
+### Structure, and the seam with connect
+
+A `components/` workspace package, consumed by SystemView's window, autobot's `electron/ui` (which ends the two-apps drift), the injection bundle, and the panel. Consumers migrate **organism by organism** — nothing big-bangs. The one dependency on the connect arc is a constraint, not a design: whatever channel connect settles on must be able to carry a transport the components sit on. Nothing else crosses between them — components are installed everywhere, and what travels a wire is the session address, the document, the event stream, never UI code.
+
+## Slices, in landing order
+
+1. **The `:::instructions` block** — a formatted, step-numbered instruction layout (runnable `:::cmd`s, file chips and callouts living inside steps that keep counting) added to today's markdown vocabulary. It needs no new infrastructure, it registers the RFC-079 way, and it is the smallest dogfood of both "drop UI in the chat" and the build-it-live-with-him loop. It ships first because it depends on nothing below it.
+2. **The `components/` package** — scaffolding and lib-mode build, with `AgentChat` wrapped as `<sv-agent-chat>` (it already passes the qualifying test, so it is the cheapest first component). Nothing consumes it yet.
+3. **autobot's side panel consumes `<sv-agent-chat>`** — its own chat code is deleted for the library's. This is the first proof that one definition serves two apps, and it ends the drift that motivates the RFC.
+4. **The placement layer** — the mount primitive and the chat + floating/hover targets, built against the compile pipeline. Ordered after a real component exists to place.
+5. **The agent MCP verb** — build-and-place on the fly. Last of the mechanism, because it teaches agents to call a door, and a door taught before it exists is worse than one that lands late.
+6. **The gallery** — once there is more than one component to show.
+7. **Migrate the rest** — organism by organism, each when its window needs it elsewhere, never as a flag day.
+
+## What this does NOT add
+
+- No rewrite of any surface off React. The library is extraction and wrapping, not reauthoring.
+- No UI code crossing a connection. Contracts and addresses travel; components are installed.
+- No decision about connect's channel — only the constraint that it can carry a transport.
+- No change to how documents register or render. The markdown vocabulary changes house eventually; it does not change behaviour.
+- No freehand DOM manipulation by agents. Placement is bounded by the library and the compile step — an agent mounts a component, it does not poke at the host page.
+
+:::approval{ask="Approve RFC-080 — every surface a component that runs anywhere, with an agent's hand to place one?"}
+Approving commits to the design above — enough to reduce it to claims and build from it, starting with the `:::instructions` block.
+
+The piece most worth rejecting is the **second face — the placement layer and the agent's build-and-place verb (§ placement / agent facilitation)**. It is the newest and least-proven part, and the whole of it rests on one bet: that an agent should be able to mount arbitrary compiled components into the live interface. If the right model is instead that agents only ever emit *documents and blocks* — the interactive-markdown contract that already exists — and never mount freestanding components, then the catalogue and the compile pipeline survive unchanged but the placement layer collapses into "render a document at a target," and slices 4–5 change shape completely.
 :::
 
-::decision[Is in-page injection part of v1, or does v1 stop at the two existing apps plus the floating panel?]{id=d5 owner=systemview-test}
+## Claims
 
-::decisions
-
-## What this does NOT propose
-
-- No rewrite of any surface off React. The library is extraction, not reauthoring.
-- No UI code crossing connections. Contracts travel; components are installed.
-- No decision about connect's channel — only the constraint that it can carry a transport.
-- No change to how documents register or render. The markdown vocabulary moves house eventually; it
-  does not change.
+:::approval{ask="Is this the complete list of claims for RFC-080?"}
+Pressing this approves the set of claims as the contract — as agreed now, editable later in the open when the design moves. A behaviour missing from it is one we agreed not to check, so read for what is NOT here.
+:::
