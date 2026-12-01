@@ -1995,7 +1995,12 @@ function BotBubble({ projectCode, index }) {
   // whole cue vocabulary is written against.
   const routeProject = useEffectiveProject(routeRaw);
   const { SystemViewService, connectedServices } = useContext(ServiceContext);
-  const { SystemView } = SystemViewService;
+  // GUARD THE ONE UNGUARDED REACH (RFC-080 slice 3, autobot's smoke). Every other member is asked
+  // for per-use; this destructure assumed the service was always present, which is true in
+  // SystemView's own window and false for any OTHER host — a frameworkless consumer most of all.
+  // Absent expressed per member: `SystemView` is undefined and the parked-chat count degrades to
+  // nothing (its reads already guard `if (!SystemView)`), rather than the whole chat throwing.
+  const { SystemView } = SystemViewService || {};
   // OPEN SURVIVES THE SWAP. The self-updating tab reloads itself when a build lands, and the
   // panel's open state lived only in memory — so every build closed his chat mid-conversation and
   // he had to find the 💬 again (three times in one evening, once per build). A swap is meant to
