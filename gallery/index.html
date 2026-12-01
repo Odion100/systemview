@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Component Library</title>
+    <style>
+      :root { color-scheme: light dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
+        background: #1e2127;
+        color: #b8bfd3;
+      }
+      .gallery-header { padding: 20px 24px 8px; }
+      .gallery-header h1 { margin: 0 0 2px; font-size: 18px; color: #d7dce9; }
+      .gallery-header p { margin: 0; color: #98a0b5; font-size: 13px; }
+      .gallery { display: flex; flex-wrap: wrap; gap: 18px; padding: 16px 24px 40px; align-items: flex-start; }
+      .gallery-card {
+        display: flex; flex-direction: column;
+        width: 440px; max-width: 100%;
+        background: #282c34; border: 1px solid #3a3f4b; border-radius: 10px; overflow: hidden;
+      }
+      .gallery-card__head { padding: 10px 14px; border-bottom: 1px solid #333845; }
+      .gallery-card__title { margin: 0; font-size: 13px; font-family: "SF Mono", Menlo, monospace; color: #7d99cc; }
+      .gallery-knobs { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #333845; }
+      .gallery-knob { display: inline-flex; flex-direction: column; gap: 2px; font-size: 11px; color: #98a0b5; }
+      .gallery-knob__name { font-family: "SF Mono", Menlo, monospace; }
+      .gallery-knob__input {
+        font: 12px/1.4 -apple-system, system-ui, sans-serif;
+        padding: 3px 6px; border: 1px solid #3a3f4b; border-radius: 5px;
+        background: #21252b; color: #d7dce9; min-width: 140px;
+      }
+      .gallery-knobs__none { font-size: 11px; color: #6f7789; font-style: italic; }
+      .gallery-stage { height: 460px; background: #21252b; }
+      .gallery-stage > * { display: block; height: 100%; }
+      .gallery-empty { padding: 24px; color: #98a0b5; }
+    </style>
+  </head>
+  <body>
+    <header class="gallery-header">
+      <h1>Component Library</h1>
+      <p>Every component, in its states, with controls to drive it.</p>
+    </header>
+    <main id="gallery" class="gallery"></main>
+    <script type="module" src="/gallery.js"></script>
+  </body>
+</html>

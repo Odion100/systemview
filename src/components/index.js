@@ -13,6 +13,7 @@ export { defineElement, defineReactComponent } from "./boundary";
 // library's public surface: place a catalogued component at a target, float one over an anchor,
 // persist a slot, or load-and-place an on-the-fly component the hub just compiled.
 export { place, placeFloating, loadAndPlace, createPlacedElement, restoreSlot } from "./place";
+export { buildGallery } from "./gallery";
 
 // The tags this library defines, for consumers that want to assert availability without poking
 // customElements directly.

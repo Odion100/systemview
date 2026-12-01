@@ -11,5 +11,6 @@ import "./sv-agent-chat";
 
 export { defineElement, defineReactComponent } from "./boundary";
 export { place, placeFloating, loadAndPlace, createPlacedElement, restoreSlot } from "./place";
+export { buildGallery } from "./gallery";
 
 export const CATALOGUE = ["sv-agent-chat"];
