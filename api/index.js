@@ -14,6 +14,7 @@ const Comments = require("./Comments")();
 const Stage = require("./Stage")();
 const { shellProjects, shellProjectRoot } = require("./shellProjects");
 const termGrants = require("./terminalGrants");
+const { compileComponent } = require("./compileComponent");
 // WHERE A PROJECT LIVES ON DISK — one resolver, one precedence, used by everything that needs to
 // put a project's data with that project. Order matters: a HOSTED project's directory is known for
 // certain from the registry that stood it up; otherwise we take the root its own plugin reports on
@@ -3097,6 +3098,7 @@ module.exports = function launchSystemView(port = 3000) {
   })
     .module("SystemView", {
       connect,
+      compileComponent,
       hostProject,
       hostedOp,
       getServices,
