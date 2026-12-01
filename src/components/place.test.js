@@ -1,4 +1,4 @@
-import { place, createPlacedElement, resolveTag, restoreSlot } from "./place";
+import { place, createPlacedElement, resolveTag, restoreSlot, placeFloating } from "./place";
 import { savePlacement, loadPlacement, clearPlacement } from "./placements";
 import { CATALOGUE } from "./index";
 
@@ -95,5 +95,38 @@ describe("placements — a slot's binding survives a reload", () => {
     clearPlacement("side");
     const target = document.createElement("div");
     expect(restoreSlot("side", target)).toBeNull();
+  });
+});
+
+// c-place-at-target (the floating target) — a component placed in a panel hovering over an element.
+describe("placeFloating — a panel anchored to an element", () => {
+  it("places a component in a fixed panel beside a live DOM anchor and cleans up", () => {
+    const anchor = document.createElement("div");
+    document.body.appendChild(anchor);
+    const handle = placeFloating({ component: "sv-agent-chat", props: { "project-code": "systemview" }, anchor });
+
+    expect(handle.container.parentNode).toBe(document.body); // a fixed panel in the page
+    expect(handle.container.style.position).toBe("fixed");
+    expect(handle.container.style.left).not.toBe(""); // positioned beside the anchor (clamped in jsdom)
+    expect(handle.container.querySelector("sv-agent-chat")).toBe(handle.element); // the component is in it
+
+    handle.unplace();
+    expect(document.body.querySelector(".sv-floating-placement")).toBeNull(); // panel gone on unplace
+    anchor.remove();
+  });
+
+  it("resolves a SEMANTIC anchor (a region name) the spotlight way, never coordinates", () => {
+    const region = document.createElement("div");
+    region.setAttribute("data-sv", "scratchpad");
+    document.body.appendChild(region);
+    const handle = placeFloating({ component: "sv-agent-chat", props: { "project-code": "systemview" }, anchor: "scratchpad" });
+
+    expect(handle.container.querySelector("sv-agent-chat")).toBeTruthy();
+    handle.unplace();
+    region.remove();
+  });
+
+  it("does nothing-but-refuse when the anchor is not on screen", () => {
+    expect(() => placeFloating({ component: "sv-agent-chat", props: {}, anchor: "nowhere-region" })).toThrow(/did not resolve/);
   });
 });

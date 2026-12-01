@@ -11,6 +11,7 @@
 
 import { CATALOGUE } from "./index";
 import { savePlacement, loadPlacement } from "./placements";
+import resolveTarget from "../spotlightTargets";
 
 // A rich (non-string) prop rides as an element PROPERTY — the boundary reads el.props for the
 // transport, history, anything that is not a string attribute. A string prop rides as an ATTRIBUTE
@@ -65,6 +66,58 @@ export function place({ component, props, target, slot }) {
     },
     unplace() {
       if (el.parentNode) el.parentNode.removeChild(el);
+    },
+  };
+}
+
+// A FLOATING target: place a component in a panel that hovers over an element being discussed
+// (RFC-080 placement layer — one of the targets for c-place-at-target). `anchor` is a live DOM node
+// or a SEMANTIC address resolved the same way the spotlight resolves what an agent points at (a
+// region name like "scratchpad", a {selector}, a {namespace}) — never raw coordinates, so it lands
+// right at any window size and does nothing honestly when the thing is not on screen. The panel is
+// a fixed container positioned beside the anchor, flipped above when it would fall off the bottom
+// and clamped to the viewport (the same positioning the colour picker uses), repositioned on scroll
+// and resize. unplace() removes the panel AND its listeners.
+export function placeFloating({ component, props, anchor, size }) {
+  const anchorEl = anchor && anchor.nodeType === 1 ? anchor : resolveTarget(anchor);
+  if (!anchorEl) throw new Error(`placeFloating: anchor did not resolve: ${JSON.stringify(anchor)}`);
+
+  const container = document.createElement("div");
+  container.className = "sv-floating-placement";
+  Object.assign(container.style, {
+    position: "fixed",
+    zIndex: "2147483000",
+    width: `${(size && size.w) || 360}px`,
+    height: `${(size && size.h) || 480}px`,
+  });
+  document.body.appendChild(container);
+
+  const handle = place({ component, props, target: container });
+
+  const reposition = () => {
+    const r = anchorEl.getBoundingClientRect();
+    const W = container.offsetWidth || (size && size.w) || 360;
+    const H = container.offsetHeight || (size && size.h) || 480;
+    const left = Math.min(Math.max(8, r.left), window.innerWidth - W - 8);
+    const below = r.bottom + 6;
+    const top = below + H > window.innerHeight - 8 ? Math.max(8, r.top - H - 6) : below;
+    container.style.left = `${left}px`;
+    container.style.top = `${top}px`;
+  };
+  reposition();
+  // capture:true so a scroll in any ancestor container repositions, not only window scroll.
+  window.addEventListener("scroll", reposition, true);
+  window.addEventListener("resize", reposition);
+
+  return {
+    element: handle.element,
+    container,
+    reposition,
+    update: handle.update,
+    unplace() {
+      window.removeEventListener("scroll", reposition, true);
+      window.removeEventListener("resize", reposition);
+      if (container.parentNode) container.parentNode.removeChild(container);
     },
   };
 }
