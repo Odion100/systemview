@@ -31,6 +31,13 @@ export function scssCollectPlugin() {
           quietDeps: true,
           silenceDeprecations: SILENCE,
         });
+        // The theme tokens are the one SCSS that is NOT injected into every shadow unconditionally:
+        // they are a default-export STRING, remapped to the shadow host, that a component injects
+        // ONLY when the host page provides no tokens (boundary fallbackStyles). Everything else
+        // funnels into the always-injected pool.
+        if (args.path.endsWith("src/sass/theme.scss")) {
+          return { contents: toDefaultExport(shadowTheme(css)), loader: "js", watchFiles: [args.path] };
+        }
         return { contents: toRegisterModule(css), loader: "js", watchFiles: [args.path] };
       });
 
@@ -45,4 +52,21 @@ export function scssCollectPlugin() {
 
 function toRegisterModule(css) {
   return `import { registerStyles } from ${JSON.stringify(REGISTRY)};\nregisterStyles(${JSON.stringify(css)});\n`;
+}
+
+function toDefaultExport(css) {
+  return `export default ${JSON.stringify(css)};\n`;
+}
+
+// Remap the compiled theme for a shadow root: the tokens live on :root (and :root.sv-dark) in the
+// document, but inside a shadow there is no :root — so define them on :host instead, and turn the
+// explicit dark class into a prefers-color-scheme query, since a frameworkless host carries no
+// .sv-dark toggle. The token blocks are flat (no nested braces), so a brace-balanced slice is safe.
+function shadowTheme(css) {
+  const dark = css.match(/:root\.sv-dark\s*\{([^}]*)\}/);
+  const light = css.match(/:root\s*\{([^}]*)\}/); // the first :root block — the light tokens
+  const parts = [];
+  if (light) parts.push(`:host{${light[1]}}`);
+  if (dark) parts.push(`@media (prefers-color-scheme: dark){:host{${dark[1]}}}`);
+  return parts.join("");
 }

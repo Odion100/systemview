@@ -2,6 +2,12 @@ import React, { useEffect, useState } from "react";
 import { MemoryRouter } from "react-router-dom";
 import ServiceContext from "../ServiceContext";
 import { defineReactComponent } from "./boundary";
+// The theme tokens, compiled and remapped to the shadow host (:root → :host, dark → a
+// prefers-color-scheme media query) by the scss-collect plugin's theme special-case. Injected into
+// the shadow ONLY when the host document carries no --sv-* tokens of its own (a frameworkless page
+// or autobot, which seals the host's tokens out with its CSS) — so SystemView's own window, which
+// defines them on :root, keeps its live light/dark toggle. See boundary.js fallbackStyles.
+import shadowThemeCss from "../sass/theme.scss";
 
 // <sv-agent-chat> — AgentChat behind the boundary (RFC-080 slice 2), the library's first component.
 // The chat already qualifies: it is fed by a transport host (the ServiceContext value) rather than
@@ -18,8 +24,16 @@ import { defineReactComponent } from "./boundary";
 //   - `service`      (PROPERTY) the ServiceContext value — the transport host. Absent → empty state.
 //   - `project-code` (ATTRIBUTE) which agent this chat is for.
 const STYLES = `
-  :host { display: block; height: 100%; }
+  /* Fill the host however the host is sized: a flex column so the embedded chat (height:100%)
+     has a definite parent height. Without this the boundary's .sv-host container is auto-height
+     and the chat collapses to its header (measured 420x61 in a 420x900 panel). The host element
+     itself must still be GIVEN a height by its page — height:100% in a definite-height parent, or
+     flex:1 in a flex column — which the component cannot invent for it. */
+  :host { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .sv-host { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .sv-host > * { flex: 1 1 auto; min-height: 0; }
   .sv-agent-chat__empty {
+    flex: 1 1 auto;
     font: 13px/1.6 system-ui, -apple-system, sans-serif;
     color: #8b93a7; padding: 18px; text-align: center;
   }
@@ -66,6 +80,11 @@ function SvAgentChat(props) {
 defineReactComponent("sv-agent-chat", SvAgentChat, {
   styles: STYLES,
   observed: ["project-code"],
+  // Self-contain the theme only where the host provides none (probe --sv-bg). In SystemView's own
+  // window the tokens sit on :root and inherit through the boundary, so this stays out of the way
+  // and the live light/dark toggle keeps working.
+  fallbackStyles: shadowThemeCss,
+  fallbackProbe: "--sv-bg",
 });
 
 export default SvAgentChat;

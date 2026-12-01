@@ -15,7 +15,7 @@ import { collectedStyles, subscribeStyles } from "./styleRegistry";
 //   Any renderer satisfies it: a React adapter, a lit element, or three lines of document.*.
 // String inputs arrive as observed ATTRIBUTES (re-render on change); rich inputs (a transport
 // object, a history array) arrive as a PROPERTY set on the element — `el.props = {...}`.
-export function defineElement(tag, { mount, styles = "", observed = [] } = {}) {
+export function defineElement(tag, { mount, styles = "", observed = [], fallbackStyles = "", fallbackProbe = "" } = {}) {
   if (typeof customElements === "undefined") return; // headless/node without a DOM — no-op
   if (customElements.get(tag)) return; // idempotent: a hot reload must never re-define a tag
 
@@ -27,7 +27,21 @@ export function defineElement(tag, { mount, styles = "", observed = [] } = {}) {
       super();
       this._shadow = this.attachShadow({ mode: "open" });
 
-      // The collected pool first — every component SCSS the bundle compiled (tools/
+      // Fallback tokens FIRST, and only when the host document carries none (probe one). A
+      // frameworkless page or an app whose CSS the boundary seals out has no --sv-* tokens, so the
+      // component would compute black-on-black; inject a self-contained theme there. Where the host
+      // defines the probe token (SystemView's own window), skip it and let the host's values
+      // inherit through, so its live light/dark toggle is respected.
+      if (fallbackStyles && fallbackProbe && typeof getComputedStyle === "function") {
+        const hostHas = getComputedStyle(document.documentElement).getPropertyValue(fallbackProbe).trim();
+        if (!hostHas) {
+          const fb = document.createElement("style");
+          fb.textContent = fallbackStyles;
+          this._shadow.appendChild(fb);
+        }
+      }
+
+      // The collected pool next — every component SCSS the bundle compiled (tools/
       // esbuild-scss-collect.mjs → styleRegistry). It updates when a lazy chunk registers its CSS
       // after mount, which is why it is subscribed rather than set once.
       this._poolStyle = document.createElement("style");
@@ -101,6 +115,8 @@ export function defineReactComponent(tag, Component, opts = {}) {
   defineElement(tag, {
     styles: opts.styles || "",
     observed: opts.observed || [],
+    fallbackStyles: opts.fallbackStyles || "",
+    fallbackProbe: opts.fallbackProbe || "",
     mount(container, props) {
       ReactDOM.render(React.createElement(Component, props), container);
       return {

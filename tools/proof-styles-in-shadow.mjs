@@ -22,11 +22,13 @@ const fail = (m) => {
 if (!fs.existsSync(path.join(DIR, "lib.entry.js")))
   fail("components.build/lib.entry.js missing — run `yarn build:components` first");
 
-const PAGE = `<!doctype html><html><body><div id="log">pending</div>
+const PAGE = `<!doctype html><html><body>
+<div id="log">pending</div>
+<div id="slot" style="height:600px;width:400px"></div>
 <script type="module">
   import "./lib.entry.js";
   const host = document.createElement("sv-agent-chat");
-  document.body.appendChild(host);
+  document.getElementById("slot").appendChild(host);
   // A transport (any truthy object) makes sv-agent-chat lazy-load the heavy chat chunk, whose SCSS
   // registers on chunk-eval — before React renders, so a fake transport is enough to exercise it.
   host.props = { service: { harness: {}, SystemView: {} }, "project-code": "systemview" };
@@ -35,11 +37,18 @@ const PAGE = `<!doctype html><html><body><div id="log">pending</div>
     const styles = host.shadowRoot ? [...host.shadowRoot.querySelectorAll("style")].map((s) => s.textContent).join("\\n") : "";
     const hasStructural = /\\.markdown\\s*\\{[^}]*padding/.test(styles);
     if (hasStructural || Date.now() - started > 8000) {
+      const cs = getComputedStyle(host);
       document.getElementById("log").textContent = JSON.stringify({
         hasShadow: !!host.shadowRoot,
         styleEls: host.shadowRoot ? host.shadowRoot.querySelectorAll("style").length : 0,
         poolBytes: styles.length,
         hasStructural,
+        // The host page defines NO --sv-* tokens, so the boundary must inject the fallback theme:
+        // --sv-bg then resolves on the shadow host rather than being empty (black-on-black).
+        themeToken: cs.getPropertyValue("--sv-bg").trim(),
+        // Given a 600px-tall slot, the fill chain (:host→.sv-host→content) must fill it, not
+        // collapse to the header's ~61px.
+        hostHeight: host.offsetHeight,
         reactOnWindow: typeof window.React,
       });
     } else {
@@ -56,7 +65,13 @@ try {
   if (!result.hasShadow) fail("no shadow root — the element did not upgrade");
   if (!result.hasStructural)
     fail(`the chat's structural CSS (.markdown{…padding…}) never reached the shadow (pool ${result.poolBytes}B across ${result.styleEls} <style>)`);
-  console.log(`styles-in-shadow: PROVEN — chat SCSS compiled into the bundle and injected into the shadow (${result.poolBytes}B pool).`);
+  if (!result.themeToken)
+    fail(`--sv-bg did not resolve in the shadow on a token-less page — the fallback theme was not injected (would be black-on-black)`);
+  if (result.hostHeight < 500)
+    fail(`the embed did not fill its 600px slot — collapsed to ${result.hostHeight}px (the 61px-header bug)`);
+  console.log(
+    `styles-in-shadow: PROVEN — structural CSS in the shadow (${result.poolBytes}B pool), fallback theme resolves (--sv-bg=${result.themeToken}), fills its slot (${result.hostHeight}px of 600).`
+  );
   process.exit(0);
 } catch (e) {
   fail(String((e && e.stack) || e));
