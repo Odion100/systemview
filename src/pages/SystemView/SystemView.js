@@ -219,6 +219,10 @@ const SystemViewPage = ({ params = null }) => {
   useEffect(() => {
     const onOpen = (e) => {
       const d = e.detail || {};
+      // A floating chat in this window shows a clicked file in its OWN hovering card and marks the
+      // detail `handled` (RFC-080) — the centre must then yield, exactly as off-page panels already
+      // do, or the file opens twice: once hovering, once behind it in the centre.
+      if (d.handled) return;
       const pane = (getTabs(projectCode).panes || [])[0] || { tabs: [], active: "" };
       if (d.navigate || !d.beside || !pane.tabs.length) return openFile(d);
       const file = {

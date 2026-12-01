@@ -45,7 +45,12 @@ const sameFile = (a, b) => a && b && a.path === b.path && a.projectCode === b.pr
 const CAP_SETTLE = 900;
 
 const CodePane = ({ file, onClose }) => {
-  const { connectedServices } = useContext(ServiceContext);
+  // DEGRADE, DON'T THROW, IN A HOST THAT SUPPLIES LESS (RFC-080). CodePane now travels — a floating
+  // chat opens it in any host, where the ServiceContext may be an empty floor with no
+  // `connectedServices`. Defaulting to [] here lets the pane render (and show "could not read file")
+  // instead of crashing on `.length`; in SystemView's own window this is always a populated array,
+  // so the default never fires there.
+  const { connectedServices = [] } = useContext(ServiceContext) || {};
   const [content, setContent] = useState(null); // null = loading
   const [savedContent, setSavedContent] = useState(null);
   const [error, setError] = useState("");

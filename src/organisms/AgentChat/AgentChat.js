@@ -16,6 +16,11 @@ import { laneVerdict, laneChip, laneReceipt, laneConfirm } from "./laneVerdict";
 import { MarkdownWriteProvider, MarkdownScopeProvider } from "../../atoms/Markdown/context";
 import ReportLink from "../../atoms/Markdown/blocks/ReportLink";
 import useWallPanel from "../WallPanel/useWallPanel";
+// RFC-080: a floating chat opens a clicked file in a HOVERING viewer of its own, so the surface no
+// longer needs the window's centre pane to show a file — it travels to any host. CodePane is the
+// same content viewer the window uses. The import cycle (CodePane pulls renderChatMessage from here)
+// is benign: both sides use the other only at render time, long after every module has evaluated.
+import CodePane from "../CodePane/CodePane";
 import { onCodePage, openReportInPanel } from "../../atoms/Markdown/openRef";
 import { ColorSwatch } from "../../atoms/Markdown/Markdown";
 import { createChatInline, ChatLink, parseAttrs } from "./chatInline";
@@ -2775,6 +2780,20 @@ export function BotBubble({ projectCode, index, embedded, seedPos }) {
     } catch {}
     return { w: 320, h: 460 };
   });
+  // RFC-080 — THE HOVERING FILE VIEWER. A floating chat clicking a file used to fire
+  // `sv:openFileInNav` and wait for the WINDOW's centre pane to show it — which only exists in
+  // SystemView's own window, so in any other host the click was dead. Now a hovering chat opens the
+  // file in its OWN card, exactly as the TV opens a report when floating ("just like TV", his ask).
+  // `fileView` is the file detail on screen (null = none); the capture-phase listener below fills it.
+  const [fileView, setFileView] = useState(null);
+  const [fvSize, setFvSize] = useState(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(`sv.fvSize.${projectCode}`));
+      if (v && v.w && v.h) return v;
+    } catch {}
+    // A file reads DOWN — tall and narrow, same shape as the codebase panel.
+    return { w: 460, h: 620 };
+  });
   const [tv, setTv] = useState(null); // { id, text, label } — the show on screen
   const [tvOpen, setTvOpen] = useState(false);
   const [tvPick, setTvPick] = useState(false); // the title's picker, open or shut
@@ -5237,6 +5256,9 @@ const countdown = (str, now = Date.now()) => {
   // its default is taller than it is wide for the same reason the TV's is.
   // HIS HAND SIZING, read off the element: 406 × 610.
   const cbReset = resetSize(setCbSize, { w: 406, h: 610 }, `sv.cbSize.${projectCode}`, () => cbSize);
+  // The hovering file viewer resizes and double-click-resets like every sibling panel.
+  const fvResize = makeResize(() => fvSize, setFvSize, `sv.fvSize.${projectCode}`);
+  const fvReset = resetSize(setFvSize, { w: 460, h: 620 }, `sv.fvSize.${projectCode}`, () => fvSize);
   const boardResize = makeResize(() => boardSize, setBoardSize, `sv.boardSize.${projectCode}`);
   const boardReset = resetSize(setBoardSize, { w: 380, h: 420 }, `sv.boardSize.${projectCode}`, () => boardSize);
   // The TV's double-click means "give me my natural FLEX size" (his call, matching the story
@@ -5338,6 +5360,7 @@ const countdown = (str, now = Date.now()) => {
       setLinksOpen(false);
       setCbOpen(false);
       setCmdsOpen(false);
+      setFileView(null); // the hovering file viewer belongs to the floating state; the rail sheds it
     } else if (!inRail && wasRail.current && inNav) {
       openRef.current = true;
       setOpen(true);
@@ -5488,6 +5511,42 @@ const countdown = (str, now = Date.now()) => {
     window.addEventListener("sv:openFileInNav", handOff);
     return () => window.removeEventListener("sv:openFileInNav", handOff);
   }, [tvOpen]);
+  // RFC-080 — A HOVERING CHAT SHOWS A CLICKED FILE ITSELF. When the chat is floating (not docked,
+  // not railed, not embedded), it TAKES a file-open and renders it in its own card, so the surface
+  // does not depend on a window centre pane that only SystemView's own window has — this is what
+  // lets a file open in the gallery, an OS panel, an injected page. It mirrors the TV: floating, a
+  // report opens in a hovering card, and now so does a file ("just like TV", his ask).
+  //
+  // CAPTURE PHASE, so this runs BEFORE the window page's own bubble-phase listener on the same
+  // `window` target; it marks the detail `handled` and the page's sinks (SystemView.openFile,
+  // useOpenedFile) yield to it — the documented "a listener that TAKES a reference marks it handled"
+  // convention (openRef.js). Docked (inNav) the chat leaves `handled` alone and the window opens the
+  // file in the centre exactly as before. A namespace is not a file (it has its own reveal path).
+  useEffect(() => {
+    const onOpenFile = (e) => {
+      const d = (e && e.detail) || {};
+      if (inNav || inRail || embedded) return; // only the HOVERING chat takes it
+      if (!onScreenRef.current) return;
+      if (!d.path || d.kind === "namespace") return;
+      // This card belongs to one project; take the file only when it is this project's (or a
+      // machine/project-less file, which belongs to nobody and the hovering chat can still show).
+      if (d.projectCode && !d.machine && d.projectCode !== projectCode) return;
+      d.handled = true;
+      setFileView({
+        projectCode: d.machine ? "" : d.projectCode || projectCode,
+        machine: d.machine || undefined,
+        serviceId: d.serviceId || null,
+        path: d.path,
+        language: d.language || null,
+        lines: d.lines || null,
+        side: d.side || undefined,
+        sha: d.sha || undefined,
+      });
+    };
+    window.addEventListener("sv:openFileInNav", onOpenFile, true);
+    return () => window.removeEventListener("sv:openFileInNav", onOpenFile, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inNav, inRail, embedded, projectCode]);
   // A NAMESPACE REFERENCE, OFF THE CODE PAGE, OPENS THE CODEBASE HERE. His ruling: *"reports and
   // namespaces… should be using the side panel, they shouldn't be navigating me back to the code
   // tab."* On /specs the real navigator owns the reveal and this must stay out of the way. Marking
@@ -6279,6 +6338,16 @@ const countdown = (str, now = Date.now()) => {
   const linksAhead = linksOpen ? LINKS_W + 10 : 0;
   const boardAhead = linksAhead + (tvOpen && tv ? tvSize.w + 10 : 0);
   const cbAhead = boardAhead + (boardOpen ? boardSize.w + 10 : 0);
+  const fvAhead = cbAhead + (cbOpen ? cbSize.w + 10 : 0);
+  // THE HOVERING FILE VIEWER FITS ANY HOST (RFC-080 step 5): cap its height to the room below the
+  // bot so it never runs past the viewport bottom, however short the host window is. Measured off
+  // the bot's own rect — the same source rowStyle uses — not by shrinking the component's layout.
+  const fvCap = (() => {
+    if (typeof window === "undefined") return fvSize.h;
+    const r = rootRef.current && rootRef.current.getBoundingClientRect();
+    const top = r ? r.bottom + 10 : 150;
+    return Math.max(260, window.innerHeight - top - 16);
+  })();
   // The project's own services, which is all a single card needs.
   const myServices = (connectedServices || []).filter((s) => s.projectCode === projectCode);
   const body = (
@@ -6302,7 +6371,7 @@ const countdown = (str, now = Date.now()) => {
     >
       {/* The anchor also stands up for the COLLECTOR alone — the links table opens from the closed
           bot now, so it can't live behind the panel being open. */}
-      {(open || linksOpen || boardOpen || cbOpen || cmdsOpen || (tvOpen && tv)) && (
+      {(open || linksOpen || boardOpen || cbOpen || cmdsOpen || fileView || (tvOpen && tv)) && (
         <div className={`${CLASSNAME}__panel-anchor`} style={rowStyle}>
         {/* THE CODEBASE PANEL — the real card, not a copy of it: same tree, same git, same terminal
             section, rendered here when the navigator is put away. Opening a file from it goes
@@ -6351,6 +6420,39 @@ const countdown = (str, now = Date.now()) => {
                 // is why the two projects with a live agent were the two missing the git bar.
                 allowDock={false}
               />
+            </div>
+          </div>
+        )}
+        {/* THE HOVERING FILE VIEWER (RFC-080) — a file clicked in a floating chat opens HERE, in the
+            chat's own card, through the same CodePane the window's centre uses. This is what frees the
+            surface from the window: the file no longer needs a page pane to land in, so it travels to
+            any host. Mirrors the TV — floating, a report hovers; now so does a file. */}
+        {fileView && (
+          <div
+            data-sv="fileview"
+            className={`${CLASSNAME}__tv ${CLASSNAME}__cbpanel`}
+            style={{ width: fvSize.w, height: Math.min(fvSize.h, fvCap), maxHeight: fvCap, ...after(fvAhead) }}
+          >
+            <ResizeBorder start={fvResize} onReset={fvReset} />
+            <div
+              className={`${CLASSNAME}__tv-head ${CLASSNAME}__tv-head--grab`}
+              title="Drag to move · double-click to toggle size"
+              onPointerDown={onBotPointerDown}
+              onDoubleClick={fvReset}
+            >
+              <span className={`${CLASSNAME}__tv-badge ${CLASSNAME}__cbpanel-badge`}>{"</>"}</span>
+              <span className={`${CLASSNAME}__tv-title`}>{String(fileView.path || "").split("/").pop() || fileView.path}</span>
+              <button
+                type="button"
+                className={`${CLASSNAME}__close`}
+                title="Close this file"
+                onClick={() => setFileView(null)}
+              >
+                ✕
+              </button>
+            </div>
+            <div className={`${CLASSNAME}__cbpanel-body`}>
+              <CodePane file={fileView} onClose={() => setFileView(null)} />
             </div>
           </div>
         )}

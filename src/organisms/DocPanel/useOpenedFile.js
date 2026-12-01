@@ -14,6 +14,10 @@ export default function useOpenedFile(projectCode, onOpen) {
     const handler = (e) => {
       const d = (e && e.detail) || {};
       if (!d.path) return;
+      // A hovering chat may have already taken this file into its own card (RFC-080); it marks the
+      // detail `handled` in the capture phase, before this bubble-phase listener runs. Yield to it,
+      // or the same file opens twice — once hovering, once in this side panel.
+      if (d.handled) return;
       // A MACHINE FILE HAS NO PROJECT ON PURPOSE — falling back to the page's project here sent
       // ~/absolute paths through the project door ("outside the project folder"). It passes
       // through with its flag; only a project-less, machine-less detail is still nobody's.
