@@ -146,3 +146,5 @@ vectorStore
 CLAUDE.md
 .claude/
 wiki/
+# RFC-080 component library self-contained bundle — regenerate with yarn build:components
+components.build/

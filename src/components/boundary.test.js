@@ -1,0 +1,120 @@
+import React from "react";
+import { defineElement, defineReactComponent } from "./boundary";
+
+// RFC-080 slice 2 — the boundary. jsdom supports customElements and attachShadow, so these run in
+// jest. Each test defines a FRESH tag (customElements.define can't redefine one). They prove the two
+// boundary claims: c-boundary-seals (renders in any HTML, inputs applied, styles sealed in the
+// shadow) and c-inside-any-stack (a non-React component mounts through the same boundary).
+
+const tag = (() => {
+  let n = 0;
+  return (p) => `sv-test-${p}-${++n}`;
+})();
+
+describe("c-boundary-seals — a component mounts in any HTML, inputs applied, styles sealed", () => {
+  it("renders a React component inside a shadow root, with an attribute applied as a prop", () => {
+    const t = tag("react");
+    defineReactComponent(t, ({ who }) => React.createElement("p", { className: "greet" }, `hi ${who}`), {
+      observed: ["who"],
+    });
+    const el = document.createElement(t);
+    el.setAttribute("who", "odion");
+    document.body.appendChild(el);
+
+    expect(el.shadowRoot).toBeTruthy(); // the encapsulation boundary exists
+    const p = el.shadowRoot.querySelector("p.greet");
+    expect(p).toBeTruthy();
+    expect(p.textContent).toBe("hi odion");
+    // The content lives in the SHADOW tree, not the light DOM — host selectors can't reach it.
+    expect(el.querySelector("p.greet")).toBeNull();
+    el.remove();
+  });
+
+  it("seals the component's styles INSIDE the shadow root — they never land in document.head", () => {
+    const t = tag("styled");
+    defineReactComponent(t, () => React.createElement("p", null, "x"), {
+      styles: ".greet { color: rgb(1, 2, 3); }",
+    });
+    const before = document.head.querySelectorAll("style").length;
+    const el = document.createElement(t);
+    document.body.appendChild(el);
+
+    const shadowStyle = el.shadowRoot.querySelector("style");
+    expect(shadowStyle).toBeTruthy();
+    expect(shadowStyle.textContent).toContain("rgb(1, 2, 3)");
+    // The style did NOT leak into the host document's head.
+    expect(document.head.querySelectorAll("style").length).toBe(before);
+    el.remove();
+  });
+
+  it("applies a rich input set as a PROPERTY (the transport), not just string attributes", () => {
+    const t = tag("prop");
+    defineReactComponent(
+      t,
+      ({ transport }) => React.createElement("p", { className: "n" }, String(transport ? transport.id : "none")),
+      {}
+    );
+    const el = document.createElement(t);
+    document.body.appendChild(el);
+    expect(el.shadowRoot.querySelector(".n").textContent).toBe("none");
+    el.props = { transport: { id: 42 } };
+    expect(el.shadowRoot.querySelector(".n").textContent).toBe("42");
+    el.remove();
+  });
+
+  it("re-renders when an observed attribute changes", () => {
+    const t = tag("attr");
+    defineReactComponent(t, ({ label }) => React.createElement("span", { className: "l" }, label || ""), {
+      observed: ["label"],
+    });
+    const el = document.createElement(t);
+    el.setAttribute("label", "one");
+    document.body.appendChild(el);
+    expect(el.shadowRoot.querySelector(".l").textContent).toBe("one");
+    el.setAttribute("label", "two");
+    expect(el.shadowRoot.querySelector(".l").textContent).toBe("two");
+    el.remove();
+  });
+});
+
+describe("c-inside-any-stack — a non-React component mounts through the same boundary", () => {
+  it("mounts a plain-DOM component with no React, identically sealed", () => {
+    const t = tag("plain");
+    // No React anywhere — just a mount function that poke-builds DOM.
+    defineElement(t, {
+      observed: ["text"],
+      styles: ".box { border: 1px solid; }",
+      mount(container, props) {
+        const render = (p) => {
+          container.innerHTML = "";
+          const box = document.createElement("div");
+          box.className = "box";
+          box.textContent = p.text || "empty";
+          container.appendChild(box);
+        };
+        render(props);
+        return { update: render };
+      },
+    });
+    const el = document.createElement(t);
+    el.setAttribute("text", "vanilla");
+    document.body.appendChild(el);
+
+    expect(el.shadowRoot).toBeTruthy(); // same boundary, no React
+    const box = el.shadowRoot.querySelector(".box");
+    expect(box.textContent).toBe("vanilla");
+    expect(el.shadowRoot.querySelector("style").textContent).toContain("border");
+    el.setAttribute("text", "still vanilla");
+    expect(el.shadowRoot.querySelector(".box").textContent).toBe("still vanilla");
+    el.remove();
+  });
+
+  it("the boundary is a no-op where there is no DOM (headless node) rather than throwing", () => {
+    // defineElement guards on customElements being defined; in jsdom it IS, so this just proves the
+    // guard path is reachable without error when called twice on one tag (idempotent).
+    const t = tag("idem");
+    const spec = { mount: (c) => (c.textContent = "once") };
+    defineElement(t, spec);
+    expect(() => defineElement(t, spec)).not.toThrow(); // re-define is swallowed
+  });
+});

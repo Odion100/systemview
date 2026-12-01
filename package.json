@@ -52,6 +52,7 @@
     "services": "node test/service/index.js & sleep 1; node test/service/gated/index.js & sleep 1; node test/service/gated/sibling.js & sleep 1; node test/LogSuite/index.js & wait",
     "test:plugin": "node --test \"systemview-plugin/**/*.test.js\"",
     "build:check": "rm -rf build.check && BUILD_PATH=build.check NODE_OPTIONS=--max-old-space-size=4096 react-scripts build && rm -rf build.check",
+    "build:components": "rm -rf components.build && esbuild src/components/lib.entry.js --bundle --format=esm --splitting --outdir=components.build --platform=browser --minify --define:process.env.NODE_ENV='\"production\"' --loader:.js=jsx --loader:.scss=empty --loader:.css=empty --loader:.png=dataurl --loader:.svg=text --loader:.jpg=dataurl --loader:.gif=dataurl",
     "lint:ratchet": "node tools/lintRatchet.js",
     "verify": "CI=true react-scripts test --watchAll=false && yarn test:api && yarn test:cli && yarn lint:ratchet && yarn build:check"
   },
@@ -79,6 +80,7 @@
     "@testing-library/jest-dom": "^5.16.4",
     "chai": "^4.2.0",
     "cz-conventional-changelog": "^3.3.0",
+    "esbuild": "^0.28.2",
     "eslint": "^8.57.1",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
