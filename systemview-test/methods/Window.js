@@ -336,6 +336,21 @@ module.exports = {
     };
   },
 
+  // RFC-080 slice 5 — c-compile-on-the-fly + c-agent-places, end to end in real Chrome: an agent's
+  // component source is compiled in-process (the hub's compileComponent, bundled) and the window
+  // loads and places it live at a target. A rung-4 door: drives tools/proof-compile-and-place.mjs.
+  async compileAndPlace() {
+    const r = headlessProof("proof-compile-and-place.mjs");
+    return {
+      ran: r.ran === true,
+      whyNot: r.why || "",
+      placedAtTarget: !!(r.result && r.result.placedInTarget),
+      upgradedWithShadow: !!(r.result && r.result.hasShadow),
+      renderedAgentContentLive: !!(r.result && r.result.rendered && /agent-built: on-the-fly/.test(r.result.rendered)),
+      frameworklessPage: !!(r.result && r.result.reactOnWindow === "undefined"),
+    };
+  },
+
   // c-boundary-seals (reach-in half) — a CSS cascade property jsdom cannot resolve, observed in real
   // Chrome: the host's `.greet` rule does NOT cross into the shadow, and the component's own wins.
   async boundaryReachIn() {

@@ -9,6 +9,11 @@ import "./sv-agent-chat";
 
 export { defineElement, defineReactComponent } from "./boundary";
 
+// The placement layer (RFC-080 slice 4/5) — the mount primitive and its faces, part of the
+// library's public surface: place a catalogued component at a target, float one over an anchor,
+// persist a slot, or load-and-place an on-the-fly component the hub just compiled.
+export { place, placeFloating, loadAndPlace, createPlacedElement, restoreSlot } from "./place";
+
 // The tags this library defines, for consumers that want to assert availability without poking
 // customElements directly.
 export const CATALOGUE = ["sv-agent-chat"];

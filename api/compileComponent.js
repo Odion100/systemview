@@ -1,4 +1,11 @@
 const esbuild = require("esbuild");
+const path = require("path");
+
+// Where "sv-lib" resolves when a component is compiled SELF-CONTAINED: the boundary alone
+// (defineElement / defineReactComponent), not the whole catalogue — an agent writing a new
+// component needs the primitives to register a tag, not the existing components.
+const SV_LIB = path.resolve(__dirname, "../src/components/boundary.js");
+const REPO = path.resolve(__dirname, "..");
 
 // Compile a component an agent wrote against the library, IN-PROCESS, into an ES module the window
 // can load and mount — the compile half of RFC-080's agent facilitation (c-compile-on-the-fly).
@@ -14,16 +21,22 @@ const esbuild = require("esbuild");
 //
 // Returns { ok:true, js, warnings } or { ok:false, error } — a legible reason, never a thrown stack,
 // because the caller is an agent that wrote the source and needs to know WHY it did not compile.
-async function compileComponent({ source, loader = "jsx" } = {}) {
+// `bundled: true` compiles a SELF-CONTAINED module — React and the boundary ("sv-lib") are bundled
+// IN, so the window loads it with a plain import(blobURL) and it registers its tag carrying its own
+// runtime (the proven c-runs-no-framework shape, aimed at an on-the-fly component). The default
+// (external) keeps them imports for a window that already ships them — one React in the page.
+async function compileComponent({ source, loader = "jsx", bundled = false } = {}) {
   if (!source || typeof source !== "string")
     return { ok: false, error: "compileComponent: source must be a non-empty string" };
   try {
     const result = await esbuild.build({
-      stdin: { contents: source, loader, resolveDir: process.cwd() },
+      stdin: { contents: source, loader, resolveDir: REPO },
       bundle: true,
       format: "esm",
       write: false,
-      external: ["react", "react-dom", "sv-lib"],
+      ...(bundled
+        ? { alias: { "sv-lib": SV_LIB }, define: { "process.env.NODE_ENV": '"production"' }, platform: "browser", minify: true }
+        : { external: ["react", "react-dom", "sv-lib"] }),
       jsx: "transform",
       jsxFactory: "React.createElement",
       jsxFragment: "React.Fragment",

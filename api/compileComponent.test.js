@@ -44,6 +44,17 @@ describe("compileComponent — in-process compile of an agent-written component"
     assert.match(r.error, /line \d+/, "the error names where it failed");
   });
 
+  test("bundled mode is self-contained — the boundary and React are bundled IN, not imported", async () => {
+    const r = await compileComponent({ source: SRC, bundled: true });
+    assert.equal(r.ok, true, r.error);
+    assert.match(r.js, /sv-hello/, "the tag registration survives");
+    // Self-contained: no leftover bare imports of react / the library — they are inlined.
+    assert.doesNotMatch(r.js, /from\s*"react"/, "react is bundled, not left an import");
+    assert.doesNotMatch(r.js, /from\s*"sv-lib"/, "the library is bundled, not left an import");
+    // And it is substantial because it carries its own runtime (vs the tiny external module).
+    assert.ok(r.js.length > 50000, `expected a self-contained bundle carrying React, got ${r.js.length} bytes`);
+  });
+
   test("refuses empty or non-string source rather than compiling nothing", async () => {
     assert.equal((await compileComponent({ source: "" })).ok, false);
     assert.equal((await compileComponent({})).ok, false);

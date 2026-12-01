@@ -49,6 +49,19 @@ export function createPlacedElement({ component, props }) {
   return el;
 }
 
+// Build an element for a tag that is REGISTERED but not in the static catalogue — an on-the-fly
+// component an agent compiled and loaded (c-compile-on-the-fly). The bound is still real: the tag
+// must be a defined custom element, not freehand DOM — it just was registered dynamically rather
+// than shipped in the catalogue.
+export function createRegisteredElement({ component, props }) {
+  if (!component) throw new Error("place: no component named");
+  if (typeof customElements === "undefined" || !customElements.get(component))
+    throw new Error(`place: "${component}" is not a registered custom element — load its module first`);
+  const el = document.createElement(component);
+  applyProps(el, props);
+  return el;
+}
+
 // The imperative mount: place a component at a target and return a handle. `target` is a DOM node to
 // append into. Pass `slot` to make it a PERSISTENT placement — the binding (component + serializable
 // props) is recorded so re-pointing the slot survives a reload (c-placement-persists); the live
@@ -59,6 +72,39 @@ export function place({ component, props, target, slot }) {
     throw new Error("place: target must be a DOM node to mount into");
   target.appendChild(el);
   if (slot) savePlacement(slot, { component, props });
+  return {
+    element: el,
+    update(nextProps) {
+      applyProps(el, nextProps);
+    },
+    unplace() {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    },
+  };
+}
+
+// BUILD-AND-PLACE, window half (RFC-080 slice 5, c-agent-places). The agent's component was
+// compiled on the hub (SystemView.compileComponent, bundled) into a self-contained ES module; this
+// loads that module so it registers its tag, then places the tag at a target through the same
+// primitive a catalogued component uses. The module is loaded from a blob URL — webpackIgnore keeps
+// CRA's bundler from trying to resolve a runtime URL — and the URL is revoked once imported.
+// Returns the place handle. This is the other side of the compile verb: compile (hub) → place
+// (window), so an agent puts interface in front of the user on the spot.
+export async function loadAndPlace({ js, component, props, target }) {
+  if (!js || typeof js !== "string") throw new Error("loadAndPlace: js must be the compiled module source");
+  if (!component) throw new Error("loadAndPlace: component (the tag the module registers) must be named");
+  if (!target || typeof target.appendChild !== "function") throw new Error("loadAndPlace: target must be a DOM node");
+  const url = URL.createObjectURL(new Blob([js], { type: "text/javascript" }));
+  try {
+    await import(/* webpackIgnore: true */ url);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+  if (typeof customElements !== "undefined" && customElements.whenDefined) {
+    await customElements.whenDefined(component);
+  }
+  const el = createRegisteredElement({ component, props });
+  target.appendChild(el);
   return {
     element: el,
     update(nextProps) {

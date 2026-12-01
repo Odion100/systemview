@@ -1,0 +1,21 @@
+[
+  {
+    "title": "RFC-080 c-compile-on-the-fly + c-agent-places: an agent-written component is compiled in-process (bundled, self-contained) and the window loads and places it LIVE at a target on a frameworkless page — compile (hub) → loadAndPlace (window), no app rebuild",
+    "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "compileAndPlace" },
+    "Before": [],
+    "Main": [
+      {
+        "title": "compile an agent component in-process and load+place it in real headless Chrome",
+        "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "compileAndPlace" },
+        "args": [],
+        "savedEvaluations": [
+          { "namespace": "results.ran", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.placedAtTarget", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.upgradedWithShadow", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.renderedAgentContentLive", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.frameworklessPage", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true }
+        ]
+      }
+    ]
+  }
+]
