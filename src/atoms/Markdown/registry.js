@@ -33,6 +33,7 @@ import Decision from "./blocks/Decision";
 import Decisions from "./blocks/Decisions";
 import CmdBlock from "./blocks/CmdBlock";
 import { Instructions, Step } from "./blocks/Instructions";
+import ComponentBlock from "./blocks/ComponentBlock";
 
 // `file` is TWO things depending on how it's written — the same split `run` has. Inline is a
 // reference (`:file[path]` → a chip that points at it); block is the thing itself (`::file[path]` →
@@ -171,6 +172,11 @@ export const BLOCKS = {
   // while `:::cmd`s, `::file` chips and `:::callout`s live inside each one. See blocks/Instructions.js.
   instructions: { Component: Instructions },
   step: { Component: Step },
+  // RFC-080 slice 4 — `::component[sv-agent-chat]{project-code=systemview}` places a catalogued
+  // library component inline, through the SAME mount primitive the agent build-and-place verb uses
+  // (src/components/place.js). The declarative face of placement: a directive is a mount. The label
+  // names the component; the attribute bag is its props (props=<json> for rich props).
+  component: { Component: ComponentBlock },
   callout: { Component: Callout },
   // THE REPORT HEADER — the same fields in the same order in every report, so a reader's eye lands
   // in the same place twice. Its own block rather than a dressed-up callout: a callout is a thing
