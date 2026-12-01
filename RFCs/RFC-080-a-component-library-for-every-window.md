@@ -36,7 +36,7 @@ A **catalogue** — the surfaces that exist, each a self-standing component — 
 
 Every component is a **custom element with a shadow root**. `customElements.define("sv-agent-chat", …)`; used as `<sv-agent-chat session="…">`; props arrive as attributes (and properties for non-string data). Shadow DOM carries the styles, so the component drops into a page that ships no framework and nothing bleeds either way. This is the contract, and it is the same contract RFC-004 §3 already set for travelling components — framework-free at the tag, a framework allowed inside if fully bundled.
 
-::claim[When any HTML page mounts a library component as `<sv-x prop=…>`, it renders with those inputs applied and its styles sealed inside the shadow boundary — the host page's CSS cannot reach in and the component's cannot leak out]{id=c-boundary-seals owner=systemview-test reviewers=autobot}
+::claim[When any HTML page mounts a library component as `<sv-x prop=…>`, it renders with those inputs applied and its styles sealed inside the shadow boundary — the host page's CSS cannot reach in and the component's cannot leak out]{id=c-boundary-seals kind=contractual owner=systemview-test reviewers=autobot}
 
 **Do these claims add up to the intent?** The boundary's whole promise is that a component is consumable by any HTML with nothing bleeding either way; one claim carries it, because rendering, inputs-from-attributes, and style isolation are one look at one mounted tag. What it does not cover — that the tag works where there is NO framework at all — is a separate look and lives under "runs anywhere" below.
 
@@ -44,7 +44,7 @@ Every component is a **custom element with a shadow root**. `customElements.defi
 
 The existing organisms — the chat, documents, the markdown vocabulary — are React, thousands of lines of it, so they stay React: the library hosts them, it does not rewrite them. A new component, or one an agent compiles in the moment, may be plain DOM, or `lit`, or any library it bundles. React is the reuse path, not a requirement the boundary imposes — the custom element does not know or care what renders inside it.
 
-::claim[When a component is authored in plain DOM or any self-bundled library instead of React, it registers and mounts through the same boundary as a React one — nothing on the boundary requires React]{id=c-inside-any-stack owner=systemview-test}
+::claim[When a component is authored in plain DOM or any self-bundled library instead of React, it registers and mounts through the same boundary as a React one — nothing on the boundary requires React]{id=c-inside-any-stack kind=contractual owner=systemview-test}
 
 **Do these claims add up to the intent?** The intent is that React is a reuse choice, not a law. One claim checks that the boundary accepts a non-React inside identically — which is the whole of the guarantee. It deliberately does not claim any particular non-React component exists yet; it claims the door is open to one.
 
@@ -57,9 +57,9 @@ What makes a component run in a page that has no React is that its compiled bund
 
 And a third reach that no web standard covers — **over other applications** — is an OS-level frameless, always-on-top Electron panel: the smallest possible consumer of the same library, not a separate mechanism.
 
-::claim[When a component is placed into a page that ships no framework of its own, it still renders — its compiled bundle carries whatever runtime it needs]{id=c-runs-no-framework owner=systemview-test reviewers=autobot}
+::claim[When a component is placed into a page that ships no framework of its own, it still renders — its compiled bundle carries whatever runtime it needs]{id=c-runs-no-framework kind=contractual owner=systemview-test reviewers=autobot}
 
-::claim[When the app that normally hosts a chat is wedged, a user can still reach that agent's chat from another window or an OS panel — the chat does not die with the app that raised it]{id=c-chat-survives-app owner=systemview-test reviewers=autobot}
+::claim[When the app that normally hosts a chat is wedged, a user can still reach that agent's chat from another window or an OS panel — the chat does not die with the app that raised it]{id=c-chat-survives-app kind=contractual owner=systemview-test reviewers=autobot}
 
 **Do these claims add up to the intent?** The intent is "runs anywhere," and anywhere has two edges that matter: a page with no framework (the bundle self-contains) and the moment the host app is down (the chat is reachable elsewhere). The two claims are those two edges. The lean-bundle-inside-autobot optimization is not claimed — it is a bundle-size property below the level a contract speaks at, and its absence would never be seen by a user.
 
@@ -67,7 +67,7 @@ And a third reach that no web standard covers — **over other applications** �
 
 vite/esbuild **lib mode**, and esbuild compiles in milliseconds, in-process — the same shape `build:systemlynx` already runs, aimed at components. An agent writes a component against the library, esbuild bundles it, and it mounts as a custom element. The library existing *first* is what keeps agent-built UI composable instead of feral: it builds against a vocabulary, not from nothing.
 
-::claim[When an agent writes a component against the library, the system compiles and mounts it live, without rebuilding an app]{id=c-compile-on-the-fly owner=systemview-test}
+::claim[When an agent writes a component against the library, the system compiles and mounts it live, without rebuilding an app]{id=c-compile-on-the-fly kind=contractual owner=systemview-test}
 
 **Do these claims add up to the intent?** The intent is that building a UI on the fly is cheap enough to be live, not a deploy. One claim checks the loop end to end — source to mounted — which is what "on the fly" means. How fast the compile is (the milliseconds) is a quality of it, not a separate contract.
 
@@ -84,13 +84,15 @@ The component is always the same custom element; only where it lands differs.
 
 **Two front-ends reach this primitive, and they are the same act at different grains.** A markdown `::directive` is the *declarative* mount — authored into a document and laid out by the renderer; the chat's existing blocks already work exactly this way, which is why markdown is the library's authored face and the renderer is itself one of its components. The mount verb is the *imperative* mount — an agent placing one on the fly, where no directive was written. Same components, same targets; one is written, one is called.
 
+**This resolves the design's one named weak point.** The fork the approval flagged was: do agents mount arbitrary components, or only ever emit documents and blocks? The answer is neither side — markdown is not replaced by components, it **points at** them. A directive references a component; the component makes the directive *easier* to build; and interactive markdown survives regardless, because it embeds into ordinary prose the way it always has. So the two faces were never in tension: the declarative front-end IS interactive markdown, pointing at the same catalogue the imperative verb places from.
+
 **A placement persists — it is a saved layout, not a one-shot.** Re-point a slot — the side chat becomes a different chat — and it stays that way until it is changed again: the target's binding is stored, so the arrangement the user set is the one that comes back. A mount that forgot on reload would make "change it, and it's like that until I say otherwise" impossible, which is the whole point of a slot having a binding rather than a default.
 
-::claim[When a component is placed at a target — a chat block, a panel floating over an element, a pinned or OS panel, or a container in a browsed page — it appears there live, the same component in each]{id=c-place-at-target owner=systemview-test}
+::claim[When a component is placed at a target — a chat block, a panel floating over an element, a pinned or OS panel, or a container in a browsed page — it appears there live, the same component in each]{id=c-place-at-target kind=contractual owner=systemview-test}
 
-::claim[When a user re-points a slot — the side chat becomes a different chat — it stays that way across reloads until they change it again]{id=c-placement-persists owner=systemview-test}
+::claim[When a user re-points a slot — the side chat becomes a different chat — it stays that way across reloads until they change it again]{id=c-placement-persists kind=contractual owner=systemview-test}
 
-::claim[When a user writes a component as a markdown directive in a document, it is placed exactly as the mount verb would place it — a directive is a declarative mount]{id=c-directive-is-a-mount owner=systemview-test}
+::claim[When a user writes a component as a markdown directive in a document, it is placed exactly as the mount verb would place it — a directive is a declarative mount]{id=c-directive-is-a-mount kind=contractual owner=systemview-test}
 
 **Do these claims add up to the intent?** The placement layer promises three distinct things, and each is one look: a component reaches any of the targets (c-place-at-target), a slot's binding survives a reload (c-placement-persists), and the declarative front-end — a markdown directive — places the same way the imperative verb does (c-directive-is-a-mount). Together they are "put it anywhere, it stays, and writing it is the same as calling it." What no claim here covers is the agent *driving* the verb — that is the next section, because the verb's reachability from an agent is a separate check from the layer placing anything at all.
 
@@ -98,7 +100,7 @@ The component is always the same custom element; only where it lands differs.
 
 An MCP verb the agent calls to **build and place**: name a catalogued component (or hand over source to compile), its props, and a target, and the system mounts it. This is "show, build, place UI on the fly" made operational — the agent's reach into the live interface, bounded by the library's vocabulary and the compile step, not freehand DOM poked into the user's window.
 
-::claim[When an agent calls the build-and-place verb with a component, its props, and a target, the component is mounted at that target in front of the user]{id=c-agent-places owner=systemview-test}
+::claim[When an agent calls the build-and-place verb with a component, its props, and a target, the component is mounted at that target in front of the user]{id=c-agent-places kind=contractual owner=systemview-test}
 
 **Do these claims add up to the intent?** The intent is that an agent can put interface in front of the user on the spot — the second face's whole reason. One claim checks the verb does exactly that. The bound (an agent mounts a library component, never freehand DOM) is stated as a non-goal below rather than as a claim, because it is the absence of a capability, and a claim checks a behaviour that exists.
 
@@ -106,7 +108,7 @@ An MCP verb the agent calls to **build and place**: name a catalogued component 
 
 Every component visible, in every state, with knobs — what makes a library real rather than a folder. Either Storybook (standard, free prop-knobs) or a gallery built from our own story surface as interactive-markdown documents (agent-readable for free, matches how everything else here works). This is the UI "where you can literally test it and see the components."
 
-::claim[When a user opens the gallery, every component is shown in its states with controls to drive it]{id=c-gallery-shows-all owner=systemview-test}
+::claim[When a user opens the gallery, every component is shown in its states with controls to drive it]{id=c-gallery-shows-all kind=contractual owner=systemview-test}
 
 **Do these claims add up to the intent?** The gallery's job is that a person can see and drive every component in one place; one claim carries it — that every component appears, in its states, with controls to drive it. That is coverage and presence, not a matter of taste (whether it *looks* good is not what the sentence claims). Which tool backs it — Storybook or the story surface — is an open choice, not a claim; the claim holds whichever wins.
 
@@ -114,7 +116,7 @@ Every component visible, in every state, with knobs — what makes a library rea
 
 A `components/` workspace package, consumed by SystemView's window, autobot's `electron/ui` (which ends the two-apps drift), the injection bundle, and the panel. Consumers migrate **organism by organism** — nothing big-bangs. The one dependency on the connect arc is a constraint, not a design: whatever channel connect settles on must be able to carry a transport the components sit on. Nothing else crosses between them — components are installed everywhere, and what travels a wire is the session address, the document, the event stream, never UI code.
 
-::claim[When the library's chat changes, autobot's side panel and SystemView's chat both change — they are one definition, not two kept in agreement by hand]{id=c-one-definition owner=systemview-test reviewers=autobot}
+::claim[When the library's chat changes, autobot's side panel and SystemView's chat both change — they are one definition, not two kept in agreement by hand]{id=c-one-definition kind=contractual owner=systemview-test reviewers=autobot}
 
 **Do these claims add up to the intent?** The structure exists to end the drift — the same chat written twice. One claim checks the thing that proves it ended: a single change reaching both consumers. The organism-by-organism migration and the connect seam are conduct and a constraint, not outcomes a user checks, so they carry no claim — the drift-ending is the only contract here.
 
@@ -161,6 +163,13 @@ A blind pass classified all eleven **contractual**, deciding by what is addressa
 
 **Deliberately NOT claimed, so read for these:** the lean-bundle-inside-autobot optimization (a bundle-size property below the contract level); the organism-by-organism migration (conduct, not an outcome a user checks); the connect channel (only the constraint that it carries a transport); the no-freehand-DOM bound (a non-goal, the absence of a capability); and which tool backs the gallery (an open choice). Each is a thing we are agreeing not to check here, not an oversight.
 
-:::approval{ask="Is this the complete list of claims for RFC-080?"}
+:::approval{ask="Is this the complete list of claims for RFC-080?" verdict=approved}
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open when the design moves. A behaviour missing from it is one we agreed not to check, so read for what is NOT here.
 :::
+
+## Opened — directions beyond this contract
+
+These surfaced after approval and are recorded so they are not lost. None is part of the claims above; each is a future slice or its own design.
+
+- **The gallery renders custom controls per component**, to drive it and set its props live, with a setup for registering components into the catalogue. The controls force one decision worth making early: a component declares its **props once, at registration**, and that single manifest has three consumers — the gallery's controls, a markdown directive's attributes, and the build-and-place verb's arguments. Designed once at registration or those three drift; it is the "one definition, not three copies" rule applied to a component's inputs.
+- **Durable agent-created components accumulate, and cleanup is unsolved.** Creation in the flow of conversation is cheap, so components pile up, and durability is what turns that from a feature into a problem. The pile is two things with opposite defaults: a component **definition** is durable on purpose — and it tiers working → permanent the way the docs corpora already do, promotion a deliberate act and a read-count sweep rather than a janitor — while a **placement** should die with its moment. And because creation is cheap, the build-and-place verb has to lead with what already exists, or the catalogue fragments into private copies of the same thing.
