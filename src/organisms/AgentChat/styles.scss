@@ -6242,8 +6242,11 @@ $sv-board-states: (
   margin: 0;
   border-radius: 0;
 }
-// The floating avatar and its peeks are the toggle for a bubble that is always open here.
-.agent-chat--embedded > .agent-chat__face,
+// The collapsed-bubble identity row — the 🤖 fab and the project-name pill (.agent-chat__bot) — and
+// the peeks are the TOGGLE for a bubble that opens and closes. Embedded is always open and the
+// panel carries its own header (name, status, offline pill), so the external bubble is redundant;
+// hidden, it no longer hangs its 62px of avatar+name off the bottom of the host (autobot measured).
+.agent-chat--embedded .agent-chat__bot,
 .agent-chat--embedded .agent-chat__peek {
   display: none;
 }
