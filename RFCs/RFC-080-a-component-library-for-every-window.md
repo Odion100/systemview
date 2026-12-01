@@ -130,6 +130,13 @@ A `components/` workspace package, consumed by SystemView's window, autobot's `e
 6. **The gallery** — once there is more than one component to show.
 7. **Migrate the rest** — organism by organism, each when its window needs it elsewhere, never as a flag day.
 
+:::details{summary="Execution — slice 1 landed 2026-12-01 (the :::instructions layout)"}
+The step-numbered instruction block ships and is verified live in the playground: two numbered steps (a CSS counter, kept counting) with `:::cmd`, an `::file` embed and a `:::callout` rendering inside them through the real markdown renderer. It is a layout, not a library component — "nothing in the library" — so it moves no claim mark; the eleven claims and the library proper begin at slice 2. Source + playground, then the served bundle:
+
+::commit{sha=7794f7ae}
+::commit{sha=95ae08b2}
+:::
+
 ## What this does NOT add
 
 - No rewrite of any surface off React. The library is extraction and wrapping, not reauthoring.
