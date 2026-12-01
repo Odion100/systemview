@@ -70,7 +70,7 @@ const server = http.createServer((req, res) => {
       const host = document.querySelector('.gallery-stage__mount > sv-agent-chat');
       const sr = host && host.shadowRoot;
       if (!sr) return JSON.stringify({ err: 'no shadow' });
-      const sel = ['[class*="__bot"]','[class*="bot"]','[class*="agent-chat"]'];
+      const sel = ['[data-sv="bot"]','[class*="bot"]','[class*="agent-chat"]'];
       let bot = null, used = null;
       for (const s of sel) { const e = sr.querySelector(s); if (e) { bot = e; used = s; break; } }
       if (!bot) return JSON.stringify({ err: 'no bot element', roots: [...sr.children].map(c=>c.className||c.tagName) });
@@ -88,7 +88,7 @@ const server = http.createServer((req, res) => {
     const after = JSON.parse(await evalIn(`(() => {
       const host = document.querySelector('.gallery-stage__mount > sv-agent-chat');
       const sr = host && host.shadowRoot;
-      const bot = sr && (sr.querySelector('[class*="__bot"]') || sr.querySelector('[class*="bot"]') || sr.querySelector('[class*="agent-chat"]'));
+      const bot = sr && (sr.querySelector('[data-sv="bot"]') || sr.querySelector('.agent-chat__bot'));
       const r = bot && bot.getBoundingClientRect();
       return JSON.stringify(r ? { x: r.x, y: r.y } : { gone: true });
     })()`));
