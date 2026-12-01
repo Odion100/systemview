@@ -1,0 +1,20 @@
+[
+  {
+    "title": "RFC-080 c-boundary-seals (reach-in half): in a real browser the host page's .greet rule does NOT cross into the component's shadow — the shadow node computes the component's own color while a light-DOM node takes the host's",
+    "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "boundaryReachIn" },
+    "Before": [],
+    "Main": [
+      {
+        "title": "mount the component in a page whose head carries a conflicting .greet rule and read the computed colors from Chrome",
+        "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "boundaryReachIn" },
+        "args": [],
+        "savedEvaluations": [
+          { "namespace": "results.ran", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.hostRuleActiveInLightDom", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.reachInBlocked", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.componentStyleWonInside", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true }
+        ]
+      }
+    ]
+  }
+]

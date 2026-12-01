@@ -1,0 +1,20 @@
+[
+  {
+    "title": "RFC-080 c-inside-any-stack: a plain-DOM component with no React registers and mounts through the identical boundary — shadow root, observed-attribute re-render, styles sealed — so nothing on the boundary requires React",
+    "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "boundaryInsideAnyStack" },
+    "Before": [],
+    "Main": [
+      {
+        "title": "run the boundary suite headlessly and read the non-React mount case",
+        "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "boundaryInsideAnyStack" },
+        "args": [],
+        "savedEvaluations": [
+          { "namespace": "results.suiteProducedResults", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.failed", "expected_type": "number", "validations": [], "save": true },
+          { "namespace": "results.aNonReactComponentMountsThroughTheSameBoundary", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.theReDefineIsIdempotent", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true }
+        ]
+      }
+    ]
+  }
+]

@@ -37,14 +37,11 @@ A **catalogue** — the surfaces that exist, each a self-standing component — 
 Every component is a **custom element with a shadow root**. `customElements.define("sv-agent-chat", …)`; used as `<sv-agent-chat session="…">`; props arrive as attributes (and properties for non-string data). Shadow DOM carries the styles, so the component drops into a page that ships no framework and nothing bleeds either way. This is the contract, and it is the same contract RFC-004 §3 already set for travelling components — framework-free at the tag, a framework allowed inside if fully bundled.
 
 ::::claim[When any HTML page mounts a library component as `<sv-x prop=…>`, it renders with those inputs applied and its styles sealed inside the shadow boundary — the host page's CSS cannot reach in and the component's cannot leak out]{id=c-boundary-seals kind=contractual owner=systemview-test reviewers=autobot state=met by=systemview-test|autobot at=1796140352660 note="Proven by src/components/boundary.test.js (jsdom/jest): a component mounts inside an open shadow root, an attribute applies as a prop, the component's styles stay in the shadow and never reach document.head, and a property (the transport) applies. 6 green." told=autobot|systemview-test}
-:::cmd
-cd ~/Systemly/systemview && CI=true yarn test --watchAll=false --testPathPattern="components/boundary"
-:::
+::test[Test.Window.boundarySeals]{project=systemview-test}
 
-The reach-in half — host CSS crossing INTO the shadow — is a cascade property jsdom cannot resolve, so it is observed in real Chrome instead (autobot's review caught that the jest suite asserted only leak-out): the host head carries `.greet{color:rgb(9,9,9)}`, the component's shadow carries `.greet{color:rgb(1,2,3)}`, and the shadow node computes to rgb(1,2,3) while a light-DOM `.greet` computes to rgb(9,9,9).
-:::cmd
-cd ~/Systemly/systemview && yarn build:components && node tools/proof-boundary-seal.mjs
-:::
+The reach-in half — host CSS crossing INTO the shadow — is a cascade property jsdom cannot resolve, so it is observed in real Chrome instead (autobot's review caught that the jest suite asserted only leak-out): the host head carries `.greet{color:rgb(9,9,9)}`, the component's shadow carries `.greet{color:rgb(1,2,3)}`, and the shadow node computes to rgb(1,2,3) while a light-DOM `.greet` computes to rgb(9,9,9). `Test.Window.boundaryReachIn` drives that in real Chrome:
+
+::test[Test.Window.boundaryReachIn]{project=systemview-test}
 ::::
 
 **Do these claims add up to the intent?** The boundary's whole promise is that a component is consumable by any HTML with nothing bleeding either way; one claim carries it, because rendering, inputs-from-attributes, and style isolation are one look at one mounted tag. What it does not cover — that the tag works where there is NO framework at all — is a separate look and lives under "runs anywhere" below.
@@ -54,9 +51,7 @@ cd ~/Systemly/systemview && yarn build:components && node tools/proof-boundary-s
 The existing organisms — the chat, documents, the markdown vocabulary — are React, thousands of lines of it, so they stay React: the library hosts them, it does not rewrite them. A new component, or one an agent compiles in the moment, may be plain DOM, or `lit`, or any library it bundles. React is the reuse path, not a requirement the boundary imposes — the custom element does not know or care what renders inside it.
 
 ::::claim[When a component is authored in plain DOM or any self-bundled library instead of React, it registers and mounts through the same boundary as a React one — nothing on the boundary requires React]{id=c-inside-any-stack kind=contractual owner=systemview-test state=met by=systemview-test at=1796140354507 note="Same suite: a plain-DOM component (no React) registers via defineElement and mounts through the identical boundary — shadow root, observed-attribute re-render, styles sealed — proving nothing on the boundary requires React." told=systemview-test}
-:::cmd
-cd ~/Systemly/systemview && CI=true yarn test --watchAll=false --testPathPattern="components/boundary"
-:::
+::test[Test.Window.boundaryInsideAnyStack]{project=systemview-test}
 ::::
 
 **Do these claims add up to the intent?** The intent is that React is a reuse choice, not a law. One claim checks that the boundary accepts a non-React inside identically — which is the whole of the guarantee. It deliberately does not claim any particular non-React component exists yet; it claims the door is open to one.
@@ -71,9 +66,7 @@ What makes a component run in a page that has no React is that its compiled bund
 And a third reach that no web standard covers — **over other applications** — is an OS-level frameless, always-on-top Electron panel: the smallest possible consumer of the same library, not a separate mechanism.
 
 ::::claim[When a component is placed into a page that ships no framework of its own, it still renders — its compiled bundle carries whatever runtime it needs]{id=c-runs-no-framework kind=contractual owner=systemview-test reviewers=autobot state=met by=systemview-test|autobot at=1796140356331 note="Proven live by tools/proof-no-framework.mjs: the esbuild self-contained bundle loads as a module in a page with window.React undefined, sv-agent-chat upgrades, seals a shadow root and renders its content. Exit 0." told=autobot|systemview-test}
-:::cmd
-cd ~/Systemly/systemview && yarn build:components && node tools/proof-no-framework.mjs
-:::
+::test[Test.Window.boundaryRunsNoFramework]{project=systemview-test}
 ::::
 
 ::claim[When the app that normally hosts a chat is wedged, a user can still reach that agent's chat from another window or an OS panel — the chat does not die with the app that raised it]{id=c-chat-survives-app kind=contractual owner=systemview-test reviewers=autobot}

@@ -26,9 +26,39 @@
 // failing proof on a met claim is a finding — so the gate would generate false findings. The named
 // fragments are the verdict; `failed` is reported beside them for whoever is reading.
 const path = require("path");
+const fs = require("fs");
 const { spawnSync } = require("child_process");
 
 const REPO = path.resolve(__dirname, "..", "..");
+
+// RFC-080 boundary proofs that need a REAL browser (CSS cascade across a shadow, a bundle in a
+// frameworkless page) shell to the committed headless scripts in tools/. A rung-4 door: it runs the
+// process and transcribes the result line it printed; the saved spec asserts the shape. Builds the
+// self-contained bundle first if it is missing, so the spec is self-standing on the loop.
+function headlessProof(script) {
+  if (!fs.existsSync(path.join(REPO, "components.build", "lib.entry.js"))) {
+    const built = spawnSync(path.join(REPO, "node_modules/.bin/yarn"), ["build:components"], {
+      cwd: REPO,
+      encoding: "utf8",
+      timeout: 180000,
+    });
+    if (built.status !== 0)
+      return { ran: false, why: "build:components failed — " + ((built.stderr || "").slice(-300)) };
+  }
+  const res = spawnSync("node", [path.join(REPO, "tools", script)], {
+    cwd: REPO,
+    encoding: "utf8",
+    timeout: 120000,
+    maxBuffer: 16 * 1024 * 1024,
+  });
+  const m = (res.stdout || "").match(/result:\s*(\{.*\})/);
+  if (!m) return { ran: false, why: ((res.stderr || res.stdout || "no result line").slice(-300)) };
+  try {
+    return { ran: res.status === 0, result: JSON.parse(m[1]) };
+  } catch {
+    return { ran: false, why: "unparseable result: " + m[1].slice(0, 200) };
+  }
+}
 
 // One jest run per method call, over the narrowest pattern that covers the claims asked about.
 // `--json` on stdout, progress on stderr — react-scripts keeps them apart, which is what makes
@@ -215,6 +245,67 @@ module.exports = {
       aNullValueRemovesTheAttribute: passed(writer, "a null value REMOVES the attribute"),
       theWriteTouchesThatLineAndNothingElse: passed(writer, "touches the leaf line and nothing else"),
       cases: (control.tests || 0) + (law.tests || 0) + (writer.tests || 0),
+    };
+  },
+
+  // ── RFC-080 — the component library's boundary (the one fixed part) ──────────────────────────────
+  // The boundary is browser code, not a service, so these are rung-4 doors (spec-authoring): each
+  // RUNS the real check and transcribes what it saw; the saved spec asserts the shape. The DOM half
+  // is jsdom (the jest-adapter above); the CSS-cascade and frameworkless-bundle halves need a real
+  // browser and shell to the committed headless proofs. Asserts NAMED cases, never a count.
+
+  // c-boundary-seals (DOM half) — a component mounts in a shadow root, an attribute applies as a
+  // prop, a rich property applies, and the component's styles stay sealed in the shadow.
+  async boundarySeals() {
+    const run = jest("components/boundary\\.test");
+    return {
+      suiteProducedResults: (run.tests || 0) > 0,
+      failed: run.failed || 0,
+      whyNot: run.why || "",
+      rendersInAShadowRootWithAnAttributeApplied: passed(run, "renders a React component inside a shadow root, with an attribute applied as a prop"),
+      stylesSealedInsideTheShadow: passed(run, "seals the component's styles INSIDE the shadow root"),
+      aRichPropertyApplies: passed(run, "applies a rich input set as a PROPERTY"),
+      reRendersOnAnObservedAttribute: passed(run, "re-renders when an observed attribute changes"),
+      cases: run.tests || 0,
+    };
+  },
+
+  // c-inside-any-stack — a plain-DOM component (no React) mounts through the identical boundary.
+  async boundaryInsideAnyStack() {
+    const run = jest("components/boundary\\.test");
+    return {
+      suiteProducedResults: (run.tests || 0) > 0,
+      failed: run.failed || 0,
+      whyNot: run.why || "",
+      aNonReactComponentMountsThroughTheSameBoundary: passed(run, "mounts a plain-DOM component with no React, identically sealed"),
+      theReDefineIsIdempotent: passed(run, "the boundary is a no-op where there is no DOM"),
+      cases: run.tests || 0,
+    };
+  },
+
+  // c-boundary-seals (reach-in half) — a CSS cascade property jsdom cannot resolve, observed in real
+  // Chrome: the host's `.greet` rule does NOT cross into the shadow, and the component's own wins.
+  async boundaryReachIn() {
+    const r = headlessProof("proof-boundary-seal.mjs");
+    return {
+      ran: r.ran === true,
+      whyNot: r.why || "",
+      reachInBlocked: !!(r.result && r.result.shadowColor && r.result.shadowColor !== "rgb(9, 9, 9)"),
+      componentStyleWonInside: !!(r.result && r.result.shadowColor === "rgb(1, 2, 3)"),
+      hostRuleActiveInLightDom: !!(r.result && r.result.lightColor === "rgb(9, 9, 9)"),
+      shadowColor: (r.result && r.result.shadowColor) || "",
+    };
+  },
+
+  // c-runs-no-framework — the self-contained bundle renders in a page shipping no framework.
+  async boundaryRunsNoFramework() {
+    const r = headlessProof("proof-no-framework.mjs");
+    return {
+      ran: r.ran === true,
+      whyNot: r.why || "",
+      rendersWithNoFramework: !!(r.result && r.result.hasShadow && /transport/i.test(r.result.rendered || "")),
+      pageHadNoReactGlobal: !!(r.result && r.result.reactOnWindow === "undefined"),
+      sealedInAShadowRoot: !!(r.result && r.result.hasShadow),
     };
   },
 };

@@ -1,0 +1,22 @@
+[
+  {
+    "title": "RFC-080 c-boundary-seals (DOM half): a library component mounts in a shadow root with its attribute applied as a prop, a rich property applies, and its styles stay sealed inside the shadow and never reach document.head",
+    "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "boundarySeals" },
+    "Before": [],
+    "Main": [
+      {
+        "title": "run the boundary suite headlessly and read the named seal cases out of its result",
+        "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "boundarySeals" },
+        "args": [],
+        "savedEvaluations": [
+          { "namespace": "results.suiteProducedResults", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.failed", "expected_type": "number", "validations": [], "save": true },
+          { "namespace": "results.rendersInAShadowRootWithAnAttributeApplied", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.stylesSealedInsideTheShadow", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.aRichPropertyApplies", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.reRendersOnAnObservedAttribute", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true }
+        ]
+      }
+    ]
+  }
+]

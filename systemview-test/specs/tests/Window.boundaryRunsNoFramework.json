@@ -1,0 +1,20 @@
+[
+  {
+    "title": "RFC-080 c-runs-no-framework: the self-contained component bundle loads as a module in a page shipping no framework (window.React undefined), the element upgrades, seals a shadow root, and renders its content",
+    "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "boundaryRunsNoFramework" },
+    "Before": [],
+    "Main": [
+      {
+        "title": "load the built bundle in an otherwise-empty Chrome page, mount sv-agent-chat, and read what rendered",
+        "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "boundaryRunsNoFramework" },
+        "args": [],
+        "savedEvaluations": [
+          { "namespace": "results.ran", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.pageHadNoReactGlobal", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.sealedInAShadowRoot", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.rendersWithNoFramework", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true }
+        ]
+      }
+    ]
+  }
+]
