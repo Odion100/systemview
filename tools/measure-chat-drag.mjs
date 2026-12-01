@@ -1,0 +1,101 @@
+// MEASUREMENT (not a pass/fail gate yet) — does the agent bot DRAG when the chat is placed in a
+// foreign host (the gallery)? This is the first conformance probe for componentizing the agent
+// surface: load the gallery with a fake agent bridge, select sv-agent-chat (full, non-embedded),
+// find the bot element in the shadow, drag it with real CDP mouse/pointer events, and report whether
+// its on-screen position actually moved. Measured ground truth beats reading 4000 lines.
+import http from "http";
+import fs from "fs";
+import path from "path";
+import net from "net";
+import { spawn } from "child_process";
+import { fileURLToPath } from "url";
+import { createRequire } from "module";
+
+const require = createRequire(import.meta.url);
+const WebSocket = require("ws");
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "..");
+const GALLERY = path.join(ROOT, "gallery");
+const BUNDLE = path.join(ROOT, "components.build");
+const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const MIME = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".map": "application/json", ".json": "application/json" };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const freePort = () => new Promise((res) => { const s = net.createServer(); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => res(p)); }); });
+
+const FAKE_BRIDGE = `
+  window.systemview = {
+    theme: { current: () => ({ dark: false }), onChange: () => () => {} },
+    agent: {
+      sessions: async () => [{ projectCode: "systemview-test" }],
+      open: async () => ({ onEvent: () => () => {}, send: () => {}, answerPermission: () => {}, interrupt: () => {}, history: async () => [], initialEvents: [], dispose: () => {}, kill: () => {} }),
+    },
+  };
+`;
+
+const server = http.createServer((req, res) => {
+  let url = req.url.split("?")[0]; if (url === "/") url = "/index.html";
+  const file = url.startsWith("/lib/") ? path.join(BUNDLE, url.slice(5)) : path.join(GALLERY, url);
+  if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end("nf"); }
+  res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" });
+  fs.createReadStream(file).pipe(res);
+});
+
+(async () => {
+  const port = await freePort();
+  await new Promise((r) => server.listen(port, "127.0.0.1", r));
+  const dbg = await freePort();
+  const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", `--remote-debugging-port=${dbg}`, `--user-data-dir=/tmp/sv-drag-${dbg}`, "--window-size=1280,860", "about:blank"]);
+  const cleanup = () => { try { chrome.kill(); } catch {} try { server.close(); } catch {} };
+  try {
+    const getJson = (p) => new Promise((res, rej) => { http.get({ host: "127.0.0.1", port: dbg, path: p }, (r) => { let b = ""; r.on("data", (c) => (b += c)); r.on("end", () => res(JSON.parse(b))); }).on("error", rej); });
+    let targets = [];
+    for (let i = 0; i < 20 && !targets.find((t) => t.type === "page"); i++) { await sleep(500); try { targets = await getJson("/json"); } catch {} }
+    const ws = new WebSocket(targets.find((t) => t.type === "page").webSocketDebuggerUrl, { perMessageDeflate: false });
+    await new Promise((r) => ws.on("open", r));
+    let id = 0;
+    const cmd = (method, params = {}) => new Promise((resolve) => { const mid = ++id; const h = (raw) => { const m = JSON.parse(raw); if (m.id === mid) { ws.off("message", h); resolve(m.result); } }; ws.on("message", h); ws.send(JSON.stringify({ id: mid, method, params })); });
+    const evalIn = async (e) => { const r = await cmd("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.text); return r.result.value; };
+    const mouse = (type, x, y) => cmd("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
+
+    await cmd("Page.enable"); await cmd("Runtime.enable");
+    await cmd("Page.addScriptToEvaluateOnNewDocument", { source: FAKE_BRIDGE });
+    await cmd("Page.navigate", { url: `http://127.0.0.1:${port}/` });
+    await sleep(1800);
+    for (let i = 0; i < 20; i++) { if (await evalIn("!!window.__galleryReady")) break; await sleep(300); }
+    await evalIn("document.querySelector('.gallery-sidebar__item[data-tag=\"sv-agent-chat\"]')?.click()");
+    await sleep(2500);
+
+    // Find the draggable bot in the shadow and its screen rect. Try a few likely selectors.
+    const info = JSON.parse(await evalIn(`(() => {
+      const host = document.querySelector('.gallery-stage__mount > sv-agent-chat');
+      const sr = host && host.shadowRoot;
+      if (!sr) return JSON.stringify({ err: 'no shadow' });
+      const sel = ['[class*="__bot"]','[class*="bot"]','[class*="agent-chat"]'];
+      let bot = null, used = null;
+      for (const s of sel) { const e = sr.querySelector(s); if (e) { bot = e; used = s; break; } }
+      if (!bot) return JSON.stringify({ err: 'no bot element', roots: [...sr.children].map(c=>c.className||c.tagName) });
+      const r = bot.getBoundingClientRect();
+      return JSON.stringify({ used, rect: { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width/2, cy: r.y + r.height/2 } });
+    })()`));
+    if (info.err) { console.log("drag-measure: could not find bot —", JSON.stringify(info)); ws.close(); cleanup(); process.exit(2); }
+    console.log("  bot:", info.used, JSON.stringify(info.rect));
+
+    const { cx, cy } = info.rect;
+    await mouse("mousePressed", cx, cy); await sleep(60);
+    for (let i = 1; i <= 8; i++) { await mouse("mouseMoved", cx + i * 20, cy + i * 15); await sleep(25); }
+    await mouse("mouseReleased", cx + 160, cy + 120); await sleep(200);
+
+    const after = JSON.parse(await evalIn(`(() => {
+      const host = document.querySelector('.gallery-stage__mount > sv-agent-chat');
+      const sr = host && host.shadowRoot;
+      const bot = sr && (sr.querySelector('[class*="__bot"]') || sr.querySelector('[class*="bot"]') || sr.querySelector('[class*="agent-chat"]'));
+      const r = bot && bot.getBoundingClientRect();
+      return JSON.stringify(r ? { x: r.x, y: r.y } : { gone: true });
+    })()`));
+    const movedX = Math.round((after.x ?? info.rect.x) - info.rect.x);
+    const movedY = Math.round((after.y ?? info.rect.y) - info.rect.y);
+    console.log("  after drag:", JSON.stringify(after), "→ moved", movedX, movedY);
+    console.log(Math.abs(movedX) + Math.abs(movedY) > 20 ? "drag-measure: DRAG WORKS in the gallery" : "drag-measure: DRAG DOES NOT MOVE the bot in the gallery (host-coupled)");
+    ws.close(); cleanup(); process.exit(0);
+  } catch (e) { console.error("drag-measure error:", String((e && e.message) || e)); cleanup(); process.exit(1); }
+})();
