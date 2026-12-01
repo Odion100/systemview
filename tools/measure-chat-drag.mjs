@@ -75,10 +75,14 @@ const server = http.createServer((req, res) => {
       for (const s of sel) { const e = sr.querySelector(s); if (e) { bot = e; used = s; break; } }
       if (!bot) return JSON.stringify({ err: 'no bot element', roots: [...sr.children].map(c=>c.className||c.tagName) });
       const r = bot.getBoundingClientRect();
-      return JSON.stringify({ used, rect: { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width/2, cy: r.y + r.height/2 } });
+      const root = sr.querySelector('.agent-chat');
+      const cs = root && getComputedStyle(root);
+      const allCss = [...sr.querySelectorAll('style')].map(s=>s.textContent).join('\\n');
+      const rootRule = allCss.match(/\\.agent-chat\\s*\\{[^}]{0,80}/);
+      return JSON.stringify({ used, rect: { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width/2, cy: r.y + r.height/2 }, rootPos: cs && cs.position, rootW: root && Math.round(root.getBoundingClientRect().width), cssHasFixed: /\\.agent-chat\\s*\\{[^}]*position:\\s*fixed/.test(allCss), rootRule: rootRule && rootRule[0], rootClass: root && root.className, parentDisplay: root && root.parentElement && getComputedStyle(root.parentElement).display });
     })()`));
     if (info.err) { console.log("drag-measure: could not find bot —", JSON.stringify(info)); ws.close(); cleanup(); process.exit(2); }
-    console.log("  bot:", info.used, JSON.stringify(info.rect));
+    console.log("  bot:", info.used, JSON.stringify(info));
 
     const { cx, cy } = info.rect;
     await mouse("mousePressed", cx, cy); await sleep(60);
@@ -95,7 +99,8 @@ const server = http.createServer((req, res) => {
     const movedX = Math.round((after.x ?? info.rect.x) - info.rect.x);
     const movedY = Math.round((after.y ?? info.rect.y) - info.rect.y);
     console.log("  after drag:", JSON.stringify(after), "→ moved", movedX, movedY);
-    console.log(Math.abs(movedX) + Math.abs(movedY) > 20 ? "drag-measure: DRAG WORKS in the gallery" : "drag-measure: DRAG DOES NOT MOVE the bot in the gallery (host-coupled)");
-    ws.close(); cleanup(); process.exit(0);
+    const worked = Math.abs(movedX) + Math.abs(movedY) > 20;
+    console.log(worked ? "drag-measure: PASS — the bot floats (fixed, fit-content) and DRAGS in the gallery" : "drag-measure: FAIL — the bot does not drag in the gallery (host-coupled)");
+    ws.close(); cleanup(); process.exit(worked ? 0 : 1);
   } catch (e) { console.error("drag-measure error:", String((e && e.message) || e)); cleanup(); process.exit(1); }
 })();

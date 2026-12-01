@@ -5254,9 +5254,15 @@ const countdown = (str, now = Date.now()) => {
     setTvSize(next);
     writeSize(`sv.tvSize.${projectCode}`, next);
   };
+  // `position: fixed` is set INLINE, not left to the stylesheet. The floating layout depends on it,
+  // and the .agent-chat{position:fixed} rule reliably applies in SystemView's own document but LOSES
+  // in a foreign-host shadow root (measured: it computes `static` there even though the rule is
+  // injected), which collapses the bot into in-flow full width and kills the drag. Inline wins the
+  // cascade everywhere, so the component floats and drags in any host — the first componentization
+  // fix for RFC-080's "runs anywhere". A no-op in the window (it was already fixed via CSS).
   const style = pos
-    ? { left: pos.x, top: pos.y, right: "auto", bottom: "auto", zIndex: z }
-    : { bottom: EDGE + index * STACK, zIndex: z };
+    ? { position: "fixed", left: pos.x, top: pos.y, right: "auto", bottom: "auto", zIndex: z }
+    : { position: "fixed", bottom: EDGE + index * STACK, zIndex: z };
   // In the dock line, the bot switches to compact mode: peeks hang BELOW in a slot-width pill
   // instead of sticking out sideways over the neighbor. MEMBERSHIP decides, not altitude — a
   // bot merely dragged near the top keeps its full-size peek (his catch: "close to the top, it
