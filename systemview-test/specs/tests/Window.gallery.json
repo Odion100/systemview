@@ -1,0 +1,23 @@
+[
+  {
+    "title": "RFC-080 c-gallery-shows-all: the gallery shows every catalogued component in a card with the live component mounted and a knob per observed attribute that drives it — driven by the catalogue, with an empty-state for none and an honest 'no attributes' for a component with none",
+    "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "gallery" },
+    "Before": [],
+    "Main": [
+      {
+        "title": "run the gallery suite headlessly and read the named cases out of its result",
+        "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "gallery" },
+        "args": [],
+        "savedEvaluations": [
+          { "namespace": "results.suiteProducedResults", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.failed", "expected_type": "number", "validations": [], "save": true },
+          { "namespace": "results.cardPerComponentWithItMounted", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.knobPerAttributeThatDrivesIt", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.showsEveryCatalogueComponent", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.noAttrComponentSaysSo", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.emptyCatalogueIsAnEmptyState", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true }
+        ]
+      }
+    ]
+  }
+]

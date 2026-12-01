@@ -351,6 +351,23 @@ module.exports = {
     };
   },
 
+  // RFC-080 slice 6 — c-gallery-shows-all: the gallery shows every catalogued component in its
+  // states with controls that drive it. Runs the gallery suite and transcribes its named cases.
+  async gallery() {
+    const run = jest("components/gallery\\.test");
+    return {
+      suiteProducedResults: (run.tests || 0) > 0,
+      failed: run.failed || 0,
+      whyNot: run.why || "",
+      cardPerComponentWithItMounted: passed(run, "renders a card per catalogued component with the live component mounted"),
+      knobPerAttributeThatDrivesIt: passed(run, "shows a knob per observed attribute, and driving a knob drives the component"),
+      showsEveryCatalogueComponent: passed(run, "shows EVERY catalogued component"),
+      noAttrComponentSaysSo: passed(run, "a component with no observed attributes says so"),
+      emptyCatalogueIsAnEmptyState: passed(run, "an empty catalogue renders an empty state"),
+      cases: run.tests || 0,
+    };
+  },
+
   // c-boundary-seals (reach-in half) — a CSS cascade property jsdom cannot resolve, observed in real
   // Chrome: the host's `.greet` rule does NOT cross into the shadow, and the component's own wins.
   async boundaryReachIn() {

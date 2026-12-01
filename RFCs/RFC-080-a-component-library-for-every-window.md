@@ -128,7 +128,9 @@ An MCP verb the agent calls to **build and place**: name a catalogued component 
 
 Every component visible, in every state, with knobs — what makes a library real rather than a folder. Either Storybook (standard, free prop-knobs) or a gallery built from our own story surface as interactive-markdown documents (agent-readable for free, matches how everything else here works). This is the UI "where you can literally test it and see the components."
 
-::claim[When a user opens the gallery, every component is shown in its states with controls to drive it]{id=c-gallery-shows-all kind=contractual owner=systemview-test}
+::::claim[When a user opens the gallery, every component is shown in its states with controls to drive it]{id=c-gallery-shows-all kind=contractual owner=systemview-test state=met by=systemview-test at=1796157645367 note="The gallery (src/components/gallery.js, part of the library) renders a card per catalogued component with the live component mounted in a stage and a knob per observed attribute; driving a knob set/clears the attribute and the boundary re-renders. It is driven by CATALOGUE + each element's observedAttributes, not hardcoded. Shipped as the Component Library built-in app (gallery/ served by its own process on 3700, registered in autobot BUILTINS). Proven by Test.Window.gallery (src/components/gallery.test.js, 5 jsdom cases): a card per catalogue entry with the component mounted, a knob per observed attribute that drives the element and re-renders it, every catalogue component shown, a no-attribute component says so, an empty catalogue is an empty state. Server smoke confirmed /health, the surface, and the bundle+chunks serve on 3700." told=systemview-test}
+::test[Test.Window.gallery]{project=systemview-test}
+::::
 
 **Do these claims add up to the intent?** The gallery's job is that a person can see and drive every component in one place; one claim carries it — that every component appears, in its states, with controls to drive it. That is coverage and presence, not a matter of taste (whether it *looks* good is not what the sentence claims). Which tool backs it — Storybook or the story surface — is an open choice, not a claim; the claim holds whichever wins.
 
@@ -222,3 +224,21 @@ These surfaced after approval and are recorded so they are not lost. None is par
 - **The gallery renders custom controls per component**, to drive it and set its props live, with a setup for registering components into the catalogue. The controls force one decision worth making early: a component declares its **props once, at registration**, and that single manifest has three consumers — the gallery's controls, a markdown directive's attributes, and the build-and-place verb's arguments. Designed once at registration or those three drift; it is the "one definition, not three copies" rule applied to a component's inputs.
 - **Durable agent-created components accumulate, and cleanup is unsolved.** Creation in the flow of conversation is cheap, so components pile up, and durability is what turns that from a feature into a problem. The pile is two things with opposite defaults: a component **definition** is durable on purpose — and it tiers working → permanent the way the docs corpora already do, promotion a deliberate act and a read-count sweep rather than a janitor — while a **placement** should die with its moment. And because creation is cheap, the build-and-place verb has to lead with what already exists, or the catalogue fragments into private copies of the same thing.
 - **The shadow root's mode is a FOREIGN-PAGE decision (autobot's review, slice 2).** The boundary attaches `mode:"open"`, which the in-system placements want — SystemView and autobot can walk `el.shadowRoot` to drive a placed component. But `open` means a *browsed* page's own script can read and rewrite the component's shadow tree, a chat transcript included; `mode:"closed"` denies it. This lands on autobot's escalation-by-rendering rule (`docs/apps.md`), so the injected-into-a-foreign-page slice should mount closed (or a per-placement mode), while the in-system targets stay open. Decide it where injection is built, not on the boundary's one default.
+
+## STATUS — built 2026-12-01
+
+Slices 1–6 built and on `main`; **9 of 11 claims met, each with a runnable proof** — `runProofs RFC-080` → 10/10 (c-compile-on-the-fly and c-agent-places share one end-to-end proof). The bar under the leaf is the count. Each slice's marks were put through a blind second-opinion pass and the overclaims it caught were reconciled in the open (narrowed statements, corrected notes).
+
+- **Slice 1** — the `:::instructions` layout (7794f7ae, 95ae08b2).
+- **Slice 2** — the boundary + `<sv-agent-chat>` (1d3ddd1d). c-boundary-seals, c-inside-any-stack, c-runs-no-framework.
+- **Slice 3** — autobot consumes `<sv-agent-chat>`; the embed's render half finished across four measured rounds with autobot (156bfc22, cc3b165d, 72b04693, ada928e0, 22657127, 9da4c301, 213f2012, 2d481ce3, 93500842).
+- **Slice 4** — the placement layer: mount primitive, `::component` directive, slot persistence, floating/hover target (411697d2, cbef1c33, a80ba991, c3a86c04, b6bb6ebf). c-place-at-target, c-placement-persists, c-directive-is-a-mount.
+- **Slice 5** — the agent's hand: in-process compile verb (rides SystemLynx) + build-and-place (2825a5d6, 37e28872, 49369f23, 074226a1). c-compile-on-the-fly, c-agent-places.
+- **Slice 6** — the Component Library gallery, as its own built-in app (fb4acd14 + the autobot BUILTINS registration). c-gallery-shows-all.
+
+**Two claims NOT met, and why:**
+
+- **`c-one-definition`** — the render half is proven (autobot mounts `<sv-agent-chat>` from the one bundle and reads 10 real agents; "868, no tail"). The LIVE-CONVERSATION half — a transcript flowing through the embed in the real panel — turns on the beside-the-window mount, which is Odion's swap-vs-beside call. Not markable on a headless smoke.
+- **`c-chat-survives-app`** — the OS-panel case (reaching an agent's chat from a frameless panel when its app is wedged). It rides the same self-contained bundle `c-runs-no-framework` proves, but a wedged-app OS-panel demonstration is not built here; it is a later in-window/OS-panel slice.
+
+**Slice 7 (migrate the rest) is a STANDING PATH, not a build-to-done** — organism-by-organism, "never a flag day," each when its window needs the library elsewhere. It has no claim and does not "complete"; it is how the library spreads from here.
