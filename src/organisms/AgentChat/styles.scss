@@ -4458,7 +4458,12 @@ $sv-board-states: (
 // edge (max-width set from the bot's position), and anything past that scrolls sideways — the bar
 // hidden, trackpad or shift-wheel moves it. Docked in the card and in the rail keep their own
 // layouts; this is the floating bot only.
-.agent-chat:not(.agent-chat--innav) .agent-chat__panel-anchor {
+// `:not(.agent-chat--embedded)` — this is the FLOATING row layout (shadow-bleed margins, horizontal
+// scroll, and a `position:relative !important` on each panel). Embedded is not innav but is also not
+// floating: it fills one host as a column, governed entirely by the .agent-chat--embedded rules, so
+// it must be excluded here or the negative margins bleed the panel out of its host and the
+// !important flex overrides the fill (RFC-080 slice 3/4, measured by autobot).
+.agent-chat:not(.agent-chat--innav):not(.agent-chat--embedded) .agent-chat__panel-anchor {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
@@ -4513,7 +4518,7 @@ $sv-board-states: (
   > .agent-chat__cbpanel { order: 6; }
 }
 // Past the middle of the screen the row opens leftward: same row, reversed, hung from the right.
-.agent-chat--flipx:not(.agent-chat--innav) .agent-chat__panel-anchor {
+.agent-chat--flipx:not(.agent-chat--innav):not(.agent-chat--embedded) .agent-chat__panel-anchor {
   flex-direction: row-reverse;
 }
 
