@@ -10,6 +10,7 @@
 // (string props as attributes, rich props as a property). Targets and persistence build on top.
 
 import { CATALOGUE } from "./index";
+import { savePlacement, loadPlacement } from "./placements";
 
 // A rich (non-string) prop rides as an element PROPERTY — the boundary reads el.props for the
 // transport, history, anything that is not a string attribute. A string prop rides as an ATTRIBUTE
@@ -48,13 +49,15 @@ export function createPlacedElement({ component, props }) {
 }
 
 // The imperative mount: place a component at a target and return a handle. `target` is a DOM node to
-// append into (slot resolution and floating/pinned targets layer on top in the next step). Returns
-// { element, update(nextProps), unplace() } so a caller can re-point or remove the placement.
-export function place({ component, props, target }) {
+// append into. Pass `slot` to make it a PERSISTENT placement — the binding (component + serializable
+// props) is recorded so re-pointing the slot survives a reload (c-placement-persists); the live
+// rich props are not stored, they are re-supplied on restore. Returns { element, update, unplace }.
+export function place({ component, props, target, slot }) {
   const el = createPlacedElement({ component, props });
   if (!target || typeof target.appendChild !== "function")
     throw new Error("place: target must be a DOM node to mount into");
   target.appendChild(el);
+  if (slot) savePlacement(slot, { component, props });
   return {
     element: el,
     update(nextProps) {
@@ -64,4 +67,19 @@ export function place({ component, props, target }) {
       if (el.parentNode) el.parentNode.removeChild(el);
     },
   };
+}
+
+// Re-place a slot's remembered binding after a reload. The stored binding carries the component and
+// its serializable props; `liveProps` re-supplies the rich props that could not persist (a
+// transport, a history). Returns the handle, or null if the slot holds no binding. This is how "the
+// side chat stays that chat across reloads" is honoured — the arrangement is read back and mounted.
+export function restoreSlot(slot, target, liveProps = {}) {
+  const binding = loadPlacement(slot);
+  if (!binding) return null;
+  return place({
+    component: binding.component,
+    props: { ...binding.props, ...liveProps },
+    target,
+    slot, // re-record so a round-trip restore keeps the binding intact
+  });
 }

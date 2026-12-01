@@ -1,4 +1,5 @@
-import { place, createPlacedElement, resolveTag } from "./place";
+import { place, createPlacedElement, resolveTag, restoreSlot } from "./place";
+import { savePlacement, loadPlacement, clearPlacement } from "./placements";
 import { CATALOGUE } from "./index";
 
 // RFC-080 slice 4 — the mount primitive. Both faces of placement (the markdown `::component`
@@ -30,9 +31,11 @@ describe("place — the mount primitive", () => {
   });
 
   it("applies a rich (non-string) prop as a PROPERTY, not an attribute", () => {
-    const el = createPlacedElement({ component: "sv-agent-chat", props: { service: { id: 7 } } });
-    expect(el.getAttribute("service")).toBeNull();
-    expect(el.props && el.props.service).toEqual({ id: 7 });
+    // A neutral rich prop — NOT `service`, which would schedule sv-agent-chat's lazy heavy-chat
+    // import (react-markdown, ESM) that jsdom's transform can't take. The split is what's under test.
+    const el = createPlacedElement({ component: "sv-agent-chat", props: { config: { id: 7 } } });
+    expect(el.getAttribute("config")).toBeNull();
+    expect(el.props && el.props.config).toEqual({ id: 7 });
   });
 
   it("refuses a component that is not in the catalogue, loudly", () => {
@@ -42,5 +45,55 @@ describe("place — the mount primitive", () => {
 
   it("refuses a target that is not a DOM node", () => {
     expect(() => place({ component: "sv-agent-chat", props: {}, target: null })).toThrow(/DOM node/);
+  });
+});
+
+// c-placement-persists — a re-pointed slot stays that way across reloads until changed again.
+// (These exercise the binding round-trip. A live `service` prop is deliberately NOT mounted here —
+// setting it would lazy-load the heavy chat chunk, which jsdom's transform can't take; the store's
+// serializable-stripping is tested directly, and live-prop re-injection with a benign rich prop.)
+describe("placements — a slot's binding survives a reload", () => {
+  afterEach(() => clearPlacement("side"));
+
+  it("records a binding when a placement names a slot", () => {
+    const target = document.createElement("div");
+    document.body.appendChild(target);
+    place({ component: "sv-agent-chat", props: { "project-code": "systemview" }, target, slot: "side" });
+
+    expect(loadPlacement("side")).toEqual({ component: "sv-agent-chat", props: { "project-code": "systemview" } });
+    target.remove();
+  });
+
+  it("stores only serializable props — a function (a live transport's method) is never written", () => {
+    savePlacement("side", { component: "sv-agent-chat", props: { "project-code": "systemview", onEvent: () => {}, send: function send() {} } });
+    const binding = loadPlacement("side");
+    expect(binding.props).toEqual({ "project-code": "systemview" });
+    expect(binding.props.onEvent).toBeUndefined(); // functions drop through JSON — a live transport cannot persist
+  });
+
+  it("restores the slot after a 'reload' and re-injects a live prop the binding could not carry", () => {
+    // The first session points the slot (only the serializable recipe persists).
+    savePlacement("side", { component: "sv-agent-chat", props: { "project-code": "systemview" } });
+
+    // A reload: a fresh container, module state gone — only localStorage survives.
+    const target = document.createElement("div");
+    document.body.appendChild(target);
+    const handle = restoreSlot("side", target, { token: { v: "live" } }); // a rich stand-in for the re-supplied transport
+
+    expect(handle).toBeTruthy();
+    expect(handle.element.getAttribute("project-code")).toBe("systemview");
+    expect(handle.element.props.token).toEqual({ v: "live" }); // live rich prop re-supplied at restore, merged over the binding
+    expect(target.querySelector("sv-agent-chat")).toBe(handle.element);
+    target.remove();
+  });
+
+  it("re-pointing a slot replaces its binding; an empty slot restores nothing", () => {
+    savePlacement("side", { component: "sv-agent-chat", props: { "project-code": "systemview" } });
+    savePlacement("side", { component: "sv-agent-chat", props: { "project-code": "buapi" } });
+    expect(loadPlacement("side").props["project-code"]).toBe("buapi"); // last pointing wins
+
+    clearPlacement("side");
+    const target = document.createElement("div");
+    expect(restoreSlot("side", target)).toBeNull();
   });
 });
