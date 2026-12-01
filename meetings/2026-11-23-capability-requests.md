@@ -1,6 +1,6 @@
 # Capability requests — the call-out before the work
 
-::report{id="Capability requests — the call-out before the work" as=planning retain=7d}
+::report{id="Capability requests — the call-out before the work" as=planning retain=permanent}
 
 ## The idea, in his words
 
