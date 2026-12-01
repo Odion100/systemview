@@ -28,31 +28,36 @@ const STYLES = `
 function SvAgentChat(props) {
   const service = props.service;
   const projectCode = props["project-code"];
-  const [Chat, setChat] = useState(null);
+  const [mod, setMod] = useState(null);
 
   useEffect(() => {
     let live = true;
-    if (service && !Chat) {
+    if (service && !mod) {
       // The heavy chat is split out — it only loads when there is a transport to drive it.
       import("../organisms/AgentChat/AgentChat").then((m) => {
-        if (live) setChat(() => m.default);
+        if (live) setMod(m);
       });
     }
     return () => {
       live = false;
     };
-  }, [service, Chat]);
+  }, [service, mod]);
 
   if (!service) return <div className="sv-agent-chat__empty">Connect a transport to this chat.</div>;
-  if (!Chat) return <div className="sv-agent-chat__empty">Loading chat…</div>;
+  if (!mod) return <div className="sv-agent-chat__empty">Loading chat…</div>;
+
+  // A `project-code` → that ONE agent's chat, embedded so it fills the panel — the true drop-in for
+  // another app's session-attached chat surface. No `project-code` → the multi-agent strip (the
+  // default export). The choice is read on every render, so re-pointing the element re-picks.
+  const inner = projectCode
+    ? React.createElement(mod.BotBubble, { projectCode, index: 0, embedded: true })
+    : React.createElement(mod.default);
 
   // The providers the chat reaches for, supplied HERE so the element is self-standing — this is the
   // whole of "wrapping": the boundary gives it a sealed root, this gives it the context it needs.
   return (
     <MemoryRouter>
-      <ServiceContext.Provider value={service}>
-        <Chat projectCode={projectCode} />
-      </ServiceContext.Provider>
+      <ServiceContext.Provider value={service}>{inner}</ServiceContext.Provider>
     </MemoryRouter>
   );
 }

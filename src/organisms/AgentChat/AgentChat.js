@@ -1981,7 +1981,13 @@ export function BotHub() {
   );
 }
 
-function BotBubble({ projectCode, index }) {
+// `embedded` (RFC-080 slice 3) — render this ONE agent's chat as a panel that FILLS its container,
+// for <sv-agent-chat> in another app's surface, instead of the floating/dockable bubble it is in
+// SystemView's own window. It forces the panel open, drops the floating position (CSS fills it), and
+// tags the root `--embedded`. Everything inside — transcript, composer, model, compaction, voice,
+// conversation strip, attach — is the same chat; only its placement changes, which is the whole
+// point of the library.
+export function BotBubble({ projectCode, index, embedded }) {
   const location = useLocation();
   const history = useHistory();
   // NOT the route-match hook. The wall renders above the <Switch> so that switching Code/Agents
@@ -2022,6 +2028,7 @@ function BotBubble({ projectCode, index }) {
     try { return localStorage.getItem("sv.navOpen") !== "false"; } catch { return true; }
   };
   const [open, setOpen] = useState(() => {
+    if (embedded) return true; // an embedded panel is always open — it IS the surface
     if (isNavDocked(projectCode)) return navIsOpen();
     try { return localStorage.getItem(`sv.chat.open.${projectCode}`) === "1"; } catch { return false; }
   });
@@ -6253,15 +6260,17 @@ const countdown = (str, now = Date.now()) => {
   const body = (
     <div
       ref={rootRef}
-      className={`${CLASSNAME} ${topHalf ? `${CLASSNAME}--top` : ""} ${leftHalf ? `${CLASSNAME}--left` : ""} ${flip && !inRail ? `${CLASSNAME}--flipx` : ""} ${docked ? `${CLASSNAME}--docked` : ""}${saying ? ` ${CLASSNAME}--errand` : ""}${speakingNow ? ` ${CLASSNAME}--speaking` : ""}${iconsLeft ? ` ${CLASSNAME}--iconsleft` : ""}${inNav ? ` ${CLASSNAME}--innav` : ""}${inRail ? ` ${CLASSNAME}--rail` : ""}${railOpen ? ` ${CLASSNAME}--rail-open` : ""}${railSeat ? ` ${CLASSNAME}--rail-fixed` : ""}${overDock ? ` ${CLASSNAME}--overdock` : ""}`}
+      className={`${CLASSNAME} ${topHalf ? `${CLASSNAME}--top` : ""} ${leftHalf ? `${CLASSNAME}--left` : ""} ${flip && !inRail ? `${CLASSNAME}--flipx` : ""} ${docked ? `${CLASSNAME}--docked` : ""}${saying ? ` ${CLASSNAME}--errand` : ""}${speakingNow ? ` ${CLASSNAME}--speaking` : ""}${iconsLeft ? ` ${CLASSNAME}--iconsleft` : ""}${inNav ? ` ${CLASSNAME}--innav` : ""}${inRail ? ` ${CLASSNAME}--rail` : ""}${railOpen ? ` ${CLASSNAME}--rail-open` : ""}${railSeat ? ` ${CLASSNAME}--rail-fixed` : ""}${overDock ? ` ${CLASSNAME}--overdock` : ""}${embedded ? ` ${CLASSNAME}--embedded` : ""}`}
       style={
-        inNav
+        embedded
           ? undefined
-          : inRail
-            ? railSeat
-              ? { zIndex: z, position: "fixed", top: railSeat.top, left: railSeat.left }
-              : { zIndex: z }
-            : style
+          : inNav
+            ? undefined
+            : inRail
+              ? railSeat
+                ? { zIndex: z, position: "fixed", top: railSeat.top, left: railSeat.left }
+                : { zIndex: z }
+              : style
       }
       // Touch any part of a bot — its bubble, panel, or TV — and it comes to the FRONT (his
       // ask: "if I click on it, I'm trying to be in that chat").
