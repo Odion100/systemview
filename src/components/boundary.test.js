@@ -39,9 +39,10 @@ describe("c-boundary-seals — a component mounts in any HTML, inputs applied, s
     const el = document.createElement(t);
     document.body.appendChild(el);
 
-    const shadowStyle = el.shadowRoot.querySelector("style");
-    expect(shadowStyle).toBeTruthy();
-    expect(shadowStyle.textContent).toContain("rgb(1, 2, 3)");
+    // The shadow carries two <style>s — the shared collected pool and the component's own — so look
+    // across both rather than assuming the component's is the only one.
+    const shadowCss = [...el.shadowRoot.querySelectorAll("style")].map((s) => s.textContent).join("\n");
+    expect(shadowCss).toContain("rgb(1, 2, 3)");
     // The style did NOT leak into the host document's head.
     expect(document.head.querySelectorAll("style").length).toBe(before);
     el.remove();
@@ -103,7 +104,8 @@ describe("c-inside-any-stack — a non-React component mounts through the same b
     expect(el.shadowRoot).toBeTruthy(); // same boundary, no React
     const box = el.shadowRoot.querySelector(".box");
     expect(box.textContent).toBe("vanilla");
-    expect(el.shadowRoot.querySelector("style").textContent).toContain("border");
+    const shadowCss = [...el.shadowRoot.querySelectorAll("style")].map((s) => s.textContent).join("\n");
+    expect(shadowCss).toContain("border");
     el.setAttribute("text", "still vanilla");
     expect(el.shadowRoot.querySelector(".box").textContent).toBe("still vanilla");
     el.remove();

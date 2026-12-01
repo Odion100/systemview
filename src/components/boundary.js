@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom";
+import { collectedStyles, subscribeStyles } from "./styleRegistry";
 
 // THE BOUNDARY — the one fixed part of the component library (RFC-080). Every surface the library
 // publishes is a CUSTOM ELEMENT with a SHADOW ROOT: the host page's CSS cannot reach in and the
@@ -25,6 +26,18 @@ export function defineElement(tag, { mount, styles = "", observed = [] } = {}) {
     constructor() {
       super();
       this._shadow = this.attachShadow({ mode: "open" });
+
+      // The collected pool first — every component SCSS the bundle compiled (tools/
+      // esbuild-scss-collect.mjs → styleRegistry). It updates when a lazy chunk registers its CSS
+      // after mount, which is why it is subscribed rather than set once.
+      this._poolStyle = document.createElement("style");
+      this._poolStyle.textContent = collectedStyles();
+      this._shadow.appendChild(this._poolStyle);
+      this._unsubscribe = subscribeStyles((all) => {
+        this._poolStyle.textContent = all;
+      });
+
+      // The component's OWN explicit styles second, so they win the cascade over the shared pool.
       if (styles) {
         const s = document.createElement("style");
         s.textContent = styles;
@@ -42,6 +55,10 @@ export function defineElement(tag, { mount, styles = "", observed = [] } = {}) {
     disconnectedCallback() {
       if (this._handle && this._handle.unmount) this._handle.unmount();
       this._handle = null;
+      if (this._unsubscribe) {
+        this._unsubscribe();
+        this._unsubscribe = null;
+      }
     }
     attributeChangedCallback(name, _old, value) {
       if (value == null) delete this._props[name];
