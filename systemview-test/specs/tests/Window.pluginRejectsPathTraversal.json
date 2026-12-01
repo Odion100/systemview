@@ -1,0 +1,21 @@
+[
+  {
+    "title": "G-20: a namespace segment carrying a path separator or `..` is refused by the plugin, so saveDoc/saveTest can no longer be driven to write outside specs/ — while legitimate Service.Module.method names still pass",
+    "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "pluginRejectsPathTraversal" },
+    "Before": [],
+    "Main": [
+      {
+        "title": "call the real getName with legitimate and traversal namespaces and read which it refused",
+        "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "pluginRejectsPathTraversal" },
+        "args": [],
+        "savedEvaluations": [
+          { "namespace": "results.loaded", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.legitNamespacePasses", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.traversalSegmentRejected", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.deepTraversalRejected", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.pathSeparatorRejected", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true }
+        ]
+      }
+    ]
+  }
+]

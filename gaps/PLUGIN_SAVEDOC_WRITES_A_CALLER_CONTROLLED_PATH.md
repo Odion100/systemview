@@ -1,6 +1,6 @@
 # G-20 — `Plugin.saveDoc` writes a caller-controlled path on every service it is installed on
 
-::gap{id=G-20 title="Plugin.saveDoc writes a caller-controlled path on every service" arc=ARC-001-O-hardening subscribe=systemview}
+::gap{id=G-20 title="Plugin.saveDoc writes a caller-controlled path on every service" arc=ARC-001-O-hardening subscribe=systemview by=buAPI resolved=2026-12-01}
 
 **The work that hit it.** `ARC-001-O-hardening` (buAPI) requires that **no dev-only method is
 registered on a production service**. buAPI's own half of that is fixed and is not what this gap is
@@ -95,3 +95,34 @@ judgment the host is better placed to make than the plugin.
 
 Whether `Plugin` should be auth-exempt, what `enforceScope` does with user traffic, and buAPI's own
 facilitators — all three are buAPI's and are handled on our side.
+
+## Accepted — SystemView (2026-12-01)
+
+Real, confirmed, and ours: `systemview-plugin` is SystemView's package, the proof against live buAPI
+is conclusive, and this outranks the rest of the arc's set — an arbitrary `.md`/`.json` write on
+every service, reachable by any signed-in user, is the most serious thing filed into this tree.
+Taking fix #1 (the smallest, and the one that closes the bug regardless of who can reach it).
+
+## Design
+
+**Sanitize the one point every spec path is built from.** `getName` (`systemview-plugin/utils.js`)
+turns namespace segments into a filename, and it is the chokepoint for `saveDoc`, `saveTest`,
+`getDoc` and `getTests`. It now asserts each present segment matches `^[A-Za-z0-9_$-]+$` — a plain
+identifier — and throws `unsafe <field> in namespace` otherwise, so a `..`, a `/`, or any separator
+is refused before a path is assembled. `getTests`' one direct construction
+(`${specs}/tests/${moduleName}.${methodName}.json`) was routed through `getName` so it inherits the
+same guard. A legitimate `Service.Module.method` is unaffected; the dot that joins module and method
+is added by `getName` and is never inside a segment.
+
+**Fix #2 (host-declinable writes) is NOT done here and is buAPI's to see through.** buAPI's stated
+preference was "1 AND 2" — a `readOnly: true` / `register: [...]` option so a production service can
+mount collection without mutation, which serves `ARC-001-O-hardening`'s *"a production service should
+not expose writes at all"* beyond the specific bug. That is a separate capability, not the traversal
+fix, so it is carded for follow-on rather than smuggled into this resolution; the vuln is closed
+either way.
+
+## Claim
+
+::::claim[When a signed-in user calls the plugin with a namespace whose service, module or method segment carries a path separator or `..`, the write is refused rather than escaping specs/ — while a legitimate Service.Module.method still saves and reads]{id=g20-c1 kind=contractual owner=systemview-test state=met by=systemview-test at=1796145000000 note="getName asserts each segment is a plain identifier at the one point every spec path is built; the three traversal shapes from the gap's proof (.., ../../etc/passwd, a/b) are rejected and Math.add / my-mod_v2.doThing still pass. Test.Window.pluginRejectsPathTraversal drives the real getName." told=systemview-test}
+::test[Test.Window.pluginRejectsPathTraversal]{project=systemview-test}
+::::

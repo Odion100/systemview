@@ -83,7 +83,7 @@ module.exports = ({ App, specs, projectCode, serviceId, module = {}, credentials
       const { moduleName, methodName } = namespace;
       let tests;
       if (methodName) {
-        const fileName = `${specs}/tests/${moduleName}.${methodName}.json`;
+        const fileName = `${specs}/tests/${getName({ moduleName, methodName })}.json`;
         // Same `slot` stamp the aggregated branches get (see getFilesByNamespace) — one contract.
         tests = JSON.parse(getFile(fileName) || "[]").map((t, i) =>
           t && typeof t === "object" ? { ...t, slot: i } : t

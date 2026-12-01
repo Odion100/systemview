@@ -297,6 +297,46 @@ module.exports = {
     };
   },
 
+  // G-20 — the plugin's saveDoc/saveTest built a file path from caller-supplied namespace segments
+  // with NO sanitization, so a `moduleName`/`methodName` of `..` escaped specs/ and wrote an
+  // arbitrary file on EVERY service, reachable by any signed-in user (proven on live buAPI). getName
+  // now rejects a segment that is not a plain identifier, at the one point every path is built from.
+  // A rung-4 door: calls the real getName and transcribes whether it refused.
+  async pluginRejectsPathTraversal() {
+    let getName;
+    try {
+      getName = require(path.join(REPO, "systemview-plugin/utils.js")).getName;
+    } catch (e) {
+      return { loaded: false, why: String((e && e.message) || e) };
+    }
+    const rejects = (ns) => {
+      try {
+        getName(ns);
+        return false;
+      } catch {
+        return true;
+      }
+    };
+    const accepts = (ns) => {
+      try {
+        getName(ns);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    return {
+      loaded: true,
+      legitNamespacePasses:
+        accepts({ moduleName: "Math", methodName: "add" }) &&
+        accepts({ moduleName: "my-mod_v2", methodName: "doThing" }) &&
+        accepts({ serviceId: "Test" }),
+      traversalSegmentRejected: rejects({ moduleName: "..", methodName: "x" }),
+      deepTraversalRejected: rejects({ moduleName: "Math", methodName: "../../etc/passwd" }),
+      pathSeparatorRejected: rejects({ moduleName: "a/b", methodName: "c" }),
+    };
+  },
+
   // c-runs-no-framework — the self-contained bundle renders in a page shipping no framework.
   async boundaryRunsNoFramework() {
     const r = headlessProof("proof-no-framework.mjs");

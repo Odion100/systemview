@@ -22,7 +22,22 @@ function ensureDir(dir) {
   }
 }
 
+// A namespace segment is a service / module / method name — a plain identifier. It becomes part of
+// a file path (specs/docs/<name>.md, specs/tests/<name>.json), so a segment carrying a path
+// separator or `..` is a path-traversal write, not a namespace (G-20): `moduleName: ".."` escaped
+// specs/ and landed an arbitrary file on every service, reachable by any signed-in user. Reject
+// anything that is not an identifier-with-hyphen at the one point every path is built from.
+const SAFE_SEGMENT = /^[A-Za-z0-9_$-]+$/;
+function assertSafeSegment(value, field) {
+  if (value == null || value === "") return;
+  if (!SAFE_SEGMENT.test(String(value)))
+    throw new Error(`systemview-plugin: unsafe ${field} in namespace: ${JSON.stringify(value)}`);
+}
+
 function getName({ serviceId, moduleName, methodName }) {
+  assertSafeSegment(serviceId, "serviceId");
+  assertSafeSegment(moduleName, "moduleName");
+  assertSafeSegment(methodName, "methodName");
   if (methodName) return `${moduleName}.${methodName}`;
   else if (moduleName) return moduleName;
   else if (serviceId) return serviceId;
