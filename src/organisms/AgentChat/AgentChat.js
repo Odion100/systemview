@@ -2036,6 +2036,14 @@ export function BotBubble({ projectCode, index, embedded }) {
     if (isNavDocked(projectCode)) return;
     try { localStorage.setItem(`sv.chat.open.${projectCode}`, open ? "1" : "0"); } catch {}
   }, [open, projectCode]);
+  // EMBEDDED IS ALWAYS OPEN — and it can be switched on AFTER mount (the gallery's Embedded control, a
+  // host re-pointing a slot to embedded). `open` initialises from `embedded`, but useState runs its
+  // initialiser only once, so a later embedded=true left `open` false and the panel — which is gated
+  // on `open` — never rendered, leaving the embedded surface blank (the "doesn't show where it is"
+  // bug). Keep them in sync so flipping embedded live opens the surface.
+  useEffect(() => {
+    if (embedded) setOpen(true);
+  }, [embedded]);
   const [ctxMenu, setCtxMenu] = useState(false);
   const [messages, setMessages] = useState([]);
   // WHAT IT IS DOING, in the conversation where he is already talking to it. His
