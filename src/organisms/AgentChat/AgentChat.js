@@ -1769,26 +1769,44 @@ const setParked = (pc, parked) => {
 // are DEFINED at the browser level; `window.systemview.agent.defs()` is the source of truth. Keying
 // bot presence off this means the bots exist on every page by construction and survive a refresh —
 // there is no connection step to miss, which is exactly why they vanished on the Context page.
+// THE HARNESS SURFACE COMES FROM THE TRANSPORT HOST, not a browser global (RFC-080 slice 3). A chat
+// placed as <sv-agent-chat> in another app is handed a `harness` on its service value; it reads the
+// agent list off THAT, so the component stops knowing where it lives — the one thing that made it
+// "runs in SystemView" rather than "runs anywhere" (autobot-d8's finding: reading window.systemview
+// directly returned [] in autobot's chrome and showed a chat with no agents). SystemView's own window
+// hands no `harness`, so it FALLS BACK to the global and is unchanged. The host may also offer an
+// `onChange(cb)` push; absent one, a single read per mount is honest rather than stale-and-silent.
 function useHarnessAgentProjects() {
+  const ctx = useContext(ServiceContext);
+  const host = ctx && ctx.harness;
   const [pcs, setPcs] = useState([]);
   useEffect(() => {
     let dead = false;
+    const source =
+      host && typeof host.defs === "function"
+        ? host
+        : typeof window !== "undefined" && window.systemview && window.systemview.agent;
     const load = async () => {
-      const a = typeof window !== "undefined" && window.systemview && window.systemview.agent;
-      if (!a || typeof a.defs !== "function") return;
+      if (!source || typeof source.defs !== "function") return;
       try {
-        const defs = await a.defs();
+        const defs = await source.defs();
         if (!dead) setPcs([...new Set((defs || []).map((d) => d.projectCode).filter(Boolean))]);
       } catch {}
     };
     load();
-    const on = () => load();
-    window.addEventListener("sv:botHub", on);
+    // The host's own change signal when it offers one; otherwise SystemView's window event.
+    let off;
+    if (host && typeof host.onChange === "function") {
+      off = host.onChange(load);
+    } else if (typeof window !== "undefined") {
+      window.addEventListener("sv:botHub", load);
+      off = () => window.removeEventListener("sv:botHub", load);
+    }
     return () => {
       dead = true;
-      window.removeEventListener("sv:botHub", on);
+      if (typeof off === "function") off();
     };
-  }, []);
+  }, [host]);
   return pcs;
 }
 
