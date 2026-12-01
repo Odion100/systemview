@@ -8,9 +8,14 @@
 // into a foreign page.
 
 import "./sv-agent-chat";
+import "./sv-button";
+import "./sv-badge";
+import "./sv-toggle";
+import { catalogueTags } from "./catalogue";
 
-export { defineElement, defineReactComponent } from "./boundary";
+export { defineElement, defineReactComponent, SYSTEM_PROPS } from "./boundary";
+export { catalogue, catalogueTags, getComponent, subscribeCatalogue } from "./catalogue";
 export { place, placeFloating, loadAndPlace, createPlacedElement, restoreSlot } from "./place";
 export { buildGallery } from "./gallery";
 
-export const CATALOGUE = ["sv-agent-chat"];
+export const CATALOGUE = catalogueTags();

@@ -29,11 +29,17 @@ async function compileComponent({ source, loader = "jsx", bundled = false } = {}
   if (!source || typeof source !== "string")
     return { ok: false, error: "compileComponent: source must be a non-empty string" };
   try {
+    // The SAME scss-collect plugin the components build uses — so a bundled compile can resolve the
+    // SCSS the boundary now pulls in (the theme tokens) and any .scss an agent's own source imports.
+    // ESM plugin loaded into this CJS module on the spot. In external mode sv-lib is not bundled, so
+    // the boundary's scss never enters the graph; the plugin simply never fires, which is harmless.
+    const { scssCollectPlugin } = await import("../tools/esbuild-scss-collect.mjs");
     const result = await esbuild.build({
       stdin: { contents: source, loader, resolveDir: REPO },
       bundle: true,
       format: "esm",
       write: false,
+      plugins: [scssCollectPlugin()],
       ...(bundled
         ? { alias: { "sv-lib": SV_LIB }, define: { "process.env.NODE_ENV": '"production"' }, platform: "browser", minify: true }
         : { external: ["react", "react-dom", "sv-lib"] }),

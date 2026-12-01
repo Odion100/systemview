@@ -4,10 +4,17 @@
 // its own build) import from here and the custom elements self-register. The self-contained bundle
 // for frameworkless pages is `lib.entry.js`, built by `yarn build:components`.
 
-// Importing a component module registers its tag — the catalogue is the set of modules imported here.
+// Importing a component module registers its tag into the live catalogue (catalogue.js). The set of
+// imports here is the seed catalogue this package ships; anything defined later (another app, a
+// component an agent compiled on the fly) joins the same registry by being defined.
 import "./sv-agent-chat";
+import "./sv-button";
+import "./sv-badge";
+import "./sv-toggle";
+import { catalogueTags } from "./catalogue";
 
-export { defineElement, defineReactComponent } from "./boundary";
+export { defineElement, defineReactComponent, SYSTEM_PROPS } from "./boundary";
+export { catalogue, catalogueTags, getComponent, subscribeCatalogue } from "./catalogue";
 
 // The placement layer (RFC-080 slice 4/5) — the mount primitive and its faces, part of the
 // library's public surface: place a catalogued component at a target, float one over an anchor,
@@ -15,6 +22,7 @@ export { defineElement, defineReactComponent } from "./boundary";
 export { place, placeFloating, loadAndPlace, createPlacedElement, restoreSlot } from "./place";
 export { buildGallery } from "./gallery";
 
-// The tags this library defines, for consumers that want to assert availability without poking
-// customElements directly.
-export const CATALOGUE = ["sv-agent-chat"];
+// The seed tags, snapshotted after the imports above registered them — a back-compat convenience for
+// a consumer that only wants availability. The LIVE source is catalogue()/subscribeCatalogue, which
+// also sees components registered after load; the gallery uses those.
+export const CATALOGUE = catalogueTags();

@@ -59,14 +59,24 @@ function toDefaultExport(css) {
 }
 
 // Remap the compiled theme for a shadow root: the tokens live on :root (and :root.sv-dark) in the
-// document, but inside a shadow there is no :root — so define them on :host instead, and turn the
-// explicit dark class into a prefers-color-scheme query, since a frameworkless host carries no
-// .sv-dark toggle. The token blocks are flat (no nested braces), so a brace-balanced slice is safe.
+// document, but inside a shadow there is no :root — so define them on :host instead. The token blocks
+// are flat (no nested braces), so a brace-balanced slice is safe.
+//
+// THREE BANDS, so the `theme` system prop (RFC-080 boundary contract) works as a CSS-only control:
+//   1. :host                                   — light tokens, the base.
+//   2. @media (prefers-color-scheme: dark)     — AUTO: follow the OS, UNLESS the host asked for light.
+//        :host(:not([theme=light]))
+//   3. :host([theme=dark])                      — explicit override, wins over the OS (source order
+//        + :host([theme=light])                   after the media block); light forced back explicitly.
+// So `<sv-x>` follows the OS, `<sv-x theme=dark>` is always dark, `<sv-x theme=light>` always light —
+// which is what lets the gallery show the same component in both at once.
 function shadowTheme(css) {
   const dark = css.match(/:root\.sv-dark\s*\{([^}]*)\}/);
   const light = css.match(/:root\s*\{([^}]*)\}/); // the first :root block — the light tokens
   const parts = [];
   if (light) parts.push(`:host{${light[1]}}`);
-  if (dark) parts.push(`@media (prefers-color-scheme: dark){:host{${dark[1]}}}`);
+  if (dark) parts.push(`@media (prefers-color-scheme: dark){:host(:not([theme=light])){${dark[1]}}}`);
+  if (dark) parts.push(`:host([theme=dark]){${dark[1]}}`);
+  if (light) parts.push(`:host([theme=light]){${light[1]}}`);
   return parts.join("");
 }

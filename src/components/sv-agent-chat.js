@@ -2,12 +2,9 @@ import React, { useEffect, useState } from "react";
 import { MemoryRouter } from "react-router-dom";
 import ServiceContext from "../ServiceContext";
 import { defineReactComponent } from "./boundary";
-// The theme tokens, compiled and remapped to the shadow host (:root → :host, dark → a
-// prefers-color-scheme media query) by the scss-collect plugin's theme special-case. Injected into
-// the shadow ONLY when the host document carries no --sv-* tokens of its own (a frameworkless page
-// or autobot, which seals the host's tokens out with its CSS) — so SystemView's own window, which
-// defines them on :root, keeps its live light/dark toggle. See boundary.js fallbackStyles.
-import shadowThemeCss from "../sass/theme.scss";
+// Theme (light/dark) now comes from the boundary for FREE — it injects the remapped theme tokens as
+// the default shadow fallback for every component, resolved by the `theme` system prop. This
+// component no longer wires its own; see boundary.js SYSTEM_PROPS + fallbackStyles.
 
 // <sv-agent-chat> — AgentChat behind the boundary (RFC-080 slice 2), the library's first component.
 // The chat already qualifies: it is fed by a transport host (the ServiceContext value) rather than
@@ -22,7 +19,8 @@ import shadowThemeCss from "../sass/theme.scss";
 //
 // Inputs:
 //   - `service`      (PROPERTY) the ServiceContext value — the transport host. Absent → empty state.
-//   - `project-code` (ATTRIBUTE) which agent this chat is for.
+//   - `agent`        (ATTRIBUTE) which agent's chat to show, by project code. `project-code` is the
+//                    original alias and still works (autobot's embed sets it).
 const STYLES = `
   /* Fill the host however the host is sized. :host is the WEAKEST declaration in the cascade — a
      page rule on the tag name (sv-agent-chat{display:block}) silently overrides :host{display:flex}
@@ -40,15 +38,32 @@ const STYLES = `
   }
 `;
 
+// The agent bridge the shell injects into a capability-granted page (the `agents` grant). A tiny
+// inline check rather than importing utils/hostAgent, so the LIGHT shell stays small for the
+// frameworkless bundle — the heavy chat pulls the full hostAgent when it loads. This is what makes
+// "pull up your chat anywhere" real: wherever the shell grants the bridge, the chat goes live even
+// with no ServiceContext handed in (the hub data the chat reads is guarded absent — RFC-080 slice 3).
+const hasAgentBridge = () =>
+  typeof window !== "undefined" &&
+  window.systemview &&
+  window.systemview.agent &&
+  typeof window.systemview.agent.open === "function";
+
 function SvAgentChat(props) {
   const service = props.service;
-  const projectCode = props["project-code"];
+  // `agent` is the manifest name; `project-code` is the original alias (autobot's embed). Either picks
+  // the one agent's chat; absent → the multi-agent strip.
+  const projectCode = props.agent || props["project-code"];
   const [mod, setMod] = useState(null);
+
+  // There is a live conversation to show when EITHER a ServiceContext is handed in (SystemView's own
+  // window) OR the host page carries the agent bridge (a granted app — the gallery, an OS panel).
+  const canChat = !!service || hasAgentBridge();
 
   useEffect(() => {
     let live = true;
-    if (service && !mod) {
-      // The heavy chat is split out — it only loads when there is a transport to drive it.
+    if (canChat && !mod) {
+      // The heavy chat is split out — it only loads when there is a way to drive a conversation.
       import("../organisms/AgentChat/AgentChat").then((m) => {
         if (live) setMod(m);
       });
@@ -56,36 +71,50 @@ function SvAgentChat(props) {
     return () => {
       live = false;
     };
-  }, [service, mod]);
+  }, [canChat, mod]);
 
-  if (!service) return <div className="sv-agent-chat__empty">Connect a transport to this chat.</div>;
+  if (!canChat) return <div className="sv-agent-chat__empty">Connect a transport to this chat.</div>;
   if (!mod) return <div className="sv-agent-chat__empty">Loading chat…</div>;
 
-  // A `project-code` → that ONE agent's chat, embedded so it fills the panel — the true drop-in for
-  // another app's session-attached chat surface. No `project-code` → the multi-agent strip (the
+  // A `project-code`/`agent` → that ONE agent's chat, embedded so it fills the panel — the true
+  // drop-in for another app's session-attached chat surface. Absent → the multi-agent strip (the
   // default export). The choice is read on every render, so re-pointing the element re-picks.
   const inner = projectCode
     ? React.createElement(mod.BotBubble, { projectCode, index: 0, embedded: true })
     : React.createElement(mod.default);
 
   // The providers the chat reaches for, supplied HERE so the element is self-standing — this is the
-  // whole of "wrapping": the boundary gives it a sealed root, this gives it the context it needs.
+  // whole of "wrapping": the boundary gives it a sealed root, this gives it the context it needs. The
+  // chat reaches the agent through the global bridge (hostAgent), so an empty ServiceContext is a
+  // valid floor — BotBubble guards every SystemViewService member it touches.
   return (
     <MemoryRouter>
-      <ServiceContext.Provider value={service}>{inner}</ServiceContext.Provider>
+      <ServiceContext.Provider value={service || {}}>{inner}</ServiceContext.Provider>
     </MemoryRouter>
   );
 }
 
-// Self-registers on import — importing the module IS adding it to the catalogue.
+// Self-registers on import — importing the module IS adding it to the catalogue. The manifest is the
+// one source the gallery's controls, the ::component directive, and the build-and-place verb read.
+// `theme` is added for free by the boundary (SYSTEM_PROPS); the shadow theme fallback is the
+// boundary default too, so this component wires neither.
 defineReactComponent("sv-agent-chat", SvAgentChat, {
   styles: STYLES,
-  observed: ["project-code"],
-  // Self-contain the theme only where the host provides none (probe --sv-bg). In SystemView's own
-  // window the tokens sit on :root and inherit through the boundary, so this stays out of the way
-  // and the live light/dark toggle keeps working.
-  fallbackStyles: shadowThemeCss,
-  fallbackProbe: "--sv-bg",
+  props: {
+    agent: {
+      type: "string",
+      default: "",
+      label: "Agent",
+      description: "which agent's chat to show, by project code (e.g. systemview-test). Empty = the multi-agent strip.",
+    },
+    "project-code": {
+      type: "string",
+      default: "",
+      label: "Agent (alias)",
+      alias: true,
+      description: "the original name for `agent`; still honoured for autobot's embed.",
+    },
+  },
 });
 
 export default SvAgentChat;
