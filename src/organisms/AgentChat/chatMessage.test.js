@@ -92,3 +92,42 @@ test("an UNKNOWN directive is not swallowed — it stays prose", () => {
   expect(container.querySelector("[data-sv-block]")).toBeFalsy();
   expect(container.querySelector(".chat-md__p").textContent).toBe("::nope{x}");
 });
+
+// ─── THE KARAOKE SPAN — data-md-END and MULTI-LINE blocks (the half the card named) ──────────────
+//
+// data-md-start alone lights where a block BEGINS; the voice reads to the end of it, so the END
+// stamp and multi-line spans are what let karaoke hold the WHOLE block lit. These pin that a
+// block's span covers every source line it owns, 1-based and base-absolute.
+
+test("a multi-line paragraph spans its first line to its last", () => {
+  const p = draw("a\nb\nc").container.querySelector(".chat-md__p");
+  expect(p.getAttribute("data-md-start")).toBe("1");
+  expect(p.getAttribute("data-md-end")).toBe("3");
+});
+
+test("a fence spans from its opening fence to its closing fence", () => {
+  const pre = draw("```\nx\ny\n```").container.querySelector(".chat-md__fence");
+  expect(pre.getAttribute("data-md-start")).toBe("1"); // the ``` line
+  expect(pre.getAttribute("data-md-end")).toBe("4"); // the closing ``` line
+});
+
+test("an unterminated fence still spans to the last line it reached", () => {
+  const pre = draw("```\nx\ny").container.querySelector(".chat-md__fence");
+  expect(pre).toBeTruthy(); // a half-typed message does not vanish
+  expect(pre.getAttribute("data-md-start")).toBe("1");
+  expect(pre.getAttribute("data-md-end")).toBe("3");
+});
+
+test("a list spans its first item to its last", () => {
+  const ul = draw("- a\n- b\n- c").container.querySelector("ul.chat-md__list");
+  expect(ul.getAttribute("data-md-start")).toBe("1");
+  expect(ul.getAttribute("data-md-end")).toBe("3");
+});
+
+test("a container's body is stamped at its ABSOLUTE line, not from zero", () => {
+  // The leaf is line 1, so the body paragraph is line 2 — proving bodyBase carries the offset in,
+  // which is what keeps karaoke on the right line inside a nested block.
+  const inner = draw(":::approval\nbody line\n:::").container
+    .querySelector("[data-sv-block='approval'] .chat-md__p");
+  expect(inner.getAttribute("data-md-start")).toBe("2");
+});
