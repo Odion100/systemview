@@ -52,21 +52,15 @@
         flex-direction: column;
       }
 
-      /* HEADER — title + a light/dark toggle. */
+      /* HEADER — title only. The gallery FOLLOWS THE BROWSER's light/dark (like SystemView), so there
+         is no per-app toggle. */
       .gallery-header {
-        display: flex; align-items: center; justify-content: space-between;
+        display: flex; align-items: center;
         padding: 12px 20px; border-bottom: 1px solid var(--g-border-soft);
         background: var(--g-surface);
       }
       .gallery-header__titles h1 { margin: 0; font-size: 16px; color: var(--g-text-strong); }
       .gallery-header__titles p { margin: 1px 0 0; font-size: 12px; color: var(--g-text-muted); }
-      .gallery-theme-toggle {
-        font: 500 12px/1 inherit; cursor: pointer;
-        display: inline-flex; align-items: center; gap: 6px;
-        padding: 7px 12px; border-radius: 7px;
-        border: 1px solid var(--g-border); background: var(--g-surface); color: var(--g-text);
-      }
-      .gallery-theme-toggle:hover { border-color: var(--g-blue); }
 
       /* THE THREE PANES — sidebar | stage | properties. buildGallery stamps `.gallery` on the root. */
       .gallery {
@@ -149,11 +143,8 @@
     <header class="gallery-header">
       <div class="gallery-header__titles">
         <h1>Component Library</h1>
-        <p>Pick a component. Drive it live. Light or dark.</p>
+        <p>Pick a component. Drive it live. Follows the browser's light/dark.</p>
       </div>
-      <button type="button" id="theme-toggle" class="gallery-theme-toggle" aria-label="Toggle light/dark">
-        <span id="theme-toggle-label">Dark</span>
-      </button>
     </header>
     <main id="gallery" class="gallery"></main>
     <script type="module" src="/gallery.js"></script>

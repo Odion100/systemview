@@ -10,6 +10,21 @@ import { catalogueTags, getComponent } from "./catalogue";
 
 const isTrue = (v) => v === "" || v === "true"; // attribute-as-boolean, same rule the components use
 
+// The live agents the host bridge knows — the source for a control declared `optionsFrom:"agents"`
+// (the chat's `agent`). This is how the gallery lets you POINT a component at a running agent rather
+// than type a code. Empty where there is no bridge (dev/smoke) — the control falls back to text.
+function liveAgents() {
+  try {
+    const a = typeof window !== "undefined" && window.systemview && window.systemview.agent;
+    if (a && typeof a.sessions === "function") {
+      return Promise.resolve(a.sessions())
+        .then((rows) => (Array.isArray(rows) ? [...new Set(rows.map((r) => r && r.projectCode).filter(Boolean))] : []))
+        .catch(() => []);
+    }
+  } catch {}
+  return Promise.resolve([]);
+}
+
 // The merged manifest for a tag — the catalogue is the source, with the custom element's published
 // manifest as a fallback (both carry system props merged in; see boundary.js).
 function manifestFor(tag) {
@@ -41,6 +56,29 @@ function controlInput(name, spec, el) {
   const type = spec.type || "string";
   const current = el.getAttribute(name);
   let input;
+
+  if (spec.optionsFrom === "agents") {
+    // A picker of the LIVE agents — point the component at a running one. Options arrive async from
+    // the bridge; the "*" (all agents) choice and any current value are there immediately.
+    input = document.createElement("select");
+    const add = (val, text) => { const o = document.createElement("option"); o.value = val; o.textContent = text; input.appendChild(o); return o; };
+    add("", "— pick an agent —");
+    add("*", "✶ all agents (the strip)");
+    if (current && current !== "*") add(current, current);
+    input.value = current != null ? current : "";
+    input.addEventListener("change", () => {
+      if (input.value === "") el.removeAttribute(name);
+      else el.setAttribute(name, input.value);
+    });
+    liveAgents().then((list) => {
+      list.forEach((pc) => { if (![...input.options].some((o) => o.value === pc)) add(pc, pc); });
+      const cur = el.getAttribute(name);
+      if (cur != null) input.value = cur;
+    });
+    input.className = "gallery-control__input";
+    input.setAttribute("data-control", name);
+    return input;
+  }
 
   if (type === "enum") {
     input = document.createElement("select");
@@ -226,6 +264,22 @@ export function buildGallery(root, tags = catalogueTags()) {
     else el.removeAttribute("theme");
   }
 
+  // Mount a component as an EMPTY DEMO configured by its manifest DEFAULTS — not whatever a bare tag
+  // happens to do with live system state. So each component shows one default instance (the chat an
+  // empty single chat, not every agent), and the controls start reflecting the real initial state.
+  function applyDefaults(el, manifest) {
+    controlProps(manifest).forEach((name) => {
+      const spec = manifest[name] || {};
+      if (spec.system) return; // theme is the chrome's job (applyChromeTheme), not a seeded default
+      const d = spec.default;
+      if (spec.type === "boolean") {
+        if (d) el.setAttribute(name, "true");
+      } else if (d != null && d !== "") {
+        el.setAttribute(name, String(d));
+      }
+    });
+  }
+
   function select(tag) {
     if (!list.includes(tag)) return;
     currentTag = tag;
@@ -233,11 +287,26 @@ export function buildGallery(root, tags = catalogueTags()) {
 
     stageInner.innerHTML = "";
     const el = document.createElement(tag);
+    const manifest = manifestFor(tag);
+    applyDefaults(el, manifest);
     currentEl = el;
     applyChromeTheme(el);
     stageInner.appendChild(el);
 
     renderPanel(tag, el);
+
+    // For a control sourced from live agents (the chat), POINT it at a running agent by default — so
+    // the demo opens on a real chat instead of an empty box. The control still lets you switch or clear.
+    Object.keys(manifest).forEach((name) => {
+      if (manifest[name] && manifest[name].optionsFrom === "agents" && el.getAttribute(name) == null) {
+        liveAgents().then((list) => {
+          if (list[0] && currentEl === el && el.getAttribute(name) == null) {
+            el.setAttribute(name, list[0]);
+            renderPanel(tag, el); // re-render so the picker shows the pointed agent
+          }
+        });
+      }
+    });
   }
 
   function setChromeTheme(theme) {

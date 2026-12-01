@@ -51,8 +51,9 @@ const hasAgentBridge = () =>
 
 function SvAgentChat(props) {
   const service = props.service;
-  // `agent` is the manifest name; `project-code` is the original alias (autobot's embed). Either picks
-  // the one agent's chat; absent → the multi-agent strip.
+  // `agent` is the manifest name; `project-code` is the original alias (autobot's embed). It names the
+  // ONE agent this chat shows. `agent="*"` is the explicit multi-agent strip (every agent at once) —
+  // a composition, opt-in, never the bare default. Absent → an EMPTY single chat awaiting an agent.
   const projectCode = props.agent || props["project-code"];
   const [mod, setMod] = useState(null);
 
@@ -62,8 +63,10 @@ function SvAgentChat(props) {
 
   useEffect(() => {
     let live = true;
-    if (canChat && !mod) {
-      // The heavy chat is split out — it only loads when there is a way to drive a conversation.
+    // Load the heavy chat only when there is a conversation to drive — i.e. an agent is named. A bare
+    // mount (no agent) is just the empty placeholder and pulls nothing, which keeps the gallery demo
+    // from instantiating the whole system.
+    if (canChat && projectCode && !mod) {
       import("../organisms/AgentChat/AgentChat").then((m) => {
         if (live) setMod(m);
       });
@@ -71,17 +74,29 @@ function SvAgentChat(props) {
     return () => {
       live = false;
     };
-  }, [canChat, mod]);
+  }, [canChat, projectCode, mod]);
 
   if (!canChat) return <div className="sv-agent-chat__empty">Connect a transport to this chat.</div>;
+  // NO AGENT → an empty single chat, NOT the multi-agent strip. A bare <sv-agent-chat> is ONE reusable
+  // chat; showing every agent at once was the gallery pulling up the whole system. Point it with
+  // `agent` (the gallery's control does this) to load that one chat.
+  if (!projectCode)
+    return (
+      <div className="sv-agent-chat__empty">
+        Set the <code>agent</code> attribute to a project code (e.g. <code>systemview-test</code>) to load that agent's chat.
+      </div>
+    );
   if (!mod) return <div className="sv-agent-chat__empty">Loading chat…</div>;
 
-  // A `project-code`/`agent` → that ONE agent's chat, embedded so it fills the panel — the true
-  // drop-in for another app's session-attached chat surface. Absent → the multi-agent strip (the
-  // default export). The choice is read on every render, so re-pointing the element re-picks.
-  const inner = projectCode
-    ? React.createElement(mod.BotBubble, { projectCode, index: 0, embedded: true })
-    : React.createElement(mod.default);
+  // `agent="*"` → the multi-agent strip (explicit). Otherwise that ONE agent's chat. `embedded` OFF
+  // (the default) shows the FULL chat — the hovering agent and everything that comes with it, which
+  // IS the chat. `embedded` ON is the tight drop-in that fills a panel and hides the hovering agent,
+  // for a host like autobot's side panel that wants the fill.
+  const embedded = props.embedded === "" || props.embedded === "true";
+  const inner =
+    projectCode === "*"
+      ? React.createElement(mod.default)
+      : React.createElement(mod.BotBubble, { projectCode, index: 0, embedded });
 
   // The providers the chat reaches for, supplied HERE so the element is self-standing — this is the
   // whole of "wrapping": the boundary gives it a sealed root, this gives it the context it needs. The
@@ -105,7 +120,17 @@ defineReactComponent("sv-agent-chat", SvAgentChat, {
       type: "string",
       default: "",
       label: "Agent",
-      description: "which agent's chat to show, by project code (e.g. systemview-test). Empty = the multi-agent strip.",
+      // A gallery hint: fill this control from the LIVE agents the host bridge knows, so you can
+      // POINT the chat at a running agent (pull up that chat) instead of typing a code. Falls back to
+      // a text box where there is no bridge. "*" is still the explicit multi-agent strip.
+      optionsFrom: "agents",
+      description: "point this at a running agent to pull up its chat; \"*\" = the multi-agent strip.",
+    },
+    embedded: {
+      type: "boolean",
+      default: false,
+      label: "Embedded",
+      description: "off = the full chat with the hovering agent (the default); on = a tight fill that hides the hovering agent, for a drop-in panel.",
     },
     "project-code": {
       type: "string",
