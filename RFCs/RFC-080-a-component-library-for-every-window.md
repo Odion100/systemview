@@ -24,6 +24,7 @@ Any part of the system's interface can appear wherever it is needed — a second
 - **Two interfaces already drift.** SystemView's `src/` (CRA) and autobot's `electron/ui` (vite) are two React apps, and anything both need is written twice. The chat exists in both; the side panel's chat and SystemView's chat are separate code that must be kept in agreement by hand.
 - **Most surfaces only work in the window that raised them.** The qualifying property exists in exactly one organism today: `AgentChat` is fed by a transport — `openAgent()` returns `{transport, history}`, the component subscribes and renders, and it does not reach into the hub. That is why the same chat works docked, in the workbench, and in the strip. Every other organism reaches into the host's globals directly and therefore cannot leave its window.
 - **An agent can only show the user what the chat's vocabulary already contains.** The 43 blocks are a fixed set. A thing an agent wants to put on screen that is not one of them — a small custom readout, a live control built for one moment, a panel hovering over the element being discussed — has nowhere to go. The chat is the only placement surface, and its contents are closed.
+- **When an app breaks, the only agent reachable is the one trapped inside it.** The chat is built into each app, so when the app that raised it wedges, there is no agent to reach from a window that still works — and new apps arrive constantly, each a fresh way to break. A chat that is a stand-alone component does not die with its app: it can be raised from another window, or an OS panel, exactly when the app it normally lives in cannot answer.
 
 ## The design
 
@@ -63,6 +64,10 @@ A single mount primitive — give it a component (catalogued or freshly compiled
 
 The component is always the same custom element; only where it lands differs.
 
+**Two front-ends reach this primitive, and they are the same act at different grains.** A markdown `::directive` is the *declarative* mount — authored into a document and laid out by the renderer; the chat's existing blocks already work exactly this way, which is why markdown is the library's authored face and the renderer is itself one of its components. The mount verb is the *imperative* mount — an agent placing one on the fly, where no directive was written. Same components, same targets; one is written, one is called.
+
+**A placement persists — it is a saved layout, not a one-shot.** Re-point a slot — the side chat becomes a different chat — and it stays that way until it is changed again: the target's binding is stored, so the arrangement the user set is the one that comes back. A mount that forgot on reload would make "change it, and it's like that until I say otherwise" impossible, which is the whole point of a slot having a binding rather than a default.
+
 ### Agent facilitation — the hand
 
 An MCP verb the agent calls to **build and place**: name a catalogued component (or hand over source to compile), its props, and a target, and the system mounts it. This is "show, build, place UI on the fly" made operational — the agent's reach into the live interface, bounded by the library's vocabulary and the compile step, not freehand DOM poked into the user's window.
@@ -93,7 +98,7 @@ A `components/` workspace package, consumed by SystemView's window, autobot's `e
 - No change to how documents register or render. The markdown vocabulary changes house eventually; it does not change behaviour.
 - No freehand DOM manipulation by agents. Placement is bounded by the library and the compile step — an agent mounts a component, it does not poke at the host page.
 
-:::approval{ask="Approve RFC-080 — every surface a component that runs anywhere, with an agent's hand to place one?"}
+:::approval{ask="Approve RFC-080 — every surface a component that runs anywhere, with an agent's hand to place one?" verdict=approved}
 Approving commits to the design above — enough to reduce it to claims and build from it, starting with the `:::instructions` block.
 
 The piece most worth rejecting is the **second face — the placement layer and the agent's build-and-place verb (§ placement / agent facilitation)**. It is the newest and least-proven part, and the whole of it rests on one bet: that an agent should be able to mount arbitrary compiled components into the live interface. If the right model is instead that agents only ever emit *documents and blocks* — the interactive-markdown contract that already exists — and never mount freestanding components, then the catalogue and the compile pipeline survive unchanged but the placement layer collapses into "render a document at a target," and slices 4–5 change shape completely.
