@@ -1,80 +1,259 @@
-// THE GALLERY (RFC-080 slice 6) — the catalogue made browsable. buildGallery renders, for every
-// catalogued component, a card holding the live component in a stage and KNOBS: one control per
-// observed attribute that drives the component (the boundary re-renders on an observed-attribute
-// change). It is part of the LIBRARY, not a separate app's private code — the Component Library
-// built-in app (gallery/) is a thin surface that calls this with the catalogue. Driven entirely by
-// the catalogue and each element's observedAttributes, so it stays right as components are added.
+// THE GALLERY (RFC-080 slice 6) — the catalogue made BROWSABLE, as a real library browser rather
+// than a wall of cards. Three panes: a SIDEBAR of every catalogued component, a STAGE that mounts
+// ONE selected component live and large, and a PROPERTIES panel that reads the component's manifest
+// and renders a typed control per prop (plus the `theme` system control for everything), each driving
+// the live element the instant it changes. It is part of the LIBRARY, not an app's private code — the
+// Component Library built-in app (gallery/) is a thin surface that calls buildGallery with the live
+// catalogue. Driven entirely by the catalogue + each component's manifest, so it stays right as
+// components are added — nothing here is hardcoded to a tag.
+import { catalogueTags, getComponent } from "./catalogue";
 
-function knob(el, attr) {
-  const label = document.createElement("label");
-  label.className = "gallery-knob";
-  const name = document.createElement("span");
-  name.className = "gallery-knob__name";
-  name.textContent = attr;
-  const input = document.createElement("input");
-  input.type = "text";
-  input.className = "gallery-knob__input";
-  input.setAttribute("data-knob", attr);
-  input.value = el.getAttribute(attr) || "";
-  input.placeholder = attr;
-  // Driving the knob drives the component: set/clear the attribute, and the shadow re-renders.
-  input.addEventListener("input", () => {
-    if (input.value === "") el.removeAttribute(attr);
-    else el.setAttribute(attr, input.value);
-  });
-  label.appendChild(name);
-  label.appendChild(input);
-  return label;
-}
+const isTrue = (v) => v === "" || v === "true"; // attribute-as-boolean, same rule the components use
 
-function card(tag) {
-  const el = document.createElement(tag);
+// The merged manifest for a tag — the catalogue is the source, with the custom element's published
+// manifest as a fallback (both carry system props merged in; see boundary.js).
+function manifestFor(tag) {
+  const entry = getComponent(tag);
+  if (entry && entry.manifest) return entry.manifest;
   const cls = typeof customElements !== "undefined" ? customElements.get(tag) : null;
-  const observed = (cls && cls.observedAttributes) || [];
-
-  const section = document.createElement("section");
-  section.className = "gallery-card";
-  section.setAttribute("data-component", tag);
-
-  const head = document.createElement("header");
-  head.className = "gallery-card__head";
-  const title = document.createElement("h2");
-  title.className = "gallery-card__title";
-  title.textContent = tag;
-  head.appendChild(title);
-  section.appendChild(head);
-
-  const knobs = document.createElement("div");
-  knobs.className = "gallery-knobs";
-  if (observed.length) {
-    observed.forEach((a) => knobs.appendChild(knob(el, a)));
-  } else {
-    const none = document.createElement("span");
-    none.className = "gallery-knobs__none";
-    none.textContent = "no attributes to drive";
-    knobs.appendChild(none);
-  }
-  section.appendChild(knobs);
-
-  const stage = document.createElement("div");
-  stage.className = "gallery-stage";
-  stage.appendChild(el);
-  section.appendChild(stage);
-
-  return section;
+  return (cls && cls.manifest) || {};
 }
 
-// Render the whole gallery into `root` for `catalogue` (the tags to show). Returns the count shown.
-export function buildGallery(root, catalogue = []) {
+// The human label for a tag — its manifest's own label is per-PROP, so there is no component label;
+// use the tag, which is what the owner asked to see anyway ("I should see what tag it is").
+function labelFor(tag) {
+  return tag;
+}
+
+// A prop earns a control when it is a real, driveable input: skip ALIASES (a duplicate name for
+// another prop) and rich PROPERTIES (attr:false — set via el.props, not an attribute). The `theme`
+// system prop has neither flag, so it is shown for every component, as required.
+function controlProps(manifest) {
+  return Object.keys(manifest).filter((name) => {
+    const p = manifest[name] || {};
+    return p.alias !== true && p.attr !== false;
+  });
+}
+
+// Build the input for one prop, wired to drive `el` on change: set the attribute, or remove it when
+// the value is empty / a boolean is off. For `theme` this drives light/dark purely via CSS.
+function controlInput(name, spec, el) {
+  const type = spec.type || "string";
+  const current = el.getAttribute(name);
+  let input;
+
+  if (type === "enum") {
+    input = document.createElement("select");
+    (spec.options || []).forEach((o) => {
+      const opt = document.createElement("option");
+      opt.value = o;
+      opt.textContent = o;
+      input.appendChild(opt);
+    });
+    input.value = current != null ? current : spec.default != null ? spec.default : (spec.options || [])[0] || "";
+    input.addEventListener("change", () => el.setAttribute(name, input.value));
+  } else if (type === "boolean") {
+    input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = current != null ? isTrue(current) : !!spec.default;
+    input.addEventListener("change", () => {
+      if (input.checked) el.setAttribute(name, "true");
+      else el.removeAttribute(name);
+    });
+  } else if (type === "number") {
+    input = document.createElement("input");
+    input.type = "number";
+    input.value = current != null ? current : spec.default != null ? String(spec.default) : "";
+    input.addEventListener("input", () => {
+      if (input.value === "") el.removeAttribute(name);
+      else el.setAttribute(name, input.value);
+    });
+  } else {
+    input = document.createElement("input");
+    input.type = "text";
+    input.value = current != null ? current : spec.default != null ? String(spec.default) : "";
+    if (spec.default != null && spec.default !== "") input.placeholder = String(spec.default);
+    input.addEventListener("input", () => {
+      if (input.value === "") el.removeAttribute(name);
+      else el.setAttribute(name, input.value);
+    });
+  }
+
+  input.className = "gallery-control__input";
+  input.setAttribute("data-control", name);
+  return input;
+}
+
+// One control row: label, the typed input, and the prop's one-line description.
+function controlRow(name, spec, el) {
+  const row = document.createElement("label");
+  row.className = "gallery-control";
+  row.setAttribute("data-prop", name);
+  if (spec.system) row.classList.add("gallery-control--system");
+
+  const head = document.createElement("span");
+  head.className = "gallery-control__head";
+
+  const label = document.createElement("span");
+  label.className = "gallery-control__label";
+  label.textContent = spec.label || name;
+  head.appendChild(label);
+
+  const key = document.createElement("code");
+  key.className = "gallery-control__key";
+  key.textContent = name;
+  head.appendChild(key);
+
+  row.appendChild(head);
+  row.appendChild(controlInput(name, spec, el));
+
+  if (spec.description) {
+    const desc = document.createElement("p");
+    desc.className = "gallery-control__desc";
+    desc.textContent = spec.description;
+    row.appendChild(desc);
+  }
+  return row;
+}
+
+// buildGallery(root, tags?) — render the 3-pane browser into `root`. `tags` defaults to the LIVE
+// catalogue, so `buildGallery(root)` shows everything registered; a caller (or a test) may pass an
+// explicit list. Returns { count, select, setChromeTheme }:
+//   - count          how many components the sidebar lists;
+//   - select(tag)    mount that component in the stage + rebuild its properties panel;
+//   - setChromeTheme(theme) the chrome's light/dark choice — applied as the default `theme` of the
+//                    mounted component (and reflected in its theme control), so components track the
+//                    chrome; the per-component theme control still overrides afterwards.
+export function buildGallery(root, tags = catalogueTags()) {
   if (!root) throw new Error("buildGallery: a root element is required");
   root.innerHTML = "";
-  if (!catalogue.length) {
+  const list = (tags || []).filter(Boolean);
+
+  if (!list.length) {
+    root.className = "gallery gallery--empty";
     const empty = document.createElement("p");
     empty.className = "gallery-empty";
     empty.textContent = "No components in the catalogue yet.";
     root.appendChild(empty);
-    return 0;
+    return { count: 0, select() {}, setChromeTheme() {} };
   }
-  catalogue.forEach((tag) => root.appendChild(card(tag)));
-  return catalogue.length;
+
+  root.className = "gallery";
+  let chromeTheme = "auto";
+  let currentEl = null;
+  let currentTag = null;
+
+  // SIDEBAR — one row per catalogued component (tag + its label).
+  const sidebar = document.createElement("nav");
+  sidebar.className = "gallery-sidebar";
+  const sidebarTitle = document.createElement("h2");
+  sidebarTitle.className = "gallery-sidebar__title";
+  sidebarTitle.textContent = "Components";
+  sidebar.appendChild(sidebarTitle);
+
+  const sideList = document.createElement("ul");
+  sideList.className = "gallery-sidebar__list";
+  const items = new Map();
+  list.forEach((tag) => {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "gallery-sidebar__item";
+    btn.setAttribute("data-tag", tag);
+    const name = document.createElement("span");
+    name.className = "gallery-sidebar__name";
+    name.textContent = labelFor(tag);
+    const code = document.createElement("code");
+    code.className = "gallery-sidebar__code";
+    code.textContent = tag;
+    btn.appendChild(name);
+    btn.appendChild(code);
+    btn.addEventListener("click", () => select(tag));
+    li.appendChild(btn);
+    sideList.appendChild(li);
+    items.set(tag, btn);
+  });
+  sidebar.appendChild(sideList);
+
+  // STAGE — the selected component, mounted live, one at a time.
+  const stage = document.createElement("section");
+  stage.className = "gallery-stage";
+  const stageInner = document.createElement("div");
+  stageInner.className = "gallery-stage__mount";
+  stage.appendChild(stageInner);
+
+  // PROPERTIES — the selected component's tag + a control per manifest prop.
+  const panel = document.createElement("aside");
+  panel.className = "gallery-props";
+
+  function renderPanel(tag, el) {
+    panel.innerHTML = "";
+
+    const head = document.createElement("header");
+    head.className = "gallery-props__head";
+    const kicker = document.createElement("span");
+    kicker.className = "gallery-props__kicker";
+    kicker.textContent = "Tag";
+    const tagName = document.createElement("code");
+    tagName.className = "gallery-props__tag";
+    tagName.textContent = tag;
+    head.appendChild(kicker);
+    head.appendChild(tagName);
+    panel.appendChild(head);
+
+    const manifest = manifestFor(tag);
+    const names = controlProps(manifest);
+
+    const controls = document.createElement("div");
+    controls.className = "gallery-props__controls";
+    if (!names.length) {
+      const none = document.createElement("p");
+      none.className = "gallery-props__none";
+      none.textContent = "No driveable props.";
+      controls.appendChild(none);
+    } else {
+      names.forEach((name) => controls.appendChild(controlRow(name, manifest[name] || {}, el)));
+    }
+    panel.appendChild(controls);
+  }
+
+  function applyChromeTheme(el) {
+    // Components track the chrome by default: a non-auto chrome theme is stamped on the element, and
+    // the theme control (rebuilt with the panel) reads it back. `auto` leaves the element to follow
+    // the host/OS, so clear any prior stamp.
+    if (!el) return;
+    if (chromeTheme && chromeTheme !== "auto") el.setAttribute("theme", chromeTheme);
+    else el.removeAttribute("theme");
+  }
+
+  function select(tag) {
+    if (!list.includes(tag)) return;
+    currentTag = tag;
+    items.forEach((btn, t) => btn.classList.toggle("is-selected", t === tag));
+
+    stageInner.innerHTML = "";
+    const el = document.createElement(tag);
+    currentEl = el;
+    applyChromeTheme(el);
+    stageInner.appendChild(el);
+
+    renderPanel(tag, el);
+  }
+
+  function setChromeTheme(theme) {
+    chromeTheme = theme || "auto";
+    if (currentEl) {
+      applyChromeTheme(currentEl);
+      // Rebuild the panel so the theme control reflects the new default.
+      renderPanel(currentTag, currentEl);
+    }
+  }
+
+  root.appendChild(sidebar);
+  root.appendChild(stage);
+  root.appendChild(panel);
+
+  select(list[0]);
+
+  return { count: list.length, select, setChromeTheme };
 }

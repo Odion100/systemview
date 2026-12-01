@@ -5,43 +5,155 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Component Library</title>
     <style>
-      :root { color-scheme: light dark; }
+      /* CHROME THEME — the gallery's OWN surface colours, as CSS variables that FLIP on `.sv-dark`
+         on <html> (mirroring src/sass/theme.scss's values). Deliberately NOT the --sv-* tokens: the
+         component boundary injects its own theme fallback into each shadow whenever the host page
+         carries no --sv-bg, and that fallback is what lets each mounted component's `theme` control
+         drive its own light/dark. So the chrome keeps its own namespace and drives the components by
+         setting their `theme` attribute (gallery.js), not by leaking tokens into them. */
+      :root {
+        color-scheme: light dark;
+        --g-bg: whitesmoke;
+        --g-surface: #fff;
+        --g-inset: #eef1f7;
+        --g-text: #46506a;
+        --g-text-strong: #3b4460;
+        --g-text-muted: #8b93a7;
+        --g-text-faint: #97a0b8;
+        --g-border: #d7dbe6;
+        --g-border-soft: #e6e9f0;
+        --g-blue: #6886ba;
+        --g-hover: #f1f3fa;
+        --g-selected: #e8edf7;
+      }
+      :root.sv-dark {
+        --g-bg: #1e2127;
+        --g-surface: #282c34;
+        --g-inset: #21252b;
+        --g-text: #b8bfd3;
+        --g-text-strong: #d7dce9;
+        --g-text-muted: #98a0b5;
+        --g-text-faint: #6f7789;
+        --g-border: #3a3f4b;
+        --g-border-soft: #333845;
+        --g-blue: #7d99cc;
+        --g-hover: #313640;
+        --g-selected: #2b3344;
+      }
+
       * { box-sizing: border-box; }
+      html, body { height: 100%; }
       body {
         margin: 0;
         font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
-        background: #1e2127;
-        color: #b8bfd3;
+        background: var(--g-bg);
+        color: var(--g-text);
+        display: flex;
+        flex-direction: column;
       }
-      .gallery-header { padding: 20px 24px 8px; }
-      .gallery-header h1 { margin: 0 0 2px; font-size: 18px; color: #d7dce9; }
-      .gallery-header p { margin: 0; color: #98a0b5; font-size: 13px; }
-      .gallery { display: flex; flex-wrap: wrap; gap: 18px; padding: 16px 24px 40px; align-items: flex-start; }
-      .gallery-card {
-        display: flex; flex-direction: column;
-        width: 440px; max-width: 100%;
-        background: #282c34; border: 1px solid #3a3f4b; border-radius: 10px; overflow: hidden;
+
+      /* HEADER — title + a light/dark toggle. */
+      .gallery-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 20px; border-bottom: 1px solid var(--g-border-soft);
+        background: var(--g-surface);
       }
-      .gallery-card__head { padding: 10px 14px; border-bottom: 1px solid #333845; }
-      .gallery-card__title { margin: 0; font-size: 13px; font-family: "SF Mono", Menlo, monospace; color: #7d99cc; }
-      .gallery-knobs { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #333845; }
-      .gallery-knob { display: inline-flex; flex-direction: column; gap: 2px; font-size: 11px; color: #98a0b5; }
-      .gallery-knob__name { font-family: "SF Mono", Menlo, monospace; }
-      .gallery-knob__input {
-        font: 12px/1.4 -apple-system, system-ui, sans-serif;
-        padding: 3px 6px; border: 1px solid #3a3f4b; border-radius: 5px;
-        background: #21252b; color: #d7dce9; min-width: 140px;
+      .gallery-header__titles h1 { margin: 0; font-size: 16px; color: var(--g-text-strong); }
+      .gallery-header__titles p { margin: 1px 0 0; font-size: 12px; color: var(--g-text-muted); }
+      .gallery-theme-toggle {
+        font: 500 12px/1 inherit; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 7px 12px; border-radius: 7px;
+        border: 1px solid var(--g-border); background: var(--g-surface); color: var(--g-text);
       }
-      .gallery-knobs__none { font-size: 11px; color: #6f7789; font-style: italic; }
-      .gallery-stage { height: 460px; background: #21252b; }
-      .gallery-stage > * { display: block; height: 100%; }
-      .gallery-empty { padding: 24px; color: #98a0b5; }
+      .gallery-theme-toggle:hover { border-color: var(--g-blue); }
+
+      /* THE THREE PANES — sidebar | stage | properties. buildGallery stamps `.gallery` on the root. */
+      .gallery {
+        flex: 1 1 auto; min-height: 0;
+        display: grid; grid-template-columns: 248px 1fr 340px;
+      }
+      .gallery--empty { display: block; }
+
+      .gallery-sidebar {
+        border-right: 1px solid var(--g-border-soft);
+        background: var(--g-surface);
+        overflow: auto; padding: 14px 0;
+      }
+      .gallery-sidebar__title {
+        margin: 0 0 8px; padding: 0 16px;
+        font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+        color: var(--g-text-faint); font-weight: 600;
+      }
+      .gallery-sidebar__list { list-style: none; margin: 0; padding: 0; }
+      .gallery-sidebar__item {
+        width: 100%; text-align: left; cursor: pointer;
+        display: flex; flex-direction: column; gap: 2px;
+        padding: 9px 16px; border: 0; border-left: 2px solid transparent;
+        background: transparent; color: var(--g-text); font: inherit;
+      }
+      .gallery-sidebar__item:hover { background: var(--g-hover); }
+      .gallery-sidebar__item.is-selected { background: var(--g-selected); border-left-color: var(--g-blue); }
+      .gallery-sidebar__name { font-size: 13px; color: var(--g-text-strong); }
+      .gallery-sidebar__code { font: 11px/1.4 "SF Mono", Menlo, monospace; color: var(--g-text-muted); }
+
+      .gallery-stage {
+        min-width: 0; overflow: auto;
+        display: flex; padding: 24px;
+        background: var(--g-bg);
+      }
+      .gallery-stage__mount {
+        flex: 1 1 auto; min-height: 70vh; min-width: 0;
+        display: grid; place-items: center;
+        border: 1px solid var(--g-border-soft); border-radius: 10px;
+        background: var(--g-inset);
+      }
+      /* The chat (and any component that fills) gets the whole stage so it renders as a full chat. */
+      .gallery-stage__mount > sv-agent-chat { width: 100%; height: 100%; align-self: stretch; }
+
+      .gallery-props {
+        border-left: 1px solid var(--g-border-soft);
+        background: var(--g-surface);
+        overflow: auto; padding: 16px;
+      }
+      .gallery-props__head { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--g-border-soft); }
+      .gallery-props__kicker {
+        display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .07em;
+        color: var(--g-text-faint); font-weight: 600; margin-bottom: 3px;
+      }
+      .gallery-props__tag { font: 600 15px/1.2 "SF Mono", Menlo, monospace; color: var(--g-blue); }
+      .gallery-props__controls { display: flex; flex-direction: column; gap: 14px; }
+      .gallery-props__none { color: var(--g-text-muted); font-style: italic; margin: 0; }
+
+      .gallery-control { display: flex; flex-direction: column; gap: 5px; }
+      .gallery-control__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+      .gallery-control__label { font-size: 12px; font-weight: 600; color: var(--g-text-strong); }
+      .gallery-control__key { font: 11px/1.4 "SF Mono", Menlo, monospace; color: var(--g-text-faint); }
+      .gallery-control__input {
+        font: 13px/1.4 inherit; width: 100%;
+        padding: 6px 9px; border-radius: 6px;
+        border: 1px solid var(--g-border); background: var(--g-bg); color: var(--g-text);
+      }
+      .gallery-control__input[type="checkbox"] { width: auto; }
+      .gallery-control__input:focus { outline: none; border-color: var(--g-blue); }
+      .gallery-control__desc { margin: 0; font-size: 11px; line-height: 1.5; color: var(--g-text-muted); }
+      .gallery-control--system .gallery-control__label::after {
+        content: "system"; margin-left: 6px; font-size: 9px; font-weight: 600;
+        text-transform: uppercase; letter-spacing: .05em; color: var(--g-text-faint);
+      }
+
+      .gallery-empty { padding: 32px; color: var(--g-text-muted); }
     </style>
   </head>
   <body>
     <header class="gallery-header">
-      <h1>Component Library</h1>
-      <p>Every component, in its states, with controls to drive it.</p>
+      <div class="gallery-header__titles">
+        <h1>Component Library</h1>
+        <p>Pick a component. Drive it live. Light or dark.</p>
+      </div>
+      <button type="button" id="theme-toggle" class="gallery-theme-toggle" aria-label="Toggle light/dark">
+        <span id="theme-toggle-label">Dark</span>
+      </button>
     </header>
     <main id="gallery" class="gallery"></main>
     <script type="module" src="/gallery.js"></script>
