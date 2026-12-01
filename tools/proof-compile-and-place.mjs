@@ -63,6 +63,7 @@ try {
   const result = JSON.parse(raw);
   console.log("compile-and-place result:", JSON.stringify(result));
   if (result.error) fail(`the window threw loading/placing the compiled component: ${result.error}`);
+  if (result.reactOnWindow !== "undefined") fail("a framework global appeared — this was not a frameworkless page");
   if (!result.placedInTarget) fail("the compiled component was not placed at the target");
   if (!result.hasShadow) fail("the compiled component did not upgrade (no shadow root)");
   if (!result.rendered || !/agent-built: on-the-fly/.test(result.rendered))
