@@ -1,4 +1,4 @@
-::report{id="The lifecycle proofs carry their glance so a restart keeps them valid" as=account retain=24h}
+::report{id="The lifecycle proofs carry their glance so a restart keeps them valid" as=account retain=24h retired=2026-12-02 retiredAs=expired}
 
 :::glance
 - **agent** — systemview-test

@@ -1,4 +1,4 @@
-::report{id="Closing a tab falls left, to the tab you came from" as=account retain=24h}
+::report{id="Closing a tab falls left, to the tab you came from" as=account retain=24h retired=2026-12-02 retiredAs=expired}
 
 :::glance
 - **agent** — systemview-test
