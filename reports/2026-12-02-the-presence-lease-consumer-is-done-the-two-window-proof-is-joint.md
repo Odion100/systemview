@@ -22,6 +22,11 @@ Two items on the run remain open, and both are **joint / cross-repo**, not syste
 
 2. **The formal `::claim` extraction** (claim-authoring, with blind kind-classification). The shared / cross-window claims can only be walked against the live transfer path, so marking them now would be marking against nothing.
 
-## What unblocks it
+## Update (same sitting) — the overlay reach path is in; the walk now has three gates
 
-autobot is building the sensor transfer edge next and will ping when it lands. At that point I reopen this run under `skill:rfc-execution` and run the headless two-instance walk against the live hub, then the joint claim extraction. Nothing here waits on Odion.
+Two findings surfaced in the exchange with autobot and both are closed on my side:
+
+- **The overlay/injected-page reach path** — my consumer read `Presence` only from the ServiceContext, which exists in SystemView's own window but not in an overlay, so an overlay instance would have fail-opened and double-voiced. Settled with autobot: the lease rides the agent bridge (`window.systemview.agent.presence`), the one route that exists everywhere the chat can go. Consumer now falls back to it (`dd8be03c` / served `main.db1391ce.js`).
+- **`Presence` is not on the running hub.** It is committed and tested but the hub outlives the shell, so `api/index.js` has not reached the live process — my consumer has been in its never-heard degrade the whole time and NO real broadcast has been observed by either side yet. Shipping RFC-083 therefore requires a **hub restart**, separate from a shell restart (autobot is surfacing that to Odion).
+
+**The walk now waits on three things, all autobot's or operational:** the bridge relay wired, a hub restart so `Presence` registers, and the sensor transfer edge. autobot will not ping for the walk until a broadcast has arrived with its own eyes. At that point I reopen this run, run the headless two-instance walk (overlay↔in-page, not just overlay↔overlay), and do the joint claim extraction. Nothing here waits on Odion beyond that operational hub restart.
