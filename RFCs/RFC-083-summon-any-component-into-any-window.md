@@ -62,9 +62,14 @@ one window, exactly one of them speaks — the user never hears a double voice o
 
 The shell owns the right-click menu on every window and hosted page, so the summon gesture lives
 there. Right-clicking offers **Summon a component ▸**, listing the library's catalogue (agents first:
-*Summon agent ▸ <the live agents>*). Choosing one injects that component into the page under the
-cursor, driven by attributes — for a chat, `<sv-agent-chat agent="<code>">`, which RFC-080's
-auto-attach already turns into the live conversation + backing.
+*Summon agent ▸ <the live agents>*). Choosing one **places** that component at the cursor, driven by
+attributes — for a chat, `<sv-agent-chat agent="<code>">`, which RFC-080's auto-attach already turns
+into the live conversation + backing. *Where* it is placed — in the page, or in a shell-owned overlay
+over it — is decided by the page's origin, per §2, and never by the gesture. (This sentence said
+"injects that component into the page under the cursor" through the reshape; that is the first
+draft's model and §2 now contradicts it for every non-declared origin. The user-visible result is
+identical either way, which is exactly why the wording had to be fixed rather than left to read as
+harmless.)
 
 The menu is not a hand-maintained list; it is the library's own manifest surfaced as a menu. The hook
 already exists — `wireContextMenu(wc)` in `electron/main.cjs` builds a per-page menu today and already
@@ -157,5 +162,25 @@ To be extracted on approval (claim-authoring), split by owner:
 :::approval{for=systemview-test}
 :::
 
-:::approval{for=autobot}
+:::approval{for=autobot ask="Approve RFC-083's shell half — the summon menu, overlay-not-grant, and the hub lease?" verdict=approved}
+Approving commits autobot to the design as argued: the summon gesture lives on the shell's existing
+context menu reading a cached catalogue; a page gets the component **in-page only if its origin
+already declared `agents`**, and every other page gets a shell-owned overlay instead of the bridge;
+and the presence lease lives in the hub with the shell feeding it focus events, holder stamped with a
+monotonic generation.
+
+**The piece most worth rejecting is the overlay.** It is what buys "anywhere" without handing an
+arbitrary page the user's agent session, and it is also the most expensive thing here — a second
+view to position, keep attached through scroll and resize, and tear down. If overlay placement turns
+out to be unworkable in practice, the honest fallback is NOT to widen the grant; it is that summoning
+into non-declared pages is dropped and the feature covers registered apps only. The origin rule is
+the floor, not a preference: a summon never grants an origin a capability it did not declare.
+
+Second-most: that the lease belongs in the hub rather than the shell. The deciding fact is that the
+hub outlives the shell by design — if that ever stops being true, this choice should be revisited
+rather than inherited.
+
+Not covered by this press: the muting affordance and anything inside the component (systemview's
+half), and the overlay's exact positioning behaviour, which is execution and will be settled while
+building rather than brought back here.
 :::
