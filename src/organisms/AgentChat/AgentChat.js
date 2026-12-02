@@ -1992,7 +1992,7 @@ export function BotHub() {
 // tags the root `--embedded`. Everything inside — transcript, composer, model, compaction, voice,
 // conversation strip, attach — is the same chat; only its placement changes, which is the whole
 // point of the library.
-export function BotBubble({ projectCode, index, embedded, seedPos, startOpen }) {
+export function BotBubble({ projectCode, index, embedded, seedPos, startOpen, noDock }) {
   const location = useLocation();
   const history = useHistory();
   // NOT the route-match hook. The wall renders above the <Switch> so that switching Code/Agents
@@ -2195,6 +2195,13 @@ export function BotBubble({ projectCode, index, embedded, seedPos, startOpen }) 
   // dragging it out) brings it back to floating. The header lane keeps configuration and loses
   // docking, which is his call: two docks was one too many.
   const dockHere = () => {
+    // NO SYSTEMVIEW NAVIGATOR, NO DOCK. A foreign host (the gallery, an OS panel, an injected page)
+    // renders this chat with `noDock` — it has no navigator to dock INTO. Docking there still set a
+    // PERSISTED navDocked flag and portaled the bot into a slot that never appears, so a double-click
+    // made the agent VANISH with no way back (measured 2026-12-02: double-click in the gallery, gone,
+    // re-mount stayed gone). The drag-to-dock paths already require a real nav/card/rail under the
+    // pointer, so they are safe in a foreign host; this one was not.
+    if (noDock) return;
     if (!dockOrder().includes(projectCode)) placeInDock(projectCode, null); // a spot at the end
     setNavDocked(projectCode, true);
   };
@@ -2218,6 +2225,14 @@ export function BotBubble({ projectCode, index, embedded, seedPos, startOpen }) 
     setNavDocked(projectCode, false);
   };
   const navDocked = useNavDock(projectCode);
+  // UN-STICK A DOCK THAT CAN NEVER RENDER (RFC-080). In a `noDock` host there is no navigator, so a
+  // navDocked flag — set by an earlier double-click, a "dock all", or a stale persisted value —
+  // portals the bot into a slot nothing will ever draw, and it is gone with no way back. The
+  // double-click path is guarded above; this is the safety net for every other path and for an
+  // already-stuck flag: in a no-dock host, clear it so the bot returns to floating.
+  useEffect(() => {
+    if (noDock && navDocked) setNavDocked(projectCode, false);
+  }, [noDock, navDocked, projectCode]);
   // AND IT FOLLOWS THE NAVIGATOR LIVE, not only on a mount. Docking is a portal move — the bot keeps
   // every bit of its state deliberately — so collapsing the navigator with chats open would leave
   // that same stack in the rail by another route, and expanding it again would leave them all shut.

@@ -103,7 +103,7 @@ function SvAgentChat(props) {
   const inner =
     projectCode === "*"
       ? React.createElement(mod.default)
-      : React.createElement(mod.BotBubble, { projectCode, index: 0, embedded, seedPos, startOpen });
+      : React.createElement(mod.BotBubble, { projectCode, index: 0, embedded, seedPos, startOpen, noDock: true });
 
   // The providers the chat reaches for, supplied HERE so the element is self-standing — this is the
   // whole of "wrapping": the boundary gives it a sealed root, this gives it the context it needs. The
