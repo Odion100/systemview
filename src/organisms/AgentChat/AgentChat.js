@@ -2019,7 +2019,16 @@ export function BotBubble({ projectCode, index, embedded, seedPos, startOpen, no
   // behaviour is unchanged until the broadcast is live). The lease is keyed on the agent CODE, which
   // this component already has — set by `<sv-agent-chat agent="<code>">` and carried here as
   // `projectCode` — so nothing extra is plumbed. A per-mount id answers "is the holder me?".
-  const { Presence } = SystemViewService || {};
+  // Presence reaches the consumer by one of TWO paths, and the bridge path is the one that exists
+  // EVERYWHERE the chat can go (RFC-083, settled with autobot): SystemView's own window hands in a
+  // loaded hub service that carries the `Presence` MODULE; an overlay or injected page gets only the
+  // `agents` BRIDGE, so there the lease rides `window.systemview.agent.presence`. Without this
+  // fallback an overlay instance never sees the broadcast, fail-opens, and double-voices — exactly
+  // the "anywhere" case the feature is for. The bridge's `holder()` returns a Promise (it crosses
+  // IPC); the module's is direct — the hook awaits both, so either is fine.
+  const bridgePresence =
+    (typeof window !== "undefined" && window.systemview && window.systemview.agent && window.systemview.agent.presence) || null;
+  const Presence = (SystemViewService && SystemViewService.Presence) || bridgePresence;
   const instanceId = useRef(
     `inst-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`
   ).current;
