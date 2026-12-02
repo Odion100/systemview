@@ -132,3 +132,28 @@ module.exports = function Presence({ ttlMs = 45000 } = {}) {
     agentCode, holder: l.holder, generation: l.generation, instances: [...l.instances.keys()],
   }));
 };
+
+// THE HUB REGISTRATION, BESIDE THE STATE MACHINE IT WRAPS — so there is ONE definition of what the
+// Presence module's methods are, not one in api/index.js and a lookalike in whatever test claims to
+// cover it. That duplication is not theoretical: the first version of autobot's relay test declared
+// its own copy with the old positional-only signature, passed happily, and would have gone on
+// passing while the real module behaved differently.
+//
+// `announce` is supplied by the caller because emitting belongs to the transport, not to the lease:
+// in the hub it is `ctx.emit("holder", …)`, in a test it can be a push onto an array.
+module.exports.hubMethods = (lease, announce) => {
+  // ONE ARGUMENT SHAPE, ACCEPTED TWO WAYS. Callers reach this from another repo and another
+  // process, and a mismatched shape does not throw — it misses a Map and reads as "nobody holds
+  // it", which is indistinguishable from an empty lease. Taking both removes a whole class of
+  // silent disagreement between the two halves.
+  const argsOf = (a, b) => (a && typeof a === "object" ? [a.agentCode, a.instanceId] : [a, b]);
+  return {
+    mount: function (a, b) { const [c, i] = argsOf(a, b); return announce(this, lease.mount(c, i)); },
+    claim: function (a, b) { const [c, i] = argsOf(a, b); return announce(this, lease.claim(c, i)); },
+    release: function (a, b) { const [c, i] = argsOf(a, b); return announce(this, lease.release(c, i)); },
+    // A heartbeat is the commonest call by far and is SILENT unless it actually moved the lease.
+    heartbeat: function (a, b) { const [c, i] = argsOf(a, b); return announce(this, lease.heartbeat(c, i)); },
+    holder: function (a) { const [c] = argsOf(a); return lease.holder(c) || null; },
+    state: function () { return lease.state(); },
+  };
+};

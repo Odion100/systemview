@@ -3227,19 +3227,7 @@ module.exports = function launchSystemView(port = 3000) {
     // per agent, and the agentCode rides the payload. The contract was given to the consumer in
     // that shape and holding it stable is worth more than matching a naming habit — with a handful
     // of agents the extra fan-out is nothing.
-    .module("Presence", {
-      mount: function (agentCode, instanceId) { return announce(this, VoiceLease.mount(agentCode, instanceId)); },
-      claim: function (agentCode, instanceId) { return announce(this, VoiceLease.claim(agentCode, instanceId)); },
-      release: function (agentCode, instanceId) { return announce(this, VoiceLease.release(agentCode, instanceId)); },
-      // A heartbeat is the commonest call by far and is SILENT unless it actually moved the lease —
-      // broadcasting every one would put a message on every subscriber every few seconds for a
-      // state nobody changed.
-      heartbeat: function (agentCode, instanceId) { return announce(this, VoiceLease.heartbeat(agentCode, instanceId)); },
-      // Read once on mount rather than assuming muted-until-told, or a lone summoned chat sits
-      // silent until something else happens to move.
-      holder: function (agentCode) { armVoiceSweep(this); return VoiceLease.holder(agentCode) || null; },
-      state: function () { armVoiceSweep(this); return VoiceLease.state(); },
-    })
+    .module("Presence", require("./Presence").hubMethods(VoiceLease, announce))
     .module("CLI", {
       getHistory: CLIHistory.getHistory,
       saveHistory: CLIHistory.saveHistory,
