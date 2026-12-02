@@ -12,6 +12,10 @@ const RUNS = new Map();
 const Settings = require("./Settings")();
 const Comments = require("./Comments")();
 const Stage = require("./Stage")();
+// RFC-083 §3 — the voice lease. In the hub because the hub OUTLIVES the shell, so a shell-held
+// arbiter would die while the instances it arbitrates are still open. See api/Presence.js; note
+// that this is NOT `chat-presence`, which is who is VISITING a chat.
+const VoiceLease = require("./Presence")();
 const { shellProjects, shellProjectRoot } = require("./shellProjects");
 const termGrants = require("./terminalGrants");
 const { compileComponent } = require("./compileComponent");
@@ -556,6 +560,28 @@ const resolveSpeaker = require("./resolveSpeaker")({
 function presenceFor(pc) {
   return Chats.presence(pc, { isHome: (name) => canonIdentity(pc, name) === pc });
 }
+// THE VOICE LEASE'S OWN REAPER, and the failure it exists for is SILENCE rather than double voice:
+// a window that crashes cannot release, and a lease stuck on a dead holder mutes every other
+// instance forever — which looks exactly like the feature being broken. Same lazy arming as the
+// chat sweep below, and for the same reason: the module context is only reachable from a call.
+let voiceSweepArmed = false;
+function armVoiceSweep(ctx) {
+  if (voiceSweepArmed || !ctx || typeof ctx.emit !== "function") return;
+  voiceSweepArmed = true;
+  setInterval(() => {
+    let moved = [];
+    try { moved = VoiceLease.sweep(); } catch { return; }
+    for (const m of moved) ctx.emit("holder", m);
+  }, 15000).unref?.();
+}
+// Every lease-moving call goes out the same door, so there is exactly one place a broadcast can be
+// forgotten. A null means nothing moved — the common case, and it must stay quiet.
+function announce(ctx, moved) {
+  armVoiceSweep(ctx);
+  if (moved && ctx && typeof ctx.emit === "function") ctx.emit("holder", moved);
+  return moved || null;
+}
+
 // The presence reaper — decay never pushed to open panels before (his catch: "still says you're
 // visiting" long after the hold died). The module context is only reachable from method calls,
 // so the first chat call arms the interval; UI presence polls guarantee that's within seconds
@@ -3191,6 +3217,28 @@ module.exports = function launchSystemView(port = 3000) {
       chatAnswer,
       chatGetTv,
       chatPresence,
+    })
+    // RFC-083 §3 — WHO SPEAKS when the same agent's chat is open in more than one place. The shell
+    // is the sensor (focus/blur/mount/close); this module decides and broadcasts; the chat consumer
+    // subscribes and NEVER claims.
+    //
+    // ONE EVENT NAME, NOT ONE PER AGENT, which deviates from this file's `chat-presence:<pc>`
+    // convention on purpose: a window hosting several chats takes ONE subscription instead of one
+    // per agent, and the agentCode rides the payload. The contract was given to the consumer in
+    // that shape and holding it stable is worth more than matching a naming habit — with a handful
+    // of agents the extra fan-out is nothing.
+    .module("Presence", {
+      mount: function (agentCode, instanceId) { return announce(this, VoiceLease.mount(agentCode, instanceId)); },
+      claim: function (agentCode, instanceId) { return announce(this, VoiceLease.claim(agentCode, instanceId)); },
+      release: function (agentCode, instanceId) { return announce(this, VoiceLease.release(agentCode, instanceId)); },
+      // A heartbeat is the commonest call by far and is SILENT unless it actually moved the lease —
+      // broadcasting every one would put a message on every subscriber every few seconds for a
+      // state nobody changed.
+      heartbeat: function (agentCode, instanceId) { return announce(this, VoiceLease.heartbeat(agentCode, instanceId)); },
+      // Read once on mount rather than assuming muted-until-told, or a lone summoned chat sits
+      // silent until something else happens to move.
+      holder: function (agentCode) { armVoiceSweep(this); return VoiceLease.holder(agentCode) || null; },
+      state: function () { armVoiceSweep(this); return VoiceLease.state(); },
     })
     .module("CLI", {
       getHistory: CLIHistory.getHistory,
