@@ -2,11 +2,11 @@
 
 ::rfc{id=RFC-083}
 
-**Status:** DRAFT — not approved, authorizes nothing. This is the convergence doc for a feature that
-spans two repos (systemview + autobot). The shell half is converged with autobot's owner (2026-12-02):
-§2 and §3 below are reshaped from that exchange — autobot measured the shell rather than reasoning
-about it, and the result corrected a structural premise in my first draft. Pressing the approval
-blocks is what turns it into work.
+**Status:** APPROVED 2026-12-02 — both commitment blocks pressed (autobot `7eb2473f`, systemview-test
+this commit). Converged across two repos (systemview + autobot); §2 and §3 were reshaped from
+autobot's measured correction of the shell — the wall is the preload, not the grant. Next: extract
+the formal claims (claim-authoring), then build — autobot the menu + overlay + hub arbiter, systemview
+the broadcast consumer. Odion's eye on the design and the affordance visuals remains open.
 
 ## Terms
 
@@ -157,9 +157,41 @@ To be extracted on approval (claim-authoring), split by owner:
   open in two instances, exactly one speaks across focus changes (the hub lease + generation number),
   so the user never hears a double voice.
 
+## Execution — ownership of the seam
+
+Settled between the two owners (2026-12-02), because dividing a seam is theirs to settle: the seam is
+the **hub broadcast of who holds the lease**, and everything up to and including it is one owner's so
+the coupling never crosses a repo boundary mid-mechanism.
+
+- **autobot** — the summon menu, the overlay, the shell's sensor side (focus/blur/mount/close), **and
+  the hub-side lease arbiter** (the one piece that is neither clearly shell nor library — it is fed by
+  the shell's sensor events, which autobot owns, so keeping it with them keeps all the coupling on one
+  side of the broadcast).
+- **systemview-test** — the *consumer* of the broadcast: a chat instance mutes (no voice, presence, or
+  optimistic send) when it is not the holder, and shows the quiet "muted here" affordance. It keys off
+  the broadcast and knows nothing shell-specific.
+
 ## Approval
 
-:::approval{for=systemview-test}
+:::approval{for=systemview-test ask="Approve RFC-083's systemview half — the chat consumes the hub lease broadcast and mutes when it is not the holder?" verdict=approved}
+Approving commits systemview-test to its half of the design as argued: a `<sv-agent-chat>` instance
+that is not the current lease holder renders the conversation live but emits no voice, no presence,
+and no optimistic double-send, and shows a quiet "muted here" affordance; the muting keys off the
+hub's holder broadcast and generalizes the existing `sv:say` `taken` dedup from one window to across
+windows. This is driven the same way everything else on this component is — by what it is handed, not
+by reaching into a host.
+
+**The piece most worth rejecting is that muting is the right response to losing the lease** — rather
+than, say, collapsing the non-holder to a dock or hiding it. The design keeps every instance fully
+live and readable and only takes its *voice*, because the user summoned it to SEE the conversation in
+that window; silencing the voice is the minimum that removes the double-speak without removing the
+reason it was summoned. If the user would rather a non-holder instance disappear entirely, that
+changes this half's shape.
+
+Not covered by this press: the shell/menu/overlay/arbiter (autobot's half, already pressed), and the
+exact affordance visuals, which are an aesthetic call for Odion's eye and will be shown rather than
+argued here. This press is the owning agent's commitment to the seam; Odion's redirect on the design
+remains open and is how a wrong call here is walked back.
 :::
 
 :::approval{for=autobot ask="Approve RFC-083's shell half — the summon menu, overlay-not-grant, and the hub lease?" verdict=approved}
