@@ -157,6 +157,35 @@ To be extracted on approval (claim-authoring), split by owner:
   open in two instances, exactly one speaks across focus changes (the hub lease + generation number),
   so the user never hears a double voice.
 
+The formal `::claim` extraction (claim-authoring, with blind kind-classification) is the JOINT step
+once both halves are built, because the shared / cross-window claims can only be walked against a
+live hub `Presence` module. Marking them now, with the hub half unshipped, would be marking against
+nothing.
+
+### systemview consumer — landed 2026-12-02 (inert until the hub ships `Presence`)
+
+The consumer half is built, unit-proven and live in the swapped bundle (`main.233e8a9c.js`):
+
+- `src/shared/presenceLease.js` — `usePresenceLease` + `LeaseContext`. Subscribes to the hub's
+  `Presence.on("holder")`, reads `holder({agentCode})` once on mount, applies the generation ordering
+  guard, and degrades two ways (never-heard → fail-open/speak; heard-then-lost → sticky/hold-last).
+- Wired in `AgentChat.js` (`BotBubble`): a per-mount `instanceId`, the lease keyed on the agent
+  CODE (`projectCode`), and three gates read live through `isHolderRef` — the in-component
+  auto-speak effect, the presence heartbeat (`chatAttached`), and the `sv:say` claim — plus a
+  `LeaseContext.Provider` wrapping the body so every `SpeakReply` under it mutes, and a "muted here"
+  affordance (`agent-chat__muted-note`).
+- `src/molecules/SpeakReply/SpeakReply.js` — the auto-speak effect returns before `takeIfNew` when
+  not the holder, so the holder's path still claims the content key and speaks it.
+
+**Proof now:** `src/shared/presenceLease.test.js` — 7 cases, green (holder match, live flip,
+generation guard, cross-agent isolation, both degrade modes, unsubscribe). `yarn build:check` green
+(the eslint `no-undef` gate). SpeakReply suite still 121/121.
+
+**What is NOT yet proven, honestly:** the end-to-end two-window silence is experiential and needs the
+live hub `Presence` broadcast (autobot, in progress) — it is walked in the joint claim step, not
+faked against a stub. Until then the consumer is a safe no-op: with no `Presence` module every
+instance speaks exactly as today.
+
 ## Execution — ownership of the seam
 
 Settled between the two owners (2026-12-02), because dividing a seam is theirs to settle: the seam is

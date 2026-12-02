@@ -46,6 +46,7 @@ import { readVoicePref, readVoiceSettings, elsewhereAction } from "../../utils/v
 import { enqueue as queueEnqueue, done as queueDone, setWarming as queueWarming, setPosition as queuePosition, view as speechView, subscribe as speechSubscribe } from "../../molecules/SpeakReply/speechQueue";
 import { announce, claim as claimSpeaker, nextSpeakerId } from "../../molecules/SpeakReply/speaker";
 import { takeIfNew } from "../../molecules/SpeakReply/autoSpeak";
+import usePresenceLease, { LeaseContext } from "../../shared/presenceLease";
 import Feed, { timeOf } from "../AgentWorkbench/Feed";
 import useAgentSession from "../AgentWorkbench/useAgentSession";
 import { CTX_MARK, CTX_WARN, CTX_DUE, tokensShort, parseUsageLines, foldEvents, laneLog } from "../AgentWorkbench/feedRows";
@@ -2012,6 +2013,25 @@ export function BotBubble({ projectCode, index, embedded, seedPos, startOpen, no
   // Absent expressed per member: `SystemView` is undefined and the parked-chat count degrades to
   // nothing (its reads already guard `if (!SystemView)`), rather than the whole chat throwing.
   const { SystemView } = SystemViewService || {};
+  // RFC-083 — the presence lease. `Presence` is a hub module that arbitrates which chat instance of
+  // an agent SPEAKS when the same agent is open in more than one window; it is undefined until the
+  // hub ships it, and the consumer degrades to "I speak" when it is absent (so today's single-window
+  // behaviour is unchanged until the broadcast is live). The lease is keyed on the agent CODE, which
+  // this component already has — set by `<sv-agent-chat agent="<code>">` and carried here as
+  // `projectCode` — so nothing extra is plumbed. A per-mount id answers "is the holder me?".
+  const { Presence } = SystemViewService || {};
+  const instanceId = useRef(
+    `inst-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`
+  ).current;
+  const { isHolder, reason: leaseReason } = usePresenceLease({
+    presence: Presence,
+    agentCode: projectCode,
+    instanceId,
+  });
+  // The auto-speak effect, the heartbeat and the sv:say claim are all set up once and read live
+  // state through refs, so the lease reaches them without re-subscribing.
+  const isHolderRef = useRef(isHolder);
+  isHolderRef.current = isHolder;
   // OPEN SURVIVES THE SWAP. The self-updating tab reloads itself when a build lands, and the
   // panel's open state lived only in memory — so every build closed his chat mid-conversation and
   // he had to find the 💬 again (three times in one evening, once per build). A swap is meant to
@@ -2410,6 +2430,12 @@ export function BotBubble({ projectCode, index, embedded, seedPos, startOpen, no
   const onScreenRef = useRef(true);
   const pullOutRef = useRef(null);
   useEffect(() => {
+    // RFC-083 — a non-holder instance is SILENT. The same agent open in another window holds the
+    // lease; this one shows the conversation but speaks nothing. Skipping (rather than enqueuing and
+    // muting) is safe because the row's own SpeakReply shares the `takeIfNew` content key, and it is
+    // muted too through LeaseContext — so a reply that arrives while muted simply never speaks, and
+    // becoming holder later does not replay the backlog.
+    if (!isHolderRef.current) return;
     const rows = work.rows || [];
     for (const r of rows) {
       if (r.kind !== "say" || r.replay || !r.settled) continue;
@@ -3634,7 +3660,10 @@ export function BotBubble({ projectCode, index, embedded, seedPos, startOpen, no
       // door (you are IN the chat) and the hub refuses it — but attachment lives here, so here is
       // what has to say so. A heartbeat, not a register/unregister pair: it rides this existing
       // tick and expires hub-side in 30s, so a closed tab never leaves a stale wall up.
-      if (attachedRef.current) { try { SystemView.chatAttached(projectCode, { on: true }); } catch {} }
+      // RFC-083 — only the lease HOLDER announces presence. A muted instance renders the live
+      // conversation but does not claim "the agent is here" to the hub, so two open windows do not
+      // doubly announce one agent.
+      if (attachedRef.current && isHolderRef.current) { try { SystemView.chatAttached(projectCode, { on: true }); } catch {} }
     };
     const timer = setInterval(tick, 10000);
     window.addEventListener("focus", tick);
@@ -4233,6 +4262,10 @@ const countdown = (str, now = Date.now()) => {
       const text = (d.text || "").trim();
       if (!text || d.taken) return;
       if (d.projectCode && d.projectCode !== projectCode) return;
+      // RFC-083 — a non-holder does not send. Within one window the `taken` stamp already keeps two
+      // panels from double-sending; across windows each gets its own event, so the holder check is
+      // what keeps the muted window from sending too. Leave `taken` unset so the holder still claims.
+      if (!isHolderRef.current) return;
       d.taken = true;
       sayArmed.current = true;
       setInput(text);
@@ -6406,7 +6439,7 @@ const countdown = (str, now = Date.now()) => {
   const body = (
     <div
       ref={rootRef}
-      className={`${CLASSNAME} ${topHalf ? `${CLASSNAME}--top` : ""} ${leftHalf ? `${CLASSNAME}--left` : ""} ${flip && !inRail ? `${CLASSNAME}--flipx` : ""} ${docked ? `${CLASSNAME}--docked` : ""}${saying ? ` ${CLASSNAME}--errand` : ""}${speakingNow ? ` ${CLASSNAME}--speaking` : ""}${iconsLeft ? ` ${CLASSNAME}--iconsleft` : ""}${inNav ? ` ${CLASSNAME}--innav` : ""}${inRail ? ` ${CLASSNAME}--rail` : ""}${railOpen ? ` ${CLASSNAME}--rail-open` : ""}${railSeat ? ` ${CLASSNAME}--rail-fixed` : ""}${overDock ? ` ${CLASSNAME}--overdock` : ""}${embedded ? ` ${CLASSNAME}--embedded` : ""}`}
+      className={`${CLASSNAME} ${topHalf ? `${CLASSNAME}--top` : ""} ${leftHalf ? `${CLASSNAME}--left` : ""} ${flip && !inRail ? `${CLASSNAME}--flipx` : ""} ${docked ? `${CLASSNAME}--docked` : ""}${saying ? ` ${CLASSNAME}--errand` : ""}${speakingNow ? ` ${CLASSNAME}--speaking` : ""}${iconsLeft ? ` ${CLASSNAME}--iconsleft` : ""}${inNav ? ` ${CLASSNAME}--innav` : ""}${inRail ? ` ${CLASSNAME}--rail` : ""}${railOpen ? ` ${CLASSNAME}--rail-open` : ""}${railSeat ? ` ${CLASSNAME}--rail-fixed` : ""}${overDock ? ` ${CLASSNAME}--overdock` : ""}${embedded ? ` ${CLASSNAME}--embedded` : ""}${!isHolder ? ` ${CLASSNAME}--muted` : ""}`}
       style={
         embedded
           ? undefined
@@ -6421,7 +6454,16 @@ const countdown = (str, now = Date.now()) => {
       // Touch any part of a bot — its bubble, panel, or TV — and it comes to the FRONT (his
       // ask: "if I click on it, I'm trying to be in that chat").
       onPointerDownCapture={bringToFront}
+      data-lease-muted={!isHolder ? "1" : undefined}
     >
+      {/* RFC-083 — "muted here": this agent holds its voice in another window. The conversation is
+          live and readable; only speaking and presence are the holder's. Minimal on purpose — the
+          exact look is Odion's aesthetic call. "promoted" means the previous holder's window died. */}
+      {!isHolder ? (
+        <div className={`${CLASSNAME}__muted-note`} title="This agent is speaking in another window; here it is listening." aria-live="polite">
+          🔇 muted here{leaseReason === "promoted" ? " · took over here" : ""}
+        </div>
+      ) : null}
       {/* The anchor also stands up for the COLLECTOR alone — the links table opens from the closed
           bot now, so it can't live behind the panel being open. */}
       {(open || linksOpen || boardOpen || cbOpen || cmdsOpen || fileView || (tvOpen && tv)) && (
@@ -9046,5 +9088,9 @@ const countdown = (str, now = Date.now()) => {
   // not portaled, not drawn. Every other case is exactly what it always was: slot → card,
   // rail spot → rail, undocked → floats.
   if (navTabsOpen && navDocked && !slotEl) return null;
-  return inNav || inRail ? createPortal(body, slotEl) : body;
+  // RFC-083 — the lease reaches the voice through context: every SpeakReply under this instance
+  // reads `isHolder` and stays silent when another window holds the lease. Context carries through
+  // the portal, so a docked or railed bot is leased the same as a floating one.
+  const leased = <LeaseContext.Provider value={{ isHolder, reason: leaseReason }}>{body}</LeaseContext.Provider>;
+  return inNav || inRail ? createPortal(leased, slotEl) : leased;
 }

@@ -20,6 +20,7 @@ import {
 import { behind, register } from "./lineUp";
 import { useMarkdownScope } from "../../atoms/Markdown/context";
 import { announce, claim, isOwner, nextSpeakerId, subscribe } from "./speaker";
+import { useLease } from "../../shared/presenceLease";
 
 // PRESS A REPLY AND HEAR IT.
 //
@@ -53,6 +54,10 @@ import { announce, claim, isOwner, nextSpeakerId, subscribe } from "./speaker";
 // voice left to quietly stand in.
 
 const SpeakReply = ({ text, className = "", rowKey = "", ts = 0 }) => {
+  // RFC-083 — a chat instance that does not hold the presence lease is SILENT: another window of the
+  // same agent speaks. Default holder:true (the LeaseContext default), so a reply rendered with no
+  // lease provider — the workbench, any host before the hub ships Presence — speaks exactly as today.
+  const { isHolder: leaseHolder } = useLease();
   const CN = "speak-reply";
   const id = useMemo(() => nextSpeakerId(), []);
   const { projectCode } = useMarkdownScope();
@@ -124,6 +129,10 @@ const SpeakReply = ({ text, className = "", rowKey = "", ts = 0 }) => {
   // so "read me nothing" is expressible and costs no special case here — if there is nothing to
   // say, nothing is said and no state is touched.
   useEffect(() => {
+    // RFC-083 — muted instance says nothing, and returns BEFORE takeIfNew so the holder's path still
+    // claims the content key and speaks it. (Read at mount: a row that arrived muted does not replay
+    // if this instance later takes the lease, which is the intended no-backlog behaviour.)
+    if (!leaseHolder) return;
     // THE SEEN-MARK IS THE REPLY'S OWN IDENTITY, never its position. rowKey is `${ts}-${index}`
     // from the fold, and the agent page and the code page fold different arrays — so the same
     // reply wore a different key on each surface, "seen" never matched, and switching pages
