@@ -353,17 +353,19 @@ module.exports = {
 
   // RFC-080 slice 6 — c-gallery-shows-all: the gallery shows every catalogued component in its
   // states with controls that drive it. Runs the gallery suite and transcribes its named cases.
+  // The gallery was redesigned to sidebar → stage (every component listed; one mounted at a time,
+  // driven by a control per MANIFEST prop) — the case titles below track that contract.
   async gallery() {
     const run = jest("components/gallery\\.test");
     return {
       suiteProducedResults: (run.tests || 0) > 0,
       failed: run.failed || 0,
       whyNot: run.why || "",
-      cardPerComponentWithItMounted: passed(run, "renders a card per catalogued component with the live component mounted"),
-      knobPerAttributeThatDrivesIt: passed(run, "shows a knob per observed attribute, and driving a knob drives the component"),
-      showsEveryCatalogueComponent: passed(run, "shows EVERY catalogued component"),
-      noAttrComponentSaysSo: passed(run, "a component with no observed attributes says so"),
-      emptyCatalogueIsAnEmptyState: passed(run, "an empty catalogue renders an empty state"),
+      showsEveryCatalogueComponent: passed(run, "lists every given component in the sidebar (name + tag)"),
+      mountsSelectedComponentLive: passed(run, "selecting a sidebar item mounts THAT component in the stage, one at a time"),
+      controlPerPropDrivesElement: passed(run, "driving a control drives the live element's attribute (and re-renders it)"),
+      noPropComponentStillShowsControl: passed(run, "a component with no driveable props still shows its theme control, nothing faked"),
+      emptyCatalogueIsAnEmptyState: passed(run, "an empty catalogue renders an empty state, not a crash"),
       cases: run.tests || 0,
     };
   },

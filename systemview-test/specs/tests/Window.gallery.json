@@ -1,6 +1,6 @@
 [
   {
-    "title": "RFC-080 c-gallery-shows-all: the gallery shows every catalogued component in a card with the live component mounted and a knob per observed attribute that drives it — driven by the catalogue, with an empty-state for none and an honest 'no attributes' for a component with none",
+    "title": "RFC-080 c-gallery-shows-all: the gallery lists every catalogued component in the sidebar and mounts the selected one live in the stage with a control per manifest prop that drives it — driven by the catalogue, with an empty-state for none and an honest 'theme control only' for a component with no driveable props",
     "namespace": { "serviceId": "Test", "moduleName": "Window", "methodName": "gallery" },
     "Before": [],
     "Main": [
@@ -11,10 +11,10 @@
         "savedEvaluations": [
           { "namespace": "results.suiteProducedResults", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
           { "namespace": "results.failed", "expected_type": "number", "validations": [], "save": true },
-          { "namespace": "results.cardPerComponentWithItMounted", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
-          { "namespace": "results.knobPerAttributeThatDrivesIt", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
           { "namespace": "results.showsEveryCatalogueComponent", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
-          { "namespace": "results.noAttrComponentSaysSo", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.mountsSelectedComponentLive", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.controlPerPropDrivesElement", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.noPropComponentStillShowsControl", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
           { "namespace": "results.emptyCatalogueIsAnEmptyState", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true }
         ]
       }
