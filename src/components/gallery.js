@@ -40,6 +40,21 @@ function labelFor(tag) {
   return tag;
 }
 
+// THE LIVE TAG, built from the element's own attributes, so a reader sees exactly the markup the
+// current controls produce and can critique it. One attribute per line (a component may carry many),
+// a bare attribute for a value-less boolean. `style`/`class` are the gallery's own layout, not the
+// component's configuration, so they are left out — this is the tag you would WRITE, not the DOM.
+function tagString(el, tag, skip) {
+  const attrs = [];
+  for (const a of el.attributes) {
+    if (a.name === "style" || a.name === "class") continue;
+    if (skip && skip.has(a.name)) continue; // host-internal attributes (e.g. hidden x/y seeds)
+    attrs.push(a.value === "" ? a.name : `${a.name}="${a.value}"`);
+  }
+  if (!attrs.length) return `<${tag}></${tag}>`;
+  return `<${tag}\n  ${attrs.join("\n  ")}\n></${tag}>`;
+}
+
 // A prop earns a control when it is a real, driveable input: skip ALIASES (a duplicate name for
 // another prop) and rich PROPERTIES (attr:false — set via el.props, not an attribute). The `theme`
 // system prop has neither flag, so it is shown for every component, as required.
@@ -180,6 +195,7 @@ export function buildGallery(root, tags = catalogueTags()) {
   let chromeTheme = "auto";
   let currentEl = null;
   let currentTag = null;
+  let tagObserver = null; // watches the mounted element's attributes to keep the tag preview live
 
   // SIDEBAR — one row per catalogued component (tag + its label).
   const sidebar = document.createElement("nav");
@@ -238,6 +254,45 @@ export function buildGallery(root, tags = catalogueTags()) {
     head.appendChild(kicker);
     head.appendChild(tagName);
     panel.appendChild(head);
+
+    // THE LIVE TAG PREVIEW — the markup the current controls produce, updating as they change, so it
+    // can be read and critiqued. A show/hide toggle, because a heavily-configured tag is long and not
+    // always what you are looking at. Watched with a MutationObserver so ANY control (or a default, or
+    // the live-agent pointing) refreshes it, without each control knowing about the preview.
+    const tagView = document.createElement("div");
+    tagView.className = "gallery-props__tagview";
+    const tagBar = document.createElement("div");
+    tagBar.className = "gallery-props__tagbar";
+    const tagKicker = document.createElement("span");
+    tagKicker.className = "gallery-props__tagkicker";
+    tagKicker.textContent = "the tag";
+    const tagToggle = document.createElement("button");
+    tagToggle.type = "button";
+    tagToggle.className = "gallery-props__tagtoggle";
+    const pre = document.createElement("pre");
+    pre.className = "gallery-props__tagcode";
+    let shown = true;
+    // Omit host-internal attributes (manifest `hidden`, e.g. the x/y placement seeds) — the preview is
+    // the tag a person would WRITE to configure the component, not the gallery's own placement.
+    const previewMani = manifestFor(tag);
+    const hiddenAttrs = new Set(Object.keys(previewMani).filter((n) => previewMani[n] && previewMani[n].hidden));
+    const refresh = () => { pre.textContent = tagString(el, tag, hiddenAttrs); };
+    const applyShown = () => {
+      pre.hidden = !shown;
+      tagToggle.textContent = shown ? "hide" : "show";
+      tagToggle.setAttribute("aria-expanded", String(shown));
+    };
+    tagToggle.addEventListener("click", () => { shown = !shown; applyShown(); });
+    tagBar.appendChild(tagKicker);
+    tagBar.appendChild(tagToggle);
+    tagView.appendChild(tagBar);
+    tagView.appendChild(pre);
+    panel.appendChild(tagView);
+    refresh();
+    applyShown();
+    if (tagObserver) tagObserver.disconnect();
+    tagObserver = new MutationObserver(refresh);
+    tagObserver.observe(el, { attributes: true });
 
     const manifest = manifestFor(tag);
     const names = controlProps(manifest);

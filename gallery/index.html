@@ -116,6 +116,21 @@
         color: var(--g-text-faint); font-weight: 600; margin-bottom: 3px;
       }
       .gallery-props__tag { font: 600 15px/1.2 "SF Mono", Menlo, monospace; color: var(--g-blue); }
+      .gallery-props__tagview { margin: 0 0 16px; }
+      .gallery-props__tagbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+      .gallery-props__tagkicker {
+        font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--g-text-faint);
+      }
+      .gallery-props__tagtoggle {
+        font: 600 10px/1 system-ui; text-transform: uppercase; letter-spacing: .04em;
+        color: var(--g-text-muted); background: none; border: none; cursor: pointer; padding: 2px 4px; border-radius: 4px;
+      }
+      .gallery-props__tagtoggle:hover { color: var(--g-blue); background: var(--g-hover); }
+      .gallery-props__tagcode {
+        margin: 0; padding: 10px 12px; border-radius: 7px; background: var(--g-inset);
+        border: 1px solid var(--g-border-soft); color: var(--g-text);
+        font: 12px/1.6 "SF Mono", Menlo, monospace; white-space: pre-wrap; word-break: break-word; overflow-x: auto;
+      }
       .gallery-props__controls { display: flex; flex-direction: column; gap: 14px; }
       .gallery-props__none { color: var(--g-text-muted); font-style: italic; margin: 0; }
 
