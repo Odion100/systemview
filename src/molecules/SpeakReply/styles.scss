@@ -291,7 +291,10 @@
   // panel leaves the tree entirely and is placed by measurement instead.
   &__panel {
     position: fixed;
-    z-index: 400;
+    // TOPMOST — above the floating chat it pops out of. The chat floats from z-index 8500 and climbs
+    // on every bring-to-front (AgentChat `topZ`), so a low z-index left this popover cut off behind
+    // the chat (his catch, 2026-12-02). It is a transient overlay that belongs on top while open.
+    z-index: 2147483000;
     width: 380px;
     max-height: 420px;
     display: flex;
