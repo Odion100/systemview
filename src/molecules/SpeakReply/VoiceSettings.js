@@ -284,6 +284,16 @@ const VoiceSettings = ({ scope = "" }) => {
     </label>
   );
 
+  // WHERE THE POPOVER LANDS SO IT KEEPS ITS STYLES (RFC-080). Portaling to document.body is right in
+  // SystemView's own light-DOM window, but when this chat is a component in a foreign host its styles
+  // live inside the shadow root — a panel portaled to the page body lands OUTSIDE that boundary,
+  // unstyled, at the bottom of the page (measured 2026-12-02). Portal into the component's OWN shadow
+  // root instead, where its `.voice-settings__panel` rule reaches it; fall back to body off a shadow.
+  const portalTarget = (() => {
+    const root = ref.current && ref.current.getRootNode && ref.current.getRootNode();
+    return root && typeof ShadowRoot !== "undefined" && root instanceof ShadowRoot ? root : document.body;
+  })();
+
   return (
     <span className={CN} ref={ref}>
       <button
@@ -310,7 +320,10 @@ const VoiceSettings = ({ scope = "" }) => {
             ref={(n) => {
               panelRef.current = n;
             }}
-            style={anchor ? { left: anchor.left, top: anchor.top, maxHeight: anchor.maxHeight } : { visibility: "hidden" }}
+            // `position: fixed` INLINE — load-bearing layout a foreign-host shadow can otherwise lose
+            // (it computes `static`, dropping the panel into the flow), so it is set here, not only in
+            // the stylesheet, exactly as the chat's own floating root is (RFC-080).
+            style={anchor ? { position: "fixed", left: anchor.left, top: anchor.top, maxHeight: anchor.maxHeight } : { position: "fixed", visibility: "hidden" }}
           >
           {/* THE SWITCH LIVES ABOVE THE TABS. It is the thing he reaches for most, and it must be
               one press from anywhere in this panel. */}
@@ -477,7 +490,7 @@ const VoiceSettings = ({ scope = "" }) => {
             </div>
           )}
           </div>,
-          document.body,
+          portalTarget,
         )}
     </span>
   );
