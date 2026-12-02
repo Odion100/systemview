@@ -93,6 +93,9 @@ function SvAgentChat(props) {
   // IS the chat. `embedded` ON is the tight drop-in that fills a panel and hides the hovering agent,
   // for a host like autobot's side panel that wants the fill.
   const embedded = props.embedded === "" || props.embedded === "true";
+  // The host can ask the FLOATING chat to open its conversation instead of showing the collapsed bot
+  // — so a gallery (or any host) that drops the tag SEES the chat, not an icon to hunt for.
+  const startOpen = props.open === "" || props.open === "true";
   // The host may seed the bot's initial position (RFC-080: the host places the component), so its
   // downward-opening panels land on-screen in a foreign host rather than off the viewport corner.
   const sx = Number(props.x), sy = Number(props.y);
@@ -100,7 +103,7 @@ function SvAgentChat(props) {
   const inner =
     projectCode === "*"
       ? React.createElement(mod.default)
-      : React.createElement(mod.BotBubble, { projectCode, index: 0, embedded, seedPos });
+      : React.createElement(mod.BotBubble, { projectCode, index: 0, embedded, seedPos, startOpen });
 
   // The providers the chat reaches for, supplied HERE so the element is self-standing — this is the
   // whole of "wrapping": the boundary gives it a sealed root, this gives it the context it needs. The
@@ -135,6 +138,12 @@ defineReactComponent("sv-agent-chat", SvAgentChat, {
       default: false,
       label: "Embedded",
       description: "off = the full chat with the hovering agent (the default); on = a tight fill that hides the hovering agent, for a drop-in panel.",
+    },
+    open: {
+      type: "boolean",
+      default: false,
+      label: "Open",
+      description: "show the floating chat's conversation open instead of the collapsed hovering bot — so pulling up the chat SHOWS the chat, not an icon to find and click.",
     },
     "project-code": {
       type: "string",

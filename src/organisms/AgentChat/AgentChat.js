@@ -1992,7 +1992,7 @@ export function BotHub() {
 // tags the root `--embedded`. Everything inside — transcript, composer, model, compaction, voice,
 // conversation strip, attach — is the same chat; only its placement changes, which is the whole
 // point of the library.
-export function BotBubble({ projectCode, index, embedded, seedPos }) {
+export function BotBubble({ projectCode, index, embedded, seedPos, startOpen }) {
   const location = useLocation();
   const history = useHistory();
   // NOT the route-match hook. The wall renders above the <Switch> so that switching Code/Agents
@@ -2034,6 +2034,7 @@ export function BotBubble({ projectCode, index, embedded, seedPos }) {
   };
   const [open, setOpen] = useState(() => {
     if (embedded) return true; // an embedded panel is always open — it IS the surface
+    if (startOpen) return true; // a host asked for the conversation open (the gallery's Open control)
     if (isNavDocked(projectCode)) return navIsOpen();
     try { return localStorage.getItem(`sv.chat.open.${projectCode}`) === "1"; } catch { return false; }
   });
@@ -2049,6 +2050,12 @@ export function BotBubble({ projectCode, index, embedded, seedPos }) {
   useEffect(() => {
     if (embedded) setOpen(true);
   }, [embedded]);
+  // THE `open` CONTROL (RFC-080) — a host (the gallery) can ask the FLOATING chat to show its
+  // conversation instead of the collapsed bot, so "pull up the chat" shows the chat, not an icon
+  // you have to find and click. Like embedded, it can flip on after mount, so sync it live.
+  useEffect(() => {
+    if (startOpen) setOpen(true);
+  }, [startOpen]);
   const [ctxMenu, setCtxMenu] = useState(false);
   const [messages, setMessages] = useState([]);
   // WHAT IT IS DOING, in the conversation where he is already talking to it. His
