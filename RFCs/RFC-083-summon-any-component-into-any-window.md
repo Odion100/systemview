@@ -8,6 +8,11 @@ autobot's measured correction of the shell — the wall is the preload, not the 
 the formal claims (claim-authoring), then build — autobot the menu + overlay + hub arbiter, systemview
 the broadcast consumer. Odion's eye on the design and the affordance visuals remains open.
 
+**§2 CORRECTED 2026-12-02 by Odion (intent):** the overlay is WITHDRAWN — he rejected it (the piece
+the approval named most-rejectable). The summon now injects the floating movable chat INTO the page's
+DOM in an isolated world, one agent per summon, no "every agent" injection. The lease consumer (§3,
+systemview) is unaffected and stays as built. The menu + injection reshape is autobot's to rebuild.
+
 ## Terms
 
 - **the shell** — autobot's Electron process (`electron/`): it owns every window, the pages they host,
@@ -81,28 +86,42 @@ shape as the `autobot:agent-defs` broadcast the chrome already receives), never 
 handler. Awaiting there makes the menu appear after the click, which reads as broken. **This is
 autobot's claim to own** — the shell builds the menu, the library supplies the vocabulary.
 
-### 2 · Two paths, decided by ORIGIN not by gesture — AUTOBOT
+### 2 · Inject the floating chat INTO the page, in an isolated world — AUTOBOT
 
-My first draft said the shell would inject the bridge into the page under the cursor on demand. It
-can't (see the problem section: the wall is the preload, fixed at view construction). autobot's
-reshape, which is also the security shape, is **two paths chosen by the page's origin, not by the
-gesture** — same right-click, same place on screen, different plumbing underneath:
+**Corrected 2026-12-02 by Odion, who is the authority on intent and rejected the overlay — the exact
+piece the approval flagged as most worth rejecting.** His words: the summon is supposed to put *"the
+agent that you can move around, open up"* — the floating, movable chat — **into the page's HTML**, so
+it is part of that page: movable across the whole viewport, dismissed cleanly, and gone when the page
+is. What the overlay produced instead was a stuck little box with an X that left an empty frame
+behind, and — the tell that it was never in the page at all — it **persisted on every page and leaked
+across tabs**, because a shell-owned view floats above all pages and is torn down with none of them.
+That is the overlay being wrong, not a bug in it. *"That's another thing if you want to do that, but
+that's not what I was doing."*
 
-- **A registered, origin-declared app** → in-page injection, exactly as a reload would do it. The
-  origin already asked for `agents` in its manifest; the summon just arrives before the next load
-  would. The component mounts in the page and reaches the live agent through the bridge it was
-  entitled to.
-- **Any other page** → the component does **not** enter the page. It mounts in a **shell-owned overlay
-  view** positioned over the tab at the cursor. Same gesture, same on-screen result, live chat — and
-  the page never receives the bridge, never sees the conversation, and cannot script it.
+So the overlay is withdrawn. The design is **one path: inject the component into the page's own DOM**,
+as the floating chat (the default hovering bot — never `embedded`, which is the stuck fill), summoned
+for **one agent** (see §2.1).
 
-**The rule, and it is the one that matters if we get it wrong: a summon NEVER grants an origin a
-capability it did not declare.** Without it, one right-click on a hostile page would hand that page
-the user's live agent session — read the whole conversation, send messages as him. That is not a
-per-page grant; it is a full escalation reachable from any page he happens to be reading. The overlay
-is what buys "anywhere" without it. (The rejected alternative — a thin do-nothing preload on *every*
-tab, exposing nothing until told — works technically but puts our code in every page the user
-browses for a feature most will never use; autobot carries the overlay instead.)
+**The security the overlay was protecting is kept by ISOLATION, not by exclusion.** The reason we
+reached for the overlay was real: a plain page has no preload, and putting `window.systemview.agent`
+on the page's own `window` would hand page scripts the live agent session. The answer is not to keep
+the chat out of the page — it is to inject it into an **isolated world** (Electron content-script
+isolation): the component's DOM renders in the page and is movable across it, while its bridge lives
+in a world the page's own JavaScript cannot reach. Same rule, kept: **a summon never puts the agent
+bridge on an origin's own `window`** — but the chat is genuinely in the page now, which is what was
+asked for. The exact isolation mechanism is autobot's (it is the shell that injects); this records the
+intent and the constraint it must satisfy.
+
+#### 2.1 · One summon, one agent — no "every agent" injection
+
+Odion, same correction: the summon menu must list real agents, **one per entry**, because *"the tag
+IS an agent."* There must be no "every agent" / `agent="*"` entry injecting the multi-agent strip —
+that is a component capability, not a summon option, and offering it as an injection tag is the menu
+reading too much into the manifest. The live-agent list the menu reads (`optionsFrom:"agents"`) never
+contains `"*"`; the catalogue manifest does not force it. If an all-agents view is ever wanted it is a
+separate, deliberate menu item, never an auto-offered injection. (Diagnostic autobot flagged for
+itself: today the `agent="*"` path renders the proper floating component while the single-agent path
+comes up stuck — an asymmetry in how the two are mounted, worth reading against this.)
 
 ### 3 · The presence lease — ONE voice when two chats are open — SHARED
 
