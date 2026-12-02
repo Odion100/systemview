@@ -1992,7 +1992,7 @@ export function BotHub() {
 // tags the root `--embedded`. Everything inside — transcript, composer, model, compaction, voice,
 // conversation strip, attach — is the same chat; only its placement changes, which is the whole
 // point of the library.
-export function BotBubble({ projectCode, index, embedded, seedPos, startOpen, noDock }) {
+export function BotBubble({ projectCode, index, embedded, seedPos, startOpen, noDock, autoAttachLive }) {
   const location = useLocation();
   const history = useHistory();
   // NOT the route-match hook. The wall renders above the <Switch> so that switching Code/Agents
@@ -2103,6 +2103,34 @@ export function BotBubble({ projectCode, index, embedded, seedPos, startOpen, no
   // Read inside the chat subscription, which is set up once and must not capture a stale value.
   const attachedRef = useRef(attached);
   attachedRef.current = attached;
+  // PULL THE LIVE AGENT UP FROM THE ATTRIBUTE (RFC-080). When a host sets the `agent` attribute it
+  // means "load this agent" — so if that agent has a live session and nothing is attached yet, JOIN
+  // it automatically instead of making him press "choose a conversation". This is what turns the
+  // attribute into an INJECTION: set agent=<code> anywhere and the real conversation loads itself.
+  // Only the component path asks for it (sv-agent-chat passes autoAttachLive); the window's own strip
+  // leaves its deliberate empty-state alone. Fires once, retrying briefly for the session to register;
+  // reads attachedRef so a later manual attach/detach is never fought.
+  useEffect(() => {
+    if (!autoAttachLive) return undefined;
+    let dead = false;
+    let tries = 0;
+    const tryAttach = async () => {
+      if (dead || attachedRef.current) return;
+      const rows = await listAgents();
+      if (dead || attachedRef.current) return;
+      const mine = (rows || []).filter((x) => x.projectCode === projectCode && x.sessionId);
+      if (mine.length) {
+        setAttached(`live:${mine[0].sessionId}`);
+        return;
+      }
+      if ((tries += 1) < 6) setTimeout(tryAttach, 600);
+    };
+    if (!attachedRef.current) tryAttach();
+    return () => {
+      dead = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoAttachLive, projectCode]);
   // The first prompt does not live behind a chat you have to open first (his catch: *"where is the
   // first prompt to you as a new user — do you have to try to open the chat to see it?"*). The
   // codebase asks, and this is the door it knocks on.
@@ -4275,7 +4303,10 @@ const countdown = (str, now = Date.now()) => {
     : p.visitors || [];
   // The hub's subscription list, refreshed when the conversation changes hands.
   useEffect(() => {
-    if (!attached) {
+    // NO HUB, NO VISITORS (RFC-080). The visitor roster is a hub subscription; a foreign host with no
+    // SystemViewService has no `SystemView`, so `SystemView.on` below threw once auto-attach made this
+    // effect run (attached in a hostless host). The chat must DEGRADE — no roster — not crash.
+    if (!attached || !SystemView) {
       setSubscribed([]);
       return;
     }
