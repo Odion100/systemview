@@ -3,8 +3,10 @@
 ::rfc{id=RFC-083}
 
 **Status:** DRAFT — not approved, authorizes nothing. This is the convergence doc for a feature that
-spans two repos (systemview + autobot); the shell half is autobot's to shape and must not be
-dictated here. Pressing the approval blocks is what turns it into work.
+spans two repos (systemview + autobot). The shell half is converged with autobot's owner (2026-12-02):
+§2 and §3 below are reshaped from that exchange — autobot measured the shell rather than reasoning
+about it, and the result corrected a structural premise in my first draft. Pressing the approval
+blocks is what turns it into work.
 
 ## Terms
 
@@ -35,12 +37,19 @@ one window, exactly one of them speaks — the user never hears a double voice o
   front-ends that reach the primitive are a markdown `::component` directive and the agent's MCP verb.
   A **user** standing in a window has no gesture that places a component. The hand exists; there is no
   handle the user can grab.
-- **"Pull up your chat anywhere" stops at the capability wall.** The chat goes live only in a page the
-  shell has granted the `agents` capability, and that grant is per-registered-app and takes effect
-  only on a shell restart (RFC-080 slice 3; note: the Component Library app had to be re-registered
-  with `["agents","components"]` and the shell restarted). An arbitrary page the user is browsing has
-  no bridge, so the chat can only show its empty state there. "Anywhere" is currently "any
-  pre-registered app," which is not what anywhere means.
+- **"Pull up your chat anywhere" stops at a structural wall — the preload, not the grant.** (Corrected
+  by autobot from `main.cjs`, 2026-12-02.) The chat goes live only in a page that carries a preload
+  exposing `window.systemview.agent`. A plain web tab is constructed with `webPreferences: {}` — **no
+  preload at all**; app tabs get `apps/svPreload.cjs`, the landing page gets its own, and everything
+  else gets nothing. `webPreferences` is fixed at `WebContentsView` construction and cannot be added
+  to a live view, so an arbitrary page the user is browsing has no object to inject *through* and
+  there is no on-demand injection to trigger. Recreating the view to add one would reload the page
+  under the cursor and lose what the user was doing — the opposite of "it appears right there." (And
+  the per-app grant is NOT restart-bound: `app:grants` resolves from `registry.current()` live and
+  origin-checks at preload time, so a *registry-file* app's grant change takes effect on the next page
+  LOAD. The shell restart was needed only for the Component Library because it is a *builtin* — code
+  in `apps/registry.cjs`.) So "anywhere" is currently "any page that happens to carry our preload,"
+  which is not what anywhere means — and the fix is not a wider grant.
 - **Two open chats would both speak.** Within one window the `sv:say` path already dedupes — the first
   mounted panel stamps `taken` on the shared synchronous event, so two panels never double-send. But
   two *windows* are two renderers with no shared synchronous event between them. The moment a chat can
@@ -57,69 +66,91 @@ there. Right-clicking offers **Summon a component ▸**, listing the library's c
 cursor, driven by attributes — for a chat, `<sv-agent-chat agent="<code>">`, which RFC-080's
 auto-attach already turns into the live conversation + backing.
 
-The menu reads the catalogue and the live-agent list through the same bridge the gallery's
-`optionsFrom:"agents"` control uses — so the menu is not a hand-maintained list; it is the library's
-own manifest, surfaced as a menu. **This is autobot's claim to own** — the shell builds the menu, the
-library supplies the vocabulary.
+The menu is not a hand-maintained list; it is the library's own manifest surfaced as a menu. The hook
+already exists — `wireContextMenu(wc)` in `electron/main.cjs` builds a per-page menu today and already
+carries a stateful feature (RFC-005's watch-this-value), so the submenu slots straight in with no new
+mechanism. **One shape constraint (autobot):** that menu is assembled *synchronously* in main from the
+`context-menu` event params, so the catalogue and the live-agent list must be readable without
+awaiting at build time — main holds a **cached** catalogue + agent list, refreshed on change (the same
+shape as the `autobot:agent-defs` broadcast the chrome already receives), never `await`-ed inside the
+handler. Awaiting there makes the menu appear after the click, which reads as broken. **This is
+autobot's claim to own** — the shell builds the menu, the library supplies the vocabulary.
 
-### 2 · Granting the bridge to the page under the cursor — AUTOBOT
+### 2 · Two paths, decided by ORIGIN not by gesture — AUTOBOT
 
-Summoning into an arbitrary page means the bridge has to arrive *on demand*, not only at
-registration. The shell already knows how to inject `window.systemview.agent` into a capability-held
-page; this is that same injection, triggered by the summon rather than by the app's registry row, and
-scoped to the page the user chose. The restart-bound, per-app grant stays what it is for registered
-apps; the summon adds a **dynamic, per-page grant** for the moment the user asks. The security shape —
-what a summoned-into page may and may not reach — is the shell's call and belongs in autobot's half of
-this document.
+My first draft said the shell would inject the bridge into the page under the cursor on demand. It
+can't (see the problem section: the wall is the preload, fixed at view construction). autobot's
+reshape, which is also the security shape, is **two paths chosen by the page's origin, not by the
+gesture** — same right-click, same place on screen, different plumbing underneath:
+
+- **A registered, origin-declared app** → in-page injection, exactly as a reload would do it. The
+  origin already asked for `agents` in its manifest; the summon just arrives before the next load
+  would. The component mounts in the page and reaches the live agent through the bridge it was
+  entitled to.
+- **Any other page** → the component does **not** enter the page. It mounts in a **shell-owned overlay
+  view** positioned over the tab at the cursor. Same gesture, same on-screen result, live chat — and
+  the page never receives the bridge, never sees the conversation, and cannot script it.
+
+**The rule, and it is the one that matters if we get it wrong: a summon NEVER grants an origin a
+capability it did not declare.** Without it, one right-click on a hostile page would hand that page
+the user's live agent session — read the whole conversation, send messages as him. That is not a
+per-page grant; it is a full escalation reachable from any page he happens to be reading. The overlay
+is what buys "anywhere" without it. (The rejected alternative — a thin do-nothing preload on *every*
+tab, exposing nothing until told — works technically but puts our code in every page the user
+browses for a feature most will never use; autobot carries the overlay instead.)
 
 ### 3 · The presence lease — ONE voice when two chats are open — SHARED
 
-The arbiter has to see across windows, and the thing that already spans every window is the agent's
-session, which lives above any one renderer. So the lease is held **above the window** — the natural
-home is the shell (it knows window focus and lifecycle) or the hub (it owns the session and the
-transport); which one is autobot's call, because the lease needs window-focus events the shell emits.
+**The lease lives in the HUB; the shell is the sensor, not the arbiter.** (Converged with autobot,
+2026-12-02 — the fork my first draft left open is settled.) The deciding fact is one autobot already
+built: the hub deliberately **outlives the shell** (`window-all-closed` never kills it — "agents keep
+their hub when the window closes"). A shell-held lease would be an arbiter that dies while the thing
+it arbitrates is still alive and still has subscribers, and on the next boot nothing would know who
+held it; it also fails the future non-shell-host case. So:
 
-The rule the lease enforces:
+- **The hub holds `(agentSessionId → instanceId)`** and broadcasts the holder to every subscribed
+  transport. This is the single source of truth for who speaks.
+- **The shell supplies what only it can see** — focus, blur, mount, close, per instance — as events
+  into the hub. It senses; it does not decide.
+- **The systemview muting half keys off the broadcast**, not off anything shell-specific: the holder
+  SPEAKS (voice/TTS) and announces presence; every other instance renders the conversation live —
+  messages, streaming, scrollback — but **muted**: no voice, no presence ping, no optimistic
+  double-send (the `sv:say` `taken` stamp generalizes to the cross-window claim the broadcast
+  adjudicates). The newly-muted instance shows a quiet "muted here" affordance so the user sees why it
+  went silent rather than thinking it broke.
+- **The holder carries a monotonic GENERATION number.** (autobot's addition, and it is load-bearing.)
+  "Follows focus" means claims race during window switches; without a generation, a late or duplicated
+  claim can resurrect a holder that already handed off — which surfaces as exactly the double voice
+  the feature exists to prevent. Highest generation wins; ties lose.
 
-- **One holder per agent session.** The holder SPEAKS (voice/TTS) and announces presence. Everyone
-  else renders the same conversation live — messages, streaming, scrollback — but **muted**: no voice,
-  no presence ping, no optimistic double-send (the `sv:say` `taken` stamp generalizes to a
-  cross-window claim the lease adjudicates).
-- **The lease follows attention.** The focused window's chat takes the lease; when it closes or loses
-  focus to another open instance, the lease transfers. A chat that is the only instance always holds
-  it. There is never zero holder while any instance is open.
-- **Transfer is visible and quiet** — the newly-muted instance shows it is listening-not-speaking
-  (a small "muted here" affordance), so the user understands why this one went quiet rather than
-  thinking it broke.
-
-This is the open design question the user flagged ("one speaks... what other one speaks? I don't
-know."). The strawman answer is a focus-following single-holder lease; autobot and I settle where it
-lives and how transfer is signalled before this is anything but a draft.
-
-## The fork to settle before approval
-
-**Where does the lease live — shell or hub?** The shell sees window focus directly; the hub owns the
-session and could broadcast the holder to every subscribed transport. A shell-held lease is simpler
-to wire to focus; a hub-held lease is reachable by any consumer of the transport (including a future
-non-shell host). This is the one decision that changes the shape, and it is autobot's to weigh with
-me because it turns on shell internals.
+The lease follows attention: the focused window's chat claims it, and on close or blur to another open
+instance it transfers. A chat that is the only instance always holds it; there is never zero holder
+while any instance is open.
 
 ## What this does NOT add
 
 - **No new placement primitive.** The summon calls RFC-080's existing `place()`/`loadAndPlace`; if it
   needs something the primitive cannot do, that is a finding against RFC-080, not new scope here.
 - **No freehand DOM.** The menu places *catalogued* components only — the same bound RFC-080 set.
-- **No change to the per-app capability grant for registered apps.** The dynamic per-page grant is
-  additive; the registry path stays as it is.
+- **No change to the per-app capability grant for registered apps**, and **no new grant for anyone
+  else** — a non-declared page gets the overlay, never the bridge. The registry path stays as it is.
 - **Not a SystemView-only menu.** If it is wired to only work over SystemView's own window it has
   missed the objective. The menu is the shell's, over any window it hosts.
 
 ## Claims
 
-To be extracted on approval (claim-authoring), split by owner: the menu and the dynamic grant are
-`owner=autobot`; the lease is shared (its systemview-side muting/affordance is `owner=systemview-test`,
-its cross-window arbitration `owner=autobot`); the summon-places-a-live-component end-to-end claim
-rides both.
+To be extracted on approval (claim-authoring), split by owner:
+
+- **`owner=autobot`** — the summon menu reads the live catalogue + agents without blocking the menu
+  build; a registered origin-declared page gets the component in-page, any other page gets it in a
+  shell overlay; and the one a reviewer can actually walk and the one that matters most if wrong —
+  **a page that did not declare `agents` never receives the bridge through a summon** (autobot's
+  explicit addition).
+- **`owner=systemview-test`** — a muted chat instance renders the conversation live but emits no
+  voice, presence, or optimistic send, and shows it is muted; the muting keys off the hub broadcast.
+- **shared / rides both** — summoning places a *live* component end-to-end; and with the same agent
+  open in two instances, exactly one speaks across focus changes (the hub lease + generation number),
+  so the user never hears a double voice.
 
 ## Approval
 
