@@ -122,11 +122,20 @@ never puts the agent bridge on the host origin's own `window`* — and the ifram
 conversation comes through that bridge, not through the hub service alone (the service gives the room,
 presence and lease; open/sessions/history/onEvent are the bridge — so service-only would render the
 shell and never show a conversation). Dragging is plain DOM manipulation of the iframe element, which
-the isolated world can do. One layout consequence, autobot's to handle: the floating bot positions
-relative to the iframe's own viewport, so moving it across the host page and growing it when the panel
-opens are the IFRAME being moved/resized in the host DOM — either a viewport-covering transparent
-iframe or a small iframe sized to the chat's footprint (the component can `postMessage` its footprint
-out if the sized route is chosen).
+the isolated world can do.
+
+**The frame is the GENERAL cross-tab / cross-app component transport, not a chat feature** (Odion,
+2026-12-02: *"this is not just for chats… the first way to move components across tabs, cross apps"*).
+Agent-chat is component #1 riding it; sv-button, sv-badge and anything compiled later ride the same
+frame. So the frame's size — and every other host-facing attribute (where it sits, whether it is
+movable, how it dies) — must come from a **GENERAL boundary protocol**, never a chat-specific signal.
+Just as `theme` and styles-in-shadow are things every component gets from the boundary for free, a
+component's **footprint/placement report to its host frame is a boundary capability**: any `<sv-*>`
+emits it, the frame sizes and positions to whatever it carries, and nothing about the frame knows it
+is hosting a chat. That footprint protocol is RFC-080 boundary work (systemview's), consumed here;
+designing it chat-first would nail the transport to its first passenger. The layout choice for the
+frame itself — viewport-covering transparent iframe, or a frame sized to the component's reported
+footprint — is autobot's, and either way it reads the general signal, not a chat one.
 
 #### 2.1 · One summon, one agent — no "every agent" injection
 
