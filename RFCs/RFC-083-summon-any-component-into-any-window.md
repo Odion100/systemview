@@ -10,7 +10,8 @@ the broadcast consumer. Odion's eye on the design and the affordance visuals rem
 
 **§2 CORRECTED 2026-12-02 by Odion (intent):** the overlay is WITHDRAWN — he rejected it (the piece
 the approval named most-rejectable). The summon now injects the floating movable chat INTO the page's
-DOM in an isolated world, one agent per summon, no "every agent" injection. The lease consumer (§3,
+DOM in a cross-origin iframe (the isolated-world route was measured shut — no `customElements`), one
+agent per summon, no "every agent" injection. The lease consumer (§3,
 systemview) is unaffected and stays as built. The menu + injection reshape is autobot's to rebuild.
 
 ## Terms
@@ -86,7 +87,7 @@ shape as the `autobot:agent-defs` broadcast the chrome already receives), never 
 handler. Awaiting there makes the menu appear after the click, which reads as broken. **This is
 autobot's claim to own** — the shell builds the menu, the library supplies the vocabulary.
 
-### 2 · Inject the floating chat INTO the page, in an isolated world — AUTOBOT
+### 2 · Inject the floating chat INTO the page, in a cross-origin iframe — AUTOBOT
 
 **Corrected 2026-12-02 by Odion, who is the authority on intent and rejected the overlay — the exact
 piece the approval flagged as most worth rejecting.** His words: the summon is supposed to put *"the
@@ -102,15 +103,30 @@ So the overlay is withdrawn. The design is **one path: inject the component into
 as the floating chat (the default hovering bot — never `embedded`, which is the stuck fill), summoned
 for **one agent** (see §2.1).
 
-**The security the overlay was protecting is kept by ISOLATION, not by exclusion.** The reason we
-reached for the overlay was real: a plain page has no preload, and putting `window.systemview.agent`
-on the page's own `window` would hand page scripts the live agent session. The answer is not to keep
-the chat out of the page — it is to inject it into an **isolated world** (Electron content-script
-isolation): the component's DOM renders in the page and is movable across it, while its bridge lives
-in a world the page's own JavaScript cannot reach. Same rule, kept: **a summon never puts the agent
-bridge on an origin's own `window`** — but the chat is genuinely in the page now, which is what was
-asked for. The exact isolation mechanism is autobot's (it is the shell that injects); this records the
-intent and the constraint it must satisfy.
+**The security the overlay was protecting is kept by a CROSS-ORIGIN IFRAME, not by exclusion.** The
+reason we reached for the overlay was real: a plain page has no preload, and putting
+`window.systemview.agent` on the page's own `window` would hand page scripts the live agent session.
+The first fix tried — inject into Electron's isolated world — was **measured shut** (autobot,
+`isolated-probe.cjs`, 2026-12-02): the isolated world shares the DOM and isolates both ways as hoped,
+but `customElements` does not exist there, so `<sv-agent-chat>` (a custom element) cannot be defined
+or upgraded in it. Same species as the preload wall — the mechanism sounds right and the platform
+says no.
+
+What works, and keeps everything the correction asked for, is a **cross-origin iframe injected into
+the page's DOM**: it is a real element in the page (scrolls with it, moves when moved, and **dies with
+the page** — no cross-tab leak, because it belongs to the page not the window); its document is ours,
+cross-origin to the host, so the host page's JS cannot read its contents or reach its `window`. The
+origin rule then holds **by the browser's own boundary rather than by our discipline** — *a summon
+never puts the agent bridge on the host origin's own `window`* — and the iframe **carries its own**
+`window.systemview.agent` inside its (our-origin) document, which is required because the chat's live
+conversation comes through that bridge, not through the hub service alone (the service gives the room,
+presence and lease; open/sessions/history/onEvent are the bridge — so service-only would render the
+shell and never show a conversation). Dragging is plain DOM manipulation of the iframe element, which
+the isolated world can do. One layout consequence, autobot's to handle: the floating bot positions
+relative to the iframe's own viewport, so moving it across the host page and growing it when the panel
+opens are the IFRAME being moved/resized in the host DOM — either a viewport-covering transparent
+iframe or a small iframe sized to the chat's footprint (the component can `postMessage` its footprint
+out if the sized route is chosen).
 
 #### 2.1 · One summon, one agent — no "every agent" injection
 
