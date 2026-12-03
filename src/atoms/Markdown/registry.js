@@ -33,6 +33,7 @@ import Decision from "./blocks/Decision";
 import Decisions from "./blocks/Decisions";
 import CmdBlock from "./blocks/CmdBlock";
 import { Instructions, Step } from "./blocks/Instructions";
+import { Walkthrough, Goto } from "./blocks/Walkthrough";
 import ComponentBlock from "./blocks/ComponentBlock";
 
 // `file` is TWO things depending on how it's written — the same split `run` has. Inline is a
@@ -172,6 +173,12 @@ export const BLOCKS = {
   // while `:::cmd`s, `::file` chips and `:::callout`s live inside each one. See blocks/Instructions.js.
   instructions: { Component: Instructions },
   step: { Component: Step },
+  // `:::::walkthrough` / `::::goto` — a GUIDED WALK, the human sibling of `instructions`. Not a
+  // procedure of things to RUN but of places to GO: each `::::goto` is a real destination (a `url=`
+  // the agent researched) plus what to do there, and the human ticks each off by clicking its badge.
+  // No commands, nothing runs. See blocks/Walkthrough.js.
+  walkthrough: { Component: Walkthrough },
+  goto: { Component: Goto },
   // RFC-080 slice 4 — `::component[sv-agent-chat]{project-code=systemview}` places a catalogued
   // library component inline, through the SAME mount primitive the agent build-and-place verb uses
   // (src/components/place.js). The declarative face of placement: a directive is a mount. The label

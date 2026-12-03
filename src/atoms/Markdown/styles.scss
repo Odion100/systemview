@@ -6054,3 +6054,150 @@
     margin-top: 0;
   }
 }
+
+// `:::::walkthrough` / `::::goto` — the GUIDED WALK. Same stepped-rail bones as .md-steps, but each
+// step carries a real DESTINATION button and its number badge is a CLICKABLE checkbox: click it to
+// tick the step off, and the step dims so the eye lands on what's left. See blocks/Walkthrough.js.
+.md-walk {
+  margin: 16px 0;
+  padding: 16px 16px 10px;
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 12px;
+  background: var(--sv-surface, var(--sv-bg));
+
+  &__title {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--sv-text-strong);
+  }
+  &__sub {
+    font-size: 12.5px;
+    color: var(--sv-text-muted);
+    margin-top: 2px;
+    margin-bottom: 12px;
+  }
+  &__title + &__sub {
+    margin-top: 3px;
+  }
+
+  // Counter reset here, incremented per step below — a step's number is its position among steps.
+  &__list {
+    counter-reset: sv-walk;
+  }
+
+  &__step {
+    counter-increment: sv-walk;
+    display: flex;
+    gap: 12px;
+    padding: 0 0 4px 0;
+    position: relative;
+
+    // The rail the eye follows 1 → 2 → 3, drawn between the badges.
+    &::before {
+      content: "";
+      position: absolute;
+      left: 14px;
+      top: 30px;
+      bottom: -4px;
+      width: 2px;
+      background: var(--sv-border-soft);
+    }
+    &:last-child::before {
+      display: none;
+    }
+
+    // Ticked off: the whole step recedes so attention falls on what is still to do, and the badge
+    // trades its number for a ✓ (it stays accent-filled — the check and the dimming are the signal).
+    &--done {
+      .md-walk__body {
+        opacity: 0.5;
+      }
+      .md-walk__head {
+        text-decoration: line-through;
+      }
+      .md-walk__num::before {
+        content: "✓";
+      }
+    }
+  }
+
+  // The number badge IS the checkbox — a button, so it is keyboard-reachable and obviously pressable.
+  &__num {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--sv-accent);
+    background: var(--sv-accent);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: 700 13px/1 inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    z-index: 1;
+    transition: box-shadow 0.12s ease, transform 0.06s ease;
+
+    &::before {
+      content: counter(sv-walk);
+    }
+    &:hover {
+      box-shadow: 0 0 0 4px var(--sv-border-soft);
+    }
+    &:active {
+      transform: scale(0.94);
+    }
+  }
+
+  &__body {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-top: 4px;
+    padding-bottom: 12px;
+    transition: opacity 0.15s ease;
+  }
+
+  &__head {
+    font-weight: 650;
+    font-size: 14px;
+    color: var(--sv-text-strong);
+    margin: 0 0 5px 0;
+  }
+
+  &__content {
+    font-size: 13px;
+    color: var(--sv-text);
+    > :first-child {
+      margin-top: 0;
+    }
+  }
+
+  // The destination — the place the agent is sending you. A real external link, prominent, opening
+  // in a new tab so the chat it was handed from stays put.
+  &__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 9px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--sv-accent);
+    background: var(--sv-border-soft);
+    color: var(--sv-accent);
+    font-weight: 600;
+    font-size: 12.5px;
+    text-decoration: none;
+    transition: background 0.12s ease, color 0.12s ease;
+
+    &:hover {
+      background: var(--sv-accent);
+      color: #fff;
+    }
+    &-arrow {
+      font-size: 13px;
+      opacity: 0.85;
+    }
+  }
+}
