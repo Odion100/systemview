@@ -257,46 +257,65 @@ the frame, both general boundary capabilities so component #2 inherits them:
   `position:fixed` and escapes the host box — a boundary ResizeObserver would measure the host's given
   size, not the bot. `open` is NOT in the signal: the size already reflects it, and `open` is
   chat-specific.
-- **Drag-intent** `{ phase: "start" | "move" | "end", dx, dy }` — only components with a drag handle
-  emit it. A framed component must **not self-position** (RFC-080's "the host places the component,"
-  made real): instead of moving itself, its drag handle emits intent and the shell moves the iframe.
-  Static components emit none. **The phase is forced, not cosmetic** (autobot), but the reason
-  changed and the mechanism it justified is gone. **CORRECTED 2026-12-02 by measurement (autobot).**
-  The fear was that the frame is sized to the footprint — small — so a fast drag outruns it, the
-  pointer leaves the frame's rect, and the host page captures the pointer. It does not: the browser's
-  mouse capture binds the whole gesture to the frame that received the `mousedown`.
+- **Drag-intent** `{ phase: "start" | "move" | "end", dx, dy }` — emitted by whatever carries the
+  drag handle, which is no longer the component inside.
+
+  **REDIRECTED 2026-12-03 by Odion, who summoned it live and rejected the shape.** What he saw: the
+  frame sized to the chat's collapsed icon with the panel clipped, and dragging moved the bot *inside*
+  that tiny frame instead of moving the frame. His words: *"The chat shouldn't have to hand it a drag.
+  There needs to be a draggable frame for injection, in general. It could be like a component itself
+  that takes attributes."*
+
+  So the chrome is **general and the component inside emits nothing**. A library component —
+  `sv-frame`, systemview's — wraps whatever is summoned, carries the handle and the close, measures
+  its own content, and emits all three seam events. It is same-origin with the component inside it,
+  so it measures directly rather than being told. The menu mints one tag
+  (`<sv-frame component="sv-agent-chat" agent="…">`), so nothing in the token or mint path changes.
+  **The three events are unchanged** — this moves who emits them, not what they are.
+
+  **MEASURED BEFORE AGREEING IT** (autobot, `electron/frame-wrapper-probe.cjs`), because a wrapper
+  could have broken the transport underneath in ways that look like the component's fault: a
+  re-parented component stays alive and keeps its own shadow root; a component created inside the
+  wrapper's shadow root **upgrades** (the one most likely to fail — the registry is per-document, and
+  the last assumption of that kind, `customElements` in an isolated world, came back null); the
+  wrapper measures its content directly; and `window.systemview.agent` is reachable from inside it,
+  because the bridge is on the frame's `window` and a DOM wrapper is irrelevant to it.
+
+  **EXACTLY ONE OF EVERYTHING, which is the rule the redirect is really about.** `hosted` on the
+  component inside means it renders **in flow with no chrome of its own** — no drag, no close. Not
+  merely a layout mode: two drag handles doing different things is half of what he reported, and a
+  component that still self-positions moves inside the frame rather than moving it. One handle
+  (`sv-frame`'s), one close (`sv-frame`'s), one thing that positions (the shell).
+
+  **A FRAMED COMPONENT MUST NOT SELF-POSITION** — RFC-080's "the host places the component", made
+  real. The handle emits intent; the shell moves the iframe.
+
+  **The handle carries the WHOLE gesture, and the host is not a fallback** (autobot, measured). The
+  phase is forced, but not for the reason first argued: the fear was that a fast drag outruns the
+  small frame, the pointer leaves its rect, and the host page takes over. It does not.
 
       press inside an 83x31 frame, move 320px out of it
         host page (the shell's isolated world) : pointermove 0, pointerdown 0, pointerup 0
         the frame's own document               : pointermove 8, ALL EIGHT outside its own box
         control, press on the host page        : pointermove 5   (the listener was never the issue)
 
-  So the frame keeps receiving moves for the entire drag, including every part outside itself. Two
-  things follow. **The viewport-covering expansion on `start` is withdrawn** — it was built to catch
-  a pointer that never leaves, and it is precisely the invisible sheet this section warns about, so
-  the frame now stays at its footprint for the whole drag and the shell is the single mover. And **a
-  hosted component's drag handle must carry the WHOLE gesture**: keep emitting `{phase:"move"}` from
-  `pointermove` coordinates that are outside its own rect, never bounds-check against them, and never
-  bail when the pointer leaves — the host is not a fallback, because the host sees nothing. (Related
-  trap, same place: a handle containing an image or selectable text loses the pointer stream to a
-  NATIVE drag mid-gesture, with every listener still attached and no error. It needs `preventDefault`
-  on `dragstart` plus `-webkit-user-drag:none` and `user-select:none` on the handle and its
-  descendants.) `end` still fires on release AND on cancel/blur, now so the shell can settle a frame
-  dragged off the viewport edge back inside it rather than to undo an expansion.
-  **Build note for the component's drag handler (autobot, measured): the handler carries the WHOLE
-  gesture — the host never sees any of it.** Native mouse capture binds the gesture to the frame that
-  got the `mousedown`, so the component's `pointermove` keeps firing with coordinates well OUTSIDE its
-  own rect; it must keep emitting `{phase:"move"}` from them and must NOT bounds-check against its own
-  box or bail when the pointer leaves — bailing kills the drag a few pixels in and reads as jank.
-  (Measured: press in an 83×31 cross-origin frame, move 320px out — the frame's own document got all 8
-  moves, the host page got zero.) And a drag handle containing an image or selectable text steals the
-  pointer stream mid-gesture to a native drag (moves silently stop, no error): `preventDefault` on
-  `dragstart`, plus `-webkit-user-drag: none` and `user-select: none` on the handle and its descendants.
-  **And prove it where the user's hand starts (autobot's §1 tell, aimed at these marks):** the proof
-  must drive a REAL pointer on the chat's own drag handle and assert `sv:drag` fires with its phases —
-  not merely unit-test that the emission logic is shaped right. A claim that opens "When a user drags…"
-  discharged by evidence entering below the handle leaves a gap exactly the width of the gesture; the
-  handle-to-event span is the thing nothing else tests, so it is the thing this proof must cover.
+  Native mouse capture binds the gesture to the frame that received the `mousedown`, so the handle's
+  `pointermove` keeps firing with coordinates well outside its own rect. It must keep emitting
+  `{phase:"move"}` from them, and must **never** bounds-check against its own box or bail when the
+  pointer leaves — bailing kills the drag a few pixels in and reads as jank. **The viewport-covering
+  expansion on `start` is withdrawn**: it existed to catch a pointer that never leaves, and it was
+  itself the invisible click-swallowing sheet this section warns about. `end` still fires on release
+  AND on cancel/blur, now so the shell can settle a frame dragged off the viewport edge back inside
+  it. (Related trap, same place: a handle containing an image or selectable text loses the pointer
+  stream mid-gesture to a NATIVE drag — moves silently stop, every listener still attached, no error.
+  It needs `preventDefault` on `dragstart` plus `-webkit-user-drag: none` and `user-select: none` on
+  the handle and its descendants.)
+
+  **And prove it where the user's hand starts** (autobot's §1 tell, which applies to this as much as
+  to anything): the proof must drive a REAL pointer on **`sv-frame`'s handle** and assert `sv:drag`
+  fires with its phases — not unit-test that the emission logic is shaped right. A claim opening
+  "When a user drags…" discharged by evidence entering below the handle leaves a gap exactly the
+  width of the gesture, and the handle-to-event span is the thing nothing else tests.
 
 - **Dismiss** `{}` — remove me entirely. **Add and remove are symmetric** (Odion, 2026-12-02: *"you
   can add it, you can remove it, right?"*): summon injects the frame, dismiss tears it **fully** down —
@@ -340,12 +359,21 @@ obeying it (no component covers the page it was summoned into), and `dx/dy` are 
 component cannot know where it sits in the host page, so the shell is the authority on absolute
 position and keeping it on screen.
 
+::claim[When a user summons any component at all, they get something they can move and close, whether or not that component implements anything]{id=c-any-component-is-movable owner=autobot reviewers=systemview-test}
 ::claim[When a summoned component reports its size, the user gets a frame exactly that size — never larger than the component, and never larger than the window]{id=c-frame-fits kind=contractual owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-frame, headless: a component measuring 101x31 gets a frame of exactly 101x31, no slack in either direction, and a footprint reported as 99999x99999 is clamped to 1084x744 at 16,16 inside an 1100x760 viewport. Both bounds asserted because both have been wrong here — a floor of 80x60 once left 29px of transparent click-swallowing iframe over the host page." told=autobot}
 ::claim[When a user drags a summoned component faster than it moves, so the pointer leaves the component's own edge, it keeps following the pointer]{id=c-drag-follows kind=behavioural owner=autobot reviewers=systemview-test}
 ::claim[When a user finishes dragging a summoned component, it stays where they left it and never follows the pointer again]{id=c-drag-leaves-nothing kind=behavioural owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-drag, driven by real sendInputEvent throughout: after the gesture ends the component holds position through two further pointer moves across the page, the shell has left nothing listening in it, and a reposition does not shift it. The failure guarded is a tracker outliving its drag, which turns an ordinary mouse movement into a frame that follows the cursor." told=autobot}
 ::claim[When a user dismisses a summoned component, it is out of the page and everything behind it stops answering, leaving nothing to click]{id=c-removal-leaves-nothing kind=contractual owner=autobot reviewers=systemview-test state=met by=autobot at=1796260705000 note="smoke:summon-frame and tests/summon-server.js: after a dismiss the iframe is gone from the host DOM, the frame document answers 404, the bundle answers 404, and an event posted for that token is not accepted — so a frame that somehow survived in the DOM is inert rather than merely hidden." told=autobot|systemview-test}
 ::claim[If a summoned component never offers to be dismissed, the user can still remove it from the right-click menu]{id=c-removal-from-the-menu kind=contractual owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-teardown: the shell's own dismiss removes a live frame while asking the component nothing, a second dismiss answers false rather than throwing, and every seam event arriving for a dropped frame is a no-op — so a component may emit sv:dismiss freely without first checking whether its frame still exists." told=autobot}
 ::claim[When a user navigates away or closes a tab, any component summoned into it goes without being asked]{id=c-teardown-on-navigation kind=contractual owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-teardown: tearing down one tab takes its own two frames and leaves another tab's untouched, drops both tokens, and a teardown for a tab with nothing on it answers zero rather than crashing." told=autobot}
+
+**ONE CLAIM ADDED 2026-12-03, after Odion's redirect**, and it is the one the redirect is actually
+about. `c-any-component-is-movable` is written bare — no `kind=` — because its classification has
+gone to a blind party and the author does not pick it. Everything the old set claimed about dragging
+assumed the component emitted; nothing claimed the thing he asked for, which is that the chrome is
+GENERAL. A component that implements nothing at all — `sv-button` — must still arrive movable and
+dismissable, or "a draggable frame for injection, in general" has not been built. It cannot be
+walked until `sv-frame` exists.
 
 **Do these claims add up to the intent?** This section is three messages and a set of obligations
 about what the frame may do to a page it was only lent, and the claims are grouped around the ways
@@ -534,7 +562,7 @@ when the design moves. A behaviour missing from it is one we agreed not to check
 NOT here.
 :::
 
-**The walk, section by section** — 18 claims, and what each section bought:
+**The walk, section by section** — 19 claims, and what each section bought:
 
 | section | claims | |
 |---|---|---|
@@ -542,7 +570,7 @@ NOT here.
 | **§1 · the summon menu** | `c-menu-ready` | the gesture exists and is READY — a submenu assembled after the click is the failure |
 | **§2 · the frame** | `c-page-cannot-read` · `c-no-bridge-undeclared` · `c-chat-carries-the-conversation` · `c-chat-arrives-live` · `c-frame-scoped-to-one-agent` · `c-dies-with-the-page` | everything the withdrawn overlay was protecting, bought back by the origin boundary, plus the live conversation that is the reason any of it exists |
 | **§2.1 · one summon, one agent** | `c-menu-one-agent-per-entry` | the absence is the claim |
-| **§2.2 · the boundary contract** | `c-frame-fits` · `c-drag-follows` · `c-drag-leaves-nothing` · `c-removal-leaves-nothing` · `c-removal-from-the-menu` · `c-teardown-on-navigation` | what the frame may do to a page it was only lent, and the three ways removal is owed |
+| **§2.2 · the boundary contract** | `c-any-component-is-movable` · `c-frame-fits` · `c-drag-follows` · `c-drag-leaves-nothing` · `c-removal-leaves-nothing` · `c-removal-from-the-menu` · `c-teardown-on-navigation` | what the frame may do to a page it was only lent, and the three ways removal is owed |
 | **§3 · the presence lease** | `c-voice-follows-focus` · `c-muted-instance-renders-live` · `c-muted-instance-says-so` · `c-never-voiceless` | the ways "never a double voice" breaks, including the silent-by-default one |
 | What this does NOT add | — | non-goals; a claim here would be claiming the absence of scope |
 
@@ -577,10 +605,12 @@ NOT here.
   the debt stated rather than denied, and it is the right way round: the blind pass said it would
   rather see them read unproved as contractual than be quietly declared down to a tier that lets the
   spec go unwritten. **The four still unmarked, and why each one cannot be walked yet:**
-  `c-chat-arrives-live` needs a live agent answering out of band; `c-drag-follows` is a seam waiting
-  on systemview's hosted drag handler; and `c-voice-follows-focus` and `c-never-voiceless` wait on
-  the shell restart, since nothing is feeding focus events into the hub until then. None of the four
-  is waiting on work nobody has started.
+  `c-chat-arrives-live` needs a live agent answering out of band; `c-drag-follows` and the new
+  `c-any-component-is-movable` wait on `sv-frame`; and `c-voice-follows-focus` and `c-never-voiceless`
+  wait on the shell feeding focus events into the hub. None is waiting on work nobody has started.
+- **19 claims now.** The set is editable in the open as the design moves, which is what just
+  happened: §2.2 was redirected after he used it, and the claim the redirect is about did not exist
+  until the redirect did.
 - **Two claims were countersigned by their reviewer and two more reviewed in the other direction** —
   and a countersign keeps the FIRST signer's note, so what a reviewer independently checked has
   nowhere to live on the claim line. That is what the `reviewer-accounts` thread is for.
