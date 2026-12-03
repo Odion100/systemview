@@ -6065,10 +6065,24 @@
   border-radius: 12px;
   background: var(--sv-surface, var(--sv-bg));
 
+  &__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
   &__title {
     font-weight: 700;
     font-size: 15px;
     color: var(--sv-text-strong);
+  }
+  // The running tally — "2 of 4 done" — so a long walk shows its progress at a glance.
+  &__progress {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--sv-text-muted);
+    font-variant-numeric: tabular-nums;
   }
   &__sub {
     font-size: 12.5px;
@@ -6076,8 +6090,12 @@
     margin-top: 2px;
     margin-bottom: 12px;
   }
-  &__title + &__sub {
+  &__header + &__sub {
     margin-top: 3px;
+  }
+  // No header (no title) → the list still needs breathing room from the card's top padding.
+  &__header:empty {
+    display: none;
   }
 
   // Counter reset here, incremented per step below — a step's number is its position among steps.
