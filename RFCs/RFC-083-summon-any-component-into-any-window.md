@@ -180,6 +180,19 @@ the frame, both general boundary capabilities so component #2 inherits them:
   affordance means REMOVE, and removal is the shell dropping the whole frame — clean, no residue, no
   invisible sheet. General: any component can be dismissed; the chat's X emits it in hosted mode.
 
+**The footprint must be NATURAL size, or it oscillates.** The frame sizes to the footprint, the
+component lays out inside that size, and if its layout reflows against available width (wrapping text,
+a transcript, a growing composer) its next footprint is partly a function of the size it was just
+given — a size→relayout→size loop that jitters, or settles one resize late (reads as lag on every
+open). The break (autobot's option 1, taken): the hosted document leaves the component
+**unconstrained** — body at `max-content`, no width ceiling — so what the `ResizeObserver` measures is
+already the natural size and the frame simply follows. The boundary observer needs nothing clever for
+this; it is correct as built. The shell **clamps at the viewport** so "unconstrained" never means
+"covers his page" — and the clamp is a ceiling on what the shell GRANTS, never a constraint imposed
+during measurement, which is exactly the distinction that keeps the loop open. The obligation this
+puts on a hosted component: it must render at its natural size, never `width:100%` of the frame — the
+chat's in-flow hosted layout honours that.
+
 All three are frame-local `CustomEvent`s (`sv:footprint`, `sv:drag`, `sv:dismiss` — **names locked
 with autobot**) that the host page cannot see because the frame is cross-origin; autobot's in-frame
 shim relays them home over the token'd channel. Designing any of them chat-first would nail the
