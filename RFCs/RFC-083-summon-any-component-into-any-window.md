@@ -87,7 +87,7 @@ shape as the `autobot:agent-defs` broadcast the chrome already receives), never 
 handler. Awaiting there makes the menu appear after the click, which reads as broken. **This is
 autobot's claim to own** — the shell builds the menu, the library supplies the vocabulary.
 
-::claim[When a user right-clicks a page the shell hosts, the summon submenu is already listing the live agents, rather than appearing after the click]{id=c-menu-ready owner=autobot}
+::claim[When a user right-clicks a page the shell hosts, the submenu they open already names every agent that is live at that moment, and nothing is fetched after the click]{id=c-menu-ready kind=contractual owner=autobot}
 
 **Do these claims add up to the intent?** The section promises two things and this buys one of them:
 the gesture exists on every window the shell hosts, and it is READY — which is the whole of the
@@ -96,6 +96,11 @@ as broken rather than as slow. What it does not buy is that the menu's vocabular
 own manifest rather than a hand-kept list; that is deliberately not a separate claim, because the
 only way to see a stale hand-kept list is to see an agent missing from the submenu, which is this
 same look. The one-entry-per-agent half of the menu is claimed under §2.1, where it was argued.
+
+This claim was RESTATED after the kind pass, which is a finding about the sentence rather than about
+the design: it first read *"is already listing the live agents, rather than appearing after the
+click"*, and the word "already" described what a user notices with no address behind it. Named as a
+fact about what the submenu carries at build time, it has one.
 
 ### 2 · Inject the floating chat INTO the page, in a cross-origin iframe — AUTOBOT
 
@@ -147,11 +152,12 @@ designing it chat-first would nail the transport to its first passenger. The lay
 frame itself — viewport-covering transparent iframe, or a frame sized to the component's reported
 footprint — is autobot's, and either way it reads the general signal, not a chat one.
 
-::claim[While a summoned component is live in a page, that page's own scripts cannot read its contents or reach its window]{id=c-page-cannot-read owner=autobot reviewers=systemview-test}
-::claim[If a user summons a chat into a page whose origin never declared the agents capability, that page's own window still carries no agent bridge]{id=c-no-bridge-undeclared owner=autobot reviewers=systemview-test}
-::claim[When a user summons an agent's chat into an ordinary web page, they get the conversation already in it, and see new messages arrive as the agent answers]{id=c-chat-is-live owner=autobot reviewers=systemview-test}
-::claim[If a summoned chat asks for a different agent than the one it was summoned for, it still gets its own, and it cannot act on another conversation's session]{id=c-frame-scoped-to-one-agent owner=autobot reviewers=systemview-test}
-::claim[When a user leaves the page they summoned a component into, it is gone, and it never appears over another tab]{id=c-dies-with-the-page owner=autobot}
+::claim[While a summoned component is live in a page, that page's own scripts cannot read its contents or reach its window]{id=c-page-cannot-read kind=contractual owner=autobot reviewers=systemview-test state=met by=autobot at=1796260705000 note="smoke:summon-frame, headless: the host page reading into the frame gets BLOCKED SecurityError for both the document and the frame's window, with the component mounted and rendering. Measured first the other way round — a same-origin frame handed the host its whole document with nothing looking wrong — which is why this is asserted rather than remembered." told=autobot|systemview-test}
+::claim[If a user summons a chat into a page whose origin never declared the agents capability, that page's own window still carries no agent bridge]{id=c-no-bridge-undeclared kind=contractual owner=autobot reviewers=systemview-test state=met by=autobot at=1796260705000 note="tests/summon-origin.js, 7 cases: a plain web page never qualifies; absent capabilities are not a wildcard; an app tab that navigated away loses it, with origin, scheme and port each checked separately; a stale tab outliving its registry row is refused; one capability does not imply another; nothing malformed throws." told=autobot|systemview-test}
+::claim[When a user summons an agent's chat into an ordinary web page, the conversation already in it is there]{id=c-chat-carries-the-conversation kind=contractual owner=autobot reviewers=systemview-test state=met by=autobot at=1796260705000 note="smoke:summon-frame, headless: the chat mounts in the frame, clears its host gate — it no longer reports that it is not running inside the browser — and renders the backlog handed to it through the synthesised bridge. The field name was the whole bug: openAgent reads initialEvents, and a history ARRAY matches neither branch, so the chat attached, worked, and showed nothing." told=autobot|systemview-test}
+::claim[When a user summons an agent's chat into an ordinary web page, they see new messages arrive as the agent answers]{id=c-chat-arrives-live kind=behavioural owner=autobot reviewers=systemview-test}
+::claim[If a summoned chat asks for a different agent than the one it was summoned for, it still gets its own, and it cannot act on another conversation's session]{id=c-frame-scoped-to-one-agent kind=contractual owner=autobot reviewers=systemview-test state=met by=autobot at=1796260705000 note="tests/summon-server.js: asking to open a different projectCode returns the token's own agent and the substrate records the override; listing sessions returns only that agent's rows; acting on a key this frame did not open is refused as not this frame's session; kill is not on the surface at all and falls through to unknown method, which is the assertion keeping it off." told=autobot|systemview-test}
+::claim[When a user leaves the page they summoned a component into, it is gone, and it never appears over another tab]{id=c-dies-with-the-page kind=contractual owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-teardown: three frames over two tabs, one tab torn down takes its own two and leaves the other tab's alone, the element is removed from the page rather than only forgotten by the shell, and each dropped frame's token stops answering. This is the reported bug's actual shape — the overlay was a shell-owned view, so it belonged to the window and outlived every page." told=autobot}
 
 **Do these claims add up to the intent?** This section had to buy back, by a different mechanism,
 everything the withdrawn overlay was protecting — so the set is deliberately weighted to the
@@ -171,6 +177,32 @@ delivers it.
 What this group does NOT buy: that the component is the FLOATING movable bot rather than a stuck
 fill. That is Odion's eye on the affordance, named in the approval as his and left there.
 
+The live-conversation claim was SPLIT after the kind pass, and the split is the useful kind of
+finding. As one sentence it welded two looks — the backlog already being there, and messages arriving
+as the agent answers — which cannot sit at one tier honestly: the first is answered by a headless
+run, the second needs a live agent session answering out of band. Welded, it would have been marked
+on the strength of the half that was easy to prove.
+
+::::details{summary="What discharges this group — run it yourself"}
+The frame smoke boots a real headless shell, serves a host page on one port and the summon transport
+on another, and asserts the browser actually refuses rather than that two origins differ. The node
+runners need neither Electron nor a live agent, because the substrate is injected.
+
+:::cmd
+npm run smoke:summon-frame
+:::
+
+:::cmd
+node --test tests/summon-origin.js tests/summon-server.js tests/summon-teardown.js
+:::
+
+::commit{sha=83a15c8 project=autobot}
+::commit{sha=c3f356c project=autobot}
+::commit{sha=196e52c project=autobot}
+::commit{sha=2da86f8 project=autobot}
+::commit{sha=8ae8070 project=autobot}
+::::
+
 #### 2.1 · One summon, one agent — no "every agent" injection
 
 Odion, same correction: the summon menu must list real agents, **one per entry**, because *"the tag
@@ -182,7 +214,7 @@ separate, deliberate menu item, never an auto-offered injection. (Diagnostic aut
 itself: today the `agent="*"` path renders the proper floating component while the single-agent path
 comes up stuck — an asymmetry in how the two are mounted, worth reading against this.)
 
-::claim[When a user opens the summon menu, every agent entry names one real agent, and there is no all-agents entry to choose]{id=c-menu-one-agent-per-entry owner=autobot}
+::claim[When a user opens the summon menu, every agent entry names one real agent, and there is no all-agents entry to choose]{id=c-menu-one-agent-per-entry kind=contractual owner=autobot}
 
 **Do these claims add up to the intent?** The section argues one thing — the tag IS an agent, so the
 menu must not offer an injection it invented from the manifest — and one look at the submenu answers
@@ -280,11 +312,12 @@ obeying it (no component covers the page it was summoned into), and `dx/dy` are 
 component cannot know where it sits in the host page, so the shell is the authority on absolute
 position and keeping it on screen.
 
-::claim[When a summoned component reports its size, the user gets a frame exactly that size — never larger than the component, and never larger than the window]{id=c-frame-fits owner=autobot}
-::claim[When a user drags a summoned component faster than it moves, so the pointer leaves the component's own edge, it keeps following the pointer]{id=c-drag-follows owner=autobot reviewers=systemview-test}
-::claim[When a user finishes dragging a summoned component, it stays where they left it and never follows the pointer again]{id=c-drag-leaves-nothing owner=autobot}
-::claim[When a user dismisses a summoned component, it is out of the page and everything behind it stops answering, leaving nothing to click]{id=c-removal-leaves-nothing owner=autobot reviewers=systemview-test}
-::claim[If a summoned component never offers to be dismissed, the user can still remove it from the right-click menu, and it goes on its own when they navigate away or close the tab]{id=c-removal-without-the-component owner=autobot}
+::claim[When a summoned component reports its size, the user gets a frame exactly that size — never larger than the component, and never larger than the window]{id=c-frame-fits kind=contractual owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-frame, headless: a component measuring 101x31 gets a frame of exactly 101x31, no slack in either direction, and a footprint reported as 99999x99999 is clamped to 1084x744 at 16,16 inside an 1100x760 viewport. Both bounds asserted because both have been wrong here — a floor of 80x60 once left 29px of transparent click-swallowing iframe over the host page." told=autobot}
+::claim[When a user drags a summoned component faster than it moves, so the pointer leaves the component's own edge, it keeps following the pointer]{id=c-drag-follows kind=behavioural owner=autobot reviewers=systemview-test}
+::claim[When a user finishes dragging a summoned component, it stays where they left it and never follows the pointer again]{id=c-drag-leaves-nothing kind=behavioural owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-drag, driven by real sendInputEvent throughout: after the gesture ends the component holds position through two further pointer moves across the page, the shell has left nothing listening in it, and a reposition does not shift it. The failure guarded is a tracker outliving its drag, which turns an ordinary mouse movement into a frame that follows the cursor." told=autobot}
+::claim[When a user dismisses a summoned component, it is out of the page and everything behind it stops answering, leaving nothing to click]{id=c-removal-leaves-nothing kind=contractual owner=autobot reviewers=systemview-test state=met by=autobot at=1796260705000 note="smoke:summon-frame and tests/summon-server.js: after a dismiss the iframe is gone from the host DOM, the frame document answers 404, the bundle answers 404, and an event posted for that token is not accepted — so a frame that somehow survived in the DOM is inert rather than merely hidden." told=autobot|systemview-test}
+::claim[If a summoned component never offers to be dismissed, the user can still remove it from the right-click menu]{id=c-removal-from-the-menu kind=contractual owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-teardown: the shell's own dismiss removes a live frame while asking the component nothing, a second dismiss answers false rather than throwing, and every seam event arriving for a dropped frame is a no-op — so a component may emit sv:dismiss freely without first checking whether its frame still exists." told=autobot}
+::claim[When a user navigates away or closes a tab, any component summoned into it goes without being asked]{id=c-teardown-on-navigation kind=contractual owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-teardown: tearing down one tab takes its own two frames and leaves another tab's untouched, drops both tokens, and a teardown for a tab with nothing on it answers zero rather than crashing." told=autobot}
 
 **Do these claims add up to the intent?** This section is three messages and a set of obligations
 about what the frame may do to a page it was only lent, and the claims are grouped around the ways
@@ -302,8 +335,35 @@ reported.
 What this group does not buy, and it is a real remainder: `c-drag-follows` is a SEAM. The shell is the
 mover and its half is provable now, but the component's drag handle has to emit the intent for the
 whole gesture — so this claim cannot be marked met until systemview's hosted drag lands, and its
-reviewer is named for exactly that reason. The footprint's general default at the boundary is RFC-080's
-and is claimed there, not restated here.
+reviewer is named for exactly that reason. The footprint's general default at the boundary is
+RFC-080's and is claimed there, not restated here.
+
+The escape-hatch claim was SPLIT after the kind pass: removal from the menu and automatic teardown on
+navigation or close are different doors at different moments, and one sentence covering both would
+have been marked on whichever was checked.
+
+::::details{summary="What discharges this group — and why one of these needs a visible window"}
+`smoke:summon-drag` is the one script here that cannot run fully headless: it drives the gesture with
+`sendInputEvent`, which is delivered to a real window's input path, and a hidden window has nowhere
+to deliver it. That is why its two drag claims read **behavioural** — true while somebody runs it —
+and saying so beats a green run that pressed nothing. It is also deliberate rather than lazy:
+`element.dispatchEvent` skips hit-testing entirely, so a synthesised drag passes against a control no
+cursor can actually use.
+
+:::cmd
+npm run smoke:summon-drag
+:::
+
+:::cmd
+npm run smoke:summon-frame
+:::
+
+:::cmd
+node --test tests/summon-teardown.js
+:::
+
+::commit{sha=5a52fa0 project=autobot}
+::::
 
 ### 3 · The presence lease — ONE voice when two chats are open — SHARED
 
@@ -333,21 +393,27 @@ The lease follows attention: the focused window's chat claims it, and on close o
 instance it transfers. A chat that is the only instance always holds it; there is never zero holder
 while any instance is open.
 
-::claim[When a user switches to another window holding the same agent's chat, the voice moves to the window they are looking at, and a late claim from the window they just left never takes it back]{id=c-voice-follows-focus owner=autobot reviewers=systemview-test}
-::claim[If a user has the same agent open in two windows, the one that is not speaking still shows the conversation live and tells them it is muted]{id=c-muted-instance-says-so owner=systemview-test reviewers=autobot}
-::claim[While any instance of an agent's chat is open, one of them can always speak]{id=c-never-voiceless owner=autobot}
+::claim[When a user switches to another window holding the same agent's chat, the voice moves to the window they are looking at, and a late claim from the window they just left never takes it back]{id=c-voice-follows-focus kind=contractual owner=autobot reviewers=systemview-test}
+::claim[If a user has the same agent open in two windows, the one that is not speaking still shows the conversation live]{id=c-muted-instance-renders-live kind=contractual owner=systemview-test reviewers=autobot}
+::claim[If a user has the same agent open in two windows, the one that is not speaking tells them it is muted]{id=c-muted-instance-says-so kind=contractual owner=systemview-test reviewers=autobot}
+::claim[While any instance of an agent's chat is open, one of them can always speak]{id=c-never-voiceless kind=contractual owner=autobot}
 
 **Do these claims add up to the intent?** The objective's second half is that the user never hears a
-double voice, and these three are the three ways that promise breaks. `c-voice-follows-focus` is the
+double voice, and these four are the ways that promise breaks. `c-voice-follows-focus` is the
 transfer, with the generation ordering folded into the same look rather than claimed separately —
-a resurrected holder IS the double voice, so one listen answers both. `c-muted-instance-says-so` is
-what the muting costs the user: the design deliberately keeps a non-holder fully readable and takes
-only its voice, so the claim has to say the conversation is still live, or it would be satisfied by
-an instance that went blank. `c-never-voiceless` is the opposite failure and the one nobody looks
-for — a lease mechanism whose safest state is silence, where the user summons a chat and it simply
-never speaks.
+a resurrected holder IS the double voice, so one listen answers both. `c-muted-instance-renders-live`
+is what the muting must NOT cost the user: the design deliberately keeps a non-holder fully readable
+and takes only its voice, so without this claim the muting would be satisfied by an instance that
+went blank. `c-muted-instance-says-so` is the affordance that stops a correct mute reading as a
+breakage. `c-never-voiceless` is the opposite failure and the one nobody looks for — a lease
+mechanism whose safest state is silence, where the user summons a chat and it simply never speaks.
 
-The remainder here is ownership, not coverage, and it is stated rather than resolved: these three
+The muting claim was SPLIT after the kind pass, and this one matters most of the four: *still live*
+and *says it is muted* are checkable separately, and the second is the half that would regress
+silently — an instance that goes quiet without saying why is exactly the "I thought it broke" the
+affordance exists to prevent, and from the outside it reads identical to a working mute.
+
+The remainder here is ownership, not coverage, and it is stated rather than resolved: these four
 span both repos, the arbiter being autobot's and the muting systemview's, and NONE of them can be
 walked until the live hub carries the `Presence` module. They are written now, unmarked, because an
 unmarked claim reads `unchecked` and that is the honest state; marking them against a hub that has
@@ -378,16 +444,16 @@ when the design moves. A behaviour missing from it is one we agreed not to check
 NOT here.
 :::
 
-**The walk, section by section** — 15 claims, and what each section bought:
+**The walk, section by section** — 18 claims, and what each section bought:
 
 | section | claims | |
 |---|---|---|
 | Terms, The objective, The problem | — | prose and motivation; nothing to check |
 | **§1 · the summon menu** | `c-menu-ready` | the gesture exists and is READY — a submenu assembled after the click is the failure |
-| **§2 · the frame** | `c-page-cannot-read` · `c-no-bridge-undeclared` · `c-chat-is-live` · `c-frame-scoped-to-one-agent` · `c-dies-with-the-page` | everything the withdrawn overlay was protecting, bought back by the origin boundary, plus the live conversation that is the reason any of it exists |
+| **§2 · the frame** | `c-page-cannot-read` · `c-no-bridge-undeclared` · `c-chat-carries-the-conversation` · `c-chat-arrives-live` · `c-frame-scoped-to-one-agent` · `c-dies-with-the-page` | everything the withdrawn overlay was protecting, bought back by the origin boundary, plus the live conversation that is the reason any of it exists |
 | **§2.1 · one summon, one agent** | `c-menu-one-agent-per-entry` | the absence is the claim |
-| **§2.2 · the boundary contract** | `c-frame-fits` · `c-drag-follows` · `c-drag-leaves-nothing` · `c-removal-leaves-nothing` · `c-removal-without-the-component` | what the frame may do to a page it was only lent, and the two ways removal is owed |
-| **§3 · the presence lease** | `c-voice-follows-focus` · `c-muted-instance-says-so` · `c-never-voiceless` | the three ways "never a double voice" breaks, including the silent-by-default one |
+| **§2.2 · the boundary contract** | `c-frame-fits` · `c-drag-follows` · `c-drag-leaves-nothing` · `c-removal-leaves-nothing` · `c-removal-from-the-menu` · `c-teardown-on-navigation` | what the frame may do to a page it was only lent, and the three ways removal is owed |
+| **§3 · the presence lease** | `c-voice-follows-focus` · `c-muted-instance-renders-live` · `c-muted-instance-says-so` · `c-never-voiceless` | the ways "never a double voice" breaks, including the silent-by-default one |
 | What this does NOT add | — | non-goals; a claim here would be claiming the absence of scope |
 
 **What no single group buys, for the presser to read against:**
@@ -403,8 +469,30 @@ NOT here.
   and that restart is Odion's because the hub outlives the shell and other agents are connected to
   it. Those three stand unmarked, which reads `unchecked`, which is the honest state.
 - **The claim kinds were classified by a blind party, not by the author** — the judgment exempting an
-  author from writing a spec is not the author's to make. Asked of an uninvolved peer session rather
-  than a subagent of mine, because a subagent is my own context wearing a different hat.
+  author from writing a spec is not the author's to make. It went to an uninvolved peer session
+  rather than to a subagent, because a subagent is the author's own context wearing a different hat.
+  It came back **15 contractual, 3 behavioural**, drawing the line at what exits deterministically
+  with no human in it: `node --test` and a headless Electron smoke are specs; a smoke needing a
+  visible window, or anything needing a live agent, is a person running something out of band. Its
+  answers are written in verbatim and were not overridden.
+- **It also returned four findings about the SENTENCES, and all four were acted on** — three claims
+  were welded and are now split (`c-chat-is-live` → carries-the-conversation + arrives-live;
+  `c-removal-without-the-component` → from-the-menu + teardown-on-navigation;
+  `c-muted-instance-says-so` → renders-live + says-so), and `c-menu-ready` was restated because
+  "already" described what a user notices with no address behind it. A statement a reader holding the
+  plan and the codebase cannot place is one nobody can check later either, so each was fixed rather
+  than explained.
+- **10 of the 18 are marked met today, and the evidence is COMMANDS rather than specs against a
+  service door** — so the contractual ones among them will read `unproved` until that spec exists.
+  That is the debt stated rather than denied, and it is the right way round: the blind pass said it
+  would rather see them read unproved as contractual than be quietly declared down to a tier that
+  lets the spec go unwritten. The eight unmarked are `c-menu-ready` and `c-menu-one-agent-per-entry`
+  (the menu is built but nothing asserts it yet), `c-chat-arrives-live` and `c-drag-follows` (both
+  seams waiting on the other repo's half), and all four of §3.
+- **Two claims rest on a `:::run` being able to spawn Electron in the proofs loop** —
+  `c-page-cannot-read` and `c-frame-fits`. If it cannot, those two are behavioural rather than
+  contractual; the blind pass flagged this itself and called it a fact about the loop rather than
+  about the claims.
 
 ### systemview consumer — landed 2026-12-02 (inert until the hub ships `Presence`)
 
