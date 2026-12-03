@@ -201,6 +201,7 @@ node --test tests/summon-origin.js tests/summon-server.js tests/summon-teardown.
 ::commit{sha=196e52c project=autobot}
 ::commit{sha=2da86f8 project=autobot}
 ::commit{sha=8ae8070 project=autobot}
+::commit{sha=92df3b52 project=autobot}
 ::::
 
 #### 2.1 · One summon, one agent — no "every agent" injection
@@ -363,6 +364,7 @@ node --test tests/summon-teardown.js
 :::
 
 ::commit{sha=5a52fa0 project=autobot}
+::commit{sha=92df3b52 project=autobot}
 ::::
 
 ### 3 · The presence lease — ONE voice when two chats are open — SHARED
