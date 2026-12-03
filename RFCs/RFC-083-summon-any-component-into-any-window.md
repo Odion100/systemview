@@ -184,6 +184,18 @@ All three are frame-local `CustomEvent`s (`sv:footprint`, `sv:drag`, `sv:dismiss
 with autobot**) that the host page cannot see because the frame is cross-origin; autobot's in-frame
 shim relays them home over the token'd channel. Designing any of them chat-first would nail the
 transport to its first passenger.
+
+**Removal must NEVER depend on the component behaving — a shell-owned escape hatch (autobot).**
+`sv:dismiss` is the component *asking* to be removed, and every path through it can fail to fire: a
+component that throws before wiring the handler, one that never implements it, one wedged mid-render,
+or a future one written without reading this. If that were the only exit we would have rebuilt
+"I can't get rid of it" with extra steps — the bug actually reported. So the shell owns removal
+independently of any event: a **dismiss on the context menu** (right-click removes a live summon from
+the outside, asking the component nothing), **teardown on navigation and tab close**, and
+**idempotent dismiss** (a frame already gone makes `sv:dismiss` a no-op, never an error). The
+consequence for the component, which simplifies it: it may emit `sv:dismiss` freely without checking
+whether the frame still exists — the shell may be tearing down for another reason at the same moment,
+and the race is harmless.
 Two things the shell owns (autobot): it **clamps** a footprint larger than the viewport rather than
 obeying it (no component covers the page it was summoned into), and `dx/dy` are **deltas** — the
 component cannot know where it sits in the host page, so the shell is the authority on absolute
