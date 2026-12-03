@@ -40,6 +40,10 @@ export const SYSTEM_PROPS = {
     default: false,
     label: "Hosted",
     system: true,
+    // A host/frame SETS this to take over size and position; it is not a gallery knob a user toggles
+    // (like the chat's x/y placement seeds), so it is hidden from the controls — same treatment, same
+    // reason: a host-internal placement signal, never a driveable input.
+    hidden: true,
     description: "a host owns this component's size and position — it reports its footprint and lets the host place it, instead of placing itself",
   },
 };
@@ -121,7 +125,12 @@ export function defineElement(tag, { mount, styles = "", props = null, observed 
       this._footprintRO = null; // RFC-083 §2.2 — set only in hosted mode
     }
     connectedCallback() {
-      this._mount();
+      // Idempotent: on the PARSER/upgrade path, attributeChangedCallback runs first (the element is
+      // already connected during upgrade) and mounts via _update's no-handle branch — so mounting
+      // again here would DUPLICATE. A component appending real DOM (sv-frame) rendered twice,
+      // side by side. Mount only if not already mounted; otherwise refresh.
+      if (!this._handle) this._mount();
+      else this._update();
       this._syncHosted();
     }
     disconnectedCallback() {
@@ -139,6 +148,12 @@ export function defineElement(tag, { mount, styles = "", props = null, observed 
     attributeChangedCallback(name, _old, value) {
       if (value == null) delete this._props[name];
       else this._props[name] = value;
+      // Don't render or observe before the element is connected: attributeChangedCallback fires for
+      // every attribute set BEFORE append (batched at upgrade), and mounting then — with only the
+      // attributes seen so far — produced a premature mount that connectedCallback then DUPLICATED. A
+      // component appending real DOM (sv-frame) got two copies; React merely re-rendered into one.
+      // connectedCallback mounts once, with every attribute present. _props stays in sync regardless.
+      if (!this.isConnected) return;
       this._update();
       if (name === "hosted") this._syncHosted();
     }
@@ -154,9 +169,21 @@ export function defineElement(tag, { mount, styles = "", props = null, observed 
       const v = this._props.hosted;
       return v === "" || v === "true" || v === true || this.hasAttribute("hosted");
     }
+    // RFC-083 §2.2 (post-redirect) — a component WRAPPED by sv-frame is measured by the frame, from
+    // the outside and same-origin, so the inner must NOT also emit its own footprint: two emitters on
+    // one `sv:footprint` channel race and the shell sizes to whichever landed last. sv-frame flags
+    // itself `_svMeasuresContent`, and the wrapped component's shadow-including host IS that frame
+    // (it lives in the frame's shadow content slot), so it defers. General: any measuring wrapper
+    // sets the flag; the inner stays silent whatever it is.
+    _measuredByWrapper() {
+      const root = this.getRootNode && this.getRootNode();
+      const host = root && root.host;
+      return !!(host && host._svMeasuresContent);
+    }
     _syncHosted() {
-      // A component that reports its own footprint takes the boundary out of it entirely.
-      const on = this._isHosted() && !(this._handle && this._handle.ownsFootprint);
+      // A component that reports its own footprint, or is measured by its wrapper, takes the boundary
+      // out of it entirely.
+      const on = this._isHosted() && !(this._handle && this._handle.ownsFootprint) && !this._measuredByWrapper();
       if (on && !this._footprintRO && typeof ResizeObserver !== "undefined") {
         this._footprintRO = new ResizeObserver(() => this._emitFootprint());
         this._footprintRO.observe(this);
@@ -168,6 +195,7 @@ export function defineElement(tag, { mount, styles = "", props = null, observed 
     }
     _emitFootprint() {
       if (this._handle && this._handle.ownsFootprint) return; // component reports its own
+      if (this._measuredByWrapper()) return; // a wrapping frame measures it from the outside
       if (typeof window === "undefined" || typeof this.getBoundingClientRect !== "function") return;
       const r = this.getBoundingClientRect();
       const width = Math.ceil(r.width);

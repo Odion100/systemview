@@ -6264,3 +6264,15 @@ $sv-board-states: (
 .agent-chat--embedded .agent-chat__peek {
   display: none;
 }
+// HOSTED (RFC-083 §2.2) — hosted reuses the embedded layout (static, no floating bot, the panel IS
+// the surface) but sizes to a definite NATURAL box instead of filling its host, so sv-frame can
+// measure it and the FRAME owns size/position/chrome rather than the chat. The definite height is
+// deliberate: the transcript fills it, where embedded's height:100% needs a host-given height and a
+// height:auto would collapse the scroller to nothing. Never width:100% of the frame — the §2.2
+// obligation on a hosted component. Two classes so it outranks the --embedded fill it sits beside.
+.agent-chat--embedded.agent-chat--hosted {
+  width: 400px;
+  max-width: 100vw;
+  height: 560px;
+  max-height: 80vh;
+}

@@ -11,6 +11,7 @@ import "./sv-agent-chat";
 import "./sv-button";
 import "./sv-badge";
 import "./sv-toggle";
+import "./sv-frame";
 import { catalogueTags } from "./catalogue";
 
 export { defineElement, defineReactComponent, SYSTEM_PROPS } from "./boundary";

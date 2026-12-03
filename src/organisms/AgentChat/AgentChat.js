@@ -1993,7 +1993,15 @@ export function BotHub() {
 // tags the root `--embedded`. Everything inside — transcript, composer, model, compaction, voice,
 // conversation strip, attach — is the same chat; only its placement changes, which is the whole
 // point of the library.
-export function BotBubble({ projectCode, index, embedded, seedPos, startOpen, noDock, autoAttachLive }) {
+export function BotBubble({ projectCode, index, embedded: embeddedProp, seedPos, startOpen, noDock, autoAttachLive, hosted }) {
+  // HOSTED (RFC-083 §2.2) — a draggable frame (sv-frame) owns this chat's size, position and chrome.
+  // Hosted reuses the whole EMBEDDED layout path (static positioning, no floating bot, the panel is
+  // the surface) so none of that is re-derived; it differs only in SIZING — embedded fills its host,
+  // hosted lays out at its NATURAL size so the frame can measure it — carried by the `--hosted` class
+  // and its CSS. The floating bot being hidden (embedded's doing) is also what removes the chat's own
+  // drag and close: one handle and one close, both the frame's, is the rule the redirect is about.
+  const hostedMode = hosted === "" || hosted === "true" || hosted === true;
+  const embedded = embeddedProp || hostedMode;
   const location = useLocation();
   const history = useHistory();
   // NOT the route-match hook. The wall renders above the <Switch> so that switching Code/Agents
@@ -6448,7 +6456,7 @@ const countdown = (str, now = Date.now()) => {
   const body = (
     <div
       ref={rootRef}
-      className={`${CLASSNAME} ${topHalf ? `${CLASSNAME}--top` : ""} ${leftHalf ? `${CLASSNAME}--left` : ""} ${flip && !inRail ? `${CLASSNAME}--flipx` : ""} ${docked ? `${CLASSNAME}--docked` : ""}${saying ? ` ${CLASSNAME}--errand` : ""}${speakingNow ? ` ${CLASSNAME}--speaking` : ""}${iconsLeft ? ` ${CLASSNAME}--iconsleft` : ""}${inNav ? ` ${CLASSNAME}--innav` : ""}${inRail ? ` ${CLASSNAME}--rail` : ""}${railOpen ? ` ${CLASSNAME}--rail-open` : ""}${railSeat ? ` ${CLASSNAME}--rail-fixed` : ""}${overDock ? ` ${CLASSNAME}--overdock` : ""}${embedded ? ` ${CLASSNAME}--embedded` : ""}${!isHolder ? ` ${CLASSNAME}--muted` : ""}`}
+      className={`${CLASSNAME} ${topHalf ? `${CLASSNAME}--top` : ""} ${leftHalf ? `${CLASSNAME}--left` : ""} ${flip && !inRail ? `${CLASSNAME}--flipx` : ""} ${docked ? `${CLASSNAME}--docked` : ""}${saying ? ` ${CLASSNAME}--errand` : ""}${speakingNow ? ` ${CLASSNAME}--speaking` : ""}${iconsLeft ? ` ${CLASSNAME}--iconsleft` : ""}${inNav ? ` ${CLASSNAME}--innav` : ""}${inRail ? ` ${CLASSNAME}--rail` : ""}${railOpen ? ` ${CLASSNAME}--rail-open` : ""}${railSeat ? ` ${CLASSNAME}--rail-fixed` : ""}${overDock ? ` ${CLASSNAME}--overdock` : ""}${embedded ? ` ${CLASSNAME}--embedded` : ""}${hostedMode ? ` ${CLASSNAME}--hosted` : ""}${!isHolder ? ` ${CLASSNAME}--muted` : ""}`}
       style={
         embedded
           ? undefined
@@ -7234,6 +7242,15 @@ const countdown = (str, now = Date.now()) => {
               type="button"
               className={`${CLASSNAME}__close`}
               onClick={() => {
+                // HOSTED (RFC-083 §2.2): the bot is hidden, so collapsing the panel would leave a
+                // blank frame — the exact bug Odion reported. In a frame a close means REMOVE, so the
+                // chat's ✕ emits sv:dismiss and the shell tears the whole frame down. Free to emit
+                // without checking the frame still exists — the shell owns teardown and a dismiss for
+                // a gone frame is a no-op. Not hosted → the ordinary collapse-to-bot.
+                if (hostedMode) {
+                  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("sv:dismiss", { detail: {} }));
+                  return;
+                }
                 openRef.current = false;
                 setOpen(false);
               }}

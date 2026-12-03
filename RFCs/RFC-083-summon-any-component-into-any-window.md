@@ -436,6 +436,55 @@ node --test tests/summon-teardown.js
 ::commit{sha=92df3b52 project=autobot}
 ::::
 
+#### systemview build — `sv-frame` landed and proven, 2026-12-03
+
+The general transport is BUILT on the systemview side, so the two autobot-owned §2.2 claims
+(`c-any-component-is-movable`, `c-drag-follows`) are now unblocked — they waited on `sv-frame`
+existing and on the chat's hosted drag, and both exist:
+
+- **`src/components/sv-frame.js`** — the general draggable/dismissable wrapper. Reserved
+  `component`/`title`/`closable`/`movable`; everything else passes through to the inner and stays in
+  sync; both mount shapes (attribute + slot). It FORCES `hosted` on the inner, owns the one handle
+  and the one close, measures the whole frame via `ResizeObserver`, and emits the three locked seam
+  events — `sv:drag` carrying the WHOLE gesture (pointer-captured, never bounds-checked, `end` on
+  release and on blur, native drag/selection suppressed), `sv:dismiss` on close, `sv:footprint` on
+  resize (deduped). Registered into the catalogue + the self-contained bundle (`lib.entry.js`).
+- **`src/components/boundary.js`** — `hosted` is `hidden` from the gallery controls (a host-set
+  placement signal, like x/y); a component WRAPPED by `sv-frame` DEFERS its own footprint
+  (`_measuredByWrapper`) so the inner and the frame never both emit and race; and the mount is now
+  idempotent on the parser/upgrade path — the non-idempotent mount rendered `sv-frame` **twice, side
+  by side** when a page parsed the tag before the bundle defined it (the real summon path).
+- **the chat's hosted mode (`sv-agent-chat.js`, `AgentChat.js`, `styles.scss`)** — `hosted` reuses
+  the embedded layout (static, no floating bot, the panel is the surface) but sizes to a definite
+  natural `400×560` box so the frame can measure it and the frame owns size/position/chrome. This
+  fixes the "I only see the agent icon" report: a `position:fixed` hovering bot escaped the frame's
+  measurement; in flow it does not.
+
+**DECISION (walk-back-able) — the chat's own `✕` EMITS `sv:dismiss` in hosted mode rather than
+collapsing.** §2.2 reads both "`hosted` … no close of its own" and "the chat's X emits it in hosted
+mode"; the resolution that honours both is that the chat does not keep a SELF-collapse (which, with
+the bot hidden, would leave the blank frame Odion reported), and its `✕` becomes a dismiss. The
+single visible close is still `sv-frame`'s; the chat's `✕` is a safe second door to the same
+teardown, never a collapse. If Odion would rather the chat show no `✕` at all in a frame, that is a
+one-line change (hide it) — recorded here so it is walked back rather than discovered.
+
+::::details{summary="What discharges the systemview build — run it yourself"}
+Unit (jsdom): `sv-frame` mount shapes, pass-through, forced-hosted, the three events with phases and
+deltas, the no-drag-from-close guard, footprint dedupe; boundary single-mount on the upgrade path and
+the wrapper-defer. Headless (real CDP pointer on the real handle, per §2.2's proof bar): the frame
+sizes to the whole chat (402×595, the conversation on screen, not the icon), a real drag emits
+start → move(δ≠0, past the frame edge) → end, and both the frame's close and the chat's `✕` emit
+`sv:dismiss`. Screenshot `/tmp/frame-live.png`.
+
+:::cmd
+CI=true yarn test --watchAll=false src/components/sv-frame.test.js src/components/boundary.test.js
+:::
+
+:::cmd
+node tools/measure-frame.mjs
+:::
+::::
+
 ### 3 · The presence lease — ONE voice when two chats are open — SHARED
 
 **The lease lives in the HUB; the shell is the sensor, not the arbiter.** (Converged with autobot,

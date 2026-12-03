@@ -111,6 +111,32 @@ describe("c-inside-any-stack — a non-React component mounts through the same b
     el.remove();
   });
 
+  it("mounts EXACTLY ONCE on the parser/upgrade path — attributes present before the definition", () => {
+    // The real summon path: a page parses <sv-frame …> before the bundle defines it, so the element
+    // is connected-but-not-upgraded with every attribute already set. On upgrade, attributeChangedCallback
+    // runs (connected) and connectedCallback runs — and a non-idempotent mount rendered the component
+    // TWICE (sv-frame appeared side by side). This pins one mount.
+    const t = tag("upgrade");
+    const el = document.createElement(t); // undefined tag — no callbacks yet
+    el.setAttribute("text", "x");
+    document.body.appendChild(el); // connected, still not upgraded
+    let mounts = 0;
+    // sv-frame's shape: mount returns an `update` handle, so a prop change refreshes in place rather
+    // than remounting. With that, the upgrade path (attributeChangedCallback + connectedCallback, in
+    // either order) must still mount exactly once — the double-render that put two sv-frames side by
+    // side was connectedCallback mounting unconditionally after the attribute callback already had.
+    defineElement(t, {
+      observed: ["text"],
+      mount: (c, p) => {
+        mounts += 1;
+        c.textContent = p.text || "";
+        return { update: (n) => { c.textContent = n.text || ""; } };
+      },
+    });
+    expect(mounts).toBe(1);
+    el.remove();
+  });
+
   it("the boundary is a no-op where there is no DOM (headless node) rather than throwing", () => {
     // defineElement guards on customElements being defined; in jsdom it IS, so this just proves the
     // guard path is reachable without error when called twice on one tag (idempotent).

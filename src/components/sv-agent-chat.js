@@ -100,10 +100,15 @@ function SvAgentChat(props) {
   // downward-opening panels land on-screen in a foreign host rather than off the viewport corner.
   const sx = Number(props.x), sy = Number(props.y);
   const seedPos = Number.isFinite(sx) && Number.isFinite(sy) && props.x !== "" && props.y !== "" ? { x: sx, y: sy } : null;
+  // HOSTED (RFC-083 §2.2) — a frame (sv-frame) owns this chat's size, position and chrome. The chat
+  // renders IN FLOW at its natural size with NO floating bot and NO self-drag, so the frame can
+  // measure it and the single handle/close/position all belong to the frame. Not merely a layout
+  // switch: a position:fixed hovering bot escapes the frame's box (the "I only see the icon" report).
+  const hosted = props.hosted === "" || props.hosted === "true";
   const inner =
     projectCode === "*"
       ? React.createElement(mod.default)
-      : React.createElement(mod.BotBubble, { projectCode, index: 0, embedded, seedPos, startOpen, noDock: true, autoAttachLive: true });
+      : React.createElement(mod.BotBubble, { projectCode, index: 0, embedded, seedPos, startOpen, noDock: true, autoAttachLive: true, hosted });
 
   // The providers the chat reaches for, supplied HERE so the element is self-standing — this is the
   // whole of "wrapping": the boundary gives it a sealed root, this gives it the context it needs. The
