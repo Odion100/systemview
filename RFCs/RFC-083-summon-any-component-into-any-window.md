@@ -4,9 +4,9 @@
 
 **Status:** APPROVED 2026-12-02 — both commitment blocks pressed (autobot `7eb2473f`, systemview-test
 this commit). Converged across two repos (systemview + autobot); §2 and §3 were reshaped from
-autobot's measured correction of the shell — the wall is the preload, not the grant. Next: extract
-the formal claims (claim-authoring), then build — autobot the menu + overlay + hub arbiter, systemview
-the broadcast consumer. Odion's eye on the design and the affordance visuals remains open.
+autobot's measured correction of the shell — the wall is the preload, not the grant. Built: autobot
+the menu + the in-page frame + the hub arbiter, systemview the broadcast consumer. Odion's eye on the
+design and the affordance visuals remains open.
 
 **§2 CORRECTED 2026-12-02 by Odion (intent):** the overlay is WITHDRAWN — he rejected it (the piece
 the approval named most-rejectable). The summon now injects the floating movable chat INTO the page's
@@ -70,12 +70,12 @@ The shell owns the right-click menu on every window and hosted page, so the summ
 there. Right-clicking offers **Summon a component ▸**, listing the library's catalogue (agents first:
 *Summon agent ▸ <the live agents>*). Choosing one **places** that component at the cursor, driven by
 attributes — for a chat, `<sv-agent-chat agent="<code>">`, which RFC-080's auto-attach already turns
-into the live conversation + backing. *Where* it is placed — in the page, or in a shell-owned overlay
-over it — is decided by the page's origin, per §2, and never by the gesture. (This sentence said
-"injects that component into the page under the cursor" through the reshape; that is the first
-draft's model and §2 now contradicts it for every non-declared origin. The user-visible result is
-identical either way, which is exactly why the wording had to be fixed rather than left to read as
-harmless.)
+into the live conversation + backing. *Where* it is placed — mounted directly in the page, or inside
+a cross-origin frame injected into that same page — is decided by the page's origin, per §2, and
+never by the gesture. (Through the reshape this read "in the page, or in a shell-owned overlay over
+it". The overlay is withdrawn; the origin decision survives it, because an origin that already
+declared `agents` legitimately holds the bridge and can mount the component directly, while every
+other origin gets the component in a frame of ours. Either way it is IN the page and dies with it.)
 
 The menu is not a hand-maintained list; it is the library's own manifest surfaced as a menu. The hook
 already exists — `wireContextMenu(wc)` in `electron/main.cjs` builds a per-page menu today and already
@@ -86,6 +86,16 @@ awaiting at build time — main holds a **cached** catalogue + agent list, refre
 shape as the `autobot:agent-defs` broadcast the chrome already receives), never `await`-ed inside the
 handler. Awaiting there makes the menu appear after the click, which reads as broken. **This is
 autobot's claim to own** — the shell builds the menu, the library supplies the vocabulary.
+
+::claim[When a user right-clicks a page the shell hosts, the summon submenu is already listing the live agents, rather than appearing after the click]{id=c-menu-ready owner=autobot}
+
+**Do these claims add up to the intent?** The section promises two things and this buys one of them:
+the gesture exists on every window the shell hosts, and it is READY — which is the whole of the
+synchronous-build constraint, because a submenu assembled after the click is the failure that reads
+as broken rather than as slow. What it does not buy is that the menu's vocabulary is the library's
+own manifest rather than a hand-kept list; that is deliberately not a separate claim, because the
+only way to see a stale hand-kept list is to see an agent missing from the submenu, which is this
+same look. The one-entry-per-agent half of the menu is claimed under §2.1, where it was argued.
 
 ### 2 · Inject the floating chat INTO the page, in a cross-origin iframe — AUTOBOT
 
@@ -137,6 +147,30 @@ designing it chat-first would nail the transport to its first passenger. The lay
 frame itself — viewport-covering transparent iframe, or a frame sized to the component's reported
 footprint — is autobot's, and either way it reads the general signal, not a chat one.
 
+::claim[While a summoned component is live in a page, that page's own scripts cannot read its contents or reach its window]{id=c-page-cannot-read owner=autobot reviewers=systemview-test}
+::claim[If a user summons a chat into a page whose origin never declared the agents capability, that page's own window still carries no agent bridge]{id=c-no-bridge-undeclared owner=autobot reviewers=systemview-test}
+::claim[When a user summons an agent's chat into an ordinary web page, they get the conversation already in it, and see new messages arrive as the agent answers]{id=c-chat-is-live owner=autobot reviewers=systemview-test}
+::claim[If a summoned chat asks for a different agent than the one it was summoned for, it still gets its own, and it cannot act on another conversation's session]{id=c-frame-scoped-to-one-agent owner=autobot reviewers=systemview-test}
+::claim[When a user leaves the page they summoned a component into, it is gone, and it never appears over another tab]{id=c-dies-with-the-page owner=autobot}
+
+**Do these claims add up to the intent?** This section had to buy back, by a different mechanism,
+everything the withdrawn overlay was protecting — so the set is deliberately weighted to the
+security half. `c-page-cannot-read` is the load-bearing one and the reason it is first: it is the
+failure that leaves NO trace, because a same-origin frame renders perfectly while handing the host
+page the conversation. `c-no-bridge-undeclared` is the floor rule stated from the page's side — a
+summon never grants an origin a capability it did not declare — and it is separate because the two
+can fail independently: the frame could be sealed while the bridge leaked onto the host window, and
+a wider grant would leak the bridge while the frame stayed sealed. `c-chat-is-live` is the half the
+security claims cannot imply and the reason any of this exists; a sealed frame with a dead chat
+satisfies both of the first two and fails the objective. `c-frame-scoped-to-one-agent` claims the
+narrowing this surface took beyond an app tab's, so a leaked token costs one conversation rather
+than the session substrate. `c-dies-with-the-page` is the user's own report — the thing that
+persisted across every tab — stated as the outcome rather than as the in-page mechanism that
+delivers it.
+
+What this group does NOT buy: that the component is the FLOATING movable bot rather than a stuck
+fill. That is Odion's eye on the affordance, named in the approval as his and left there.
+
 #### 2.1 · One summon, one agent — no "every agent" injection
 
 Odion, same correction: the summon menu must list real agents, **one per entry**, because *"the tag
@@ -147,6 +181,14 @@ contains `"*"`; the catalogue manifest does not force it. If an all-agents view 
 separate, deliberate menu item, never an auto-offered injection. (Diagnostic autobot flagged for
 itself: today the `agent="*"` path renders the proper floating component while the single-agent path
 comes up stuck — an asymmetry in how the two are mounted, worth reading against this.)
+
+::claim[When a user opens the summon menu, every agent entry names one real agent, and there is no all-agents entry to choose]{id=c-menu-one-agent-per-entry owner=autobot}
+
+**Do these claims add up to the intent?** The section argues one thing — the tag IS an agent, so the
+menu must not offer an injection it invented from the manifest — and one look at the submenu answers
+it. The absence is the claim: a reader checks that no entry offers every agent, which is the only way
+"no `agent="*"` injection" is visible from outside. The flagged mount asymmetry is a diagnostic, not
+a commitment, and is left unclaimed on purpose.
 
 #### 2.2 · Footprint and position are a GENERAL boundary contract, not a chat signal — SYSTEMVIEW
 
@@ -163,14 +205,29 @@ the frame, both general boundary capabilities so component #2 inherits them:
 - **Drag-intent** `{ phase: "start" | "move" | "end", dx, dy }` — only components with a drag handle
   emit it. A framed component must **not self-position** (RFC-080's "the host places the component,"
   made real): instead of moving itself, its drag handle emits intent and the shell moves the iframe.
-  Static components emit none. **The phase is forced, not cosmetic** (autobot): the iframe is sized to
-  the footprint — small — so a fast drag outruns the resize and the pointer leaves the iframe's rect,
-  at which point the host page captures the pointer and `setPointerCapture` cannot save it (capture is
-  within one document). On `start` the shell expands the frame to cover the viewport (transparent,
-  pointer-events live only over the component's own rect) so the pointer never leaves; on `end` it
-  collapses back to the footprint. **`end` MUST fire on release AND on cancel/blur** — a drag that
-  ends because the window lost focus without an `end` leaves the frame expanded as an invisible sheet
-  swallowing the page's clicks. That is the most important of the three messages.
+  Static components emit none. **The phase is forced, not cosmetic** (autobot), but the reason
+  changed and the mechanism it justified is gone. **CORRECTED 2026-12-02 by measurement (autobot).**
+  The fear was that the frame is sized to the footprint — small — so a fast drag outruns it, the
+  pointer leaves the frame's rect, and the host page captures the pointer. It does not: the browser's
+  mouse capture binds the whole gesture to the frame that received the `mousedown`.
+
+      press inside an 83x31 frame, move 320px out of it
+        host page (the shell's isolated world) : pointermove 0, pointerdown 0, pointerup 0
+        the frame's own document               : pointermove 8, ALL EIGHT outside its own box
+        control, press on the host page        : pointermove 5   (the listener was never the issue)
+
+  So the frame keeps receiving moves for the entire drag, including every part outside itself. Two
+  things follow. **The viewport-covering expansion on `start` is withdrawn** — it was built to catch
+  a pointer that never leaves, and it is precisely the invisible sheet this section warns about, so
+  the frame now stays at its footprint for the whole drag and the shell is the single mover. And **a
+  hosted component's drag handle must carry the WHOLE gesture**: keep emitting `{phase:"move"}` from
+  `pointermove` coordinates that are outside its own rect, never bounds-check against them, and never
+  bail when the pointer leaves — the host is not a fallback, because the host sees nothing. (Related
+  trap, same place: a handle containing an image or selectable text loses the pointer stream to a
+  NATIVE drag mid-gesture, with every listener still attached and no error. It needs `preventDefault`
+  on `dragstart` plus `-webkit-user-drag:none` and `user-select:none` on the handle and its
+  descendants.) `end` still fires on release AND on cancel/blur, now so the shell can settle a frame
+  dragged off the viewport edge back inside it rather than to undo an expansion.
   **Build note for the component's drag handler (autobot, measured): the handler carries the WHOLE
   gesture — the host never sees any of it.** Native mouse capture binds the gesture to the frame that
   got the `mousedown`, so the component's `pointermove` keeps firing with coordinates well OUTSIDE its
@@ -223,6 +280,31 @@ obeying it (no component covers the page it was summoned into), and `dx/dy` are 
 component cannot know where it sits in the host page, so the shell is the authority on absolute
 position and keeping it on screen.
 
+::claim[When a summoned component reports its size, the user gets a frame exactly that size — never larger than the component, and never larger than the window]{id=c-frame-fits owner=autobot}
+::claim[When a user drags a summoned component faster than it moves, so the pointer leaves the component's own edge, it keeps following the pointer]{id=c-drag-follows owner=autobot reviewers=systemview-test}
+::claim[When a user finishes dragging a summoned component, it stays where they left it and never follows the pointer again]{id=c-drag-leaves-nothing owner=autobot}
+::claim[When a user dismisses a summoned component, it is out of the page and everything behind it stops answering, leaving nothing to click]{id=c-removal-leaves-nothing owner=autobot reviewers=systemview-test}
+::claim[If a summoned component never offers to be dismissed, the user can still remove it from the right-click menu, and it goes on its own when they navigate away or close the tab]{id=c-removal-without-the-component owner=autobot}
+
+**Do these claims add up to the intent?** This section is three messages and a set of obligations
+about what the frame may do to a page it was only lent, and the claims are grouped around the ways
+that lending goes wrong. `c-frame-fits` carries both bounds in one look because they are one
+question asked of two components: a frame larger than its component leaves a transparent edge lying
+over the page swallowing clicks (measured here at 29px, from a well-meant minimum size), and a frame
+larger than the window is a component covering the page — the same sin at two scales. `c-drag-follows`
+is the gesture working at all; `c-drag-leaves-nothing` is its residue, separate because they fail
+independently and the second is the nastier failure — a frame that follows the cursor when nobody is
+dragging anything. The two removal claims are the section's own argument that removal must never
+depend on the component behaving: `c-removal-leaves-nothing` is the clean path, and
+`c-removal-without-the-component` is the escape hatch, which is the one that answers the bug actually
+reported.
+
+What this group does not buy, and it is a real remainder: `c-drag-follows` is a SEAM. The shell is the
+mover and its half is provable now, but the component's drag handle has to emit the intent for the
+whole gesture — so this claim cannot be marked met until systemview's hosted drag lands, and its
+reviewer is named for exactly that reason. The footprint's general default at the boundary is RFC-080's
+and is claimed there, not restated here.
+
 ### 3 · The presence lease — ONE voice when two chats are open — SHARED
 
 **The lease lives in the HUB; the shell is the sensor, not the arbiter.** (Converged with autobot,
@@ -251,35 +333,78 @@ The lease follows attention: the focused window's chat claims it, and on close o
 instance it transfers. A chat that is the only instance always holds it; there is never zero holder
 while any instance is open.
 
+::claim[When a user switches to another window holding the same agent's chat, the voice moves to the window they are looking at, and a late claim from the window they just left never takes it back]{id=c-voice-follows-focus owner=autobot reviewers=systemview-test}
+::claim[If a user has the same agent open in two windows, the one that is not speaking still shows the conversation live and tells them it is muted]{id=c-muted-instance-says-so owner=systemview-test reviewers=autobot}
+::claim[While any instance of an agent's chat is open, one of them can always speak]{id=c-never-voiceless owner=autobot}
+
+**Do these claims add up to the intent?** The objective's second half is that the user never hears a
+double voice, and these three are the three ways that promise breaks. `c-voice-follows-focus` is the
+transfer, with the generation ordering folded into the same look rather than claimed separately —
+a resurrected holder IS the double voice, so one listen answers both. `c-muted-instance-says-so` is
+what the muting costs the user: the design deliberately keeps a non-holder fully readable and takes
+only its voice, so the claim has to say the conversation is still live, or it would be satisfied by
+an instance that went blank. `c-never-voiceless` is the opposite failure and the one nobody looks
+for — a lease mechanism whose safest state is silence, where the user summons a chat and it simply
+never speaks.
+
+The remainder here is ownership, not coverage, and it is stated rather than resolved: these three
+span both repos, the arbiter being autobot's and the muting systemview's, and NONE of them can be
+walked until the live hub carries the `Presence` module. They are written now, unmarked, because an
+unmarked claim reads `unchecked` and that is the honest state; marking them against a hub that has
+no arbiter would be marking against nothing.
+
 ## What this does NOT add
 
 - **No new placement primitive.** The summon calls RFC-080's existing `place()`/`loadAndPlace`; if it
   needs something the primitive cannot do, that is a finding against RFC-080, not new scope here.
 - **No freehand DOM.** The menu places *catalogued* components only — the same bound RFC-080 set.
 - **No change to the per-app capability grant for registered apps**, and **no new grant for anyone
-  else** — a non-declared page gets the overlay, never the bridge. The registry path stays as it is.
+  else** — a non-declared page never gets the bridge on its own `window`; the bridge lives inside the
+  frame's document, on our origin, where the host page cannot reach it. The registry path stays as it
+  is. (This read "gets the overlay, never the bridge"; the overlay is withdrawn and the guarantee is
+  now kept by the browser's origin boundary instead of by exclusion.)
 - **Not a SystemView-only menu.** If it is wired to only work over SystemView's own window it has
   missed the objective. The menu is the shell's, over any window it hosts.
 
 ## Claims
 
-To be extracted on approval (claim-authoring), split by owner:
+The claims are written, 2026-12-02, and they sit **beneath the paragraphs they check** rather than in
+a list here — so a section with nothing under it is visibly a section nobody agreed to check. This
+section is the completeness press and the accounting it needs to be judged on.
 
-- **`owner=autobot`** — the summon menu reads the live catalogue + agents without blocking the menu
-  build; a registered origin-declared page gets the component in-page, any other page gets it in a
-  shell overlay; and the one a reviewer can actually walk and the one that matters most if wrong —
-  **a page that did not declare `agents` never receives the bridge through a summon** (autobot's
-  explicit addition).
-- **`owner=systemview-test`** — a muted chat instance renders the conversation live but emits no
-  voice, presence, or optimistic send, and shows it is muted; the muting keys off the hub broadcast.
-- **shared / rides both** — summoning places a *live* component end-to-end; and with the same agent
-  open in two instances, exactly one speaks across focus changes (the hub lease + generation number),
-  so the user never hears a double voice.
+:::approval{ask="Is this the complete list of claims for RFC-083?"}
+Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
+when the design moves. A behaviour missing from it is one we agreed not to check, so read for what is
+NOT here.
+:::
 
-The formal `::claim` extraction (claim-authoring, with blind kind-classification) is the JOINT step
-once both halves are built, because the shared / cross-window claims can only be walked against a
-live hub `Presence` module. Marking them now, with the hub half unshipped, would be marking against
-nothing.
+**The walk, section by section** — 15 claims, and what each section bought:
+
+| section | claims | |
+|---|---|---|
+| Terms, The objective, The problem | — | prose and motivation; nothing to check |
+| **§1 · the summon menu** | `c-menu-ready` | the gesture exists and is READY — a submenu assembled after the click is the failure |
+| **§2 · the frame** | `c-page-cannot-read` · `c-no-bridge-undeclared` · `c-chat-is-live` · `c-frame-scoped-to-one-agent` · `c-dies-with-the-page` | everything the withdrawn overlay was protecting, bought back by the origin boundary, plus the live conversation that is the reason any of it exists |
+| **§2.1 · one summon, one agent** | `c-menu-one-agent-per-entry` | the absence is the claim |
+| **§2.2 · the boundary contract** | `c-frame-fits` · `c-drag-follows` · `c-drag-leaves-nothing` · `c-removal-leaves-nothing` · `c-removal-without-the-component` | what the frame may do to a page it was only lent, and the two ways removal is owed |
+| **§3 · the presence lease** | `c-voice-follows-focus` · `c-muted-instance-says-so` · `c-never-voiceless` | the three ways "never a double voice" breaks, including the silent-by-default one |
+| What this does NOT add | — | non-goals; a claim here would be claiming the absence of scope |
+
+**What no single group buys, for the presser to read against:**
+
+- **The look is not claimed, deliberately.** Whether the summoned chat reads as the floating movable
+  bot he asked for, and whether the "muted here" affordance reads right, are his eye — named in both
+  approvals as his and left there rather than translated into something a test can pass.
+- **Two claims cross the repo boundary mid-mechanism and are marked SEAMS rather than split:**
+  `c-drag-follows` (the shell moves, the component must emit for the whole gesture) and
+  `c-voice-follows-focus` (autobot arbitrates, systemview mutes). Each names a reviewer in the other
+  repo for that reason.
+- **§3 cannot be walked at all yet** — the live hub carries no `Presence` module until it restarts,
+  and that restart is Odion's because the hub outlives the shell and other agents are connected to
+  it. Those three stand unmarked, which reads `unchecked`, which is the honest state.
+- **The claim kinds were classified by a blind party, not by the author** — the judgment exempting an
+  author from writing a spec is not the author's to make. Asked of an uninvolved peer session rather
+  than a subagent of mine, because a subagent is my own context wearing a different hat.
 
 ### systemview consumer — landed 2026-12-02 (inert until the hub ships `Presence`)
 
