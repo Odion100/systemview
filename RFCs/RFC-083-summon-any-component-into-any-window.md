@@ -483,6 +483,8 @@ CI=true yarn test --watchAll=false src/components/sv-frame.test.js src/component
 :::cmd
 node tools/measure-frame.mjs
 :::
+
+::commit{sha=c1a7345a project=systemview-test}
 ::::
 
 ### 3 · The presence lease — ONE voice when two chats are open — SHARED
