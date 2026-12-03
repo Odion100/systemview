@@ -1,0 +1,130 @@
+// LOOK at the :::walkthrough block rendered in the REAL chat — a bot message carrying the block,
+// rendered by the actual chat parser inside <sv-agent-chat>, screenshotted. Proves it is not raw
+// text (the bug the first cut shipped) and that the styled stepped walk, destination buttons and
+// progress tally render. Mirrors tools/measure-chat-muted.mjs.
+import http from "http";
+import fs from "fs";
+import path from "path";
+import net from "net";
+import { spawn } from "child_process";
+import { fileURLToPath } from "url";
+import { createRequire } from "module";
+
+const require = createRequire(import.meta.url);
+const WebSocket = require("ws");
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "..");
+const BUNDLE = path.join(ROOT, "components.build");
+const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const MIME = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".map": "application/json", ".json": "application/json" };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const freePort = () => new Promise((res) => { const s = net.createServer(); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => res(p)); }); });
+
+// The message the bot "sent" — the walkthrough block, exactly as an agent would drop it in the chat.
+const WALK = [
+  ':::walkthrough{title="Launch day — a sample walk" sub="Each step is a place to go and what to do there. Click a number to tick it off."}',
+  '[Point your domain at the host](https://dash.cloudflare.com "Open Cloudflare") Add an A record for @ to your server IP, and a CNAME for www.',
+  '[Flip billing out of test mode](https://dashboard.stripe.com/settings "Open Stripe") Toggle the account live and add your payout bank.',
+  '[Turn on analytics first](https://plausible.io/sites) Add the site and drop the snippet in your head so launch traffic is counted.',
+  '[Announce it](https://news.ycombinator.com/submit "Submit to HN") Post the Show HN, then share to your list. Do this last.',
+  ':::',
+].join("\n");
+
+const FAKE_BRIDGE = `
+  window.systemview = {
+    theme: { current: () => ({ dark: false }), onChange: () => () => {} },
+    agent: {
+      sessions: async () => [{ projectCode: "systemview-test", sessionId: "s1" }],
+      open: async () => ({
+        onEvent: () => () => {},
+        send: () => {}, answerPermission: () => {}, interrupt: () => {},
+        history: async () => [{ kind: "text", text: ${JSON.stringify(WALK)}, ts: 1 }],
+        initialEvents: [{ kind: "text", text: ${JSON.stringify(WALK)}, ts: 1 }],
+        dispose: () => {}, kill: () => {},
+      }),
+      presence: { on: () => () => {}, holder: async () => ({ agentCode: "systemview-test", holderInstanceId: "me", generation: 1 }) },
+    },
+  };
+`;
+
+const PAGE = `<!doctype html><html><head><meta charset="utf-8"><style>
+  html,body{margin:0;height:100%;background:#eef;font-family:system-ui}
+  #dock{position:fixed;inset:0}
+</style></head><body>
+  <div id="dock"><sv-agent-chat agent="systemview-test" open x="70" y="80"></sv-agent-chat></div>
+  <script type="module" src="/lib/lib.entry.js"></script>
+</body></html>`;
+
+const server = http.createServer((req, res) => {
+  let url = req.url.split("?")[0];
+  if (url === "/" || url === "/index.html") { res.writeHead(200, { "Content-Type": "text/html" }); return res.end(PAGE); }
+  const file = url.startsWith("/lib/") ? path.join(BUNDLE, url.slice(5)) : null;
+  if (!file || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end("nf"); }
+  res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" });
+  fs.createReadStream(file).pipe(res);
+});
+
+(async () => {
+  const port = await freePort();
+  await new Promise((r) => server.listen(port, "127.0.0.1", r));
+  const dbg = await freePort();
+  const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", `--remote-debugging-port=${dbg}`, `--user-data-dir=/tmp/sv-walk-${dbg}`, "--window-size=1280,900", "about:blank"]);
+  const cleanup = () => { try { chrome.kill(); } catch {} try { server.close(); } catch {} };
+  try {
+    const getJson = (p) => new Promise((res, rej) => { http.get({ host: "127.0.0.1", port: dbg, path: p }, (r) => { let b = ""; r.on("data", (c) => (b += c)); r.on("end", () => res(JSON.parse(b))); }).on("error", rej); });
+    let targets = [];
+    for (let i = 0; i < 20 && !targets.find((t) => t.type === "page"); i++) { await sleep(500); try { targets = await getJson("/json"); } catch {} }
+    const ws = new WebSocket(targets.find((t) => t.type === "page").webSocketDebuggerUrl, { perMessageDeflate: false });
+    await new Promise((r) => ws.on("open", r));
+    let id = 0;
+    const cmd = (method, params = {}) => new Promise((resolve) => { const mid = ++id; const h = (raw) => { const m = JSON.parse(raw); if (m.id === mid) { ws.off("message", h); resolve(m.result); } }; ws.on("message", h); ws.send(JSON.stringify({ id: mid, method, params })); });
+    const evalIn = async (e) => { const r = await cmd("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.text); return r.result.value; };
+
+    await cmd("Page.enable"); await cmd("Runtime.enable");
+    await cmd("Page.addScriptToEvaluateOnNewDocument", { source: FAKE_BRIDGE });
+    await cmd("Page.navigate", { url: `http://127.0.0.1:${port}/` });
+
+    let state = {};
+    for (let i = 0; i < 30; i++) {
+      await sleep(500);
+      state = JSON.parse(await evalIn(`(() => {
+        const sr = document.querySelector('sv-agent-chat') && document.querySelector('sv-agent-chat').shadowRoot;
+        if (!sr) return JSON.stringify({ ready: false });
+        const walk = sr.querySelector('.md-walk');
+        const steps = sr.querySelectorAll('.md-walk__step');
+        const links = sr.querySelectorAll('.md-walk__go');
+        const txt = sr.textContent || "";
+        return JSON.stringify({
+          ready: !!walk,
+          steps: steps.length,
+          links: [...links].map((a) => a.getAttribute('href')),
+          progress: (sr.querySelector('.md-walk__progress') || {}).textContent || null,
+          firstHead: (sr.querySelector('.md-walk__head') || {}).textContent || null,
+          rawLeak: txt.includes(':::walkthrough'),
+        });
+      })()`));
+      if (state.ready && state.steps >= 4) break;
+    }
+
+    // Pin the actual scroll container to the TOP so the title, tally and numbered badges are in frame
+    // (the transcript auto-scrolls to newest, which here is the tail of the walk).
+    await evalIn(`(() => {
+      const sr = document.querySelector('sv-agent-chat').shadowRoot;
+      let el = sr.querySelector('.md-walk');
+      while (el && el !== sr) {
+        if (el.scrollHeight > el.clientHeight + 4 && getComputedStyle(el).overflowY !== 'visible') { el.scrollTop = 0; break; }
+        el = el.parentElement || (el.getRootNode && el.getRootNode().host);
+      }
+    })()`);
+    await sleep(400);
+    const shot = await cmd("Page.captureScreenshot", { format: "png" });
+    fs.writeFileSync("/tmp/walkthrough.png", Buffer.from(shot.data, "base64"));
+    console.log("  state:", JSON.stringify(state));
+    console.log("  shot: /tmp/walkthrough.png");
+
+    const ok = state.ready && state.steps === 4 && state.links.length === 4 && !state.rawLeak;
+    console.log(ok ? "walkthrough-renders-in-chat: PASS — a :::walkthrough message renders as a styled stepped walk with 4 destinations, not raw text" : "walkthrough-renders-in-chat: FAIL");
+    ws.close(); cleanup();
+    process.exit(ok ? 0 : 1);
+  } catch (e) { console.error("walkthrough-measure error:", String((e && e.message) || e)); cleanup(); process.exit(1); }
+})();
