@@ -415,11 +415,43 @@ and *says it is muted* are checkable separately, and the second is the half that
 silently — an instance that goes quiet without saying why is exactly the "I thought it broke" the
 affordance exists to prevent, and from the outside it reads identical to a working mute.
 
-The remainder here is ownership, not coverage, and it is stated rather than resolved: these four
-span both repos, the arbiter being autobot's and the muting systemview's, and NONE of them can be
-walked until the live hub carries the `Presence` module. They are written now, unmarked, because an
-unmarked claim reads `unchecked` and that is the honest state; marking them against a hub that has
-no arbiter would be marking against nothing.
+The remainder here is ownership, not coverage: these four span both repos, the arbiter being
+autobot's and the muting systemview's.
+
+**THE BLOCKER MOVED RATHER THAN CLEARED, 2026-12-02, and the move is worth stating precisely.** It
+was *the live hub carries no `Presence` module* — so the lease was inert and nothing here could be
+walked at all. The hub has now been restarted onto it and the arbiter is live and walked (below).
+What is missing is the other end: the running **shell** predates
+`electron/agents/presenceLease` wiring — `electron/agents/presenceRelay.cjs` — and main-process
+changes do not reach a running shell. So nothing is feeding focus events into the hub yet, and the
+two-window walk still cannot happen. That restart closes his windows, which is why it is his and not
+an agent's.
+
+So the two autobot-owned claims stay unmarked, and deliberately: the hub half being right is not the
+claim. The claim is what a user hears when they switch windows, and no window is telling the hub
+about focus yet.
+
+::::details{summary="The arbiter, walked live on the restarted hub — the half that IS proven"}
+Through a real client rather than curl (positional arguments need marshalling, and a raw JSON body
+arrives as `undefined` — which first read as a second bug):
+
+- a lone instance mounting **claims** the lease, rather than sitting silent waiting to be told;
+- a second instance mounting is **silent** — it does not take the voice from the window the user is
+  already talking to;
+- a focus claim **transfers** it, and the generation rises 1 → 2 → 3, which is what lets a consumer
+  drop a late or duplicated message by ordering alone;
+- `holder` answers on **both** argument shapes, which is the mismatch that was once silently null on
+  both paths;
+- releasing the holder **promotes** the other instance rather than leaving nobody able to speak;
+- and the stuck-holder sweeper is armed on the live process — a lane left behind by a malformed call
+  was reaped on its own.
+
+The restart is also what found this module had never worked for a single call: it mounted, listed all
+six methods, answered 200, and threw on every one, because the hub constructs it without `new` and
+the factory assigned to `this`. Both callers now get the same object, and two assertions pin it.
+
+::commit{sha=f4be233a project=systemview-test}
+::::
 
 ## What this does NOT add
 
