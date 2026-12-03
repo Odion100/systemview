@@ -45,8 +45,11 @@ const captureAll = (name) => {
 };
 const frameOf = (el) => el.shadowRoot.querySelector(".sv-frame");
 const barOf = (el) => el.shadowRoot.querySelector(".sv-frame__bar");
+// sv-frame reads SCREEN coords for drag deltas (a frame-relative reference self-cancels once the
+// frame moves — see sv-frame.js). With no frame offset in jsdom, screen == client, so the asserted
+// deltas are unchanged; set both so the handler sees a real screenX.
 const ptr = (type, x, y, extra = {}) => {
-  const e = new MouseEvent(type, { clientX: x, clientY: y, button: 0, bubbles: true, cancelable: true });
+  const e = new MouseEvent(type, { clientX: x, clientY: y, screenX: x, screenY: y, button: 0, bubbles: true, cancelable: true });
   Object.assign(e, extra);
   return e;
 };

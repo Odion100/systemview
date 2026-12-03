@@ -181,8 +181,15 @@ function mountFrame(container, props) {
     // not drag. Starting a drag would capture the pointer and swallow the close's own click.
     if (e.target && e.target.closest && e.target.closest(".sv-frame__close")) return;
     dragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
+    // SCREEN coordinates, not client. The delta reference must be the PHYSICAL screen because the
+    // thing that moves in response to our delta is the FRAME itself: in a summon the component lives
+    // in an iframe, clientX is relative to THAT iframe's viewport, so when the shell shifts the frame
+    // by our delta the pointer's client position relative to the frame stops changing and every next
+    // delta collapses to 0 — the frame travels one step and sticks (autobot's integration test caught
+    // this; a headless harness with no moving frame cannot, because there the feedback never happens).
+    // screenX/screenY are unaffected by the frame's own movement, so the deltas stay true.
+    lastX = e.screenX;
+    lastY = e.screenY;
     pointerId = e.pointerId;
     bar.classList.add("sv-frame__bar--dragging");
     if (bar.setPointerCapture && pointerId != null) {
@@ -193,10 +200,12 @@ function mountFrame(container, props) {
   };
   const onPointerMove = (e) => {
     if (!dragging) return;
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
-    lastX = e.clientX;
-    lastY = e.clientY;
+    // SCREEN coords — see onPointerDown: the frame moves with our delta, so a frame-relative
+    // reference (clientX) self-cancels. screenX/screenY stay true across the frame's own movement.
+    const dx = e.screenX - lastX;
+    const dy = e.screenY - lastY;
+    lastX = e.screenX;
+    lastY = e.screenY;
     // No bounds check, ever: the pointer is expected to leave the frame's own box mid-drag.
     emit("sv:drag", { phase: "move", dx, dy });
   };
