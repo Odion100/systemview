@@ -160,14 +160,34 @@ the frame, both general boundary capabilities so component #2 inherits them:
   `position:fixed` and escapes the host box — a boundary ResizeObserver would measure the host's given
   size, not the bot. `open` is NOT in the signal: the size already reflects it, and `open` is
   chat-specific.
-- **Drag-intent** `{ dx, dy }` — only components with a drag handle emit it. A framed component must
-  **not self-position** (RFC-080's "the host places the component," made real): instead of moving
-  itself, its drag handle emits intent and the shell moves the iframe. Static components emit none.
+- **Drag-intent** `{ phase: "start" | "move" | "end", dx, dy }` — only components with a drag handle
+  emit it. A framed component must **not self-position** (RFC-080's "the host places the component,"
+  made real): instead of moving itself, its drag handle emits intent and the shell moves the iframe.
+  Static components emit none. **The phase is forced, not cosmetic** (autobot): the iframe is sized to
+  the footprint — small — so a fast drag outruns the resize and the pointer leaves the iframe's rect,
+  at which point the host page captures the pointer and `setPointerCapture` cannot save it (capture is
+  within one document). On `start` the shell expands the frame to cover the viewport (transparent,
+  pointer-events live only over the component's own rect) so the pointer never leaves; on `end` it
+  collapses back to the footprint. **`end` MUST fire on release AND on cancel/blur** — a drag that
+  ends because the window lost focus without an `end` leaves the frame expanded as an invisible sheet
+  swallowing the page's clicks. That is the most important of the three messages.
 
-Both are frame-local `CustomEvent`s (`sv:footprint`, `sv:drag` — names to lock with autobot) that the
-host page cannot see because the frame is cross-origin; autobot's in-frame shim relays them home over
-the token'd channel. Designing either chat-first would nail the transport to its first passenger,
-which is the whole thing this section exists to avoid.
+- **Dismiss** `{}` — remove me entirely. **Add and remove are symmetric** (Odion, 2026-12-02: *"you
+  can add it, you can remove it, right?"*): summon injects the frame, dismiss tears it **fully** down —
+  the iframe out of the host DOM, the token'd channel dropped, nothing left behind. This is the fix
+  for the original bug, where the chat's X "closed" the chat but left an empty frame that then
+  persisted across every page: a close that collapses content is not a remove. In a frame the close
+  affordance means REMOVE, and removal is the shell dropping the whole frame — clean, no residue, no
+  invisible sheet. General: any component can be dismissed; the chat's X emits it in hosted mode.
+
+All three are frame-local `CustomEvent`s (`sv:footprint`, `sv:drag`, `sv:dismiss` — **names locked
+with autobot**) that the host page cannot see because the frame is cross-origin; autobot's in-frame
+shim relays them home over the token'd channel. Designing any of them chat-first would nail the
+transport to its first passenger.
+Two things the shell owns (autobot): it **clamps** a footprint larger than the viewport rather than
+obeying it (no component covers the page it was summoned into), and `dx/dy` are **deltas** — the
+component cannot know where it sits in the host page, so the shell is the authority on absolute
+position and keeping it on screen.
 
 ### 3 · The presence lease — ONE voice when two chats are open — SHARED
 
