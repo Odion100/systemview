@@ -359,7 +359,7 @@ obeying it (no component covers the page it was summoned into), and `dx/dy` are 
 component cannot know where it sits in the host page, so the shell is the authority on absolute
 position and keeping it on screen.
 
-::claim[When a user summons any component at all, they get something they can move and close, whether or not that component implements anything]{id=c-any-component-is-movable owner=autobot reviewers=systemview-test}
+::claim[When a user summons any component at all, the thing on screen carries a handle they can drag it by and a close of its own, whether or not that component implements anything]{id=c-any-component-is-movable kind=contractual owner=autobot reviewers=systemview-test}
 ::claim[When a summoned component reports its size, the user gets a frame exactly that size — never larger than the component, and never larger than the window]{id=c-frame-fits kind=contractual owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-frame, headless: a component measuring 101x31 gets a frame of exactly 101x31, no slack in either direction, and a footprint reported as 99999x99999 is clamped to 1084x744 at 16,16 inside an 1100x760 viewport. Both bounds asserted because both have been wrong here — a floor of 80x60 once left 29px of transparent click-swallowing iframe over the host page." told=autobot}
 ::claim[When a user drags a summoned component faster than it moves, so the pointer leaves the component's own edge, it keeps following the pointer]{id=c-drag-follows kind=behavioural owner=autobot reviewers=systemview-test}
 ::claim[When a user finishes dragging a summoned component, it stays where they left it and never follows the pointer again]{id=c-drag-leaves-nothing kind=behavioural owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-drag, driven by real sendInputEvent throughout: after the gesture ends the component holds position through two further pointer moves across the page, the shell has left nothing listening in it, and a reposition does not shift it. The failure guarded is a tracker outliving its drag, which turns an ordinary mouse movement into a frame that follows the cursor." told=autobot}
@@ -368,12 +368,26 @@ position and keeping it on screen.
 ::claim[When a user navigates away or closes a tab, any component summoned into it goes without being asked]{id=c-teardown-on-navigation kind=contractual owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-teardown: tearing down one tab takes its own two frames and leaves another tab's untouched, drops both tokens, and a teardown for a tab with nothing on it answers zero rather than crashing." told=autobot}
 
 **ONE CLAIM ADDED 2026-12-03, after Odion's redirect**, and it is the one the redirect is actually
-about. `c-any-component-is-movable` is written bare — no `kind=` — because its classification has
-gone to a blind party and the author does not pick it. Everything the old set claimed about dragging
-assumed the component emitted; nothing claimed the thing he asked for, which is that the chrome is
-GENERAL. A component that implements nothing at all — `sv-button` — must still arrive movable and
-dismissable, or "a draggable frame for injection, in general" has not been built. It cannot be
-walked until `sv-frame` exists.
+about. Everything the old set claimed about dragging assumed the component emitted; nothing claimed
+the thing he asked for, which is that the chrome is GENERAL. A component that implements nothing at
+all — `sv-button` — must still arrive carrying a handle and a close, or "a draggable frame for
+injection, in general" has not been built. It cannot be walked until `sv-frame` exists.
+
+Its kind came from a blind party, as the others did. Two things that pass gave back are worth
+keeping in the document rather than in a message:
+
+- **It is NOT a second address for `c-removal-from-the-menu`, and the sentence was sharpened so a
+  reader can tell.** That claim is the shell's escape hatch — removal from the right-click menu,
+  asking the component nothing, and deliberately independent of anything rendering correctly. This
+  one is the affordance ON the thing: a close the user can see and press without knowing the shell
+  has a menu. Two doors, two failure modes; the escape hatch exists precisely so the visible one
+  failing is survivable.
+- **It is a WELD — "drag" and "close" are two checks — and it is deliberately left welded.** The
+  three welds split earlier joined halves sitting at DIFFERENT tiers, which is why welded they would
+  have been marked on the strength of the cheap half. Both halves here are contractual, so welding
+  cannot buy a mark the other half has not earned. What it costs is a reader not knowing which half
+  a red came from — legibility, not honesty — and that is a smaller price than another claim in a
+  set somebody has to walk.
 
 **Do these claims add up to the intent?** This section is three messages and a set of obligations
 about what the frame may do to a page it was only lent, and the claims are grouped around the ways
