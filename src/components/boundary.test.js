@@ -120,3 +120,99 @@ describe("c-inside-any-stack — a non-React component mounts through the same b
     expect(() => defineElement(t, spec)).not.toThrow(); // re-define is swallowed
   });
 });
+
+describe("RFC-083 §2.2 — hosted mode reports footprint (sv:footprint)", () => {
+  // jsdom has no ResizeObserver and getBoundingClientRect returns zeros, so both are faked: the RO
+  // captures its callback so a resize can be driven, and the host's rect is stubbed to a real size.
+  let realRO;
+  beforeEach(() => {
+    realRO = global.ResizeObserver;
+  });
+  afterEach(() => {
+    global.ResizeObserver = realRO;
+  });
+  const fakeRO = () => {
+    const insts = [];
+    global.ResizeObserver = class {
+      constructor(cb) {
+        this.cb = cb;
+        this.disconnected = false;
+        insts.push(this);
+      }
+      observe() {}
+      disconnect() {
+        this.disconnected = true;
+      }
+      trigger() {
+        this.cb([]);
+      }
+    };
+    return insts;
+  };
+  const rect = (w, h) => () => ({ width: w, height: h, top: 0, left: 0, right: w, bottom: h, x: 0, y: 0 });
+  const capture = () => {
+    const seen = [];
+    const fn = (e) => seen.push(e.detail);
+    window.addEventListener("sv:footprint", fn);
+    return { seen, stop: () => window.removeEventListener("sv:footprint", fn) };
+  };
+
+  it("emits { width, height } when hosted and the component resizes", () => {
+    const insts = fakeRO();
+    const t = tag("fp-hosted");
+    defineReactComponent(t, () => React.createElement("p", null, "x"), {});
+    const el = document.createElement(t);
+    el.setAttribute("hosted", "");
+    el.getBoundingClientRect = rect(320, 240);
+    const cap = capture();
+    document.body.appendChild(el);
+    insts[insts.length - 1].trigger(); // a layout change inside the frame
+    cap.stop();
+    expect(cap.seen[cap.seen.length - 1]).toEqual({ width: 320, height: 240 });
+    el.remove();
+  });
+
+  it("sets up NO observer when not hosted", () => {
+    const insts = fakeRO();
+    const t = tag("fp-unhosted");
+    defineReactComponent(t, () => React.createElement("p", null, "x"), {});
+    const el = document.createElement(t);
+    document.body.appendChild(el);
+    expect(insts.length).toBe(0);
+    el.remove();
+  });
+
+  it("stays silent when the component owns its own footprint", () => {
+    const insts = fakeRO();
+    const t = tag("fp-owns");
+    defineElement(t, {
+      mount(c) {
+        c.textContent = "x";
+        return { ownsFootprint: true };
+      },
+    });
+    const el = document.createElement(t);
+    el.setAttribute("hosted", "");
+    el.getBoundingClientRect = rect(10, 10);
+    const cap = capture();
+    document.body.appendChild(el);
+    cap.stop();
+    expect(insts.length).toBe(0); // boundary does not observe — the component reports its own
+    expect(cap.seen.length).toBe(0);
+    el.remove();
+  });
+
+  it("disconnects the observer when hosted is turned off", () => {
+    const insts = fakeRO();
+    const t = tag("fp-toggle");
+    defineReactComponent(t, () => React.createElement("p", null, "x"), {});
+    const el = document.createElement(t);
+    el.setAttribute("hosted", "");
+    document.body.appendChild(el);
+    const ro = insts[insts.length - 1];
+    expect(ro).toBeTruthy();
+    el.removeAttribute("hosted");
+    expect(ro.disconnected).toBe(true);
+    el.remove();
+  });
+});

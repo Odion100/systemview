@@ -29,6 +29,19 @@ export const SYSTEM_PROPS = {
     system: true,
     description: "light, dark, or follow the host — resolved by the boundary, no component code",
   },
+  // RFC-083 §2.2 — HOSTED: a host (a cross-origin summon frame, a placement slot) owns this
+  // component's SIZE and POSITION. Set it and the boundary reports the component's footprint
+  // (`sv:footprint`, the host border-box) so the host can size to it — correct because a hosted
+  // component renders in-flow, position being the host's job, not its own. A component that drags
+  // emits drag-intent instead of self-positioning (its own concern); removal is the host's. General
+  // for EVERY component, so the summon transport is never nailed to its first passenger (the chat).
+  hosted: {
+    type: "boolean",
+    default: false,
+    label: "Hosted",
+    system: true,
+    description: "a host owns this component's size and position — it reports its footprint and lets the host place it, instead of placing itself",
+  },
 };
 
 // defineElement(tag, { mount, styles, props, observed }) — the framework-AGNOSTIC primitive.
@@ -54,7 +67,10 @@ export function defineElement(tag, { mount, styles = "", props = null, observed 
   const manifest = { ...SYSTEM_PROPS, ...(props || {}) };
   // observedAttributes derive from the component's OWN manifest props (not the system ones — `theme`
   // is CSS-only and needs no re-render), unless an explicit `observed` list is given for back-compat.
-  const observedAttrs = observed || Object.keys(props || {}).filter((k) => manifest[k] && manifest[k].attr !== false);
+  const baseObserved = observed || Object.keys(props || {}).filter((k) => manifest[k] && manifest[k].attr !== false);
+  // `hosted` is a behavioural system prop (unlike CSS-only `theme`): it switches footprint reporting
+  // on/off, so it must be observed even though it is not one of the component's own props.
+  const observedAttrs = baseObserved.includes("hosted") ? baseObserved : [...baseObserved, "hosted"];
 
   class SvElement extends HTMLElement {
     static get observedAttributes() {
@@ -102,9 +118,11 @@ export function defineElement(tag, { mount, styles = "", props = null, observed 
       this._shadow.appendChild(this._container);
       this._props = {};
       this._handle = null;
+      this._footprintRO = null; // RFC-083 §2.2 — set only in hosted mode
     }
     connectedCallback() {
       this._mount();
+      this._syncHosted();
     }
     disconnectedCallback() {
       if (this._handle && this._handle.unmount) this._handle.unmount();
@@ -113,11 +131,49 @@ export function defineElement(tag, { mount, styles = "", props = null, observed 
         this._unsubscribe();
         this._unsubscribe = null;
       }
+      if (this._footprintRO) {
+        this._footprintRO.disconnect();
+        this._footprintRO = null;
+      }
     }
     attributeChangedCallback(name, _old, value) {
       if (value == null) delete this._props[name];
       else this._props[name] = value;
       this._update();
+      if (name === "hosted") this._syncHosted();
+    }
+    // RFC-083 §2.2 — HOSTED mode: the host owns position and size, so the component REPORTS its
+    // footprint and the host sizes to it. The default is the host element's border-box, measured by
+    // a ResizeObserver — correct for any component rendering in-flow at its NATURAL size (the host
+    // document is left unconstrained, so what the observer sees is natural, not a function of the box
+    // the host currently gives it; that is what keeps a size→relayout→size feedback loop from
+    // closing — the measurement is never constrained, only the host's GRANT is clamped, on its side).
+    // A component that must measure itself (e.g. one whose rendered content escapes its host box) sets
+    // `handle.ownsFootprint` and emits `sv:footprint` itself; then the boundary stays out of the way.
+    _isHosted() {
+      const v = this._props.hosted;
+      return v === "" || v === "true" || v === true || this.hasAttribute("hosted");
+    }
+    _syncHosted() {
+      // A component that reports its own footprint takes the boundary out of it entirely.
+      const on = this._isHosted() && !(this._handle && this._handle.ownsFootprint);
+      if (on && !this._footprintRO && typeof ResizeObserver !== "undefined") {
+        this._footprintRO = new ResizeObserver(() => this._emitFootprint());
+        this._footprintRO.observe(this);
+        this._emitFootprint();
+      } else if (!on && this._footprintRO) {
+        this._footprintRO.disconnect();
+        this._footprintRO = null;
+      }
+    }
+    _emitFootprint() {
+      if (this._handle && this._handle.ownsFootprint) return; // component reports its own
+      if (typeof window === "undefined" || typeof this.getBoundingClientRect !== "function") return;
+      const r = this.getBoundingClientRect();
+      const width = Math.ceil(r.width);
+      const height = Math.ceil(r.height);
+      if (!width && !height) return; // nothing rendered yet — don't report a zero footprint
+      window.dispatchEvent(new CustomEvent("sv:footprint", { detail: { width, height } }));
     }
     set props(p) {
       this._props = { ...this._props, ...p };
