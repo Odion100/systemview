@@ -20,6 +20,7 @@ when you need it. Nothing is summarised away — the detail lives beside it in t
 | [markdown.md](markdown.md) | the FULL interactive-markdown vocabulary — every block, every attribute, what writes back into the document |
 | [tests.md](tests.md) | building, saving and running tests; sections, references, evaluations in depth |
 | [namespaces.md](namespaces.md) | decomposing an unfamiliar project into service / module / method |
+| [components.md](components.md) | the component library (RFC-080/083) — the boundary, the manifest, theme, placement, and how a summoned component gets a draggable frame (`hosted`, `sv-frame`, the seam events) |
 
 `agents/` is the top-level home for these; they used to live under `docs/agents/`.
 
