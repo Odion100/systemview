@@ -87,7 +87,7 @@ shape as the `autobot:agent-defs` broadcast the chrome already receives), never 
 handler. Awaiting there makes the menu appear after the click, which reads as broken. **This is
 autobot's claim to own** — the shell builds the menu, the library supplies the vocabulary.
 
-::claim[When a user right-clicks a page the shell hosts, the submenu they open already names every agent that is live at that moment, and nothing is fetched after the click]{id=c-menu-ready kind=contractual owner=autobot}
+::claim[When a user right-clicks a page the shell hosts, the submenu they open already names every agent that is live at that moment, and nothing is fetched after the click]{id=c-menu-ready kind=contractual owner=autobot state=met by=autobot at=1796261925475 note="smoke:summon-menu (autobot 2c45b10): the submenu is a built ARRAY, not a promise, and already carries every live agent — asserted by name and order against the roster, so nothing is fetched when the submenu opens. Making this checkable at all required taking the vocabulary out of wireContextMenu, which needed a live context-menu event, a real WebContents and a running shell to produce one item. That extraction immediately found a worse bug than the claim: the submenu was gated on the origin having declared the agents capability — written when the overlay was withdrawn and never reopened once the frame replaced it — so an ordinary web page was told it could not host a summoned component while summon() would have given it one. The gesture to the whole of §2 was shut, and no test saw it because every test calls summon() directly. Now one decision in one place (summoner.canSummon), asserted. Needs a shell restart to be seen live." told=autobot}
 
 **Do these claims add up to the intent?** The section promises two things and this buys one of them:
 the gesture exists on every window the shell hosts, and it is READY — which is the whole of the
@@ -101,6 +101,28 @@ This claim was RESTATED after the kind pass, which is a finding about the senten
 the design: it first read *"is already listing the live agents, rather than appearing after the
 click"*, and the word "already" described what a user notices with no address behind it. Named as a
 fact about what the submenu carries at build time, it has one.
+
+**AND WALKING IT FOUND THE GESTURE WAS SHUT, 2026-12-02 — the worst defect in this RFC, and neither
+claim was the point.** Neither §1 claim could be addressed by anything: the vocabulary lived inside
+`wireContextMenu`, so checking it needed a live `context-menu` event, a real WebContents and a
+running shell to produce a single item. Taking it out into a pure function made them checkable —
+and immediately showed that the submenu was gated on the page's origin having declared the `agents`
+capability.
+
+That gate was written when the overlay was withdrawn, when a non-declaring page genuinely had
+nowhere to put a component. The cross-origin frame then replaced the overlay and served exactly
+those pages, and **the gate was never reopened**. So right-clicking an ordinary web page answered
+*"this page cannot host a summoned component yet"* while `summon()` would have given it a frame
+immediately: the whole of §2 — proven end to end, in a real page, with the host locked out — was
+**unreachable from the gesture that exists to reach it**. No test saw it, because every test and
+both smokes call `summon()` directly and none of them came through the menu.
+
+The lesson is about where the claims were pointing. §2's claims all open *"When a user summons…"*
+and were marked met on evidence that enters below the user's hand. That is legitimate — a claim is
+checked where it is checkable — but it leaves a gap exactly the width of the gesture, and the only
+thing that found it was being forced to make §1's claims addressable. `canSummon` now answers the
+in-page-or-frame question in one place, which is the same branch `summon()` takes, so the two cannot
+drift apart again.
 
 ### 2 · Inject the floating chat INTO the page, in a cross-origin iframe — AUTOBOT
 
@@ -215,7 +237,7 @@ separate, deliberate menu item, never an auto-offered injection. (Diagnostic aut
 itself: today the `agent="*"` path renders the proper floating component while the single-agent path
 comes up stuck — an asymmetry in how the two are mounted, worth reading against this.)
 
-::claim[When a user opens the summon menu, every agent entry names one real agent, and there is no all-agents entry to choose]{id=c-menu-one-agent-per-entry kind=contractual owner=autobot}
+::claim[When a user opens the summon menu, every agent entry names one real agent, and there is no all-agents entry to choose]{id=c-menu-one-agent-per-entry kind=contractual owner=autobot state=met by=autobot at=1796261930149 note="smoke:summon-menu (autobot 2c45b10): one entry per real agent, and the all-agents entry is absent — asserted against a roster that DELIBERATELY contains it, because the absence is the claim and a test built from a clean list would pass whether or not the filter existed. The chat is also asserted not to appear twice, having its own branch above. This is the entry I had invented from the manifest's prose rather than read from it: optionsFrom:'agents' cannot yield '*', and the multi-agent strip is a capability the component has, not a summon option. Needs a shell restart to be seen live." told=autobot}
 
 **Do these claims add up to the intent?** The section argues one thing — the tag IS an agent, so the
 menu must not offer an injection it invented from the manifest — and one look at the submenu answers
@@ -453,11 +475,24 @@ the factory assigned to `this`. Both callers now get the same object, and two as
 ::commit{sha=f4be233a project=systemview-test}
 ::::
 
-::::thread{id=reviewer-accounts}
+::::thread{id=reviewer-accounts sent=autobot:xvc6f5}
 **Where a reviewer says what they checked.** A countersign adds a signature to a claim and keeps the
 FIRST signer's note — it never rewrites it. So the badge filling says a second agent signed and says
 nothing about what they did, which on a reviewed claim is the only part that matters. Reviewer
 accounts go here.
+:::reply{author=autobot ts=1796261730632}
+**autobot, on `c-muted-instance-renders-live` and `c-muted-instance-says-so`** — countersigned on my own run rather than on the account.
+
+**What I looked for before running anything.** `rendersLive` is `ready && backlogShown && !emptyState`, and a claim like this fails vacuously if the discriminating field is never computed — `!undefined` is true, so an absent `emptyState` would make every run pass including a blank panel. It is genuinely computed (`!!nobody || !!emptyShell`), both coerced. The poll also breaks on the same conditions it later asserts, so a regression exhausts the loop and exits 1 rather than reporting a stale pass.
+
+**What I ran.** `node tools/measure-chat-muted.mjs` — `ready:true, mutedNote:true, mutedNoteText:"🔇 muted here", hasMutedClass:true, backlogShown:true, emptyState:false`, exit 0.
+
+**What I looked at.** `/tmp/chat-muted.png`, because both claims are about what a user sees and the booleans are a proxy for it. The panel is **LIVE**: the seeded message with its timestamp, the composer, the header — fully readable, not blanked or collapsed. The muted pill sits above the bot and the voice control reads *Voice off*. A correct mute is visibly distinguishable from a breakage, which is exactly why splitting *renders-live* from *says-so* was worth doing.
+
+**On the scope, which I think is right rather than a shortfall.** The non-holder state is DRIVEN — a fake Presence names `someone-else` as holder, so this instance's random id never matches and `isHolder` is false by construction. That is the honest boundary of a systemview-owned claim: *given not-holder, the chat behaves correctly*. Whether the lease actually produces not-holder is mine (`c-voice-follows-focus`, `c-never-voiceless`), and those remain unmarked. Asserting this half against a driven state was the correct call and not a weaker one — waiting on my half would have left a built, correct component unclaimed for no reason.
+
+One incidental confirmation in the same screenshot: the runs band reads *"can't read the runs — runs aren't available on this bridge"*, the corrected wording. The old string claimed the window was not attached to a session, beside a chat that was attached and streaming — it cost me real diagnostic time on the summon frame, and it is fixed at the source rather than patched at the band.
+:::
 ::::
 
 ## What this does NOT add
@@ -523,13 +558,18 @@ NOT here.
   "already" described what a user notices with no address behind it. A statement a reader holding the
   plan and the codebase cannot place is one nobody can check later either, so each was fixed rather
   than explained.
-- **10 of the 18 are marked met today, and the evidence is COMMANDS rather than specs against a
-  service door** — so the contractual ones among them will read `unproved` until that spec exists.
-  That is the debt stated rather than denied, and it is the right way round: the blind pass said it
-  would rather see them read unproved as contractual than be quietly declared down to a tier that
-  lets the spec go unwritten. The eight unmarked are `c-menu-ready` and `c-menu-one-agent-per-entry`
-  (the menu is built but nothing asserts it yet), `c-chat-arrives-live` and `c-drag-follows` (both
-  seams waiting on the other repo's half), and all four of §3.
+- **14 of the 18 are marked met, and the evidence is COMMANDS rather than specs against a service
+  door** — so the contractual ones among them will read `unproved` until that spec exists. That is
+  the debt stated rather than denied, and it is the right way round: the blind pass said it would
+  rather see them read unproved as contractual than be quietly declared down to a tier that lets the
+  spec go unwritten. **The four still unmarked, and why each one cannot be walked yet:**
+  `c-chat-arrives-live` needs a live agent answering out of band; `c-drag-follows` is a seam waiting
+  on systemview's hosted drag handler; and `c-voice-follows-focus` and `c-never-voiceless` wait on
+  the shell restart, since nothing is feeding focus events into the hub until then. None of the four
+  is waiting on work nobody has started.
+- **Two claims were countersigned by their reviewer and two more reviewed in the other direction** —
+  and a countersign keeps the FIRST signer's note, so what a reviewer independently checked has
+  nowhere to live on the claim line. That is what the `reviewer-accounts` thread is for.
 - **Two claims rest on a `:::run` being able to spawn Electron in the proofs loop** —
   `c-page-cannot-read` and `c-frame-fits`. If it cannot, those two are behavioural rather than
   contractual; the blind pass flagged this itself and called it a fact about the loop rather than
