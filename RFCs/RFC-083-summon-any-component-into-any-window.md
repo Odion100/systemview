@@ -148,6 +148,27 @@ separate, deliberate menu item, never an auto-offered injection. (Diagnostic aut
 itself: today the `agent="*"` path renders the proper floating component while the single-agent path
 comes up stuck — an asymmetry in how the two are mounted, worth reading against this.)
 
+#### 2.2 · Footprint and position are a GENERAL boundary contract, not a chat signal — SYSTEMVIEW
+
+The frame is a sized iframe and **the iframe is the draggable unit** (the shell sizes and moves it in
+the host DOM; dragging never moves content within the frame). Two signals cross from the component to
+the frame, both general boundary capabilities so component #2 inherits them:
+
+- **Footprint** `{ width, height }` — so the shell sizes the iframe. The boundary provides a DEFAULT
+  (the host element's border-box, correct for a static component like `sv-button`); a component may
+  OVERRIDE it to report its real rendered rect, which the chat MUST, because its floating bot is
+  `position:fixed` and escapes the host box — a boundary ResizeObserver would measure the host's given
+  size, not the bot. `open` is NOT in the signal: the size already reflects it, and `open` is
+  chat-specific.
+- **Drag-intent** `{ dx, dy }` — only components with a drag handle emit it. A framed component must
+  **not self-position** (RFC-080's "the host places the component," made real): instead of moving
+  itself, its drag handle emits intent and the shell moves the iframe. Static components emit none.
+
+Both are frame-local `CustomEvent`s (`sv:footprint`, `sv:drag` — names to lock with autobot) that the
+host page cannot see because the frame is cross-origin; autobot's in-frame shim relays them home over
+the token'd channel. Designing either chat-first would nail the transport to its first passenger,
+which is the whole thing this section exists to avoid.
+
 ### 3 · The presence lease — ONE voice when two chats are open — SHARED
 
 **The lease lives in the HUB; the shell is the sensor, not the arbiter.** (Converged with autobot,
