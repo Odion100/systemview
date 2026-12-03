@@ -171,6 +171,15 @@ the frame, both general boundary capabilities so component #2 inherits them:
   collapses back to the footprint. **`end` MUST fire on release AND on cancel/blur** — a drag that
   ends because the window lost focus without an `end` leaves the frame expanded as an invisible sheet
   swallowing the page's clicks. That is the most important of the three messages.
+  **Build note for the component's drag handler (autobot, measured): the handler carries the WHOLE
+  gesture — the host never sees any of it.** Native mouse capture binds the gesture to the frame that
+  got the `mousedown`, so the component's `pointermove` keeps firing with coordinates well OUTSIDE its
+  own rect; it must keep emitting `{phase:"move"}` from them and must NOT bounds-check against its own
+  box or bail when the pointer leaves — bailing kills the drag a few pixels in and reads as jank.
+  (Measured: press in an 83×31 cross-origin frame, move 320px out — the frame's own document got all 8
+  moves, the host page got zero.) And a drag handle containing an image or selectable text steals the
+  pointer stream mid-gesture to a native drag (moves silently stop, no error): `preventDefault` on
+  `dragstart`, plus `-webkit-user-drag: none` and `user-select: none` on the handle and its descendants.
 
 - **Dismiss** `{}` — remove me entirely. **Add and remove are symmetric** (Odion, 2026-12-02: *"you
   can add it, you can remove it, right?"*): summon injects the frame, dismiss tears it **fully** down —

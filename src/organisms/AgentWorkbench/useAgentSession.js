@@ -152,9 +152,18 @@ export default function useAgentSession({ projectCode, sessionId = "agent", gate
   const [runsRead, setRunsRead] = useState("");
   const refreshLanes = useCallback(() => {
     const t = transportRef.current;
-    const read = t && (t.stripRuns || t.laneRuns);
-    if (!read) {
+    if (!t) {
       setRunsRead("no transport — the window is not attached to a session yet");
+      return;
+    }
+    // ATTACHED, BUT THIS BRIDGE DOESN'T SERVE RUNS. A transport can be live and streaming and still
+    // expose no stripRuns/laneRuns — the summon frame's agent bridge is exactly that (RFC-083 §2).
+    // The old message said "not attached to a session yet" for this case, which is a LIE about the
+    // attach: it sent a reader hunting a broken attach that was perfectly fine (measured by autobot,
+    // RFC-083). Say what was actually tested.
+    const read = t.stripRuns || t.laneRuns;
+    if (!read) {
+      setRunsRead("runs aren't available on this bridge");
       return;
     }
     read
