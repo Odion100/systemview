@@ -468,6 +468,27 @@ single visible close is still `sv-frame`'s; the chat's `✕` is a safe second do
 teardown, never a collapse. If Odion would rather the chat show no `✕` at all in a frame, that is a
 one-line change (hide it) — recorded here so it is walked back rather than discovered.
 
+**DRAG USES SCREEN COORDS, not client — a bug neither half could catch alone (fixed `fb81f3e2`).**
+autobot's integration test drove a real pointer on the handle, through the shim, into the shell, and
+asked whether the iframe MOVED — and it travelled one step and stuck. The delta used `clientX`, which
+is relative to the frame document's own viewport, so once the shell shifted the frame by our delta the
+pointer's frame-relative position stopped changing and every next delta collapsed to 0. `screenX`/
+`screenY` are unaffected by the frame's own movement. The systemview headless proof could not catch it
+(no iframe moves in it, so its `clientX` was page-absolute and never self-cancelled) and the shell test
+supplied its own deltas; the bug lived exactly in the seam between the two, which is what driving the
+real pointer into the real shell is for.
+
+**FINDING (a chosen asymmetry, not an accident) — a DECLARED origin gets the component in-page with
+NO chrome today.** The in-page path (an origin that already holds the bridge) uses RFC-080's
+`placeFloating` — an anchored popover, no handle, no close — rather than wrapping in `sv-frame`. The
+reason is this seam: `sv-frame` emits on `window` with no emitter identity in the detail, which is
+unambiguous in a frame (the iframe IS the isolation, one component per document) and AMBIGUOUS in a
+page where two summons would be indistinguishable. The frame path is the primary and is what the
+objective asked for (into the page, movable, dies with it); in-page-with-chrome is a real future whose
+prerequisite is systemview's — an id in the `sv:drag`/`sv:dismiss`/`sv:footprint` detail, or
+dispatching on the element rather than `window`. Not built (not in scope here); recorded so the
+asymmetry is a decision Odion can reverse rather than a gap nobody declared.
+
 ::::details{summary="What discharges the systemview build — run it yourself"}
 Unit (jsdom): `sv-frame` mount shapes, pass-through, forced-hosted, the three events with phases and
 deltas, the no-drag-from-close guard, footprint dedupe; boundary single-mount on the upgrade path and
