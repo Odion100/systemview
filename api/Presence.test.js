@@ -9,6 +9,40 @@ const Presence = require("./Presence");
 
 const one = (p, code) => p.state().find((l) => l.agentCode === code);
 
+// THE HUB CONSTRUCTS THIS DIFFERENTLY FROM THE WAY THESE TESTS DO, AND THAT ASYMMETRY SHIPPED A
+// DEAD LEASE. Every test below says `new Presence()`; `api/index.js` says `require("./Presence")()`.
+// The factory assigned to `this` and returned nothing, so the tests got a working lease, production
+// got `undefined`, and the hub mounted a module whose every method threw — route present, manifest
+// listing all six methods, nothing logged. Only a live hub showed it.
+//
+// Exporting `hubMethods` had already removed the other half of this class (a test declaring its own
+// lookalike of the registration). It could not remove this half, because the methods were shared
+// and the CONSTRUCTION was not. So this is the assertion for the construction itself: both callers
+// must get the same working thing, which makes "which one is right" a question with no answer.
+test("both ways of constructing it give a working lease — the hub does not say `new`", () => {
+  for (const [how, make] of [["Presence()", () => Presence()], ["new Presence()", () => new Presence()]]) {
+    const p = make();
+    assert.strictEqual(typeof p, "object", `${how} must hand back a lease, not undefined`);
+    for (const fn of ["mount", "claim", "release", "heartbeat", "holder", "state", "sweep"])
+      assert.strictEqual(typeof p[fn], "function", `${how} is missing ${fn}`);
+    // and it actually works, rather than merely having the right shape
+    p.mount("autobot", "one");
+    p.mount("autobot", "two");
+    p.claim("autobot", "two");
+    assert.strictEqual(p.holder("autobot").holderInstanceId, "two", `${how} does not arbitrate`);
+  }
+});
+
+test("constructing it never writes onto globalThis", () => {
+  // The old shape put mount/claim/holder/state on the global object under a plain call — invisible,
+  // and the reason the broken mount threw nothing at startup.
+  for (const fn of ["mount", "claim", "release", "heartbeat", "holder", "state", "sweep"])
+    delete globalThis[fn];
+  Presence();
+  for (const fn of ["mount", "claim", "release", "heartbeat", "holder", "state", "sweep"])
+    assert.strictEqual(globalThis[fn], undefined, `Presence() leaked ${fn} onto globalThis`);
+});
+
 test("a lone instance holds the lease — it does not sit silent waiting to be told", () => {
   const p = new Presence();
   const m = p.mount("autobot", "i1");

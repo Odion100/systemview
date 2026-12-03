@@ -20,7 +20,19 @@
 //
 // Everything here is in-memory on purpose. A lease is about what is on screen NOW; a lease
 // recovered from disk after a crash would describe windows that no longer exist.
+// IT IS CONSTRUCTED BOTH WAYS, AND THAT IS WHY IT RETURNS AN OBJECT RATHER THAN ASSIGNING TO `this`.
+//
+// This read `api.mount = …` with no return, which works under `new Presence()` and yields
+// `undefined` under `Presence()` — while quietly hanging the methods off `globalThis`. Both call
+// styles existed: the tests used `new`, `api/index.js` did not. So the hub mounted a Presence module
+// whose every method threw "cannot read properties of undefined", and nothing anywhere said so —
+// the route was there, the manifest listed all six methods, and the lease was simply dead. It took
+// a live hub to show it, which is the one place nobody had looked.
+//
+// Returning an explicit object makes the two callers agree by construction: `new F()` hands back a
+// returned object, and `F()` hands back the same one. Neither caller can be the wrong one.
 module.exports = function Presence({ ttlMs = 45000 } = {}) {
+  const api = {};
   // agentCode -> { holder: instanceId|null, generation: number, instances: Map<id, {at, focusedAt}> }
   const byAgent = new Map();
 
@@ -64,7 +76,7 @@ module.exports = function Presence({ ttlMs = 45000 } = {}) {
 
   // An instance appeared. It does NOT take the lease from a live holder — summoning a second chat
   // should not silence the one the user is already talking to.
-  this.mount = (agentCode, instanceId, now = Date.now()) => {
+  api.mount = (agentCode, instanceId, now = Date.now()) => {
     const l = lane(agentCode);
     l.instances.set(instanceId, { at: now, focusedAt: l.instances.get(instanceId)?.focusedAt || 0 });
     return settle(agentCode, l, "claimed");
@@ -72,7 +84,7 @@ module.exports = function Presence({ ttlMs = 45000 } = {}) {
 
   // The focused window's chat takes the lease. This is the shell's sensor event, not a consumer's
   // request — see the module note: consumers subscribe, they never claim.
-  this.claim = (agentCode, instanceId, now = Date.now()) => {
+  api.claim = (agentCode, instanceId, now = Date.now()) => {
     const l = lane(agentCode);
     l.instances.set(instanceId, { at: now, focusedAt: now });
     if (l.holder === instanceId) return null;
@@ -81,15 +93,15 @@ module.exports = function Presence({ ttlMs = 45000 } = {}) {
     return message(agentCode, l, "transferred");
   };
 
-  this.heartbeat = (agentCode, instanceId, now = Date.now()) => {
+  api.heartbeat = (agentCode, instanceId, now = Date.now()) => {
     const l = lane(agentCode);
     const rec = l.instances.get(instanceId);
-    if (!rec) return this.mount(agentCode, instanceId, now); // a heartbeat from an instance we
+    if (!rec) return api.mount(agentCode, instanceId, now); // a heartbeat from an instance we
     rec.at = now;                                            // reaped early is a mount, not an error
     return null;
   };
 
-  this.release = (agentCode, instanceId, reason = "transferred") => {
+  api.release = (agentCode, instanceId, reason = "transferred") => {
     const l = lane(agentCode);
     if (!l.instances.delete(instanceId)) return null;
     if (!l.instances.size) {
@@ -106,7 +118,7 @@ module.exports = function Presence({ ttlMs = 45000 } = {}) {
   // and a lease stuck on a dead holder mutes every other instance FOREVER — which looks exactly
   // like the feature being broken, and gets blamed on the lease logic rather than on the crash. So
   // a holder that stops heartbeating is promoted away from rather than waited on.
-  this.sweep = (now = Date.now()) => {
+  api.sweep = (now = Date.now()) => {
     const out = [];
     for (const [agentCode, l] of [...byAgent]) {
       let dropped = false;
@@ -123,14 +135,16 @@ module.exports = function Presence({ ttlMs = 45000 } = {}) {
   // A plain read, for an instance that mounts mid-flight: RFC-083's consumer calls this once on
   // mount rather than assuming muted-until-told, or a lone summoned chat sits silent until
   // something else happens to move.
-  this.holder = (agentCode) => {
+  api.holder = (agentCode) => {
     const l = byAgent.get(agentCode);
     return l && l.holder ? message(agentCode, l, "resumed") : null;
   };
 
-  this.state = () => [...byAgent].map(([agentCode, l]) => ({
+  api.state = () => [...byAgent].map(([agentCode, l]) => ({
     agentCode, holder: l.holder, generation: l.generation, instances: [...l.instances.keys()],
   }));
+
+  return api;
 };
 
 // THE HUB REGISTRATION, BESIDE THE STATE MACHINE IT WRAPS — so there is ONE definition of what the
