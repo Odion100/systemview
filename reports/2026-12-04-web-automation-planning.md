@@ -231,3 +231,107 @@ which never loads the driver). So "build it into the system" is literally wiring
 only runs standalone into the harness as a service — the engine→system bridge, now confirmed by the
 code rather than assumed. The one thing still unproven by hand: running the standalone engine against
 a live page to watch the ladder resolve, which is the first proof once we start building.
+
+---
+
+# Opened 2026-12-04 — the co-presence turn (and threads beyond automation)
+
+The plan started as *send an agent to do web work*. He widened it: **be ON a page, with the agent, in
+context.** New goals and threads below, in his words; the forks they open are `open` on purpose.
+
+## G4 — "be on a page and say: I'm here, let's talk" — co-presence, and injecting the component
+
+**His words, 2026-12-04:** *"in a day, I want to be able to not just send agents to do automated web
+work, but to be on a page and say, okay, look, I'm here on this page."* And the origin of it: *"one
+of the reasons I wanted the component library [was] trying to inject it in other pages… I was using
+Puppeteer and popping things up, injecting a chatbot into the page in the legacy version."*
+
+*Commits to:* the agent-chat (and any component) appearing **in an arbitrary page**, popped up, with
+a live pipe to its services — the interactive twin of autonomous automation. The user on the page,
+the agent in the page, the same conversation. This is where the component library (RFC-080/083) and
+the automation engine meet: the frame that travels is the vehicle, the page is a new host.
+
+::::decision[How does a component inject into an arbitrary page — direct, iframe, or per-use?]{id=d-inject state=open}
+**His challenge, verbatim:** *"Why couldn't you just throw something in the page, registered, have it
+pop up, and have access to whatever services it needs — internal pipes through autobot. Did it really
+need an iframe? Because the page gets access to it… depends on how you're using it and the risk. Or
+even if it did an iframe, could it keep its connection — it doesn't necessarily have to run without
+the other application, so it can keep its connection to that if it needs that to be secure."* And the
+frustration that frames it: *"you guys made it so complicated and worried about all the security shit"*
+versus the legacy Puppeteer chat that just got thrown into the page.
+
+**His argument, sharpened (and it's good):** the threat a sandbox defends against is the HOST PAGE
+reaching in and touching the component or its service pipe. An iframe isolates the component from the
+*host page* — it does NOT have to isolate it from *autobot*, so the component can sit in its own frame
+and still keep its connection to the hub for services. So the real question isn't "iframe or not" as a
+blanket rule — it's: **do you need isolation at all, and that depends on the page and the risk.** A
+trusted internal page: direct injection, simplest, the component shares the page's world. A hostile
+third-party page: an iframe that isolates from the page but keeps its pipe home.
+
+*What I owe this block:* an honest read on what we ACTUALLY built (grounding in flight 2026-12-04) —
+whether the current design already injects directly or added a sandbox/lease/origin check, and
+whether that complexity defends against a real threat or was caution we can drop. I'll fold the
+finding in before settling it.
+
+:::question[Direct injection, iframe-isolated-from-page-but-piped-home, or a per-use choice driven by trust?]{id=q-inject options="direct|iframe-piped-home|per-use choice"}
+:::
+::::
+
+## G5 — the agent loop auto-injects context — "you know where you are"
+
+**His words, 2026-12-04:** *"one thing I did in the previous version that I'm not sure [we] do was I
+was auto-injecting context — an agent loop. If I pull the agent up into a webpage, or it's on its own
+navigating and manipulating pages, it's getting injected with the domain context. But also just in
+general — you know where you are."*
+
+*Commits to:* the agent on a page (summoned or autonomous) receiving **domain/page context injected
+into its loop automatically**, and more broadly a standing **location awareness** — the agent always
+knows where it is. This is the automation sibling of presence: presence tells a session what harness
+it's in; this tells it what PAGE/DOMAIN it's on, unasked.
+
+::::decision[Auto-inject domain + location context into the agent loop — adopt the legacy mechanism?]{id=d-autoctx state=open}
+The legacy engine injected domain context on every loop. The harness already has an injection path
+(presence at session start, subscribed notes post-compaction, hooks at a moment) — so the question is
+whether the automation engine rides THAT (a page/domain context delivered like presence) or carries
+its own loop-level injection, and what the payload is (current URL + domain, the domain's remembered
+selectors/affordances, prior transcript on this site). Ties directly to `d-ladder-rung`: the domain
+memory IS the domain context.
+
+:::question[Ride the harness injection path, or a loop-level inject owned by the engine? And what's in the payload?]{id=q-autoctx options="harness injection path|engine loop-level inject|both"}
+:::
+::::
+
+## Beyond this plan — raised here, likely their own threads
+
+::::decision[The worklist as the facilitation spine; skills carry auto-injection and automated parts]{id=d-worklist-skill state=open}
+**His words, 2026-12-04:** *"another thing we can improve is the worklist. Everything happens through
+the worklist. The moment you're going to do something, you do a skill — and skills can come with
+certain things, like auto-injection in the loop and whatever else comes with the skill. The automated
+parts of a skill are facilitated through the worklist. And that goes for a lot of other skills we can
+improve."*
+
+This is a **harness-wide** idea, bigger than web automation: a skill, when invoked, could carry
+auto-injected context and other automated behaviours into the loop, with the worklist run as the
+thing that facilitates the automated parts. It connects to his earlier ask — *"a way to facilitate
+this conversation and land what's landing"* — the worklist/skill machinery as the facilitator. It
+belongs in the automation plan only where the automation engine is driven by a skill; the general
+version wants its own planning thread so it isn't buried under web automation.
+
+:::question[Scope: fold the automation-specific slice into this plan and spin a separate planning thread for the general worklist/skill-injection idea?]{id=q-worklist-skill options="fold slice + separate thread|all here|all separate"}
+:::
+::::
+
+::::decision[Would a GRAPH help — for the domain memory or the site map?]{id=d-graph state=open}
+**His words, 2026-12-04 (flagged as the least of the conversation):** *"I wonder if — what is it
+called — a graph? I wonder if using a graph can help here. I don't even know if I'm saying it right."*
+
+Speculative, and parked as such. Where a graph *could* fit: the domain memory as a graph rather than a
+flat vector collection — pages → containers → interactive elements → selectors as nodes and edges, so
+"what's reachable from here" and "how containers nest" are first-class, and navigation between pages is
+a traversal. It would sit beside the vector store (semantic recall), not replace it: the vector store
+answers *"which selector means this intent"*, a graph answers *"what is structurally connected to
+what."* Not to be solved now — captured so it isn't lost.
+
+:::question[Is a graph the right shape for the domain memory / site structure, alongside the vector store?]{id=q-graph options="graph + vectors|vectors only|defer"}
+:::
+::::
