@@ -301,6 +301,40 @@ automation work REUSES this.
 :::
 ::::
 
+:::decision[The summoned chat is its NATIVE floating bot — not forced into sv-frame's embedded panel]{id=d-floating-bot state=decided chose="inject the chat's own floating bot directly; sv-frame is only for non-floating components" by=odion}
+**His correction, 2026-12-04, and the RFC contradicts ITSELF on it — he's right.** What he wanted
+(RFC-083:130-131): *"the agent that you can move around, open up"* — the floating, movable bot you
+inject and click to open. The approved design says it in those words (RFC-083:139-140): inject the
+component into the page as *"the floating chat (the default hovering bot — **never `embedded`, which
+is the stuck fill**)."*
+
+**What the implementation did instead** (RFC-083:457-461): the chat's `hosted` mode *"reuses the
+embedded layout (static, no floating bot, the panel is the surface)"* sized to a `400×560` box —
+because the `position:fixed` hovering bot *"escaped the frame's measurement."* So it regressed to the
+exact `embedded` stuck-panel the intent said **never**, purely to make the FRAME able to measure and
+drag it. That is the back-and-forth he named: the embedded fix, then transferring movement to the
+frame, then the resizing — all of it serving the frame.
+
+**Root cause:** the chat is ALREADY a floating, movable, openable bot. Wrapping it in `sv-frame`
+(which needs a definite box to own size/position/chrome) forced it into the static panel and
+re-implemented movement at the frame level. The frame fought the component's own nature.
+
+**The call:** for the agent-chat, inject its **native floating bot directly** into the page — it is
+already movable and opens up, which is the whole ask. `sv-frame` stays the general transport for
+components that are NOT already floating (a static surface you want to make draggable). The
+**terminal** that came bundled is optional — leave it out of the default summon if it is part of what
+pushed toward the heavy path; add it back deliberately.
+
+**Security is orthogonal to this.** The cross-origin iframe (untrusted pages, `d-inject`) is just the
+container; the native floating bot renders *inside* it. On a declared/trusted page there is no iframe
+and the bot reads `window.systemview.agent` straight off the page — *"autobot hosts it, so it reads
+what it needs off the window,"* exactly as he said.
+
+*Owed as a fix:* this reverses RFC-083's `hosted`/embedded path for the chat (autobot's summon +
+systemview's `sv-agent-chat`/`AgentChat`). Small and clear; it lands as an RFC-083 revision or a gap
+when we execute.
+:::
+
 ## G5 — the agent loop auto-injects context — "you know where you are"
 
 **His words, 2026-12-04:** *"one thing I did in the previous version that I'm not sure [we] do was I
