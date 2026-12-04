@@ -321,7 +321,9 @@ Call the bank to confirm the first payout cleared.
 - **Inline markdown renders in the note** — `` `code` ``, `**bold**`, `*italic*`. Put the things to
   COPY in backticks: a DNS value, an env key, a record. They render as boxed monospace that wraps, so
   a long value reads as a value rather than as prose (or as raw backticks, which looks broken).
-- The destination opens in a **new tab**, so the chat it was handed from stays put.
+- The destination opens in a **new tab**, so the chat it was handed from stays put. Beside each one,
+  a **copy-link icon** copies the url to the clipboard instead of navigating — automatic, nothing to
+  author — for when the human would rather paste it than open it.
 - **Not `:::instructions`.** `instructions` RUNS things (holds `:::cmd`s, document-only, 4–5-colon
   nesting); `walkthrough` SENDS the human somewhere (links, renders in the chat, one 3-colon block).
   Pick by whether the reader RUNS or GOES.
