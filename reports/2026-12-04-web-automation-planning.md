@@ -9,6 +9,8 @@ converge in the document. Nothing here is settled until a section says it is.
 
 > **Absolute path:** `/Users/odionedwards/Systemly/systemview/reports/2026-12-04-web-automation-planning.md`
 
+::decisions
+
 ## His goals, in his words
 
 **G1 — "Let's plan our web automation and build it into this system."**
@@ -132,7 +134,7 @@ things.
 These are the questions this plan turns on. Several LANDED in conversation on 2026-12-04 and are
 captured settled below; the rest stay open for your read.
 
-:::decision[Memory rides our OWN JavaScript vector store — no Chroma, no Mongo]{id=d-infra state=settled}
+:::decision[Memory rides our OWN JavaScript vector store — no Chroma, no Mongo]{id=d-infra state=decided chose="our own JS vector store" over="ChromaDB + Mongo" by=odion}
 **His call, 2026-12-04:** *"we're not using chroma anymore… we have our vector store already… because
 we keep it all JavaScript."* And on Mongo: *"until MongoDB, we didn't even do anything with it there
 as authoritative."* So the selector/domain memory (G2's learned-pointer store) rides **the context
@@ -150,7 +152,7 @@ records are a separate question for later. One sub-detail to decide when we wire
 own embedding vs. keeping the OpenAI embeddings the records were built with.
 :::
 
-:::decision[The split is settled: industry owns the HANDS, you own the BRAIN and SENSES]{id=d-brain state=settled}
+:::decision[The split is settled: industry owns the HANDS, you own the BRAIN and SENSES]{id=d-brain state=decided chose="industry hands, our brain" by=odion}
 **His call, 2026-12-04:** the approaches from Agent CI that the industry still lacks — *"those things
 are fire."* No longer a proposal. **Hands (Playwright):** driving, waits, cross-browser, the locator
 engine, the a11y snapshot, DOM querying. **Brain + senses (yours):** domain-scoped memory of
@@ -159,7 +161,7 @@ industry" is a driver that *learns what it clicked, tells you what changed, and 
 replay* — the driver underneath is a commodity we swap.
 :::
 
-:::decision[The ladder gains a deterministic STRUCTURAL rung — vision drops to true last resort]{id=d-ladder-rung state=settled}
+:::decision[The ladder gains a deterministic STRUCTURAL rung — vision drops to true last resort]{id=d-ladder-rung state=decided chose="structural rung, vision last-resort" over="vision as the finder" by=odion}
 **Landed from his 2026-12-04 points** — *"don't be stuck on the concepts as they are now… you see the
 better."* The ladder today is memory → container-vision → element-vision. The refinement:
 
@@ -195,7 +197,7 @@ and remember":**
   not the ladder. The work is to promote it INTO the ladder as the rung above vision, memory-aware.
 :::
 
-:::decision[Front door — a SystemLynx service]{id=d-front-door state=settled}
+:::decision[Front door — a SystemLynx service]{id=d-front-door state=decided chose="SystemLynx service" over="harness capability" by=systemview-test}
 **My call, 2026-12-04 (cut it if you see it otherwise).** Narrowed by `d-infra` — "standalone with its
 own DB stack" is dead, the engine lives in-system. Between the two that remained I'm landing the
 **SystemLynx service**: `Automation.click({…})` / `Automation.goto({…})` over the wire, agent-callable +
@@ -204,7 +206,7 @@ cleanly. A harness capability would buy tighter shell integration we don't need 
 a `window.systemview.automation.*` convenience it can wrap the service, not replace it.
 :::
 
-:::decision[Playwright target — the library drives the engine]{id=d-pw-target state=settled}
+:::decision[Playwright target — the library drives the engine]{id=d-pw-target state=decided chose="Playwright library" over="@playwright/mcp" by=systemview-test}
 **My call, 2026-12-04 (cut it if you see it otherwise).** Adapter #2 targets the Playwright
 **library** — full control, our driver interface, our code drives its locator engine and a11y snapshot
 (the structural rung in `d-ladder-rung`). `@playwright/mcp` stays a reference and a possible fallback
@@ -212,7 +214,7 @@ agent-surface, not the engine's spine: an MCP server gives us Playwright's shape
 of `d-brain` is that our brain owns the contract above the hands.
 :::
 
-:::decision[Build order — engine-as-service first, surface second]{id=d-order state=settled}
+:::decision[Build order — engine-as-service first, surface second]{id=d-order state=decided chose="engine-as-service first" over="surface-first" by=systemview-test}
 **My call, 2026-12-04 (cut it if you see it otherwise).** Land the service + driver interface + the
 ladder refinement first, so an agent can automate headless and every piece is testable; then RFC-082's
 markdown command surface rides on top. Correction to the open version: **delta and replay are
