@@ -318,6 +318,9 @@ Call the bank to confirm the first payout cleared.
   the button text; without one the button shows the bare hostname. Text after the link is the step's
   note. A line with **no link** is a plain instruction step.
 - A leading `-`, `*` or `1.` is tolerated, so a walk can be written as a list.
+- **Inline markdown renders in the note** — `` `code` ``, `**bold**`, `*italic*`. Put the things to
+  COPY in backticks: a DNS value, an env key, a record. They render as boxed monospace that wraps, so
+  a long value reads as a value rather than as prose (or as raw backticks, which looks broken).
 - The destination opens in a **new tab**, so the chat it was handed from stays put.
 - **Not `:::instructions`.** `instructions` RUNS things (holds `:::cmd`s, document-only, 4–5-colon
   nesting); `walkthrough` SENDS the human somewhere (links, renders in the chat, one 3-colon block).
