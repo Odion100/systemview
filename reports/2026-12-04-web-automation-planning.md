@@ -95,7 +95,7 @@ the industry *still* mostly doesn't do. Three of them, concretely:
    becomes the *expected* delta on replay — "diff of diffs is divergence detection with no
    hand-written assertions. The transcript specs itself by having been run once."
 
-**How it might work (my opening proposal, to cut).** Draw the line clean: **the industry owns the
+**How it works — SETTLED 2026-12-04 (see `d-brain` and `d-ladder-rung`).** Draw the line clean: **the industry owns the
 hands, you own the brain and the senses.** Playwright/Puppeteer are very good now at *driving* — waits,
 cross-browser, the a11y tree — so we stop hand-rolling that and stand on it. What stays yours, because
 nobody else does it well, is the three above: **resolution intelligence** (intent → learned memory →
@@ -129,17 +129,60 @@ things.
 
 ## Decisions — the forks for us to settle
 
-These are the open questions this plan turns on. Each becomes a captured decision as we land it; for
-now they are the things I need your read on.
+These are the questions this plan turns on. Several LANDED in conversation on 2026-12-04 and are
+captured settled below; the rest stay open for your read.
 
-::::decision[Is web automation a SystemLynx service, or something else?]{id=d-front-door state=open}
-My proposal (G1) is a `SystemLynx` service wrapping the driver — the system's own coupling
-mechanism — so every part of the system reaches it one way. The alternative is a harness capability
-(a `window.systemview.*` bridge like `voice`/`vectors`) or leaving it a standalone program the
-system shells out to. The service buys agent-callable + testable + reachable-from-anywhere for free;
-the capability buys tighter shell integration. The question is which front door.
+:::decision[Memory rides our OWN JavaScript vector store — no Chroma, no Mongo]{id=d-infra state=settled}
+**His call, 2026-12-04:** *"we're not using chroma anymore… we have our vector store already… because
+we keep it all JavaScript."* And on Mongo: *"until MongoDB, we didn't even do anything with it there
+as authoritative."* So the selector/domain memory (G2's learned-pointer store) rides **the context
+vector store the harness already runs** — the same JS vector store that answers agent context — and
+the engine stops carrying ChromaDB + MongoDB as a private stack. One vector store, two readers: notes
+for agents, learned selectors for the driver. This is also what makes the engine in-system by
+construction (see `d-front-door`) rather than a standalone program with its own databases.
+:::
 
-:::question[Service, harness capability, or standalone-shelled-to?]{id=q-front-door options="SystemLynx service|harness capability|keep standalone"}
+:::decision[The split is settled: industry owns the HANDS, you own the BRAIN and SENSES]{id=d-brain state=settled}
+**His call, 2026-12-04:** the approaches from Agent CI that the industry still lacks — *"those things
+are fire."* No longer a proposal. **Hands (Playwright):** driving, waits, cross-browser, the locator
+engine, the a11y snapshot, DOM querying. **Brain + senses (yours):** domain-scoped memory of
+pointers→selectors, the resolution ladder, DOM-delta feedback, replay-as-regression. "Better than the
+industry" is a driver that *learns what it clicked, tells you what changed, and re-proves itself on
+replay* — the driver underneath is a commodity we swap.
+:::
+
+:::decision[The ladder gains a deterministic STRUCTURAL rung — vision drops to true last resort]{id=d-ladder-rung state=settled}
+**Landed from his 2026-12-04 points** — *"don't be stuck on the concepts as they are now… you see the
+better."* The ladder today is memory → container-vision → element-vision. The refinement:
+
+1. **Memory is domain-scoped pointers back to selectors** — fed back without searching again, exactly
+   as Agent CI did it (*"the way they were fed back without having to go and do searching again — they
+   were pointers, pointing back to selectors"*). Keep the core; it moves to our JS vector store (`d-infra`).
+2. **A remembered container handle AUTO-ISOLATES its interactive elements** — his idea: *"once you get
+   a handle on a selector, it automatically isolate the interactive elements within that particular
+   container."* A known container becomes a cheap DOM scope, and resolving an element inside it is
+   deterministic enumeration (`button`, `a`, `input`, `[role]`, `[tabindex]`, `contenteditable`…), not vision.
+3. **Playwright's identification is a RUNG, not a replacement** — its locator engine + a11y snapshot
+   resolve structure (role/text/label) before vision is ever reached. *"I believe that only [belongs
+   to] playwright — if you can identify an item on the page."*
+4. **The landing probe is principled, not random** — his old *"literal random algorithm that could be
+   fixed up"* becomes: on page arrival, snapshot the a11y tree + DOM affordances into a candidate map,
+   scored against domain memory. A scored, memory-primed affordance resolver.
+
+New ladder: **memory(domain pointer) → container-isolate → Playwright structural identify → vision
+(last resort)**. Save-back now records the container→interactive-element relationship per domain, so
+the second visit to a site is almost entirely structural — no vision, no re-search.
+:::
+
+::::decision[Which front door — SystemLynx service or harness capability?]{id=d-front-door state=open}
+**Narrowed by `d-infra`:** "keep it standalone with its own DB stack" is dead — the memory rides our
+vector store, so the engine lives in-system. What's left is the service (`Automation.click({…})` over
+the wire, agent-callable + testable + reachable anywhere) vs. a harness capability (a
+`window.systemview.*` bridge like `voice`/`vectors`, tighter shell integration). My lean stays the
+service, because agent-callable-and-testable is the whole point and the ladder/memory are plain JS a
+service hosts cleanly.
+
+:::question[Service or harness capability?]{id=q-front-door options="SystemLynx service|harness capability"}
 :::
 ::::
 
@@ -165,8 +208,9 @@ second — but replay/delta (your favourite parts) live in the surface.
 :::
 ::::
 
-**Not yet in this report, and I should say so:** I have not re-read the full ladder implementation
-line-by-line (I cited its structure and autobot's own doc, not every file), I have not run the
-standalone `node index` to see it drive a page today, and I have not looked at how much of the
-selector store assumes ChromaDB+MongoDB vs. something the harness already has (the hub, the context
-vector store). Those three are the first things to nail down once we agree the shape.
+**Grounding in flight.** The ChromaDB/Mongo question is now answered by his call (`d-infra`: rip both
+out, ride our JS vector store). The remaining grounding — re-reading the ladder line-by-line and
+scoping exactly what in the current `selectorStore`/driver assumes Chroma/Mongo so the rip-out is
+precise — is a background read I kicked off 2026-12-04; its findings fold into §2 and sharpen the
+container-isolation design (`d-ladder-rung`). I have still not run the standalone engine against a
+live page; that is the proof once the shape is agreed.
