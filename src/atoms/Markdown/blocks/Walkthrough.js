@@ -52,6 +52,31 @@ const prettyDomain = (url) => {
   }
 };
 
+// Inline markdown INSIDE a step — because a step's note carries the things to copy: a DNS value, an
+// env key, a record. Rendered as plain text they show their literal backticks and look broken (and a
+// value you must copy is unreadable). So `code`, **bold** and *italic* render here. Deliberately
+// small — a walk step is one instruction, not a document; code is the one that earns its place,
+// because a copyable value is the whole point of a walk. (A copy affordance on the code span is the
+// obvious next step if he wants it.) Code is matched FIRST and its insides are never re-parsed, so a
+// `**` inside a value stays literal.
+const INLINE_RE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\*[^*]+\*)/g;
+export function renderInline(text, keyBase = "i") {
+  const s = String(text || "");
+  const out = [];
+  let last = 0;
+  let m;
+  let n = 0;
+  while ((m = INLINE_RE.exec(s))) {
+    if (m.index > last) out.push(s.slice(last, m.index));
+    if (m[1]) out.push(<code key={`${keyBase}${n++}`} className="md-walk__code">{m[1].slice(1, -1)}</code>);
+    else if (m[2]) out.push(<strong key={`${keyBase}${n++}`}>{m[2].slice(2, -2)}</strong>);
+    else if (m[3]) out.push(<em key={`${keyBase}${n++}`}>{m[3].slice(1, -1)}</em>);
+    last = INLINE_RE.lastIndex;
+  }
+  if (last < s.length) out.push(s.slice(last));
+  return out;
+}
+
 function WalkStep({ step, done, onToggle }) {
   return (
     <div className={`md-walk__step${done ? " md-walk__step--done" : ""}`}>
@@ -64,8 +89,8 @@ function WalkStep({ step, done, onToggle }) {
         onClick={onToggle}
       />
       <div className="md-walk__body">
-        {step.label ? <div className="md-walk__head">{step.label}</div> : null}
-        {step.note ? <div className="md-walk__content">{step.note}</div> : null}
+        {step.label ? <div className="md-walk__head">{renderInline(step.label, "h")}</div> : null}
+        {step.note ? <div className="md-walk__content">{renderInline(step.note, "n")}</div> : null}
         {step.url ? (
           <a className="md-walk__go" href={step.url} target="_blank" rel="noopener noreferrer">
             <span className="md-walk__go-label">{step.cta || prettyDomain(step.url)}</span>

@@ -22,11 +22,10 @@ const freePort = () => new Promise((res) => { const s = net.createServer(); s.li
 
 // The message the bot "sent" — the walkthrough block, exactly as an agent would drop it in the chat.
 const WALK = [
-  ':::walkthrough{title="Launch day — a sample walk" sub="Each step is a place to go and what to do there. Click a number to tick it off."}',
-  '[Point your domain at the host](https://dash.cloudflare.com "Open Cloudflare") Add an A record for @ to your server IP, and a CNAME for www.',
-  '[Flip billing out of test mode](https://dashboard.stripe.com/settings "Open Stripe") Toggle the account live and add your payout bank.',
-  '[Turn on analytics first](https://plausible.io/sites) Add the site and drop the snippet in your head so launch traffic is counted.',
-  '[Announce it](https://news.ycombinator.com/submit "Submit to HN") Post the Show HN, then share to your list. Do this last.',
+  ':::walkthrough{title="Finish the mail setup" sub="Values in boxes are the things to copy."}',
+  '[Add the MX record](https://cloud.digitalocean.com "Open DO DNS") host `@`, value `smtp.google.com.`, priority `1`. Press **Start authentication** after it resolves.',
+  '[Add SPF — ONE record](https://cloud.digitalocean.com "Open DO DNS") TXT at `@`: `v=spf1 include:_spf.google.com ~all`. A second SPF TXT breaks both.',
+  'Send yourself a test and check the headers show `dkim=pass` and `spf=pass`.',
   ':::',
 ].join("\n");
 
@@ -94,16 +93,21 @@ const server = http.createServer((req, res) => {
         const steps = sr.querySelectorAll('.md-walk__step');
         const links = sr.querySelectorAll('.md-walk__go');
         const txt = sr.textContent || "";
+        const codes = sr.querySelectorAll('.md-walk__code');
+        const noteTxt = [...sr.querySelectorAll('.md-walk__content')].map((n) => n.textContent).join(" ");
         return JSON.stringify({
           ready: !!walk,
           steps: steps.length,
           links: [...links].map((a) => a.getAttribute('href')),
+          codeSpans: codes.length,
+          codeSample: codes[0] ? codes[0].textContent : null,
+          backtickLeak: noteTxt.includes('\`'),
           progress: (sr.querySelector('.md-walk__progress') || {}).textContent || null,
           firstHead: (sr.querySelector('.md-walk__head') || {}).textContent || null,
           rawLeak: txt.includes(':::walkthrough'),
         });
       })()`));
-      if (state.ready && state.steps >= 4) break;
+      if (state.ready && state.steps >= 3) break;
     }
 
     // Pin the actual scroll container to the TOP so the title, tally and numbered badges are in frame
@@ -122,8 +126,8 @@ const server = http.createServer((req, res) => {
     console.log("  state:", JSON.stringify(state));
     console.log("  shot: /tmp/walkthrough.png");
 
-    const ok = state.ready && state.steps === 4 && state.links.length === 4 && !state.rawLeak;
-    console.log(ok ? "walkthrough-renders-in-chat: PASS — a :::walkthrough message renders as a styled stepped walk with 4 destinations, not raw text" : "walkthrough-renders-in-chat: FAIL");
+    const ok = state.ready && state.steps === 3 && state.links.length === 2 && state.codeSpans >= 5 && !state.backtickLeak && !state.rawLeak;
+    console.log(ok ? "walkthrough-renders-in-chat: PASS — styled walk, destinations as buttons, copyable values as code spans (no literal backticks)" : "walkthrough-renders-in-chat: FAIL");
     ws.close(); cleanup();
     process.exit(ok ? 0 : 1);
   } catch (e) { console.error("walkthrough-measure error:", String((e && e.message) || e)); cleanup(); process.exit(1); }

@@ -1,6 +1,6 @@
 import React from "react";
 import { render, fireEvent } from "@testing-library/react";
-import { Walkthrough, parseSteps } from "./Walkthrough";
+import { Walkthrough, parseSteps, renderInline } from "./Walkthrough";
 import { createChatMessageRenderer } from "../../../organisms/AgentChat/chatMessage";
 
 // The human-facing GUIDED WALK (sibling of :::instructions). A SINGLE self-parsing container block —
@@ -36,6 +36,30 @@ describe("parseSteps", () => {
     const steps = parseSteps("- [a](https://a.com)\n\n2. [b](https://b.com)");
     expect(steps.map((s) => s.label)).toEqual(["a", "b"]);
     expect(steps.map((s) => s.url)).toEqual(["https://a.com", "https://b.com"]);
+  });
+});
+
+describe("renderInline (inside a step — the copyable values)", () => {
+  const html = (nodes) => {
+    const { container } = render(<div>{nodes}</div>);
+    return container;
+  };
+  it("renders `code` as a code span (the thing to copy), keeping the value and dropping the backticks", () => {
+    const c = html(renderInline("host `@`, value `smtp.google.com.`"));
+    const codes = c.querySelectorAll("code.md-walk__code");
+    expect(codes.length).toBe(2);
+    expect(codes[0].textContent).toBe("@");
+    expect(codes[1].textContent).toBe("smtp.google.com.");
+    expect(c.textContent).not.toContain("`"); // no literal backticks left
+  });
+  it("keeps spaces and symbols inside a code value (a real DNS record)", () => {
+    const c = html(renderInline("TXT: `v=spf1 include:_spf.google.com ~all`"));
+    expect(c.querySelector("code.md-walk__code").textContent).toBe("v=spf1 include:_spf.google.com ~all");
+  });
+  it("renders **bold** and *italic*", () => {
+    const c = html(renderInline("press **Start authentication** then *wait*"));
+    expect(c.querySelector("strong").textContent).toBe("Start authentication");
+    expect(c.querySelector("em").textContent).toBe("wait");
   });
 });
 

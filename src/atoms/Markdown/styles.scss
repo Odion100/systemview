@@ -6192,6 +6192,19 @@
     }
   }
 
+  // A value to COPY — a DNS record, an env key. Monospace and boxed so it reads as a value, not
+  // prose, and it WRAPS (DNS records are long) rather than overflowing the step.
+  &__code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--sv-border-soft);
+    color: var(--sv-text-strong);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
   // The destination — the place the agent is sending you. A real external link, prominent, opening
   // in a new tab so the chat it was handed from stays put.
   &__go {
