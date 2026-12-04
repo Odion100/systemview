@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 
 // `:::walkthrough` — a GUIDED WALK, the human-facing sibling of `:::instructions`. Where instructions
 // is a procedure of things to RUN, this is a procedure of places to GO: the agent did the research
@@ -77,6 +77,68 @@ export function renderInline(text, keyBase = "i") {
   return out;
 }
 
+const LinkIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+    <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+  </svg>
+);
+const CheckIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 6 9 17l-5-5" />
+  </svg>
+);
+
+// Copy the URL to the clipboard, with a fallback for a context the async clipboard API is not granted.
+async function copyText(text) {
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (_) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+// The link icon that sits just OUTSIDE the destination button, to its right: the button NAVIGATES,
+// this COPIES the URL — for when you'd rather paste it (a value's target, a link into a form) than
+// open a tab. Flips to a ✓ for a moment so the copy is acknowledged.
+function CopyLink({ url }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const onCopy = async () => {
+    const ok = await copyText(url);
+    if (!ok) return;
+    setCopied(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 1200);
+  };
+  return (
+    <button
+      type="button"
+      className={`md-walk__copy${copied ? " md-walk__copy--copied" : ""}`}
+      onClick={onCopy}
+      aria-label={copied ? "Link copied" : "Copy the link"}
+      title={copied ? "Copied!" : "Copy the link"}
+    >
+      {copied ? <CheckIcon /> : <LinkIcon />}
+    </button>
+  );
+}
+
 function WalkStep({ step, done, onToggle }) {
   return (
     <div className={`md-walk__step${done ? " md-walk__step--done" : ""}`}>
@@ -92,10 +154,13 @@ function WalkStep({ step, done, onToggle }) {
         {step.label ? <div className="md-walk__head">{renderInline(step.label, "h")}</div> : null}
         {step.note ? <div className="md-walk__content">{renderInline(step.note, "n")}</div> : null}
         {step.url ? (
-          <a className="md-walk__go" href={step.url} target="_blank" rel="noopener noreferrer">
-            <span className="md-walk__go-label">{step.cta || prettyDomain(step.url)}</span>
-            <span className="md-walk__go-arrow" aria-hidden="true">↗</span>
-          </a>
+          <div className="md-walk__dest">
+            <a className="md-walk__go" href={step.url} target="_blank" rel="noopener noreferrer">
+              <span className="md-walk__go-label">{step.cta || prettyDomain(step.url)}</span>
+              <span className="md-walk__go-arrow" aria-hidden="true">↗</span>
+            </a>
+            <CopyLink url={step.url} />
+          </div>
         ) : null}
       </div>
     </div>

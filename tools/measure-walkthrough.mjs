@@ -107,22 +107,26 @@ const server = http.createServer((req, res) => {
           rawLeak: txt.includes(':::walkthrough'),
         });
       })()`));
-      if (state.ready && state.steps >= 3) break;
+      if (state.ready && state.steps >= 3 && state.codeSpans >= 5) break;
     }
 
-    // Pin the actual scroll container to the TOP so the title, tally and numbered badges are in frame
-    // (the transcript auto-scrolls to newest, which here is the tail of the walk).
-    await evalIn(`(() => {
+    // Bring the first destination row into view and CLIP the shot to it, so the navigate button and
+    // the copy-link icon beside it are visible regardless of the transcript auto-scrolling to newest.
+    const rect = JSON.parse(await evalIn(`(() => {
       const sr = document.querySelector('sv-agent-chat').shadowRoot;
-      let el = sr.querySelector('.md-walk');
-      while (el && el !== sr) {
-        if (el.scrollHeight > el.clientHeight + 4 && getComputedStyle(el).overflowY !== 'visible') { el.scrollTop = 0; break; }
-        el = el.parentElement || (el.getRootNode && el.getRootNode().host);
-      }
-    })()`);
-    await sleep(400);
-    const shot = await cmd("Page.captureScreenshot", { format: "png" });
-    fs.writeFileSync("/tmp/walkthrough.png", Buffer.from(shot.data, "base64"));
+      const dest = sr.querySelector('.md-walk__dest');
+      if (!dest) return 'null';
+      dest.scrollIntoView({ block: 'center' });
+      const r = dest.getBoundingClientRect();
+      return JSON.stringify({ x: Math.max(0, r.x - 12), y: Math.max(0, r.y - 12), width: r.width + 24, height: r.height + 24 });
+    })()`));
+    await sleep(300);
+    const shot = await cmd("Page.captureScreenshot", rect ? { format: "png", clip: { ...rect, scale: 2 } } : { format: "png" });
+    fs.writeFileSync("/tmp/walkthrough-dest.png", Buffer.from(shot.data, "base64"));
+    const full = await cmd("Page.captureScreenshot", { format: "png" });
+    fs.writeFileSync("/tmp/walkthrough.png", Buffer.from(full.data, "base64"));
+    const copyCount = JSON.parse(await evalIn(`document.querySelector('sv-agent-chat').shadowRoot.querySelectorAll('.md-walk__copy').length`));
+    console.log("  copy icons:", copyCount, " dest shot: /tmp/walkthrough-dest.png");
     console.log("  state:", JSON.stringify(state));
     console.log("  shot: /tmp/walkthrough.png");
 

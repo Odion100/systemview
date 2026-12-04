@@ -1,5 +1,5 @@
 import React from "react";
-import { render, fireEvent } from "@testing-library/react";
+import { render, fireEvent, waitFor } from "@testing-library/react";
 import { Walkthrough, parseSteps, renderInline } from "./Walkthrough";
 import { createChatMessageRenderer } from "../../../organisms/AgentChat/chatMessage";
 
@@ -90,6 +90,24 @@ describe(":::walkthrough (component)", () => {
   it("labels a link with no title by its bare hostname", () => {
     const { container } = render(<Walkthrough src="[s](https://www.stripe.com/settings)" />);
     expect(container.querySelector(".md-walk__go-label").textContent).toBe("stripe.com");
+  });
+
+  it("renders a copy-link icon beside the destination that copies the url (not navigate)", async () => {
+    const writeText = jest.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    const { container } = render(<Walkthrough src="[Open DO DNS](https://cloud.digitalocean.com/x)" />);
+    const copy = container.querySelector(".md-walk__copy");
+    expect(copy).toBeTruthy();
+    expect(copy.tagName).toBe("BUTTON"); // copies, it is not an <a> that navigates
+    fireEvent.click(copy);
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith("https://cloud.digitalocean.com/x"));
+    await waitFor(() => expect(copy.className).toContain("md-walk__copy--copied"));
+  });
+
+  it("a step with no link has no destination and no copy icon", () => {
+    const { container } = render(<Walkthrough src="Call the bank to confirm the payout" />);
+    expect(container.querySelector(".md-walk__dest")).toBeNull();
+    expect(container.querySelector(".md-walk__copy")).toBeNull();
   });
 
   it("clicking a step's badge ticks it off, dims it, and advances the tally", () => {

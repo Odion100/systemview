@@ -6205,13 +6205,21 @@
     word-break: break-word;
   }
 
-  // The destination — the place the agent is sending you. A real external link, prominent, opening
-  // in a new tab so the chat it was handed from stays put.
+  // The destination row — the navigate button and, just outside it on the right, the copy-link icon,
+  // vertically centred together.
+  &__dest {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 9px;
+  }
+
+  // The place the agent is sending you — a real external link, prominent, opening in a new tab so the
+  // chat it was handed from stays put. Clicking NAVIGATES.
   &__go {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    margin-top: 9px;
     padding: 7px 13px;
     border-radius: 8px;
     border: 1px solid var(--sv-accent);
@@ -6229,6 +6237,38 @@
     &-arrow {
       font-size: 13px;
       opacity: 0.85;
+    }
+  }
+
+  // The copy-link icon, OUTSIDE the button on its right: clicking COPIES the URL instead of
+  // navigating — for when you'd rather paste it than open a tab. Flips to a ✓ on copy.
+  &__copy {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--sv-text-muted);
+    cursor: pointer;
+    transition: color 0.12s ease, border-color 0.12s ease;
+
+    &:hover {
+      color: var(--sv-accent);
+      border-color: var(--sv-accent);
+    }
+    &--copied {
+      color: var(--sv-accent);
+      border-color: var(--sv-accent);
+    }
+    svg {
+      width: 15px;
+      height: 15px;
+      display: block;
     }
   }
 }
