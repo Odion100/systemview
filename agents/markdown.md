@@ -273,6 +273,56 @@ BUILD_PATH=build.next NODE_OPTIONS=--max-old-space-size=4096 ./node_modules/.bin
   work on any host build.)
 - A surface with no terminal host (a plain browser tab) renders it as a stated absence — no button.
 
+## `:::::instructions` / `::::step` — a numbered procedure of things to DO
+
+A step-numbered procedure layout: each `::::step` keeps counting, and runnable `:::cmd`s, `::file`
+chips and `:::callout`s live inside a step as ordinary nested markdown. This is the DOCUMENT form —
+it renders in a report or page, **not in the chat bubble**, because the nesting needs 4–5 colons and
+the chat's parser reaches only 2–3 (use `:::walkthrough` for the chat).
+
+```markdown
+:::::instructions{title="Rebuild the bundle"}
+::::step[Build it]
+:::cmd
+yarn build
+:::
+::::
+::::step[Check the artifact]
+::file[build/static/js/main.js]
+::::
+:::::
+```
+
+- Numbering is a **CSS counter** — steps number themselves 1..N in document order, contiguous and
+  robust to prose sitting between them.
+- **Note the colon count**: the outer container takes one more than what it holds — `:::::instructions`
+  (5) wraps `::::step` (4) wraps `:::cmd` (3). `::file` is a leaf (2) and drops in at any depth.
+
+## `:::walkthrough{title=…}` — a guided WALK of places to GO (the human sibling of `instructions`)
+
+Where `:::instructions` is a procedure of things to RUN, `:::walkthrough` is a procedure of places to
+GO: the agent did the research and knows exactly where the human needs to be and what to do there.
+It is a **single block** whose body is one step per line — so there are no nested directives, and it
+**renders in the chat** as well as in a document. The human walks it, clicking a step's number to
+tick it off (it turns to ✓ and dims); a tally counts `2 of 4 done`. Nothing runs — no commands.
+
+```markdown
+:::walkthrough{title="Launch day" sub="Everything to do, in order"}
+[Point the domain](https://dash.cloudflare.com "Open Cloudflare") Add an A record for @ and a CNAME for www.
+[Flip billing live](https://dashboard.stripe.com/settings) Toggle out of test mode, add your bank.
+Call the bank to confirm the first payout cleared.
+:::
+```
+
+- **One step per line**: `[instruction](url "button text") the details`. The link **title** overrides
+  the button text; without one the button shows the bare hostname. Text after the link is the step's
+  note. A line with **no link** is a plain instruction step.
+- A leading `-`, `*` or `1.` is tolerated, so a walk can be written as a list.
+- The destination opens in a **new tab**, so the chat it was handed from stays put.
+- **Not `:::instructions`.** `instructions` RUNS things (holds `:::cmd`s, document-only, 4–5-colon
+  nesting); `walkthrough` SENDS the human somewhere (links, renders in the chat, one 3-colon block).
+  Pick by whether the reader RUNS or GOES.
+
 ## `- [ ]` — checklists that edit the document
 
 An ordinary task list. Ticking one **writes back into the markdown** — there is no second store.
