@@ -174,39 +174,31 @@ New ladder: **memory(domain pointer) → container-isolate → Playwright struct
 the second visit to a site is almost entirely structural — no vision, no re-search.
 :::
 
-::::decision[Which front door — SystemLynx service or harness capability?]{id=d-front-door state=open}
-**Narrowed by `d-infra`:** "keep it standalone with its own DB stack" is dead — the memory rides our
-vector store, so the engine lives in-system. What's left is the service (`Automation.click({…})` over
-the wire, agent-callable + testable + reachable anywhere) vs. a harness capability (a
-`window.systemview.*` bridge like `voice`/`vectors`, tighter shell integration). My lean stays the
-service, because agent-callable-and-testable is the whole point and the ladder/memory are plain JS a
-service hosts cleanly.
-
-:::question[Service or harness capability?]{id=q-front-door options="SystemLynx service|harness capability"}
+:::decision[Front door — a SystemLynx service]{id=d-front-door state=settled}
+**My call, 2026-12-04 (cut it if you see it otherwise).** Narrowed by `d-infra` — "standalone with its
+own DB stack" is dead, the engine lives in-system. Between the two that remained I'm landing the
+**SystemLynx service**: `Automation.click({…})` / `Automation.goto({…})` over the wire, agent-callable +
+testable + reachable from anywhere for free, and the ladder/memory are plain JS a service hosts
+cleanly. A harness capability would buy tighter shell integration we don't need yet; if we later want
+a `window.systemview.automation.*` convenience it can wrap the service, not replace it.
 :::
-::::
 
-::::decision[Which driver does Playwright mean — the library, or @playwright/mcp?]{id=d-pw-target state=open}
-You already pulled in `@playwright/mcp`. Adapter #2 (G3) can target the **library** (full control,
-our interface, our code drives it) or the **MCP server** (Playwright's own agent-facing surface,
-less code but its shape, not ours). The library fits "the driver is a layer we own"; the MCP server
-fits "stand on what the industry shipped." Likely the library for the engine and the MCP as a
-reference — but it is your call.
-
-:::question[Playwright library or @playwright/mcp as adapter #2?]{id=q-pw-target options="library|@playwright/mcp|both"}
+:::decision[Playwright target — the library drives the engine]{id=d-pw-target state=settled}
+**My call, 2026-12-04 (cut it if you see it otherwise).** Adapter #2 targets the Playwright
+**library** — full control, our driver interface, our code drives its locator engine and a11y snapshot
+(the structural rung in `d-ladder-rung`). `@playwright/mcp` stays a reference and a possible fallback
+agent-surface, not the engine's spine: an MCP server gives us Playwright's shape, and the whole point
+of `d-brain` is that our brain owns the contract above the hands.
 :::
-::::
 
-::::decision[Build the surface (RFC-082) and the engine-bridge together, or engine first?]{id=d-order state=open}
-RFC-082's command surface and the engine-as-service are separable. We could land the service +
-driver interface first (an agent can automate, no pretty surface yet), then RFC-082's markdown
-commands + replay + delta-in-place on top — or treat the surface as the point and drive the engine
-work from it. The ladder/selector-store already works, so my lean is engine-bridge first, surface
-second — but replay/delta (your favourite parts) live in the surface.
-
-:::question[Engine-as-service first, or surface-first?]{id=q-order options="engine first|surface first|interleave"}
+:::decision[Build order — engine-as-service first, surface second]{id=d-order state=settled}
+**My call, 2026-12-04 (cut it if you see it otherwise).** Land the service + driver interface + the
+ladder refinement first, so an agent can automate headless and every piece is testable; then RFC-082's
+markdown command surface rides on top. Correction to the open version: **delta and replay are
+engine-side, not surface-side** — the `MutationObserver` that isolates "what changed" lives in the
+driver, so engine-first captures your favourite parts rather than deferring them. The surface is how
+the user and an agent *drive* it; it is not where the intelligence lives.
 :::
-::::
 
 **Grounding in flight.** The ChromaDB/Mongo question is now answered by his call (`d-infra`: rip both
 out, ride our JS vector store). The remaining grounding — re-reading the ladder line-by-line and
