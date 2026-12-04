@@ -140,6 +140,14 @@ vector store the harness already runs** — the same JS vector store that answer
 the engine stops carrying ChromaDB + MongoDB as a private stack. One vector store, two readers: notes
 for agents, learned selectors for the driver. This is also what makes the engine in-system by
 construction (see `d-front-door`) rather than a standalone program with its own databases.
+
+**Grounded 2026-12-04 — the rip-out is precise.** Selector memory lives in ChromaDB today, one
+collection per domain, embedded with OpenAI `text-embedding-3-small`, and only two files touch it:
+`common/driver/utils/selectorStore.js` and `htmlVectorSearch.js` (both `new ChromaClient()`). Those
+two are the swap points to our JS vector store. **Mongo is not selector memory at all** — it holds
+`Job` records only (`db/models/Job.js`), so "no Mongo" means the memory path never needed it; job
+records are a separate question for later. One sub-detail to decide when we wire it: our vector store's
+own embedding vs. keeping the OpenAI embeddings the records were built with.
 :::
 
 :::decision[The split is settled: industry owns the HANDS, you own the BRAIN and SENSES]{id=d-brain state=settled}
@@ -172,6 +180,19 @@ better."* The ladder today is memory → container-vision → element-vision. Th
 New ladder: **memory(domain pointer) → container-isolate → Playwright structural identify → vision
 (last resort)**. Save-back now records the container→interactive-element relationship per domain, so
 the second visit to a site is almost entirely structural — no vision, no re-search.
+
+**Grounded 2026-12-04 — most of this is already BUILT, which moves the work from "invent" to "promote
+and remember":**
+- **Container isolation is already the core mechanic.** `getInteractiveElements.js` scopes to
+  `container.querySelectorAll` and emits a container-relative `subSelector`
+  (`autobot/common/driver/utils/getInteractiveElements.js:68-93`). What is *missing* is a first-class
+  remembered CONTAINER: today container memory is implicit, re-derived per-element from each selector's
+  stored `container` (`selectContainers.js:9-16`). The new work is remembering the
+  container→interactive-map as one object per domain — which is exactly your point.
+- **The Playwright structural rung already exists too** — `common/driver/axCore.js` drives a browser
+  via `@playwright/mcp` over the a11y tree with stable `[ref=…]` snapshots and effect-based `verify()`,
+  explicitly *"no vision call in this path"* (`axCore.js:64-66`). But it is wired only into smoke tests,
+  not the ladder. The work is to promote it INTO the ladder as the rung above vision, memory-aware.
 :::
 
 :::decision[Front door — a SystemLynx service]{id=d-front-door state=settled}
@@ -200,9 +221,11 @@ driver, so engine-first captures your favourite parts rather than deferring them
 the user and an agent *drive* it; it is not where the intelligence lives.
 :::
 
-**Grounding in flight.** The ChromaDB/Mongo question is now answered by his call (`d-infra`: rip both
-out, ride our JS vector store). The remaining grounding — re-reading the ladder line-by-line and
-scoping exactly what in the current `selectorStore`/driver assumes Chroma/Mongo so the rip-out is
-precise — is a background read I kicked off 2026-12-04; its findings fold into §2 and sharpen the
-container-isolation design (`d-ladder-rung`). I have still not run the standalone engine against a
-live page; that is the proof once the shape is agreed.
+**Grounding landed 2026-12-04.** A full read of the autobot engine is folded into `d-infra` and
+`d-ladder-rung` above. The headline that reshapes the start of this plan: **there are two worlds.**
+The resolution ladder (memory→containers→vision) is the LEGACY Puppeteer stack, reached only by
+`node index` — it is NOT what `npm start` boots (that is the Electron shell, `electron/launch.js`,
+which never loads the driver). So "build it into the system" is literally wiring an engine that today
+only runs standalone into the harness as a service — the engine→system bridge, now confirmed by the
+code rather than assumed. The one thing still unproven by hand: running the standalone engine against
+a live page to watch the ladder resolve, which is the first proof once we start building.
