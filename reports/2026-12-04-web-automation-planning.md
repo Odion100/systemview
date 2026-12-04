@@ -268,12 +268,36 @@ blanket rule — it's: **do you need isolation at all, and that depends on the p
 trusted internal page: direct injection, simplest, the component shares the page's world. A hostile
 third-party page: an iframe that isolates from the page but keeps its pipe home.
 
-*What I owe this block:* an honest read on what we ACTUALLY built (grounding in flight 2026-12-04) —
-whether the current design already injects directly or added a sandbox/lease/origin check, and
-whether that complexity defends against a real threat or was caution we can drop. I'll fold the
-finding in before settling it.
+**Answered 2026-12-04 — read RFC-080/083 + the summon code (`autobot/electron/summon.cjs`,
+`summonServer.cjs`). It's already built, and your instinct was right.** Two paths, chosen by the
+page's ORIGIN, never by the gesture (`summon.cjs:208-216` `canSummon`, `:182-193` `declares`):
 
-:::question[Direct injection, iframe-isolated-from-page-but-piped-home, or a per-use choice driven by trust?]{id=q-inject options="direct|iframe-piped-home|per-use choice"}
+- **A DECLARED system app** (its origin's manifest declares the `agents` capability) gets the `<sv-*>`
+  element injected **directly into the page's own DOM** — one call, `loadAndPlace` (`summon.cjs:314-336`).
+  That is literally your *"just throw it in the page, registered, pop it up"* — and it exists.
+- **Any other page** (an arbitrary third-party site, the common case) gets a **cross-origin iframe**
+  served from a shell-owned localhost server on an ephemeral port, wrapped in `sv-frame`
+  (`summon.cjs:337-380`). And — exactly your insight — it is isolated from the host page but **keeps its
+  pipe home**: the bridge is synthesised inside the frame over HTTP/SSE to the shell (*"HOME IS THE
+  SERVER, NEVER 'parent'"*, `summonServer.cjs:52-61`), never a `postMessage` the host page could read.
+
+**The reversal that answers the frustration:** the iframe/token/origin machinery is NOT protecting the
+component from the host page's prying. It protects **the user's live agent session** from a hostile
+page. The RFC's own words (`summon.cjs:12-15`): *"a summon never grants an origin a capability it did
+not declare. Without it, one right-click on a hostile page would hand that page the user's live agent
+session — read the whole conversation, send as him… a full escalation reachable from any page he
+happens to be reading."* The host page can still see and remove the iframe element — a nuisance, not
+an escalation; what it must never reach is *inside*. So *"just inject the element"* IS the declared-app
+path; the extra machinery exists only because the target is an UNTRUSTED page and the payload is a
+LIVE PRIVILEGED SESSION — not just a chat UI. That is the real difference from the legacy Puppeteer
+chat, which injected a UI with no live authenticated session behind it.
+
+**For this plan:** when OUR engine drives the page (Playwright), injection is the trusted/declared
+case → direct, free. The co-presence case (chat popped into your own browser tab on a third-party
+site) is the iframe case — and it is already handled. Nothing new to build for injection; the
+automation work REUSES this.
+
+:::question[Direct injection, iframe-isolated-from-page-but-piped-home, or a per-use choice driven by trust?]{id=q-inject options="direct|iframe-piped-home|per-use choice" answer="per-use, origin-driven — already built" told=systemview-test}
 :::
 ::::
 
