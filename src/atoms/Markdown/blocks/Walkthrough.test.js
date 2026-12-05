@@ -1,13 +1,14 @@
 import React from "react";
 import { render, fireEvent, waitFor } from "@testing-library/react";
-import { Walkthrough, parseSteps, renderInline } from "./Walkthrough";
+import { Walkthrough, WalkStep, parseSteps, renderInline } from "./Walkthrough";
 import { createChatMessageRenderer } from "../../../organisms/AgentChat/chatMessage";
 
-// The human-facing GUIDED WALK (sibling of :::instructions). A SINGLE self-parsing container block —
-// it reads its raw body (`src`) and turns each line into a step — so it renders in the CHAT, whose
-// parser only reaches 2–3 colons and can't carry nested step directives. The step NUMBER is a CSS
-// counter (not computed in jsdom), so the suite pins the parse, the destination link, the click-to-
-// tick behaviour, the progress tally, AND that the chat parser actually renders it.
+// The human-facing GUIDED WALK (sibling of :::instructions). TWO forms: TERSE, a self-parsing
+// container that turns each `src` body line into a step; and NESTED, where the body is `::::walkstep`
+// blocks that each carry a destination AND arbitrary nested markdown (a `:::cmd`, a `:::callout`) —
+// buildable since the chat parser went depth-aware. The step NUMBER is a CSS counter (not computed in
+// jsdom), so the suite pins the parse, the destination link, the click-to-tick behaviour, the
+// progress tally, the nested form hosting a real block, AND that the chat parser renders both.
 
 describe("parseSteps", () => {
   it("parses a markdown-link step into label + url + note", () => {
@@ -121,6 +122,65 @@ describe(":::walkthrough (component)", () => {
   });
 });
 
+describe(":::walkthrough NESTED walksteps (the component)", () => {
+  // The nested form: `src` carries the `::::walkstep` markers (so the component picks nested mode),
+  // and `children` are the real rendered WalkStep elements — exactly how both renderers call it.
+  const NESTED_SRC = "::::walkstep[Build it]{to=https://a.com}\n::::\n::::walkstep[Ship it]\n::::";
+  const nested = (ui) =>
+    render(
+      <Walkthrough label="Deploy" src={NESTED_SRC}>
+        {ui}
+      </Walkthrough>
+    );
+
+  it("renders each walkstep's body, a destination from to=, and counts registered steps", () => {
+    const { container } = nested([
+      <WalkStep key="a" attrs={{ to: "https://a.com", cta: "Open CI" }} label="Build it">
+        <p className="body-a">run the build</p>
+      </WalkStep>,
+      <WalkStep key="b" attrs={{}} label="Ship it">
+        <p className="body-b">press deploy</p>
+      </WalkStep>,
+    ]);
+    const steps = container.querySelectorAll(".md-walk__step");
+    expect(steps.length).toBe(2);
+    expect(steps[0].querySelector(".md-walk__head").textContent).toBe("Build it");
+    expect(steps[0].querySelector(".body-a")).toBeTruthy(); // the nested body rendered inside the step
+    const go = steps[0].querySelector(".md-walk__go");
+    expect(go.getAttribute("href")).toBe("https://a.com");
+    expect(go.querySelector(".md-walk__go-label").textContent).toBe("Open CI");
+    // The destination-less step has its body but no go button.
+    expect(steps[1].querySelector(".body-b")).toBeTruthy();
+    expect(steps[1].querySelector(".md-walk__go")).toBeNull();
+    // Both steps registered up to the header's tally.
+    expect(container.querySelector(".md-walk__progress").textContent).toBe("0 of 2 done");
+  });
+
+  it("ticking a nested step advances the walkthrough's tally (upward registration works)", () => {
+    const { container } = nested([
+      <WalkStep key="a" attrs={{}} label="One" />,
+      <WalkStep key="b" attrs={{}} label="Two" />,
+    ]);
+    const step = container.querySelector(".md-walk__step");
+    fireEvent.click(step.querySelector(".md-walk__num"));
+    expect(step.className).toContain("md-walk__step--done");
+    expect(container.querySelector(".md-walk__progress").textContent).toBe("1 of 2 done");
+  });
+
+  it("a lone WalkStep outside a walkthrough still renders and ticks itself (degrades)", () => {
+    const { container } = render(
+      <WalkStep attrs={{ to: "https://x.com" }} label="Solo">
+        <span>body</span>
+      </WalkStep>
+    );
+    const step = container.querySelector(".md-walk__step");
+    expect(step).toBeTruthy();
+    expect(step.querySelector(".md-walk__go").getAttribute("href")).toBe("https://x.com");
+    fireEvent.click(step.querySelector(".md-walk__num"));
+    expect(step.className).toContain("md-walk__step--done");
+  });
+});
+
 describe(":::walkthrough through the CHAT parser", () => {
   // The whole point is that it renders in the chat. Drive the real chat block parser with walkthrough
   // in its registry and prove a `:::walkthrough` message becomes a rendered walk, not raw text.
@@ -159,5 +219,71 @@ describe(":::walkthrough through the CHAT parser", () => {
     expect(container.querySelector(".md-walk__go").getAttribute("href")).toBe("https://cloudflare.com");
     // And the raw directive text is NOT sitting in the output as a literal line.
     expect(container.textContent).not.toContain(":::walkthrough");
+  });
+});
+
+describe(":::::walkthrough NESTED through the CHAT parser (the whole point)", () => {
+  // A command block inside a walk step inside a walkthrough, rendered in the CHAT. This is what the
+  // depth-aware parser bought: before, a walk had to be one self-parsing line and could never hold a
+  // `:::cmd`. The stub forwards children (as the real SvChatBlock does) so the walkthrough's steps and
+  // each step's nested body actually mount.
+  const parseAttrs = (s = "") => {
+    const o = {};
+    const re = /(\w+)="([^"]*)"/g;
+    let m;
+    while ((m = re.exec(s))) o[m[1]] = m[2];
+    return o;
+  };
+  const Cmd = ({ src }) => <pre className="t-cmd">{src}</pre>;
+  const BLOCKS = { walkthrough: { Component: Walkthrough }, walkstep: { Component: WalkStep }, cmd: { Component: Cmd } };
+  const SvChatBlock = ({ name, attrs, label, src, children }) => {
+    const entry = BLOCKS[name];
+    if (!entry) return null;
+    const C = entry.Component;
+    return (
+      <C attrs={attrs} label={label} src={src}>
+        {children}
+      </C>
+    );
+  };
+  const { renderChatMessage } = createChatMessageRenderer({
+    renderInline: (t) => t,
+    parseAttrs,
+    BLOCKS,
+    SvChatBlock,
+  });
+
+  it("parses walkthrough > walkstep > cmd and renders the command INSIDE the step", () => {
+    const msg = [
+      ':::::walkthrough{title="Deploy"}',
+      '::::walkstep[Build it]{to="https://ci.example.com" cta="Open CI"}',
+      "Run the build:",
+      ":::cmd",
+      "yarn build",
+      ":::",
+      "::::",
+      "::::walkstep[Ship it]",
+      "Press deploy.",
+      "::::",
+      ":::::",
+    ].join("\n");
+    const { container } = render(<div>{renderChatMessage(msg)}</div>);
+    expect(container.querySelector(".md-walk")).toBeTruthy();
+    expect(container.querySelector(".md-walk__title").textContent).toBe("Deploy");
+    const steps = container.querySelectorAll(".md-walk__step");
+    expect(steps.length).toBe(2);
+    // The destination came off to=/cta= on the step.
+    expect(steps[0].querySelector(".md-walk__go").getAttribute("href")).toBe("https://ci.example.com");
+    expect(steps[0].querySelector(".md-walk__go-label").textContent).toBe("Open CI");
+    // The CMD rendered INSIDE the first step — the thing that was impossible before.
+    const cmd = steps[0].querySelector(".t-cmd");
+    expect(cmd).toBeTruthy();
+    expect(cmd.textContent).toContain("yarn build");
+    // Second step: no destination, just its body.
+    expect(steps[1].querySelector(".md-walk__go")).toBeNull();
+    // The tally saw both steps register.
+    expect(container.querySelector(".md-walk__progress").textContent).toBe("0 of 2 done");
+    // No raw directive text leaked.
+    expect(container.textContent).not.toContain("walkstep");
   });
 });

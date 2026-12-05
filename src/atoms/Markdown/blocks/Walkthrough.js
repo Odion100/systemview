@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 // `:::walkthrough` — a GUIDED WALK, the human-facing sibling of `:::instructions`. Where instructions
 // is a procedure of things to RUN, this is a procedure of places to GO: the agent did the research
@@ -6,21 +6,35 @@ import React, { useState, useRef, useEffect } from "react";
 // to tick it off, and it dims so your eye lands on what's left. Nothing runs; no commands. For "do
 // this for my launch: go here, then here".
 //
-// IT RENDERS IN THE CHAT, which is the whole point, so it is a SINGLE container block that parses its
-// OWN body (like `:::run`) rather than a nest of sub-directives: the chat's parser only reaches 2–3
-// colons and wraps every directive in its own box, so a counted list of child directives can neither
-// be written nor laid out there. One block, one `src`, parsed here — identical in the chat and in a
-// document. Each non-empty body line is one step, written as an ordinary markdown link plus a note:
+// TWO FORMS, ONE BLOCK. A walk can be written two ways and the component picks from the source:
 //
-//   :::walkthrough{title="Launch day" sub="Everything to do, in order"}
-//   [Point the domain](https://dash.cloudflare.com "Open Cloudflare") Add an A record for @ and a CNAME for www.
-//   [Flip billing live](https://dashboard.stripe.com/settings) Toggle the account out of test mode, add your bank.
-//   Call the bank to confirm the first payout cleared.          ← a step with no link is just an instruction
+//   TERSE — one `[instruction](url "cta") note` per body line. The whole walk is a handful of lines,
+//   which is the right weight for a pure link-walk. Parsed from `src`; children are ignored.
+//
+//   NESTED — the body holds `::::walkstep` blocks, each carrying a destination (`to=`/`cta=`) AND
+//   arbitrary nested markdown: a `:::cmd`, a `:::callout`, a `::file` chip, several paragraphs. A walk
+//   step that is more than one line. This is the merge of the walk UX (go-button, copy, checkable
+//   badge) with real nesting, and it only became buildable once the CHAT parser went depth-aware
+//   (a `:::cmd` inside a `::::walkstep` inside a `:::::walkthrough` nests in the chat now, same as it
+//   always did in a document) — before that a walk HAD to be one self-parsing block.
+//
+//   :::::walkthrough{title="Launch day" sub="Everything to do, in order"}
+//   ::::walkstep[Point the domain]{to=https://dash.cloudflare.com cta="Open Cloudflare"}
+//   Add an A record for `@` and a CNAME for `www`, then:
+//   :::cmd
+//   dig +short yourdomain.com
 //   :::
+//   ::::
+//   ::::walkstep[Call the bank]
+//   Confirm the first payout cleared.          ← a step with no destination is just an instruction
+//   ::::
+//   :::::
 //
-// The link title ("Open Cloudflare") overrides the button text; without one the button shows the bare
-// hostname. Text after the link is the step's note. A leading "-", "*" or "1." is tolerated so it can
-// be written as a list. `done` state is LOCAL — a walk is done once, in a sitting, not reopened later.
+// The colon count is the same rule instructions nests by: a `walkstep` holding a 3-colon `:::cmd`
+// takes 4, and the `walkthrough` holding 4-colon steps takes 5. A terse walkthrough has no block
+// children, so `:::` (3) is enough.
+//
+// `done` state is LOCAL — a walk is done once, in a sitting, not reopened later.
 
 // label, url, optional "cta" (the link title), then the rest as a note. A leading list marker is eaten.
 const LINK_RE = /^(?:[-*]|\d+[.)])?\s*\[([^\]]+)\]\(\s*([^)\s"]+)(?:\s+"([^"]*)")?\s*\)\s*(.*)$/;
@@ -139,58 +153,151 @@ function CopyLink({ url }) {
   );
 }
 
-function WalkStep({ step, done, onToggle }) {
+// The destination row — the navigate button and, just outside it on the right, the copy-link icon.
+// Shared by both forms: a terse step builds it from the parsed line, a nested walkstep from `to=`.
+function Destination({ url, cta }) {
+  if (!url) return null;
+  return (
+    <div className="md-walk__dest">
+      <a className="md-walk__go" href={url} target="_blank" rel="noopener noreferrer">
+        <span className="md-walk__go-label">{cta || prettyDomain(url)}</span>
+        <span className="md-walk__go-arrow" aria-hidden="true">↗</span>
+      </a>
+      <CopyLink url={url} />
+    </div>
+  );
+}
+
+// The checkable number badge + its dimming on done — identical in both forms.
+function StepNum({ done, onToggle }) {
+  return (
+    <button
+      type="button"
+      className="md-walk__num"
+      aria-pressed={done}
+      aria-label={done ? "Mark this step not done" : "Mark this step done"}
+      title={done ? "Done — click to undo" : "Click to mark done"}
+      onClick={onToggle}
+    />
+  );
+}
+
+// A TERSE step — one parsed `[label](url) note` line. Its note renders the small inline subset.
+function TerseStep({ step, done, onToggle }) {
   return (
     <div className={`md-walk__step${done ? " md-walk__step--done" : ""}`}>
-      <button
-        type="button"
-        className="md-walk__num"
-        aria-pressed={done}
-        aria-label={done ? "Mark this step not done" : "Mark this step done"}
-        title={done ? "Done — click to undo" : "Click to mark done"}
-        onClick={onToggle}
-      />
+      <StepNum done={done} onToggle={onToggle} />
       <div className="md-walk__body">
         {step.label ? <div className="md-walk__head">{renderInline(step.label, "h")}</div> : null}
         {step.note ? <div className="md-walk__content">{renderInline(step.note, "n")}</div> : null}
-        {step.url ? (
-          <div className="md-walk__dest">
-            <a className="md-walk__go" href={step.url} target="_blank" rel="noopener noreferrer">
-              <span className="md-walk__go-label">{step.cta || prettyDomain(step.url)}</span>
-              <span className="md-walk__go-arrow" aria-hidden="true">↗</span>
-            </a>
-            <CopyLink url={step.url} />
-          </div>
-        ) : null}
+        <Destination url={step.url} cta={step.cta} />
       </div>
     </div>
   );
 }
 
+// NESTED-MODE PLUMBING. A step can't be read from above — its props and done-state sit behind the
+// block dispatch — so each `walkstep` REGISTERS its slot with the parent on mount, exactly how
+// tabs/carousel build their bars. Two contexts, split so the register effect depends only on the
+// STABLE api and does not re-fire every time a box is ticked: the api (register/toggle) never
+// changes identity, the done map does.
+const WalkApiCtx = createContext(null);
+const WalkDoneCtx = createContext({});
+const WalkSlotCtx = createContext(0);
+
+// `::::walkstep[heading]{to=<url> cta="<button text>"}` — one step of a nested walk. The badge NUMBER
+// still comes from the CSS counter (same as instructions), so this component never counts; it reports
+// its slot up only so the walkthrough header can say "N of M done". The body is whatever markdown was
+// nested under it. Outside a `walkthrough` wrapper it degrades to a self-contained checkable step.
+export const WalkStep = ({ attrs = {}, label, children }) => {
+  const api = useContext(WalkApiCtx);
+  const doneMap = useContext(WalkDoneCtx);
+  const index = useContext(WalkSlotCtx);
+  const [localDone, setLocalDone] = useState(false);
+  // api is stable, so this registers once and unregisters on unmount — no churn when a box is ticked.
+  useEffect(() => (api ? api.register(index) : undefined), [api, index]);
+  const url = attrs.to || attrs.url || attrs.href || attrs.goto || "";
+  const cta = attrs.cta || "";
+  const title = label || attrs.title || "";
+  const done = api ? !!doneMap[index] : localDone;
+  const onToggle = () => (api ? api.toggle(index) : setLocalDone((d) => !d));
+  return (
+    <div className={`md-walk__step${done ? " md-walk__step--done" : ""}`}>
+      <StepNum done={done} onToggle={onToggle} />
+      <div className="md-walk__body">
+        {title ? <div className="md-walk__head">{renderInline(title, "h")}</div> : null}
+        {children ? <div className="md-walk__content">{children}</div> : null}
+        <Destination url={url} cta={cta} />
+      </div>
+    </div>
+  );
+};
+
 // `src` is the raw body (the document renderer passes it as `dsrc`, the chat as `src` — one block,
-// both renderers). `children` (the rendered body) is deliberately ignored: we parse the source so a
-// line like `[go](url) note` becomes a destination, not a literal markdown link in the prose.
-export const Walkthrough = ({ attrs = {}, label, src = "" }) => {
+// both renderers). In TERSE mode `children` is deliberately ignored: we parse the source so a line
+// like `[go](url) note` becomes a destination, not a literal markdown link in the prose. In NESTED
+// mode (the body carries `::::walkstep` blocks) we render `children` and let each step register.
+export const Walkthrough = ({ attrs = {}, label, src = "", children }) => {
   const title = label || attrs.title || "";
   const sub = attrs.sub || attrs.subtitle || "";
-  const steps = parseSteps(src);
+  // Decided from the raw source so the chat and a document pick the same form.
+  const nested = /^\s*:{2,}walkstep\b/m.test(String(src || ""));
+
   const [done, setDone] = useState({});
-  const toggle = (i) => setDone((d) => ({ ...d, [i]: !d[i] }));
-  const doneCount = steps.reduce((n, _s, i) => (done[i] ? n + 1 : n), 0);
-  return (
-    <div className="md-walk">
+  const toggle = useCallback((i) => setDone((d) => ({ ...d, [i]: !d[i] })), []);
+  // Registered slots (nested mode). An array so total = length and removal is clean on unmount.
+  const [ids, setIds] = useState([]);
+  const register = useCallback((index) => {
+    setIds((cur) => (cur.includes(index) ? cur : [...cur, index]));
+    return () => setIds((cur) => cur.filter((x) => x !== index));
+  }, []);
+  const api = useMemo(() => ({ register, toggle }), [register, toggle]);
+
+  const steps = nested ? [] : parseSteps(src);
+  const total = nested ? ids.length : steps.length;
+  const slots = nested ? ids : steps.map((_s, i) => i);
+  const doneCount = slots.reduce((n, i) => (done[i] ? n + 1 : n), 0);
+
+  const header = (
+    <>
       <div className="md-walk__header">
         {title ? <div className="md-walk__title">{title}</div> : null}
-        {steps.length ? (
+        {total ? (
           <div className="md-walk__progress">
-            {doneCount} of {steps.length} done
+            {doneCount} of {total} done
           </div>
         ) : null}
       </div>
       {sub ? <div className="md-walk__sub">{sub}</div> : null}
+    </>
+  );
+
+  if (nested) {
+    const kids = React.Children.toArray(children).filter((k) => React.isValidElement(k));
+    return (
+      <div className="md-walk">
+        {header}
+        <WalkApiCtx.Provider value={api}>
+          <WalkDoneCtx.Provider value={done}>
+            <div className="md-walk__list">
+              {kids.map((k, i) => (
+                <WalkSlotCtx.Provider key={i} value={i}>
+                  {k}
+                </WalkSlotCtx.Provider>
+              ))}
+            </div>
+          </WalkDoneCtx.Provider>
+        </WalkApiCtx.Provider>
+      </div>
+    );
+  }
+
+  return (
+    <div className="md-walk">
+      {header}
       <div className="md-walk__list">
         {steps.map((s, i) => (
-          <WalkStep key={i} step={s} done={!!done[i]} onToggle={() => toggle(i)} />
+          <TerseStep key={i} step={s} done={!!done[i]} onToggle={() => toggle(i)} />
         ))}
       </div>
     </div>

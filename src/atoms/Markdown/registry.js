@@ -33,7 +33,7 @@ import Decision from "./blocks/Decision";
 import Decisions from "./blocks/Decisions";
 import CmdBlock from "./blocks/CmdBlock";
 import { Instructions, Step } from "./blocks/Instructions";
-import { Walkthrough } from "./blocks/Walkthrough";
+import { Walkthrough, WalkStep } from "./blocks/Walkthrough";
 import ComponentBlock from "./blocks/ComponentBlock";
 
 // `file` is TWO things depending on how it's written — the same split `run` has. Inline is a
@@ -174,11 +174,16 @@ export const BLOCKS = {
   instructions: { Component: Instructions },
   step: { Component: Step },
   // `:::walkthrough` — a GUIDED WALK, the human sibling of `instructions`. Not a procedure of things
-  // to RUN but of places to GO: a SINGLE container block (it renders in the CHAT, where nested
-  // directives can't) whose body is one step per line — `[instruction](url "cta") note` — each a real
-  // destination the agent researched. The human ticks each off by clicking its badge. No commands,
-  // nothing runs. See blocks/Walkthrough.js.
+  // to RUN but of places to GO, each step a real destination the agent researched; the human ticks
+  // each off by clicking its badge. Two forms (see blocks/Walkthrough.js): TERSE, one
+  // `[instruction](url "cta") note` per body line — the right weight for a pure link-walk; and
+  // NESTED, where the body holds `::::walkstep` blocks that each carry a destination (`to=`/`cta=`)
+  // AND arbitrary nested markdown — a `:::cmd`, a `:::callout`, a `::file`. The nested form became
+  // possible once the chat parser went depth-aware (d7485164): a walk step is no longer forced to be
+  // one self-parsing line. `walkstep` takes one more colon than the blocks it holds, `walkthrough`
+  // one more than its steps — the same rule instructions/step nest by.
   walkthrough: { Component: Walkthrough },
+  walkstep: { Component: WalkStep },
   // RFC-080 slice 4 — `::component[sv-agent-chat]{project-code=systemview}` places a catalogued
   // library component inline, through the SAME mount primitive the agent build-and-place verb uses
   // (src/components/place.js). The declarative face of placement: a directive is a mount. The label

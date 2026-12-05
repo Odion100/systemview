@@ -6187,8 +6187,16 @@
   &__content {
     font-size: 13px;
     color: var(--sv-text);
+    // A nested walkstep's body is real markdown — a `:::cmd`, a `:::callout`, a `::file` chip — each
+    // carrying its own block margins. Collapse the outer ones so the step's own padding (and the
+    // destination row's margin-top below) is the only spacing, and keep a wide embed from pushing the
+    // step sideways.
+    min-width: 0;
     > :first-child {
       margin-top: 0;
+    }
+    > :last-child {
+      margin-bottom: 0;
     }
   }
 
