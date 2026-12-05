@@ -478,6 +478,12 @@ context-hygiene win. Two rules I would hold: the sub-agent fires on the MISS / f
 every interaction (or the latency kills the co-driven feel); and it submits STRUCTURED identifications
 (→ memory/domain context), never prose.
 
+And it is invoked as a CALL, not a heavyweight agent dispatch: the caller makes a straightforward call
+— an `Automation.identify({domain, …})` method is the natural shape — and the identification procedure
+runs BEHIND it, returning the structured identifications. The caller never orchestrates an agent
+lifecycle; it calls and gets results. That is what keeps it light enough for the miss path and keeps
+the doing-agent's loop to a single call.
+
 :::question[Fire a sub-agent that runs the identification skill on the miss/first-visit path (its submitted identifications becoming domain context + memory), with cheap memory/structural hits staying direct in the engine?]{id=q-identify-skill options="sub-agent on the miss path + direct cheap hits|all in-engine|all sub-agent"}
 :::
 ::::
