@@ -488,6 +488,53 @@ the doing-agent's loop to a single call.
 :::
 ::::
 
+:::decision[Dynamic pages — a natural-language query returns the item, made good now]{id=d-dynamic state=decided chose="the keeper is the NL query (describe the listing → get the item back), rebuilt GOOD with modern models + the structural rung + our vector store; the legacy mechanics were a primitive first cut; static trusted, dynamic re-resolved by container+subSelector+anchors + self-heal, vision last" by=odion}
+The BEAUTY, in his words, is the **natural-language query**: *"I want to select the listing — you
+describe the listing and get back the item."* That is the interface worth keeping — you speak what you
+want, the engine returns the element. His caveat is the other half: *"whatever I did before was not
+good enough — now that we've advanced, add the ingredients that make it good."* So the legacy engine is
+the primitive first cut of that query; the job is to make the query actually good, not to enshrine the
+old mechanics. The mechanics below are kept only where they are the cheap resolution layer UNDER the
+query — the thing that lets a natural-language ask land on a dynamic page without a full search every
+time.
+
+**The cheap layers under the query (grounded in autobot — the economy, kept):**
+- **A selector is a TRIPLE, not one absolute path:** `container` + `subSelector` (the item's path
+  *inside* its container) + `anchors` (`getInteractiveElements.js:81-82`, `getAnchors.js`). `class`
+  and `style` are excluded as volatile; ids and `:nth-of-type` preferred over `:nth-child`. "The same
+  component back" = resolve `anchor > subSelector`, where anchors are attribute-based container
+  locators (including attribute pairs/triples) kept only if they still hit the target.
+- **Self-heal via anchors:** at selection, `evaluateAnchoredSelector` re-resolves the stored selector
+  through whichever anchors still match a distinct live element (`evaluateSelection.js:3-41`,
+  `filterAnchors.js`); if several survive it disambiguates by vision. Then a **usage graduation**
+  (`index.js:544-562`): usage>1 prunes dead anchors, usage>3 throws the healing scaffolding away and
+  marks the selector `static`. The selector earns trust and sheds its crutches.
+- **Explicit static/dynamic classification** (`positionRefresh`, a vision-prompt decision,
+  `ElementIdentifier.js:32-36`) that GATES re-search: `checkMemory` filters memory lookups to
+  `dynamic` only (`checkMemory.js:19`) — a **static** element (nav, fixed button, product panel) is
+  trusted directly and never re-searched; only **dynamic** content (listings, feeds) is re-resolved.
+  That is the core "don't learn the page every time."
+- **Listings:** containers are segmented by viewport size so a long feed becomes per-item containers
+  (`getContentContainers.js`), and only in-view containers are enumerated/searched (viewport filter).
+
+**The ingredients that make the query GOOD now (what we have that the first cut didn't):**
+1. **Structure before vision.** The legacy identify is vision-heavy (GPT-4o on screenshots). The ladder
+   refinement (`d-ladder-rung`) puts the Playwright locator + a11y STRUCTURAL rung above vision, so a
+   dynamic item resolves structurally/by-anchor first and vision is the true last resort.
+2. **A semantic heal before full vision.** Today if every anchor fails, the hit is dropped and a full
+   fresh search runs. Better: re-find the component by its remembered innerText/description *within its
+   container* (cheap) before falling to vision — the self-heal he reached for.
+3. **Corroborate the label with the delta.** The `MutationObserver` we add for feedback also observes
+   which elements actually mutate — real evidence of dynamic vs static, beside the model's guess
+   (`positionRefreshConfidence`, captured but unused today, can gate heal aggressiveness).
+
+Net economy: you ask in natural language ("the listing that says X"); a static target resolves for
+free (trusted selector), a dynamic one resolves by cheap anchor/structural re-resolution, and the
+expensive vision identify happens once per element (first learn) and rarely after (only when the
+structural heal fully breaks). The query is the interface; the layers are what make it land without
+searching every time. All of it behind `Automation.identify` (`d-identify-skill`).
+:::
+
 ## The worklist facilitation spine (part of this plan), and one speculative aside
 
 ::::decision[The worklist is the facilitation spine — per-job/skill settings, a worklist tab, skill-execution aids]{id=d-worklist-skill state=open owner=systemview-test}
