@@ -418,35 +418,58 @@ into its loop automatically**, and more broadly a standing **location awareness*
 knows where it is. This is the automation sibling of presence: presence tells a session what harness
 it's in; this tells it what PAGE/DOMAIN it's on, unasked.
 
-::::decision[Auto-inject domain + location context into the agent loop — adopt the legacy mechanism?]{id=d-autoctx state=open}
-The legacy engine injected domain context on every loop. The harness already has an injection path
-(presence at session start, subscribed notes post-compaction, hooks at a moment) — so the question is
-whether the automation engine rides THAT (a page/domain context delivered like presence) or carries
-its own loop-level injection, and what the payload is (current URL + domain, the domain's remembered
-selectors/affordances, prior transcript on this site). Ties directly to `d-ladder-rung`: the domain
-memory IS the domain context.
+::::decision[Auto-inject domain + location context into the agent loop — adopt the legacy mechanism?]{id=d-autoctx state=decided chose="payload (URL+domain+remembered affordances) rides the harness injection path; the CONTROLLING config lives in the worklist/skill" by=odion}
+**His call, 2026-12-05:** *"yes, yes, the payload comes through the harness['s] existing injection
+path."* The engine COMPOSES the payload — current URL + domain + that domain's remembered affordances
+from the vector store (`d-infra`, `d-ladder-rung`) — and it is DELIVERED like presence, through the
+injection path the harness already has, not a second loop-level mechanism. **What CONTROLS the
+injection is the worklist/skill** — *"the configuration that controls this is going to be through the
+worklist… [a] starter worklist automation task."* The web-automation skill carries its own
+auto-injection config, so injection is a property of the skill you are running, not a global. That is
+`d-worklist-skill` below — part of THIS plan, which his 2026-12-05 rant made explicit was necessary to
+make automation actually good.
 
-:::question[Ride the harness injection path, or a loop-level inject owned by the engine? And what's in the payload?]{id=q-autoctx options="harness injection path|engine loop-level inject|both"}
+:::question[Ride the harness injection path, or a loop-level inject owned by the engine? And what's in the payload?]{id=q-autoctx options="harness injection path|engine loop-level inject|both" answer="harness injection path — engine composes the payload (URL+domain+remembered affordances), delivered like presence; controlling config lives in the worklist/skill" told=odion|systemview-test}
 :::
 ::::
 
-## Beyond this plan — raised here, likely their own threads
+## The worklist facilitation spine (part of this plan), and one speculative aside
 
-::::decision[The worklist as the facilitation spine; skills carry auto-injection and automated parts]{id=d-worklist-skill state=open}
-**His words, 2026-12-04:** *"another thing we can improve is the worklist. Everything happens through
-the worklist. The moment you're going to do something, you do a skill — and skills can come with
-certain things, like auto-injection in the loop and whatever else comes with the skill. The automated
-parts of a skill are facilitated through the worklist. And that goes for a lot of other skills we can
-improve."*
+::::decision[The worklist is the facilitation spine — per-scale settings, a worklist tab, skill-execution aids]{id=d-worklist-skill state=open owner=systemview-test}
+**Part of THIS plan — his 2026-12-05 rant made that explicit:** the worklist work is *necessary to
+make the new feature actually good*, not a side thread. Automation's injection config (`d-autoctx`) is
+set here, and the worklist is how a skill's automated parts are facilitated. His words, 2026-12-04:
+*"everything happens through the worklist. The moment you're going to do something, you do a skill —
+and skills can come with certain things, like auto-injection in the loop and whatever else comes with
+the skill. The automated parts of a skill are facilitated through the worklist."*
 
-This is a **harness-wide** idea, bigger than web automation: a skill, when invoked, could carry
-auto-injected context and other automated behaviours into the loop, with the worklist run as the
-thing that facilitates the automated parts. It connects to his earlier ask — *"a way to facilitate
-this conversation and land what's landing"* — the worklist/skill machinery as the facilitator. It
-belongs in the automation plan only where the automation engine is driven by a skill; the general
-version wants its own planning thread so it isn't buried under web automation.
+**What he added 2026-12-05 — four moves:**
+1. **Per-scale settings.** *"nudging, which I should be able to set per scale. And a lot of things are
+   going to be set per scale, like the injections we just talked about — [on] an explicit web
+   automation job or scale, or another scale. So there's a category of worklist settings."* Nudge
+   cadence and auto-injection are set PER SCALE (the unit is `q-ws-scale`), not globally — so a long
+   automation run isn't nagged on the chat's default idle clock, and injections attach to the skill
+   that needs them.
+2. **A worklist tab in the agent context window.** *"we're probably missing a worklist tab in the
+   agent context window. Even though we have the settings under here, that's extra."* Grounding: the
+   chat work BAND already has per-kind tabs (all/jobs/lanes/skills/assignment/corrections,
+   `bandTabs.js`) and nudging already reads per-project settings from the hub — so the ask is a
+   first-class worklist surface in the agent context window where these settings and the richer
+   functionality below live.
+3. **Grow the worklist to IMPROVE skill execution, so agents don't forget.** *"when you're running
+   this skill, you're hitting these objectives — auto-reminders; or certain parts of the skill could
+   only be revealed after hitting certain points in a checklist."* Auto-reminders fired as a run hits
+   its objectives, and progressive revelation — later skill steps unlocked only once earlier
+   checklist points are done.
+4. **My additions (he invited them):** per-STEP injection (context delivered when you reach step N —
+   the natural marriage of progressive-reveal + auto-inject, instead of loading a skill whole up
+   front); completion GATES (a step can't go done until its proof/condition is met — ties to runs and
+   claims); and deriving a run's nudge cadence from the skill's own expected duration rather than a
+   flat idle clock.
 
-:::question[Scope: fold the automation-specific slice into this plan and spin a separate planning thread for the general worklist/skill-injection idea?]{id=q-worklist-skill options="fold slice + separate thread|all here|all separate"}
+:::question[What is a "scale" — the unit per-scale settings attach to: a skill, a job, a scope, or a domain?]{id=q-ws-scale options="skill|job|scope|domain"}
+:::
+:::question[Where do per-scale worklist settings live — a skill's own definition, the config layer, or per-scope context?]{id=q-ws-home options="skill definition|config layer|per-scope context"}
 :::
 ::::
 
