@@ -311,6 +311,11 @@ const SystemNav = ({
         if (url && ((s.headers && Object.keys(s.headers).length) || s.credentials))
           markCredentialed(url);
       });
+      // FIRST PAINT off the cheap call. getProjects() is an in-memory hub map; the host migration,
+      // the folder merge and the probe pass below are all slower and NONE of them gate showing the
+      // connected projects. Paint them now and enrich in place — the final setConnectedServices(both)
+      // below is a superset, so this only moves the first frame earlier, it changes no end state.
+      if (all.length) setConnectedServices(all);
       // THE FOLDERS TOO. A project added with + has no service and never will unless he starts one,
       // but it is still a project and belongs in this list — that is the whole point of adding it.
       // `hostProjects` skips anything already connected, because a code means one folder.
@@ -377,8 +382,15 @@ const SystemNav = ({
       setHusks(reconcileHusks(both.map((s) => s.projectCode)));
       if (both.length) {
         setConnectedServices(both);
-        // Only real services get probed — a folder has no URL to be up or down.
-        if (all.length) probeServices(all);
+        // Only real services get probed — a folder has no URL to be up or down. DEFERRED off the
+        // first-paint path: this is a fetch() per service (3s timeout each), and it only populates
+        // up/down badges — nothing downstream waits on it. requestIdleCallback where it exists, a
+        // short timeout where it does not.
+        if (all.length) {
+          const idle =
+            (typeof window !== "undefined" && window.requestIdleCallback) || ((fn) => setTimeout(fn, 200));
+          idle(() => probeServices(all));
+        }
       }
     } catch (error) {
       console.error(error);
