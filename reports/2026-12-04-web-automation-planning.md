@@ -393,3 +393,61 @@ what."* Not to be solved now — captured so it isn't lost.
 :::question[Is a graph the right shape for the domain memory / site structure, alongside the vector store?]{id=q-graph options="graph + vectors|vectors only|defer"}
 :::
 ::::
+
+---
+
+# The chat's SURFACES — one agent, many places (opened 2026-12-04)
+
+**The framing he gave:** the agent is not one chat in one place. It has **surfaces**, and the
+component library is what makes that true. *"If I go navigating and I have the agent floating with me
+and I can speak to them, at the same time I can open up and see the terminal, see my files, my
+projects — bring the chat in and out."* Two surfaces for one agent: the **floating bot** that travels
+with you on a page (`d-floating-bot`), and a **full panel** — chat + terminal + files + projects — you
+bring in and out of a side panel.
+
+## G6 — multiple apps, each with their own chat; switch which agent you're talking to
+
+**His words, 2026-12-04:** *"one of the reasons for the component library is [that] multiple of the
+apps will have their own chat, and you can switch what chat — which agent — so you'll be able to reach
+[us from different places]. I never liked the chat that's inside Autobot — that's the other place I
+could reach you and the agents."*
+
+*Commits to:* the agent-chat is a component any app hosts (its own chat, its own agent), and a way to
+**switch** which chat/agent is in front of you — so the agent is reachable from many surfaces, not
+only autobot's one built-in side panel. This is the component library's reason-for-being he's been
+naming all along: not "components in windows," but "the agent, everywhere, switchable."
+
+::::decision[How does chat/agent switching work across apps?]{id=d-chat-switching state=open}
+Each app hosting its own `sv-agent-chat` is the easy half (the component already takes `agent=` and
+mounts for one agent, or `agent="*"` for the strip). The open question is the **switch**: is it the
+existing `agent="*"` multi-agent strip promoted to a first-class switcher, a picker in the full panel,
+or something that follows you across apps so "which agent am I talking to" is one choice the whole
+system shares? Ties to the lease (RFC-083 §3): switching agents is also switching who holds voice.
+
+:::question[Switcher mechanism: promote the agent="*" strip, a full-panel picker, or a system-wide "current agent"?]{id=q-chat-switching options="agent=* strip|full-panel picker|system-wide current agent"}
+:::
+::::
+
+## G7 — replace autobot's side-panel chat with the componentized FULL panel
+
+**His words, 2026-12-04:** *"for now we can replace [autobot's side-panel chat] with the full panel —
+just like when it's floating, the full panel of the embedded codebase side. The full panel wasn't
+componentized, so that's actually a bigger ask when I realized. That's what I'd want to see in the
+side panel."*
+
+*Commits to:* componentizing the **full agent panel** — not the floating bot, the workspace: chat +
+terminal + files + projects — and putting it in the side panel in place of autobot's built-in chat.
+He flags it himself as the bigger lift, and he's right: the floating bot is componentized; the full
+IDE-side panel is not. This is the sibling of `d-floating-bot` — same agent, the *other* surface.
+
+::::decision[Componentize the full agent panel (chat + terminal + files + projects) and seat it in the side panel]{id=d-fullpanel state=open}
+The floating bot and the `embedded` fill are done; the FULL panel (terminal, files, projects around
+the chat) is a separate, larger componentization — likely its own RFC, likely component-migration
+work (an existing SystemView organism → a library component that runs in any host, proven in the
+gallery). "Replace autobot's side-panel chat" is then just seating that component where the built-in
+chat is today. Scope, ownership (systemview builds the component; autobot seats it) and whether it is
+one component or a composition are the open questions.
+
+:::question[One full-panel component, or a composition (chat + terminal + files as separate components arranged in the panel)?]{id=q-fullpanel options="one full-panel component|a composition of components|decide in its own RFC"}
+:::
+::::
