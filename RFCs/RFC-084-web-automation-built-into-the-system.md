@@ -68,7 +68,7 @@ The markdown-command surface (an agent or the user emitting a command that resol
 
 ### Location context auto-injects into the agent loop
 
-An agent on a page — summoned or autonomous — receives domain/page context without asking: the current URL and domain, that domain's remembered affordances from the vector store, and prior transcript on the site. The payload rides the harness injection path (delivered like presence), not a second loop-level mechanism. What *controls* the injection is the worklist/skill: the web-automation skill carries its own auto-injection config, so injection is a property of the skill being run, not a global.
+An agent on a page — summoned or autonomous — receives domain/page context without asking: the current URL and domain, that domain's remembered affordances from the vector store, and prior transcript on the site. The context is **loop-resident**, the way presence and the system context are: recomputed and present on every turn when the injection is on and the conditions match, not a discrete message the agent waits to see. This is the one thing that distinguishes it from a hook — a hook fires a block at a moment; this is standing context in the loop. What *controls* the injection is the worklist/skill: the web-automation skill carries its own auto-injection config, so injection is a property of the skill being run, not a global. The declaration (domain + conditions + selectors) is shared with domain hooks; the loop-resident delivery is not.
 
 ### The worklist facilitation spine
 

@@ -429,7 +429,17 @@ auto-injection config, so injection is a property of the skill you are running, 
 `d-worklist-skill` below — part of THIS plan, which his 2026-12-05 rant made explicit was necessary to
 make automation actually good.
 
-:::question[Ride the harness injection path, or a loop-level inject owned by the engine? And what's in the payload?]{id=q-autoctx options="harness injection path|engine loop-level inject|both" answer="harness injection path — engine composes the payload (URL+domain+remembered affordances), delivered like presence; controlling config lives in the worklist/skill" told=odion|systemview-test}
+**Refined 2026-12-05 — LOOP-RESIDENT, not an injected message.** *"that context injection shouldn't be
+coming in as an extra message — it should be a part of the loop… even if the injection was on and
+you're in the right mode, just being on the page, every time I speak or every time you loop, you would
+get the right context."* So although the domain-hook CONFIG is the same mechanism (`d-domain-hooks`),
+the DELIVERY is NOT a hook firing a discrete block you wait to see. It is standing context —
+recomputed and present on every turn, the way presence and the system context already are. When the
+injection is on and the conditions match (right mode, on the page), the context is simply THERE each
+loop, not an event. "Part of the loop" is the one thing that must not collapse into hook-style message
+injection, and it is what separates context injection from a hook even though they share a config.
+
+:::question[Ride the harness injection path, or a loop-level inject owned by the engine? And what's in the payload?]{id=q-autoctx options="harness injection path|engine loop-level inject|both" answer="loop-RESIDENT context (present every turn, like presence/system context), NOT a hook-fired extra message; engine composes the payload (URL+domain+remembered affordances); config lives in the worklist/skill" told=odion|systemview-test}
 :::
 ::::
 
@@ -441,6 +451,12 @@ configurable form is the same path with declarable selectors and conditions. Sli
 therefore built GENERAL (a declarable domain-hook), not as a one-off fixed injection, so the
 configurable form is a later setting rather than a rebuild. The only genuinely new piece remains the
 web-event source the hook system fires on.
+
+**Same CONFIG, different DELIVERY (his refinement 2026-12-05, see `d-autoctx`).** What is shared is the
+declaration — domain + conditions + selectors. What is NOT shared is how the result lands: a hook
+fires a discrete injection you wait to see; CONTEXT injection is loop-resident, present every turn.
+So "same mechanism" means same way to DECLARE it, not same way to DELIVER it — the context path must
+stay loop-native and must not become a hook-style extra message.
 **His idea, 2026-12-05 (captured before a break, flagged "maybe, maybe"):** web events INTO our hook
 system — not webhooks in the standard sense, but the HARNESS hooks, fired by the web. A **domain hook**
 triggers when the agent is on a given domain; it carries conditions beyond the domain — *"maybe you've
