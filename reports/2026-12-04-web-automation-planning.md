@@ -467,9 +467,11 @@ the skill. The automated parts of a skill are facilitated through the worklist."
    claims); and deriving a run's nudge cadence from the skill's own expected duration rather than a
    flat idle clock.
 
-:::question[What is a "scale" — the unit per-scale settings attach to: a skill, a job, a scope, or a domain?]{id=q-ws-scale options="skill|job|scope|domain"}
+:::question[What is a "scale" — the unit per-scale settings attach to: a skill, a job, a scope, or a domain?]{id=q-ws-scale options="skill|job|scope|domain" answer="jobs and skills — both open a run, so both carry their own worklist settings (nudge cadence, injections, reminders, gating)" told=odion|systemview-test}
 :::
-:::question[Where do per-scale worklist settings live — a skill's own definition, the config layer, or per-scope context?]{id=q-ws-home options="skill definition|config layer|per-scope context"}
+:::question[Where do per-scale worklist settings live — a skill's own definition, the config layer, or per-scope context?]{id=q-ws-home options="skill definition|config layer|per-scope context" answer="the job's/skill's own definition carries them, with the config layer providing defaults underneath — my consequence-call from q-ws-scale, reversible" told=systemview-test}
+:::
+:::question[Progressive revelation — reveal all step TITLES up front (so the agent can still plan) but gate each step's DETAIL + its injections until the prior checklist point is done? Or full step-gating, or titles-only with no gating?]{id=q-ws-reveal options="reveal shape, gate detail|full step gating|titles only, no gating"}
 :::
 ::::
 
