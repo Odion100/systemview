@@ -418,24 +418,32 @@ into its loop automatically**, and more broadly a standing **location awareness*
 knows where it is. This is the automation sibling of presence: presence tells a session what harness
 it's in; this tells it what PAGE/DOMAIN it's on, unasked.
 
-::::decision[Auto-context — domain + location context standing in the agent loop]{id=d-autoctx state=decided chose="loop-resident auto-context (URL+domain+remembered affordances), present every turn like presence — NOT injected as a message; controlling config lives in the worklist/skill" by=odion}
-**Naming, his call 2026-12-05:** it is **auto-context**, not "context injection" — *"injection"* carries
-the wrong idea (a pushed, extra message), and this is standing context that is just there. The word
-is dropped; the mechanism is auto-context, loop-resident.
+::::decision[Loop context — standing context in the loop; domain context is one type]{id=d-autoctx state=decided chose="LOOP CONTEXT — loop-resident standing context, present every turn like presence, NOT a pushed message; DOMAIN CONTEXT (URL+domain+affordances, search-a-meaning-against-the-page) is one type of it; config lives in the worklist/skill" by=odion}
+**Naming, his calls 2026-12-05.** Two renames landed here. First: not "context injection" —
+*"injection"* means a pushed, extra message, and this is standing context that is just there. Then: not
+"auto-context" either — it is **loop context**, because the defining property is WHERE it lives
+(resident in the loop, present every turn) rather than that it happens automatically. And **domain
+context is a TYPE of loop context** — the web page/domain instance; other types can exist later without
+renaming anything.
+
+**Domain context is reachable two ways, and the capability already exists.** From the current design you
+can *search a meaning against the page* — autobot's `htmlVectorSearch` / the ladder resolving intent
+against the DOM. So domain context comes either from the **context module** — the domain's REMEMBERED
+affordances in the vector store (`d-infra`) — or from the **automation module** — a LIVE semantic search
+against the page right now. Remembered and live: the same two readers the vector store already serves.
 
 **The feature lives on the Automation module (his call 2026-12-05):** *"the feature comes to the
-Automation module."* Auto-context is a capability OF the `Automation` service — the module is what
-knows the current URL, the domain, and that domain's remembered affordances, so it COMPOSES the
-context. The harness's only part is making it loop-resident (surfacing it every turn like presence).
-So: Automation owns the content, the loop owns the standing-presence — not a harness feature that
-happens to read the engine.
+Automation module."* Domain context is a capability OF the `Automation` service — the module knows the
+URL, the domain and that domain's affordances (remembered or searched live), so it COMPOSES the context;
+the harness's only part is making it loop-resident (surfacing it every turn, like presence). Automation
+owns the content, the loop owns the standing presence.
 **His call, 2026-12-05:** *"yes, yes, the payload comes through the harness['s] existing injection
 path."* The engine COMPOSES the payload — current URL + domain + that domain's remembered affordances
 from the vector store (`d-infra`, `d-ladder-rung`) — and it is DELIVERED like presence, through the
 injection path the harness already has, not a second loop-level mechanism. **What CONTROLS the
 injection is the worklist/skill** — *"the configuration that controls this is going to be through the
 worklist… [a] starter worklist automation task."* The web-automation skill carries its own
-auto-context config, so it is a property of the skill you are running, not a global. That is
+loop-context config, so it is a property of the skill you are running, not a global. That is
 `d-worklist-skill` below — part of THIS plan, which his 2026-12-05 rant made explicit was necessary to
 make automation actually good.
 
@@ -449,14 +457,14 @@ injection is on and the conditions match (right mode, on the page), the context 
 loop, not an event. "Part of the loop" is the one thing that must not collapse into hook-style message
 injection, and it is what separates context injection from a hook even though they share a config.
 
-:::question[Ride the harness injection path, or a loop-level inject owned by the engine? And what's in the payload?]{id=q-autoctx options="harness injection path|engine loop-level inject|both" answer="loop-RESIDENT context (present every turn, like presence/system context), NOT a hook-fired extra message; engine composes the payload (URL+domain+remembered affordances); config lives in the worklist/skill" told=odion|systemview-test}
+:::question[Ride the harness injection path, or a loop-level inject owned by the engine? And what's in the payload?]{id=q-autoctx options="harness injection path|engine loop-level inject|both" answer="LOOP CONTEXT — loop-resident, present every turn like presence, NOT a hook-fired message; DOMAIN CONTEXT is one type, composed by the Automation module (remembered affordances from the context module, or a live search-meaning-against-the-page); config lives in the worklist/skill" told=odion|systemview-test}
 :::
 ::::
 
 ::::decision[Domain hooks — a hook that fires on a web domain (+ conditions) and injects from selectors]{id=d-domain-hooks state=decided chose="same mechanism as d-autoctx — fixed injection is the default domain hook, the configurable form adds declarable selectors + conditions + a web-event source" by=odion}
 **Settled 2026-12-05:** *"you're totally right, it's the general version of what's already in the plan,
 so it ends up using the same mechanism."* So this is not a second system — `d-autoctx` and domain
-hooks are one mechanism: a domain hook with a fixed payload IS auto-context, and the
+hooks are one mechanism: a domain hook with a fixed payload IS domain context (a type of loop context), and the
 configurable form is the same path with declarable selectors and conditions. Slice 9 of RFC-084 is
 therefore built GENERAL (a declarable domain-hook), not as a one-off fixed injection, so the
 configurable form is a later setting rather than a rebuild. The only genuinely new piece remains the
