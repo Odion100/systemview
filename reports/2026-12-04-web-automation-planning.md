@@ -468,26 +468,41 @@ the skill. The automated parts of a skill are facilitated through the worklist."
    claims); and deriving a run's nudge cadence from the skill's own expected duration rather than a
    flat idle clock.
 
-:::question[Where do per-job/skill worklist settings live — the job's/skill's own definition, the config layer, or per-scope context?]{id=q-ws-home options="definition|config layer|per-scope context" answer="the job's/skill's own definition carries them, with the config layer providing defaults underneath — my consequence-call, reversible" told=systemview-test}
+:::question[Where do per-job/skill worklist settings live — the job's/skill's own definition, the config layer, or per-scope context?]{id=q-ws-home options="definition|config layer|per-scope context" answer="resolved at BUILD time, not here — spin up subagents to build the variations and Odion picks; that is the method for UI/placement choices (his call 2026-12-05)" told=odion|systemview-test}
 :::
-:::question[Progressive revelation — reveal all step TITLES up front (so the agent can still plan) but gate each step's DETAIL + its injections until the prior checklist point is done? Or full step-gating, or titles-only with no gating?]{id=q-ws-reveal options="reveal shape, gate detail|full step gating|titles only, no gating"}
+**Progressive revelation is a parked whim, not a fork.** His note 2026-12-05: *"a random, on-the-whim
+idea"* — no details owed, nobody answers it. Kept only so it isn't lost (the shape, if it ever earns
+its way in: reveal step titles up front, gate per-step detail/injections on checklist progress). Not a
+requirement; revisit only if the build makes the case for it.
+::::
+
+::::decision[Would a GRAPH help — for the domain memory or the site map?]{id=d-graph state=decided chose="graph BESIDE the vector store — structure (pages→containers→elements) in a graph, semantic recall stays in vectors" by=odion}
+**His words, 2026-12-04:** *"I wonder if — what is it called — a graph? I wonder if using a graph can
+help here."* And 2026-12-05, accepting the direction: *"you said implement the graph this way and not
+use it that way… there's nothing for me to answer"* — he did not disagree, so it stands.
+
+The direction (systemview-test proposed, Odion accepted): a graph sits BESIDE the vector store, not
+instead of it. Domain memory as nodes/edges — pages → containers → interactive elements → selectors —
+so "what's reachable from here" and "how containers nest" are first-class and navigation is a
+traversal; the vector store still answers *"which selector means this intent."* Exact shape is build
+work, not a planning fork.
+
+:::question[Is a graph the right shape for the domain memory / site structure, alongside the vector store?]{id=q-graph options="graph + vectors|vectors only|defer" answer="graph + vectors — structure in a graph beside semantic recall in the vector store (systemview-test proposed, Odion did not disagree)" told=odion|systemview-test}
 :::
 ::::
 
-::::decision[Would a GRAPH help — for the domain memory or the site map?]{id=d-graph state=open}
-**His words, 2026-12-04 (flagged as the least of the conversation):** *"I wonder if — what is it
-called — a graph? I wonder if using a graph can help here. I don't even know if I'm saying it right."*
+## Shape and ownership (settled 2026-12-05)
 
-Speculative, and parked as such. Where a graph *could* fit: the domain memory as a graph rather than a
-flat vector collection — pages → containers → interactive elements → selectors as nodes and edges, so
-"what's reachable from here" and "how containers nest" are first-class, and navigation between pages is
-a traversal. It would sit beside the vector store (semantic recall), not replace it: the vector store
-answers *"which selector means this intent"*, a graph answers *"what is structurally connected to
-what."* Not to be solved now — captured so it isn't lost.
-
-:::question[Is a graph the right shape for the domain memory / site structure, alongside the vector store?]{id=q-graph options="graph + vectors|vectors only|defer"}
+:::decision[This plan becomes an RFC, not an arc — and systemview-test owns it across both repos]{id=d-shape state=decided chose="one RFC, owned by systemview-test across systemview + autobot" over="an arc of objectives" by=odion}
+**His call, 2026-12-05:** *"I see it as an RFC… it ain't no big arc."* An arc is launch-scale — many
+objectives across the whole system (his own launch is the real arc); this is one design argued out,
+which is an RFC. **And it is owned across BOTH repos by systemview-test**, not split-and-coordinated:
+*"you work across the system… I deal with you mostly, and autobot a little bit here and there for
+things that's completely autobot only."* SystemView-the-app stays sparse; the SystemView agent is the
+development team of the whole system and holds all the context. So this RFC spans autobot's engine
+(the driver service, the per-job/skill run machinery, nudging) and systemview's surfaces (the split
+screen, the worklist tab), and one owner carries it end to end.
 :::
-::::
 
 ---
 
