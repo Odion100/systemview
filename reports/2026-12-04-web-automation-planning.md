@@ -258,7 +258,9 @@ and clicks."* Beyond watching the live browser pane, an optional overlay draws W
 acting on as each action fires: the resolved element's box, the selection, the click point. Behind a
 setting (the "eye") — off by default, on when he wants to watch. It doubles as a live window into the
 resolution ladder (`d-ladder-rung`): you see which rung — memory, structure, or vision — landed on the
-element, which is also the cheapest debugging surface the ladder could have.
+element, which is also the cheapest debugging surface the ladder could have. It also draws the
+CONTAINER bounding boxes the resolver grabbed, which is the by-eye calibration surface `d-dynamic`
+needs — watch containers get grabbed or missed as thresholds move.
 :::
 
 :::decision[Chat-into-page injection is SET ASIDE for the automation plan — kept, not killed]{id=d-chat-surfaces-parked state=decided chose="defer co-presence + chat-surfaces; focus automation" by=odion}
@@ -563,8 +565,12 @@ time.
    no usable structure; vision is the last resort. More principled, and it generalizes across sites
    instead of being tuned to the ones that were tested. And where that fallback runs, its thresholds
    are DYNAMICALLY CALIBRATED from the page's own measured signal — element density, the actual
-   sibling-group sizes it sees — rather than fixed coefficients. (The legacy `* pageLength` was already
-   page-relative, which was the right instinct; the hand-picked constant is the only part to drop.)
+   sibling-group sizes it sees — rather than fixed coefficients, and calibrated PER-CONTAINER, not one
+   global number (a dense listing and a sparse nav want different thresholds). (The legacy
+   `* pageLength` was already page-relative, which was the right instinct; the hand-picked constant is
+   the only part to drop.) And it is VISIBLE: the action-visibility overlay (`d-action-viz`) draws the
+   container bounding boxes, so you watch containers get grabbed or missed — the by-eye tuning he used
+   when he built it, now a built-in calibration/debug surface rather than a one-off scaffold.
 
 **The static container scopes the search — and this is the answer to "NL search against the page is
 hard because the page is noisy."** A listings page changes, but the CONTAINER of the listings is
