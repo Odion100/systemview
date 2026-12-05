@@ -260,8 +260,12 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
     for (const spec of doc.specs) {
       if (spec.kind === "test") {
         // A reference. The namespace is the label; the saved spec behind it is collected from the
-        // services below, exactly as `runTests` does.
-        if (spec.label) namespaces.push({ ns: spec.label, document: doc.id, line: spec.line });
+        // services below, exactly as `runTests` does. A chip may NAME ANOTHER PROJECT the same way
+        // a run block does — `{project=autobot}` — and the collection pool has to follow it, or a
+        // cross-project claim can never resolve its own proof (measured on RFC-084: the engine
+        // claims live in systemview-test's RFC but their specs live in autobot).
+        const declared = (spec.attrs && spec.attrs.project) || doc.project || projectCode;
+        if (spec.label) namespaces.push({ ns: spec.label, document: doc.id, line: spec.line, project: declared });
         else problems.push({ document: doc.id, line: spec.line, problem: "a ::test with no namespace names nothing" });
         continue;
       }
@@ -307,7 +311,27 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
   // missing method; the truth was that the service was not up. `runTests` has done this correctly
   // the whole time, which is what made the asymmetry invisible — the same engine, one door honest
   // and one not.
-  const { lists, unreachable = [] } = await collect(services, client);
+  // THE COLLECTION POOL FOLLOWS THE CHIPS' DECLARED PROJECTS. A chip naming another project needs
+  // that project's services asked for their saved tests, the same way a run block's pool follows
+  // its `attrs.project`. The document's own services are always in; each distinct cross-project
+  // chip adds its project's connected services (deduped by service URL).
+  const crossProjects = [...new Set(namespaces.map((n) => n.project).filter((p) => p && p !== projectCode))];
+  const extraServices = crossProjects.flatMap((p) => connections.filter((c) => c.projectCode === p));
+  const seenUrls = new Set(services.map((s) => s.system.connectionData.serviceUrl));
+  const collectPool = [
+    ...services,
+    ...extraServices.filter((s) => {
+      const u = s.system.connectionData.serviceUrl;
+      if (seenUrls.has(u)) return false;
+      seenUrls.add(u);
+      return true;
+    }),
+  ];
+  for (const p of crossProjects)
+    if (!extraServices.some((s) => s.projectCode === p))
+      problems.push({ document: namespaces.find((n) => n.project === p).document, problem: `a ::test chip names project "${p}", which has no connected services` });
+
+  const { lists, unreachable = [] } = await collect(collectPool, client);
   const saved = lists.flat();
   for (const want of namespaces) {
     const hit = saved.filter((t) => matchNamespace(nsStringOf(t), want.ns));

@@ -443,6 +443,56 @@ describe("runProofs — a block that names a project resolves against THAT proje
     const said = (out.problems || []).map((x) => x.problem).join(" | ");
     assert.match(said, /no connected services for "hubworld", which this block names/);
   });
+
+  // RFC-084 — a ::test CHIP may name another project too, and the collection pool has to follow it.
+  // Before this, only :::run blocks honoured `attrs.project`; a chip only ever collected from the
+  // document's own project, so a cross-project claim (its RFC in one repo, its spec in another)
+  // could never resolve its own proof.
+  const chipDoc = write(
+    "r/report.chip.md",
+    [
+      '::report{id="chip" as=spec retain=30d}',
+      "",
+      "::test[Other.Widgets.build]{project=otherworld}",
+      "",
+    ].join("\n"),
+  );
+  const chipRegistry = () => [
+    { id: "chip", kind: "report", project: "sv-test", path: chipDoc, specs: [{ kind: "test", line: 3, end: 3, label: "Other.Widgets.build", attrs: { project: "otherworld" } }] },
+  ];
+
+  test("a ::test chip naming another project collects that project's saved tests", async () => {
+    const savedInOther = {
+      title: "builds a widget",
+      namespace: { serviceId: "Other", moduleName: "Widgets", methodName: "build" },
+    };
+    const out = await runProofs(
+      { projectCode: "sv-test", document: "chip", dryRun: true },
+      {
+        registry: chipRegistry,
+        rootOf: () => root,
+        connections: [service("sv-test", "TestService"), service("otherworld", "Other")],
+        // collect is only handed the pool — assert the OTHER project's service made it in.
+        collectTests: async (pool) => ({
+          lists: pool.some((s) => s.projectCode === "otherworld") ? [[{ ...savedInOther, projectCode: "otherworld" }]] : [],
+          unreachable: [],
+        }),
+      },
+    );
+    assert.ok(!out.error, JSON.stringify(out));
+    assert.strictEqual((out.tests || []).length, 1, "the chip resolved against otherworld's saved tests");
+    assert.strictEqual(out.tests[0].namespace.moduleName, "Widgets");
+    assert.ok(!(out.problems || []).length, JSON.stringify(out.problems || []));
+  });
+
+  test("a chip naming a project with nothing connected is a NAMED problem", async () => {
+    const out = await runProofs(
+      { projectCode: "sv-test", document: "chip", dryRun: true },
+      { registry: chipRegistry, rootOf: () => root, connections: [service("sv-test", "TestService")], collectTests: async () => ({ lists: [], unreachable: [] }) },
+    );
+    const said = (out.problems || []).map((x) => x.problem).join(" | ");
+    assert.match(said, /names project "otherworld", which has no connected services/);
+  });
 });
 
 // ══════════════════════════════════════════════════════════════════════════════════════════════
