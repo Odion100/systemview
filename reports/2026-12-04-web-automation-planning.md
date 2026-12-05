@@ -419,85 +419,45 @@ knows where it is. This is the automation sibling of presence: presence tells a 
 it's in; this tells it what PAGE/DOMAIN it's on, unasked.
 
 ::::decision[Loop context — standing context in the loop; domain context is one type]{id=d-autoctx state=decided chose="LOOP CONTEXT — loop-resident standing context, present every turn like presence, NOT a pushed message; DOMAIN CONTEXT (URL+domain+affordances, search-a-meaning-against-the-page) is one type of it; config lives in the worklist/skill" by=odion}
-**Naming, his calls 2026-12-05.** Two renames landed here. First: not "context injection" —
-*"injection"* means a pushed, extra message, and this is standing context that is just there. Then: not
-"auto-context" either — it is **loop context**, because the defining property is WHERE it lives
-(resident in the loop, present every turn) rather than that it happens automatically. And **domain
-context is a TYPE of loop context** — the web page/domain instance; other types can exist later without
-renaming anything.
+**Loop context** lives in the loop — present on every turn, the way presence and the system context
+are, not a message pushed in and waited for. That loop-resident delivery is the point and is what
+separates it from a hook: a hook fires a block at a moment; this is standing. The declaration (domain +
+conditions + selectors) is shared with domain hooks; the delivery is not.
 
-**Domain context is reachable two ways, and the capability already exists.** From the current design you
-can *search a meaning against the page* — autobot's `htmlVectorSearch` / the ladder resolving intent
-against the DOM. So domain context comes either from the **context module** — the domain's REMEMBERED
-affordances in the vector store (`d-infra`) — or from the **automation module** — a LIVE semantic search
-against the page right now. Remembered and live: the same two readers the vector store already serves.
+**Domain context is one type of loop context** — where you are on the web (URL, domain) and that
+domain's affordances. It is reachable two ways, both already in the design: the **context module** holds
+the domain's remembered affordances (the vector store, `d-infra`), and the **automation module** can
+search a meaning against the page live (`htmlVectorSearch` / the ladder resolving intent against the
+DOM). Either way it is a capability of the `Automation` module, which composes the content; the harness
+only makes it loop-resident. Automation owns the content, the loop owns the standing presence.
 
-**The feature lives on the Automation module (his call 2026-12-05):** *"the feature comes to the
-Automation module."* Domain context is a capability OF the `Automation` service — the module knows the
-URL, the domain and that domain's affordances (remembered or searched live), so it COMPOSES the context;
-the harness's only part is making it loop-resident (surfacing it every turn, like presence). Automation
-owns the content, the loop owns the standing presence.
-**His call, 2026-12-05:** *"yes, yes, the payload comes through the harness['s] existing injection
-path."* The engine COMPOSES the payload — current URL + domain + that domain's remembered affordances
-from the vector store (`d-infra`, `d-ladder-rung`) — and it is DELIVERED like presence, through the
-injection path the harness already has, not a second loop-level mechanism. **What CONTROLS the
-injection is the worklist/skill** — *"the configuration that controls this is going to be through the
-worklist… [a] starter worklist automation task."* The web-automation skill carries its own
-loop-context config, so it is a property of the skill you are running, not a global. That is
-`d-worklist-skill` below — part of THIS plan, which his 2026-12-05 rant made explicit was necessary to
-make automation actually good.
-
-**Refined 2026-12-05 — LOOP-RESIDENT, not an injected message.** *"that context injection shouldn't be
-coming in as an extra message — it should be a part of the loop… even if the injection was on and
-you're in the right mode, just being on the page, every time I speak or every time you loop, you would
-get the right context."* So although the domain-hook CONFIG is the same mechanism (`d-domain-hooks`),
-the DELIVERY is NOT a hook firing a discrete block you wait to see. It is standing context —
-recomputed and present on every turn, the way presence and the system context already are. When the
-injection is on and the conditions match (right mode, on the page), the context is simply THERE each
-loop, not an event. "Part of the loop" is the one thing that must not collapse into hook-style message
-injection, and it is what separates context injection from a hook even though they share a config.
+The controlling config lives on the job or skill (`d-worklist-skill`), not globally — loop context is a
+property of what you are running.
 
 :::question[Ride the harness injection path, or a loop-level inject owned by the engine? And what's in the payload?]{id=q-autoctx options="harness injection path|engine loop-level inject|both" answer="LOOP CONTEXT — loop-resident, present every turn like presence, NOT a hook-fired message; DOMAIN CONTEXT is one type, composed by the Automation module (remembered affordances from the context module, or a live search-meaning-against-the-page); config lives in the worklist/skill" told=odion|systemview-test}
 :::
 ::::
 
-::::decision[Domain hooks — a hook that fires on a web domain (+ conditions) and injects from selectors]{id=d-domain-hooks state=decided chose="same mechanism as d-autoctx — fixed injection is the default domain hook, the configurable form adds declarable selectors + conditions + a web-event source" by=odion}
-**Settled 2026-12-05:** *"you're totally right, it's the general version of what's already in the plan,
-so it ends up using the same mechanism."* So this is not a second system — `d-autoctx` and domain
-hooks are one mechanism: a domain hook with a fixed payload IS domain context (a type of loop context), and the
-configurable form is the same path with declarable selectors and conditions. Slice 9 of RFC-084 is
-therefore built GENERAL (a declarable domain-hook), not as a one-off fixed injection, so the
-configurable form is a later setting rather than a rebuild. The only genuinely new piece remains the
-web-event source the hook system fires on.
+::::decision[Domain hooks — a hook that fires on a web domain (+ conditions) and injects from selectors]{id=d-domain-hooks state=decided chose="the configurable form of loop context — same declaration (domain+conditions+selectors) as the default, fixed form; the one new piece is a web-event source the hook fires on" by=odion}
+A **domain hook** is the configurable form of loop context: it fires when the agent is on a given
+domain, carries conditions beyond the domain (e.g. a skill must be running), and carries selectors that
+search the page and surface the result as that domain's context. Loop context with a fixed payload is
+the default domain hook; this adds declarable selectors and conditions on the same mechanism.
 
-**Same CONFIG, different DELIVERY (his refinement 2026-12-05, see `d-autoctx`).** What is shared is the
-declaration — domain + conditions + selectors. What is NOT shared is how the result lands: a hook
-fires a discrete injection you wait to see; CONTEXT injection is loop-resident, present every turn.
-So "same mechanism" means same way to DECLARE it, not same way to DELIVER it — the context path must
-stay loop-native and must not become a hook-style extra message.
-**His idea, 2026-12-05 (captured before a break, flagged "maybe, maybe"):** web events INTO our hook
-system — not webhooks in the standard sense, but the HARNESS hooks, fired by the web. A **domain hook**
-triggers when the agent is on a given domain; it carries conditions beyond the domain — *"maybe you've
-got to be running a skill, so it's not just whenever I go to a domain"* — and an action: it can carry
-**selectors** that select and search the page, and *"automatically inject this from the selection."*
-The origin is the gesture he pictured: you're on a page, you select/search something, and you promote
-that into a standing hook that re-injects it every time you're back on that domain.
+The two share a DECLARATION — domain + conditions + selectors — but not a DELIVERY: loop context is
+loop-resident (present every turn), while a hook fires a discrete block at a moment. The context path
+stays loop-native and does not become a hook-style message. Slice 9 is therefore built general (a
+declarable domain hook), so the configurable form is a later setting rather than a rebuild.
 
-**My take (he asked):** this is the general form of `d-autoctx`, and a good one. d-autoctx is a FIXED
-domain context; a domain hook lets the agent or the user DECLARE what to extract (the
-selectors) and WHEN (domain + running-a-skill + other attrs), with the injection being the result. So
-d-autoctx becomes the default domain hook and this is the configurable version. It falls onto
-machinery we already have: the harness hook system already matches on event payloads with operators
-(a `when: {domain, skill}`), the `Automation` engine (RFC-084) resolves the selectors, and the
-injection path delivers the result. "Promote a selection into a hook" is the same instinct as
-replay-as-regression — do it once, it repeats itself. I'd call it a yes, not a maybe — with one real
-dependency below.
+The gesture it comes from: you are on a page, you select or search something, and you promote that into
+a standing hook that surfaces it every time you are back on the domain — the same instinct as
+replay-as-regression, done once and repeating itself.
 
-**It does NOT block RFC-084.** It rides ON the engine landing (the service resolves the selectors) and
-on the hook system gaining a web-event source to match on — so it is a follow-on, captured here so it
-isn't lost, not a slice to fold into the RFC now and not a reason to hold the design press.
+The one genuinely new piece is a web-event source for the hook system to fire on; the `Automation`
+engine resolves the selectors and the vector store holds the memory, both of which RFC-084 lands. So
+this is a follow-on to RFC-084, not part of it, and it does not hold the design press.
 
-:::question[Is a domain hook its own hook kind, or just d-autoctx generalized — a declarable selector payload plus a web-event source added to the hook system?]{id=q-domain-hooks options="its own hook kind|d-autoctx generalized|defer until engine lands" answer="d-autoctx generalized — same mechanism (his confirmation 2026-12-05); build slice 9 general so the configurable form is a setting, not a rebuild" told=odion|systemview-test}
+:::question[Is a domain hook its own hook kind, or just d-autoctx generalized — a declarable selector payload plus a web-event source added to the hook system?]{id=q-domain-hooks options="its own hook kind|d-autoctx generalized|defer until engine lands" answer="the configurable form of loop context — same declaration, different delivery; build slice 9 general so the configurable form is a setting, not a rebuild" told=odion|systemview-test}
 :::
 ::::
 
