@@ -14,6 +14,7 @@
 - **a11y tree / axCore** — the accessibility snapshot with stable `[ref=…]` handles; autobot's `axCore.js` resolves structure (role/text/label) over it with no vision call.
 - **the split screen** — the two-pane view in the window; this RFC makes the automated browser one pane.
 - **the injection path** — the harness mechanism that already delivers context unasked (presence at session start, subscribed notes post-compaction, hooks at a moment).
+- **auto-context** — domain/location context that is loop-resident: present on every turn like presence, not a pushed "injected" message. The fixed-payload form is the default domain hook.
 - **a run** — a worklist opened under a `source` (`skill:`, `job:`, …); the thing the idle nudge chases.
 
 ## Objective
@@ -66,9 +67,11 @@ An optional **action-visibility overlay** — a toggle (the "eye") — draws wha
 
 The markdown-command surface (an agent or the user emitting a command that resolves in place and lands its result) is **RFC-082's** grammar; it rides on the `Automation` service and is out of this RFC's scope except as the consumer that proves the service's front door.
 
-### Location context auto-injects into the agent loop
+### Auto-context — domain/location context standing in the loop
 
-An agent on a page — summoned or autonomous — receives domain/page context without asking: the current URL and domain, that domain's remembered affordances from the vector store, and prior transcript on the site. The context is **loop-resident**, the way presence and the system context are: recomputed and present on every turn when the injection is on and the conditions match, not a discrete message the agent waits to see. This is the one thing that distinguishes it from a hook — a hook fires a block at a moment; this is standing context in the loop. What *controls* the injection is the worklist/skill: the web-automation skill carries its own auto-injection config, so injection is a property of the skill being run, not a global. The declaration (domain + conditions + selectors) is shared with domain hooks; the loop-resident delivery is not.
+An agent on a page — summoned or autonomous — has domain/page context without asking: the current URL and domain, that domain's remembered affordances from the vector store, and prior transcript on the site. It is **auto-context**, not a "context injection" — the word is deliberate: injection implies a pushed, extra message, and this is **loop-resident**, the way presence and the system context are — recomputed and present on every turn when it is on and the conditions match, not a discrete message the agent waits to see. That is the one thing that distinguishes it from a hook: a hook fires a block at a moment; this is standing context in the loop. What *controls* the auto-context is the worklist/skill: the web-automation skill carries its own auto-context config, so it is a property of the skill being run, not a global. The declaration (domain + conditions + selectors) is shared with domain hooks; the loop-resident delivery is not.
+
+Auto-context is a capability of the `Automation` module, not a harness feature that reads the engine from outside: the module knows the URL, the domain and that domain's remembered affordances, so it composes the context; the harness's only part is making it loop-resident (surfacing it every turn, the way presence is). Automation owns the content, the loop owns the standing presence.
 
 ### The worklist facilitation spine
 
@@ -94,7 +97,7 @@ Engine first, so an agent can automate headless and every piece is testable befo
 6. **DOM-delta + replay-as-regression as engine result payloads.** Depends on 1 (`observeMutations` is on the interface).
 7. **The split-screen automation surface + co-drive.** The automated browser as a pane; hand-off both ways. Depends on 2 (it drives the service).
 8. **The action-visibility overlay toggle.** Depends on 7 (it draws over the pane) and 6 (it reads what the engine resolved/changed).
-9. **Auto-context injection.** Domain/location payload via the harness injection path, configured per job/skill. Depends on 3 (the payload is the domain memory) and 10 (the config lives on the skill).
+9. **Auto-context.** Domain/location context standing in the loop (loop-resident, like presence — not a pushed message), configured per job/skill. Depends on 3 (the context is the domain memory) and 10 (the config lives on the skill).
 10. **The worklist facilitation spine.** Per-job/skill settings, the worklist tab in the agent context window, auto-reminders at objectives. Depends on nothing above — it is harness machinery — but lands after the engine so the first real per-skill settings have an automation skill to attach to.
 
 Slices 1–6 are autobot (the engine); 7–8 are systemview (the window); 9–10 span both (autobot's run machinery + systemview's surface). One owner carries the whole.

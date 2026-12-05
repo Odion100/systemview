@@ -418,14 +418,24 @@ into its loop automatically**, and more broadly a standing **location awareness*
 knows where it is. This is the automation sibling of presence: presence tells a session what harness
 it's in; this tells it what PAGE/DOMAIN it's on, unasked.
 
-::::decision[Auto-inject domain + location context into the agent loop — adopt the legacy mechanism?]{id=d-autoctx state=decided chose="payload (URL+domain+remembered affordances) rides the harness injection path; the CONTROLLING config lives in the worklist/skill" by=odion}
+::::decision[Auto-context — domain + location context standing in the agent loop]{id=d-autoctx state=decided chose="loop-resident auto-context (URL+domain+remembered affordances), present every turn like presence — NOT injected as a message; controlling config lives in the worklist/skill" by=odion}
+**Naming, his call 2026-12-05:** it is **auto-context**, not "context injection" — *"injection"* carries
+the wrong idea (a pushed, extra message), and this is standing context that is just there. The word
+is dropped; the mechanism is auto-context, loop-resident.
+
+**The feature lives on the Automation module (his call 2026-12-05):** *"the feature comes to the
+Automation module."* Auto-context is a capability OF the `Automation` service — the module is what
+knows the current URL, the domain, and that domain's remembered affordances, so it COMPOSES the
+context. The harness's only part is making it loop-resident (surfacing it every turn like presence).
+So: Automation owns the content, the loop owns the standing-presence — not a harness feature that
+happens to read the engine.
 **His call, 2026-12-05:** *"yes, yes, the payload comes through the harness['s] existing injection
 path."* The engine COMPOSES the payload — current URL + domain + that domain's remembered affordances
 from the vector store (`d-infra`, `d-ladder-rung`) — and it is DELIVERED like presence, through the
 injection path the harness already has, not a second loop-level mechanism. **What CONTROLS the
 injection is the worklist/skill** — *"the configuration that controls this is going to be through the
 worklist… [a] starter worklist automation task."* The web-automation skill carries its own
-auto-injection config, so injection is a property of the skill you are running, not a global. That is
+auto-context config, so it is a property of the skill you are running, not a global. That is
 `d-worklist-skill` below — part of THIS plan, which his 2026-12-05 rant made explicit was necessary to
 make automation actually good.
 
@@ -446,7 +456,7 @@ injection, and it is what separates context injection from a hook even though th
 ::::decision[Domain hooks — a hook that fires on a web domain (+ conditions) and injects from selectors]{id=d-domain-hooks state=decided chose="same mechanism as d-autoctx — fixed injection is the default domain hook, the configurable form adds declarable selectors + conditions + a web-event source" by=odion}
 **Settled 2026-12-05:** *"you're totally right, it's the general version of what's already in the plan,
 so it ends up using the same mechanism."* So this is not a second system — `d-autoctx` and domain
-hooks are one mechanism: a domain hook with a fixed payload IS auto-context injection, and the
+hooks are one mechanism: a domain hook with a fixed payload IS auto-context, and the
 configurable form is the same path with declarable selectors and conditions. Slice 9 of RFC-084 is
 therefore built GENERAL (a declarable domain-hook), not as a one-off fixed injection, so the
 configurable form is a later setting rather than a rebuild. The only genuinely new piece remains the
@@ -465,8 +475,8 @@ got to be running a skill, so it's not just whenever I go to a domain"* — and 
 The origin is the gesture he pictured: you're on a page, you select/search something, and you promote
 that into a standing hook that re-injects it every time you're back on that domain.
 
-**My take (he asked):** this is the general form of `d-autoctx`, and a good one. d-autoctx auto-injects
-a FIXED domain payload; a domain hook lets the agent or the user DECLARE what to extract (the
+**My take (he asked):** this is the general form of `d-autoctx`, and a good one. d-autoctx is a FIXED
+domain context; a domain hook lets the agent or the user DECLARE what to extract (the
 selectors) and WHEN (domain + running-a-skill + other attrs), with the injection being the result. So
 d-autoctx becomes the default domain hook and this is the configurable version. It falls onto
 machinery we already have: the harness hook system already matches on event payloads with operators
