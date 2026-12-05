@@ -435,7 +435,7 @@ make automation actually good.
 
 ## The worklist facilitation spine (part of this plan), and one speculative aside
 
-::::decision[The worklist is the facilitation spine — per-scale settings, a worklist tab, skill-execution aids]{id=d-worklist-skill state=open owner=systemview-test}
+::::decision[The worklist is the facilitation spine — per-job/skill settings, a worklist tab, skill-execution aids]{id=d-worklist-skill state=open owner=systemview-test}
 **Part of THIS plan — his 2026-12-05 rant made that explicit:** the worklist work is *necessary to
 make the new feature actually good*, not a side thread. Automation's injection config (`d-autoctx`) is
 set here, and the worklist is how a skill's automated parts are facilitated. His words, 2026-12-04:
@@ -444,12 +444,13 @@ and skills can come with certain things, like auto-injection in the loop and wha
 the skill. The automated parts of a skill are facilitated through the worklist."*
 
 **What he added 2026-12-05 — four moves:**
-1. **Per-scale settings.** *"nudging, which I should be able to set per scale. And a lot of things are
-   going to be set per scale, like the injections we just talked about — [on] an explicit web
-   automation job or scale, or another scale. So there's a category of worklist settings."* Nudge
-   cadence and auto-injection are set PER SCALE (the unit is `q-ws-scale`), not globally — so a long
-   automation run isn't nagged on the chat's default idle clock, and injections attach to the skill
-   that needs them.
+1. **Per-job/skill settings — nudging first.** *"nudging, which I should be able to set per skill. And
+   a lot of things are going to be set per skill, like the injections we just talked about — [on] an
+   explicit web automation job or skill, or another. So there's a category of worklist settings."*
+   The unit is the **job or the skill** — his call 2026-12-05, because both open a run, so both carry
+   their own settings: nudge cadence and auto-injection set per job/skill, not globally, so a long
+   automation run isn't nagged on the chat's default idle clock and injections attach to the job or
+   skill that needs them.
 2. **A worklist tab in the agent context window.** *"we're probably missing a worklist tab in the
    agent context window. Even though we have the settings under here, that's extra."* Grounding: the
    chat work BAND already has per-kind tabs (all/jobs/lanes/skills/assignment/corrections,
@@ -467,9 +468,7 @@ the skill. The automated parts of a skill are facilitated through the worklist."
    claims); and deriving a run's nudge cadence from the skill's own expected duration rather than a
    flat idle clock.
 
-:::question[What is a "scale" — the unit per-scale settings attach to: a skill, a job, a scope, or a domain?]{id=q-ws-scale options="skill|job|scope|domain" answer="jobs and skills — both open a run, so both carry their own worklist settings (nudge cadence, injections, reminders, gating)" told=odion|systemview-test}
-:::
-:::question[Where do per-scale worklist settings live — a skill's own definition, the config layer, or per-scope context?]{id=q-ws-home options="skill definition|config layer|per-scope context" answer="the job's/skill's own definition carries them, with the config layer providing defaults underneath — my consequence-call from q-ws-scale, reversible" told=systemview-test}
+:::question[Where do per-job/skill worklist settings live — the job's/skill's own definition, the config layer, or per-scope context?]{id=q-ws-home options="definition|config layer|per-scope context" answer="the job's/skill's own definition carries them, with the config layer providing defaults underneath — my consequence-call, reversible" told=systemview-test}
 :::
 :::question[Progressive revelation — reveal all step TITLES up front (so the agent can still plan) but gate each step's DETAIL + its injections until the prior checklist point is done? Or full step-gating, or titles-only with no gating?]{id=q-ws-reveal options="reveal shape, gate detail|full step gating|titles only, no gating"}
 :::
