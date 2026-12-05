@@ -535,11 +535,28 @@ time.
    which elements actually mutate — real evidence of dynamic vs static, beside the model's guess
    (`positionRefreshConfidence`, captured but unused today, can gate heal aggressiveness).
 
+**The static container scopes the search — and this is the answer to "NL search against the page is
+hard because the page is noisy."** A listings page changes, but the CONTAINER of the listings is
+itself static — it is always "the search results grid." So classify the CONTAINER, not only the item:
+remember the static container once (trusted, never re-searched) and resolve a specific listing only
+WITHIN it. To find "the listing that says X" you do not search the page — you scope to the static
+container, grab just its items' relevant content (their text + attributes, via the container's
+subSelectors/anchors), and run the meaning-search against that reduced, relevant set. Reduce the
+haystack STRUCTURALLY, then search SEMANTICALLY. The legacy did a cruder version (container discovery
++ a vector search over containers + viewport filtering); the refinement is making the static-container
+scope first-class and searching only inside it.
+
+This is where a graph earns its place (`d-graph`): static-container nodes, item-slot nodes, anchors as
+the resilient edges — "which container holds the listings" is a traversal, and the semantic search runs
+INSIDE the chosen node. Vectors answer "which item means X"; the graph answers "which container to look
+in." Scope, then search.
+
 Net economy: you ask in natural language ("the listing that says X"); a static target resolves for
-free (trusted selector), a dynamic one resolves by cheap anchor/structural re-resolution, and the
-expensive vision identify happens once per element (first learn) and rarely after (only when the
-structural heal fully breaks). The query is the interface; the layers are what make it land without
-searching every time. All of it behind `Automation.identify` (`d-identify-skill`).
+free (trusted selector), a dynamic one resolves by scoping to its static container and a cheap
+anchor/structural re-resolution within it, and the expensive vision identify happens once per element
+(first learn) and rarely after (only when the structural heal fully breaks). The query is the
+interface; the layers are what make it land without searching the whole page every time. All of it
+behind `Automation.identify` (`d-identify-skill`).
 :::
 
 ## The worklist facilitation spine (part of this plan), and one speculative aside
@@ -595,6 +612,11 @@ instead of it. Domain memory as nodes/edges — pages → containers → interac
 so "what's reachable from here" and "how containers nest" are first-class and navigation is a
 traversal; the vector store still answers *"which selector means this intent."* Exact shape is build
 work, not a planning fork.
+
+Its concrete job is the one `d-dynamic` names: **scope the search.** The graph holds "this static
+container holds these item-slots," so resolving a dynamic listing is a traversal to the container node
+and then a semantic search INSIDE it — graph for "which container to look in," vectors for "which item
+means X." That is what turns a noisy page-wide search into a scoped one.
 
 :::question[Is a graph the right shape for the domain memory / site structure, alongside the vector store?]{id=q-graph options="graph + vectors|vectors only|defer" answer="graph + vectors — structure in a graph beside semantic recall in the vector store (systemview-test proposed, Odion did not disagree)" told=odion|systemview-test}
 :::
