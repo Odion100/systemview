@@ -561,7 +561,10 @@ time.
    read through Playwright's locator engine + ARIA snapshot (the structural rung of `d-ladder-rung`
    applied to CONTAINER discovery). The size/viewport heuristic demotes to a FALLBACK for pages with
    no usable structure; vision is the last resort. More principled, and it generalizes across sites
-   instead of being tuned to the ones that were tested.
+   instead of being tuned to the ones that were tested. And where that fallback runs, its thresholds
+   are DYNAMICALLY CALIBRATED from the page's own measured signal — element density, the actual
+   sibling-group sizes it sees — rather than fixed coefficients. (The legacy `* pageLength` was already
+   page-relative, which was the right instinct; the hand-picked constant is the only part to drop.)
 
 **The static container scopes the search — and this is the answer to "NL search against the page is
 hard because the page is noisy."** A listings page changes, but the CONTAINER of the listings is
