@@ -48,7 +48,13 @@ const hashKey = (s) => {
   for (let i = 0; i < str.length; i += 1) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);
 };
-const walkKey = (title, src) => `sv-walk:${hashKey(`${title || ""}\n${src || ""}`)}`;
+// The key is STABLE ACROSS CONTENT EDITS — the first cut hashed the whole body, so every edit to the
+// document changed the key and the ticks looked erased (his report: one walk kept its progress, the
+// one we edited lost it). An explicit `id` if the author set one survives ANY edit; otherwise the
+// title plus the step COUNT, so editing a step's text keeps your ticks and only a rename or a changed
+// number of steps starts fresh.
+const walkKey = (id, title, stepCount) =>
+  id ? `sv-walk:id:${id}` : `sv-walk:${hashKey(`${title || ""}|${stepCount}`)}`;
 const loadDone = (key) => {
   try {
     const arr = JSON.parse(window.localStorage.getItem(key) || "[]");
@@ -274,13 +280,23 @@ export const Walkthrough = ({ attrs = {}, label, src = "", children }) => {
   // Decided from the raw source so the chat and a document pick the same form.
   const nested = /^\s*:{2,}walkstep\b/m.test(String(src || ""));
 
-  // Keyed by the walk's content, so the same walk restores its ticks in either surface. Loaded on
-  // first render and whenever the walk's identity changes; saved on every change.
-  const storeKey = walkKey(title, src);
+  // The step count, read synchronously from the source (counting walkstep markers in nested mode,
+  // parsed lines in terse mode) — it is part of the stable key, so it must not wait on registration.
+  const stepCount = nested
+    ? (String(src || "").match(/^[ \t]*:{2,}walkstep\b/gm) || []).length
+    : parseSteps(src).length;
+  const storeKey = walkKey(attrs.id, title, stepCount);
   const [done, setDone] = useState(() => loadDone(storeKey));
-  useEffect(() => {
+  // Load the new key's progress WHEN the walk's identity changes — during render (React's adjust-
+  // state-on-prop-change pattern), not in a pair of effects that raced and could write the old ticks
+  // under the new key.
+  const [seenKey, setSeenKey] = useState(storeKey);
+  if (seenKey !== storeKey) {
+    setSeenKey(storeKey);
     setDone(loadDone(storeKey));
-  }, [storeKey]);
+  }
+  // Persist on every change. After a key change the render above already set `done` to the new key's
+  // value, so this writes that value back under the new key — a no-op, never the old ticks.
   useEffect(() => {
     saveDone(storeKey, done);
   }, [storeKey, done]);

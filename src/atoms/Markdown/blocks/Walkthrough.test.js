@@ -158,6 +158,35 @@ describe(":::walkthrough progress PERSISTS + reset + bar", () => {
     expect(container.querySelector(".md-walk__bar i").style.width).toBe("50%"); // 1 of 2
   });
 
+  it("editing a step's TEXT keeps progress (key is title + step count, not full body)", () => {
+    const a = render(<Walkthrough label="Launch day" src={SRC} />);
+    fireEvent.click(a.container.querySelector(".md-walk__num")); // tick step 0
+    a.unmount();
+    // Same title, still two steps, but a step's note was edited — the regression he hit.
+    const edited = "[Point the domain](https://dash.cloudflare.com) add a CNAME as well\nCall the bank now";
+    const b = render(<Walkthrough label="Launch day" src={edited} />);
+    expect(b.container.querySelector(".md-walk__progress").textContent).toBe("1 of 2 done"); // kept
+    expect(b.container.querySelector(".md-walk__step").className).toContain("md-walk__step--done");
+  });
+
+  it("renaming the walk, or changing the number of steps, starts fresh", () => {
+    const a = render(<Walkthrough label="Launch day" src={SRC} />);
+    fireEvent.click(a.container.querySelector(".md-walk__num"));
+    a.unmount();
+    const renamed = render(<Walkthrough label="Teardown day" src={SRC} />); // same steps, new title
+    expect(renamed.container.querySelector(".md-walk__progress").textContent).toBe("0 of 2 done");
+  });
+
+  it("an explicit id survives ANY content edit — title and steps both change", () => {
+    const a = render(<Walkthrough label="Launch day" attrs={{ id: "launch" }} src={SRC} />);
+    fireEvent.click(a.container.querySelector(".md-walk__num"));
+    a.unmount();
+    const b = render(
+      <Walkthrough label="Completely different title" attrs={{ id: "launch" }} src="[only one](https://x.com)" />
+    );
+    expect(b.container.querySelector(".md-walk__step").className).toContain("md-walk__step--done"); // kept by id
+  });
+
   it("two different walks do not share progress (keyed by content)", () => {
     const a = render(<Walkthrough label="A" src="[x](https://a.com)" />);
     fireEvent.click(a.container.querySelector(".md-walk__num"));
