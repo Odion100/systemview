@@ -16,6 +16,7 @@
 - **the injection path** — the harness mechanism that already delivers context unasked (presence at session start, subscribed notes post-compaction, hooks at a moment).
 - **loop context** — context that is loop-resident: present on every turn like presence, not a pushed "injected" message. The umbrella for any standing context in the loop.
 - **domain context** — a TYPE of loop context: where you are on the web (URL, domain) and that domain's affordances, reachable from the context module (remembered) or the automation module (a live search of meaning against the page). The fixed form is the default domain hook.
+- **natural-language selection** — naming the element you want in words and getting it back: the scoped container's live content is temporarily embedded into the vector store, the description is searched against just that, a handful of ranked candidates come back, and the chosen one is what gets acted on. Distinct from permanent selector memory (saved selectors); this working embedding is temporary.
 - **a run** — a worklist opened under a `source` (`skill:`, `job:`, …); the thing the idle nudge chases.
 
 ## Objective

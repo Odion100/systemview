@@ -592,6 +592,18 @@ the resilient edges — "which container holds the listings" is a traversal, and
 INSIDE the chosen node. Vectors answer "which item means X"; the graph answers "which container to look
 in." Scope, then search.
 
+**Natural-language SELECTION, concretely — this is the key term.** You name the item in words — "puree
+dog food, $5.99," however you would describe it — and the point is to put the words in the CALL so they
+MATCH, not to narrate intent (the sub-agents that follow skills pick up intent; selection matches text
+against the page's content). The facilitation: on selection, the scoped container's live content is
+TEMPORARILY embedded into the vector store and the description is searched against just that — never
+blind, never page-wide. It returns a HANDFUL of ranked candidates, not one ("puree dog food, 599"
+scoring best among five), and the best match is chosen — and the one chosen is the one acted on. The
+graph (`d-graph`) isolates which candidates can be returned before the search runs. This temporary,
+working embedding is distinct from permanent selector memory (saved selectors, `d-infra`): the legacy
+did a cruder version by caching descriptions to a per-domain cache collection. That — scope, embed the
+live content, search the description, rank, choose — IS what natural-language selection is.
+
 Net economy: you ask in natural language ("the listing that says X"); a static target resolves for
 free (trusted selector), a dynamic one resolves by scoping to its static container and a cheap
 anchor/structural re-resolution within it, and the expensive vision identify happens once per element
