@@ -30,7 +30,11 @@ const alignOf = (c) => (/^:.*:$/.test(c) ? "center" : /:$/.test(c) ? "right" : u
 const QUOTE_RE = /^\s*>\s?(.*)$/;
 // A DIRECTIVE ON ITS OWN LINE. `::commit{…}` is a leaf; `:::approval{…}` opens a container whose
 // body renders through this same function, so a proposal inside an approval reads like the rest.
-const LEAF_RE = /^\s*(:{2,3})([a-z][\w-]*)(?:\[([^\]]*)\])?(?:\{([^}]*)\})?\s*$/;
+// `:{2,}` — two colons is a leaf, THREE OR MORE opens a container, and the DEPTH matters: an outer
+// fence deeper than its children is what lets blocks nest (a `:::cmd` inside a `::::walkthrough`),
+// exactly as the document renderer does it. Capping at three was never a decision — only one level
+// was ever built — so a command block, or any block, could not live inside another in the chat.
+const LEAF_RE = /^\s*(:{2,})([a-z][\w-]*)(?:\[([^\]]*)\])?(?:\{([^}]*)\})?\s*$/;
 
 // The factory: inject the heavy deps (BLOCKS, SvChatBlock) and the inline renderer's emitters
 // (renderInline, chatColors) plus parseAttrs. Returns the hoistable parser and the list component.
@@ -170,18 +174,21 @@ export function createChatMessageRenderer({
         const dFrom = at(i);
         const bodyBase = base + i + 1;
         let body = null;
-        if (fenceMark === ":::") {
+        if (fenceMark.length >= 3) {
+          // THE CLOSE IS MATCHED BY DEPTH — a bare line of the SAME colon count as the opener, not the
+          // first bare `:::`. That is the whole fix: a shallower block nested inside (a `:::cmd` in a
+          // `::::walkthrough`) no longer closes its parent early, so any markdown can live inside.
           const close = [];
           let j = i + 1;
           for (; j < lines.length; j++) {
-            if (lines[j].trim() === ":::") break;
+            if (lines[j].trim() === fenceMark) break;
             close.push(lines[j]);
           }
           body = close.join("\n");
           i = j; // the loop's own increment steps past the closing fence
         }
         out.push(
-          <SvChatBlock key={`d${k++}`} name={name} label={dlabel || ""} attrs={attrs} line={i + 1} from={dFrom} to={at(Math.min(i, lines.length - 1))} kind={fenceMark === ":::" ? "container" : "leaf"} src={body || ""}>
+          <SvChatBlock key={`d${k++}`} name={name} label={dlabel || ""} attrs={attrs} line={i + 1} from={dFrom} to={at(Math.min(i, lines.length - 1))} kind={fenceMark.length >= 3 ? "container" : "leaf"} src={body || ""}>
             {body ? renderChatMessage(body, bodyBase) : null}
           </SvChatBlock>,
         );

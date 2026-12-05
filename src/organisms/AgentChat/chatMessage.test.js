@@ -131,3 +131,51 @@ test("a container's body is stamped at its ABSOLUTE line, not from zero", () => 
     .querySelector("[data-sv-block='approval'] .chat-md__p");
   expect(inner.getAttribute("data-md-start")).toBe("2");
 });
+
+test("a 3-colon block nests inside a 4-colon one — the inner ::: does not close the outer early", () => {
+  // The fix: a shallower block inside a deeper one (a `:::cmd` in a `::::walkthrough`, here a nested
+  // approval) used to be impossible — LEAF_RE capped at 3 colons and the body ended at the first bare
+  // `:::`, so the inner close ended the parent. Now the close is matched by depth.
+  const { container } = draw("::::approval\nbefore\n:::approval\ndeep\n:::\nafter\n::::");
+  const approvals = container.querySelectorAll("[data-sv-block='approval']");
+  expect(approvals.length).toBe(2); // both outer AND inner parsed as blocks
+  const outer = approvals[0];
+  expect(outer.querySelector("[data-sv-block='approval']")).toBeTruthy(); // inner sits INSIDE outer
+  // content AFTER the inner close stayed in the outer — proof the inner ::: didn't end the outer
+  expect(outer.textContent).toContain("after");
+});
+
+test("a 4-colon container carries no body past its own 4-colon close", () => {
+  const { container } = draw("::::approval\nin\n::::\nout");
+  const outer = container.querySelector("[data-sv-block='approval']");
+  expect(outer.textContent).toContain("in");
+  expect(outer.textContent).not.toContain("out"); // 'out' is a sibling paragraph, not swallowed
+  expect(container.querySelector(".chat-md__p").textContent).toBeTruthy();
+});
+
+test("instructions > step > cmd nests end to end in the chat (the real ask)", () => {
+  // A command block inside a step inside instructions — the thing that could not render in the chat
+  // before, because the parser capped at 3 colons and closed on the first bare ':::'. Now the depths
+  // (5 > 4 > 3) nest correctly and each block renders its own body.
+  const SvChatBlock = ({ name, kind, children }) => (
+    <div data-sv-block={name} data-kind={kind}>
+      {children}
+    </div>
+  );
+  const { renderChatMessage } = createChatMessageRenderer({
+    renderInline: (t) => t,
+    chatColors: (s) => s,
+    parseAttrs: (a) => ({ raw: a || "" }),
+    BLOCKS: { instructions: { Component: () => null }, step: { Component: () => null }, cmd: { Component: () => null } },
+    SvChatBlock,
+  });
+  const msg = [":::::instructions{title=Setup}", "::::step[Build it]", "Run this:", ":::cmd", "yarn build", ":::", "::::", ":::::"].join("\n");
+  const { container } = render(<div>{renderChatMessage(msg)}</div>);
+  const instr = container.querySelector("[data-sv-block='instructions']");
+  expect(instr).toBeTruthy();
+  const step = instr.querySelector("[data-sv-block='step']");
+  expect(step).toBeTruthy(); // step nested inside instructions
+  const cmd = step.querySelector("[data-sv-block='cmd']");
+  expect(cmd).toBeTruthy(); // cmd nested inside step — the whole point
+  expect(cmd.textContent).toContain("yarn build"); // the cmd's own body survived
+});
