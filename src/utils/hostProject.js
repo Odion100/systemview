@@ -206,13 +206,15 @@ export const renameHostProject = async (code, next) => {
 // terminal and agent sessions resolve from the project itself rather than from whichever plugin
 // answered first. Idempotent by the host's own guard: re-putting the same folder under the same
 // code is a no-op, so this can run on every load without asking.
-export const migrateConnectedProjects = async (connected = []) => {
+export const migrateConnectedProjects = async (connected = [], preRows = null) => {
   const p = projectsHost();
   if (!p || typeof p.put !== "function" || typeof p.list !== "function") return { migrated: [], failed: [] };
   const norm = (d) => String(d || "").replace(/\/+$/, "");
   let known = [];
   try {
-    const rows = (await p.list()) || [];
+    // `preRows` lets the caller hand in a project list it already read, so the boot pass does ONE
+    // projects.list() instead of three. Null → read it ourselves (standalone callers, tests).
+    const rows = preRows != null ? preRows : (await p.list()) || [];
     known = (Array.isArray(rows) ? rows : Object.entries(rows).map(([projectCode, root]) => ({ projectCode, root })))
       .map((r) => (typeof r === "string" ? { projectCode: r } : r));
   } catch {
@@ -258,12 +260,12 @@ export const removeHostProject = async (projectCode) => {
 export const isHostProject = (services = []) =>
   services.some((s) => s && s.system && s.system.connectionData && s.system.connectionData[HOST_MARK]);
 
-export const hostProjects = async (connected = []) => {
+export const hostProjects = async (connected = [], preRows = null) => {
   const p = typeof window !== "undefined" && window.systemview && window.systemview.projects;
   if (!p || typeof p.list !== "function") return [];
   let rows = [];
   try {
-    rows = (await p.list()) || [];
+    rows = preRows != null ? preRows : (await p.list()) || [];
   } catch {
     return [];
   }
@@ -295,12 +297,12 @@ export const hostProjects = async (connected = []) => {
 //
 // This returns the host entry for a project that IS connected, tagged so it groups into that
 // project's existing card instead of making a new one. It is a FILE PROVIDER, never a card.
-export const hostFileProviders = async (connected = []) => {
+export const hostFileProviders = async (connected = [], preRows = null) => {
   const p = typeof window !== "undefined" && window.systemview && window.systemview.projects;
   if (!p || typeof p.list !== "function") return [];
   let rows = [];
   try {
-    rows = (await p.list()) || [];
+    rows = preRows != null ? preRows : (await p.list()) || [];
   } catch {
     return [];
   }

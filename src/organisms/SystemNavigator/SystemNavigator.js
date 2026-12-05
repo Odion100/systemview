@@ -325,20 +325,30 @@ const SystemNav = ({
       // that code, so this reconciles on every load instead of being a one-time script he has to
       // remember to run. Failures are collected rather than thrown — one project refusing to
       // register must not take the navigator down with it.
-      const moved = await migrateConnectedProjects(all);
+      // ONE projects.list() for the whole boot pass. migrate/hostProjects/hostFileProviders each
+      // used to read it independently — three identical IPC round-trips at startup. Read once here,
+      // hand it to all three; null falls each back to reading it itself (so they stay standalone-safe).
+      let hostRows = null;
+      try {
+        const ph = typeof window !== "undefined" && window.systemview && window.systemview.projects;
+        if (ph && typeof ph.list === "function") hostRows = (await ph.list()) || [];
+      } catch {
+        hostRows = null;
+      }
+      const moved = await migrateConnectedProjects(all, hostRows);
       if (moved.failed.length) {
         setPickErr(
           `${moved.failed.length} project${moved.failed.length === 1 ? "" : "s"} could not be registered with the shell: ` +
             moved.failed.map((f) => `${f.code} (${f.error})`).join(", "),
         );
       }
-      const folders = await hostProjects(all);
+      const folders = await hostProjects(all, hostRows);
       // AND THE FOLDER BEHIND A CONNECTED PROJECT. `hostProjects` hides it so one directory draws
       // one card — right for cards, wrong for files: a project with services was reading its own
       // source back over HTTP through the plugin. These entries are file providers, not cards
       // (`pickHost` takes them first, the services grouping ignores them), so the codebase reads
       // from disk while the plugin keeps doing documentation and tests.
-      const providers = await hostFileProviders(all);
+      const providers = await hostFileProviders(all, hostRows);
       // …and the folders the HUB knows, which is all of them. A card takes its root from whichever
       // entry carries one, so a project whose services are down — or that never had services — was
       // drawn without a folder and therefore without a file tree, git bar or commit box. The
