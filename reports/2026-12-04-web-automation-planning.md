@@ -604,6 +604,17 @@ working embedding is distinct from permanent selector memory (saved selectors, `
 did a cruder version by caching descriptions to a per-domain cache collection. That — scope, embed the
 live content, search the description, rank, choose — IS what natural-language selection is.
 
+**The call carries TWO descriptions — the CONTAINER and the ITEM — and that is load-bearing, not
+optional.** The legacy always passed both (`containerName`/`containerFunctionality`/`containerText` and
+`elementName`/`elementFunctionality`/`innerText`), and it is why selection was accurate and cheap:
+the container description is what lets you resolve the container FIRST and scope to it (the static-
+container economy above), and it DISAMBIGUATES — "Add to cart" and "$5.99" repeat on every listing, so
+the item description alone is ambiguous; "the puree dog food listing → its add-to-cart" is unique. The
+container picks WHICH of the repeated items; the search runs over just that container's content; any
+vision shoots only that container's crop. So the identify/select call takes a TWO-LEVEL natural-language
+description — container and item — and that is the input shape the whole scope-then-search design
+depends on.
+
 Net economy: you ask in natural language ("the listing that says X"); a static target resolves for
 free (trusted selector), a dynamic one resolves by scoping to its static container and a cheap
 anchor/structural re-resolution within it, and the expensive vision identify happens once per element
