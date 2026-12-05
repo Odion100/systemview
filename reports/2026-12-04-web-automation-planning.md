@@ -494,7 +494,7 @@ work, not a planning fork.
 ## Shape and ownership (settled 2026-12-05)
 
 :::decision[This plan becomes an RFC, not an arc — and systemview-test owns it across both repos]{id=d-shape state=decided chose="one RFC, owned by systemview-test across systemview + autobot" over="an arc of objectives" by=odion}
-**His call, 2026-12-05:** *"I see it as an RFC… it ain't no big arc."* An arc is launch-scale — many
+**His call, 2026-12-05:** *"I see it as an RFC… it ain't no big arc."* An arc is launch-sized — many
 objectives across the whole system (his own launch is the real arc); this is one design argued out,
 which is an RFC. **And it is owned across BOTH repos by systemview-test**, not split-and-coordinated:
 *"you work across the system… I deal with you mostly, and autobot a little bit here and there for
