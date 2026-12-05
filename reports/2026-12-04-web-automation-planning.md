@@ -458,22 +458,27 @@ this is a follow-on to RFC-084, not part of it, and it does not hold the design 
 ::::
 
 ::::decision[Identification as a skill-driven procedure over the ladder primitive]{id=d-identify-skill state=open owner=odion}
-**His idea, reviewing RFC-084:** identifying things on a page *"could be driven by skills even better…
-did you think about how you identified? Because I created that context that gets stored as domain
-context — [but] I have no procedure that identifies items on the page."* The algorithms he built
-produce what becomes domain context, but there is no first-class PROCEDURE for "identify the things on
-this page" — it is implicit in each per-call ladder resolution.
+**His idea, reviewing RFC-084, refined:** in the old implementation page identification was cast onto
+SUB-AGENTS that ran the vision modules — driven through the Agent CI API, which is going away (Agent
+CI may return from scratch for something else; this does not depend on it). He wants to model that
+shape directly: *"pass the skill onto the sub-agent. The sub-agent has the tool to follow the
+procedure for checking the domain and identifying the items on the page and submitting those
+identifications"* — so the agent actually doing the work is not the one running the sweep.
 
-**My take:** split it cleanly. The ladder stays the PRIMITIVE — intent → element, in the engine, fast
-and deterministic (the hands + senses). What becomes skill-driven is the ORCHESTRATION: a skill (or a
-domain hook) declares WHAT to identify on a domain and WHEN, the ladder resolves each, and the results
-land as that domain's context (loop context). That gives identification the procedure it lacks, makes
-it declarable and improvable instead of a hardcoded sweep, and is the natural seam with domain hooks
-and loop context — the skill says what to find, the engine finds it, the result is domain context. Keep
-the mechanism in the engine; put the what/when in the skill. The algorithms themselves get improved in
-the ladder-refinement slice (`d-ladder-rung`), per his call.
+**My opinion (he asked, not dictating):** yes — and it reconciles with "keep the mechanism in the
+engine" once the COST is split (my earlier phrasing was unclear; this is what I meant). The CHEAP paths
+— a memory hit, a structural match — stay direct engine code: fast, deterministic, no sub-agent. The
+EXPENSIVE path — an unknown page that needs real identifying — is cast to a SUB-AGENT that runs the
+identification skill: it has the `Automation` tool, follows the procedure (check the domain, identify
+the items), and SUBMITS the identifications, which become that domain's context and its remembered
+selectors. So the sub-agent is the modern form of the old vision fallback — paid once per domain, then
+the next visit is a cheap remembered/structural hit with no sub-agent at all. The agent doing the work
+never runs the sweep; it receives the domain context (loop-resident) and proceeds — which is also the
+context-hygiene win. Two rules I would hold: the sub-agent fires on the MISS / first-visit path, not
+every interaction (or the latency kills the co-driven feel); and it submits STRUCTURED identifications
+(→ memory/domain context), never prose.
 
-:::question[Does identification become a skill-driven procedure (ladder primitive + skill orchestration), or stay implicit in per-call resolution?]{id=q-identify-skill options="skill-driven orchestration over the primitive|implicit per-call|defer"}
+:::question[Fire a sub-agent that runs the identification skill on the miss/first-visit path (its submitted identifications becoming domain context + memory), with cheap memory/structural hits staying direct in the engine?]{id=q-identify-skill options="sub-agent on the miss path + direct cheap hits|all in-engine|all sub-agent"}
 :::
 ::::
 
