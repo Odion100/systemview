@@ -457,6 +457,26 @@ this is a follow-on to RFC-084, not part of it, and it does not hold the design 
 :::
 ::::
 
+::::decision[Identification as a skill-driven procedure over the ladder primitive]{id=d-identify-skill state=open owner=odion}
+**His idea, reviewing RFC-084:** identifying things on a page *"could be driven by skills even better…
+did you think about how you identified? Because I created that context that gets stored as domain
+context — [but] I have no procedure that identifies items on the page."* The algorithms he built
+produce what becomes domain context, but there is no first-class PROCEDURE for "identify the things on
+this page" — it is implicit in each per-call ladder resolution.
+
+**My take:** split it cleanly. The ladder stays the PRIMITIVE — intent → element, in the engine, fast
+and deterministic (the hands + senses). What becomes skill-driven is the ORCHESTRATION: a skill (or a
+domain hook) declares WHAT to identify on a domain and WHEN, the ladder resolves each, and the results
+land as that domain's context (loop context). That gives identification the procedure it lacks, makes
+it declarable and improvable instead of a hardcoded sweep, and is the natural seam with domain hooks
+and loop context — the skill says what to find, the engine finds it, the result is domain context. Keep
+the mechanism in the engine; put the what/when in the skill. The algorithms themselves get improved in
+the ladder-refinement slice (`d-ladder-rung`), per his call.
+
+:::question[Does identification become a skill-driven procedure (ladder primitive + skill orchestration), or stay implicit in per-call resolution?]{id=q-identify-skill options="skill-driven orchestration over the primitive|implicit per-call|defer"}
+:::
+::::
+
 ## The worklist facilitation spine (part of this plan), and one speculative aside
 
 ::::decision[The worklist is the facilitation spine — per-job/skill settings, a worklist tab, skill-execution aids]{id=d-worklist-skill state=open owner=systemview-test}

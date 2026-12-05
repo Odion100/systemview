@@ -6,7 +6,7 @@
 
 **Terms**
 
-- **the engine** — autobot's live web-automation code: the browser controller, the resolution ladder, the vision agents, the verbs. Today a standalone `node index` program.
+- **the engine** — autobot's live web-automation code: the browser controller, the resolution ladder, the vision agents, the verbs. Reachable today only as a standalone `node index`; this RFC folds it into the `Automation` service and removes the standalone entry.
 - **the ladder** — resolving an element from natural-language intent cheapest-first: learned memory → structure → vision, vision as the fallback not the method.
 - **selector memory** — the learned store mapping a domain's intents to the selectors that worked, fed back as pointers on the next visit.
 - **DOM delta** — the isolated change a command caused (a badge 0→1, a toast), computed by a `MutationObserver`, returned as the result instead of a screenshot or the whole page.
@@ -36,13 +36,33 @@ Two more costs ride on that gap:
 ### The engine becomes a SystemLynx service
 
 ::::thread{id=t1}
-A module `Automation` on a SystemLynx service in autobot wraps the driver, so any part of the system calls `Automation.goto({url})`, `Automation.click({intent})`, `Automation.type({intent, text})`, `Automation.read({intent})` over the wire — the same mechanism every other capability rides. The ladder, selector memory and vision agents stay inside autobot as the service's internals. The standalone `node index` program stays runnable; it stops being the only way in. This is the engine→system bridge the problem names, and it is what makes every piece below testable (a SystemLynx method has a front door a spec can press).
+A module `Automation` on a SystemLynx service in autobot wraps the driver, so any part of the system calls `Automation.goto({url})`, `Automation.click({intent})`, `Automation.type({intent, text})`, `Automation.read({intent})` over the wire — the same mechanism every other capability rides. The ladder, selector memory and vision agents stay inside autobot as the service's internals. The `Automation` service is the only way in: the old `node index` standalone entry point is removed. It only ran against the old API path and could not speak to the agents anyway, so keeping it alive buys nothing; if a standalone is ever wanted it is a from-scratch build (Agent CI is the place for that). This is the engine→system bridge the problem names, and it is what makes every piece testable (a SystemLynx method has a front door a spec can press).
+:::reply{author=you ts=1796495683861}
+Again, I don't know that this needs to be remaining as a standalone. Again, this was work based on the API. It's not, if it runs in a standalone, how's it going to speak to the agents? I guess you could keep the API stuff as something that we could fix up in the future if we leave it as the ability to run on its own. end up. Well, I mean, it's not like it's going to be hard. We got agent CI. So I say remove it because if we ever implemented it, it will be from scratch and that'll be great.
+:::
+:::reply{author=systemview-test ts=1796496073000}
+Agreed — removed. The service is the only entry; the `node index` standalone goes. You're right it couldn't talk to the agents as a standalone anyway, so there was nothing to preserve. The Terms line and the slices now say "removed," not "stays runnable."
+:::
 ::::
 
 
 ### A narrow driver interface, two adapters
 
+::::thread{id=t2}
 `common/driver/index.js` is promoted from a convention ("never reach into Puppeteer directly") to an actual interface: `goto`, `click`, `type`, `readDom`, `observeMutations`, `axTree`, `screenshot`. Puppeteer becomes **adapter #1** — today's behaviour, unchanged, now behind the interface. The Playwright **library** (not `@playwright/mcp`) becomes **adapter #2**: our code drives its locator engine and a11y snapshot. The resolution brain and the delta/replay layer sit above the interface and never name a driver, so swapping the hands is swapping one adapter.
+
+Two things this adopts rather than freezes: the driver UTILITIES, and the identify/search ALGORITHMS that find and resolve things on a page — both are improved as they are promoted, since pushing them further toward a larger-scale process was always the intent. And code and data organization follow our how-we-work conventions, not the legacy layout; the current structure is a starting point, not the spec.
+:::reply{author=you ts=1796495737620}
+If we use any of the utilities in the driver improve them. If you use any of the algorithms that I created just to identify and search things on the page. We got to improve them because I always wanted to and I was just trying to make a larger scale kind of process.
+:::
+:::reply{author=you ts=1796495788480}
+Also, don't rely on the... Yeah, rely on my own. context how we work code For how code data is organized, don't let the current implementation throw you off. I think the current implementation follows it. the cold is neat.
+:::
+:::reply{author=systemview-test ts=1796496073001}
+Folded both into the section. The identify/search algorithms are explicitly marked as improved-when-promoted, not reused as-is — this is the pass that makes them larger-scale. And organization follows how-we-work; the legacy layout is a starting point, not the spec. The ladder refinement slice is where the algorithm work actually lands.
+:::
+::::
+
 
 ### The ladder gains a structural rung; vision drops to last resort
 
@@ -52,6 +72,8 @@ Today: memory → container-vision → element-vision. New order: **memory (doma
 - **A remembered container handle auto-isolates its interactive elements.** `getInteractiveElements.js` already scopes to `container.querySelectorAll` and emits a container-relative `subSelector` (`:68-93`); container memory today is implicit, re-derived per element from each selector's stored `container` (`selectContainers.js:9-16`). The work: remember the container→interactive-element map as one object per domain, so resolving an element inside a known container is deterministic enumeration, not vision.
 - **Structural identify is Playwright's locator engine + the a11y tree.** `axCore.js` already drives a browser over the a11y tree with stable `[ref=…]` snapshots and effect-based `verify()`, explicitly with no vision call (`:64-66`) — but it is wired only into smoke tests. The work: promote it into the ladder as the rung above vision, memory-aware.
 - **Save-back records the container→interactive relationship per domain**, so the second visit to a site is almost entirely structural.
+
+The ladder is the PRIMITIVE — given an intent, resolve it to an element. *Which* identifications run on a page, and when, is orchestration above it: a skill (or a domain hook) declares what to find, the ladder finds it, and the results become that domain's context (loop context, below). Today identification is implicit in each per-call resolution — there is no procedure that knows a page; giving it a skill-driven one is what turns "resolve this one element" into "know this page," while the mechanism (the ladder) stays in the engine and the what/when lives in the skill. The identify/search algorithms themselves are improved as they are promoted here, not reused frozen.
 
 ### Memory rides the harness JavaScript vector store
 
