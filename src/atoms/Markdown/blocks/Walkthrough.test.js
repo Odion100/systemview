@@ -10,6 +10,10 @@ import { createChatMessageRenderer } from "../../../organisms/AgentChat/chatMess
 // jsdom), so the suite pins the parse, the destination link, the click-to-tick behaviour, the
 // progress tally, the nested form hosting a real block, AND that the chat parser renders both.
 
+// Progress now PERSISTS in localStorage (keyed by the walk's content), so clear it between tests or
+// one test's ticks bleed into the next walk that shares a title+src.
+beforeEach(() => window.localStorage.clear());
+
 describe("parseSteps", () => {
   it("parses a markdown-link step into label + url + note", () => {
     const [s] = parseSteps("[Point the domain](https://cloudflare.com) add an A record");
@@ -119,6 +123,47 @@ describe(":::walkthrough (component)", () => {
     expect(container.querySelector(".md-walk__progress").textContent).toBe("1 of 2 done");
     fireEvent.click(step.querySelector(".md-walk__num"));
     expect(container.querySelector(".md-walk__progress").textContent).toBe("0 of 2 done");
+  });
+});
+
+describe(":::walkthrough progress PERSISTS + reset + bar", () => {
+  const SRC = '[Point the domain](https://dash.cloudflare.com) add an A record\nCall the bank';
+
+  it("a tick survives unmount and remount (same walk restores its progress)", () => {
+    const first = render(<Walkthrough label="Launch day" src={SRC} />);
+    fireEvent.click(first.container.querySelector(".md-walk__num"));
+    expect(first.container.querySelector(".md-walk__progress").textContent).toBe("1 of 2 done");
+    first.unmount();
+    // A fresh mount of the SAME walk (same title+src) reads the stored progress — "close app, reopen".
+    const second = render(<Walkthrough label="Launch day" src={SRC} />);
+    expect(second.container.querySelector(".md-walk__progress").textContent).toBe("1 of 2 done");
+    expect(second.container.querySelector(".md-walk__step").className).toContain("md-walk__step--done");
+  });
+
+  it("reset clears every tick and wipes the stored progress", () => {
+    const { container } = render(<Walkthrough label="Launch day" src={SRC} />);
+    fireEvent.click(container.querySelector(".md-walk__num"));
+    expect(Object.keys(window.localStorage).length).toBe(1); // stored
+    fireEvent.click(container.querySelector(".md-walk__reset"));
+    expect(container.querySelector(".md-walk__progress").textContent).toBe("0 of 2 done");
+    expect(container.querySelector(".md-walk__reset")).toBeNull(); // nothing ticked → no reset button
+    expect(Object.keys(window.localStorage).length).toBe(0); // storage wiped on empty
+  });
+
+  it("the progress BAR fill reflects how much is done", () => {
+    const { container } = render(<Walkthrough label="Launch day" src={SRC} />);
+    const fill = container.querySelector(".md-walk__bar i");
+    expect(fill.style.width).toBe("0%");
+    fireEvent.click(container.querySelector(".md-walk__num"));
+    expect(container.querySelector(".md-walk__bar i").style.width).toBe("50%"); // 1 of 2
+  });
+
+  it("two different walks do not share progress (keyed by content)", () => {
+    const a = render(<Walkthrough label="A" src="[x](https://a.com)" />);
+    fireEvent.click(a.container.querySelector(".md-walk__num"));
+    a.unmount();
+    const b = render(<Walkthrough label="B" src="[y](https://b.com)" />);
+    expect(b.container.querySelector(".md-walk__progress").textContent).toBe("0 of 1 done"); // B is untouched
   });
 });
 

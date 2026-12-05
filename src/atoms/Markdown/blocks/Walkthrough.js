@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { fillStyle } from "../../meterWidth";
 
 // `:::walkthrough` — a GUIDED WALK, the human-facing sibling of `:::instructions`. Where instructions
 // is a procedure of things to RUN, this is a procedure of places to GO: the agent did the research
@@ -34,7 +35,37 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 // takes 4, and the `walkthrough` holding 4-colon steps takes 5. A terse walkthrough has no block
 // children, so `:::` (3) is enough.
 //
-// `done` state is LOCAL — a walk is done once, in a sitting, not reopened later.
+// PROGRESS PERSISTS — you tick a walk off over time, close the app, reopen, and the ticks are still
+// there (his report: checking off, then "I close the app and open it back up and my progress is
+// gone"). The done-set is PER-READER UI state, not a document fact — your place in a checklist is
+// not a claim the document asserts to everyone, and writing it into a shared report's source would
+// commit one reader's progress for all of them. So it lives in localStorage keyed by the walk's own
+// CONTENT (title + body), which means the same walk restores its progress whether it was rendered in
+// the chat or in a document, and nothing is written back to the file. Reset clears it.
+const hashKey = (s) => {
+  let h = 5381;
+  const str = String(s || "");
+  for (let i = 0; i < str.length; i += 1) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+};
+const walkKey = (title, src) => `sv-walk:${hashKey(`${title || ""}\n${src || ""}`)}`;
+const loadDone = (key) => {
+  try {
+    const arr = JSON.parse(window.localStorage.getItem(key) || "[]");
+    const m = {};
+    if (Array.isArray(arr)) arr.forEach((i) => { m[i] = true; });
+    return m;
+  } catch (_) {
+    return {};
+  }
+};
+const saveDone = (key, done) => {
+  try {
+    const arr = Object.keys(done).filter((k) => done[k]).map(Number);
+    if (arr.length) window.localStorage.setItem(key, JSON.stringify(arr));
+    else window.localStorage.removeItem(key);
+  } catch (_) {}
+};
 
 // label, url, optional "cta" (the link title), then the rest as a note. A leading list marker is eaten.
 const LINK_RE = /^(?:[-*]|\d+[.)])?\s*\[([^\]]+)\]\(\s*([^)\s"]+)(?:\s+"([^"]*)")?\s*\)\s*(.*)$/;
@@ -243,8 +274,18 @@ export const Walkthrough = ({ attrs = {}, label, src = "", children }) => {
   // Decided from the raw source so the chat and a document pick the same form.
   const nested = /^\s*:{2,}walkstep\b/m.test(String(src || ""));
 
-  const [done, setDone] = useState({});
+  // Keyed by the walk's content, so the same walk restores its ticks in either surface. Loaded on
+  // first render and whenever the walk's identity changes; saved on every change.
+  const storeKey = walkKey(title, src);
+  const [done, setDone] = useState(() => loadDone(storeKey));
+  useEffect(() => {
+    setDone(loadDone(storeKey));
+  }, [storeKey]);
+  useEffect(() => {
+    saveDone(storeKey, done);
+  }, [storeKey, done]);
   const toggle = useCallback((i) => setDone((d) => ({ ...d, [i]: !d[i] })), []);
+  const reset = useCallback(() => setDone({}), []);
   // Registered slots (nested mode). An array so total = length and removal is clean on unmount.
   const [ids, setIds] = useState([]);
   const register = useCallback((index) => {
@@ -263,8 +304,23 @@ export const Walkthrough = ({ attrs = {}, label, src = "", children }) => {
       <div className="md-walk__header">
         {title ? <div className="md-walk__title">{title}</div> : null}
         {total ? (
-          <div className="md-walk__progress">
-            {doneCount} of {total} done
+          <div className="md-walk__meter">
+            <span className="md-walk__bar" aria-hidden="true">
+              <i className="is-done" style={fillStyle(doneCount, total)} />
+            </span>
+            <span className="md-walk__progress">
+              {doneCount} of {total} done
+            </span>
+            {doneCount ? (
+              <button
+                type="button"
+                className="md-walk__reset"
+                onClick={reset}
+                title="Reset this walk — clear every tick"
+              >
+                reset
+              </button>
+            ) : null}
           </div>
         ) : null}
       </div>
