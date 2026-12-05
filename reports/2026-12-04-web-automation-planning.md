@@ -484,6 +484,13 @@ runs BEHIND it, returning the structured identifications. The caller never orche
 lifecycle; it calls and gets results. That is what keeps it light enough for the miss path and keeps
 the doing-agent's loop to a single call.
 
+**identify is the resolution CORE, not a parallel path.** It is reached two ways, one mechanism:
+IMPLICITLY under every selection — a `click`/`type` resolves its target through it, exactly as the
+legacy ran `before(click, checkMemory → selectContainers → searchPage)` — and DIRECTLY, called to
+learn/preload a page or to let the sub-agent submit identifications. One resolve path, two entry
+points; the cheap-hit vs miss→sub-agent economy is identical whichever way in. So exposing `identify`
+directly adds nothing under the hood — it surfaces the resolution every click already does.
+
 :::question[Fire a sub-agent that runs the identification skill on the miss/first-visit path (its submitted identifications becoming domain context + memory), with cheap memory/structural hits staying direct in the engine?]{id=q-identify-skill options="sub-agent on the miss path + direct cheap hits|all in-engine|all sub-agent"}
 :::
 ::::
