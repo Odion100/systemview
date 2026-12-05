@@ -1,8 +1,26 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import ErrorBoundary from "../ErrorBoundary/ErrorBoundary";
 import ReactMarkdown from "react-markdown";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import { dracula } from "react-syntax-highlighter/dist/cjs/styles/prism";
+// PrismLight ships NO grammars; the full `Prism` build bundles ~200 language grammars into the boot
+// chunk whether or not a code block ever renders. Register the handful we actually fence — anything
+// unregistered renders unhighlighted, which is a fine, cheap fallback for a rare language and far
+// better than parsing every grammar on every boot. Same component API, so the color-swatch renderer
+// below is untouched.
+import rshJavascript from "react-syntax-highlighter/dist/cjs/languages/prism/javascript";
+import rshJsx from "react-syntax-highlighter/dist/cjs/languages/prism/jsx";
+import rshTypescript from "react-syntax-highlighter/dist/cjs/languages/prism/typescript";
+import rshTsx from "react-syntax-highlighter/dist/cjs/languages/prism/tsx";
+import rshJson from "react-syntax-highlighter/dist/cjs/languages/prism/json";
+import rshBash from "react-syntax-highlighter/dist/cjs/languages/prism/bash";
+import rshCss from "react-syntax-highlighter/dist/cjs/languages/prism/css";
+import rshScss from "react-syntax-highlighter/dist/cjs/languages/prism/scss";
+import rshMarkup from "react-syntax-highlighter/dist/cjs/languages/prism/markup";
+import rshPython from "react-syntax-highlighter/dist/cjs/languages/prism/python";
+import rshYaml from "react-syntax-highlighter/dist/cjs/languages/prism/yaml";
+import rshDiff from "react-syntax-highlighter/dist/cjs/languages/prism/diff";
+import rshSql from "react-syntax-highlighter/dist/cjs/languages/prism/sql";
 import remarkGfm from "remark-gfm";
 import remarkDirective from "remark-directive";
 import remarkSvBlocks from "./directives";
@@ -50,6 +68,17 @@ import { normalizeFences, wrapLines, wrapLinesInThread } from "./docEdit";
 
 import { setDirectiveAttr } from "./attrBag";
 import { clearAllReviews, reviewedCountOf } from "./objectives";
+
+// Register the grammars PrismLight needs, AFTER all imports (import/first). Unlisted languages render
+// unhighlighted — a cheap, fine fallback, and far better than bundling ~200 grammars into boot.
+[
+  ["javascript", rshJavascript], ["js", rshJavascript], ["jsx", rshJsx],
+  ["typescript", rshTypescript], ["ts", rshTypescript], ["tsx", rshTsx],
+  ["json", rshJson], ["bash", rshBash], ["sh", rshBash], ["shell", rshBash],
+  ["css", rshCss], ["scss", rshScss], ["markup", rshMarkup], ["html", rshMarkup], ["xml", rshMarkup],
+  ["python", rshPython], ["py", rshPython], ["yaml", rshYaml], ["yml", rshYaml],
+  ["diff", rshDiff], ["sql", rshSql],
+].forEach(([name, grammar]) => SyntaxHighlighter.registerLanguage(name, grammar));
 
 // Every directive lands here as one element; the registry decides what it becomes.
 const SvBlock = ({ dname, dtype, dattrs, dlabel, dline, dend, dsrc, children }) => {
