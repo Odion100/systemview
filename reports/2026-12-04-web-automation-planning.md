@@ -433,7 +433,14 @@ make automation actually good.
 :::
 ::::
 
-::::decision[Domain hooks — a hook that fires on a web domain (+ conditions) and injects from selectors]{id=d-domain-hooks state=open owner=odion}
+::::decision[Domain hooks — a hook that fires on a web domain (+ conditions) and injects from selectors]{id=d-domain-hooks state=decided chose="same mechanism as d-autoctx — fixed injection is the default domain hook, the configurable form adds declarable selectors + conditions + a web-event source" by=odion}
+**Settled 2026-12-05:** *"you're totally right, it's the general version of what's already in the plan,
+so it ends up using the same mechanism."* So this is not a second system — `d-autoctx` and domain
+hooks are one mechanism: a domain hook with a fixed payload IS auto-context injection, and the
+configurable form is the same path with declarable selectors and conditions. Slice 9 of RFC-084 is
+therefore built GENERAL (a declarable domain-hook), not as a one-off fixed injection, so the
+configurable form is a later setting rather than a rebuild. The only genuinely new piece remains the
+web-event source the hook system fires on.
 **His idea, 2026-12-05 (captured before a break, flagged "maybe, maybe"):** web events INTO our hook
 system — not webhooks in the standard sense, but the HARNESS hooks, fired by the web. A **domain hook**
 triggers when the agent is on a given domain; it carries conditions beyond the domain — *"maybe you've
@@ -456,7 +463,7 @@ dependency below.
 on the hook system gaining a web-event source to match on — so it is a follow-on, captured here so it
 isn't lost, not a slice to fold into the RFC now and not a reason to hold the design press.
 
-:::question[Is a domain hook its own hook kind, or just d-autoctx generalized — a declarable selector payload plus a web-event source added to the hook system?]{id=q-domain-hooks options="its own hook kind|d-autoctx generalized|defer until engine lands"}
+:::question[Is a domain hook its own hook kind, or just d-autoctx generalized — a declarable selector payload plus a web-event source added to the hook system?]{id=q-domain-hooks options="its own hook kind|d-autoctx generalized|defer until engine lands" answer="d-autoctx generalized — same mechanism (his confirmation 2026-12-05); build slice 9 general so the configurable form is a setting, not a rebuild" told=odion|systemview-test}
 :::
 ::::
 
