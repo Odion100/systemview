@@ -232,12 +232,62 @@ only runs standalone into the harness as a service — the engine→system bridg
 code rather than assumed. The one thing still unproven by hand: running the standalone engine against
 a live page to watch the ladder resolve, which is the first proof once we start building.
 
+## The automation surface — split screen, co-driven, watchable (settled 2026-12-05)
+
+The engine above is the brain and the hands; this is where the user and the agent actually MEET the
+automation. It settled on 2026-12-05, and it REPLACES "inject the chat into the page" as the
+automation surface (see `d-chat-surfaces-parked`). The split screen he just reworked is the vehicle.
+
+:::decision[The automation surface is the SPLIT SCREEN — staged, not a chatbot in the target page]{id=d-split-surface state=decided chose="split-screen automation pane" by=odion}
+**His call, 2026-12-05.** The delivery surface is the split screen he just reworked — *"I just fixed
+the split screen, and now that it's better and user-friendly, I use it more."* The staging flow: if
+the screen isn't split, SPLIT it; if it's already split because automation is running, the automation
+takes the other side. The automated browser lives in one pane, he works in the other. Automation is
+seen and driven in the split view — not by popping a chatbot into the target page (`d-chat-surfaces-parked`).
+:::
+
+:::decision[Co-driven — he and the agent share the pane, talk, and hand control off either way]{id=d-co-drive state=decided chose="shared control, hand-off in both directions" by=odion}
+**His words, 2026-12-05:** *"you guys can work together and talk, you can navigate the page, you can
+keep up with [me], and you could be on a page, click it yourself, or you could be on a page and say,
+'hey … can you do it?'"* The pane is not autonomous-only. He can drive it by hand; the agent can drive
+it; control hands off in both directions mid-task while they talk. The autonomous headless run stays
+(engine-first, `d-order`) — this is the INTERACTIVE mode on top, a human and an agent sharing one live
+page. It ties to the lease (who holds voice/control) the same way the chat surfaces did.
+:::
+
+:::decision[Action visibility — a toggleable "eye" overlay highlighting selections and clicks]{id=d-action-viz state=decided chose="eye toggle: highlight the resolved box, selection, click" by=odion}
+**His words, 2026-12-05:** *"ideally you'd be able to see the actions taking place — by [an] eye option
+or setting. Not [just] that you can see it in the window — I mean highlighting the boxes, selections
+and clicks."* Beyond watching the live browser pane, an optional overlay draws WHAT the engine is
+acting on as each action fires: the resolved element's box, the selection, the click point. Behind a
+setting (the "eye") — off by default, on when he wants to watch. It doubles as a live window into the
+resolution ladder (`d-ladder-rung`): you see which rung — memory, structure, or vision — landed on the
+element, which is also the cheapest debugging surface the ladder could have.
+:::
+
+:::decision[Chat-into-page injection is SET ASIDE for the automation plan — kept, not killed]{id=d-chat-surfaces-parked state=decided chose="defer co-presence + chat-surfaces; focus automation" by=odion}
+**His call, 2026-12-05:** *"injecting the chat in the page — we don't need that. I'm not getting rid of
+it; I'm just saying now we could just focus on automation."* The split screen (`d-split-surface`) is the
+automation surface and the existing chat is used as-is. So the co-presence thread — popping the
+agent-chat into an arbitrary page (G4 / `d-inject` / `d-floating-bot`) — and the chat-surfaces goals
+(G6 switching, G7 full panel) are DEFERRED relative to the automation build, not removed. The floating
+bot, the summon paths and the reversal captured in `d-floating-bot` all still stand; they just are not
+this plan's work. Those goals return as their own thread when their turn comes.
+:::
+
 ---
 
 # Opened 2026-12-04 — the co-presence turn (and threads beyond automation)
 
 The plan started as *send an agent to do web work*. He widened it: **be ON a page, with the agent, in
 context.** New goals and threads below, in his words; the forks they open are `open` on purpose.
+
+:::callout
+**Deferred 2026-12-05 — see `d-chat-surfaces-parked`.** Everything in this section (co-presence,
+injecting the chat into a page, chat switching, the full panel) is SET ASIDE from the automation
+plan — kept, not killed. The automation surface is the split screen (`d-split-surface`); the existing
+chat is used as-is. These goals return as their own thread. Left here in full so nothing is lost.
+:::
 
 ## G4 — "be on a page and say: I'm here, let's talk" — co-presence, and injecting the component
 
@@ -438,14 +488,14 @@ could reach you and the agents."*
 only autobot's one built-in side panel. This is the component library's reason-for-being he's been
 naming all along: not "components in windows," but "the agent, everywhere, switchable."
 
-::::decision[How does chat/agent switching work across apps?]{id=d-chat-switching state=open}
+::::decision[How does chat/agent switching work across apps?]{id=d-chat-switching state=decided chose="deferred — out of automation scope; its own thread (d-chat-surfaces-parked)" by=odion}
 Each app hosting its own `sv-agent-chat` is the easy half (the component already takes `agent=` and
 mounts for one agent, or `agent="*"` for the strip). The open question is the **switch**: is it the
 existing `agent="*"` multi-agent strip promoted to a first-class switcher, a picker in the full panel,
 or something that follows you across apps so "which agent am I talking to" is one choice the whole
 system shares? Ties to the lease (RFC-083 §3): switching agents is also switching who holds voice.
 
-:::question[Switcher mechanism: promote the agent="*" strip, a full-panel picker, or a system-wide "current agent"?]{id=q-chat-switching options="agent=* strip|full-panel picker|system-wide current agent"}
+:::question[Switcher mechanism: promote the agent="*" strip, a full-panel picker, or a system-wide "current agent"?]{id=q-chat-switching options="agent=* strip|full-panel picker|system-wide current agent" answer="deferred — not now; revisit when the chat-surfaces thread resumes" told=odion|systemview-test}
 :::
 ::::
 
@@ -461,7 +511,7 @@ terminal + files + projects — and putting it in the side panel in place of aut
 He flags it himself as the bigger lift, and he's right: the floating bot is componentized; the full
 IDE-side panel is not. This is the sibling of `d-floating-bot` — same agent, the *other* surface.
 
-::::decision[Componentize the full agent panel (chat + terminal + files + projects) and seat it in the side panel]{id=d-fullpanel state=open}
+::::decision[Componentize the full agent panel (chat + terminal + files + projects) and seat it in the side panel]{id=d-fullpanel state=decided chose="deferred — out of automation scope; its own thread (d-chat-surfaces-parked)" by=odion}
 The floating bot and the `embedded` fill are done; the FULL panel (terminal, files, projects around
 the chat) is a separate, larger componentization — likely its own RFC, likely component-migration
 work (an existing SystemView organism → a library component that runs in any host, proven in the
@@ -469,6 +519,6 @@ gallery). "Replace autobot's side-panel chat" is then just seating that componen
 chat is today. Scope, ownership (systemview builds the component; autobot seats it) and whether it is
 one component or a composition are the open questions.
 
-:::question[One full-panel component, or a composition (chat + terminal + files as separate components arranged in the panel)?]{id=q-fullpanel options="one full-panel component|a composition of components|decide in its own RFC"}
+:::question[One full-panel component, or a composition (chat + terminal + files as separate components arranged in the panel)?]{id=q-fullpanel options="one full-panel component|a composition of components|decide in its own RFC" answer="deferred — not now; revisit when the chat-surfaces thread resumes" told=odion|systemview-test}
 :::
 ::::
