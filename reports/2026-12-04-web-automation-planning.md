@@ -491,6 +491,16 @@ learn/preload a page or to let the sub-agent submit identifications. One resolve
 points; the cheap-hit vs miss→sub-agent economy is identical whichever way in. So exposing `identify`
 directly adds nothing under the hood — it surfaces the resolution every click already does.
 
+**The lifecycle, and the "wrong item" is the escalation signal.** The cheap path resolves optimistically:
+a natural-language query hits memory / the scoped container search and brings back the best CANDIDATE —
+a previously-learned element that is close enough. The agent acts on it. If it is right, done (and if it
+was, say, a search bar, it is already grabbed — no extra round-trip). If it is WRONG, that is itself the
+signal that the full identify never ran — the cheap path returned a candidate, not a confirmed match —
+so the wrong result (made self-evident by the DOM delta: "nothing changed" = wrong element) is what
+escalates to the real identify: the sub-agent / structural / vision miss path. Its result saves back, so
+the next visit is a cheap hit again. You never pay for a full identify unless the cheap candidate failed,
+and the delta is what detects the failure without the agent having to judge it.
+
 :::question[Fire a sub-agent that runs the identification skill on the miss/first-visit path (its submitted identifications becoming domain context + memory), with cheap memory/structural hits staying direct in the engine?]{id=q-identify-skill options="sub-agent on the miss path + direct cheap hits|all in-engine|all sub-agent"}
 :::
 ::::
