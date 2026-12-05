@@ -539,9 +539,13 @@ time.
 hard because the page is noisy."** A listings page changes, but the CONTAINER of the listings is
 itself static — it is always "the search results grid." So classify the CONTAINER, not only the item:
 remember the static container once (trusted, never re-searched) and resolve a specific listing only
-WITHIN it. To find "the listing that says X" you do not search the page — you scope to the static
-container, grab just its items' relevant content (their text + attributes, via the container's
-subSelectors/anchors), and run the meaning-search against that reduced, relevant set. Reduce the
+WITHIN it. The resolution is three levels, and the **subSelector is the one that reaches the CONTENT**:
+the static CONTAINER says which group of listings; the **subSelector** is the path to the actual
+content inside it (the listing itself, the text/value you are after); the **anchors** keep that path
+resilient as the items shuffle. Container scopes, subSelector reaches the content, anchors heal it. To
+find "the listing that says X" you do not search the page — you scope to the static container, grab
+just its items' content through those subSelectors, and run the meaning-search against that reduced,
+relevant set. Reduce the
 haystack STRUCTURALLY, then search SEMANTICALLY. The legacy did a cruder version (container discovery
 + a vector search over containers + viewport filtering); the refinement is making the static-container
 scope first-class and searching only inside it.
