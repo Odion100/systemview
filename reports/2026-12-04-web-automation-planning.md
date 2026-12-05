@@ -552,6 +552,16 @@ time.
 3. **Corroborate the label with the delta.** The `MutationObserver` we add for feedback also observes
    which elements actually mutate — real evidence of dynamic vs static, beside the model's guess
    (`positionRefreshConfidence`, captured but unused today, can gate heal aggressiveness).
+4. **Containers read from STRUCTURE, not eyeballed size.** The legacy found containers by DOM-size
+   heuristics — adaptive text-length ratios and a viewport check (`getContentContainers.js`, the
+   `0.27`/`0.05` magic numbers tuned by hand). The instinct is right (a container is visible, holds
+   interactive elements, fits the viewport); the knobs are not. Make the PRIMARY the a11y/role
+   structure the page already declares — `list`/`listitem`, `grid`/`row`, `region`, `navigation`,
+   `main` — plus repeated-sibling detection (N children of the same role/shape is a listing), both
+   read through Playwright's locator engine + ARIA snapshot (the structural rung of `d-ladder-rung`
+   applied to CONTAINER discovery). The size/viewport heuristic demotes to a FALLBACK for pages with
+   no usable structure; vision is the last resort. More principled, and it generalizes across sites
+   instead of being tuned to the ones that were tested.
 
 **The static container scopes the search — and this is the answer to "NL search against the page is
 hard because the page is noisy."** A listings page changes, but the CONTAINER of the listings is
