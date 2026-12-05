@@ -491,15 +491,23 @@ learn/preload a page or to let the sub-agent submit identifications. One resolve
 points; the cheap-hit vs miss→sub-agent economy is identical whichever way in. So exposing `identify`
 directly adds nothing under the hood — it surfaces the resolution every click already does.
 
-**The lifecycle, and the "wrong item" is the escalation signal.** The cheap path resolves optimistically:
-a natural-language query hits memory / the scoped container search and brings back the best CANDIDATE —
-a previously-learned element that is close enough. The agent acts on it. If it is right, done (and if it
-was, say, a search bar, it is already grabbed — no extra round-trip). If it is WRONG, that is itself the
-signal that the full identify never ran — the cheap path returned a candidate, not a confirmed match —
-so the wrong result (made self-evident by the DOM delta: "nothing changed" = wrong element) is what
-escalates to the real identify: the sub-agent / structural / vision miss path. Its result saves back, so
-the next visit is a cheap hit again. You never pay for a full identify unless the cheap candidate failed,
-and the delta is what detects the failure without the agent having to judge it.
+**The lifecycle (provisional — read the caution).** The domain's known affordances are LOOP CONTEXT:
+standing, present each turn, so the first resolution of "the listing that says X" is often against what
+the agent already holds — no call, no search. On a miss from that standing context, the cheap identify
+resolves optimistically: memory / the scoped container search brings back the best CANDIDATE (a
+previously-learned element close enough). The agent acts on it. Right → done (a search bar is already
+grabbed, no round-trip). WRONG → that is itself the signal that a full identify never ran — a candidate
+was returned, not a confirmed match — and the DOM delta makes "wrong" self-evident ("nothing changed" =
+wrong element), so it escalates to the real identify (the sub-agent / structural / vision miss path).
+The result saves back into memory AND into loop context, so next turn it is standing-known. A full
+identify runs only when the cheap candidate failed, and the delta detects the failure without the agent
+having to judge it.
+
+**CAREFUL — the loop-context interplay is not fully pinned (his flag).** Where exactly the line sits
+between "the element is already in standing loop context, just read it" and "make an active resolve
+call," and when a returned candidate becomes loop context versus a transient result, is NOT settled
+here — he said he is not sure the lifecycle is described perfectly against loop context. Treat the above
+as the SHAPE, not the final mechanism; pinning it is part of `q-identify-skill`.
 
 :::question[Fire a sub-agent that runs the identification skill on the miss/first-visit path (its submitted identifications becoming domain context + memory), with cheap memory/structural hits staying direct in the engine?]{id=q-identify-skill options="sub-agent on the miss path + direct cheap hits|all in-engine|all sub-agent"}
 :::
