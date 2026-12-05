@@ -11,6 +11,7 @@ import ServiceContext from "../../ServiceContext";
 import BLOCKS from "../../atoms/Markdown/registry";
 import { fillBar } from "./usageFill";
 import { createInterimStore, InterimLine, MicText, EngineTag } from "./interimStore";
+import { subscribeNudge } from "./nudgeStore";
 import { createSticking } from "./sticking";
 import { laneVerdict, laneChip, laneReceipt, laneConfirm } from "./laneVerdict";
 import { MarkdownWriteProvider, MarkdownScopeProvider } from "../../atoms/Markdown/context";
@@ -635,22 +636,18 @@ function useNudgeEta({ source = "", runKey = "", projectCode = "", off = false }
   // selector path and the older eligibility path, because the nudge's window is idleMin either way.
   const [windowSec, setWindowSec] = useState(null);
   useEffect(() => {
-    const api = typeof window !== "undefined" && window.systemview && window.systemview.nudge;
-    if (!api || typeof api.read !== "function" || off || !source) return undefined;
+    if (off || !source) return undefined;
     let alive = true;
     let cfg = null;
     let quietSince = 0;
     let pick; // undefined = older shell (no picks map); null = the selector picks nothing here
-    const pull = () =>
-      Promise.resolve(api.read())
-        .then((r) => {
-          if (!alive || !r || !r.ok) return;
-          cfg = r.settings || null;
-          quietSince = Number((r.quiet || {})[projectCode]) || 0;
-          pick = r.picks ? r.picks[projectCode] || null : undefined;
-          setWindowSec(cfg && cfg.idleMin ? cfg.idleMin * 60 : null);
-        })
-        .catch(() => {});
+    const apply = (r) => {
+      if (!alive || !r || !r.ok) return;
+      cfg = r.settings || null;
+      quietSince = Number((r.quiet || {})[projectCode]) || 0;
+      pick = r.picks ? r.picks[projectCode] || null : undefined;
+      setWindowSec(cfg && cfg.idleMin ? cfg.idleMin * 60 : null);
+    };
     const tick = () => {
       if (!alive) return;
       if (pick !== undefined) {
@@ -665,12 +662,17 @@ function useNudgeEta({ source = "", runKey = "", projectCode = "", off = false }
       if (!counted || !quietSince) return setEta(null);
       setEta(Math.ceil((quietSince + cfg.idleMin * 60000 - Date.now()) / 1000));
     };
-    pull().then(tick);
-    const poll = setInterval(pull, 5000);
+    // ONE shared nudge read (nudgeStore) replaces this hook's own 5s poll — every bot used to read
+    // the same bulk object on its own timer. The 1s countdown tick stays local: it is cheap math off
+    // the last read, not a hub call.
+    const unsub = subscribeNudge((r) => {
+      apply(r);
+      tick();
+    });
     const t = setInterval(tick, 1000);
     return () => {
       alive = false;
-      clearInterval(poll);
+      unsub();
       clearInterval(t);
     };
   }, [source, runKey, off, projectCode]);
@@ -687,30 +689,29 @@ function useProjectNudge(projectCode) {
   const [eta, setEta] = useState(null);
   const [windowSec, setWindowSec] = useState(null);
   useEffect(() => {
-    const api = typeof window !== "undefined" && window.systemview && window.systemview.nudge;
-    if (!api || typeof api.read !== "function" || !projectCode) return undefined;
+    if (!projectCode) return undefined;
     let alive = true;
     let dueAt = 0;
-    const pull = () =>
-      Promise.resolve(api.read())
-        .then((r) => {
-          if (!alive || !r || !r.ok) return;
-          const cfg = r.settings || null;
-          const pick = r.picks ? r.picks[projectCode] || null : undefined;
-          dueAt = pick ? Number(pick.dueAt) || 0 : 0; // undefined (old shell) or null (nothing picked) → no bar
-          setWindowSec(cfg && cfg.idleMin ? cfg.idleMin * 60 : null);
-        })
-        .catch(() => {});
+    const apply = (r) => {
+      if (!alive || !r || !r.ok) return;
+      const cfg = r.settings || null;
+      const pick = r.picks ? r.picks[projectCode] || null : undefined;
+      dueAt = pick ? Number(pick.dueAt) || 0 : 0; // undefined (old shell) or null (nothing picked) → no bar
+      setWindowSec(cfg && cfg.idleMin ? cfg.idleMin * 60 : null);
+    };
     const tick = () => {
       if (!alive) return;
       setEta(dueAt ? Math.ceil((dueAt - Date.now()) / 1000) : null);
     };
-    pull().then(tick);
-    const poll = setInterval(pull, 5000);
+    // Shared nudge read (nudgeStore) — one bulk poll for every bot, not one per project.
+    const unsub = subscribeNudge((r) => {
+      apply(r);
+      tick();
+    });
     const t = setInterval(tick, 1000);
     return () => {
       alive = false;
-      clearInterval(poll);
+      unsub();
       clearInterval(t);
     };
   }, [projectCode]);
