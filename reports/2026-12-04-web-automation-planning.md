@@ -615,6 +615,21 @@ vision shoots only that container's crop. So the identify/select call takes a TW
 description — container and item — and that is the input shape the whole scope-then-search design
 depends on.
 
+**Incremental learning, text-first.** The two-level description also lets the page be learned
+INCREMENTALLY instead of all at once: learn the CONTAINERS broadly and cheaply (the page's map), and
+identify an ITEM only when you need it, scoped to its known container. You never brute-force the whole
+page, and a half-learned page is already useful — you know the containers, you resolve items on
+demand. Resolution is TEXT-FIRST: a listing's options are already injected as text (DOM/a11y), which is
+what natural-language selection searches against, so a screenshot is a BACKUP (icon-only buttons,
+canvas, layout that matters) and a human-facing "show me my options" view — not the resolution path.
+Vision stays the last rung.
+
+**Describe by INTENT, both levels.** The container and the item are described by PURPOSE — what the
+container is FOR ("the product listing," "the search results"), not a brittle literal — which is why
+the legacy carried `containerFunctionality`/`elementFunctionality` beside the names. Intent survives a
+redesign where markup does not, so an intent-based description is part of the resilience, right next to
+the anchors.
+
 Net economy: you ask in natural language ("the listing that says X"); a static target resolves for
 free (trusted selector), a dynamic one resolves by scoping to its static container and a cheap
 anchor/structural re-resolution within it, and the expensive vision identify happens once per element
