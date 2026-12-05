@@ -36,34 +36,21 @@ Two more costs ride on that gap:
 
 ### The engine becomes a SystemLynx service
 
-::::thread{id=t1}
 A module `Automation` on a SystemLynx service in autobot wraps the driver, so any part of the system calls `Automation.goto({url})`, `Automation.click({intent})`, `Automation.type({intent, text})`, `Automation.read({intent})` over the wire — the same mechanism every other capability rides. The ladder, selector memory and vision agents stay inside autobot as the service's internals. The `Automation` service is the only way in: the old `node index` standalone entry point is removed. It only ran against the old API path and could not speak to the agents anyway, so keeping it alive buys nothing; if a standalone is ever wanted it is a from-scratch build (Agent CI is the place for that). This is the engine→system bridge the problem names, and it is what makes every piece testable (a SystemLynx method has a front door a spec can press).
-:::reply{author=you ts=1796495683861}
-Again, I don't know that this needs to be remaining as a standalone. Again, this was work based on the API. It's not, if it runs in a standalone, how's it going to speak to the agents? I guess you could keep the API stuff as something that we could fix up in the future if we leave it as the ability to run on its own. end up. Well, I mean, it's not like it's going to be hard. We got agent CI. So I say remove it because if we ever implemented it, it will be from scratch and that'll be great.
-:::
-:::reply{author=systemview-test ts=1796496073000}
-Agreed — removed. The service is the only entry; the `node index` standalone goes. You're right it couldn't talk to the agents as a standalone anyway, so there was nothing to preserve. The Terms line and the slices now say "removed," not "stays runnable."
-:::
-::::
 
+::claim[When an agent calls Automation.goto, click, type or read over the wire, the browser carries out the action headless and returns the result, with no standalone process to start]{id=c-service-front-door owner=autobot}
+
+**Do these claims add up to the intent?** The section's intent is the engine→system bridge: the capability stops being one process away and gains a front door a spec can press. `c-service-front-door` checks exactly that — a verb driven over the wire acts and returns, with nothing to boot separately. Removing the old node-index standalone is a build step, not a behaviour to prove by hunting for a second door; which verbs exist beyond the four named, and the internals behind them, are checked by the ladder and memory claims below.
 
 ### A narrow driver interface, two adapters
 
-::::thread{id=t2}
 `common/driver/index.js` is promoted from a convention ("never reach into Puppeteer directly") to an actual interface: `goto`, `click`, `type`, `readDom`, `observeMutations`, `axTree`, `screenshot`. Puppeteer becomes **adapter #1** — today's behaviour, unchanged, now behind the interface. The Playwright **library** (not `@playwright/mcp`) becomes **adapter #2**: our code drives its locator engine and a11y snapshot. The resolution brain and the delta/replay layer sit above the interface and never name a driver, so swapping the hands is swapping one adapter.
 
 Two things this adopts rather than freezes: the driver UTILITIES, and the identify/search ALGORITHMS that find and resolve things on a page — both are improved as they are promoted, since pushing them further toward a larger-scale process was always the intent. And code and data organization follow our how-we-work conventions, not the legacy layout; the current structure is a starting point, not the spec.
-:::reply{author=you ts=1796495737620}
-If we use any of the utilities in the driver improve them. If you use any of the algorithms that I created just to identify and search things on the page. We got to improve them because I always wanted to and I was just trying to make a larger scale kind of process.
-:::
-:::reply{author=you ts=1796495788480}
-Also, don't rely on the... Yeah, rely on my own. context how we work code For how code data is organized, don't let the current implementation throw you off. I think the current implementation follows it. the cold is neat.
-:::
-:::reply{author=systemview-test ts=1796496073001}
-Folded both into the section. The identify/search algorithms are explicitly marked as improved-when-promoted, not reused as-is — this is the pass that makes them larger-scale. And organization follows how-we-work; the legacy layout is a starting point, not the spec. The ladder refinement slice is where the algorithm work actually lands.
-:::
-::::
 
+::claim[When the Playwright adapter is mounted in place of Puppeteer, a verb still resolves and acts on the page through the one driver interface]{id=c-adapter-agnostic owner=autobot}
+
+**Do these claims add up to the intent?** The intent is that the driver is swappable — the resolution layer does not depend on which browser library is underneath. `c-adapter-agnostic` checks that by running a verb on the second adapter and seeing it work. It deliberately does NOT claim the automation is byte-for-byte the same across adapters: the engine is being rebuilt larger-scale, not frozen, so the thing worth checking is independence from the driver, not sameness of behaviour.
 
 ### The ladder gains a structural rung; vision drops to last resort
 
@@ -78,13 +65,30 @@ The interface is a **natural-language query that names BOTH the container and th
 
 The ladder is the PRIMITIVE — given an intent, resolve it to an element. On the CHEAP paths (a memory hit, a structural match) that is direct engine code: fast, deterministic, no sub-agent. On a MISS — an unknown page that needs real identifying — the caller makes a straightforward call (an `Automation.identify({domain, …})` method), and BEHIND that call a sub-agent runs the identification skill: it holds the `Automation` tool, follows the procedure (check the domain, identify the items) and returns STRUCTURED identifications, which become that domain's context (loop context, below) and its remembered selectors. The caller never orchestrates an agent lifecycle — it calls and gets results, which is what keeps this light enough for the miss path. This resolution runs under every selection — a `click`/`type` resolves its target through it, as the legacy ran identification before every action — and `identify` is the same path exposed directly, to learn or preload a page. One resolve path, two entry points. Paid once per domain; the next visit is a cheap hit with no sub-agent. This is the modern form of the old vision fallback, which was itself agent-driven — the agent doing the work never runs the sweep, it receives the domain context. (The exact trigger and boundary are `d-identify-skill` in the plan.) The identify/search algorithms are improved as they are promoted here, not reused frozen.
 
+::claim[When an element is resolved on a domain already in memory, it comes back from the remembered pointer with no vision call]{id=c-memory-hit owner=autobot}
+::claim[When memory misses but structure can identify the element over the a11y tree, vision is not called — vision fires only once memory and structure have both missed]{id=c-structural-rung owner=autobot}
+::claim[When a caller names both the container and the item in words, the intended element comes back even where the same item text repeats across other containers]{id=c-two-level-query owner=autobot}
+::claim[When a page is revisited, a dynamic target re-resolves through whichever anchor still matches a live element, while a target in a container marked static is trusted and acted on without re-searching]{id=c-anchored-resolution owner=autobot}
+::claim[When resolution misses on an unknown page, an Automation.identify call returns structured identifications without the caller running an agent, and those become that domain's remembered selectors]{id=c-identify-on-miss owner=autobot}
+
+**Do these claims add up to the intent?** The intent is cheapest-first resolution with vision as the last resort, accurate and self-healing on dynamic pages. `c-memory-hit` and `c-structural-rung` check the order — the two cheap rungs short-circuit vision; `c-two-level-query` checks the load-bearing accuracy mechanism (container + item by intent) that makes repeated items resolvable; `c-anchored-resolution` checks resilience and the static/dynamic economy together; `c-identify-on-miss` checks the miss path is a plain call rather than an orchestrated agent lifecycle. Not covered here: the graph (a non-goal) and the fact of the algorithms being improved, which is asserted by the behaviour these claims check, not as a fact of its own.
+
 ### Memory rides the harness JavaScript vector store
 
 ChromaDB is ripped out. Selector/domain memory moves to the same JS vector store the harness already runs for agent context — one store, two readers (notes for agents, learned selectors for the driver). The swap points are the two files that touch Chroma today (`selectorStore.js`, `htmlVectorSearch.js`); whether to re-embed on the way across is a build detail.
 
+::claim[When the engine remembers a selector or recalls one, it writes to and reads from the harness JavaScript vector store]{id=c-memory-store owner=autobot}
+
+**Do these claims add up to the intent?** The intent is one store with two readers. `c-memory-store` checks the positive thing that matters — the engine's memory now lives in the harness store that agent context already uses. The old database being gone is what moving to this store means, not a separate absence to hunt for; and whether rows were re-embedded crossing over is a build detail the section declines to fix.
+
 ### Feedback and replay are engine-side
 
 A `MutationObserver` isolates the change a command caused and returns it as the result payload — "nothing changed" becomes a first-class answer (a dead button, a wrong element). The recorded delta from the first run becomes the expected delta on replay: a diff of diffs is divergence detection with no hand-written assertions. Both live in the driver, so an agent calling the service gets them for free.
+
+::claim[When a command acts, the result it returns is the isolated DOM delta it caused, and a command that changes nothing comes back saying nothing changed rather than a screenshot]{id=c-delta-result owner=autobot}
+::claim[When a recorded run is replayed and the live delta diverges from the recorded one, the divergence is reported with no hand-written assertions]{id=c-replay-divergence owner=autobot}
+
+**Do these claims add up to the intent?** The intent is that feedback and regression are engine-side and free to any caller. `c-delta-result` checks the change-as-result payload and the first-class "nothing changed"; `c-replay-divergence` checks replay-as-regression without hand-written assertions. Both sit in the driver, so a caller inherits them by calling the service — nothing claims "for free" separately, because that is what owning them in the driver means.
 
 ### The surface: the split screen, co-driven, watchable
 
@@ -96,11 +100,23 @@ An optional **action-visibility overlay** — a toggle (the "eye") — draws wha
 
 The markdown-command surface (an agent or the user emitting a command that resolves in place and lands its result) is **RFC-082's** grammar; it rides on the `Automation` service and is out of this RFC's scope except as the consumer that proves the service's front door.
 
+::claim[When automation runs interactively, the automated browser shows in one split-screen pane and the user keeps the other — and if the screen is not split, it splits]{id=c-split-pane kind=behavioural owner=systemview-test}
+::claim[While a task runs, the user and the agent can each take the pane by hand, and control hands off in both directions mid-task]{id=c-co-drive kind=experiential owner=systemview-test}
+::claim[When the eye toggle is on, each action draws the resolved element's box and click point and shows which ladder rung resolved it; the overlay is off by default]{id=c-eye-overlay kind=experiential owner=systemview-test}
+
+**Do these claims add up to the intent?** The intent is a watchable, co-driven surface on top of the headless run. `c-split-pane` checks the staging — the automated browser as one pane and the user keeping the other; `c-co-drive` checks hand-off in both directions mid-task; `c-eye-overlay` checks the optional visibility layer and its default-off. The markdown-command grammar is explicitly RFC-082's and out of scope, so nothing here claims it — it appears only as the consumer exercising the front door, already covered by c-service-front-door.
+
 ### Loop context — standing in the loop; domain context is one type
 
 An agent on a page — summoned or autonomous — has domain context without asking: the current URL and domain, that domain's affordances, and prior transcript on the site. This is **loop context**: loop-resident, present on every turn the way presence and the system context are, not a message pushed in and waited for. That is what distinguishes it from a hook — a hook fires a block at a moment; this is standing. **Domain context is one TYPE of loop context** — the web instance; naming it this way leaves room for other types without a rename.
 
 Domain context is reachable two ways, and the capability already exists: from the current design you can *search a meaning against the page* (`htmlVectorSearch` / the ladder resolving intent against the DOM). So it comes either from the **context module** — the domain's remembered affordances in the vector store — or from the **automation module** — a live semantic search against the page right now. It is a capability of the `Automation` module, which knows the URL, the domain and the affordances (remembered or searched live) and so composes the context; the harness's only part is making it loop-resident. Automation owns the content, the loop owns the standing presence. What *controls* it is the worklist/skill: the skill carries its own loop-context config, so it is a property of the skill being run, not a global. The declaration (domain + conditions + selectors) is shared with domain hooks; the loop-resident delivery is not.
+
+::claim[When an agent is on a web page, it has the current URL, domain and that domain's affordances present on every turn without asking — standing in the loop like presence, not a message pushed in and awaited]{id=c-loop-domain-context owner=systemview-test}
+::claim[When domain context is composed, its content comes either from the domain's remembered affordances or from a live search of meaning against the page]{id=c-domain-context-sources owner=autobot}
+::claim[When a skill runs, its loop-context configuration comes from the skill being run, not from a global setting]{id=c-skill-owns-context owner=systemview-test}
+
+**Do these claims add up to the intent?** The intent is domain context as a standing property of the loop (one type of loop context), composed by Automation and controlled by the skill. `c-loop-domain-context` checks the every-turn presence that distinguishes it from a hook; `c-domain-context-sources` checks the two ways Automation composes the content (remembered, or searched live); `c-skill-owns-context` checks control is a property of the skill, not global. "Loop context" as the umbrella name leaves room for other types and is a wording choice, not a checkable behaviour, so nothing claims it.
 
 ### The worklist facilitation spine
 
@@ -110,9 +126,17 @@ The worklist is how a skill's automated parts are facilitated, and it gains thre
 - **A worklist tab in the agent context window.** A first-class worklist surface in the agent context window — the more complete interface, where the per-job/skill settings and the machinery below are worked in full. The chat work band (`bandTabs.js` — all/jobs/lanes/skills/assignment/corrections) is the other interface, right under the chat and so the convenient one. **Both may carry the same configurations** — the band can set the ones it makes sense to reach for quickly, the tab carries all of them; nothing says a setting lives on only one surface. One is complete, one is convenient; the overlap between them is a feature, not a thing to engineer away.
 - **Skill-execution aids.** Auto-reminders fired as a run hits its objectives, so an agent mid-procedure is reminded of the objective it is on. (Progressive revelation — gating a skill's later step detail on checklist progress — is noted and parked; it is not built here.)
 
+::claim[When a job or skill sets its own nudge cadence, the idle nudge uses that cadence instead of the chat's default idle clock]{id=c-per-skill-nudge owner=systemview-test}
+::claim[In the agent context window a worklist tab carries the per-job/skill settings in full, and the same configurations may also be set from the chat work band]{id=c-worklist-tab kind=behavioural owner=systemview-test}
+::claim[When a run reaches one of its objectives, an auto-reminder fires telling the agent the objective it is on]{id=c-objective-reminder owner=systemview-test}
+
+**Do these claims add up to the intent?** The intent is the worklist as the facilitation spine: settings per job/skill, a fuller surface for them, and reminders that keep a long procedure on track. `c-per-skill-nudge` checks the cadence setting actually overrides the chat clock; `c-worklist-tab` checks the tab is the complete interface and the band shares the config; `c-objective-reminder` checks the execution aid fires at objectives. Progressive revelation is parked by the section itself, so nothing claims it.
+
 ### A graph beside the vector store
 
 Domain memory gains a graph sitting beside the vector store, not replacing it: pages → containers → interactive elements → selectors as nodes and edges, so "what is reachable from here" and "how containers nest" are first-class and navigation is a traversal. The vector store still answers "which selector means this intent"; the graph answers "what is structurally connected to what." Its exact shape is build work.
+
+**Do these claims add up to the intent?** No claim sits under this section, deliberately. The graph is committed as DIRECTION only — "a graph beside the vector store" — and both this section and the what-this-does-NOT-add list hold its shape to be build work, not a behaviour agreed here. A bare section, stated as bare so it does not read as forgotten.
 
 ## Slices, in landing order
 
@@ -139,7 +163,7 @@ Slices 1–6 are autobot (the engine); 7–8 are systemview (the window); 9–10
 - **The graph's implementation.** Direction only (a graph beside the vector store); its shape is build work, not committed here.
 - **A new database.** The engine loses Chroma; it gains nothing in its place but the store the harness already runs.
 
-:::approval{ask="Approve RFC-084 — web automation built into the system as an Automation service, a replaceable driver, the refined ladder, the split-screen co-driven surface, and the worklist facilitation spine?"}
+:::approval{ask="Approve RFC-084 — web automation built into the system as an Automation service, a replaceable driver, the refined ladder, the split-screen co-driven surface, and the worklist facilitation spine?" verdict=approved}
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is **slice 10, the worklist facilitation spine**. It is harness-wide machinery folded into an automation RFC because per-job/skill settings are what make the automation run liveable — but if the worklist spine should be its own RFC rather than a slice here, everything about slices 9–10 changes shape and this RFC narrows to the engine and its surface.
@@ -147,6 +171,22 @@ The piece most worth rejecting is **slice 10, the worklist facilitation spine**.
 
 ## Claims
 
-:::approval{ask="Is this the complete list of claims for RFC-084?"}
+The claims sit beneath the design they check, through the document — each with its own "do these add up to the intent?" evaluation. This is the completeness read in one place: what each section carries, and what nothing checks.
+
+- **The engine as a service** — `c-service-front-door`
+- **A narrow driver interface, two adapters** — `c-adapter-agnostic`
+- **The ladder** — `c-memory-hit`, `c-structural-rung`, `c-two-level-query`, `c-anchored-resolution`, `c-identify-on-miss`
+- **Memory on the harness JS vector store** — `c-memory-store`
+- **Feedback and replay** — `c-delta-result`, `c-replay-divergence`
+- **The split-screen surface** — `c-split-pane`, `c-co-drive`, `c-eye-overlay`
+- **Loop context** — `c-loop-domain-context`, `c-domain-context-sources`, `c-skill-owns-context`
+- **The worklist spine** — `c-per-skill-nudge`, `c-worklist-tab`, `c-objective-reminder`
+- **A graph beside the store** — deliberately none; committed as direction only.
+
+**What no single group buys, for the press to weigh:** nothing claims the markdown-command grammar (RFC-082's, out of scope here) or the graph's shape (direction only, a non-goal). And the engine half (`c-service-front-door` through `c-replay-divergence`) carries `owner=autobot` — checked against the Automation service in the autobot repo — so those are built, proved and marked there; this document carries them, the autobot tree discharges them. The same hand works across both repos; `owner=` marks where each claim is checked, not a hand-off.
+
+**The kinds were classified by a blind pass**, not the author: it read the law and both repos with no verdicts in its brief. Fifteen read contractual (silence — each has or trivially gains a callable door), and four descend, declared on their lines: `c-split-pane` and `c-worklist-tab` behavioural (window state a probe reads out of band, not a dialable method), `c-co-drive` and `c-eye-overlay` experiential (a person taking the pane by hand, and a drawn overlay's visual correctness — settled by the eye). Its closest call was c-split-pane, held at behavioural because the split and pane assignment are coarse readable state, where the overlay's claim is the drawing itself.
+
+:::approval{ask="Is this the complete list of claims for RFC-084?" verdict=approved}
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open when the design moves. A behaviour missing from it is one we agreed not to check, so read for what is NOT here.
 :::
