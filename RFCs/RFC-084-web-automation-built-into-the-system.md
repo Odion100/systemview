@@ -24,18 +24,21 @@ An agent or the user can drive web automation from inside the system — on an a
 
 ## The problem, as what it costs now
 
-The capability exists and cannot be reached. autobot *is* a web-automation project — `common/driver/index.js` (`browserController()` over Puppeteer), the ladder in `agents/common/middleware/` (`checkMemory.js`, `selectContainers.js`, `searchPage.js`), the vision agents in `agents/common/modules/`, the verbs in `agents/common/methods.js` — and it runs only as a standalone `node index` with ChromaDB and MongoDB up. `npm start` boots the Electron shell (`electron/launch.js`), which never loads the driver. So there is no door the harness, an agent, or the window can call: the whole engine is one process away from everything that would use it.
+The capability exists and cannot be reached. autobot *is* a web-automation project — `common/driver/index.js` (`browserController()` over Puppeteer), the ladder in `agents/common/middleware/` (`checkMemory.js`, `selectContainers.js`, `searchPage.js`), the vision agents in `agents/common/modules/`, the verbs in `agents/common/methods.js` — and it runs only as a standalone `node index` with its own vector database up. `npm start` boots the Electron shell (`electron/launch.js`), which never loads the driver. So there is no door the harness, an agent, or the window can call: the whole engine is one process away from everything that would use it.
 
 Two more costs ride on that gap:
 
-- **The memory is locked to a private database stack.** Selector memory lives in ChromaDB (one collection per domain, OpenAI embeddings) touched only by `common/driver/utils/selectorStore.js` and `htmlVectorSearch.js`; the engine also carries MongoDB for `Job` records (`db/models/Job.js`). The harness already runs a JavaScript vector store for agent context, so the engine pays for a second, redundant stack that nothing else in the system can read.
+- **The memory is locked to a private database.** Selector memory lives in ChromaDB (one collection per domain) touched only by `common/driver/utils/selectorStore.js` and `htmlVectorSearch.js`. The harness already runs a JavaScript vector store for agent context, so the engine pays for a second, redundant one that nothing else in the system can read.
 - **When an agent runs long interactive work, the worklist nags it on a clock meant for chat.** The idle nudge fires per-project off a single `idleMin`, and a skill cannot say "I am a long automation run, leave me alone for ten minutes" or carry its own context. Skills load whole and the run cannot remind the agent of the objective it is on, so agents forget mid-procedure.
 
 ## The design
 
 ### The engine becomes a SystemLynx service
 
+::::thread{id=t1}
 A module `Automation` on a SystemLynx service in autobot wraps the driver, so any part of the system calls `Automation.goto({url})`, `Automation.click({intent})`, `Automation.type({intent, text})`, `Automation.read({intent})` over the wire — the same mechanism every other capability rides. The ladder, selector memory and vision agents stay inside autobot as the service's internals. The standalone `node index` program stays runnable; it stops being the only way in. This is the engine→system bridge the problem names, and it is what makes every piece below testable (a SystemLynx method has a front door a spec can press).
+::::
+
 
 ### A narrow driver interface, two adapters
 
@@ -52,7 +55,7 @@ Today: memory → container-vision → element-vision. New order: **memory (doma
 
 ### Memory rides the harness JavaScript vector store
 
-ChromaDB is ripped out. Selector/domain memory moves to the same JS vector store the harness already runs for agent context — one store, two readers (notes for agents, learned selectors for the driver). The swap points are the two files that touch Chroma today (`selectorStore.js`, `htmlVectorSearch.js`). MongoDB is not selector memory (it holds `Job` records only), so the memory path never needed it; whether the store re-embeds or keeps the existing OpenAI embeddings is a migration detail settled at build.
+ChromaDB is ripped out. Selector/domain memory moves to the same JS vector store the harness already runs for agent context — one store, two readers (notes for agents, learned selectors for the driver). The swap points are the two files that touch Chroma today (`selectorStore.js`, `htmlVectorSearch.js`); whether to re-embed on the way across is a build detail.
 
 ### Feedback and replay are engine-side
 
@@ -92,7 +95,7 @@ Engine first, so an agent can automate headless and every piece is testable befo
 
 1. **The driver interface + Puppeteer adapter.** Promote `index.js` to the interface; Puppeteer behind it; behaviour unchanged. Nothing above names a driver after this.
 2. **The engine as the `Automation` SystemLynx service.** The front door. An agent automates headless over the wire. Depends on 1 (the service hosts the interface, not raw Puppeteer).
-3. **Memory onto the harness JS vector store.** Rip out Chroma at the two swap points; drop Mongo from the memory path. Depends on 2 (the service is where the store is wired in-system).
+3. **Memory onto the harness JS vector store.** Rip out Chroma at the two swap points. Depends on 2 (the service is where the store is wired in-system).
 4. **The ladder refinement.** Remembered container→interactive map; promote `axCore` into the ladder as the structural rung above vision. Depends on 3 (memory is the store the ladder reads).
 5. **Playwright library as adapter #2.** Depends on 1 (it is a second implementation of the interface) and 4 (the structural rung drives its locator engine).
 6. **DOM-delta + replay-as-regression as engine result payloads.** Depends on 1 (`observeMutations` is on the interface).
@@ -109,7 +112,7 @@ Slices 1–6 are autobot (the engine); 7–8 are systemview (the window); 9–10
 - **The markdown-command grammar.** That is RFC-082; it rides on the `Automation` service and is built there, not here.
 - **Progressive revelation of skill steps.** A parked idea, not a requirement.
 - **The graph's implementation.** Direction only (a graph beside the vector store); its shape is build work, not committed here.
-- **A new database.** The engine loses Chroma and the memory-path Mongo; it gains nothing in their place but the store the harness already runs.
+- **A new database.** The engine loses Chroma; it gains nothing in its place but the store the harness already runs.
 
 :::approval{ask="Approve RFC-084 — web automation built into the system as an Automation service, a replaceable driver, the refined ladder, the split-screen co-driven surface, and the worklist facilitation spine?"}
 Approving commits to the design above — enough to reduce it to claims and build from it.

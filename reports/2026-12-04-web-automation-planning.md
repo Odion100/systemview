@@ -54,7 +54,7 @@ exist and neither reaches the other:
   `agents/common/middleware/` (`checkMemory.js`, `selectContainers.js`, `searchPage.js`); the vision
   agents are `agents/common/modules/` (`ElementIdentifier.js`, `VisualConfirmation.js`,
   `CompareDescriptions.js`); the verbs are `agents/common/methods.js`. It runs as a **standalone
-  program** — `node index`, with ChromaDB and MongoDB up — with no door the harness or SystemView
+  program** — `node index`, with its own vector database up — with no door the harness or SystemView
   can call.
 - **The surface is designed but unbuilt.** RFC-082 (`markdown-commands`, a **DRAFT skeleton** —
   "nothing here authorizes building") already argued the agent/user-facing shape: a declared class
@@ -134,22 +134,18 @@ things.
 These are the questions this plan turns on. Several LANDED in conversation on 2026-12-04 and are
 captured settled below; the rest stay open for your read.
 
-:::decision[Memory rides our OWN JavaScript vector store — no Chroma, no Mongo]{id=d-infra state=decided chose="our own JS vector store" over="ChromaDB + Mongo" by=odion}
-**His call, 2026-12-04:** *"we're not using chroma anymore… we have our vector store already… because
-we keep it all JavaScript."* And on Mongo: *"until MongoDB, we didn't even do anything with it there
-as authoritative."* So the selector/domain memory (G2's learned-pointer store) rides **the context
+:::decision[Memory rides our OWN JavaScript vector store — no Chroma]{id=d-infra state=decided chose="our own JS vector store" over="ChromaDB" by=odion}
+**His call:** *"we're not using chroma anymore… we have our vector store already… because we keep it
+all JavaScript."* So the selector/domain memory (G2's learned-pointer store) rides **the context
 vector store the harness already runs** — the same JS vector store that answers agent context — and
-the engine stops carrying ChromaDB + MongoDB as a private stack. One vector store, two readers: notes
-for agents, learned selectors for the driver. This is also what makes the engine in-system by
-construction (see `d-front-door`) rather than a standalone program with its own databases.
+the engine stops carrying a private vector database. One vector store, two readers: notes for agents,
+learned selectors for the driver. This is also what makes the engine in-system by construction (see
+`d-front-door`) rather than a standalone program with its own database.
 
-**Grounded 2026-12-04 — the rip-out is precise.** Selector memory lives in ChromaDB today, one
-collection per domain, embedded with OpenAI `text-embedding-3-small`, and only two files touch it:
-`common/driver/utils/selectorStore.js` and `htmlVectorSearch.js` (both `new ChromaClient()`). Those
-two are the swap points to our JS vector store. **Mongo is not selector memory at all** — it holds
-`Job` records only (`db/models/Job.js`), so "no Mongo" means the memory path never needed it; job
-records are a separate question for later. One sub-detail to decide when we wire it: our vector store's
-own embedding vs. keeping the OpenAI embeddings the records were built with.
+**The rip-out is precise.** Selector memory lives in ChromaDB today, one collection per domain, and
+only two files touch it: `common/driver/utils/selectorStore.js` and `htmlVectorSearch.js` (both
+`new ChromaClient()`). Those two are the swap points to our JS vector store; whether to re-embed on
+the way across is a build detail.
 :::
 
 :::decision[The split is settled: industry owns the HANDS, you own the BRAIN and SENSES]{id=d-brain state=decided chose="industry hands, our brain" by=odion}
