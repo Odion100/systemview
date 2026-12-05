@@ -1,0 +1,184 @@
+import React from "react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import WorklistPanel from "./WorklistPanel";
+import { FIELDS } from "../AgentChat/nudgeSettings";
+
+// THE WORKLIST PAGE — RFC-084 c-worklist-tab's window half: the complete interface, same fields,
+// same validation, same door as the chat band's cog. The doors are the shell's, so
+// `window.systemview` is the one thing stubbed — the panel draws what the harness said and sends
+// one changed field back, keeping no copy of its own (the BandSettings discipline, same reasons).
+
+let writes = [];
+
+const SKILL_DOC = `---
+name: web-checkout
+description: drive a checkout flow
+loopContext: domain
+nudgeIdleMin: 12
+remindAtObjectives: true
+---
+
+# web-checkout
+the procedure
+`;
+
+const PLAIN_SKILL_DOC = `---
+name: plain
+description: sets nothing
+---
+body
+`;
+
+const JOB_DOC = `---
+requires:
+  - subject
+nudgeCooldownMin: 45
+---
+
+# nightly-sweep
+`;
+
+const doors = ({
+  nudge = true,
+  picks,
+  agents = ["manager", "systemview-test"],
+  skills = [
+    { name: "web-checkout", where: "user", path: "/Users/x/.claude/skills/web-checkout/SKILL.md", text: SKILL_DOC },
+    { name: "plain", where: "user", path: "/Users/x/.claude/skills/plain/SKILL.md", text: PLAIN_SKILL_DOC },
+  ],
+  jobs = [{ id: "nightly-sweep", name: "nightly-sweep", dir: "/Users/x/.autobot/jobs/nightly-sweep", doc: JOB_DOC }],
+} = {}) => {
+  writes = [];
+  const api = {};
+  if (nudge)
+    api.nudge = {
+      read: async () => ({
+        ok: true,
+        settings: { on: true, idleMin: 20, cooldownMin: 30, giveUpAfter: 10, sources: ["job:", "skill:"] },
+        ...(picks !== undefined ? { picks } : {}),
+      }),
+      write: async (patch) => {
+        writes.push(patch);
+        return { ok: true, settings: { on: true, idleMin: 25, cooldownMin: 30, giveUpAfter: 10, sources: ["job:"] } };
+      },
+    };
+  api.agent = {
+    defs: async () => agents.map((id) => ({ id })),
+    skills: async () => skills,
+  };
+  if (jobs) api.jobs = { list: async () => jobs };
+  window.systemview = api;
+};
+
+afterEach(() => {
+  delete window.systemview;
+});
+
+describe("the chaser's knobs — in full, from the door", () => {
+  it("renders EVERY field nudgeSettings declares, valued from the stubbed read", async () => {
+    doors();
+    render(<WorklistPanel projectCode="svt" />);
+    await screen.findByText("nudge unfinished runs");
+    // every field, not a curated subset — the page is the COMPLETE interface
+    FIELDS.forEach((f) => expect(screen.getAllByText(f.label).length).toBeGreaterThan(0));
+    // the values are the harness's, not defaults of the panel's own
+    const numbers = screen.getAllByRole("spinbutton");
+    expect(numbers.some((n) => n.value === "20")).toBe(true); // idleMin
+    expect(numbers.some((n) => n.value === "30")).toBe(true); // cooldownMin
+  });
+
+  it("a changed field round-trips: one patch out, the door's answer becomes the value", async () => {
+    doors();
+    render(<WorklistPanel projectCode="svt" />);
+    await screen.findByText("nudge unfinished runs");
+    const idle = screen.getAllByRole("spinbutton")[0]; // FIELDS order: idleMin first number
+    fireEvent.change(idle, { target: { value: "25" } });
+    await waitFor(() => expect(writes).toEqual([{ idleMin: 25 }]));
+    // the panel keeps no copy — it shows what the write's response said
+    await waitFor(() => expect(screen.getAllByRole("spinbutton")[0].value).toBe("25"));
+  });
+
+  it("an unchanged value writes nothing — patchFor's null is respected", async () => {
+    doors();
+    render(<WorklistPanel projectCode="svt" />);
+    await screen.findByText("nudge unfinished runs");
+    fireEvent.change(screen.getAllByRole("spinbutton")[0], { target: { value: "20" } });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(writes).toEqual([]);
+  });
+
+  it("states its own absence when the shell has no nudge door", async () => {
+    doors({ nudge: false });
+    render(<WorklistPanel projectCode="svt" />);
+    await screen.findByText(/no nudge door yet/i);
+    expect(screen.queryByText("nudge unfinished runs")).toBeNull();
+  });
+});
+
+describe("per-skill / per-job settings — parsed from each definition's own front matter", () => {
+  it("lists the agent's skills and the machine's jobs with the four keys, unset as —", async () => {
+    doors();
+    render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
+    await screen.findByText("web-checkout");
+    // the four columns exist
+    ["loop context", "remind at objectives"].forEach((h) => expect(screen.getByText(h)).toBeInTheDocument());
+    // the skill's set values, parsed out of SKILL_DOC's front matter
+    expect(screen.getByText("domain")).toBeInTheDocument();
+    expect(screen.getByText("12 min")).toBeInTheDocument();
+    expect(screen.getByText("true")).toBeInTheDocument();
+    // the job's, out of JOB_DOC — and its nested `requires:` list did not leak into a cell
+    expect(screen.getByText("nightly-sweep")).toBeInTheDocument();
+    expect(screen.getByText("45 min")).toBeInTheDocument();
+    // a definition that sets nothing shows dashes, never invented defaults
+    const plainRow = screen.getByRole("row", { name: /plain/ });
+    expect(plainRow.textContent).toContain("—");
+    expect(plainRow.className).not.toContain("--set");
+  });
+
+  it("a row opens the document through the page's own door — the document IS the setting", async () => {
+    doors();
+    const opened = [];
+    render(<WorklistPanel projectCode="svt" agentId="systemview-test" onOpenDoc={(d) => opened.push(d)} />);
+    await screen.findByText("web-checkout");
+    fireEvent.click(screen.getByText("web-checkout"));
+    expect(opened).toHaveLength(1);
+    // the skillDoc payload the profile's chips send — same shape, so the tab machinery is shared
+    expect(opened[0].kind).toBe("skill");
+    expect(opened[0].name).toBe("web-checkout");
+    expect(opened[0].path).toBe("/Users/x/.claude/skills/web-checkout/SKILL.md");
+    fireEvent.click(screen.getByText("nightly-sweep"));
+    expect(opened[1].kind).toBe("job");
+    expect(opened[1].jobId).toBe("nightly-sweep");
+    expect(opened[1].path).toBe("/Users/x/.autobot/jobs/nightly-sweep/job.md");
+  });
+
+  it("with no agent picked it says so, and the jobs still list — they are the machine's", async () => {
+    doors();
+    render(<WorklistPanel projectCode="svt" />);
+    await screen.findByText("nightly-sweep");
+    expect(screen.getByText(/no agent picked/i)).toBeInTheDocument();
+    expect(screen.queryByText("web-checkout")).toBeNull();
+  });
+});
+
+describe("live runs — honest about what the window can read", () => {
+  it("with no picks map it says runs are read in the chat band, instead of faking rows", async () => {
+    doors(); // read sends no `picks` at all — an older shell
+    render(<WorklistPanel projectCode="svt" />);
+    await screen.findByText(/no window door for runs yet/i);
+  });
+
+  it("with picks it shows the chaser's next pick per project", async () => {
+    doors({ picks: { svt: { owner: "run:abc", source: "skill:rfc-execution", dueAt: Date.now() + 90000 } } });
+    render(<WorklistPanel projectCode="svt" />);
+    await screen.findByText("skill:rfc-execution");
+    expect(screen.getByText("run:abc")).toBeInTheDocument();
+    expect(screen.getByText(/~\d+s/)).toBeInTheDocument();
+  });
+
+  it("an empty picks map is 'nothing chased', not an absence of the door", async () => {
+    doors({ picks: {} });
+    render(<WorklistPanel projectCode="svt" />);
+    await screen.findByText(/nothing picked/i);
+  });
+});

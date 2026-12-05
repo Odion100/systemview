@@ -1,0 +1,429 @@
+import React, { useEffect, useRef, useState } from "react";
+import { listDefs, listSkills } from "../../utils/hostAgents";
+import { listJobs, hasHostJobs } from "../../utils/hostJobs";
+import { skillDoc } from "../AgentProfile/skillSources";
+import {
+  FIELDS,
+  sourceChoices,
+  UNITS,
+  patchFor,
+  summaryOf,
+  toggleSource,
+  toggleMember,
+  usable,
+} from "../AgentChat/nudgeSettings";
+import { WORK_KEYS, workSettingsOf } from "./defSettings";
+import "./styles.scss";
+
+// THE WORKLIST PAGE — RFC-084 §the-worklist-facilitation-spine, the COMPLETE interface.
+//
+// The chat work band is the other surface, right under the chat and so the convenient one; this
+// page carries everything. BOTH MAY CARRY THE SAME CONFIGURATIONS — the overlap is a feature, not
+// a thing to engineer away: the chaser's knobs here are the SAME fields (nudgeSettings.FIELDS),
+// the SAME validation (patchFor) and the SAME door (window.systemview.nudge) the band's cog
+// writes through, so the two surfaces cannot disagree about what a knob is.
+//
+// THREE SECTIONS, EACH STATING ITS OWN ABSENCE (the band's discipline, kept):
+//   • the chaser's knobs     — window.systemview.nudge, read/write, every field editable.
+//   • per-definition settings — the four keys a skill's/job's OWN front matter may set
+//     (loopContext, nudgeIdleMin, nudgeCooldownMin, remindAtObjectives — the definition carries
+//     its own settings, the config layer provides defaults underneath). A row opens the document
+//     itself through the page's tab machinery, because the SETTING lives in the document and
+//     editing it anywhere else would be a second copy.
+//   • live runs              — what the window can honestly read: the chaser's pick per project
+//     off the nudge door. The full run rows are derived from each session's event stream in the
+//     chat band; no window door lists them, and this section says so instead of faking one.
+const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
+  // ── THE CHASER'S OWN KNOBS — same door, same fields, same validation as the band's cog ──
+  const [settings, setSettings] = useState(null);
+  const [kinds, setKinds] = useState(null);
+  const [door, setDoor] = useState("asking");
+  const [saving, setSaving] = useState("");
+  // THE PICKS — per-project, the one run the chaser will nudge next: { owner, source, dueAt }.
+  // undefined = still asking / old shell sent no map; kept separate from settings because the
+  // knobs are read once while the picks are a clock and go stale in seconds.
+  const [picks, setPicks] = useState(undefined);
+  useEffect(() => {
+    const api = typeof window !== "undefined" && window.systemview && window.systemview.nudge;
+    if (!api || typeof api.read !== "function") {
+      setDoor("absent");
+      return undefined;
+    }
+    let alive = true;
+    const apply = (r, first) => {
+      if (!alive) return;
+      const s = r && r.settings;
+      if (first) {
+        if (usable(s)) {
+          setSettings(s);
+          setKinds(Array.isArray(r.kinds) ? r.kinds : null);
+          setDoor("present");
+        } else setDoor("absent");
+      }
+      setPicks(r && r.picks && typeof r.picks === "object" ? r.picks : undefined);
+    };
+    Promise.resolve(api.read())
+      .then((r) => apply(r, true))
+      .catch(() => alive && setDoor("absent"));
+    // The picks refresh on the band's own cadence (5s); the knobs are NOT re-read on this timer —
+    // a poll overwriting the field he is mid-edit on is the clobber the band never had.
+    const t = setInterval(() => {
+      Promise.resolve(api.read())
+        .then((r) => apply(r, false))
+        .catch(() => {});
+    }, 5000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, []);
+  const send = (patch) => {
+    if (!patch) return;
+    setSaving(Object.keys(patch)[0] || "");
+    Promise.resolve(window.systemview.nudge.write(patch))
+      .then((r) => {
+        if (r && r.ok && usable(r.settings)) setSettings(r.settings);
+        setSaving("");
+      })
+      .catch(() => setSaving(""));
+  };
+
+  // THE ROSTER — the slots/slot fields' choice list AND the agent picker for the per-definition
+  // table, read through the same door the Agents page uses.
+  const [roster, setRoster] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    Promise.resolve(listDefs())
+      .then((list) => alive && setRoster((list || []).map((r) => r && r.id).filter(Boolean)))
+      .catch(() => alive && setRoster([]));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // ── PER-DEFINITION SETTINGS — which agent's skills the table reads ──
+  // Seeded from the page's selection (the Agents view's agent carries over); his pick here wins
+  // afterwards, so switching agents on the other view does not yank this table out from under him.
+  const [agentSel, setAgentSel] = useState(agentId || "");
+  const touchedRef = useRef(false);
+  useEffect(() => {
+    if (agentId && !touchedRef.current) setAgentSel((cur) => cur || agentId);
+  }, [agentId]);
+  const [skills, setSkills] = useState(null); // null = door can't answer; [] = answered "none"
+  const [skillsAsked, setSkillsAsked] = useState(false);
+  useEffect(() => {
+    if (!agentSel) {
+      setSkills(null);
+      setSkillsAsked(false);
+      return undefined;
+    }
+    let alive = true;
+    setSkillsAsked(false);
+    Promise.resolve(listSkills(agentSel))
+      .then((list) => {
+        if (!alive) return;
+        setSkills(list);
+        setSkillsAsked(true);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setSkills(null);
+        setSkillsAsked(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [agentSel]);
+
+  // Jobs are machine-wide — one list, no agent to pick.
+  const [jobs, setJobs] = useState(null);
+  useEffect(() => {
+    if (!hasHostJobs()) {
+      setJobs(null);
+      return undefined;
+    }
+    let alive = true;
+    Promise.resolve(listJobs())
+      .then((list) => alive && setJobs(Array.isArray(list) ? list : []))
+      .catch(() => alive && setJobs([]));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // THE DOCUMENT IS THE SETTING, so a row opens the document — through the page's own tab
+  // machinery (onOpenDoc), the same door the profile's chips use. Same payloads too: skillDoc for
+  // a skill, and the job shape AgentProfile.openJobDoc builds, because a fourth hand-rolled copy
+  // of either object is exactly how `readOnly` gets forgotten.
+  const openSkill = (s) => typeof onOpenDoc === "function" && onOpenDoc(skillDoc(agentSel, s));
+  const openJob = (j) =>
+    typeof onOpenDoc === "function" &&
+    onOpenDoc({
+      kind: "job",
+      jobId: j.id,
+      path: j.dir ? `${j.dir}/job.md` : "",
+      label: j.name && j.name !== j.id ? `${j.name} (${j.id})` : j.id,
+      text: j.doc || "",
+      orig: j.doc || "",
+    });
+
+  const defRows = [
+    ...(Array.isArray(skills) ? skills : []).map((s) => ({
+      rowKey: `skill:${s.where}:${s.name}`,
+      kind: "skill",
+      name: s.name,
+      where: s.where || "",
+      parsed: workSettingsOf(s.text),
+      open: () => openSkill(s),
+    })),
+    ...(Array.isArray(jobs) ? jobs : []).map((j) => ({
+      rowKey: `job:${j.id}`,
+      kind: "job",
+      name: j.id,
+      where: "machine",
+      parsed: workSettingsOf(j.doc),
+      open: () => openJob(j),
+    })),
+  ];
+
+  const pickRows = picks
+    ? Object.entries(picks)
+        .filter(([, p]) => p)
+        .map(([pc, p]) => ({ project: pc, source: p.source || "", owner: p.owner || "", dueAt: Number(p.dueAt) || 0 }))
+    : [];
+
+  return (
+    <div className="wl-panel">
+      {/* ── THE CHASER, EVERY KNOB ── */}
+      <div className="wl-panel__head">
+        Worklist chaser
+        <span className="wl-panel__note">the same settings the chat band's cog carries — one door, two surfaces</span>
+      </div>
+      {door !== "present" ? (
+        <div className="wl-panel__absent">
+          {door === "asking"
+            ? "asking the shell…"
+            : "This shell has no nudge door yet — the harness half of it has not landed. Nothing here would be read."}
+        </div>
+      ) : (
+        <div className="wl-panel__knobs">
+          {FIELDS.map((f) => (
+            <label className={`wl-panel__row${saving === f.key ? " wl-panel__row--saving" : ""}`} key={f.key}>
+              <span className="wl-panel__label">{f.label}</span>
+              {f.kind === "toggle" && (
+                <input
+                  type="checkbox"
+                  checked={!!settings[f.key]}
+                  onChange={(e) => send(patchFor(settings, f.key, e.target.checked, sourceChoices(kinds)))}
+                />
+              )}
+              {UNITS[f.kind] !== undefined && (
+                <span className="wl-panel__num">
+                  <input
+                    type="number"
+                    min={f.min}
+                    max={f.max}
+                    value={settings[f.key]}
+                    onChange={(e) => send(patchFor(settings, f.key, e.target.value, sourceChoices(kinds)))}
+                  />
+                  <em>{UNITS[f.kind]}</em>
+                </span>
+              )}
+              {f.kind === "slot" && (
+                <select
+                  className="wl-panel__slot"
+                  value={settings[f.key] || ""}
+                  onChange={(e) => send(patchFor(settings, f.key, e.target.value, sourceChoices(kinds)))}
+                >
+                  <option value="">nobody</option>
+                  {settings[f.key] && roster && !roster.includes(settings[f.key]) ? (
+                    <option value={settings[f.key]}>{settings[f.key]} — no such agent</option>
+                  ) : null}
+                  {(roster || []).map((id) => (
+                    <option key={id} value={id}>
+                      {id}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {f.kind === "slots" && (
+                <span className="wl-panel__sources">
+                  {(roster || []).map((id) => (
+                    <button
+                      type="button"
+                      key={id}
+                      className={`wl-panel__src${(settings[f.key] || []).includes(id) ? " wl-panel__src--on" : ""}`}
+                      onClick={() => send(patchFor(settings, f.key, toggleMember(settings, f.key, id), roster))}
+                    >
+                      {id}
+                    </button>
+                  ))}
+                  {/* A NAME SET BUT NOT ON THE ROSTER STILL SHOWS, marked — dropping it silently
+                      would rewrite his setting the next time he touched anything else here. */}
+                  {(settings[f.key] || [])
+                    .filter((id) => roster && !roster.includes(id))
+                    .map((id) => (
+                      <button
+                        type="button"
+                        key={`gone-${id}`}
+                        className="wl-panel__src wl-panel__src--on wl-panel__src--gone"
+                        onClick={() => send(patchFor(settings, f.key, toggleMember(settings, f.key, id), null))}
+                      >
+                        {id} — no such agent
+                      </button>
+                    ))}
+                  {roster && !roster.length && <span className="wl-panel__none">no agents defined to choose from</span>}
+                </span>
+              )}
+              {f.kind === "sources" && (
+                <span className="wl-panel__sources">
+                  {sourceChoices(kinds).map((c) => (
+                    <button
+                      type="button"
+                      key={c.key}
+                      className={`wl-panel__src${(settings.sources || []).includes(c.key) ? " wl-panel__src--on" : ""}`}
+                      onClick={() => send(patchFor(settings, "sources", toggleSource(settings, c.key), sourceChoices(kinds)))}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </span>
+              )}
+              <span className="wl-panel__help">{f.help}</span>
+            </label>
+          ))}
+          <div className="wl-panel__foot">{summaryOf(settings, sourceChoices(kinds))}</div>
+        </div>
+      )}
+
+      {/* ── PER-SKILL / PER-JOB SETTINGS — the definition carries its own ── */}
+      <div className="wl-panel__head">
+        Per-skill / per-job settings
+        <span className="wl-panel__note">
+          read from each definition's own front matter — a row opens the document, because the document is the setting
+        </span>
+      </div>
+      <div className="wl-panel__agentpick">
+        <span className="wl-panel__label">skills of</span>
+        <select
+          className="wl-panel__slot"
+          value={agentSel}
+          onChange={(e) => {
+            touchedRef.current = true;
+            setAgentSel(e.target.value);
+          }}
+        >
+          <option value="">— pick an agent —</option>
+          {(roster || []).map((id) => (
+            <option key={id} value={id}>
+              {id}
+            </option>
+          ))}
+        </select>
+        <span className="wl-panel__help">jobs are the machine's and list regardless</span>
+      </div>
+      {!agentSel && <div className="wl-panel__absent">No agent picked — its skills will list here; the jobs below are machine-wide.</div>}
+      {agentSel && skillsAsked && skills === null && (
+        <div className="wl-panel__absent">This shell's skills door can't answer for {agentSel} — an older harness, or no session.</div>
+      )}
+      {jobs === null && <div className="wl-panel__absent">This shell has no jobs door — jobs would list here.</div>}
+      {defRows.length > 0 ? (
+        <table className="wl-panel__table">
+          <thead>
+            <tr>
+              <th>definition</th>
+              <th>kind</th>
+              <th>where</th>
+              {WORK_KEYS.map((k) => (
+                <th key={k.key} title={k.help}>
+                  {k.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {defRows.map((r) => (
+              <tr
+                key={r.rowKey}
+                className={`wl-panel__defrow${r.parsed.any ? " wl-panel__defrow--set" : ""}`}
+                onClick={r.open}
+                title="open the document — the settings live in its front matter"
+              >
+                <td className="wl-panel__defname">{r.name}</td>
+                <td>{r.kind}</td>
+                <td>{r.where}</td>
+                {WORK_KEYS.map((k) => (
+                  <td key={k.key} className={r.parsed.values[k.key] == null ? "wl-panel__unset" : "wl-panel__setval"}>
+                    {r.parsed.values[k.key] == null
+                      ? "—"
+                      : `${r.parsed.values[k.key]}${k.unit && /^\d+$/.test(r.parsed.values[k.key]) ? ` ${k.unit}` : ""}`}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        (agentSel && skillsAsked && Array.isArray(skills)) || Array.isArray(jobs) ? (
+          <div className="wl-panel__absent">Nothing to list — no skills for this agent and no jobs on the machine.</div>
+        ) : null
+      )}
+      <div className="wl-panel__legend">
+        — means UNSET: the definition defers to the chaser's defaults above. A value here overrides them for that
+        definition's runs only.
+      </div>
+
+      {/* ── LIVE RUNS — what the window can honestly read ── */}
+      <div className="wl-panel__head">
+        Live runs
+        <span className="wl-panel__note">the chaser's next pick per project — the one run it will nudge</span>
+      </div>
+      {door === "absent" && (
+        <div className="wl-panel__absent">No nudge door, so no picks to read — runs are read in the chat band; no window door yet.</div>
+      )}
+      {door !== "absent" && picks === undefined && (
+        <div className="wl-panel__absent">
+          Run rows are derived from each session's event stream in the chat band — this shell sends no picks map, so
+          there is no window door for runs yet.
+        </div>
+      )}
+      {picks !== undefined && pickRows.length === 0 && (
+        <div className="wl-panel__absent">Nothing picked — no run is being chased right now.</div>
+      )}
+      {pickRows.length > 0 && (
+        <table className="wl-panel__table">
+          <thead>
+            <tr>
+              <th>project</th>
+              <th>source</th>
+              <th>run</th>
+              <th>next nudge</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pickRows.map((p) => {
+              const eta = p.dueAt ? Math.ceil((p.dueAt - Date.now()) / 1000) : null;
+              return (
+                <tr key={p.project} className="wl-panel__pickrow">
+                  <td>{p.project}</td>
+                  <td>{p.source}</td>
+                  <td>{p.owner}</td>
+                  <td>{eta == null ? "—" : eta > 0 ? `~${eta}s` : "due — next idle tick"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      {picks !== undefined && (
+        <div className="wl-panel__legend">
+          The full run rows — every open list, its items and its status line — are derived from each session's event
+          stream and live in the chat work band; the window has no door that lists them, so this page shows only what
+          the chaser reports.
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default WorklistPanel;

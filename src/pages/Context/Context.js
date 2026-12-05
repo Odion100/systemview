@@ -20,6 +20,8 @@ import useOpenedFile from "../../organisms/DocPanel/useOpenedFile";
 import Board from "../../organisms/Board/Board";
 import HowWeWork from "../../organisms/HowWeWork/HowWeWork";
 import DashboardSwitch from "../../organisms/DashboardSwitch/DashboardSwitch";
+import WorklistPanel from "../../organisms/WorklistPanel/WorklistPanel";
+import WorklistTab from "../../organisms/WorklistTab/WorklistTab";
 import useWallPanel from "../../organisms/WallPanel/useWallPanel";
 import WallTab from "../../organisms/WallPanel/WallTab";
 import "./styles.scss";
@@ -59,7 +61,7 @@ const Context = ({ params = null }) => {
   // panel landed in the scope row: store stats belong beside the store because they are ABOUT the
   // store, but "are these tools being used properly" is about the system and you should not have to
   // scroll past a notes list to reach it. URL-backed like everything else on this page.
-  const [view, setView] = useState(seed.view === "stats" ? "stats" : "agents");
+  const [view, setView] = useState(["stats", "worklist", "worklist-tab"].includes(seed.view) ? seed.view : "agents");
   const [agentId, setAgentId] = useState(seed.agent);
   // THE SAME TABS, THE SAME STATE (his correction, twice, 2026-10-15: *"it needs to actually be
   // the same component everywhere — meaning the same state"*). This view subscribes to the SAME
@@ -202,6 +204,65 @@ const Context = ({ params = null }) => {
     setDocOpen(true); // a clicked file is asking for the panel
   });
 
+  // ONE DOC-OPENER FOR EVERY VIEW ON THIS PAGE. It was the profile's inline prop until the
+  // worklist view needed the same machinery — a skill or job row there opens the same document
+  // through the same tabs, and a second copy of this routing is exactly how `readOnly` or the
+  // beside-rule gets forgotten in one of them.
+  const openAgentDoc = (next) => {
+    // IF IT IS A FILE, POINT AT THE FILE. *"You can pull up that file and
+    // that will work everywhere."* Presence, the system context and the CLAUDE.md stack
+    // carry their path in `where`; a SKILL carries `path` and a JOB is `<dir>/job.md` —
+    // all of them open as machine-file tabs in the real CodePane and save through the
+    // machine door.
+    //
+    // THE POINT IS NOT TIDINESS, IT IS THAT AN ADDRESS SURVIVES AND A BLOB DOES NOT.
+    // An agentdoc tab holds its text in this page's memory while the store persists
+    // only the open set, so a refresh or a back/forward restored the TAB and had
+    // nothing to put in it — *"the document is gone"*, under a hint telling him to
+    // reopen it from the profile. A path is re-read, so there is nothing to restore.
+    // What is left behind a save door is only what has no file: the definition prompt
+    // and the def record.
+    const filePath = fileForDoc(next);
+    if (filePath) {
+      const file = { machine: true, projectCode: "", path: filePath, language: langOfPath(filePath) };
+      const k = fileKey(file);
+      if (k === activeKey) return closeKey(k); // SAME CHIP STILL TOGGLES (his call)
+      // right of where you are, moving it over if it was already open (his rule)
+      openTab(tabsPc, { key: k, kind: "file", file }, { beside: getTabs(tabsPc).panes[0].active, move: true });
+      focusTab(tabsPc, k);
+      setActiveKey(k);
+      setDocOpen(true); // opening a document is asking for the panel
+      setUrl((p) => p.delete("doc"));
+      return;
+    }
+    const k = docKeyOf(next);
+    if (k === activeKey) return closeKey(k);
+    setDocOpen(true);
+    setBlobDocs((cur) => ({ ...cur, [k]: next }));
+    // THE ADDRESS HAS TO BE ENOUGH TO FIND IT AGAIN — it carried only agentId/kind/label,
+    // which cannot locate a skill (needs name+where), a doc or help page (needs key) or
+    // a job (needs jobId). Those are what make a standing tab rehydratable after a
+    // refresh instead of a pane that can only say "reopen it from the profile".
+    openTab(tabsPc, {
+      key: k,
+      kind: "agentdoc",
+      adoc: {
+        agentId: next.agentId,
+        kind: next.kind,
+        label: next.label || next.name || next.key,
+        name: next.name,
+        where: next.where,
+        docKey: next.key,
+        jobId: next.jobId,
+      },
+    });
+    focusTab(tabsPc, k);
+    setActiveKey(k);
+    setUrl((p) =>
+      p.set("doc", next.kind === "skill" ? `skill:${next.where}:${next.name}` : next.kind === "def" ? "def:file" : next.kind === "help" ? `help:${next.key}` : `doc:${next.key}`)
+    );
+  };
+
   const saveOpenDoc = async () => {
     // A read-only doc (a shipped skill — readable in full, not yours to change) has no save control
     // in the panel; this is the second lock, so no other path can reach a write the host refuses.
@@ -256,7 +317,7 @@ const Context = ({ params = null }) => {
         <div className="center-panel ctx-center">
           <div className="ctx-page">
             <div className="ctx-page__views">
-              {[["agents", "Agents & context"], ["stats", "Statistics"]].map(([k, label]) => (
+              {[["agents", "Agents & context"], ["stats", "Statistics"], ["worklist", "Worklist (A)"], ["worklist-tab", "Worklist (B)"]].map(([k, label]) => (
                 <button
                   key={k}
                   className={`ctx-page__view${view === k ? " ctx-page__view--on" : ""}`}
@@ -271,6 +332,24 @@ const Context = ({ params = null }) => {
             </div>
 
             {view === "stats" && <CallStats projectCode={projectCode} agentId={agentId} />}
+
+            {/* THE WORKLIST VIEW — RFC-084's spine, the COMPLETE interface. The chat band's cog
+                stays the convenient one; both write through the same doors, so the overlap is a
+                feature. Rows here open documents through the SAME openAgentDoc the profile uses —
+                a skill's or job's worklist settings live in its own front matter, so the edit
+                surface IS the document. Conditional like stats, not display:none like the profile:
+                this view keeps no url-seeded doc state a remount would wrongly replay. */}
+            {view === "worklist" && (
+              <WorklistPanel projectCode={projectCode} agentId={agentId} onOpenDoc={openAgentDoc} />
+            )}
+
+            {/* BOTH VARIATIONS LANDED (his call: bring both in — it is UI only, no backend moves).
+                A is the page-level view above; B is the agent-column shape here. Same nudge door,
+                same openAgentDoc, so they differ in form, never in what they write. He picks by
+                using each; whichever loses comes out later. */}
+            {view === "worklist-tab" && (
+              <WorklistTab projectCode={projectCode} agentId={agentId} onOpenDoc={openAgentDoc} />
+            )}
 
             {/* HIDDEN, NOT UNMOUNTED. Gating this on `view` with a conditional threw the profile
                 away on every tab switch — and remounting re-read the MOUNT-TIME url seed, which
@@ -293,60 +372,7 @@ const Context = ({ params = null }) => {
                   }
                 });
               }}
-              onOpenDoc={(next) => {
-                // IF IT IS A FILE, POINT AT THE FILE. *"You can pull up that file and
-                // that will work everywhere."* Presence, the system context and the CLAUDE.md stack
-                // carry their path in `where`; a SKILL carries `path` and a JOB is `<dir>/job.md` —
-                // all of them open as machine-file tabs in the real CodePane and save through the
-                // machine door.
-                //
-                // THE POINT IS NOT TIDINESS, IT IS THAT AN ADDRESS SURVIVES AND A BLOB DOES NOT.
-                // An agentdoc tab holds its text in this page's memory while the store persists
-                // only the open set, so a refresh or a back/forward restored the TAB and had
-                // nothing to put in it — *"the document is gone"*, under a hint telling him to
-                // reopen it from the profile. A path is re-read, so there is nothing to restore.
-                // What is left behind a save door is only what has no file: the definition prompt
-                // and the def record.
-                const filePath = fileForDoc(next);
-                if (filePath) {
-                  const file = { machine: true, projectCode: "", path: filePath, language: langOfPath(filePath) };
-                  const k = fileKey(file);
-                  if (k === activeKey) return closeKey(k); // SAME CHIP STILL TOGGLES (his call)
-                  // right of where you are, moving it over if it was already open (his rule)
-                  openTab(tabsPc, { key: k, kind: "file", file }, { beside: getTabs(tabsPc).panes[0].active, move: true });
-                  focusTab(tabsPc, k);
-                  setActiveKey(k);
-                  setDocOpen(true); // opening a document is asking for the panel
-                  setUrl((p) => p.delete("doc"));
-                  return;
-                }
-                const k = docKeyOf(next);
-                if (k === activeKey) return closeKey(k);
-                setDocOpen(true);
-                setBlobDocs((cur) => ({ ...cur, [k]: next }));
-                // THE ADDRESS HAS TO BE ENOUGH TO FIND IT AGAIN — it carried only agentId/kind/label,
-                // which cannot locate a skill (needs name+where), a doc or help page (needs key) or
-                // a job (needs jobId). Those are what make a standing tab rehydratable after a
-                // refresh instead of a pane that can only say "reopen it from the profile".
-                openTab(tabsPc, {
-                  key: k,
-                  kind: "agentdoc",
-                  adoc: {
-                    agentId: next.agentId,
-                    kind: next.kind,
-                    label: next.label || next.name || next.key,
-                    name: next.name,
-                    where: next.where,
-                    docKey: next.key,
-                    jobId: next.jobId,
-                  },
-                });
-                focusTab(tabsPc, k);
-                setActiveKey(k);
-                setUrl((p) =>
-                  p.set("doc", next.kind === "skill" ? `skill:${next.where}:${next.name}` : next.kind === "def" ? "def:file" : next.kind === "help" ? `help:${next.key}` : `doc:${next.key}`)
-                );
-              }}
+              onOpenDoc={openAgentDoc}
               onFilterScope={(scope, note) => {
                 setFocus((f) => ({ scope, note: note || null, n: (f ? f.n : 0) + 1 }));
                 setUrl((p) => p.set("scope", scope));
