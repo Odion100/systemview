@@ -433,6 +433,33 @@ make automation actually good.
 :::
 ::::
 
+::::decision[Domain hooks — a hook that fires on a web domain (+ conditions) and injects from selectors]{id=d-domain-hooks state=open owner=odion}
+**His idea, 2026-12-05 (captured before a break, flagged "maybe, maybe"):** web events INTO our hook
+system — not webhooks in the standard sense, but the HARNESS hooks, fired by the web. A **domain hook**
+triggers when the agent is on a given domain; it carries conditions beyond the domain — *"maybe you've
+got to be running a skill, so it's not just whenever I go to a domain"* — and an action: it can carry
+**selectors** that select and search the page, and *"automatically inject this from the selection."*
+The origin is the gesture he pictured: you're on a page, you select/search something, and you promote
+that into a standing hook that re-injects it every time you're back on that domain.
+
+**My take (he asked):** this is the general form of `d-autoctx`, and a good one. d-autoctx auto-injects
+a FIXED domain payload; a domain hook lets the agent or the user DECLARE what to extract (the
+selectors) and WHEN (domain + running-a-skill + other attrs), with the injection being the result. So
+d-autoctx becomes the default domain hook and this is the configurable version. It falls onto
+machinery we already have: the harness hook system already matches on event payloads with operators
+(a `when: {domain, skill}`), the `Automation` engine (RFC-084) resolves the selectors, and the
+injection path delivers the result. "Promote a selection into a hook" is the same instinct as
+replay-as-regression — do it once, it repeats itself. I'd call it a yes, not a maybe — with one real
+dependency below.
+
+**It does NOT block RFC-084.** It rides ON the engine landing (the service resolves the selectors) and
+on the hook system gaining a web-event source to match on — so it is a follow-on, captured here so it
+isn't lost, not a slice to fold into the RFC now and not a reason to hold the design press.
+
+:::question[Is a domain hook its own hook kind, or just d-autoctx generalized — a declarable selector payload plus a web-event source added to the hook system?]{id=q-domain-hooks options="its own hook kind|d-autoctx generalized|defer until engine lands"}
+:::
+::::
+
 ## The worklist facilitation spine (part of this plan), and one speculative aside
 
 ::::decision[The worklist is the facilitation spine — per-job/skill settings, a worklist tab, skill-execution aids]{id=d-worklist-skill state=open owner=systemview-test}
