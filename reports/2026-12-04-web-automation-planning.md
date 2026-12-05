@@ -333,6 +333,27 @@ what it needs off the window,"* exactly as he said.
 *Owed as a fix:* this reverses RFC-083's `hosted`/embedded path for the chat (autobot's summon +
 systemview's `sv-agent-chat`/`AgentChat`). Small and clear; it lands as an RFC-083 revision or a gap
 when we execute.
+
+**Grounded 2026-12-04 — read the summon code, and it splits into one easy half and one real knot:**
+- **The DECLARED/trusted path already floats.** `summon.cjs:314-336` injects the component with
+  `loadAndPlace(tag, { floating: true })` and NO `hosted` — so on a page that declares the capability,
+  the summoned chat is *already* the native floating bot. Nothing to fix there.
+- **The FRAME path (the common, undeclared case) is the regression**, and it traces to HIS OWN earlier
+  redirect. `summon.cjs:345-349` records it verbatim: *"Odion's redirect, after summoning the chat and
+  getting a frame sized to its collapsed icon that dragged the bot around inside itself: 'The chat
+  shouldn't have to hand it a drag. There needs to be a draggable frame for injection, in general.'"*
+  That call created the `wrapForFrame` + `hosted` path — which then flattened the chat to the stuck
+  panel. **The reconciliation honours both his calls:** the draggable frame stays "for injection in
+  general" (non-floating components); the chat uses its native bot. Not a contradiction — a split by
+  whether the component already floats.
+- **The knot is the iframe.** On an untrusted page the cross-origin iframe is required (session
+  security), but a `position:fixed` bot inside a small iframe escapes it (the original clip bug). The
+  answer is a new **"floating-in-frame"** mode: the bot keeps its icon↔panel + open/close, REPORTS its
+  footprint (icon-sized when collapsed, panel-sized when open) and DELEGATES position, so the iframe
+  shadows it — sized to the bot's current state, moved on drag — with none of `sv-frame`'s handle/close/
+  border. It reuses the footprint/drag seam that already exists; it drops the chrome and the embedded
+  flatten. This is the real design work, and the industry pattern (Intercom-style widgets size their
+  iframe to the widget's current state) confirms the shape.
 :::
 
 ## G5 — the agent loop auto-injects context — "you know where you are"
