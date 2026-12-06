@@ -892,3 +892,38 @@ test.describe("the log line", () => {
     assert.doesNotMatch(loud, /served nothing/);
   });
 });
+
+// ── OBJECTIVE-LEVEL TRAILERS ────────────────────────────────────────────────────────────────────
+// `Serves: ARC-001-O-socket-leak` is the form arc-development prescribes for a commit that lands an
+// objective's work. The objective lives INSIDE the arc, not as its own registry row, so it used to
+// read as dangling on every project that wrote one. It must resolve to the arc that declares it.
+test("an objective-level Serves resolves to the arc that declares it — not dangling", () => {
+  const arcText =
+    ":::objective{id=O-socket-leak owner=buapp state=open}\n**what** — close the leak.\n:::\n::commit{sha=aaa1111}";
+  const r = audit({
+    commits: [{ sha: "aaa1111", subject: "feat", message: "feat\n\nServes: ARC-001-O-socket-leak" }],
+    documents: [{ id: "ARC-001", kind: "arc", path: "arc.md", text: arcText }],
+  });
+  assert.strictEqual(r.dangling.length, 0, "an objective declared by a registered arc is held");
+  assert.strictEqual(r.oneWay.length, 0, "and with the sha in the arc both directions agree");
+  assert.strictEqual(r.agreed, true);
+});
+
+// Numbered objectives (O2) keep resolving too — the grammar is O<digits> or O-<name>.
+test("a numbered objective address resolves against its arc's declared objective", () => {
+  const r = audit({
+    commits: [{ sha: "bbb2222", subject: "feat", message: "feat\n\nServes: ARC-004-O2" }],
+    documents: [{ id: "ARC-004", kind: "arc", path: "arc.md", text: ":::objective{id=O2}\n:::\n::commit{sha=bbb2222}" }],
+  });
+  assert.strictEqual(r.dangling.length, 0);
+});
+
+// The typo stays a finding — only objectives the arc actually declares resolve.
+test("a typo'd objective address still dangles — only declared objectives resolve", () => {
+  const r = audit({
+    commits: [{ sha: "ccc3333", subject: "feat", message: "feat\n\nServes: ARC-001-O-nonexistent" }],
+    documents: [{ id: "ARC-001", kind: "arc", path: "arc.md", text: ":::objective{id=O-socket-leak}\n:::" }],
+  });
+  assert.strictEqual(r.dangling.length, 1);
+  assert.strictEqual(r.dangling[0].id, "ARC-001-O-nonexistent");
+});

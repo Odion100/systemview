@@ -209,6 +209,30 @@ const RESOLVED = (resolved, home, sha) => (resolved ? resolved[`${home}:${sha}`]
 
 function audit({ commits = [], documents = [], retired = {}, resolved = null, unreadable = [], registered = null, project = "" } = {}) {
   const byId = new Map(documents.map((d) => [String(d.id), d]));
+  // OBJECTIVE ADDRESSES RESOLVE, NOT JUST DOCUMENT LEAVES. A `Serves:` trailer may name an
+  // OBJECTIVE — `ARC-001-O-socket-leak` — which is the form arc-development prescribes for a commit
+  // that lands an objective's work. But an objective lives INSIDE its arc document as an
+  // `::objective` block, never as its own registry row, so `byId` (keyed by leaf id) held `ARC-001`
+  // and missed `ARC-001-O-socket-leak`, reporting correct work as `dangling` — "serves an id this
+  // repo never held". That hit EVERY project with objective-level trailers, not one: registry /
+  // attach / the arc document all resolve the objective address and this door alone did not. So
+  // index each arc's OWN declared objectives as full addresses pointing at the arc that holds them.
+  // Only objectives the arc actually declares are indexed, so a typo'd objective still dangles —
+  // the finding this bucket exists for survives. Grammar mirrors objectives.js's CONTAINER("objective")
+  // (`:{3,}`, id attr); a server module cannot import the renderer's, and the two must agree.
+  const OBJECTIVE = /^\s*:{3,}\s*objective\{([^}]*)\}\s*$/i;
+  for (const d of documents) {
+    if (String(d.kind || "") !== "arc") continue;
+    for (const line of stripFences(d.text || "").split("\n")) {
+      const m = OBJECTIVE.exec(line);
+      if (!m) continue;
+      const idm = /\bid=("[^"]*"|[^\s}]*)/.exec(m[1]);
+      const objId = idm ? idm[1].replace(/^"|"$/g, "") : "";
+      if (!objId) continue;
+      const addr = `${String(d.id)}-${objId}`;
+      if (!byId.has(addr)) byId.set(addr, d);
+    }
+  }
   // REGISTERED AND UNOPENABLE IS ITS OWN ANSWER, and the reason it has to exist is that the
   // alternative is not silence — it is a lie. A document the caller could not read is absent from
   // `byId`, so without this map the `!doc` branch below reaches `dangling` and reports "serves an
@@ -385,7 +409,11 @@ function audit({ commits = [], documents = [], retired = {}, resolved = null, un
       // put the line in the wrong place, that is reported once as `misplaced`; saying "does not
       // serve it" here as well would be the second false half of one mistake.
       if (strayServes(c.message).includes(String(doc.id))) continue;
-      if (!servesOf(c.message).includes(String(doc.id))) {
+      // RESOLVES TO THIS DOC EITHER WAY — by its leaf id, or by an OBJECTIVE ADDRESS that points at
+      // this arc (byId indexes those). Without the second, an arc carrying the sha of a commit that
+      // served one of its objectives read as `unclaimed` — "the commit does not serve it" — about a
+      // commit that plainly does, which is the mirror of the dangling-objective bug one bucket over.
+      if (!servesOf(c.message).some((s) => s === String(doc.id) || byId.get(s) === doc)) {
         unclaimed.push({ sha, id: doc.id, path: doc.path || "" });
       }
     }
