@@ -303,6 +303,18 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
   const def = (draft && draft.def) || {};
   const toggleSec = (k) => setSecs((s) => ({ ...s, [k]: !s[k] }));
 
+  // THINKING — `def.thinking = { display, budget }`, what a session opens on (the chat's think: chip
+  // overrides per session). display null = the whole stream, so "full" clears it rather than storing
+  // a word for it; budget null = adaptive, and the API floor is 1024 tokens.
+  const thinking = def.thinking && typeof def.thinking === "object" ? def.thinking : {};
+  const setThinking = (patch) => {
+    const next = { ...thinking, ...patch };
+    const rec = {};
+    if (["summarized", "highlights", "omitted"].includes(next.display)) rec.display = next.display;
+    if (next.budget != null && next.budget !== "" && Number.isFinite(Number(next.budget)) && Number(next.budget) >= 1024) rec.budget = Number(next.budget);
+    patchDef({ thinking: rec });
+  };
+
   // CORPORA — the honest carried set is audience ∪ pin, not just def.corpora (his catch: every
   // agent read "carries none" because def.corpora is empty, while the store scopes corpora to them
   // by AUDIENCE). `corpora` now holds the whole corpus { name, agents } — agents is "everyone" or a
@@ -913,6 +925,42 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
             >
               <div className="tsb__hint">the mode every agent spawned from this starts with — bypassPermissions means nothing asks first</div>
               <SvSelect value={draft.permissionMode || "default"} onChange={(v) => patchDraft({ permissionMode: v })} options={modeOpts} />
+            </Section>
+
+            <Section
+              num="11"
+              label="Thinking"
+              summary={`${thinking.display || "full"}${thinking.budget != null ? ` · ${thinking.budget} tokens` : " · adaptive budget"}`}
+              open={!!secs.think}
+              onToggle={() => toggleSec("think")}
+            >
+              <div className="tsb__hint">how much reasoning a session opens on — the chat's think: chip still overrides it per session. Takes effect next session.</div>
+              <div className="tsb__think">
+                <label>
+                  <span>how much to show</span>
+                  <SvSelect
+                    value={thinking.display || ""}
+                    onChange={(v) => setThinking({ display: v || undefined })}
+                    options={[
+                      { value: "", label: "full — the whole stream" },
+                      { value: "summarized", label: "summarized" },
+                      { value: "highlights", label: "highlights" },
+                      { value: "omitted", label: "omitted — none shown" },
+                    ]}
+                  />
+                </label>
+                <label>
+                  <span>budget (tokens)</span>
+                  <input
+                    type="number"
+                    min={1024}
+                    step={1024}
+                    placeholder="adaptive"
+                    value={thinking.budget != null ? thinking.budget : ""}
+                    onChange={(e) => setThinking({ budget: e.target.value === "" ? null : e.target.value })}
+                  />
+                </label>
+              </div>
             </Section>
 
             {/* ── the launch: an ACTION, not a config section. BOTH a template and an agent spawn a

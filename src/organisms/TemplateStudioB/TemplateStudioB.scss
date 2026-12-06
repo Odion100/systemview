@@ -424,6 +424,15 @@
   .tsb__hint { margin: 0; }
 }
 
+// the thinking knob — two small labeled controls on one row
+.tsb__think {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  label { display: flex; flex-direction: column; gap: 3px; min-width: 190px; font-size: 11px; color: var(--sv-text-muted); }
+  input { padding: 5px 8px; }
+}
+
 // the spawn — labeled blanks, because a human fills these
 .tsb__spawn {
   display: grid;

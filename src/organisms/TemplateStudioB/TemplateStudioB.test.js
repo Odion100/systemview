@@ -303,6 +303,18 @@ it("spawning from an AGENT is a full clone — cuts a working template, spawns f
   expect(hostAgents.removeTemplate).toHaveBeenCalledWith(tmp);
 });
 
+it("the Thinking section stages def.thinking — a budget at/above the 1024 floor, dropped below it", async () => {
+  await openProfile();
+  await expand("Thinking");
+  const budget = screen.getByPlaceholderText("adaptive");
+  fireEvent.change(budget, { target: { value: "2048" } });
+  await act(async () => {
+    fireEvent.click(screen.getByText("save the template"));
+  });
+  let [, body] = hostAgents.saveTemplate.mock.calls[0];
+  expect(body.def.thinking).toEqual({ budget: 2048 });
+});
+
 it("a spawn refusal is shown in the host's own words, and nothing closes or resets over it", async () => {
   hostAgents.createAgent.mockResolvedValue({
     ok: false,
