@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import TemplateStudioB, { fingerprintOf, choreView, subParts } from "./TemplateStudioB";
 
 // THE PROFILE DOSSIER — the contract under test: the rail wears honest fingerprints, the open
@@ -21,6 +21,9 @@ jest.mock("../../utils/hostAgents", () => ({
   removeTemplate: jest.fn(),
   createAgent: jest.fn(),
   listDefs: jest.fn(),
+  getDef: jest.fn(),
+  saveDef: jest.fn(),
+  removeDef: jest.fn(),
   listHooks: jest.fn(),
   listSkills: jest.fn(),
   docsList: jest.fn(),
@@ -57,7 +60,17 @@ beforeEach(() => {
   hostAgents.createTemplate.mockResolvedValue({ ok: true });
   hostAgents.removeTemplate.mockResolvedValue({ ok: true });
   hostAgents.createAgent.mockResolvedValue({ ok: true });
-  hostAgents.listDefs.mockResolvedValue([{ id: "manager", name: "manager", projectCode: "manager" }]);
+  hostAgents.listDefs.mockResolvedValue([{ id: "manager", name: "manager", projectCode: "manager", def: { description: "the auditor", prompt: "# manager", hooks: ["context-retrieval"] } }]);
+  hostAgents.getDef.mockImplementation(async (id) => ({
+    id,
+    name: id,
+    projectCode: id,
+    cwd: "/x",
+    permissionMode: "default",
+    def: { description: "the auditor", prompt: "# manager\n\nthe disinterested reader", hooks: ["context-retrieval"], secretField: "survives" },
+  }));
+  hostAgents.saveDef.mockResolvedValue({ ok: true });
+  hostAgents.removeDef.mockResolvedValue({ ok: true });
   hostAgents.listHooks.mockResolvedValue({
     hooks: [{ name: "context-retrieval", on: "session-start" }, { name: "perf-watch", on: "perf.hot" }],
     events: [],
@@ -89,10 +102,12 @@ const expand = async (label) => {
 
 it("the rail wears an honest fingerprint and the dossier maps as numbered sections", async () => {
   await openProfile();
-  // the fingerprint counted off the def, absent lists absent
-  expect(screen.getByText("1 hook")).toBeInTheDocument();
-  expect(screen.getByText("1 chore")).toBeInTheDocument();
-  expect(screen.queryByText(/0 corpora/)).not.toBeInTheDocument();
+  // the fingerprint counted off the def, absent lists absent — scoped to the profile card, since the
+  // live agents in the rail wear their own fingerprints now
+  const card = within(document.querySelector(".tsb__rail")).getByText("manager-shape").closest("button");
+  expect(within(card).getByText("1 hook")).toBeInTheDocument();
+  expect(within(card).getByText("1 chore")).toBeInTheDocument();
+  expect(within(card).queryByText(/0 corpora/)).not.toBeInTheDocument();
   // the table of contents — every section of the shape is on screen
   ["Role document", "Description", "Corpora", "Hooks", "Chores", "Subscriptions", "Permissions", "Spawn an agent"].forEach(
     (s) => expect(screen.getByText(s)).toBeInTheDocument(),
@@ -190,7 +205,7 @@ it("duplicate makes a new profile from the SAVED record, through saveTemplate", 
   await act(async () => {
     fireEvent.click(screen.getByText("duplicate"));
   });
-  fireEvent.change(screen.getByPlaceholderText("new profile name"), { target: { value: "manager-two" } });
+  fireEvent.change(screen.getByPlaceholderText("profile name"), { target: { value: "manager-two" } });
   await act(async () => {
     fireEvent.click(screen.getByText("create it"));
   });
@@ -206,11 +221,37 @@ it("without the harness bridge the surface says so instead of rendering empty", 
   expect(screen.getByText(/harness bridge is not here/)).toBeInTheDocument();
 });
 
-it("an empty shelf says it is empty and still offers the first derivation", async () => {
+it("an empty shelf says so and still offers the live agents to cut a profile from", async () => {
   hostAgents.listTemplates.mockResolvedValue([]);
   await mount();
   expect(screen.getByText(/No profiles yet/)).toBeInTheDocument();
-  expect(screen.getByText(/new profile, from an agent's shape/)).toBeInTheDocument();
+  // the Agents section is the first derivation now — the roster is always there to cut from
+  expect(screen.getByText("Agents")).toBeInTheDocument();
+  expect(screen.getByText("manager")).toBeInTheDocument();
+});
+
+// A LIVE AGENT opens the same dossier, loaded through getDef and saved through saveDef — the
+// configure-an-existing-agent path, and the whole record (fields no editor owns) round-trips.
+it("opening an agent loads its def and an edit saves the WHOLE record through saveDef", async () => {
+  await mount();
+  await act(async () => {
+    fireEvent.click(screen.getByText("manager"));
+  });
+  expect(hostAgents.getDef).toHaveBeenCalledWith("manager");
+  // the save bar names the agent, and saves route to it, not to a template
+  expect(screen.getByText(/edits to any section save to manager /)).toBeInTheDocument();
+  // edit the description (expand its section first), save — saveDef gets the whole record
+  await expand("Description");
+  const desc = screen.getByPlaceholderText(/one line/);
+  fireEvent.change(desc, { target: { value: "the fleet auditor" } });
+  await act(async () => {
+    fireEvent.click(screen.getByText("save the profile"));
+  });
+  expect(hostAgents.saveDef).toHaveBeenCalledTimes(1);
+  const saved = hostAgents.saveDef.mock.calls[0][0];
+  expect(saved.def.description).toBe("the fleet auditor");
+  expect(saved.def.secretField).toBe("survives");
+  expect(saved.id).toBe("manager");
 });
 
 // the pure readers — the fingerprint counts honestly, both chore shapes read, a sub address parses

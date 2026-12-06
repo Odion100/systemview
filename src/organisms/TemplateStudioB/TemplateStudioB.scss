@@ -64,6 +64,39 @@
   &--none { border-style: dashed; color: var(--sv-text-faint); background: transparent; }
 }
 
+// section heads in the rail — Profiles above, Agents below
+.tsb__railhead {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sv-text-faint);
+  margin: 14px 0 7px;
+  &:first-of-type { margin-top: 0; }
+}
+// a live agent card reads a touch warmer than a (blanked) profile
+.tsb__card--agent {
+  background: var(--sv-inset);
+  &:hover { background: var(--sv-hover); }
+}
+.tsb__card-sub { font-weight: 400; font-size: 11.5px; color: var(--sv-text-muted); }
+// the kind badge on the open dossier's title — agent vs profile
+.tsb__kind {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 7px;
+  margin-left: 8px;
+  vertical-align: middle;
+  border: 1px solid var(--sv-border-soft);
+  color: var(--sv-text-muted);
+  background: var(--sv-inset);
+  &--agent { color: var(--sv-accent); border-color: var(--sv-accent); background: transparent; }
+}
+.tsb__launch--agent .tsb__launch-head { cursor: default; }
+
 // new profile, from an agent's shape
 .tsb__new {
   margin-top: 14px;

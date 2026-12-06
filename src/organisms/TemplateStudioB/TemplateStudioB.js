@@ -11,6 +11,9 @@ import {
   removeTemplate,
   createAgent,
   listDefs,
+  getDef,
+  saveDef,
+  removeDef,
   listHooks,
   listSkills,
   docsList,
@@ -38,6 +41,17 @@ const MODES = ["default", "acceptEdits", "plan", "bypassPermissions"];
 
 const deep = (v) => JSON.parse(JSON.stringify(v));
 const asList = (v) => (Array.isArray(v) ? v : []);
+
+// A selection is KIND + KEY — a template by name, or a live AGENT by id — so the two never collide
+// when they share a name. Stored as "<kind>::<key>"; parsed where the bare name or the kind is
+// needed (load/save route by kind: a template through getTemplate/saveTemplate, an agent through
+// getDef/saveDef). The dossier's editors are identical for both: a template record and an agent
+// record both carry the composition under `.def` plus `permissionMode` at the top.
+const selKey = (kind, key) => `${kind}::${key}`;
+const parseSel = (s) => {
+  const i = String(s || "").indexOf("::");
+  return i < 0 ? { kind: "template", key: String(s || "") } : { kind: s.slice(0, i), key: s.slice(i + 2) };
+};
 
 // A chore line may be a bare string or { what, period, count } — read all, write back only what
 // changed. `count` (times per period, his "twice weekly") is carried only when >1, so a once-per-
@@ -102,17 +116,15 @@ const TemplateStudioB = () => {
   const [created, setCreated] = useState("");
   const [dupOpen, setDupOpen] = useState(false);
   const [dupName, setDupName] = useState("");
-  const [newFrom, setNewFrom] = useState("");
-  const [newName, setNewName] = useState("");
-  const [railErr, setRailErr] = useState("");
   const [armedDel, setArmedDel] = useState(false);
 
   const refresh = useCallback(async () => {
     if (!hasTemplates()) return;
     const list = (await listTemplates()) || [];
     setTpls(list);
-    const pairs = await Promise.all(list.map(async (t) => [t.name, await getTemplate(t.name)]));
-    setRecs(Object.fromEntries(pairs.filter(([, r]) => r)));
+    const pairs = await Promise.all(list.map(async (t) => [selKey("template", t.name), await getTemplate(t.name)]));
+    // Merge, never replace — agent records loaded on open live in the same map and must survive a refresh.
+    setRecs((m) => ({ ...m, ...Object.fromEntries(pairs.filter(([, r]) => r)) }));
     const defList = (await listDefs()) || [];
     setDefs(defList);
     const dl = await docsList();
@@ -132,17 +144,21 @@ const TemplateStudioB = () => {
 
   if (!hasTemplates()) return <div className="tsb__none">The harness bridge is not here — profiles live on the shell.</div>;
 
+  const cur = sel ? parseSel(sel) : null; // { kind, key } of the open selection
   const draft = sel ? drafts[sel] : null;
   const savedRec = sel ? recs[sel] : null;
-  const dirtyOf = (name) => !!(drafts[name] && recs[name] && JSON.stringify(drafts[name]) !== JSON.stringify(recs[name]));
+  const dirtyOf = (key) => !!(drafts[key] && recs[key] && JSON.stringify(drafts[key]) !== JSON.stringify(recs[key]));
   const dirty = sel ? dirtyOf(sel) : false;
 
-  const open = async (name) => {
-    if (sel === name) {
-      setSel(null); // clicking the open profile again closes the dossier — the minimize
+  // Open a TEMPLATE (by name) or a live AGENT (by id). Same dossier either way — only where the
+  // record is loaded from and saved to differs, and that is routed by kind.
+  const open = async (kind, key) => {
+    const k = selKey(kind, key);
+    if (sel === k) {
+      setSel(null); // clicking the open one again closes the dossier — the minimize
       return;
     }
-    setSel(name);
+    setSel(k);
     setSecs({ doc: true });
     setDocEdit(false);
     setSaveErr("");
@@ -150,12 +166,12 @@ const TemplateStudioB = () => {
     setCreated("");
     setArmedDel(false);
     setDupOpen(false);
-    let rec = recs[name];
+    let rec = recs[k];
     if (!rec) {
-      rec = await getTemplate(name);
-      if (rec) setRecs((m) => ({ ...m, [name]: rec }));
+      rec = kind === "agent" ? await getDef(key) : await getTemplate(key);
+      if (rec) setRecs((m) => ({ ...m, [k]: rec }));
     }
-    if (rec && !drafts[name]) setDrafts((m) => ({ ...m, [name]: deep(rec) }));
+    if (rec && !drafts[k]) setDrafts((m) => ({ ...m, [k]: deep(rec) }));
   };
 
   // Every editor goes through these two, so only owned fields are ever replaced — the rest of the
@@ -173,7 +189,9 @@ const TemplateStudioB = () => {
   const saveWhole = async () => {
     setSaving(true);
     setSaveErr("");
-    const r = await saveTemplate(sel, drafts[sel]);
+    // An AGENT saves its whole record back through saveDef (identity and all round-trip); a TEMPLATE
+    // through saveTemplate by name. Both take the whole draft, so a field no editor here owns survives.
+    const r = cur.kind === "agent" ? await saveDef(drafts[sel]) : await saveTemplate(cur.key, drafts[sel]);
     setSaving(false);
     if (r && r.ok === false) {
       setSaveErr(r.error || "the save was refused");
@@ -215,27 +233,31 @@ const TemplateStudioB = () => {
 
   return (
     <div className="tsb">
-      {/* ── THE RAIL: every profile, wearing its composition fingerprint ─────────────────────── */}
+      {/* ── THE RAIL: profiles on top, the live agents below — click EITHER to open the dossier ── */}
       <div className="tsb__rail">
         <div className="tsb__intro">
-          A profile is an agent's shape with the identity blanked — the role document and the carried
-          composition travel; id, name and project are filled at spawn.
+          Configure and create agents by what they carry. A <b>profile</b> is a shape with the identity
+          blanked; an <b>agent</b> is a live def — open it to configure it in place, cut a profile from
+          it, or spawn a new agent from it.
         </div>
+
+        <div className="tsb__railhead">Profiles</div>
         {tpls === null && <div className="tsb__quiet">reading the shelf…</div>}
-        {tpls && !tpls.length && <div className="tsb__quiet">No profiles yet — derive the first one from an agent below.</div>}
+        {tpls && !tpls.length && <div className="tsb__quiet">No profiles yet — open an agent below and cut one from its shape.</div>}
         {(tpls || []).map((t) => {
-          const rec = recs[t.name];
+          const k = selKey("template", t.name);
+          const rec = recs[k];
           const fp = fingerprintOf(rec);
           return (
             <button
               key={t.name}
               type="button"
-              className={`tsb__card${sel === t.name ? " tsb__card--open" : ""}`}
-              onClick={() => open(t.name)}
+              className={`tsb__card${sel === k ? " tsb__card--open" : ""}`}
+              onClick={() => open("template", t.name)}
             >
               <span className="tsb__card-name">
                 {t.name}
-                {dirtyOf(t.name) ? <span className="tsb__card-dirty" title="unsaved edits">●</span> : null}
+                {dirtyOf(k) ? <span className="tsb__card-dirty" title="unsaved edits">●</span> : null}
               </span>
               {(rec && rec.def && rec.def.description) || t.description ? (
                 <span className="tsb__card-desc">{(rec && rec.def && rec.def.description) || t.description}</span>
@@ -249,69 +271,63 @@ const TemplateStudioB = () => {
           );
         })}
 
-        <div className="tsb__new">
-          <div className="tsb__new-label">new profile, from an agent's shape</div>
-          <SvSelect
-            className="tsb__new-from"
-            value={newFrom}
-            onChange={(v) => setNewFrom(v)}
-            options={[{ value: "", label: "which agent…" }, ...defs.map((d) => ({ value: d.id, label: d.id }))]}
-          />
-          {newFrom && (
-            <>
-              <input
-                className="tsb__new-name"
-                placeholder="profile name"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-              />
-              <button
-                type="button"
-                className="tsb__btn"
-                onClick={async () => {
-                  setRailErr("");
-                  const r = await createTemplate(newName, newFrom);
-                  if (r && r.ok === false) {
-                    setRailErr(r.error || "refused");
-                    return;
-                  }
-                  setNewFrom("");
-                  setNewName("");
-                  refresh();
-                }}
-              >
-                derive the profile
-              </button>
-            </>
-          )}
-          {railErr ? <div className="tsb__err">{railErr}</div> : null}
-        </div>
+        {/* THE LIVE ROSTER — same cards, same dossier. Replaces the old "which agent derives a
+            template" picker: an agent is a first-class thing here, opened to configure / cut / spawn. */}
+        <div className="tsb__railhead">Agents</div>
+        {!defs.length && <div className="tsb__quiet">no agents on the roster</div>}
+        {defs.map((d) => {
+          const k = selKey("agent", d.id);
+          const fp = fingerprintOf(d);
+          return (
+            <button
+              key={d.id}
+              type="button"
+              className={`tsb__card tsb__card--agent${sel === k ? " tsb__card--open" : ""}`}
+              onClick={() => open("agent", d.id)}
+            >
+              <span className="tsb__card-name">
+                {d.id}
+                {d.name && d.name !== d.id ? <span className="tsb__card-sub"> · {d.name}</span> : null}
+                {dirtyOf(k) ? <span className="tsb__card-dirty" title="unsaved edits">●</span> : null}
+              </span>
+              {d.def && d.def.description ? <span className="tsb__card-desc">{d.def.description}</span> : null}
+              <span className="tsb__card-fp">
+                {fp.length ? fp.map((c) => <span key={c} className="tsb__fp-chip">{c}</span>) : <span className="tsb__fp-chip tsb__fp-chip--none">carries nothing</span>}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* ── THE DOSSIER: the open profile, mapped as numbered expands ────────────────────────── */}
       <div className="tsb__main">
         {!sel && (
           <div className="tsb__blank">
-            <div className="tsb__blank-title">Open a profile</div>
+            <div className="tsb__blank-title">Open a profile or an agent</div>
             <div className="tsb__blank-sub">
-              Each one maps out as numbered sections — read it collapsed, edit it in place, save it whole.
-              Spawning from it creates a def only; the new agent is created, not running.
+              Either one maps out as numbered sections — read it collapsed, edit it in place, save it whole.
+              A profile spawns a new agent; an agent you configure in place, or cut a profile from.
             </div>
           </div>
         )}
 
-        {sel && !draft && <div className="tsb__quiet">reading {sel}…</div>}
+        {sel && !draft && <div className="tsb__quiet">reading {cur.key}…</div>}
 
         {sel && draft && (
           <>
             <div className="tsb__head">
               <div className="tsb__head-id">
-                <h2 className="tsb__title">{sel}</h2>
+                <h2 className="tsb__title">
+                  {cur.key}
+                  <span className={`tsb__kind tsb__kind--${cur.kind}`}>{cur.kind === "agent" ? "agent" : "profile"}</span>
+                </h2>
                 <div className="tsb__head-desc">{def.description || "no one-line description yet — section 02"}</div>
               </div>
               <div className="tsb__head-acts">
+                {/* An AGENT cuts a PROFILE from its shape (createTemplate); a profile DUPLICATES. Both
+                    open the same little name-and-go panel below. */}
                 <button type="button" className="tsb__btn" onClick={() => { setDupOpen(!dupOpen); setDupName(""); }}>
-                  duplicate
+                  {cur.kind === "agent" ? "cut a profile from it" : "duplicate"}
                 </button>
                 <button
                   type="button"
@@ -321,7 +337,8 @@ const TemplateStudioB = () => {
                       setArmedDel(true);
                       return;
                     }
-                    await removeTemplate(sel);
+                    if (cur.kind === "agent") await removeDef(cur.key);
+                    else await removeTemplate(cur.key);
                     setSel(null);
                     setDrafts((m) => {
                       const n = { ...m };
@@ -331,20 +348,27 @@ const TemplateStudioB = () => {
                     refresh();
                   }}
                 >
-                  {armedDel ? "press again to remove" : "remove profile"}
+                  {armedDel ? "press again to remove" : cur.kind === "agent" ? "remove agent" : "remove profile"}
                 </button>
               </div>
             </div>
             {dupOpen && (
               <div className="tsb__dup">
-                <span className="tsb__dup-label">a new profile based on this one, as saved</span>
-                <input placeholder="new profile name" value={dupName} onChange={(e) => setDupName(e.target.value)} />
+                <span className="tsb__dup-label">
+                  {cur.kind === "agent"
+                    ? "a profile cut from this agent's shape — its composition, identity blanked"
+                    : "a new profile based on this one, as saved"}
+                </span>
+                <input placeholder="profile name" value={dupName} onChange={(e) => setDupName(e.target.value)} />
                 <button
                   type="button"
                   className="tsb__btn"
                   onClick={async () => {
                     setSaveErr("");
-                    const r = await saveTemplate(dupName, savedRec || draft);
+                    const r =
+                      cur.kind === "agent"
+                        ? await createTemplate(dupName, cur.key)
+                        : await saveTemplate(dupName, savedRec || draft);
                     if (r && r.ok === false) {
                       setSaveErr(r.error || "refused");
                       return;
@@ -354,7 +378,7 @@ const TemplateStudioB = () => {
                     refresh();
                   }}
                 >
-                  create it
+                  {cur.kind === "agent" ? "cut the profile" : "create it"}
                 </button>
               </div>
             )}
@@ -630,8 +654,28 @@ const TemplateStudioB = () => {
               <SvSelect value={draft.permissionMode || "default"} onChange={(v) => patchDraft({ permissionMode: v })} options={modeOpts} />
             </Section>
 
-            {/* ── the launch: an ACTION, not a config section — the profile's shape is 01–08, this MAKES
-                   a new agent from it, so it reads as a call-to-action and stays collapsed until pressed ── */}
+            {/* ── the launch: an ACTION, not a config section. A TEMPLATE makes a new agent directly.
+                   An AGENT's full shape (its role document included) only travels through a PROFILE —
+                   createAgent's clone-from-agent copies corpora/hooks/chores and NOT the prompt — so
+                   from an agent the move is: cut a profile (above), then spawn from it. ── */}
+            {cur.kind === "agent" ? (
+              <div className="tsb__launch tsb__launch--agent">
+                <div className="tsb__launch-head" aria-hidden="true">
+                  <span className="tsb__launch-icon">＋</span>
+                  <span className="tsb__launch-text">
+                    <span className="tsb__launch-title">Spawn a new agent from this one</span>
+                    <span className="tsb__launch-sub">
+                      its role document only travels through a profile — cut one from this agent, then spawn from the profile
+                    </span>
+                  </span>
+                </div>
+                <div className="tsb__launch-body">
+                  <button type="button" className="tsb__btn tsb__btn--go" onClick={() => { setDupOpen(true); setDupName(""); }}>
+                    cut a profile from it
+                  </button>
+                </div>
+              </div>
+            ) : (
             <div className={`tsb__launch${secs.spawn ? " tsb__launch--open" : ""}`}>
               <button type="button" className="tsb__launch-head" onClick={() => toggleSec("spawn")} aria-expanded={!!secs.spawn}>
                 <span className="tsb__launch-icon">＋</span>
@@ -692,7 +736,7 @@ const TemplateStudioB = () => {
                     setSpawnErr("");
                     setCreated("");
                     const r = await createAgent({
-                      template: sel,
+                      template: cur.key,
                       id: spawn.id,
                       name: spawn.name,
                       projectCode: spawn.projectCode,
@@ -719,6 +763,7 @@ const TemplateStudioB = () => {
                 </div>
               )}
             </div>
+            )}
 
             {/* the save affordance is ALWAYS present with a profile open — muted when clean, amber when
                 dirty — so editing a section visibly persists rather than leaving the human unsure it saved */}
@@ -727,8 +772,8 @@ const TemplateStudioB = () => {
                 {saveErr
                   ? saveErr
                   : dirty
-                    ? `unsaved edits to ${sel} — the whole record saves back, untouched fields and all`
-                    : `edits to any section save to ${sel} — the whole record, untouched fields and all`}
+                    ? `unsaved edits to ${cur.key} — the whole record saves back, untouched fields and all`
+                    : `edits to any section save to ${cur.key} — the whole record, untouched fields and all`}
               </span>
               <button type="button" className="tsb__btn" onClick={discard} disabled={!dirty}>
                 discard
