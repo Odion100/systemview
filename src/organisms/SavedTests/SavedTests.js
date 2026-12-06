@@ -254,10 +254,12 @@ const SavedTests = ({
   const failed = statuses.filter((s) => s === "fail").length;
   const running = statuses.some((s) => s === "running");
 
-  // Nothing saved on this namespace ⇒ show nothing at all (no empty "Saved" shell / empty second row).
-  // An empty PROOFS list is a real state worth saying out loud (no run blocks in this document);
-  // an empty saved-tests list is just nothing, as before.
-  if (!savedTests.length) return emptyNote ? <section className={`${CLASSNAME}`}>{emptyNote}</section> : null;
+  // THE AREA ALWAYS SHOWS, EVEN EMPTY — his correction (2026-12-06): "I used to be able to see the
+  // tests area even when it was empty." The old `return null` hid it completely, so an empty list
+  // (or one whose service is down, so nothing came back) read as the whole saved-tests area — the
+  // whole system — having vanished. Now the header with its 0 count always renders; a caller's
+  // emptyNote (the proofs list) renders in the body.
+  const isEmpty = !savedTests.length;
 
   return (
     <section className={`${CLASSNAME}`}>
@@ -331,7 +333,7 @@ const SavedTests = ({
       </div>
 
       <div className="test-saved-section__test-container">
-        {savedTests.map((test, i) => (
+        {isEmpty ? (emptyNote || null) : savedTests.map((test, i) => (
           <SavedTestItem
             key={i}
             test={test}
