@@ -2948,6 +2948,18 @@ function chatKick(projectCode, { chat, identity } = {}) {
 
 const shutdown = () => process.exit(0);
 
+// CATCH THE KILL — the hub was dying on the DEFAULT SIGTERM (the launcher logged `signal=SIGTERM`
+// with no trace in the hub's own log of WHEN), so "what takes the hub down" could only be inferred.
+// This is purely additive: it timestamps the moment to hub.log and then exits as the default would
+// have. The sender is not nameable on macOS without dtrace, but the MOMENT is — and a timestamp is
+// correlatable with test runs, app-restart calls and agent activity, which is what settles whether
+// an agent running tests (or the manage-UI Stop) is what kills it. Added 2026-12-06 chasing
+// recurrent SIGTERMs that left the dashboard empty.
+process.on("SIGTERM", () => {
+  try { console.error(`[hub] SIGTERM received at ${new Date().toISOString()} — hub going down`); } catch {}
+  process.exit(0);
+});
+
 // GIT CHANGES ANNOUNCE THEMSELVES. A commit block in one place and the version-control panel in
 // another were reading the same repo and disagreeing (his "divergence"): each refreshes only on
 // its own action or on window focus, so a change made anywhere else — an agent's `git add` in a
