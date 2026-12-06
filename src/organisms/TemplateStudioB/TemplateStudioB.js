@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Markdown from "../../atoms/Markdown/Markdown";
 import SvSelect from "../../atoms/SvSelect/SvSelect";
 import { useAppDark } from "../../atoms/appTheme";
@@ -29,7 +29,7 @@ import "./TemplateStudioB.scss";
 // bearing — a TEMPLATE is a reusable shape with the identity blanked; an AGENT is a live def. The
 // rail lists Templates on top, Agents below; opening either maps it as a dossier, not a form: a
 // rail card wearing an honest composition fingerprint, and the open thing mapped as NUMBERED
-// SECTIONS — role document, documents, description, corpora, hooks, skills, tools, chores,
+// SECTIONS — description, role document, documents, corpora, hooks, skills, tools, chores,
 // subscriptions, permissions, spawn. Collapsed, each section is a summary line, so the dossier reads as a
 // table of contents of the shape. Open, each one edits IN PLACE. One sticky bar saves the WHOLE
 // record back (load → replace only what an editor owns → save whole), so fields no editor here
@@ -51,6 +51,7 @@ const asList = (v) => (Array.isArray(v) ? v : []);
 // needed (load/save route by kind: a template through getTemplate/saveTemplate, an agent through
 // getDef/saveDef). The dossier's editors are identical for both: a template record and an agent
 // record both carry the composition under `.def` plus `permissionMode` at the top.
+const LAST_SEL = "tsb:lastSel"; // the last-opened selection, so the tab never lands on a blank dossier
 const selKey = (kind, key) => `${kind}::${key}`;
 const parseSel = (s) => {
   const i = String(s || "").indexOf("::");
@@ -112,7 +113,7 @@ const Section = ({ num, label, summary, open, onToggle, children }) => (
   </div>
 );
 
-const TemplateStudioB = ({ onOpenDoc } = {}) => {
+const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
   const [dark] = useAppDark();
   const [tpls, setTpls] = useState(null); // null = still asking, [] = answered "none"
   const [recs, setRecs] = useState({}); // name -> the whole record, as saved
@@ -134,6 +135,7 @@ const TemplateStudioB = ({ onOpenDoc } = {}) => {
   const [dupOpen, setDupOpen] = useState(false);
   const [dupName, setDupName] = useState("");
   const [armedDel, setArmedDel] = useState(false);
+  const [ready, setReady] = useState(false); // the roster has finished loading — so auto-select sees the FINAL lists
 
   const refresh = useCallback(async () => {
     if (!hasTemplates()) return;
@@ -145,7 +147,10 @@ const TemplateStudioB = ({ onOpenDoc } = {}) => {
     const defList = (await listDefs()) || [];
     setDefs(defList);
     const dl = await docsList();
-    setCorpora(asList(dl && dl.corpora).map((c) => c && c.name).filter(Boolean));
+    // KEEP THE WHOLE CORPUS OBJECT, not just the name — `agents` is the audience (who carries it:
+    // "everyone" or a list of slots). def.corpora is only the EXPLICIT pin; the true carried set is
+    // audience ∪ pin, and showing only def.corpora read "carries none" for every agent (his catch).
+    setCorpora(asList(dl && dl.corpora).filter((c) => c && c.name));
     const hk = await listHooks();
     setHookLib(asList(hk && hk.hooks));
     // SKILLS ARE SHARED FILES, not per-agent state (SDK + system + project), so the set is listed
@@ -157,10 +162,39 @@ const TemplateStudioB = ({ onOpenDoc } = {}) => {
     // TOOLS — the SELECTABLE universe is listed off a reference agent too (the SDK set is the same
     // for everyone; the harness tools that ride regardless come back under `always`).
     setToolLib(await listTools(ref));
+    setReady(true); // lists are final now — auto-select may run against them
   }, []);
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  // LAND ON SOMETHING, NEVER A BLANK PAGE (his call). Once the roster has loaded and nothing is
+  // open, select the last thing opened if it still exists, else the top agent, else the top
+  // template. Runs once — a mid-session close is his to make and is left alone. ABOVE the early
+  // return so the hook order is unconditional; its callback closes over `open` (defined below) and
+  // runs only after render, so the reference resolves.
+  const didDefault = useRef(false);
+  useEffect(() => {
+    if (!autoSelect || didDefault.current || sel || !ready) return; // wait for the FINAL lists
+    if (!defs.length && !(tpls && tpls.length)) return; // nothing to land on at all
+    didDefault.current = true;
+    let last = null;
+    try { last = localStorage.getItem(LAST_SEL); } catch { /* storage off */ }
+    const stillThere = (k) => {
+      if (!k) return false;
+      const p = parseSel(k);
+      return p.kind === "agent" ? defs.some((d) => d.id === p.key) : (tpls || []).some((t) => t.name === p.key);
+    };
+    if (stillThere(last)) {
+      const p = parseSel(last);
+      open(p.kind, p.key);
+    } else if (defs.length) {
+      open("agent", defs[0].id);
+    } else {
+      open("template", tpls[0].name);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, defs, tpls]);
 
   if (!hasTemplates()) return <div className="tsb__none">The harness bridge is not here — templates live on the shell.</div>;
 
@@ -179,6 +213,8 @@ const TemplateStudioB = ({ onOpenDoc } = {}) => {
       return;
     }
     setSel(k);
+    // remember the last thing OPENED, so arriving at this tab lands on it rather than a blank page
+    try { localStorage.setItem(LAST_SEL, k); } catch { /* storage off — default to the top agent */ }
     setSecs({ doc: true });
     setDocEdit(false);
     setSaveErr("");
@@ -233,11 +269,58 @@ const TemplateStudioB = ({ onOpenDoc } = {}) => {
     setSaveErr("");
   };
 
+  // THE SPAWN, from EITHER a template or an agent (his call — on an agent you shouldn't have to cut
+  // a template first; a direct spawn should just work). A template spawns through createAgent
+  // directly. An agent is a FULL clone — role document, skills, corpora and all — which createAgent's
+  // own clone-from-agent cannot do (it copies only corpora/hooks/chores). So we cut a working
+  // template from the agent, spawn from it, and remove it in one gesture: full shape, no leftover.
+  const doSpawn = async () => {
+    setSpawnErr("");
+    setCreated("");
+    if (cur.kind === "agent") {
+      const tmp = `clone-${String(cur.key).replace(/[^a-z0-9-]/gi, "")}-${Date.now().toString(36)}`.slice(0, 48).toLowerCase();
+      const t = await createTemplate(tmp, cur.key);
+      if (t && t.ok === false) { setSpawnErr(t.error || "could not cut the working template"); return; }
+      const tname = (t && t.name) || tmp;
+      const r = await createAgent({ template: tname, id: spawn.id, name: spawn.name, projectCode: spawn.projectCode });
+      await removeTemplate(tname); // the working template is a means, not a thing we keep
+      if (r && r.ok === false) { setSpawnErr(r.error || "refused"); return; }
+    } else {
+      const r = await createAgent({
+        template: cur.key,
+        id: spawn.id,
+        name: spawn.name,
+        projectCode: spawn.projectCode,
+        cloneFrom: spawn.cloneFrom || undefined,
+      });
+      if (r && r.ok === false) { setSpawnErr(r.error || "refused"); return; }
+    }
+    setCreated(spawn.id);
+    setSpawn({ id: "", name: "", projectCode: "", cloneFrom: "" });
+    refresh();
+  };
+
   const def = (draft && draft.def) || {};
   const toggleSec = (k) => setSecs((s) => ({ ...s, [k]: !s[k] }));
 
-  // Carried names the pickers do not know are still shown — ticked, flagged — never dropped.
-  const corporaRows = [...corpora, ...asList(def.corpora).filter((n) => !corpora.includes(n))];
+  // CORPORA — the honest carried set is audience ∪ pin, not just def.corpora (his catch: every
+  // agent read "carries none" because def.corpora is empty, while the store scopes corpora to them
+  // by AUDIENCE). `corpora` now holds the whole corpus { name, agents } — agents is "everyone" or a
+  // slot list. An agent's slot is its projectCode (what the store scopes to); a template has none,
+  // so only "everyone" corpora ride its spawns.
+  const corpusNames = corpora.map((c) => c.name);
+  const corpusSlot = cur && cur.kind === "agent" ? (draft && (draft.projectCode || draft.id)) || cur.key : "";
+  const audienceCarries = (c) =>
+    !!c && (c.agents === "everyone" || (Array.isArray(c.agents) && !!corpusSlot && c.agents.includes(corpusSlot)));
+  // what the STORE already gives this one (read-only here — changing a corpus's audience is a store
+  // operation, not a def edit), and the PINNABLE rest (def.corpora is an explicit extra carry).
+  const storeCarried = corpora.filter(audienceCarries);
+  const pinRows = [
+    ...corpora.filter((c) => !audienceCarries(c)),
+    ...asList(def.corpora)
+      .filter((n) => !corpusNames.includes(n))
+      .map((name) => ({ name, unknown: true })),
+  ];
   const hookNames = hookLib.map((h) => h.name);
   const hookRows = [
     ...hookLib,
@@ -285,11 +368,7 @@ const TemplateStudioB = ({ onOpenDoc } = {}) => {
     <div className="tsb">
       {/* ── THE RAIL: agents on top, templates below — click EITHER to open the dossier ── */}
       <div className="tsb__rail">
-        <div className="tsb__intro">
-          Configure and create agents by what they carry. A <b>template</b> is a shape with the identity
-          blanked; an <b>agent</b> is a live def — open it to configure it in place, cut a template from
-          it, or spawn a new agent from it.
-        </div>
+        <div className="tsb__intro">Open an agent or template to configure, spawn, or cut a template.</div>
 
         {/* The lists scroll on their own — the rail never runs the page off, however many agents
             or templates there are. The intro above stays put. AGENTS ON TOP (the live things you
@@ -438,6 +517,21 @@ const TemplateStudioB = ({ onOpenDoc } = {}) => {
 
             <Section
               num="01"
+              label="Description"
+              summary={def.description || "none — the one-liner the rail and the roster wear"}
+              open={!!secs.desc}
+              onToggle={() => toggleSec("desc")}
+            >
+              <input
+                className="tsb__desc-edit"
+                placeholder="one line — what this is for"
+                value={def.description || ""}
+                onChange={(e) => patchDef({ description: e.target.value })}
+              />
+            </Section>
+
+            <Section
+              num="02"
               label="Role document"
               summary={docWords ? `${docWords} words, rendered below — the always-loaded "who you are"` : "none — a spawn from this arrives with no doc"}
               open={!!secs.doc}
@@ -466,7 +560,7 @@ const TemplateStudioB = ({ onOpenDoc } = {}) => {
             </Section>
 
             <Section
-              num="02"
+              num="03"
               label="Documents"
               summary={
                 cur && cur.kind === "agent"
@@ -521,51 +615,57 @@ const TemplateStudioB = ({ onOpenDoc } = {}) => {
             </Section>
 
             <Section
-              num="03"
-              label="Description"
-              summary={def.description || "none — the one-liner the rail and the roster wear"}
-              open={!!secs.desc}
-              onToggle={() => toggleSec("desc")}
-            >
-              <input
-                className="tsb__desc-edit"
-                placeholder="one line — what this is for"
-                value={def.description || ""}
-                onChange={(e) => patchDef({ description: e.target.value })}
-              />
-            </Section>
-
-            <Section
               num="04"
               label="Corpora"
               summary={
-                asList(def.corpora).length
-                  ? `carries ${asList(def.corpora).length} of ${corporaRows.length} known — ${asList(def.corpora).join(", ")}`
+                storeCarried.length || asList(def.corpora).length
+                  ? `carries ${storeCarried.length + asList(def.corpora).filter((n) => !storeCarried.some((c) => c.name === n)).length} — ${storeCarried.length} via the store, ${asList(def.corpora).length} pinned`
                   : `carries none — ${corpora.length} known to the store`
               }
               open={!!secs.corpora}
               onToggle={() => toggleSec("corpora")}
             >
-              <div className="tsb__hint">ticked corpora ride the spawn — the new agent searches them without naming them</div>
-              {!corporaRows.length && <div className="tsb__quiet">the store lists no corpora here</div>}
+              {/* THE TRUE CARRY, in two parts (his catch — def.corpora alone read "none" for every
+                  agent). The store scopes corpora by AUDIENCE; those ride regardless and are shown
+                  read-only, like the always-on tools. def.corpora is an EXTRA pin on top. */}
+              <div className="tsb__always">
+                <span className="tsb__always-label">
+                  {cur.kind === "agent" ? "carried via the store — scoped to this agent, or to everyone" : "rides every spawn — scoped to everyone in the store"}
+                </span>
+                {storeCarried.length ? (
+                  <div className="tsb__ticks">
+                    {storeCarried.map((c) => (
+                      <span key={c.name} className="tsb__tick tsb__tick--on tsb__tick--fixed">
+                        <span className="tsb__tick-name">{c.name}</span>
+                        <span className="tsb__tick-on">{c.agents === "everyone" ? "everyone" : "scoped"}</span>
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="tsb__always-list">
+                    {cur.kind === "agent" ? "nothing in the store is scoped to this agent" : "no everyone-scoped corpora"}
+                  </span>
+                )}
+              </div>
+              <div className="tsb__hint">pin a corpus to carry it on top of what the store scopes — a pinned corpus rides the spawn by name</div>
+              {!pinRows.length && <div className="tsb__quiet">nothing left to pin — the store already scopes them all here</div>}
               <div className="tsb__ticks">
-                {corporaRows.map((name) => {
-                  const on = asList(def.corpora).includes(name);
-                  const known = corpora.includes(name);
+                {pinRows.map((c) => {
+                  const on = asList(def.corpora).includes(c.name);
                   return (
-                    <label key={name} className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
+                    <label key={c.name} className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
                       <input
                         type="checkbox"
                         checked={on}
                         onChange={() =>
                           setDefList(
                             "corpora",
-                            on ? asList(def.corpora).filter((n) => n !== name) : [...asList(def.corpora), name],
+                            on ? asList(def.corpora).filter((n) => n !== c.name) : [...asList(def.corpora), c.name],
                           )
                         }
                       />
-                      <span className="tsb__tick-name">{name}</span>
-                      {!known && <span className="tsb__tick-flag">not in this store</span>}
+                      <span className="tsb__tick-name">{c.name}</span>
+                      {c.unknown && <span className="tsb__tick-flag">not in this store</span>}
                     </label>
                   );
                 })}
@@ -815,35 +915,20 @@ const TemplateStudioB = ({ onOpenDoc } = {}) => {
               <SvSelect value={draft.permissionMode || "default"} onChange={(v) => patchDraft({ permissionMode: v })} options={modeOpts} />
             </Section>
 
-            {/* ── the launch: an ACTION, not a config section. A TEMPLATE makes a new agent directly.
-                   An AGENT's full shape (its role document included) only travels through a TEMPLATE —
-                   createAgent's clone-from-agent copies corpora/hooks/chores and NOT the prompt — so
-                   from an agent the move is: cut a template (above), then spawn from it. ── */}
-            {cur.kind === "agent" ? (
-              <div className="tsb__launch tsb__launch--agent">
-                <div className="tsb__launch-head" aria-hidden="true">
-                  <span className="tsb__launch-icon">＋</span>
-                  <span className="tsb__launch-text">
-                    <span className="tsb__launch-title">Spawn a new agent from this one</span>
-                    <span className="tsb__launch-sub">
-                      its role document only travels through a template — cut one from this agent, then spawn from the template
-                    </span>
-                  </span>
-                </div>
-                <div className="tsb__launch-body">
-                  <button type="button" className="tsb__btn tsb__btn--go" onClick={() => { setDupOpen(true); setDupName(""); }}>
-                    cut a template from it
-                  </button>
-                </div>
-              </div>
-            ) : (
+            {/* ── the launch: an ACTION, not a config section. BOTH a template and an agent spawn a
+                   new agent here (his call — on an agent you don't have to cut a template first). An
+                   agent spawn is a FULL clone (doSpawn cuts a working template under the hood, so the
+                   role document and skills travel, not just corpora/hooks/chores). An agent ALSO
+                   keeps the explicit "cut a template" for a reusable shape. ── */}
             <div className={`tsb__launch${secs.spawn ? " tsb__launch--open" : ""}`}>
               <button type="button" className="tsb__launch-head" onClick={() => toggleSec("spawn")} aria-expanded={!!secs.spawn}>
                 <span className="tsb__launch-icon">＋</span>
                 <span className="tsb__launch-text">
                   <span className="tsb__launch-title">Spawn an agent</span>
                   <span className="tsb__launch-sub">
-                    from this template — creates a def only, the agent appears on the roster, not running
+                    {cur.kind === "agent"
+                      ? "a full clone of this agent — its role document, skills, corpora and all — under a new identity"
+                      : "from this template — creates a def only, the agent appears on the roster, not running"}
                   </span>
                 </span>
                 <span className="tsb__launch-disclose">{secs.spawn ? "close" : "fill the blanks ▸"}</span>
@@ -851,80 +936,70 @@ const TemplateStudioB = ({ onOpenDoc } = {}) => {
               {secs.spawn && (
                 <div className="tsb__launch-body">
                   <div className="tsb__hint">
-                    the blanks are the identity this template left open. Creating makes a DEF: the agent appears on the roster,
-                    not running — its first chat is a choice made at the agent.
+                    {cur.kind === "agent"
+                      ? "the new agent carries this one's whole shape; the blanks below are the identity it needs of its own."
+                      : "the blanks are the identity this template left open."}{" "}
+                    Creating makes a DEF: the agent appears on the roster, not running — its first chat is a choice made at the agent.
                   </div>
                   <div className="tsb__spawn">
-                <label>
-                  <span>agent id</span>
-                  <input
-                    placeholder="lowercase, dashes — the slot's name"
-                    value={spawn.id}
-                    onChange={(e) => setSpawn({ ...spawn, id: e.target.value })}
-                  />
-                </label>
-                <label>
-                  <span>display name</span>
-                  <input
-                    placeholder="defaults to the id"
-                    value={spawn.name}
-                    onChange={(e) => setSpawn({ ...spawn, name: e.target.value })}
-                  />
-                </label>
-                <label>
-                  <span>project code</span>
-                  <input
-                    placeholder="must resolve, and must not already have its agent"
-                    value={spawn.projectCode}
-                    onChange={(e) => setSpawn({ ...spawn, projectCode: e.target.value })}
-                  />
-                </label>
-                <label>
-                  <span>clone a field</span>
-                  <SvSelect
-                    value={spawn.cloneFrom}
-                    onChange={(v) => setSpawn({ ...spawn, cloneFrom: v })}
-                    options={[
-                      { value: "", label: "clone nothing" },
-                      ...defs.map((d) => ({ value: d.id, label: `${d.id} — its composition, never its identity` })),
-                    ]}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="tsb__btn tsb__btn--go"
-                  onClick={async () => {
-                    setSpawnErr("");
-                    setCreated("");
-                    const r = await createAgent({
-                      template: cur.key,
-                      id: spawn.id,
-                      name: spawn.name,
-                      projectCode: spawn.projectCode,
-                      cloneFrom: spawn.cloneFrom || undefined,
-                    });
-                    if (r && r.ok === false) {
-                      setSpawnErr(r.error || "refused"); // the host's words, and the form keeps its answers
-                      return;
-                    }
-                    setCreated(spawn.id);
-                    setSpawn({ id: "", name: "", projectCode: "", cloneFrom: "" });
-                    refresh();
-                  }}
-                >
-                  create — def only, you open its first chat
-                </button>
-                {spawnErr ? <div className="tsb__err">{spawnErr}</div> : null}
-                  {created && !spawnErr ? (
-                    <div className="tsb__created">
-                      created {created} — on the roster now, not running; open its first chat from Agents &amp; context
-                    </div>
-                  ) : null}
+                    <label>
+                      <span>agent id</span>
+                      <input
+                        placeholder="lowercase, dashes — the slot's name"
+                        value={spawn.id}
+                        onChange={(e) => setSpawn({ ...spawn, id: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      <span>display name</span>
+                      <input
+                        placeholder="defaults to the id"
+                        value={spawn.name}
+                        onChange={(e) => setSpawn({ ...spawn, name: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      <span>project code</span>
+                      <input
+                        placeholder="must resolve, and must not already have its agent"
+                        value={spawn.projectCode}
+                        onChange={(e) => setSpawn({ ...spawn, projectCode: e.target.value })}
+                      />
+                    </label>
+                    {cur.kind === "agent" ? null : (
+                      <label>
+                        <span>clone a field</span>
+                        <SvSelect
+                          value={spawn.cloneFrom}
+                          onChange={(v) => setSpawn({ ...spawn, cloneFrom: v })}
+                          options={[
+                            { value: "", label: "clone nothing" },
+                            ...defs.map((d) => ({ value: d.id, label: `${d.id} — its composition, never its identity` })),
+                          ]}
+                        />
+                      </label>
+                    )}
+                    <button type="button" className="tsb__btn tsb__btn--go" onClick={doSpawn}>
+                      create — def only, you open its first chat
+                    </button>
+                    {spawnErr ? <div className="tsb__err">{spawnErr}</div> : null}
+                    {created && !spawnErr ? (
+                      <div className="tsb__created">
+                        created {created} — on the roster now, not running; open its first chat from the roster
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               )}
+              {cur.kind === "agent" ? (
+                <div className="tsb__launch-alt">
+                  <span className="tsb__hint">want a reusable shape rather than a one-off copy? cut a template, then spawn many from it.</span>
+                  <button type="button" className="tsb__btn" onClick={() => { setDupOpen(true); setDupName(""); }}>
+                    cut a template from it
+                  </button>
+                </div>
+              ) : null}
             </div>
-            )}
 
             {/* the save affordance is ALWAYS present with a profile open — muted when clean, amber when
                 dirty — so editing a section visibly persists rather than leaving the human unsure it saved */}

@@ -59,6 +59,7 @@ const REC = {
 
 // CRA sets resetMocks, which strips implementations before each test — everything is armed HERE.
 beforeEach(() => {
+  try { localStorage.clear(); } catch { /* jsdom always has it */ } // the last-opened selection persists across tests otherwise
   hostAgents.hasTemplates.mockReturnValue(true);
   hostAgents.listTemplates.mockResolvedValue([{ name: "manager-shape", description: "run the fleet" }]);
   hostAgents.getTemplate.mockImplementation(async () => JSON.parse(JSON.stringify(REC)));
@@ -82,7 +83,13 @@ beforeEach(() => {
     events: [],
     ambient: [],
   });
-  hostAgents.docsList.mockResolvedValue({ corpora: [{ name: "how-we-work" }, { name: "systemview-docs" }] });
+  hostAgents.docsList.mockResolvedValue({
+    corpora: [
+      { name: "how-we-work", agents: "everyone" },
+      { name: "manager-doc-registry", agents: ["manager"] },
+      { name: "buapi-docs", agents: ["buapi"] },
+    ],
+  });
   hostAgents.listSkills.mockResolvedValue([
     { name: "delegation", where: "user" },
     { name: "rfc-authoring", where: "user" },
@@ -103,9 +110,11 @@ beforeEach(() => {
   ]);
 });
 
-const mount = async () => {
+// autoSelect off by default in the controlled tests, so a mount lands on a blank dossier and each
+// test opens exactly what it means to. The land-on-default behaviour has its own test below.
+const mount = async (props) => {
   await act(async () => {
-    render(<TemplateStudioB />);
+    render(<TemplateStudioB autoSelect={false} {...(props || {})} />);
   });
 };
 const openProfile = async () => {
@@ -213,7 +222,7 @@ it("the Tools section ticks the SELECTABLE universe into def.tools, and shows th
 it("the skill row's ARROW opens the skill in the panel (the tick stays carry) via onOpenDoc", async () => {
   const onOpenDoc = jest.fn();
   await act(async () => {
-    render(<TemplateStudioB onOpenDoc={onOpenDoc} />);
+    render(<TemplateStudioB autoSelect={false} onOpenDoc={onOpenDoc} />);
   });
   await act(async () => {
     fireEvent.click(screen.getByText("manager-shape"));
@@ -229,7 +238,7 @@ it("the skill row's ARROW opens the skill in the panel (the tick stays carry) vi
 it("opening an AGENT loads its doc stack; the Documents section opens each in the panel", async () => {
   const onOpenDoc = jest.fn();
   await act(async () => {
-    render(<TemplateStudioB onOpenDoc={onOpenDoc} />);
+    render(<TemplateStudioB autoSelect={false} onOpenDoc={onOpenDoc} />);
   });
   await act(async () => {
     fireEvent.click(screen.getByText("manager"));
@@ -250,6 +259,48 @@ it("a template's Documents section says n/a — no identity, no doc stack", asyn
   await openProfile();
   await expand("Documents");
   expect(screen.getByText(/a template has no identity or cwd/)).toBeInTheDocument();
+});
+
+it("lands on the top agent by default — never a blank page", async () => {
+  await act(async () => {
+    render(<TemplateStudioB autoSelect />);
+  });
+  // defs[0] is "manager" → its dossier opens itself, the save bar names it (not manager-shape)
+  expect(await screen.findByText(/save to manager —/)).toBeInTheDocument();
+});
+
+it("the Corpora section shows the TRUE carry — store audience, not just def.corpora", async () => {
+  await mount();
+  await act(async () => {
+    fireEvent.click(screen.getByText("manager"));
+  });
+  await expand("Corpora");
+  const sec = screen.getByText("Corpora").closest(".tsb__sec");
+  // carried via the store — the everyone-scoped and the one scoped to this agent's slot
+  expect(within(sec).getByText("how-we-work")).toBeInTheDocument();
+  expect(within(sec).getByText("manager-doc-registry")).toBeInTheDocument();
+  expect(within(sec).getByText("everyone")).toBeInTheDocument();
+  expect(within(sec).getByText("scoped")).toBeInTheDocument();
+  // a corpus scoped to a DIFFERENT agent is not carried — it sits in the pinnable list
+  expect(within(sec).getByText("buapi-docs")).toBeInTheDocument();
+});
+
+it("spawning from an AGENT is a full clone — cuts a working template, spawns from it, removes it", async () => {
+  await mount();
+  await act(async () => {
+    fireEvent.click(screen.getByText("manager"));
+  });
+  await expand("Spawn an agent");
+  fireEvent.change(screen.getByPlaceholderText(/lowercase, dashes/), { target: { value: "manager-two" } });
+  fireEvent.change(screen.getByPlaceholderText(/must resolve/), { target: { value: "newproj" } });
+  await act(async () => {
+    fireEvent.click(screen.getByText(/create — def only/));
+  });
+  // a working template is cut FROM this agent, spawned from, then removed — full shape, no leftover
+  expect(hostAgents.createTemplate).toHaveBeenCalledWith(expect.stringMatching(/^clone-manager-/), "manager");
+  const tmp = hostAgents.createTemplate.mock.calls[0][0];
+  expect(hostAgents.createAgent).toHaveBeenCalledWith(expect.objectContaining({ template: tmp, id: "manager-two", projectCode: "newproj" }));
+  expect(hostAgents.removeTemplate).toHaveBeenCalledWith(tmp);
 });
 
 it("a spawn refusal is shown in the host's own words, and nothing closes or resets over it", async () => {

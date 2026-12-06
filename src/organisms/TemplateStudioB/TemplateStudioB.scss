@@ -333,6 +333,8 @@
   color: var(--sv-text-faint);
 }
 .tsb__always-list { font-size: 12px; color: var(--sv-text-muted); line-height: 1.5; }
+// a carried-by-the-store tick: shown on, but not a control (the audience is a store setting)
+.tsb__tick--fixed { cursor: default; opacity: 0.92; &:hover { background: var(--sv-inset); } }
 
 // chores
 .tsb__chore {
@@ -409,6 +411,17 @@
 .tsb__launch-body {
   padding: 4px 14px 14px;
   border-top: 1px solid color-mix(in srgb, var(--sv-accent) 25%, transparent);
+}
+// the alternate action under the spawn (cut a template) — a quieter, separated row
+.tsb__launch-alt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-top: 1px dashed var(--sv-border-soft);
+  .tsb__hint { margin: 0; }
 }
 
 // the spawn — labeled blanks, because a human fills these
