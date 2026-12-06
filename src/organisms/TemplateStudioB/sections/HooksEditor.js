@@ -44,7 +44,11 @@ const rowsToWhen = (rows) => {
   return out;
 };
 
-export default function HooksEditor({ onChanged }) {
+// ONE LIST, not two (his call). Each line is a CHECKBOX that carries the hook onto this def
+// (`carried` + `onToggleCarry`, the parent's def.hooks), and an expand arrow at its end opens that
+// line IN PLACE to edit / duplicate / delete the library hook. New hook at the bottom. So the whole
+// thing reads as a checkbox list whose rows unfold, never a separate editor bolted underneath.
+export default function HooksEditor({ carried = [], onToggleCarry, onChanged }) {
   const [hooks, setHooks] = useState([]);
   const [events, setEvents] = useState([]);
   const [ambient, setAmbient] = useState([]);
@@ -53,6 +57,14 @@ export default function HooksEditor({ onChanged }) {
   const [err, setErr] = useState("");
   const [armedDel, setArmedDel] = useState(""); // a hook name armed for an in-place confirm
   const supported = canSeeHooks();
+
+  // the rows: every library hook, plus any hook this def CARRIES that the library does not know
+  // (carried-but-unknown — shown ticked and flagged, never silently dropped, and not editable here).
+  const carriedList = Array.isArray(carried) ? carried : [];
+  const rows = [
+    ...hooks,
+    ...carriedList.filter((n) => !hooks.some((h) => h.name === n)).map((name) => ({ name, unknown: true })),
+  ];
 
   const reload = async () => {
     const hk = await listHooks();
@@ -112,30 +124,6 @@ export default function HooksEditor({ onChanged }) {
     isNew: true,
   });
 
-  // DUPLICATE — a new draft wearing an existing hook's everything, with a free name so a lazy save
-  // can never land on the original. `wasName: ""` makes the save a CREATE; everything still goes
-  // through the one writing door with all its refusals.
-  const duplicateHook = (h) => {
-    const taken = new Set(hooks.map((x) => x.name));
-    let name = `${h.name}-copy`;
-    for (let n = 2; taken.has(name); n += 1) name = `${h.name}-copy-${n}`;
-    setErr("");
-    setArmedDel("");
-    setDraft({
-      name,
-      wasName: "",
-      on: h.on,
-      rows: whenRows(h.when),
-      scope: h.scope || "every-agent",
-      do: h.do || "",
-      with: { ...(h.with || {}) },
-      rate: h.rate || h.guard || "",
-      deliver: h.deliver || "",
-      note: h.note || "",
-      isNew: true,
-    });
-  };
-
   const editHook = (h) => {
     setErr("");
     setArmedDel("");
@@ -155,6 +143,17 @@ export default function HooksEditor({ onChanged }) {
   };
 
   const setHd = (patch) => setDraft((d) => ({ ...d, ...patch }));
+
+  // DUPLICATE FROM THE OPEN FORM — turns the current (possibly edited) row into a NEW hook with a
+  // free name, so the expanded line becomes a create without landing on the original.
+  const duplicateDraft = () => {
+    const taken = new Set(hooks.map((x) => x.name));
+    let name = `${draft.name || "hook"}-copy`;
+    for (let n = 2; taken.has(name); n += 1) name = `${draft.name || "hook"}-copy-${n}`;
+    setErr("");
+    setArmedDel("");
+    setDraft((d) => ({ ...d, name, wasName: "", isNew: true }));
+  };
 
   const commitHook = async () => {
     setErr("");
@@ -493,6 +492,26 @@ export default function HooksEditor({ onChanged }) {
           <button type="button" className="tsb__btn" onClick={() => { setDraft(null); setErr(""); }}>
             cancel
           </button>
+          {/* duplicate / delete live in the expanded line, not on the collapsed row */}
+          <button type="button" className="tsb__btn" title="Start a new hook as a copy of this one" onClick={duplicateDraft}>
+            duplicate
+          </button>
+          {!draft.isNew && (
+            armedDel === draft.wasName ? (
+              <>
+                <button type="button" className="tsb__btn tsb__btn--armed" onClick={() => dropHook(draft.wasName)}>
+                  confirm delete
+                </button>
+                <button type="button" className="tsb__btn" onClick={() => setArmedDel("")}>
+                  keep
+                </button>
+              </>
+            ) : (
+              <button type="button" className="tsb__btn tsb__btn--danger" onClick={() => setArmedDel(draft.wasName)}>
+                delete
+              </button>
+            )
+          )}
         </div>
       </div>
     );
@@ -513,78 +532,53 @@ export default function HooksEditor({ onChanged }) {
   return (
     <div className="tsb-hooks">
       <div className="tsb__hint">
-        A hook is three parts — <b>on</b> (which moment), <b>when</b> (does this one count), and{" "}
-        <b>do</b> (point at a skill or a job). The event list is only moments the harness really
-        emits. <b>A hook exists for every agent the moment you write it</b>, and fires for nobody
-        until an agent CARRIES it — carrying stays on each agent's own profile, not here.
+        Each line is a hook — the <b>checkbox carries it onto this one</b> (a hook fires for nobody
+        until something carries it); the arrow <b>unfolds the line</b> to edit, duplicate or delete the
+        library hook itself. A hook exists for every agent the moment it is written.
       </div>
 
-      <div className="tsb-hooks__list">
-        {hooks.map((h) => {
+      <div className="tsb-hooks__list tsb__ticks">
+        {rows.map((h) => {
           const editingThis = !!(draft && !draft.isNew && draft.wasName === h.name);
-          const armed = armedDel === h.name;
+          const isOn = carriedList.includes(h.name);
           return (
-            <div className={`tsb-hooks__row${h.enabled === false ? " tsb-hooks__row--off" : ""}`} key={h.name}>
-              <div className="tsb-hooks__main">
-                <span className="tsb-hooks__name">{h.name}</span>
-                <span className="tsb-hooks__on">on {h.on}</span>
-                {Object.keys(h.when || {}).length > 0 && (
-                  <span className="tsb-hooks__condtag">when {Object.keys(h.when).join(", ")}</span>
-                )}
-                {h.do && <span className="tsb-hooks__do">→ {h.do}</span>}
-                {(h.rate || h.guard) && (
-                  <span className="tsb-hooks__rate" title={`fire rate — ${saysRate(h.rate || h.guard)}`}>
-                    {h.rate || h.guard}
-                  </span>
-                )}
-                {h.kind === "work" && <span className="tsb-hooks__work">work</span>}
-                {/^agent:/.test(h.author || "") && (
-                  <span className="tsb-hooks__by" title={`proposed by ${h.author}`}>{h.author.slice(6)}</span>
-                )}
-                {h.enabled === false && <span className="tsb-hooks__flag">off for everyone</span>}
-              </div>
-              <div className="tsb-hooks__acts">
-                <button
-                  type="button"
-                  className={`tsb__btn${editingThis ? " tsb__btn--go" : ""}`}
-                  onClick={() => { if (editingThis) { setDraft(null); setErr(""); } else editHook(h); }}
-                >
-                  {editingThis ? "close" : "edit"}
-                </button>
-                <button type="button" className="tsb__btn" title="Start a new hook as a copy of this one" onClick={() => duplicateHook(h)}>
-                  duplicate
-                </button>
-                {/* DELETE IS ARM-THEN-CONFIRM IN PLACE — one click arms, the next removes; anything
-                    else disarms it. No window.confirm. */}
-                {armed ? (
-                  <>
-                    <button type="button" className="tsb__btn tsb__btn--armed" onClick={() => dropHook(h.name)}>
-                      confirm delete
-                    </button>
-                    <button type="button" className="tsb__btn" onClick={() => setArmedDel("")}>
-                      keep
-                    </button>
-                  </>
-                ) : (
-                  <button type="button" className="tsb__btn tsb__btn--danger" onClick={() => setArmedDel(h.name)}>
-                    delete
+            <div className={`tsb-hooks__line${editingThis ? " tsb-hooks__line--open" : ""}`} key={h.name}>
+              <div className="tsb-hooks__linehead">
+                <label className={`tsb__tick${isOn ? " tsb__tick--on" : ""}`}>
+                  <input type="checkbox" checked={isOn} onChange={() => onToggleCarry?.(h.name)} />
+                  <span className="tsb__tick-name">{h.name}</span>
+                  {h.on ? <span className="tsb__tick-on">on {h.on}</span> : null}
+                  {h.kind === "work" ? <span className="tsb__tick-on">work</span> : null}
+                  {h.enabled === false ? <span className="tsb__tick-flag">off for everyone</span> : null}
+                  {h.unknown ? <span className="tsb__tick-flag">not in the library</span> : null}
+                </label>
+                {/* the expand — only a LIBRARY hook unfolds; a carried-but-unknown one has nothing here to edit */}
+                {!h.unknown ? (
+                  <button
+                    type="button"
+                    className="tsb__tick-open"
+                    title={editingThis ? "close" : "edit, duplicate or delete this hook"}
+                    onClick={() => { if (editingThis) { setDraft(null); setErr(""); } else editHook(h); }}
+                  >
+                    {editingThis ? "▾" : "›"}
                   </button>
-                )}
+                ) : null}
               </div>
               {editingThis && renderForm()}
             </div>
           );
         })}
-        {!hooks.length && <div className="tsb__quiet">No hooks written yet.</div>}
+        {!rows.length && <div className="tsb__quiet">No hooks written yet.</div>}
       </div>
 
-      {!draft && (
+      {/* a new hook unfolds at the BOTTOM, the same shape a row unfolds into */}
+      {draft && draft.isNew ? (
+        <div className="tsb-hooks__line tsb-hooks__line--open">{renderForm()}</div>
+      ) : (
         <button type="button" className="tsb__btn tsb-hooks__new" onClick={() => { setErr(""); setArmedDel(""); setDraft(blankHook()); }}>
           ＋ new hook
         </button>
       )}
-
-      {draft && draft.isNew && renderForm()}
     </div>
   );
 }

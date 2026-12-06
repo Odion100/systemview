@@ -33,7 +33,7 @@ import "./TemplateStudioB.scss";
 // bearing — a TEMPLATE is a reusable shape with the identity blanked; an AGENT is a live def. The
 // rail lists Templates on top, Agents below; opening either maps it as a dossier, not a form: a
 // rail card wearing an honest composition fingerprint, and the open thing mapped as NUMBERED
-// SECTIONS — description, role document, documents, corpora, hooks, skills, tools, chores, jobs,
+// SECTIONS — description, role document, loop context, corpora, hooks, skills, tools, chores, jobs,
 // subscriptions, permissions, thinking, mcp servers, spawn. Collapsed, each is a summary line, so it reads as a
 // table of contents of the shape. Open, each one edits IN PLACE. One sticky bar saves the WHOLE
 // record back (load → replace only what an editor owns → save whole), so fields no editor here
@@ -592,13 +592,13 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
 
             <Section
               num="03"
-              label="Documents"
+              label="Loop context"
               summary={
                 cur && cur.kind === "agent"
                   ? docLib
-                    ? `${docLib.every.length + docLib.mine.length} documents — presence, system context, this agent's doc and its CLAUDE.md stack`
+                    ? `${docLib.every.length + docLib.mine.length} documents in the loop — presence, system context, this agent's doc and its CLAUDE.md stack`
                     : "reading…"
-                  : "n/a — a template has no identity or cwd, so no doc stack beyond the role document above"
+                  : "n/a — a template has no identity or cwd, so no loop-context stack beyond the role document above"
               }
               open={!!secs.docs}
               onToggle={() => toggleSec("docs")}
@@ -714,35 +714,22 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
               open={!!secs.hooks}
               onToggle={() => toggleSec("hooks")}
             >
-              <div className="tsb__hint">a hook exists for everybody and fires only for who carries it — ticking here arms it on every agent spawned from this</div>
-              {!hookRows.length && <div className="tsb__quiet">the library is empty</div>}
-              <div className="tsb__ticks">
-                {hookRows.map((h) => {
-                  const on = asList(def.hooks).includes(h.name);
-                  return (
-                    <label key={h.name} className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
-                      <input
-                        type="checkbox"
-                        checked={on}
-                        onChange={() =>
-                          setDefList(
-                            "hooks",
-                            on ? asList(def.hooks).filter((n) => n !== h.name) : [...asList(def.hooks), h.name],
-                          )
-                        }
-                      />
-                      <span className="tsb__tick-name">{h.name}</span>
-                      {h.on ? <span className="tsb__tick-on">on {h.on}</span> : null}
-                      {h.unknown && <span className="tsb__tick-flag">not in the library</span>}
-                    </label>
-                  );
-                })}
-              </div>
-              {/* The ticks above CARRY a hook onto this def; the editor below AUTHORS the library
-                  itself (create / edit / delete) — a hook exists for everybody, carrying is per-def.
-                  A save here re-reads the library so the ticks reflect a new or renamed hook. */}
-              <div className="tsb__subhead">Edit the library</div>
-              <HooksEditor onChanged={refresh} />
+              {/* ONE checkbox list (his call): each line's tick CARRIES the hook onto this def, and
+                  its arrow unfolds in place to edit / duplicate / delete the library hook. Carrying
+                  is per-def (setDefList), authoring is the library's (HooksEditor → saveHook); a save
+                  re-reads the library so a new or renamed hook shows up ticked. */}
+              <HooksEditor
+                carried={asList(def.hooks)}
+                onToggleCarry={(name) =>
+                  setDefList(
+                    "hooks",
+                    asList(def.hooks).includes(name)
+                      ? asList(def.hooks).filter((n) => n !== name)
+                      : [...asList(def.hooks), name],
+                  )
+                }
+                onChanged={refresh}
+              />
             </Section>
 
             <Section

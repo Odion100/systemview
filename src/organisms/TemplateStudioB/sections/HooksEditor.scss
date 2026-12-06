@@ -3,86 +3,23 @@
 // (.tsb__btn and its --go/--danger/--armed variants, .tsb__hint, .tsb__quiet, .tsb__err, .tsb__x)
 // its caller already defines.
 
-.tsb-hooks__list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.tsb-hooks__row {
-  padding: 6px 6px 7px;
-  border-radius: 5px;
+// ONE checkbox list: each line is a carry-tick (the shared .tsb__tick) with an expand arrow at its
+// end; an open line unfolds the authoring form beneath its head.
+.tsb-hooks__line {
   border-bottom: 1px solid var(--sv-border-soft);
-  &:last-child { border-bottom: 0; }
-  &:hover { background: var(--sv-hover); }
-  &--off { opacity: 0.6; }
+  &:last-of-type { border-bottom: 0; }
+  &--open {
+    background: var(--sv-hover);
+    border-radius: 6px;
+    border-bottom-color: transparent;
+    padding-bottom: 8px;
+  }
 }
-
-.tsb-hooks__main {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.tsb-hooks__name {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--sv-text-strong);
-}
-
-.tsb-hooks__on,
-.tsb-hooks__condtag,
-.tsb-hooks__do {
-  font-size: 11px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--sv-text-muted);
-}
-.tsb-hooks__do { color: var(--sv-text-faint); }
-
-// the cadence is a fact you check a hook for — give it a quiet chip, not footnote grey
-.tsb-hooks__rate {
-  font-size: 11px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--sv-text);
-  border: 1px solid var(--sv-border-soft);
-  border-radius: 8px;
-  padding: 0 7px;
-  line-height: 16px;
-}
-
-.tsb-hooks__work {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--sv-amber);
-  border: 1px solid var(--sv-amber);
-  border-radius: 8px;
-  padding: 0 6px;
-  line-height: 16px;
-}
-
-.tsb-hooks__by {
-  font-size: 10px;
-  color: var(--sv-text-faint);
-  border: 1px dashed var(--sv-border-soft);
-  border-radius: 8px;
-  padding: 0 6px;
-  line-height: 16px;
-}
-
-.tsb-hooks__flag {
-  font-size: 10px;
-  color: var(--sv-text-faint);
-  font-style: italic;
-}
-
-.tsb-hooks__acts {
+.tsb-hooks__linehead {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 6px;
-  flex-wrap: wrap;
+  .tsb__tick { flex: 1 1 auto; }
 }
 
 .tsb-hooks__new { margin-top: 10px; }

@@ -68,6 +68,9 @@ const REC = {
 // CRA sets resetMocks, which strips implementations before each test — everything is armed HERE.
 beforeEach(() => {
   try { localStorage.clear(); } catch { /* jsdom always has it */ } // the last-opened selection persists across tests otherwise
+  // HooksEditor asks the shell directly whether the hooks door exists (it can't tell "no door" from
+  // "empty library" through listHooks alone) — stub it so the unified hook list renders in tests.
+  window.systemview = { agent: { hooks: () => {} } };
   hostAgents.hasTemplates.mockReturnValue(true);
   hostAgents.listTemplates.mockResolvedValue([{ name: "manager-shape", description: "run the fleet" }]);
   hostAgents.getTemplate.mockImplementation(async () => JSON.parse(JSON.stringify(REC)));
@@ -151,7 +154,7 @@ it("the rail wears an honest fingerprint and the dossier maps as numbered sectio
   expect(within(card).getByText("1 chore")).toBeInTheDocument();
   expect(within(card).queryByText(/0 corpora/)).not.toBeInTheDocument();
   // the table of contents — every section of the shape is on screen
-  ["Role document", "Documents", "Description", "Corpora", "Hooks", "Skills", "Tools", "Chores", "Jobs", "Subscriptions", "Permissions", "Thinking", "MCP servers", "Spawn an agent"].forEach(
+  ["Role document", "Loop context", "Description", "Corpora", "Hooks", "Skills", "Tools", "Chores", "Jobs", "Subscriptions", "Permissions", "Thinking", "MCP servers", "Spawn an agent"].forEach(
     (s) => expect(screen.getByText(s)).toBeInTheDocument(),
   );
   // the role doc is open by default and rendered by the house renderer
@@ -187,11 +190,12 @@ it("an edit saves the WHOLE record back — fields no editor owns survive untouc
   expect(screen.queryByText(/unsaved edits/)).not.toBeInTheDocument();
 });
 
-it("ticking a hook arms it on the profile; the carried-but-unknown is flagged, never dropped", async () => {
+it("ticking a hook line carries it onto the def (the unified hook list)", async () => {
   await openProfile();
   await expand("Hooks");
-  const tick = screen.getByText("perf-watch").closest("label").querySelector("input");
-  fireEvent.click(tick);
+  // HooksEditor loads its library async on expand — wait for the row, then tick its checkbox
+  const row = await screen.findByText("perf-watch");
+  fireEvent.click(row.closest("label").querySelector("input"));
   await act(async () => {
     fireEvent.click(screen.getByText("save the template"));
   });
@@ -199,11 +203,11 @@ it("ticking a hook arms it on the profile; the carried-but-unknown is flagged, n
   expect(body.def.hooks).toEqual(["context-retrieval", "perf-watch"]);
 });
 
-it("emptying a carried list removes the key instead of leaving an empty husk", async () => {
+it("unticking the only carried hook removes the key instead of leaving an empty husk", async () => {
   await openProfile();
   await expand("Hooks");
-  const tick = screen.getByText("context-retrieval").closest("label").querySelector("input");
-  fireEvent.click(tick); // the only carried hook goes off
+  const row = await screen.findByText("context-retrieval");
+  fireEvent.click(row.closest("label").querySelector("input")); // the only carried hook goes off
   await act(async () => {
     fireEvent.click(screen.getByText("save the template"));
   });
@@ -257,7 +261,7 @@ it("opening an AGENT loads its doc stack; the Documents section opens each in th
     fireEvent.click(screen.getByText("manager"));
   });
   expect(hostAgents.listDocs).toHaveBeenCalledWith("manager");
-  await expand("Documents");
+  await expand("Loop context");
   // every-agent docs (side==="agent") and this agent's docs, each a row; the human-side help is NOT here
   expect(screen.getByText("Presence")).toBeInTheDocument();
   expect(screen.getByText("System context")).toBeInTheDocument();
@@ -270,7 +274,7 @@ it("opening an AGENT loads its doc stack; the Documents section opens each in th
 
 it("a template's Documents section says n/a — no identity, no doc stack", async () => {
   await openProfile();
-  await expand("Documents");
+  await expand("Loop context");
   expect(screen.getByText(/a template has no identity or cwd/)).toBeInTheDocument();
 });
 
