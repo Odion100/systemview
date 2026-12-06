@@ -151,7 +151,7 @@ it("the rail wears an honest fingerprint and the dossier maps as numbered sectio
   expect(within(card).getByText("1 chore")).toBeInTheDocument();
   expect(within(card).queryByText(/0 corpora/)).not.toBeInTheDocument();
   // the table of contents — every section of the shape is on screen
-  ["Role document", "Documents", "Description", "Corpora", "Hooks", "Skills", "Tools", "Chores", "Jobs", "Subscriptions", "Permissions", "Thinking", "Spawn an agent"].forEach(
+  ["Role document", "Documents", "Description", "Corpora", "Hooks", "Skills", "Tools", "Chores", "Jobs", "Subscriptions", "Permissions", "Thinking", "MCP servers", "Spawn an agent"].forEach(
     (s) => expect(screen.getByText(s)).toBeInTheDocument(),
   );
   // the role doc is open by default and rendered by the house renderer
@@ -348,6 +348,24 @@ it("the Jobs section lists jobs and opens one in the panel", async () => {
   expect(within(sec).getByText("Proactive development")).toBeInTheDocument();
   fireEvent.click(within(sec).getByTitle(/Read the whole job document/));
   expect(onOpenDoc).toHaveBeenCalledWith(expect.objectContaining({ kind: "job", jobId: "proactive-development" }));
+});
+
+it("the MCP servers section wires a server into def.mcpServers — url=remote, else command", async () => {
+  await openProfile();
+  await expand("MCP servers");
+  const sec = screen.getByText("MCP servers").closest(".tsb__sec");
+  await act(async () => {
+    fireEvent.change(within(sec).getByPlaceholderText("name"), { target: { value: "weather" } });
+    fireEvent.change(within(sec).getByPlaceholderText(/^url \(http/), { target: { value: "https://w.example/mcp" } });
+  });
+  await act(async () => {
+    fireEvent.click(within(sec).getByText("wire it"));
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByText("save the template"));
+  });
+  const [, body] = hostAgents.saveTemplate.mock.calls[0];
+  expect(body.def.mcpServers).toEqual([{ name: "weather", url: "https://w.example/mcp" }]);
 });
 
 it("the Thinking section stages def.thinking — a budget at/above the 1024 floor, dropped below it", async () => {

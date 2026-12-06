@@ -34,7 +34,7 @@ import "./TemplateStudioB.scss";
 // rail lists Templates on top, Agents below; opening either maps it as a dossier, not a form: a
 // rail card wearing an honest composition fingerprint, and the open thing mapped as NUMBERED
 // SECTIONS — description, role document, documents, corpora, hooks, skills, tools, chores, jobs,
-// subscriptions, permissions, thinking, spawn. Collapsed, each is a summary line, so the dossier reads as a
+// subscriptions, permissions, thinking, mcp servers, spawn. Collapsed, each is a summary line, so it reads as a
 // table of contents of the shape. Open, each one edits IN PLACE. One sticky bar saves the WHOLE
 // record back (load → replace only what an editor owns → save whole), so fields no editor here
 // knows about survive untouched — and the bar NAMES what it saves: "update the agent" for a live
@@ -128,6 +128,7 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
   const [skillLib, setSkillLib] = useState([]); // the skills known here — { name, description, where/source }
   const [skillSrcs, setSkillSrcs] = useState([]); // where skills come from — { name, writable, discoverable, count }
   const [skillNew, setSkillNew] = useState(null); // inline "+ new skill" name, or null when closed
+  const [newSrv, setNewSrv] = useState({ name: "", url: "" }); // the add-an-MCP-server blanks
   const [toolLib, setToolLib] = useState(null); // null = still asking; { selectable, always, source }
   const [docLib, setDocLib] = useState(null); // the open AGENT's doc stack — [{every}] + [{this}]; null = none/loading
   const [sel, setSel] = useState(null);
@@ -1027,6 +1028,71 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
                     onChange={(e) => setThinking({ budget: e.target.value === "" ? null : e.target.value })}
                   />
                 </label>
+              </div>
+            </Section>
+
+            <Section
+              num="13"
+              label="MCP servers"
+              summary={
+                asList(def.mcpServers).length
+                  ? `${asList(def.mcpServers).length} wired — ${asList(def.mcpServers).map((m) => m && m.name).filter(Boolean).join(", ")}`
+                  : "none — the agent gets only the harness's own servers"
+              }
+              open={!!secs.mcp}
+              onToggle={() => toggleSec("mcp")}
+            >
+              <div className="tsb__hint">
+                extra MCP servers this agent (or a spawn from it) wires in, beyond the harness's own. A
+                url (http…) is a remote server; anything else is a command to launch one. Loads at the next session.
+              </div>
+              {asList(def.mcpServers).map((m, i) => {
+                const val = (m && (m.url || m.command)) || "";
+                return (
+                  <div key={i} className="tsb__srv">
+                    <span className="tsb__srv-name">{(m && m.name) || "(unnamed)"}</span>
+                    <span className="tsb__srv-val" title={val}>{val}</span>
+                    <span className="tsb__srv-kind">{m && m.url ? "remote" : "command"}</span>
+                    <button
+                      type="button"
+                      className="tsb__x"
+                      title="unwire this server"
+                      onClick={() => setDefList("mcpServers", asList(def.mcpServers).filter((_, j) => j !== i))}
+                    >
+                      ×
+                    </button>
+                  </div>
+                );
+              })}
+              <div className="tsb__srv-add">
+                {/* value captured BEFORE the functional setter — a synthetic event read lazily inside
+                    the updater is nulled, which left the blanks empty and the button stuck disabled */}
+                <input
+                  placeholder="name"
+                  value={newSrv.name}
+                  onChange={(e) => { const v = e.target.value; setNewSrv((s) => ({ ...s, name: v })); }}
+                />
+                <input
+                  placeholder="url (http…) or a command to launch one"
+                  value={newSrv.url}
+                  onChange={(e) => { const v = e.target.value; setNewSrv((s) => ({ ...s, url: v })); }}
+                  onKeyDown={(e) => { if (e.key === "Enter" && newSrv.name.trim() && newSrv.url.trim()) document.getElementById("tsb-srv-add").click(); }}
+                />
+                <button
+                  id="tsb-srv-add"
+                  type="button"
+                  className="tsb__btn tsb__btn--go"
+                  disabled={!newSrv.name.trim() || !newSrv.url.trim()}
+                  onClick={() => {
+                    const name = newSrv.name.trim();
+                    const v = newSrv.url.trim();
+                    const entry = /^https?:\/\//.test(v) ? { name, url: v } : { name, command: v };
+                    setDefList("mcpServers", [...asList(def.mcpServers), entry]);
+                    setNewSrv({ name: "", url: "" });
+                  }}
+                >
+                  wire it
+                </button>
               </div>
             </Section>
 

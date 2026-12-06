@@ -458,6 +458,28 @@
   .tsb__hint { margin: 0; }
 }
 
+// MCP servers — a wired-server row and the add blanks
+.tsb__srv {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 2px;
+  border-bottom: 1px solid var(--sv-border-soft);
+  &:last-of-type { border-bottom: 0; }
+}
+.tsb__srv-name { font-weight: 600; font-size: 13px; color: var(--sv-text-strong); flex: 0 0 auto; }
+.tsb__srv-val { flex: 1 1 auto; font-size: 12px; color: var(--sv-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tsb__srv-kind { font-size: 10px; color: var(--sv-text-faint); border: 1px solid var(--sv-border-soft); border-radius: 8px; padding: 0 7px; }
+.tsb__srv-add {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  input:first-child { flex: 0 0 140px; }
+  input:nth-child(2) { flex: 1 1 240px; }
+  input { padding: 5px 8px; }
+}
+
 // the thinking knob — two small labeled controls on one row
 .tsb__think {
   display: flex;
