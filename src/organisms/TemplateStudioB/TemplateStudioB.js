@@ -26,6 +26,7 @@ import {
 import { skillDoc } from "../AgentProfile/skillSources";
 import { carriesSkill, nextSkills } from "../../utils/skillCarry";
 import JobsSection from "./sections/JobsSection";
+import HooksEditor from "./sections/HooksEditor";
 import "./TemplateStudioB.scss";
 
 // THE DOSSIER STUDIO (variant B). The surface holds two kinds of thing and the WORDS are load-
@@ -736,6 +737,11 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
                   );
                 })}
               </div>
+              {/* The ticks above CARRY a hook onto this def; the editor below AUTHORS the library
+                  itself (create / edit / delete) — a hook exists for everybody, carrying is per-def.
+                  A save here re-reads the library so the ticks reflect a new or renamed hook. */}
+              <div className="tsb__subhead">Edit the library</div>
+              <HooksEditor onChanged={refresh} />
             </Section>
 
             <Section

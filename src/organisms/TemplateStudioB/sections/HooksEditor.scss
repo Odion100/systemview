@@ -1,0 +1,187 @@
+// HOOK LIBRARY EDITOR body for the agent-definition dossier. Mirrors the TemplateStudioB idioms —
+// tokens only, so it reads in both light and dark — and leans on the shared .tsb controls
+// (.tsb__btn and its --go/--danger/--armed variants, .tsb__hint, .tsb__quiet, .tsb__err, .tsb__x)
+// its caller already defines.
+
+.tsb-hooks__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tsb-hooks__row {
+  padding: 6px 6px 7px;
+  border-radius: 5px;
+  border-bottom: 1px solid var(--sv-border-soft);
+  &:last-child { border-bottom: 0; }
+  &:hover { background: var(--sv-hover); }
+  &--off { opacity: 0.6; }
+}
+
+.tsb-hooks__main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tsb-hooks__name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sv-text-strong);
+}
+
+.tsb-hooks__on,
+.tsb-hooks__condtag,
+.tsb-hooks__do {
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--sv-text-muted);
+}
+.tsb-hooks__do { color: var(--sv-text-faint); }
+
+// the cadence is a fact you check a hook for — give it a quiet chip, not footnote grey
+.tsb-hooks__rate {
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--sv-text);
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 8px;
+  padding: 0 7px;
+  line-height: 16px;
+}
+
+.tsb-hooks__work {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sv-amber);
+  border: 1px solid var(--sv-amber);
+  border-radius: 8px;
+  padding: 0 6px;
+  line-height: 16px;
+}
+
+.tsb-hooks__by {
+  font-size: 10px;
+  color: var(--sv-text-faint);
+  border: 1px dashed var(--sv-border-soft);
+  border-radius: 8px;
+  padding: 0 6px;
+  line-height: 16px;
+}
+
+.tsb-hooks__flag {
+  font-size: 10px;
+  color: var(--sv-text-faint);
+  font-style: italic;
+}
+
+.tsb-hooks__acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.tsb-hooks__new { margin-top: 10px; }
+
+// ─── the authoring form ────────────────────────────────────────────────────────────────────────
+.tsb-hooks__form {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--sv-border);
+  border-radius: 6px;
+  background: var(--sv-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.tsb-hooks__formrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  &--top { align-items: flex-start; }
+  &--note { padding-left: 86px; } // line the sentence up under the controls, past the label gutter
+}
+
+.tsb-hooks__label {
+  flex: 0 0 78px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sv-text-muted);
+  padding-top: 5px;
+}
+
+.tsb-hooks__input,
+.tsb-hooks__area {
+  font-size: 12px;
+  padding: 4px 8px;
+  border: 1px solid var(--sv-border);
+  border-radius: 5px;
+  background: var(--sv-surface);
+  color: var(--sv-text);
+  font-family: inherit;
+  &:focus { outline: none; border-color: var(--sv-accent); }
+}
+.tsb-hooks__input { flex: 0 1 220px; }
+.tsb-hooks__input--wide { flex: 1 1 280px; }
+.tsb-hooks__input--num { flex: 0 0 56px; }
+.tsb-hooks__input--dur { flex: 0 0 110px; }
+.tsb-hooks__area { flex: 1 1 100%; resize: vertical; line-height: 1.45; }
+
+.tsb-hooks__note {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--sv-text-muted);
+  flex: 1 1 200px;
+  b { color: var(--sv-text); }
+}
+
+.tsb-hooks__per {
+  font-size: 11px;
+  color: var(--sv-text-muted);
+}
+
+.tsb-hooks__when,
+.tsb-hooks__with {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  align-items: flex-start;
+}
+
+.tsb-hooks__cond {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tsb-hooks__withrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tsb-hooks__withkey {
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--sv-text);
+  min-width: 90px;
+  &--opt {
+    color: var(--sv-text-faint);
+    font-style: italic;
+  }
+}
+
+.tsb-hooks__formacts {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
