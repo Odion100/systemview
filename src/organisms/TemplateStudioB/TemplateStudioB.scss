@@ -264,6 +264,24 @@
   padding: 0 6px;
 }
 
+// tools that ride regardless — shown, not tickable, so the set reads honestly
+.tsb__always {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--sv-border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tsb__always-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sv-text-faint);
+}
+.tsb__always-list { font-size: 12px; color: var(--sv-text-muted); line-height: 1.5; }
+
 // chores
 .tsb__chore {
   display: flex;

@@ -110,6 +110,19 @@ export async function listSkills(id) {
   }
 }
 
+// TOOLS — the SELECTABLE universe for def.tools, and the harness tools that ride regardless.
+// `{ selectable:[names], always:[names], source }`. Same opt-out rule as skills: empty def.tools =
+// all. null = the harness can't answer (old shell), so the surface can tell that apart from "none".
+export async function listTools(id) {
+  const a = sv() && sv().agent;
+  if (!a || typeof a.tools !== "function") return null;
+  try {
+    return (await a.tools(id)) || null;
+  } catch {
+    return null;
+  }
+}
+
 // WHERE those skills came FROM. A skill's name never said whether it is yours to edit, or whether
 // the Skill tool can even discover it — so the same door answers the sources themselves: the
 // pattern, what it resolved to on disk, and whether it resolved at all. Same null-vs-empty

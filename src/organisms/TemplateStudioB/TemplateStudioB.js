@@ -16,21 +16,22 @@ import {
   removeDef,
   listHooks,
   listSkills,
+  listTools,
   docsList,
 } from "../../utils/hostAgents";
 import { carriesSkill, nextSkills } from "../../utils/skillCarry";
 import "./TemplateStudioB.scss";
 
-// THE PROFILE DOSSIER (variant B of the template studio). His reframe is the design: "instead of
-// thinking of templates, think of PROFILES... create new profiles based on all profiles. But you
-// could edit it right there... these are neat little expands... if this is mapped out nicely."
-//
-// So the surface is a dossier, not a form: a rail of profiles each wearing an honest composition
-// fingerprint, and the open profile mapped as NUMBERED SECTIONS — role document, description,
-// corpora, hooks, chores, subscriptions, permissions, spawn. Collapsed, each section is a summary
-// line, so the closed dossier reads as a table of contents of the agent's shape. Open, each one
-// edits IN PLACE. One sticky bar saves the WHOLE record back (load → replace only what an editor
-// owns → save whole), so fields no editor here knows about survive a save untouched.
+// THE DOSSIER STUDIO (variant B). The surface holds two kinds of thing and the WORDS are load-
+// bearing — a TEMPLATE is a reusable shape with the identity blanked; an AGENT is a live def. The
+// rail lists Templates on top, Agents below; opening either maps it as a dossier, not a form: a
+// rail card wearing an honest composition fingerprint, and the open thing mapped as NUMBERED
+// SECTIONS — role document, description, corpora, hooks, skills, tools, chores, subscriptions,
+// permissions, spawn. Collapsed, each section is a summary line, so the closed dossier reads as a
+// table of contents of the shape. Open, each one edits IN PLACE. One sticky bar saves the WHOLE
+// record back (load → replace only what an editor owns → save whole), so fields no editor here
+// knows about survive untouched — and the bar NAMES what it saves: "update the agent" for a live
+// def, "save the template" for a shape, because saying "profile" over an agent read as confusing.
 //
 // The spawn keeps its contract: createAgent makes a DEF only (created, not running — the first
 // chat is a choice made at the agent); every refusal the host answers is shown verbatim, never
@@ -61,6 +62,17 @@ export const choreView = (c) => {
     typeof c === "string" ? { what: c, period: "weekly" } : { what: (c && c.what) || "", period: (c && c.period) || "weekly" };
   const count = Math.min(30, Math.max(1, Math.floor(Number(c && c.count) || 1)));
   return count > 1 ? { ...base, count } : base;
+};
+
+// A tool name is shown friendly: an MCP tool `mcp__<server>__<tool>` reads as its tool with the
+// server as a tag (the server segment itself can carry underscores, so split on the LAST `__`); a
+// built-in reads as itself.
+export const toolMeta = (name) => {
+  const n = String(name || "");
+  if (!n.startsWith("mcp__")) return { label: n, server: "" };
+  const rest = n.slice(5);
+  const i = rest.lastIndexOf("__");
+  return i < 0 ? { label: rest, server: "" } : { label: rest.slice(i + 2), server: rest.slice(0, i) };
 };
 
 // A subscription's `what` is an address — "note:<slug>@<scope>" — shown as its parts, never edited here.
@@ -106,6 +118,7 @@ const TemplateStudioB = () => {
   const [corpora, setCorpora] = useState([]); // corpus names the store knows
   const [hookLib, setHookLib] = useState([]); // the hook library — { name, on }
   const [skillLib, setSkillLib] = useState([]); // the skills known here — { name, description, where/source }
+  const [toolLib, setToolLib] = useState(null); // null = still asking; { selectable, always, source }
   const [sel, setSel] = useState(null);
   const [secs, setSecs] = useState({ doc: true });
   const [docEdit, setDocEdit] = useState(false);
@@ -137,12 +150,15 @@ const TemplateStudioB = () => {
     // exist where a spawned agent lands is the project's, not the template's to fix.
     const ref = (defList[0] && defList[0].id) || "";
     setSkillLib(asList(await listSkills(ref)));
+    // TOOLS — the SELECTABLE universe is listed off a reference agent too (the SDK set is the same
+    // for everyone; the harness tools that ride regardless come back under `always`).
+    setToolLib(await listTools(ref));
   }, []);
   useEffect(() => {
     refresh();
   }, [refresh]);
 
-  if (!hasTemplates()) return <div className="tsb__none">The harness bridge is not here — profiles live on the shell.</div>;
+  if (!hasTemplates()) return <div className="tsb__none">The harness bridge is not here — templates live on the shell.</div>;
 
   const cur = sel ? parseSel(sel) : null; // { kind, key } of the open selection
   const draft = sel ? drafts[sel] : null;
@@ -226,6 +242,20 @@ const TemplateStudioB = () => {
   // the collapse-to-all needs every name the toggle could land on — listed plus any carried-but-unlisted
   const skillAll = [...new Set([...skillNames, ...asList(def.skills)])];
 
+  // TOOLS — same opt-out rule as skills (empty def.tools = all). The selectable universe is the
+  // SDK's real set minus the harness tools that ride regardless; those are shown as `always`, never
+  // tickable. The toggle universe (`toolAll`) MUST be the whole selectable set, or the first
+  // exclusion would materialize a short list and silently strip every tool it omitted.
+  const selectableTools = asList(toolLib && toolLib.selectable);
+  const alwaysTools = asList(toolLib && toolLib.always);
+  const toolRows = [
+    ...selectableTools.map((name) => ({ name, ...toolMeta(name) })),
+    ...asList(def.tools)
+      .filter((n) => !selectableTools.includes(n))
+      .map((name) => ({ name, ...toolMeta(name), unknown: true })),
+  ];
+  const toolAll = [...new Set([...selectableTools, ...asList(def.tools)])];
+
   const docWords = def.prompt ? String(def.prompt).split(/\s+/).filter(Boolean).length : 0;
   const modeOpts = (MODES.includes(draft && draft.permissionMode) ? MODES : [draft && draft.permissionMode, ...MODES].filter(Boolean)).map(
     (v) => ({ value: v, label: v, hot: v === "bypassPermissions" }),
@@ -236,14 +266,14 @@ const TemplateStudioB = () => {
       {/* ── THE RAIL: profiles on top, the live agents below — click EITHER to open the dossier ── */}
       <div className="tsb__rail">
         <div className="tsb__intro">
-          Configure and create agents by what they carry. A <b>profile</b> is a shape with the identity
-          blanked; an <b>agent</b> is a live def — open it to configure it in place, cut a profile from
+          Configure and create agents by what they carry. A <b>template</b> is a shape with the identity
+          blanked; an <b>agent</b> is a live def — open it to configure it in place, cut a template from
           it, or spawn a new agent from it.
         </div>
 
-        <div className="tsb__railhead">Profiles</div>
+        <div className="tsb__railhead">Templates</div>
         {tpls === null && <div className="tsb__quiet">reading the shelf…</div>}
-        {tpls && !tpls.length && <div className="tsb__quiet">No profiles yet — open an agent below and cut one from its shape.</div>}
+        {tpls && !tpls.length && <div className="tsb__quiet">No templates yet — open an agent below and cut one from its shape.</div>}
         {(tpls || []).map((t) => {
           const k = selKey("template", t.name);
           const rec = recs[k];
@@ -303,10 +333,10 @@ const TemplateStudioB = () => {
       <div className="tsb__main">
         {!sel && (
           <div className="tsb__blank">
-            <div className="tsb__blank-title">Open a profile or an agent</div>
+            <div className="tsb__blank-title">Open a template or an agent</div>
             <div className="tsb__blank-sub">
               Either one maps out as numbered sections — read it collapsed, edit it in place, save it whole.
-              A profile spawns a new agent; an agent you configure in place, or cut a profile from.
+              A template spawns a new agent; an agent you configure in place, or cut a template from.
             </div>
           </div>
         )}
@@ -319,7 +349,7 @@ const TemplateStudioB = () => {
               <div className="tsb__head-id">
                 <h2 className="tsb__title">
                   {cur.key}
-                  <span className={`tsb__kind tsb__kind--${cur.kind}`}>{cur.kind === "agent" ? "agent" : "profile"}</span>
+                  <span className={`tsb__kind tsb__kind--${cur.kind}`}>{cur.kind === "agent" ? "agent" : "template"}</span>
                 </h2>
                 <div className="tsb__head-desc">{def.description || "no one-line description yet — section 02"}</div>
               </div>
@@ -327,7 +357,7 @@ const TemplateStudioB = () => {
                 {/* An AGENT cuts a PROFILE from its shape (createTemplate); a profile DUPLICATES. Both
                     open the same little name-and-go panel below. */}
                 <button type="button" className="tsb__btn" onClick={() => { setDupOpen(!dupOpen); setDupName(""); }}>
-                  {cur.kind === "agent" ? "cut a profile from it" : "duplicate"}
+                  {cur.kind === "agent" ? "cut a template from it" : "duplicate"}
                 </button>
                 <button
                   type="button"
@@ -348,7 +378,7 @@ const TemplateStudioB = () => {
                     refresh();
                   }}
                 >
-                  {armedDel ? "press again to remove" : cur.kind === "agent" ? "remove agent" : "remove profile"}
+                  {armedDel ? "press again to remove" : cur.kind === "agent" ? "remove agent" : "remove template"}
                 </button>
               </div>
             </div>
@@ -356,10 +386,10 @@ const TemplateStudioB = () => {
               <div className="tsb__dup">
                 <span className="tsb__dup-label">
                   {cur.kind === "agent"
-                    ? "a profile cut from this agent's shape — its composition, identity blanked"
-                    : "a new profile based on this one, as saved"}
+                    ? "a template cut from this agent's shape — its composition, identity blanked"
+                    : "a new template based on this one, as saved"}
                 </span>
-                <input placeholder="profile name" value={dupName} onChange={(e) => setDupName(e.target.value)} />
+                <input placeholder="template name" value={dupName} onChange={(e) => setDupName(e.target.value)} />
                 <button
                   type="button"
                   className="tsb__btn"
@@ -378,7 +408,7 @@ const TemplateStudioB = () => {
                     refresh();
                   }}
                 >
-                  {cur.kind === "agent" ? "cut the profile" : "create it"}
+                  {cur.kind === "agent" ? "cut the template" : "create it"}
                 </button>
               </div>
             )}
@@ -386,7 +416,7 @@ const TemplateStudioB = () => {
             <Section
               num="01"
               label="Role document"
-              summary={docWords ? `${docWords} words, rendered below — the always-loaded "who you are"` : "none — an agent spawned from this arrives with no doc"}
+              summary={docWords ? `${docWords} words, rendered below — the always-loaded "who you are"` : "none — a spawn from this arrives with no doc"}
               open={!!secs.doc}
               onToggle={() => toggleSec("doc")}
             >
@@ -408,7 +438,7 @@ const TemplateStudioB = () => {
                   <Markdown dark={dark}>{def.prompt}</Markdown>
                 </div>
               ) : (
-                <div className="tsb__quiet">this profile carries no role document — press edit to write one</div>
+                <div className="tsb__quiet">no role document yet — press edit to write one</div>
               )}
             </Section>
 
@@ -421,7 +451,7 @@ const TemplateStudioB = () => {
             >
               <input
                 className="tsb__desc-edit"
-                placeholder="one line — what an agent cut from this profile is for"
+                placeholder="one line — what this is for"
                 value={def.description || ""}
                 onChange={(e) => patchDef({ description: e.target.value })}
               />
@@ -513,8 +543,8 @@ const TemplateStudioB = () => {
               onToggle={() => toggleSec("skills")}
             >
               <div className="tsb__hint">
-                skills are shared files at three levels — the SDK's, system, and a project's. A profile with
-                NO list carries them all; tick to narrow it, and clearing the selection means all again (there
+                skills are shared files at three levels — the SDK's, system, and a project's. With
+                NO list it carries them all; tick to narrow it, and clearing the selection means all again (there
                 is no "none"). Future skills arrive carried automatically while the list is empty.
               </div>
               {!skillRows.length && <div className="tsb__quiet">no skills known here</div>}
@@ -539,6 +569,49 @@ const TemplateStudioB = () => {
 
             <Section
               num="06"
+              label="Tools"
+              summary={
+                asList(def.tools).length
+                  ? `carries ${asList(def.tools).length} of ${toolRows.length} — ${asList(def.tools).map((n) => toolMeta(n).label).join(", ")}`
+                  : `carries ALL ${toolRows.length} selectable — no list means every tool`
+              }
+              open={!!secs.tools}
+              onToggle={() => toggleSec("tools")}
+            >
+              <div className="tsb__hint">
+                the tools an agent may call. A template with NO list carries them all; tick to narrow it, and
+                clearing the selection means all again (there is no "none"). Narrowing pins the set — a tool left
+                unticked is one the agent cannot reach.
+              </div>
+              {toolLib === null && <div className="tsb__quiet">waiting on the harness for the tool set…</div>}
+              {toolLib && !toolRows.length && <div className="tsb__quiet">the harness reports no selectable tools</div>}
+              <div className="tsb__ticks">
+                {toolRows.map((t) => {
+                  const on = carriesSkill(asList(def.tools), t.name);
+                  return (
+                    <label key={t.name} className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        onChange={() => setDefList("tools", nextSkills(asList(def.tools), toolAll, t.name))}
+                      />
+                      <span className="tsb__tick-name">{t.label}</span>
+                      {t.server ? <span className="tsb__tick-on">{t.server}</span> : null}
+                      {t.unknown && <span className="tsb__tick-flag">not in the SDK set</span>}
+                    </label>
+                  );
+                })}
+              </div>
+              {alwaysTools.length ? (
+                <div className="tsb__always">
+                  <span className="tsb__always-label">always on — the harness appends these to every agent, listed or not</span>
+                  <span className="tsb__always-list">{alwaysTools.map((n) => toolMeta(n).label).join(", ")}</span>
+                </div>
+              ) : null}
+            </Section>
+
+            <Section
+              num="07"
               label="Chores"
               summary={
                 asList(def.chores).length
@@ -601,7 +674,7 @@ const TemplateStudioB = () => {
             </Section>
 
             <Section
-              num="07"
+              num="08"
               label="Subscriptions"
               summary={
                 asList(def.subscriptions).length
@@ -615,7 +688,7 @@ const TemplateStudioB = () => {
                 each row is a note DELIVERED at a moment, inherited from the agent this shape was cut from — prune what a
                 fresh agent should not be born carrying
               </div>
-              {!asList(def.subscriptions).length && <div className="tsb__quiet">no subscriptions travel with this profile</div>}
+              {!asList(def.subscriptions).length && <div className="tsb__quiet">no subscriptions travel with this one</div>}
               {asList(def.subscriptions).map((s, i) => {
                 const p = subParts(s);
                 const ts = s && s.until && s.until.untilTs;
@@ -644,7 +717,7 @@ const TemplateStudioB = () => {
             </Section>
 
             <Section
-              num="08"
+              num="09"
               label="Permissions"
               summary={`${draft.permissionMode || "default"}${draft.permissionMode === "bypassPermissions" ? " — nothing asks first" : ""}`}
               open={!!secs.perm}
@@ -655,9 +728,9 @@ const TemplateStudioB = () => {
             </Section>
 
             {/* ── the launch: an ACTION, not a config section. A TEMPLATE makes a new agent directly.
-                   An AGENT's full shape (its role document included) only travels through a PROFILE —
+                   An AGENT's full shape (its role document included) only travels through a TEMPLATE —
                    createAgent's clone-from-agent copies corpora/hooks/chores and NOT the prompt — so
-                   from an agent the move is: cut a profile (above), then spawn from it. ── */}
+                   from an agent the move is: cut a template (above), then spawn from it. ── */}
             {cur.kind === "agent" ? (
               <div className="tsb__launch tsb__launch--agent">
                 <div className="tsb__launch-head" aria-hidden="true">
@@ -665,13 +738,13 @@ const TemplateStudioB = () => {
                   <span className="tsb__launch-text">
                     <span className="tsb__launch-title">Spawn a new agent from this one</span>
                     <span className="tsb__launch-sub">
-                      its role document only travels through a profile — cut one from this agent, then spawn from the profile
+                      its role document only travels through a template — cut one from this agent, then spawn from the template
                     </span>
                   </span>
                 </div>
                 <div className="tsb__launch-body">
                   <button type="button" className="tsb__btn tsb__btn--go" onClick={() => { setDupOpen(true); setDupName(""); }}>
-                    cut a profile from it
+                    cut a template from it
                   </button>
                 </div>
               </div>
@@ -682,7 +755,7 @@ const TemplateStudioB = () => {
                 <span className="tsb__launch-text">
                   <span className="tsb__launch-title">Spawn an agent</span>
                   <span className="tsb__launch-sub">
-                    from this profile — creates a def only, the agent appears on the roster, not running
+                    from this template — creates a def only, the agent appears on the roster, not running
                   </span>
                 </span>
                 <span className="tsb__launch-disclose">{secs.spawn ? "close" : "fill the blanks ▸"}</span>
@@ -690,7 +763,7 @@ const TemplateStudioB = () => {
               {secs.spawn && (
                 <div className="tsb__launch-body">
                   <div className="tsb__hint">
-                    the blanks are the identity this profile left open. Creating makes a DEF: the agent appears on the roster,
+                    the blanks are the identity this template left open. Creating makes a DEF: the agent appears on the roster,
                     not running — its first chat is a choice made at the agent.
                   </div>
                   <div className="tsb__spawn">
@@ -779,7 +852,7 @@ const TemplateStudioB = () => {
                 discard
               </button>
               <button type="button" className="tsb__btn tsb__btn--go" disabled={saving || !dirty} onClick={saveWhole}>
-                {saving ? "saving…" : dirty ? "save the profile" : "saved"}
+                {saving ? "saving…" : dirty ? (cur.kind === "agent" ? "update the agent" : "save the template") : "saved"}
               </button>
             </div>
           </>

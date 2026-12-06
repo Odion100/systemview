@@ -26,6 +26,7 @@ jest.mock("../../utils/hostAgents", () => ({
   removeDef: jest.fn(),
   listHooks: jest.fn(),
   listSkills: jest.fn(),
+  listTools: jest.fn(),
   docsList: jest.fn(),
 }));
 const hostAgents = require("../../utils/hostAgents");
@@ -81,6 +82,11 @@ beforeEach(() => {
     { name: "delegation", where: "user" },
     { name: "rfc-authoring", where: "user" },
   ]);
+  hostAgents.listTools.mockResolvedValue({
+    selectable: ["Bash", "Read", "Write", "Task", "mcp__systemview__act"],
+    always: ["mcp__worklist__wl", "mcp__context__remember"],
+    source: "sdk",
+  });
 });
 
 const mount = async () => {
@@ -109,7 +115,7 @@ it("the rail wears an honest fingerprint and the dossier maps as numbered sectio
   expect(within(card).getByText("1 chore")).toBeInTheDocument();
   expect(within(card).queryByText(/0 corpora/)).not.toBeInTheDocument();
   // the table of contents — every section of the shape is on screen
-  ["Role document", "Description", "Corpora", "Hooks", "Chores", "Subscriptions", "Permissions", "Spawn an agent"].forEach(
+  ["Role document", "Description", "Corpora", "Hooks", "Skills", "Tools", "Chores", "Subscriptions", "Permissions", "Spawn an agent"].forEach(
     (s) => expect(screen.getByText(s)).toBeInTheDocument(),
   );
   // the role doc is open by default and rendered by the house renderer
@@ -130,7 +136,7 @@ it("an edit saves the WHOLE record back — fields no editor owns survive untouc
   fireEvent.change(screen.getByPlaceholderText(/one line/), { target: { value: "steers the fleet" } });
   expect(screen.getByText(/unsaved edits to manager-shape/)).toBeInTheDocument();
   await act(async () => {
-    fireEvent.click(screen.getByText("save the profile"));
+    fireEvent.click(screen.getByText("save the template"));
   });
   expect(hostAgents.saveTemplate).toHaveBeenCalledTimes(1);
   const [name, body] = hostAgents.saveTemplate.mock.calls[0];
@@ -151,7 +157,7 @@ it("ticking a hook arms it on the profile; the carried-but-unknown is flagged, n
   const tick = screen.getByText("perf-watch").closest("label").querySelector("input");
   fireEvent.click(tick);
   await act(async () => {
-    fireEvent.click(screen.getByText("save the profile"));
+    fireEvent.click(screen.getByText("save the template"));
   });
   const [, body] = hostAgents.saveTemplate.mock.calls[0];
   expect(body.def.hooks).toEqual(["context-retrieval", "perf-watch"]);
@@ -163,10 +169,31 @@ it("emptying a carried list removes the key instead of leaving an empty husk", a
   const tick = screen.getByText("context-retrieval").closest("label").querySelector("input");
   fireEvent.click(tick); // the only carried hook goes off
   await act(async () => {
-    fireEvent.click(screen.getByText("save the profile"));
+    fireEvent.click(screen.getByText("save the template"));
   });
   const [, body] = hostAgents.saveTemplate.mock.calls[0];
   expect("hooks" in body.def).toBe(false);
+});
+
+it("the Tools section ticks the SELECTABLE universe into def.tools, and shows the always-on ones apart", async () => {
+  await openProfile();
+  await expand("Tools");
+  // the carried tool is ticked; a selectable one it does not carry is not
+  expect(screen.getByText("Bash").closest("label").querySelector("input").checked).toBe(true);
+  const read = screen.getByText("Read").closest("label").querySelector("input");
+  expect(read.checked).toBe(false);
+  // an MCP selectable reads friendly — its tool, with the server as a tag
+  expect(screen.getByText("act")).toBeInTheDocument();
+  // the harness tools that ride regardless are shown, not tickable
+  expect(screen.getByText(/always on/)).toBeInTheDocument();
+  expect(screen.getByText(/remember/)).toBeInTheDocument();
+  // tick Read in — the allowlist grows, nothing else disturbed
+  fireEvent.click(read);
+  await act(async () => {
+    fireEvent.click(screen.getByText("save the template"));
+  });
+  const [, body] = hostAgents.saveTemplate.mock.calls[0];
+  expect(body.def.tools).toEqual(["Bash", "Read"]);
 });
 
 it("a spawn refusal is shown in the host's own words, and nothing closes or resets over it", async () => {
@@ -205,7 +232,7 @@ it("duplicate makes a new profile from the SAVED record, through saveTemplate", 
   await act(async () => {
     fireEvent.click(screen.getByText("duplicate"));
   });
-  fireEvent.change(screen.getByPlaceholderText("profile name"), { target: { value: "manager-two" } });
+  fireEvent.change(screen.getByPlaceholderText("template name"), { target: { value: "manager-two" } });
   await act(async () => {
     fireEvent.click(screen.getByText("create it"));
   });
@@ -221,10 +248,10 @@ it("without the harness bridge the surface says so instead of rendering empty", 
   expect(screen.getByText(/harness bridge is not here/)).toBeInTheDocument();
 });
 
-it("an empty shelf says so and still offers the live agents to cut a profile from", async () => {
+it("an empty shelf says so and still offers the live agents to cut a template from", async () => {
   hostAgents.listTemplates.mockResolvedValue([]);
   await mount();
-  expect(screen.getByText(/No profiles yet/)).toBeInTheDocument();
+  expect(screen.getByText(/No templates yet/)).toBeInTheDocument();
   // the Agents section is the first derivation now — the roster is always there to cut from
   expect(screen.getByText("Agents")).toBeInTheDocument();
   expect(screen.getByText("manager")).toBeInTheDocument();
@@ -245,7 +272,7 @@ it("opening an agent loads its def and an edit saves the WHOLE record through sa
   const desc = screen.getByPlaceholderText(/one line/);
   fireEvent.change(desc, { target: { value: "the fleet auditor" } });
   await act(async () => {
-    fireEvent.click(screen.getByText("save the profile"));
+    fireEvent.click(screen.getByText("update the agent"));
   });
   expect(hostAgents.saveDef).toHaveBeenCalledTimes(1);
   const saved = hostAgents.saveDef.mock.calls[0][0];
