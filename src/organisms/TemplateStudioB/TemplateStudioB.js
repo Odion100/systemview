@@ -25,14 +25,15 @@ import {
 } from "../../utils/hostAgents";
 import { skillDoc } from "../AgentProfile/skillSources";
 import { carriesSkill, nextSkills } from "../../utils/skillCarry";
+import JobsSection from "./sections/JobsSection";
 import "./TemplateStudioB.scss";
 
 // THE DOSSIER STUDIO (variant B). The surface holds two kinds of thing and the WORDS are load-
 // bearing — a TEMPLATE is a reusable shape with the identity blanked; an AGENT is a live def. The
 // rail lists Templates on top, Agents below; opening either maps it as a dossier, not a form: a
 // rail card wearing an honest composition fingerprint, and the open thing mapped as NUMBERED
-// SECTIONS — description, role document, documents, corpora, hooks, skills, tools, chores,
-// subscriptions, permissions, spawn. Collapsed, each section is a summary line, so the dossier reads as a
+// SECTIONS — description, role document, documents, corpora, hooks, skills, tools, chores, jobs,
+// subscriptions, permissions, thinking, spawn. Collapsed, each is a summary line, so the dossier reads as a
 // table of contents of the shape. Open, each one edits IN PLACE. One sticky bar saves the WHOLE
 // record back (load → replace only what an editor owns → save whole), so fields no editor here
 // knows about survive untouched — and the bar NAMES what it saves: "update the agent" for a live
@@ -925,6 +926,16 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
 
             <Section
               num="09"
+              label="Jobs"
+              summary="procedures the agent may run, unattended — list, open, create"
+              open={!!secs.jobs}
+              onToggle={() => toggleSec("jobs")}
+            >
+              <JobsSection onOpenDoc={onOpenDoc} />
+            </Section>
+
+            <Section
+              num="10"
               label="Subscriptions"
               summary={
                 asList(def.subscriptions).length
@@ -967,7 +978,7 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
             </Section>
 
             <Section
-              num="10"
+              num="11"
               label="Permissions"
               summary={`${draft.permissionMode || "default"}${draft.permissionMode === "bypassPermissions" ? " — nothing asks first" : ""}`}
               open={!!secs.perm}
@@ -978,7 +989,7 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
             </Section>
 
             <Section
-              num="11"
+              num="12"
               label="Thinking"
               summary={`${thinking.display || "full"}${thinking.budget != null ? ` · ${thinking.budget} tokens` : " · adaptive budget"}`}
               open={!!secs.think}

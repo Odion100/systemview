@@ -36,6 +36,12 @@ jest.mock("../../utils/hostAgents", () => ({
 jest.mock("../AgentProfile/skillSources", () => ({
   skillDoc: (agentId, s) => ({ kind: "skill", agentId, name: s.name, where: s.where, path: s.path, text: s.text }),
 }));
+// JobsSection reads hostJobs directly — keep it deterministic here (its own suite covers its behavior)
+jest.mock("../../utils/hostJobs", () => ({
+  hasHostJobs: () => true,
+  listJobs: () => Promise.resolve([{ id: "proactive-development", name: "Proactive development", requires: [], doc: "---\n---\n# Proactive development\n\nFind and do the work nobody assigned." }]),
+  saveJob: () => Promise.resolve({ ok: true }),
+}));
 const hostAgents = require("../../utils/hostAgents");
 
 // A record carrying fields NO editor here owns — top-level and inside the def — so the round-trip
@@ -145,7 +151,7 @@ it("the rail wears an honest fingerprint and the dossier maps as numbered sectio
   expect(within(card).getByText("1 chore")).toBeInTheDocument();
   expect(within(card).queryByText(/0 corpora/)).not.toBeInTheDocument();
   // the table of contents — every section of the shape is on screen
-  ["Role document", "Documents", "Description", "Corpora", "Hooks", "Skills", "Tools", "Chores", "Subscriptions", "Permissions", "Spawn an agent"].forEach(
+  ["Role document", "Documents", "Description", "Corpora", "Hooks", "Skills", "Tools", "Chores", "Jobs", "Subscriptions", "Permissions", "Thinking", "Spawn an agent"].forEach(
     (s) => expect(screen.getByText(s)).toBeInTheDocument(),
   );
   // the role doc is open by default and rendered by the house renderer
@@ -329,6 +335,19 @@ it("the Skills section shows its sources and creates a new skill into the user s
   expect(hostAgents.createSkill).toHaveBeenCalledWith("manager", "new-skill", "user", expect.stringContaining("# new-skill"));
   // and it opens to write
   expect(onOpenDoc).toHaveBeenCalledWith(expect.objectContaining({ kind: "skill", name: "new-skill" }));
+});
+
+it("the Jobs section lists jobs and opens one in the panel", async () => {
+  const onOpenDoc = jest.fn();
+  await mount({ onOpenDoc });
+  await act(async () => {
+    fireEvent.click(screen.getByText("manager-shape"));
+  });
+  await expand("Jobs");
+  const sec = screen.getByText("Jobs").closest(".tsb__sec");
+  expect(within(sec).getByText("Proactive development")).toBeInTheDocument();
+  fireEvent.click(within(sec).getByTitle(/Read the whole job document/));
+  expect(onOpenDoc).toHaveBeenCalledWith(expect.objectContaining({ kind: "job", jobId: "proactive-development" }));
 });
 
 it("the Thinking section stages def.thinking — a budget at/above the 1024 floor, dropped below it", async () => {
