@@ -1311,7 +1311,125 @@
     }
   }
 
+  // ::credentials — the interactive credential collector. Shares the md-input frame and the kind
+  // chip; adds stacked fields and a save/forget action row. The password input is type=password and
+  // its value never leaves local state for the document, so there is nothing secret to style.
+  .md-credentials {
+    margin: 15px 0;
+    padding: 10px 12px 12px;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 8px;
+    background: var(--sv-bg);
+
+    &__head {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    &__kind {
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #fff;
+      background: #7a5bb5;
+      border-radius: 3px;
+      padding: 1px 5px;
+    }
+    &__label {
+      color: var(--sv-text-strong);
+      font-weight: 600;
+      font-family: Monaco, Consolas, monospace;
+      font-size: 12.5px;
+    }
+    &__held {
+      margin-left: auto;
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #2e8b74;
+    }
+
+    &__fields {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    &__in {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 10px;
+      border: 1px solid var(--sv-border);
+      border-radius: 6px;
+      background: var(--sv-surface);
+      color: var(--sv-text);
+      font-size: 13px;
+      &:focus {
+        outline: none;
+        border-color: #7a5bb5;
+      }
+      &:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+    }
+
+    &__actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    &__save,
+    &__forget {
+      padding: 5px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--sv-border);
+      font-size: 12.5px;
+      cursor: pointer;
+      &:disabled {
+        cursor: default;
+        opacity: 0.6;
+      }
+    }
+    &__save {
+      background: #7a5bb5;
+      border-color: #7a5bb5;
+      color: #fff;
+      &:hover:not(:disabled) {
+        background: #6a4ea3;
+      }
+    }
+    &__forget {
+      background: var(--sv-surface);
+      color: var(--sv-text-faint);
+      &:hover:not(:disabled) {
+        border-color: #c76b6b;
+        color: #c76b6b;
+      }
+    }
+    &__hint,
+    &__msg {
+      font-size: 11.5px;
+      color: var(--sv-text-faint);
+    }
+  }
+
   &--dark {
+    .md-credentials {
+      border-color: #3a3f4b;
+      background: #24282f;
+      .md-credentials__label {
+        color: #d7dce9;
+      }
+      .md-credentials__in {
+        background: #1e222a;
+        border-color: #3a3f4b;
+        color: #d7dce9;
+      }
+    }
     .md-input {
       border-color: #3a3f4b;
       background: #24282f;

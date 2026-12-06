@@ -35,6 +35,7 @@ import CmdBlock from "./blocks/CmdBlock";
 import { Instructions, Step } from "./blocks/Instructions";
 import { Walkthrough, WalkStep } from "./blocks/Walkthrough";
 import ComponentBlock from "./blocks/ComponentBlock";
+import Credentials from "./blocks/Credentials";
 
 // `file` is TWO things depending on how it's written — the same split `run` has. Inline is a
 // reference (`:file[path]` → a chip that points at it); block is the thing itself (`::file[path]` →
@@ -128,6 +129,13 @@ export const BLOCKS = {
   // into the chat as a visible message through the same send() a typed one takes. The block is
   // deliberately dumb — what the words ask for is between the author and the agent.
   prompt: { Component: Prompt },
+  // `::credentials[github.com]{project=autobot}` — the interactive credential collector. The human
+  // fills it and presses save; the plaintext goes STRAIGHT to the project's Credentials service
+  // (encrypted at rest) and is NEVER written into the document — unlike ::question, this writes
+  // nothing to the file. It reads back only masked status (which fields are held), because the
+  // service has no door that returns a secret; an agent uses one by typing a {{placeholder}} the
+  // engine substitutes at type-time.
+  credentials: { Component: Credentials },
   // Both RECOUNT from the objectives in their own document on every render — there is no stored
   // total anywhere, so neither can disagree with the blocks above it.
   // `::objectives` is the arc's roll-up — the card/roll-up pair by one name, like decision/decisions
