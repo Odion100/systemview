@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { listDefs, listSkills } from "../../utils/hostAgents";
-import { listJobs, hasHostJobs } from "../../utils/hostJobs";
+import { listDefs, listSkills, saveSkill } from "../../utils/hostAgents";
+import { listJobs, hasHostJobs, saveJob } from "../../utils/hostJobs";
 import { skillDoc } from "../AgentProfile/skillSources";
 import {
   FIELDS,
@@ -12,7 +12,7 @@ import {
   toggleMember,
   usable,
 } from "../AgentChat/nudgeSettings";
-import { WORK_KEYS, workSettingsOf } from "./defSettings";
+import { WORK_KEYS, workSettingsOf, patchFrontMatter } from "./defSettings";
 import "./styles.scss";
 
 // THE PANEL IS TABBED, not one long scroll — the three sections are chips-as-tabs, so the chaser's
@@ -61,6 +61,16 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
   // THE ACTIVE SECTION — which of the three tabs is showing. Chaser first: it is the one with no
   // precondition (no agent to pick, no picks map), so it always has something to say.
   const [section, setSection] = useState("chaser");
+
+  // PER-SKILL EDITS, held until the save-back lands. The per-definition settings live in the
+  // skill's/job's OWN front matter, and this surface WORKS them there (RFC-084): on a change we
+  // patch that definition's text and save the whole document, so there is never a second copy.
+  // `edited[rowKey]` is the latest saved text, taking precedence over the list's original so the
+  // row re-reads its new values without a full re-fetch. `savingCell` is "<rowKey>:<key>" while a
+  // write is in flight; `rowErr` carries a refusal (a read-only kit, a down door) on its row.
+  const [edited, setEdited] = useState({});
+  const [savingCell, setSavingCell] = useState("");
+  const [rowErr, setRowErr] = useState({});
 
   // ── THE CHASER'S OWN KNOBS — same door, same fields, same validation as the band's cog ──
   const [settings, setSettings] = useState(null);
@@ -195,24 +205,110 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
       orig: j.doc || "",
     });
 
+  const textOf = (rowKey, orig) => (edited[rowKey] !== undefined ? edited[rowKey] : orig || "");
   const defRows = [
-    ...(Array.isArray(skills) ? skills : []).map((s) => ({
-      rowKey: `skill:${s.where}:${s.name}`,
-      kind: "skill",
-      name: s.name,
-      where: s.where || "",
-      parsed: workSettingsOf(s.text),
-      open: () => openSkill(s),
-    })),
-    ...(Array.isArray(jobs) ? jobs : []).map((j) => ({
-      rowKey: `job:${j.id}`,
-      kind: "job",
-      name: j.id,
-      where: "machine",
-      parsed: workSettingsOf(j.doc),
-      open: () => openJob(j),
-    })),
+    ...(Array.isArray(skills) ? skills : []).map((s) => {
+      const rowKey = `skill:${s.where}:${s.name}`;
+      const text = textOf(rowKey, s.text);
+      return {
+        rowKey,
+        kind: "skill",
+        name: s.name,
+        where: s.where || "",
+        // writable defaults TRUE when the harness says nothing (an old shell) — a shipped kit sends
+        // writable:false, and those rows read but do not edit.
+        writable: s.writable !== false,
+        text,
+        parsed: workSettingsOf(text),
+        save: (next) => saveSkill(agentSel, s.name, s.where, next),
+        open: () => openSkill({ ...s, text }),
+      };
+    }),
+    ...(Array.isArray(jobs) ? jobs : []).map((j) => {
+      const rowKey = `job:${j.id}`;
+      const text = textOf(rowKey, j.doc);
+      return {
+        rowKey,
+        kind: "job",
+        name: j.id,
+        where: "machine",
+        writable: true,
+        text,
+        parsed: workSettingsOf(text),
+        save: (next) => saveJob({ id: j.id, doc: next }),
+        open: () => openJob({ ...j, doc: text }),
+      };
+    }),
   ];
+
+  // APPLY ONE WORKLIST SETTING TO ONE DEFINITION — patch its front matter, save the whole document,
+  // keep the saved text so the row re-reads. A null/""/false value CLEARS the key (back to the
+  // config layer's default). The host's refusal shape is shown on the row, never retried past.
+  const commit = async (row, key, value) => {
+    if (!row.writable) return;
+    const cell = `${row.rowKey}:${key}`;
+    const next = patchFrontMatter(row.text, key, value);
+    if (next === row.text) return; // nothing changed — no write
+    setSavingCell(cell);
+    setRowErr((e) => ({ ...e, [row.rowKey]: "" }));
+    try {
+      const res = await row.save(next);
+      if (res && res.ok === false) throw new Error(res.error || "save refused");
+      setEdited((m) => ({ ...m, [row.rowKey]: next }));
+    } catch (err) {
+      setRowErr((e) => ({ ...e, [row.rowKey]: err.message || "save failed" }));
+    } finally {
+      setSavingCell("");
+    }
+  };
+
+  // ONE PER-SKILL SETTING AS A CONTROL — the worked surface for `WORK_KEYS`. `domain` and `toggle`
+  // commit on change; a number commits on blur (and on Enter), so typing "45" is one write, not
+  // four. Clearing a field (unchecking, or emptying the number) writes nothing and REMOVES the key,
+  // so the definition falls back to the chaser's default. Read-only rows render disabled.
+  const renderDefControl = (r, k) => {
+    const raw = r.parsed.values[k.key];
+    const disabled = !r.writable || savingCell === `${r.rowKey}:${k.key}`;
+    if (k.control === "toggle")
+      return (
+        <input type="checkbox" disabled={disabled} checked={raw === "true" || raw === true} onChange={(e) => commit(r, k.key, e.target.checked ? true : "")} />
+      );
+    if (k.control === "domain")
+      return (
+        <input
+          type="checkbox"
+          disabled={disabled}
+          checked={raw === "domain"}
+          onChange={(e) => commit(r, k.key, e.target.checked ? "domain" : "")}
+          title="keep this run's domain affordances standing in the loop"
+        />
+      );
+    // minutes — commit on blur/Enter, clamped to the key's bounds; empty clears it
+    const commitNum = (e) => {
+      const v = String(e.target.value).trim();
+      if (v === "") return commit(r, k.key, "");
+      let n = Math.round(Number(v));
+      if (!Number.isFinite(n)) return;
+      if (k.max != null) n = Math.min(k.max, n);
+      if (k.min != null) n = Math.max(k.min, n);
+      return commit(r, k.key, n);
+    };
+    return (
+      <input
+        key={`${r.rowKey}:${k.key}:${raw == null ? "" : raw}`}
+        type="number"
+        className="wl-panel__defnum"
+        min={k.min}
+        max={k.max}
+        disabled={disabled}
+        defaultValue={raw == null ? "" : raw}
+        onBlur={commitNum}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.target.blur();
+        }}
+      />
+    );
+  };
 
   const pickRows = picks
     ? Object.entries(picks)
@@ -366,7 +462,8 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
       <div className="wl-panel__head">
         Per-skill / per-job settings
         <span className="wl-panel__note">
-          read from each definition's own front matter — a row opens the document, because the document is the setting
+          the worklist settings, per skill — each definition's own values override the chaser's defaults for its runs.
+          Set them here; they are written into the definition's own front matter.
         </span>
       </div>
       <div className="wl-panel__agentpick">
@@ -394,37 +491,40 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
       )}
       {jobs === null && <div className="wl-panel__absent">This shell has no jobs door — jobs would list here.</div>}
       {defRows.length > 0 ? (
-        <table className="wl-panel__table">
+        <table className="wl-panel__table wl-panel__table--edit">
           <thead>
             <tr>
               <th>definition</th>
               <th>kind</th>
-              <th>where</th>
               {WORK_KEYS.map((k) => (
                 <th key={k.key} title={k.help}>
                   {k.label}
+                  {k.unit ? <em> ({k.unit})</em> : null}
                 </th>
               ))}
+              <th />
             </tr>
           </thead>
           <tbody>
             {defRows.map((r) => (
               <tr
                 key={r.rowKey}
-                className={`wl-panel__defrow${r.parsed.any ? " wl-panel__defrow--set" : ""}`}
-                onClick={r.open}
-                title="open the document — the settings live in its front matter"
+                className={`wl-panel__defrow${r.parsed.any ? " wl-panel__defrow--set" : ""}${r.writable ? "" : " wl-panel__defrow--ro"}`}
               >
                 <td className="wl-panel__defname">{r.name}</td>
                 <td>{r.kind}</td>
-                <td>{r.where}</td>
                 {WORK_KEYS.map((k) => (
                   <td key={k.key} className={r.parsed.values[k.key] == null ? "wl-panel__unset" : "wl-panel__setval"}>
-                    {r.parsed.values[k.key] == null
-                      ? "—"
-                      : `${r.parsed.values[k.key]}${k.unit && /^\d+$/.test(r.parsed.values[k.key]) ? ` ${k.unit}` : ""}`}
+                    {renderDefControl(r, k)}
                   </td>
                 ))}
+                <td className="wl-panel__defopen">
+                  {rowErr[r.rowKey] ? <span className="wl-panel__roerr" title={rowErr[r.rowKey]}>✕ {rowErr[r.rowKey]}</span> : null}
+                  {!r.writable ? <span className="wl-panel__none" title="a shipped kit — readable, not editable here">read-only</span> : null}
+                  <button type="button" className="wl-panel__link" onClick={r.open} title="open the full document">
+                    open
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -435,8 +535,9 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
         ) : null
       )}
       <div className="wl-panel__legend">
-        — means UNSET: the definition defers to the chaser's defaults in the Chaser tab. A value here overrides them for
-        that definition's runs only.
+        Blank/off is UNSET: the definition defers to the chaser's defaults in the Chaser tab. A value here is the
+        worklist setting for THIS definition's runs only, written into its own front matter — a shipped (read-only) kit
+        can be read here but is edited at its source.
       </div>
       </div>
       )}

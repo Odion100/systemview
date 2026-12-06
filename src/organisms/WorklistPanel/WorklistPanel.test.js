@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import WorklistPanel from "./WorklistPanel";
 import { FIELDS } from "../AgentChat/nudgeSettings";
 
@@ -65,10 +65,26 @@ const doors = ({
   api.agent = {
     defs: async () => agents.map((id) => ({ id })),
     skills: async () => skills,
+    saveSkill: async (id, name, where, text) => {
+      defWrites.push({ door: "skill", id, name, where, text });
+      return { ok: true };
+    },
   };
-  if (jobs) api.jobs = { list: async () => jobs };
+  if (jobs)
+    api.jobs = {
+      list: async () => jobs,
+      save: async (rec) => {
+        defWrites.push({ door: "job", ...rec });
+        return { ok: true };
+      },
+    };
   window.systemview = api;
 };
+
+let defWrites = [];
+beforeEach(() => {
+  defWrites = [];
+});
 
 // The panel is tabbed now — a section renders only when its tab is active. The chaser is the
 // default, so it needs no switch; per-definition and live-runs do.
@@ -143,42 +159,82 @@ describe("the chaser's knobs — in full, from the door", () => {
 });
 
 describe("per-skill / per-job settings — parsed from each definition's own front matter", () => {
-  it("lists the agent's skills and the machine's jobs with the four keys, unset as —", async () => {
+  it("lists the agent's skills and the machine's jobs with the four keys as live controls, seeded from front matter", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
     openTab("Per-definition");
     await screen.findByText("web-checkout");
     // the four columns exist
     ["loop context", "remind at objectives"].forEach((h) => expect(screen.getByText(h)).toBeInTheDocument());
-    // the skill's set values, parsed out of SKILL_DOC's front matter
-    expect(screen.getByText("domain")).toBeInTheDocument();
-    expect(screen.getByText("12 min")).toBeInTheDocument();
-    expect(screen.getByText("true")).toBeInTheDocument();
-    // the job's, out of JOB_DOC — and its nested `requires:` list did not leak into a cell
-    expect(screen.getByText("nightly-sweep")).toBeInTheDocument();
-    expect(screen.getByText("45 min")).toBeInTheDocument();
-    // a definition that sets nothing shows dashes, never invented defaults
+    // web-checkout's row reflects SKILL_DOC: loopContext domain ON, nudgeIdleMin 12, remind ON
+    const skillRow = screen.getByRole("row", { name: /web-checkout/ });
+    const boxes = skillRow.querySelectorAll('input[type="checkbox"]');
+    expect(boxes[0].checked).toBe(true); // loopContext = domain
+    expect(boxes[boxes.length - 1].checked).toBe(true); // remindAtObjectives = true
+    expect(skillRow.querySelector('input[type="number"]').value).toBe("12"); // nudgeIdleMin
+    // the job's cooldown, out of JOB_DOC — and its nested `requires:` list did not leak into a cell
+    const jobRow = screen.getByRole("row", { name: /nightly-sweep/ });
+    const jobNums = jobRow.querySelectorAll('input[type="number"]');
+    // nudgeCooldownMin is the second minutes column; it carries 45
+    expect([...jobNums].some((n) => n.value === "45")).toBe(true);
+    // a definition that sets nothing has every control empty/off, and is not marked --set
     const plainRow = screen.getByRole("row", { name: /plain/ });
-    expect(plainRow.textContent).toContain("—");
+    expect([...plainRow.querySelectorAll('input[type="number"]')].every((n) => n.value === "")).toBe(true);
+    expect([...plainRow.querySelectorAll('input[type="checkbox"]')].every((b) => !b.checked)).toBe(true);
     expect(plainRow.className).not.toContain("--set");
   });
 
-  it("a row opens the document through the page's own door — the document IS the setting", async () => {
+  it("the 'open' affordance opens the full document through the page's own door", async () => {
     doors();
     const opened = [];
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" onOpenDoc={(d) => opened.push(d)} />);
     openTab("Per-definition");
     await screen.findByText("web-checkout");
-    fireEvent.click(screen.getByText("web-checkout"));
+    const skillRow = screen.getByRole("row", { name: /web-checkout/ });
+    fireEvent.click(within(skillRow).getByRole("button", { name: /open/i }));
     expect(opened).toHaveLength(1);
-    // the skillDoc payload the profile's chips send — same shape, so the tab machinery is shared
     expect(opened[0].kind).toBe("skill");
     expect(opened[0].name).toBe("web-checkout");
     expect(opened[0].path).toBe("/Users/x/.claude/skills/web-checkout/SKILL.md");
-    fireEvent.click(screen.getByText("nightly-sweep"));
+    const jobRow = screen.getByRole("row", { name: /nightly-sweep/ });
+    fireEvent.click(within(jobRow).getByRole("button", { name: /open/i }));
     expect(opened[1].kind).toBe("job");
     expect(opened[1].jobId).toBe("nightly-sweep");
     expect(opened[1].path).toBe("/Users/x/.autobot/jobs/nightly-sweep/job.md");
+  });
+
+  it("setting a per-skill worklist value writes it into THAT definition's own front matter", async () => {
+    doors();
+    render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
+    openTab("Per-definition");
+    await screen.findByText("plain");
+    const plainRow = screen.getByRole("row", { name: /plain/ });
+    // turn on the loop-context (domain) for the 'plain' skill, which had set nothing
+    const domainBox = plainRow.querySelectorAll('input[type="checkbox"]')[0];
+    fireEvent.click(domainBox);
+    await waitFor(() => expect(defWrites).toHaveLength(1));
+    const w = defWrites[0];
+    expect(w.door).toBe("skill");
+    expect(w.name).toBe("plain");
+    expect(w.text).toMatch(/^---[\s\S]*loopContext: domain[\s\S]*---/); // written into the front matter
+    // and the control reflects the saved state without a re-fetch
+    await waitFor(() => expect(screen.getByRole("row", { name: /plain/ }).querySelectorAll('input[type="checkbox"]')[0].checked).toBe(true));
+  });
+
+  it("a read-only (shipped) kit is shown but its controls are disabled — edited at source, not here", async () => {
+    doors({
+      skills: [{ name: "kit-skill", where: "synced", path: "/syn/kit-skill/SKILL.md", text: "---\nname: kit-skill\nloopContext: domain\n---\nbody", writable: false }],
+      jobs: null,
+    });
+    render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
+    openTab("Per-definition");
+    await screen.findByText("kit-skill");
+    const row = screen.getByRole("row", { name: /kit-skill/ });
+    expect([...row.querySelectorAll("input")].every((i) => i.disabled)).toBe(true);
+    expect(within(row).getByText(/read-only/i)).toBeInTheDocument();
+    // clicking a disabled control writes nothing
+    fireEvent.click(row.querySelector('input[type="checkbox"]'));
+    expect(defWrites).toHaveLength(0);
   });
 
   it("with no agent picked it says so, and the jobs still list — they are the machine's", async () => {

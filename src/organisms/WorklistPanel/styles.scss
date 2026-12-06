@@ -202,13 +202,60 @@
     }
   }
   &__defrow {
-    cursor: pointer;
     &:hover td { background: var(--sv-inset); }
+    &--ro { opacity: 0.72; }
   }
   &__defrow--set .wl-panel__defname { color: var(--sv-blue); }
   &__defname { font-weight: 600; }
   &__unset { color: var(--sv-text-faint); }
   &__setval { color: var(--sv-text-strong); }
+
+  // ── the per-skill EDITOR — the settings worked in place, not just read ──
+  &__table--edit {
+    th em {
+      font-style: normal;
+      font-weight: 400;
+      color: var(--sv-text-faint);
+      text-transform: none;
+    }
+    td { vertical-align: middle; }
+    input[type="checkbox"] { cursor: pointer; }
+    input:disabled { cursor: not-allowed; opacity: 0.5; }
+  }
+  &__defnum {
+    width: 62px;
+    padding: 3px 6px;
+    border: 1px solid var(--sv-border);
+    border-radius: 6px;
+    background: var(--sv-surface);
+    color: var(--sv-text);
+    font: inherit;
+    font-size: 12.5px;
+    &:focus { outline: none; border-color: var(--sv-blue); }
+  }
+  &__defopen {
+    white-space: nowrap;
+    text-align: right;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  &__link {
+    font: inherit;
+    font-size: 12px;
+    padding: 2px 8px;
+    border: 1px solid var(--sv-border);
+    border-radius: 6px;
+    background: var(--sv-surface);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+    &:hover { border-color: var(--sv-blue); color: var(--sv-blue); }
+  }
+  &__roerr {
+    color: var(--sv-red, #d44);
+    font-size: 11.5px;
+  }
   &__legend {
     padding: 8px 20px 0;
     color: var(--sv-text-muted);

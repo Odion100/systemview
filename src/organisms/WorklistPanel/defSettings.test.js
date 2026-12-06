@@ -1,4 +1,4 @@
-import { frontMatterOf, workSettingsOf, WORK_KEYS } from "./defSettings";
+import { frontMatterOf, workSettingsOf, patchFrontMatter, WORK_KEYS } from "./defSettings";
 
 // The reading half of RFC-084's per-definition settings: what a skill's/job's own front matter set
 // of the four worklist keys, with null meaning UNSET — the definition defers to the config layer —
@@ -61,5 +61,43 @@ describe("workSettingsOf", () => {
   it("empty or absent text is just an unset definition, not a throw", () => {
     expect(workSettingsOf("").any).toBe(false);
     expect(workSettingsOf(null).any).toBe(false);
+  });
+});
+
+describe("patchFrontMatter — the surface WORKS the setting in the definition's own text", () => {
+  it("updates an existing key in place, leaving the rest of the fence and the body untouched", () => {
+    const next = patchFrontMatter(doc("name: deploy\nnudgeIdleMin: 10\nloopContext: domain"), "nudgeIdleMin", 45);
+    const fm = frontMatterOf(next);
+    expect(fm.nudgeIdleMin).toBe("45");
+    expect(fm.name).toBe("deploy"); // siblings kept
+    expect(fm.loopContext).toBe("domain");
+    expect(next).toContain("# title"); // body kept
+  });
+
+  it("appends a new key before the closing fence when the definition had not set it", () => {
+    const next = patchFrontMatter(doc("name: plain"), "remindAtObjectives", true);
+    expect(frontMatterOf(next).remindAtObjectives).toBe("true"); // bare word, what boolOf matches
+    expect(frontMatterOf(next).name).toBe("plain");
+  });
+
+  it("clearing a key REMOVES the line — it does not write an empty value the reader would see as set", () => {
+    const next = patchFrontMatter(doc("name: x\nloopContext: domain"), "loopContext", "");
+    expect(frontMatterOf(next).loopContext).toBeUndefined();
+    expect(next).not.toMatch(/loopContext/);
+    expect(frontMatterOf(next).name).toBe("x");
+    expect(workSettingsOf(next).values.loopContext).toBeNull();
+  });
+
+  it("round-trips through workSettingsOf: set domain, read domain", () => {
+    const next = patchFrontMatter(doc("name: web"), "loopContext", "domain");
+    expect(workSettingsOf(next).values.loopContext).toBe("domain");
+  });
+
+  it("grows a front matter on a doc that had none — only when SETTING, never when clearing", () => {
+    const set = patchFrontMatter("# just a body\n", "nudgeIdleMin", 30);
+    expect(frontMatterOf(set).nudgeIdleMin).toBe("30");
+    expect(set).toContain("# just a body");
+    // clearing a key on a fence-less doc changes nothing
+    expect(patchFrontMatter("# body only\n", "nudgeIdleMin", "")).toBe("# body only\n");
   });
 });

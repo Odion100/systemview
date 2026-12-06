@@ -15,27 +15,38 @@
 
 // The four keys, in the order the table shows them. Labels match the chaser's own vocabulary
 // (nudgeSettings FIELDS) where they override it, so the two surfaces read as one system.
+// `control` is what the per-skill editor DRAWS for this key — the setting is worked on the surface,
+// not just read. `domain` is a one-choice toggle because `domain` is the only loop-context type
+// that exists yet; `minutes` is a bounded number; `toggle` writes the bare word `true` or clears.
 export const WORK_KEYS = [
   {
     key: "loopContext",
     label: "loop context",
+    control: "domain",
     help: "the standing context this run keeps loop-resident — a property of the skill being run, not a global",
   },
   {
     key: "nudgeIdleMin",
     label: "quiet first",
     unit: "min",
+    control: "minutes",
+    min: 1,
+    max: 1440,
     help: "this run's own idle clock — overrides the chaser's idleMin while this definition's run is open",
   },
   {
     key: "nudgeCooldownMin",
     label: "cooldown",
     unit: "min",
+    control: "minutes",
+    min: 1,
+    max: 1440,
     help: "between nudges for this definition's runs — overrides the chaser's cooldownMin",
   },
   {
     key: "remindAtObjectives",
     label: "remind at objectives",
+    control: "toggle",
     help: "re-state the objective as the run reaches it, so a long procedure is not carried on memory",
   },
 ];
@@ -80,4 +91,45 @@ export function workSettingsOf(text) {
     }
   }
   return { values, any };
+}
+
+const FENCE = /^(﻿)?---\r?\n([\s\S]*?)\r?\n---/;
+
+/**
+ * Set, change or clear ONE front-matter key IN the document's own text, returning the new text —
+ * the surface edits the definition's front matter in place, so the document stays the single
+ * source of truth (RFC-084: the settings live in the definition, the surface WORKS them).
+ *
+ * A null/undefined/""/false value REMOVES the key (back to UNSET, deferring to the config layer) —
+ * never writes `key:` with an empty value, which `frontMatterOf` would read as a set-to-empty. A
+ * `true` value writes the bare word, which is what `boolOf` in the harness matches. An existing key
+ * is replaced in place; a new one is appended before the closing fence; a document with no front
+ * matter grows one only when a value is being SET (clearing a key on a fence-less doc is a no-op).
+ */
+export function patchFrontMatter(text, key, value) {
+  const s = String(text || "");
+  const unset = value === null || value === undefined || value === "" || value === false;
+  const line = unset ? null : `${key}: ${value === true ? "true" : String(value).trim()}`;
+  const m = FENCE.exec(s);
+  if (!m) {
+    if (unset) return s;
+    const clean = s.replace(/^﻿/, "");
+    return `---\n${line}\n---\n\n${clean}`;
+  }
+  const bom = m[1] || "";
+  const keyRe = new RegExp(`^${key}\\s*:`);
+  const out = [];
+  let found = false;
+  for (const l of m[2].split("\n")) {
+    if (keyRe.test(l.trim())) {
+      found = true;
+      if (!unset) out.push(line); // replace; drop entirely when clearing
+      continue;
+    }
+    out.push(l);
+  }
+  if (!found && !unset) out.push(line);
+  const body = out.join("\n");
+  // Function replacement so a `$` in a value can never be read as a backreference.
+  return s.replace(FENCE, () => `${bom}---\n${body}\n---`);
 }
