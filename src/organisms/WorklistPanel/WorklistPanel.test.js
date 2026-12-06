@@ -54,12 +54,12 @@ const doors = ({
     api.nudge = {
       read: async () => ({
         ok: true,
-        settings: { on: true, idleMin: 20, cooldownMin: 30, giveUpAfter: 10, sources: ["job:", "skill:"] },
+        settings: { on: true, idleMin: 20, cooldownMin: 30, giveUpAfter: 10, ctxCeilingPct: 70, sources: ["job:", "skill:"] },
         ...(picks !== undefined ? { picks } : {}),
       }),
       write: async (patch) => {
         writes.push(patch);
-        return { ok: true, settings: { on: true, idleMin: 25, cooldownMin: 30, giveUpAfter: 10, sources: ["job:"] } };
+        return { ok: true, settings: { on: true, idleMin: 25, cooldownMin: 30, giveUpAfter: 10, ctxCeilingPct: 70, sources: ["job:"] } };
       },
     };
   api.agent = {
@@ -171,7 +171,7 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
     // the skills (and the machine job) are chips
     const webChip = await screen.findByRole("button", { name: /web-checkout/ });
     fireEvent.click(webChip);
-    // the editor shows the TWO nudge settings — no loop-context, no remind-at-objectives toggles
+    // the editor shows the nudge cadence settings — no loop-context, no remind-at-objectives toggles
     expect(screen.getByText(/nudge settings for/i)).toBeInTheDocument();
     expect(screen.queryByText(/loop context/i)).toBeNull();
     expect(screen.queryByText(/remind at objectives/i)).toBeNull();
@@ -181,6 +181,28 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
     expect(idle).toBeTruthy();
     const cooldown = nums.find((n) => n.value === "" && n.placeholder === "30");
     expect(cooldown).toBeTruthy();
+    // AND THE CONTEXT CEILING is now one of the per-skill knobs — the one context-maintenance needs.
+    // Unset here, so empty with the chaser default (70) as its placeholder.
+    expect(screen.getByText("never above")).toBeInTheDocument();
+    const ceiling = nums.find((n) => n.value === "" && n.placeholder === "70");
+    expect(ceiling).toBeTruthy();
+  });
+
+  it("the context ceiling writes into the skill's own front matter — and reads back the override", async () => {
+    doors();
+    render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
+    openTab("Per-skill");
+    const plainChip = await screen.findByRole("button", { name: /^plain/ });
+    fireEvent.click(plainChip);
+    // the ceiling field is the one whose placeholder is the chaser default 70
+    const ceiling = screen.getAllByRole("spinbutton").find((n) => n.placeholder === "70");
+    expect(ceiling).toBeTruthy();
+    fireEvent.change(ceiling, { target: { value: "100" } });
+    fireEvent.blur(ceiling);
+    await waitFor(() => expect(defWrites).toHaveLength(1));
+    expect(defWrites[0].door).toBe("skill");
+    expect(defWrites[0].name).toBe("plain");
+    expect(defWrites[0].text).toMatch(/nudgeCtxCeilingPct: 100/);
   });
 
   it("there is no 'open document' affordance here — the settings are set on this surface", async () => {
@@ -244,13 +266,20 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
     expect(defWrites).toHaveLength(0);
   });
 
-  it("with no agent picked it says so, and the machine's jobs still list as chips", async () => {
+  it("needs NO agent pick — skills list on arrival because the set is the machine's (his fix)", async () => {
+    // No agentId prop. The old surface gated the whole skill list behind "pick an agent" and showed
+    // only jobs; his point was that skills are machine-wide, so the panel seeds the agent itself and
+    // the skills list immediately — the picker stays only as a refinement for project-local skills.
     doors();
     render(<WorklistPanel projectCode="svt" />);
     openTab("Per-skill");
-    await screen.findByRole("button", { name: /nightly-sweep/ });
-    expect(screen.getByText(/no agent picked/i)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /web-checkout/ })).toBeNull();
+    // skills AND jobs are chips, with no agent ever picked by hand
+    await screen.findByRole("button", { name: /web-checkout/ });
+    expect(screen.getByRole("button", { name: /nightly-sweep/ })).toBeInTheDocument();
+    // and the old "no agent picked" gate is gone
+    expect(screen.queryByText(/no agent picked/i)).toBeNull();
+    // the picker frames itself as a refinement, not a gate
+    expect(screen.getByText(/skills are the machine's/i)).toBeInTheDocument();
   });
 });
 

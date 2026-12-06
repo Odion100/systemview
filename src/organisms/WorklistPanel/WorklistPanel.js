@@ -151,6 +151,17 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
   useEffect(() => {
     if (agentId && !touchedRef.current) setAgentSel((cur) => cur || agentId);
   }, [agentId]);
+  // DO NOT MAKE HIM PICK AN AGENT TO SEE SKILLS — his point, and it is right: the skill set is the
+  // MACHINE'S (every agent resolves the same `~/.claude/skills/`; only a project-local dir varies by
+  // cwd), so gating the whole table behind "pick an agent" is a false distinction that left jobs
+  // showing and skills blank. So the agent seeds itself to the first on the roster the moment one is
+  // available — skills list on arrival — and the picker below stays only as a REFINEMENT, for the
+  // rare project-local skill a particular agent's cwd adds. He can still switch; it is never a gate.
+  useEffect(() => {
+    if (!touchedRef.current && !agentId && Array.isArray(roster) && roster.length) {
+      setAgentSel((cur) => cur || roster[0]);
+    }
+  }, [roster, agentId]);
   const [skills, setSkills] = useState(null); // null = door can't answer; [] = answered "none"
   const [skillsAsked, setSkillsAsked] = useState(false);
   useEffect(() => {
@@ -470,12 +481,13 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
       <div className="wl-panel__head">
         Nudge settings, per skill
         <span className="wl-panel__note">
-          apply the nudge cadence per skill — pick a skill, each value overrides the default (Defaults tab) for THAT
-          skill's runs. Empty means it uses the default, shown greyed. Written into the skill's own front matter.
+          the nudge cadence per skill — the chips are the skills; pick one and each value overrides the default
+          (Defaults tab) for THAT skill's runs. Empty means it uses the default, shown greyed. Written into the
+          skill's own front matter. (context-maintenance ships "never above 100" so it is nudged to completion.)
         </span>
       </div>
       <div className="wl-panel__agentpick">
-        <span className="wl-panel__label">skills of</span>
+        <span className="wl-panel__label">skills seen by</span>
         <select
           className="wl-panel__slot"
           value={agentSel}
@@ -484,16 +496,14 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
             setAgentSel(e.target.value);
           }}
         >
-          <option value="">— pick an agent —</option>
           {(roster || []).map((id) => (
             <option key={id} value={id}>
               {id}
             </option>
           ))}
         </select>
-        <span className="wl-panel__help">jobs are the machine's and list regardless</span>
+        <span className="wl-panel__help">skills are the machine's — this only changes which agent's project-local skills also show. Jobs list regardless</span>
       </div>
-      {!agentSel && <div className="wl-panel__absent">No agent picked — its skills will list here; the jobs below are machine-wide.</div>}
       {agentSel && skillsAsked && skills === null && (
         <div className="wl-panel__absent">This shell's skills door can't answer for {agentSel} — an older harness, or no session.</div>
       )}

@@ -1,7 +1,7 @@
-import { frontMatterOf, workSettingsOf, patchFrontMatter, WORK_KEYS } from "./defSettings";
+import { frontMatterOf, workSettingsOf, patchFrontMatter, WORK_KEYS, PER_SKILL_NUDGE } from "./defSettings";
 
 // The reading half of RFC-084's per-definition settings: what a skill's/job's own front matter set
-// of the four worklist keys, with null meaning UNSET — the definition defers to the config layer —
+// of the worklist keys, with null meaning UNSET — the definition defers to the config layer —
 // never a default this module invented.
 
 const doc = (fm, body = "the procedure") => `---\n${fm}\n---\n\n# title\n${body}\n`;
@@ -35,15 +35,26 @@ describe("frontMatterOf", () => {
 });
 
 describe("workSettingsOf", () => {
-  it("answers every one of the four keys, set or null — never a default", () => {
+  it("answers every one of the keys, set or null — never a default", () => {
     const { values, any } = workSettingsOf(doc("loopContext: domain\nnudgeIdleMin: 12"));
     expect(values.loopContext).toBe("domain");
     expect(values.nudgeIdleMin).toBe("12");
     expect(values.nudgeCooldownMin).toBeNull();
+    expect(values.nudgeCtxCeilingPct).toBeNull();
     expect(values.remindAtObjectives).toBeNull();
     expect(any).toBe(true);
-    // the keys ARE the four — a fifth would mean the table and this module disagree
+    // the keys ARE exactly WORK_KEYS — one more or fewer means the table and this module disagree
     expect(Object.keys(values).sort()).toEqual(WORK_KEYS.map((k) => k.key).sort());
+  });
+
+  it("reads the context ceiling a skill set — the knob context-maintenance needs", () => {
+    const { values } = workSettingsOf(doc("name: context-maintenance\nnudgeCtxCeilingPct: 100"));
+    expect(values.nudgeCtxCeilingPct).toBe("100");
+    // and it is an editable per-skill knob mapped to the chaser's ctxCeilingPct default
+    const ceiling = PER_SKILL_NUDGE.find((k) => k.key === "nudgeCtxCeilingPct");
+    expect(ceiling).toBeTruthy();
+    expect(ceiling.defaultKey).toBe("ctxCeilingPct");
+    expect(ceiling.max).toBe(100);
   });
 
   it("a definition that sets none says so — any=false, all null", () => {

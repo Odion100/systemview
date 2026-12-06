@@ -20,6 +20,7 @@ export const WORK_KEYS = [
   { key: "loopContext", label: "loop context" },
   { key: "nudgeIdleMin", label: "quiet first", unit: "min" },
   { key: "nudgeCooldownMin", label: "cooldown", unit: "min" },
+  { key: "nudgeCtxCeilingPct", label: "never above", unit: "%" },
   { key: "remindAtObjectives", label: "remind at objectives" },
 ];
 
@@ -50,6 +51,20 @@ export const PER_SKILL_NUDGE = [
     min: 1,
     max: 1440,
     help: "minutes between nudges for this skill's runs — empty uses the chaser default",
+  },
+  // THE CONTEXT CEILING, PER SKILL — the knob that was missing, and the reason this surface needed
+  // more than two. The chaser's default ceiling suppresses a nudge past (say) 65% fill, which is
+  // right for ordinary work; but a skill whose whole job is to RUN near-full and finish —
+  // context-maintenance, whose last item triggers the compaction — must be nudged ABOVE it. Set it
+  // to 100 to say "nudge this skill's runs to the end regardless of fill".
+  {
+    key: "nudgeCtxCeilingPct",
+    label: "never above",
+    unit: "%",
+    defaultKey: "ctxCeilingPct",
+    min: 1,
+    max: 100,
+    help: "context fill past which this skill's runs stop being nudged — empty uses the chaser default. Set 100 for a skill that must be driven to completion even when the session is nearly full (context-maintenance, whose last item triggers the compaction)",
   },
 ];
 
