@@ -16,6 +16,17 @@
   min-width: 190px;
   position: sticky;
   top: 8px;
+  display: flex;
+  flex-direction: column;
+  // the rail itself never outgrows the viewport — the intro stays put and the lists scroll inside
+  max-height: calc(100vh - 150px);
+}
+// the two lists (Agents, then Templates) scroll on their own; the intro above holds its place
+.tsb__rail-scroll {
+  overflow-y: auto;
+  min-height: 0; // lets the flex child actually shrink so overflow engages
+  padding-right: 4px; // breathing room for the scrollbar so a card's open-rail doesn't sit under it
+  margin-right: -4px;
 }
 .tsb__intro {
   color: var(--sv-text-muted);
@@ -262,6 +273,47 @@
   border: 1px dashed var(--sv-amber);
   border-radius: 8px;
   padding: 0 6px;
+}
+
+// a tick row with an open-arrow at its end: the LABEL toggles carry, the ARROW opens the thing in
+// the side panel (his split — checking is not the same gesture as inspecting)
+.tsb__tick-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  .tsb__tick { flex: 1 1 auto; }
+}
+.tsb__tick-open {
+  flex: 0 0 auto;
+  border: 1px solid var(--sv-border-soft);
+  background: var(--sv-inset);
+  color: var(--sv-text-muted);
+  border-radius: 6px;
+  width: 22px;
+  height: 22px;
+  line-height: 1;
+  font-size: 15px;
+  cursor: pointer;
+  &:hover { border-color: var(--sv-accent); color: var(--sv-accent); background: var(--sv-hover); }
+}
+// a document row — name, a faint source tag, and the same open-arrow
+.tsb__doc-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 2px;
+  border-bottom: 1px solid var(--sv-border-soft);
+  &:last-child { border-bottom: 0; }
+}
+.tsb__doc-name { flex: 1 1 auto; font-size: 13px; color: var(--sv-text-strong); font-weight: 600; }
+.tsb__doc-tag {
+  font-size: 10px;
+  color: var(--sv-text-faint);
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 8px;
+  padding: 0 7px;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 // tools that ride regardless — shown, not tickable, so the set reads honestly

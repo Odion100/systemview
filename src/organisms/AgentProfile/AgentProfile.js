@@ -30,7 +30,6 @@ import { hookWithFields, hookWithNote, hookWithHint } from "./hookWith";
 import { listJobs, jobRuns, rateJobRun, hasHostJobs, saveJob } from "../../utils/hostJobs";
 import SvSelect from "../../atoms/SvSelect/SvSelect";
 import { raiseKeyed, clearKeyed } from "../../atoms/Banner/bannerStore";
-import TemplateStudioB from "../TemplateStudioB/TemplateStudioB";
 import { carriesSkill as carriesSkillFn, nextSkills } from "../../utils/skillCarry";
 
 // THE AGENT PROFILE. One window where he sees and changes EVERYTHING feeding an agent.
@@ -93,9 +92,6 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
   const [draft, setDraft] = useState(null); // editable copy
   // DEFINING AGENTS IS AN AREA, NOT A DOC LINK (his call, 2026-11-24). The chip by the roster
   // used to just open the help doc — a placeholder, since any doc is already clickable. Now it
-  // SELECTS, like an agent chip: it holds its color and the template studio renders underneath,
-  // exactly where the profile renders for an agent. One place to see agents, one to define them.
-  const [defining, setDefining] = useState(false);
   // the subscriptions rows, RESOLVED (title, size, spent, broken) by the host, and
   // refreshed the moment the defs dir moves — a subscribe appears here with no page refresh
   // (his rule: if you subscribe to something, it should just be there).
@@ -164,9 +160,8 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
   const [pageDocs, setPageDocs] = useState([]); // page-level docs — scoped to no agent, tagged by side
   // agent-side = Presence + System context: they load into EVERY agent, so they get their OWN
   // section ABOVE this agent's docs (his call — same presentation, but shown at the level they
-  // actually live at). human-side = the defining-agents help, which belongs by the roster.
+  // actually live at).
   const everyAgentDocs = pageDocs.filter((d) => d.side === "agent");
-  const humanHelp = pageDocs.filter((d) => d.side !== "agent");
 
   // WHICH JOB IS EXPANDED, and the runs read for it. ABOVE EVERY EARLY RETURN for the same reason
   // as the board below: this component returns JSX before its body ends, and a hook under that
@@ -268,7 +263,6 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
   const open = async (rec) => {
     // Clicking the active agent again UNSELECTS it — that is the minimize (his call).
     if (draft && draft.id === rec.id) return close();
-    setDefining(false); // an agent and the defining area are the same slot — one at a time
     setSel(rec);
     setDraft(JSON.parse(JSON.stringify(rec)));
     setArmedDel(false);
@@ -1264,8 +1258,8 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
           minimize). Green dot = running right now. */}
       <div className="agent-profile__roster">
         {/* ONE ROW, ALWAYS (his call): the agent chips scroll sideways inside this strip instead
-            of wrapping — wrapping pushed the defining-agents chip down a line. That chip sits
-            OUTSIDE the scroll strip, so it stands at the end of the row whatever the scroll. */}
+            of wrapping. Defining agents moved to its own tab (the Agents tab, the dossier studio);
+            this profile is the CONTEXT view now — pills pick whose context to read. */}
         <div className="agent-profile__roster-scroll">
           {defs.map((r) => (
             <button
@@ -1279,40 +1273,9 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
           ))}
           {!defs.length && <span className="agent-profile__none">No agents defined yet.</span>}
         </div>
-        {/* THE SAME CHIP IT ALWAYS WAS — one button, repurposed, never a second one (adding a
-            twin next to it put two "defining agents" on one screen; his call was for THIS one to
-            do the new thing). It used to open the help doc — a placeholder. Now it SELECTS: it
-            holds its hover color, the open agent minimizes, and the template studio renders in
-            the profile's slot. Click again closes, same as an agent chip. */}
-        {humanHelp.length > 0 && (
-          <span className="agent-profile__help-slot">
-            {humanHelp.map((h) => (
-              <button
-                key={h.key}
-                className={`agent-profile__help-chip${defining ? " agent-profile__help-chip--on" : ""}`}
-                title="Define agent templates — and spawn agents from them"
-                onClick={() => {
-                  if (defining) return setDefining(false);
-                  close(); // the area takes the profile's slot, so the open agent minimizes
-                  setDefining(true);
-                }}
-              >
-                ? {h.label}
-              </button>
-            ))}
-          </span>
-        )}
       </div>
 
       {wiped && <div className="agent-profile__wiped">{wiped}</div>}
-
-      {/* THE DEFINING AREA — the Profile Dossier, right underneath the roster, where the profile
-          renders for an agent. Nothing about the profile changed; the templates moved here. */}
-      {defining && (
-        <div className="agent-profile__defining">
-          <TemplateStudioB />
-        </div>
-      )}
 
       {draft && (
         <div className="agent-profile__body">

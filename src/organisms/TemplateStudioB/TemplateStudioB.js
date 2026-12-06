@@ -17,8 +17,11 @@ import {
   listHooks,
   listSkills,
   listTools,
+  listDocs,
+  listHelp,
   docsList,
 } from "../../utils/hostAgents";
+import { skillDoc } from "../AgentProfile/skillSources";
 import { carriesSkill, nextSkills } from "../../utils/skillCarry";
 import "./TemplateStudioB.scss";
 
@@ -26,8 +29,8 @@ import "./TemplateStudioB.scss";
 // bearing — a TEMPLATE is a reusable shape with the identity blanked; an AGENT is a live def. The
 // rail lists Templates on top, Agents below; opening either maps it as a dossier, not a form: a
 // rail card wearing an honest composition fingerprint, and the open thing mapped as NUMBERED
-// SECTIONS — role document, description, corpora, hooks, skills, tools, chores, subscriptions,
-// permissions, spawn. Collapsed, each section is a summary line, so the closed dossier reads as a
+// SECTIONS — role document, documents, description, corpora, hooks, skills, tools, chores,
+// subscriptions, permissions, spawn. Collapsed, each section is a summary line, so the dossier reads as a
 // table of contents of the shape. Open, each one edits IN PLACE. One sticky bar saves the WHOLE
 // record back (load → replace only what an editor owns → save whole), so fields no editor here
 // knows about survive untouched — and the bar NAMES what it saves: "update the agent" for a live
@@ -109,7 +112,7 @@ const Section = ({ num, label, summary, open, onToggle, children }) => (
   </div>
 );
 
-const TemplateStudioB = () => {
+const TemplateStudioB = ({ onOpenDoc } = {}) => {
   const [dark] = useAppDark();
   const [tpls, setTpls] = useState(null); // null = still asking, [] = answered "none"
   const [recs, setRecs] = useState({}); // name -> the whole record, as saved
@@ -119,6 +122,7 @@ const TemplateStudioB = () => {
   const [hookLib, setHookLib] = useState([]); // the hook library — { name, on }
   const [skillLib, setSkillLib] = useState([]); // the skills known here — { name, description, where/source }
   const [toolLib, setToolLib] = useState(null); // null = still asking; { selectable, always, source }
+  const [docLib, setDocLib] = useState(null); // the open AGENT's doc stack — [{every}] + [{this}]; null = none/loading
   const [sel, setSel] = useState(null);
   const [secs, setSecs] = useState({ doc: true });
   const [docEdit, setDocEdit] = useState(false);
@@ -182,12 +186,21 @@ const TemplateStudioB = () => {
     setCreated("");
     setArmedDel(false);
     setDupOpen(false);
+    setDocLib(null); // a template carries no doc stack; an agent's loads below
     let rec = recs[k];
     if (!rec) {
       rec = kind === "agent" ? await getDef(key) : await getTemplate(key);
       if (rec) setRecs((m) => ({ ...m, [k]: rec }));
     }
     if (rec && !drafts[k]) setDrafts((m) => ({ ...m, [k]: deep(rec) }));
+    // AN AGENT HAS A DOC STACK — the every-agent docs (presence, system context) plus its own
+    // (agent doc + the CLAUDE.md stack at its cwd). A template has neither (no identity, no cwd),
+    // so only an agent loads it. null stays for a template, which the section reads as "n/a".
+    if (kind === "agent") {
+      const [docs, help] = await Promise.all([listDocs(key), listHelp()]);
+      const every = asList(help).filter((h) => h && h.side === "agent"); // presence + system context
+      setDocLib({ every, mine: asList(docs) });
+    }
   };
 
   // Every editor goes through these two, so only owned fields are ever replaced — the rest of the
@@ -241,6 +254,13 @@ const TemplateStudioB = () => {
   ];
   // the collapse-to-all needs every name the toggle could land on — listed plus any carried-but-unlisted
   const skillAll = [...new Set([...skillNames, ...asList(def.skills)])];
+  // whose id a doc/skill opens under — the open agent, else the reference agent the shared libraries
+  // were listed against (skills are global files; the id only picks which project source resolves).
+  const refAgent = (cur && cur.kind === "agent" ? cur.key : defs[0] && defs[0].id) || "";
+  // open a doc/skill in the page's side panel — the SAME panel the context profile uses, so editing
+  // a skill or reading a doc is one surface. Absent when the host has no panel (TSB mounted bare).
+  const canOpen = typeof onOpenDoc === "function";
+  const openSkill = (s) => canOpen && onOpenDoc(skillDoc(refAgent, s));
 
   // TOOLS — same opt-out rule as skills (empty def.tools = all). The selectable universe is the
   // SDK's real set minus the harness tools that ride regardless; those are shown as `always`, never
@@ -263,7 +283,7 @@ const TemplateStudioB = () => {
 
   return (
     <div className="tsb">
-      {/* ── THE RAIL: profiles on top, the live agents below — click EITHER to open the dossier ── */}
+      {/* ── THE RAIL: agents on top, templates below — click EITHER to open the dossier ── */}
       <div className="tsb__rail">
         <div className="tsb__intro">
           Configure and create agents by what they carry. A <b>template</b> is a shape with the identity
@@ -271,62 +291,65 @@ const TemplateStudioB = () => {
           it, or spawn a new agent from it.
         </div>
 
-        <div className="tsb__railhead">Templates</div>
-        {tpls === null && <div className="tsb__quiet">reading the shelf…</div>}
-        {tpls && !tpls.length && <div className="tsb__quiet">No templates yet — open an agent below and cut one from its shape.</div>}
-        {(tpls || []).map((t) => {
-          const k = selKey("template", t.name);
-          const rec = recs[k];
-          const fp = fingerprintOf(rec);
-          return (
-            <button
-              key={t.name}
-              type="button"
-              className={`tsb__card${sel === k ? " tsb__card--open" : ""}`}
-              onClick={() => open("template", t.name)}
-            >
-              <span className="tsb__card-name">
-                {t.name}
-                {dirtyOf(k) ? <span className="tsb__card-dirty" title="unsaved edits">●</span> : null}
-              </span>
-              {(rec && rec.def && rec.def.description) || t.description ? (
-                <span className="tsb__card-desc">{(rec && rec.def && rec.def.description) || t.description}</span>
-              ) : null}
-              {rec ? (
-                <span className="tsb__card-fp">
-                  {fp.length ? fp.map((c) => <span key={c} className="tsb__fp-chip">{c}</span>) : <span className="tsb__fp-chip tsb__fp-chip--none">carries nothing yet</span>}
+        {/* The lists scroll on their own — the rail never runs the page off, however many agents
+            or templates there are. The intro above stays put. AGENTS ON TOP (the live things you
+            configure most), TEMPLATES below (the reusable shapes). */}
+        <div className="tsb__rail-scroll">
+          <div className="tsb__railhead">Agents</div>
+          {!defs.length && <div className="tsb__quiet">no agents on the roster</div>}
+          {defs.map((d) => {
+            const k = selKey("agent", d.id);
+            const fp = fingerprintOf(d);
+            return (
+              <button
+                key={d.id}
+                type="button"
+                className={`tsb__card tsb__card--agent${sel === k ? " tsb__card--open" : ""}`}
+                onClick={() => open("agent", d.id)}
+              >
+                <span className="tsb__card-name">
+                  {d.id}
+                  {d.name && d.name !== d.id ? <span className="tsb__card-sub"> · {d.name}</span> : null}
+                  {dirtyOf(k) ? <span className="tsb__card-dirty" title="unsaved edits">●</span> : null}
                 </span>
-              ) : null}
-            </button>
-          );
-        })}
+                {d.def && d.def.description ? <span className="tsb__card-desc">{d.def.description}</span> : null}
+                <span className="tsb__card-fp">
+                  {fp.length ? fp.map((c) => <span key={c} className="tsb__fp-chip">{c}</span>) : <span className="tsb__fp-chip tsb__fp-chip--none">carries nothing</span>}
+                </span>
+              </button>
+            );
+          })}
 
-        {/* THE LIVE ROSTER — same cards, same dossier. Replaces the old "which agent derives a
-            template" picker: an agent is a first-class thing here, opened to configure / cut / spawn. */}
-        <div className="tsb__railhead">Agents</div>
-        {!defs.length && <div className="tsb__quiet">no agents on the roster</div>}
-        {defs.map((d) => {
-          const k = selKey("agent", d.id);
-          const fp = fingerprintOf(d);
-          return (
-            <button
-              key={d.id}
-              type="button"
-              className={`tsb__card tsb__card--agent${sel === k ? " tsb__card--open" : ""}`}
-              onClick={() => open("agent", d.id)}
-            >
-              <span className="tsb__card-name">
-                {d.id}
-                {d.name && d.name !== d.id ? <span className="tsb__card-sub"> · {d.name}</span> : null}
-                {dirtyOf(k) ? <span className="tsb__card-dirty" title="unsaved edits">●</span> : null}
-              </span>
-              {d.def && d.def.description ? <span className="tsb__card-desc">{d.def.description}</span> : null}
-              <span className="tsb__card-fp">
-                {fp.length ? fp.map((c) => <span key={c} className="tsb__fp-chip">{c}</span>) : <span className="tsb__fp-chip tsb__fp-chip--none">carries nothing</span>}
-              </span>
-            </button>
-          );
-        })}
+          <div className="tsb__railhead">Templates</div>
+          {tpls === null && <div className="tsb__quiet">reading the shelf…</div>}
+          {tpls && !tpls.length && <div className="tsb__quiet">No templates yet — open an agent above and cut one from its shape.</div>}
+          {(tpls || []).map((t) => {
+            const k = selKey("template", t.name);
+            const rec = recs[k];
+            const fp = fingerprintOf(rec);
+            return (
+              <button
+                key={t.name}
+                type="button"
+                className={`tsb__card${sel === k ? " tsb__card--open" : ""}`}
+                onClick={() => open("template", t.name)}
+              >
+                <span className="tsb__card-name">
+                  {t.name}
+                  {dirtyOf(k) ? <span className="tsb__card-dirty" title="unsaved edits">●</span> : null}
+                </span>
+                {(rec && rec.def && rec.def.description) || t.description ? (
+                  <span className="tsb__card-desc">{(rec && rec.def && rec.def.description) || t.description}</span>
+                ) : null}
+                {rec ? (
+                  <span className="tsb__card-fp">
+                    {fp.length ? fp.map((c) => <span key={c} className="tsb__fp-chip">{c}</span>) : <span className="tsb__fp-chip tsb__fp-chip--none">carries nothing yet</span>}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* ── THE DOSSIER: the open profile, mapped as numbered expands ────────────────────────── */}
@@ -444,6 +467,61 @@ const TemplateStudioB = () => {
 
             <Section
               num="02"
+              label="Documents"
+              summary={
+                cur && cur.kind === "agent"
+                  ? docLib
+                    ? `${docLib.every.length + docLib.mine.length} documents — presence, system context, this agent's doc and its CLAUDE.md stack`
+                    : "reading…"
+                  : "n/a — a template has no identity or cwd, so no doc stack beyond the role document above"
+              }
+              open={!!secs.docs}
+              onToggle={() => toggleSec("docs")}
+            >
+              {cur && cur.kind !== "agent" ? (
+                <div className="tsb__quiet">
+                  a template has no identity or cwd, so no doc stack — the role document above is all a spawn carries in.
+                </div>
+              ) : !docLib ? (
+                <div className="tsb__quiet">reading the doc stack…</div>
+              ) : (
+                <>
+                  <div className="tsb__hint">
+                    every document that feeds this agent — the ones every agent gets (presence, system context) and its own
+                    (its role doc as a file, and the CLAUDE.md stack at its cwd). The arrow opens each in the panel to read or edit.
+                  </div>
+                  {!canOpen && <div className="tsb__quiet">no document panel here — open the Agents tab in the window to read these</div>}
+                  {docLib.every.map((h) => (
+                    <div key={`help:${h.key}`} className="tsb__doc-row">
+                      <span className="tsb__doc-name">{h.label || h.key}</span>
+                      <span className="tsb__doc-tag">every agent</span>
+                      {canOpen ? (
+                        <button type="button" className="tsb__tick-open" title="open in the panel"
+                          onClick={() => onOpenDoc({ kind: "help", key: h.key, label: h.label, where: h.where, text: h.text, orig: h.text })}>
+                          ›
+                        </button>
+                      ) : null}
+                    </div>
+                  ))}
+                  {docLib.mine.map((d) => (
+                    <div key={`doc:${d.key}`} className="tsb__doc-row">
+                      <span className="tsb__doc-name">{d.label || d.key}</span>
+                      {d.where ? <span className="tsb__doc-tag">{String(d.where).split("/").slice(-2).join("/")}</span> : null}
+                      {canOpen ? (
+                        <button type="button" className="tsb__tick-open" title="open in the panel"
+                          onClick={() => onOpenDoc({ kind: "doc", agentId: cur.key, key: d.key, label: d.label, where: d.where, text: d.text, orig: d.text })}>
+                          ›
+                        </button>
+                      ) : null}
+                    </div>
+                  ))}
+                  {!docLib.every.length && !docLib.mine.length && <div className="tsb__quiet">no documents resolved for this agent</div>}
+                </>
+              )}
+            </Section>
+
+            <Section
+              num="03"
               label="Description"
               summary={def.description || "none — the one-liner the rail and the roster wear"}
               open={!!secs.desc}
@@ -458,7 +536,7 @@ const TemplateStudioB = () => {
             </Section>
 
             <Section
-              num="03"
+              num="04"
               label="Corpora"
               summary={
                 asList(def.corpora).length
@@ -495,7 +573,7 @@ const TemplateStudioB = () => {
             </Section>
 
             <Section
-              num="04"
+              num="05"
               label="Hooks"
               summary={
                 asList(def.hooks).length
@@ -532,7 +610,7 @@ const TemplateStudioB = () => {
             </Section>
 
             <Section
-              num="05"
+              num="06"
               label="Skills"
               summary={
                 asList(def.skills).length
@@ -551,24 +629,34 @@ const TemplateStudioB = () => {
               <div className="tsb__ticks">
                 {skillRows.map((s) => {
                   const on = carriesSkill(asList(def.skills), s.name);
+                  // the TICK toggles carry; the ARROW opens the skill's body in the side panel to
+                  // read or edit (his call — clicking the row checks it on/off, the arrow is the
+                  // separate "show me what it is"). Only a known skill has a file to open.
                   return (
-                    <label key={s.name} className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
-                      <input
-                        type="checkbox"
-                        checked={on}
-                        onChange={() => setDefList("skills", nextSkills(asList(def.skills), skillAll, s.name))}
-                      />
-                      <span className="tsb__tick-name">{s.name}</span>
-                      {s.where ? <span className="tsb__tick-on">{s.where}</span> : null}
-                      {s.unknown && <span className="tsb__tick-flag">not found here</span>}
-                    </label>
+                    <div key={s.name} className="tsb__tick-row">
+                      <label className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          onChange={() => setDefList("skills", nextSkills(asList(def.skills), skillAll, s.name))}
+                        />
+                        <span className="tsb__tick-name">{s.name}</span>
+                        {s.where ? <span className="tsb__tick-on">{s.where}</span> : null}
+                        {s.unknown && <span className="tsb__tick-flag">not found here</span>}
+                      </label>
+                      {canOpen && !s.unknown ? (
+                        <button type="button" className="tsb__tick-open" title="open this skill in the panel" onClick={() => openSkill(s)}>
+                          ›
+                        </button>
+                      ) : null}
+                    </div>
                   );
                 })}
               </div>
             </Section>
 
             <Section
-              num="06"
+              num="07"
               label="Tools"
               summary={
                 asList(def.tools).length
@@ -611,7 +699,7 @@ const TemplateStudioB = () => {
             </Section>
 
             <Section
-              num="07"
+              num="08"
               label="Chores"
               summary={
                 asList(def.chores).length
@@ -674,7 +762,7 @@ const TemplateStudioB = () => {
             </Section>
 
             <Section
-              num="08"
+              num="09"
               label="Subscriptions"
               summary={
                 asList(def.subscriptions).length
@@ -717,7 +805,7 @@ const TemplateStudioB = () => {
             </Section>
 
             <Section
-              num="09"
+              num="10"
               label="Permissions"
               summary={`${draft.permissionMode || "default"}${draft.permissionMode === "bypassPermissions" ? " — nothing asks first" : ""}`}
               open={!!secs.perm}

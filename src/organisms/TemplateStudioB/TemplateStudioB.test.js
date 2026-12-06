@@ -27,7 +27,12 @@ jest.mock("../../utils/hostAgents", () => ({
   listHooks: jest.fn(),
   listSkills: jest.fn(),
   listTools: jest.fn(),
+  listDocs: jest.fn(),
+  listHelp: jest.fn(),
   docsList: jest.fn(),
+}));
+jest.mock("../AgentProfile/skillSources", () => ({
+  skillDoc: (agentId, s) => ({ kind: "skill", agentId, name: s.name, where: s.where, path: s.path, text: s.text }),
 }));
 const hostAgents = require("../../utils/hostAgents");
 
@@ -87,6 +92,15 @@ beforeEach(() => {
     always: ["mcp__worklist__wl", "mcp__context__remember"],
     source: "sdk",
   });
+  hostAgents.listDocs.mockResolvedValue([
+    { key: "agentdoc", label: "manager (the doc)", where: "/x/manager.md", text: "# manager" },
+    { key: "claude", label: "CLAUDE.md", where: "/x/CLAUDE.md", text: "# rules" },
+  ]);
+  hostAgents.listHelp.mockResolvedValue([
+    { key: "presence", label: "Presence", where: "/p/presence.md", text: "# presence", side: "agent" },
+    { key: "system", label: "System context", where: "/p/system.md", text: "# system", side: "agent" },
+    { key: "defining", label: "Defining an agent", where: "/p/def.md", text: "# def", side: "human" },
+  ]);
 });
 
 const mount = async () => {
@@ -115,7 +129,7 @@ it("the rail wears an honest fingerprint and the dossier maps as numbered sectio
   expect(within(card).getByText("1 chore")).toBeInTheDocument();
   expect(within(card).queryByText(/0 corpora/)).not.toBeInTheDocument();
   // the table of contents — every section of the shape is on screen
-  ["Role document", "Description", "Corpora", "Hooks", "Skills", "Tools", "Chores", "Subscriptions", "Permissions", "Spawn an agent"].forEach(
+  ["Role document", "Documents", "Description", "Corpora", "Hooks", "Skills", "Tools", "Chores", "Subscriptions", "Permissions", "Spawn an agent"].forEach(
     (s) => expect(screen.getByText(s)).toBeInTheDocument(),
   );
   // the role doc is open by default and rendered by the house renderer
@@ -194,6 +208,48 @@ it("the Tools section ticks the SELECTABLE universe into def.tools, and shows th
   });
   const [, body] = hostAgents.saveTemplate.mock.calls[0];
   expect(body.def.tools).toEqual(["Bash", "Read"]);
+});
+
+it("the skill row's ARROW opens the skill in the panel (the tick stays carry) via onOpenDoc", async () => {
+  const onOpenDoc = jest.fn();
+  await act(async () => {
+    render(<TemplateStudioB onOpenDoc={onOpenDoc} />);
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByText("manager-shape"));
+  });
+  await expand("Skills");
+  const arrow = screen.getAllByTitle("open this skill in the panel")[0];
+  fireEvent.click(arrow);
+  expect(onOpenDoc).toHaveBeenCalledWith(expect.objectContaining({ kind: "skill", name: "delegation" }));
+  // the carry list was NOT touched by opening it
+  expect(hostAgents.saveTemplate).not.toHaveBeenCalled();
+});
+
+it("opening an AGENT loads its doc stack; the Documents section opens each in the panel", async () => {
+  const onOpenDoc = jest.fn();
+  await act(async () => {
+    render(<TemplateStudioB onOpenDoc={onOpenDoc} />);
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByText("manager"));
+  });
+  expect(hostAgents.listDocs).toHaveBeenCalledWith("manager");
+  await expand("Documents");
+  // every-agent docs (side==="agent") and this agent's docs, each a row; the human-side help is NOT here
+  expect(screen.getByText("Presence")).toBeInTheDocument();
+  expect(screen.getByText("System context")).toBeInTheDocument();
+  expect(screen.getByText("CLAUDE.md")).toBeInTheDocument();
+  expect(screen.queryByText("Defining an agent")).not.toBeInTheDocument();
+  // opening presence lifts it as a help doc
+  fireEvent.click(screen.getByText("Presence").closest(".tsb__doc-row").querySelector(".tsb__tick-open"));
+  expect(onOpenDoc).toHaveBeenCalledWith(expect.objectContaining({ kind: "help", key: "presence" }));
+});
+
+it("a template's Documents section says n/a — no identity, no doc stack", async () => {
+  await openProfile();
+  await expand("Documents");
+  expect(screen.getByText(/a template has no identity or cwd/)).toBeInTheDocument();
 });
 
 it("a spawn refusal is shown in the host's own words, and nothing closes or resets over it", async () => {
