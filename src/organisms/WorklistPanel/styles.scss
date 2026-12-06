@@ -5,6 +5,45 @@
   padding: 4px 0 60px;
   color: var(--sv-text);
 
+  // ── the section tabs — chips-as-tabs, one section shows at a time ──
+  &__tabs {
+    display: flex;
+    gap: 6px;
+    padding: 2px 20px 10px;
+    border-bottom: 1px solid var(--sv-border);
+    margin-bottom: 4px;
+  }
+  &__tab {
+    font: inherit;
+    font-size: 12.5px;
+    padding: 5px 14px;
+    border: 1px solid var(--sv-border);
+    border-radius: 999px;
+    background: var(--sv-surface);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+    &:hover { border-color: var(--sv-blue); color: var(--sv-blue); }
+
+    &--on {
+      border-color: var(--sv-blue);
+      color: var(--sv-text-strong);
+      background: var(--sv-inset);
+      font-weight: 600;
+    }
+  }
+
+  // ── a group label inside the chaser, separating what the knobs govern ──
+  &__group {
+    margin-top: 16px;
+    padding: 6px 0 4px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sv-text-faint);
+    font-weight: 700;
+    border-top: 1px solid var(--sv-border);
+  }
+
   &__head {
     border-top: 1px solid var(--sv-border);
     margin-top: 14px;

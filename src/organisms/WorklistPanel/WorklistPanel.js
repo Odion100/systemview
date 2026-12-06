@@ -15,6 +15,30 @@ import {
 import { WORK_KEYS, workSettingsOf } from "./defSettings";
 import "./styles.scss";
 
+// THE PANEL IS TABBED, not one long scroll — the three sections are chips-as-tabs, so the chaser's
+// knobs, the per-definition table and the live runs each get the whole pane instead of competing
+// for one. Only the active section renders; the data hooks run on mount regardless, so switching
+// tabs reveals what already loaded.
+const SECTIONS = [
+  { key: "chaser", label: "Chaser" },
+  { key: "defs", label: "Per-definition" },
+  { key: "runs", label: "Live runs" },
+];
+
+// THE CHASER TAB IS GROUPED BY WHAT THE KNOB GOVERNS, not left as one undifferentiated column — a
+// who-may-assign control sitting mid-stream between two timers was the "manager placement" that
+// read wrong: it is a who-not-when decision and belongs apart from the cadence sliders. Three
+// groups — the run cadence, who may assign (governance), and your own top-level list. Keys, not
+// indices, so a FIELD reordered in nudgeSettings keeps its group; a field in NO group is a
+// leftover and rides the cadence block rather than vanishing.
+const CADENCE_KEYS = ["on", "idleMin", "cooldownMin", "giveUpAfter", "ctxCeilingPct", "sources", "subagentIdleMin"];
+const GOVERNANCE_KEYS = ["managers"];
+const DEFAULTLIST_KEYS = ["planStaleMin", "planAfterCompaction", "keepHours"];
+const GROUPED = new Set([...CADENCE_KEYS, ...GOVERNANCE_KEYS, ...DEFAULTLIST_KEYS]);
+const cadenceFields = FIELDS.filter((f) => CADENCE_KEYS.includes(f.key) || !GROUPED.has(f.key));
+const governanceFields = FIELDS.filter((f) => GOVERNANCE_KEYS.includes(f.key));
+const defaultListFields = FIELDS.filter((f) => DEFAULTLIST_KEYS.includes(f.key));
+
 // THE WORKLIST PAGE — RFC-084 §the-worklist-facilitation-spine, the COMPLETE interface.
 //
 // The chat work band is the other surface, right under the chat and so the convenient one; this
@@ -34,6 +58,10 @@ import "./styles.scss";
 //     off the nudge door. The full run rows are derived from each session's event stream in the
 //     chat band; no window door lists them, and this section says so instead of faking one.
 const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
+  // THE ACTIVE SECTION — which of the three tabs is showing. Chaser first: it is the one with no
+  // precondition (no agent to pick, no picks map), so it always has something to say.
+  const [section, setSection] = useState("chaser");
+
   // ── THE CHASER'S OWN KNOBS — same door, same fields, same validation as the band's cog ──
   const [settings, setSettings] = useState(null);
   const [kinds, setKinds] = useState(null);
@@ -192,9 +220,115 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
         .map(([pc, p]) => ({ project: pc, source: p.source || "", owner: p.owner || "", dueAt: Number(p.dueAt) || 0 }))
     : [];
 
+  // ONE FIELD, ANY KIND — the knob render, lifted out of the map so the chaser's three groups can
+  // each render their own slice of FIELDS without three copies of this ladder.
+  const renderField = (f) => (
+    <label className={`wl-panel__row${saving === f.key ? " wl-panel__row--saving" : ""}`} key={f.key}>
+      <span className="wl-panel__label">{f.label}</span>
+      {f.kind === "toggle" && (
+        <input
+          type="checkbox"
+          checked={!!settings[f.key]}
+          onChange={(e) => send(patchFor(settings, f.key, e.target.checked, sourceChoices(kinds)))}
+        />
+      )}
+      {UNITS[f.kind] !== undefined && (
+        <span className="wl-panel__num">
+          <input
+            type="number"
+            min={f.min}
+            max={f.max}
+            value={settings[f.key]}
+            onChange={(e) => send(patchFor(settings, f.key, e.target.value, sourceChoices(kinds)))}
+          />
+          <em>{UNITS[f.kind]}</em>
+        </span>
+      )}
+      {f.kind === "slot" && (
+        <select
+          className="wl-panel__slot"
+          value={settings[f.key] || ""}
+          onChange={(e) => send(patchFor(settings, f.key, e.target.value, sourceChoices(kinds)))}
+        >
+          <option value="">nobody</option>
+          {settings[f.key] && roster && !roster.includes(settings[f.key]) ? (
+            <option value={settings[f.key]}>{settings[f.key]} — no such agent</option>
+          ) : null}
+          {(roster || []).map((id) => (
+            <option key={id} value={id}>
+              {id}
+            </option>
+          ))}
+        </select>
+      )}
+      {f.kind === "slots" && (
+        <span className="wl-panel__sources">
+          {(roster || []).map((id) => (
+            <button
+              type="button"
+              key={id}
+              className={`wl-panel__src${(settings[f.key] || []).includes(id) ? " wl-panel__src--on" : ""}`}
+              onClick={() => send(patchFor(settings, f.key, toggleMember(settings, f.key, id), roster))}
+            >
+              {id}
+            </button>
+          ))}
+          {/* A NAME SET BUT NOT ON THE ROSTER STILL SHOWS, marked — dropping it silently
+              would rewrite his setting the next time he touched anything else here. */}
+          {(settings[f.key] || [])
+            .filter((id) => roster && !roster.includes(id))
+            .map((id) => (
+              <button
+                type="button"
+                key={`gone-${id}`}
+                className="wl-panel__src wl-panel__src--on wl-panel__src--gone"
+                onClick={() => send(patchFor(settings, f.key, toggleMember(settings, f.key, id), null))}
+              >
+                {id} — no such agent
+              </button>
+            ))}
+          {roster && !roster.length && <span className="wl-panel__none">no agents defined to choose from</span>}
+        </span>
+      )}
+      {f.kind === "sources" && (
+        <span className="wl-panel__sources">
+          {sourceChoices(kinds).map((c) => (
+            <button
+              type="button"
+              key={c.key}
+              className={`wl-panel__src${(settings.sources || []).includes(c.key) ? " wl-panel__src--on" : ""}`}
+              onClick={() => send(patchFor(settings, "sources", toggleSource(settings, c.key), sourceChoices(kinds)))}
+            >
+              {c.label}
+            </button>
+          ))}
+        </span>
+      )}
+      <span className="wl-panel__help">{f.help}</span>
+    </label>
+  );
+
   return (
     <div className="wl-panel">
-      {/* ── THE CHASER, EVERY KNOB ── */}
+      {/* ── THE TABS — chips-as-tabs, one section at a time ── */}
+      <div className="wl-panel__tabs" role="tablist">
+        {SECTIONS.map((s) => (
+          <button
+            key={s.key}
+            type="button"
+            role="tab"
+            aria-selected={section === s.key}
+            className={`wl-panel__tab${section === s.key ? " wl-panel__tab--on" : ""}`}
+            onClick={() => setSection(s.key)}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      {/* ── CHASER — every knob, grouped by what it governs ── */}
+      {section === "chaser" && (
+      <div className="wl-panel__section">
       <div className="wl-panel__head">
         Worklist chaser
         <span className="wl-panel__note">the same settings the chat band's cog carries — one door, two surfaces</span>
@@ -207,96 +341,28 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
         </div>
       ) : (
         <div className="wl-panel__knobs">
-          {FIELDS.map((f) => (
-            <label className={`wl-panel__row${saving === f.key ? " wl-panel__row--saving" : ""}`} key={f.key}>
-              <span className="wl-panel__label">{f.label}</span>
-              {f.kind === "toggle" && (
-                <input
-                  type="checkbox"
-                  checked={!!settings[f.key]}
-                  onChange={(e) => send(patchFor(settings, f.key, e.target.checked, sourceChoices(kinds)))}
-                />
-              )}
-              {UNITS[f.kind] !== undefined && (
-                <span className="wl-panel__num">
-                  <input
-                    type="number"
-                    min={f.min}
-                    max={f.max}
-                    value={settings[f.key]}
-                    onChange={(e) => send(patchFor(settings, f.key, e.target.value, sourceChoices(kinds)))}
-                  />
-                  <em>{UNITS[f.kind]}</em>
-                </span>
-              )}
-              {f.kind === "slot" && (
-                <select
-                  className="wl-panel__slot"
-                  value={settings[f.key] || ""}
-                  onChange={(e) => send(patchFor(settings, f.key, e.target.value, sourceChoices(kinds)))}
-                >
-                  <option value="">nobody</option>
-                  {settings[f.key] && roster && !roster.includes(settings[f.key]) ? (
-                    <option value={settings[f.key]}>{settings[f.key]} — no such agent</option>
-                  ) : null}
-                  {(roster || []).map((id) => (
-                    <option key={id} value={id}>
-                      {id}
-                    </option>
-                  ))}
-                </select>
-              )}
-              {f.kind === "slots" && (
-                <span className="wl-panel__sources">
-                  {(roster || []).map((id) => (
-                    <button
-                      type="button"
-                      key={id}
-                      className={`wl-panel__src${(settings[f.key] || []).includes(id) ? " wl-panel__src--on" : ""}`}
-                      onClick={() => send(patchFor(settings, f.key, toggleMember(settings, f.key, id), roster))}
-                    >
-                      {id}
-                    </button>
-                  ))}
-                  {/* A NAME SET BUT NOT ON THE ROSTER STILL SHOWS, marked — dropping it silently
-                      would rewrite his setting the next time he touched anything else here. */}
-                  {(settings[f.key] || [])
-                    .filter((id) => roster && !roster.includes(id))
-                    .map((id) => (
-                      <button
-                        type="button"
-                        key={`gone-${id}`}
-                        className="wl-panel__src wl-panel__src--on wl-panel__src--gone"
-                        onClick={() => send(patchFor(settings, f.key, toggleMember(settings, f.key, id), null))}
-                      >
-                        {id} — no such agent
-                      </button>
-                    ))}
-                  {roster && !roster.length && <span className="wl-panel__none">no agents defined to choose from</span>}
-                </span>
-              )}
-              {f.kind === "sources" && (
-                <span className="wl-panel__sources">
-                  {sourceChoices(kinds).map((c) => (
-                    <button
-                      type="button"
-                      key={c.key}
-                      className={`wl-panel__src${(settings.sources || []).includes(c.key) ? " wl-panel__src--on" : ""}`}
-                      onClick={() => send(patchFor(settings, "sources", toggleSource(settings, c.key), sourceChoices(kinds)))}
-                    >
-                      {c.label}
-                    </button>
-                  ))}
-                </span>
-              )}
-              <span className="wl-panel__help">{f.help}</span>
-            </label>
-          ))}
+          {/* run cadence — when and how often a run is nudged */}
+          {cadenceFields.map(renderField)}
+
+          {/* GOVERNANCE — a who-not-when control, apart from the cadence sliders above so it
+              reads as the different kind of decision it is. */}
+          <div className="wl-panel__group">Who may assign work</div>
+          {governanceFields.map(renderField)}
+
+          {/* THE DEFAULT LIST'S OWN CLOCK — your top-level list, a different clock from the run
+              knobs, grouped so the two live near each other. */}
+          <div className="wl-panel__group">Your own top-level list</div>
+          {defaultListFields.map(renderField)}
+
           <div className="wl-panel__foot">{summaryOf(settings, sourceChoices(kinds))}</div>
         </div>
       )}
+      </div>
+      )}
 
       {/* ── PER-SKILL / PER-JOB SETTINGS — the definition carries its own ── */}
+      {section === "defs" && (
+      <div className="wl-panel__section">
       <div className="wl-panel__head">
         Per-skill / per-job settings
         <span className="wl-panel__note">
@@ -369,11 +435,15 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
         ) : null
       )}
       <div className="wl-panel__legend">
-        — means UNSET: the definition defers to the chaser's defaults above. A value here overrides them for that
-        definition's runs only.
+        — means UNSET: the definition defers to the chaser's defaults in the Chaser tab. A value here overrides them for
+        that definition's runs only.
       </div>
+      </div>
+      )}
 
       {/* ── LIVE RUNS — what the window can honestly read ── */}
+      {section === "runs" && (
+      <div className="wl-panel__section">
       <div className="wl-panel__head">
         Live runs
         <span className="wl-panel__note">the chaser's next pick per project — the one run it will nudge</span>
@@ -421,6 +491,8 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
           stream and live in the chat work band; the window has no door that lists them, so this page shows only what
           the chaser reports.
         </div>
+      )}
+      </div>
       )}
     </div>
   );

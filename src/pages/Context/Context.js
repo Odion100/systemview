@@ -21,7 +21,6 @@ import Board from "../../organisms/Board/Board";
 import HowWeWork from "../../organisms/HowWeWork/HowWeWork";
 import DashboardSwitch from "../../organisms/DashboardSwitch/DashboardSwitch";
 import WorklistPanel from "../../organisms/WorklistPanel/WorklistPanel";
-import WorklistTab from "../../organisms/WorklistTab/WorklistTab";
 import useWallPanel from "../../organisms/WallPanel/useWallPanel";
 import WallTab from "../../organisms/WallPanel/WallTab";
 import "./styles.scss";
@@ -61,7 +60,7 @@ const Context = ({ params = null }) => {
   // panel landed in the scope row: store stats belong beside the store because they are ABOUT the
   // store, but "are these tools being used properly" is about the system and you should not have to
   // scroll past a notes list to reach it. URL-backed like everything else on this page.
-  const [view, setView] = useState(["stats", "worklist", "worklist-tab"].includes(seed.view) ? seed.view : "agents");
+  const [view, setView] = useState(["stats", "worklist"].includes(seed.view) ? seed.view : "agents");
   const [agentId, setAgentId] = useState(seed.agent);
   // THE SAME TABS, THE SAME STATE (his correction, twice, 2026-10-15: *"it needs to actually be
   // the same component everywhere — meaning the same state"*). This view subscribes to the SAME
@@ -317,7 +316,7 @@ const Context = ({ params = null }) => {
         <div className="center-panel ctx-center">
           <div className="ctx-page">
             <div className="ctx-page__views">
-              {[["agents", "Agents & context"], ["stats", "Statistics"], ["worklist", "Worklist (A)"], ["worklist-tab", "Worklist (B)"]].map(([k, label]) => (
+              {[["agents", "Agents & context"], ["stats", "Statistics"], ["worklist", "Worklist"]].map(([k, label]) => (
                 <button
                   key={k}
                   className={`ctx-page__view${view === k ? " ctx-page__view--on" : ""}`}
@@ -338,17 +337,13 @@ const Context = ({ params = null }) => {
                 feature. Rows here open documents through the SAME openAgentDoc the profile uses —
                 a skill's or job's worklist settings live in its own front matter, so the edit
                 surface IS the document. Conditional like stats, not display:none like the profile:
-                this view keeps no url-seeded doc state a remount would wrongly replay. */}
+                this view keeps no url-seeded doc state a remount would wrongly replay.
+
+                ONE SHAPE NOW: the agent-column variation (B) was dropped after he chose this
+                page-level panel — same discipline as Workforce A/B/C, keep the one he uses. The
+                panel carries its own section tabs internally; it is no longer a single scroll. */}
             {view === "worklist" && (
               <WorklistPanel projectCode={projectCode} agentId={agentId} onOpenDoc={openAgentDoc} />
-            )}
-
-            {/* BOTH VARIATIONS LANDED (his call: bring both in — it is UI only, no backend moves).
-                A is the page-level view above; B is the agent-column shape here. Same nudge door,
-                same openAgentDoc, so they differ in form, never in what they write. He picks by
-                using each; whichever loses comes out later. */}
-            {view === "worklist-tab" && (
-              <WorklistTab projectCode={projectCode} agentId={agentId} onOpenDoc={openAgentDoc} />
             )}
 
             {/* HIDDEN, NOT UNMOUNTED. Gating this on `view` with a conditional threw the profile

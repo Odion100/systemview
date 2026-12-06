@@ -70,8 +70,35 @@ const doors = ({
   window.systemview = api;
 };
 
+// The panel is tabbed now — a section renders only when its tab is active. The chaser is the
+// default, so it needs no switch; per-definition and live-runs do.
+const openTab = (name) => fireEvent.click(screen.getByRole("tab", { name }));
+
 afterEach(() => {
   delete window.systemview;
+});
+
+describe("the section tabs — chips-as-tabs, one at a time", () => {
+  it("defaults to the chaser and switches on click, hiding the other sections", async () => {
+    doors({ picks: {} });
+    render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
+    // chaser is live from the start; the runs body (not just its tab) is not yet shown
+    await screen.findByText("nudge unfinished runs");
+    expect(screen.queryByText(/nothing picked/i)).toBeNull();
+    // switch to runs — the chaser knobs go, the runs section comes
+    openTab("Live runs");
+    await screen.findByText(/nothing picked/i);
+    expect(screen.queryByText("nudge unfinished runs")).toBeNull();
+  });
+
+  it("groups the chaser knobs — managers under its own 'who may assign' heading, not mid-cadence", async () => {
+    doors();
+    render(<WorklistPanel projectCode="svt" />);
+    await screen.findByText("nudge unfinished runs");
+    // exact match — the group labels, not the help prose that reuses the phrase
+    expect(screen.getByText("Who may assign work")).toBeInTheDocument();
+    expect(screen.getByText("Your own top-level list")).toBeInTheDocument();
+  });
 });
 
 describe("the chaser's knobs — in full, from the door", () => {
@@ -119,6 +146,7 @@ describe("per-skill / per-job settings — parsed from each definition's own fro
   it("lists the agent's skills and the machine's jobs with the four keys, unset as —", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
+    openTab("Per-definition");
     await screen.findByText("web-checkout");
     // the four columns exist
     ["loop context", "remind at objectives"].forEach((h) => expect(screen.getByText(h)).toBeInTheDocument());
@@ -139,6 +167,7 @@ describe("per-skill / per-job settings — parsed from each definition's own fro
     doors();
     const opened = [];
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" onOpenDoc={(d) => opened.push(d)} />);
+    openTab("Per-definition");
     await screen.findByText("web-checkout");
     fireEvent.click(screen.getByText("web-checkout"));
     expect(opened).toHaveLength(1);
@@ -155,6 +184,7 @@ describe("per-skill / per-job settings — parsed from each definition's own fro
   it("with no agent picked it says so, and the jobs still list — they are the machine's", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" />);
+    openTab("Per-definition");
     await screen.findByText("nightly-sweep");
     expect(screen.getByText(/no agent picked/i)).toBeInTheDocument();
     expect(screen.queryByText("web-checkout")).toBeNull();
@@ -165,12 +195,14 @@ describe("live runs — honest about what the window can read", () => {
   it("with no picks map it says runs are read in the chat band, instead of faking rows", async () => {
     doors(); // read sends no `picks` at all — an older shell
     render(<WorklistPanel projectCode="svt" />);
+    openTab("Live runs");
     await screen.findByText(/no window door for runs yet/i);
   });
 
   it("with picks it shows the chaser's next pick per project", async () => {
     doors({ picks: { svt: { owner: "run:abc", source: "skill:rfc-execution", dueAt: Date.now() + 90000 } } });
     render(<WorklistPanel projectCode="svt" />);
+    openTab("Live runs");
     await screen.findByText("skill:rfc-execution");
     expect(screen.getByText("run:abc")).toBeInTheDocument();
     expect(screen.getByText(/~\d+s/)).toBeInTheDocument();
@@ -179,6 +211,7 @@ describe("live runs — honest about what the window can read", () => {
   it("an empty picks map is 'nothing chased', not an absence of the door", async () => {
     doors({ picks: {} });
     render(<WorklistPanel projectCode="svt" />);
+    openTab("Live runs");
     await screen.findByText(/nothing picked/i);
   });
 });
