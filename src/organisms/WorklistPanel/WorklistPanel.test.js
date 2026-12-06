@@ -94,36 +94,41 @@ afterEach(() => {
   delete window.systemview;
 });
 
-describe("the section tabs — chips-as-tabs, one at a time", () => {
-  it("defaults to the chaser and switches on click, hiding the other sections", async () => {
+describe("the section tabs — one at a time", () => {
+  it("defaults to the Defaults tab and switches on click, hiding the other sections", async () => {
     doors({ picks: {} });
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
-    // chaser is live from the start; the runs body (not just its tab) is not yet shown
+    // the default nudge settings are live from the start; the runs body is not yet shown
     await screen.findByText("nudge unfinished runs");
     expect(screen.queryByText(/nothing picked/i)).toBeNull();
-    // switch to runs — the chaser knobs go, the runs section comes
+    // switch to runs — the default knobs go, the runs section comes
     openTab("Live runs");
     await screen.findByText(/nothing picked/i);
     expect(screen.queryByText("nudge unfinished runs")).toBeNull();
   });
 
-  it("groups the chaser knobs — managers under its own 'who may assign' heading, not mid-cadence", async () => {
+  it("managers live on their OWN tab now — not mixed in with the nudge cadence", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" />);
     await screen.findByText("nudge unfinished runs");
-    // exact match — the group labels, not the help prose that reuses the phrase
-    expect(screen.getByText("Who may assign work")).toBeInTheDocument();
+    // the Defaults tab carries the default-list group but NOT the who-may-assign control
     expect(screen.getByText("Your own top-level list")).toBeInTheDocument();
+    expect(screen.queryByText("managers")).toBeNull();
+    // it is on the Who-may-assign tab instead
+    openTab("Who may assign");
+    expect(screen.getByText("managers")).toBeInTheDocument();
+    expect(screen.queryByText("nudge unfinished runs")).toBeNull();
   });
 });
 
-describe("the chaser's knobs — in full, from the door", () => {
-  it("renders EVERY field nudgeSettings declares, valued from the stubbed read", async () => {
+describe("the default nudge knobs — from the door", () => {
+  it("renders every default-tab field, valued from the stubbed read, with managers on its own tab", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" />);
     await screen.findByText("nudge unfinished runs");
-    // every field, not a curated subset — the page is the COMPLETE interface
-    FIELDS.forEach((f) => expect(screen.getAllByText(f.label).length).toBeGreaterThan(0));
+    // every field EXCEPT managers is on the Defaults tab; the page is still the complete interface
+    FIELDS.filter((f) => f.key !== "managers").forEach((f) => expect(screen.getAllByText(f.label).length).toBeGreaterThan(0));
+    expect(screen.queryByText("managers")).toBeNull();
     // the values are the harness's, not defaults of the panel's own
     const numbers = screen.getAllByRole("spinbutton");
     expect(numbers.some((n) => n.value === "20")).toBe(true); // idleMin
@@ -158,92 +163,94 @@ describe("the chaser's knobs — in full, from the door", () => {
   });
 });
 
-describe("per-skill / per-job settings — parsed from each definition's own front matter", () => {
-  it("lists the agent's skills and the machine's jobs with the four keys as live controls, seeded from front matter", async () => {
+describe("per-skill nudge settings — the skills are chips, the picked one is configured below", () => {
+  it("shows the nudge cadence for the picked skill, its set value as an override and the default as the fallback", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
-    openTab("Per-definition");
-    await screen.findByText("web-checkout");
-    // the four columns exist
-    ["loop context", "remind at objectives"].forEach((h) => expect(screen.getByText(h)).toBeInTheDocument());
-    // web-checkout's row reflects SKILL_DOC: loopContext domain ON, nudgeIdleMin 12, remind ON
-    const skillRow = screen.getByRole("row", { name: /web-checkout/ });
-    const boxes = skillRow.querySelectorAll('input[type="checkbox"]');
-    expect(boxes[0].checked).toBe(true); // loopContext = domain
-    expect(boxes[boxes.length - 1].checked).toBe(true); // remindAtObjectives = true
-    expect(skillRow.querySelector('input[type="number"]').value).toBe("12"); // nudgeIdleMin
-    // the job's cooldown, out of JOB_DOC — and its nested `requires:` list did not leak into a cell
-    const jobRow = screen.getByRole("row", { name: /nightly-sweep/ });
-    const jobNums = jobRow.querySelectorAll('input[type="number"]');
-    // nudgeCooldownMin is the second minutes column; it carries 45
-    expect([...jobNums].some((n) => n.value === "45")).toBe(true);
-    // a definition that sets nothing has every control empty/off, and is not marked --set
-    const plainRow = screen.getByRole("row", { name: /plain/ });
-    expect([...plainRow.querySelectorAll('input[type="number"]')].every((n) => n.value === "")).toBe(true);
-    expect([...plainRow.querySelectorAll('input[type="checkbox"]')].every((b) => !b.checked)).toBe(true);
-    expect(plainRow.className).not.toContain("--set");
+    openTab("Per-skill");
+    // the skills (and the machine job) are chips
+    const webChip = await screen.findByRole("button", { name: /web-checkout/ });
+    fireEvent.click(webChip);
+    // the editor shows the TWO nudge settings — no loop-context, no remind-at-objectives toggles
+    expect(screen.getByText(/nudge settings for/i)).toBeInTheDocument();
+    expect(screen.queryByText(/loop context/i)).toBeNull();
+    expect(screen.queryByText(/remind at objectives/i)).toBeNull();
+    const nums = screen.getAllByRole("spinbutton");
+    // web-checkout set nudgeIdleMin:12 (override); cooldown unset → empty, placeholder is default 30
+    const idle = nums.find((n) => n.value === "12");
+    expect(idle).toBeTruthy();
+    const cooldown = nums.find((n) => n.value === "" && n.placeholder === "30");
+    expect(cooldown).toBeTruthy();
   });
 
-  it("the 'open' affordance opens the full document through the page's own door", async () => {
-    doors();
-    const opened = [];
-    render(<WorklistPanel projectCode="svt" agentId="systemview-test" onOpenDoc={(d) => opened.push(d)} />);
-    openTab("Per-definition");
-    await screen.findByText("web-checkout");
-    const skillRow = screen.getByRole("row", { name: /web-checkout/ });
-    fireEvent.click(within(skillRow).getByRole("button", { name: /open/i }));
-    expect(opened).toHaveLength(1);
-    expect(opened[0].kind).toBe("skill");
-    expect(opened[0].name).toBe("web-checkout");
-    expect(opened[0].path).toBe("/Users/x/.claude/skills/web-checkout/SKILL.md");
-    const jobRow = screen.getByRole("row", { name: /nightly-sweep/ });
-    fireEvent.click(within(jobRow).getByRole("button", { name: /open/i }));
-    expect(opened[1].kind).toBe("job");
-    expect(opened[1].jobId).toBe("nightly-sweep");
-    expect(opened[1].path).toBe("/Users/x/.autobot/jobs/nightly-sweep/job.md");
-  });
-
-  it("setting a per-skill worklist value writes it into THAT definition's own front matter", async () => {
+  it("there is no 'open document' affordance here — the settings are set on this surface", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
-    openTab("Per-definition");
-    await screen.findByText("plain");
-    const plainRow = screen.getByRole("row", { name: /plain/ });
-    // turn on the loop-context (domain) for the 'plain' skill, which had set nothing
-    const domainBox = plainRow.querySelectorAll('input[type="checkbox"]')[0];
-    fireEvent.click(domainBox);
+    openTab("Per-skill");
+    await screen.findByRole("button", { name: /web-checkout/ });
+    expect(screen.queryByRole("button", { name: /^open$/i })).toBeNull();
+  });
+
+  it("setting a skill's nudge value writes it into THAT skill's own front matter", async () => {
+    doors();
+    render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
+    openTab("Per-skill");
+    const plainChip = await screen.findByRole("button", { name: /^plain/ });
+    fireEvent.click(plainChip);
+    // the 'plain' skill set nothing — its idle field is empty, showing the default as placeholder
+    const idle = screen.getAllByRole("spinbutton")[0];
+    expect(idle.value).toBe("");
+    fireEvent.change(idle, { target: { value: "90" } });
+    fireEvent.blur(idle);
     await waitFor(() => expect(defWrites).toHaveLength(1));
     const w = defWrites[0];
     expect(w.door).toBe("skill");
     expect(w.name).toBe("plain");
-    expect(w.text).toMatch(/^---[\s\S]*loopContext: domain[\s\S]*---/); // written into the front matter
-    // and the control reflects the saved state without a re-fetch
-    await waitFor(() => expect(screen.getByRole("row", { name: /plain/ }).querySelectorAll('input[type="checkbox"]')[0].checked).toBe(true));
+    expect(w.text).toMatch(/^---[\s\S]*nudgeIdleMin: 90[\s\S]*---/); // written into the front matter
+    // the control reflects the saved override without a re-fetch
+    await waitFor(() => expect(screen.getAllByRole("spinbutton")[0].value).toBe("90"));
+  });
+
+  it("clamps an out-of-range nudge value to the key's bounds before writing", async () => {
+    doors();
+    render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
+    openTab("Per-skill");
+    const plainChip = await screen.findByRole("button", { name: /^plain/ });
+    fireEvent.click(plainChip);
+    const idle = screen.getAllByRole("spinbutton")[0];
+    fireEvent.change(idle, { target: { value: "99999" } });
+    fireEvent.blur(idle);
+    await waitFor(() => expect(defWrites).toHaveLength(1));
+    expect(defWrites[0].text).toMatch(/nudgeIdleMin: 1440/); // max, not 99999
   });
 
   it("a read-only (shipped) kit is shown but its controls are disabled — edited at source, not here", async () => {
     doors({
-      skills: [{ name: "kit-skill", where: "synced", path: "/syn/kit-skill/SKILL.md", text: "---\nname: kit-skill\nloopContext: domain\n---\nbody", writable: false }],
+      skills: [{ name: "kit-skill", where: "synced", path: "/syn/kit-skill/SKILL.md", text: "---\nname: kit-skill\nnudgeIdleMin: 15\n---\nbody", writable: false }],
       jobs: null,
     });
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
-    openTab("Per-definition");
-    await screen.findByText("kit-skill");
-    const row = screen.getByRole("row", { name: /kit-skill/ });
-    expect([...row.querySelectorAll("input")].every((i) => i.disabled)).toBe(true);
-    expect(within(row).getByText(/read-only/i)).toBeInTheDocument();
-    // clicking a disabled control writes nothing
-    fireEvent.click(row.querySelector('input[type="checkbox"]'));
+    openTab("Per-skill");
+    const chip = await screen.findByRole("button", { name: /kit-skill/ });
+    fireEvent.click(chip);
+    expect(screen.getByText(/read-only/i)).toBeInTheDocument();
+    const nums = screen.getAllByRole("spinbutton");
+    expect(nums.every((n) => n.disabled)).toBe(true);
+    // its set value still reads
+    expect(nums.some((n) => n.value === "15")).toBe(true);
+    fireEvent.change(nums[0], { target: { value: "40" } });
+    fireEvent.blur(nums[0]);
+    await new Promise((r) => setTimeout(r, 0));
     expect(defWrites).toHaveLength(0);
   });
 
-  it("with no agent picked it says so, and the jobs still list — they are the machine's", async () => {
+  it("with no agent picked it says so, and the machine's jobs still list as chips", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" />);
-    openTab("Per-definition");
-    await screen.findByText("nightly-sweep");
+    openTab("Per-skill");
+    await screen.findByRole("button", { name: /nightly-sweep/ });
     expect(screen.getByText(/no agent picked/i)).toBeInTheDocument();
-    expect(screen.queryByText("web-checkout")).toBeNull();
+    expect(screen.queryByRole("button", { name: /web-checkout/ })).toBeNull();
   });
 });
 

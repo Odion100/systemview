@@ -15,39 +15,41 @@
 
 // The four keys, in the order the table shows them. Labels match the chaser's own vocabulary
 // (nudgeSettings FIELDS) where they override it, so the two surfaces read as one system.
-// `control` is what the per-skill editor DRAWS for this key — the setting is worked on the surface,
-// not just read. `domain` is a one-choice toggle because `domain` is the only loop-context type
-// that exists yet; `minutes` is a bounded number; `toggle` writes the bare word `true` or clears.
+// WHAT A DEFINITION MAY CARRY of the worklist keys — read for the table, not all editable here.
 export const WORK_KEYS = [
-  {
-    key: "loopContext",
-    label: "loop context",
-    control: "domain",
-    help: "the standing context this run keeps loop-resident — a property of the skill being run, not a global",
-  },
+  { key: "loopContext", label: "loop context" },
+  { key: "nudgeIdleMin", label: "quiet first", unit: "min" },
+  { key: "nudgeCooldownMin", label: "cooldown", unit: "min" },
+  { key: "remindAtObjectives", label: "remind at objectives" },
+];
+
+// THE NUDGE SETTINGS, PER SKILL — the whole point of the surface: apply the nudge cadence per
+// skill, each setting OVERRIDING the chaser's default for that skill's runs. Only the cadence keys
+// the harness honors per definition (runConfig.cjs) are here, each mapped to the chaser field it
+// overrides (`defaultKey`) so the surface shows the fallback the skill USES when it sets nothing —
+// a skill is never blank, it reads its default.
+//
+// loopContext and remindAtObjectives are deliberately NOT here. Loop context is not a checkbox: it
+// is built WITH a skill as it runs and is on for that skill — a property authored in the skill,
+// not a knob flicked in a settings grid. Both are worklist CONCEPTS, not a nudge cadence number.
+export const PER_SKILL_NUDGE = [
   {
     key: "nudgeIdleMin",
     label: "quiet first",
     unit: "min",
-    control: "minutes",
+    defaultKey: "idleMin",
     min: 1,
     max: 1440,
-    help: "this run's own idle clock — overrides the chaser's idleMin while this definition's run is open",
+    help: "how long this skill's run sits quiet before the first nudge — empty uses the chaser default",
   },
   {
     key: "nudgeCooldownMin",
     label: "cooldown",
     unit: "min",
-    control: "minutes",
+    defaultKey: "cooldownMin",
     min: 1,
     max: 1440,
-    help: "between nudges for this definition's runs — overrides the chaser's cooldownMin",
-  },
-  {
-    key: "remindAtObjectives",
-    label: "remind at objectives",
-    control: "toggle",
-    help: "re-state the objective as the run reaches it, so a long procedure is not carried on memory",
+    help: "minutes between nudges for this skill's runs — empty uses the chaser default",
   },
 ];
 

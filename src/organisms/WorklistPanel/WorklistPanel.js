@@ -12,7 +12,7 @@ import {
   toggleMember,
   usable,
 } from "../AgentChat/nudgeSettings";
-import { WORK_KEYS, workSettingsOf, patchFrontMatter } from "./defSettings";
+import { PER_SKILL_NUDGE, workSettingsOf, patchFrontMatter } from "./defSettings";
 import "./styles.scss";
 
 // THE PANEL IS TABBED, not one long scroll — the three sections are chips-as-tabs, so the chaser's
@@ -20,8 +20,9 @@ import "./styles.scss";
 // for one. Only the active section renders; the data hooks run on mount regardless, so switching
 // tabs reveals what already loaded.
 const SECTIONS = [
-  { key: "chaser", label: "Chaser" },
-  { key: "defs", label: "Per-definition" },
+  { key: "chaser", label: "Defaults" },
+  { key: "defs", label: "Per-skill" },
+  { key: "assign", label: "Who may assign" },
   { key: "runs", label: "Live runs" },
 ];
 
@@ -71,6 +72,9 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
   const [edited, setEdited] = useState({});
   const [savingCell, setSavingCell] = useState("");
   const [rowErr, setRowErr] = useState({});
+  // WHICH SKILL is being configured — the skills are CHIPS you pick one of (his "skill chips as
+  // tabs"), and the picked one's nudge settings show below. rowKey, or "" for none picked yet.
+  const [defSel, setDefSel] = useState("");
 
   // ── THE CHASER'S OWN KNOBS — same door, same fields, same validation as the band's cog ──
   const [settings, setSettings] = useState(null);
@@ -262,28 +266,16 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
     }
   };
 
-  // ONE PER-SKILL SETTING AS A CONTROL — the worked surface for `WORK_KEYS`. `domain` and `toggle`
-  // commit on change; a number commits on blur (and on Enter), so typing "45" is one write, not
-  // four. Clearing a field (unchecking, or emptying the number) writes nothing and REMOVES the key,
-  // so the definition falls back to the chaser's default. Read-only rows render disabled.
-  const renderDefControl = (r, k) => {
+  // ONE PER-SKILL NUDGE SETTING — a number that OVERRIDES the chaser default for this skill's runs.
+  // When the skill has set nothing the field is empty and shows the chaser default as its
+  // placeholder, so the value the skill actually USES is visible without leaving this tab. A set
+  // value reads as an override (highlighted); clearing it removes the key and the skill falls back
+  // to the default again. Commits on blur/Enter — one write, not one per keystroke. Read-only
+  // (shipped) kits render disabled.
+  const dflt = (k) => (settings && settings[k.defaultKey] != null ? settings[k.defaultKey] : null);
+  const renderNudgeControl = (r, k) => {
     const raw = r.parsed.values[k.key];
     const disabled = !r.writable || savingCell === `${r.rowKey}:${k.key}`;
-    if (k.control === "toggle")
-      return (
-        <input type="checkbox" disabled={disabled} checked={raw === "true" || raw === true} onChange={(e) => commit(r, k.key, e.target.checked ? true : "")} />
-      );
-    if (k.control === "domain")
-      return (
-        <input
-          type="checkbox"
-          disabled={disabled}
-          checked={raw === "domain"}
-          onChange={(e) => commit(r, k.key, e.target.checked ? "domain" : "")}
-          title="keep this run's domain affordances standing in the loop"
-        />
-      );
-    // minutes — commit on blur/Enter, clamped to the key's bounds; empty clears it
     const commitNum = (e) => {
       const v = String(e.target.value).trim();
       if (v === "") return commit(r, k.key, "");
@@ -293,20 +285,26 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
       if (k.min != null) n = Math.max(k.min, n);
       return commit(r, k.key, n);
     };
+    const def = dflt(k);
     return (
-      <input
-        key={`${r.rowKey}:${k.key}:${raw == null ? "" : raw}`}
-        type="number"
-        className="wl-panel__defnum"
-        min={k.min}
-        max={k.max}
-        disabled={disabled}
-        defaultValue={raw == null ? "" : raw}
-        onBlur={commitNum}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") e.target.blur();
-        }}
-      />
+      <span className="wl-panel__nudgecell">
+        <input
+          key={`${r.rowKey}:${k.key}:${raw == null ? "" : raw}`}
+          type="number"
+          className={`wl-panel__defnum${raw != null ? " wl-panel__defnum--override" : ""}`}
+          min={k.min}
+          max={k.max}
+          disabled={disabled}
+          defaultValue={raw == null ? "" : raw}
+          placeholder={def == null ? "—" : String(def)}
+          title={raw != null ? `overrides the default (${def == null ? "unset" : `${def} ${k.unit}`})` : k.help}
+          onBlur={commitNum}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.target.blur();
+          }}
+        />
+        <em className="wl-panel__nudgeunit">{k.unit}</em>
+      </span>
     );
   };
 
@@ -422,12 +420,12 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
         ))}
       </div>
 
-      {/* ── CHASER — every knob, grouped by what it governs ── */}
+      {/* ── DEFAULTS — the nudge settings a run uses when its skill overrides nothing ── */}
       {section === "chaser" && (
       <div className="wl-panel__section">
       <div className="wl-panel__head">
-        Worklist chaser
-        <span className="wl-panel__note">the same settings the chat band's cog carries — one door, two surfaces</span>
+        Default nudge settings
+        <span className="wl-panel__note">what every run uses unless its skill overrides it (Per-skill tab) — the same door the chat band's cog writes</span>
       </div>
       {door !== "present" ? (
         <div className="wl-panel__absent">
@@ -440,11 +438,6 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
           {/* run cadence — when and how often a run is nudged */}
           {cadenceFields.map(renderField)}
 
-          {/* GOVERNANCE — a who-not-when control, apart from the cadence sliders above so it
-              reads as the different kind of decision it is. */}
-          <div className="wl-panel__group">Who may assign work</div>
-          {governanceFields.map(renderField)}
-
           {/* THE DEFAULT LIST'S OWN CLOCK — your top-level list, a different clock from the run
               knobs, grouped so the two live near each other. */}
           <div className="wl-panel__group">Your own top-level list</div>
@@ -456,14 +449,29 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
       </div>
       )}
 
+      {/* ── WHO MAY ASSIGN — governance, NOT a nudge cadence, so it has its own place ── */}
+      {section === "assign" && (
+      <div className="wl-panel__section">
+      <div className="wl-panel__head">
+        Who may assign work
+        <span className="wl-panel__note">which agents may hand work to another — a correction or an assignment. Not a nudge setting; its own concern</span>
+      </div>
+      {door !== "present" ? (
+        <div className="wl-panel__absent">No nudge door in this shell, so this cannot be read or set here.</div>
+      ) : (
+        <div className="wl-panel__knobs">{governanceFields.map(renderField)}</div>
+      )}
+      </div>
+      )}
+
       {/* ── PER-SKILL / PER-JOB SETTINGS — the definition carries its own ── */}
       {section === "defs" && (
       <div className="wl-panel__section">
       <div className="wl-panel__head">
-        Per-skill / per-job settings
+        Nudge settings, per skill
         <span className="wl-panel__note">
-          the worklist settings, per skill — each definition's own values override the chaser's defaults for its runs.
-          Set them here; they are written into the definition's own front matter.
+          apply the nudge cadence per skill — pick a skill, each value overrides the default (Defaults tab) for THAT
+          skill's runs. Empty means it uses the default, shown greyed. Written into the skill's own front matter.
         </span>
       </div>
       <div className="wl-panel__agentpick">
@@ -491,54 +499,52 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
       )}
       {jobs === null && <div className="wl-panel__absent">This shell has no jobs door — jobs would list here.</div>}
       {defRows.length > 0 ? (
-        <table className="wl-panel__table wl-panel__table--edit">
-          <thead>
-            <tr>
-              <th>definition</th>
-              <th>kind</th>
-              {WORK_KEYS.map((k) => (
-                <th key={k.key} title={k.help}>
-                  {k.label}
-                  {k.unit ? <em> ({k.unit})</em> : null}
-                </th>
-              ))}
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {defRows.map((r) => (
-              <tr
-                key={r.rowKey}
-                className={`wl-panel__defrow${r.parsed.any ? " wl-panel__defrow--set" : ""}${r.writable ? "" : " wl-panel__defrow--ro"}`}
-              >
-                <td className="wl-panel__defname">{r.name}</td>
-                <td>{r.kind}</td>
-                {WORK_KEYS.map((k) => (
-                  <td key={k.key} className={r.parsed.values[k.key] == null ? "wl-panel__unset" : "wl-panel__setval"}>
-                    {renderDefControl(r, k)}
-                  </td>
+        <>
+          {/* THE SKILLS ARE THE CHIPS — pick one, configure it below (his "skill chips as tabs"). */}
+          <div className="wl-panel__chips">
+            {defRows.map((r) => {
+              const over = PER_SKILL_NUDGE.some((k) => r.parsed.values[k.key] != null);
+              const on = (defSel || defRows[0].rowKey) === r.rowKey;
+              return (
+                <button
+                  type="button"
+                  key={r.rowKey}
+                  className={`wl-panel__chip${on ? " wl-panel__chip--on" : ""}${over ? " wl-panel__chip--set" : ""}`}
+                  onClick={() => setDefSel(r.rowKey)}
+                  title={r.kind === "job" ? "a machine job" : "a skill"}
+                >
+                  {over ? <span className="wl-panel__chipdot" title="has its own nudge settings" /> : null}
+                  {r.name}
+                  {r.kind === "job" ? <span className="wl-panel__kindtag">job</span> : null}
+                </button>
+              );
+            })}
+          </div>
+          {(() => {
+            const r = defRows.find((x) => x.rowKey === defSel) || defRows[0];
+            return (
+              <div className={`wl-panel__skillset${r.writable ? "" : " wl-panel__skillset--ro"}`}>
+                <div className="wl-panel__skilltitle">
+                  Nudge settings for <strong>{r.name}</strong>
+                  {!r.writable ? <span className="wl-panel__none"> — shipped kit, read-only here (edit at its source)</span> : null}
+                  {rowErr[r.rowKey] ? <span className="wl-panel__roerr"> ✕ {rowErr[r.rowKey]}</span> : null}
+                </div>
+                {PER_SKILL_NUDGE.map((k) => (
+                  <label className="wl-panel__skillrow" key={k.key}>
+                    <span className="wl-panel__label">{k.label}</span>
+                    {renderNudgeControl(r, k)}
+                    <span className="wl-panel__help">{k.help}</span>
+                  </label>
                 ))}
-                <td className="wl-panel__defopen">
-                  {rowErr[r.rowKey] ? <span className="wl-panel__roerr" title={rowErr[r.rowKey]}>✕ {rowErr[r.rowKey]}</span> : null}
-                  {!r.writable ? <span className="wl-panel__none" title="a shipped kit — readable, not editable here">read-only</span> : null}
-                  <button type="button" className="wl-panel__link" onClick={r.open} title="open the full document">
-                    open
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+              </div>
+            );
+          })()}
+        </>
       ) : (
         (agentSel && skillsAsked && Array.isArray(skills)) || Array.isArray(jobs) ? (
           <div className="wl-panel__absent">Nothing to list — no skills for this agent and no jobs on the machine.</div>
         ) : null
       )}
-      <div className="wl-panel__legend">
-        Blank/off is UNSET: the definition defers to the chaser's defaults in the Chaser tab. A value here is the
-        worklist setting for THIS definition's runs only, written into its own front matter — a shipped (read-only) kit
-        can be read here but is edited at its source.
-      </div>
       </div>
       )}
 
