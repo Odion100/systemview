@@ -1,0 +1,74 @@
+// JOBS BOARD body for the agent-definition dossier. Mirrors the TemplateStudioB idioms — tokens
+// only, so it reads in both themes — and leans on the shared .tsb controls (.tsb__btn, .tsb__hint,
+// .tsb__quiet, .tsb__err, .tsb__tick-open) its caller already defines.
+
+.tsb-jobs__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tsb-jobs__row {
+  padding: 6px 6px 7px;
+  border-radius: 5px;
+  border-bottom: 1px solid var(--sv-border-soft);
+  &:last-child { border-bottom: 0; }
+  &:hover { background: var(--sv-hover); }
+  &--off { opacity: 0.6; }
+}
+
+.tsb-jobs__main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tsb-jobs__name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sv-text-strong);
+}
+
+.tsb-jobs__id {
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--sv-text-faint);
+}
+
+.tsb-jobs__needs {
+  font-size: 11px;
+  color: var(--sv-text-muted);
+  &--none { color: var(--sv-text-faint); font-style: italic; }
+}
+
+.tsb-jobs__flag {
+  font-size: 11px;
+  color: var(--sv-amber);
+  background: color-mix(in srgb, var(--sv-amber) 14%, transparent);
+  border: 1px dashed var(--sv-amber);
+  border-radius: 8px;
+  padding: 0 6px;
+}
+
+// the open-arrow sits at the end of the row — push it there
+.tsb-jobs__open {
+  margin-left: auto;
+  &:disabled { opacity: 0.4; cursor: default; border-color: var(--sv-border-soft); }
+}
+
+.tsb-jobs__aim {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--sv-text-muted);
+}
+
+.tsb-jobs__new { margin-top: 10px; }
+
+.tsb-jobs__newrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  input { flex: 1 1 auto; }
+}

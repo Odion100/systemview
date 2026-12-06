@@ -26,6 +26,8 @@ jest.mock("../../utils/hostAgents", () => ({
   removeDef: jest.fn(),
   listHooks: jest.fn(),
   listSkills: jest.fn(),
+  listSkillSources: jest.fn(),
+  createSkill: jest.fn(),
   listTools: jest.fn(),
   listDocs: jest.fn(),
   listHelp: jest.fn(),
@@ -94,6 +96,11 @@ beforeEach(() => {
     { name: "delegation", where: "user" },
     { name: "rfc-authoring", where: "user" },
   ]);
+  hostAgents.listSkillSources.mockResolvedValue([
+    { name: "user", writable: true, count: 2, pattern: "~/.claude/skills" },
+    { name: "project", writable: false, count: 0, unresolved: true },
+  ]);
+  hostAgents.createSkill.mockResolvedValue({ ok: true, skill: { name: "new-skill", where: "user", path: "/u/new-skill/SKILL.md", text: "# new-skill\n\n" } });
   hostAgents.listTools.mockResolvedValue({
     selectable: ["Bash", "Read", "Write", "Task", "mcp__systemview__act"],
     always: ["mcp__worklist__wl", "mcp__context__remember"],
@@ -301,6 +308,27 @@ it("spawning from an AGENT is a full clone — cuts a working template, spawns f
   const tmp = hostAgents.createTemplate.mock.calls[0][0];
   expect(hostAgents.createAgent).toHaveBeenCalledWith(expect.objectContaining({ template: tmp, id: "manager-two", projectCode: "newproj" }));
   expect(hostAgents.removeTemplate).toHaveBeenCalledWith(tmp);
+});
+
+it("the Skills section shows its sources and creates a new skill into the user source, then opens it", async () => {
+  const onOpenDoc = jest.fn();
+  await mount({ onOpenDoc });
+  await act(async () => {
+    fireEvent.click(screen.getByText("manager-shape"));
+  });
+  await expand("Skills");
+  // sources are shown in their own right — the resolved user source and the unresolved project one
+  const sec = screen.getByText("Skills").closest(".tsb__sec");
+  expect(within(sec).getByText("sources")).toBeInTheDocument();
+  // make one, named in place
+  fireEvent.click(screen.getByText("+ new skill"));
+  fireEvent.change(screen.getByPlaceholderText(/skill name/), { target: { value: "new-skill" } });
+  await act(async () => {
+    fireEvent.click(screen.getByText("create"));
+  });
+  expect(hostAgents.createSkill).toHaveBeenCalledWith("manager", "new-skill", "user", expect.stringContaining("# new-skill"));
+  // and it opens to write
+  expect(onOpenDoc).toHaveBeenCalledWith(expect.objectContaining({ kind: "skill", name: "new-skill" }));
 });
 
 it("the Thinking section stages def.thinking — a budget at/above the 1024 floor, dropped below it", async () => {

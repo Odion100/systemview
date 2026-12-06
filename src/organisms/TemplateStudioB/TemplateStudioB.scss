@@ -336,6 +336,28 @@
 // a carried-by-the-store tick: shown on, but not a control (the audience is a store setting)
 .tsb__tick--fixed { cursor: default; opacity: 0.92; &:hover { background: var(--sv-inset); } }
 
+// skill sources — where the shared files come from, and the make-one row
+.tsb__srcs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--sv-border-soft);
+}
+.tsb__srcs-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--sv-text-faint); margin-right: 2px;
+}
+.tsb__src {
+  font-size: 11px; color: var(--sv-text-muted);
+  border: 1px solid var(--sv-border-soft); border-radius: 8px; padding: 1px 8px;
+}
+.tsb__src-meta { color: var(--sv-text-faint); margin-left: 5px; }
+.tsb__srcs-new { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.tsb__srcs-name { flex: 1 1 260px; padding: 5px 8px; }
+
 // chores
 .tsb__chore {
   display: flex;

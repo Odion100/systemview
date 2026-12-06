@@ -16,6 +16,8 @@ import {
   removeDef,
   listHooks,
   listSkills,
+  listSkillSources,
+  createSkill,
   listTools,
   listDocs,
   listHelp,
@@ -122,6 +124,8 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
   const [corpora, setCorpora] = useState([]); // corpus names the store knows
   const [hookLib, setHookLib] = useState([]); // the hook library — { name, on }
   const [skillLib, setSkillLib] = useState([]); // the skills known here — { name, description, where/source }
+  const [skillSrcs, setSkillSrcs] = useState([]); // where skills come from — { name, writable, discoverable, count }
+  const [skillNew, setSkillNew] = useState(null); // inline "+ new skill" name, or null when closed
   const [toolLib, setToolLib] = useState(null); // null = still asking; { selectable, always, source }
   const [docLib, setDocLib] = useState(null); // the open AGENT's doc stack — [{every}] + [{this}]; null = none/loading
   const [sel, setSel] = useState(null);
@@ -159,6 +163,7 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
     // exist where a spawned agent lands is the project's, not the template's to fix.
     const ref = (defList[0] && defList[0].id) || "";
     setSkillLib(asList(await listSkills(ref)));
+    setSkillSrcs(asList(await listSkillSources(ref))); // where those skills come from — writable, discoverable, count
     // TOOLS — the SELECTABLE universe is listed off a reference agent too (the SDK set is the same
     // for everyone; the harness tools that ride regardless come back under `always`).
     setToolLib(await listTools(ref));
@@ -356,6 +361,17 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
   // a skill or reading a doc is one surface. Absent when the host has no panel (TSB mounted bare).
   const canOpen = typeof onOpenDoc === "function";
   const openSkill = (s) => canOpen && onOpenDoc(skillDoc(refAgent, s));
+  // CREATE a skill into the writable USER source (always present, global), then open it to write —
+  // skills are shared files, so a new one is everyone's, not pinned to this selection. Name-in-place.
+  const doCreateSkill = async () => {
+    const name = String(skillNew || "").trim();
+    if (!name) return;
+    const r = await createSkill(refAgent, name, "user", `# ${name}\n\n`);
+    if (r && r.ok === false) { setSaveErr(r.error || "could not create the skill"); return; }
+    setSkillNew(null);
+    await refresh();
+    if (r && r.skill && canOpen) onOpenDoc(skillDoc(refAgent, r.skill));
+  };
 
   // TOOLS — same opt-out rule as skills (empty def.tools = all). The selectable universe is the
   // SDK's real set minus the harness tools that ride regardless; those are shown as `always`, never
@@ -764,6 +780,40 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
                     </div>
                   );
                 })}
+              </div>
+              {/* WHERE skills come from, and a way to make one — a source that resolved to nothing is
+                  a different fact from "no skills", so the sources are shown in their own right. */}
+              {skillSrcs.length ? (
+                <div className="tsb__srcs">
+                  <span className="tsb__srcs-label">sources</span>
+                  {skillSrcs.map((s) => (
+                    <span key={s.name} className="tsb__src" title={s.pattern || ""}>
+                      {s.name}
+                      <span className="tsb__src-meta">
+                        {s.unresolved ? "not here" : `${s.count || 0}`}
+                        {s.writable ? " · writable" : ""}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              <div className="tsb__srcs-new">
+                {skillNew == null ? (
+                  <button type="button" className="tsb__btn" onClick={() => setSkillNew("")}>+ new skill</button>
+                ) : (
+                  <>
+                    <input
+                      autoFocus
+                      className="tsb__srcs-name"
+                      placeholder="skill name — created in the user source, opens to write"
+                      value={skillNew}
+                      onChange={(e) => setSkillNew(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") doCreateSkill(); if (e.key === "Escape") setSkillNew(null); }}
+                    />
+                    <button type="button" className="tsb__btn tsb__btn--go" onClick={doCreateSkill}>create</button>
+                    <button type="button" className="tsb__btn" onClick={() => setSkillNew(null)}>cancel</button>
+                  </>
+                )}
               </div>
             </Section>
 
