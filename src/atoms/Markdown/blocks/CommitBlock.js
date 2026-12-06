@@ -174,7 +174,14 @@ const CommitBlock = ({ label, attrs = {}, line }) => {
         else if (r) setRecord({ ...r, depthKnown: typeof r.behind === "number" });
         else fail("the hub answered nothing");
       } catch (e) {
-        if (!dead) fail((e && e.message) || "could not read that commit");
+        // AN EXCEPTION HERE IS NOT GIT SAYING "UNKNOWN COMMIT" — the hub's read functions RETURN
+        // {ok:false} for a missing sha (handled above, "no such commit"). A throw means the read
+        // CALL itself failed: the project's service was unreachable, or the transport rejected. Say
+        // so distinctly, so a valid commit whose service was down never reads the same as a dead
+        // sha. Measured 2026-12-06 (BUApp): three real, pushed commits showed the old opaque "could
+        // not read that commit" while their service was down to the window — indistinguishable from
+        // an invented sha, which sent the writer hunting the sha instead of the connection.
+        if (!dead) fail((e && e.message) || "could not reach the service to read this commit — it may be offline");
       }
     })();
     return () => { dead = true; };
