@@ -11,6 +11,25 @@ const Client = createClient(createCookieHttpClient());
 // stores' pins (AUTOBOT_LEDGER_DIR, AUTOBOT_WORKLISTS_DIR): absent in production, set by tests.
 const LOCAL_STORAGE = process.env.SYSTEMVIEW_CONNECTIONS_FILE || `${__dirname}/connections.json`;
 
+// A DEAD REMOTE MUST NOT HOLD THE BOOT HOSTAGE. systemlynx's Client has no connect timeout, so a
+// reconnect probe of an unreachable host blocks on the OS default (~75s) × its 3 internal attempts
+// before it rejects. refreshConnections used to probe SERIALLY, so N dead remotes stalled the whole
+// pass for minutes — measured 2026-12-07 on his restart: `bu1` points at ballersunited.global (a
+// remote droplet, unreachable from the laptop), its four services probed one-after-another, and the
+// SystemView window sat on "loading" for ~67s because getProjects had nothing until this finished
+// (183 ETIMEDOUT cycles in the hub log). So: probe in PARALLEL, and give each probe a short deadline
+// — a reachable service answers in well under a second; anything past the deadline is treated
+// exactly as a failed probe (kept as an offline row, never dropped), so the slow path costs one
+// timeout, once, not one per dead remote in series.
+const CONNECT_PROBE_MS = Number(process.env.SYSTEMVIEW_CONNECT_PROBE_MS) || 8000;
+function withDeadline(promise, ms) {
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`connect probe exceeded ${ms}ms`)), ms);
+  });
+  return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
+}
+
 // The connections store is a gitignored runtime file — absent on a fresh clone and until the first
 // save. Read it defensively so a missing/empty/corrupt file reads as "no connections yet" instead of
 // throwing ENOENT and crashing the UI on launch (refreshConnections runs on the `ready` event).
@@ -23,59 +42,54 @@ function readConnections() {
   }
 }
 
-function refreshConnections(connections) {
-  return new Promise((resolve) => {
-    const newConnections = [];
-    const recursiveCheckConnection = async (i = 0) => {
-      if (i === connections.length) {
-        // A kept-dead row earns its place ONLY when it's the sole row for its service — if a
-        // live row for the same (project, service) came through the probe, the dead one is a
-        // superseded ghost (old port from a previous boot), not an offline service. Found as a
-        // duplicate dead Test row shadowing its live replacement and failing the suite.
-        const key = (r) => `${r.projectCode}|${r.serviceId}`;
-        const groups = {};
-        newConnections.forEach((r) => { (groups[key(r)] = groups[key(r)] || []).push(r); });
-        const result = newConnections.filter(
-          (r) => !(r.__keptDead && groups[key(r)].some((o) => !o.__keptDead)),
-        );
-        result.forEach((r) => delete r.__keptDead);
-        return resolve(result);
-      }
+async function refreshConnections(connections) {
+  // PROBE EVERY CONNECTION AT ONCE, each on its own deadline. The pass used to recurse serially so
+  // one dead remote stalled every probe behind it; now the cost of N dead remotes is one timeout,
+  // not N in series. Order is preserved (Promise.all keeps input order), so the dedupe below behaves
+  // exactly as it did — only the timing and the blast radius of a dead URL change.
+  const probe = async (conn) => {
+    // a DYNAMIC (project-defined/synthesized) service has no live URL: never probe it, never rebuild
+    // it from a plugin, keep the stored entry verbatim. Without this branch every server restart
+    // silently dropped synthesized services as "dead".
+    if (conn.dynamic) return conn;
 
-      // a DYNAMIC (project-defined/synthesized) service has no live URL: never probe it,
-      // never rebuild it from a plugin, keep the stored entry verbatim. Without this branch every
-      // server restart silently dropped synthesized services as "dead".
-      if (connections[i].dynamic) {
-        newConnections.push(connections[i]);
-        return recursiveCheckConnection(i + 1);
+    const { serviceUrl } = conn.system.connectionData;
+    try {
+      const { Plugin } = await withDeadline(Client.loadService(serviceUrl), CONNECT_PROBE_MS);
+      if (Plugin) {
+        const fresh = await withDeadline(Plugin.getConnection(), CONNECT_PROBE_MS);
+        // getConnection doesn't know store-side flags — carry `hosted` over, or a hosted row reads
+        // hosted:false after one refresh and its dead ghost is then KEPT (as a plain offline row)
+        // instead of dropped on the next boot. Found as a duplicate dead Test row failing the suite.
+        return { ...fresh, hosted: conn.hosted || fresh.hosted };
       }
+      return conn.hosted ? null : { ...conn, __keptDead: true };
+    } catch (error) {
+      // A dead service is OFFLINE, not GONE (his rule — "it doesn't even say offline, the entire
+      // project is gone"): keep the stored entry so the row survives and renders unreachable; the
+      // plugin's next connect refreshes it. A deadline timeout lands here too — an unreachable
+      // remote is offline, not removed. Rows leave the store only by explicit remove/disconnect — or
+      // when a LIVE row supersedes them (the dedupe below). HOSTED entries stay dropped here on
+      // purpose — boot re-hosts them fresh and the rehosted escape re-adds the new registration.
+      return conn.hosted ? null : { ...conn, __keptDead: true };
+    }
+  };
 
-      const { serviceUrl } = connections[i].system.connectionData;
-      try {
-        const { Plugin } = await Client.loadService(serviceUrl);
-        if (Plugin) {
-          const fresh = await Plugin.getConnection();
-          // getConnection doesn't know store-side flags — carry `hosted` over, or a hosted row
-          // reads hosted:false after one refresh and its dead ghost is then KEPT (as a plain
-          // offline row) instead of dropped on the next boot. Found as a duplicate dead
-          // Test row failing the suite.
-          newConnections.push({ ...fresh, hosted: connections[i].hosted || fresh.hosted });
-        } else if (!connections[i].hosted) newConnections.push({ ...connections[i], __keptDead: true });
-        recursiveCheckConnection(i + 1);
-      } catch (error) {
-        // A dead service is OFFLINE, not GONE (his rule — "it doesn't even say offline, the
-        // entire project is gone"): keep the stored entry so the row survives and renders
-        // unreachable; the plugin's next connect refreshes it. Rows leave the store only by
-        // explicit remove/disconnect — or when a LIVE row supersedes them (the dedupe above).
-        // HOSTED entries stay dropped here on purpose — boot re-hosts them fresh and the
-        // rehosted escape below re-adds the new registration.
-        if (!connections[i].hosted) newConnections.push({ ...connections[i], __keptDead: true });
-        recursiveCheckConnection(i + 1);
-      }
-    };
+  const probed = await Promise.all(connections.map(probe));
+  const newConnections = probed.filter((r) => r != null);
 
-    recursiveCheckConnection();
-  });
+  // A kept-dead row earns its place ONLY when it's the sole row for its service — if a live row for
+  // the same (project, service) came through the probe, the dead one is a superseded ghost (old port
+  // from a previous boot), not an offline service. Found as a duplicate dead Test row shadowing its
+  // live replacement and failing the suite.
+  const key = (r) => `${r.projectCode}|${r.serviceId}`;
+  const groups = {};
+  newConnections.forEach((r) => { (groups[key(r)] = groups[key(r)] || []).push(r); });
+  const result = newConnections.filter(
+    (r) => !(r.__keptDead && groups[key(r)].some((o) => !o.__keptDead)),
+  );
+  result.forEach((r) => delete r.__keptDead);
+  return result;
 }
 
 module.exports = function ConnectedServices() {
