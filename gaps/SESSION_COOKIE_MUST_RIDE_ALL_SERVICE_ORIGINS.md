@@ -103,7 +103,7 @@ buapi-19 is the consumer/verifier and will co-author the first spec as the accep
 
 ## Claims
 
-::claim[When a saved spec signs in on one service and then calls another service of the same project, the second service sees the signed-in user rather than refusing for missing identity]{id=g1}
-::claim[When a non-admin signs in and hits an admin-gated door on another service, the refusal is a 403 for lacking the ROLE — not for having no identity at all — so a negative authz case tests the gate and not the plumbing]{id=g2}
-::claim[When a run signs in as user A, then later signs in as user B, every step after B's signIn carries B's session and not A's — sequential signIns re-bind identity, last-write-wins by cookie name]{id=g3}
-::claim[A test cookie captured against a localhost origin never rides to a remote deployment origin — the replay is scoped to the run's own project service origins]{id=g4}
+::claim[When a saved spec signs in on one service and then calls another service of the same project, the second service sees the signed-in user rather than refusing for missing identity]{id=g1 kind=contractual}
+::claim[When a non-admin signs in and hits an admin-gated door on another service, the refusal is a 403 for lacking the ROLE — not for having no identity at all — so a negative authz case tests the gate and not the plumbing]{id=g2 kind=contractual}
+::claim[When a run signs in as user A, then later signs in as user B, every step after B's signIn carries B's session and not A's — sequential signIns re-bind identity, last-write-wins by cookie name]{id=g3 kind=contractual}
+::claim[A test cookie captured against a localhost origin never rides to a remote deployment origin — the replay is scoped to the run's own project service origins]{id=g4 kind=contractual}
