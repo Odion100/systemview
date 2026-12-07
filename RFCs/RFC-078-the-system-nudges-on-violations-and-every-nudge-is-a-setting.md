@@ -95,18 +95,20 @@ machinery in `electron/agents/`), and it is the settings panel's own help text b
   - results.excused = false
 :::
 ::::
-::::claim[When a run is declared abandoned with at least one attachment on it, the nudging stops — the same end every item done reaches]{id=c14 reviewers=autobot state=met by=systemview-test|autobot at=1794157331445 note="Made true by the slice: the old guard demanded kind=report, so a run abandoned with a branch or document attached nudged forever; excusedOf now takes any attachment (atts.some(Boolean)), per the wording the completeness press fixed. Verified in the code and by smoke:nudge green + mutation red. Rides his shell restart. autobot cd2d84c0." told=autobot|systemview-test}
-:::run{title="the real excusedOf, and the chaser's own suite — any attachment is the account, not only a report"}
-- Test.Nudging.excused({ "status": "abandoned — blocked on his review", "attachments": ["branch:lane/some-work"] }){title="declared abandoned with a branch attached — excused, the same end every item done reaches"}
+::::claim[When a run is declared abandoned with a report attached, the nudging stops — the same end every item done reaches; a branch, a document or a card instead says what the work touched and never why it stopped, so the chase continues]{id=c14 reviewers=autobot state=met by=systemview at=1796631722336 note="CORRECTED 2026-12-07. His design was always report-required (2026-10-26): the word AND a report holding the account, both halves. A completeness press had widened the wording to 'any attachment' and c14 was marked met on that lenient version — but the code was corrected back to his design and this claim had never caught up: nudge.cjs ACCOUNT_KINDS holds report alone, so excusedOf excuses only a report and a branch/document/card is still chased (tests/nudge.js: 'abandoned ends the nudging only with a REPORT on it — a branch, a document and a card do not'). The CODE moved — to his design — and the claim now matches it rather than the lenient press. Proof re-pointed: a report excuses, a branch does not, and the suite's current named cases." told=autobot|systemview|systemview-test}
+:::run{title="the real excusedOf, and the chaser's own suite — the account is a report, not any attachment"}
+- Test.Nudging.excused({ "status": "abandoned — blocked on his review", "attachments": [{ "kind": "report", "ref": "why-it-died" }] }){title="abandoned with a REPORT attached — excused, the same end every item done reaches"}
   - results.excused = true
-- Test.Nudging.suite({ "name": "nudge", "want": ["abandoned with at least one attachment", "abandoned alone keeps the chase alive", "the record without the word, and the word said in passing"] }){title="autobot tests/nudge.js — both directions of the closed-condition, each by name"}
+- Test.Nudging.excused({ "status": "abandoned — blocked on his review", "attachments": [{ "kind": "branch", "ref": "lane/some-work" }] }){title="abandoned with only a branch — still chased: a branch says what was touched, never why it stopped"}
+  - results.excused = false
+- Test.Nudging.suite({ "name": "nudge", "want": ["abandoned alone keeps the chase alive", "abandoned ends the nudging only with a REPORT on it", "a declared, unaccounted run is told the account is what is missing, and which kind"] }){title="autobot tests/nudge.js — both directions of the closed condition, each by name"}
   - results.suitePassed = true
   - results.matchedAll = true
   - results.missing = "||"
 :::
 ::::
 
-**Do these claims add up to the intent?** Yes — the pair covers both directions of the one condition: the word alone keeps the chase alive (c13), the word with its account ends it (c14). One wording decision rides the press: c14 says "at least one attachment" where the panel's copy says "a report attached"; approving the list fixes which is the contract.
+**Do these claims add up to the intent?** Yes — the pair covers both directions of the one condition: the word alone keeps the chase alive (c13), the word with its account ends it (c14). The wording decision that once rode this press is settled: the account is a **report**, not any attachment — `nudge.cjs` excuses only a `report` kind, and `tests/nudge.js` holds a branch, a document and a card as "not an account." c14's text and proof say report (corrected 2026-12-07).
 
 ### 2.5 · The settings area — the band, not a popup
 
@@ -450,14 +452,15 @@ document, and the reason it was right is in §1.5: the title never said how a vi
   - results.theTabStandsAtZero = true
 :::
 ::::
-::::claim[He picks the manager from the agents the harness knows, nobody is one of the choices, and a name that is no longer an agent is shown rather than quietly rewritten]{id=c74 state=met by=systemview-test at=1794237689686 note="Four cases green through the panel's own door: it offers every defined agent with nobody as the default, picking one writes it once, returning to nobody writes the empty authority, and an absent roster says so rather than drawing a menu of one. The door had to be repointed first — it was still transcribing the three text-input cases (placeholder, commit-on-blur, escape) that went with the typed field, and a door naming a case that no longer exists answers false for a reason that has nothing to do with the behaviour. The roster comes from window.systemview.agent.defs, the same door the Agents page uses, so no shell bridge was added." told=systemview-test}
-:::run{title="the panel's own suite as a door — the roster, the pick, and the empty authority"}
-- Test.BandPanel.settings({}){title="src/organisms/AgentChat/BandSettings.test.js — the manager field by name"}
+::::claim[He grants who may assign work by pressing agents the harness knows — nobody is selected by default, pressing one grants it, pressing a second keeps the first so more than one can hold the authority at once, taking one back is one press and emptying writes the empty authority, and an absent roster says so rather than drawing a menu of one]{id=c74 state=met by=systemview at=1796631767446 note="CORRECTED 2026-12-07. The design moved twice and neither the claim nor its door had caught up: his 2026-11-09 ask made the field pressed not typed, then his 2026-11-10 ask made it a MULTI-GRANT switch list — 'we should be able to assign more than one manager', which a select could never hold. The door's named fragments had drifted three ways from the renamed cases ('as the default' vs 'selected by default', 'picking' vs 'pressing', 'returning to nobody' vs 'taking one back'), so three read false while the suite ran clean — the exact trap a named-case door exists to surface, caught here by its own output. Repointed at the case names BandSettings.test.js carries now, and the multi-grant case it gained ('keeps the first') added. Five cases green through the panel's own door; roster from window.systemview.agent.defs." told=systemview-test|systemview}
+:::run{title="the panel's own suite as a door — the roster, the grant, a second grant kept, and the empty authority"}
+- Test.BandPanel.settings({}){title="src/organisms/AgentChat/BandSettings.test.js — the managers field by name"}
   - results.suiteProducedResults = true
   - results.failed = 0
   - results.managerOffersEveryDefinedAgent = true
-  - results.pickingOneWritesItOnce = true
-  - results.nobodyIsAChoiceHeCanReturnTo = true
+  - results.pressingOneGrantsItOnce = true
+  - results.pressingASecondKeepsTheFirst = true
+  - results.takingOneBackEmptiesTheAuthority = true
   - results.anEmptyRosterSaysSo = true
 :::
 ::::
@@ -471,6 +474,15 @@ exactly, so one typo named an agent that does not exist and produced a refusal t
 correct and unactionable (*"assigning work is the manager's, and that is managr"*). A
 select cannot misspell, and it is one discrete act, so the draft-and-blur dance that
 existed only because a text input writes once per keystroke went with it.
+
+**Then it moved once more, 2026-11-10:** *"we should be able to assign more than one
+manager."* A select holds one, so naming a second un-named the first — and the authority is
+not a role: one agent reading finished work against the doctrine and another sitting above an
+arc hold the same verb at once. So the picker became a **multi-grant switch list** — press to
+grant, press again to keep the first, take one back in one press, empty to the empty authority.
+The claim above was corrected to that reality on 2026-12-07, when its living-spec door was found
+still naming the select-era cases (three fragments drifted from the renamed `it`s, reading false
+while the suite ran clean).
 
 ::::claim[When a correction is assigned with a brief, the owing agent reads the sender's prose above the steps without opening anything, and working the list never rewrites it]{id=c75 state=met by=systemview-test at=1794237696238 note="Four named checks green (the brief on the record, surviving the owner working the list, absent when none was sent, capped at the write) and confirmed in his live window: two of the three correction rows render their prose with the row CLOSED — 'Arrival test, 2026-11-09…' and 'Physical test of the assign verb…' — read off the live DOM, not claimed. It was inside the fold first and he caught it: 'if the corrections has briefs, I don't see a brief.' Two defects found by sending a real one: save() carries unowned keys by hand, so the first ticked item would have erased the sender's words, and all() builds an explicit row, so the band would never have seen it. The cap is visible at the call site — the manager measured his own brief at 373 characters and the answer said (373c)." told=systemview-test}
 :::run{title="the record, the row, and the absence — through the real MCP handler"}

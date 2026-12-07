@@ -32,14 +32,17 @@ module.exports = {
       aWorklistKnobGoesToTheChasersDoor: passed(run, "a worklist knob goes to the chaser's door and nowhere else"),
       aCompactionKnobGoesToTheValvesDoor: passed(run, "an auto-compaction knob goes to the valve's door"),
 
-      // §2.8 — THE MANAGER FIELD, which he is PICKED from rather than typed into (his correction,
-      // 2026-11-09). The three cases this used to transcribe — the placeholder, the commit-on-blur
-      // and the escape — went with the text input, and a door naming a case that no longer exists
-      // answers `false` for a reason that has nothing to do with the behaviour: the claim reads
-      // unmet when what actually happened is that the case was renamed. Repointed at what exists.
-      managerOffersEveryDefinedAgent: passed(run, "offers every defined agent, with nobody as the default"),
-      pickingOneWritesItOnce: passed(run, "picking one writes it once"),
-      nobodyIsAChoiceHeCanReturnTo: passed(run, "returning to nobody is a choice he can make"),
+      // §2.8 — THE MANAGER FIELD, a MULTI-GRANT switch list he presses (his asks: pressed-not-typed
+      // 2026-11-09, then more-than-one-manager 2026-11-10). A door naming a case that no longer
+      // exists answers `false` for a reason that has nothing to do with the behaviour — the claim
+      // reads unmet when the case was only renamed. These were drifted three ways ("as the default"
+      // vs "selected by default", "picking" vs "pressing", "returning to nobody" vs "taking one
+      // back"); repointed at the case names BandSettings.test.js actually carries now, and the
+      // multi-grant case it gained ("keeps the first") added rather than left unchecked.
+      managerOffersEveryDefinedAgent: passed(run, "offers every defined agent, with nobody selected by default"),
+      pressingOneGrantsItOnce: passed(run, "pressing one writes it once"),
+      pressingASecondKeepsTheFirst: passed(run, "PRESSING A SECOND ONE KEEPS THE FIRST"),
+      takingOneBackEmptiesTheAuthority: passed(run, "taking one back is one press, and emptying it writes the empty authority"),
       anEmptyRosterSaysSo: passed(run, "says the roster is empty rather than drawing a menu of one"),
 
       // c19 — the two older sections, rehoused with everything they had.
