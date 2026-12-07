@@ -284,8 +284,9 @@ off every block rather than off whichever was typed first. **What breaks without
 a design was approved while a reviewer is still holding the second block — which is what this
 document's own row said before this landed.
 
-:::cmd
-cd ~/autobot && npm run smoke:markdown-state
+:::run{title="two approval blocks, one answered → draft, off every block"}
+- Test.Proofs.rfc076StateDerivations({}){title="an RFC with one of two approvals answered reads draft — the host's own parse + deriveState"}
+  - results.c1Draft = true
 :::
 
 **And the half that makes it a tripwire rather than a demo** — put `approvals[0]` back and the first
@@ -297,20 +298,34 @@ cd ~/autobot && git stash list >/dev/null; grep -n 'verdicts.every((v) => v === 
 ::::
 
 ::::claim[Reject one approval block on an RFC whose others are all approved → the document reads rejected]{id=c2 reviewers=autobot state=met by=systemview-test at=1793191085847 note="a rejection anywhere is the verdict, tested behind two approvals where a short-circuit would miss it" told=autobot|systemview-test}
-:::cmd
-cd /Users/odionedwards/autobot && npm run -s smoke:markdown-state
+**What it asks:** a rejection on any one approval block is the document's verdict, even behind
+approvals. **What breaks without it:** a short-circuit that reads the first block calls a rejected
+design approved.
+
+:::run{title="one block rejected behind an approved one → rejected"}
+- Test.Proofs.rfc076StateDerivations({}){title="a rejection anywhere wins the verdict — the host's own parse + deriveState"}
+  - results.c2Rejected = true
 :::
 ::::
 
 ::::claim[Approve every approval block on an RFC → only then does it read approved]{id=c3 reviewers=autobot state=met by=systemview-test at=1793191085847 note="only every block approved reads approved — one block alone also covered" told=autobot|systemview-test}
-:::cmd
-cd /Users/odionedwards/autobot && npm run -s smoke:markdown-state
+**What it asks:** approved means EVERY approval block carries the verdict, not the last one pressed.
+**What breaks without it:** a design reads approved while a reviewer still holds an unanswered block.
+
+:::run{title="every approval block approved → approved"}
+- Test.Proofs.rfc076StateDerivations({}){title="all blocks approved reads approved — the host's own parse + deriveState"}
+  - results.c3Approved = true
 :::
 ::::
 
 ::::claim[Write an RFC with no approval block at all → it reads draft, and never approved]{id=c4 reviewers=autobot state=met by=systemview-test at=1793191085847 note="no approval block reads draft — the empty-set floor, every-of-nothing never approves" told=autobot|systemview-test}
-:::cmd
-cd /Users/odionedwards/autobot && npm run -s smoke:markdown-state
+**What it asks:** with no approval block, a document reads draft and can never read approved.
+**What breaks without it:** "every block approved" over an empty set reads vacuously true — a file
+nobody reviewed calls itself approved.
+
+:::run{title="no approval block → draft, never approved"}
+- Test.Proofs.rfc076StateDerivations({}){title="the empty-set floor — the host's own parse + deriveState"}
+  - results.c4Draft = true
 :::
 ::::
 
@@ -486,15 +501,24 @@ writes gaps, not in an enforcement rule somebody has to bend.
 #### This section's claims
 
 ::::claim[Say a gap is resolved while nothing runnable sits in the document → it does not read resolved]{id=c8 state=met by=systemview-test at=1793191085847 note="resolved= with nothing runnable stays open — the row carries resolvedDeclared without done" told=systemview-test}
-:::cmd
-cd /Users/odionedwards/autobot && npm run -s smoke:registry
-CI=true npx react-scripts test --watchAll=false --testPathPattern="lifecycleState"
+**What it asks:** writing `resolved=` with no runnable proof in the document does not reach resolved.
+**What breaks without it:** a gap buys its way closed with the word alone, and nothing was ever shown
+to work.
+
+:::run{title="resolved= with no proof → still open"}
+- Test.Proofs.rfc076StateDerivations({}){title="resolvedDeclared without a proof block is not done — the host's own parse + deriveState"}
+  - results.c8GapStaysOpen = true
 :::
 ::::
 
 ::::claim[Add a run block to that same gap and change nothing else → it reads resolved]{id=c9 state=met by=systemview-test at=1793191085847 note="adding one proof block and nothing else completes the gap" told=systemview-test}
-:::cmd
-cd /Users/odionedwards/autobot && npm run -s smoke:registry
+**What it asks:** adding one runnable proof block to a declared-resolved gap, and nothing else,
+completes it. **What breaks without it:** the proof requirement is cosmetic — resolution never
+actually depended on evidence.
+
+:::run{title="resolved= plus one proof block → resolved"}
+- Test.Proofs.rfc076StateDerivations({}){title="a run block in the body completes the gap — the host's own parse + deriveState"}
+  - results.c9GapResolves = true
 :::
 ::::
 
@@ -505,8 +529,13 @@ cd /Users/odionedwards/autobot && node -e 'const {parse}=require("./electron/mar
 ::::
 
 ::::claim[Reject a gap, with a reason → it reads rejected, and it does not read resolved]{id=c11 state=met by=systemview-test at=1793191085847 note="rejected= with why= reads rejected and never resolved — the fork shares no term" told=systemview-test}
-:::cmd
-cd /Users/odionedwards/autobot && npm run -s smoke:registry
+**What it asks:** a rejected gap reads rejected and never resolved — the two endings share no term.
+**What breaks without it:** a declined gap is indistinguishable from a resolved one, or from one
+nobody looked at.
+
+:::run{title="rejected= with a reason → rejected, not resolved"}
+- Test.Proofs.rfc076StateDerivations({}){title="the rejection fork is not the resolution fork — the host's own parse + deriveState"}
+  - results.c11GapRejected = true
 :::
 ::::
 
@@ -603,9 +632,13 @@ node -e 'const r=require(process.env.HOME+"/.autobot/documents.json");const x=r.
 ::::
 
 ::::claim[Run the parse over a document old enough to have passed every window that used to exist → no retirement is written onto it, by anything]{id=c33 reviewers=autobot state=met by=systemview-test at=1793191085847 note="no window, no sweep, no parse writes retired= onto an old document — all FOUR deleted windows left no successor, asserted over a 2019 RFC and a 2019 gap in smoke:markdown-state, and age is not an input to the derivation anywhere" told=autobot|systemview-test}
-:::cmd
-cd /Users/odionedwards/autobot && npm run -s smoke:markdown-state
-grep -n "window" /Users/odionedwards/autobot/electron/markdown/blocks.cjs | head -4
+**What it asks:** age is not an input to the derivation — no window, no sweep, no parse writes
+`retired=` onto an old document. **What breaks without it:** a document retires itself by getting
+old, which is exactly the four deleted per-kind windows coming back by accident.
+
+:::run{title="a long-settled document → never auto-retired"}
+- Test.Proofs.rfc076StateDerivations({}){title="age writes no retirement — the host's own parse + deriveState"}
+  - results.c33OldNeverAutoRetired = true
 :::
 ::::
 
@@ -653,14 +686,20 @@ free. Measured before the fix: a verdict + a STATUS heading + zero claims read
 I landed it on that judgement, having first re-derived every registered document to confirm no live
 row changes state. If you disagree, this is the one thing in the run to pull.
 
-:::cmd
-cd ~/autobot && npm run smoke:markdown-state 2>&1 | grep -E "c12|floor"
+:::run{title="a settled leaf with zero claim blocks → not settled, not built"}
+- Test.Proofs.rfc076StateDerivations({}){title="the claims floor — a verdict + STATUS + zero claims reads neither — the host's own parse + deriveState"}
+  - results.c12SettledNeedsClaims = true
 :::
 ::::
 
 ::::claim[Delete every objective from an arc that reads settled → it stops reading settled]{id=c13 state=met by=systemview-test at=1793191085847 note="an arc with no objectives reads approved and never settled — the total greater than zero floor in stateOf, asserted in lifecycleState.test (the empty-set floor case) and in arcDemo.test, where an empty fixture arc refuses to settle with the reason said out loud" told=systemview-test}
-:::cmd
-CI=true npx react-scripts test --watchAll=false --testPathPattern="lifecycleState"
+**What it asks:** an arc with no objectives left cannot read settled — settled is "every objective's
+plans closed," and there are none. **What breaks without it:** an empty arc settles vacuously, the
+same empty-set trap as c4 one kind over.
+
+:::run{title="an arc stripped of objectives → not settled"}
+- Test.Proofs.rfc076StateDerivations({}){title="the objectives floor (total > 0) — the host's own parse + deriveState"}
+  - results.c13ArcNeedsObjectives = true
 :::
 ::::
 

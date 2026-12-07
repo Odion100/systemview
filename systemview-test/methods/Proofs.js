@@ -840,4 +840,41 @@ module.exports = {
       objectivesDone: st.objectives ? Number(st.objectives.done) || 0 : 0,
     };
   },
+
+  // RFC-076 BUCKET A — the single-document state derivations, each a fixture baked IN rather than
+  // passed through a run-block arg. A run step's arg cannot carry a markdown `src` full of `{…}`:
+  // splitStepAttrs (testing-utilities/runSpec.js) reads the trailing `{…}` as step-attrs and
+  // truncates the call at the first inner brace — a naive-brace bug, sibling to G-53. So the
+  // fixtures live here and the claims' `:::run`s call this with `({})`, asserting one field each.
+  // The claims this proves: c1/c4 draft, c2 rejected, c3 approved, c8 gap stays open with no proof,
+  // c9 gap resolves on a proof, c11 gap reads rejected, c12 a settled RFC needs its claims, c33 an
+  // old document is never auto-retired. Each derivation is the host's own parse + deriveState.
+  async rfc076StateDerivations() {
+    const { parse } = require(path.join(AUTOBOT, "electron/markdown/parse.cjs"));
+    const { deriveState } = require(path.join(AUTOBOT, "electron/markdown/blocks.cjs"));
+    const st = async (kind, src) => (await deriveState(await parse(src), kind, src)) || {};
+    const GL = ":::glance\n- what: x\n- why: y\n:::\n";
+    const c1 = await st("rfc", '::rfc{id=RFC-x}\n\n:::approval{ask="A?" verdict=approved}\nx\n:::\n\n:::approval{ask="B?"}\ny\n:::\n');
+    const c2 = await st("rfc", '::rfc{id=RFC-x}\n\n:::approval{ask="A?" verdict=approved}\nx\n:::\n\n:::approval{ask="B?" verdict=rejected}\ny\n:::\n');
+    const c3 = await st("rfc", '::rfc{id=RFC-x}\n\n:::approval{ask="A?" verdict=approved}\nx\n:::\n');
+    const c4 = await st("rfc", "::rfc{id=RFC-x}\n\n# body\n");
+    const c8 = await st("gap", "::gap{id=G-x resolved=2026-01-01}\n\n::claim[it works]{id=g1}\n");
+    const c9 = await st("gap", "::gap{id=G-x resolved=2026-01-01}\n\n::::claim[it works]{id=g1}\n:::run{title=t}\n- Svc.M.m({})\n  - results.ok = true\n:::\n::::\n");
+    const c11 = await st("gap", '::gap{id=G-x rejected=2026-01-01 why="not real"}\n\n::claim[x]{id=g1}\n');
+    const c12 = await st("rfc", "::rfc{id=RFC-x settled=2026-01-01}\n\n## STATUS\n");
+    const c33 = await st("report", "::report{id=r-x as=notice retain=7d}\n\n" + GL + "\n# a long-settled report\n");
+    const c13 = await st("arc", "::arc{id=ARC-x settled=2026-01-01}\n\n# an arc with no objective blocks left\n");
+    return {
+      c1Draft: c1.done === false && !c1.verdict, // two approval blocks, one approved → still draft
+      c2Rejected: c2.verdict === "rejected", // a rejection anywhere is the verdict
+      c3Approved: c3.verdict === "approved", // every block approved → approved
+      c4Draft: c4.done === false && !c4.verdict, // no approval block → draft, never approved
+      c8GapStaysOpen: c8.done === false && c8.resolvedDeclared === true && !c8.hasProof, // resolved= with nothing runnable (raw omits falsy hasProof)
+      c9GapResolves: c9.done === true, // one proof block in the body and nothing else → resolved
+      c11GapRejected: c11.rejected === true && c11.done === false, // rejected → reads rejected, not resolved
+      c12SettledNeedsClaims: !c12.settled, // settled= with no claims left → stops reading settled (raw omits falsy settled)
+      c33OldNeverAutoRetired: !c33.retired, // old enough to pass every window → nothing writes retirement (raw omits falsy retired)
+      c13ArcNeedsObjectives: !c13.settled && (c13.objectives ? c13.objectives.total : 0) === 0, // an arc with no objectives left → stops reading settled
+    };
+  },
 };
