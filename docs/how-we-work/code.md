@@ -124,6 +124,15 @@ sideways requires**, 40 reaches up into a service's own `common/`, 62 into the r
 sibling's function is wanted, the answer is never an import across; it is to graduate the shared
 part up, or to recognise it belonged to one module and inline it there.
 
+**The ladder carries VALUES, not only logic.** Shared *logic* graduates as `utils`; shared *values* —
+colours, sizes, the config a design reads off — graduate as `constants`, by the same rule: written at
+the narrowest level that works, moved up when a second consumer appears. The app's `src/constants`
+(`COLORS`, `SIZES`) and the web's `tokens.css` are the same move — one source for a value two places
+must agree on, never typed twice, so a change reaches both. And the same defect applies: a constant
+born in a top-level `constants` with exactly one reader is the born-shared defect wearing a value
+instead of a function. (`tools/` is a different thing again — dev scripts, not app code; it is named
+for what it is, not folded into `utils`.)
+
 ## The two coupling defects, and what the tree cannot tell you
 
 **The second is the one nobody looks for:**
