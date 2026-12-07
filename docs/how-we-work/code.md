@@ -44,7 +44,9 @@ one rung at a time, and the bill arrives in a document weeks later.
 
 **To call a service, use the real client.** `Client.createService(connectionData)` or
 `Client.loadService(url)` in code; the systemlynx MCP (`services` → `loadService` → `call`) for an
-attached service ad hoc.
+attached service ad hoc. **A service becoming an MCP surface is the framework's own feature, not
+something you build** — the full account is in the `systemlynx` corpus
+(`RFCs/012-mcp-server-and-loadmcp.md` and `docs/API.md`), which every agent carries.
 
 **Do not hand-roll HTTP against the wire.** The envelope is `{"__arguments": [ … ]}` — an **ARRAY**,
 so a method taking one object takes an array of one. Rebuilding that by hand is where the
@@ -161,6 +163,27 @@ reading the thing they just built.
 
 So the question is asked twice: does this cross a wire, and does everything that calls it go
 through the client.
+
+## A comment is a LEAD, never evidence
+
+A comment is unindexed prose with nothing checking it. `context()` cannot see it, no test fails when
+it goes false, and it rots against the code beside it while still reading as authoritative — which
+makes it structurally the same thing as a claim marked met with no proof under it.
+
+**So nothing is established by a comment.** Anything read in one comes out exactly one of three ways,
+and never as *the comment says so*:
+
+- **Verified against the code** — then the code is the citation and the comment was a pointer.
+- **Deleted** — it described something no longer true, or something the code says better itself.
+- **Graduated** — its content moves somewhere that can be checked, and the comment goes with it.
+
+**A comment that states a RULE is the graduation case, and its destination is a lint rule rather than
+a chapter.** A rule the codebase is expected to obey, enforced by nothing, is one `no-restricted-syntax`
+entry away from being enforced on every run — with the comment's own sentence as the message. Added at
+its current baseline it costs no cleanup, and the baseline can only travel one way.
+
+Then the comment is deleted. A rule enforced by a linter AND restated in prose is two copies of one
+rule, and the prose copy is the one that cannot fail.
 
 ## Atoms, molecules, organisms — the names for what a component is made of
 

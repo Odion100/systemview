@@ -82,6 +82,42 @@ processing.
 document is what derives `done` — a declaration with nothing behind it made the hardest state in the
 system the easiest to claim. The row says which half is missing rather than refusing the write.
 
+## What a document's BODY owes — the philosophy, never the sequence of how you got there
+
+The leaves above decide what a document IS. This is what its prose owes, and it applies to all four
+kinds.
+
+**A document carries the philosophy and the roads not taken. It never carries the sequence of how its
+author arrived.** A reader wants the shape of the thing and the case against each alternative. They do
+not want *"I had this wrong"*, *"this reverses what I said earlier"*, *"what I got wrong twice"*, or a
+ledger of corrections — and a section whose subject is the author's own earlier position is the
+clearest form of the mistake. **No change logs.** `planning.md`'s rule against process labels inside a
+`::decision` body is the same instinct scoped to one block; this is the general case.
+
+The road NOT taken is the exception that proves the rule, and it is not a change log: *what else was
+considered and why it lost* is the thing a reader cannot get from git, and it belongs in the document
+whole. The difference is subject — a rejected alternative is about the THING, a correction is about
+the author.
+
+**It is checkable, which is why it is a rule rather than a style note.** The tells are greppable:
+first-person correction phrases, *reverses*, *previously*, *now changed to*, and a heading naming the
+author's own earlier position.
+
+### The closing sweep — four things, before a document is offered
+
+Run these as the author's last pass, not the reader's problem:
+
+1. **The leaf** — `::arc`, `::rfc`, `::gap`, `::report`. Without it the document is invisible, not
+   merely unlisted.
+2. **The glance** — `:::glance` with its `- **label** — value` rows. An empty field is written
+   (`none`), never omitted.
+3. **The counter** — `::decisions` where the document holds any, as a bare leaf. Derived on every
+   render; never type a number beside it.
+4. **Terms** — the definitions sweep: jargon and shorthand a reader would stumble on, defined in a
+   **Terms** block at the top, one term per line, each set bold inline-code followed by an em-dash.
+
+All four are greppable, which is the point: a document missing one looks finished.
+
 ## Fires — who hears a decision, and the receipt
 
 A registered document's blocks announce themselves: a block with an **answer** (`verdict=` on an

@@ -90,6 +90,27 @@ load-bearing choice and what collapses if it is wrong.
 
 **No verdict means draft.** It is not weak approval and it does not authorize anything.
 
+## A design choice is not a reason to be blocked
+
+The press gets a draft past draft; it is not a seal, and the design goes on living. The same fact has
+a consequence while the work is being built: **a decision reserved for him is reached by bringing him
+something to choose between, never by stopping.**
+
+An agent at the last item of a slice, holding a choice that is genuinely his — which of three
+treatments, where a boundary sits, how a surface reads — has not hit a blocker. It has hit the point
+where options are the deliverable. Build them and bring them; he opens all of them and keeps what he
+keeps.
+
+**Nothing on a worklist waits on him.** That has been the rule since the worklist existed: he was
+never supposed to be on anybody's list, and a run that cannot be checked off because it is waiting on
+him is the shape the rule was written against. What genuinely needs him is a PRESS on a document —
+and even then the rest of the work continues around it.
+
+**An amendment to a pressed RFC needs no approval.** It carries a recorded decision, never an
+`::approval` gate — and the gate is not a harmless extra, because an unpressed approval block drags
+the whole document's derived state back to not-approved, so inventing one blocks the objective it was
+meant to protect.
+
 ## A declined approval leaves a DRAFT — there is no rejected station
 
 A plan he does not approve is a **draft**. There is no rejected station on an RFC or an arc: the
