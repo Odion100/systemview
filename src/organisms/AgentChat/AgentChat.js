@@ -335,6 +335,19 @@ const compactDur = (ms) => {
   return `${Math.floor(h / 24)}d`;
 };
 
+// WHEN A RUN STARTED, decoded from its id. A run's owner is `run:<id>` and the id is
+// `r<base36 ms><2-char seq>` (worklist.cjs `newRunId`), so its creation time is in the id itself —
+// recoverable here with no stored field, which is what lets an OLD run show when it began. The hub
+// sends `startedAt` directly once the shell has it; until then this reads the same answer off the
+// id, so the feature does not wait on a shell restart. A non-run owner (the session's own plan) or
+// an id that does not parse to a plausible recent ms returns 0.
+const startFromOwner = (owner) => {
+  const m = String(owner || "").match(/^run:r([0-9a-z]+)[0-9a-z]{2}$/);
+  if (!m) return 0;
+  const ms = parseInt(m[1], 36);
+  return ms > 1600000000000 && ms < Date.now() + 86400000 ? ms : 0;
+};
+
 // WHEN THIS SHOW WENT UP, beside the TV's title — in the language you actually think in about a
 // show ("2 hours ago"), his call, and moment is already a dependency here. The absolute stamp stays
 // on the hover, because "5 days ago" stops being useful the moment you need to match it to a commit.
@@ -774,7 +787,7 @@ function useSubagentIdleMin() {
   return mins;
 }
 
-function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", status = null, attachments = null, brief = "", onDelete = null, muted = false, onMute = null, mutes = "run", updatedAt = 0 }) {
+function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", status = null, attachments = null, brief = "", onDelete = null, muted = false, onMute = null, mutes = "run", updatedAt = 0, startedAt = 0 }) {
   const [open, setOpen] = useState(false);
   const done0 = (items || []).filter((t) => t.state === "done").length;
   const complete0 = items && items.length ? done0 === items.length : true;
@@ -902,17 +915,18 @@ function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", 
         {/* ONE DEFINITION, read by both rows — see nowLine.js. The words here are unchanged;
             what moved is that the job row now says the same kind of thing in the same place. */}
         <span className={`${CLASSNAME}__worklist-now`}>{runNowLine(items)}</span>
-        {/* THE ONE TIME ON THE OUTSIDE (his ask): how long since the run last moved — its "time
-            alone" — compact so it rides the skinny bar without crowding it; the fold carries the
-            absolute stamp and the status. A finished or abandoned-and-accounted run has stopped
-            moving on purpose, so the idle chip would read as a complaint about a run that is done —
-            it is shown only while the run is still live. */}
-        {updatedAt && !complete && !(abandoned && accounted) ? (
+        {/* THE ONE TIME ON THE OUTSIDE — WHEN THIS RUN STARTED (his correction: he wants to read the
+            sequence, "this one happened, then that one"). So the bar says how long ago it began; the
+            fold carries the absolutes and the last-moved. NOT on the DEFAULT bar — that row is the
+            session's own working plan, not a run with a beginning, and he asked for no timestamp
+            there (so this is gated on `source`). A finished or abandoned-and-accounted run is not
+            counting any more, so the chip is shown only while the run is still live. */}
+        {source && startedAt && !complete && !(abandoned && accounted) ? (
           <span
             className={`${CLASSNAME}__worklist-idle`}
-            title={`last moved ${rowWhen(updatedAt)}${showWhen(updatedAt) ? ` · ${showWhen(updatedAt)}` : ""}`}
+            title={`started ${rowWhen(startedAt)}${showWhen(startedAt) ? ` · ${showWhen(startedAt)}` : ""}${updatedAt ? ` — last moved ${rowWhen(updatedAt)}` : ""}`}
           >
-            {compactDur(Date.now() - updatedAt)}
+            {compactDur(Date.now() - startedAt)} ago
           </span>
         ) : null}
         <span className={`${CLASSNAME}__worklist-chev`}>{open ? "▾" : "▸"}</span>
@@ -1013,15 +1027,25 @@ function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", 
             </li>
           ))}
         </ul>
-        {/* THE TIMESTAMPS — his ask, "more details on each run… the timestamps." They fold with
-            everything else (the drawer's rule: the headline is identity, detail is a thing he opens
-            for), and they are the two a run actually carries: its STATUS in the owner's own words
-            with when it was said, and when the run LAST MOVED (`updatedAt` — "when did somebody move
-            this", the same field the chaser reads). Relative on the row, absolute on the hover,
-            because "5m ago" is how you glance and the real clock is how you match it to a commit.
-            Nothing is fetched or re-derived; both arrive on the row already. */}
-        {(status && status.text) || updatedAt ? (
+        {/* THE TIMESTAMPS, ON EXPAND — his ask, and his correction: he opens a run to read when it
+            STARTED and when it last MOVED, so the sequence is legible ("this one began, then that
+            one; this moved a couple hours ago"). So the fold leads with STARTED (decoded from the
+            run's id, so even an old run has it), then LAST MOVED (`updatedAt`), then the STATUS in
+            the owner's words with when it was said. Each line is LABELLED here — the bar's bare chip
+            is a glance; the fold is where the words go. Absolute on the line, relative on the hover.
+            `started` is a sourced run's — the session's own plan has no beginning to show. */}
+        {(source && startedAt) || updatedAt || (status && status.text) ? (
           <div className={`${CLASSNAME}__worklist-times`}>
+            {source && startedAt ? (
+              <span className={`${CLASSNAME}__worklist-moved`} title={showWhen(startedAt)}>
+                started {rowWhen(startedAt)}
+              </span>
+            ) : null}
+            {updatedAt ? (
+              <span className={`${CLASSNAME}__worklist-moved`} title={showWhen(updatedAt)}>
+                last moved {rowWhen(updatedAt)}
+              </span>
+            ) : null}
             {status && status.text ? (
               <span
                 className={`${CLASSNAME}__worklist-statusline`}
@@ -1034,11 +1058,6 @@ function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", 
                     {rowWhen(status.ts)}
                   </span>
                 ) : null}
-              </span>
-            ) : null}
-            {updatedAt ? (
-              <span className={`${CLASSNAME}__worklist-moved`} title={showWhen(updatedAt)}>
-                last moved {rowWhen(updatedAt)}
               </span>
             ) : null}
           </div>
@@ -6167,6 +6186,10 @@ const countdown = (str, now = Date.now()) => {
         // is an explicit projection; the disk row carries it (save() stamps it), a live todo event
         // does not, so it is preserved from the record below exactly as status and muted are.
         updatedAt: r.updatedAt || 0,
+        // WHEN IT STARTED — the hub's field when present, else decoded here from the run id in
+        // `r.owner` (`run:<id>`), so even an old run has a start and the feature does not wait on a
+        // shell restart to carry the new projection field.
+        startedAt: r.startedAt || startFromOwner(r.owner),
       });
     }
     for (const l of work.state.todoLists || [])
@@ -6194,6 +6217,7 @@ const countdown = (str, now = Date.now()) => {
           // preserved here like status/attachments/muted. (It will be a beat behind the live tick,
           // which is correct: "last moved" means the record moved, not that the view repainted.)
           updatedAt: prior ? prior.updatedAt : 0,
+          startedAt: prior ? prior.startedAt : 0,
         });
       }
     // THE DEFAULT LIST IS NEVER FILTERED AWAY — his ruling, 2026-11-07: *"default list always."*
@@ -8052,6 +8076,7 @@ const countdown = (str, now = Date.now()) => {
                         brief={plan.brief || ""}
                         onClear={() => setClearedLists((c) => ({ ...c, [plan.key]: JSON.stringify(plan.items) }))}
                         updatedAt={plan.updatedAt || 0}
+                        startedAt={plan.startedAt || 0}
                         onDelete={null}
                         // THE PLAN GETS THE TOGGLE TOO, and it is the row that most needs it.
                         //
@@ -8102,6 +8127,7 @@ const countdown = (str, now = Date.now()) => {
                         attachments={l.attachments || null}
                         brief={l.brief || ""}
                         updatedAt={l.updatedAt || 0}
+                        startedAt={l.startedAt || 0}
                         onClear={() => setClearedLists((c) => ({ ...c, [l.key]: JSON.stringify(l.items) }))}
                         // THE SESSION'S OWN PLAN HAS NO RECORD TO DELETE — it is the session
                         // file's, not a run's, and withDefaultList synthesises its row when there
