@@ -886,4 +886,58 @@ module.exports = {
       c10TestAndCmdBothResolve: c10t.done === true && c10c.done === true, // a gap closes on a test OR a cmd — one evidence vocabulary
     };
   },
+
+  // RFC-074 BUCKET A — the karaoke map's pure functions, loaded from the real src and exercised
+  // against the same fixtures spokenForm.test.js uses. c1 the recital is unchanged by the map, c2
+  // a paragraph/leaf/heading's line spans, c3 a container spans its fences (and an unselected one
+  // keeps its body's own lines), c4 a code fence spans its fences, c5 the cut notice comes from
+  // nowhere, c6 chunkMap aligns chunks back to sentence spans, c7 the queue carries the position on
+  // the playing item and refuses a key that is not playing. The UI claims (c8, c10-c16) are
+  // behavioural/experiential and stated as debt in the RFC — not wired here.
+  async rfc074KaraokeMap() {
+    const stubbed = [];
+    const sf = loadEsm("src/utils/spokenForm.js", stubbed);
+    const sq = loadEsm("src/molecules/SpeakReply/speechQueue.js", stubbed);
+    const { spokenMap, chunkMap, spokenForm, spokenChunks, PAUSE, CUT_NOTICE, PROSE } = sf;
+    const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const md = ["First paragraph line one", "line two.", "", "## A heading", "", "- a point", "- another", "", '::ask[Go?]{why="it is time"}', "", "Last one."].join("\n");
+    const m = spokenMap(md);
+    const hi = m.findIndex((s) => s.text === "A heading.");
+    // c3
+    const box = ["intro.", ":::callout", "inside the box.", ":::", "after."].join("\n");
+    const sieved = spokenMap(box, { only: [PROSE] });
+    // c4
+    const code = ["before.", "```js", "x", "y", "```", "after."].join("\n");
+    // c5
+    const cut = spokenMap("one. two. three.", { maxChars: 9 });
+    // c6
+    const cmap = [{ text: "Alpha one.", lines: [1, 1] }, { text: "Beta two.", lines: [3, 4] }, { text: "Gamma three.", lines: [6, 6] }];
+    const ctext = cmap.map((s) => s.text).join(" ");
+    const per = chunkMap(cmap, spokenChunks(ctext, { maxChars: 12 }));
+    const one = chunkMap(cmap, spokenChunks(ctext, { maxChars: 400 }));
+    const longS = `${"word ".repeat(80).trim()}.`;
+    const split = chunkMap([{ text: longS, lines: [2, 3] }], spokenChunks(longS, { maxChars: 100 }));
+    // c7 — enqueue an item with a start (an item plays when nothing else is), the way the queue's
+    // own suite drives it; the first enqueue becomes `playing`.
+    const qItem = (k) => ({ key: k, label: k, start: () => ({ stop: () => {} }) });
+    sq.enqueue(qItem("a"));
+    const posOk = sq.setPosition("a", { index: 0, total: 3, text: "a sentence", lines: [1, 2], file: null });
+    const pos = (sq.view().playing || {}).position;
+    const notPlaying = sq.setPosition("nope", { index: 0, total: 1, text: "x", lines: [1, 1] });
+    return {
+      stubbed: stubbed.join("; "),
+      c1RecitalUnchanged: m.map((s) => s.text).join(" ") === spokenForm(md),
+      c2ParagraphLeafHeadingLines:
+        eq(m[0], { text: "First paragraph line one line two.", lines: [1, 2] }) &&
+        eq(m.find((s) => /^a point/i.test(s.text)).lines, [6, 6]) &&
+        eq(m.find((s) => s.text.startsWith("A question")).lines, [9, 9]) &&
+        eq(m[m.length - 1], { text: "Last one.", lines: [11, 11] }) &&
+        eq(m[hi].lines, [4, 4]) && eq(m[hi - 1], { text: PAUSE, lines: [4, 4] }),
+      c3ContainerSpansFences: eq(spokenMap(box)[1].lines, [2, 4]) && eq(sieved.map((s) => s.lines), [[1, 1], [3, 3], [5, 5]]),
+      c4CodeFenceSpans: eq(spokenMap(code)[1], { text: "A JavaScript code block, 2 lines.", lines: [2, 5] }),
+      c5CutNoticeFromNowhere: cut[cut.length - 1].lines === null && eq(cut[0].lines, [1, 1]) && cut[cut.length - 1].text === CUT_NOTICE,
+      c6ChunkMapAligns: eq(per.map((c) => c.lines), [[1, 1], [3, 4], [6, 6]]) && eq(one, [{ text: ctext, lines: [1, 6] }]) && split.length > 1 && split.every((c) => c.lines[0] === 2 && c.lines[1] === 3),
+      c7QueueCarriesPosition: !!posOk && !!pos && pos.index === 0 && pos.total === 3 && pos.text === "a sentence" && eq(pos.lines, [1, 2]) && notPlaying === false,
+    };
+  },
 };
