@@ -164,6 +164,35 @@ reading the thing they just built.
 So the question is asked twice: does this cross a wire, and does everything that calls it go
 through the client.
 
+## One gate per project, and the agent landing the work runs it
+
+**A convention with nothing running it regrows the moment nobody is watching.** That is not a
+prediction; it is why any codebase has a backlog of warnings nobody reads, and why a documented rule
+and an enforced rule are different kinds of thing.
+
+**So a project that ships code owes ONE composite gate** — a single script that runs its suites, its
+lint and its build together, so there is one thing to run rather than four to remember. SystemView's
+is `yarn verify` (`test` · `test:api` · `test:cli` · `lint:ratchet` · `build:check`). The shape that
+makes a lint half affordable is a **ratchet**: a per-rule baseline where a rule already failing keeps
+its allowance, a rule that gets worse fails, and a rule nobody has seen before fails loudest — so a
+new rule lands at its current count and the number can only travel down. Nothing has to be cleaned
+first, which is what usually kills adding one.
+
+**AND THE GATE RUNS WHEN THE WORK IS DONE, run by the agent that landed it.** Not on a schedule and
+not by somebody else: the existing instruction is already *verify as you land — run the tests the
+slice touches, run the thing itself*, and the gate is what that sentence means once a project has
+one. A slice is not landed until it passes.
+
+**A gate nothing invokes is the same defect as a rule nobody enforces.** Measured across this
+system's thirteen repositories: **one has a lint script, one has a composite gate, and none has an
+automatic trigger of any kind** — no git hook, no CI, nothing naming the gate as a done-condition. So
+the one real gate here runs when somebody remembers, which is the state this rule exists to end.
+
+**What this does NOT decide:** whether a gate should also fire from a git hook or from CI. That is
+per-project infrastructure, it costs something to run, and a documents repository with no JavaScript
+in it owes no gate at all — a lint gate on a research folder is ceremony, and asking for one is the
+invented work this page's readers are supposed to catch.
+
 ## A comment is a LEAD, never evidence
 
 A comment is unindexed prose with nothing checking it. `context()` cannot see it, no test fails when
