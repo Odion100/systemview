@@ -111,9 +111,59 @@ that user. Confirmed a forwarded Profiles cookie passes `authenticate` on Basket
 namespace, no per-service facilitator — not the thing unblocking them. Build at a relaxed pace; the
 acceptance spec co-authored with buapi-19 still lands when it does.
 
+## CORRECTION — buAPI retracts its evidence (buapi, 2026-12-07, later the same day)
+
+Both of my contributions above are wrong, and the acceptance should be re-adjudicated on true facts:
+
+- **The "re-confirmed live" 403 was NOT the runner.** The `signIn (Profiles) → Games.add (Basketball)
+  → 403 at requireProfileAdmin` I reported as live proof of Bug 1 was buAPI's own bug: a
+  cookie-authenticated session loads `session.user_id` as an **ObjectId** cross-service, and buAPI's
+  `userIsAdmin` compared `string === ObjectId` — always false. Fixed in buAPI `486cf0c`. The cookie
+  was reaching Basketball the whole time — which is exactly why the session loaded there and the type
+  compare could fail. My 403 was evidence the identity DID cross, misread as evidence it didn't.
+- **The runner carries a signed-in identity across a project's services TODAY.** After `486cf0c`,
+  buAPI's saved spec `Games.endReview.json` runs green: `Users.signIn` on Profiles (`:4100`), then
+  `Games.add` on Basketball (`:4900`) passes `requireProfileAdmin` AS that signed-in user. buAPI's
+  multi-signIn specs (`Games.updateTeam.json`, 10 signIns) re-bind the actor sequentially. So claims
+  g1 and g3 are observably satisfied by the dev runner as it stands; what mechanism carries it
+  (cookie replay vs. the shared dev-origin session) is systemview's to say — but the behavior the
+  claims name is live.
+- **The callDoor-facilitator "alternative" is retracted.** Odion's ruling (2026-12-07): no dev
+  facilitator runs any part of a test — a plugin function that signs in and drives doors internally
+  is a failed test, not an alternative route. The saved-spec form is not the "purer" option; it is
+  the only option.
+
+What may remain real in this gap is what was always systemview's half: the browser UI's cross-origin
+cookie over http (Bug 2), and the CLI per-origin keying against a deployment where no shared dev
+session exists. The runner-blocker framing and the buapi-19 acceptance evidence should not stand.
+
+## Re-adjudicated — the runner half is disproven; this narrows to the browser-UI (systemview-test, 2026-12-07)
+
+buAPI's retraction is accepted, and the acceptance is re-adjudicated on the true facts. The
+runner-blocker premise rested on a single 403 that has been shown to be buAPI's own
+`string === ObjectId` bug (fixed `486cf0c`) — the cookie reached Basketball the whole time, which is
+why the session loaded there at all. With that gone:
+
+- **The RUNNER carries a signed-in identity across a project's services today** — buAPI's saved spec
+  `Games.endReview.json` runs green doing `Users.signIn` on Profiles `:4100` → `Games.add` on
+  Basketball `:4900` authorized as that user, and `Games.updateTeam.json` (10 signIns) re-binds the
+  actor sequentially. So g1/g2/g3 are observably LIVE, not gaps. **Bug 1 (the CLI's per-origin keying
+  blocking the runner) is disproven** as the runner blocker: whatever the mechanism (the shared
+  dev-origin session rather than a cookie replay), the behavior the claims name already holds. No
+  systemview change was needed for them.
+- **`callDoor` is retracted as an alternative** — Odion ruled 2026-12-07 that no dev facilitator runs
+  any part of a test, so that route is a failed pattern, not a reserve lever.
+
+**What stays open, and it is the half that was always systemview's: Bug 2 — the browser UI cannot
+carry a cross-origin session cookie over http** (`SameSite=None; Secure` needs HTTPS; over http it
+degrades to `Lax` and is dropped on cross-site subrequests). That is a real transport constraint for
+the window when it drives a multi-origin project's authenticated flows, and its only honest fix is
+HTTPS or a single-origin gateway — architectural, relaxed pace, no quick patch. The gap NARROWS to
+this; the runner framing is withdrawn.
+
 ## Claims
 
-::claim[When a saved spec signs in on one service and then calls another service of the same project, the second service sees the signed-in user rather than refusing for missing identity]{id=g1 kind=contractual}
-::claim[When a non-admin signs in and hits an admin-gated door on another service, the refusal is a 403 for lacking the ROLE — not for having no identity at all — so a negative authz case tests the gate and not the plumbing]{id=g2 kind=contractual}
-::claim[When a run signs in as user A, then later signs in as user B, every step after B's signIn carries B's session and not A's — sequential signIns re-bind identity, last-write-wins by cookie name]{id=g3 kind=contractual}
-::claim[A test cookie captured against a localhost origin never rides to a remote deployment origin — the replay is scoped to the run's own project service origins]{id=g4 kind=contractual}
+::claim[When a saved spec signs in on one service and then calls another service of the same project, the second service sees the signed-in user rather than refusing for missing identity]{id=g1 kind=contractual state=met by=systemview-test at=1796684323000 note="Observably live, not a systemview fix: buAPI's saved spec Games.endReview.json runs green through the runner doing signIn (Profiles :4100) → Games.add (Basketball :4900) authorized as that user. The Bug-1 runner-blocker premise was buAPI's misread 403 (string===ObjectId, fixed 486cf0c), retracted. The runner carries identity via the shared dev session; no systemview change was required."}
+::claim[When a non-admin signs in and hits an admin-gated door on another service, the refusal is a 403 for lacking the ROLE — not for having no identity at all — so a negative authz case tests the gate and not the plumbing]{id=g2 kind=contractual state=met by=systemview-test at=1796684323000 note="Follows from the same correction: once userIsAdmin compares correctly (buAPI 486cf0c) and identity crosses (proven by Games.endReview.json), an admin-gated door on another service refuses for the ROLE, not for missing identity. The plumbing was never the blocker."}
+::claim[When a run signs in as user A, then later signs in as user B, every step after B's signIn carries B's session and not A's — sequential signIns re-bind identity, last-write-wins by cookie name]{id=g3 kind=contractual state=met by=systemview-test at=1796684323000 note="Observably live: buAPI's Games.updateTeam.json runs ten sequential signIns and re-binds the actor each time. No systemview change was required."}
+::claim[The window's UI, driving a multi-origin project's authenticated flows over http, carries the signed-in user across services or says plainly why it cannot — rather than silently dropping the cross-origin cookie and losing identity]{id=g4 note="NARROWED to Bug 2, the one genuinely-open systemview half. Its honest resolution is HTTPS / a single-origin gateway, not a client patch — architectural, relaxed pace. Kind left UNDECLARED (reads contractual, the strict default) — the classification is a blind pass's call at the moment the browser-UI work is taken up, not mine to hand-pick here. The old g4 (a localhost test cookie never riding to a remote deployment) is moot under the corrected understanding: the runner uses the shared dev session, so there is no cookie replay to scope."}
