@@ -1,8 +1,15 @@
+const path = require("path");
 const { createApp } = require("systemlynx");
 const Math = require("../service/Math");
 const CLI = require("../service/CLI");
 const String = require("../service/String");
 const makeAuth = require("../service/Auth");
+const makeSeedLog = require("./support/seedLog");
+
+// The plugin resolves its log file as path.resolve(root, dir)/systemview.<serviceId>.logs with
+// root=cwd, dir=.systemview, serviceId=LogSuite — computed here so the seed facilitator writes to
+// the SAME file the plugin rotates, from one place next to the config that determines it.
+const LOGSUITE_LOG = path.resolve(process.cwd(), ".systemview", "systemview.LogSuite.logs");
 
 // ── LOG-SUITE service `LogSuite` @ :5558 — its OWN top-level service folder, its OWN project code ────────
 // A dedicated sandbox for the tests that CLEAR logs (SystemView.getLog, CLI.logs). Those tests need a
@@ -40,6 +47,9 @@ if (SYSTEMVIEW_HOST) {
       trace: (req) => ({ svtest_ctx: "u123", svtest_fn: req.fn }),
       redact: ["[0].password"],
       exclude: ["CLI"],
+      // Seed-only facilitator for the log-rotation spec (SystemView.pruneLog.json) — lands on the
+      // Plugin module so a spec step can backdate a record the window will drop.
+      module: makeSeedLog(LOGSUITE_LOG),
     })
   );
 }
