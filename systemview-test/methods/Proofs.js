@@ -864,6 +864,11 @@ module.exports = {
     const c12 = await st("rfc", "::rfc{id=RFC-x settled=2026-01-01}\n\n## STATUS\n");
     const c33 = await st("report", "::report{id=r-x as=notice retain=7d}\n\n" + GL + "\n# a long-settled report\n");
     const c13 = await st("arc", "::arc{id=ARC-x settled=2026-01-01}\n\n# an arc with no objective blocks left\n");
+    const c42 = await st("report", "::report{id=r-x retain=7d}\n\n" + GL + "\n# no subtype\n");
+    const c43 = await st("report", "::report{id=r-x as=notice}\n\n" + GL + "\n# no retention\n");
+    const c14 = await st("report", "::report{id=r-x as=nonsense retain=7d}\n\n" + GL + "\n# an unknown subtype, otherwise valid\n");
+    const c10t = await st("gap", "::gap{id=G-x resolved=2026-01-01}\n\n::::claim[x]{id=g1}\n::test[Svc.M.m]\n::::\n");
+    const c10c = await st("gap", "::gap{id=G-x resolved=2026-01-01}\n\n::::claim[x]{id=g1}\n:::cmd\nyarn test\n:::\n::::\n");
     return {
       c1Draft: c1.done === false && !c1.verdict, // two approval blocks, one approved → still draft
       c2Rejected: c2.verdict === "rejected", // a rejection anywhere is the verdict
@@ -875,6 +880,10 @@ module.exports = {
       c12SettledNeedsClaims: !c12.settled, // settled= with no claims left → stops reading settled (raw omits falsy settled)
       c33OldNeverAutoRetired: !c33.retired, // old enough to pass every window → nothing writes retirement (raw omits falsy retired)
       c13ArcNeedsObjectives: !c13.settled && (c13.objectives ? c13.objectives.total : 0) === 0, // an arc with no objectives left → stops reading settled
+      c42ReportNoSubtype: String(c42.invalid || "").includes("no subtype"), // a report leaf with no as= reads invalid, naming the missing subtype
+      c43ReportNoRetention: String(c43.invalid || "").includes("no retention"), // as= but no retain= reads invalid, naming the missing retention
+      c14UnknownSubtypeFiled: !c14.invalid && !c14.retired, // an unknown subtype is accepted and the report still reads filed
+      c10TestAndCmdBothResolve: c10t.done === true && c10c.done === true, // a gap closes on a test OR a cmd — one evidence vocabulary
     };
   },
 };
