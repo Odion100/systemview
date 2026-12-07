@@ -13,11 +13,6 @@ from the file and the fresh one survives; seen to fail with the age filter disab
 `c-w-plugin-log-rotation` on buAPI RFC-048 §4.9 is marked met `by=systemview` with that spec as its
 `::test` proof (buAPI `dbfa779`).
 
-The same spec is the runnable proof of this gap — a 30-day line is dropped, a 1-day line survives,
-seen to fail with the age filter disabled:
-
-::test[LogSuite.SystemView.pruneLog]{project=systemview-logtest}
-
 Dispatched from buAPI's **RFC-048 §4.9** (the retention policy, built) — claim
 `c-w-plugin-log-rotation`, owner systemview. The window (14 days) is fixed there; the mechanism —
 rotation of the plugin's own log format — is systemview's, because no buAPI sweeper reaches into
@@ -36,12 +31,17 @@ append-only log with a read-side cap looks bounded from the window and is unboun
 
 ## What a fix must achieve (outcomes, not mechanism)
 
-- A line in a `.systemview/systemview.<serviceId>.logs` file whose record timestamp is older than 14
-  days is gone from the file — the files stop growing without bound, read or not.
-- The rotation is the **plugin's own**, acting only on its own `.logs` format; no other system's
-  sweeper (a buAPI janitor) ever touches a systemview log file.
-- Nothing a reader relies on breaks: `getLog`'s recent window and the CLI viewer (`cli/logs.js`) read
-  exactly as they do now — rotation only removes what is already past the window.
+The core outcome, as the gap's claim — proven by the saved spec fenced inside it:
+
+::::claim[When a line in a service's `.systemview` log file passes the 14-day window, the plugin's own rotation drops it from the file — getLog shows only the recent lines, and the file stops growing without bound, read or not]{id=c-g47-aged-line-dropped owner=systemview kind=contractual state=met by=systemview at=1796613071984 note="MET. pruneLog (systemview-plugin/index.js, 55fa7800) drops records past logRetention (14d) and keeps the rest. Proven rung-1 against the live LogSuite service: the saved spec seeds a 30-day line and a 1-day line, calls the real SystemView.pruneLog (removed=1, kept=1), and getLog shows only the fresh line survives — the aged one gone from the FILE, not merely hidden by the read limit. Seen to fail: disabling the age filter left the aged line (removed=0, results[0].scope='seed-aged'). systemview 9ab44f4f; the same chip proves c-w-plugin-log-rotation on buAPI RFC-048 (dbfa779)."]
+::test[LogSuite.SystemView.pruneLog]{project=systemview-logtest}
+::::
+
+The other two outcomes hold by construction and need no separate proof: the rotation is the
+**plugin's own**, acting only on its own `.logs` format — no other system's sweeper (a buAPI janitor)
+ever touches a systemview log file; and nothing a reader relies on breaks — `getLog`'s recent window
+and the CLI viewer (`cli/logs.js`) read exactly as before, because rotation only removes what is
+already past the window.
 
 ## Where the fix lives
 
