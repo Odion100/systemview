@@ -320,6 +320,21 @@ const rowWhen = (ts) => {
     : `${d.toLocaleDateString([], { month: "short", day: "numeric" })}, ${msgTime(ts)}`;
 };
 
+// A DURATION IN ONE OR TWO CHARACTERS — for the skinny worklist bar, where his ask was "a time on
+// the outside… if it's too much, put more inside." This is the outside form: how long a run has
+// sat since it last moved (its "time alone"), compact enough to ride the header beside everything
+// else; the fold carries the absolute stamp and the status. "5s", "9m", "2h", "3d".
+const compactDur = (ms) => {
+  if (!ms || ms < 0) return "";
+  const s = Math.floor(ms / 1000);
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h`;
+  return `${Math.floor(h / 24)}d`;
+};
+
 // WHEN THIS SHOW WENT UP, beside the TV's title — in the language you actually think in about a
 // show ("2 hours ago"), his call, and moment is already a dependency here. The absolute stamp stays
 // on the hover, because "5 days ago" stops being useful the moment you need to match it to a commit.
@@ -759,7 +774,7 @@ function useSubagentIdleMin() {
   return mins;
 }
 
-function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", status = null, attachments = null, brief = "", onDelete = null, muted = false, onMute = null, mutes = "run" }) {
+function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", status = null, attachments = null, brief = "", onDelete = null, muted = false, onMute = null, mutes = "run", updatedAt = 0 }) {
   const [open, setOpen] = useState(false);
   const done0 = (items || []).filter((t) => t.state === "done").length;
   const complete0 = items && items.length ? done0 === items.length : true;
@@ -887,6 +902,19 @@ function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", 
         {/* ONE DEFINITION, read by both rows — see nowLine.js. The words here are unchanged;
             what moved is that the job row now says the same kind of thing in the same place. */}
         <span className={`${CLASSNAME}__worklist-now`}>{runNowLine(items)}</span>
+        {/* THE ONE TIME ON THE OUTSIDE (his ask): how long since the run last moved — its "time
+            alone" — compact so it rides the skinny bar without crowding it; the fold carries the
+            absolute stamp and the status. A finished or abandoned-and-accounted run has stopped
+            moving on purpose, so the idle chip would read as a complaint about a run that is done —
+            it is shown only while the run is still live. */}
+        {updatedAt && !complete && !(abandoned && accounted) ? (
+          <span
+            className={`${CLASSNAME}__worklist-idle`}
+            title={`last moved ${rowWhen(updatedAt)}${showWhen(updatedAt) ? ` · ${showWhen(updatedAt)}` : ""}`}
+          >
+            {compactDur(Date.now() - updatedAt)}
+          </span>
+        ) : null}
         <span className={`${CLASSNAME}__worklist-chev`}>{open ? "▾" : "▸"}</span>
       </button>
       {/* ABANDONED·ACCOUNTED IS AN ENDING TOO (his ruling, 2026-10-26: "I see this one was
@@ -985,6 +1013,36 @@ function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", 
             </li>
           ))}
         </ul>
+        {/* THE TIMESTAMPS — his ask, "more details on each run… the timestamps." They fold with
+            everything else (the drawer's rule: the headline is identity, detail is a thing he opens
+            for), and they are the two a run actually carries: its STATUS in the owner's own words
+            with when it was said, and when the run LAST MOVED (`updatedAt` — "when did somebody move
+            this", the same field the chaser reads). Relative on the row, absolute on the hover,
+            because "5m ago" is how you glance and the real clock is how you match it to a commit.
+            Nothing is fetched or re-derived; both arrive on the row already. */}
+        {(status && status.text) || updatedAt ? (
+          <div className={`${CLASSNAME}__worklist-times`}>
+            {status && status.text ? (
+              <span
+                className={`${CLASSNAME}__worklist-statusline`}
+                title={status.by ? `declared by ${status.by}` : undefined}
+              >
+                {status.text}
+                {status.ts ? (
+                  <span className={`${CLASSNAME}__worklist-when`} title={showWhen(status.ts)}>
+                    {" · "}
+                    {rowWhen(status.ts)}
+                  </span>
+                ) : null}
+              </span>
+            ) : null}
+            {updatedAt ? (
+              <span className={`${CLASSNAME}__worklist-moved`} title={showWhen(updatedAt)}>
+                last moved {rowWhen(updatedAt)}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
         </>
       )}
     </div>
@@ -6105,6 +6163,10 @@ const countdown = (str, now = Date.now()) => {
         // toggle drew un-muted whatever the disk said, which is a control reporting its own state
         // wrongly. Same class as `save()`'s hand-carried passengers, one layer up.
         muted: r.muted || null,
+        // WHEN THIS RUN LAST MOVED — the timestamp the drawer's fold shows. Named here because this
+        // is an explicit projection; the disk row carries it (save() stamps it), a live todo event
+        // does not, so it is preserved from the record below exactly as status and muted are.
+        updatedAt: r.updatedAt || 0,
       });
     }
     for (const l of work.state.todoLists || [])
@@ -6128,6 +6190,10 @@ const countdown = (str, now = Date.now()) => {
           // un-mute a row the instant the agent ticked an item — the same moment the record itself
           // was built to survive.
           muted: prior ? prior.muted : null,
+          // A live todo event carries items only — the last-moved stamp lives on the disk record,
+          // preserved here like status/attachments/muted. (It will be a beat behind the live tick,
+          // which is correct: "last moved" means the record moved, not that the view repainted.)
+          updatedAt: prior ? prior.updatedAt : 0,
         });
       }
     // THE DEFAULT LIST IS NEVER FILTERED AWAY — his ruling, 2026-11-07: *"default list always."*
@@ -7985,6 +8051,7 @@ const countdown = (str, now = Date.now()) => {
                         attachments={plan.attachments || null}
                         brief={plan.brief || ""}
                         onClear={() => setClearedLists((c) => ({ ...c, [plan.key]: JSON.stringify(plan.items) }))}
+                        updatedAt={plan.updatedAt || 0}
                         onDelete={null}
                         // THE PLAN GETS THE TOGGLE TOO, and it is the row that most needs it.
                         //
@@ -8034,6 +8101,7 @@ const countdown = (str, now = Date.now()) => {
                         status={l.status || null}
                         attachments={l.attachments || null}
                         brief={l.brief || ""}
+                        updatedAt={l.updatedAt || 0}
                         onClear={() => setClearedLists((c) => ({ ...c, [l.key]: JSON.stringify(l.items) }))}
                         // THE SESSION'S OWN PLAN HAS NO RECORD TO DELETE — it is the session
                         // file's, not a run's, and withDefaultList synthesises its row when there

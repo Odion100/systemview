@@ -3984,6 +3984,15 @@ $sv-board-states: (
   line-height: 1;
   opacity: 0.75;
 }
+// THE "TIME ALONE" ON THE BAR — how long since the run moved, compact. Flex-none and faint like
+// every other chip on the skinny head; it costs no height and never pushes the row.
+.agent-chat__worklist-idle {
+  flex: none;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--sv-text-faint);
+  font-variant-numeric: tabular-nums;
+}
 .agent-chat__worklist-items {
   list-style: none;
   margin: 2px 0 0;
@@ -3991,6 +4000,32 @@ $sv-board-states: (
   // A LONG PLAN SCROLLS ITSELF rather than pushing the conversation off screen.
   max-height: 160px;
   overflow-y: auto;
+}
+// THE TIMESTAMPS — his ask, "more details on each run." A footer under the items, set off by a
+// hairline, in the fold's own muted register so it reads as detail and never competes with the
+// work. Two lines at most: the owner's status (with when it was said) and when the run last moved.
+.agent-chat__worklist-times {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--sv-border);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--sv-text-muted);
+}
+.agent-chat__worklist-statusline {
+  color: var(--sv-text);
+  opacity: 0.85;
+}
+.agent-chat__worklist-when {
+  color: var(--sv-text-muted);
+  opacity: 0.8;
+}
+.agent-chat__worklist-moved {
+  color: var(--sv-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 .agent-chat__worklist-item {
   display: flex;
