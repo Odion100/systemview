@@ -765,4 +765,40 @@ module.exports = {
       theCorpusCoversBoth: corpusCovers("docs/how-we-work"),
     };
   },
+
+  // THE LIFECYCLE PARSE, AS A CONTRACTUAL DOOR. RFC-076's claims are about what deriveState derives
+  // for a crafted document — pure, and the published contract of the lifecycle. Each claim carried a
+  // :::cmd that shelled into autobot to parse+derive; this is the one door those convert to, so a
+  // claim becomes a :::run calling it and asserting the state it's about (a contractual proof the
+  // change loop re-runs, not a command a person presses). Returns the raw state AND normalized
+  // booleans, because the run grammar has no "not exists" — a claim that asserts "not invalid" or
+  // "not retired" needs a boolean to equal false. A red here is ambiguous only between deriveState
+  // and a `!!` coercion, which is the thin kind the Plugin loophole permits.
+  async deriveStateOf({ src, kind } = {}) {
+    const { parse } = require(path.join(AUTOBOT, "electron/markdown/parse.cjs"));
+    const { deriveState } = require(path.join(AUTOBOT, "electron/markdown/blocks.cjs"));
+    const text = String(src || "");
+    const st = deriveState(await parse(text), String(kind || "report"), text) || {};
+    const claims = st.claims || {};
+    return {
+      raw: st,
+      done: !!st.done,
+      invalid: !!st.invalid,
+      invalidReason: st.invalid || "",
+      retired: !!st.retired,
+      retiredAs: st.retiredAs || "",
+      settled: !!st.settled,
+      built: !!st.built,
+      verdict: st.verdict || "",
+      supersededBy: st.supersededBy || "",
+      resolvedDeclared: !!st.resolvedDeclared,
+      hasProof: !!st.hasProof,
+      subtype: st.subtype || "",
+      retain: st.retain || "",
+      claimsTotal: Number(claims.total) || 0,
+      claimsMet: Number(claims.met) || 0,
+      objectivesTotal: st.objectives ? Number(st.objectives.total) || 0 : 0,
+      objectivesDone: st.objectives ? Number(st.objectives.done) || 0 : 0,
+    };
+  },
 };
