@@ -55,6 +55,33 @@ MCP calling it; the proofs must be that solid. Fold in his "the proofs break whe
 complaint — determine which are real breaks vs genuinely-broken-before (he wasn't sure: *"maybe
 those were actually broken before"*), and make the runnable proofs trustworthy.
 
+## Root-cause of the regression (read from the code, 2026-12-07 — verified facts)
+
+`src/organisms/TestPanel/TestPanel.js` is tab-driven now, and the default tab is **`proofs`**
+(`useState("proofs")`, line ~142). The three tabs:
+
+- **`proofs`** (default) → `ProofsPanel`. This runs DOCUMENT run-blocks and is **document-scoped**
+  ("Open a document and its specs load here") — it does NOT respond to a namespace click, and it
+  renders the per-namespace `savedTests` only as a *resolution source* for proof cards
+  (`buildProofCards(..., { savedTests })`), never as a list.
+- **`test`** → the scratchpad builder AND the per-namespace saved-tests list (`<SavedTests
+  savedTests={savedTests}>`, line ~683).
+- **`actions`** → `ActionsPanel`.
+
+So the "tabs you added" reorganization is the regression: it made the document-proofs tab the
+default and tucked the real saved tests under `test`, decoupled from the front. The saved-tests
+list itself IS still wired — `savedTests` is fetched by `Plugin.getTests(namespace)` in the nav
+effect (deps include `serviceId/moduleName/methodName`, line ~446), so a namespace change does
+refetch. Two things still to pin with a LIVE look before the fix, because the precise failure
+decides the patch (do not guess): (a) whether `Plugin` is undefined for his pick (it's only built
+when a connectedService matches `projectCode`+`serviceId`, lines ~62-66 — an unmatched pick leaves
+`savedTests` empty), and (b) whether `getTests({serviceId,moduleName,methodName})` returns per-METHOD
+only, so picking a service/module yields nothing. Both are exactly what the rework fixes: the
+cascading service→module→method picker + binding at service level + making saved tests the focus
+(scratchpad collapsed) re-centers them and reconnects them to the picker. **The regression is
+therefore folded INTO the rework, not a separate throwaway patch** — the rework restructures this
+same region.
+
 ## Where the code lives (starting points)
 
 `src/pages/SystemView/SystemView.js`, `src/shared/fullTestRun.js`, `src/utils/proofsBus.js`,
