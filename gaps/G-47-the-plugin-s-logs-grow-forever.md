@@ -13,6 +13,11 @@ from the file and the fresh one survives; seen to fail with the age filter disab
 `c-w-plugin-log-rotation` on buAPI RFC-048 §4.9 is marked met `by=systemview` with that spec as its
 `::test` proof (buAPI `dbfa779`).
 
+The same spec is the runnable proof of this gap — a 30-day line is dropped, a 1-day line survives,
+seen to fail with the age filter disabled:
+
+::test[LogSuite.SystemView.pruneLog]{project=systemview-logtest}
+
 Dispatched from buAPI's **RFC-048 §4.9** (the retention policy, built) — claim
 `c-w-plugin-log-rotation`, owner systemview. The window (14 days) is fixed there; the mechanism —
 rotation of the plugin's own log format — is systemview's, because no buAPI sweeper reaches into
