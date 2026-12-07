@@ -101,6 +101,16 @@ RFC-013 (the distinct browser-`withCredentials` half). Unblocks the real-door au
 (Games sign-off, incl. the multi-signer matrix and negative 403s) and RFC-038 (Media broadcast).
 buapi-19 is the consumer/verifier and will co-author the first spec as the acceptance test.
 
+**NOT A HARD BLOCKER (buapi-19, 2026-12-07).** buAPI already has a working cross-service real-door
+pattern that sidesteps the runner jar entirely: `Profiles/common/plugin/specSafety.js` `callDoor`
+signs in over loopback, captures the `Set-Cookie`, and forwards it as a `Cookie` header to other
+services — the shared session store + `SESSION_SECRET` means any service's express-session loads
+that user. Confirmed a forwarded Profiles cookie passes `authenticate` on Basketball (400, not 401);
+`requireProfileAdmin`-as-that-user not yet cleanly confirmed. So RFC-54/038 can go real-door via the
+`callDoor` FACILITATOR today; G-54 is the PURER saved-spec form — declarative, at the method
+namespace, no per-service facilitator — not the thing unblocking them. Build at a relaxed pace; the
+acceptance spec co-authored with buapi-19 still lands when it does.
+
 ## Claims
 
 ::claim[When a saved spec signs in on one service and then calls another service of the same project, the second service sees the signed-in user rather than refusing for missing identity]{id=g1 kind=contractual}
