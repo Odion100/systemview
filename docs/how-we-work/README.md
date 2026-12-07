@@ -25,6 +25,7 @@ the context stack. It is not a SystemView document.
 | `intent.md` | The why an agent can act on — standing and operational, and why they are not interchangeable |
 | `code.md` | The code those documents describe — does it cross a wire, and call it through the client |
 | `review.md` | What happens after you say it is done — the manager, a correction, and when you may refuse it |
+| `which-side-moves.md` | Documentation, spec and functionality disagree — who moves, and who owns the call |
 
 Still nominated and unwritten: **jobs and chores**, and **lanes/runs** — which lives in
 `autobot-docs` today and belongs here.
@@ -48,24 +49,9 @@ handbook; this corpus holds what is true after the repo it came from is gone.
 
 ## When this disagrees with something else
 
-**Documentation, test and functionality adapt to each other.** So there is no ranking, and a
-disagreement between them is never settled by asking which one outranks which. There are three
-things, any of them can be the one that is wrong, and the only question is **which side moves.**
-
-Ask whether anybody DECIDED:
-
-- **Somebody chose differently** and the writing was never brought along — the documentation and
-  the test move. This is most disagreements.
-- **Nobody decided anything** and the code quietly stopped doing what was agreed — the test is
-  authoritative and the FUNCTIONALITY moves.
-
-A failing test is that same fork and nothing more: you fix the test, or you fix the code, or you fix
-the documentation, depending on which of the three stopped telling the truth.
-
-**Which is why an RFC is not history and is not fragile.** It is a spec — a contract somebody
-pressed — and a spec is edited when the thing it specifies changes. Treating one as an argument too
-settled to touch leaves the system's own record saying something nobody believes, which is the
-failure this whole corpus exists to prevent.
+Documentation, spec and functionality adapt to each other — no ranking, and the only question is
+**which side moves**, answered by asking whether anybody decided.
+[which-side-moves.md](which-side-moves.md) is the chapter.
 
 If you find this corpus describing a procedure nobody follows any more, that is a bug in here — fix
 the file and re-index it.
