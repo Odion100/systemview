@@ -167,13 +167,16 @@ const SystemNav = ({
   }, []);
   // THE SELECTED TAB IS VISIBLE, ALWAYS. The strip scrolls sideways, so a switch (a click, a
   // bot's </>, a commit hand-off) can land on a tab that's off the edge — selected but invisible
-  // reads as "nothing happened". The active tab pulls itself into view on every change.
+  // reads as "nothing happened".
+  //
+  // THE ACTIVE TAB IS PINNED, NOT SCROLLED (his rule, said twice: *"it should never pull you back
+  // at all… that tab is sticky and you can still scroll the rest"*). It slides to the far left by
+  // rank and then STAYS there with `position: sticky` (the CSS), so it is always on screen while the
+  // rest of the strip scrolls freely behind it — which also answers the off-edge-selection worry
+  // above, because a sticky tab cannot be off the edge. The old effect called `scrollIntoView` on
+  // EVERY render (it had no dependency array), re-asserting the scroll position and yanking him back
+  // the instant he scrolled right. That was the pull-back; sticky replaces it, so it is gone.
   const activeTabRef = useRef(null);
-  useEffect(() => {
-    if (activeTabRef.current) {
-      try { activeTabRef.current.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" }); } catch {}
-    }
-  });
   useEffect(() => {
     // ONE DOOR for every "show project X in the nav" event — the bot's </>, a ::commit block's
     // hand-off, a :file/:ns chip's reveal. In tabs view the card only exists on its tab, so the
@@ -566,6 +569,14 @@ const SystemNav = ({
     const onCarried = (e) => {
       const d = (e && e.detail) || {};
       setCarry(null);
+      // RELEASE THE FREEZE ON DROP. `onStrip` holds the order still while his pointer is on the
+      // strip (so a tab doesn't shift out from under a press) — but a drag of the floating bot
+      // CAPTURES the pointer, so the strip's `onPointerLeave` never fires and `onStrip` stays true
+      // through the whole carry. Left set, `tabOrder` stays frozen on the PRE-DRAG order and only
+      // reconciles its edges, so the rank the drop just wrote never renders and the strip snaps back
+      // to where it was — exactly the "they keep going back to the original order" he reported.
+      // Clearing it here lets the next render draw the new order the drop earned.
+      setOnStrip(false);
       if (!d.projectCode) return;
       const at = dropIndexAt(d.x, d.y);
       if (at == null) return;

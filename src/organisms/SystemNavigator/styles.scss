@@ -351,9 +351,19 @@
   &:hover { background: var(--sv-hover, rgba(0, 0, 0, 0.05)); }
   &--active {
     color: var(--sv-text);
-    background: var(--sv-hover, rgba(108, 116, 221, 0.12));
-    box-shadow: inset 0 -2px 0 var(--sv-accent);
     font-weight: 600;
+    // STICKY-LEFT (his ask, said twice): the tab you're in slides to the far left and then STAYS
+    // pinned there while the rest of the strip scrolls behind it — so it never leaves the screen and
+    // nothing ever has to scroll it back into view. It needs an OPAQUE base (the panel surface) or
+    // the tabs scrolling past would show through the pinned one; the accent wash sits on top of it.
+    // The right-edge shadow is the seam that says the rest is sliding underneath.
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background:
+      linear-gradient(var(--sv-hover, rgba(108, 116, 221, 0.12)), var(--sv-hover, rgba(108, 116, 221, 0.12))),
+      var(--sv-surface, var(--sv-bg, #fff));
+    box-shadow: inset 0 -2px 0 var(--sv-accent), 7px 0 7px -7px rgba(0, 0, 0, 0.3);
   }
 }
 .system-nav__agenttab-face { font-size: 13px; line-height: 1; }
