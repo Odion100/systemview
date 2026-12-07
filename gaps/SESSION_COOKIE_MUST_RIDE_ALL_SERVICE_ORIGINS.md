@@ -1,5 +1,7 @@
 # Session identity is lost across services — the cookie must ride EVERY service origin
 
+::gap{id=G-54 by=buapi subscribe=systemview-test accepted=2026-12-07 told=systemview-test}
+
 A SystemLynx project is **many services on many origins** (e.g. buAPI: `127.0.0.1:4000/4100/4900/5100`)
 sharing **one** session store — a single sessions collection + one secret. The login cookie
 (`connect.sid`) is **host-only** and valid on *every* service. So identity only works if a client sends
@@ -72,3 +74,36 @@ buAPI issues a host-only `connect.sid` valid across all its services, and (fixed
 dev (`secure`/`SameSite=None` are tied to actually serving https, else `secure:false`/`SameSite=Lax` so
 the cookie is emitted at all). Nothing more is needed server-side; the gap is entirely in how the
 clients replay the cookie across origins.
+
+## Design — accepted 2026-12-07 (systemview owns the runner, so this is mine)
+
+Re-confirmed live by buapi-19 today: a spec doing `createMockUsers → Users.signIn` (Profiles)
+`→ Games.add` (Basketball) 403s at `requireProfileAdmin` because the Profiles signIn cookie never
+reaches Basketball's per-service client. The RUNNER (`testing-utilities/Test.class.js:139` builds a
+fresh `Client.createService` per service) sits on the CLI cookie client, so **Bug 1 is the runner
+blocker** and the one this acceptance commits to.
+
+**Mechanism:** when a step's response sets a session cookie during a run, replay it to every
+**same-host** service origin of the run's project — the login cookie is host-only, so this mirrors
+the browser's host jar and the native app's single `AsyncStorage` jar — instead of keying strictly by
+`host:PORT` (`cli/manifestHeaders.js` `captureCookie`/`sessionCookieHeader`). **Run-scoped and
+project-scoped**, so a localhost test cookie can never ride to a remote deployment.
+
+**LAST-WRITE-WINS is a requirement, not a detail** (buapi-19's coverage needs it): a later step that
+is a fresh `signIn` as a DIFFERENT user must re-bind identity — every subsequent step carries the NEW
+session cookie, replacing the prior one for the shared session cookie NAME. The ride must overwrite by
+cookie name, never accumulate, or user A's identity lingers into user B's steps. (A `signOut` clearing
+the ride, for an anonymous-after-signout case, is a secondary bonus.)
+
+buAPI's `Internal-Access` + `Internal-Identity: <sid>` forward is a viable alternative lever but
+couples the runner to one auth scheme, so it stays in reserve. Lands in the cookiefix line beside
+RFC-013 (the distinct browser-`withCredentials` half). Unblocks the real-door authz rewrite of RFC-54
+(Games sign-off, incl. the multi-signer matrix and negative 403s) and RFC-038 (Media broadcast).
+buapi-19 is the consumer/verifier and will co-author the first spec as the acceptance test.
+
+## Claims
+
+::claim[When a saved spec signs in on one service and then calls another service of the same project, the second service sees the signed-in user rather than refusing for missing identity]{id=g1}
+::claim[When a non-admin signs in and hits an admin-gated door on another service, the refusal is a 403 for lacking the ROLE — not for having no identity at all — so a negative authz case tests the gate and not the plumbing]{id=g2}
+::claim[When a run signs in as user A, then later signs in as user B, every step after B's signIn carries B's session and not A's — sequential signIns re-bind identity, last-write-wins by cookie name]{id=g3}
+::claim[A test cookie captured against a localhost origin never rides to a remote deployment origin — the replay is scoped to the run's own project service origins]{id=g4}
