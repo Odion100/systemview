@@ -1,6 +1,6 @@
 # Harness fixes, gap classification, and a registry self-heal — 2026-12-07
 
-::report{as=account retain=30d}
+::report{id="Harness fixes, gap classification, and a registry self-heal — 2026-12-07" as=account retain=30d}
 
 An account of this session's work on the autobot harness layer (my subject) and the gap/registry
 machinery. Written because a full session of work owes one — and because the latter half became a
