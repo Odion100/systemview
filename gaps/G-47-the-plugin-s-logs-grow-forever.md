@@ -1,0 +1,38 @@
+# G-47 — the systemview-plugin's log files grow forever
+
+::gap{id=G-47 by=buapi subscribe=buapi}
+
+Dispatched from buAPI's **RFC-048 §4.9** (the retention policy, built) — claim
+`c-w-plugin-log-rotation`, owner systemview. The window (14 days) is fixed there; the mechanism —
+rotation of the plugin's own log format — is systemview's, because no buAPI sweeper reaches into
+another system's file, by design.
+
+**The plugin's log files are append-only and nothing trims them.** `systemview-plugin/index.js`
+writes each record with `fs.appendFileSync(LOG_FILE, JSON.stringify(record) + "\n")` at five sites
+(≈L128–L178), where `LOG_FILE = <cwd>/.systemview/systemview.<serviceId>.logs`. The only bound today
+is **on read** — `SystemView.getLog({limit})` slices to a limit when returning — so the FILE keeps
+every line ever written and only the view is capped. There is no age cap, no size cap, no rotation.
+
+**The cost is measured and it is disk-safety, not cosmetic.** 2026-11-24: `.systemview/` held 340 MB
+on the dev box, 193 MB for a single service. On the droplet every service shares one disk, and a
+disk that fills takes every service down — the runbook's current answer is a manual truncation. An
+append-only log with a read-side cap looks bounded from the window and is unbounded on disk.
+
+## What a fix must achieve (outcomes, not mechanism)
+
+- A line in a `.systemview/systemview.<serviceId>.logs` file whose record timestamp is older than 14
+  days is gone from the file — the files stop growing without bound, read or not.
+- The rotation is the **plugin's own**, acting only on its own `.logs` format; no other system's
+  sweeper (a buAPI janitor) ever touches a systemview log file.
+- Nothing a reader relies on breaks: `getLog`'s recent window and the CLI viewer (`cli/logs.js`) read
+  exactly as they do now — rotation only removes what is already past the window.
+
+## Where the fix lives
+
+`systemview-plugin/index.js` — the five append sites share one path; the natural shape is a single
+log-append seam that also prunes entries older than 14 days (a periodic / size-triggered rewrite that
+keeps only `<14d` records, so the per-write cost the append-only design was chosen for is preserved).
+14 days is the right window: these files are read only for recent debugging, never older in practice.
+
+RFC → buAPI RFC-048 §4.9 · claim `c-w-plugin-log-rotation`. On resolution, systemview builds the
+rotation, proves it, and marks that claim met on RFC-048 with `by=systemview`.
