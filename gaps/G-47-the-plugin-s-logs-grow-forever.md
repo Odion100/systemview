@@ -1,6 +1,17 @@
 # G-47 — the systemview-plugin's log files grow forever
 
-::gap{id=G-47 by=buapi subscribe=buapi}
+::gap{id=G-47 by=buapi subscribe=buapi resolved=2026-12-06}
+
+**RESOLVED 2026-12-06 (systemview).** Rotation landed in `systemview-plugin/index.js` (commit
+`55fa7800`): a single `appendRecord` seam the five log levels route through, a `pruneLog()` that
+drops records older than `logRetention` (default 14d) and keeps everything else (corrupt and
+timestamp-less lines untouched), a cadence gate so the prune is not paid on every write, a startup
+prune so a restart reclaims an already-huge file, and `pruneLog` exposed as a live `SystemView`
+method. Proven by a durable saved spec at `LogSuite.SystemView.pruneLog` (`test/LogSuite`, commit
+`9ab44f4f`) — seeds an aged + a fresh line, calls the real `pruneLog`, asserts the aged one is gone
+from the file and the fresh one survives; seen to fail with the age filter disabled. The claim
+`c-w-plugin-log-rotation` on buAPI RFC-048 §4.9 is marked met `by=systemview` with that spec as its
+`::test` proof (buAPI `dbfa779`).
 
 Dispatched from buAPI's **RFC-048 §4.9** (the retention policy, built) — claim
 `c-w-plugin-log-rotation`, owner systemview. The window (14 days) is fixed there; the mechanism —
