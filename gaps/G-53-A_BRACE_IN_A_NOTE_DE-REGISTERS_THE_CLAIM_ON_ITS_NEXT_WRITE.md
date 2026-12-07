@@ -1,6 +1,6 @@
 # G-53 — a brace in a note de-registers the claim on its next attribute write
 
-::gap{id=G-53 by=work-manager subscribe=systemview-test}
+::gap{id=G-53 by=work-manager subscribe=systemview-test accepted=2026-12-07}
 
 **Terms**
 
@@ -91,3 +91,60 @@ should not be choosing.
 
 **What is not open:** the writer produces a line it cannot read back, and 13 proofs that pass today
 are attributed to nothing.
+
+## Accepted — 2026-12-07, by systemview
+
+The bug is real and current, confirmed by reading `attrBag.js` rather than by the on-disk signature
+alone: the bag *contents* are already tokenized (quote-aware, via `parseAttrBag`), but the
+bag-*finding* step is still `row.match(/\{([^}]*)\}\s*$/)` — the one place the module's own stated
+principle (*"the WRITER and the HASHER have to agree about what an attribute is"*) was never extended
+to. systemview owns the module and the suite it was extracted to enable, so the fix is this repo's.
+
+No plan solves it. RFC-073 c44 / RFC-053 §4 unify the two attribute writers (host `write.cjs`,
+renderer `attrBag.js`) into one — but a unified writer carries this finder bug forward unchanged, so
+de-duplication is orthogonal to correctness. The earlier hub-sanitize gap (G-14) is gone from the
+tree; this is the precise, measured, post-refactor record of the same defect, and it is the one that
+owes the fix.
+
+## Design
+
+**Which end moves: the bag-FINDER becomes quote-and-label-aware. Notes keep their braces.** Forbidding
+a brace at author time is cheaper to write and worse everywhere else — it restricts legitimate note
+prose, needs the 15 live lines migrated, and still leaves any other door (a hand-write, a script, the
+hub) free to reintroduce a brace the finder then trips on. Fixing the finder closes the defect at the
+single place that is still wrong and makes the three operations — write, hash, find — agree on what an
+attribute bag is, which is the invariant the module already claims to hold.
+
+- **`src/shared/docHash.js`** — add `findAttrBag(row)` beside `parseAttrBag` / `attrBagToString`, so
+  writer, hasher and finder share ONE notion of the trailing bag. Returns `{ index, inner, full }` for
+  the directive's trailing attribute bag, or `null`. It must:
+  - require the row to end in `}` (trailing whitespace ignored) — a directive's own attributes always
+    close the line;
+  - scan with quote-awareness so a `}` or `{` inside a quoted value neither closes nor opens the bag;
+  - treat the directive label `[...]` as opaque — a brace inside a label (`::claim[… \`::rfc{id=…}\` …]{…}`)
+    is not the bag, which is the scar the end-of-line anchor already guards and this finder must keep
+    guarding.
+- **`src/atoms/Markdown/attrBag.js`** — `setDirectiveAttr` replaces its one
+  `const braces = row.match(/\{([^}]*)\}\s*$/)` with `findAttrBag(row)`, reading `braces.index`,
+  `braces.inner`, `braces.full` in place of `braces.index`, `braces[1]`, `braces[0]`. Both branches —
+  the null-value remove and the write — use it. Nothing else in the function changes; the contents
+  path (parse → set/push → rebuild) is already correct.
+- **The second door, stated so one fix is not mistaken for both.** Autobot's `electron/markdown/write.cjs`
+  carries its own bag matcher and today masks the symptom by swapping `{`→`(` in every value it writes
+  (so it never *adds* a raw brace) — but it has the same finder weakness when a line *already* holds a
+  braced note from another door, and swapping mutates content besides. The honest convergence is the
+  shared `findAttrBag`, reached via the RFC-053 §4 package seam that retires the renderer's copy. Until
+  that seam lands, `write.cjs` gets the same finder fix directly; the renderer/hub path is the live
+  exposure now because it leaves braces intact.
+- **Order:** `findAttrBag` + its spec first (the contract), then the `attrBag.js` call-site swap, then
+  the `write.cjs` convergence. Each lands green on its own.
+
+**The spec g1 owes** (contractual, confirmed by a blind pass 2026-12-07): a case in the attrBag suite
+the module was extracted to enable — feed a source line whose `note="…}…"` carries a brace inside a
+complete claim bag, call `setDirectiveAttr` to add a second attribute, and assert the result holds ONE
+trailing bag containing both the original note and the new pair, the line parses to a single claim
+block, and no `}{` appears. Seen-to-fail against the current regex finder (it appends a second bag);
+green against `findAttrBag`.
+
+**The 15 lines already on disk stay the filer's second question** — they are data, repaired or swept by
+whoever owns each document once the writer stops producing more. This design is the writer fix only.
