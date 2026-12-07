@@ -1,4 +1,4 @@
-const { AUDIENCE_KEYS, bodyOf, hashOf, stripAudience } = require("./docHash");
+const { AUDIENCE_KEYS, bodyOf, hashOf, stripAudience, findAttrBag } = require("./docHash");
 
 // WHAT EACH SPEC IS DOING. The claim is his rule: an update is owed when the document's CONTENT
 // moves — prose edited, a reply added, a block created — and NEVER when a subscription moves.
@@ -103,5 +103,47 @@ describe("the tokenizer, because a regex reaches into quoted prose", () => {
     // `::::thread{id=t}` and `::::thread` must not hash alike — the brace pair is part of the line.
     expect(stripAudience("::::thread{subscribe=me}")).toBe("::::thread{}");
     expect(bodyOf("::::thread{subscribe=me}")).not.toBe("::::thread");
+  });
+});
+
+describe("findAttrBag — the trailing bag, found across braces the old character class could not (G-53)", () => {
+  it("a plain directive's bag", () => {
+    const b = findAttrBag("::rfc{id=RFC-1}");
+    expect(b).toEqual({ index: 5, inner: "id=RFC-1", full: "{id=RFC-1}" });
+  });
+
+  it("a `}` inside a quoted note does not end the bag early", () => {
+    const row = '::claim[x]{id=c1 note="missing = |abandoned with {atts}|"}';
+    const b = findAttrBag(row);
+    expect(b.inner).toBe('id=c1 note="missing = |abandoned with {atts}|"');
+    expect(b.full).toBe('{id=c1 note="missing = |abandoned with {atts}|"}');
+    // the retired regex found nothing here — which is exactly how the second bag got appended
+    expect(row.match(/\{([^}]*)\}\s*$/)).toBe(null);
+  });
+
+  it("a brace inside the directive LABEL is not the bag — the end-of-line brace is", () => {
+    const b = findAttrBag("::claim[Write `::rfc{id=RFC-1}` here]{id=c8}");
+    expect(b.inner).toBe("id=c8");
+  });
+
+  it("trailing whitespace is tolerated, and index+full reaches end of line", () => {
+    const row = "::rfc{id=R}   ";
+    const b = findAttrBag(row);
+    expect(row.slice(b.index + b.full.length)).toBe(""); // the slice-after-bag the callers take
+  });
+
+  it("no closing brace on the line → no bag", () => {
+    expect(findAttrBag("::rfc")).toBe(null);
+    expect(findAttrBag("just prose")).toBe(null);
+    expect(findAttrBag('::claim[x]{id=c1} and then prose')).toBe(null); // bag does not close the line
+  });
+
+  it("the hasher no longer loses a braced-note line — a subscription move on it still does not change the hash", () => {
+    const doc = '::claim[x]{id=c1 note="he said {done}" state=met subscribe=me}';
+    const moved = '::claim[x]{id=c1 note="he said {done}" state=met subscribe=me|you}';
+    expect(hashOf(doc)).toBe(hashOf(moved)); // audience stripped despite the brace in the note
+    // and editing the note's PROSE still counts as a change
+    const edited = '::claim[x]{id=c1 note="he said {gone}" state=met subscribe=me}';
+    expect(hashOf(doc)).not.toBe(hashOf(edited));
   });
 });

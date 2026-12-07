@@ -17,7 +17,7 @@
 // THE TOKENIZER ITSELF LIVES IN src/shared/docHash.js, because the WRITER and the HASHER have to
 // agree about what an attribute is: the hash exists to ignore the audience attributes this writes,
 // and two tokenizers would be two answers to "is `sent=` inside that quoted note an attribute".
-import { parseAttrBag, attrBagToString } from "../../shared/docHash";
+import { parseAttrBag, attrBagToString, findAttrBag } from "../../shared/docHash";
 
 function setDirectiveAttr(source, line, key, value) {
   const lines = String(source).split("\n");
@@ -27,17 +27,19 @@ function setDirectiveAttr(source, line, key, value) {
   // THE ATTR BAG IS THE BRACES AT THE END OF THE LINE — never the first on it. A claim's label may
   // quote a block (`::claim[Write \`::rfc{id=…}\` …]{id=c8}`), and matching the first braces wrote
   // the answer INTO THE EXAMPLE: measured 2026-10-25, a told= stamp landed inside two claims'
-  // inline code. A directive's own attributes always close the line.
-  const braces = row.match(/\{([^}]*)\}\s*$/);
+  // inline code. A directive's own attributes always close the line. findAttrBag (the shared finder)
+  // is quote- AND label-aware: a `}` inside a quoted note no longer fails the match and appends a
+  // second bag (G-53) — the one defect a character class `/\{([^}]*)\}\s*$/` could not avoid.
+  const braces = findAttrBag(row);
   // A null value REMOVES the attribute — un-answering a question has to leave the document looking
   // unanswered, not carrying `answer=` with nothing after it.
   if (value == null) {
     if (!braces) return null;
-    const pairs = parseAttrBag(braces[1]);
+    const pairs = parseAttrBag(braces.inner);
     const kept = pairs.filter((p) => p.key !== key);
     if (kept.length === pairs.length) return null;
     const rebuilt = kept.length ? `{${attrBagToString(kept)}}` : "";
-    const next2 = row.slice(0, braces.index) + rebuilt + row.slice(braces.index + braces[0].length).replace(/\s+$/, "");
+    const next2 = row.slice(0, braces.index) + rebuilt + row.slice(braces.index + braces.full.length).replace(/\s+$/, "");
     if (next2 === row) return null;
     lines[i] = next2;
     return lines.join("\n");
@@ -51,11 +53,11 @@ function setDirectiveAttr(source, line, key, value) {
   if (!braces) {
     next = `${row}{${key}=${encoded}}`;
   } else {
-    const pairs = parseAttrBag(braces[1]);
+    const pairs = parseAttrBag(braces.inner);
     const hit = pairs.find((p) => p.key === key);
     if (hit) hit.val = encoded;
     else pairs.push({ key, val: encoded });
-    next = row.slice(0, braces.index) + `{${attrBagToString(pairs)}}` + row.slice(braces.index + braces[0].length);
+    next = row.slice(0, braces.index) + `{${attrBagToString(pairs)}}` + row.slice(braces.index + braces.full.length);
   }
   if (next === row) return null;
   lines[i] = next;

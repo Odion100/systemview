@@ -44,7 +44,52 @@ const attrBagToString = (pairs) => pairs.map((p) => (p.key ? `${p.key}=${p.val}`
 // THE BAG IS THE BRACES AT THE END, never the first on the line: a claim's label may quote a block
 // (`::claim[Write \`::rfc{id=…}\` …]{id=c8}`) and matching the first braces reaches into the example.
 const DIRECTIVE = /^\s*:{2,}\s*[A-Za-z][\w-]*/;
-const BAG = /\{([^}]*)\}\s*$/;
+
+// FIND THE TRAILING ATTRIBUTE BAG — the `{…}` that closes a directive line — quote- AND label-aware.
+// A character class (`/\{([^}]*)\}\s*$/`) cannot cross a `}`, so a note that carries one —
+// `note="{may_skip:boolean}"` — makes the match FAIL, and the next attribute write takes the
+// no-bag branch and APPENDS a second bag: `…note="…}…"}{told=x}`. Every reader then sees only the
+// last bag, the claim loses its id/state/by, and a countersignature can land in the orphan block.
+// That is G-53, and it is the one place the "the WRITER and the HASHER agree about what an attribute
+// is" rule above was never extended to — the bag CONTENTS are tokenized, but FINDING the bag was
+// still a character class. This walks the line instead: a `{`/`}` inside a quoted value does not
+// open or close the bag, and a brace inside a directive label (`::claim[… \`{…}\` …]{…}`) is skipped.
+// The bag is the top-level `{` whose `}` lands at the end of the line. Returns { index, inner, full }
+// (full runs from the `{` to end of line, trailing whitespace included, so `index + full.length`
+// is end-of-line — the same arithmetic the old `match[0]` gave its callers) or null for no bag.
+function findAttrBag(row) {
+  const line = String(row);
+  const lastNonSpace = line.replace(/\s+$/, "").length - 1;
+  if (lastNonSpace < 0 || line[lastNonSpace] !== "}") return null;
+  let labelDepth = 0;
+  let quote = null; // the open quote char while inside a quoted value, else null
+  let bagStart = -1; // index of the `{` of the bag currently open, else -1
+  let start = -1; // `{` index of the last top-level bag that closed
+  let close = -1; // `}` index of that bag
+  for (let i = 0; i <= lastNonSpace; i += 1) {
+    const c = line[i];
+    if (quote) {
+      if (c === quote) quote = null;
+      continue;
+    }
+    if (bagStart >= 0) {
+      if (c === '"' || c === "'") quote = c;
+      else if (c === "}") {
+        start = bagStart;
+        close = i;
+        bagStart = -1;
+      }
+      continue;
+    }
+    // outside any bag: the label's own braces must not be mistaken for the attribute bag
+    if (c === "[") labelDepth += 1;
+    else if (c === "]" && labelDepth > 0) labelDepth -= 1;
+    else if (c === "{" && labelDepth === 0) bagStart = i;
+  }
+  // The attribute bag is the last top-level bag whose `}` closes the line.
+  if (close !== lastNonSpace) return null;
+  return { index: start, inner: line.slice(start + 1, close), full: line.slice(start) };
+}
 
 // WHAT THE AUDIENCE ATTRIBUTES DO NOT GET TO DO: move the hash. Everything else on the line still
 // counts — `id=`, `state=`, `ask=`, a lifecycle stamp — so this is narrower than dropping the whole
@@ -53,14 +98,16 @@ const BAG = /\{([^}]*)\}\s*$/;
 function stripAudience(row) {
   const line = String(row);
   if (!DIRECTIVE.test(line)) return line;
-  const braces = line.match(BAG);
-  if (!braces) return line;
-  const pairs = parseAttrBag(braces[1]);
+  // findAttrBag, not a character class — a line whose note carries a brace must still have its
+  // audience stripped, or a subscription change on that line counts as a content change (G-53).
+  const bag = findAttrBag(line);
+  if (!bag) return line;
+  const pairs = parseAttrBag(bag.inner);
   const kept = pairs.filter((p) => !AUDIENCE_ATTRS.includes(p.key));
   if (kept.length === pairs.length) return line;
   // `{}` and not "" — the brace pair is part of the line's shape, and a document whose thread
   // openers collapse to bare `::::thread` would hash the same as one that never had attributes.
-  return line.slice(0, braces.index) + `{${attrBagToString(kept)}}` + line.slice(braces.index + braces[0].length);
+  return line.slice(0, bag.index) + `{${attrBagToString(kept)}}` + line.slice(bag.index + bag.full.length);
 }
 
 // WHAT COUNTS AS THE DOCUMENT, for "has this changed since you were told".
@@ -89,4 +136,4 @@ const hashOf = (src) => {
   return h.toString(36);
 };
 
-module.exports = { AUDIENCE_ATTRS, AUDIENCE_KEYS, parseAttrBag, attrBagToString, stripAudience, bodyOf, hashOf };
+module.exports = { AUDIENCE_ATTRS, AUDIENCE_KEYS, parseAttrBag, attrBagToString, findAttrBag, stripAudience, bodyOf, hashOf };

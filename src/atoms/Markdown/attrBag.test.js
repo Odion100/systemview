@@ -140,3 +140,45 @@ describe("the attribute bag — where the write must and must not land", () => {
     expect(setDirectiveAttr("::rfc{id=R}", 99, "x", "1")).toBe(null);
   });
 });
+
+// THE THIRD SCAR — G-53. A `}` inside a quoted note made the end-of-line matcher (`/\{([^}]*)\}\s*$/`)
+// fail, because `[^}]*` cannot cross the note's own `}`. The write then took the no-bag branch and
+// APPENDED a second bag (`…note="…}…"}{told=x}`), after which the line parses to the last bag alone:
+// the claim loses its id, state and by, stops counting, and a countersignature can land in the orphan.
+// The writer authored a line it could not read back. findAttrBag walks the line quote-aware instead.
+describe("a brace inside a quoted note does not cost the claim its bag (G-53)", () => {
+  it("a second write onto a braced note extends the real bag, never appends a new one", () => {
+    const row = '::claim[x]{id=c1 state=met note="missing = |abandoned with {atts}|"}';
+    const out = setDirectiveAttr(row, 1, "told", "buAPI");
+    expect(out).toBe('::claim[x]{id=c1 state=met note="missing = |abandoned with {atts}|" told=buAPI}');
+    // the tell of the bug is two bags on one line — there must be exactly one
+    expect(/\}\s*\{/.test(out)).toBe(false);
+    expect((out.match(/\}/g) || []).length).toBe(2); // the note's own `}` and the bag's close
+  });
+
+  it("the old character-class matcher really does fail here — the regression is demonstrated, not asserted blind", () => {
+    const row = '::claim[x]{id=c1 note="a {brace} b"}';
+    // what the retired finder did: no match, so a write would have appended a second bag
+    expect(row.match(/\{([^}]*)\}\s*$/)).toBe(null);
+    // what the shared finder does now: the second write keeps one bag
+    const out = setDirectiveAttr(row, 1, "told", "x");
+    expect(out).toBe('::claim[x]{id=c1 note="a {brace} b" told=x}');
+  });
+
+  it("a mark then a countersignature both land in the one bag", () => {
+    let src = '::claim[A note that mentions {state,expires_at} once]{id=g1 kind=contractual}';
+    src = setDirectiveAttr(src, 1, "state", "met");
+    src = setDirectiveAttr(src, 1, "by", "systemview");
+    src = setDirectiveAttr(src, 1, "told", "systemview-test");
+    expect(/\}\s*\{/.test(src)).toBe(false);
+    expect(src).toContain("id=g1");
+    expect(src).toContain("state=met");
+    expect(src).toContain("by=systemview");
+    expect(src).toContain("told=systemview-test");
+  });
+
+  it("removing an attribute from a braced-note line still finds the real bag", () => {
+    const row = '::claim[x]{id=c1 note="has a } in it" told=old}';
+    expect(setDirectiveAttr(row, 1, "told", null)).toBe('::claim[x]{id=c1 note="has a } in it"}');
+  });
+});
