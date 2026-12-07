@@ -1,6 +1,6 @@
 # G-53 — a brace in a note de-registers the claim on its next attribute write
 
-::gap{id=G-53 by=work-manager subscribe=systemview-test accepted=2026-12-07}
+::gap{id=G-53 by=work-manager subscribe=systemview-test accepted=2026-12-07 resolved=2026-12-07 told=systemview-test}
 
 **Terms**
 
@@ -66,11 +66,26 @@ the same document.
 
 ## What has to become true
 
-::::claim[A note containing a brace does not cost the claim its registration — the attribute write finds the real bag, and a claim that carries a mark keeps being counted as a claim]{id=g1 kind=contractual}
+::::claim[A note containing a brace does not cost the claim its registration — the attribute write finds the real bag, and a claim that carries a mark keeps being counted as a claim]{id=g1 kind=contractual state=met by=systemview at=1796630772341 note="findAttrBag (shared docHash tokenizer) replaces the character class in both writers — setDirectiveAttr (f7cb594b) and write.cjs setOne/attrsOf (autobot 0740753). Proven: 37 window-suite assertions (attrBag.test.js + docHash.test.js), 17 platform assertions (markdown-write.js) incl. the pre-braced second-write case, and the living spec below — all seen to fail against the retired regex. yarn verify green."}
 
 The 15 lines already on disk are a second question and not this claim's: they are DATA, and whether
 they are repaired, left, or swept is for whoever owns them to decide once the writer stops producing
 more.
+
+**What it asks:** write a second attribute onto a claim whose note carries a brace, through BOTH
+writers — the window's `setDirectiveAttr` and the platform `write.cjs` (the agent's door) — then
+parse the result and confirm it still reads as ONE claim with its id and state intact. **If it
+stopped holding,** the next write would append a second bag, the claim would lose its id and a
+countersignature would land in the orphan — silently, reading green.
+
+::test[Test.Proofs.bracedNoteKeepsItsClaim]{project=systemview-test}
+
+The window suite that holds the renderer writer and the shared finder, seen-to-fail against the
+retired character class:
+
+:::cmd
+cd ~/Systemly/systemview && CI=true ./node_modules/.bin/react-scripts test --watchAll=false src/shared/docHash.test.js src/atoms/Markdown/attrBag.test.js 2>&1 | tail -4
+:::
 
 ::::
 

@@ -512,6 +512,45 @@ module.exports = {
     };
   },
 
+  // G-53 — A NOTE CARRYING A BRACE DOES NOT COST THE CLAIM ITS REGISTRATION. The bag CONTENTS were
+  // tokenized, but FINDING the bag used `/\{([^}]*)\}\s*$/`, which cannot cross a `}` — so a braced
+  // note failed the match and the NEXT write appended a second bag (`…note="…}…"}{told=x}`), after
+  // which the line parses to the last bag alone: the claim loses its id and state, and a
+  // countersignature lands in the orphan. Asserted on BOTH writers — the window's own
+  // setDirectiveAttr (the real ESM source, via loadEsm) and the platform write.cjs (the agent's
+  // door) — then the host's own parse confirms the line still reads as ONE claim with its id and
+  // state intact. The finder lives once, in the shared docHash tokenizer; this exercises both
+  // callers of it through the full write→parse chain.
+  async bracedNoteKeepsItsClaim() {
+    const stubbed = [];
+    const { setDirectiveAttr } = loadEsm("src/atoms/Markdown/attrBag.js", stubbed);
+    // the finder's real home is the shared tokenizer (plain CommonJS) — the writer imports it thence
+    const { findAttrBag } = require(path.join(REPO, "src/shared/docHash.js"));
+    const { setAttr } = require(path.join(AUTOBOT, "electron/markdown/write.cjs"));
+    const { parse } = require(path.join(AUTOBOT, "electron/markdown/parse.cjs"));
+    // the live shape G-53 was measured on: a claim whose note legitimately quotes a brace
+    const line = '::claim[a statement]{id=c1 state=met note="missing = |abandoned with {atts}|"}';
+    const renderer = setDirectiveAttr(line, 1, "told", "systemview"); // the window writer
+    const platform = setAttr(line, 1, { told: "systemview" }); // the platform / agent's-door writer
+    const claimsIn = async (src) => (await parse(src)).filter((b) => b.name === "claim");
+    const rClaims = await claimsIn(renderer);
+    const pClaims = await claimsIn(platform);
+    const bag = findAttrBag(line);
+    return {
+      stubbed: stubbed.join("; "), // must be empty — a partly-stubbed attrBag would assert nothing
+      // the finder locates the real trailing bag ACROSS the braced note (the character class could not)
+      theFinderCrossesTheBraceInTheNote: !!bag && bag.inner.includes("{atts}") && bag.inner.endsWith('|"'),
+      theRetiredRegexFoundNothingHere: line.match(/\{([^}]*)\}\s*$/) === null,
+      // the window writer extends the one bag and the claim survives, its mark readable
+      rendererKeepsExactlyOneBag: !/\}\s*\{/.test(renderer || ""),
+      rendererClaimStillRegisters: rClaims.length === 1 && rClaims[0].attrs.id === "c1" && rClaims[0].attrs.state === "met",
+      rendererMarkLanded: rClaims.length === 1 && rClaims[0].attrs.told === "systemview",
+      // the platform writer (an agent's mark, a countersignature) does the same — no orphan bag
+      platformKeepsExactlyOneBag: !/\}\s*\{/.test(platform || ""),
+      platformClaimStillRegisters: pClaims.length === 1 && pClaims[0].attrs.id === "c1" && pClaims[0].attrs.told === "systemview",
+    };
+  },
+
   // c14 — AN IDLE AGENT IS NUDGED BACK TO ITS OPEN RUN, and the message carries the three things
   // that make it actionable: the source, the item left active, and how far the run got. Asserted
   // against the real selector with settings handed in, so no disk and no clock are involved.

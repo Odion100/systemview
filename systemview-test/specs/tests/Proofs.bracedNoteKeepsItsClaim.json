@@ -1,0 +1,114 @@
+[
+ {
+  "title": "A brace in a quoted note does not de-register the claim — both writers find the real bag, the parse still reads one claim (G-53)",
+  "namespace": {
+   "serviceId": "Test",
+   "moduleName": "Proofs",
+   "methodName": "bracedNoteKeepsItsClaim"
+  },
+  "Before": [],
+  "Main": [
+   {
+    "title": "write a second attribute onto a claim whose note carries a brace, through the window writer and the platform writer, then parse what each produced",
+    "namespace": {
+     "serviceId": "Test",
+     "moduleName": "Proofs",
+     "methodName": "bracedNoteKeepsItsClaim"
+    },
+    "args": [],
+    "savedEvaluations": [
+     {
+      "namespace": "results.stubbed",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "equals",
+        "value": ""
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theFinderCrossesTheBraceInTheNote",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theRetiredRegexFoundNothingHere",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.rendererKeepsExactlyOneBag",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.rendererClaimStillRegisters",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.rendererMarkLanded",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.platformKeepsExactlyOneBag",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.platformClaimStillRegisters",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     }
+    ]
+   }
+  ],
+  "Events": [],
+  "After": []
+ }
+]
