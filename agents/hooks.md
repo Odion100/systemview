@@ -38,8 +38,16 @@ the feed, so nothing you were offered is invisible to anybody.
   agent CARRIES it.
 - **You arm your own** — `hooksCarry({name, carry})`, effective immediately, no press and no
   restart: your context, your continuation.
-- **Another agent's carry list is the human's** — it imposes standing behaviour on context
-  somebody else pays for every turn, and the verb refuses it by name.
+- **Another agent's carry list is a MANAGER'S** — `hooksCarry({name, for: "<slot>", carry})` arms
+  or disarms a hook on another agent, gated on the `managers` list in `~/.autobot/nudge.json` (the
+  same list that gates `assign`) and refused by name for anyone not on it. The old rule here —
+  *"it's the human's, refused by name"* — was right until the gate existed, and the reasoning is
+  worth keeping because it says why the gate is a manager's SWITCH and not a wall around someone
+  else's context: the hooks a manager arms are already written and already carried by the human's
+  own hand, so nothing new is imposed on anybody — only who flips a switch he owns (*"instead of me
+  pressing the button, me telling you to press the button is an issue"*). Every carry emits a
+  `hook.carried` event, and the team sweep — disarm one hook across everyone carrying it — is
+  `job:stand-down-the-work`.
 - **A frequent event wants a rate.** The grammar is a count and a time category
   (`2-per-day`, `once-per-rise`, `cooldown:30m`) — the families and what each promises are the
   definition's, one query away.
