@@ -111,6 +111,17 @@ and even then the rest of the work continues around it.
 the whole document's derived state back to not-approved, so inventing one blocks the objective it was
 meant to protect.
 
+**The move, when the choice is a LOOK or a SHAPE: send subagents and build the variations.** Three
+is the usual number — one brief each, each one building a real version of the surface rather than a
+description of one, none of them picking a winner and none merging into another. They come back as
+three things he can open, and he keeps what he keeps. `buweb-docs`'s *"Building a version somebody is
+going to choose between"* is the brief a dispatched agent reads.
+
+That is one way and not the only one. An agent can also build the version it thinks is right and say
+plainly that it chose, or carry on and leave the choice visible where he will meet it. What the rule
+fixes is that **the work keeps moving and the choice arrives as something openable** — not which
+method got it there.
+
 ## A declined approval leaves a DRAFT — there is no rejected station
 
 A plan he does not approve is a **draft**. There is no rejected station on an RFC or an arc: the
