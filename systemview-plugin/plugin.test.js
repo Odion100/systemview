@@ -197,3 +197,67 @@ test("records carry the service's identity, so a merged log can be split again",
   assert.strictEqual(r.serviceId, "Svc");
   assert.strictEqual(r.moduleMethod, "Users.signUp");
 });
+
+// -- RFC-048 §4.9 / G-47: LOG ROTATION. The .logs file was append-only and getLog bounded only the
+//    READ (a trailing slice), so the FILE grew without limit — 340 MB measured on the dev box, and
+//    a full shared disk takes every service down. These claim that records past the window are gone
+//    FROM THE FILE, that rotation removes ONLY aged records (a corrupt or undated line is never
+//    silently dropped), and that a restart reclaims a file that was already huge. --
+const LOG_PATH = (root) => path.join(root, ".systemview", "systemview.Svc.logs");
+const daysAgo = (n) => new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString();
+
+test("pruneLog drops records older than the retention window and keeps the rest", () => {
+  const { modules, root } = mount({ logRetention: 14 });
+  fs.writeFileSync(
+    LOG_PATH(root),
+    [
+      JSON.stringify({ timestamp: daysAgo(30), level: "log", scope: "old-a" }),
+      JSON.stringify({ timestamp: daysAgo(20), level: "log", scope: "old-b" }),
+      JSON.stringify({ timestamp: daysAgo(2), level: "log", scope: "fresh-a" }),
+      JSON.stringify({ timestamp: daysAgo(0), level: "log", scope: "fresh-b" }),
+    ].join("\n") + "\n",
+  );
+  const { kept, removed } = modules.SystemView.pruneLog();
+  assert.strictEqual(removed, 2, "both records past 14 days are removed");
+  assert.strictEqual(kept, 2, "both records inside the window are kept");
+  const scopes = modules.SystemView.getLog({ limit: 100 }).map((r) => r.scope).sort();
+  assert.deepStrictEqual(scopes, ["fresh-a", "fresh-b"], "only the recent records remain in the file");
+});
+
+test("rotation removes ONLY aged records — a corrupt or timestamp-less line is left untouched", () => {
+  const { modules, root } = mount({ logRetention: 14 });
+  const file = LOG_PATH(root);
+  fs.writeFileSync(
+    file,
+    [
+      JSON.stringify({ timestamp: daysAgo(30), level: "log", scope: "old" }),
+      "{not valid json",
+      JSON.stringify({ level: "log", scope: "no-timestamp" }),
+      JSON.stringify({ timestamp: daysAgo(1), level: "log", scope: "fresh" }),
+    ].join("\n") + "\n",
+  );
+  const { removed } = modules.SystemView.pruneLog();
+  assert.strictEqual(removed, 1, "only the one aged record is removed");
+  const raw = fs.readFileSync(file, "utf8");
+  assert.ok(raw.includes("{not valid json"), "a corrupt line is preserved, never silently discarded");
+  assert.ok(raw.includes("no-timestamp"), "a record with no timestamp is kept — rotation ages, it does not validate");
+  assert.ok(raw.includes("fresh"), "the recent record stays");
+  assert.ok(!raw.includes('"old"'), "the aged record is gone from the file");
+});
+
+test("a restart rotates a file that was already past the window, before any new write", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "sv-plugin-"));
+  fs.mkdirSync(path.join(root, ".systemview"), { recursive: true });
+  const file = LOG_PATH(root);
+  fs.writeFileSync(file, JSON.stringify({ timestamp: daysAgo(40), level: "log", scope: "ancient" }) + "\n");
+  // Mounting runs the startup prune synchronously — no `ready`, no request needed.
+  const h = makeApp();
+  require("./index")({
+    projectCode: "testproj",
+    serviceId: "Svc",
+    root,
+    useSystemViewUI: false,
+    writeManifest: false,
+  })(h.app, {});
+  assert.strictEqual(fs.readFileSync(file, "utf8"), "", "the startup prune emptied a file holding only aged records");
+});

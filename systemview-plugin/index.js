@@ -57,6 +57,9 @@ module.exports = function ({
   tentacle: tentacleHandle = null,
   redact = [],
   exclude = [],
+  // buAPI RFC-048 §4.9 / G-47: records older than this many days are rotated OUT of the .logs file.
+  // The read-side `limit` only ever bounded the VIEW; this bounds the file on disk.
+  logRetention = 14,
 }) {
   return function (App, system) {
     // one folder for everything SystemView writes into the project.
@@ -70,6 +73,17 @@ module.exports = function ({
     // hosts. `logs` config still overrides the base name.
     const logBase = String(logs).replace(/\.logs$/, "");
     const LOG_FILE = path.resolve(SV_DIR, `${logBase}.${serviceId || "default"}.logs`);
+    // -- RFC-048 §4.9 / G-47: LOG ROTATION. The .logs file is append-only and getLog only bounds the
+    //    READ (a trailing slice), so the FILE grew without limit — 340 MB measured on the dev box,
+    //    and on a shared droplet a full disk takes every service down. Rotation keeps only records
+    //    inside the retention window. It runs off the append seam on a CADENCE (never every write —
+    //    a cheap append is the whole reason the format is append-only) and once at startup, so even
+    //    a long-idle file is bounded with no new traffic. --
+    const LOG_MAX_AGE_MS = Math.max(1, Number(logRetention) || 14) * 24 * 60 * 60 * 1000;
+    const PRUNE_EVERY = 500; // appends between prunes…
+    const PRUNE_INTERVAL_MS = 6 * 60 * 60 * 1000; // …or this long, whichever comes first
+    let appendsSincePrune = 0;
+    let lastPruneAt = 0;
     const excludeModules = new Set([
       ...SKIP_MODULES,
       ...exclude.filter((s) => !s.includes(".")),
@@ -121,12 +135,61 @@ module.exports = function ({
       }
     }
 
-    // trace: fields (arguments, returnValue, duration, error, etc.) spread directly onto record
-    function trace(scope, fields, meta) {
-      const record = { ...makeBaseRecord(meta), level: "trace", scope, ...fields };
+    // Remove every record older than the retention window; rewrite only if something was removed.
+    // Unparseable lines and records with no timestamp are KEPT untouched — rotation drops AGED
+    // records and nothing else, so a corrupt line is never silently discarded here. Exposed as a
+    // SystemView method (below) so the contract is checkable from outside, not only inferred.
+    function pruneLog() {
+      let kept = 0;
+      let removed = 0;
+      try {
+        const cutoff = Date.now() - LOG_MAX_AGE_MS;
+        const raw = fs.readFileSync(LOG_FILE, "utf8").split("\n");
+        const out = [];
+        for (const line of raw) {
+          if (!line) continue;
+          let rec = null;
+          try {
+            rec = JSON.parse(line);
+          } catch {
+            out.push(line);
+            kept += 1;
+            continue;
+          }
+          const t = rec && rec.timestamp ? Date.parse(rec.timestamp) : NaN;
+          if (Number.isFinite(t) && t < cutoff) {
+            removed += 1;
+            continue;
+          }
+          out.push(line);
+          kept += 1;
+        }
+        if (removed) fs.writeFileSync(LOG_FILE, out.length ? out.join("\n") + "\n" : "");
+      } catch {}
+      appendsSincePrune = 0;
+      lastPruneAt = Date.now();
+      return { kept, removed };
+    }
+
+    // THE ONE APPEND SEAM every level routes through, so rotation hangs off a single place. The
+    // common path is still a bare append; the prune fires only on the cadence.
+    function appendRecord(record) {
       try {
         fs.appendFileSync(LOG_FILE, JSON.stringify(record) + "\n");
       } catch {}
+      appendsSincePrune += 1;
+      if (appendsSincePrune >= PRUNE_EVERY || Date.now() - lastPruneAt >= PRUNE_INTERVAL_MS) pruneLog();
+    }
+
+    // Bound a file that may already be huge BEFORE the first new write, so a restart reclaims a
+    // service's disk even if it then logs nothing. Sets lastPruneAt, so the first append does not
+    // immediately re-prune on the interval gate.
+    pruneLog();
+
+    // trace: fields (arguments, returnValue, duration, error, etc.) spread directly onto record
+    function trace(scope, fields, meta) {
+      const record = { ...makeBaseRecord(meta), level: "trace", scope, ...fields };
+      appendRecord(record);
       safeEmit(this, record, "trace");
     }
 
@@ -150,33 +213,25 @@ module.exports = function ({
 
     function log(scope, logData, meta) {
       const record = makeManualRecord("log", scope, logData, meta);
-      try {
-        fs.appendFileSync(LOG_FILE, JSON.stringify(record) + "\n");
-      } catch {}
+      appendRecord(record);
       safeEmit(this, record, "log");
     }
 
     function warn(scope, logData, meta) {
       const record = makeManualRecord("warn", scope, logData, meta);
-      try {
-        fs.appendFileSync(LOG_FILE, JSON.stringify(record) + "\n");
-      } catch {}
+      appendRecord(record);
       safeEmit(this, record, "warn");
     }
 
     function error(scope, logData, meta) {
       const record = makeManualRecord("error", scope, logData, meta);
-      try {
-        fs.appendFileSync(LOG_FILE, JSON.stringify(record) + "\n");
-      } catch {}
+      appendRecord(record);
       safeEmit(this, record, "error");
     }
 
     function debug(scope, logData, meta) {
       const record = makeManualRecord("debug", scope, logData, meta);
-      try {
-        fs.appendFileSync(LOG_FILE, JSON.stringify(record) + "\n");
-      } catch {}
+      appendRecord(record);
       safeEmit(this, record, "debug");
     }
 
@@ -244,6 +299,7 @@ module.exports = function ({
       this.debug = debug;
       this.getLog = getLog;
       this.clearLog = clearLog;
+      this.pruneLog = pruneLog;
       this.getStats = getStats;
       this.clearStats = clearStats;
       this.getCluster = getCluster;
