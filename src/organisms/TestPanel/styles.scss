@@ -75,29 +75,94 @@
     }
   }
 
-  // The chip's edit mode — the app's own AutoCompleteBox where the chip sits, dropdown beneath.
-  &__ns-picker {
-    position: relative;
+  // THE CASCADING NAMESPACE PICKER — three dependent dropdowns (service → module → method). They sit
+  // where the type-in chip used to, wrap when the panel is narrow, and a disabled level (no parent
+  // chosen yet) reads dimmed so the order to fill them in is obvious.
+  &__nspick {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1 1 auto;
     min-width: 0;
-    .auto-complete__suggestions {
-      top: 24px; // clear the pill (taller than the step picker's bare input)
-    }
+    flex-wrap: wrap;
   }
-  &__ns-input {
-    width: 260px;
-    max-width: 100%;
-    border: 1px solid var(--sv-blue);
-    border-radius: 100px;
-    background: var(--sv-surface);
+  &__nspick-sel {
+    font-size: 11.5px;
+    font-family: "SF Mono", Menlo, monospace;
     color: var(--sv-text-strong);
-    font-family:
-      "SF Mono", Menlo, monospace; // same type as the chip it replaces while editing
-    font-size: 13px;
-    font-weight: 600;
-    padding: 2px 10px;
+    background: var(--sv-inset);
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 4px;
+    padding: 2px 4px;
+    max-width: 150px;
+    min-width: 0;
+    flex: 0 1 auto;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: var(--sv-blue);
+    }
     &:focus {
       outline: none;
+      border-color: var(--sv-blue);
     }
+    &:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+  }
+  // The loaded-saved-test slot pill (#N) + its × to step off. Only shows while a saved test is loaded
+  // in the builder.
+  &__slot {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--sv-blue);
+    background: var(--sv-inset);
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 100px;
+    padding: 1px 8px;
+    cursor: pointer;
+    &:hover {
+      border-color: var(--sv-blue);
+    }
+  }
+  &__slot-x {
+    font-size: 13px;
+    line-height: 1;
+    color: var(--sv-text-muted);
+  }
+  // THE SCRATCHPAD BUILDER FOLD — one quiet row that opens the Before/Main/Events/After builder. Collapsed
+  // by default so the saved tests below take the eye.
+  &__builder-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    border: none;
+    background: none;
+    color: var(--sv-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 2px;
+    cursor: pointer;
+    text-align: left;
+    &:hover {
+      color: var(--sv-text-strong);
+    }
+    &.is-open {
+      color: var(--sv-text-strong);
+    }
+  }
+  &__builder-caret {
+    font-size: 10px;
+    color: var(--sv-text-muted);
+  }
+  &__builder {
+    margin-bottom: 8px;
   }
   &__run-actions {
     display: inline-flex;

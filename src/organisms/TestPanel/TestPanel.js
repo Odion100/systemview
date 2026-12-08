@@ -15,10 +15,8 @@ import { Client } from "../../systemClient";
 import loadServiceWithHeaders from "../../utils/loadService";
 import FullTestController from "./components/FullTestController";
 import Title from "../../atoms/Title/Title";
-import { CurrentTest } from "../../atoms/StatusIndicator/StatusIndicator";
 import ActionsPanel from "../ActionsPanel/ActionsPanel";
 import ProofsPanel from "./ProofsPanel";
-import AutoCompleteBox from "../../molecules/AutoCompleteBox/AutoCompleteBox";
 import { TestAction } from "../Stage/TestStory";
 import Count from "../../atoms/Count";
 import FoldContext from "./FoldContext";
@@ -49,7 +47,6 @@ const FullTestInner = ({
   methodName,
   onCollapse,
 }) => {
-  const namespace = { serviceId, moduleName, methodName };
   const { connectedServices } = useContext(ServiceContext);
   // EVERYTHING in the scratchpad is scoped to the CURRENT PROJECT — pickers, step connections, the
   // save path, saved lists. Two projects can share a serviceId; an unscoped lookup grabs whichever
@@ -57,8 +54,22 @@ const FullTestInner = ({
   const projectServices = connectedServices.filter(
     (s) => s.projectCode === projectCode,
   );
+  // THE NAMESPACE THE PANEL IS POINTED AT IS ITS OWN STATE — a cascading picker (service → module →
+  // method) drives it, so which SAVED TESTS load and what the scratchpad seeds from follow a choice
+  // made HERE, in the panel, not only the big navigator. It SEEDS from the page address and
+  // RE-SEEDS whenever you navigate the tree out there (clicking a method still points the panel),
+  // but a pick in the dropdown wins until the next navigation. A service-level pick (no module /
+  // method) loads EVERY saved test on that service — getTests branches on module/method presence,
+  // so dropping them asks for the whole service. This replaces the type-in chip that only ever set
+  // the save target and never touched the list — "it switches but it doesn't bind."
+  const [pickNs, setPickNs] = useState({ serviceId, moduleName, methodName });
+  useEffect(() => {
+    setPickNs({ serviceId, moduleName, methodName });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serviceId, moduleName, methodName]);
+  const namespace = pickNs;
   const serviceData = projectServices.find(
-    (service) => service.serviceId === serviceId,
+    (service) => service.serviceId === pickNs.serviceId,
   );
   const { Plugin } = serviceData
     ? Client.createService(serviceData.system.connectionData)
@@ -110,36 +121,23 @@ const FullTestInner = ({
   // The TEST-LEVEL title — the saved test's own name, which has always existed in the stored shape but
   // silently anchored to Main[0].title. This input lets it diverge; empty still falls back to Main's.
   const [testTitle, setTestTitle] = useState("");
-  // The TEST-LEVEL namespace — where the test SAVES (its `module.method.json` file). Defaults to the
-  // page's namespace; the chip is click-to-edit for when you're on a higher namespace (no method) or
-  // want to retarget. Main steps are free to point elsewhere — the save rule only needs ONE that matches.
+  // The TEST-LEVEL namespace — where the test SAVES (its `module.method.json` file). A NEW test saves
+  // under the picked namespace (`pickNs`); a LOADED saved test keeps its own file, set here on edit so
+  // its slot overwrites the right place. Main steps are free to point elsewhere — the save rule only
+  // needs ONE that matches.
   const [testNamespace, setTestNamespace] = useState(null);
-  const [nsEditing, setNsEditing] = useState(false);
   const saveNs = testNamespace || namespace;
-  const commitNs = (value) => {
-    setNsEditing(false);
-    const parts = (value || "").trim().split(".").filter(Boolean);
-    if (parts.length < 3) return; // needs service.module.method — anything less keeps the old target
-    const methodName = parts.pop();
-    const moduleName = parts.pop();
-    const ns = { serviceId: parts.join("."), moduleName, methodName };
-    setTestNamespace(ns);
-    // Main steps that haven't been pointed anywhere yet (no method — e.g. built from a higher
-    // namespace) follow the new target so the test is immediately runnable + saveable.
-    Main.forEach((t) => {
-      if (!t.namespace.methodName) {
-        t.namespace = { ...ns };
-        t.getConnection(projectServices);
-      }
-    });
-    setTestMain([...Main]);
-  };
-  // THREE TABS, AND PROOFS IS THE DEFAULT (his call): the panel's first answer is "do this
-  // project's documents still hold up", not "build me a test". Test and Actions are the BUILDER —
-  // "we're probably not using the ability to write tests and actions anymore… Test is for saved
-  // tests only; this one runs run blocks" — so they stay, one press away, and stop being the thing
-  // the panel opens on.
-  const [tab, setTab] = useState("proofs");
+  // THREE TABS, AND TEST IS THE DEFAULT AGAIN (2026-12-07, his correction): the saved tests are what
+  // he opens the panel for — "what's the save test below, that's what I'm really concerned with" —
+  // and defaulting to Proofs buried them under a tab he had to find. Proofs (document run-blocks)
+  // and Actions stay one press away; they stop being the thing the panel opens on. Recorded as a
+  // ::decision in reports/2026-12-07-test-panel-rework.md so the flip is walkable.
+  const [tab, setTab] = useState("test");
+  // THE SCRATCHPAD BUILDER COLLAPSES, AND STARTS COLLAPSED (his ask): "I don't write tests with the
+  // scratchpad much anymore — come de-expanded so I can focus on the saved tests." The builder
+  // (title + the Before/Main/Events/After sections) folds behind one row; the saved tests below stay
+  // open. Loading a test for edit opens it (you need to see what you're editing).
+  const [builderOpen, setBuilderOpen] = useState(false);
   // Expand/collapse EVERY section + step from the top toolbar (bump `signal` so a repeat still fires).
   const [fold, setFold] = useState({ signal: 0, open: true });
   const [allExpanded, setAllExpanded] = useState(true);
@@ -322,6 +320,7 @@ const FullTestInner = ({
     setTestTitle(title || ""); // the saved test's own top-level title (may equal Main's, may diverge)
     setTestNamespace(ns || null); // the file/namespace the test was saved under
     setFoldAll(false);
+    setBuilderOpen(true); // you're editing it — the builder has to be open to see what you load
     if (bodyRef.current) bodyRef.current.scrollTop = 0; // jump the scratchpad back up to the builder
   };
   // (RFC-029 `act` runs saved tests in the SavedTests area below — his call: results belong in
@@ -350,7 +349,7 @@ const FullTestInner = ({
   // tests that have no named sections, which is most of them.
   const resolverFor = async (tests) => {
     try {
-      const map = await actionMapForTests(tests, projectServices, serviceId);
+      const map = await actionMapForTests(tests, projectServices, pickNs.serviceId);
       return (name) => map[name] || null;
     } catch {
       return () => null;
@@ -363,7 +362,7 @@ const FullTestInner = ({
         const results = await Plugin.getTests(namespace);
         const resolve = await resolverFor(results || []);
         setSavedTests((results || []).map((ft) => resolveTestActions(ft, resolve)));
-      } else if (projectCode && !serviceId) {
+      } else if (projectCode && !pickNs.serviceId) {
         // Project level (project code clicked, no service): aggregate EVERY service's own tests so the
         // "run all" button runs the whole project — the same way running a service runs all its tests.
         const svcs = projectServices;
@@ -400,8 +399,7 @@ const FullTestInner = ({
     setNamed([]); // shared-action sections clear with the rest of the builder
     setSectionOrder(DEFAULT_SECTION_ORDER); // back to the default run order
     setTestTitle("");
-    setTestNamespace(null); // back to the page's namespace
-    setNsEditing(false);
+    setTestNamespace(null); // back to the picked namespace
     //get connection for the main test and set state
     const test = new Test({ namespace, shouldValidate: true }).getConnection(
       projectServices,
@@ -431,7 +429,7 @@ const FullTestInner = ({
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [serviceId, connectedServices, tab]);
+  }, [pickNs.serviceId, connectedServices, tab]);
   // Navigation reset: clear the builder AND drop the previous namespace's saved list (fetchTests, called
   // right after in the navigation effect, repopulates it for the new namespace).
   const resetTests = () => {
@@ -443,7 +441,7 @@ const FullTestInner = ({
     resetTests();
     fetchTests();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectCode, serviceId, moduleName, methodName, connectedServices]);
+  }, [projectCode, pickNs.serviceId, pickNs.moduleName, pickNs.methodName, connectedServices]);
 
   return (
     <section className="test-panel">
@@ -465,50 +463,26 @@ const FullTestInner = ({
             <Title text="Scratch Pad" />
           )}
           <Help topic={tab === "actions" ? "actions" : "scratchpad"} />
-          {/* Always-on save-target chip: the namespace this test SAVES under (its own field — Main
-              steps may point elsewhere). Click it to change the target — essential on a higher
-              namespace where nothing points at a method yet. A loaded SAVED test adds its slot (#N)
-              + the × to step off it; a NEW test shows in neutral gray. */}
-          {(() => {
-            const saved = typeof Main[0].index === "number";
-            const label =
-              [saveNs.serviceId, saveNs.moduleName, saveNs.methodName]
-                .filter(Boolean)
-                .join(".") || "set namespace";
-            if (nsEditing) {
-              // The app's own picker (same one every step uses) — filtered dropdown, arrow keys,
-              // Enter/click selects. Commit only via selection; clicking away cancels.
-              const nsOptions = projectServices.flatMap((s) =>
-                (((s.system || {}).connectionData || {}).modules || []).flatMap((m) =>
-                  (m.methods || []).map((fn) => `${s.serviceId}.${m.name}.${fn.fn}`),
-                ),
-              );
-              return (
-                <span className="test-panel__ns-picker">
-                  <AutoCompleteBox
-                    className="test-panel__ns-input"
-                    suggestions={nsOptions}
-                    value=""
-                    // Opens EMPTY so typing filters immediately; the current target stays visible
-                    // as the placeholder.
-                    placeholder={label === "set namespace" ? "service.module.method" : label}
-                    autoFocus
-                    onSubmit={commitNs}
-                    onBlur={() => setTimeout(() => setNsEditing(false), 200)}
-                  />
-                </span>
-              );
-            }
-            return (
-              <CurrentTest
-                name={label}
-                suffix={saved ? `#${1 + Main[0].index}` : undefined}
-                neutral={!saved}
-                onNameClick={() => setNsEditing(true)}
-                onClick={saved ? clearScratchpad : undefined}
-              />
-            );
-          })()}
+          {/* THE NAMESPACE SELECTOR — a cascading dropdown (service → module → method), the same
+              choice the Services tree offers, not a field you type into. Picking at ANY level points
+              the panel there: a service loads every saved test on it, a module narrows to the module,
+              a method to the one file. It drives the saved-tests list AND where a new scratchpad test
+              saves. A loaded saved test shows its slot (#N) and an × to step off it. */}
+          <NamespacePicker
+            services={projectServices}
+            value={pickNs}
+            onChange={setPickNs}
+          />
+          {typeof Main[0].index === "number" && (
+            <span
+              className="test-panel__slot"
+              title="editing a saved test — click to step off it"
+              onClick={clearScratchpad}
+            >
+              #{1 + Main[0].index}
+              <span className="test-panel__slot-x">×</span>
+            </span>
+          )}
         </div>
 
         <div className="row test-panel__tabs">
@@ -535,8 +509,9 @@ const FullTestInner = ({
             Actions
           </button>
           {/* The builder toolbar lives IN the tabs row (right-aligned) — same shape as the navigator's
-              tab bar. Frees the row below for the test title + save. */}
-          {tab === "test" && (
+              tab bar. Frees the row below for the test title + save. Only when the builder is OPEN —
+              its ⊞/Clear/Run-all drive the scratchpad sections, which aren't on screen when it's folded. */}
+          {tab === "test" && builderOpen && (
             <span className="test-panel__run-actions test-panel__run-actions--tabs">
               <button
                 type="button"
@@ -572,12 +547,26 @@ const FullTestInner = ({
         ) : tab === "actions" ? (
           <ActionsPanel
             projectCode={projectCode}
-            serviceId={serviceId}
-            moduleName={moduleName}
-            methodName={methodName}
+            serviceId={pickNs.serviceId}
+            moduleName={pickNs.moduleName}
+            methodName={pickNs.methodName}
           />
         ) : (
           <div>
+            {/* THE SCRATCHPAD BUILDER, folded behind one row. Collapsed by default so the saved tests
+                below are the focus; one click opens the builder (title + Before/Main/Events/After).
+                Loading a test for edit opens it automatically. */}
+            <button
+              type="button"
+              className={`test-panel__builder-toggle ${builderOpen ? "is-open" : ""}`}
+              onClick={() => setBuilderOpen((o) => !o)}
+              title={builderOpen ? "Collapse the scratchpad builder" : "Open the scratchpad builder to write a test"}
+            >
+              <span className="test-panel__builder-caret">{builderOpen ? "▾" : "▸"}</span>
+              Scratchpad builder
+            </button>
+            {builderOpen && (
+            <div className="test-panel__builder">
             <span className="row test__buttons">
               {/* The test's own NAME (top-level title) + save. Empty falls back to Main's title on
                   save. The save/validation message REPLACES the input in place for the few seconds
@@ -678,6 +667,8 @@ const FullTestInner = ({
                   );
                 })}
             </FoldContext.Provider>
+            </div>
+            )}
 
             <div className="row test-panel__section">
               <SavedTests
@@ -693,6 +684,55 @@ const FullTestInner = ({
         <div className="scroll-buffer"></div>
       </div>
     </section>
+  );
+};
+
+// THE CASCADING NAMESPACE PICKER — service → module → method, three dependent dropdowns, the same
+// choice the Services tree makes. Each level populates from its parent and is disabled until the
+// parent is chosen; picking a level above clears the levels below (a new service can't keep the old
+// module). An empty option at every level means "this level and below unset" — so you can bind at the
+// SERVICE (every saved test on it), the MODULE, or the one METHOD. It is a controlled component:
+// `value` is the live namespace, `onChange` gets the next one.
+const NamespacePicker = ({ services = [], value = {}, onChange }) => {
+  const svc = services.find((s) => s.serviceId === value.serviceId);
+  const modules = ((svc && svc.system && svc.system.connectionData && svc.system.connectionData.modules) || []);
+  const mod = modules.find((m) => m.name === value.moduleName);
+  const methods = (mod && mod.methods) || [];
+  return (
+    <span className="test-panel__nspick" title="Pick the service, module and method whose tests you want">
+      <select
+        className="test-panel__nspick-sel"
+        value={value.serviceId || ""}
+        onChange={(e) => onChange({ serviceId: e.target.value || undefined, moduleName: undefined, methodName: undefined })}
+      >
+        <option value="">service…</option>
+        {services.map((s) => (
+          <option key={s.serviceId} value={s.serviceId}>{s.serviceId}</option>
+        ))}
+      </select>
+      <select
+        className="test-panel__nspick-sel"
+        value={value.moduleName || ""}
+        disabled={!value.serviceId}
+        onChange={(e) => onChange({ serviceId: value.serviceId, moduleName: e.target.value || undefined, methodName: undefined })}
+      >
+        <option value="">module…</option>
+        {modules.map((m) => (
+          <option key={m.name} value={m.name}>{m.name}</option>
+        ))}
+      </select>
+      <select
+        className="test-panel__nspick-sel"
+        value={value.methodName || ""}
+        disabled={!value.moduleName}
+        onChange={(e) => onChange({ serviceId: value.serviceId, moduleName: value.moduleName, methodName: e.target.value || undefined })}
+      >
+        <option value="">method…</option>
+        {methods.map((fn) => (
+          <option key={fn.fn} value={fn.fn}>{fn.fn}</option>
+        ))}
+      </select>
+    </span>
   );
 };
 
