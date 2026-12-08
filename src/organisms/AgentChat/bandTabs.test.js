@@ -212,7 +212,10 @@ describe("the default list always has a row", () => {
       // `muted` is on the synthesised row for the same reason every other field is: the plan is a
       // list he can mute, so a row that cannot carry the state would draw the toggle permanently
       // off whatever the record says.
-      { key: DEFAULT_LIST_KEY, source: "", items: [], status: null, attachments: null, muted: null },
+      // `updatedAt`/`startedAt` are 0 on the synthesised row — the default bar carries no timestamp
+      // (1b431cd0: "no timestamp on the default bar"), so the fields exist to be read as "none" rather
+      // than being absent and read as undefined.
+      { key: DEFAULT_LIST_KEY, source: "", items: [], status: null, attachments: null, muted: null, updatedAt: 0, startedAt: 0 },
     ]);
   });
 
