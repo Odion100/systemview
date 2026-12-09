@@ -118,27 +118,33 @@ const corpusCovers = (relFolder) => {
 const doc = (...lines) => lines.join("\n");
 
 module.exports = {
-  // c16 — A CLAIM DECLARES ITS KIND, and silence is the strict side. The only exemption is the
-  // written word, read from four spellings; absence and every other value read behavioural.
+  // c16 — A CLAIM DECLARES ITS KIND, and SILENCE READS CONTRACTUAL, the strict side (the three-kind
+  // model: claimKinds.js DEFAULT_KIND). The written word declares DOWN — experiential exempts the
+  // spec, behavioural owes a cmd-or-above but is not DEFENDED — and only the experiential spellings
+  // excuse a claim from owing a defence; every unrecognised value reads the strictest default.
   async claimKind() {
     const { normalizeKind, parseClaims } = claimsModule();
     const exempt = ["experiential", "experience", "judgment", "judgement"];
     const marked = (attrs) => parseClaims(`::claim[a statement]{${attrs}}`)[0] || {};
     return {
-      absenceReadsBehavioral: normalizeKind(undefined) === "behavioral" && normalizeKind("") === "behavioral",
+      absenceReadsContractual: normalizeKind(undefined) === "contractual" && normalizeKind("") === "contractual",
       fourSpellingsExempt: exempt.every((s) => normalizeKind(s) === "experiential"),
       caseAndSpaceTolerated: normalizeKind("  Experiential ") === "experiential",
-      // The failure this guards: a typo buying an exemption. `kind=experential` must NOT.
-      everyOtherValueReadsBehavioral: ["vibes", "experential", "judgemental", "spec", "0"].every(
-        (s) => normalizeKind(s) === "behavioral",
+      // The failure this guards: a typo buying an exemption. `kind=experential` must NOT — it falls
+      // to the strict default (contractual) like every other unrecognised word.
+      everyOtherValueReadsContractual: ["vibes", "experential", "judgemental", "spec", "0"].every(
+        (s) => normalizeKind(s) === "contractual",
       ),
       kindIsReadOffTheLine: marked("id=c1 kind=experiential").kind === "experiential",
-      unwrittenKindOnALineIsBehavioral: marked("id=c1").kind === "behavioral",
-      // OWED is the consequence of the declaration: a behavioural claim marked with no spec in its
-      // fold is a commitment nothing defends. An experiential one is never asked.
-      markedBehavioralWithNoSpecIsOwed: marked("id=c1 state=met by=you note=x").owed === true,
+      unwrittenKindOnALineIsContractual: marked("id=c1").kind === "contractual",
+      // OWED is the consequence of the declaration, and ONLY THE DEFENDED KIND can be owed: a
+      // contractual claim marked met with no test/run in its fold is a commitment the change loop
+      // defends nobody on. A behavioural claim is never owed (a cmd is its own proof, not a defence
+      // the loop re-runs); an experiential one never is either.
+      markedContractualWithNoSpecIsOwed: marked("id=c1 state=met by=you note=x").owed === true,
+      markedBehavioralIsNotOwed: marked("id=c1 kind=behavioral state=met by=you note=x").owed === false,
       markedExperientialIsNeverOwed: marked("id=c1 kind=experiential state=met by=you note=x").owed === false,
-      unmarkedBehavioralIsNotYetOwed: marked("id=c1").owed === false,
+      unmarkedContractualIsNotYetOwed: marked("id=c1").owed === false,
     };
   },
 
@@ -167,11 +173,12 @@ module.exports = {
     };
   },
 
-  // c18 — THE BAR'S THIRD AXIS, under the law RFC-076 settled: `spec'd` is a fraction of the
-  // BEHAVIOURAL claims — an experiential claim is not a shortfall — and MET now requires the proof
-  // the claim's kind owes INSIDE it ("marked is not met", his ruling, blocks.cjs metClaims /
-  // claims.js PROOF_SPEC). This spec pinned the pre-076 arithmetic (met counts marks alone) for a
-  // year of one night; the claim and this method both adapt to the decided law.
+  // c18 — THE BAR'S THIRD AXIS, under the three-kind model: `spec'd` is a fraction of the
+  // CONTRACTUAL claims — the only kind that promised the change loop a defence — so an experiential
+  // (or behavioural) claim is not a shortfall against a promise it never made. MET requires the proof
+  // the claim's kind owes INSIDE it ("marked is not met", blocks.cjs metClaims / claims.js). The
+  // three silent claims below read CONTRACTUAL now (the strict default moved from behavioural); the
+  // claim and this method both adapt to the decided law.
   async barAxes() {
     const { claimsOf } = claimsModule();
     const d = doc(
@@ -185,16 +192,18 @@ module.exports = {
     const bar = claimsOf(d);
     return {
       totalCountsEveryClaim: bar.total === 4,
-      // c1 is marked AND carries its owed spec → met. c2 is marked with nothing inside → NOT met
-      // (the pre-076 assertion here was bar.met === 3). c3 is experiential and marked but carries
-      // no evidence at all — exempt from the SPEC obligation, still owed *something shown*.
+      // c1 is marked AND carries its owed spec → met. c2 is marked with nothing inside → NOT met.
+      // c3 is experiential and marked but carries no evidence at all — exempt from the SPEC
+      // obligation, still owed *something shown*.
       metIsMarkedPlusProof: bar.met === 1,
       uncheckedIsTheRemainder: bar.unchecked === 1,
-      behavioralExcludesTheExempt: bar.behavioral === 3 && bar.experiential === 1,
-      // 1 of the 3 behavioural claims carries a spec — never 1 of 4.
-      specdDenominatorIsBehavioral: bar.specd === 1,
-      // only c2: marked, behavioural, nothing in its fold. c4 is unmarked, c3 is exempt.
-      owedIsMarkedBehavioralWithoutASpec: bar.owed === 1,
+      // The three silent claims read CONTRACTUAL (the strict default); only c3 is exempt. The exempt
+      // kind is counted apart, never folded into the defended denominator.
+      contractualExcludesTheExempt: bar.contractual === 3 && bar.experiential === 1,
+      // 1 of the 3 contractual claims carries a spec — specd is asked of the DEFENDED kind alone.
+      specdDenominatorIsContractual: bar.specd === 1,
+      // only c2: marked, contractual, nothing in its fold. c4 is unmarked, c3 is exempt.
+      owedIsMarkedContractualWithoutASpec: bar.owed === 1,
     };
   },
 
@@ -205,8 +214,12 @@ module.exports = {
   // is still the only human word in the count.
   async countsMarksNotProofs() {
     const { claimsOf } = claimsModule();
+    // kind=behavioral, because a `:::cmd` is BEHAVIOURAL's proof — the contractual default no longer
+    // accepts a cmd (three-kind model), so a silent claim with only a cmd would read unproved. The
+    // point of this spec is kind-agnostic (a mark plus its OWED proof is met; a bare mark is not),
+    // and declaring the kind the cmd actually defends keeps the fixture honest about that.
     const proofed = claimsOf(
-      doc(":::claim[a]{id=c1 state=met by=you note=x}", ":::cmd", "echo proof", ":::", ":::"),
+      doc(":::claim[a]{id=c1 kind=behavioral state=met by=you note=x}", ":::cmd", "echo proof", ":::", ":::"),
     );
     const bare = claimsOf("::claim[a]{id=c1 state=met by=you note=x}");
     return {
@@ -214,8 +227,8 @@ module.exports = {
       proofedMarkIsMet: proofed.met === 1,
       bareMarkIsNotMet: bare.met === 0,
       // the surviving half of c8: nothing but the WORD was consulted for the mark itself —
-      // an unmarked claim with a proof inside is still not met.
-      proofAloneIsNotMet: claimsOf(doc(":::claim[a]{id=c1}", ":::cmd", "echo proof", ":::", ":::")).met === 0,
+      // an unmarked claim with a VALID proof inside (behavioural, so the cmd defends it) is still not met.
+      proofAloneIsNotMet: claimsOf(doc(":::claim[a]{id=c1 kind=behavioral}", ":::cmd", "echo proof", ":::", ":::")).met === 0,
       sameTotal: proofed.total === bare.total && proofed.total === 1,
       // THERE WAS A THIRD FIELD HERE AND IT WAS A STRAWMAN: `!keys.includes("proofed")`. The object
       // it inspected carries `specd` AND `owed` — two proof-derived columns — so the field asserted

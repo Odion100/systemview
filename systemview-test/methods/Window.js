@@ -120,8 +120,8 @@ module.exports = {
       // c19 — what a claim says it owes, all four rows
       saysNoSpecOnAnUndefendedBehavioralClaim: passed(run, "says `no spec` on a behavioural claim"),
       silentWhenTheFoldCarriesASpec: passed(run, "stays silent when the fold carries a spec"),
-      saysByEyeOnAnExperientialClaim: passed(run, "says `by eye` on an experiential claim"),
-      byEyeRidesTheKindAloneUnmarked: passed(run, "says `by eye` with no mark anywhere"),
+      saysExperientialOnAnExperientialClaim: passed(run, "says `experiential` on an experiential claim"),
+      experientialRidesTheKindAloneUnmarked: passed(run, "says `experiential` with no mark anywhere"),
       asksNothingOfAnUnmarkedClaim: passed(run, "asks nothing of an UNMARKED claim"),
       // RFC-078 c29's render half — THE UNFILLED BADGE IS THE VISIBLE OBLIGATION. A claim naming a
       // reviewer who has not signed draws that name dashed beside the filled ones, and the fill is

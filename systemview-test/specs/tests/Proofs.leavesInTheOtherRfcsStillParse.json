@@ -1,59 +1,59 @@
 [
- {
-  "title": "Every proofless claim in RFC-073 and RFC-074 still parses as a claim \u2014 61 of them, not one broken",
-  "namespace": {
-   "serviceId": "Test",
-   "moduleName": "Proofs",
-   "methodName": "leavesInTheOtherRfcsStillParse"
-  },
-  "Before": [],
-  "Main": [
-   {
-    "title": "run every leaf claim in both documents through the real parser, and hand back what it found",
+  {
+    "title": "Every proofless claim in RFC-073 and RFC-074 still parses as a claim \u2014 52 of them, not one broken",
     "namespace": {
-     "serviceId": "Test",
-     "moduleName": "Proofs",
-     "methodName": "leavesInTheOtherRfcsStillParse"
+      "serviceId": "Test",
+      "moduleName": "Proofs",
+      "methodName": "leavesInTheOtherRfcsStillParse"
     },
-    "args": [],
-    "savedEvaluations": [
-     {
-      "namespace": "results.missing",
-      "expected_type": "array",
-      "validations": [
-       {
-        "name": "lengthEquals",
-        "value": 0
-       }
-      ],
-      "save": true
-     },
-     {
-      "namespace": "results.leavesFound",
-      "expected_type": "number",
-      "validations": [
-       {
-        "name": "numEquals",
-        "value": 61
-       }
-      ],
-      "save": true
-     },
-     {
-      "namespace": "results.broken",
-      "expected_type": "array",
-      "validations": [
-       {
-        "name": "lengthEquals",
-        "value": 0
-       }
-      ],
-      "save": true
-     }
-    ]
-   }
-  ],
-  "Events": [],
-  "After": []
- }
+    "Before": [],
+    "Main": [
+      {
+        "title": "run every leaf claim in both documents through the real parser, and hand back what it found",
+        "namespace": {
+          "serviceId": "Test",
+          "moduleName": "Proofs",
+          "methodName": "leavesInTheOtherRfcsStillParse"
+        },
+        "args": [],
+        "savedEvaluations": [
+          {
+            "namespace": "results.missing",
+            "expected_type": "array",
+            "validations": [
+              {
+                "name": "lengthEquals",
+                "value": 0
+              }
+            ],
+            "save": true
+          },
+          {
+            "namespace": "results.leavesFound",
+            "expected_type": "number",
+            "validations": [
+              {
+                "name": "numEquals",
+                "value": 52
+              }
+            ],
+            "save": true
+          },
+          {
+            "namespace": "results.broken",
+            "expected_type": "array",
+            "validations": [
+              {
+                "name": "lengthEquals",
+                "value": 0
+              }
+            ],
+            "save": true
+          }
+        ]
+      }
+    ],
+    "Events": [],
+    "After": []
+  }
 ]

@@ -1,6 +1,6 @@
 [
   {
-    "title": "The bar's third axis: spec'd is a fraction of the BEHAVIOURAL claims, and met is untouched",
+    "title": "The bar's third axis: spec'd is a fraction of the CONTRACTUAL claims, and met is untouched",
     "namespace": {
       "serviceId": "Test",
       "moduleName": "Proofs",
@@ -51,7 +51,7 @@
             "save": true
           },
           {
-            "namespace": "results.behavioralExcludesTheExempt",
+            "namespace": "results.contractualExcludesTheExempt",
             "expected_type": "boolean",
             "validations": [
               {
@@ -62,7 +62,7 @@
             "save": true
           },
           {
-            "namespace": "results.specdDenominatorIsBehavioral",
+            "namespace": "results.specdDenominatorIsContractual",
             "expected_type": "boolean",
             "validations": [
               {
@@ -73,7 +73,7 @@
             "save": true
           },
           {
-            "namespace": "results.owedIsMarkedBehavioralWithoutASpec",
+            "namespace": "results.owedIsMarkedContractualWithoutASpec",
             "expected_type": "boolean",
             "validations": [
               {

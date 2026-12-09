@@ -129,6 +129,14 @@ self-verification already lives.
 
 ### 1.5 · A claim declares its kind — amendment, 2026-10-26
 
+> **SUPERSEDED IN VOCABULARY (2026-12-09).** This section established a TWO-kind model —
+> *behavioural* (the default, which silence read) and *experiential*. A third kind, **contractual**,
+> was since added above behavioural, and the strict default moved to it: **silence now reads
+> contractual**, not behavioural. The live, canonical three-kind model is `systemview-plugin/claimKinds.js`
+> and the claims chapter (`docs/how-we-work/rfcs.md`); the claims and specs here have been updated to
+> it (correction:work-manager). The prose below is kept as the historical argument — read "behavioural
+> (default)" as "contractual (default)".
+
 **This section is an amendment to an approved RFC, not a new one.** The subject is this document's:
 what a claim's proof owes. Nothing above is retracted; what follows adds the declaration that makes
 the obligation checkable.
@@ -340,7 +348,7 @@ up as a missing fold and an extra row at the same time.
 would read as badly defended for a reason nobody could see on the page.
 ::::
 
-::::claim[Every claim in RFC-073 and RFC-074 that has no proof still reads as a claim, with its statement and its number.]{id=c1b note="met and spec'd: Proofs.leavesInTheOtherRfcsStillParse runs all 61 proofless claims in the other two RFCs through the real parser. The spec asserts the count (61, hard-coded — grow one and it goes red) and that the list of broken ones comes back empty; the method itself decides nothing, which is a change from the three self-graded booleans it used to return." told=systemview-test state=met by=systemview-test|you at=1793042280716}
+::::claim[Every claim in RFC-073 and RFC-074 that has no proof still reads as a claim, with its statement and its number.]{id=c1b note="met and spec'd: Proofs.leavesInTheOtherRfcsStillParse runs every proofless leaf claim in the other two RFCs through the real parser. The spec asserts the count (52, hard-coded — grow one and it goes red) and that the list of broken ones comes back empty; the method itself decides nothing. Count re-pinned 61 to 52 on 2026-12-09 (correction:work-manager): the claim-kind pass grew nine RFC-073 leaves into container claims, so the tripwire fired on a legitimate edit, and re-pinning is the designed response (a living spec doing its job) rather than a fragility to engineer around." told=systemview-test state=met by=systemview-test|you at=1793042280716}
 Count them yourself — 61 plain claims across the two documents, and not one of them has grown a fold:
 :::cmd
 cd ~/Systemly/systemview && node -e 'const P=require("./systemview-test/methods/Proofs.js");P.leavesInTheOtherRfcsStillParse().then(r=>console.log(r.leavesFound,"plain claims |",r.missing.length,"documents missing |",r.broken.length,"broken"))'
@@ -664,10 +672,10 @@ and the line shown when there genuinely is no door.
 
 **The amendment's claims** (§1.5, added 2026-10-26 — the declaration and what it derives)
 
-::::claim[Write a claim and say nothing about what kind it is → it is treated as behaviour and owes a durable check. Say in so many words that a person's own eye concludes it → that is the one and only excuse, and silence never buys it.]{id=c16 state=met by=systemview-test|you at=1793063000000 note="met and spec'd: Proofs.claimKind — absence reads behavioural, four spellings exempt, case and space tolerated, and the TYPO case pinned (kind=experential must not buy an exemption); then the consequence, that a marked behavioural claim with no spec is owed, an experiential one never is, and an unmarked one is asked for nothing yet." told=systemview-test}
+::::claim[Write a claim and say nothing about what kind it is → it is treated as a CONTRACT and owes a durable check the change loop re-runs. Say in so many words that a person's own eye concludes it → that is the one and only excuse, and silence never buys it.]{id=c16 state=met by=systemview-test|you at=1793063000000 note="met and spec'd: Proofs.claimKind — absence reads CONTRACTUAL (the strict default moved from behavioural to contractual when the third kind landed; §1.5's two-kind vocabulary is superseded by the three-kind model in systemview-plugin/claimKinds.js and the claims chapter), four spellings exempt, case and space tolerated, the TYPO case pinned (kind=experential must not buy an exemption); then the consequence, that a marked CONTRACTUAL claim with no spec is owed, a behavioural one is not (a cmd is its own proof, not a defence), an experiential one never is, and an unmarked one is asked for nothing yet. Updated 2026-12-09 under correction:work-manager." told=systemview-test}
 The rule is one function, and the strict default is the whole point — :file[src/atoms/Markdown/claims.js#L43-L70].
 
-Supplement — a pass means absence reads behavioural and only the written word exempts:
+Supplement — a pass means absence reads contractual (the strict default) and only the written word exempts:
 :::cmd
 CI=true npx react-scripts test --watchAll=false --testPathPattern "Markdown/claims.test" 2>&1 | tail -4
 :::
@@ -699,7 +707,7 @@ quoting examples of tests, and the bar would be counting prose.
 ::test[Test.Proofs.specDetection]{project=systemview-test}
 ::::
 
-:::claim[The bar at the top of a document says how many claims are defended out of the ones that OWE a defence — never out of all of them, because a claim a person concludes by eye is not a shortfall — and it says how many are owed. Since RFC-076, met itself requires the owed proof inside the claim — the axes stay separate questions.]{id=c18 state=met by=systemview-test|you at=1793063000000 note="SUPERSEDED IN PART by RFC-076 (2026-11-08): the closing sentence was 'none of that moves the met count' — true pre-076, not now: met requires mark + owed proof (claims.js PROOF_SPEC, blocks.cjs metClaims). The axes remain distinct. Original note: met and spec'd three ways: Proofs.barAxes pins the arithmetic on a fixture (spec'd over the BEHAVIOURAL count and never the total, met untouched, owed only where marked, behavioural and unspec'd), Window.claimRow now pins what a reader SEES — 1/2 spec'd and 1 owed drawn on a mixed document, no owed tag at all when nothing is owed, reviewed still beside them — which nothing asserted before the review asked, and Proofs.rfc075OwesNothing asserts THIS document owes nothing AND that every namespace it names resolves to a spec on disk, because hasSpec is structural and 21/21 was otherwise reachable with 21 fabricated names. The bar read 0/15 the night the amendment landed." told=systemview-test}
+:::claim[The bar at the top of a document says how many claims are defended out of the ones that OWE a defence — never out of all of them, because a claim a person concludes by eye is not a shortfall — and it says how many are owed. Since RFC-076, met itself requires the owed proof inside the claim — the axes stay separate questions.]{id=c18 state=met by=systemview-test|you at=1793063000000 note="SUPERSEDED IN PART by RFC-076 (2026-11-08): the closing sentence was 'none of that moves the met count' — true pre-076, not now: met requires mark + owed proof (claims.js PROOF_SPEC, blocks.cjs metClaims). The axes remain distinct. Original note: met and spec'd three ways: Proofs.barAxes pins the arithmetic on a fixture (spec'd over the CONTRACTUAL count and never the total, met untouched, owed only where marked, contractual and unspec'd — silence reads contractual now, not behavioural, correction:work-manager 2026-12-09), Window.claimRow now pins what a reader SEES — 1/2 spec'd and 1 owed drawn on a mixed document, no owed tag at all when nothing is owed, reviewed still beside them — which nothing asserted before the review asked, and Proofs.rfc075OwesNothing asserts THIS document owes nothing AND that every namespace it names resolves to a spec on disk, because hasSpec is structural and 21/21 was otherwise reachable with 21 fabricated names. The bar read 0/15 the night the amendment landed." told=systemview-test}
 **The bar on this document is the probe — look up.**
 
 **What the first spec asks:** that the fraction is over the claims that owe a defence rather than
@@ -860,7 +868,9 @@ trail and the cog (bundle swap). c11 of RFC-073 stays the named unprovable — d
 no outside observable; that door is SystemLynx work this RFC only points at.
 
 **Amended 2026-10-26 — §1.5, the declaration.** A claim now says what kind of assertion it makes,
-silence reads behavioural, and the bar reports a third axis: `N/M spec'd` beside met and reviewed.
+silence reads contractual (the strict default; §1.5's original two-kind default of behavioural was
+superseded when the third kind landed — see the §1.5 banner), and the bar reports a third axis:
+`N/M spec'd` beside met and reviewed.
 Claims c16–c20 cover it. The nudge was rebuilt the same day and c14's *"gives up at its cap"* went
 false under a mark nobody was asking about — left standing, superseded in the list above, and
 offered as this amendment's own best evidence.
