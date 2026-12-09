@@ -1,4 +1,4 @@
-::report{id="The hub stopped counting who's behind off prose hashes" as=spec retain=30d}
+::report{id="The hub stopped counting who's behind off prose hashes" as=spec retain=30d retired=2026-12-09 retiredAs=expired}
 
 ::members{who=systemview-test}
 

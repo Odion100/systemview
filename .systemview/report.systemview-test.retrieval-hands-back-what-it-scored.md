@@ -1,4 +1,4 @@
-::report{id="Retrieval hands back what it scored" as=account retain=30d}
+::report{id="Retrieval hands back what it scored" as=account retain=30d retired=2026-12-09 retiredAs=expired}
 
 ::members{who=systemview-test}
 

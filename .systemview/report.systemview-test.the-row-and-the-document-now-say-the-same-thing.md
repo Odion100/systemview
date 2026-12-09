@@ -1,4 +1,4 @@
-::report{id="The row and the document now say the same thing about a missing spec" as=spec retain=30d}
+::report{id="The row and the document now say the same thing about a missing spec" as=spec retain=30d retired=2026-12-09 retiredAs=expired}
 
 ::members{who=systemview-test}
 

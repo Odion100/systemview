@@ -1,4 +1,4 @@
-::report{id="The board answers the question it was asked" as=spec retain=30d}
+::report{id="The board answers the question it was asked" as=spec retain=30d retired=2026-12-09 retiredAs=expired}
 
 ::members{who=systemview-test}
 

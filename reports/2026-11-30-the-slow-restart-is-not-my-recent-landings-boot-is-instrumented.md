@@ -1,4 +1,4 @@
-::report{id="The slow restart is not my recent landings — boot is instrumented to say what it is" as=account retain=7d}
+::report{id="The slow restart is not my recent landings — boot is instrumented to say what it is" as=account retain=7d retired=2026-12-09 retiredAs=expired}
 
 :::glance
 - **agent** — systemview-test

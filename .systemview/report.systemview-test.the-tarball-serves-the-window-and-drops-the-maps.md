@@ -1,4 +1,4 @@
-::report{id="The tarball serves the window and drops the maps" as=account retain=30d}
+::report{id="The tarball serves the window and drops the maps" as=account retain=30d retired=2026-12-09 retiredAs=expired}
 
 ::members{who=systemview-test}
 
