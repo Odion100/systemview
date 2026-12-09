@@ -47,6 +47,36 @@ coordinates.
 **And a fact about one codebase does not belong here at all.** It goes in that project's own
 handbook; this corpus holds what is true after the repo it came from is gone.
 
+## Where a sentence lives — reachability first
+
+The rule here used to be "one definition, or it drifts" — context lived in exactly one place and
+everything else pointed at it. His ruling retired that as a blocker, 2026-12-09: *"we don't want to
+create duplicate context in different places because we're worried about drift, but I don't care
+about that anymore — I've learned from experience that that small risk is not that important
+compared to the data being there where it is… it needs to be reachable at the right moment… I don't
+care if a skill says the same thing that the doctrine says."*
+
+So: **put the sentence where the agent will actually meet it.** A skill restating a chapter of this
+corpus is fine; so is a reference doc carrying a rule its reader would otherwise have to go ask
+for. A pointer nobody opens reaches nobody, and an unreached rule fails exactly like an unwritten
+one. Drift is the smaller risk because it is fixable — a wrong copy gets found and corrected; a
+missing sentence at the moment of work is a failure nobody sees.
+
+The practice that keeps a copy honest (the practice is ours; the ruling above is his):
+
+- **Name the canonical.** A copy says where the original lives, so a reader who catches the two
+  disagreeing knows which one wins.
+- **Duplicate at the moment of work** — when a task needs the sentence in front of it — not
+  preemptively. Copies made "for completeness" are the ones nobody maintains.
+- **The canonical wins on disagreement**, and fixing the copy is cheap precisely because it names
+  its source. (A live shape: a skill's learnings entry restating a handbook behavior closes with
+  "if this entry and that section disagree, the handbook wins.")
+
+What this does not retire: this corpus is still the one copy of the METHOD — forking a chapter into
+a project handbook is still a method per repo. The ruling is about restating across LAYERS — a
+skill, a reference, a note carrying the handbook's sentence to where the work is — not about giving
+the canonical a twin.
+
 ## When this disagrees with something else
 
 Documentation, spec and functionality adapt to each other — no ranking, and the only question is
