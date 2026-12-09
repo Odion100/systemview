@@ -29,6 +29,38 @@ args and evaluations).
   runs once per sibling). Entries with no top-level namespace are dropped, and the report reads
   `<project> has no saved tests` — blaming the project for the shape of the file.
 
+## The runner's identity model — WHO a step runs as
+
+**A SIGN-IN IS A STEP, AND IT SWITCHES THE ACTOR FOR EVERY STEP AFTER IT.** This is the single fact
+whose absence breaks the most tests, because it is invisible in the JSON: a step does not say "I run
+as this user" — it inherits whoever the last `signIn` step authenticated as. The runner's client
+carries the session the way a browser would (`src/systemClient.js` — `withCredentials` on credentialed
+origins, so the session cookie rides), and **that session is the test's identity from the signIn
+step onward, across EVERY service the project connects**. A `Users.signIn` in Before authenticates
+the whole rest of the run — Media, Basketball, Profiles — as that user.
+
+What follows from it, each a real failure mode:
+
+- **Sequential sign-ins RE-BIND, last-write-wins.** Two `signIn` steps = the actor is whoever signed
+  in SECOND for everything below it. A test that signs in as an admin, does admin work, then signs in
+  as an ordinary user to check a permission boundary is correct ONLY if the order on the page matches
+  the order you mean — there is one live session, not two.
+- **A step whose signIn silently failed runs as NOBODY.** When a `signIn` step returns `undefined`
+  (bad fixture, wrong mock, an origin the session can't ride), the actor is never set — so every read
+  after it calls as an anonymous visitor and comes back `401`/`403` (`"Unauthorized access to
+  profile"`), and the report blames the twenty downstream assertions for a failure that happened at
+  the sign-in. When a chain of reads all fail with auth errors, **suspect the sign-in step first**,
+  not the reads.
+- **Saved suites authenticate DEV-ONLY.** The mechanism is the development-origin shared session
+  (the `dev-session-id` — see buAPI RFC-044 and G-38: production issues a fresh per-origin session,
+  development keeps the shared one so local/CLI clients keep working). So a suite that passes locally
+  is proving dev-mode behaviour; it is not a statement about production auth, and it cannot be — the
+  shared session it rides does not exist there.
+
+The practical rule: treat `signIn` as the actor-setting instruction it is. Put it where the identity
+has to change, read the step order as the sequence of WHO is acting, and when a run goes red on auth,
+read upward to the last sign-in before you doubt the method.
+
 ## Writing one — PROBE THE METHOD FIRST
 
 An evaluation is an assertion about a **real response**, so read the real one before writing any.
@@ -237,6 +269,19 @@ that goes green for the wrong reason, the single failure mode this whole file ex
 - `save: true` — required, only saved evaluations run.
 - **`value` may be a `tv(...)` reference** — assert one step's output against another's, resolved at
   run time.
+- **`indexed: true` LOCKS AN ARRAY-ELEMENT ASSERTION TO ITS INDEX — and without it the index is
+  RANDOM EVERY RUN.** This is the single most dangerous unguessable flag in the format, verified in
+  `testing-utilities/validators.js` (`getSavedIndices`): when an evaluation's path reaches into an
+  array — `results.users[0].name`, `results[2].id` — the runner, by default, picks `arr(data).
+  randomIndex()` on each run and rewrites your `[0]` to that random slot. Your "the first element is
+  X" assertion silently becomes "a RANDOM element is X". It passes by luck on a length-1 array and
+  **flickers** on anything longer — green one run, red the next, with nothing changed. So **every
+  order-contract assertion — anything that means "this specific position holds this" — MUST carry
+  `indexed: true`**, which makes the runner honour the index written in the `namespace`
+  (`parseIndex`) instead of randomizing it. Omit it only when you genuinely mean "some element
+  matches," which is rare. (The random pick is deliberate — it samples the array for a type/shape
+  check across runs — but it is the opposite of an order contract, and the two are told apart by this
+  one flag.)
 
 Validation names by type:
 
