@@ -51,11 +51,18 @@ What follows from it, each a real failure mode:
   profile"`), and the report blames the twenty downstream assertions for a failure that happened at
   the sign-in. When a chain of reads all fail with auth errors, **suspect the sign-in step first**,
   not the reads.
-- **Saved suites authenticate DEV-ONLY.** The mechanism is the development-origin shared session
-  (the `dev-session-id` — see buAPI RFC-044 and G-38: production issues a fresh per-origin session,
-  development keeps the shared one so local/CLI clients keep working). So a suite that passes locally
-  is proving dev-mode behaviour; it is not a statement about production auth, and it cannot be — the
-  shared session it rides does not exist there.
+- **Saved suites authenticate DEV-ONLY, and the reason is a hard gate, not a convention.** The
+  mechanism is a shared development session id handed out by the service's own session middleware —
+  but ONLY when the request's origin is a dev origin AND the box serves no TLS. In buAPI's
+  `common/server` the gate is `isDevOrigin = ENVIRONMENT === "development" && !(SSL_KEY && SSL_CERT)
+  && DEV_ORIGIN.includes(origin)`, and the session `genid` returns the shared `dev-session-id` only
+  when it passes — otherwise a freshly generated per-session id. **The no-TLS condition is the
+  load-bearing one** (added after a forged `Origin` minted the shared session against a live HTTPS box
+  with a stale `ENVIRONMENT` — buAPI G-63/RFC-044): a box serving https hands every caller a fresh
+  per-origin session, so the single shared identity a saved suite rides **does not exist there**.
+  That is what makes "a suite proves dev-mode behaviour, never production auth" a fact rather than a
+  config hope. (Cross-project detail, but the pattern is SystemLynx's: the shared dev session is why
+  one `signIn` authenticates a run across every service at all.)
 
 The practical rule: treat `signIn` as the actor-setting instruction it is. Put it where the identity
 has to change, read the step order as the sequence of WHO is acting, and when a run goes red on auth,
