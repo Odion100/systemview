@@ -210,7 +210,11 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
   // pool to gather saved tests, so a suite that hands this function stub connections and not a stub
   // collector is a suite that makes real network calls — measured as a two-minute hang on a URL
   // that resolved and never answered.
-  const { registry, rootOf, connections = [], collectTests: collect = collectTests } = deps;
+  // `execute` is injectable for the same reason `collectTests` is: it RUNS every collected spec
+  // against live services, so a suite asserting the collection shape (the per-citation dedupe)
+  // without a stub executor is a suite that makes real network calls and never exits on a refused
+  // socket (the SystemLynx client retries it forever).
+  const { registry, rootOf, connections = [], collectTests: collect = collectTests, execute = executeSpecs } = deps;
   const collected = collectProofs({ projectCode, document, arc, objective }, { registry, rootOf });
   if (collected.error) return collected;
 
@@ -333,14 +337,39 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
 
   const { lists, unreachable = [] } = await collect(collectPool, client);
   const saved = lists.flat();
+  // ONE RUN PER DISTINCT SPEC, A ROW PER CITATION. Several claims in one document legitimately cite
+  // the same saved spec (each claim embeds its own ::test chip or it reads unproved), and this
+  // pushed a copy per chip — so a heavy spec built and tore down its world once PER CITATION. The
+  // repeats proved nothing the first run didn't (same spec, same services), multiplied the wall
+  // clock, and multiplied the exposure of shared mock scope ("recently created" windows) to any
+  // overlapping run — measured by buAPI on RFC-054 as a transient "Game not found" red (~1 in 10)
+  // on a 17-chip document whose every spec passes alone. Dedupe by the saved test itself, collect
+  // every citation site, and fan the single verdict back out below so each chip still gets its row.
+  const bySaved = new Map();
   for (const want of namespaces) {
     const hit = saved.filter((t) => matchNamespace(nsStringOf(t), want.ns));
     if (!hit.length) {
       problems.push({ document: want.document, line: want.line, problem: `no saved test matching "${want.ns}"` });
       continue;
     }
-    hit.forEach((t) => specs.push({ ...t, at: `${want.document}#L${want.line}` }));
+    hit.forEach((t) => {
+      const site = `${want.document}#L${want.line}`;
+      const have = bySaved.get(t);
+      if (have) {
+        if (!have.sites.includes(site)) have.sites.push(site);
+        return;
+      }
+      const entry = { ...t, at: site, sites: [site] };
+      bySaved.set(t, entry);
+      specs.push(entry);
+    });
   }
+  // the fan-out: a spec's one row becomes one row per citation site, same verdict, each chip's own at
+  const perCitation = (rowsIn) =>
+    rowsIn.flatMap((r, i) => {
+      const sites = (specs[i] && specs[i].sites) || null;
+      return sites && sites.length > 1 ? sites.map((site) => ({ ...r, at: site })) : [r];
+    });
 
   if (dryRun)
     return {
@@ -348,7 +377,9 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
       dryRun: true,
       ...(problems.length ? { problems } : {}),
       ...(mismatched.length ? { mismatched } : {}),
-      tests: specs.map((s) => ({ namespace: s.namespace, title: s.title, at: s.at || null })),
+      tests: specs.flatMap((s) =>
+        (s.sites || [s.at]).map((site) => ({ namespace: s.namespace, title: s.title, at: site || null })),
+      ),
     };
 
   if (!specs.length)
@@ -370,7 +401,10 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
     };
 
   const actionMap = await actionMapFor(services, [specs], client);
-  const { rows, ms } = await executeSpecs(specs, { services, client, actionMap, headers, bail, unreachable });
+  const { rows: ranRows, ms } = await execute(specs, { services, client, actionMap, headers, bail, unreachable });
+  // every citation gets its verdict row back — the counts below then keep today's shape (a 17-chip
+  // document still answers 17 rows), the window still maps each row to its chip by `at`.
+  const rows = perCitation(ranRows);
 
   return {
     ...where,

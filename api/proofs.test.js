@@ -593,3 +593,93 @@ describe("runProofs — nothing built because nobody answered blames the outage,
     assert.strictEqual(out.unreachable, undefined, "and no outage is invented");
   });
 });
+
+describe("several chips citing ONE spec run it once — and every chip still gets its row", () => {
+  const { runProofs } = require("./proofs");
+  // THE DUPLICATION THIS PINS: each claim embeds its own ::test chip (or it reads unproved), so one
+  // document legitimately cites one saved spec several times — and the collector pushed a copy per
+  // chip. A heavy spec then built and tore down its shared mock world once PER CITATION: nothing
+  // extra proven, N× the wall clock, and N× the exposure of "recently created" mock scope to any
+  // overlapping run (buAPI measured the transient "Game not found" red on RFC-054's 17-chip
+  // document — every spec green alone, ~1 red in 10 together).
+  const citedRel = write(
+    "r/report.cited.md",
+    [
+      '::report{id="cited" as=spec retain=30d}',
+      "",
+      "::test[Test.BandPanel.band]",
+      "",
+      "::test[Test.BandPanel.band]",
+      "",
+      "::test[Test.BandPanel.other]",
+      "",
+    ].join("\n"),
+  );
+  const savedBand = {
+    namespace: { serviceId: "Test", moduleName: "BandPanel", methodName: "band" },
+    title: "band answers",
+    Main: [],
+  };
+  const savedOther = {
+    namespace: { serviceId: "Test", moduleName: "BandPanel", methodName: "other" },
+    title: "other answers",
+    Main: [],
+  };
+  const deps = (execute) => ({
+    registry: () => [
+      { id: "cited", kind: "report", project: "sv-test", path: citedRel,
+        specs: [
+          { kind: "test", line: 3, end: 3, label: "Test.BandPanel.band", attrs: {} },
+          { kind: "test", line: 5, end: 5, label: "Test.BandPanel.band", attrs: {} },
+          { kind: "test", line: 7, end: 7, label: "Test.BandPanel.other", attrs: {} },
+        ] },
+    ],
+    rootOf: () => root,
+    connections: [{ projectCode: "sv-test", serviceId: "Test",
+      system: { connectionData: { serviceUrl: "http://127.0.0.1:1/Test", serviceId: "Test", modules: [{ name: "BandPanel", methods: [{ fn: "band" }, { fn: "other" }] }] } } }],
+    collectTests: async () => ({ lists: [[savedBand, savedOther]], unreachable: [] }),
+    execute,
+  });
+
+  test("the twice-cited spec executes ONCE; distinct specs still execute separately", async () => {
+    const executed = [];
+    const out = await runProofs({ projectCode: "sv-test", document: "cited" }, deps(async (specs) => {
+      executed.push(...specs);
+      return { rows: specs.map((s) => ({ namespace: "Test.BandPanel", title: s.title, passed: true, assertions: 1, ms: 1, at: s.at })), ms: 2 };
+    }));
+    assert.strictEqual(executed.length, 2, "two DISTINCT specs ran — not one per chip: " + JSON.stringify(out.problems || out.error));
+    // and the verdict fans back out: one row per chip, each at its own line
+    assert.strictEqual(out.tests.length, 3, JSON.stringify(out.tests));
+    assert.deepStrictEqual(
+      out.tests.map((r) => r.at).sort(),
+      ["cited#L3", "cited#L5", "cited#L7"],
+    );
+    assert.strictEqual(out.passed, 3, "the count keeps the per-chip shape");
+    assert.strictEqual(out.failed, 0);
+  });
+
+  test("a dry run lists one entry per chip, so the document's inventory is unchanged", async () => {
+    const out = await runProofs({ projectCode: "sv-test", document: "cited", dryRun: true }, deps(async () => {
+      throw new Error("a dry run executes nothing");
+    }));
+    assert.strictEqual(out.tests.length, 3, JSON.stringify(out.tests));
+    assert.deepStrictEqual(out.tests.map((r) => r.at).sort(), ["cited#L3", "cited#L5", "cited#L7"]);
+  });
+
+  test("a failing shared spec fails EVERY chip that cites it — one run, the same verdict everywhere", async () => {
+    const out = await runProofs({ projectCode: "sv-test", document: "cited" }, deps(async (specs) => ({
+      rows: specs.map((s) => ({
+        namespace: "Test.BandPanel", title: s.title, ms: 1, at: s.at,
+        passed: s.title !== "band answers",
+        assertions: 1,
+        ...(s.title === "band answers" ? { failures: [{ phase: "main", message: "boom" }] } : {}),
+      })),
+      ms: 2,
+    })));
+    assert.strictEqual(out.failed, 2, "both band chips carry the red: " + JSON.stringify(out.tests));
+    assert.strictEqual(out.passed, 1);
+    const reds = out.tests.filter((r) => !r.passed);
+    assert.deepStrictEqual(reds.map((r) => r.at).sort(), ["cited#L3", "cited#L5"]);
+    assert.ok(reds.every((r) => r.failures && r.failures[0].message === "boom"), "the evidence rides every citation row");
+  });
+});
