@@ -123,9 +123,26 @@ export function initializeSavedTests(savedTests, connectedServices, resolveActio
 export const resetTest = (test, FullTest, connectedServices, editMode) => {
   return new Test({
     ...test,
-    args: (test.args || []).map(
-      (arg) => new Argument(arg.name, FullTest, arg.input_type, arg.input, arg.targetValues)
-    ),
+    args: (test.args || []).map((arg) => {
+      const a = new Argument(arg.name, FullTest, arg.input_type, arg.input, arg.targetValues);
+      // A HAND-WRITTEN TEST RESOLVES TOO — the same backstop the node runner has
+      // (testing-utilities/transformTests.js resetTestClass). The UI registers every helper string
+      // (`mockFile(…)`, `date(…)`, `random(6)`, `tv(…)`, a target namespace) as it is TYPED, and the
+      // runner only substitutes what is registered — so a test written straight into the JSON (by an
+      // agent, or by hand) with `targetValues: []` ran "user_random(6)@test.com" as a LITERAL from
+      // the window, while the same file resolved fine in the node runner, and opening+closing the
+      // field in the editor "fixed" it (the edit commit is what parsed it). Scan the input once when
+      // nothing was registered; the same parser the editor uses, over every string leaf.
+      if (!a.targetValues || !a.targetValues.length) {
+        const walk = (v, map) => {
+          if (typeof v === "string") a.parseTargetValues(v, map);
+          else if (Array.isArray(v)) v.forEach((x, i) => walk(x, [...map, String(i)]));
+          else if (v && typeof v === "object") Object.keys(v).forEach((k) => walk(v[k], [...map, k]));
+        };
+        walk(a.input, ["input"]);
+      }
+      return a;
+    }),
     editMode,
     FullTest, // RFC-020 — the sections object, so refs/`tv()` resolve
   }).getConnection(connectedServices);
