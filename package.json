@@ -54,7 +54,7 @@
     "build:check": "rm -rf build.check && BUILD_PATH=build.check NODE_OPTIONS=--max-old-space-size=4096 react-scripts build && rm -rf build.check",
     "build:components": "node tools/build-components.mjs",
     "lint:ratchet": "node tools/lintRatchet.js",
-    "verify": "CI=true react-scripts test --watchAll=false && yarn test:api && yarn test:cli && yarn lint:ratchet && yarn build:check"
+    "verify": "CI=true react-scripts test --watchAll=false && yarn test:api && yarn test:cli && yarn lint:ratchet && yarn build:components && yarn build:check"
   },
   "eslintConfig": {
     "parser": "@babel/eslint-parser",
