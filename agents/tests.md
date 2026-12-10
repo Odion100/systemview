@@ -160,10 +160,23 @@ Every entry in `Before/Main/Events/After` (and in an action's `steps`) is:
 `args` is positional — one entry per argument the method receives. `input` holds the literal value
 (object, string, number, array…); `input_type` matches it.
 
-### References inside args — `targetValues` is REQUIRED
+### References inside args — `targetValues`, and the all-or-nothing rule for hand-written files
 
-An arg value can reference an **earlier step's output**. Two things must both be present (the UI writes
-both; if you hand-author, so must you — the runner resolves from `targetValues`, it does not re-parse):
+An arg value can reference an **earlier step's output**. The UI registers every reference into
+`targetValues` as you type it, and the runner substitutes **only what is registered** — with one
+backstop that exists exactly for hand-written files: **an arg whose `targetValues` is absent or
+empty is rescanned whole at load** (every string leaf, the same parser the editor uses), so a test
+written straight into the JSON with no `targetValues` at all resolves every helper —
+`tv(...)`, `random(n)`, `date(...)`, `mockFile(...)`, a target namespace. Both doors do this
+identically: the node runner (`testing-utilities/transformTests.js`) and, since 46527b34, the
+window's (`src/organisms/SavedTests/transformTests.js`).
+
+**THE RULE THAT REMAINS IS ALL-OR-NOTHING, and it is the one that bites.** The backstop fires only
+on an EMPTY list — a non-empty `targetValues` is trusted exactly as written and never rescanned (that
+is what protects a value you deliberately typed over a stale reference). So hand-author one of two
+ways: **no `targetValues` at all** (the rescan registers everything), or **every reference
+registered** — register one by hand and forget a second, and the second runs as a literal string with
+no error anywhere. When you do write entries, each needs two things:
 
 1. the reference string at its spot in `input`, and
 2. a matching entry in `targetValues`:
@@ -211,12 +224,19 @@ string as `target_namespace` with the token's `source_index`).
 ### `random(n)`
 
 `random(6)` anywhere inside a string arg → 6 fresh random alphanumerics **on every run**
-(`"user_random(6)@test.com"`), for unique emails/usernames in reusable actions. Register it like an
-embedded reference: a `targetValues` entry whose `target_namespace` is the whole string, `source_index`
-0. **`mockFile(name.ext)` and `date(...)` are the same shape, and ONE resolver serves both faces** —
-`cli/runTests.js` and `api/runTests.js` each take `transformTests` and `FullTestController` from
-`testing-utilities/`, and `test-helpers.js` wires `createMockFile` in for both. There is no browser
-copy and no Node copy.
+(`"user_random(6)@test.com"`), for unique emails/usernames in reusable actions — randomizing every
+signUp email/user_name this way is what makes a reusable suite collision-proof (a static mock email
+signs up once and then fails "User already exists" when a prior run outlives the cleanup window). In
+a hand-written file, write the token and nothing else: an arg with no `targetValues` is rescanned at
+load (see the references section above), which registers the whole containing string automatically.
+The UI writes that same entry — `target_namespace` = the whole string, `source_index` 0 — as you
+type. **`mockFile(name.ext)` and `date(...)` are the same shape, and ONE resolver serves the CLI and
+the hub** — `cli/runTests.js` and `api/runTests.js` each take `transformTests` and
+`FullTestController` from `testing-utilities/`, with `test-helpers.js` wiring `createMockFile` in
+for both. The WINDOW carries a structural twin of those classes (CRA cannot import outside `src/`),
+kept in step by porting — identical for everything here since 46527b34. The symptom of a window on a
+STALE BUNDLE is distinctive: the literal string `…random(6)@…` goes over the wire, signs up fine
+once, then collides on the next run — that is a bundle to refresh, not a spec to debug.
 
 **BUT WHICH BINARY YOU RAN DECIDES WHETHER THAT IS TRUE FOR YOU, AND THAT IS THE REAL TRAP HERE.**
 `node cli/index.js` runs the repo. `systemview` and `npx systemview` run whatever is installed
@@ -419,9 +439,13 @@ collected and run by `runProofs({projectCode, document})`, results in the same s
 gives. Scope it with `document`, `objective` (`ARC-004-O2`), `arc`, or none of them for every
 document in the project; `bail` stops at the first failure and `dryRun` lists what WOULD run.
 
-Two things it does that matter when you read the output. It **names any spec it could not build**
+Three things it does that matter when you read the output. It **names any spec it could not build**
 rather than dropping it — a `::test` chip pointing at another project's namespace comes back as
-"no saved test matching …", which is a finding and not a silent pass. And it **never collects a
+"no saved test matching …", which is a finding and not a silent pass. It **never collects a
 `:::cmd`**: a cmd is the behavioural tier's proof — a person presses it — while only `test` and
 `run` are defences the loop re-runs by itself, so anything a cmd does that needs defending has to
-be wrapped in a run block.
+be wrapped in a run block. And **several claims citing the same saved spec run it ONCE** — normal
+and required, since each claim embeds its own chip — with the one verdict fanned back out to every
+citing chip: each row keeps its own `at`, so a 17-chip document can honestly read "17 tests" off
+6 runs (the repeated `ms` across rows is the tell), and a failing shared spec shows its red on
+every claim that leans on it, same run, same evidence.
