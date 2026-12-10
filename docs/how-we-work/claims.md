@@ -173,7 +173,12 @@ attributes written onto the line:
 - **met** — `state=met by=<you|projectCode> at=<ms> note="what was done, and what was seen"`.
 - **not met** — `state=unmet … note="what happens instead"`. This is the valuable outcome and it is
   why the list exists.
-- **unchecked** — no attributes. Nobody has looked. Honest, and never the same as met.
+- **unchecked** — **no attributes at all.** Nobody has looked. Honest, and never the same as met.
+  There is no state to write for it: the window's writer has exactly two (`STATES = ["met",
+  "unmet"]`), and `normalizeState` returns empty for anything else, so a hand-written
+  `state=unchecked` is neither refused nor honoured — it normalizes to empty and lands in the
+  derived `unchecked` bucket exactly as writing nothing would. It reads on the line as though the
+  claim were marked, while saying nobody looked.
 
 **An agent's mark carries a statement, or it is not a mark.** An agent's word is only as good as
 what it rests on, so `by=<projectCode>` without `note=` counts as unchecked. The human's press is
@@ -181,6 +186,48 @@ its own evidence — he looked — and his note is optional. An agent marks the 
 itself — the greps, the host with no window — before the human gets there; the human marks the ones
 that need eyes. Both read off the same document, so opening it shows which claims were verified, by
 whom, and on what. An unmarked claim reads **unchecked**, visibly — **silence is not a pass.**
+
+
+## A claim nobody CAN check from here — the blocker is NAMED, or the claim says nothing
+
+**`unchecked` holds two different facts and only one of them is about nobody looking.** The count
+cannot tell them apart — it is derived by subtraction (`unchecked = total − met − unproved − unmet`),
+so a claim nobody has opened and a claim somebody opened, worked out, and could not check land in the
+same bucket. The difference lives in the note or it lives nowhere.
+
+So when a claim cannot be checked from where you are, **the note names the BLOCKER and WHO CAN CLEAR
+IT.** Not *"unchecked"* — that is the bucket, and it is already visible. The three things a reader
+needs are what is missing, whose it is, and what changes the day it arrives:
+
+> `state` left unwritten · `note="BLOCKED on the provider account (his). The server half is built and
+> proven — the sender fans out to each recipient's devices and retires rejected tokens. What is
+> missing is the transport itself and a physical handset with the app closed to SEE the banner.
+> Neither is in-repo. The day the provider lands: `setPushTransport(realProvider)` at boot, and this
+> experiential claim is his eye on two devices."`
+
+That is buAPI RFC-051's `c-push-reaches-closed-app`, and it is the shape to copy: a reader arriving a
+month later knows it is not forgotten, knows it is not failing, and knows what event closes it.
+
+**`owner=` is the answer when the blocker is another REPO; it is not the answer here.** An owned claim
+has somewhere to go — the owner builds it, proves it, marks it. A provider account, a credential, a
+physical handset, an ops step on a droplet: none of those is a repo, so there is no owner to route to
+and no gap to file either, because nothing is broken. The work is done and the world has not caught
+up.
+
+**Do not soften it to `met` and do not harden it to `unmet`.** `met` with a note explaining why it
+isn't is the lie this whole page exists to prevent; `unmet` says the thing was tried and the thing
+failed, which is a different and false claim about built work. Leaving it unmarked with a named
+blocker is the honest reading, and it stays that way for as long as the blocker stands.
+
+### OPEN — whether a claim should carry `blocked`, the way an objective and a card already do
+
+Both of those have the word, and on a card `blocked` is explicitly *the only state that is a request*.
+A claim has no such word, which is why four documents reached for four different spellings of the
+same fact: `state=unchecked` on a claim line (RFC-051), `UNCHECKED` at the head of a note with no
+state (RFC-050 `c-first-records-transfer-behaviour`), prose outside the claim entirely (RFC-044's
+droplet ops step, *"left unchecked, by design"*), and the real-inbox claim on RFC-045. The naming
+convention above costs nothing and works today. Whether the vocabulary should grow a fifth state is a
+design question for whoever owns the writer, and it is not settled by this page.
 
 
 ## A claim CARRIES its proof — the claim is a contract, and the proof is what pays it
