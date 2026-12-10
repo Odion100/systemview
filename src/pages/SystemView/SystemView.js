@@ -9,6 +9,7 @@ import TestPanel from "../../organisms/TestPanel/TestPanel";
 import PageHeader from "../../organisms/PageHeader/PageHeader";
 import NavRail from "../../organisms/AgentNav/NavRail";
 import useWallPanel from "../../organisms/WallPanel/useWallPanel";
+import useNarrowYield from "../../organisms/WallPanel/useNarrowYield";
 import WallTab from "../../organisms/WallPanel/WallTab";
 import "./styles.scss";
 
@@ -50,6 +51,17 @@ const SystemViewPage = ({ params = null }) => {
     useWallPanel({ name: "nav", side: "left", rowRef, defaultW: 25, min: 12, max: 45, collapseAt: 7, pullGuard: (e) => !!(e.target.closest && e.target.closest(".agent-chat")), });
   const { open: scratchOpen, setOpen: setScratchOpen, w: scratchW, setW: setScratchW, startDrag: scratchDrag, startPull: scratchPull } =
     useWallPanel({ name: "scratch", side: "right", rowRef, defaultW: 25, min: 15, max: 50, collapseAt: 9, pullGuard: (e) => !!(e.target.closest && e.target.closest(".agent-chat")), });
+  // SKINNY WINDOW = ONE THING AT A TIME (his ask, 2026-12-10: a split-screen window held three
+  // columns plus the chat, all fighting). Below the breakpoint the side panels yield to their
+  // rails and the document takes the row; what was open comes back when the window widens. 900
+  // is the Markdown's own responsive breakpoint — one number for the whole window.
+  useNarrowYield({
+    narrowAt: 900,
+    panels: [
+      { open: navOpen, setOpen: setNavOpen },
+      { open: scratchOpen, setOpen: setScratchOpen },
+    ],
+  });
   useEffect(() => {
     // The bot's pop-out codebase panel exists only BECAUSE the navigator is away — so it has to know
     // the moment that changes, rather than reading a flag it has no reason to re-check.

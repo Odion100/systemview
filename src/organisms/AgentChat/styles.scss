@@ -1935,6 +1935,14 @@ $sv-board-states: (
     border-radius: 10px;
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22);
     overflow: hidden;
+    // SKINNY WINDOW: the panel never outgrows the viewport (his ask, 2026-12-10 — at split-screen
+    // the chat and the document fought; capped, the chat sits cleanly ON the document instead of
+    // hanging past the window's edge). max-width beats the inline width the resize handle stores,
+    // so a remembered 520px panel on a 700px window wears the viewport minus a margin — and the
+    // stored width comes back untouched when the window widens.
+    @media (max-width: 900px) {
+      max-width: calc(100vw - 16px);
+    }
   }
   // RECORDING — the whole box says it, not the button. His ask, and his reason for it: he forgets
   // the recorder is running, so the cue has to survive his attention going elsewhere. A border, as
