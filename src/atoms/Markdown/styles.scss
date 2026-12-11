@@ -6569,7 +6569,9 @@
   }
   &__label { flex: 1 1 auto; min-width: 0; }
   &__fn {
-    font-size: 9px;
+    // `.markdown sup` (class+type) outguns this single class, so the centering needs !important —
+    // his dev-tools find: its vertical-align/line-height/font-size were winning here
+    font-size: 9px !important;
     color: var(--sv-text-faint, #a7adc0);
     margin-left: 4px;
     opacity: 0.75;
@@ -6577,8 +6579,8 @@
     cursor: help;
     // a <sup> rides above the line by default — keep the footnote LOOK but sit it in the middle
     // of the row it belongs to (his catch: it read as floating above the sentence)
-    vertical-align: middle;
-    line-height: 1;
+    vertical-align: middle !important;
+    line-height: 1 !important;
     top: 0;
   }
   &__ref {
