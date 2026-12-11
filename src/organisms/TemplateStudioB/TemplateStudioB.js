@@ -683,7 +683,7 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
                   {cur.kind === "agent" ? "carried via the store — scoped to this agent, or to everyone" : "rides every spawn — scoped to everyone in the store"}
                 </span>
                 {storeCarried.length ? (
-                  <div className="tsb__ticks">
+              <div className="tsb__ticks">
                     {storeCarried.map((c) => (
                       <span key={c.name} className="tsb__tick tsb__tick--on tsb__tick--fixed">
                         <span className="tsb__tick-name">{c.name}</span>
@@ -847,25 +847,6 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
                 clearing the selection means all again (there is no "none"). Narrowing pins the set — a tool left
                 unticked is one the agent cannot reach.
               </div>
-              {toolLib === null && <div className="tsb__quiet">waiting on the harness for the tool set…</div>}
-              {toolLib && !toolRows.length && <div className="tsb__quiet">the harness reports no selectable tools</div>}
-              <div className="tsb__ticks">
-                {toolRows.map((t) => {
-                  const on = carriesSkill(asList(def.tools), t.name);
-                  return (
-                    <label key={t.name} className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
-                      <input
-                        type="checkbox"
-                        checked={on}
-                        onChange={() => setDefList("tools", nextSkills(asList(def.tools), toolAll, t.name))}
-                      />
-                      <span className="tsb__tick-name">{t.label}</span>
-                      {t.server ? <span className="tsb__tick-on">{t.server}</span> : null}
-                      {t.unknown && <span className="tsb__tick-flag">not in the SDK set</span>}
-                    </label>
-                  );
-                })}
-              </div>
               {alwaysTools.length ? (
                 <div className="tsb__always">
                   <span className="tsb__always-label">always on — the harness appends these to every agent, listed or not</span>
@@ -895,6 +876,25 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
                   })()}
                 </div>
               ) : null}
+              {toolLib === null && <div className="tsb__quiet">waiting on the harness for the tool set…</div>}
+              {toolLib && !toolRows.length && <div className="tsb__quiet">the harness reports no selectable tools</div>}
+              <div className="tsb__ticks">
+                {toolRows.map((t) => {
+                  const on = carriesSkill(asList(def.tools), t.name);
+                  return (
+                    <label key={t.name} className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        onChange={() => setDefList("tools", nextSkills(asList(def.tools), toolAll, t.name))}
+                      />
+                      <span className="tsb__tick-name">{t.label}</span>
+                      {t.server ? <span className="tsb__tick-on">{t.server}</span> : null}
+                      {t.unknown && <span className="tsb__tick-flag">not in the SDK set</span>}
+                    </label>
+                  );
+                })}
+              </div>
             </Section>
 
             <Section
