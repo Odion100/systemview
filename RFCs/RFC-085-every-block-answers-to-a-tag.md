@@ -124,7 +124,7 @@ instead of pointing at an anonymous colon line.
   own, outside the plan; the translation is straightforward enough that the form teaches itself.
 - No change to any existing document until slice 3, and no sweep without his word.
 
-:::approval{ask="Approve RFC-085 — every markdown block can be written as a tag, translated to one canonical form at the engine seams?"}
+:::approval{ask="Approve RFC-085 — every markdown block can be written as a tag, translated to one canonical form at the engine seams?" verdict=approved}
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is the settle (§design, the watcher rewriting files to canonical).
@@ -139,12 +139,4 @@ spellings permanently, which is the two-grammar cost the rest of the design exis
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
 when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
 is NOT here.
-:::
-
-:::approval{ask="Is RFC-085 in shape to be read — the document, not the design?"}
-The work manager's press, and it is on the DOCUMENT: the leaf and its attributes, the glance, the
-decisions bar, the Terms block, and the ABSENCES — no provenance stamps, no narration, no change log.
-
-Nothing here is a judgement about the design or about the claims; those are the two blocks above.
-Pressable from the moment this file exists, so it never sits in series behind either of them.
 :::
