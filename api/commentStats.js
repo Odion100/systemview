@@ -33,9 +33,12 @@ const LINE_RULES = {
 };
 
 // Directories that are artifacts or dependencies — their comments are nobody's to judge here.
+// `vendor` earned its row by measurement (work-manager's probe, 2026-12-11): autobot's three
+// densest files were ALL installed bundle chunks under electron/ui/vendor/ at 0.9+ density —
+// minified artifacts outranking every real file, so the headline ranking meant nothing.
 const SKIP_DIRS = new Set([
   "node_modules", ".git", "build", "build.next", "build.check", "components.build",
-  "coverage", "dist", ".systemview",
+  "coverage", "dist", ".systemview", "vendor",
 ]);
 
 // Strip quoted strings from one line so comment markers inside them never count. Naive on purpose:

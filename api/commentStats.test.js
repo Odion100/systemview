@@ -65,11 +65,12 @@ describe("the repo answer", () => {
   test("totals cover everything, the cap only trims rows, artifacts are skipped", () => {
     write("node_modules/dep/skipme.js", "// a thousand comments\n// more\n");
     write("build/out.js", "// artifact\n");
+    write("electron/ui/vendor/sv-components/chunk-X.js", "// minified bundle banner\n// more banner\nx();\n");
     write("src/dense.js", "// one\n// two\n// three\ncode();\n");
     write("src/sparse.js", "code();\ncode();\ncode();\n");
     const out = commentStats({ projectCode: "p", top: 1 }, { rootOf: () => root });
     assert.ok(!out.error, JSON.stringify(out));
-    assert.ok(out.files.every((f) => !f.path.includes("node_modules") && !f.path.startsWith("build/")));
+    assert.ok(out.files.every((f) => !f.path.includes("node_modules") && !f.path.startsWith("build/") && !f.path.includes("vendor")));
     assert.strictEqual(out.showing, 1, "capped to top 1");
     assert.ok(out.fileCount > 1, "but the count names everything");
     assert.strictEqual(out.files[0].path, "src/dense.js", "densest first");
