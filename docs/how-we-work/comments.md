@@ -10,7 +10,7 @@ unprompted and unguided, and absence is a fine outcome — never a finding.
 ## The stance — comments CAN BE LEVERAGED
 
 A comment sits at the site of the thing it governs — context at the moment of need — and that makes
-it **an asset the system has not been using.** Nothing stronger is asserted: not that comments are
+it **an asset the system should be using.** Nothing stronger is asserted: not that comments are
 good outright, not that anyone should want more of them. They exist, they carry things, and what
 exists gets used. Maintenance is the hygiene inside leverage, not the point of it. *"Instead of
 getting rid of comments, leverage them."*
