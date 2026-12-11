@@ -332,6 +332,44 @@ Call the bank to confirm the first payout cleared.
 
 An ordinary task list. Ticking one **writes back into the markdown** — there is no second store.
 
+## `::::tasks` — the task list for a plan you execute directly
+
+The tracked task list, for the plan-and-execute-directly outcome (an arc tracks through objectives,
+an RFC through claims; a direct plan tracks through this). One container holding its own items, each
+item a leaf directive so a press and an agent's write land on the same line — the claim-`state=`
+pattern. Collapsed by default; the header carries the counts.
+
+```markdown
+::::tasks
+:::group[The panel]
+::task[Wire the collapsed header counts]{id=t-header at=1797000000000}
+::task[Age badge names the debt]{id=t-age at=1797000000000 state=reviewed by=odion}
+:::
+::::
+```
+
+**Three states on one attribute, and silence is the first.** No `state=` is **written** (being
+defined) · `state=reviewed by= at=` is read-and-it-held (deliberately not *approved*) ·
+`state=done by= at= became=` is checked off, `became=` pointing at what it turned into (a commit, a
+decision id). **Check-off is GATED on review** — a written item offers no checkbox, so a drafted
+item cannot be executed as a decided one. The gate lives at the doors, not in the file: a raw file
+edit is not policed, the same as every other block.
+
+**Two doors to the one line** — his click (checkbox left, review right) and an agent writing the
+attribute — exactly a claim's mark. **A section review is one press that fans out**: pressing *"I
+reviewed this entire section"* on a `:::group` writes `state=reviewed` onto each written item's line
+in one save; state still lives per item, the group derives nothing.
+
+**Aging names the debt.** An item older than a week carries a badge, and the state says which debt:
+old in *written* is "never brought to him", old in *reviewed* is "agreed and not done". An item may
+carry `from=<decision id>` for the decision it came from (on the item, never the group — a
+reference, not a coupling).
+
+**It does not replace `::decision`.** A decision is a fork that was settled; a task is work that
+moves. The two sit in one document and neither derives from the other. A planning document carries a
+task list only when the plan itself is guiding the work; the registry row of a planning report then
+carries `tasks = {done, reviewed, written}`, the way an RFC's row carries its claims bar.
+
 ## `::question{…}` — the document asks *you* something
 
 ```markdown

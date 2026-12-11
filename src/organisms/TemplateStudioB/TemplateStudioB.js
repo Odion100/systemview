@@ -850,7 +850,30 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
               {alwaysTools.length ? (
                 <div className="tsb__always">
                   <span className="tsb__always-label">always on — the harness appends these to every agent, listed or not</span>
-                  <span className="tsb__always-list">{alwaysTools.map((n) => toolMeta(n).label).join(", ")}</span>
+                  {/* GROUPED BY SERVER, and the server is NAMED: the old list showed only toolMeta's
+                      bare tool label, so systemlynx's `call`/`services` read as nameless verbs and
+                      the server looked absent — "I don't see systemlynx" (his catch, 2026-12-11).
+                      An always-on MCP server is still a server you are looking at; it says so. */}
+                  {(() => {
+                    const builtin = [];
+                    const byServer = new Map();
+                    for (const n of alwaysTools) {
+                      const m = toolMeta(n);
+                      if (m.server) (byServer.get(m.server) || byServer.set(m.server, []).get(m.server)).push(m.label);
+                      else builtin.push(m.label);
+                    }
+                    return (
+                      <span className="tsb__always-list">
+                        {[...byServer.entries()].map(([server, tools]) => (
+                          <span key={server} className="tsb__always-srv">
+                            <span className="tsb__always-srv-name">{server}</span>
+                            <span className="tsb__always-srv-tools">{tools.join(", ")}</span>
+                          </span>
+                        ))}
+                        {builtin.length ? <span className="tsb__always-srv">{builtin.join(", ")}</span> : null}
+                      </span>
+                    );
+                  })()}
                 </div>
               ) : null}
             </Section>
@@ -1032,6 +1055,14 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
               <div className="tsb__hint">
                 extra MCP servers this agent (or a spawn from it) wires in, beyond the harness's own. A
                 url (http…) is a remote server; anything else is a command to launch one. Loads at the next session.
+              </div>
+              {/* NAME THE HARNESS'S OWN — they ride every session (RFC-055) and are not def-wired, so
+                  this section was empty for everyone and read as "no MCP servers at all" (his catch,
+                  2026-12-11: "there are none on anybody"). They are not editable here — the Context
+                  tab shows them live with connection status — but the surface must not deny they exist. */}
+              <div className="tsb__always">
+                <span className="tsb__always-label">always on — the harness's own, wired into every session (manage on the Context tab)</span>
+                <span className="tsb__always-list">worklist, context, discovery, systemlynx, systemview</span>
               </div>
               {asList(def.mcpServers).map((m, i) => {
                 const val = (m && (m.url || m.command)) || "";
