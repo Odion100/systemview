@@ -5627,10 +5627,17 @@
 // PARENT's box — so sticky on the roll-up itself has a range of zero. The WRAPPER holds the edge
 // (`:has()` finds the one carrying a roll-up). Offsets are his: decisions ride a touch below the
 // edge, claims and progress flush.
+// AND THE WRAPPER NEVER EATS A CLICK (his catch 2026-12-12: the decisions bar, unpinned and
+// painting nothing, still blocked the task list's first review buttons — "see-through but not
+// click-through"). Hit-testing ignores paint: a transparent sticky box at z-index 6 catches every
+// click in its slot. So the wrapper itself is click-through and only what it actually shows takes
+// clicks back — a hidden card (visibility) catches nothing either way, so unpinned really is gone.
 .md-block:has(> .md-decisions.md-pin) {
   position: sticky;
   top: 3px; // shy of the edge, barely — it just doesn't touch
   z-index: 6;
+  pointer-events: none;
+  > * { pointer-events: auto; }
   > .md-pin { margin-top: 0; }
 }
 .md-block:has(> .md-claims-ledger.md-pin),
@@ -5638,6 +5645,8 @@
   position: sticky;
   top: 0; // flush — the breathing room lives INSIDE the card, standing, so nothing resizes at the boundary
   z-index: 6;
+  pointer-events: none;
+  > * { pointer-events: auto; }
   > .md-pin { margin-top: 0; }
 }
 .markdown .md-claims-ledger.md-pin,
@@ -6609,6 +6618,7 @@
     position: relative;
     z-index: 2;
     &.is-on { border-color: #4caf50; color: #3d8b40; }
+    &:hover:not(:disabled) { color: inherit; border-color: #6a74c4; } // same hover as the section press — his symmetry catch
     &:disabled { cursor: not-allowed; opacity: 0.5; }
   }
 }
