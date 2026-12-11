@@ -19,8 +19,7 @@
   document holds — or the author is told, at writing, where it broke.
 - The system keeps ONE grammar. Whatever spelling a block is written in, every consumer — both
   parsers, the chat, the presses, the proofs collector, every grep — meets one canonical form.
-- Whether tags actually err less than fences is answered by measurement, not argument; moving the
-  system to the winner costs a documentation update and one sweep, nothing else.
+- If tags prove the better form in use, moving the whole system to them costs one sweep.
 
 ## The problem, as what it costs now
 
@@ -89,9 +88,9 @@ form (colons, until the trial says otherwise). The write path never learns tags:
 spelling they already match. Chat messages are ephemeral surfaces and only translate at render —
 nothing settles there.
 
-**The canonical form is a switch, and flipping it is the migration.** If the trial crowns tags, the
-canonical flips, the same translator sweeps every registered document in one pass — and the
-documentation moves. Until then a tag-form save settles to colons and nothing downstream changes.
+**The canonical form is a switch, and flipping it is the migration.** On his word, the canonical
+flips and the same translator sweeps every registered document in one pass. Until then a tag-form
+save settles to colons and nothing downstream changes.
 
 ### Jam detection covers the tag form
 
@@ -111,12 +110,9 @@ instead of pointing at an anonymous colon line.
 3. **The settle + tag-aware jam detection** — the watcher rewrites registered documents to
    canonical; `fenceHealth` learns tag jams and names them. Depends on 2 (never settle a form the
    seams cannot parse) and on G-72's machinery landing (the channel it reports through).
-4. **The trial** — one line in the authoring documentation saying the tag form exists, then real
-   use; the measurement is the derive channel's own record (fence-jam entries and block-deletion
-   incidents, by authoring form). No new instrument — the rows are the data.
-5. **The sweep** — gated on the trial's verdict and his word, not authorized by the design press:
-   flip the canonical to tags, run `fencesToTags` over every registered document in one pass, move
-   the documentation. Ordered last because every earlier slice is useful even if this never runs.
+4. **The sweep** — gated on his word alone, not authorized by the design press: flip the canonical
+   to tags and run `fencesToTags` over every registered document in one pass. Ordered last because
+   every earlier slice is useful even if this never runs.
 
 ## What this does NOT add
 
@@ -124,7 +120,9 @@ instead of pointing at an anonymous colon line.
 - No general HTML interpretation: unregistered tags stay inert text.
 - No tag form for inline directives (v1).
 - No fix for the directive attribute quote trap — named here as cost, its fix is its own work.
-- No change to any existing document until slice 3, and no sweep without the trial's verdict.
+- No trial machinery, no measurement instrument, and no documentation slice — his review is his
+  own, outside the plan; the translation is straightforward enough that the form teaches itself.
+- No change to any existing document until slice 3, and no sweep without his word.
 
 :::approval{ask="Approve RFC-085 — every markdown block can be written as a tag, translated to one canonical form at the engine seams?"}
 Approving commits to the design above — enough to reduce it to claims and build from it.

@@ -34,14 +34,17 @@ anonymous `::::` can, and nesting depth becomes derivable — the translator com
 counts, so nobody does fence arithmetic.
 ::::
 
-::::decision[Functionality FIRST — build the parse, teach nothing, then trial, then documentation decides the canonical form]{id=d-build-first state=decided chose="build silently, trial, canonicalize by documentation" over="argue the winner up front / migrate documents first" by=odion}
+::::decision[Functionality FIRST — build the parse, teach nothing; review is HIS, outside the plan; the proof is experiential]{id=d-build-first state=decided chose="build silently; no trial slice, no measurement instrument; a claim proves it with a tag-authored file dropped in" over="a scheduled trial with measurement / migrate documents first" by=odion}
 *"The whole point is if we make the functionality first, it won't be any confusion. It doesn't mean
-we have to change everything — we use it, and then once we see if it's actually better, then it's a
-matter of just updating the documentation. Agents coming in new, they'll just follow the system."*
-The migration is an empirical gate, not an argument: the trial measures error classes (fence jams,
-attribute-quote deletions) tag form vs colon form, and the documentation moves only on measurement.
-His hypothesis, recorded as the thing the trial tests: *"I feel like the tags will be better and
-less errors."*
+we have to change everything."* Amended same day, cutting the trial from the plan: *"You don't need
+the trial… I'll just tell the agent — go look at this document… That's how I'll just review agents
+on my own. Doesn't even need to be mentioned in the plan. The plan isn't review."* His review runs
+on an unindexed parallel document he points an agent at — his instrument, never a slice. What the
+plan owes instead is the experience: *"what you're going to do in one of your claims is prove it —
+file and drop them in so I can have an experience of seeing that it works. That's all that
+matters."* And documentation may not even be owed: *"the translation is so straightforward… you
+know you could use tags."* His hypothesis stands recorded: *"I feel like the tags will be better
+and less errors"* — answered by his own review, not by an instrument.
 ::::
 
 ::::decision[Engine-level, one sweep — the feature lands once at the parse seams and covers every block that exists, chat and documents alike]{id=d-engine-level state=decided chose="one transformation at the engine level, generic over the block registry" over="per-block adoption" by=odion}
@@ -74,13 +77,13 @@ honest with a parity test. Only REGISTERED block names translate — an unknown 
 never interpreted, so the feature cannot become a general HTML door.
 ::::
 
-## What the trial measures
+## What the proof owes
 
-The two error classes with bodies already attached: **fence jams** (G-72 — silent 400-line swallow;
-in tag form the jam is diagnosable by name and the detector says which tag never closed) and
-**attribute-quote deletions** (a `"` inside a directive attr value deletes the whole block, note
-1idp, unfixed — HTML attribute quoting has an escape and the translator can honor it). If tag-form
-authoring shows fewer of both over real use, the documentation moves.
+The two error classes with bodies already attached stay the cost argument: **fence jams** (G-72 —
+silent 400-line swallow; in tag form the jam is diagnosable by name) and **attribute-quote
+deletions** (a `"` inside a directive attr value deletes the whole block, note 1idp, unfixed). The
+proof the claims will carry is experiential, per his amendment: a real document authored in tag
+form, dropped in, rendering and settling end-to-end — seen working, not measured.
 
 ## RFC →
 
