@@ -6453,26 +6453,14 @@
   position: relative;
   z-index: 1; // above the document margin/thread overlays that were eating clicks
 
+  // The header is ONE full-width button — the all-sections toggle. There is no collapsed-to-a-bar
+  // state: the header and every section header are always on screen (his correction).
   &__head {
     display: flex;
     align-items: center;
-    width: 100%;
-  }
-  &__caret {
-    border: none;
-    background: none;
-    cursor: pointer;
-    font-size: 12px;
-    color: var(--sv-text-muted, #8b93a7);
-    padding: 8px 4px 8px 10px;
-    &:hover { color: var(--sv-text, #2a2f3a); }
-  }
-  &__head-main {
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
     gap: 8px;
-    padding: 7px 10px 7px 4px;
+    width: 100%;
+    padding: 7px 10px;
     border: none;
     background: none;
     cursor: pointer;
@@ -6480,6 +6468,10 @@
     text-align: left;
     color: inherit;
     min-width: 0;
+  }
+  &__caret {
+    font-size: 11px;
+    color: var(--sv-text-muted, #8b93a7);
   }
   &__kind {
     text-transform: uppercase;
@@ -6489,29 +6481,24 @@
   }
   &__title { font-weight: 600; }
   &__counts { margin-left: auto; color: var(--sv-text-muted, #8b93a7); font-size: 11.5px; white-space: nowrap; }
-  &__body { padding: 2px 10px 9px; border-top: 1px solid var(--sv-border, #e3e7ef); }
+  // NO horizontal padding here — the section rules below must run edge to edge ("the padding
+  // should be inside, not outside, so the borders can touch the corner").
+  &__body { padding: 0 0 6px; border-top: 1px solid var(--sv-border, #e3e7ef); }
 
-  &__group { margin-top: 9px; }
-  // DEFINITIVE section headers (his call): a rule drawn across the row so each list reads as its
-  // own list, the section's own caret, and its done-count.
+  &__group { margin: 0; }
+  // DEFINITIVE section headers (his call): always visible, a rule drawn across the WHOLE row, and
+  // the entire row is the fold click — padding lives inside it, so the border reaches both edges.
   &__group-head {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding-bottom: 4px;
-    margin-bottom: 4px;
+    padding: 6px 10px 5px;
     border-bottom: 1px solid color-mix(in srgb, var(--sv-border, #d6dbe6) 70%, transparent);
-  }
-  &__group-toggle {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    border: none;
-    background: none;
     cursor: pointer;
-    padding: 2px 0;
-    color: inherit;
-    min-width: 0;
+    user-select: none;
+    position: relative;
+    z-index: 2; // beats the document margin/thread overlays that were eating the first section's clicks
+    &:hover .md-tasks__group-name { color: #6a74c4; }
   }
   &__group-caret { font-size: 10px; color: var(--sv-text-muted, #8b93a7); }
   &__group-name { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; }
@@ -6526,7 +6513,7 @@
     cursor: pointer;
     color: var(--sv-text-muted, #8b93a7);
     position: relative;
-    z-index: 2;
+    z-index: 3; // rides on the clickable row
     &:hover:not(:disabled) { color: inherit; border-color: #6a74c4; }
   }
 
@@ -6534,7 +6521,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 3px 0 3px 4px;
+    padding: 3px 10px 3px 14px; // horizontal padding is the row's own — the body bleeds to the edges
     font-size: 13px;
     position: relative;
     z-index: 2; // the row's controls beat any document overlay
