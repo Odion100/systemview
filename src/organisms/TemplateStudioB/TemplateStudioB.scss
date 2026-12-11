@@ -332,7 +332,18 @@
   text-transform: uppercase;
   color: var(--sv-text-faint);
 }
-.tsb__always-list { font-size: 12px; color: var(--sv-text-muted); line-height: 1.5; }
+.tsb__always-list { font-size: 12px; color: var(--sv-text-muted); line-height: 1.5; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+// each always-on MCP server, named — so systemlynx is not a nameless "call, services"
+.tsb__always-srv { display: inline-flex; align-items: baseline; gap: 5px; }
+.tsb__always-srv-name {
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 10.5px;
+  color: var(--sv-text);
+  background: color-mix(in srgb, #6a74c4 12%, transparent);
+  border-radius: 4px;
+  padding: 0 5px;
+}
+.tsb__always-srv-tools { color: var(--sv-text-faint); font-size: 11px; }
 // a carried-by-the-store tick: shown on, but not a control (the audience is a store setting)
 .tsb__tick--fixed { cursor: default; opacity: 0.92; &:hover { background: var(--sv-inset); } }
 
