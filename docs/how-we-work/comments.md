@@ -27,6 +27,12 @@ an author could read as guidance. (*"A comment should state intent"* is a writin
 audit's clothes; *"a comment that restates the code is deleted when found"* says nothing about what
 to produce.)
 
+**The test for the restating comment is the validation act itself:** if checking whether the
+comment is TRUE means reading the code it sits on — the code is the only place its truth lives —
+then it restates the code. A comment that earns its place says something the code cannot confirm or
+deny on its own: the why, the rule it obeys, the road not taken, the cost that was weighed. You
+know the moment you catch yourself verifying.
+
 Three verbs, and deletion is only one of them:
 
 | disposition | when |
