@@ -6575,6 +6575,11 @@
     opacity: 0.75;
     font-family: "SF Mono", Menlo, monospace;
     cursor: help;
+    // a <sup> rides above the line by default — keep the footnote LOOK but sit it in the middle
+    // of the row it belongs to (his catch: it read as floating above the sentence)
+    vertical-align: middle;
+    line-height: 1;
+    top: 0;
   }
   &__ref {
     font-size: 10.5px;
