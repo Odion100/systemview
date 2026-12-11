@@ -7,12 +7,13 @@ might start writing comments for no reason, just because there's a rule that say
 scenario"*), so there are NO writing rules, here or anywhere. Agents write comments or none,
 unprompted and unguided, and absence is a fine outcome — never a finding.
 
-## The stance — comments are LEVERAGED
+## The stance — comments CAN BE LEVERAGED
 
-Comments in code are good: a comment sits at the site of the thing it governs, which is context at
-the moment of need in its purest form. And the stance is stronger than keeping them clean —
-**a comment is an ASSET the system has not been using.** Maintenance is the hygiene inside leverage,
-not the point of it. *"Instead of getting rid of comments, leverage them."*
+A comment sits at the site of the thing it governs — context at the moment of need — and that makes
+it **an asset the system has not been using.** Nothing stronger is asserted: not that comments are
+good outright, not that anyone should want more of them. They exist, they carry things, and what
+exists gets used. Maintenance is the hygiene inside leverage, not the point of it. *"Instead of
+getting rid of comments, leverage them."*
 
 Nothing here is enforced while agents work. No write-time gate, no lint on comment content, no
 check an author ever meets. The rules are applied by a manager's READING, afterwards or in
