@@ -87,6 +87,39 @@ describe("tagsToFences", () => {
   });
 });
 
+describe("the inline pass — a tag inside a sentence is the LINK form", () => {
+  test("a self-closing tag and a paired tag in prose become inline directives (one colon)", () => {
+    expect(tagsToFences('See the <file src="notes.md">spec</file> and the <ns ref="Math.add"/> chip.')).toBe(
+      "See the :file[spec]{src=notes.md} and the :ns{ref=Math.add} chip."
+    );
+  });
+
+  test("position decides kind — the same tag alone on its line is the leaf, in a sentence the inline", () => {
+    expect(tagsToFences('<file src="x.md"/>')).toBe("::file{src=x.md}");
+    expect(tagsToFences('Open <file src="x.md"/> now.')).toBe("Open :file{src=x.md} now.");
+  });
+
+  test("backtick spans are quoted speech — an example never translates", () => {
+    const src = 'Write `<file src="x"/>` to link a file.';
+    expect(tagsToFences(src)).toBe(src);
+  });
+
+  test("an unknown inline tag stays text", () => {
+    const src = "A <widget id=\"w\"/> in prose.";
+    expect(tagsToFences(src)).toBe(src);
+  });
+
+  test("inline round trip — colon prose → tags → the same colon prose", () => {
+    const colon = "See the :file[spec]{src=notes.md} and :ns{ref=Math.add} chip.";
+    expect(tagsToFences(fencesToTags(colon))).toBe(colon);
+  });
+
+  test("a bare :word in prose never becomes a tag — ratios, times, emoticons are safe", () => {
+    const src = "At 10:30 the ratio was 1:2 :shrug";
+    expect(fencesToTags(src)).toBe(src);
+  });
+});
+
 describe("fencesToTags — the sweep's inverse", () => {
   test("round trip: colon → tag → colon survives exactly", () => {
     const tags = fencesToTags(COLON_DOC);

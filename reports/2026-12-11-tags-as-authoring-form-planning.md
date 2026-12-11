@@ -95,6 +95,17 @@ its claims apparatus are withdrawn. The proof stays the one he asked for by name
 document dropped in and seen working.
 ::::
 
+::::decision[Either form is taught and the inline gap is closed — links as well as embeds speak tags]{id=d-inline-and-docs state=decided chose="document both spellings; add the inline tag form (file links, ns chips — every registered name)" over="tag form stays block-level only (the v1 cut)" by=odion}
+His words, 2026-12-12, after seeing tags live in the chat: *"I say we update the documentation so
+that they show the either option — agents to know all about this. But I also would like to close
+those gaps with things like files… let them reach for either one. I don't think it's going to
+confuse them, I think it's actually going to help them."* So the v1 inline cut is closed: a tag
+inside a sentence becomes the inline directive (one colon) — position decides kind, exactly as the
+colon grammar does. The safety rules hold inline: registered names only, backtick spans never
+translate, the quote trap refuses. The markdown handbook teaches the mapping with the either-form
+rule.
+::::
+
 ## The plan (the settled design, moved here when RFC-085 stood down)
 
 **One grammar, two spellings, translated at the seams.** Every registered block name gains a tag

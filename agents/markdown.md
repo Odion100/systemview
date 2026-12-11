@@ -55,13 +55,52 @@ case, swatch cleanly.
 
 ## The syntax
 
-Directives, not HTML (raw HTML is disabled):
+Directives — and every one of them also answers to a tag (next section). Raw HTML stays disabled:
+a tag only means something when its name is a registered block.
 
 ```
 :name[label]{attrs}      inline
 ::name[label]{attrs}     block
 :::name{attrs} … :::     container (wraps content; the outer one takes one MORE colon when nesting)
 ```
+
+## Every block answers to a tag — write either form
+
+Every registered block can be written as an HTML-style tag instead of colons. The engine translates
+tags into the directive form before any parse — document, chat message, host — so both spellings
+are ONE grammar, and the reader sees the same block whichever you reached for. Reach for whichever
+is natural; deep nesting is where tags earn their keep.
+
+| directive form | tag form |
+|---|---|
+| `:::decision[The pick]{id=d-1}` … `:::` | `<decision label="The pick" id="d-1">` … `</decision>` |
+| `::file{src=notes.md}` (leaf — embed) | `<file src="notes.md"/>` alone on its line |
+| `::task[Wire it]{id=t1}` (leaf with label) | `<task id="t1">Wire it</task>` on one line |
+| `:file[spec]{src=notes.md}` (inline — link) | `<file src="notes.md">spec</file>` inside a sentence |
+
+What the tag form buys you:
+
+- **No colon arithmetic.** Named closers make depth derivable, so the translator computes every
+  fence length itself — a tag-authored document cannot hold a fence-length error, and `</decision>`
+  cannot silently close the wrong block the way an anonymous `::::` can.
+- **Position decides kind, same as colons.** The same tag alone on its line is the LEAF (a file
+  embedded); woven into a sentence it is the INLINE form (a file linked). A multi-line pair is the
+  container. `label="…"` carries the bracket label; a one-line body is the label.
+- **Quoted attributes.** HTML-style double quotes — `note="two words"` — no bag quoting rules to
+  remember.
+
+The hard edges, each deliberate:
+
+- **Only registered block names translate.** An unknown tag is inert text — this is never a general
+  HTML door.
+- **An unclosed or mismatched tag stays visible text.** It cannot jam and swallow what follows; you
+  see the broken opener on the page.
+- **Backtick spans and code fences never translate** — an example stays an example.
+- **A literal double quote in an attribute value refuses the line** (it stays text) rather than
+  being written into the directive quote trap.
+- **Disk settles to the canonical form.** Save a registered document in tags and the watcher
+  rewrites the file to colons — greps, presses and marks keep meeting one spelling. Chat messages
+  are ephemeral and just render. The canonical is a switch; flipping it system-wide is his call.
 
 ## `:ns[…]` — a namespace chip
 
@@ -77,7 +116,8 @@ navigator expands to mark where you arrived.
 
 ## `:file[…]` and `::file[…]` — a file, linked or embedded
 
-**One colon links. Two colons embed the whole file inline.**
+**One colon links. Two colons embed the whole file inline.** (Tag spelling: `<file src="…">label</file>`
+in a sentence links; alone on its line it embeds — the either-form rule above.)
 
 ```markdown
 :file[src/atoms/Markdown/registry.js#L20-46]    a chip that opens the file at a line range
