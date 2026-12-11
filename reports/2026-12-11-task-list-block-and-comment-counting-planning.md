@@ -85,8 +85,10 @@ them more into the system through some sort of parsing and chunking"*) is noted 
 here — it is its own planning conversation once the counter exists and the standard has been run
 against real counts.
 
-## RFC →
+## Both halves execute directly
 
-The task-list block's design, slices and presses: **RFC-086**
-(`RFCs/RFC-086-a-task-list-that-tracks-the-third-outcome.md`). Comment counting executes directly
-off §2's decision — its account will land on the board card.
+His correction, 2026-12-11, with heat: *"You're under a misconception that everything has to go
+through a fucking RFC… ask for a task list, do a task list."* The commission ("I approve this
+setup. You guys can just do it") WAS the authorization — RFC-086 was ceremony on approved work and
+is deleted. The decisions above are the design record; the block and the counter both build
+directly from them, and their accounts land on board card 1796994784511.
