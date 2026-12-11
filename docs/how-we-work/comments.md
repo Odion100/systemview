@@ -57,8 +57,10 @@ the population or the scope of the finding is wrong by default.
 
 *"See how many comments are in a codebase, in a file — quantify them so we can make decisions about
 when they're overused."* Density judgments need a count, per file and per repo; nothing produces
-one today, and the instrument is SystemView's to build. Until it exists, a density finding names the
-files it actually read — a judgment with no count is taste.
+one today, and the instrument is SystemView's to build; until it exists, a density finding names the
+files it actually read — a judgment with no count is taste. (`SystemView.commentStats` shipped
+2026-12-11: per-file comments/code/density densest-first plus repo totals, vendor directories
+skipped by default.)
 
 ## Bounds
 
