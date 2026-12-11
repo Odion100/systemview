@@ -85,6 +85,63 @@ deletions** (a `"` inside a directive attr value deletes the whole block, note 1
 proof the claims will carry is experiential, per his amendment: a real document authored in tag
 form, dropped in, rendering and settling end-to-end — seen working, not measured.
 
-## RFC →
+::::decision[Not an RFC — this report records the plan, and the work executes directly]{id=d-not-an-rfc state=decided chose="planning report + build directly" over="RFC with claims apparatus, completeness press, and proof tiers" by=odion}
+His words, 2026-12-12: *"You don't need an RFC to do 'every block answers to a tag'. You can turn it
+into a planning report if you want to record that there's a plan. I don't want the restrictions of
+an RFC on this. It's not that deep. RFCs can be great for [deep] implementation, but it can also be
+restrictive and require more tokens and work to complete. This is not one of those moves. So you can
+do the work."* His design press on RFC-085 stands as the approval of the mechanism; the RFC file and
+its claims apparatus are withdrawn. The proof stays the one he asked for by name: a tag-authored
+document dropped in and seen working.
+::::
 
-The design, slices and presses: **RFC-085** (`RFCs/RFC-085-every-block-answers-to-a-tag.md`).
+## The plan (the settled design, moved here when RFC-085 stood down)
+
+**One grammar, two spellings, translated at the seams.** Every registered block name gains a tag
+form; a pure string transform turns it into the directive form before any parse, and the watcher
+settles files to the canonical form (colons, until his word flips it) so everything downstream keeps
+meeting one spelling on disk.
+
+### The mapping
+
+| directive form | tag form |
+|---|---|
+| `::::name[label]{id=x note="…"}` … `::::` | `<name label="label" id="x" note="…">` … `</name>` |
+| `::name{attrs}` (bare leaf) | `<name attrs/>` |
+| `::name[label]{attrs}` (leaf with label) | `<name attrs>label</name>` on one line |
+| nesting depth by colon count | nesting by named closers — the translator computes every colon count |
+
+- Only names in the block registry translate (`blocks.cjs` `TYPES` on the host, `registry.js` names
+  in the window). An unknown tag is inert text — never a general HTML door.
+- Tag attributes are double-quoted HTML-style; `label="…"` carries the bracket label.
+- Translation is LINE-PRESERVING — one tag line becomes one directive line — so every line-addressed
+  consumer (presses, marks, tasks) stays correct against the disk.
+- An unclosed tag container does not translate: it stays visible text, so a tag jam can never
+  swallow 400 lines the way an anonymous closer did (G-72).
+- Inline directives (`:ns[…]` in a paragraph) keep the colon form; the tag form is block-level only.
+
+### The translator — `tagGrammar`, two copies, parity-tested
+
+`tagsToFences(source, names)` / `fencesToTags(source, names)` — pure source→source transforms.
+Named closers make depth derivable, so the translator computes colon counts (a tag-authored
+document can never hold a fence-length error). Two copies because three parse seams sit in two
+trees (the CRA boundary): `src/shared/tagGrammar.cjs` serves the window pipeline and the chat
+renderer; `electron/markdown/tagGrammar.cjs` serves the host. A parity test in autobot's `tests/`
+keeps the twins honest (the `runSpec.parity` pattern).
+
+### The settle — disk holds the canonical form
+
+On the watcher's re-parse of a registered document, tag-form blocks rewrite to canonical. The write
+path never learns tags: presses, marks, claims parsing, every `^::` grep keep meeting one spelling.
+Chat messages are ephemeral — translate at render, never settle. The canonical is a switch: on his
+word it flips and the same translator sweeps every registered document in one pass. The sweep is
+gated on his word alone.
+
+### Order of work
+
+1. **Translator** — both copies, fixtures, parity test (pure functions, no behavior change).
+2. **Parse seams** — pre-pass at `parse.cjs`, `Markdown.js`, `chatMessage.js`. After this the
+   feature "exists and nobody knows" — the no-harm gate the discussion set.
+3. **Settle** — the watcher rewrites registered documents to canonical; tag jams stay visible text
+   (and are named through the derive channel where G-72's machinery lands).
+4. **Sweep** — his word alone.
