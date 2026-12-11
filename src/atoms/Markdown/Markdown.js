@@ -54,6 +54,7 @@ import { openColorPicker } from "../CodeView/colorPicker";
 
 import "./styles.scss";
 import { normalizeFences, wrapLines, wrapLinesInThread } from "./docEdit";
+import tagGrammar from "../../shared/tagGrammar";
 
 // this atom is the ONE renderer behind every markdown surface in the app: the
 // Documentation tab, help topics, story markdown panes, story .md file panes, agent notes on test
@@ -68,6 +69,10 @@ import { normalizeFences, wrapLines, wrapLinesInThread } from "./docEdit";
 
 import { setDirectiveAttr } from "./attrBag";
 import { clearAllReviews, reviewedCountOf } from "./objectives";
+
+// default-interop off the CJS module (webpack misreads its named exports), destructured AFTER the
+// import block (import/first).
+const { tagsToFences } = tagGrammar;
 
 // Register the grammars PrismLight needs, AFTER all imports (import/first). Unlisted languages render
 // unhighlighted — a cheap, fine fallback, and far better than bundling ~200 grammars into boot.
@@ -656,7 +661,13 @@ const fenceNodes = (nodes, stylesheet, pos, keyBase, swatch) =>
 let listenSeq = 0;
 
 const Markdown = ({ children, dark = false, scope = null, onSourceChange = null, commentKey = null }) => {
-  const source = typeof children === "string" ? children : "";
+  // EVERY BLOCK ANSWERS TO A TAG — the window's parse seam. Tag-form blocks translate to the one
+  // directive grammar BEFORE remark ever sees them; a source with no tags comes back identical
+  // (===), so nothing changes for any existing document. The transform is line-preserving, which is
+  // what lets every write below (toggles, presses, setAttr) keep addressing document lines — and
+  // since the writes run on the translated source, the first edit to a tag-form document saves the
+  // canonical form back: the write path never learns tags.
+  const source = typeof children === "string" ? tagsToFences(children) : "";
   const editable = typeof onSourceChange === "function";
   const [menu, setMenu] = useState(null); // the right-click menu: {x, y, start, end, label}
   const [drawer, setDrawer] = useState(null); // an open drawer: {name, options, loading}

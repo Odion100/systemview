@@ -1,6 +1,10 @@
 import React from "react";
 import { headingLevel, listItem, nestList, startsNewList } from "./chatBlocks";
 import { fenceLangOf } from "./chatFence";
+import tagGrammar from "../../shared/tagGrammar";
+
+// default interop off the CJS module — see Markdown.js on why not named imports.
+const { tagsToFences } = tagGrammar;
 
 // THE CHAT BLOCK PARSER — one copy, jest-importable (board 1796063060070).
 //
@@ -72,7 +76,12 @@ export function createChatMessageRenderer({
   // renderer puts on its blocks, so karaoke (RFC-074) can light the block the voice is reading.
   // `base` is where this text sits in the outer message, so a container's body stamps absolute lines.
   function renderChatMessage(text, base = 0) {
-    const lines = String(text || "").split("\n");
+    // EVERY BLOCK ANSWERS TO A TAG — the chat's parse seam. An agent that speaks `<decision …>`
+    // draws the same block the colon form does; translation is line-preserving (base math holds),
+    // a tagless message comes back identical, and nothing settles here — a chat message is an
+    // ephemeral surface, translated at render only. Recursion into container bodies re-enters with
+    // colon-form text, where the transform is a no-op.
+    const lines = tagsToFences(String(text || "")).split("\n");
     const out = [];
     let para = [];
     let paraFrom = 0;

@@ -1,0 +1,117 @@
+// THE TRANSLATOR'S CONTRACT: line-preserving, registered-names-only, computed fences, jams stay
+// visible, the quote trap refused, untouched sources returned IDENTICAL. The host twin runs the
+// same fixtures in autobot's tests plus a byte-equality check between the two copies.
+import fs from "fs";
+import path from "path";
+import { tagsToFences, fencesToTags, NAMES } from "./tagGrammar";
+
+const TAG_DOC = [
+  "# Title",
+  "",
+  '<report id="R" as="planning"/>',
+  "",
+  '<decision label="The pick" id="d-1" state="decided" by="odion">',
+  "Why it landed.",
+  '<question label="open fork" id="q-1">',
+  "body",
+  "</question>",
+  "</decision>",
+  "",
+  '<task id="t1">Wire the counts</task>',
+].join("\n");
+
+const COLON_DOC = [
+  "# Title",
+  "",
+  "::report{id=R as=planning}",
+  "",
+  "::::decision[The pick]{id=d-1 state=decided by=odion}",
+  "Why it landed.",
+  ":::question[open fork]{id=q-1}",
+  "body",
+  ":::",
+  "::::",
+  "",
+  "::task[Wire the counts]{id=t1}",
+].join("\n");
+
+describe("tagsToFences", () => {
+  test("the whole shape: leaves, nested containers, computed colon counts", () => {
+    expect(tagsToFences(TAG_DOC)).toBe(COLON_DOC);
+  });
+
+  test("LINE-PRESERVING — one tag line is one directive line", () => {
+    expect(tagsToFences(TAG_DOC).split("\n")).toHaveLength(TAG_DOC.split("\n").length);
+  });
+
+  test("NO TAGS, NO TOUCH — an untouched source comes back identical (===)", () => {
+    expect(tagsToFences(COLON_DOC)).toBe(COLON_DOC);
+    const prose = "just prose\nwith a < sign and `::task[x]` in code";
+    expect(tagsToFences(prose)).toBe(prose);
+  });
+
+  test("an unknown tag is inert text — never a general HTML door", () => {
+    const src = "<div>\n<widget id=\"w\"/>\n</div>";
+    expect(tagsToFences(src)).toBe(src);
+  });
+
+  test("an unclosed tag stays visible text instead of jamming", () => {
+    const src = '<decision label="never closes" id="d-9">\nbody';
+    expect(tagsToFences(src)).toBe(src);
+  });
+
+  test("a mismatched closer leaves both sides as text", () => {
+    const src = '<decision id="d">\n</question>';
+    expect(tagsToFences(src)).toBe(src);
+  });
+
+  test("tags inside code fences are examples, not structure", () => {
+    const src = ["```", '<task id="t1">in a code block</task>', "```"].join("\n");
+    expect(tagsToFences(src)).toBe(src);
+  });
+
+  test("the quote trap is REFUSED, never sprung — a literal double quote cannot reach the bag", () => {
+    const src = "<task id='t1' note='say \"hi\"'>x</task>";
+    expect(tagsToFences(src)).toBe(src); // one such value once deleted 22 claim blocks
+  });
+
+  test("a tag container wrapping an existing colon fence still lands outer-longer-than-inner", () => {
+    const src = ['<decision id="d-2">', ":::question[q]{id=q-2}", "body", ":::", "</decision>"].join("\n");
+    const out = tagsToFences(src).split("\n");
+    expect(out[0]).toBe("::::decision{id=d-2}");
+    expect(out[4]).toBe("::::");
+  });
+
+  test("attribute values with spaces are quoted in the bag", () => {
+    expect(tagsToFences('<task id="t1" note="two words">x</task>')).toBe('::task[x]{id=t1 note="two words"}');
+  });
+});
+
+describe("fencesToTags — the sweep's inverse", () => {
+  test("round trip: colon → tag → colon survives exactly", () => {
+    const tags = fencesToTags(COLON_DOC);
+    expect(tagsToFences(tags)).toBe(COLON_DOC);
+  });
+
+  test("a bare leaf self-closes; a labelled leaf carries its label as the body", () => {
+    expect(fencesToTags("::claims")).toBe("<claims/>");
+    expect(fencesToTags("::task[Wire it]{id=t1}")).toBe('<task id="t1">Wire it</task>');
+  });
+
+  test("unregistered directives stay as they are", () => {
+    const src = ":::mystery[x]\nbody\n:::";
+    expect(fencesToTags(src)).toBe(src);
+  });
+});
+
+describe("the name set", () => {
+  test("NAMES carries exactly the window registry's block names — a block added there must land here", () => {
+    // the registry drags the whole render tree (react-markdown ESM) into jest if imported, so the
+    // keys are read off its SOURCE — the runSpec.parity pattern. A null match means the registry's
+    // shape moved and this check stopped seeing anything, which must fail loudly, not pass forever.
+    const src = fs.readFileSync(path.join(__dirname, "../atoms/Markdown/registry.js"), "utf8");
+    const keys = [...src.matchAll(/^  ([a-z][a-z0-9]*): \{/gm)].map((m) => m[1]);
+    expect(keys.length).toBeGreaterThan(30);
+    expect([...NAMES].sort()).toEqual([...new Set(keys)].sort());
+  });
+});
