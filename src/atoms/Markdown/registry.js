@@ -36,6 +36,7 @@ import { Instructions, Step } from "./blocks/Instructions";
 import { Walkthrough, WalkStep } from "./blocks/Walkthrough";
 import ComponentBlock from "./blocks/ComponentBlock";
 import Credentials from "./blocks/Credentials";
+import Tasks, { TaskFallback } from "./blocks/Tasks";
 
 // `file` is TWO things depending on how it's written — the same split `run` has. Inline is a
 // reference (`:file[path]` → a chip that points at it); block is the thing itself (`::file[path]` →
@@ -161,6 +162,14 @@ export const BLOCKS = {
   // destroys and git cannot recover), and `::decisions` recounts the lot so the first screen says
   // what is still owed and by whom. See decisions.js for why it is not an approval.
   decision: { Component: Decision },
+  // `::::tasks` — the task list for the plan-and-execute-directly outcome: an arc tracks through
+  // objectives and an RFC through claims; the third outcome tracks through this. Items are `::task`
+  // leaf directives (the checkbox is presentation, the line is the store — both doors land on it);
+  // check-off is gated on review; a group review fans out as one multi-line save. The container
+  // self-parses its body, so `task`/`group` here are only the stray-fallback faces.
+  tasks: { Component: Tasks },
+  task: { Component: TaskFallback },
+  group: { Component: ({ children }) => children || null },
   decisions: { Component: Decisions },
   // a commit message you press instead of copy. An agent writes it, a human clicks it;
   // the sha lands back in the document like any other input block's answer.
