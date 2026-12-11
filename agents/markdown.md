@@ -337,7 +337,7 @@ An ordinary task list. Ticking one **writes back into the markdown** — there i
 The tracked task list, for the plan-and-execute-directly outcome (an arc tracks through objectives,
 an RFC through claims; a direct plan tracks through this). One container holding its own items, each
 item a leaf directive so a press and an agent's write land on the same line — the claim-`state=`
-pattern. Collapsed by default; the header carries the counts.
+pattern. The header and every section header are ALWAYS on screen — there is no summary-only collapsed state; what folds is each section's items (the whole header row is the click, the top-level header opens or closes every section). The header carries the counts.
 
 ```markdown
 ::::tasks
