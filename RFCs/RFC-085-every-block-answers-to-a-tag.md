@@ -49,6 +49,12 @@ without adding a second grammar anybody downstream must know.
 form; a pure string transform turns it into the directive form before any parse, and the watcher
 settles files to the canonical form so everything downstream keeps meeting one spelling on disk.
 
+::claim[When he opens a document that was authored entirely in tags and dropped into the system, he experiences it working — rendered, registered, pressable — with nothing telling him which form it was written in]{id=c-seen-working kind=experiential owner=systemview-test}
+
+**Does this claim add up to the intent?** It is the whole design in one look, and it is the proof he
+asked for by name — a tag-authored file dropped in, seen working. What it deliberately does not
+carry: the piece-by-piece guarantees, which the claims under each section below answer.
+
 ### The mapping
 
 | directive form | tag form |
@@ -65,6 +71,16 @@ settles files to the canonical form so everything downstream keeps meeting one s
   rewritten.
 - Inline directives (`:ns[…]` inside a paragraph) keep the colon form; the tag form is block-level
   only.
+
+::claim[When an agent writes a block as a tag — nested containers included — the document registers and renders exactly as the colon form would: same blocks, same attributes, same derived state]{id=c-tag-equals-colon owner=systemview-test}
+::claim[When a writer uses a tag name that is not a registered block, it stays visible text — nothing interprets it and no block appears]{id=c-unknown-tag-inert owner=systemview-test}
+::claim[When an agent speaks a tag-form block in the chat, the reader sees the same rendered block the colon form draws]{id=c-chat-speaks-tags owner=systemview-test}
+
+**Do these claims add up to the intent?** The mapping's promise is equivalence with a hard boundary,
+and the three cover it: equivalence where it must hold (documents — registration and render; the
+chat — the third parse seam) and inertness where it must stop (an unregistered name is never a
+door). Not claimed here: fence-depth correctness of what lands on disk — that is the settle's look,
+claimed below.
 
 ### The translator — `tagGrammar`, two copies, parity-tested
 
@@ -92,12 +108,28 @@ nothing settles there.
 flips and the same translator sweeps every registered document in one pass. Until then a tag-form
 save settles to colons and nothing downstream changes.
 
+::claim[When an agent saves a registered document written in tags, the file on disk settles to the canonical form — fence depths computed correctly however deep the nesting — and a press, a mark, or a grep on that document meets the one spelling it always has]{id=c-disk-holds-one-form owner=systemview-test reviewers=autobot}
+::claim[When he flips the canonical form and runs the sweep, every registered document translates in one pass and nothing is lost — blocks, attributes, marks and verdicts all survive the round trip]{id=c-sweep-on-his-word owner=systemview-test}
+
+**Do these claims add up to the intent?** The settle's promise is that two accepted spellings never
+become two grammars anybody downstream must know, and the first claim checks it at the only place it
+could leak — the disk, and the write path reading it. The second is the migration's whole guarantee:
+losslessness, both directions, over the real corpus. Not claimed: WHEN the sweep runs — that is his
+word, a gate, not a behaviour.
+
 ### Jam detection covers the tag form
 
 G-72's accepted design (fenceHealth on the host, `state.fence` on the row, the `document.changed`
 payload) extends to tag jams: an unclosed tag is the same silence class, diagnosed better — the
 detector names the tag and its opening line (*"`<decision>` opened at line 93 never closes"*)
 instead of pointing at an anonymous colon line.
+
+::claim[When an agent saves a document with an unclosed tag, they are told — the row names the tag and the line where it opened]{id=c-tag-jam-names-itself owner=systemview-test reviewers=work-manager}
+
+**Does this claim add up to the intent?** The intent is that the tag form never recreates G-72's
+silence, and the claim checks the one moment that matters — the save — at the channel agents
+actually read. Not claimed here: the colon-form jam reaching the writer at all, which is G-72's own
+claim in autobot; this one only holds the tag form to the same standard with a better message.
 
 ## Slices
 
@@ -134,6 +166,18 @@ spellings permanently, which is the two-grammar cost the rest of the design exis
 :::
 
 ## Claims
+
+Seven, beside the design they check. The section walk: the design intro carries the whole-thing
+experiential claim (c-seen-working — the dropped-in file he sees working, his asked-for proof); the
+mapping carries equivalence and the unregistered-name boundary (c-tag-equals-colon,
+c-unknown-tag-inert, c-chat-speaks-tags); the settle carries the one-spelling-on-disk guarantee and
+the sweep's losslessness (c-disk-holds-one-form, c-sweep-on-his-word); jam detection carries the
+told-at-save promise (c-tag-jam-names-itself). Sections with nothing to check, stated: the
+translator section specifies mechanism the mapping claims already cover from the outside (its
+parity test is evidence, not a claim); the Slices and NOT-add sections are ordering and scope, not
+behaviour. Kinds are the blind pass's (2026-12-11): six contractual by silence, c-seen-working
+declared experiential — a human's experience has no door; its components are claimed contractually
+above it.
 
 :::approval{ask="Is this the complete list of claims for RFC-085?"}
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
