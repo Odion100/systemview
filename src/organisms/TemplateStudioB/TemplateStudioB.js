@@ -117,7 +117,7 @@ const Section = ({ num, label, summary, open, onToggle, children }) => (
   </div>
 );
 
-const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
+const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSelect } = {}) => {
   const [dark] = useAppDark();
   const [tpls, setTpls] = useState(null); // null = still asking, [] = answered "none"
   const [recs, setRecs] = useState({}); // name -> the whole record, as saved
@@ -181,11 +181,26 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
   // template. Runs once — a mid-session close is his to make and is left alone. ABOVE the early
   // return so the hook order is unconditional; its callback closes over `open` (defined below) and
   // runs only after render, so the reference resolves.
+  // FOLLOW THE PAGE'S SELECTION IN (the other half of selection-across-tabs): an agent picked on
+  // the Context tab opens here too. Applied only when `selected` CHANGES — a ref guards it, so
+  // closing the dossier by hand is never fought by a re-open of the same id.
+  const appliedSel = useRef(selected);
+  useEffect(() => {
+    if (selected === appliedSel.current) return;
+    appliedSel.current = selected;
+    if (!selected || !ready) return;
+    const k = selKey("agent", selected);
+    if (sel !== k && defs.some((d) => d.id === selected)) open("agent", selected);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, ready, defs]);
+
   const didDefault = useRef(false);
   useEffect(() => {
     if (!autoSelect || didDefault.current || sel || !ready) return; // wait for the FINAL lists
     if (!defs.length && !(tpls && tpls.length)) return; // nothing to land on at all
     didDefault.current = true;
+    // the page's selection outranks this tab's own memory — land on the agent the page holds
+    if (selected && defs.some((d) => d.id === selected)) { open("agent", selected); return; }
     let last = null;
     try { last = localStorage.getItem(LAST_SEL); } catch { /* storage off */ }
     const stillThere = (k) => {
@@ -218,9 +233,13 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true } = {}) => {
     const k = selKey(kind, key);
     if (sel === k) {
       setSel(null); // clicking the open one again closes the dossier — the minimize
+      if (kind === "agent" && typeof onSelect === "function") onSelect(null);
       return;
     }
     setSel(k);
+    // THE PAGE'S ONE SELECTION (his ask: selection carries across tabs) — an agent opened here is
+    // the agent the Context/Statistics/Worklist tabs land on. Templates are this tab's own.
+    if (kind === "agent" && typeof onSelect === "function") onSelect(key);
     // remember the last thing OPENED, so arriving at this tab lands on it rather than a blank page
     try { localStorage.setItem(LAST_SEL, k); } catch { /* storage off — default to the top agent */ }
     setSecs({ doc: true });

@@ -98,23 +98,33 @@ const Item = ({ item, now, editable, setAttr }) => {
   };
   return (
     <div className={`md-tasks__item md-tasks__item--${state}`} data-task-line={line}>
-      <button
-        type="button"
-        className="md-tasks__check"
-        disabled={!editable || state === "written"}
-        onClick={check}
-        title={
-          state === "written"
-            ? "Unreviewed — review gates check-off: a drafted item cannot be executed as a decided one"
-            : state === "done"
-            ? "Click to un-check (back to reviewed)"
-            : "Check off — writes state=done onto this line"
-        }
-      >
-        {state === "done" ? "☑" : "☐"}
-      </button>
-      <span className="md-tasks__label">{label}</span>
-      {attrs.from && <code className="md-tasks__ref" title="the decision this came from">{attrs.from}</code>}
+      {/* THE MARKER SWITCHES WITH THE STATE (his call: no grayed-out checkbox before review —
+          something else there, proportionate, still marking the point). Written wears a DOT; the
+          review is what turns it into a checkbox. Drawn in CSS, not a unicode glyph — the ☐ was
+          skinny and dark-on-dark in dark mode. */}
+      {state === "written" ? (
+        <span
+          className="md-tasks__mark md-tasks__mark--dot"
+          title="Being defined — review turns this into a checkbox; a drafted item cannot be executed as a decided one"
+        />
+      ) : (
+        <button
+          type="button"
+          className={`md-tasks__mark md-tasks__mark--box${state === "done" ? " md-tasks__mark--done" : ""}`}
+          disabled={!editable}
+          onClick={check}
+          title={state === "done" ? "Click to un-check (back to reviewed)" : "Check off — writes state=done onto this line"}
+        >
+          {state === "done" ? "✓" : ""}
+        </button>
+      )}
+      <span className="md-tasks__label">
+        {label}
+        {/* the decision it came from is a FOOTNOTE, not a chip (his call: "that's not why — it's
+            so prominent") — a faint superscript the curious can hover, never a badge competing
+            with the sentence */}
+        {attrs.from && <sup className="md-tasks__fn" title={`from decision ${attrs.from}`}>{attrs.from}</sup>}
+      </span>
       {state === "done" && attrs.became && (
         <code className="md-tasks__ref md-tasks__ref--became" title="what it became">{attrs.became}</code>
       )}
@@ -137,11 +147,27 @@ const Item = ({ item, now, editable, setAttr }) => {
 const Tasks = ({ attrs = {}, line, src }) => {
   const { editable, setAttr, setAttrs } = useMarkdownWrite();
   const [open, setOpen] = useState(false); // collapsed by default — "it needs to be needed"
+  // PER-GROUP FOLDS (his ask): every subsection expands on its own; the TOP level opens or closes
+  // all of them at once. Keyed by group name/index, reset to all-open whenever the block opens.
+  const [folds, setFolds] = useState({});
   const now = Date.now();
   const groups = useMemo(() => parseTasks(src, line), [src, line]);
   const counts = useMemo(() => countOf(groups), [groups]);
   const total = counts.done + counts.reviewed + counts.written;
   const overdue = groups.some((g) => g.items.some((it) => debtOf(it, now)));
+  const keyOf = (g, gi) => g.name || `g${gi}`;
+  // TWO AFFORDANCES ON THE HEADER: the caret is the BLOCK's collapse (back to the one-line
+  // summary); the rest of the header is the all-groups toggle — "expanding at the top level just
+  // opens or closes all of them" while the subsection headers stay on screen.
+  const toggleBlock = () => {
+    setOpen((o) => !o);
+    if (!open) setFolds({}); // opening the block opens every group
+  };
+  const toggleAll = () => {
+    if (!open) { setOpen(true); setFolds({}); return; }
+    const anyOpen = groups.some((g, gi) => !folds[keyOf(g, gi)]);
+    setFolds(anyOpen ? Object.fromEntries(groups.map((g, gi) => [keyOf(g, gi), true])) : {});
+  };
 
   // ONE PRESS, MANY LINES, ONE SAVE — the section review fans out through setAttrs so the writes
   // never clobber each other. State stays per item: this is a shorthand, never a second state.
@@ -155,16 +181,30 @@ const Tasks = ({ attrs = {}, line, src }) => {
 
   return (
     <div className={`md-tasks${open ? " md-tasks--open" : ""}`}>
-      <button type="button" className="md-tasks__head" onClick={() => setOpen((o) => !o)}>
-        <span className="md-tasks__caret">{open ? "▾" : "▸"}</span>
-        <span className="md-tasks__kind">tasks</span>
-        {attrs.label && <span className="md-tasks__title">{attrs.label}</span>}
-        <span className="md-tasks__counts">
-          {counts.done} done · {counts.reviewed} reviewed · {counts.written} written
-          {total === 0 && " — empty"}
-        </span>
-        {overdue && !open && <span className="md-tasks__debt">aging items inside</span>}
-      </button>
+      <div className="md-tasks__head">
+        <button
+          type="button"
+          className="md-tasks__caret"
+          onClick={toggleBlock}
+          title={open ? "Collapse the task list to its summary line" : "Expand the task list"}
+        >
+          {open ? "▾" : "▸"}
+        </button>
+        <button
+          type="button"
+          className="md-tasks__head-main"
+          onClick={toggleAll}
+          title={open ? "Open or close every section at once — each section's own caret folds just itself" : "Expand the task list"}
+        >
+          <span className="md-tasks__kind">tasks</span>
+          {attrs.label && <span className="md-tasks__title">{attrs.label}</span>}
+          <span className="md-tasks__counts">
+            {counts.done} done · {counts.reviewed} reviewed · {counts.written} written
+            {total === 0 && " — empty"}
+          </span>
+          {overdue && !open && <span className="md-tasks__debt">aging items inside</span>}
+        </button>
+      </div>
       {open && (
         <div className="md-tasks__body">
           {groups.map((g, gi) => {
@@ -172,12 +212,28 @@ const Tasks = ({ attrs = {}, line, src }) => {
             const live = g.items.filter((it) => it.state !== "done");
             const done = g.items.filter((it) => it.state === "done");
             const unreviewed = g.items.filter((it) => it.state === "written").length;
+            const gk = keyOf(g, gi);
+            const folded = !!folds[gk];
+            const gCounts = countOf([g]);
             return (
-              <div key={g.name || `g${gi}`} className="md-tasks__group">
+              <div key={gk} className={`md-tasks__group${folded ? " md-tasks__group--folded" : ""}`}>
                 {g.name && (
+                  // THE SECTION HEADER IS DEFINITIVE (his call): its own fold caret, its counts,
+                  // and a rule drawn across the row — each list reads as its own list.
                   <div className="md-tasks__group-head">
-                    <span className="md-tasks__group-name">{g.name}</span>
-                    {unreviewed > 0 && (
+                    <button
+                      type="button"
+                      className="md-tasks__group-toggle"
+                      onClick={() => setFolds((f) => ({ ...f, [gk]: !f[gk] }))}
+                      title={folded ? "Expand this section" : "Fold this section"}
+                    >
+                      <span className="md-tasks__group-caret">{folded ? "▸" : "▾"}</span>
+                      <span className="md-tasks__group-name">{g.name}</span>
+                      <span className="md-tasks__group-counts">
+                        {gCounts.done}/{g.items.length}
+                      </span>
+                    </button>
+                    {unreviewed > 0 && !folded && (
                       <button
                         type="button"
                         className="md-tasks__review-all"
@@ -190,10 +246,10 @@ const Tasks = ({ attrs = {}, line, src }) => {
                     )}
                   </div>
                 )}
-                {live.map((it) => (
+                {!folded && live.map((it) => (
                   <Item key={it.line} item={it} now={now} editable={editable} setAttr={setAttr} />
                 ))}
-                {done.map((it) => (
+                {!folded && done.map((it) => (
                   <Item key={it.line} item={it} now={now} editable={editable} setAttr={setAttr} />
                 ))}
               </div>

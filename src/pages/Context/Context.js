@@ -61,8 +61,27 @@ const Context = ({ params = null }) => {
   // panel landed in the scope row: store stats belong beside the store because they are ABOUT the
   // store, but "are these tools being used properly" is about the system and you should not have to
   // scroll past a notes list to reach it. URL-backed like everything else on this page.
-  const [view, setView] = useState(["context", "stats", "worklist"].includes(seed.view) ? seed.view : "agents");
-  const [agentId, setAgentId] = useState(seed.agent);
+  // STICKY, HIS ASK (2026-12-11: "the tabs are still not sticky"): the URL wins when it names a
+  // view (deep links keep working); otherwise the tab he was last on, remembered across visits —
+  // leaving the page and coming back lands where he left, not back on Agents.
+  const [view, setView] = useState(() => {
+    const ok = (v) => ["agents", "context", "stats", "worklist"].includes(v);
+    if (ok(seed.view)) return seed.view;
+    try { const last = localStorage.getItem("sv.ctx.view"); if (ok(last)) return last; } catch { /* storage off */ }
+    return "agents";
+  });
+  // ONE SELECTED AGENT FOR THE WHOLE PAGE (his ask, same day: "the selection should be across
+  // tabs"). The Agents dossier, the Context profile, Statistics and the Worklist all read and
+  // write this one id — select on any tab, switch, and you are still on that agent. Remembered
+  // like the view, so coming back to the page lands on the same agent too.
+  const [agentId, setAgentId] = useState(() => {
+    if (seed.agent) return seed.agent;
+    try { return localStorage.getItem("sv.ctx.agent") || null; } catch { return null; }
+  });
+  const pickAgent = (id) => {
+    setAgentId(id);
+    try { id ? localStorage.setItem("sv.ctx.agent", id) : localStorage.removeItem("sv.ctx.agent"); } catch { /* storage off */ }
+  };
   // THE SAME TABS, THE SAME STATE (his correction, twice, 2026-10-15: *"it needs to actually be
   // the same component everywhere — meaning the same state"*). This view subscribes to the SAME
   // tabsStore the Code page's center runs on: a document opened here is a tab there and vice
@@ -323,6 +342,7 @@ const Context = ({ params = null }) => {
                   className={`ctx-page__view${view === k ? " ctx-page__view--on" : ""}`}
                   onClick={() => {
                     setView(k);
+                    try { localStorage.setItem("sv.ctx.view", k); } catch { /* storage off */ }
                     setUrl((p) => (k === "agents" ? p.delete("view") : p.set("view", k)));
                   }}
                 >
@@ -352,7 +372,7 @@ const Context = ({ params = null }) => {
                 dossier and its dirty edits. It opens docs and skills through the SAME side panel the
                 profile uses — one doc-opener for the whole page. */}
             <div style={view === "agents" ? undefined : { display: "none" }}>
-              <TemplateStudioB projectCode={projectCode} onOpenDoc={openAgentDoc} />
+              <TemplateStudioB projectCode={projectCode} onOpenDoc={openAgentDoc} selected={agentId} onSelect={pickAgent} />
             </div>
 
             {/* CONTEXT — the per-agent context (the pills, recorded/live sessions, knowledge counts,
@@ -366,8 +386,9 @@ const Context = ({ params = null }) => {
               projectCode={projectCode}
               urlAgent={seed.agent}
               urlDoc={seed.doc}
+              selected={agentId}
               onSelect={(id) => {
-                setAgentId(id);
+                pickAgent(id);
                 // tabs STAND across agent switches now — each doc carries its own agentId, so
                 // saving still lands on the right agent; closing is the tab's ✕, not a side effect
                 setUrl((p) => {

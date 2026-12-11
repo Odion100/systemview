@@ -77,7 +77,7 @@ const ago = (ts) => {
   return `${Math.floor(s / 86400)}d ago`;
 };
 
-const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, urlDoc = null } = {}) => {
+const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, urlDoc = null, selected = null } = {}) => {
   const available = hasAgents();
   const [defs, setDefs] = useState([]);
   const [live, setLive] = useState([]);
@@ -259,6 +259,20 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
     setArmedDel(false);
     if (typeof onSelect === "function") onSelect(null);
   };
+
+  // FOLLOW THE PAGE'S SELECTION (selection carries across tabs, his ask): an agent opened on the
+  // Agents tab is selected here when you arrive. Change-guarded by a ref so closing by hand is
+  // never fought; `defs` in the deps so a selection set before the roster loads applies after.
+  const appliedSel = useRef(selected);
+  useEffect(() => {
+    if (selected === appliedSel.current) return;
+    appliedSel.current = selected;
+    if (!selected) return;
+    if (draft && draft.id === selected) return;
+    const rec = defs.find((d) => d.id === selected);
+    if (rec) open(rec);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, defs]);
 
   const open = async (rec) => {
     // Clicking the active agent again UNSELECTS it — that is the minimize (his call).
