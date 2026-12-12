@@ -1182,12 +1182,17 @@ const Markdown = ({ children, dark = false, scope = null, onSourceChange = null,
   // RFC-071 — the document's members, read once off its own `::members` line and put in scope, so
   // a thread can inherit them without every thread re-scanning the source.
   const docMembers = useMemo(() => {
+    // THE TRANSLATED SOURCE, NEVER RAW CHILDREN (found live 2026-12-12, the second seam with the
+    // same disease as the render: the decisions/claims roll-ups and the members machinery all
+    // read THIS context's source with colon matchers, so a tag-form document counted zero
+    // decisions while four stood on screen — "None recorded in this document yet" beside four
+    // cards). Everything in this memo speaks colon; `source` is the colon space.
     // ONE PARSE of the members line — where it is and what it says — so the block, every thread and
     // the pinned update row all act on the same three attributes and the same line number.
-    const block = membersBlockOf(children);
+    const block = membersBlockOf(source);
     // EVERY THREAD'S OWN SUBSCRIPTION, parsed once beside the document's — the pinned row draws
     // both levels and a thread cannot see its siblings from inside its own slice.
-    const threads = threadBlocksOf(children);
+    const threads = threadBlocksOf(source);
     return {
       threads,
       members: block ? splitWho(block.who) : [],
@@ -1199,14 +1204,14 @@ const Markdown = ({ children, dark = false, scope = null, onSourceChange = null,
       // The whole document, so `::members` can hash what it is a member OF. A block cannot see
       // past its own slice, and "has this document changed since you were told" is a question
       // about the document.
-      source: String(children || ""),
+      source,
       // WHICH document, and whose. Carried here rather than read from the markdown scope, so the
       // block needs no router to mount — the one surface in this app that cannot be tested is the
       // markdown renderer, and a block that drags a router in joins it.
       docPath: (scope && scope.docPath) || "",
       projectCode: (scope && scope.projectCode) || "",
     };
-  }, [children, scope]);
+  }, [source, scope]);
 
   return (
     <MarkdownScopeProvider value={scope}>
