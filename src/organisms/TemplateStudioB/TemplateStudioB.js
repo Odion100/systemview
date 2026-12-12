@@ -135,6 +135,8 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
   // expandable to what each method actually says — the same discovery-index text findTool searches.
   const [alwaysOpen, setAlwaysOpen] = useState({});
   const [alwaysIndex, setAlwaysIndex] = useState({});
+  const [tickOpen, setTickOpen] = useState({}); // tickable tool rows unfold the same way (his catch: not only the uncheckable ones)
+  const [srvOpen, setSrvOpen] = useState({}); // the MCP-servers section's harness rows
   useEffect(() => {
     let dead = false;
     loadRecords("mcp-tools")
@@ -931,19 +933,44 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
               {toolLib === null && <div className="tsb__quiet">waiting on the harness for the tool set…</div>}
               {toolLib && !toolRows.length && <div className="tsb__quiet">the harness reports no selectable tools</div>}
               <div className="tsb__ticks">
+                {/* EVERY tool row unfolds, tickable included (his catch: "you thought I only meant
+                    the uncheckable ones"). The caret expands; the rest of the label still ticks. */}
                 {toolRows.map((t) => {
                   const on = carriesSkill(asList(def.tools), t.name);
+                  const openT = !!tickOpen[t.name];
                   return (
-                    <label key={t.name} className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
-                      <input
-                        type="checkbox"
-                        checked={on}
-                        onChange={() => setDefList("tools", nextSkills(asList(def.tools), toolAll, t.name))}
-                      />
-                      <span className="tsb__tick-name">{t.label}</span>
-                      {t.server ? <span className="tsb__tick-on">{t.server}</span> : null}
-                      {t.unknown && <span className="tsb__tick-flag">not in the SDK set</span>}
-                    </label>
+                    <div key={t.name} className="tsb__tick-row">
+                      <label className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          onChange={() => setDefList("tools", nextSkills(asList(def.tools), toolAll, t.name))}
+                        />
+                        <button
+                          type="button"
+                          className="tsb__tick-caret"
+                          title={openT ? "Fold the description" : "What this tool says to the agent"}
+                          onClick={(e) => {
+                            e.preventDefault(); // a button inside a label would also tick the box
+                            e.stopPropagation();
+                            setTickOpen((o) => ({ ...o, [t.name]: !o[t.name] }));
+                          }}
+                        >
+                          {openT ? "\u25be" : "\u25b8"}
+                        </button>
+                        <span className="tsb__tick-name">{t.label}</span>
+                        {t.server ? <span className="tsb__tick-on">{t.server}</span> : null}
+                        {t.unknown && <span className="tsb__tick-flag">not in the SDK set</span>}
+                      </label>
+                      {openT && (
+                        <div className="tsb__tick-desc">
+                          {alwaysIndex[t.name] ||
+                            (t.server
+                              ? "not in the discovery index yet — it fills when discovery reindexes (a session touching findTool refreshes it)"
+                              : "one of Claude Code's own — its description ships in the SDK, where the harness cannot read it")}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -1133,7 +1160,54 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
                   tab shows them live with connection status — but the surface must not deny they exist. */}
               <div className="tsb__always">
                 <span className="tsb__always-label">always on — the harness's own, wired into every session (manage on the Context tab)</span>
-                <span className="tsb__always-list">worklist, context, discovery, systemlynx, systemview</span>
+                {/* ONE ROW PER SERVER, EXPANDABLE TO ITS METHODS (his ask: "one row that said
+                    SystemView that I could expand") — built from the live always-on tool set and
+                    the discovery index, so the rows say what actually rides, never a typed list. */}
+                {(() => {
+                  const byServer = new Map();
+                  for (const n of alwaysTools) {
+                    const m = toolMeta(n);
+                    if (!m.server) continue;
+                    if (!byServer.has(m.server)) byServer.set(m.server, []);
+                    byServer.get(m.server).push({ name: n, label: m.label });
+                  }
+                  const HARNESS = new Set(["worklist", "discovery", "systemlynx", "context", "systemview"]);
+                  const rows = [...byServer.entries()]
+                    .map(([server, tools]) => ({ server, tools, rank: server === "systemview" ? 0 : HARNESS.has(server) ? 1 : 2 }))
+                    .sort((a, b) => a.rank - b.rank || a.server.localeCompare(b.server));
+                  if (!rows.length)
+                    return <span className="tsb__always-list">waiting on the harness for the tool set\u2026</span>;
+                  return rows.map((row) => {
+                    const openRow = !!srvOpen[row.server];
+                    return (
+                      <div key={row.server} className={`tsb__always-row${openRow ? " tsb__always-row--open" : ""}`}>
+                        <button
+                          type="button"
+                          className="tsb__always-srv"
+                          onClick={() => setSrvOpen((o) => ({ ...o, [row.server]: !o[row.server] }))}
+                          title={openRow ? "Fold the method calls" : "Show this server's method calls"}
+                        >
+                          <span className="tsb__always-caret">{openRow ? "\u25be" : "\u25b8"}</span>
+                          <span className="tsb__always-srv-name">{row.server}</span>
+                          <span className="tsb__always-srv-tools">{row.tools.map((t) => t.label).join(", ")}</span>
+                        </button>
+                        {openRow && (
+                          <div className="tsb__always-methods">
+                            {row.tools.map((t) => (
+                              <div key={t.name} className="tsb__always-method">
+                                <span className="tsb__always-method-name">{t.label}</span>
+                                <span className="tsb__always-method-desc">
+                                  {alwaysIndex[t.name] ||
+                                    "not in the discovery index yet — it fills when discovery reindexes (a session touching findTool refreshes it)"}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  });
+                })()}
               </div>
               {asList(def.mcpServers).map((m, i) => {
                 const val = (m && (m.url || m.command)) || "";
