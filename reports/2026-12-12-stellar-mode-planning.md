@@ -13,7 +13,6 @@ read.
 <task at="1797078022201" from="d-agent-identify">new Automation method: an agent saves its OWN identification into domain context — container derived the sweep's way, same record shape</task>
 <task at="1797079000000" from="d-self-maintaining">self-maintenance: a record that keeps failing the on-page filter across visits is deleted — the read filter exists, the delete completes it</task>
 <task at="1797078022201" from="d-anchor-from-anchor">anchor-from-anchor in the container algorithm: an anchored element is the starting point for the next anchor up</task>
-<task at="1797079000000" from="d-stellar-mode">the engine drives the shell's tab over CDP for this mode — the search works the page in front of you, not the engine's own Chromium</task>
 </group>
 <group label="The mode and the chat">
 <task at="1797078022201" from="d-stellar-mode">the Stellar Mode button beside home-c's command bar, and the third routing branch in the preload's go() fork</task>
@@ -40,11 +39,12 @@ browser-level agent instead of a URL, and that agent works the web with the auto
 (RFC-084's engine — goto / click / type / resolve / identify, domain context standing in its
 loop).
 
-**The search happens in front of you.** His words: *"When you search, it searches right in front
-of you… it's the search."* The mode changes what the bar does, not where the work happens: the
-agent works the tab you are looking at. The mechanical consequence is the engine's — it drives
-the shell's tab (CDP) instead of its own Chromium for this mode — an implementation detail of
-the routing task, not a fork.
+**The search happens in front of you, and the plumbing for that already ships.** His words:
+*"When you search, it searches right in front of you… it's the search."* The agent drives the
+browser through the Automation MCP, and Automation's ATTACH adapter (RFC-084 slice 7) already
+drives a real tab in his window over the shell's CDP — co-driven: he by hand, the engine through
+the same page. Nothing new to build here; the mode routes the query and the existing engine does
+what it does.
 
 <decision label="The mode: a button beside the search bar routes the query to the browser's agent" id="d-stellar-mode" state="decided" chose="a Stellar Mode toggle beside the new-tab command bar; lit, the input goes to the browser-level agent, which runs the task with the web-automation tools" by="odion">
 His words: *"There should be a button right next to the bar that says Stellar Mode or something
