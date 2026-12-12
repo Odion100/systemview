@@ -251,6 +251,9 @@ const BandSettings = ({ projectCode = "" }) => {
             </div>
           ) : (
             <>
+              {/* THIS AGENT FIRST (his correction: the chat is this agent's, so its own settings
+                  lead; the global defaults are the reference, below) */}
+              {overrideRows("nudge", NUDGE_AGENT_KEYS, FIELDS, settings, UNITS)}
               {FIELDS.map((f) => (
                 <label
                   className={`agent-chat__bandcog-row${saving === f.key ? " agent-chat__bandcog-row--saving" : ""}`}
@@ -363,7 +366,6 @@ const BandSettings = ({ projectCode = "" }) => {
                 </label>
               ))}
               <div className="agent-chat__bandcog-foot">{summaryOf(settings, sourceChoices(kinds))}</div>
-              {overrideRows("nudge", NUDGE_AGENT_KEYS, FIELDS, settings, UNITS)}
             </>
           )}
         </div>
@@ -378,6 +380,7 @@ const BandSettings = ({ projectCode = "" }) => {
             </div>
           ) : (
             <>
+              {overrideRows("compaction", COMPACTION_AGENT_KEYS, COMPACTION_FIELDS, compactionCfg, COMPACTION_UNITS)}
               {COMPACTION_FIELDS.map((f) => (
                 <label
                   className={`agent-chat__bandcog-row${compactionSaving === f.key ? " agent-chat__bandcog-row--saving" : ""}`}
@@ -407,7 +410,6 @@ const BandSettings = ({ projectCode = "" }) => {
                 </label>
               ))}
               <div className="agent-chat__bandcog-foot">{compactionSummaryOf(compactionCfg)}</div>
-              {overrideRows("compaction", COMPACTION_AGENT_KEYS, COMPACTION_FIELDS, compactionCfg, COMPACTION_UNITS)}
             </>
           )}
         </div>
