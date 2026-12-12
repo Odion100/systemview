@@ -22,7 +22,7 @@ read.
 <task at="1797081000000" from="d-stellar-mode">wire the shell's dead side-panel button: the agent column as Stellar's second door</task>
 <task at="1797080000000" from="d-stellar-level">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later; its definition carries the web-automation skill</task>
 <task at="1797083000000" from="d-reaches">the web-automation SKILL grows the new verbs — agent-save with its own container description, routes, guess-into-container — so the procedure teaches what the engine now carries</task>
-<task at="1797084000000" from="d-run-armed-hooks">run-armed hooks: a skill's front matter declares hooks; opening the run arms them, closing disarms — then the describing instructions and static-anchor thinking inject at their moments through the existing hook machinery</task>
+<task at="1797084000000" from="d-run-armed-hooks">run-armed hooks AND subscriptions: a skill's front matter declares them; opening the run arms, closing disarms — plus the one new event, run.step (the item's text, index, progress), so a named step reached can inject or fire for any skill</task>
 <task at="1797086000000" from="d-run-armed-hooks">the Worklist tab's per-skill editor grows the hooks a skill arms — beside its cadence and loop context, one document, edited by him or any agent</task>
 <task at="1797086000000" from="d-run-armed-hooks">per-skill nudge OFF: "this skill's runs are never nudged" joins the per-skill settings — the option that doesn't exist today</task>
 <task at="1797085000000" from="d-page-rag">page RAG rebuilt: the chunked-with-provenance index, as a ladder rung (after structural, before vision) AND as Automation.find — with the overlay lighting the hit so selection is visible and testable</task>
@@ -303,6 +303,15 @@ panel; one copy).
 nudge — that should be an option, but that's not an option. We've been setting nudges per
 skill, per entry into the worklist."* The per-skill settings carry cadence overrides today but
 no way to say "this skill's runs are never nudged" — that option joins the same editor.
+
+**THE SCOPE GUARANTEE, agnostic by construction.** His confirmation ask: subscriptions arm the
+same way hooks do (both are carries with run-scoped endings), and the worklist's own moments
+are the triggers — `run.started` / `run.finished` / `run.abandoned` already exist in the event
+vocabulary. The ONE event the change adds is the STEP moment: `run.step`, carrying the item's
+text, index and progress — and then his example is ordinary grammar, guaranteed for every
+skill: *"a skill can choose to require a named step from the worklist, and when that step is
+reached — inject context or fire a hook."* `on: run.step, when: {item: {contains: "…"}}, do:
+<pointer>` — nothing bespoke, any skill, any step.
 </decision>
 
 <decision label="Page RAG returns — one chunked-with-provenance index, two doors" id="d-page-rag" state="decided" chose="his original htmlVectorSearch feature rebuilt into the current architecture: the page's words chunked WITH provenance (each chunk knows its element and container), searched by meaning or exact match — serving as a ladder rung between structural and vision, AND as the agent-facing method Automation.find that d-agent-identify's own-search needs" by="odion">
