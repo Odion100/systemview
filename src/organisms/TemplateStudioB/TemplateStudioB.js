@@ -151,6 +151,24 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
       .catch(() => {});
     return () => { dead = true; };
   }, []);
+  // THE SYSTEM'S OWN AUTO-COMPACTION NUMBERS (his catch 2026-12-12: "where's the default? It just
+  // says default as the placeholder and it's empty"). The door is the same one the chat panel
+  // reads — the harness owns the values — so the defaults shown here are the live ones, never a
+  // copy baked into this file. null = door absent or still asking; the UI then says so instead of
+  // inventing a number.
+  const [compactSys, setCompactSys] = useState(null);
+  useEffect(() => {
+    let dead = false;
+    const door = typeof window !== "undefined" && window.systemview && window.systemview.compaction;
+    if (!door || !door.read) return undefined;
+    door
+      .read()
+      .then((r) => {
+        if (!dead && r && r.settings && typeof r.settings === "object") setCompactSys(r.settings);
+      })
+      .catch(() => {});
+    return () => { dead = true; };
+  }, []);
   const [docLib, setDocLib] = useState(null); // the open AGENT's doc stack — [{every}] + [{this}]; null = none/loading
   const [sel, setSel] = useState(null);
   const [secs, setSecs] = useState({ doc: true });
@@ -377,6 +395,13 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
     if (next.on === false) rec.on = false;
     patchDef({ compaction: Object.keys(rec).length ? rec : undefined });
   };
+  // EFFECTIVE thresholds — the override where set, the live system number otherwise. The hard
+  // ceiling never renders below the soft line because the harness floors it there; the bar says
+  // what the harness will actually do, not what was typed.
+  const compactOff = compactionDef.on === false;
+  const effSoft = compactionDef.softPct != null ? Number(compactionDef.softPct) : compactSys ? compactSys.softPct : null;
+  const effHardRaw = compactionDef.hardPct != null ? Number(compactionDef.hardPct) : compactSys ? compactSys.hardPct : null;
+  const effHard = effHardRaw != null && effSoft != null ? Math.max(effHardRaw, effSoft) : effHardRaw;
 
   // CORPORA — the honest carried set is audience ∪ pin, not just def.corpora (his catch: every
   // agent read "carries none" because def.corpora is empty, while the store scopes corpora to them
@@ -1175,56 +1200,105 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
 
             <Section
               num="13"
-              label="Compaction"
+              label="Auto-compaction"
               summary={
-                compactionDef.on === false
-                  ? "auto-compaction OFF for this agent"
+                compactOff
+                  ? "OFF for this agent"
                   : compactionDef.softPct != null || compactionDef.hardPct != null
-                  ? `soft ${compactionDef.softPct != null ? compactionDef.softPct + "%" : "default"} · hard ${compactionDef.hardPct != null ? compactionDef.hardPct + "%" : "default"}`
-                  : "system default — soft 60% · hard 85%"
+                  ? `this agent — soft ${effSoft != null ? effSoft + "%" : "?"} · hard ${effHard != null ? effHard + "%" : "?"}`
+                  : compactSys
+                  ? `system default — soft ${compactSys.softPct}% · hard ${compactSys.hardPct}%`
+                  : "system default"
               }
               open={!!secs.compact}
               onToggle={() => toggleSec("compact")}
             >
               <div className="tsb__hint">
-                this agent's own auto-compaction thresholds; blank fields ride the system default
-                (~/.autobot/compaction.json). Hooks fire on the derived STATE (nearCompaction), never on a
-                copied number — so moving these touches no hook. Takes effect at the next usage reading.
+                this agent's own thresholds over the system default. Hooks fire on the derived STATE
+                (nearCompaction), never on a copied number — so moving these touches no hook. Takes
+                effect at the next usage reading.
               </div>
-              <div className="tsb__think">
-                <label>
-                  <span>soft % (maintenance pass + stoppable countdown)</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={100}
-                    placeholder="default"
-                    value={compactionDef.softPct != null ? compactionDef.softPct : ""}
-                    onChange={(e) => setCompaction({ softPct: e.target.value === "" ? null : e.target.value })}
-                  />
-                </label>
-                <label>
-                  <span>hard % (the valve — cannot be stopped)</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={100}
-                    placeholder="default"
-                    value={compactionDef.hardPct != null ? compactionDef.hardPct : ""}
-                    onChange={(e) => setCompaction({ hardPct: e.target.value === "" ? null : e.target.value })}
-                  />
-                </label>
-                <label>
-                  <span>auto-compaction</span>
-                  <SvSelect
-                    value={compactionDef.on === false ? "off" : "on"}
-                    onChange={(v) => setCompaction({ on: v === "off" ? false : undefined })}
-                    options={[
-                      { value: "on", label: "on (default)" },
-                      { value: "off", label: "off for this agent" },
-                    ]}
-                  />
-                </label>
+              {/* THE CONTEXT WINDOW AS A BAR — this setting is two positions on a line, so it is
+                  drawn as one: quiet until the soft line (maintenance pass + stoppable countdown),
+                  tinted to the hard ceiling (the valve — cannot be stopped), hot past it. The
+                  markers sit at the EFFECTIVE values: override where set, live system default
+                  otherwise. */}
+              <div className={`tsb__compact${compactOff ? " tsb__compact--off" : ""}`}>
+                {effSoft != null && effHard != null ? (
+                  <div className="tsb__compact-bar">
+                    <div className="tsb__compact-track">
+                      <div
+                        className="tsb__compact-zone tsb__compact-zone--soft"
+                        style={{ left: `${effSoft}%`, width: `${Math.max(0, effHard - effSoft)}%` }}
+                      />
+                      <div
+                        className="tsb__compact-zone tsb__compact-zone--hard"
+                        style={{ left: `${effHard}%`, width: `${Math.max(0, 100 - effHard)}%` }}
+                      />
+                      <div className="tsb__compact-mark tsb__compact-mark--soft" style={{ left: `${effSoft}%` }}>
+                        <span className="tsb__compact-tag">
+                          soft {effSoft}%{compactionDef.softPct == null ? " · default" : ""}
+                        </span>
+                      </div>
+                      <div className="tsb__compact-mark tsb__compact-mark--hard" style={{ left: `${effHard}%` }}>
+                        <span className="tsb__compact-tag tsb__compact-tag--below">
+                          hard {effHard}%{compactionDef.hardPct == null ? " · default" : ""}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="tsb__compact-scale">
+                      <span>0%</span>
+                      <span>context window</span>
+                      <span>100%</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="tsb__quiet">system defaults not readable in this shell — blank fields still ride them</div>
+                )}
+                <div className="tsb__compact-controls">
+                  <label>
+                    <span>soft line %</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={100}
+                      placeholder={compactSys ? `${compactSys.softPct} — system default` : "system default"}
+                      value={compactionDef.softPct != null ? compactionDef.softPct : ""}
+                      onChange={(e) => setCompaction({ softPct: e.target.value === "" ? null : e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    <span>hard ceiling %</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={100}
+                      placeholder={compactSys ? `${compactSys.hardPct} — system default` : "system default"}
+                      value={compactionDef.hardPct != null ? compactionDef.hardPct : ""}
+                      onChange={(e) => setCompaction({ hardPct: e.target.value === "" ? null : e.target.value })}
+                    />
+                  </label>
+                  {/* on/off is a binary, so it is two pills — not a menu that has to escape the card */}
+                  <div className="tsb__compact-onoff" role="group" aria-label="auto-compaction on or off">
+                    <span>auto-compaction</span>
+                    <div className="tsb__compact-pills">
+                      <button
+                        type="button"
+                        className={`tsb__compact-pill${!compactOff ? " tsb__compact-pill--on" : ""}`}
+                        onClick={() => setCompaction({ on: undefined })}
+                      >
+                        on — default
+                      </button>
+                      <button
+                        type="button"
+                        className={`tsb__compact-pill${compactOff ? " tsb__compact-pill--on" : ""}`}
+                        onClick={() => setCompaction({ on: false })}
+                      >
+                        off for this agent
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </Section>
 

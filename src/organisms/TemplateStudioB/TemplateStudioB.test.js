@@ -388,6 +388,26 @@ it("the Thinking section stages def.thinking — a budget at/above the 1024 floo
   expect(body.def.thinking).toEqual({ budget: 2048 });
 });
 
+it("Auto-compaction shows the LIVE system defaults, draws the bar at them, and stages an override", async () => {
+  // the same door the chat panel reads — the harness owns the numbers, nothing here bakes 60/85
+  window.systemview.compaction = { read: async () => ({ ok: true, settings: { on: true, softPct: 55, hardPct: 90 } }) };
+  await openProfile();
+  await expand("Auto-compaction");
+  // the defaults are VISIBLE numbers, not the word "default" in an empty field (his catch 2026-12-12)
+  expect(screen.getByPlaceholderText("55 — system default")).toBeInTheDocument();
+  expect(screen.getByPlaceholderText("90 — system default")).toBeInTheDocument();
+  expect(screen.getByText(/soft 55%/)).toBeInTheDocument(); // the bar's soft mark sits at the live default
+  // an override moves the staged record; blanks stay the system's
+  fireEvent.change(screen.getByPlaceholderText("55 — system default"), { target: { value: "40" } });
+  // off is a pill, not a menu a card can clip
+  fireEvent.click(screen.getByText("off for this agent"));
+  await act(async () => {
+    fireEvent.click(screen.getByText("save the template"));
+  });
+  const [, body] = hostAgents.saveTemplate.mock.calls[0];
+  expect(body.def.compaction).toEqual({ softPct: 40, on: false });
+});
+
 it("a spawn refusal is shown in the host's own words, and nothing closes or resets over it", async () => {
   hostAgents.createAgent.mockResolvedValue({
     ok: false,
