@@ -13,6 +13,9 @@ read.
 <task at="1797079025745" from="d-agent-identify" state="reviewed" by="you">new Automation method: an agent saves its OWN identification into domain context — container derived the sweep's way, same record shape</task>
 <task at="1797079044545" from="d-self-maintaining" state="reviewed" by="you">self-maintenance: a record that keeps failing the on-page filter across visits is deleted — the read filter exists, the delete completes it</task>
 <task at="1797079065544" from="d-anchor-from-anchor">anchor-from-anchor in the container algorithm: an anchored element is the starting point for the next anchor up</task>
+<task at="1797082000000" from="d-reaches">routes: the step(s) that summon an element save with its record; heal replays the route, then walks the anchors</task>
+<task at="1797082000000" from="d-reaches">the arrangement: container relations (beside/above/inside) stored, and recovery walks from a live landmark to a dead container</task>
+<task at="1797082000000" from="d-reaches">containers as first-class retrieval: descriptions written for guessing (what the group is FOR), and a search with no learned element answers with the container to look inside</task>
 </group>
 <group label="The mode and the chat">
 <task at="1797078022201" from="d-stellar-mode">the Stellar Mode button beside home-c's command bar — the center icon as its mark, lit = the bar is the agent's — and the third routing branch in the preload's go() fork</task>
@@ -186,6 +189,34 @@ And his confirmation of the read below: *"yeah, you could build both… you got 
 
 Code: `automation/driver/pageScripts/anchors.js` (derive/heal), `containers.js` (the group
 discovery, rootShare/dividable rules).
+</decision>
+
+<decision label="The reach: routes, the arrangement, and containers you can GUESS into" id="d-reaches" state="decided" chose="three extensions to the memory, agreed in conversation: steps saved with a record (summon what isn't in the DOM, then heal), containers that know their neighbors (walk from a live landmark to a dead one), and container DESCRIPTIONS written so an unidentified element can be guessed into the right container" by="odion">
+He felt *"one more reach that can make it easier to select and traverse and find things"*, and
+three pieces landed:
+
+**Routes — steps in the saving.** His instinct: *"maybe steps could be involved in the saving of
+things."* The gap it closes: anchors only heal what is IN the DOM — an element behind a hover,
+a dropdown, a "show more" does not exist until something is done. The record grows a third
+dimension: not just where the element lives (the triple) but HOW TO MAKE IT EXIST — the step or
+two that summon it, saved when the agent first found it. Heal replays the route, then walks the
+anchors. The delta machinery already knows "what appeared after an act", so the route is
+derivable from what the agent just did.
+
+**The arrangement — containers that know their neighbors.** Memory holds each triple alone
+today. Store which container sits beside / above / inside which, and recovery gains a walk:
+when a container's anchors are all dead, grab any landmark that DID resolve and walk the
+remembered relations to the one that didn't. *"Even if the anchor isn't there, maybe you can
+grab something else"* — the something else is a neighbor.
+
+**Container descriptions are the GUESSING surface — his original design, restated.** His words:
+*"you describe the container in a way that you can try to guess that something you're looking
+for that hasn't been identified might be in it — if containers come back, then not just the
+elements."* So containers are FIRST-CLASS retrieval results: a search for an element nobody has
+learned yet matches against container descriptions and answers with the most plausible
+container to look INSIDE — the memory helps find what it has never seen. Descriptions are
+written for that job: what the group is FOR and what kind of things it holds, not just what it
+happened to contain.
 </decision>
 
 ## What is still open
