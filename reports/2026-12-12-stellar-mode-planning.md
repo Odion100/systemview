@@ -1,0 +1,107 @@
+<report id="Stellar Mode — the browser's own agent, and the automation it stands on" as="planning" retain="30d"/>
+
+# Stellar Mode — the browser's own agent, and the automation it stands on
+
+<decisions/>
+
+**Outcome: not declared yet — leaning RFC.** The mode button, the chat page and the new
+Automation method all commit to mechanisms; once the level question and the whose-browser
+question land, this converges into an RFC (or one RFC for the mode and one for the automation
+improvements, if they want separate presses).
+
+His framing, verbatim: *"This is about creating agents on different levels… an agent for the
+browser overall — because SystemView is just one of the apps that comes with it, but this here is
+to help you manage your entire application."* And the scope to start: *"it's going to be a
+focused agent, especially in the beginning, and we'll let it grow to do multiple things. The only
+thing I'm saying right now is when you type search, it would do some automation."*
+
+## The seam — where the mode lives
+
+The new-tab page (home-c) has one command bar (`#q` → `bridge.go()`), and `go()` already forks
+once in `home-preload.cjs`: address → navigate, anything else → a Google search. **Stellar Mode
+is a third branch of that same fork**: a button beside the bar; lit, the typed thing goes to the
+browser-level agent instead of a URL, and that agent works the web with the automation tools
+(RFC-084's engine — goto / click / type / resolve / identify, domain context standing in its
+loop).
+
+<decision label="The mode: a button beside the search bar routes the query to the browser's agent" id="d-stellar-mode" state="decided" chose="a Stellar Mode toggle beside the new-tab command bar; lit, the input goes to the browser-level agent, which runs the task with the web-automation tools" by="odion">
+His words: *"There should be a button right next to the bar that says Stellar Mode or something
+like that… when you search something on the web, it goes to an agent that uses our web automation
+tools."* The focused charter at first — web tasks from the search bar — growing later. The
+routing itself is small because the fork already exists in the preload; the work is everything
+the routing lands on (the agent, the chat page, the engine improvements below).
+</decision>
+
+<decision label="The agent-level chat: the new-tab background, the SystemView chat's functionality" id="d-stellar-chat" state="decided" chose="the browser-level chat is the SystemView chat component hosted on a shell page that wears home-c's background — style belongs to the page, functionality to the component" by="odion">
+His words: *"that same background that's for the new tabs would become the background of the
+agent level chat… as functionality it needs to be the SystemView chat, but it can have its
+background. I want the background to match the background of the new tabs — going to look nice.
+And that is one way to speak to that agent that's for the entire thing."*
+
+RFC-083 built exactly this split: the chat is a library component that summons into any host with
+its full behaviour. The chat page is that component on a shell page over home-c's visual.
+
+**And he wants the chat itself overhauled** — *"that chat needs a big makeover"* — which is its
+own thread: the makeover is about the component every host shares, not about this page.
+</decision>
+
+<decision label="Where the agent lives — a project called Stellar, or an agent outside projects" id="d-stellar-level" state="open">
+His words, with the fork genuinely open: *"It can have a project called Stellar, and that you can
+reach in SystemView. But this app is bigger than SystemView… or that would make SystemView
+cluttered, or SystemView can reach them if they want. Making an agent outside the project might
+be better. I don't know."*
+
+**The case for Stellar as a REAL project (my lean, argued to him):** a project in this system was
+never really a codebase — it is a place work lands: a cwd, a doc registry, runs, reports, a
+board. Give Stellar a real folder and it is a genuine department: its automation memories, its
+web reports, its plans have a home, and the whole machinery — runs, nudges, roster, messaging —
+works unchanged, because all of it indexes by project code. The "bigger than SystemView" level
+lives in the FRONT DOOR, not the data model: Stellar's front door is the browser (the search bar,
+the new-tab chat) where every other agent's is SystemView. Nothing forces it into his working
+view — that is the no-clutter he wants without inventing a second kind of agent.
+
+**The case for outside-projects:** truthful about the level — but it orphans the agent from every
+seam that assumes a projectCode, and each one would need a rebuild for a single resident. If the
+level ever truly needs to exist in the model, the Stellar project becomes its first citizen; the
+cheap road does not block the honest one later.
+</decision>
+
+## The automation improvements
+
+The engine's memory has one canonical shape, his design: **a container plus an interactive
+element** — *"elements can be dynamic, and the containers can be helpful for capturing an element
+that might be dynamic — and even containers above."* Today that memory is written by the
+identification system (`Automation.identify` sweeps a page, saves into domain context).
+
+<decision label="A new method: the agent identifies an element ITSELF and saves it in the canonical shape" id="d-agent-identify" state="decided" chose="agents that found an element on their own — their own page search, their own selection — get a method to save it into domain context directly, in the same container+element shape the identify sweep writes" by="odion">
+His words: *"the agents can also search the page on their own. So there needs to be a new method
+that agents can also identify the context themselves directly — it didn't go through the system,
+they selected it on their own, and now they're going to save it. But we save the domain context
+in a certain way: you need a container and an interactive element."*
+
+The method takes the agent's selection, derives the container the same way the sweep does, and
+writes the same record — one memory shape whoever the author is. The container derivation
+already exists: *"that functionality of grabbing containers is already in the output algorithm
+that I set up a long time ago"* (the ElementLocator work).
+</decision>
+
+<decision label="Anchor-from-anchor: the container algorithm grows one improvement" id="d-anchor-from-anchor" state="decided" chose="the existing container/output algorithm improves by looking for anchors FROM an initial anchor" by="odion">
+His words: *"it can be improved looking for anchors from an initial anchor. So that is simple."*
+An element already anchored becomes the starting point for finding the next anchor up — the
+dynamic-element problem answered by walking anchors rather than re-deriving containment from
+scratch each time.
+</decision>
+
+## What is still open
+
+- **d-stellar-level** — project called Stellar vs agent outside projects (the one architecture
+  fork; my lean is written in the block).
+- **Whose browser acts?** The engine browses in its own Chromium today, so Stellar Mode as built
+  would do the task over there and report back. The other reading of his words is that it acts in
+  HIS tabs — watch it search, click, land. Same agent, very different experience; asked, not yet
+  answered.
+- **How results come back** — the agent's answer lands in the new-tab chat; does the mode also
+  open what it found as real tabs?
+- **The chat makeover's scope** — named, not yet specified: what changes about the component
+  every host shares.
+- **The mode's name** — *"Stellar Mode or something like that"*; the button needs its final word.
