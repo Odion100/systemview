@@ -20,7 +20,8 @@ read.
 <group label="The mode and the chat">
 <task at="1797078022201" from="d-stellar-mode">the Stellar Mode button beside home-c's command bar — the center icon as its mark, lit = the bar is the agent's — and the third routing branch in the preload's go() fork</task>
 <task at="1797081000000" from="d-stellar-mode">wire the shell's dead side-panel button: the agent column as Stellar's second door</task>
-<task at="1797080000000" from="d-stellar-level">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later</task>
+<task at="1797080000000" from="d-stellar-level">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later; its definition carries the web-automation skill</task>
+<task at="1797083000000" from="d-reaches">the web-automation SKILL grows the new verbs — agent-save with its own container description, routes, guess-into-container — so the procedure teaches what the engine now carries</task>
 <task at="1797078022201" from="d-stellar-chat">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone</task>
 <task at="1797079000000" from="d-overlay">the shell-level overlay: any agent's chat above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
 </group>
