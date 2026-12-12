@@ -12,22 +12,22 @@ read.
 <group label="The engine">
 <task at="1797079025745" from="d-agent-identify" state="reviewed" by="you">new Automation method: an agent saves its OWN identification into domain context — container derived the sweep's way, same record shape</task>
 <task at="1797079044545" from="d-self-maintaining" state="reviewed" by="you">self-maintenance: a record that keeps failing the on-page filter across visits is deleted — the read filter exists, the delete completes it</task>
-<task at="1797081096043" from="d-anchor-from-anchor">anchor-from-anchor in the container algorithm: an anchored element is the starting point for the next anchor up</task>
-<task at="1797082000000" from="d-reaches">routes: the step(s) that summon an element save with its record; heal replays the route, then walks the anchors</task>
-<task at="1797082000000" from="d-reaches">the arrangement: container relations (beside/above/inside) stored, and recovery walks from a live landmark to a dead container</task>
-<task at="1797082000000" from="d-reaches">containers as first-class retrieval: descriptions written for guessing (what the group is FOR), and a search with no learned element answers with the container to look inside</task>
+<task at="1797083508593" from="d-anchor-from-anchor" state="reviewed" by="you">anchor-from-anchor in the container algorithm: an anchored element is the starting point for the next anchor up</task>
+<task at="1797083518766" from="d-reaches" state="reviewed" by="you">routes: the step(s) that summon an element save with its record; heal replays the route, then walks the anchors</task>
+<task at="1797083532017" from="d-reaches" state="reviewed" by="you">the arrangement: container relations (beside/above/inside) stored, and recovery walks from a live landmark to a dead container</task>
+<task at="1797083539625" from="d-reaches" state="reviewed" by="you">containers as first-class retrieval: descriptions written for guessing (what the group is FOR), and a search with no learned element answers with the container to look inside</task>
 </group>
 <group label="The mode and the chat">
-<task at="1797078022201" from="d-stellar-mode">the Stellar Mode button beside home-c's command bar — the center icon as its mark, lit = the bar is the agent's — and the third routing branch in the preload's go() fork</task>
-<task at="1797081000000" from="d-stellar-mode">wire the shell's dead side-panel button: the agent column as Stellar's second door</task>
-<task at="1797080000000" from="d-stellar-level">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later; its definition carries the web-automation skill</task>
-<task at="1797083000000" from="d-reaches">the web-automation SKILL grows the new verbs — agent-save with its own container description, routes, guess-into-container — so the procedure teaches what the engine now carries</task>
-<task at="1797084000000" from="d-run-armed-hooks">run-armed hooks AND subscriptions: a skill's front matter declares them; opening the run arms, closing disarms — plus the one new event, run.step (the item's text, index, progress), so a named step reached can inject or fire for any skill</task>
-<task at="1797086000000" from="d-run-armed-hooks">the Worklist tab's per-skill editor grows the hooks a skill arms — beside its cadence and loop context, one document, edited by him or any agent</task>
-<task at="1797086000000" from="d-run-armed-hooks">per-skill nudge OFF: "this skill's runs are never nudged" joins the per-skill settings — the option that doesn't exist today</task>
-<task at="1797088000000" from="d-milestones">milestones in the worklist machinery: skill declares them, the agent's items carry their ids, the write door validates skill-sourced runs (refusal names the missing one), run.step carries the id</task>
-<task at="1797088000000" from="d-milestones">the doctrine learns milestones: skill-authoring teaches declaring them, the harness docs' worklist chapters and the how-we-work corpus carry the concept</task>
-<task at="1797085000000" from="d-page-rag">page RAG rebuilt: the chunked-with-provenance index, as a ladder rung (after structural, before vision) AND as Automation.find — with the overlay lighting the hit so selection is visible and testable</task>
+<task at="1797083548627" from="d-stellar-mode" state="reviewed" by="you">the Stellar Mode button beside home-c's command bar — the center icon as its mark, lit = the bar is the agent's — and the third routing branch in the preload's go() fork</task>
+<task at="1797083562960" from="d-stellar-mode" state="reviewed" by="you">wire the shell's dead side-panel button: the agent column as Stellar's second door</task>
+<task at="1797083569994" from="d-stellar-level" state="reviewed" by="you">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later; its definition carries the web-automation skill</task>
+<task at="1797083590872" from="d-reaches" state="reviewed" by="you">the web-automation SKILL grows the new verbs — agent-save with its own container description, routes, guess-into-container — so the procedure teaches what the engine now carries</task>
+<task at="1797083612660" from="d-run-armed-hooks" state="reviewed" by="you">run-armed hooks AND subscriptions: a skill's front matter declares them; opening the run arms, closing disarms — plus the one new event, run.step (the item's text, index, progress), so a named step reached can inject or fire for any skill</task>
+<task at="1797083636581" from="d-run-armed-hooks" state="reviewed" by="you">the Worklist tab's per-skill editor grows the hooks a skill arms — beside its cadence and loop context, one document, edited by him or any agent</task>
+<task at="1797083648352" from="d-run-armed-hooks" state="reviewed" by="you">per-skill nudge OFF: "this skill's runs are never nudged" joins the per-skill settings — the option that doesn't exist today</task>
+<task at="1797083670540" from="d-milestones" state="reviewed" by="you">milestones in the worklist machinery: skill declares them, the agent's items carry their ids, the write door validates skill-sourced runs (refusal names the missing one), run.step carries the id</task>
+<task at="1797083723530" from="d-milestones" state="reviewed" by="you">the doctrine learns the run-capability surface WHOLE: skill-authoring gains a standing "what your skill's run carries" section — milestones, armed hooks + subscriptions, loop context, cadence + nudge OFF — considered on every authoring pass unprompted; the harness docs' worklist chapters and how-we-work carry the same</task>
+<task at="1797083728539" from="d-page-rag" state="reviewed" by="you">page RAG rebuilt: the chunked-with-provenance index, as a ladder rung (after structural, before vision) AND as Automation.find — with the overlay lighting the hit so selection is visible and testable</task>
 <task at="1797087000000" from="d-page-rag">the picture-taking step gets his numbered boxes back: RAG catalog → overlay draws the candidates numbered → screenshot with boxes on → clear → vision picks a number instead of hunting pixels</task>
 <task at="1797078022201" from="d-stellar-chat">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone</task>
 <task at="1797079000000" from="d-overlay">the shell-level overlay: any agent's chat above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
@@ -364,10 +364,15 @@ already has something perfect for us to use. It's agnostic and it can work for m
 - **The agent-facing surface is one sentence in a skill**: "this skill has milestones — write
   your own steps, and carry these ids on the items that reach them."
 
-**And the doctrine must know.** His ruling: *"that means skill authoring and all our doctrine
-and context needs to know about this as well"* — skill-authoring (how a skill declares
-milestones), the worklist chapters of the harness docs, and the how-we-work corpus all teach
-it when it lands.
+**And the doctrine must know — the WHOLE run-capability surface, not milestones alone.** His
+ruling, broadened on his own correction: *"skill authoring shouldn't just teach milestones.
+Skill authoring should teach the skill hooks, and the loop context, and the worklist modes —
+skill authoring should consider ALL of that, without me having to say anything, when it is
+time to create a skill."* So the skill-authoring procedure gains a standing section — what
+your skill's run CARRIES: milestones, the hooks and subscriptions it arms, its loop context,
+its nudge cadence and the OFF — considered on every authoring pass by construction, the way
+the worklist wiring already is. The harness docs' worklist chapters and the how-we-work corpus
+carry the same concepts.
 </decision>
 
 ## What is still open
