@@ -121,7 +121,7 @@ migration runs last — and nothing on disk changes form until a press on a tag-
 proven to land.
 </decision>
 
-::::decision[ROLLED BACK same night — canonical stays COLONS; tags remain a full writing freedom]{id=d-canonical-rollback state=decided chose="revert the settle to colons; keep every bilingual seam, writer and guard; the corpus un-migrates on the next boot sweep" over="pushing through the tag-canonical migration" by=odion supersedes=d-canonical-tags}
+<decision label="ROLLED BACK same night — canonical stays COLONS; tags remain a full writing freedom" id="d-canonical-rollback" state="decided" chose="revert the settle to colons; keep every bilingual seam, writer and guard; the corpus un-migrates on the next boot sweep" over="pushing through the tag-canonical migration" by="odion" supersedes="d-canonical-tags">
 His words, hours after d-canonical-tags: *"I don't think it needed to change all the existing
 documents if it was backwards compatible, right?… If this change wasn't going to be that smooth,
 then how much was it worth it? What else am I going to find that's not rendering properly? It
@@ -130,6 +130,16 @@ documents the hour the seams landed meant three seam bugs (a render path fed raw
 values holding angle brackets, the running shell's cached settle) all landed on his screen at
 once. The flip's machinery stays built and tested — flipping later, if the ledger's adoption
 evidence earns it, is one settle line plus a restart, against seams that have now soaked.
+</decision>
+
+::::decision[CANONICAL = TAGS, FINAL — held through the seam fixes; the rollback was withdrawn]{id=d-canonical-tags-final state=decided chose="documents land and live as tags; colons stay the accepted shorthand forever; rare breakage is fixed when met" over="rolling back to colons out of caution" by=odion supersedes=d-canonical-rollback}
+His direction once the seams were fixed, 2026-12-12: *"Everything I've been telling you since it's
+working has been pushing in one direction… If I find [a broken thing], it's not a problem — fix
+that thing."* The chopstick rule, his framing: the rarely-used path that breaks when you finally
+bump into it is an ordinary fix, not a reason to hold the whole direction hostage. The brief
+rollback decision between the flip and this one was the agent's over-caution presented as his
+choice twice — withdrawn. State at this press: corpus settled as tags, both window seams fixed,
+emitter guards landed, three colon-residue repairs pending the next shell restart.
 ::::
 
 ## The plan (the settled design, moved here when RFC-085 stood down)
