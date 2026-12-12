@@ -26,12 +26,15 @@ owns its loopContext types, its nudge cadence and its reminders — one more fro
 by the same runConfig.cjs reader, composed by the same current(). No new control surface: opening
 the run arms it, closing retires it.
 
-<question label="Where does the text live?" id="q-loop-note-home" state="open">
+<question label="Where does the text live?" id="q-loop-note-home" state="answered" answer="the document body's '## Loop context' section — the section existing is the declaration, and the Worklist panel edits it in place">
 (a) front matter `loopNote: <one line>` — cheap, but one line only; (b) a `## Loop context`
-section in the skill body — room to say something real, read once at run-open; (c) a pointer
-(`note:<id>@<scope>` / corpus chunk) — never drifts, costs a lookup. Lean: (b) with (c) accepted
-in the same field, because a standing reminder is usually three sentences, not one.
+section in the skill body — room to say something real; (c) a pointer. Built as (b): a standing
+reminder is a paragraph, and the panel's own rule (the edit surface is the document) already
+fit it.
 </question>
+
+**BUILT 2026-12-12** — autobot b7cde0d (runConfig loopNoteOf + loopContext skillNotes, arms at
+restart) · systemview ca908442 (the editor back in the Worklist tab's per-skill settings).
 ::::
 
 <decision label="A run can carry ad-hoc standing context — set from the drawer" id="d-run-note" state="open">
@@ -58,11 +61,11 @@ defaults, the list's own win.
 </question>
 </decision>
 
-<decision label="One naming cleanup" id="d-loop-naming" state="open">
-The def editor's section 03 is ALSO called "Loop context" (the composition documents — presence,
-system context, the agent doc). Two different things wearing one name in two surfaces a screen
-apart. The def editor's is the agent's PERMANENT loop; this is the RUN'S. Rename one of them in
-the UI — likely the def editor's to "Composition" or "Always loaded".
+<decision label="Both layers keep the name — it IS one concept" id="d-loop-naming" state="decided" chose="no rename: the def editor's section and the run's standing text are the permanent and temporary layers of the SAME loop context" by="odion">
+His correction of my split: *"it's a different thing because it's the same thing — it's a loop
+context."* The def editor's section 03 is the agent's permanent loop; the run's is temporary;
+one name for one concept is correct, and renaming either would have manufactured a second
+concept where there is a layer.
 </decision>
 
 ## Order that lands it
