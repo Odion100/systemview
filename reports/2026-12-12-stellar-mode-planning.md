@@ -4,10 +4,23 @@
 
 <decisions/>
 
-**Outcome: not declared yet — leaning RFC.** The mode button, the chat page and the new
-Automation method all commit to mechanisms; once the level question and the whose-browser
-question land, this converges into an RFC (or one RFC for the mode and one for the automation
-improvements, if they want separate presses).
+**Outcome: plan-and-execute directly — this document is the guide.** His call: no RFC; the work
+runs off the task list below, tasks entering as landings produce them, checked off against his
+read.
+
+<tasks label="The work">
+<group label="The engine — buildable now, no open fork blocks it">
+<task at="1797078022201" from="d-agent-identify">new Automation method: an agent saves its OWN identification into domain context — container derived the sweep's way, same record shape</task>
+<task at="1797078022201" from="d-anchor-from-anchor">anchor-from-anchor in the container algorithm: an anchored element is the starting point for the next anchor up</task>
+</group>
+<group label="The mode and the chat">
+<task at="1797078022201" from="d-stellar-mode">the Stellar Mode button beside home-c's command bar, and the third routing branch in the preload's go() fork</task>
+<task at="1797078022201" from="d-stellar-chat">the agent-level chat page: a shell page hosting the chat component over home-c's background</task>
+</group>
+</tasks>
+
+The agent's own creation is deliberately NOT a task yet — it waits on d-stellar-level (where the
+agent lives), the one fork still open in the footer.
 
 His framing, verbatim: *"This is about creating agents on different levels… an agent for the
 browser overall — because SystemView is just one of the apps that comes with it, but this here is
