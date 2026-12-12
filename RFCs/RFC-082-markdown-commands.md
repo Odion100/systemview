@@ -44,7 +44,7 @@ calling me*, with the result landing in the block that called.
 
 ## What landed
 
-::::decision[Markdown blocks become a declared class of COMMANDS — an upgrade on function calling]{id=d-commands state=decided chose="a block class whose contract is: emitting the block IS the call, and the result lands in the block" by=odion at=1794960000000}
+:::decision[Markdown blocks become a declared class of COMMANDS — an upgrade on function calling]{id=d-commands state=decided chose="a block class whose contract is: emitting the block IS the call, and the result lands in the block" by=odion at=1794960000000}
 **The call and its record are one artifact.** A JSON tool call vanishes into a log nobody reads; a
 command block sits in the transcript a human reads anyway — no second store, which is already the
 house rule everywhere else. **And the transcript becomes a program**: a chat full of command blocks
@@ -65,9 +65,9 @@ command is its own markdown — the block name IS the function name — exactly 
 The class boundary wants naming in the plan: blocks that RECORD (a decision), blocks that CONTROL
 (a press writes state), blocks that COMMAND (execute, with a result slot) — all three exist today,
 implicitly.
-::::
+:::
 
-::::decision[The first class is browser manipulation and automation]{id=d-first-class state=decided chose="aim the command class at web automation first — clicking, filling forms, running jobs" by=odion at=1794960000000}
+:::decision[The first class is browser manipulation and automation]{id=d-first-class state=decided chose="aim the command class at web automation first — clicking, filling forms, running jobs" by=odion at=1794960000000}
 **Automation is where every property pays at once.** Replay (watch the same work happen verbatim),
 results-in-place (see what the click did without stopping), and self-correction (a wrong result
 behind you is a visible thing to react to). His: *"as you click buttons — that's going to be the
@@ -75,9 +75,9 @@ first class of them. It's going to be aimed at that."* A command probably carrie
 beside the act, the `::test` shape one level up, so a replay against a changed page says
 *diverged here* rather than clicking blindly — and so a live run can tell a wrong result from a
 pending one.
-::::
+:::
 
-::::decision[Resolution edits IN PLACE — the chat history is a live document]{id=d-inplace state=decided chose="the result lands back in the emitted block; the agent moves on and the answers fill in behind it" by=odion at=1794960000000}
+:::decision[Resolution edits IN PLACE — the chat history is a live document]{id=d-inplace state=decided chose="the result lands back in the emitted block; the agent moves on and the answers fill in behind it" by=odion at=1794960000000}
 **Non-blocking by construction**: emit the command, keep working, the result arrives into the block
 you already wrote — *"you're able to move on, but you're able to see the results of the actions."*
 For the agent this is a different I/O model: its own history carries the answers next time it
@@ -89,9 +89,9 @@ stream is append-only by construction, so *what the agent saw when it acted* sta
 there. The document is the state; the log is the changelog. Two obligations for the plan: a block
 must wear a visible PENDING state (unresolved and resolved-to-nothing must never look alike), and
 the forensics story — which layer answers which question — is written down, not assumed.
-::::
+:::
 
-::::decision[The transcript replays — verbatim, and as a harness]{id=d-replay state=decided chose="a chat of command blocks can be replayed whole: watch the same work happen, or re-run it against today's state and diff the results" by=odion at=1794960000000}
+:::decision[The transcript replays — verbatim, and as a harness]{id=d-replay state=decided chose="a chat of command blocks can be replayed whole: watch the same work happen, or re-run it against today's state and diff the results" by=odion at=1794960000000}
 **Replay turns testimony into evidence** — the same move claims made when proofs got embedded: work
 that can be re-demonstrated is work nobody has to trust. With results living in the blocks, a
 replay diffs its own prior outputs — regression testing for agent work, free: replay yesterday's
@@ -100,9 +100,9 @@ replay fall out of one design, because the attrs are the args — edit a block, 
 transcript is a program you fixed. One bound the plan must carry: **refusals ride into replay** — a
 click stream is a macro with authority, and whatever refuses live must refuse identically on
 replay, or replay is a privilege escalation.
-::::
+:::
 
-::::decision[Feedback is the DOM DELTA — the isolated change a command caused, not a screenshot and not the page]{id=d-delta state=decided chose="arm a MutationObserver around each command, collect until the page settles, filter the churn, and land the isolated change in the block as the result" by=odion at=1795046400000}
+:::decision[Feedback is the DOM DELTA — the isolated change a command caused, not a screenshot and not the page]{id=d-delta state=decided chose="arm a MutationObserver around each command, collect until the page settles, filter the churn, and land the isolated change in the block as the result" by=odion at=1795046400000}
 **His instinct, and it is the right one:** *"since we have the DOM, can't we easily see the change
 between before the click and after — filter out, isolate whatever changed, as a way to easily get
 feedback on if the click was successful?"* The browser half is nearly free: `MutationObserver`
@@ -120,7 +120,7 @@ The plan's work, named: a settle window (clicks cascade through network before t
 rank what remains by proximity to the acted-on node and by semantic weight, text/aria over style);
 compacting framework re-renders to the NET change (React swaps 400 nodes to change one word); and
 the channels that are not DOM at all — URL moved, request fired, download started.
-::::
+:::
 
 ## What the plan still owes — why this is a skeleton
 

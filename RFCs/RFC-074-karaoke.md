@@ -181,7 +181,7 @@ Each one checked against the build of 2026-10-25. A mark carries who, when, and 
   - results.c6ChunkMapAligns = true
 :::
 ::::
-::::claim[`setPosition(key, pos)` on the playing key → `view().playing.position` is `{index, total, text, lines}` and every subscriber hears it; on a key that is not playing → `false`, nothing changes.]{id=c7 state=met by=systemview-test at=1792958045531 note="`speechQueue.test.js`"}
+::::claim[`setPosition(key, pos)` on the playing key → `view().playing.position` is `{index, total, text, lines}` and every subscriber hears it; on a key that is not playing → `false`, nothing changes.]{id=c7 state=met by=systemview-test at=1792958045531 note=`speechQueue.test.js`}
 **What it asks:** the queue carries the current position on the playing item, and refuses a key that is not playing. **What breaks without it:** no subscriber can follow where the voice is.
 
 :::run{title="the queue carries position, and refuses a non-playing key"}

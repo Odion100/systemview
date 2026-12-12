@@ -136,13 +136,13 @@ wrap it in a run block, which is what this claim now does.
 
 ::claim[a behavioural claim with nothing in it → not met, because met owes a proof]{id=m2 state=unmet by=systemview-test|you note="a met mark here would derive UNPROVED — the bar refuses it, so the honest mark is not-met"}
 
-::::claim[a behavioural claim backed only by a picture → not met; shown evidence is the eye's tier]{id=m3 state=unmet by=systemview-test|you note="a picture is the experiential tier's evidence — a behavioural claim owes something programmatic, a :::cmd or above"}
+:::claim[a behavioural claim backed only by a picture → not met; shown evidence is the eye's tier]{id=m3 state=unmet by=systemview-test|you note="a picture is the experiential tier's evidence — a behavioural claim owes something programmatic, a :::cmd or above"}
 ::file[RFCs/proofs/hww-trails.png]
-::::
+:::
 
-::::claim[an experiential claim with shown evidence → met; kind exempts the spec, never the proof]{id=m4 kind=experiential state=met by=systemview-test|you note="the eye settles this one"}
+:::claim[an experiential claim with shown evidence → met; kind exempts the spec, never the proof]{id=m4 kind=experiential state=met by=systemview-test|you note="the eye settles this one"}
 ::file[RFCs/proofs/hww-retire-reasons.png]
-::::
+:::
 
 ::claim[a claim marked NOT met → the valuable outcome]{id=m5 state=unmet by=systemview-test|you note="nothing happens, which is the finding"}
 

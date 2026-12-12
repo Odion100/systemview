@@ -13,8 +13,8 @@ A fixture's verdict decides nothing; it exists so the chip has a station.
 
 ::claims
 
-::claim[the met one]{id=c1 state=met by=systemview-test note="MOCK"}
-::claim[the second met one]{id=c2 state=met by=systemview-test note="MOCK"}
+::claim[the met one]{id=c1 state=met by=systemview-test note=MOCK}
+::claim[the second met one]{id=c2 state=met by=systemview-test note=MOCK}
 ::claim[the one still open → nobody looked, and unchecked is never met]{id=c3}
 
 ## The spec a scoped run collects

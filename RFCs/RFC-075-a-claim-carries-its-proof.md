@@ -1,6 +1,6 @@
 # RFC-075 — A claim carries its proof
 
-::rfc{id=RFC-075}
+::rfc{id=RFC-075 settled=2026-12-11}
 
 **Status: approved** · 2026-10-26 · extends RFC-073 (claims as blocks, the mark, the fire) · the
 conversation this records is his: *"the whole thing is to make these documents specs"*
@@ -381,7 +381,7 @@ meaningless.
 ::::
 
 
-::::claim[Press ✓ on a claim that has a proof folded inside it → the mark lands on the claim's first line and is announced to the people on the document, exactly as it is for a claim with no proof. One path, not two.]{id=c3 told=systemview-test state=met by=systemview-test|you at=1793019616186 note="met and spec'd: Proofs.claimFiresOffItsOpeningLine drives the host's own parse -> fires -> setAttr chain on a CONTAINER claim — one summary ('c3 met — <statement>'), the document's members as audience, unmet announcing as not met, unchecked never firing, told= reading as silence, the mark landing on the opening line with the proof body untouched. The Window field beside it is thin by comparison (it asserts Claim forwards its own line prop), so this Proofs method is the defence, not a second one."}
+<claim label="Press ✓ on a claim that has a proof folded inside it → the mark lands on the claim's first line and is announced to the people on the document, exactly as it is for a claim with no proof. One path, not two." id="c3" told="systemview-test" state="met" by="systemview-test|you" at="1793019616186" note="met and spec'd: Proofs.claimFiresOffItsOpeningLine drives the host's own parse -> fires -> setAttr chain on a CONTAINER claim — one summary ('c3 met — <statement>'), the document's members as audience, unmet announcing as not met, unchecked never firing, told= reading as silence, the mark landing on the opening line with the proof body untouched. The Window field beside it is thin by comparison (it asserts Claim forwards its own line prop), so this Proofs method is the defence, not a second one.">
 The fire reads the mark off the opening line's attributes for EITHER kind — one table entry, :file[electron/markdown/blocks.cjs#L64-69]{project=autobot}, no second path for containers.
 
 Supplement, for the code-side reader — the suite holding the container fire case. A pass means: a claim that has grown a proof body still marks and announces exactly like a bare one — the mark on its opening line, the fire to the document's audience, no second path:
@@ -395,14 +395,14 @@ copy of it. Also that an unchecked claim announces nothing, and that *not met* a
 met. **If it stopped holding,** marking a claim with a proof would either write to the wrong line
 or tell nobody, so the people on the document would learn about decisions by re-reading the file.
 ::test[Test.Proofs.claimFiresOffItsOpeningLine]{project=systemview-test}
-::::
+</claim>
 
 ::::claim[Right-click a claim that has no proof and choose *add a proof* → it is rewritten in place to make room for one, and its statement and its mark come through untouched.]{id=c4 state=met by=systemview-test|you at=1793017353142 note="met and spec'd for the transform: Proofs.growProof — statement and mark verbatim, the fence under an empty body, what followed still there, and a container, a non-claim and a line off the end each a no-op. NOT spec'd, and said plainly: the right-click affordance and its gating (offered on a leaf, withheld on a container) live inline in Markdown.js, which no suite can mount because react-markdown is ESM. That is a missing observable, which the doctrine calls a finding — it is on the board, not hidden here." told=systemview-test}
 **Try it HERE — this claim is the fixture.** The sentence below is a real claim with no proof,
 sitting in this document so the gesture can be done where you are reading it rather than in another
 file:
 
-::claim[A disposable claim, for trying the gesture on → right-click it, choose *add a proof*, and watch it grow room for one]{id=cTRY kind=experiential told=systemview-test}
+::claim[A disposable claim, for trying the gesture on → right-click it, choose *add a proof*, and watch it grow room for one]{id=cTRY kind=experiential told=systemview-test state=met by=you at=1796994773483}
 
 Right-click it, pick *Add a proof*, and watch the line grow its fences around an empty body with the
 statement untouched. Then put it back and do it again:

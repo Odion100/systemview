@@ -27,9 +27,9 @@ A **contractual** claim owes a `::test` or `:::run` — the system runs it from 
 so breaking it goes red in front of whoever broke it. Silence reads contractual, which is why the
 fourth claim below declares nothing and still wears this obligation.
 
-::::claim[Press a saved test from inside a document → the system runs it and answers, with nobody remembering to]{id=c-contractual kind=contractual state=met by=systemview-test at=1795300000000 note="the fixture's own test chip renders and presses; the kind badge reads contract"}
+:::claim[Press a saved test from inside a document → the system runs it and answers, with nobody remembering to]{id=c-contractual kind=contractual state=met by=systemview-test at=1795300000000 note="the fixture's own test chip renders and presses; the kind badge reads contract"}
 ::test[Test.Proofs.claimKind]
-::::
+:::
 
 A **behavioural** claim owes a command line or above. Something programmatic answers it, but a
 person has to run it, so it is true only while somebody does — and a contractual proof satisfies it
@@ -44,8 +44,8 @@ yarn test --watchAll=false --testPathPattern=claims.test
 An **experiential** claim owes something shown. A human's eye settles it, nothing re-runs it, and a
 picture is still evidence.
 
-::::claim[Look at the three kind badges on this page → each wears its own word and its own hue, tellable apart without reading them]{id=c-experiential kind=experiential state=unmet by=systemview-test at=1795300000000 note="unmet until he has looked — the eye is the instrument and nobody else can mark it. Its evidence is the page you are on: the three claims above this one."}
-::::
+:::claim[Look at the three kind badges on this page → each wears its own word and its own hue, tellable apart without reading them]{id=c-experiential kind=experiential state=unmet by=systemview-test at=1795300000000 note="unmet until he has looked — the eye is the instrument and nobody else can mark it. Its evidence is the page you are on: the three claims above this one."}
+:::
 
 ## And the one that declares nothing
 

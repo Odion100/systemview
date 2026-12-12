@@ -19,18 +19,18 @@ limit what the whole thing is.
 
 ## What landed in the discussion
 
-::::decision[The word, and what it is]{id=d-word state=open owner=odion}
+:::decision[The word, and what it is]{id=d-word state=open owner=odion}
 A **capability request**: a call-out that completing some work requires something that does not
 exist or has not been granted. The permission press is one *resolution* of one, never the thing
 itself.
-::::
+:::
 
-::::decision[Planning asks the question; execution obeys the rule]{id=d-two-ends state=open owner=odion}
+:::decision[Planning asks the question; execution obeys the rule]{id=d-two-ends state=open owner=odion}
 Two ends, same need. At PLANNING: a step after the claims — walk the plan and name what executing
 it requires that does not exist (a tool, a key, a door, an automation, hardware control). At
 EXECUTION: hitting a wall means *file the request and stop*, never route around — **a workaround
 is a capability request that was never filed.**
-::::
+:::
 
 ::::decision[The shape is a block, because a block is what makes something real here]{id=d-block state=open owner=odion}
 A markdown block in the plan that needs it — the way claims live in the plan they check. A block
@@ -42,7 +42,7 @@ approved. No prose convention survives 3am; a derived state does.
 :::
 ::::
 
-::::decision[Two kinds of request, split at the filing]{id=d-two-kinds state=decided chose="capability request = it does not exist, build it; access request = it exists, grant it — decided when the request is written, not at resolution" by=odion at=1795500000000}
+:::decision[Two kinds of request, split at the filing]{id=d-two-kinds state=decided chose="capability request = it does not exist, build it; access request = it exists, grant it — decided when the request is written, not at resolution" by=odion at=1795500000000}
 **You already know, writing the request, whether the thing exists** — so the fork lives at the
 filing, not at the end. A **CAPABILITY REQUEST** asks for something that does not exist: a door, a
 verb, an automation, control of the simulator — it becomes build work, a design is owed, and most
@@ -53,14 +53,14 @@ fulfiller is him, the resolution is a grant, and no design is owed.
 **And the need is the PLAN'S, not the agent's** — "it might not be the agent needs; it's the
 project needs, its plan needs. We need API key." The request rises from the work being planned and
 lives in the plan's document, whoever ends up executing.
-::::
+:::
 
-::::decision[The requester writes the NEED — the fulfiller designs]{id=d-who-designs state=open owner=odion}
+:::decision[The requester writes the NEED — the fulfiller designs]{id=d-who-designs state=open owner=odion}
 The gap rule, verbatim, for the same reason: the requester is the outsider to the thing being
 built, so the request names the OUTCOME and never the mechanism. Whoever takes it on owns the
 design — and when the capability is another repo's missing door, the request resolves into a gap
 and the receiving doctrine takes over: acceptance obliges the design.
-::::
+:::
 
 ::::decision[A capability request is a gap under the hood — the lifecycle is not borrowed, it is the same one]{id=d-gap-backed state=decided chose="capability requests use the gap machinery under the hood — the gap's lifecycle, acceptance obliging the design, the rejected fork — while reading as capability requests at the surface" by=odion at=1795500000001}
 **The mapping is 1:1.** `requested → approved → granted` with declined forking IS
