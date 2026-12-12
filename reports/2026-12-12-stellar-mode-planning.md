@@ -10,12 +10,13 @@ read.
 
 <tasks label="The work">
 <group label="The engine">
-<task at="1797078022201" from="d-agent-identify">new Automation method: an agent saves its OWN identification into domain context — container derived the sweep's way, same record shape</task>
-<task at="1797079000000" from="d-self-maintaining">self-maintenance: a record that keeps failing the on-page filter across visits is deleted — the read filter exists, the delete completes it</task>
+<task at="1797079025745" from="d-agent-identify" state="reviewed" by="you">new Automation method: an agent saves its OWN identification into domain context — container derived the sweep's way, same record shape</task>
+<task at="1797079044545" from="d-self-maintaining" state="reviewed" by="you">self-maintenance: a record that keeps failing the on-page filter across visits is deleted — the read filter exists, the delete completes it</task>
 <task at="1797078022201" from="d-anchor-from-anchor">anchor-from-anchor in the container algorithm: an anchored element is the starting point for the next anchor up</task>
 </group>
 <group label="The mode and the chat">
-<task at="1797078022201" from="d-stellar-mode">the Stellar Mode button beside home-c's command bar, and the third routing branch in the preload's go() fork</task>
+<task at="1797078022201" from="d-stellar-mode">the Stellar Mode button beside home-c's command bar — the center icon as its mark, lit = the bar is the agent's — and the third routing branch in the preload's go() fork</task>
+<task at="1797081000000" from="d-stellar-mode">wire the shell's dead side-panel button: the agent column as Stellar's second door</task>
 <task at="1797080000000" from="d-stellar-level">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later</task>
 <task at="1797078022201" from="d-stellar-chat">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone</task>
 <task at="1797079000000" from="d-overlay">the shell-level overlay: any agent's chat above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
@@ -50,6 +51,15 @@ like that… when you search something on the web, it goes to an agent that uses
 tools."* The focused charter at first — web tasks from the search bar — growing later. The
 routing itself is small because the fork already exists in the preload; the work is everything
 the routing lands on (the agent, the chat page, the engine improvements below).
+
+**It is a MODE, and that settles its persistence.** His words: *"if you flip the mode on —
+that's why it's called a mode — then the bar is connected to the agent. If not, it's just a
+regular search bar."* Lit, the bar belongs to Stellar; unlit, it is the ordinary bar. The button
+wears the Stellar icon (the one at the page's center).
+
+**And the side panel is the second door.** *"You should be able to open the side panel in the
+browser and talk to the agent as well… there's already a button there for that, but it doesn't
+work."* The shell's agent column exists; the dead button gets wired so Stellar answers there too.
 </decision>
 
 <decision label="The agent-level chat: the new-tab background, the SystemView chat's functionality" id="d-stellar-chat" state="decided" chose="the browser-level chat is the SystemView chat component hosted on a shell page that wears home-c's background — style belongs to the page, functionality to the component" by="odion">
@@ -61,8 +71,16 @@ And that is one way to speak to that agent that's for the entire thing."*
 RFC-083 built exactly this split: the chat is a library component that summons into any host with
 its full behaviour. The chat page is that component on a shell page over home-c's visual.
 
-**And he wants the chat itself overhauled** — *"that chat needs a big makeover"* — which is its
-own thread: the makeover is about the component every host shares, not about this page.
+**The scope is the background, not an overhaul.** His correction of an over-read: *"I didn't say
+make over the entire chat — I said give it the background of the page, and of course you can
+just style around that. And maybe then I can take it to different places if I want — that's what
+I tried to do with that simple change."* One visual change, styled around; where it goes next is
+his to take.
+
+**Stellar's mark is the icon already at the page's center.** *"Stellar is that icon that lives on
+the new page, center — at least the one that I'm using. The icon could be used, like the generic
+agent, next to it and next to the button for the mode — even if it's already used on the page."*
+The same mark names the agent and sits on the mode button.
 </decision>
 
 <decision label="The agent pops up ABOVE the page — a shell-level overlay, on any page" id="d-overlay" state="decided" chose="the hovering agent is a view the SHELL owns, layered above the page — icon, panel, or side dock — never injected into the page and never a container that blocks it" by="odion">
@@ -149,8 +167,5 @@ scratch each time.
 
 ## What is still open
 
-- **The chat makeover's scope** — named, not yet specified: what changes about the component
-  every host shares.
-- **The mode's name** — *"Stellar Mode or something like that"*; the button needs its final word.
-- **The mode's persistence** — a toggle that stays lit (everything typed is the agent's while
-  lit) vs per-query; leaned toggle in conversation, not yet landed.
+Nothing — the list above is complete. Every fork landed in its block; the work runs from the
+tasks.
