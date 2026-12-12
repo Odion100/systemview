@@ -1,4 +1,4 @@
-::report{id="Tags as an equal authoring form for every block" as=planning retain=permanent}
+<report id="Tags as an equal authoring form for every block" as="planning" retain="permanent"/>
 
 # Tags as an equal authoring form for every block — planning
 
@@ -8,7 +8,7 @@ RFC-085's.
 
 > **Absolute path:** `/Users/odionedwards/Systemly/systemview/reports/2026-12-11-tags-as-authoring-form-planning.md`
 
-::decisions
+<decisions/>
 
 ## The question, in his words
 
@@ -24,7 +24,7 @@ arithmetic is the hardest part of the grammar for every writer, agent or human.
 
 ## What landed
 
-::::decision[The engine accepts a TAG form for every registered block — both forms parse, neither is mandatory]{id=d-dual-parse state=decided chose="dual parse: directives and tags are one grammar with two spellings" over="directives only / tags only / a second documented dialect" by=odion}
+<decision label="The engine accepts a TAG form for every registered block — both forms parse, neither is mandatory" id="d-dual-parse" state="decided" chose="dual parse: directives and tags are one grammar with two spellings" over="directives only / tags only / a second documented dialect" by="odion">
 His framing beat the either/or: *"if the system parsed it, fine — you don't have to do only tags and
 only markdown."* The tag form is not a second grammar taught beside the first; it is a second
 SPELLING the engine translates into the same blocks, same attributes, same AST. If it existed today
@@ -32,9 +32,9 @@ and nobody knew, it would hurt nobody; the first agent deep in nesting who reach
 closer is helped. The named closer is the prize: `</decision>` cannot jam silently the way an
 anonymous `::::` can, and nesting depth becomes derivable — the translator computes the colon
 counts, so nobody does fence arithmetic.
-::::
+</decision>
 
-::::decision[Functionality FIRST — build the parse, teach nothing; review is HIS, outside the plan; the proof is experiential]{id=d-build-first state=decided chose="build silently; no trial slice, no measurement instrument; a claim proves it with a tag-authored file dropped in" over="a scheduled trial with measurement / migrate documents first" by=odion}
+<decision label="Functionality FIRST — build the parse, teach nothing; review is HIS, outside the plan; the proof is experiential" id="d-build-first" state="decided" chose="build silently; no trial slice, no measurement instrument; a claim proves it with a tag-authored file dropped in" over="a scheduled trial with measurement / migrate documents first" by="odion">
 *"The whole point is if we make the functionality first, it won't be any confusion. It doesn't mean
 we have to change everything."* Amended same day, cutting the trial from the plan: *"You don't need
 the trial… I'll just tell the agent — go look at this document… That's how I'll just review agents
@@ -45,9 +45,9 @@ file and drop them in so I can have an experience of seeing that it works. That'
 matters."* And documentation may not even be owed: *"the translation is so straightforward… you
 know you could use tags."* His hypothesis stands recorded: *"I feel like the tags will be better
 and less errors"* — answered by his own review, not by an instrument.
-::::
+</decision>
 
-::::decision[Engine-level, one sweep — the feature lands once at the parse seams and covers every block that exists, chat and documents alike]{id=d-engine-level state=decided chose="one transformation at the engine level, generic over the block registry" over="per-block adoption" by=odion}
+<decision label="Engine-level, one sweep — the feature lands once at the parse seams and covers every block that exists, chat and documents alike" id="d-engine-level" state="decided" chose="one transformation at the engine level, generic over the block registry" over="per-block adoption" by="odion">
 *"If our system is really neat… this is a feature we can add at the engine level and kind of be
 applied to every decision that exists in one full sweep. Every block that exists, every markdown
 block that exists."* The neatness test passes: both engines parse off a block-name registry, so
@@ -55,9 +55,9 @@ accepting the tag form is one string transformation applied before each parse �
 And because the chat renders through the same block grammar, the feature reaches chat messages and
 documents in the same move, which is what keeps it composable with RFC-082 (a command block emitted
 mid-paragraph as a tag is still the one grammar the replay machinery reads).
-::::
+</decision>
 
-::::decision[Disk settles to ONE canonical form at the watcher — colons during the trial — and the canonical is a switch, not a rewrite]{id=d-canonical-settle state=decided chose="translate at every parse seam + settle files to the canonical form; canonical=colons for the trial" over="files keep whichever form was written, forever" by=systemview-test}
+<decision label="Disk settles to ONE canonical form at the watcher — colons during the trial — and the canonical is a switch, not a rewrite" id="d-canonical-settle" state="decided" chose="translate at every parse seam + settle files to the canonical form; canonical=colons for the trial" over="files keep whichever form was written, forever" by="systemview-test">
 Execution call, made building (flag if wrong). The write path is the deep seam: presses and marks
 (`write.cjs` `setDirectiveAttr`, claims parsing, every `^::` grep, G-72's `fenceHealth`) match
 colon-form lines on disk. Teaching every writer and grep both forms forever is the two-grammars
@@ -66,16 +66,16 @@ moment — there is no save verb) means authoring accepts both while disk holds 
 direction IS the migration switch: if the trial crowns tags, the canonical flips and the same
 translator sweeps every registered document in one pass — his "one full sweep", literally. Until
 then, a tag-form save settles to colons and nothing downstream changes.
-::::
+</decision>
 
-::::decision[The translator is a pure string pre-pass, duplicated where the seams are structural, parity-tested]{id=d-pre-pass state=decided chose="tagsToFences/fencesToTags as a pure source→source transform at the top of each parse path" over="teaching each parser tags natively" by=systemview-test}
+<decision label="The translator is a pure string pre-pass, duplicated where the seams are structural, parity-tested" id="d-pre-pass" state="decided" chose="tagsToFences/fencesToTags as a pure source→source transform at the top of each parse path" over="teaching each parser tags natively" by="systemview-test">
 Execution call. Three parsers exist and cannot share a module (CRA boundary — the runSpec/fence
 precedent): the host's `electron/markdown/parse.cjs`, the window's remark pipeline
 (`src/atoms/Markdown`), and the chat's line renderer (`chatMessage.js`). A pure string transform is
 the only shape implementable identically in all three, and the house already keeps such twins
 honest with a parity test. Only REGISTERED block names translate — an unknown tag is inert text,
 never interpreted, so the feature cannot become a general HTML door.
-::::
+</decision>
 
 ## What the proof owes
 
@@ -85,7 +85,7 @@ deletions** (a `"` inside a directive attr value deletes the whole block, note 1
 proof the claims will carry is experiential, per his amendment: a real document authored in tag
 form, dropped in, rendering and settling end-to-end — seen working, not measured.
 
-::::decision[Not an RFC — this report records the plan, and the work executes directly]{id=d-not-an-rfc state=decided chose="planning report + build directly" over="RFC with claims apparatus, completeness press, and proof tiers" by=odion}
+<decision label="Not an RFC — this report records the plan, and the work executes directly" id="d-not-an-rfc" state="decided" chose="planning report + build directly" over="RFC with claims apparatus, completeness press, and proof tiers" by="odion">
 His words, 2026-12-12: *"You don't need an RFC to do 'every block answers to a tag'. You can turn it
 into a planning report if you want to record that there's a plan. I don't want the restrictions of
 an RFC on this. It's not that deep. RFCs can be great for [deep] implementation, but it can also be
@@ -93,9 +93,9 @@ restrictive and require more tokens and work to complete. This is not one of tho
 do the work."* His design press on RFC-085 stands as the approval of the mechanism; the RFC file and
 its claims apparatus are withdrawn. The proof stays the one he asked for by name: a tag-authored
 document dropped in and seen working.
-::::
+</decision>
 
-::::decision[Either form is taught and the inline gap is closed — links as well as embeds speak tags]{id=d-inline-and-docs state=decided chose="document both spellings; add the inline tag form (file links, ns chips — every registered name)" over="tag form stays block-level only (the v1 cut)" by=odion}
+<decision label="Either form is taught and the inline gap is closed — links as well as embeds speak tags" id="d-inline-and-docs" state="decided" chose="document both spellings; add the inline tag form (file links, ns chips — every registered name)" over="tag form stays block-level only (the v1 cut)" by="odion">
 His words, 2026-12-12, after seeing tags live in the chat: *"I say we update the documentation so
 that they show the either option — agents to know all about this. But I also would like to close
 those gaps with things like files… let them reach for either one. I don't think it's going to
@@ -104,9 +104,9 @@ inside a sentence becomes the inline directive (one colon) — position decides 
 colon grammar does. The safety rules hold inline: registered names only, backtick spans never
 translate, the quote trap refuses. The markdown handbook teaches the mapping with the either-form
 rule.
-::::
+</decision>
 
-::::decision[CANONICAL FLIPS TO TAGS — documents land and live as tags; colons stay the accepted writing shorthand]{id=d-canonical-tags state=decided chose="disk holds the tag form; colon directives remain legal at writing and settle INTO tags" over="colons stay canonical (the trial state) / each file keeps whatever form it was written in" by=odion}
+<decision label="CANONICAL FLIPS TO TAGS — documents land and live as tags; colons stay the accepted writing shorthand" id="d-canonical-tags" state="decided" chose="disk holds the tag form; colon directives remain legal at writing and settle INTO tags" over="colons stay canonical (the trial state) / each file keeps whatever form it was written in" by="odion">
 His words, 2026-12-12: *"I think I'm settled on that it should land as tags — that's even easier for
 the human to read if he was reading the raw document… what's there to wrestle with if they can
 still write [colons], it's backwards compatible?"* And the logic that sealed it: *"markdown blocks
@@ -119,6 +119,17 @@ THE ORDERING IS THE ONLY RISK, so it is the rule: writers learn tag lines FIRST 
 writer, the window's save, every raw-line grep), the settle direction flips second, the one-pass
 migration runs last — and nothing on disk changes form until a press on a tag-form document is
 proven to land.
+</decision>
+
+::::decision[ROLLED BACK same night — canonical stays COLONS; tags remain a full writing freedom]{id=d-canonical-rollback state=decided chose="revert the settle to colons; keep every bilingual seam, writer and guard; the corpus un-migrates on the next boot sweep" over="pushing through the tag-canonical migration" by=odion supersedes=d-canonical-tags}
+His words, hours after d-canonical-tags: *"I don't think it needed to change all the existing
+documents if it was backwards compatible, right?… If this change wasn't going to be that smooth,
+then how much was it worth it? What else am I going to find that's not rendering properly? It
+makes me feel like we should just go back."* He is right about the sequencing: migrating 92
+documents the hour the seams landed meant three seam bugs (a render path fed raw children, attr
+values holding angle brackets, the running shell's cached settle) all landed on his screen at
+once. The flip's machinery stays built and tested — flipping later, if the ledger's adoption
+evidence earns it, is one settle line plus a restart, against seams that have now soaked.
 ::::
 
 ## The plan (the settled design, moved here when RFC-085 stood down)
