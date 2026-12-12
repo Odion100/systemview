@@ -883,8 +883,15 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
                         byServer.get(m.server).push({ name: n, label: m.label });
                       } else builtin.push({ name: n, label: m.label });
                     }
-                    const rows = [...byServer.entries()].map(([server, tools]) => ({ key: server, server, tools }));
-                    if (builtin.length) rows.push({ key: "built-in", server: "built-in", tools: builtin });
+                    // HIS TOOLS FIRST (his order): systemview leads, then the rest of the
+                    // harness's own servers, then foreign MCP (claude.ai's), and Claude Code's
+                    // built-ins last — named as Claude Code's so nobody wonders whose they are.
+                    const HARNESS = new Set(["worklist", "discovery", "systemlynx", "context", "systemview"]);
+                    const rankOf = (srv) => (srv === "systemview" ? 0 : HARNESS.has(srv) ? 1 : 2);
+                    const rows = [...byServer.entries()]
+                      .map(([server, tools]) => ({ key: server, server, tools, rank: rankOf(server) }))
+                      .sort((a, b) => a.rank - b.rank || a.server.localeCompare(b.server));
+                    if (builtin.length) rows.push({ key: "built-in", server: "built-in \u00b7 Claude Code's own", tools: builtin });
                     // ONE SERVER PER ROW, EXPANDABLE TO ITS METHOD CALLS (his ask): the summary keeps
                     // the old look (named server + its verbs), the fold shows what each method says
                     // to the agent — read from the discovery index, never asserted by this surface.
