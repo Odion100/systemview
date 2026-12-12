@@ -137,6 +137,15 @@ describe("fencesToTags — the sweep's inverse", () => {
   });
 });
 
+describe("the emitter refuses what the reader cannot read back", () => {
+  test("an attr value holding < or > stays COLON — never an unreadable tag line", () => {
+    const line = '::decision[x]{id=d1 chose="until: run:<source> ends it"}';
+    expect(fencesToTags(line)).toBe(line); // measured 2026-12-12: four such lines broke his window
+    const roundtrip = tagsToFences(fencesToTags(line));
+    expect(roundtrip).toBe(line);
+  });
+});
+
 describe("the name set", () => {
   test("NAMES carries exactly the window registry's block names — a block added there must land here", () => {
     // the registry drags the whole render tree (react-markdown ESM) into jest if imported, so the
