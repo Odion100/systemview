@@ -27,6 +27,8 @@ read.
 <task at="1797102000005" from="d-panel-redesign" state="done" by="you" became="autobot 54eb09b">voice everywhere the chat goes: the chrome hands over its dictation bridge whole; the summon transport relays transcription for frames (base64, the shell's own transcriber)</task>
 <task at="1797102000006" from="d-panel-redesign" state="done" by="you" became="systemview dd4d8be6">the per-skill run settings redesigned: two titled cards (the chase / while the run is open), and the armed hooks are a PICKER off the hook library — pressed, never typed</task>
 <task at="1797102000007" from="d-panel-redesign" state="done" by="you" became="autobot 54eb09b">the corner theme button is two-state light ↔ dark; "follow the system" stays in the new-tab settings sheet</task>
+<task at="1797102000008" from="d-panel-redesign" state="done" by="you" became="autobot f487059">the REAL redesign after his catch: old panel chrome gone — slim bar + chips, chat full-bleed keeping its exact card (SystemView-dock look), one block language for every agent's card (Stellar first, once), opens to Stellar, all colours tokens (light+dark real)</task>
+<task at="1797102000009" from="d-panel-redesign" state="done" by="you" became="autobot f487059 + systemview (embedded card un-flatten)">the floating chat freed from the frame: a transparent frameless overlay window hosts the component unchanged over any page — pass-through clicks, top-right seed, tab-bound; floatChat + the summon menu route here, and the frame never carries the chat again</task>
 <task at="1797083569994" from="d-stellar-level" state="done" by="you" became="autobot 512c8c5">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later; its definition carries the web-automation skill</task>
 <task at="1797083590872" from="d-reaches" state="done" by="you" became="the skill file + hook automation-describing + autobot 70c2c22">the web-automation SKILL grows the new verbs — agent-save with its own container description, routes, guess-into-container — so the procedure teaches what the engine now carries</task>
 <task at="1797083612660" from="d-run-armed-hooks" state="done" by="systemview-test" became="autobot 26d4d08 + ea42337">run-armed hooks AND subscriptions: a skill's front matter declares them; opening the run arms, closing disarms — plus the one new event, run.step (the item's text, index, progress), so a named step reached can inject or fire for any skill</task>
@@ -195,6 +197,26 @@ hook — that's crazy."* The library is enumerable; hooks are pressed on and off
 **The theme button is two-state again.** *"Autobot added light, dark and auto — I just want light
 and dark. I'm tired of having to click it three times."* The corner toggles light ↔ dark; "follow
 the system" lives in the new-tab settings sheet, which already offered all three.
+
+**And the redesign meant REDESIGN — caught when the first pass kept the old panel standing.**
+*"I told you to design the side panel to match the improvement… why are you holding on to
+anything in the side panel?"* The old chrome went whole: one slim bar (chips, the ⋯ agents door,
+↗, ⚙), the embedded chat full-bleed under it, every colour a token so light and dark are both
+real. **The panel fits the chat, never the reverse** — the embedded chat keeps its exact card,
+as it does docked in SystemView: *"you still see the borders, the rounded corners, the borders
+light up when it's recording — I don't understand why you think it should be different. The only
+thing that needed to change was things around it."* **One language, one listing:** *"converge to
+the stellar thing for everybody"* — every agent's card wears the Stellar block's style, Stellar
+pinned first with the spark, never listed twice.
+
+**The floating chat was freed from the frame — his final ruling on the old machinery.** *"No
+floating chat in the frame, and no chat on the page that's embedded… the whole point is to fix
+bad implementation."* Over a page, the chat lives in a transparent frameless shell window — the
+component unchanged, hovering bot and self-drag intact — passing clicks through empty space and
+taking the pointer only over its own pixels. Seeded **top right** (his pick), tab-bound, and it
+survives navigation on purpose: the conversation is not about the page under it. The ↗ in the
+panel and the summon menu's agent entry both open this; the summon frame no longer carries the
+chat anywhere.
 </decision>
 
 <decision label="Where the agent lives — a real project called Stellar" id="d-stellar-level" state="decided" chose="Stellar is a real project — a real folder, a real registry, the agent first-class like every other; the browser-level-ness lives in its front door, not in a new data model" by="odion">
