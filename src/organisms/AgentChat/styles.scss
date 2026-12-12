@@ -6328,11 +6328,11 @@ $sv-board-states: (
   position: static;
   inset: auto;
   transform: none;
-  // THE CHAT KEEPS ITS SHAPE (his catch on the first embedded pass: "you just made it flat
-  // corners… why would you change the design of the chat at all?"). Embedded places the SAME
-  // panel the floating chat shows — the rounded card, its border, its shadow — filling the host
-  // with a hair of air so the radius and shadow still read. width:auto + stretch, because
-  // width:100% plus a margin overflows the host by exactly that margin.
+  // FLUSH WITH ITS CONTAINER (his call, after seeing the inset card live: "why isn't it flush
+  // with the corners? why is there this unnecessary padding?"). Embedded fills its host EDGE TO
+  // EDGE — no margin, no radius, no shadow bleeding at the seams; the host's own edges frame it.
+  // The chat's inner design is untouched, and the border stays in the layout but transparent so
+  // the recording ring still lights the whole box (--recording recolours it).
   width: auto;
   align-self: stretch;
   height: auto; // flex gives the height; height:100% would reintroduce the % that needs a definite parent
@@ -6340,7 +6340,10 @@ $sv-board-states: (
   min-height: 0;
   max-width: none;
   max-height: none;
-  margin: 8px;
+  margin: 0;
+  border-radius: 0;
+  border-color: transparent;
+  box-shadow: none;
 }
 // The collapsed-bubble identity row — the 🤖 fab and the project-name pill (.agent-chat__bot) — and
 // the peeks are the TOGGLE for a bubble that opens and closes. Embedded is always open and the
