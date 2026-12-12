@@ -145,3 +145,42 @@ describe("the Loop context section — the procedure's standing text, worked in 
     expect(patchLoopContext(bare, "")).toBe(bare);
   });
 });
+
+// ── run-armed hooks + nudge OFF (the Stellar-mode plan, d-run-armed-hooks) ──────────────────────
+import { hooksOf } from "./defSettings";
+
+describe("hooksOf — the hooks a run arms, read off the front matter", () => {
+  const doc2 = (fm) => `---\n${fm}\n---\n\n# body\n`;
+  it("reads the comma list, trimmed", () => {
+    expect(hooksOf(doc2("name: web-automation\nhooks: automation-describing, step-watch"))).toEqual([
+      "automation-describing",
+      "step-watch",
+    ]);
+  });
+  it("no hooks line, or an empty one, is an empty list — never null", () => {
+    expect(hooksOf(doc2("name: x"))).toEqual([]);
+    expect(hooksOf("# no front matter")).toEqual([]);
+  });
+  it("round-trips through patchFrontMatter: set, change, clear", () => {
+    const base = doc2("name: x");
+    const set = patchFrontMatter(base, "hooks", "a, b");
+    expect(hooksOf(set)).toEqual(["a", "b"]);
+    const changed = patchFrontMatter(set, "hooks", "a");
+    expect(hooksOf(changed)).toEqual(["a"]);
+    const cleared = patchFrontMatter(changed, "hooks", null);
+    expect(hooksOf(cleared)).toEqual([]);
+    expect(cleared).not.toMatch(/hooks:/);
+  });
+});
+
+describe("nudgeOff — the declared never-chase, as front matter", () => {
+  const doc2 = (fm) => `---\n${fm}\n---\n\n# body\n`;
+  it("true is the bare word the harness's boolOf matches; clearing removes the key", () => {
+    const on = patchFrontMatter(doc2("name: x"), "nudgeOff", true);
+    expect(on).toMatch(/^nudgeOff: true$/m);
+    expect(workSettingsOf(on).values.nudgeOff).toBe("true");
+    const off = patchFrontMatter(on, "nudgeOff", null);
+    expect(off).not.toMatch(/nudgeOff/);
+    expect(workSettingsOf(off).values.nudgeOff).toBe(null);
+  });
+});

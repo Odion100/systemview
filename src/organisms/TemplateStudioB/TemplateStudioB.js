@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Markdown from "../../atoms/Markdown/Markdown";
 import SvSelect from "../../atoms/SvSelect/SvSelect";
+import { fillStyle } from "../../atoms/meterWidth";
 import { useAppDark } from "../../atoms/appTheme";
 import {
   hasTemplates,
@@ -1229,13 +1230,15 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
                 {effSoft != null && effHard != null ? (
                   <div className="tsb__compact-bar">
                     <div className="tsb__compact-track">
+                      {/* zone widths through meterWidth — a zone that exists must be visible,
+                          same floor as every meter (the callsites suite enforces the one writer) */}
                       <div
                         className="tsb__compact-zone tsb__compact-zone--soft"
-                        style={{ left: `${effSoft}%`, width: `${Math.max(0, effHard - effSoft)}%` }}
+                        style={{ left: `${effSoft}%`, ...fillStyle(Math.max(0, effHard - effSoft), 100) }}
                       />
                       <div
                         className="tsb__compact-zone tsb__compact-zone--hard"
-                        style={{ left: `${effHard}%`, width: `${Math.max(0, 100 - effHard)}%` }}
+                        style={{ left: `${effHard}%`, ...fillStyle(Math.max(0, 100 - effHard), 100) }}
                       />
                       <div className="tsb__compact-mark tsb__compact-mark--soft" style={{ left: `${effSoft}%` }}>
                         <span className="tsb__compact-tag">

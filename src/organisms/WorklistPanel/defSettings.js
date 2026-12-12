@@ -21,8 +21,22 @@ export const WORK_KEYS = [
   { key: "nudgeIdleMin", label: "quiet first", unit: "min" },
   { key: "nudgeCooldownMin", label: "cooldown", unit: "min" },
   { key: "nudgeCtxCeilingPct", label: "never above", unit: "%" },
+  { key: "nudgeOff", label: "never nudged" },
+  { key: "hooks", label: "arms hooks" },
   { key: "remindAtObjectives", label: "remind at objectives" },
 ];
+
+// THE HOOKS A RUN ARMS (the Stellar-mode plan, d-run-armed-hooks) — a comma list in the
+// definition's own front matter. Opening the run arms them, closing disarms; nobody's carry list
+// is touched. This is the reading half; the write goes through patchFrontMatter("hooks", …).
+export function hooksOf(text) {
+  const raw = frontMatterOf(text).hooks;
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
 // THE NUDGE SETTINGS, PER SKILL — the whole point of the surface: apply the nudge cadence per
 // skill, each setting OVERRIDING the chaser's default for that skill's runs. Only the cadence keys

@@ -12,7 +12,7 @@ import {
   toggleMember,
   usable,
 } from "../AgentChat/nudgeSettings";
-import { PER_SKILL_NUDGE, workSettingsOf, patchFrontMatter, loopContextOf, patchLoopContext } from "./defSettings";
+import { PER_SKILL_NUDGE, workSettingsOf, patchFrontMatter, loopContextOf, patchLoopContext, hooksOf } from "./defSettings";
 import "./styles.scss";
 
 // THE PANEL IS TABBED, not one long scroll — the three sections are chips-as-tabs, so the chaser's
@@ -565,6 +565,52 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
                     <span className="wl-panel__help">{k.help}</span>
                   </label>
                 ))}
+                {/* NUDGE OFF — "this skill's runs are never nudged", the option that didn't exist
+                    (his call 2026-12-12: "you can remove the nudge should be an option — but
+                    that's not an option"). A declared choice stamped at each run's birth: the run
+                    still shows and still closes the ordinary ways; it is simply never chased. */}
+                <label className="wl-panel__skillrow">
+                  <span className="wl-panel__label">nudges</span>
+                  <span className="wl-panel__pills">
+                    <button
+                      type="button"
+                      className={`wl-panel__pill${r.parsed.values.nudgeOff !== "true" ? " wl-panel__pill--on" : ""}`}
+                      disabled={!r.writable || savingCell === `${r.rowKey}:nudgeOff`}
+                      onClick={() => commit(r, "nudgeOff", null)}
+                    >chased</button>
+                    <button
+                      type="button"
+                      className={`wl-panel__pill${r.parsed.values.nudgeOff === "true" ? " wl-panel__pill--on" : ""}`}
+                      disabled={!r.writable || savingCell === `${r.rowKey}:nudgeOff`}
+                      onClick={() => commit(r, "nudgeOff", true)}
+                    >never</button>
+                  </span>
+                  <span className="wl-panel__help">
+                    never = this {r.kind}&apos;s runs are not nudged at all — a declared choice, stamped when each run opens; the run still shows and still closes the ordinary ways
+                  </span>
+                </label>
+                {/* RUN-ARMED HOOKS — the hooks this procedure arms for the life of its run (his
+                    design 2026-12-12: "the worklist can automatically set up hooks as soon as the
+                    worklist goes in a certain mode… that way I won't have to tell people to arm
+                    hooks"). Opening the run arms them, closing disarms — nobody's carry list is
+                    touched. Edited here, saved into the document's own front matter. */}
+                <label className="wl-panel__skillrow">
+                  <span className="wl-panel__label">arms hooks</span>
+                  <input
+                    key={`${r.rowKey}:hooks:${hooksOf(r.text).join(",")}`}
+                    className={`wl-panel__hooks${hooksOf(r.text).length ? " wl-panel__hooks--set" : ""}`}
+                    disabled={!r.writable || savingCell === `${r.rowKey}:hooks`}
+                    defaultValue={hooksOf(r.text).join(", ")}
+                    placeholder="hook names, comma-separated — e.g. automation-describing. Empty = none"
+                    onBlur={(e) => {
+                      const list = e.target.value.split(",").map((s) => s.trim()).filter(Boolean);
+                      commit(r, "hooks", list.length ? list.join(", ") : null);
+                    }}
+                  />
+                  <span className="wl-panel__help">
+                    armed while this {r.kind}&apos;s run is open, dead the moment it closes — the hook must exist in the hook library; nobody&apos;s carry list changes
+                  </span>
+                </label>
                 {/* LOOP CONTEXT — the procedure's own standing text (his design 2026-12-12: "while
                     you open a run like this, just like system context — context that always reads").
                     Edited HERE because this is the worklist settings surface he reaches for, and

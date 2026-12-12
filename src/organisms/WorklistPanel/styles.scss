@@ -270,6 +270,41 @@
     &--set { border-color: var(--sv-blue); background: var(--sv-inset); }
   }
   &__skillrow--loop { align-items: flex-start; }
+  // the nudge-off pills — a declared choice, two positions, never a checkbox pretending inherit
+  &__pills { display: inline-flex; gap: 6px; }
+  &__pill {
+    font: inherit;
+    font-size: 12px;
+    padding: 3px 12px;
+    border: 1px solid var(--sv-border);
+    border-radius: 999px;
+    background: var(--sv-surface);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+    &:hover { border-color: var(--sv-blue); }
+    &--on {
+      border-color: var(--sv-blue);
+      color: var(--sv-text-strong);
+      background: var(--sv-inset);
+      font-weight: 600;
+    }
+    &:disabled { opacity: 0.55; cursor: default; }
+  }
+  // the run-armed hooks list — one line of names, saved into the definition's front matter
+  &__hooks {
+    flex: 1 1 320px;
+    min-width: 240px;
+    padding: 6px 9px;
+    border: 1px solid var(--sv-border);
+    border-radius: 6px;
+    background: var(--sv-surface);
+    color: var(--sv-text);
+    font: inherit;
+    font-size: 12.5px;
+    &:focus { outline: none; border-color: var(--sv-blue); }
+    &::placeholder { color: var(--sv-text-faint); opacity: 1; }
+    &--set { border-color: var(--sv-blue); background: var(--sv-inset); }
+  }
   &__kindtag {
     font-weight: 400;
     font-size: 10.5px;

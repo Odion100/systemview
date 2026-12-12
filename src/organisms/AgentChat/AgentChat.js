@@ -33,7 +33,7 @@ import Markdown from "../../atoms/Markdown/Markdown";
 import { spotlight, clearSpotlight, animationMode, setAnimationMode, MODES } from "../../spotlight";
 import { resolveTarget, docRectOf, revealDocLines } from "../../spotlightTargets";
 import { pointTargetOf } from "./pointTarget";
-import { slotId, pinId, setNavDocked, useNavDock, isNavDocked, railId, spotId, placeInDock, setDockOrder, useDockOrder, dockOrder, orderProjects, carrying, carried } from "./navDock";
+import { slotId, pinId, setNavDocked, useNavDock, isNavDocked, railId, spotId, placeInDock, useDockOrder, dockOrder, orderProjects, carrying, carried } from "./navDock";
 import { tabOrder, useTabRanks, readRanks, writeRanks, dropAt } from "./tabOrder";
 import { hasHostDictation, startHostRecording } from "../../utils/hostDictation";
 import VoiceMode from "../../molecules/SpeakReply/VoiceMode";
