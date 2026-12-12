@@ -21,6 +21,37 @@ import { defineReactComponent } from "./boundary";
 //   - `service`      (PROPERTY) the ServiceContext value — the transport host. Absent → empty state.
 //   - `agent`        (ATTRIBUTE) which agent's chat to show, by project code. `project-code` is the
 //                    original alias and still works (autobot's embed sets it).
+// THE NEW-TAB SKY, baked as CSS layers — for backdrop="stellar", where the chat's own surface (the
+// panel the words and logs land on) wears the browser's new-tab visual (d-stellar-chat: "that same
+// background that's for the new tabs would become the background of the agent level chat… that's
+// where the words go"). Same seeded generator as home-c/stellar.html, so the sky is the SAME sky:
+// deterministic star positions, painted once as background-image, never repainted.
+const seededRnd = (s) => () => {
+  s = (s + 0x6d2b79f5) | 0;
+  let t = Math.imul(s ^ (s >>> 15), 1 | s);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const starLayer = (count, size, seed) => {
+  const rnd = seededRnd(seed);
+  const parts = [];
+  for (let i = 0; i < count; i++) {
+    const d = (size * (0.6 + rnd() * 0.8)).toFixed(2);
+    parts.push(
+      `radial-gradient(${d}px ${d}px at ${(rnd() * 100).toFixed(2)}% ${(rnd() * 100).toFixed(2)}%, var(--sv-sky-star), transparent)`
+    );
+  }
+  return parts.join(",");
+};
+const SKY_LAYERS = [
+  starLayer(46, 1.1, 7),
+  starLayer(24, 1.7, 1312),
+  starLayer(11, 2.4, 90210),
+  "radial-gradient(62% 46% at 20% 16%, var(--sv-sky-neb-a) 0%, transparent 70%)",
+  "radial-gradient(56% 52% at 84% 78%, var(--sv-sky-neb-b) 0%, transparent 72%)",
+  "radial-gradient(130% 95% at 50% 42%, var(--sv-sky-b1) 0%, var(--sv-sky-b0) 74%)",
+].join(",");
+
 const STYLES = `
   /* Fill the host however the host is sized. :host is the WEAKEST declaration in the cascade — a
      page rule on the tag name (sv-agent-chat{display:block}) silently overrides :host{display:flex}
@@ -50,6 +81,32 @@ const STYLES = `
     --sv-bg: rgba(244, 248, 253, 0.6);
     --sv-surface: rgba(252, 253, 255, 0.62);
     --sv-inset: rgba(233, 240, 248, 0.55);
+  }
+  /* BACKDROP: STELLAR — the chat's own surface wears the new-tab sky. Not glass over a host page:
+     the conversation panel itself — where the words and the logs land — paints the nebulae and the
+     stars, and the inner surfaces go translucent so the sky reads through behind the text. The
+     browser-level agent's dress (d-stellar-chat: the background is Stellar's alone). */
+  :host([backdrop="stellar"]) .sv-host {
+    --sv-sky-b0: #04070c; --sv-sky-b1: #090e18;
+    --sv-sky-star: rgba(205, 226, 255, 0.78);
+    --sv-sky-neb-a: rgba(54, 112, 200, 0.17); --sv-sky-neb-b: rgba(128, 88, 198, 0.12);
+    --sv-bg: rgba(8, 13, 21, 0.45);
+    --sv-surface: rgba(18, 26, 38, 0.55);
+    --sv-inset: rgba(12, 18, 28, 0.45);
+    --sv-pane-header: rgba(12, 18, 28, 0.5);
+  }
+  :host([backdrop="stellar"][theme="light"]) .sv-host {
+    --sv-sky-b0: #c6d6ea; --sv-sky-b1: #f0f5fb;
+    --sv-sky-star: rgba(26, 44, 66, 0.58);
+    --sv-sky-neb-a: rgba(148, 180, 217, 0.44); --sv-sky-neb-b: rgba(236, 196, 158, 0.26);
+    --sv-bg: rgba(244, 248, 253, 0.5);
+    --sv-surface: rgba(252, 253, 255, 0.55);
+    --sv-inset: rgba(233, 240, 248, 0.5);
+    --sv-pane-header: rgba(240, 245, 251, 0.55);
+  }
+  :host([backdrop="stellar"]) .sv-host .agent-chat__panel {
+    background-image: ${SKY_LAYERS};
+    background-color: var(--sv-sky-b0);
   }
 `;
 
@@ -120,10 +177,14 @@ function SvAgentChat(props) {
   // measure it and the single handle/close/position all belong to the frame. Not merely a layout
   // switch: a position:fixed hovering bot escapes the frame's box (the "I only see the icon" report).
   const hosted = props.hosted === "" || props.hosted === "true";
+  // THE HOST NAMES THE CONVERSATION. `session` is a live sessionId — the browser's side panel lists
+  // every conversation and a click means THAT one, not whichever live session the project happens to
+  // list first (autoAttachLive's pick). The chat joins it the way the picker's "live" rows do.
+  const seedSession = props.session || null;
   const inner =
     projectCode === "*"
       ? React.createElement(mod.default)
-      : React.createElement(mod.BotBubble, { projectCode, index: 0, embedded, seedPos, startOpen, noDock: true, autoAttachLive: true, hosted });
+      : React.createElement(mod.BotBubble, { projectCode, index: 0, embedded, seedPos, startOpen, noDock: true, autoAttachLive: true, hosted, seedSession });
 
   // The providers the chat reaches for, supplied HERE so the element is self-standing — this is the
   // whole of "wrapping": the boundary gives it a sealed root, this gives it the context it needs. The
@@ -167,10 +228,17 @@ defineReactComponent("sv-agent-chat", SvAgentChat, {
     },
     backdrop: {
       type: "enum",
-      options: ["", "translucent"],
+      options: ["", "translucent", "stellar"],
       default: "",
       label: "Backdrop",
-      description: "translucent = the host page's own background reads through the chat (token-level glass) — the Stellar page's sky, a themed host, anything the page paints.",
+      description: "translucent = the host page's own background reads through the chat (token-level glass). stellar = the chat's own surface wears the new-tab sky — the words land on the stars (the browser-level agent's dress).",
+    },
+    session: {
+      type: "string",
+      default: "",
+      label: "Session",
+      hidden: true,
+      description: "a live sessionId to join — the host names WHICH conversation this chat shows (a side panel's row click), instead of auto-attaching to the project's first live session.",
     },
     "project-code": {
       type: "string",

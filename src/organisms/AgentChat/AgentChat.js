@@ -2071,7 +2071,7 @@ export function BotHub() {
 // tags the root `--embedded`. Everything inside — transcript, composer, model, compaction, voice,
 // conversation strip, attach — is the same chat; only its placement changes, which is the whole
 // point of the library.
-export function BotBubble({ projectCode, index, embedded: embeddedProp, seedPos, startOpen, noDock, autoAttachLive, hosted }) {
+export function BotBubble({ projectCode, index, embedded: embeddedProp, seedPos, startOpen, noDock, autoAttachLive, hosted, seedSession }) {
   // HOSTED (RFC-083 §2.2) — a draggable frame (sv-frame) owns this chat's size, position and chrome.
   // Hosted reuses the whole EMBEDDED layout path (static positioning, no floating bot, the panel is
   // the surface) so none of that is re-derived; it differs only in SIZING — embedded fills its host,
@@ -2200,8 +2200,16 @@ export function BotBubble({ projectCode, index, embedded: embeddedProp, seedPos,
   // conversation because you clicked a file is absurd — and it is readable by other surfaces, which
   // is how the codebase itself can say "no agent here yet" without knowing anything about the chat.
   const [attached, setAttached] = useState(() => {
+    // THE HOST'S WORD BEATS THE REMEMBERED ONE. `seedSession` (sv-agent-chat's `session` attribute)
+    // is a host saying "show THIS conversation" — a side panel's row click. The sticky per-project
+    // attachment is for the window's own strip, where nobody named one.
+    if (seedSession) return `live:${seedSession}`;
     try { return localStorage.getItem(`sv.chat.attached.${projectCode}`) || null; } catch { return null; }
   });
+  // …and when the host re-points the attribute (the panel switches rows), follow it live.
+  useEffect(() => {
+    if (seedSession) setAttached(`live:${seedSession}`);
+  }, [seedSession]);
   useEffect(() => {
     try {
       if (attached) localStorage.setItem(`sv.chat.attached.${projectCode}`, attached);
@@ -9006,7 +9014,22 @@ const countdown = (str, now = Date.now()) => {
             }
           }}
         >
-          <span className={`${CLASSNAME}__face`}>🤖</span>
+          {/* THE AGENT'S FACE. Stellar — the browser-level agent — wears its own mark, the spark
+              from the new-tab page, rather than the generic bot (his call, the Stellar-mode plan:
+              "stellar gets a different icon rather than the generic"). Everyone else keeps the 🤖. */}
+          <span className={`${CLASSNAME}__face`}>
+            {projectCode === "stellar" ? (
+              <svg width="22" height="22" viewBox="0 0 100 100" aria-label="Stellar" role="img">
+                <g fill="#7cc4ff" transform="rotate(18 50 50)">
+                  <path d="M50 2 C56 36 64 44 98 50 C64 56 56 64 50 98 C44 64 36 56 2 50 C36 44 44 36 50 2 Z" />
+                  <path d="M78 6 C80 16 84 20 94 22 C84 24 80 28 78 38 C76 28 72 24 62 22 C72 20 76 16 78 6 Z" opacity="0.85" />
+                  <path d="M20 68 C21.5 74 24 76.5 30 78 C24 79.5 21.5 82 20 88 C18.5 82 16 79.5 10 78 C16 76.5 18.5 74 20 68 Z" opacity="0.7" />
+                </g>
+              </svg>
+            ) : (
+              "🤖"
+            )}
+          </span>
           {/* SOMEONE ELSE IS IN HERE. A visit was only ever visible once you opened the panel and
               read the roster — so an agent talking to another agent looked, from across the screen,
               exactly like an agent talking to nobody. One pip per visitor in that visitor's own
