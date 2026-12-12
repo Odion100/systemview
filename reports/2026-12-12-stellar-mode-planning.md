@@ -22,6 +22,11 @@ read.
 <task at="1797083562960" from="d-stellar-mode" state="done" by="you" became="autobot 07d0c59 + systemview be4fdfb6">wire the shell's dead side-panel button: the agent column as Stellar's second door — the panel's conversation view is the SystemView chat now (hovering agent, Stellar's mark, the sky), joined to the clicked row</task>
 <task at="1797102000001" from="d-stellar-chat" state="done" by="you" became="autobot 07d0c59 + systemview be4fdfb6">his catch, fixed: the chat's own surface wears the sky (backdrop=stellar — the words land on the stars), the embedded flatten is undone on every autobot mount, and Stellar wears the spark instead of the generic bot</task>
 <task at="1797102000002" from="d-stellar-chat" state="done" by="you" became="autobot 07d0c59">the runs door on both chat bridges — the chrome's and the summon transport's — so no chat of his wears the amber "runs aren't available on this bridge" strip</task>
+<task at="1797102000003" from="d-panel-redesign" state="done" by="you" became="autobot 54eb09b">the side panel redesigned around the EMBEDDED chat: the conversation fills the column wearing the chat's own sky (every agent's), Stellar's hero door at the top, the others reachable below; the floating-bot-in-a-column mistake undone</task>
+<task at="1797102000004" from="d-panel-redesign" state="done" by="you" became="autobot 54eb09b">pull-out: ↗ floats the chat over the active page through the summoner and the panel lets it go — SystemView's codebase-panel gesture, mirrored</task>
+<task at="1797102000005" from="d-panel-redesign" state="done" by="you" became="autobot 54eb09b">voice everywhere the chat goes: the chrome hands over its dictation bridge whole; the summon transport relays transcription for frames (base64, the shell's own transcriber)</task>
+<task at="1797102000006" from="d-panel-redesign" state="done" by="you" became="systemview dd4d8be6">the per-skill run settings redesigned: two titled cards (the chase / while the run is open), and the armed hooks are a PICKER off the hook library — pressed, never typed</task>
+<task at="1797102000007" from="d-panel-redesign" state="done" by="you" became="autobot 54eb09b">the corner theme button is two-state light ↔ dark; "follow the system" stays in the new-tab settings sheet</task>
 <task at="1797083569994" from="d-stellar-level" state="done" by="you" became="autobot 512c8c5">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later; its definition carries the web-automation skill</task>
 <task at="1797083590872" from="d-reaches" state="done" by="you" became="the skill file + hook automation-describing + autobot 70c2c22">the web-automation SKILL grows the new verbs — agent-save with its own container description, routes, guess-into-container — so the procedure teaches what the engine now carries</task>
 <task at="1797083612660" from="d-run-armed-hooks" state="done" by="systemview-test" became="autobot 26d4d08 + ea42337">run-armed hooks AND subscriptions: a skill's front matter declares them; opening the run arms, closing disarms — plus the one new event, run.step (the item's text, index, progress), so a named step reached can inject or fire for any skill</task>
@@ -144,6 +149,52 @@ every shell-owned exit intact). What this deliberately does NOT decide: the chat
 ACROSS tabs ("maybe then I can take it to different places") — that is a feature he can ask for
 on top of this shape, as an explicit choice, never a default that rebuilds the reported bug.
 Built as autobot d12fc19.
+</decision>
+
+<decision label="The side panel redesigned around the embedded chat; floating is for ABOVE pages" id="d-panel-redesign" state="decided" chose="the panel hosts the EMBEDDED chat (its sky travels with it, every agent's); Stellar headlines with the others reachable; floating is the over-page form, reachable by pulling the chat OUT of the panel" by="odion">
+Settled across one afternoon of corrections, each in his words:
+
+**The panel gets the embedded chat — the floating one belongs above pages.** *"The embedded chat
+goes in here. Common sense would tell you: this is like a panel, right? And the floating chat
+floats above the page, not in here at all."* Finishing embedded properly is part of the work —
+it was the unfinished mode, not a banned one.
+
+**The sky is the CHAT's background, wherever the chat is.** *"The background is in the chat right
+now, is a part of the chat, and when the chat floats it would still be a part of the chat. I
+didn't say the background becomes the side panel — the chat is gonna take up all that space
+anyway."* And it stopped being Stellar's alone: *"looking at how nice this looks, everyone can
+get this background"* — every agent's chat wears it; the panel container is never painted.
+
+**The whole panel got the new look, led by Stellar.** *"I want a redesign of that whole side
+panel… a new look, and this is why that new chat can come in."* *"The main chat on the side is
+Stellar, but the other chats should be reachable."* *"Stellar is the agent for the users on the
+higher level… open up the side panel to Stellar and it navigates for you."* A hero door at the
+top — the spark, one press in — the rest of the agents below it.
+
+**Pull-out, SystemView's own gesture.** *"We took the chat out of the codebase panel in
+SystemView, and because it's showing floating we don't show it in the codebase panel. A similar
+behavior can happen when you open up the chat from the side panel."* The ↗ on the panel chat
+summons the floating chat over the active page and the panel returns to the list — one session,
+two views.
+
+**Voice works wherever the chat goes.** *"Make sure voice transcription works — why shouldn't
+this shit work now?"* The chrome hands the chat its full dictation bridge; summoned frames relay
+transcription through the transport.
+
+**The floating chat's companions stay in SystemView for now — his own lean, taken.** *"Will all
+that stuff work — the documents and codebase and all that — in floating? If it's difficult, then
+we probably should just leave it for now in SystemView."* The shells render in a frame but their
+data is the hub service only SystemView's window hands in; carrying them anywhere means handing
+frames a hub transport — deferred deliberately, in the footer.
+
+**The per-skill run settings were redesigned on his catch.** *"The way you set that up was so
+whack… the chat looks beautiful — make everything else around it look nicer too."* And the hooks
+became a picker: *"I can't believe you set it up with input where you got to actually type a
+hook — that's crazy."* The library is enumerable; hooks are pressed on and off, never typed.
+
+**The theme button is two-state again.** *"Autobot added light, dark and auto — I just want light
+and dark. I'm tired of having to click it three times."* The corner toggles light ↔ dark; "follow
+the system" lives in the new-tab settings sheet, which already offered all three.
 </decision>
 
 <decision label="Where the agent lives — a real project called Stellar" id="d-stellar-level" state="decided" chose="Stellar is a real project — a real folder, a real registry, the agent first-class like every other; the browser-level-ness lives in its front door, not in a new data model" by="odion">
@@ -411,5 +462,10 @@ carry the same concepts.
 
 ## What is still open
 
-Nothing — the originals were found and compared (the layers landed in d-describing), injection
-landed on run-armed hooks, and page RAG landed as rung + method. The work runs from the tasks.
+- **The floating chat's companions over any page** — TV, links, board, codebase, commands. They
+  render in a frame but their data is the hub service only SystemView's window hands in; carrying
+  them anywhere means handing summoned frames a hub transport. Deferred on his lean (*"if it's
+  difficult, we probably should just leave it for now in SystemView"*) — real future work, not a
+  loose end of this build.
+
+Everything else landed — the work runs from the tasks.
