@@ -1,0 +1,72 @@
+# Work in flight — runs, the chase, and what blocked and abandoned really mean
+
+Work here is held by RUNS. A worklist written with a source opens one, the system chases it until
+it closes, and that chase is the only mechanism keeping a task alive past the sentence that started
+it — a task with no run is a sentence that scrolled past. This chapter is what a run's endings
+mean, what each state owes, and how a manager reads them.
+
+## A run ends exactly two ways
+
+**Every item done — or declared abandoned with its account attached.** There is no third. A status
+of "blocked" does not stop the chase, and neither does stopping quietly: an open run is nudged
+until it closes or is declared.
+
+The abandoned path is two things together, never either alone: the word — a status **starting**
+with "abandoned", a declaration rather than a mention — and a **report** attached. Only a report
+counts as the account: a branch or a document says work HAPPENED, while what a dropped procedure
+owes is the statement of what it was, why it stopped, and what it was waiting on — only prose
+carries that.
+
+**And movement spends the excuse.** Any further write to an abandoned run clears the declaration,
+so one old excuse cannot cover every future stall. A run that keeps being re-abandoned is a run
+whose hook keeps re-giving it — the honest fixes are to stand the hook down or do the job, never
+to re-apply the word.
+
+## Nothing waits on him
+
+A run held open "waiting on him" is, almost always, a decision its owner could have made and
+recorded — a `::decision` in the document, a claim, a note that can be walked back later. That is
+the system's posture: make the call, record it, keep building. Wrong calls are found and fixed
+through the record; frozen work is found by the chase and costs more.
+
+Where something is GENUINELY his — an account only he can open, a verdict only he can give — that
+is the abandoned path, with the account naming what it waits on and from whom. The run reopens by
+writing the list again under the same source when the wait ends. "Waiting on him" as a standing
+status is the one shape this chapter forbids.
+
+## A blocked declaration is a claim
+
+An agent declaring work blocked is an interested party making an evidence-free claim. A met mark
+says *this is done*; a blocked declaration says *this cannot proceed* — and both are read, never
+believed.
+
+A blocked CLAIM has its own written rule in the claims chapter: the note under it names the
+blocker, says whose it is, and says what event closes it. A blocked declaration with no named
+blocker is not blocked — it is stalled, wearing a better word.
+
+## The reading — what a work-in-flight pass does, in order
+
+1. **Collect what is in flight.** The open runs in scope, each with its age, its nudge count, and
+   its declared state. Order by neglect: abandoned-without-account first, then the oldest and
+   most-chased.
+2. **Read each declaration as a claim.** For an abandoned run: is the account attached, and is it
+   a report? The word with no account is the pass's most common finding, and the cheapest.
+3. **For a blocked declaration, dispatch subagents — blind.** Two reasons, both real: SCALE (a
+   blocked arc's evidence is more than one context holds) and CONTEXT ECONOMY (the reader can go
+   deep without spending the judging context). The brief is the objective, the claim, and the
+   project's door inventory, and the question is **"can this proceed?"** — never *"verify that
+   this is blocked"*, which confirms the blockage by construction. The subagent reports what it
+   found; whether that supports the declaration is decided by the reader. Reading is delegated;
+   **the judgment never is.**
+4. **For a "waiting on him", apply the posture above.** What call could the owner have made and
+   recorded? If one exists, the wait is the finding.
+5. **Produce one statement per run read** — what the declaration is worth, in terms of what the
+   evidence buys. Findings become corrections to the run's owner, which open a run in their place
+   and are chased like any other.
+
+## Bounds
+
+- **The reading closes nothing.** Another agent's run is theirs to finish or declare; the pass
+  produces statements and corrections, never state changes on the subject.
+- **Not a sweep.** The pass reads the runs its scope put in front of it — a work session's
+  subjects, a chase's findings — never every run on the machine because they were listable.

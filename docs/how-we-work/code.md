@@ -285,3 +285,31 @@ the whole product consistent at the weaker behaviour.
 
 **A private copy exists for a reason often enough that the reason has to be looked for.** Carry the
 behaviour into the shared component, or file what was lost.
+
+## The reading — what a code pass does, in order
+
+Everything above is the standard; this is the pass that applies it. The subject is code a plan
+governs or code a pass met — never a repo sweep nobody commissioned.
+
+1. **The wire question first, on both sides.** Anything crossing a wire without the framework — a
+   hand-rolled fetch, a rebuilt envelope, an Express route beside a service — is a finding, and so
+   is the inverse: a plain in-process function dressed as a service. Check the CALLER side too:
+   publishing at a namespace while every caller still hand-rolls HTTP has moved the problem, not
+   solved it.
+2. **The shape of what crossed.** A service's modules are plain objects, middleware declared per
+   method, specs beside the service at the method's namespace. A method without a namespace is a
+   claim without an addressable proof — that is what the shape buys, and why it is checked.
+3. **Depth and coupling.** A file sits at the narrowest level that works and GRADUATES when a
+   second consumer appears; coupling runs up, never sideways. Both defects get looked for: the
+   file too high (nothing demanded the generality) and the sibling reach (the one nobody looks
+   for). The tree declares what MAY couple — read the requires to see what DOES.
+4. **Comments as leads.** A comment met during the reading is a LEAD, never evidence — it comes out
+   modified, deleted, or leveraged, per the comments chapter. A comment stating a RULE nominates a
+   lint entry, not a paragraph.
+5. **The gate.** The project owes ONE composite gate and the agent landing work runs it. A pass
+   that finds conventions regrowing checks first whether the gate exists and was run — a rule
+   nobody enforces is the defect behind most of the others.
+6. **Produce findings that cite the rule they rest on** — a finding with no written rule behind it
+   is refused by review doctrine, and that refusal is correct. Corrections go to the owner; a rule
+   that can be mechanised is nominated as one lint entry at its current baseline, which moves a
+   codebase without a thousand corrections.
