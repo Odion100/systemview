@@ -1268,7 +1268,12 @@ const Markdown = ({ children, dark = false, scope = null, onSourceChange = null,
           rehypePlugins={[rehypeColorLens]}
           components={components}
         >
-          {children}
+          {/* the TRANSLATED source, not raw children — the tag seam feeds the PARSE or it feeds
+              nothing (found live 2026-12-12: node translated every document while the window
+              rendered raw tags, because this line was still handing remark the untranslated
+              children; `source` fed only the write paths beside it). Non-string children keep
+              their old path untouched. */}
+          {typeof children === "string" ? source : children}
         </ReactMarkdown>
       </div>
       </MarkdownCommentsProvider>
