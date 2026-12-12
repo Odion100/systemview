@@ -250,6 +250,11 @@
 
 // tick lists — corpora and hooks
 .tsb__ticks { display: flex; flex-direction: column; gap: 2px; }
+// THE LINE BETWEEN UNCHECKABLE AND CHECKABLE (his call): the always-on rows and the selectable
+// server groups wear the same look, so the boundary is drawn — the same subtle dashed rule the
+// section already speaks. Scoped by sibling: only a ticks list that FOLLOWS an always block (the
+// Tools section) draws it; skills' ticks stand alone and stay untouched.
+.tsb__always ~ .tsb__ticks { border-top: 1px dashed var(--sv-border-soft); margin-top: 8px; padding-top: 8px; }
 // TOOLS GROUPED BY SERVER (his design, said twice before it landed): the row is the SERVER —
 // claude's built-ins are one row like everybody else — and expanding it shows the tickable tools.
 // NOTE the skills section owns `.tsb__tick-row` (label + open-arrow, horizontal); a tools rule on
