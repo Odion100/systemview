@@ -12,7 +12,7 @@ read.
 <group label="The engine">
 <task at="1797079025745" from="d-agent-identify" state="reviewed" by="you">new Automation method: an agent saves its OWN identification into domain context — container derived the sweep's way, same record shape</task>
 <task at="1797079044545" from="d-self-maintaining" state="reviewed" by="you">self-maintenance: a record that keeps failing the on-page filter across visits is deleted — the read filter exists, the delete completes it</task>
-<task at="1797079065544" from="d-anchor-from-anchor">anchor-from-anchor in the container algorithm: an anchored element is the starting point for the next anchor up</task>
+<task at="1797081096043" from="d-anchor-from-anchor">anchor-from-anchor in the container algorithm: an anchored element is the starting point for the next anchor up</task>
 <task at="1797082000000" from="d-reaches">routes: the step(s) that summon an element save with its record; heal replays the route, then walks the anchors</task>
 <task at="1797082000000" from="d-reaches">the arrangement: container relations (beside/above/inside) stored, and recovery walks from a live landmark to a dead container</task>
 <task at="1797082000000" from="d-reaches">containers as first-class retrieval: descriptions written for guessing (what the group is FOR), and a search with no learned element answers with the container to look inside</task>
@@ -25,6 +25,8 @@ read.
 <task at="1797084000000" from="d-run-armed-hooks">run-armed hooks AND subscriptions: a skill's front matter declares them; opening the run arms, closing disarms — plus the one new event, run.step (the item's text, index, progress), so a named step reached can inject or fire for any skill</task>
 <task at="1797086000000" from="d-run-armed-hooks">the Worklist tab's per-skill editor grows the hooks a skill arms — beside its cadence and loop context, one document, edited by him or any agent</task>
 <task at="1797086000000" from="d-run-armed-hooks">per-skill nudge OFF: "this skill's runs are never nudged" joins the per-skill settings — the option that doesn't exist today</task>
+<task at="1797088000000" from="d-milestones">milestones in the worklist machinery: skill declares them, the agent's items carry their ids, the write door validates skill-sourced runs (refusal names the missing one), run.step carries the id</task>
+<task at="1797088000000" from="d-milestones">the doctrine learns milestones: skill-authoring teaches declaring them, the harness docs' worklist chapters and the how-we-work corpus carry the concept</task>
 <task at="1797085000000" from="d-page-rag">page RAG rebuilt: the chunked-with-provenance index, as a ladder rung (after structural, before vision) AND as Automation.find — with the overlay lighting the hit so selection is visible and testable</task>
 <task at="1797087000000" from="d-page-rag">the picture-taking step gets his numbered boxes back: RAG catalog → overlay draws the candidates numbered → screenshot with boxes on → clear → vision picks a number instead of hunting pixels</task>
 <task at="1797078022201" from="d-stellar-chat">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone</task>
@@ -345,6 +347,27 @@ find-it-in-the-pixels into choose-among-marked-options — the easier, cheaper q
 rebuild: RAG top-k → the overlay draws the candidates' boxes NUMBERED (op "map" already draws
 N boxes; numbering is the missing variant) → screenshot with the boxes on → clear → the agent
 picks a number. Draw, shoot, clear — three existing ops plus wiring.
+</decision>
+
+<decision label="Milestones — the skill's posts in the agent's own list, on a field that already exists" id="d-milestones" state="decided" chose="a skill declares milestones; the AGENT writes them into its list as items carrying the milestone's id (the worklist item's existing id field — zero new syntax); the write door validates a skill-sourced run names every declared milestone, refusing with the missing one named; run.step carries the id so hooks match {step: <milestone>} regardless of how the agent worded the item" by="odion">
+The collision it solves: the write-your-own-list doctrine exists so the list shows how the
+agent READ the procedure — which applies to the work BETWEEN posts. The posts are the skill's
+contract. His shape: *"they could say — split your work into your own steps, but here are the
+steps in between, the milestones."* His verdict on the mechanism: *"that's fire… the worklist
+already has something perfect for us to use. It's agnostic and it can work for many things."*
+
+- **Against auto-injection, his instinct with the reason found**: *"agents should know the
+  steps exist"* — and writing a thing is how an agent knows it. A placed-wrong milestone also
+  reveals a misread early, the list's oldest job.
+- **Presence by VALIDATION, not injection**: the door refuses a skill-sourced list missing a
+  declared milestone, naming it — the same refusal pattern the system uses everywhere.
+- **The agent-facing surface is one sentence in a skill**: "this skill has milestones — write
+  your own steps, and carry these ids on the items that reach them."
+
+**And the doctrine must know.** His ruling: *"that means skill authoring and all our doctrine
+and context needs to know about this as well"* — skill-authoring (how a skill declares
+milestones), the worklist chapters of the harness docs, and the how-we-work corpus all teach
+it when it lands.
 </decision>
 
 ## What is still open
