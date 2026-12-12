@@ -12,7 +12,7 @@ read.
 <group label="The engine">
 <task at="1797079025745" from="d-agent-identify" state="reviewed" by="you">new Automation method: an agent saves its OWN identification into domain context — container derived the sweep's way, same record shape</task>
 <task at="1797079044545" from="d-self-maintaining" state="reviewed" by="you">self-maintenance: a record that keeps failing the on-page filter across visits is deleted — the read filter exists, the delete completes it</task>
-<task at="1797078022201" from="d-anchor-from-anchor">anchor-from-anchor in the container algorithm: an anchored element is the starting point for the next anchor up</task>
+<task at="1797079065544" from="d-anchor-from-anchor">anchor-from-anchor in the container algorithm: an anchored element is the starting point for the next anchor up</task>
 </group>
 <group label="The mode and the chat">
 <task at="1797078022201" from="d-stellar-mode">the Stellar Mode button beside home-c's command bar — the center icon as its mark, lit = the bar is the agent's — and the third routing branch in the preload's go() fork</task>
@@ -158,11 +158,34 @@ saves would have solved the problem at the wrong end — upstream of a mechanism
 answers it.
 </decision>
 
-<decision label="Anchor-from-anchor: the container algorithm grows one improvement" id="d-anchor-from-anchor" state="decided" chose="the existing container/output algorithm improves by looking for anchors FROM an initial anchor" by="odion">
+<decision label="Anchor-from-anchor: the container algorithm grows one improvement" id="d-anchor-from-anchor" state="decided" chose="anchoring becomes a CHAIN built at both ends: derive walks UP from the container to anchor the containers above it, and heal climbs the chain — a dead container anchor re-derives under the nearest live ancestor instead of cold against the whole document" by="odion">
 His words: *"it can be improved looking for anchors from an initial anchor. So that is simple."*
-An element already anchored becomes the starting point for finding the next anchor up — the
-dynamic-element problem answered by walking anchors rather than re-deriving containment from
-scratch each time.
+And his confirmation of the read below: *"yeah, you could build both… you got it right."*
+
+**The understanding this task builds from (confirmed):**
+
+- The algorithm remembers NEIGHBORHOODS, not addresses. The stored unit is a triple — container
+  + subSelector + anchors. The container is a readable part of the page (never the page); the
+  subSelector is the relative hop to the element; the anchors are selectors built from the
+  container's own attributes (id, attribute pairs/triples, classes riding along), each kept only
+  if it reaches the target through the subSelector TODAY — an anchor that never matched is
+  noise, not resilience.
+- HEAL is the payoff: the concrete selector is disposable by design. Walk the stored anchors,
+  first one reaching a live element wins, rebuild a fresh concrete path, save back the anchors
+  that still held, prune the dead. The memory repairs itself from its own redundancy and writes
+  the repair down. Dynamic elements are a container problem: the element is the most volatile
+  thing on the page; its neighborhood's identity survives — anchor the stable thing, reach the
+  volatile thing relatively.
+- THE WEAKNESS the improvement closes: derive mines ONE node's attribute space. An
+  attribute-poor container (hashed classes, no id, no data-*) makes every candidate brittle
+  TOGETHER — correlated failure, because all anchors share the parent weakness.
+- THE CHAIN, both ends: at derive, an anchor already found is the starting point for finding
+  the next anchor up — ancestor-anchor → container-anchor → subSelector, resilience as a chain
+  of neighborhoods instead of one node's attributes. At heal, the chain buys partial recovery —
+  container anchor dead, ancestor alive → re-derive the container under the live ancestor.
+
+Code: `automation/driver/pageScripts/anchors.js` (derive/heal), `containers.js` (the group
+discovery, rootShare/dividable rules).
 </decision>
 
 ## What is still open
