@@ -1171,12 +1171,25 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
                   />
                 </label>
               </div>
-              {/* AUTO-COMPACTION — per-agent thresholds over the global default (blank = default).
-                  The hooks watch the derived STATE (nearCompaction), so moving these numbers never
-                  requires touching a hook. Takes effect at the next usage reading — no re-init. */}
-              <div className="tsb__hint" style={{ marginTop: 10 }}>
-                auto-compaction — this agent's own thresholds; blank fields ride the system default. Hooks fire on the
-                state these produce, never on a copied number.
+            </Section>
+
+            <Section
+              num="13"
+              label="Compaction"
+              summary={
+                compactionDef.on === false
+                  ? "auto-compaction OFF for this agent"
+                  : compactionDef.softPct != null || compactionDef.hardPct != null
+                  ? `soft ${compactionDef.softPct != null ? compactionDef.softPct + "%" : "default"} · hard ${compactionDef.hardPct != null ? compactionDef.hardPct + "%" : "default"}`
+                  : "system default — soft 60% · hard 85%"
+              }
+              open={!!secs.compact}
+              onToggle={() => toggleSec("compact")}
+            >
+              <div className="tsb__hint">
+                this agent's own auto-compaction thresholds; blank fields ride the system default
+                (~/.autobot/compaction.json). Hooks fire on the derived STATE (nearCompaction), never on a
+                copied number — so moving these touches no hook. Takes effect at the next usage reading.
               </div>
               <div className="tsb__think">
                 <label>
@@ -1216,7 +1229,7 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
             </Section>
 
             <Section
-              num="13"
+              num="14"
               label="MCP servers"
               summary={
                 asList(def.mcpServers).length
