@@ -383,7 +383,8 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
 
   // AUTO-COMPACTION OVERRIDE (his ask 2026-12-12): a PARTIAL override of the global default —
   // only the fields set here move; blank = the system default. The hooks never carry the number:
-  // they match nearCompaction/compactionImminent, derived from whatever this resolves to.
+  // they match nearAutoCompaction or do arithmetic on pctToAutoCompact (distance in points to the
+  // soft line), both derived from whatever this resolves to.
   const compactionDef = def.compaction && typeof def.compaction === "object" ? def.compaction : {};
   const setCompaction = (patch) => {
     const next = { ...compactionDef, ...patch };
@@ -1214,9 +1215,9 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
               onToggle={() => toggleSec("compact")}
             >
               <div className="tsb__hint">
-                this agent's own thresholds over the system default. Hooks fire on the derived STATE
-                (nearCompaction), never on a copied number — so moving these touches no hook. Takes
-                effect at the next usage reading.
+                this agent's own thresholds over the system default. Hooks fire on derived STATE —
+                nearAutoCompaction, or a distance like pctToAutoCompact ≤ 5 — never on a copied
+                number, so moving these touches no hook. Takes effect at the next usage reading.
               </div>
               {/* THE CONTEXT WINDOW AS A BAR — this setting is two positions on a line, so it is
                   drawn as one: quiet until the soft line (maintenance pass + stoppable countdown),
