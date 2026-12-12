@@ -96,6 +96,7 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
   // refreshed the moment the defs dir moves — a subscribe appears here with no page refresh
   // (his rule: if you subscribe to something, it should just be there).
   const [subsRows, setSubsRows] = useState([]);
+  const [subOpen, setSubOpen] = useState({}); // which subscription rows are unfolded to their note body
   const [cols, setCols] = useState([]);
   const [docs, setDocs] = useState(null); // null = harness can't answer yet
   const [skills, setSkills] = useState(null);
@@ -2466,13 +2467,20 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
               {subsRows.map((r) => {
                 const nm = /^note:(.+)@([a-zA-Z0-9._:-]+)$/.exec(r.what || "");
                 const scopeKey = nm ? (nm[2] === "system" ? "system" : nm[2].startsWith("project:") ? "project" : "agent") : null;
+                const unfolded = !!subOpen[r.what];
                 return (
                   <div
-                    className={`agent-profile__sub${r.broken ? " agent-profile__sub--broken" : ""}${nm ? " agent-profile__sub--click" : ""}`}
+                    className={`agent-profile__sub${r.broken ? " agent-profile__sub--broken" : ""}${nm ? " agent-profile__sub--click" : ""}${unfolded ? " agent-profile__sub--open" : ""}`}
                     key={r.what}
                     role={nm ? "button" : undefined}
-                    title={nm ? "Show this note in the context table below" : r.what}
-                    onClick={() => nm && typeof onFilterScope === "function" && onFilterScope(scopeKey, nm[1])}
+                    title={unfolded ? "Fold the note" : "Read the note right here"}
+                    // THE ROW READS ITSELF (his catch: "you can't even read the description") — the
+                    // host already resolves each row's full body; a click unfolds it IN PLACE and
+                    // still works the lens below (his earlier ruling: these rows are lenses).
+                    onClick={() => {
+                      setSubOpen((o) => ({ ...o, [r.what]: !o[r.what] }));
+                      if (nm && typeof onFilterScope === "function") onFilterScope(scopeKey, nm[1]);
+                    }}
                   >
                     <span className="agent-profile__sub-title">⚡ {r.title || r.what}</span>
                     <span className="agent-profile__sub-when">{(r.when || []).join(" + ")}</span>
@@ -2494,6 +2502,11 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
                     >
                       delete
                     </button>
+                    {unfolded && (
+                      <div className="agent-profile__sub-body" onClick={(e) => e.stopPropagation()}>
+                        {r.body || (r.broken ? "the target is gone — nothing to read" : "the host answered no body for this note")}
+                      </div>
+                    )}
                   </div>
                 );
               })}

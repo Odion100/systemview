@@ -1491,3 +1491,20 @@
   color: #1d1708;
   background: #d19a2e;
 }
+
+// THE SUBSCRIPTION ROW READS ITSELF (his catch 2026-12-12: "you can't even read the description")
+// — clicking a row unfolds the note's full body in place; the host was already sending it.
+.agent-profile__sub { flex-wrap: wrap; }
+.agent-profile__sub-body {
+  flex: 1 1 100%;
+  margin-top: 5px;
+  padding: 7px 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: var(--sv-text, #2a2f3a);
+  background: color-mix(in srgb, var(--sv-border, #d6dbe6) 18%, transparent);
+  border-radius: 6px;
+  cursor: text;
+  user-select: text;
+}
