@@ -58,6 +58,7 @@ mid-paragraph as a tag is still the one grammar the replay machinery reads).
 </decision>
 
 <decision label="Disk settles to ONE canonical form at the watcher — colons during the trial — and the canonical is a switch, not a rewrite" id="d-canonical-settle" state="decided" chose="translate at every parse seam + settle files to the canonical form; canonical=colons for the trial" over="files keep whichever form was written, forever" by="systemview-test">
+**SUPERSEDED by d-canonical-tags-final (2026-12-12): canonical is TAGS — disk settles INTO tags and colons are the writing shorthand.** The original reasoning below argued the trial state and stays as the road taken first.
 Execution call, made building (flag if wrong). The write path is the deep seam: presses and marks
 (`write.cjs` `setDirectiveAttr`, claims parsing, every `^::` grep, G-72's `fenceHealth`) match
 colon-form lines on disk. Teaching every writer and grep both forms forever is the two-grammars
@@ -122,6 +123,7 @@ proven to land.
 </decision>
 
 <decision label="ROLLED BACK same night — canonical stays COLONS; tags remain a full writing freedom" id="d-canonical-rollback" state="decided" chose="revert the settle to colons; keep every bilingual seam, writer and guard; the corpus un-migrates on the next boot sweep" over="pushing through the tag-canonical migration" by="odion" supersedes="d-canonical-tags">
+**SUPERSEDED by d-canonical-tags-final (2026-12-12): the rollback was withdrawn hours later — canonical stayed TAGS.** Kept whole as the record of the detour.
 His words, hours after d-canonical-tags: *"I don't think it needed to change all the existing
 documents if it was backwards compatible, right?… If this change wasn't going to be that smooth,
 then how much was it worth it? What else am I going to find that's not rendering properly? It
