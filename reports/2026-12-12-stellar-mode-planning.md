@@ -9,13 +9,16 @@ runs off the task list below, tasks entering as landings produce them, checked o
 read.
 
 <tasks label="The work">
-<group label="The engine — buildable now, no open fork blocks it">
+<group label="The engine">
 <task at="1797078022201" from="d-agent-identify">new Automation method: an agent saves its OWN identification into domain context — container derived the sweep's way, same record shape</task>
+<task at="1797079000000" from="d-self-maintaining">self-maintenance: a record that keeps failing the on-page filter across visits is deleted — the read filter exists, the delete completes it</task>
 <task at="1797078022201" from="d-anchor-from-anchor">anchor-from-anchor in the container algorithm: an anchored element is the starting point for the next anchor up</task>
+<task at="1797079000000" from="d-stellar-mode">the engine drives the shell's tab over CDP for this mode — the search works the page in front of you, not the engine's own Chromium</task>
 </group>
 <group label="The mode and the chat">
 <task at="1797078022201" from="d-stellar-mode">the Stellar Mode button beside home-c's command bar, and the third routing branch in the preload's go() fork</task>
 <task at="1797078022201" from="d-stellar-chat">the agent-level chat page: a shell page hosting the chat component over home-c's background</task>
+<task at="1797079000000" from="d-overlay">the shell-level overlay: the hovering agent above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
 </group>
 </tasks>
 
@@ -37,6 +40,12 @@ browser-level agent instead of a URL, and that agent works the web with the auto
 (RFC-084's engine — goto / click / type / resolve / identify, domain context standing in its
 loop).
 
+**The search happens in front of you.** His words: *"When you search, it searches right in front
+of you… it's the search."* The mode changes what the bar does, not where the work happens: the
+agent works the tab you are looking at. The mechanical consequence is the engine's — it drives
+the shell's tab (CDP) instead of its own Chromium for this mode — an implementation detail of
+the routing task, not a fork.
+
 <decision label="The mode: a button beside the search bar routes the query to the browser's agent" id="d-stellar-mode" state="decided" chose="a Stellar Mode toggle beside the new-tab command bar; lit, the input goes to the browser-level agent, which runs the task with the web-automation tools" by="odion">
 His words: *"There should be a button right next to the bar that says Stellar Mode or something
 like that… when you search something on the web, it goes to an agent that uses our web automation
@@ -56,6 +65,22 @@ its full behaviour. The chat page is that component on a shell page over home-c'
 
 **And he wants the chat itself overhauled** — *"that chat needs a big makeover"* — which is its
 own thread: the makeover is about the component every host shares, not about this page.
+</decision>
+
+<decision label="The agent pops up ABOVE the page — a shell-level overlay, on any page" id="d-overlay" state="decided" chose="the hovering agent is a view the SHELL owns, layered above the page — icon, panel, or side dock — never injected into the page and never a container that blocks it" by="odion">
+His words: *"the agents need to be able to pop up in the page — like hovering, but they could
+also pop up on the side… everything should be able to pop up above the page without being in
+the page, and not blocking the entire page with a container."* And the proof he pointed at:
+*"some of these pages in the browser setting don't pop up as web pages, some pop up above the
+page — I don't like it, but that proves that the hovering agent should be able to pop up above
+the page on any page."*
+
+**This dissolves the floating-chat problem whole.** The frame path, the iframe shadowing, the
+sv-frame wrap — all of that existed because the chat was trying to live INSIDE the page, where
+injection is sometimes impossible and always fragile. A shell-owned overlay works on every page
+by construction — including the ones that cannot be injected into — and the page never knows it
+is there. His read: *"that probably could solve the whole issue that we were trying to do in the
+first place."*
 </decision>
 
 <decision label="Where the agent lives — a project called Stellar, or an agent outside projects" id="d-stellar-level" state="open">
@@ -95,7 +120,22 @@ in a certain way: you need a container and an interactive element."*
 The method takes the agent's selection, derives the container the same way the sweep does, and
 writes the same record — one memory shape whoever the author is. The container derivation
 already exists: *"that functionality of grabbing containers is already in the output algorithm
-that I set up a long time ago"* (the ElementLocator work).
+that I set up a long time ago"* (the ElementLocator work). The save enforces the SHAPE and
+nothing else — hygiene is the memory's own job, below.
+</decision>
+
+<decision label="Domain context is self-maintaining — the read filter already proves absence, the delete completes it" id="d-self-maintaining" state="decided" chose="no save gate: records are filtered against the live page before context is given (his original system), and a record that keeps failing that filter is deleted on its own" by="odion">
+His correction of a proposed save-time guardrail: *"Domain context should be self-maintaining.
+They should be deleting stuff that's stale, because as you go to domains it filters out. This
+was based on the system I had created before — there was code existing there that you were
+supposed to be building this on. If you keep going to the website and it doesn't exist, it will
+go away, because it filters out based on what's actually on the page before it gives you the
+context."*
+
+The filter-on-read exists (domainContext checks each learned record against the live DOM). The
+missing half is only the deletion: repeated absence across visits retires the record. Gating
+saves would have solved the problem at the wrong end — upstream of a mechanism that already
+answers it.
 </decision>
 
 <decision label="Anchor-from-anchor: the container algorithm grows one improvement" id="d-anchor-from-anchor" state="decided" chose="the existing container/output algorithm improves by looking for anchors FROM an initial anchor" by="odion">
@@ -109,12 +149,8 @@ scratch each time.
 
 - **d-stellar-level** — project called Stellar vs agent outside projects (the one architecture
   fork; my lean is written in the block).
-- **Whose browser acts?** The engine browses in its own Chromium today, so Stellar Mode as built
-  would do the task over there and report back. The other reading of his words is that it acts in
-  HIS tabs — watch it search, click, land. Same agent, very different experience; asked, not yet
-  answered.
-- **How results come back** — the agent's answer lands in the new-tab chat; does the mode also
-  open what it found as real tabs?
 - **The chat makeover's scope** — named, not yet specified: what changes about the component
   every host shares.
 - **The mode's name** — *"Stellar Mode or something like that"*; the button needs its final word.
+- **The mode's persistence** — a toggle that stays lit (everything typed is the agent's while
+  lit) vs per-query; leaned toggle in conversation, not yet landed.
