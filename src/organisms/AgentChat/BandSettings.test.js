@@ -41,7 +41,17 @@ const doors = ({ nudge = true, compaction = true, agents = ["manager", "systemvi
     };
   // THE ROSTER DOOR the manager select reads — the same one the Agents page uses. Stubbed with
   // more than one agent, because a select with one option proves nothing about choosing.
-  if (agents) api.agent = { defs: async () => agents.map((id) => ({ id })) };
+  // Each row carries a projectCode and a loadable def, because the per-agent override block
+  // resolves the chat's agent BY PROJECT and round-trips the whole record through def/saveDef.
+  if (agents)
+    api.agent = {
+      defs: async () => agents.map((id) => ({ id, projectCode: id })),
+      def: async (id) => ({ id, projectCode: id, def: { description: "x" } }),
+      saveDef: async (rec) => {
+        writes.push({ def: rec });
+        return { ok: true };
+      },
+    };
   window.systemview = api;
 };
 
@@ -219,5 +229,45 @@ describe("the managers field — his control over who may assign work", () => {
     doors({ agents: [] });
     render(<BandSettings />);
     expect(await screen.findByText(/no agents defined to choose from/i)).toBeInTheDocument();
+  });
+});
+
+describe("this agent's own overrides live under the global knobs (his design 2026-12-12)", () => {
+  it("the worklist tab shows the agent's block, and a typed number stages def.nudge through saveDef", async () => {
+    doors();
+    render(<BandSettings projectCode="blink" />);
+    expect(await screen.findByText("blink")).toBeInTheDocument();
+    // blank rides the global — the placeholder carries the global number, not the word alone
+    const inputs = await screen.findAllByPlaceholderText("20 — default");
+    fireEvent.change(inputs[0], { target: { value: "5" } });
+    await waitFor(() => expect(writes.some((w) => w.def)).toBe(true));
+    const saved = writes.find((w) => w.def).def;
+    expect(saved.def.nudge).toEqual({ idleMin: 5 });
+    expect(saved.def.description).toBe("x"); // the whole record round-trips — untouched fields survive
+  });
+
+  it("the off pill stages compaction on:false, and default clears the override entirely", async () => {
+    doors();
+    render(<BandSettings projectCode="manager" />);
+    // the pills are queried by their own class: the role matcher reads the hidden section's pills
+    // as inaccessible, and WHICH block a pill sits in matters more than its wording anyway
+    await waitFor(() => expect(document.querySelectorAll(".agent-chat__bandcog-agent").length).toBe(2));
+    const compactBlock = document.querySelectorAll(".agent-chat__bandcog-agent")[1];
+    const pill = (label) => [...compactBlock.querySelectorAll(".agent-chat__bandcog-pill")].find((b) => b.textContent === label);
+    fireEvent.click(pill("off"));
+    await waitFor(() => expect(writes.some((w) => w.def && w.def.def.compaction)).toBe(true));
+    expect(writes.find((w) => w.def && w.def.def.compaction).def.def.compaction).toEqual({ on: false });
+    writes = [];
+    fireEvent.click(pill("default"));
+    await waitFor(() => expect(writes.some((w) => w.def)).toBe(true));
+    // clearing the last field removes the override object — a def never holds an empty {}
+    expect(writes.find((w) => w.def).def.def.compaction).toBeUndefined();
+  });
+
+  it("without a resolvable agent the global knobs stand alone — no block, no error", async () => {
+    doors();
+    render(<BandSettings projectCode="nosuch" />);
+    expect(await screen.findByText(/nudge unfinished runs/i)).toBeInTheDocument();
+    expect(screen.queryByText(/this agent —/)).toBeNull();
   });
 });

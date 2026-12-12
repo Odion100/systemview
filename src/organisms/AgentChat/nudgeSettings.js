@@ -251,3 +251,8 @@ export function summaryOf(settings, choices = SOURCE_CHOICES) {
 
 /** Is this settings object one the panel can render at all? Absence is a state, not an error. */
 export const usable = (s) => !!s && typeof s === "object" && typeof s.on === "boolean";
+
+// THE PER-AGENT SUBSET (his design 2026-12-12) — CADENCE ONLY, matching the host whitelist in
+// definitions.cjs: authority (manager/managers), sources and retention stay global, so they are
+// deliberately not in this list and the drawer never offers them per agent.
+export const PER_AGENT_KEYS = ["on", "idleMin", "cooldownMin", "giveUpAfter", "ctxCeilingPct", "subagentIdleMin", "planStaleMin"];

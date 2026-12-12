@@ -7914,7 +7914,7 @@ const countdown = (str, now = Date.now()) => {
                   What marks settings as the visible pane is the COG'S own underline, not anything
                   happening to the row: it is one tab among the others and it is marked like one
                   (c18, and his correction — "we have a border on the bottom and that's enough"). */}
-              {bandSettings && <BandSettings />}
+              {bandSettings && <BandSettings projectCode={projectCode} />}
 
               <div className={`${CLASSNAME}__strip${bandSettings ? ` ${CLASSNAME}__strip--off` : ""}`}>
           {/* ONE RENDERER FOR A LANE ROW, flat or nested — the row, its in-place panel, its

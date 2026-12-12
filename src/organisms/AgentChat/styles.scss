@@ -5804,6 +5804,35 @@ $sv-board-states: (
 // ABSENCE STATED, never a panel of knobs that write nowhere.
 .agent-chat__bandcog-absent { color: var(--sv-text-faint); line-height: 1.4; }
 
+// THIS AGENT'S OWN OVERRIDES — under the global knobs, visually a subsection of them (his design
+// 2026-12-12: keep the settings as they are, put the per-agent configuration under each drawer).
+.agent-chat__bandcog-agent {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 6px;
+  background: var(--sv-inset);
+}
+.agent-chat__bandcog-agenthead {
+  font-size: 11px;
+  color: var(--sv-text-muted);
+  margin-bottom: 6px;
+  b { color: var(--sv-text-strong); font-weight: 600; }
+  em { display: block; font-style: normal; color: var(--sv-text-faint); font-size: 10.5px; }
+}
+.agent-chat__bandcog-pills { display: flex; gap: 4px; }
+.agent-chat__bandcog-pill {
+  padding: 2px 9px;
+  font-size: 11px;
+  border: 1px solid var(--sv-border);
+  border-radius: 999px;
+  background: var(--sv-surface);
+  color: var(--sv-text-muted);
+  cursor: pointer;
+  &:hover { background: var(--sv-hover); }
+  &--on { border-color: var(--sv-accent); color: var(--sv-text-strong); box-shadow: inset 0 0 0 1px var(--sv-accent); }
+}
+
 // THE SUBTYPE STRIP — tabs UNDER reports, inside the pane (his call: subtypes are not kinds, so the
 // top row stays the family line). Same chrome one size down, with the count riding each word.
 .agent-chat__bandtabs--sub {

@@ -84,3 +84,25 @@ export function summaryOf(settings) {
 
 /** Is this settings object one the panel can render at all? Absence is a state, not an error. */
 export const usable = (s) => !!s && typeof s === "object" && typeof s.on === "boolean";
+
+// THE PER-AGENT SUBSET (his design 2026-12-12: the drawer keeps the global settings and puts each
+// agent's own under them — "not all the settings apply, so that makes it even better"). The def's
+// override carries the lines and the switch; countdown/snooze stay global.
+export const PER_AGENT_KEYS = ["on", "softPct", "hardPct"];
+
+/**
+ * STAGE ONE OVERRIDE FIELD — the next override object for a def, or undefined when the last
+ * field was cleared (an empty override must leave the def, not sit as {}). `raw` of "" or
+ * undefined clears the field back to inherit; numbers arrive as strings from inputs.
+ */
+export function stageOverride(current, key, raw) {
+  const next = { ...(current && typeof current === "object" ? current : {}) };
+  if (raw === "" || raw === undefined || raw === null) delete next[key];
+  else if (typeof raw === "boolean") next[key] = raw;
+  else {
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return current;
+    next[key] = n;
+  }
+  return Object.keys(next).length ? next : undefined;
+}

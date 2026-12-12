@@ -1,13 +1,25 @@
 import React, { useEffect, useState } from "react";
-import { listDefs } from "../../utils/hostAgents";
+import { listDefs, getDef, saveDef } from "../../utils/hostAgents";
 import VoiceEngineSettings from "./VoiceEngineSettings";
-import { FIELDS, sourceChoices, UNITS, patchFor, summaryOf, toggleSource, toggleMember, usable } from "./nudgeSettings";
+import {
+  FIELDS,
+  sourceChoices,
+  UNITS,
+  patchFor,
+  summaryOf,
+  toggleSource,
+  toggleMember,
+  usable,
+  PER_AGENT_KEYS as NUDGE_AGENT_KEYS,
+} from "./nudgeSettings";
 import {
   FIELDS as COMPACTION_FIELDS,
   UNITS as COMPACTION_UNITS,
   patchFor as compactionPatchFor,
   summaryOf as compactionSummaryOf,
   usable as compactionUsable,
+  PER_AGENT_KEYS as COMPACTION_AGENT_KEYS,
+  stageOverride,
 } from "./compactionSettings";
 
 // THE SETTINGS, IN THE BAND AREA.
@@ -23,8 +35,91 @@ import {
 // knobs) and `compaction` (the valve). A shell can have either, neither or both, so each section
 // says so for itself rather than one hiding behind another — absence stated beats a panel of
 // defaults that write nowhere.
-const BandSettings = () => {
+const BandSettings = ({ projectCode = "" }) => {
   const [tab, setTab] = useState("worklist");
+
+  // ── THIS AGENT'S OWN OVERRIDES (his design 2026-12-12: *"you keep the settings as they are and
+  // you put the per agent configurations under each drawer"*). The chat is one agent's, so each
+  // tab shows the global knobs and, under them, this agent's partial override — blank rides the
+  // global. The record is the DEF, read and saved whole through the same doors the def editor
+  // uses, so a field this drawer never heard of survives untouched.
+  const [agentRec, setAgentRec] = useState(null);
+  useEffect(() => {
+    if (!projectCode) return undefined;
+    let alive = true;
+    Promise.resolve(listDefs())
+      .then(async (list) => {
+        const row = (list || []).find((r) => r && r.projectCode === projectCode);
+        const rec = row ? await getDef(row.id) : null;
+        if (alive) setAgentRec(rec && rec.def ? rec : null);
+      })
+      .catch(() => alive && setAgentRec(null));
+    return () => {
+      alive = false;
+    };
+  }, [projectCode]);
+  const sendOverride = (group, key, raw) => {
+    setAgentRec((rec) => {
+      if (!rec) return rec;
+      const next = stageOverride((rec.def || {})[group], key, raw);
+      const out = { ...rec, def: { ...(rec.def || {}), [group]: next } };
+      Promise.resolve(saveDef(out)).catch(() => {});
+      return out;
+    });
+  };
+
+  // One override block, both tabs — a heading naming the agent, then the subset rows: a
+  // default/on/off pill trio for the switch (a checkbox cannot say "inherit"), and number inputs
+  // whose placeholder is the global value, because blank MEANS that value.
+  const overrideRows = (group, keys, allFields, globalCfg, units) => {
+    if (!agentRec) return null;
+    const o = (agentRec.def || {})[group] || {};
+    return (
+      <div className="agent-chat__bandcog-agent">
+        <div className="agent-chat__bandcog-agenthead">
+          this agent — <b>{agentRec.id}</b>
+          <em>overrides the global above; blank rides it. Takes effect at the next reading</em>
+        </div>
+        {allFields
+          .filter((f) => keys.includes(f.key))
+          .map((f) => (
+            <label className="agent-chat__bandcog-row" key={`${group}-agent-${f.key}`}>
+              <span className="agent-chat__bandcog-label">{f.label}</span>
+              {f.kind === "toggle" ? (
+                <span className="agent-chat__bandcog-pills">
+                  {[
+                    { v: undefined, label: "default" },
+                    { v: true, label: "on" },
+                    { v: false, label: "off" },
+                  ].map((p) => (
+                    <button
+                      type="button"
+                      key={String(p.v)}
+                      className={`agent-chat__bandcog-pill${(o[f.key] === p.v || (p.v === undefined && !(f.key in o))) ? " agent-chat__bandcog-pill--on" : ""}`}
+                      onClick={() => sendOverride(group, f.key, p.v)}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </span>
+              ) : (
+                <span className="agent-chat__bandcog-num">
+                  <input
+                    type="number"
+                    min={f.min}
+                    max={f.max}
+                    placeholder={globalCfg && globalCfg[f.key] != null ? `${globalCfg[f.key]} — default` : "default"}
+                    value={o[f.key] != null ? o[f.key] : ""}
+                    onChange={(e) => sendOverride(group, f.key, e.target.value)}
+                  />
+                  <em>{units[f.kind]}</em>
+                </span>
+              )}
+            </label>
+          ))}
+      </div>
+    );
+  };
 
   // THE MANAGER IS PICKED, NOT TYPED — his correction, 2026-11-09: *"I don't know why you didn't
   // just give me the ability to select the agent or why would I type a specific name in."* He is
@@ -268,6 +363,7 @@ const BandSettings = () => {
                 </label>
               ))}
               <div className="agent-chat__bandcog-foot">{summaryOf(settings, sourceChoices(kinds))}</div>
+              {overrideRows("nudge", NUDGE_AGENT_KEYS, FIELDS, settings, UNITS)}
             </>
           )}
         </div>
@@ -311,6 +407,7 @@ const BandSettings = () => {
                 </label>
               ))}
               <div className="agent-chat__bandcog-foot">{compactionSummaryOf(compactionCfg)}</div>
+              {overrideRows("compaction", COMPACTION_AGENT_KEYS, COMPACTION_FIELDS, compactionCfg, COMPACTION_UNITS)}
             </>
           )}
         </div>
