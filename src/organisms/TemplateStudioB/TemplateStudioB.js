@@ -363,6 +363,21 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
     patchDef({ thinking: rec });
   };
 
+  // AUTO-COMPACTION OVERRIDE (his ask 2026-12-12): a PARTIAL override of the global default —
+  // only the fields set here move; blank = the system default. The hooks never carry the number:
+  // they match nearCompaction/compactionImminent, derived from whatever this resolves to.
+  const compactionDef = def.compaction && typeof def.compaction === "object" ? def.compaction : {};
+  const setCompaction = (patch) => {
+    const next = { ...compactionDef, ...patch };
+    const rec = {};
+    for (const k of ["softPct", "hardPct"]) {
+      const v = next[k];
+      if (v != null && v !== "" && Number.isFinite(Number(v))) rec[k] = Number(v);
+    }
+    if (next.on === false) rec.on = false;
+    patchDef({ compaction: Object.keys(rec).length ? rec : undefined });
+  };
+
   // CORPORA — the honest carried set is audience ∪ pin, not just def.corpora (his catch: every
   // agent read "carries none" because def.corpora is empty, while the store scopes corpora to them
   // by AUDIENCE). `corpora` now holds the whole corpus { name, agents } — agents is "everyone" or a
@@ -1153,6 +1168,48 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
                     placeholder="adaptive"
                     value={thinking.budget != null ? thinking.budget : ""}
                     onChange={(e) => setThinking({ budget: e.target.value === "" ? null : e.target.value })}
+                  />
+                </label>
+              </div>
+              {/* AUTO-COMPACTION — per-agent thresholds over the global default (blank = default).
+                  The hooks watch the derived STATE (nearCompaction), so moving these numbers never
+                  requires touching a hook. Takes effect at the next usage reading — no re-init. */}
+              <div className="tsb__hint" style={{ marginTop: 10 }}>
+                auto-compaction — this agent's own thresholds; blank fields ride the system default. Hooks fire on the
+                state these produce, never on a copied number.
+              </div>
+              <div className="tsb__think">
+                <label>
+                  <span>soft % (maintenance pass + stoppable countdown)</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    placeholder="default"
+                    value={compactionDef.softPct != null ? compactionDef.softPct : ""}
+                    onChange={(e) => setCompaction({ softPct: e.target.value === "" ? null : e.target.value })}
+                  />
+                </label>
+                <label>
+                  <span>hard % (the valve — cannot be stopped)</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    placeholder="default"
+                    value={compactionDef.hardPct != null ? compactionDef.hardPct : ""}
+                    onChange={(e) => setCompaction({ hardPct: e.target.value === "" ? null : e.target.value })}
+                  />
+                </label>
+                <label>
+                  <span>auto-compaction</span>
+                  <SvSelect
+                    value={compactionDef.on === false ? "off" : "on"}
+                    onChange={(v) => setCompaction({ on: v === "off" ? false : undefined })}
+                    options={[
+                      { value: "on", label: "on (default)" },
+                      { value: "off", label: "off for this agent" },
+                    ]}
                   />
                 </label>
               </div>
