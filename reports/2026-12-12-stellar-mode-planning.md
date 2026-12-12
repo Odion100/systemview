@@ -16,13 +16,11 @@ read.
 </group>
 <group label="The mode and the chat">
 <task at="1797078022201" from="d-stellar-mode">the Stellar Mode button beside home-c's command bar, and the third routing branch in the preload's go() fork</task>
-<task at="1797078022201" from="d-stellar-chat">the agent-level chat page: a shell page hosting the chat component over home-c's background</task>
-<task at="1797079000000" from="d-overlay">the shell-level overlay: the hovering agent above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
+<task at="1797080000000" from="d-stellar-level">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later</task>
+<task at="1797078022201" from="d-stellar-chat">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone</task>
+<task at="1797079000000" from="d-overlay">the shell-level overlay: any agent's chat above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
 </group>
 </tasks>
-
-The agent's own creation is deliberately NOT a task yet — it waits on d-stellar-level (where the
-agent lives), the one fork still open in the footer.
 
 His framing, verbatim: *"This is about creating agents on different levels… an agent for the
 browser overall — because SystemView is just one of the apps that comes with it, but this here is
@@ -81,13 +79,17 @@ injection is sometimes impossible and always fragile. A shell-owned overlay work
 by construction — including the ones that cannot be injected into — and the page never knows it
 is there. His read: *"that probably could solve the whole issue that we were trying to do in the
 first place."*
+
+**The overlay is EVERY agent's; the background is Stellar's alone.** His line: *"it could be any
+chat that pops up as an overlay, I agree. But Stellar alone has the background of the new page."*
+Any agent's chat can ride the shell layer; the new-tab visual is Stellar's signature, nobody
+else's dress.
 </decision>
 
-<decision label="Where the agent lives — a project called Stellar, or an agent outside projects" id="d-stellar-level" state="open">
-His words, with the fork genuinely open: *"It can have a project called Stellar, and that you can
-reach in SystemView. But this app is bigger than SystemView… or that would make SystemView
-cluttered, or SystemView can reach them if they want. Making an agent outside the project might
-be better. I don't know."*
+<decision label="Where the agent lives — a real project called Stellar" id="d-stellar-level" state="decided" chose="Stellar is a real project — a real folder, a real registry, the agent first-class like every other; the browser-level-ness lives in its front door, not in a new data model" by="odion">
+He offered both roads — *"It can have a project called Stellar… or making an agent outside the
+project might be better, I don't know"* — the project case was argued, and he confirmed it:
+*"you agreed with one… yeah, that makes sense, exactly."*
 
 **The case for Stellar as a REAL project (my lean, argued to him):** a project in this system was
 never really a codebase — it is a place work lands: a cwd, a doc registry, runs, reports, a
@@ -147,8 +149,6 @@ scratch each time.
 
 ## What is still open
 
-- **d-stellar-level** — project called Stellar vs agent outside projects (the one architecture
-  fork; my lean is written in the block).
 - **The chat makeover's scope** — named, not yet specified: what changes about the component
   every host shares.
 - **The mode's name** — *"Stellar Mode or something like that"*; the button needs its final word.
