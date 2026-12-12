@@ -28,7 +28,7 @@ read.
 <task at="1797083670540" from="d-milestones" state="reviewed" by="you">milestones in the worklist machinery: skill declares them, the agent's items carry their ids, the write door validates skill-sourced runs (refusal names the missing one), run.step carries the id</task>
 <task at="1797083723530" from="d-milestones" state="reviewed" by="you">the doctrine learns the run-capability surface WHOLE: skill-authoring gains a standing "what your skill's run carries" section — milestones, armed hooks + subscriptions, loop context, cadence + nudge OFF — considered on every authoring pass unprompted; the harness docs' worklist chapters and how-we-work carry the same</task>
 <task at="1797083728539" from="d-page-rag" state="reviewed" by="you">page RAG rebuilt: the chunked-with-provenance index, as a ladder rung (after structural, before vision) AND as Automation.find — with the overlay lighting the hit so selection is visible and testable</task>
-<task at="1797087000000" from="d-page-rag">the picture-taking step gets his numbered boxes back: RAG catalog → overlay draws the candidates numbered → screenshot with boxes on → clear → vision picks a number instead of hunting pixels</task>
+<task at="1797087000000" from="d-page-rag">the picture-taking step: boxes around what was selected, and vision DESCRIBES what it does — the describing that feeds the record; the exact composition with the RAG catalog is his to shape before this builds</task>
 <task at="1797078022201" from="d-stellar-chat">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone</task>
 <task at="1797079000000" from="d-overlay">the shell-level overlay: any agent's chat above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
 </group>
@@ -337,16 +337,15 @@ SELECTION. And the test is visible by design — the overlay op draws the hit on
 meaning, watch the element light up. *"We could really test this — I should be able to see you
 select things like that."*
 
-**THE CATALOG + THE PICTURE — his original flow, rebuilt from parts that all exist.** The
-search returns MULTIPLE candidates on purpose: *"it brings back a catalog of selections — it
-makes it more likely that the agent can find exactly which one was the match. It doesn't
-require vision, but vision helps."* Today's vision rung hands the model a CLEAN screenshot
-beside a text candidate list and makes it correlate the two in its head; his original drew
-NUMBERED bounding boxes around the candidates in the screenshot, turning vision from
-find-it-in-the-pixels into choose-among-marked-options — the easier, cheaper question. The
-rebuild: RAG top-k → the overlay draws the candidates' boxes NUMBERED (op "map" already draws
-N boxes; numbering is the missing variant) → screenshot with the boxes on → clear → the agent
-picks a number. Draw, shoot, clear — three existing ops plus wiring.
+**THE CATALOG + THE PICTURE.** The search returns MULTIPLE candidates on purpose: *"it brings
+back a catalog of selections — it makes it more likely that the agent can find exactly which
+one was the match. It doesn't require vision, but vision helps."* And the picture step's job
+is DESCRIBING, his correction of a fabricated capture: bounding boxes go around what was
+selected, and the model says WHAT IT DOES — the describing that feeds the record
+(elementFunctionality's home in the original system), not a pick-a-number trick. The boxes
+make the description certain of its subject; the match falls out of what the descriptions say
+against the intent. How exactly the RAG catalog, the boxes and the describing compose in the
+rebuilt step is still his to shape — not landed here.
 </decision>
 
 <decision label="Milestones — the skill's posts in the agent's own list, on a field that already exists" id="d-milestones" state="decided" chose="a skill declares milestones; the AGENT writes them into its list as items carrying the milestone's id (the worklist item's existing id field — zero new syntax); the write door validates a skill-sourced run names every declared milestone, refusing with the missing one named; run.step carries the id so hooks match {step: <milestone>} regardless of how the agent worded the item" by="odion">
