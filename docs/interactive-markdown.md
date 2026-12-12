@@ -661,20 +661,6 @@ put it at the top on its own line.
 
 ---
 
-## Still to come
-
-Sketches only — these don't exist yet:
-
-```markdown
-::mermaid                                   ← diagrams
-```
-
-Also ahead: block-level comments. (Media embeds shipped — see `::image` in section 15. `::cmd`
-shipped too, as the container `:::cmd` — see below. It did **not** land as an allowlist of
-SystemView's own CLI verbs, which is what this section used to predict: the command that needed a
-home was the bundle rebuild, which is not a CLI verb at all.)
-
----
 
 ## `:::cmd{title=…}` — a command the document carries
 
@@ -709,6 +695,194 @@ is a process. One word covering both would be one definition quietly becoming tw
 
 **An agent can write it. Only you can press it.** There is no verb anywhere that runs a `:::cmd`
 block, the same deliberate absence that sits behind `::commit`.
+
+---
+
+## `:::walkthrough{title=…}` / `::walkstep[…]` — a guided WALK of places to GO
+
+The source you would write:
+
+```markdown
+:::walkthrough{title=Meet this page}
+::walkstep[Open the block reference]{file=agents/markdown.md}
+::walkstep[Look at the registry — the map of every block]{file=src/atoms/Markdown/registry.js#L60-100}
+::walkstep[Come back here and press the next block's button]
+:::
+```
+
+And the real thing — walk it:
+
+:::walkthrough{title=Meet this page}
+::walkstep[Open the block reference]{file=agents/markdown.md}
+::walkstep[Look at the registry — the map of every block]{file=src/atoms/Markdown/registry.js#L60-100}
+::walkstep[Come back here and press the next block's button]
+:::
+
+A walkthrough SENDS you somewhere, one step at a time; `instructions` (above) is things you DO in
+place. Pick by whether the reader runs or goes.
+
+## `:::decision[…]{…}` and `::decisions` — a settled fork, and the bar that counts them
+
+The bar recounts every decision in the document on every render:
+
+::decisions
+
+```markdown
+:::decision[The label states the CHOICE]{id=d-demo state=decided chose="what won" over="what lost" by=odion}
+The body is the argument that settled it.
+:::
+```
+
+:::decision[Tags became an equal authoring form for every block]{id=d-demo state=decided chose="dual parse — directives and tags are one grammar with two spellings" over="directives only" by=odion}
+A real one, quoted from the tags planning report: *"if the system parsed it, fine — you don't
+have to do only tags and only markdown."*
+:::
+
+## `::claim[…]{id=…}` and `::claims` — a checkable statement, and its count
+
+::claims
+
+```markdown
+::claim[When a reader opens this page, every section draws a block rather than raw text]{id=c-demo}
+```
+
+::claim[When a reader opens this page, every section draws a block rather than raw text]{id=c-demo}
+
+A claim's mark (`state=met by= at= note=`) lands through a press or an agent's door — never a hand
+edit. The count above is derived, stored nowhere.
+
+## `::::tasks` — the tracked task list
+
+```markdown
+::::tasks
+:::group[The demo section]
+::task[A written item — a dot until review turns it into a checkbox]{id=t-d1 at=1797100000000}
+::task[A reviewed item — the checkbox is offered]{id=t-d2 state=reviewed by=odion at=1797100000000}
+::task[A done item — folds to the group's tail]{id=t-d3 state=done by=odion at=1797100000000 became="this page"}
+:::
+::::
+```
+
+::::tasks
+:::group[The demo section]
+::task[A written item — a dot until review turns it into a checkbox]{id=t-d1 at=1797100000000}
+::task[A reviewed item — the checkbox is offered]{id=t-d2 state=reviewed by=odion at=1797100000000}
+::task[A done item — folds to the group's tail]{id=t-d3 state=done by=odion at=1797100000000 became="this page"}
+:::
+::::
+
+## `::ask[…]` — the one thing you need from the reader
+
+```markdown
+::ask[Does this row read as the one thing being asked?]
+```
+
+::ask[Does this row read as the one thing being asked?]
+
+## `::members{who=…}` — who is on this document
+
+```markdown
+::members{who=odion}
+```
+
+::members{who=odion}
+
+## `:::glance` — the fixed header a report opens with
+
+```markdown
+:::glance
+- **agent** — systemview-test
+- **run** — the rendering conformance page
+:::
+```
+
+:::glance
+- **agent** — systemview-test
+- **run** — the rendering conformance page
+:::
+
+## `::image[path]{caption=…}` — an image
+
+```markdown
+::image[public/logo192.png]{caption="the window's own logo"}
+```
+
+::image[public/logo192.png]{caption="the window's own logo"}
+
+## `::record{sha=…}` and `::branch[…]` — what happened in git
+
+```markdown
+::record{sha=bdfc413c}
+::branch[demo/every-block]
+```
+
+::record{sha=bdfc413c}
+
+::branch[demo/every-block]
+
+(`::commit{message=…}` — the OFFER form — has its own section above; the record is the receipt.)
+
+## `::cue[…]` — a sentence the window can speak
+
+```markdown
+::cue[This cue speaks this sentence when pressed.]
+```
+
+::cue[This cue speaks this sentence when pressed.]
+
+## The rest of the vocabulary — one live row each
+
+An objective and the two bars that count objectives (`::objectives` / `::progress`):
+
+::objectives
+
+::progress
+
+:::objective{id=O-demo owner=systemview-test state=open}
+The demo objective's body — what done looks like.
+:::
+
+A pressable commit OFFER (the record form is above):
+
+::commit{message="demo: the conformance page's pressable commit offer"}
+
+A prompt, credentials, and a library component:
+
+::prompt[A prompt block — the text an agent would be handed]
+
+::credentials{service=demo}
+
+::component[sv-gallery]
+
+The four REGISTRATION leaves stay fenced on purpose — live, each would register this page as a
+ghost document the registry then counts:
+
+```markdown
+::rfc{id=RFC-NNN}   ::arc{id=ARC-NNN}   ::report{id="…" as=planning retain=7d}   ::gap{id=G-NN by=x}
+```
+
+## EVERY BLOCK ANSWERS TO A TAG — the second spelling, live
+
+Every block above can be written as an HTML-style tag; the engine translates to one grammar before
+any parse, so the reader sees the same block either way. The two below are AUTHORED AS TAGS in this
+file's source — if they render identically to their colon twins, the either-form rule holds end to
+end, and if you can read angle brackets, the tag seam is broken and this page just caught it:
+
+```markdown
+<callout label="A callout authored as a tag">…</callout>
+<decision label="…" id="d-tag-demo" state="decided" chose="…" by="odion">…</decision>
+```
+
+<callout label="A callout authored as a tag">
+If this draws as a callout card, the tag seam works — this block has never been spelled in colons.
+</callout>
+
+<decision label="A decision authored as a tag" id="d-tag-demo" state="decided" chose="tags render identically to colons" by="odion">
+Named closers, no fence arithmetic. Inline too: this sentence links <file src="agents/markdown.md">the block reference</file> with a tag.
+</decision>
+
+The full mapping (containers, leaves, inline, the hard edges) is in `agents/markdown.md` under
+*"Every block answers to a tag."*
 
 ---
 
