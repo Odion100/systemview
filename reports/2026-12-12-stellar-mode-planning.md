@@ -19,7 +19,9 @@ read.
 </group>
 <group label="The mode and the chat">
 <task at="1797083548627" from="d-stellar-mode" state="done" by="you" became="autobot 512c8c5">the Stellar Mode button beside home-c's command bar — the center icon as its mark, lit = the bar is the agent's — and the third routing branch in the preload's go() fork</task>
-<task at="1797083562960" from="d-stellar-mode" state="reviewed" by="you">wire the shell's dead side-panel button: the agent column as Stellar's second door</task>
+<task at="1797083562960" from="d-stellar-mode" state="done" by="you" became="autobot 07d0c59 + systemview be4fdfb6">wire the shell's dead side-panel button: the agent column as Stellar's second door — the panel's conversation view is the SystemView chat now (hovering agent, Stellar's mark, the sky), joined to the clicked row</task>
+<task at="1797102000001" from="d-stellar-chat" state="done" by="you" became="autobot 07d0c59 + systemview be4fdfb6">his catch, fixed: the chat's own surface wears the sky (backdrop=stellar — the words land on the stars), the embedded flatten is undone on every autobot mount, and Stellar wears the spark instead of the generic bot</task>
+<task at="1797102000002" from="d-stellar-chat" state="done" by="you" became="autobot 07d0c59">the runs door on both chat bridges — the chrome's and the summon transport's — so no chat of his wears the amber "runs aren't available on this bridge" strip</task>
 <task at="1797083569994" from="d-stellar-level" state="done" by="you" became="autobot 512c8c5">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later; its definition carries the web-automation skill</task>
 <task at="1797083590872" from="d-reaches" state="done" by="you" became="the skill file + hook automation-describing + autobot 70c2c22">the web-automation SKILL grows the new verbs — agent-save with its own container description, routes, guess-into-container — so the procedure teaches what the engine now carries</task>
 <task at="1797083612660" from="d-run-armed-hooks" state="done" by="systemview-test" became="autobot 26d4d08 + ea42337">run-armed hooks AND subscriptions: a skill's front matter declares them; opening the run arms, closing disarms — plus the one new event, run.step (the item's text, index, progress), so a named step reached can inject or fire for any skill</task>
@@ -29,7 +31,7 @@ read.
 <task at="1797083723530" from="d-milestones" state="done" by="you" became="skill-authoring §7.5 + autobot 8195520 + systemview 068f185f">the doctrine learns the run-capability surface WHOLE: skill-authoring gains a standing "what your skill's run carries" section — milestones, armed hooks + subscriptions, loop context, cadence + nudge OFF — considered on every authoring pass unprompted; the harness docs' worklist chapters and how-we-work carry the same</task>
 <task at="1797083728539" from="d-page-rag" state="done" by="you" became="autobot 0f4577c">page RAG rebuilt: the chunked-with-provenance index, as a ladder rung (after structural, before vision) AND as Automation.find — with the overlay lighting the hit so selection is visible and testable</task>
 <task at="1797084028741" from="d-page-rag" state="done" by="you" became="autobot d4ac015">the picture-taking step rebuilt as box → describe: the catalog's candidates boxed in the shot, vision describes what each does, the match falls out of the descriptions and the save is fed by the same act</task>
-<task at="1797084029291" from="d-stellar-chat" state="done" by="you" became="autobot 512c8c5">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone</task>
+<task at="1797084029291" from="d-stellar-chat" state="done" by="you" became="autobot 512c8c5, corrected by autobot 07d0c59 + systemview be4fdfb6">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone. First shipped embedded with glass tokens, which was the wrong read twice; now the hovering agent over the sky, the panel itself painting the stars</task>
 <task at="1797084029932" from="d-overlay" state="done" by="you" became="autobot d12fc19">the shell-level overlay: any agent's chat above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
 </group>
 </tasks>
@@ -92,6 +94,17 @@ make over the entire chat — I said give it the background of the page, and of 
 just style around that. And maybe then I can take it to different places if I want — that's what
 I tried to do with that simple change."* One visual change, styled around; where it goes next is
 his to take.
+
+**And "the background of the chat" means the chat's OWN surface — sharpened after it shipped
+wrong as glass-over-a-page.** His words: *"that's where the words go. The logs go. The chat goes
+— that's what the background is."* The conversation panel itself paints the sky; the words land
+on the stars. **The form is the hovering agent, never embedded.** His words: *"that stupid shit
+you did about embedding the chat — that did not work properly, we did not finish, that's not to
+be done… the hovering one with the icon."* The same ruling already lived in the summon menu's
+code ("a stuck little box in one corner"); it now holds on every autobot mount — the side panel,
+the Stellar page, the summons. And the SIDE PANEL was always a target of this decision, not only
+the page: the old hand-rolled panel feed is replaced by the SystemView chat, with Stellar wearing
+its spark instead of the generic bot.
 
 **Stellar's mark is the icon already at the page's center.** *"Stellar is that icon that lives on
 the new page, center — at least the one that I'm using. The icon could be used, like the generic
