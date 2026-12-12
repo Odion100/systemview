@@ -106,6 +106,21 @@ translate, the quote trap refuses. The markdown handbook teaches the mapping wit
 rule.
 ::::
 
+::::decision[CANONICAL FLIPS TO TAGS — documents land and live as tags; colons stay the accepted writing shorthand]{id=d-canonical-tags state=decided chose="disk holds the tag form; colon directives remain legal at writing and settle INTO tags" over="colons stay canonical (the trial state) / each file keeps whatever form it was written in" by=odion}
+His words, 2026-12-12: *"I think I'm settled on that it should land as tags — that's even easier for
+the human to read if he was reading the raw document… what's there to wrestle with if they can
+still write [colons], it's backwards compatible?"* And the logic that sealed it: *"markdown blocks
+becoming tags makes sense logically… markdown blocks render as nice things in the UI, markdown
+blocks render into tags — it follows the flow, because tags represent rich UI."* The stored form
+gains the safety that matters at rest: named closers (the G-72 jam class stops being expressible),
+no fence arithmetic in stored files, quoted attributes instead of the bag's quote trap.
+
+THE ORDERING IS THE ONLY RISK, so it is the rule: writers learn tag lines FIRST (the press/mark
+writer, the window's save, every raw-line grep), the settle direction flips second, the one-pass
+migration runs last — and nothing on disk changes form until a press on a tag-form document is
+proven to land.
+::::
+
 ## The plan (the settled design, moved here when RFC-085 stood down)
 
 **One grammar, two spellings, translated at the seams.** Every registered block name gains a tag
