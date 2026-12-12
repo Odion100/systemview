@@ -10,12 +10,12 @@ read.
 
 <tasks label="The work">
 <group label="The engine">
-<task at="1797079025745" from="d-agent-identify" state="reviewed" by="you">new Automation method: an agent saves its OWN identification into domain context — container derived the sweep's way, same record shape</task>
-<task at="1797079044545" from="d-self-maintaining" state="reviewed" by="you">self-maintenance: a record that keeps failing the on-page filter across visits is deleted — the read filter exists, the delete completes it</task>
-<task at="1797083508593" from="d-anchor-from-anchor" state="reviewed" by="you">anchor-from-anchor in the container algorithm: an anchored element is the starting point for the next anchor up</task>
-<task at="1797083518766" from="d-reaches" state="reviewed" by="you">routes: the step(s) that summon an element save with its record; heal replays the route, then walks the anchors</task>
-<task at="1797083532017" from="d-reaches" state="reviewed" by="you">the arrangement: container relations (beside/above/inside) stored, and recovery walks from a live landmark to a dead container</task>
-<task at="1797083539625" from="d-reaches" state="reviewed" by="you">containers as first-class retrieval: descriptions written for guessing (what the group is FOR), and a search with no learned element answers with the container to look inside</task>
+<task at="1797079025745" from="d-agent-identify" state="done" by="you" became="autobot 79d5573">new Automation method: an agent saves its OWN identification into domain context — container derived the sweep's way, same record shape</task>
+<task at="1797079044545" from="d-self-maintaining" state="done" by="you" became="autobot 79d5573">self-maintenance: a record that keeps failing the on-page filter across visits is deleted — the read filter exists, the delete completes it</task>
+<task at="1797083508593" from="d-anchor-from-anchor" state="done" by="you" became="autobot 79d5573">anchor-from-anchor in the container algorithm: an anchored element is the starting point for the next anchor up</task>
+<task at="1797083518766" from="d-reaches" state="done" by="you" became="autobot 79d5573">routes: the step(s) that summon an element save with its record; heal replays the route, then walks the anchors</task>
+<task at="1797083532017" from="d-reaches" state="done" by="you" became="autobot 79d5573">the arrangement: container relations (beside/above/inside) stored, and recovery walks from a live landmark to a dead container</task>
+<task at="1797083539625" from="d-reaches" state="done" by="you" became="autobot 79d5573">containers as first-class retrieval: descriptions written for guessing (what the group is FOR), and a search with no learned element answers with the container to look inside</task>
 </group>
 <group label="The mode and the chat">
 <task at="1797083548627" from="d-stellar-mode" state="reviewed" by="you">the Stellar Mode button beside home-c's command bar — the center icon as its mark, lit = the bar is the agent's — and the third routing branch in the preload's go() fork</task>
@@ -28,7 +28,7 @@ read.
 <task at="1797083670540" from="d-milestones" state="done" by="systemview-test" became="autobot 26d4d08">milestones in the worklist machinery: skill declares them, the agent's items carry their ids, the write door validates skill-sourced runs (refusal names the missing one), run.step carries the id</task>
 <task at="1797083723530" from="d-milestones" state="reviewed" by="you">the doctrine learns the run-capability surface WHOLE: skill-authoring gains a standing "what your skill's run carries" section — milestones, armed hooks + subscriptions, loop context, cadence + nudge OFF — considered on every authoring pass unprompted; the harness docs' worklist chapters and how-we-work carry the same</task>
 <task at="1797083728539" from="d-page-rag" state="done" by="you" became="autobot 0f4577c">page RAG rebuilt: the chunked-with-provenance index, as a ladder rung (after structural, before vision) AND as Automation.find — with the overlay lighting the hit so selection is visible and testable</task>
-<task at="1797084028741" from="d-page-rag" state="reviewed" by="you">the picture-taking step rebuilt as box → describe: the catalog's candidates boxed in the shot, vision describes what each does, the match falls out of the descriptions and the save is fed by the same act</task>
+<task at="1797084028741" from="d-page-rag" state="done" by="you" became="autobot d4ac015">the picture-taking step rebuilt as box → describe: the catalog's candidates boxed in the shot, vision describes what each does, the match falls out of the descriptions and the save is fed by the same act</task>
 <task at="1797084029291" from="d-stellar-chat" state="reviewed" by="you">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone</task>
 <task at="1797084029932" from="d-overlay" state="reviewed" by="you">the shell-level overlay: any agent's chat above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
 </group>
