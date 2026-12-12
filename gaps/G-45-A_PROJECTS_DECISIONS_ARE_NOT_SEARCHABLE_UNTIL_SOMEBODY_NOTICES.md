@@ -1,6 +1,6 @@
 # G-45 — a project's registered documents are not searchable until an agent happens to build the corpus by hand
 
-::gap{id=G-45 by=BUApp subscribe=BUApp resolved=2026-11-30 told=BUApp}
+<gap id="G-45" by="BUApp" subscribe="BUApp" resolved="2026-11-30" told="BUApp"/>
 
 Working RFC-68's notification routing in BUApp, I needed the question `context-retrieval` names as
 its own door: **"has this been DECIDED somewhere?"** — the one the skill says to answer with
@@ -55,7 +55,7 @@ agent skips, because the search answered.
 Repro: `docsList`, against any project in the roster other than `systemview-test`. Then
 `context("<anything decided in that project>", { corpus: "<code>-doc-registry" })`.
 
-::claim[When an agent asks whether something has already been decided in the project it is working in, the answer comes back from that project's own registered documents — without anyone having had to notice the corpus was missing and build it first]{id=c-every-projects-decisions-are-searchable-by-default}
+<claim id="c-every-projects-decisions-are-searchable-by-default">When an agent asks whether something has already been decided in the project it is working in, the answer comes back from that project's own registered documents — without anyone having had to notice the corpus was missing and build it first</claim>
 
 ---
 
@@ -95,10 +95,10 @@ hash-cheap, so projects stay current and a project added later is picked up on t
 nine above are seeded live now; the boot trigger **arms on the next shell restart** (autobot
 electron).
 
-::commit{sha=4ac9583 project=autobot}
+<commit sha="4ac9583" project="autobot"/>
 
 **The proof `resolved=` owes** (RFC-076 §4.5 — a resolution is not done until something runnable stands behind it). The sweep's resolution logic is proven by its suite:
 
-:::cmd
+<cmd>
 cd ~/autobot && npm run --silent smoke:doc-registry
-:::
+</cmd>

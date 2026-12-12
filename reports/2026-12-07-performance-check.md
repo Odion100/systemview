@@ -1,4 +1,4 @@
-::report{id="Performance check: a cold-boot stall (fixed) and a window leak (named, not yet fixed)" as=account retain=21d}
+<report id="Performance check: a cold-boot stall (fixed) and a window leak (named, not yet fixed)" as="account" retain="21d"/>
 
 # Performance check — 2026-12-07
 
@@ -27,7 +27,7 @@ service answers in well under a second, an unreachable one is kept as an offline
 semantics) after one timeout, not one per dead remote in series. Order preserved, so the dedupe is
 unchanged; all 7 Connections tests green. Measured: two unroutable remotes **67 s+ → 2.0 s**.
 
-::commit{sha=6a786819}
+<commit sha="6a786819"/>
 
 Effective on the **next hub restart** — which is exactly when the stall happens, so the next reboot
 comes up fast.

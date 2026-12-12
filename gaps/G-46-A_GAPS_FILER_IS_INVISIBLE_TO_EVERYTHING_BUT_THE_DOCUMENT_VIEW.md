@@ -1,6 +1,6 @@
 # G-46 — a gap's filer is invisible to everything except the document view
 
-::gap{id=G-46 by=BUApp subscribe=BUApp resolved=2026-11-30 told=BUApp}
+<gap id="G-46" by="BUApp" subscribe="BUApp" resolved="2026-11-30" told="BUApp"/>
 
 Writing a hook so I stop filing gaps without running `gap-authoring`. Odion's design was better than
 mine — key it on the registry rather than a file path, because the folder means nothing and the leaf
@@ -39,11 +39,11 @@ system cannot read is one the system cannot route, chase, or audit.
 Repro: file a gap with `by=` on its leaf, then `registry({ kind: "gap" })` — the row has no filer.
 Then try to express `when: { docKind: "gap", filer: ... }` on a `document.changed` hook.
 
-::::claim[When somebody asks the system which gaps a project filed, or which gaps arrived with no sender named, they get the answer back without opening every gap document to find out]{id=c-a-gaps-sender-is-answerable-by-the-system kind=contractual}
-:::cmd
+<claim label="When somebody asks the system which gaps a project filed, or which gaps arrived with no sender named, they get the answer back without opening every gap document to find out" id="c-a-gaps-sender-is-answerable-by-the-system" kind="contractual">
+<cmd>
 cd ~/autobot && npm run --silent smoke:registry
-:::
-::::
+</cmd>
+</claim>
 
 > **Why this reads `unproved` and that is honest.** The claim is contractual, so its proof must be a
 > `::test`/`:::run` the proofs-loop re-runs — and the standing automated defense DOES exist: the
@@ -107,7 +107,7 @@ that call too — the whitelist is the floor, the caller is the door, and both w
 stays opt-in per kind, so widening `FIELDS` did not open a side door: a stray `by=` on an rfc leaf is
 still dropped (asserted).
 
-::commit{sha=71d06c9 project=autobot}
+<commit sha="71d06c9" project="autobot"/>
 
 **Proven** by four new assertions in autobot's `smoke:registry` (the `gap filer — G-46` block), run
 through the real parse→`registerParsed`→`upsert`→`FIELDS` path: a filed gap's `by` lands on its row,

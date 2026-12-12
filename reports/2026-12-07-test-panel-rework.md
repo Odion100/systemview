@@ -1,6 +1,6 @@
 # Test panel rework — saved tests, a cascading picker, a collapsible scratchpad, runnable doc-proofs
 
-::report{id="Test panel rework — saved tests, cascading picker, collapsible scratchpad, runnable doc-proofs" as=planning retain=60d}
+<report id="Test panel rework — saved tests, cascading picker, collapsible scratchpad, runnable doc-proofs" as="planning" retain="60d"/>
 
 Captured from Odion 2026-12-07, said with heat and explicitly "put it all on assignment because
 you're gonna go through a compaction." This is the durable record so the nuance survives the
@@ -113,7 +113,7 @@ one file. No new plumbing — the picker just stops withholding the keys.
 After) folds behind one "Scratchpad builder" row, **collapsed by default** (`builderOpen=false`);
 edit-loading a saved test opens it. And:
 
-::decision{by=systemview at=2026-12-08 title="The scratchpad Test tab is the default again, not Proofs"}
+<decision by="systemview" at="2026-12-08" title="The scratchpad Test tab is the default again, not Proofs"/>
 The default tab flips from `proofs` back to `test` (TestPanel.js). Proofs-as-default (a prior "his
 call") buried the saved tests he opens the panel for — "what's the save test below, that's what I'm
 really concerned with." Proofs and Actions stay one press away. Walkable: revert the `useState("test")`

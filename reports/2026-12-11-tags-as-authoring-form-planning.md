@@ -132,7 +132,7 @@ once. The flip's machinery stays built and tested — flipping later, if the led
 evidence earns it, is one settle line plus a restart, against seams that have now soaked.
 </decision>
 
-::::decision[CANONICAL = TAGS, FINAL — held through the seam fixes; the rollback was withdrawn]{id=d-canonical-tags-final state=decided chose="documents land and live as tags; colons stay the accepted shorthand forever; rare breakage is fixed when met" over="rolling back to colons out of caution" by=odion supersedes=d-canonical-rollback}
+<decision label="CANONICAL = TAGS, FINAL — held through the seam fixes; the rollback was withdrawn" id="d-canonical-tags-final" state="decided" chose="documents land and live as tags; colons stay the accepted shorthand forever; rare breakage is fixed when met" over="rolling back to colons out of caution" by="odion" supersedes="d-canonical-rollback">
 His direction once the seams were fixed, 2026-12-12: *"Everything I've been telling you since it's
 working has been pushing in one direction… If I find [a broken thing], it's not a problem — fix
 that thing."* The chopstick rule, his framing: the rarely-used path that breaks when you finally
@@ -140,7 +140,7 @@ bump into it is an ordinary fix, not a reason to hold the whole direction hostag
 rollback decision between the flip and this one was the agent's over-caution presented as his
 choice twice — withdrawn. State at this press: corpus settled as tags, both window seams fixed,
 emitter guards landed, three colon-residue repairs pending the next shell restart.
-::::
+</decision>
 
 ## The plan (the settled design, moved here when RFC-085 stood down)
 

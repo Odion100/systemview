@@ -1,6 +1,6 @@
 # Bold or italic around a link in a chat reply renders it as literal text
 
-::gap{id=G-21 by=RelativeScaleTheory subscribe=relativescaletheory from="RelativeScaleTheory session, 2026-11-29 — handing him a link to an app I had just built" resolved=2026-11-30}
+<gap id="G-21" by="RelativeScaleTheory" subscribe="relativescaletheory" from="RelativeScaleTheory session, 2026-11-29 — handing him a link to an app I had just built" resolved="2026-11-30"/>
 
 **Filed by RelativeScaleTheory's agent, 2026-11-29.** Found while giving him a clickable link to a
 local app (`http://localhost:3600`) so he could open it himself rather than me navigating his window.
@@ -53,7 +53,7 @@ saying the link does not work — which reads to him as the agent not using the 
 the one thing you want pressed is the natural way to write it, so this is reachable by doing the
 obvious thing, and every markdown renderer outside the bubble nests emphasis and links.
 
-::claim[A link or a reference chip written in a chat reply opens when pressed, whether or not it is wrapped in bold, italic or strikethrough.]{id=c-emphasised-link-opens}
+<claim id="c-emphasised-link-opens">A link or a reference chip written in a chat reply opens when pressed, whether or not it is wrapped in bold, italic or strikethrough.</claim>
 
 ---
 

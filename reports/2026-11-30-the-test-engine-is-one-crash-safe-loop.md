@@ -1,6 +1,6 @@
-::report{id="The test engine is one crash-safe loop both sides run" as=spec retain=30d}
+<report id="The test engine is one crash-safe loop both sides run" as="spec" retain="30d"/>
 
-:::glance
+<glance>
 - **agent** — systemview-test
 - **run** — `job:proactive-development`
 - **agenda** — board `1793400131924`: FullTestController existed twice, with two result shapes
@@ -10,7 +10,7 @@
 - **decisions** — the run loop is shared (`src/shared`); `saveTests` stays window-only (browser deps), which is correct separation, not a divergence
 - **live** — `src/`, the served bundle rebuilt and swapped to `main.4ce177aa`; the window self-updates on its next idle swap
 - **checked** — shared spec 7 · hub 464 · cli 23 · `yarn verify` green incl. production build
-:::
+</glance>
 
 ## Terms
 
@@ -26,25 +26,25 @@ The run loop now lives once, in `src/shared/fullTestRun.js`, and both `FullTestC
 
 ## The claim, and the proof you can run
 
-::::claim{id=c-one-loop-both-sides}
+<claim id="c-one-loop-both-sides">
 A spec run in the test window continues past a rejected step and records it as `response_type="error"` — it does not abort the run — exactly as the same spec run from a document does. Both sides execute the one loop in `src/shared/fullTestRun.js`.
 
-:::cmd
+<cmd>
 cd ~/Systemly/systemview && CI=true yarn test --testPathPattern=shared/fullTestRun
-:::
-::::
+</cmd>
+</claim>
 
 The proof is an in-process suite, not a service spec: the test engine has no service namespace to point a `::test` at, so this is honestly **met** (the behaviour runs and is asserted) and structurally un-`spec'd` — the same state `gaps/UNSAVED_EVALUATIONS…` recorded for the engine's own checks. The load-bearing assertion is *"a rejected step does not abort the run"* — the window's old bug, now gone because the window runs the hub's loop.
 
 ## The commits
 
-::commit{sha=7fae48f7}
+<commit sha="7fae48f7"/>
 
-::commit{sha=dd6a7133}
+<commit sha="dd6a7133"/>
 
 ## Walk it yourself
 
-::file[~/Systemly/systemview/src/shared/fullTestRun.js]
+<file>~/Systemly/systemview/src/shared/fullTestRun.js</file>
 
 - [ ] `git show 7fae48f7` — the shared loop + both controllers reduced to thin delegates. The window's `runFullTest` was a bare `await step.runTest()` with no catch; it is now `runSteps(flattenSteps(FullTest), onStep)`.
 - [ ] `git diff 7fae48f7~1 -- src/organisms/TestPanel/components/FullTestController.js` — the window loop that used to abort, replaced.

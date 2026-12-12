@@ -1,6 +1,6 @@
 # Window-leak retainer dig — where it stops, and why
 
-::report{id="Window-leak retainer dig — where it stops, and why" as=account retain=30d}
+<report id="Window-leak retainer dig — where it stops, and why" as="account" retain="30d"/>
 
 Why the `assignment:window-leak-dig` run stops at 2/5 rather than completing — the account the run
 owes so the declaration holds.

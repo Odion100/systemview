@@ -1,4 +1,4 @@
-::report{id="Agent-definition area buildout" as=account retain=30d}
+<report id="Agent-definition area buildout" as="account" retain="30d"/>
 
 # The agent-definition area — buildout account
 

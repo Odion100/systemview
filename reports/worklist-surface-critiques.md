@@ -1,4 +1,4 @@
-::report{id="WorklistSurfaceCritiques" as=account retain=30d}
+<report id="WorklistSurfaceCritiques" as="account" retain="30d"/>
 
 # Worklist-surface critiques — account
 

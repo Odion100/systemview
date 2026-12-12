@@ -1,4 +1,4 @@
-::gap{id=G-16 from="arc planning research into what assumes one machine, 2026-11-10"}
+<gap id="G-16" from="arc planning research into what assumes one machine, 2026-11-10"/>
 
 # The hub answers the whole local network, unauthenticated, including the machine door
 
@@ -130,7 +130,7 @@ verbs (`readPath`/`writePath`/`deletePath`/`listPath`/`readFile`/`writeFile`/`de
 `searchFiles`); the terminal verbs already carry their own grant. This closes the browser half
 *only* — it is orthogonal to the LAN half, which stays the arc's.
 
-::commit{sha=40b1c42e}
+<commit sha="40b1c42e"/>
 
 Proven by `api/originGate.test.js` (9 checks, incl. end-to-end through a throwaway express app:
 foreign-origin file verb → 403 before the handler; window origin, no-Origin, and foreign-origin

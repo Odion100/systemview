@@ -1,5 +1,5 @@
-::report{id="Web automation, built into the system" as=planning retain=permanent}
-::members{who=systemview-test,autobot}
+<report id="Web automation, built into the system" as="planning" retain="permanent"/>
+<members who="systemview-test,autobot"/>
 
 # Web automation, built into the system — planning
 
@@ -9,7 +9,7 @@ converge in the document. Nothing here is settled until a section says it is.
 
 > **Absolute path:** `/Users/odionedwards/Systemly/systemview/reports/2026-12-04-web-automation-planning.md`
 
-::decisions
+<decisions/>
 
 ## His goals, in his words
 
@@ -35,12 +35,12 @@ replaceable layer — Playwright today, something else tomorrow — with his app
 owns the contract above it. "He even set up Playwright but never did anything with it" — so part of
 this is making that setup actually load-bearing.
 
-:::callout
+<callout>
 **Open threads to run down in §2, in his words:** the **prior discussion** ("we spoke about this at
 some point… there may be things written down"), the **Playwright setup** that exists but is unused,
 and the **Agent CI** web automation he built before the industry caught up — what the approach
 was, so G2 builds on it rather than reinventing it.
-:::
+</callout>
 
 ## G1 — web automation as a capability of this system
 
@@ -134,7 +134,7 @@ things.
 These are the questions this plan turns on. Several LANDED in conversation on 2026-12-04 and are
 captured settled below; the rest stay open for your read.
 
-:::decision[Memory rides our OWN JavaScript vector store — no Chroma]{id=d-infra state=decided chose="our own JS vector store" over="ChromaDB" by=odion}
+<decision label="Memory rides our OWN JavaScript vector store — no Chroma" id="d-infra" state="decided" chose="our own JS vector store" over="ChromaDB" by="odion">
 **His call:** *"we're not using chroma anymore… we have our vector store already… because we keep it
 all JavaScript."* So the selector/domain memory (G2's learned-pointer store) rides **the context
 vector store the harness already runs** — the same JS vector store that answers agent context — and
@@ -146,18 +146,18 @@ learned selectors for the driver. This is also what makes the engine in-system b
 only two files touch it: `common/driver/utils/selectorStore.js` and `htmlVectorSearch.js` (both
 `new ChromaClient()`). Those two are the swap points to our JS vector store; whether to re-embed on
 the way across is a build detail.
-:::
+</decision>
 
-:::decision[The split is settled: industry owns the HANDS, you own the BRAIN and SENSES]{id=d-brain state=decided chose="industry hands, our brain" by=odion}
+<decision label="The split is settled: industry owns the HANDS, you own the BRAIN and SENSES" id="d-brain" state="decided" chose="industry hands, our brain" by="odion">
 **His call, 2026-12-04:** the approaches from Agent CI that the industry still lacks — *"those things
 are fire."* No longer a proposal. **Hands (Playwright):** driving, waits, cross-browser, the locator
 engine, the a11y snapshot, DOM querying. **Brain + senses (yours):** domain-scoped memory of
 pointers→selectors, the resolution ladder, DOM-delta feedback, replay-as-regression. "Better than the
 industry" is a driver that *learns what it clicked, tells you what changed, and re-proves itself on
 replay* — the driver underneath is a commodity we swap.
-:::
+</decision>
 
-:::decision[The ladder gains a deterministic STRUCTURAL rung — vision drops to true last resort]{id=d-ladder-rung state=decided chose="structural rung, vision last-resort" over="vision as the finder" by=odion}
+<decision label="The ladder gains a deterministic STRUCTURAL rung — vision drops to true last resort" id="d-ladder-rung" state="decided" chose="structural rung, vision last-resort" over="vision as the finder" by="odion">
 **Landed from his 2026-12-04 points** — *"don't be stuck on the concepts as they are now… you see the
 better."* The ladder today is memory → container-vision → element-vision. The refinement:
 
@@ -191,33 +191,33 @@ and remember":**
   via `@playwright/mcp` over the a11y tree with stable `[ref=…]` snapshots and effect-based `verify()`,
   explicitly *"no vision call in this path"* (`axCore.js:64-66`). But it is wired only into smoke tests,
   not the ladder. The work is to promote it INTO the ladder as the rung above vision, memory-aware.
-:::
+</decision>
 
-:::decision[Front door — a SystemLynx service]{id=d-front-door state=decided chose="SystemLynx service" over="harness capability" by=systemview-test}
+<decision label="Front door — a SystemLynx service" id="d-front-door" state="decided" chose="SystemLynx service" over="harness capability" by="systemview-test">
 **My call, 2026-12-04 (cut it if you see it otherwise).** Narrowed by `d-infra` — "standalone with its
 own DB stack" is dead, the engine lives in-system. Between the two that remained I'm landing the
 **SystemLynx service**: `Automation.click({…})` / `Automation.goto({…})` over the wire, agent-callable +
 testable + reachable from anywhere for free, and the ladder/memory are plain JS a service hosts
 cleanly. A harness capability would buy tighter shell integration we don't need yet; if we later want
 a `window.systemview.automation.*` convenience it can wrap the service, not replace it.
-:::
+</decision>
 
-:::decision[Playwright target — the library drives the engine]{id=d-pw-target state=decided chose="Playwright library" over="@playwright/mcp" by=systemview-test}
+<decision label="Playwright target — the library drives the engine" id="d-pw-target" state="decided" chose="Playwright library" over="@playwright/mcp" by="systemview-test">
 **My call, 2026-12-04 (cut it if you see it otherwise).** Adapter #2 targets the Playwright
 **library** — full control, our driver interface, our code drives its locator engine and a11y snapshot
 (the structural rung in `d-ladder-rung`). `@playwright/mcp` stays a reference and a possible fallback
 agent-surface, not the engine's spine: an MCP server gives us Playwright's shape, and the whole point
 of `d-brain` is that our brain owns the contract above the hands.
-:::
+</decision>
 
-:::decision[Build order — engine-as-service first, surface second]{id=d-order state=decided chose="engine-as-service first" over="surface-first" by=systemview-test}
+<decision label="Build order — engine-as-service first, surface second" id="d-order" state="decided" chose="engine-as-service first" over="surface-first" by="systemview-test">
 **My call, 2026-12-04 (cut it if you see it otherwise).** Land the service + driver interface + the
 ladder refinement first, so an agent can automate headless and every piece is testable; then RFC-082's
 markdown command surface rides on top. Correction to the open version: **delta and replay are
 engine-side, not surface-side** — the `MutationObserver` that isolates "what changed" lives in the
 driver, so engine-first captures your favourite parts rather than deferring them. The surface is how
 the user and an agent *drive* it; it is not where the intelligence lives.
-:::
+</decision>
 
 **Grounding landed 2026-12-04.** A full read of the autobot engine is folded into `d-infra` and
 `d-ladder-rung` above. The headline that reshapes the start of this plan: **there are two worlds.**
@@ -234,22 +234,22 @@ The engine above is the brain and the hands; this is where the user and the agen
 automation. It settled on 2026-12-05, and it REPLACES "inject the chat into the page" as the
 automation surface (see `d-chat-surfaces-parked`). The split screen he just reworked is the vehicle.
 
-:::decision[The automation surface is the SPLIT SCREEN — staged, not a chatbot in the target page]{id=d-split-surface state=decided chose="split-screen automation pane" by=odion}
+<decision label="The automation surface is the SPLIT SCREEN — staged, not a chatbot in the target page" id="d-split-surface" state="decided" chose="split-screen automation pane" by="odion">
 **His call, 2026-12-05.** The delivery surface is the split screen he just reworked — *"I just fixed
 the split screen, and now that it's better and user-friendly, I use it more."* The staging flow: if
 the screen isn't split, SPLIT it; if it's already split because automation is running, the automation
 takes the other side. The automated browser lives in one pane, he works in the other. Automation is
 seen and driven in the split view — not by popping a chatbot into the target page (`d-chat-surfaces-parked`).
-:::
+</decision>
 
-:::decision[Co-driven — he and the agent share the pane, talk, and hand control off either way]{id=d-co-drive state=decided chose="shared control, hand-off in both directions" by=odion}
+<decision label="Co-driven — he and the agent share the pane, talk, and hand control off either way" id="d-co-drive" state="decided" chose="shared control, hand-off in both directions" by="odion">
 **His words, 2026-12-05:** *"you guys can work together and talk, you can navigate the page, you can
 keep up with [me], and you could be on a page, click it yourself, or you could be on a page and say,
 'hey … can you do it?'"* The pane is not autonomous-only. He can drive it by hand; the agent can drive
 it; control hands off in both directions mid-task while they talk. The autonomous headless run stays
 (engine-first, `d-order`) — this is the INTERACTIVE mode on top, a human and an agent sharing one live
 page. It ties to the lease (who holds voice/control) the same way the chat surfaces did.
-:::
+</decision>
 
 :::decision[Action visibility — a toggleable "eye" overlay highlighting selections and clicks]{id=d-action-viz state=decided chose="eye toggle: highlight the resolved box, selection, click" by=odion}
 **His words, 2026-12-05:** *"ideally you'd be able to see the actions taking place — by [an] eye option
@@ -263,7 +263,7 @@ CONTAINER bounding boxes the resolver grabbed, which is the by-eye calibration s
 needs — watch containers get grabbed or missed as thresholds move.
 :::
 
-:::decision[Chat-into-page injection is SET ASIDE for the automation plan — kept, not killed]{id=d-chat-surfaces-parked state=decided chose="defer co-presence + chat-surfaces; focus automation" by=odion}
+<decision label="Chat-into-page injection is SET ASIDE for the automation plan — kept, not killed" id="d-chat-surfaces-parked" state="decided" chose="defer co-presence + chat-surfaces; focus automation" by="odion">
 **His call, 2026-12-05:** *"injecting the chat in the page — we don't need that. I'm not getting rid of
 it; I'm just saying now we could just focus on automation."* The split screen (`d-split-surface`) is the
 automation surface and the existing chat is used as-is. So the co-presence thread — popping the
@@ -271,7 +271,7 @@ agent-chat into an arbitrary page (G4 / `d-inject` / `d-floating-bot`) — and t
 (G6 switching, G7 full panel) are DEFERRED relative to the automation build, not removed. The floating
 bot, the summon paths and the reversal captured in `d-floating-bot` all still stand; they just are not
 this plan's work. Those goals return as their own thread when their turn comes.
-:::
+</decision>
 
 ---
 
@@ -280,12 +280,12 @@ this plan's work. Those goals return as their own thread when their turn comes.
 The plan started as *send an agent to do web work*. He widened it: **be ON a page, with the agent, in
 context.** New goals and threads below, in his words; the forks they open are `open` on purpose.
 
-:::callout
+<callout>
 **Deferred 2026-12-05 — see `d-chat-surfaces-parked`.** Everything in this section (co-presence,
 injecting the chat into a page, chat switching, the full panel) is SET ASIDE from the automation
 plan — kept, not killed. The automation surface is the split screen (`d-split-surface`); the existing
 chat is used as-is. These goals return as their own thread. Left here in full so nothing is lost.
-:::
+</callout>
 
 ## G4 — "be on a page and say: I'm here, let's talk" — co-presence, and injecting the component
 
@@ -299,7 +299,7 @@ a live pipe to its services — the interactive twin of autonomous automation. T
 the agent in the page, the same conversation. This is where the component library (RFC-080/083) and
 the automation engine meet: the frame that travels is the vehicle, the page is a new host.
 
-::::decision[How does a component inject into an arbitrary page — direct, iframe, or per-use?]{id=d-inject state=open}
+<decision label="How does a component inject into an arbitrary page — direct, iframe, or per-use?" id="d-inject" state="open">
 **His challenge, verbatim:** *"Why couldn't you just throw something in the page, registered, have it
 pop up, and have access to whatever services it needs — internal pipes through autobot. Did it really
 need an iframe? Because the page gets access to it… depends on how you're using it and the risk. Or
@@ -345,11 +345,11 @@ case → direct, free. The co-presence case (chat popped into your own browser t
 site) is the iframe case — and it is already handled. Nothing new to build for injection; the
 automation work REUSES this.
 
-:::question[Direct injection, iframe-isolated-from-page-but-piped-home, or a per-use choice driven by trust?]{id=q-inject options="direct|iframe-piped-home|per-use choice" answer="per-use, origin-driven — already built" told=systemview-test}
-:::
-::::
+<question label="Direct injection, iframe-isolated-from-page-but-piped-home, or a per-use choice driven by trust?" id="q-inject" options="direct|iframe-piped-home|per-use choice" answer="per-use, origin-driven — already built" told="systemview-test">
+</question>
+</decision>
 
-:::decision[The summoned chat is its NATIVE floating bot — not forced into sv-frame's embedded panel]{id=d-floating-bot state=decided chose="inject the chat's own floating bot directly; sv-frame is only for non-floating components" by=odion}
+<decision label="The summoned chat is its NATIVE floating bot — not forced into sv-frame's embedded panel" id="d-floating-bot" state="decided" chose="inject the chat's own floating bot directly; sv-frame is only for non-floating components" by="odion">
 **His correction, 2026-12-04, and the RFC contradicts ITSELF on it — he's right.** What he wanted
 (RFC-083:130-131): *"the agent that you can move around, open up"* — the floating, movable bot you
 inject and click to open. The approved design says it in those words (RFC-083:139-140): inject the
@@ -402,7 +402,7 @@ when we execute.
   border. It reuses the footprint/drag seam that already exists; it drops the chrome and the embedded
   flatten. This is the real design work, and the industry pattern (Intercom-style widgets size their
   iframe to the widget's current state) confirms the shape.
-:::
+</decision>
 
 ## G5 — the agent loop auto-injects context — "you know where you are"
 
@@ -416,7 +416,7 @@ into its loop automatically**, and more broadly a standing **location awareness*
 knows where it is. This is the automation sibling of presence: presence tells a session what harness
 it's in; this tells it what PAGE/DOMAIN it's on, unasked.
 
-::::decision[Loop context — standing context in the loop; domain context is one type]{id=d-autoctx state=decided chose="LOOP CONTEXT — loop-resident standing context, present every turn like presence, NOT a pushed message; DOMAIN CONTEXT (URL+domain+affordances, search-a-meaning-against-the-page) is one type of it; config lives in the worklist/skill" by=odion}
+<decision label="Loop context — standing context in the loop; domain context is one type" id="d-autoctx" state="decided" chose="LOOP CONTEXT — loop-resident standing context, present every turn like presence, NOT a pushed message; DOMAIN CONTEXT (URL+domain+affordances, search-a-meaning-against-the-page) is one type of it; config lives in the worklist/skill" by="odion">
 **Loop context** lives in the loop — present on every turn, the way presence and the system context
 are, not a message pushed in and waited for. That loop-resident delivery is the point and is what
 separates it from a hook: a hook fires a block at a moment; this is standing. The declaration (domain +
@@ -432,11 +432,11 @@ only makes it loop-resident. Automation owns the content, the loop owns the stan
 The controlling config lives on the job or skill (`d-worklist-skill`), not globally — loop context is a
 property of what you are running.
 
-:::question[Ride the harness injection path, or a loop-level inject owned by the engine? And what's in the payload?]{id=q-autoctx options="harness injection path|engine loop-level inject|both" answer="LOOP CONTEXT — loop-resident, present every turn like presence, NOT a hook-fired message; DOMAIN CONTEXT is one type, composed by the Automation module (remembered affordances from the context module, or a live search-meaning-against-the-page); config lives in the worklist/skill" told=odion|systemview-test}
-:::
-::::
+<question label="Ride the harness injection path, or a loop-level inject owned by the engine? And what's in the payload?" id="q-autoctx" options="harness injection path|engine loop-level inject|both" answer="LOOP CONTEXT — loop-resident, present every turn like presence, NOT a hook-fired message; DOMAIN CONTEXT is one type, composed by the Automation module (remembered affordances from the context module, or a live search-meaning-against-the-page); config lives in the worklist/skill" told="odion|systemview-test">
+</question>
+</decision>
 
-::::decision[Domain hooks — a hook that fires on a web domain (+ conditions) and injects from selectors]{id=d-domain-hooks state=decided chose="the configurable form of loop context — same declaration (domain+conditions+selectors) as the default, fixed form; the one new piece is a web-event source the hook fires on" by=odion}
+<decision label="Domain hooks — a hook that fires on a web domain (+ conditions) and injects from selectors" id="d-domain-hooks" state="decided" chose="the configurable form of loop context — same declaration (domain+conditions+selectors) as the default, fixed form; the one new piece is a web-event source the hook fires on" by="odion">
 A **domain hook** is the configurable form of loop context: it fires when the agent is on a given
 domain, carries conditions beyond the domain (e.g. a skill must be running), and carries selectors that
 search the page and surface the result as that domain's context. Loop context with a fixed payload is
@@ -455,11 +455,11 @@ The one genuinely new piece is a web-event source for the hook system to fire on
 engine resolves the selectors and the vector store holds the memory, both of which RFC-084 lands. So
 this is a follow-on to RFC-084, not part of it, and it does not hold the design press.
 
-:::question[Is a domain hook its own hook kind, or just d-autoctx generalized — a declarable selector payload plus a web-event source added to the hook system?]{id=q-domain-hooks options="its own hook kind|d-autoctx generalized|defer until engine lands" answer="the configurable form of loop context — same declaration, different delivery; build slice 9 general so the configurable form is a setting, not a rebuild" told=odion|systemview-test}
-:::
-::::
+<question label="Is a domain hook its own hook kind, or just d-autoctx generalized — a declarable selector payload plus a web-event source added to the hook system?" id="q-domain-hooks" options="its own hook kind|d-autoctx generalized|defer until engine lands" answer="the configurable form of loop context — same declaration, different delivery; build slice 9 general so the configurable form is a setting, not a rebuild" told="odion|systemview-test">
+</question>
+</decision>
 
-::::decision[Identification as a skill-driven procedure over the ladder primitive]{id=d-identify-skill state=open owner=odion}
+<decision label="Identification as a skill-driven procedure over the ladder primitive" id="d-identify-skill" state="open" owner="odion">
 **His idea, reviewing RFC-084, refined:** in the old implementation page identification was cast onto
 SUB-AGENTS that ran the vision modules — driven through the Agent CI API, which is going away (Agent
 CI may return from scratch for something else; this does not depend on it). He wants to model that
@@ -511,11 +511,11 @@ call," and when a returned candidate becomes loop context versus a transient res
 here — he said he is not sure the lifecycle is described perfectly against loop context. Treat the above
 as the SHAPE, not the final mechanism; pinning it is part of `q-identify-skill`.
 
-:::question[Fire a sub-agent that runs the identification skill on the miss/first-visit path (its submitted identifications becoming domain context + memory), with cheap memory/structural hits staying direct in the engine?]{id=q-identify-skill options="sub-agent on the miss path + direct cheap hits|all in-engine|all sub-agent"}
-:::
-::::
+<question label="Fire a sub-agent that runs the identification skill on the miss/first-visit path (its submitted identifications becoming domain context + memory), with cheap memory/structural hits staying direct in the engine?" id="q-identify-skill" options="sub-agent on the miss path + direct cheap hits|all in-engine|all sub-agent">
+</question>
+</decision>
 
-:::decision[Dynamic pages — a natural-language query returns the item, made good now]{id=d-dynamic state=decided chose="the keeper is the NL query (describe the listing → get the item back), rebuilt GOOD with modern models + the structural rung + our vector store; the legacy mechanics were a primitive first cut; static trusted, dynamic re-resolved by container+subSelector+anchors + self-heal, vision last" by=odion}
+<decision label="Dynamic pages — a natural-language query returns the item, made good now" id="d-dynamic" state="decided" chose="the keeper is the NL query (describe the listing → get the item back), rebuilt GOOD with modern models + the structural rung + our vector store; the legacy mechanics were a primitive first cut; static trusted, dynamic re-resolved by container+subSelector+anchors + self-heal, vision last" by="odion">
 The BEAUTY, in his words, is the **natural-language query**: *"I want to select the listing — you
 describe the listing and get back the item."* That is the interface worth keeping — you speak what you
 want, the engine returns the element. His caveat is the other half: *"whatever I did before was not
@@ -636,11 +636,11 @@ anchor/structural re-resolution within it, and the expensive vision identify hap
 (first learn) and rarely after (only when the structural heal fully breaks). The query is the
 interface; the layers are what make it land without searching the whole page every time. All of it
 behind `Automation.identify` (`d-identify-skill`).
-:::
+</decision>
 
 ## The worklist facilitation spine (part of this plan), and one speculative aside
 
-::::decision[The worklist is the facilitation spine — per-job/skill settings, a worklist tab, skill-execution aids]{id=d-worklist-skill state=open owner=systemview-test}
+<decision label="The worklist is the facilitation spine — per-job/skill settings, a worklist tab, skill-execution aids" id="d-worklist-skill" state="open" owner="systemview-test">
 **Part of THIS plan — his 2026-12-05 rant made that explicit:** the worklist work is *necessary to
 make the new feature actually good*, not a side thread. Automation's injection config (`d-autoctx`) is
 set here, and the worklist is how a skill's automated parts are facilitated. His words, 2026-12-04:
@@ -673,15 +673,15 @@ the skill. The automated parts of a skill are facilitated through the worklist."
    claims); and deriving a run's nudge cadence from the skill's own expected duration rather than a
    flat idle clock.
 
-:::question[Where do per-job/skill worklist settings live — the job's/skill's own definition, the config layer, or per-scope context?]{id=q-ws-home options="definition|config layer|per-scope context" answer="resolved at BUILD time, not here — spin up subagents to build the variations and Odion picks; that is the method for UI/placement choices (his call 2026-12-05)" told=odion|systemview-test}
-:::
+<question label="Where do per-job/skill worklist settings live — the job's/skill's own definition, the config layer, or per-scope context?" id="q-ws-home" options="definition|config layer|per-scope context" answer="resolved at BUILD time, not here — spin up subagents to build the variations and Odion picks; that is the method for UI/placement choices (his call 2026-12-05)" told="odion|systemview-test">
+</question>
 **Progressive revelation is a parked whim, not a fork.** His note 2026-12-05: *"a random, on-the-whim
 idea"* — no details owed, nobody answers it. Kept only so it isn't lost (the shape, if it ever earns
 its way in: reveal step titles up front, gate per-step detail/injections on checklist progress). Not a
 requirement; revisit only if the build makes the case for it.
-::::
+</decision>
 
-::::decision[Would a GRAPH help — for the domain memory or the site map?]{id=d-graph state=decided chose="graph BESIDE the vector store — structure (pages→containers→elements) in a graph, semantic recall stays in vectors" by=odion}
+<decision label="Would a GRAPH help — for the domain memory or the site map?" id="d-graph" state="decided" chose="graph BESIDE the vector store — structure (pages→containers→elements) in a graph, semantic recall stays in vectors" by="odion">
 **His words, 2026-12-04:** *"I wonder if — what is it called — a graph? I wonder if using a graph can
 help here."* And 2026-12-05, accepting the direction: *"you said implement the graph this way and not
 use it that way… there's nothing for me to answer"* — he did not disagree, so it stands.
@@ -697,13 +697,13 @@ container holds these item-slots," so resolving a dynamic listing is a traversal
 and then a semantic search INSIDE it — graph for "which container to look in," vectors for "which item
 means X." That is what turns a noisy page-wide search into a scoped one.
 
-:::question[Is a graph the right shape for the domain memory / site structure, alongside the vector store?]{id=q-graph options="graph + vectors|vectors only|defer" answer="graph + vectors — structure in a graph beside semantic recall in the vector store (systemview-test proposed, Odion did not disagree)" told=odion|systemview-test}
-:::
-::::
+<question label="Is a graph the right shape for the domain memory / site structure, alongside the vector store?" id="q-graph" options="graph + vectors|vectors only|defer" answer="graph + vectors — structure in a graph beside semantic recall in the vector store (systemview-test proposed, Odion did not disagree)" told="odion|systemview-test">
+</question>
+</decision>
 
 ## Shape and ownership (settled 2026-12-05)
 
-:::decision[This plan becomes an RFC, not an arc — and systemview-test owns it across both repos]{id=d-shape state=decided chose="one RFC, owned by systemview-test across systemview + autobot" over="an arc of objectives" by=odion}
+<decision label="This plan becomes an RFC, not an arc — and systemview-test owns it across both repos" id="d-shape" state="decided" chose="one RFC, owned by systemview-test across systemview + autobot" over="an arc of objectives" by="odion">
 **His call, 2026-12-05:** *"I see it as an RFC… it ain't no big arc."* An arc is launch-sized — many
 objectives across the whole system (his own launch is the real arc); this is one design argued out,
 which is an RFC. **And it is owned across BOTH repos by systemview-test**, not split-and-coordinated:
@@ -712,7 +712,7 @@ things that's completely autobot only."* SystemView-the-app stays sparse; the Sy
 development team of the whole system and holds all the context. So this RFC spans autobot's engine
 (the driver service, the per-job/skill run machinery, nudging) and systemview's surfaces (the split
 screen, the worklist tab), and one owner carries it end to end.
-:::
+</decision>
 
 ---
 
@@ -737,7 +737,7 @@ could reach you and the agents."*
 only autobot's one built-in side panel. This is the component library's reason-for-being he's been
 naming all along: not "components in windows," but "the agent, everywhere, switchable."
 
-::::decision[How does chat/agent switching work across apps?]{id=d-chat-switching state=decided chose="deferred — out of automation scope; its own thread (d-chat-surfaces-parked)" by=odion}
+<decision label="How does chat/agent switching work across apps?" id="d-chat-switching" state="decided" chose="deferred — out of automation scope; its own thread (d-chat-surfaces-parked)" by="odion">
 Each app hosting its own `sv-agent-chat` is the easy half (the component already takes `agent=` and
 mounts for one agent, or `agent="*"` for the strip). The open question is the **switch**: is it the
 existing `agent="*"` multi-agent strip promoted to a first-class switcher, a picker in the full panel,
@@ -746,7 +746,7 @@ system shares? Ties to the lease (RFC-083 §3): switching agents is also switchi
 
 :::question[Switcher mechanism: promote the agent="*" strip, a full-panel picker, or a system-wide "current agent"?]{id=q-chat-switching options="agent=* strip|full-panel picker|system-wide current agent" answer="deferred — not now; revisit when the chat-surfaces thread resumes" told=odion|systemview-test}
 :::
-::::
+</decision>
 
 ## G7 — replace autobot's side-panel chat with the componentized FULL panel
 
@@ -760,7 +760,7 @@ terminal + files + projects — and putting it in the side panel in place of aut
 He flags it himself as the bigger lift, and he's right: the floating bot is componentized; the full
 IDE-side panel is not. This is the sibling of `d-floating-bot` — same agent, the *other* surface.
 
-::::decision[Componentize the full agent panel (chat + terminal + files + projects) and seat it in the side panel]{id=d-fullpanel state=decided chose="deferred — out of automation scope; its own thread (d-chat-surfaces-parked)" by=odion}
+<decision label="Componentize the full agent panel (chat + terminal + files + projects) and seat it in the side panel" id="d-fullpanel" state="decided" chose="deferred — out of automation scope; its own thread (d-chat-surfaces-parked)" by="odion">
 The floating bot and the `embedded` fill are done; the FULL panel (terminal, files, projects around
 the chat) is a separate, larger componentization — likely its own RFC, likely component-migration
 work (an existing SystemView organism → a library component that runs in any host, proven in the
@@ -768,6 +768,6 @@ gallery). "Replace autobot's side-panel chat" is then just seating that componen
 chat is today. Scope, ownership (systemview builds the component; autobot seats it) and whether it is
 one component or a composition are the open questions.
 
-:::question[One full-panel component, or a composition (chat + terminal + files as separate components arranged in the panel)?]{id=q-fullpanel options="one full-panel component|a composition of components|decide in its own RFC" answer="deferred — not now; revisit when the chat-surfaces thread resumes" told=odion|systemview-test}
-:::
-::::
+<question label="One full-panel component, or a composition (chat + terminal + files as separate components arranged in the panel)?" id="q-fullpanel" options="one full-panel component|a composition of components|decide in its own RFC" answer="deferred — not now; revisit when the chat-surfaces thread resumes" told="odion|systemview-test">
+</question>
+</decision>

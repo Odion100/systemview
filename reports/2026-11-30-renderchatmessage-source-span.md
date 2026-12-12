@@ -1,6 +1,6 @@
-::report{id="renderChatMessage stamps every block's full source span" as=spec retain=permanent}
+<report id="renderChatMessage stamps every block's full source span" as="spec" retain="permanent"/>
 
-:::glance
+<glance>
 - **agent** — systemview-test
 - **run** — `job:proactive-development`
 - **agenda** — board card `1792937880071` (`report=spec`): the chat markdown pass had no test; its `data-md-start/end` karaoke stamps were asserted nowhere
@@ -10,7 +10,7 @@
 - **decisions** — the spec is the jest suite; carried here as a pressable `:::cmd`, because a window jest file is not addressable as a systemview `::test` namespace (the same limit G-46 met)
 - **live** — `src/` test only — not in the bundle, so nothing to build or arm. `fc67db28`
 - **checked** — `chatMessage.test.js`, 15 green (10 prior + 5 new span assertions)
-:::
+</glance>
 
 ## Terms
 
@@ -23,11 +23,11 @@
 
 ## The claim, and the spec that defends it
 
-::::claim[Each block a chat message renders carries a source span (data-md-start/end) that covers its full extent, 1-based and absolute, so karaoke lights the whole block on the right lines]{id=c-chat-blocks-carry-their-full-span kind=contractual}
-:::cmd
+<claim label="Each block a chat message renders carries a source span (data-md-start/end) that covers its full extent, 1-based and absolute, so karaoke lights the whole block on the right lines" id="c-chat-blocks-carry-their-full-span" kind="contractual">
+<cmd>
 cd ~/Systemly/systemview && CI=true yarn test --testPathPattern="chatMessage.test" --watchAll=false
-:::
-::::
+</cmd>
+</claim>
 
 > **Why this reads `unproved` though a test defends it.** The claim is contractual — an automated
 > test pins it, and one does (`chatMessage.test.js`, 15 green). But it is a window jest suite, and
@@ -36,11 +36,11 @@ cd ~/Systemly/systemview && CI=true yarn test --testPathPattern="chatMessage.tes
 > bridge to it. Same honest state as G-46: the defense exists, it is just not loop-addressable from
 > the document, so the row reads unproved rather than taking a faked `met`.
 
-::commit{sha=fc67db28}
+<commit sha="fc67db28"/>
 
 ## Walk it yourself
 
-::file[~/Systemly/systemview/src/organisms/AgentChat/chatMessage.test.js]
+<file>~/Systemly/systemview/src/organisms/AgentChat/chatMessage.test.js</file>
 
 - [ ] Run the `:::cmd` above — 15 green, the last five being the span assertions.
 - [ ] `git show fc67db28` — the five added cases: multi-line paragraph, fence open→close, unterminated fence, list first→last, container absolute body.

@@ -1,6 +1,6 @@
-::report{id="The chat block parser is out of AgentChat and under test" as=spec retain=30d}
+<report id="The chat block parser is out of AgentChat and under test" as="spec" retain="30d"/>
 
-:::glance
+<glance>
 - **agent** — systemview-test
 - **run** — `job:proactive-development`
 - **agenda** — board `1796063060070`: the chat renderer was untestable because it lived in AgentChat.js
@@ -10,7 +10,7 @@
 - **decisions** — `renderChatMessage` stays a HOISTED export from AgentChat so Board/CodePane are unchanged and the import cycle resolves at call time; `SvChatBlock` + `BLOCKS` are injected, not moved
 - **live** — `src/`, the served bundle rebuilt and swapped to `main.76452ab0`; the window self-updates on its next idle swap
 - **checked** — `chatMessage` spec 10 · `yarn verify` green incl. production build (eslint `no-undef` clean)
-:::
+</glance>
 
 ## Terms
 
@@ -26,25 +26,25 @@ The chat block parser — shared by the chat, Board and CodePane — lived insid
 
 ## The claim, and the proof you can run
 
-::::claim{id=c-block-parser-tested}
+<claim id="c-block-parser-tested">
 The chat block parser renders paragraphs, headings (with their level), tight lists, separator-proven tables, fenced code, quotes, rules and `::`-directive blocks; it stamps each block with its 1-based source line (offset by `base`); it recurses a container directive's body; and it does **not** swallow an unknown directive — all provable without AgentChat's un-importable Markdown chain.
 
-:::cmd
+<cmd>
 cd ~/Systemly/systemview && CI=true yarn test --testPathPattern=AgentChat/chatMessage
-:::
-::::
+</cmd>
+</claim>
 
 An in-process RTL suite, not a service spec — the renderer has no service namespace to point a `::test` at, so this is honestly **met** and structurally un-`spec'd`, the same state the engine's own checks carry.
 
 ## The commits
 
-::commit{sha=c740c381}
+<commit sha="c740c381"/>
 
-::commit{sha=0e08dd6e}
+<commit sha="0e08dd6e"/>
 
 ## Walk it yourself
 
-::file[~/Systemly/systemview/src/organisms/AgentChat/chatMessage.js]
+<file>~/Systemly/systemview/src/organisms/AgentChat/chatMessage.js</file>
 
 - [ ] `git show c740c381` — the parser moved out, AgentChat reduced to a wiring + a hoisted wrapper; Board.js and CodePane.js untouched.
 - [ ] `chatMessage.test.js` — the ten cases the block parser never had, including the container-recursion and unknown-directive ones.

@@ -1,6 +1,6 @@
 # An Events step whose subscription never fires passes silently
 
-::gap{id=G-73 by=buapi subscribe=systemview-test told=systemview-test accepted=2026-12-11 renumberedFrom=G-55}
+<gap id="G-73" by="buapi" subscribe="systemview-test" told="systemview-test" accepted="2026-12-11" renumberedFrom="G-55"/>
 
 A saved spec's `Events` section subscribes to an emit (method `on`) and asserts the payload. When
 the event NEVER ARRIVES, the step does not fail — the run stays green with the subscription
@@ -42,8 +42,8 @@ subscription whose emitter is a LATER step, so the ordering semantics stay exact
    other evaluations, closing the vacuous-green half too.
 4. `$clearEvent` on timeout, so an abandoned listener never fires into a later run.
 
-::claim[When a spec's Events step subscribes to an event that never arrives before the run ends, that step reads as a FAILURE naming the step's title — never as a pass]{id=c-silence-is-red}
+<claim id="c-silence-is-red">When a spec's Events step subscribes to an event that never arrives before the run ends, that step reads as a FAILURE naming the step's title — never as a pass</claim>
 
-::claim[When the subscribed event does arrive, the step's evaluations run against the received payload exactly as today — a firing event's behavior does not change]{id=c-firing-unchanged}
+<claim id="c-firing-unchanged">When the subscribed event does arrive, the step's evaluations run against the received payload exactly as today — a firing event's behavior does not change</claim>
 
 *Kinds confirmed contractual by a blind pass at acceptance (2026-12-11): every subject is requireable runner code a hosted Test facilitator wraps — reachable, so the strictest default stands as the declaration.*

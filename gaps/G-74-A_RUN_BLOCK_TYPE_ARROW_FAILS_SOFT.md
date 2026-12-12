@@ -1,6 +1,6 @@
 # A `→ type` assertion inside a `:::run` block fails SOFT — green with the assertion unenforced
 
-::gap{id=G-74 by=buapi subscribe=systemview-test told=systemview-test accepted=2026-12-11 renumberedFrom=G-56}
+<gap id="G-74" by="buapi" subscribe="systemview-test" told="systemview-test" accepted="2026-12-11" renumberedFrom="G-56"/>
 
 The `→ <type>` arrow is the saved-spec grammar for a typed assertion. Written inside a `:::run`
 block (where the grammar is `path = value` / `path ~ text`), it does not error as unparseable and
@@ -32,8 +32,8 @@ report stays (it is the whole-document view); the step-level red is what makes t
 impossible. Supporting the arrow itself in run blocks is a separate decision and would not satisfy
 c-unparseable-is-loud alone — a typo'd operator must still be loud.
 
-::claim[When a :::run block carries an assertion line the engine cannot interpret — an arrow, a typo'd operator, any unparseable grammar — the run FAILS naming that line, never passes with it unenforced]{id=c-unparseable-is-loud}
+<claim id="c-unparseable-is-loud">When a :::run block carries an assertion line the engine cannot interpret — an arrow, a typo'd operator, any unparseable grammar — the run FAILS naming that line, never passes with it unenforced</claim>
 
-::claim[A :::run block's valid assertion lines keep working exactly as today — the loudness lands only on lines that would otherwise silently not assert]{id=c-valid-lines-unchanged}
+<claim id="c-valid-lines-unchanged">A :::run block's valid assertion lines keep working exactly as today — the loudness lands only on lines that would otherwise silently not assert</claim>
 
 *Kinds confirmed contractual by a blind pass at acceptance (2026-12-11): every subject is requireable runner code a hosted Test facilitator wraps — reachable, so the strictest default stands as the declaration.*

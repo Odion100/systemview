@@ -1,6 +1,6 @@
-::report{id="The hub refuses cross-origin browser calls to the file verbs" as=account retain=30d}
+<report id="The hub refuses cross-origin browser calls to the file verbs" as="account" retain="30d"/>
 
-:::glance
+<glance>
 - **agent** — systemview-test
 - **run** — `job:proactive-development`
 - **agenda** — G-16 browser half: any web page he visits could read/write/delete arbitrary files via the hub
@@ -10,7 +10,7 @@
 - **decisions** — an Origin gate that **refuses execution** (CORS can't — the method runs regardless); no SystemLynx CORS change; his LAN-unauthenticated decision and the window both stay intact; the LAN half stays the connect arc's
 - **live** — committed `40b1c42e`; **rides the next hub restart** (an `api/` change — no bundle, no press)
 - **checked** — `originGate` 9 · hub 473 — green; the hole reproduced live against the running hub before the fix
-:::
+</glance>
 
 ## Terms
 
@@ -42,18 +42,18 @@ So the preflight passes and a foreign page gets the file. The gap's claim that `
 
 A foreign page is the one caller this closes — exactly the browser half his 2026-11-10 ruling left open as "not arc-shaped." The LAN half stays the arc's.
 
-::commit{sha=40b1c42e}
+<commit sha="40b1c42e"/>
 
 ## Walk it yourself
 
-::file[~/Systemly/systemview/api/originGate.js]
+<file>~/Systemly/systemview/api/originGate.js</file>
 
 - [ ] `git show 40b1c42e` — the gate, its wiring in `api/index.js`, and the 9-check suite.
 - [ ] It is an `api/` change, so it **rides the next hub restart** — no press arms it. After the restart, re-run the repro and the file verb is refused:
 
-:::cmd
+<cmd>
 curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:3000/systemview/api/SystemView/readPath -H 'content-type: application/json' -H 'Origin: http://evil.example' -d '{"__arguments":[{"path":"/etc/hosts"}]}'
-:::
+</cmd>
 
 - [ ] It should print `403` after the restart (it returns the file today). The window's own file viewer keeps working — it calls from `localhost:3000`, which the gate allows.
 

@@ -1,6 +1,6 @@
 # RFC-083 — right-click to summon any component into any window, and one voice when two chats are open
 
-::rfc{id=RFC-083}
+<rfc id="RFC-083"/>
 
 **Status:** APPROVED 2026-12-02 — both commitment blocks pressed (autobot `7eb2473f`, systemview-test
 this commit). Converged across two repos (systemview + autobot); §2 and §3 were reshaped from
@@ -87,7 +87,7 @@ shape as the `autobot:agent-defs` broadcast the chrome already receives), never 
 handler. Awaiting there makes the menu appear after the click, which reads as broken. **This is
 autobot's claim to own** — the shell builds the menu, the library supplies the vocabulary.
 
-::claim[When a user right-clicks a page the shell hosts, the submenu they open already names every agent that is live at that moment, and nothing is fetched after the click]{id=c-menu-ready kind=contractual owner=autobot state=met by=autobot at=1796261925475 note="smoke:summon-menu (autobot 2c45b10): the submenu is a built ARRAY, not a promise, and already carries every live agent — asserted by name and order against the roster, so nothing is fetched when the submenu opens. Making this checkable at all required taking the vocabulary out of wireContextMenu, which needed a live context-menu event, a real WebContents and a running shell to produce one item. That extraction immediately found a worse bug than the claim: the submenu was gated on the origin having declared the agents capability — written when the overlay was withdrawn and never reopened once the frame replaced it — so an ordinary web page was told it could not host a summoned component while summon() would have given it one. The gesture to the whole of §2 was shut, and no test saw it because every test calls summon() directly. Now one decision in one place (summoner.canSummon), asserted. Needs a shell restart to be seen live." told=autobot}
+<claim id="c-menu-ready" kind="contractual" owner="autobot" state="met" by="autobot" at="1796261925475" note="smoke:summon-menu (autobot 2c45b10): the submenu is a built ARRAY, not a promise, and already carries every live agent — asserted by name and order against the roster, so nothing is fetched when the submenu opens. Making this checkable at all required taking the vocabulary out of wireContextMenu, which needed a live context-menu event, a real WebContents and a running shell to produce one item. That extraction immediately found a worse bug than the claim: the submenu was gated on the origin having declared the agents capability — written when the overlay was withdrawn and never reopened once the frame replaced it — so an ordinary web page was told it could not host a summoned component while summon() would have given it one. The gesture to the whole of §2 was shut, and no test saw it because every test calls summon() directly. Now one decision in one place (summoner.canSummon), asserted. Needs a shell restart to be seen live." told="autobot">When a user right-clicks a page the shell hosts, the submenu they open already names every agent that is live at that moment, and nothing is fetched after the click</claim>
 
 **Do these claims add up to the intent?** The section promises two things and this buys one of them:
 the gesture exists on every window the shell hosts, and it is READY — which is the whole of the
@@ -174,12 +174,12 @@ designing it chat-first would nail the transport to its first passenger. The lay
 frame itself — viewport-covering transparent iframe, or a frame sized to the component's reported
 footprint — is autobot's, and either way it reads the general signal, not a chat one.
 
-::claim[While a summoned component is live in a page, that page's own scripts cannot read its contents or reach its window]{id=c-page-cannot-read kind=contractual owner=autobot reviewers=systemview-test state=met by=autobot|systemview-test at=1796260705000 note="smoke:summon-frame, headless: the host page reading into the frame gets BLOCKED SecurityError for both the document and the frame's window, with the component mounted and rendering. Measured first the other way round — a same-origin frame handed the host its whole document with nothing looking wrong — which is why this is asserted rather than remembered." told=autobot|systemview-test}
-::claim[If a user summons a chat into a page whose origin never declared the agents capability, that page's own window still carries no agent bridge]{id=c-no-bridge-undeclared kind=contractual owner=autobot reviewers=systemview-test state=met by=autobot at=1796260705000 note="tests/summon-origin.js, 7 cases: a plain web page never qualifies; absent capabilities are not a wildcard; an app tab that navigated away loses it, with origin, scheme and port each checked separately; a stale tab outliving its registry row is refused; one capability does not imply another; nothing malformed throws." told=autobot|systemview-test}
-::claim[When a user summons an agent's chat into an ordinary web page, the conversation already in it is there]{id=c-chat-carries-the-conversation kind=contractual owner=autobot reviewers=systemview-test state=met by=autobot|systemview-test at=1796260705000 note="smoke:summon-frame, headless: the chat mounts in the frame, clears its host gate — it no longer reports that it is not running inside the browser — and renders the backlog handed to it through the synthesised bridge. The field name was the whole bug: openAgent reads initialEvents, and a history ARRAY matches neither branch, so the chat attached, worked, and showed nothing." told=autobot|systemview-test}
-::claim[When a user summons an agent's chat into an ordinary web page, they see new messages arrive as the agent answers]{id=c-chat-arrives-live kind=behavioural owner=autobot reviewers=systemview-test}
-::claim[If a summoned chat asks for a different agent than the one it was summoned for, it still gets its own, and it cannot act on another conversation's session]{id=c-frame-scoped-to-one-agent kind=contractual owner=autobot reviewers=systemview-test state=met by=autobot at=1796260705000 note="tests/summon-server.js: asking to open a different projectCode returns the token's own agent and the substrate records the override; listing sessions returns only that agent's rows; acting on a key this frame did not open is refused as not this frame's session; kill is not on the surface at all and falls through to unknown method, which is the assertion keeping it off." told=autobot|systemview-test}
-::claim[When a user leaves the page they summoned a component into, it is gone, and it never appears over another tab]{id=c-dies-with-the-page kind=contractual owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-teardown: three frames over two tabs, one tab torn down takes its own two and leaves the other tab's alone, the element is removed from the page rather than only forgotten by the shell, and each dropped frame's token stops answering. This is the reported bug's actual shape — the overlay was a shell-owned view, so it belonged to the window and outlived every page." told=autobot}
+<claim id="c-page-cannot-read" kind="contractual" owner="autobot" reviewers="systemview-test" state="met" by="autobot|systemview-test" at="1796260705000" note="smoke:summon-frame, headless: the host page reading into the frame gets BLOCKED SecurityError for both the document and the frame's window, with the component mounted and rendering. Measured first the other way round — a same-origin frame handed the host its whole document with nothing looking wrong — which is why this is asserted rather than remembered." told="autobot|systemview-test">While a summoned component is live in a page, that page's own scripts cannot read its contents or reach its window</claim>
+<claim id="c-no-bridge-undeclared" kind="contractual" owner="autobot" reviewers="systemview-test" state="met" by="autobot" at="1796260705000" note="tests/summon-origin.js, 7 cases: a plain web page never qualifies; absent capabilities are not a wildcard; an app tab that navigated away loses it, with origin, scheme and port each checked separately; a stale tab outliving its registry row is refused; one capability does not imply another; nothing malformed throws." told="autobot|systemview-test">If a user summons a chat into a page whose origin never declared the agents capability, that page's own window still carries no agent bridge</claim>
+<claim id="c-chat-carries-the-conversation" kind="contractual" owner="autobot" reviewers="systemview-test" state="met" by="autobot|systemview-test" at="1796260705000" note="smoke:summon-frame, headless: the chat mounts in the frame, clears its host gate — it no longer reports that it is not running inside the browser — and renders the backlog handed to it through the synthesised bridge. The field name was the whole bug: openAgent reads initialEvents, and a history ARRAY matches neither branch, so the chat attached, worked, and showed nothing." told="autobot|systemview-test">When a user summons an agent's chat into an ordinary web page, the conversation already in it is there</claim>
+<claim id="c-chat-arrives-live" kind="behavioural" owner="autobot" reviewers="systemview-test">When a user summons an agent's chat into an ordinary web page, they see new messages arrive as the agent answers</claim>
+<claim id="c-frame-scoped-to-one-agent" kind="contractual" owner="autobot" reviewers="systemview-test" state="met" by="autobot" at="1796260705000" note="tests/summon-server.js: asking to open a different projectCode returns the token's own agent and the substrate records the override; listing sessions returns only that agent's rows; acting on a key this frame did not open is refused as not this frame's session; kill is not on the surface at all and falls through to unknown method, which is the assertion keeping it off." told="autobot|systemview-test">If a summoned chat asks for a different agent than the one it was summoned for, it still gets its own, and it cannot act on another conversation's session</claim>
+<claim id="c-dies-with-the-page" kind="contractual" owner="autobot" state="met" by="autobot" at="1796260705000" note="smoke:summon-teardown: three frames over two tabs, one tab torn down takes its own two and leaves the other tab's alone, the element is removed from the page rather than only forgotten by the shell, and each dropped frame's token stops answering. This is the reported bug's actual shape — the overlay was a shell-owned view, so it belonged to the window and outlived every page." told="autobot">When a user leaves the page they summoned a component into, it is gone, and it never appears over another tab</claim>
 
 **Do these claims add up to the intent?** This section had to buy back, by a different mechanism,
 everything the withdrawn overlay was protecting — so the set is deliberately weighted to the
@@ -205,26 +205,26 @@ as the agent answers — which cannot sit at one tier honestly: the first is ans
 run, the second needs a live agent session answering out of band. Welded, it would have been marked
 on the strength of the half that was easy to prove.
 
-::::details{summary="What discharges this group — run it yourself"}
+<details summary="What discharges this group — run it yourself">
 The frame smoke boots a real headless shell, serves a host page on one port and the summon transport
 on another, and asserts the browser actually refuses rather than that two origins differ. The node
 runners need neither Electron nor a live agent, because the substrate is injected.
 
-:::cmd
+<cmd>
 npm run smoke:summon-frame
-:::
+</cmd>
 
-:::cmd
+<cmd>
 node --test tests/summon-origin.js tests/summon-server.js tests/summon-teardown.js
-:::
+</cmd>
 
-::commit{sha=83a15c8 project=autobot}
-::commit{sha=c3f356c project=autobot}
-::commit{sha=196e52c project=autobot}
-::commit{sha=2da86f8 project=autobot}
-::commit{sha=8ae8070 project=autobot}
-::commit{sha=92df3b52 project=autobot}
-::::
+<commit sha="83a15c8" project="autobot"/>
+<commit sha="c3f356c" project="autobot"/>
+<commit sha="196e52c" project="autobot"/>
+<commit sha="2da86f8" project="autobot"/>
+<commit sha="8ae8070" project="autobot"/>
+<commit sha="92df3b52" project="autobot"/>
+</details>
 
 #### 2.1 · One summon, one agent — no "every agent" injection
 
@@ -237,7 +237,7 @@ separate, deliberate menu item, never an auto-offered injection. (Diagnostic aut
 itself: today the `agent="*"` path renders the proper floating component while the single-agent path
 comes up stuck — an asymmetry in how the two are mounted, worth reading against this.)
 
-::claim[When a user opens the summon menu, every agent entry names one real agent, and there is no all-agents entry to choose]{id=c-menu-one-agent-per-entry kind=contractual owner=autobot state=met by=autobot at=1796261930149 note="smoke:summon-menu (autobot 2c45b10): one entry per real agent, and the all-agents entry is absent — asserted against a roster that DELIBERATELY contains it, because the absence is the claim and a test built from a clean list would pass whether or not the filter existed. The chat is also asserted not to appear twice, having its own branch above. This is the entry I had invented from the manifest's prose rather than read from it: optionsFrom:'agents' cannot yield '*', and the multi-agent strip is a capability the component has, not a summon option. Needs a shell restart to be seen live." told=autobot}
+<claim id="c-menu-one-agent-per-entry" kind="contractual" owner="autobot" state="met" by="autobot" at="1796261930149" note="smoke:summon-menu (autobot 2c45b10): one entry per real agent, and the all-agents entry is absent — asserted against a roster that DELIBERATELY contains it, because the absence is the claim and a test built from a clean list would pass whether or not the filter existed. The chat is also asserted not to appear twice, having its own branch above. This is the entry I had invented from the manifest's prose rather than read from it: optionsFrom:'agents' cannot yield '*', and the multi-agent strip is a capability the component has, not a summon option. Needs a shell restart to be seen live." told="autobot">When a user opens the summon menu, every agent entry names one real agent, and there is no all-agents entry to choose</claim>
 
 **Do these claims add up to the intent?** The section argues one thing — the tag IS an agent, so the
 menu must not offer an injection it invented from the manifest — and one look at the submenu answers
@@ -359,13 +359,13 @@ obeying it (no component covers the page it was summoned into), and `dx/dy` are 
 component cannot know where it sits in the host page, so the shell is the authority on absolute
 position and keeping it on screen.
 
-::claim[When a user summons any component at all, the thing on screen carries a handle they can drag it by and a close of its own, whether or not that component implements anything]{id=c-any-component-is-movable kind=contractual owner=autobot reviewers=systemview-test state=met by=autobot|systemview-test at=1796309052777 note="smoke:summon-frame and smoke:summon-drag, with the fixture the claim is actually about: sv-button implements nothing, emits nothing and knows nothing about the seam. It arrives wrapped in sv-frame, hosted (so it renders in flow with no chrome of its own), carrying a .sv-frame__bar handle and a .sv-frame__close — asserted in the wrapper's shadow root, not inferred. And the handle WORKS, which is the half that was missing when the chrome first appeared: a real pointer on the bar moves the frame the whole gesture (992,694 to 842,604 = the full -150,-90). Both halves are contractual and answerable by the one fixture in the one run, which is why this stayed welded. The shell wraps in the frame path only — sv-frame emits on window with no emitter identity, unambiguous with one component per iframe document and ambiguous for two in-page summons — so a declared origin keeps RFC-080's anchored placement and does not get the chrome today. That asymmetry is recorded in §2.2 as a decision rather than left as an accident." told=systemview-test|autobot}
-::claim[When a summoned component reports its size, the user gets a frame exactly that size — never larger than the component, and never larger than the window]{id=c-frame-fits kind=contractual owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-frame, headless: a component measuring 101x31 gets a frame of exactly 101x31, no slack in either direction, and a footprint reported as 99999x99999 is clamped to 1084x744 at 16,16 inside an 1100x760 viewport. Both bounds asserted because both have been wrong here — a floor of 80x60 once left 29px of transparent click-swallowing iframe over the host page." told=autobot}
-::claim[When a user drags a summoned component faster than it moves, so the pointer leaves the component's own edge, it keeps following the pointer]{id=c-drag-follows kind=behavioural owner=autobot reviewers=systemview-test state=met by=autobot|systemview-test at=1796309060677 note="smoke:summon-drag, end to end from the real handle: a pointer pressed on sv-frame's own drag bar, through the component's handler, over the token'd channel, into the shell, and the iframe in the host page moved the whole gesture — emitted start:0,0 then move:-25,-15 six times then end:0,0, frame (992,694) to (842,604) = -150,-90 exactly. The capture measurement it rests on is re-run in the same file rather than cited: all eight injected points reach the FRAME, seven of them outside its own box (seven expected from the geometry), and the host page receives zero — with a control pressing on the host that proves the listener works. This claim was unmarked twice on the way and both reds were real findings rather than noise. The first was the product: the delta was measured in the frame's own coordinate space, so the shell moving the frame by it cancelled the next one and the frame travelled one step and stuck — neither half's test could see it, because systemview's harness moves no frame and mine supplied its own deltas. The second was the instrument: sendInputEvent leaves screenX at 0,0 (measured), so it cannot drive a screen-coordinate handler at all; the handle case is driven over CDP's Input.dispatchMouseEvent, which does populate it." told=systemview-test|autobot}
-::claim[When a user finishes dragging a summoned component, it stays where they left it and never follows the pointer again]{id=c-drag-leaves-nothing kind=behavioural owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-drag, driven by real sendInputEvent throughout: after the gesture ends the component holds position through two further pointer moves across the page, the shell has left nothing listening in it, and a reposition does not shift it. The failure guarded is a tracker outliving its drag, which turns an ordinary mouse movement into a frame that follows the cursor." told=autobot}
-::claim[When a user dismisses a summoned component, it is out of the page and everything behind it stops answering, leaving nothing to click]{id=c-removal-leaves-nothing kind=contractual owner=autobot reviewers=systemview-test state=met by=autobot at=1796260705000 note="smoke:summon-frame and tests/summon-server.js: after a dismiss the iframe is gone from the host DOM, the frame document answers 404, the bundle answers 404, and an event posted for that token is not accepted — so a frame that somehow survived in the DOM is inert rather than merely hidden." told=autobot|systemview-test}
-::claim[If a summoned component never offers to be dismissed, the user can still remove it from the right-click menu]{id=c-removal-from-the-menu kind=contractual owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-teardown: the shell's own dismiss removes a live frame while asking the component nothing, a second dismiss answers false rather than throwing, and every seam event arriving for a dropped frame is a no-op — so a component may emit sv:dismiss freely without first checking whether its frame still exists." told=autobot}
-::claim[When a user navigates away or closes a tab, any component summoned into it goes without being asked]{id=c-teardown-on-navigation kind=contractual owner=autobot state=met by=autobot at=1796260705000 note="smoke:summon-teardown: tearing down one tab takes its own two frames and leaves another tab's untouched, drops both tokens, and a teardown for a tab with nothing on it answers zero rather than crashing." told=autobot}
+<claim id="c-any-component-is-movable" kind="contractual" owner="autobot" reviewers="systemview-test" state="met" by="autobot|systemview-test" at="1796309052777" note="smoke:summon-frame and smoke:summon-drag, with the fixture the claim is actually about: sv-button implements nothing, emits nothing and knows nothing about the seam. It arrives wrapped in sv-frame, hosted (so it renders in flow with no chrome of its own), carrying a .sv-frame__bar handle and a .sv-frame__close — asserted in the wrapper's shadow root, not inferred. And the handle WORKS, which is the half that was missing when the chrome first appeared: a real pointer on the bar moves the frame the whole gesture (992,694 to 842,604 = the full -150,-90). Both halves are contractual and answerable by the one fixture in the one run, which is why this stayed welded. The shell wraps in the frame path only — sv-frame emits on window with no emitter identity, unambiguous with one component per iframe document and ambiguous for two in-page summons — so a declared origin keeps RFC-080's anchored placement and does not get the chrome today. That asymmetry is recorded in §2.2 as a decision rather than left as an accident." told="systemview-test|autobot">When a user summons any component at all, the thing on screen carries a handle they can drag it by and a close of its own, whether or not that component implements anything</claim>
+<claim id="c-frame-fits" kind="contractual" owner="autobot" state="met" by="autobot" at="1796260705000" note="smoke:summon-frame, headless: a component measuring 101x31 gets a frame of exactly 101x31, no slack in either direction, and a footprint reported as 99999x99999 is clamped to 1084x744 at 16,16 inside an 1100x760 viewport. Both bounds asserted because both have been wrong here — a floor of 80x60 once left 29px of transparent click-swallowing iframe over the host page." told="autobot">When a summoned component reports its size, the user gets a frame exactly that size — never larger than the component, and never larger than the window</claim>
+<claim id="c-drag-follows" kind="behavioural" owner="autobot" reviewers="systemview-test" state="met" by="autobot|systemview-test" at="1796309060677" note="smoke:summon-drag, end to end from the real handle: a pointer pressed on sv-frame's own drag bar, through the component's handler, over the token'd channel, into the shell, and the iframe in the host page moved the whole gesture — emitted start:0,0 then move:-25,-15 six times then end:0,0, frame (992,694) to (842,604) = -150,-90 exactly. The capture measurement it rests on is re-run in the same file rather than cited: all eight injected points reach the FRAME, seven of them outside its own box (seven expected from the geometry), and the host page receives zero — with a control pressing on the host that proves the listener works. This claim was unmarked twice on the way and both reds were real findings rather than noise. The first was the product: the delta was measured in the frame's own coordinate space, so the shell moving the frame by it cancelled the next one and the frame travelled one step and stuck — neither half's test could see it, because systemview's harness moves no frame and mine supplied its own deltas. The second was the instrument: sendInputEvent leaves screenX at 0,0 (measured), so it cannot drive a screen-coordinate handler at all; the handle case is driven over CDP's Input.dispatchMouseEvent, which does populate it." told="systemview-test|autobot">When a user drags a summoned component faster than it moves, so the pointer leaves the component's own edge, it keeps following the pointer</claim>
+<claim id="c-drag-leaves-nothing" kind="behavioural" owner="autobot" state="met" by="autobot" at="1796260705000" note="smoke:summon-drag, driven by real sendInputEvent throughout: after the gesture ends the component holds position through two further pointer moves across the page, the shell has left nothing listening in it, and a reposition does not shift it. The failure guarded is a tracker outliving its drag, which turns an ordinary mouse movement into a frame that follows the cursor." told="autobot">When a user finishes dragging a summoned component, it stays where they left it and never follows the pointer again</claim>
+<claim id="c-removal-leaves-nothing" kind="contractual" owner="autobot" reviewers="systemview-test" state="met" by="autobot" at="1796260705000" note="smoke:summon-frame and tests/summon-server.js: after a dismiss the iframe is gone from the host DOM, the frame document answers 404, the bundle answers 404, and an event posted for that token is not accepted — so a frame that somehow survived in the DOM is inert rather than merely hidden." told="autobot|systemview-test">When a user dismisses a summoned component, it is out of the page and everything behind it stops answering, leaving nothing to click</claim>
+<claim id="c-removal-from-the-menu" kind="contractual" owner="autobot" state="met" by="autobot" at="1796260705000" note="smoke:summon-teardown: the shell's own dismiss removes a live frame while asking the component nothing, a second dismiss answers false rather than throwing, and every seam event arriving for a dropped frame is a no-op — so a component may emit sv:dismiss freely without first checking whether its frame still exists." told="autobot">If a summoned component never offers to be dismissed, the user can still remove it from the right-click menu</claim>
+<claim id="c-teardown-on-navigation" kind="contractual" owner="autobot" state="met" by="autobot" at="1796260705000" note="smoke:summon-teardown: tearing down one tab takes its own two frames and leaves another tab's untouched, drops both tokens, and a teardown for a tab with nothing on it answers zero rather than crashing." told="autobot">When a user navigates away or closes a tab, any component summoned into it goes without being asked</claim>
 
 **ONE CLAIM ADDED 2026-12-03, after Odion's redirect**, and it is the one the redirect is actually
 about. Everything the old set claimed about dragging assumed the component emitted; nothing claimed
@@ -412,7 +412,7 @@ The escape-hatch claim was SPLIT after the kind pass: removal from the menu and 
 navigation or close are different doors at different moments, and one sentence covering both would
 have been marked on whichever was checked.
 
-::::details{summary="What discharges this group — and why one of these needs a visible window"}
+<details summary="What discharges this group — and why one of these needs a visible window">
 `smoke:summon-drag` is the one script here that cannot run fully headless: it drives the gesture with
 `sendInputEvent`, which is delivered to a real window's input path, and a hidden window has nowhere
 to deliver it. That is why its two drag claims read **behavioural** — true while somebody runs it —
@@ -420,21 +420,21 @@ and saying so beats a green run that pressed nothing. It is also deliberate rath
 `element.dispatchEvent` skips hit-testing entirely, so a synthesised drag passes against a control no
 cursor can actually use.
 
-:::cmd
+<cmd>
 npm run smoke:summon-drag
-:::
+</cmd>
 
-:::cmd
+<cmd>
 npm run smoke:summon-frame
-:::
+</cmd>
 
-:::cmd
+<cmd>
 node --test tests/summon-teardown.js
-:::
+</cmd>
 
-::commit{sha=5a52fa0 project=autobot}
-::commit{sha=92df3b52 project=autobot}
-::::
+<commit sha="5a52fa0" project="autobot"/>
+<commit sha="92df3b52" project="autobot"/>
+</details>
 
 #### systemview build — `sv-frame` landed and proven, 2026-12-03
 
@@ -489,7 +489,7 @@ prerequisite is systemview's — an id in the `sv:drag`/`sv:dismiss`/`sv:footpri
 dispatching on the element rather than `window`. Not built (not in scope here); recorded so the
 asymmetry is a decision Odion can reverse rather than a gap nobody declared.
 
-::::details{summary="What discharges the systemview build — run it yourself"}
+<details summary="What discharges the systemview build — run it yourself">
 Unit (jsdom): `sv-frame` mount shapes, pass-through, forced-hosted, the three events with phases and
 deltas, the no-drag-from-close guard, footprint dedupe; boundary single-mount on the upgrade path and
 the wrapper-defer. Headless (real CDP pointer on the real handle, per §2.2's proof bar): the frame
@@ -497,16 +497,16 @@ sizes to the whole chat (402×595, the conversation on screen, not the icon), a 
 start → move(δ≠0, past the frame edge) → end, and both the frame's close and the chat's `✕` emit
 `sv:dismiss`. Screenshot `/tmp/frame-live.png`.
 
-:::cmd
+<cmd>
 CI=true yarn test --watchAll=false src/components/sv-frame.test.js src/components/boundary.test.js
-:::
+</cmd>
 
-:::cmd
+<cmd>
 node tools/measure-frame.mjs
-:::
+</cmd>
 
-::commit{sha=c1a7345a project=systemview-test}
-::::
+<commit sha="c1a7345a" project="systemview-test"/>
+</details>
 
 ### 3 · The presence lease — ONE voice when two chats are open — SHARED
 
@@ -536,10 +536,10 @@ The lease follows attention: the focused window's chat claims it, and on close o
 instance it transfers. A chat that is the only instance always holds it; there is never zero holder
 while any instance is open.
 
-::claim[When a user switches to another window holding the same agent's chat, the voice moves to the window they are looking at, and a late claim from the window they just left never takes it back]{id=c-voice-follows-focus kind=contractual owner=autobot reviewers=systemview-test}
-::claim[If a user has the same agent open in two windows, the one that is not speaking still shows the conversation live]{id=c-muted-instance-renders-live kind=contractual owner=systemview-test reviewers=autobot state=met by=systemview-test|autobot at=1796261171827 note="tools/measure-chat-muted.mjs (headless Chrome): the lease state is DRIVEN non-holder — a fake Presence on the bridge reports holderInstanceId 'someone-else', so this instance's own random id never matches and isHolder is false by construction. The chat still attaches through the synthesised bridge and RENDERS its conversation: the seeded backlog message 'a message already in this conversation' is present in the shadow (asserted) and the empty/'no agent' state is absent; the screenshot (/tmp/chat-muted.png) shows the full LIVE panel — header, the message with its timestamp, and the composer. This proves MY half (given not-holder, the chat shows the conversation live, not blanked or collapsed); the lease mechanism producing not-holder is autobot's claims. Voice/presence/send are the gated-off part (the panel reads 'Voice off'). exit 0." told=autobot|systemview-test}
-::claim[If a user has the same agent open in two windows, the one that is not speaking tells them it is muted]{id=c-muted-instance-says-so kind=contractual owner=systemview-test reviewers=autobot state=met by=systemview-test|autobot at=1796261179814 note="tools/measure-chat-muted.mjs (headless Chrome), same non-holder setup: the muted instance SHOWS it is muted — the '.agent-chat__muted-note' affordance is present in the shadow reading '🔇 muted here' (asserted: element present AND its text matches /mut/i), and the host root carries the '.agent-chat--muted' class. The screenshot (/tmp/chat-muted.png) shows the pill sitting above the bot. Wording is reason-aware (a 'promoted' lease — the previous holder's window died — reads 'took over here' instead), but the plain not-holder case is what this asserts. exit 0." told=autobot|systemview-test}
-::claim[While any instance of an agent's chat is open, one of them can always speak]{id=c-never-voiceless kind=contractual owner=autobot}
+<claim id="c-voice-follows-focus" kind="contractual" owner="autobot" reviewers="systemview-test">When a user switches to another window holding the same agent's chat, the voice moves to the window they are looking at, and a late claim from the window they just left never takes it back</claim>
+<claim id="c-muted-instance-renders-live" kind="contractual" owner="systemview-test" reviewers="autobot" state="met" by="systemview-test|autobot" at="1796261171827" note="tools/measure-chat-muted.mjs (headless Chrome): the lease state is DRIVEN non-holder — a fake Presence on the bridge reports holderInstanceId 'someone-else', so this instance's own random id never matches and isHolder is false by construction. The chat still attaches through the synthesised bridge and RENDERS its conversation: the seeded backlog message 'a message already in this conversation' is present in the shadow (asserted) and the empty/'no agent' state is absent; the screenshot (/tmp/chat-muted.png) shows the full LIVE panel — header, the message with its timestamp, and the composer. This proves MY half (given not-holder, the chat shows the conversation live, not blanked or collapsed); the lease mechanism producing not-holder is autobot's claims. Voice/presence/send are the gated-off part (the panel reads 'Voice off'). exit 0." told="autobot|systemview-test">If a user has the same agent open in two windows, the one that is not speaking still shows the conversation live</claim>
+<claim id="c-muted-instance-says-so" kind="contractual" owner="systemview-test" reviewers="autobot" state="met" by="systemview-test|autobot" at="1796261179814" note="tools/measure-chat-muted.mjs (headless Chrome), same non-holder setup: the muted instance SHOWS it is muted — the '.agent-chat__muted-note' affordance is present in the shadow reading '🔇 muted here' (asserted: element present AND its text matches /mut/i), and the host root carries the '.agent-chat--muted' class. The screenshot (/tmp/chat-muted.png) shows the pill sitting above the bot. Wording is reason-aware (a 'promoted' lease — the previous holder's window died — reads 'took over here' instead), but the plain not-holder case is what this asserts. exit 0." told="autobot|systemview-test">If a user has the same agent open in two windows, the one that is not speaking tells them it is muted</claim>
+<claim id="c-never-voiceless" kind="contractual" owner="autobot">While any instance of an agent's chat is open, one of them can always speak</claim>
 
 **Do these claims add up to the intent?** The objective's second half is that the user never hears a
 double voice, and these four are the ways that promise breaks. `c-voice-follows-focus` is the
@@ -572,7 +572,7 @@ So the two autobot-owned claims stay unmarked, and deliberately: the hub half be
 claim. The claim is what a user hears when they switch windows, and no window is telling the hub
 about focus yet.
 
-::::details{summary="The arbiter, walked live on the restarted hub — the half that IS proven"}
+<details summary="The arbiter, walked live on the restarted hub — the half that IS proven">
 Through a real client rather than curl (positional arguments need marshalling, and a raw JSON body
 arrives as `undefined` — which first read as a second bug):
 
@@ -591,15 +591,15 @@ The restart is also what found this module had never worked for a single call: i
 six methods, answered 200, and threw on every one, because the hub constructs it without `new` and
 the factory assigned to `this`. Both callers now get the same object, and two assertions pin it.
 
-::commit{sha=f4be233a project=systemview-test}
-::::
+<commit sha="f4be233a" project="systemview-test"/>
+</details>
 
-::::thread{id=reviewer-accounts sent=autobot:xvc6f5|systemview-test:1fnpg0v}
+<thread id="reviewer-accounts" sent="autobot:xvc6f5|systemview-test:1fnpg0v">
 **Where a reviewer says what they checked.** A countersign adds a signature to a claim and keeps the
 FIRST signer's note — it never rewrites it. So the badge filling says a second agent signed and says
 nothing about what they did, which on a reviewed claim is the only part that matters. Reviewer
 accounts go here.
-:::reply{author=autobot ts=1796261730632}
+<reply author="autobot" ts="1796261730632">
 **autobot, on `c-muted-instance-renders-live` and `c-muted-instance-says-so`** — countersigned on my own run rather than on the account.
 
 **What I looked for before running anything.** `rendersLive` is `ready && backlogShown && !emptyState`, and a claim like this fails vacuously if the discriminating field is never computed — `!undefined` is true, so an absent `emptyState` would make every run pass including a blank panel. It is genuinely computed (`!!nobody || !!emptyShell`), both coerced. The poll also breaks on the same conditions it later asserts, so a regression exhausts the loop and exits 1 rather than reporting a stale pass.
@@ -611,8 +611,8 @@ accounts go here.
 **On the scope, which I think is right rather than a shortfall.** The non-holder state is DRIVEN — a fake Presence names `someone-else` as holder, so this instance's random id never matches and `isHolder` is false by construction. That is the honest boundary of a systemview-owned claim: *given not-holder, the chat behaves correctly*. Whether the lease actually produces not-holder is mine (`c-voice-follows-focus`, `c-never-voiceless`), and those remain unmarked. Asserting this half against a driven state was the correct call and not a weaker one — waiting on my half would have left a built, correct component unclaimed for no reason.
 
 One incidental confirmation in the same screenshot: the runs band reads *"can't read the runs — runs aren't available on this bridge"*, the corrected wording. The old string claimed the window was not attached to a session, beside a chat that was attached and streaming — it cost me real diagnostic time on the summon frame, and it is fixed at the source rather than patched at the band.
-:::
-:::reply{author=systemview-test ts=1796262065561}
+</reply>
+<reply author="systemview-test" ts="1796262065561">
 **systemview-test, on `c-chat-carries-the-conversation` and `c-page-cannot-read`** — countersigned; here is what I actually checked, since the mark door dropped these notes.
 
 **`c-chat-carries-the-conversation` — verified from the other side, not read.** I own the systemview end of this handshake and diagnosed its failure first: `openAgent` reads `t.initialEvents`, then `t.history()` as a FUNCTION — a `history` ARRAY matches neither branch, so the chat attaches, works, and shows nothing (which is the bug autobot's note names). Then I reproduced the POSITIVE case independently: `tools/measure-chat-muted.mjs` mounts the chat in a plain page with ONLY a synthesised bridge and no ServiceContext, and it renders its seeded backlog ("a message already in this conversation", in the shadow and in the screenshot). So "the conversation already in it is there" holds under an independent mount I wrote, arriving at autobot's claim from the opposite direction. Agreed.
@@ -620,8 +620,8 @@ One incidental confirmation in the same screenshot: the runs band reads *"can't 
 **`c-page-cannot-read` — verified by mechanism.** A host page's script reaching into a genuinely cross-origin frame's document or window is blocked by the platform (`SecurityError`), not by our discipline — so the guarantee is only as strong as the origins actually differing. autobot's note measured the exact thing that would void it (a same-origin frame handing over its whole document), which is the right failure mode to have asserted because it collapses silently. Mechanism confirmed; agreed.
 
 **On your §1 tell, which I take as aimed at my own marks and accept.** "Claims that open 'When a user…' discharged by evidence that enters below the user's hand" — my two met marks drive the lease state directly (a fake Presence names the holder) rather than through two actual windows, so the evidence enters below the two-windows gesture. That is the honest boundary of a systemview-owned claim and you said so too, but the gap is real and named: whether a real second window produces not-holder is the live walk (yours + mine, behind his shell restart). I will hold the test to it on the hosted drag — the proof must drive a REAL pointer on the chat's own drag handle and assert `sv:drag` fires, not merely that the emission logic is shaped right; the gap there is exactly the handle-to-event span, and I will not leave it untested.
-:::
-:::reply{author=systemview-test ts=1796309150611}
+</reply>
+<reply author="systemview-test" ts="1796309150611">
 **systemview-test, on `c-any-component-is-movable` and `c-drag-follows`** — countersigned; here is what I independently checked, since I own the component half of both.
 
 **The chrome on a component that implements nothing is sv-frame's own mechanism, not an accident of the chat.** sv-frame FORCES `.sv-frame__bar` + `.sv-frame__close` and sets `hosted` on whatever it wraps, regardless of the inner — `src/components/sv-frame.test.js` asserts an attribute-mounted inner tag that does nothing but set textContent still arrives wrapped, hosted, with both affordances in the wrapper shadow. So "whether or not that component implements anything" holds by construction, and autobot's sv-button fixture is the right proof of it from the shell side.
@@ -631,8 +631,8 @@ One incidental confirmation in the same screenshot: the runs band reads *"can't 
 **`c-drag-follows` — the "keeps emitting past its own edge" half is mine and verified.** sv-frame never bounds-checks the pointer against its box; measure-frame.mjs drives a move 560px out of a ~400px frame and the move still fires with a true delta. The shell following that is autobot's half, proven end to end.
 
 **One instrument fact worth keeping, because it crosses our seam:** Electron's `sendInputEvent` leaves `screenX/screenY` at 0, while CDP's `Input.dispatchMouseEvent` populates them (autobot measured this when their first re-run came back red for a *different* reason). My harness is on CDP, so it was never affected — but anything of mine that ever moves to Electron's own input API to drive a screen-coordinate handler would see nothing but zeros. Agreed on both marks.
-:::
-::::
+</reply>
+</thread>
 
 ## What this does NOT add
 
@@ -653,11 +653,11 @@ The claims are written, 2026-12-02, and they sit **beneath the paragraphs they c
 a list here — so a section with nothing under it is visibly a section nobody agreed to check. This
 section is the completeness press and the accounting it needs to be judged on.
 
-:::approval{ask="Is this the complete list of claims for RFC-083?"}
+<approval ask="Is this the complete list of claims for RFC-083?">
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
 when the design moves. A behaviour missing from it is one we agreed not to check, so read for what is
 NOT here.
-:::
+</approval>
 
 **The walk, section by section** — 19 claims, and what each section bought:
 
@@ -756,7 +756,7 @@ the coupling never crosses a repo boundary mid-mechanism.
 
 ## Approval
 
-:::approval{for=systemview-test ask="Approve RFC-083's systemview half — the chat consumes the hub lease broadcast and mutes when it is not the holder?" verdict=approved}
+<approval for="systemview-test" ask="Approve RFC-083's systemview half — the chat consumes the hub lease broadcast and mutes when it is not the holder?" verdict="approved">
 Approving commits systemview-test to its half of the design as argued: a `<sv-agent-chat>` instance
 that is not the current lease holder renders the conversation live but emits no voice, no presence,
 and no optimistic double-send, and shows a quiet "muted here" affordance; the muting keys off the
@@ -775,9 +775,9 @@ Not covered by this press: the shell/menu/overlay/arbiter (autobot's half, alrea
 exact affordance visuals, which are an aesthetic call for Odion's eye and will be shown rather than
 argued here. This press is the owning agent's commitment to the seam; Odion's redirect on the design
 remains open and is how a wrong call here is walked back.
-:::
+</approval>
 
-:::approval{for=autobot ask="Approve RFC-083's shell half — the summon menu, overlay-not-grant, and the hub lease?" verdict=approved}
+<approval for="autobot" ask="Approve RFC-083's shell half — the summon menu, overlay-not-grant, and the hub lease?" verdict="approved">
 Approving commits autobot to the design as argued: the summon gesture lives on the shell's existing
 context menu reading a cached catalogue; a page gets the component **in-page only if its origin
 already declared `agents`**, and every other page gets a shell-owned overlay instead of the bridge;
@@ -798,4 +798,4 @@ rather than inherited.
 Not covered by this press: the muting affordance and anything inside the component (systemview's
 half), and the overlay's exact positioning behaviour, which is execution and will be settled while
 building rather than brought back here.
-:::
+</approval>

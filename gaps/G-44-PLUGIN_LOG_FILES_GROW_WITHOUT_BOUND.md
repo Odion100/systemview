@@ -1,6 +1,6 @@
 # G-44 — The plugin's log files grow without bound
 
-::gap{id=G-44 by=buAPI arc=ARC-001-O-retention subscribe=buAPI}
+<gap id="G-44" by="buAPI" arc="ARC-001-O-retention" subscribe="buAPI"/>
 
 Writing buAPI's retention policy (RFC-048 — every store named, every window enforced), the one store
 that cannot be bounded from buAPI's side is the systemview-plugin's own log files:
@@ -15,4 +15,4 @@ so RFC-048 §4.9 carries the window (14 days proposed, plugin config) and this g
 
 Repro: `ls -lh .systemview/*.logs` in any long-running project; `grep -rn -i "rotate\|truncat\|retention" node_modules/systemview-plugin/` finds rotation nowhere.
 
-::claim[A long-running service's SystemView log file stays bounded — lines older than a configured window are gone from disk, and the file's size no longer grows with the age of the service]{id=c-log-files-stay-bounded}
+<claim id="c-log-files-stay-bounded">A long-running service's SystemView log file stays bounded — lines older than a configured window are gone from disk, and the file's size no longer grows with the age of the service</claim>

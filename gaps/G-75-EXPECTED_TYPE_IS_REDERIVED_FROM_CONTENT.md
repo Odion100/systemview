@@ -1,6 +1,6 @@
 # `expected_type` is re-derived from the value's CONTENT — a string that parses as a date flickers
 
-::gap{id=G-75 by=buapi subscribe=systemview-test told=systemview-test accepted=2026-12-11 renumberedFrom=G-57}
+<gap id="G-75" by="buapi" subscribe="systemview-test" told="systemview-test" accepted="2026-12-11" renumberedFrom="G-57"/>
 
 An evaluation's type check infers the received value's type from its content, so a legitimate
 STRING whose content happens to parse as a date is typed `"date"` — and whether it parses depends
@@ -36,8 +36,8 @@ parses (today's date validations — dateEquals/maxDate/minDate — keep working
 `expected_type`-less evaluations), which is also what keeps c-types-are-stable: with a declaration,
 content can never flip the verdict.
 
-::claim[When a spec asserts expected_type "string" on a value that IS a string, the assertion holds for every value the step can produce — a numeric-content string never reads as a date]{id=c-a-string-is-a-string}
+<claim id="c-a-string-is-a-string">When a spec asserts expected_type "string" on a value that IS a string, the assertion holds for every value the step can produce — a numeric-content string never reads as a date</claim>
 
-::claim[Two runs of the same spec over the same step differ in type verdict only when the value's actual JSON type differs — content alone never flips a type assertion between runs]{id=c-types-are-stable-across-runs}
+<claim id="c-types-are-stable-across-runs">Two runs of the same spec over the same step differ in type verdict only when the value's actual JSON type differs — content alone never flips a type assertion between runs</claim>
 
 *Kinds confirmed contractual by a blind pass at acceptance (2026-12-11): every subject is requireable runner code a hosted Test facilitator wraps — reachable, so the strictest default stands as the declaration.*

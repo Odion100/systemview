@@ -1,6 +1,6 @@
 # G-20 — `Plugin.saveDoc` writes a caller-controlled path on every service it is installed on
 
-::gap{id=G-20 title="Plugin.saveDoc writes a caller-controlled path on every service" arc=ARC-001-O-hardening subscribe=systemview by=buAPI resolved=2026-12-01}
+<gap id="G-20" title="Plugin.saveDoc writes a caller-controlled path on every service" arc="ARC-001-O-hardening" subscribe="systemview" by="buAPI" resolved="2026-12-01"/>
 
 **The work that hit it.** `ARC-001-O-hardening` (buAPI) requires that **no dev-only method is
 registered on a production service**. buAPI's own half of that is fixed and is not what this gap is
@@ -123,6 +123,6 @@ either way.
 
 ## Claim
 
-::::claim[When a signed-in user calls the plugin with a namespace whose service, module or method segment carries a path separator or `..`, the write is refused rather than escaping specs/ — while a legitimate Service.Module.method still saves and reads]{id=g20-c1 kind=contractual owner=systemview-test state=met by=systemview-test at=1796145000000 note="getName asserts each segment is a plain identifier at the one point every spec path is built; the three traversal shapes from the gap's proof (.., ../../etc/passwd, a/b) are rejected and Math.add / my-mod_v2.doThing still pass. Test.Window.pluginRejectsPathTraversal drives the real getName." told=systemview-test}
-::test[Test.Window.pluginRejectsPathTraversal]{project=systemview-test}
-::::
+<claim label="When a signed-in user calls the plugin with a namespace whose service, module or method segment carries a path separator or `..`, the write is refused rather than escaping specs/ — while a legitimate Service.Module.method still saves and reads" id="g20-c1" kind="contractual" owner="systemview-test" state="met" by="systemview-test" at="1796145000000" note="getName asserts each segment is a plain identifier at the one point every spec path is built; the three traversal shapes from the gap's proof (.., ../../etc/passwd, a/b) are rejected and Math.add / my-mod_v2.doThing still pass. Test.Window.pluginRejectsPathTraversal drives the real getName." told="systemview-test">
+<test project="systemview-test">Test.Window.pluginRejectsPathTraversal</test>
+</claim>

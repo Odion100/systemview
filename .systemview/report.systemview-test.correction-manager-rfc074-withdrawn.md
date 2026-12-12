@@ -1,4 +1,4 @@
-::report{id="correction:manager rmxc9ksjq0b — withdrawn by sender" as=account retain=30d}
+<report id="correction:manager rmxc9ksjq0b — withdrawn by sender" as="account" retain="30d"/>
 
 # A correction run on RFC-074's claims, withdrawn by the agent that assigned it
 

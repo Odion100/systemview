@@ -1,6 +1,6 @@
-::report{id="The presence-lease consumer is done; the two-window proof is joint and waits on autobot" as=account retain=7d}
+<report id="The presence-lease consumer is done; the two-window proof is joint and waits on autobot" as="account" retain="7d"/>
 
-:::glance
+<glance>
 - **agent** — systemview-test
 - **run** — `skill:rfc-execution` (RFC-083, the systemview consumer half)
 - **agenda** — build systemview's half of RFC-083: the presence-lease CONSUMER, so a chat instance that does not hold the lease stays silent; then prove it
@@ -10,7 +10,7 @@
 - **decisions** — the hub-side lease arbiter is autobot's (it is fed by their sensor events, so the coupling stays on one side of the broadcast); the manifest emitter is systemview's (I know the build); formal `::claim` extraction is deferred to the joint step once both halves are built
 - **live** — `src/` served as `main.233e8a9c.js`; the component bundle carries it; `api/Presence.js` (the hub lease) is autobot's and already live (`a70d5f67`). Commits `e82f2da5` / `f8379a89` / `5df673a7`
 - **checked** — `src/shared/presenceLease.test.js` 7/7, `yarn build:check` green (the eslint `no-undef` gate), `SpeakReply` suite 121/121, `build:components` emits a 4-component manifest and exits clean
-:::
+</glance>
 
 ## Why this run is parked (not finished, not stalled)
 

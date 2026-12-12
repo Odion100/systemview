@@ -1,6 +1,6 @@
 # An embedded helper token goes LITERAL when its arg also carries a targetValue
 
-::gap{id=G-76 by=buapi subscribe=systemview-test told=systemview-test accepted=2026-12-11 renumberedFrom=G-58}
+<gap id="G-76" by="buapi" subscribe="systemview-test" told="systemview-test" accepted="2026-12-11" renumberedFrom="G-58"/>
 
 The runner's auto-scan that resolves embedded helper tokens in hand-written spec JSON —
 `random(6)`, `mockFile(…)`, `date(…)` — runs only when an arg has ZERO registered targetValues
@@ -34,6 +34,6 @@ beside a different leaf's tv reference then resolves, which is the claim. When t
 `tests.md`'s references section moves with it — the all-or-nothing rule narrows to the leaf
 (decided change → the doc adapts).
 
-::claim[An embedded helper token resolves identically whether or not its arg also carries targetValues — "random(6)" inside any authored arg never reaches a method as the literal string]{id=c-tokens-resolve-everywhere}
+<claim id="c-tokens-resolve-everywhere">An embedded helper token resolves identically whether or not its arg also carries targetValues — "random(6)" inside any authored arg never reaches a method as the literal string</claim>
 
 *Kinds confirmed contractual by a blind pass at acceptance (2026-12-11): every subject is requireable runner code a hosted Test facilitator wraps — reachable, so the strictest default stands as the declaration.*
