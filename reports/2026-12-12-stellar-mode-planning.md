@@ -18,10 +18,10 @@ read.
 <task at="1797083539625" from="d-reaches" state="done" by="you" became="autobot 79d5573">containers as first-class retrieval: descriptions written for guessing (what the group is FOR), and a search with no learned element answers with the container to look inside</task>
 </group>
 <group label="The mode and the chat">
-<task at="1797083548627" from="d-stellar-mode" state="reviewed" by="you">the Stellar Mode button beside home-c's command bar — the center icon as its mark, lit = the bar is the agent's — and the third routing branch in the preload's go() fork</task>
+<task at="1797083548627" from="d-stellar-mode" state="done" by="you" became="autobot 512c8c5">the Stellar Mode button beside home-c's command bar — the center icon as its mark, lit = the bar is the agent's — and the third routing branch in the preload's go() fork</task>
 <task at="1797083562960" from="d-stellar-mode" state="reviewed" by="you">wire the shell's dead side-panel button: the agent column as Stellar's second door</task>
-<task at="1797083569994" from="d-stellar-level" state="reviewed" by="you">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later; its definition carries the web-automation skill</task>
-<task at="1797083590872" from="d-reaches" state="reviewed" by="you">the web-automation SKILL grows the new verbs — agent-save with its own container description, routes, guess-into-container — so the procedure teaches what the engine now carries</task>
+<task at="1797083569994" from="d-stellar-level" state="done" by="you" became="autobot 512c8c5">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later; its definition carries the web-automation skill</task>
+<task at="1797083590872" from="d-reaches" state="done" by="you" became="the skill file + hook automation-describing + autobot 70c2c22">the web-automation SKILL grows the new verbs — agent-save with its own container description, routes, guess-into-container — so the procedure teaches what the engine now carries</task>
 <task at="1797083612660" from="d-run-armed-hooks" state="done" by="systemview-test" became="autobot 26d4d08 + ea42337">run-armed hooks AND subscriptions: a skill's front matter declares them; opening the run arms, closing disarms — plus the one new event, run.step (the item's text, index, progress), so a named step reached can inject or fire for any skill</task>
 <task at="1797083636581" from="d-run-armed-hooks" state="reviewed" by="you">the Worklist tab's per-skill editor grows the hooks a skill arms — beside its cadence and loop context, one document, edited by him or any agent</task>
 <task at="1797083648352" from="d-run-armed-hooks" state="reviewed" by="you">per-skill nudge OFF: "this skill's runs are never nudged" joins the per-skill settings — the option that doesn't exist today</task>
@@ -29,7 +29,7 @@ read.
 <task at="1797083723530" from="d-milestones" state="reviewed" by="you">the doctrine learns the run-capability surface WHOLE: skill-authoring gains a standing "what your skill's run carries" section — milestones, armed hooks + subscriptions, loop context, cadence + nudge OFF — considered on every authoring pass unprompted; the harness docs' worklist chapters and how-we-work carry the same</task>
 <task at="1797083728539" from="d-page-rag" state="done" by="you" became="autobot 0f4577c">page RAG rebuilt: the chunked-with-provenance index, as a ladder rung (after structural, before vision) AND as Automation.find — with the overlay lighting the hit so selection is visible and testable</task>
 <task at="1797084028741" from="d-page-rag" state="done" by="you" became="autobot d4ac015">the picture-taking step rebuilt as box → describe: the catalog's candidates boxed in the shot, vision describes what each does, the match falls out of the descriptions and the save is fed by the same act</task>
-<task at="1797084029291" from="d-stellar-chat" state="reviewed" by="you">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone</task>
+<task at="1797084029291" from="d-stellar-chat" state="done" by="you" became="autobot 512c8c5">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone</task>
 <task at="1797084029932" from="d-overlay" state="reviewed" by="you">the shell-level overlay: any agent's chat above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
 </group>
 </tasks>
