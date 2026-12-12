@@ -30,7 +30,7 @@ read.
 <task at="1797083728539" from="d-page-rag" state="done" by="you" became="autobot 0f4577c">page RAG rebuilt: the chunked-with-provenance index, as a ladder rung (after structural, before vision) AND as Automation.find — with the overlay lighting the hit so selection is visible and testable</task>
 <task at="1797084028741" from="d-page-rag" state="done" by="you" became="autobot d4ac015">the picture-taking step rebuilt as box → describe: the catalog's candidates boxed in the shot, vision describes what each does, the match falls out of the descriptions and the save is fed by the same act</task>
 <task at="1797084029291" from="d-stellar-chat" state="done" by="you" became="autobot 512c8c5">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone</task>
-<task at="1797084029932" from="d-overlay" state="reviewed" by="you">the shell-level overlay: any agent's chat above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
+<task at="1797084029932" from="d-overlay" state="done" by="you" became="autobot d12fc19">the shell-level overlay: any agent's chat above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
 </group>
 </tasks>
 
@@ -118,6 +118,19 @@ first place."*
 chat that pops up as an overlay, I agree. But Stellar alone has the background of the new page."*
 Any agent's chat can ride the shell layer; the new-tab visual is Stellar's signature, nobody
 else's dress.
+</decision>
+
+<decision label="The overlay's lifecycle — shell-owned AND tab-bound, so both of his rulings hold" id="d-overlay-lifecycle" state="decided" chose="the overlay is the shell-owned view d-overlay asks for — above any page, never injected — with the iframe's exact tab-bound lifecycle: hidden off its tab, dead on navigation and close, menu-dismissable with no help from the component" by="systemview-test">
+Made while building, recorded here to be walked back. Two of his rulings meet at this task: the
+NEW one (d-overlay above — pop up above the page, on any page) and the OLD one that killed the
+first shell-owned overlay — *"it survived every navigation and appeared over the next tab… I
+can't get rid of it"* — whose teardown guarantees are pinned in autobot's summon-teardown suite.
+The shape that honors both: the VIEW is the shell's (the page cannot see, block, or remove it,
+and injection-refusing pages host it like any other), the LIFECYCLE stays the iframe's (tab-bound,
+every shell-owned exit intact). What this deliberately does NOT decide: the chat persisting
+ACROSS tabs ("maybe then I can take it to different places") — that is a feature he can ask for
+on top of this shape, as an explicit choice, never a default that rebuilds the reported bug.
+Built as autobot d12fc19.
 </decision>
 
 <decision label="Where the agent lives — a real project called Stellar" id="d-stellar-level" state="decided" chose="Stellar is a real project — a real folder, a real registry, the agent first-class like every other; the browser-level-ness lives in its front door, not in a new data model" by="odion">
