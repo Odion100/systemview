@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { listHooks, saveHook, removeHook } from "../../../utils/hostAgents";
 import { listJobs } from "../../../utils/hostJobs";
 import SvSelect from "../../../atoms/SvSelect/SvSelect";
-import { opsFor, needsValue, picks, seedVal, newWhenRow } from "../../AgentProfile/hookWhen";
+import { opsFor, needsValue, picks, seedVal, newWhenRow, unitOf } from "../../AgentProfile/hookWhen";
 import { hookWithFields, hookWithNote, hookWithHint } from "../../AgentProfile/hookWith";
 import { CATEGORIES, COUNTS, GAP_UNITS, MODES, isCrossing, readRate, saysRate, writeRate } from "../../AgentProfile/hookRate";
 import "./HooksEditor.scss";
@@ -261,9 +261,22 @@ export default function HooksEditor({ carried = [], onToggleCarry, onChanged }) 
                       onChange={(v) => setHd({ rows: draft.rows.map((x, n) => (n === i ? { ...x, val: v } : x)) })}
                       options={valuesFor(draft.on, r.field).map((v) => ({ value: String(v), label: String(v) }))}
                     />
+                  ) : unitOf(eventNamed(draft.on), r.field) ? (
+                    // a numeric field gets a NUMBER input with its unit beside it, sized to stay on
+                    // the row — never a 220px text box that wraps under the selects
+                    <>
+                      <input
+                        type="number"
+                        className="tsb-hooks__input tsb-hooks__input--num"
+                        value={r.val}
+                        placeholder="0"
+                        onChange={(e) => setHd({ rows: draft.rows.map((x, n) => (n === i ? { ...x, val: e.target.value } : x)) })}
+                      />
+                      <span className="tsb-hooks__unit">{unitOf(eventNamed(draft.on), r.field)}</span>
+                    </>
                   ) : (
                     <input
-                      className="tsb-hooks__input"
+                      className="tsb-hooks__input tsb-hooks__input--cond"
                       value={r.val}
                       placeholder="value"
                       onChange={(e) => setHd({ rows: draft.rows.map((x, n) => (n === i ? { ...x, val: e.target.value } : x)) })}

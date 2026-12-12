@@ -1,4 +1,4 @@
-import { WHEN_OPS, PRIOR_OPS, opsFor, takesWholeValue, needsValue, picks, seedVal, newWhenRow } from "./hookWhen";
+import { WHEN_OPS, PRIOR_OPS, opsFor, takesWholeValue, needsValue, picks, seedVal, newWhenRow, unitOf } from "./hookWhen";
 
 // An event declares the values a field can take so nobody types a closed set from memory. The
 // mechanism worked and was unreachable: a new row was born on `contains` while the picker drew only
@@ -73,5 +73,26 @@ describe("a when row reaches the values its event declared", () => {
   it("every offered operator is one the matcher knows", () => {
     const OPS = ["equals", "not", "contains", "startsWith", "endsWith", "matches", "in", "gt", "gte", "lt", "lte", "exists", "was", "wasNot"];
     for (const o of opsFor({ prior: true })) expect(OPS).toContain(o.value);
+  });
+});
+
+describe("unitOf — a numeric field renders a number input wearing its unit", () => {
+  it("the event's own units map wins when the shell serves one", () => {
+    const ev = { units: { pctToAutoCompact: "pts", pct: "%" } };
+    expect(unitOf(ev, "pctToAutoCompact")).toBe("pts");
+    expect(unitOf(ev, "pct")).toBe("%");
+  });
+
+  it("the name heuristic bridges a vocabulary that predates the map", () => {
+    expect(unitOf(null, "pct")).toBe("%");
+    expect(unitOf({}, "nearCompaction")).toBe(null); // the OLD shell's boolean stays a non-number
+    expect(unitOf({}, "pctToAutoCompact")).toBe("pts"); // a distance is points, not a percentage
+    expect(unitOf({}, "contextTokens")).toBe("tokens");
+    expect(unitOf({}, "durationMs")).toBe("ms");
+  });
+
+  it("null means not a number — the row keeps its text box", () => {
+    expect(unitOf({}, "origin")).toBe(null);
+    expect(unitOf({}, "")).toBe(null);
   });
 });

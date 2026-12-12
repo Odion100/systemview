@@ -25,7 +25,7 @@ import {
 import { collections as loadCollections, records as loadRecords } from "../../utils/hostContext";
 import { groupSkillsBySource, sourceCountLabel, skillDoc } from "./skillSources";
 import { CATEGORIES, COUNTS, GAP_UNITS, MODES, isCrossing, readRate, saysRate, writeRate } from "./hookRate";
-import { opsFor, needsValue, picks, seedVal, newWhenRow } from "./hookWhen";
+import { opsFor, needsValue, picks, seedVal, newWhenRow, unitOf } from "./hookWhen";
 import { hookWithFields, hookWithNote, hookWithHint } from "./hookWith";
 import { listJobs, jobRuns, rateJobRun, hasHostJobs, saveJob } from "../../utils/hostJobs";
 import SvSelect from "../../atoms/SvSelect/SvSelect";
@@ -1003,9 +1003,22 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
                                 onChange={(v) => setHd({ rows: hookDraft.rows.map((x, n) => (n === i ? { ...x, val: v } : x)) })}
                                 options={valuesFor(hookDraft.on, r.field).map((v) => ({ value: String(v), label: String(v) }))}
                               />
+                            ) : unitOf(eventNamed(hookDraft.on), r.field) ? (
+                              // a numeric field is a NUMBER input wearing its unit — same fix as the
+                              // def editor's hook builder (his catch 2026-12-12)
+                              <>
+                                <input
+                                  type="number"
+                                  className="agent-profile__hookform-input agent-profile__hookform-input--num"
+                                  value={r.val}
+                                  placeholder="0"
+                                  onChange={(e) => setHd({ rows: hookDraft.rows.map((x, n) => (n === i ? { ...x, val: e.target.value } : x)) })}
+                                />
+                                <span className="agent-profile__hookform-unit">{unitOf(eventNamed(hookDraft.on), r.field)}</span>
+                              </>
                             ) : (
                               <input
-                                className="agent-profile__hookform-input"
+                                className="agent-profile__hookform-input agent-profile__hookform-input--cond"
                                 value={r.val}
                                 placeholder="value"
                                 onChange={(e) => setHd({ rows: hookDraft.rows.map((x, n) => (n === i ? { ...x, val: e.target.value } : x)) })}

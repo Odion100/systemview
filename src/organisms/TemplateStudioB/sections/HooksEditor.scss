@@ -67,8 +67,11 @@
 }
 .tsb-hooks__input { flex: 0 1 220px; }
 .tsb-hooks__input--wide { flex: 1 1 280px; }
-.tsb-hooks__input--num { flex: 0 0 56px; }
+.tsb-hooks__input--num { flex: 0 0 72px; min-width: 0; text-align: right; } // min-width:0 — an input's intrinsic width beats a flex basis otherwise
 .tsb-hooks__input--dur { flex: 0 0 110px; }
+// a when-row's text value shrinks to stay beside its selects instead of wrapping under them
+.tsb-hooks__input--cond { flex: 1 1 110px; min-width: 90px; }
+.tsb-hooks__unit { font-size: 11px; color: var(--sv-text-muted); }
 .tsb-hooks__area { flex: 1 1 100%; resize: vertical; line-height: 1.45; }
 
 .tsb-hooks__note {

@@ -88,3 +88,24 @@ export function newWhenRow(fields, valuesOf) {
   const values = typeof valuesOf === "function" ? valuesOf(field) : null;
   return { field, op: "equals", val: seedVal(values, "equals", "") };
 }
+
+/**
+ * A NUMERIC FIELD'S UNIT — so the builder can render a NUMBER input with its unit beside it
+ * instead of a bare "value" text box (his catch 2026-12-12: "it's not a number input… doesn't
+ * have a percentage sign label next to it").
+ *
+ * The event's own `units` map wins when the shell serves one (hooks.cjs declares them beside
+ * `fields`); the name heuristic underneath bridges a shell whose vocabulary predates the map.
+ * null means "not a number" and the row keeps its text box.
+ */
+export function unitOf(event, field) {
+  const declared = event && event.units && event.units[field];
+  if (declared) return declared;
+  const f = String(field || "");
+  if (/pctTo/i.test(f)) return "pts"; // a DISTANCE in percentage points, not a percentage
+  if (/pct/i.test(f)) return "%";
+  if (/tokens$|^contextWindow$/i.test(f)) return "tokens";
+  if (/Ms$/.test(f) || f === "ms") return "ms"; // the camelCase suffix — /ms$/i would catch "alarms"
+  if (/Sec$/.test(f) || /^sec/i.test(f)) return "s";
+  return null;
+}
