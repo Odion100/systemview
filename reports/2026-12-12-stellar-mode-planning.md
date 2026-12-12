@@ -23,6 +23,7 @@ read.
 <task at="1797080000000" from="d-stellar-level">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later; its definition carries the web-automation skill</task>
 <task at="1797083000000" from="d-reaches">the web-automation SKILL grows the new verbs — agent-save with its own container description, routes, guess-into-container — so the procedure teaches what the engine now carries</task>
 <task at="1797084000000" from="d-run-armed-hooks">run-armed hooks: a skill's front matter declares hooks; opening the run arms them, closing disarms — then the describing instructions and static-anchor thinking inject at their moments through the existing hook machinery</task>
+<task at="1797085000000" from="d-page-rag">page RAG rebuilt: the chunked-with-provenance index, as a ladder rung (after structural, before vision) AND as Automation.find — with the overlay lighting the hit so selection is visible and testable</task>
 <task at="1797078022201" from="d-stellar-chat">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone</task>
 <task at="1797079000000" from="d-overlay">the shell-level overlay: any agent's chat above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
 </group>
@@ -282,7 +283,29 @@ This SUPERSEDES the loop-context plan's bespoke step-inject half — run-armed h
 general mechanism, mostly built.
 </decision>
 
+<decision label="Page RAG returns — one chunked-with-provenance index, two doors" id="d-page-rag" state="decided" chose="his original htmlVectorSearch feature rebuilt into the current architecture: the page's words chunked WITH provenance (each chunk knows its element and container), searched by meaning or exact match — serving as a ladder rung between structural and vision, AND as the agent-facing method Automation.find that d-agent-identify's own-search needs" by="odion">
+His feature, his words: *"I chunked the page — I grab all the context, keeping where they came
+from, but extracting them out from the tags — and searched against just the words on the page
+using RAG. You could search by meaning or just for matching, and you select the item on the
+page."* The legacy driver still imports it (`htmlVectorSearch.findContainers/findElements`);
+the module did not survive the rewrite, and the current ladder's rung 3 kept only the
+text-first instinct, not the provenance-chunked page index.
+
+**Two doors, one index:**
+- **A rung** — after structural, before vision: intent phrased nothing like the markup is
+  caught by what the page SAYS ("the thing about returns" → the "Refund policy" link). Reports
+  itself like every rung.
+- **The agent's method** — `Automation.find({query})`, ranked hits each carrying element +
+  container. This is the verb d-agent-identify was missing: "agents search the page on their
+  own" — find → act → save-with-description, one motion.
+
+**Provenance is the load-bearing part**: a chunk that knows its element makes a text hit a
+SELECTION. And the test is visible by design — the overlay op draws the hit on the page: type a
+meaning, watch the element light up. *"We could really test this — I should be able to see you
+select things like that."*
+</decision>
+
 ## What is still open
 
-Nothing — the originals were found and compared (the layers landed in d-describing), and
-injection landed on run-armed hooks. The work runs from the tasks.
+Nothing — the originals were found and compared (the layers landed in d-describing), injection
+landed on run-armed hooks, and page RAG landed as rung + method. The work runs from the tasks.
