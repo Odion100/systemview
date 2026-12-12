@@ -252,6 +252,24 @@
       font-weight: 600;
     }
   }
+  // the loop-context editor — a paragraph, not a number: standing text the run carries each turn
+  &__looptext {
+    flex: 1 1 320px;
+    min-width: 240px;
+    padding: 6px 9px;
+    border: 1px solid var(--sv-border);
+    border-radius: 6px;
+    background: var(--sv-surface);
+    color: var(--sv-text);
+    font: inherit;
+    font-size: 12.5px;
+    line-height: 1.45;
+    resize: vertical;
+    &:focus { outline: none; border-color: var(--sv-blue); }
+    &::placeholder { color: var(--sv-text-faint); opacity: 1; }
+    &--set { border-color: var(--sv-blue); background: var(--sv-inset); }
+  }
+  &__skillrow--loop { align-items: flex-start; }
   &__kindtag {
     font-weight: 400;
     font-size: 10.5px;

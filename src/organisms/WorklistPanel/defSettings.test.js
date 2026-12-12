@@ -1,4 +1,4 @@
-import { frontMatterOf, workSettingsOf, patchFrontMatter, WORK_KEYS, PER_SKILL_NUDGE } from "./defSettings";
+import { frontMatterOf, workSettingsOf, patchFrontMatter, WORK_KEYS, PER_SKILL_NUDGE, loopContextOf, patchLoopContext } from "./defSettings";
 
 // The reading half of RFC-084's per-definition settings: what a skill's/job's own front matter set
 // of the worklist keys, with null meaning UNSET — the definition defers to the config layer —
@@ -110,5 +110,38 @@ describe("patchFrontMatter — the surface WORKS the setting in the definition's
     expect(set).toContain("# just a body");
     // clearing a key on a fence-less doc changes nothing
     expect(patchFrontMatter("# body only\n", "nudgeIdleMin", "")).toBe("# body only\n");
+  });
+});
+
+describe("the Loop context section — the procedure's standing text, worked in its own document", () => {
+  const DOC = "---\nname: planning\n---\n\n# Planning\n\nbody\n\n## Loop context\n\nYou are in planning mode.\nStay in the document.\n\n## Executing this skill\n\nsteps\n";
+
+  it("reads the section body and stops at the next heading — the harness's own line rule", () => {
+    expect(loopContextOf(DOC)).toBe("You are in planning mode.\nStay in the document.");
+    expect(loopContextOf("# no section\n")).toBeNull();
+    // an empty section reads as NO declaration, matching the host (the section existing is the declaration)
+    expect(loopContextOf("## Loop context\n\n\n## Next\n")).toBeNull();
+  });
+
+  it("replaces the body in place, keeping what follows", () => {
+    const next = patchLoopContext(DOC, "New standing text.");
+    expect(loopContextOf(next)).toBe("New standing text.");
+    expect(next).toContain("## Executing this skill");
+    expect(next).toContain("# Planning");
+  });
+
+  it("an empty body removes the section whole — never a declared-but-blank heading", () => {
+    const next = patchLoopContext(DOC, "");
+    expect(next).not.toMatch(/## Loop context/);
+    expect(next).toContain("## Executing this skill");
+    expect(loopContextOf(next)).toBeNull();
+  });
+
+  it("a doc without the section grows one at the end — and clearing a sectionless doc is a no-op", () => {
+    const bare = "---\nname: x\n---\n\n# X\n\nbody\n";
+    const next = patchLoopContext(bare, "Standing text.");
+    expect(loopContextOf(next)).toBe("Standing text.");
+    expect(next.indexOf("Standing text.")).toBeGreaterThan(next.indexOf("body"));
+    expect(patchLoopContext(bare, "")).toBe(bare);
   });
 });

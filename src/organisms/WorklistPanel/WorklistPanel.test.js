@@ -171,9 +171,11 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
     // the skills (and the machine job) are chips
     const webChip = await screen.findByRole("button", { name: /web-checkout/ });
     fireEvent.click(webChip);
-    // the editor shows the nudge cadence settings — no loop-context, no remind-at-objectives toggles
+    // the editor shows the nudge cadence settings and the LOOP CONTEXT editor — his overrule
+    // 2026-12-12 of the earlier "not a knob" call: the standing text is worked RIGHT HERE, saved
+    // into the document's own section. remind-at-objectives stays a document-authored flag.
     expect(screen.getByText(/nudge settings for/i)).toBeInTheDocument();
-    expect(screen.queryByText(/loop context/i)).toBeNull();
+    expect(document.querySelector(".wl-panel__looptext")).toBeTruthy();
     expect(screen.queryByText(/remind at objectives/i)).toBeNull();
     const nums = screen.getAllByRole("spinbutton");
     // web-checkout set nudgeIdleMin:12 (override); cooldown unset → empty, placeholder is default 30
@@ -231,6 +233,21 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
     expect(w.text).toMatch(/^---[\s\S]*nudgeIdleMin: 90[\s\S]*---/); // written into the front matter
     // the control reflects the saved override without a re-fetch
     await waitFor(() => expect(screen.getAllByRole("spinbutton")[0].value).toBe("90"));
+  });
+
+  it("loop context typed here lands in the document's own section — one write, on blur", async () => {
+    doors();
+    render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
+    openTab("Per-skill");
+    const plainChip = await screen.findByRole("button", { name: /^plain/ });
+    fireEvent.click(plainChip);
+    const area = document.querySelector(".wl-panel__looptext");
+    fireEvent.change(area, { target: { value: "You are in planning mode — stay in the document." } });
+    fireEvent.blur(area);
+    await waitFor(() => expect(defWrites).toHaveLength(1));
+    expect(defWrites[0].text).toMatch(/## Loop context\n\nYou are in planning mode — stay in the document\./);
+    // and the saved text still carries the body the skill had — the section was appended, not a rewrite
+    expect(defWrites[0].door).toBe("skill");
   });
 
   it("clamps an out-of-range nudge value to the key's bounds before writing", async () => {

@@ -12,7 +12,7 @@ import {
   toggleMember,
   usable,
 } from "../AgentChat/nudgeSettings";
-import { PER_SKILL_NUDGE, workSettingsOf, patchFrontMatter } from "./defSettings";
+import { PER_SKILL_NUDGE, workSettingsOf, patchFrontMatter, loopContextOf, patchLoopContext } from "./defSettings";
 import "./styles.scss";
 
 // THE PANEL IS TABBED, not one long scroll — the three sections are chips-as-tabs, so the chaser's
@@ -265,6 +265,25 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
     const next = patchFrontMatter(row.text, key, value);
     if (next === row.text) return; // nothing changed — no write
     setSavingCell(cell);
+    setRowErr((e) => ({ ...e, [row.rowKey]: "" }));
+    try {
+      const res = await row.save(next);
+      if (res && res.ok === false) throw new Error(res.error || "save refused");
+      setEdited((m) => ({ ...m, [row.rowKey]: next }));
+    } catch (err) {
+      setRowErr((e) => ({ ...e, [row.rowKey]: err.message || "save failed" }));
+    } finally {
+      setSavingCell("");
+    }
+  };
+
+  // THE LOOP CONTEXT SECTION — same save path as a front-matter key, different patcher: the body
+  // section is the single copy the harness reads, and clearing the text removes the section whole.
+  const commitLoop = async (row, body) => {
+    if (!row.writable) return;
+    const next = patchLoopContext(row.text, body);
+    if (next === row.text) return;
+    setSavingCell(`${row.rowKey}:loop`);
     setRowErr((e) => ({ ...e, [row.rowKey]: "" }));
     try {
       const res = await row.save(next);
@@ -546,6 +565,27 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
                     <span className="wl-panel__help">{k.help}</span>
                   </label>
                 ))}
+                {/* LOOP CONTEXT — the procedure's own standing text (his design 2026-12-12: "while
+                    you open a run like this, just like system context — context that always reads").
+                    Edited HERE because this is the worklist settings surface he reaches for, and
+                    saved into the document's own `## Loop context` section — the single copy the
+                    harness reads. Commits on blur: one write, not one per keystroke. */}
+                <label className="wl-panel__skillrow wl-panel__skillrow--loop">
+                  <span className="wl-panel__label">loop context</span>
+                  <textarea
+                    key={`${r.rowKey}:loop:${loopContextOf(r.text) || ""}`}
+                    className={`wl-panel__looptext${loopContextOf(r.text) ? " wl-panel__looptext--set" : ""}`}
+                    disabled={!r.writable || savingCell === `${r.rowKey}:loop`}
+                    defaultValue={loopContextOf(r.text) || ""}
+                    placeholder="standing text this run carries on every turn — e.g. “you are in planning mode: converge in the document, capture decisions as they land”. Empty = none"
+                    rows={3}
+                    onBlur={(e) => commitLoop(r, e.target.value)}
+                  />
+                  <span className="wl-panel__help">
+                    stands in the loop like system context while this {r.kind}&apos;s run is open; retired the moment it closes. Saved
+                    into the document&apos;s own “Loop context” section
+                  </span>
+                </label>
               </div>
             );
           })()}

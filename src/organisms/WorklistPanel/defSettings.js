@@ -112,6 +112,55 @@ export function workSettingsOf(text) {
 
 const FENCE = /^(﻿)?---\r?\n([\s\S]*?)\r?\n---/;
 
+// ── THE LOOP CONTEXT SECTION — the procedure's own standing text (his design 2026-12-12) ──
+//
+// A skill/job whose document carries `## Loop context` rides that text in the agent's loop every
+// turn its run is open; the harness reads the section with the SAME line rule as here
+// (runConfig.cjs loopNoteOf), so the two cannot disagree about where a section ends. The section
+// EXISTING is the declaration — which is why clearing the text removes the heading too, never
+// leaving an empty section that would read as "declared, blank".
+
+/** The section's body, trimmed — null when the document has no `## Loop context`. */
+export function loopContextOf(text) {
+  const lines = String(text || "").split(/\r?\n/);
+  const start = lines.findIndex((l) => /^##\s+Loop context\s*$/i.test(l));
+  if (start < 0) return null;
+  const out = [];
+  for (let i = start + 1; i < lines.length; i++) {
+    if (/^##\s/.test(lines[i])) break;
+    out.push(lines[i]);
+  }
+  const body = out.join("\n").trim();
+  return body || null;
+}
+
+/**
+ * Set, replace or remove the `## Loop context` section in the document's own text. An empty body
+ * removes heading and all; a new section lands at the END of the document (after the procedure it
+ * annotates, where a reader meets it last and the diff is smallest).
+ */
+export function patchLoopContext(text, body) {
+  const s = String(text || "");
+  const clean = String(body || "").trim();
+  const lines = s.split(/\r?\n/);
+  const start = lines.findIndex((l) => /^##\s+Loop context\s*$/i.test(l));
+  if (start < 0) {
+    if (!clean) return s;
+    const sep = s.endsWith("\n") ? "" : "\n";
+    return `${s}${sep}\n## Loop context\n\n${clean}\n`;
+  }
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) {
+    if (/^##\s/.test(lines[i])) {
+      end = i;
+      break;
+    }
+  }
+  const replacement = clean ? ["## Loop context", "", clean, ""] : [];
+  const out = [...lines.slice(0, start), ...replacement, ...lines.slice(end)];
+  return out.join("\n");
+}
+
 /**
  * Set, change or clear ONE front-matter key IN the document's own text, returning the new text —
  * the surface edits the definition's front matter in place, so the document stays the single
