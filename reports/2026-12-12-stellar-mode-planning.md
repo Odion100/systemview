@@ -69,6 +69,11 @@ wears the Stellar icon (the one at the page's center).
 **And the side panel is the second door.** *"You should be able to open the side panel in the
 browser and talk to the agent as well… there's already a button there for that, but it doesn't
 work."* The shell's agent column exists; the dead button gets wired so Stellar answers there too.
+
+**The mode's settings live where the page's settings already are.** *"On a new tab for the
+browser, there's settings there at the bottom — if there's any settings we could do, they can
+go there."* Whatever the mode grows that needs configuring joins the new-tab page's existing
+bottom settings area — no new surface.
 </decision>
 
 <decision label="The agent-level chat: the new-tab background, the SystemView chat's functionality" id="d-stellar-chat" state="decided" chose="the browser-level chat is the SystemView chat component hosted on a shell page that wears home-c's background — style belongs to the page, functionality to the component" by="odion">
