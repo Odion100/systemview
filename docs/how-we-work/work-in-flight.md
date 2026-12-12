@@ -22,6 +22,29 @@ so one old excuse cannot cover every future stall. A run that keeps being re-aba
 whose hook keeps re-giving it — the honest fixes are to stand the hook down or do the job, never
 to re-apply the word.
 
+## A run is a MODE — its skill declares what it carries
+
+A run sourced `skill:` or `job:` is more than a checklist: the harness reads the skill's own
+document at the run's birth and the run CARRIES what it declared, for its whole life and no
+longer. The surface, whole — a skill author answers all of it, even when the answer is nothing
+(`skill-authoring` walks it unprompted):
+
+- **milestones** — the skill's fixed posts; the agent's own items carry their ids, and the write
+  door refuses a run missing one, naming it. `run.step` carries the id when the item goes
+  active, so a hook can meet a MOMENT inside the procedure (`when: {step: "<id>"}`) however the
+  agent worded its list.
+- **armed hooks and subscriptions** — hooks live only while the run is open (armed at open, dead
+  at close, nobody's carry list touched); subscriptions deliver their pointers at session-start
+  and post-compaction for the run's life, then retire themselves.
+- **loop context** — a standing feed (`loopContext: domain`) and/or the procedure's own standing
+  text (a `## Loop context` section), every turn the run is open.
+- **its own chase clock** — `nudgeIdleMin` / `nudgeCooldownMin` / `nudgeCtxCeilingPct` override
+  the chaser's defaults for this skill's runs, and `nudgeOff: true` is the declared never-chase:
+  the run still shows and still closes the ordinary ways; it is simply never nudged.
+
+The declarations live in the document, nowhere else — edited in the Worklist tab or by any agent,
+read at the next run's birth, never mutating a live one.
+
 ## Nothing waits on him
 
 A run held open "waiting on him" is, almost always, a decision its owner could have made and
