@@ -1,13 +1,7 @@
 # Interactive markdown — the block reference
 
-Every block SystemView renders, one section each: the source you would write, then the real thing
-directly under it — click it, run it, toggle it. Nothing here is a picture of a feature.
-
-One section per block is deliberate. The heading is the block's name, so looking one up is finding
-its heading, and nothing above or below it comes along.
-
-For users: this is what your documents can do. For agents: this is the vocabulary, and
-`src/atoms/Markdown/registry.js` is the map. Plan and status: `RFCs/RFC-025-interactive-markdown.md`.
+Every block, one section each: the source, then the real thing under it — click it, run it,
+toggle it. The teaching lives in `agents/markdown.md`; this page only has to render.
 
 ---
 
@@ -718,9 +712,6 @@ And the real thing — walk it:
 ::walkstep[Come back here and press the next block's button]
 :::
 
-A walkthrough SENDS you somewhere, one step at a time; `instructions` (above) is things you DO in
-place. Pick by whether the reader runs or goes.
-
 ## `:::decision[…]{…}` and `::decisions` — a settled fork, and the bar that counts them
 
 The bar recounts every decision in the document on every render:
@@ -747,9 +738,6 @@ have to do only tags and only markdown."*
 ```
 
 ::claim[When a reader opens this page, every section draws a block rather than raw text]{id=c-demo}
-
-A claim's mark (`state=met by= at= note=`) lands through a press or an agent's door — never a hand
-edit. The count above is derived, stored nowhere.
 
 ## `::::tasks` — the tracked task list
 
@@ -820,8 +808,6 @@ edit. The count above is derived, stored nowhere.
 
 ::branch[demo/every-block]
 
-(`::commit{message=…}` — the OFFER form — has its own section above; the record is the receipt.)
-
 ## `::cue[…]` — a sentence the window can speak
 
 ```markdown
@@ -863,10 +849,8 @@ ghost document the registry then counts:
 
 ## EVERY BLOCK ANSWERS TO A TAG — the second spelling, live
 
-Every block above can be written as an HTML-style tag; the engine translates to one grammar before
-any parse, so the reader sees the same block either way. The two below are AUTHORED AS TAGS in this
-file's source — if they render identically to their colon twins, the either-form rule holds end to
-end, and if you can read angle brackets, the tag seam is broken and this page just caught it:
+The two blocks below are AUTHORED AS TAGS in this file's source. If they render like their colon
+twins, the seam holds; if you can read angle brackets, it broke and this page just caught it:
 
 ```markdown
 <callout label="A callout authored as a tag">…</callout>
@@ -880,9 +864,6 @@ If this draws as a callout card, the tag seam works — this block has never bee
 <decision label="A decision authored as a tag" id="d-tag-demo" state="decided" chose="tags render identically to colons" by="odion">
 Named closers, no fence arithmetic. Inline too: this sentence links <file src="agents/markdown.md">the block reference</file> with a tag.
 </decision>
-
-The full mapping (containers, leaves, inline, the hard edges) is in `agents/markdown.md` under
-*"Every block answers to a tag."*
 
 ---
 
