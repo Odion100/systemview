@@ -220,7 +220,38 @@ written for that job: what the group is FOR and what kind of things it holds, no
 happened to contain.
 </decision>
 
+<decision label="How a container is described — three questions, enforced by the save's own fields" id="d-describing" state="decided" chose="a description is a SEARCH TARGET, authored from the asker's side; it answers FOR / HOLDS / BESIDE, the save method takes those as fields and composes the description, a merge improves per-field instead of piling up; the rules ride the skill's loop context and the full instructions inject at the save moment" by="odion">
+**A description's job is to be the answer** when someone searches for an element nobody has
+learned yet — so it is authored from the asker's side. Every description answers three
+questions:
+
+1. **FOR** — the group's job on the page ("purchase completion", "narrowing results"). Purpose,
+   never appearance.
+2. **HOLDS** — the KINDS of things in it, never instances ("listing cards, totals + promo entry
+   + checkout actions" — not product names: instances are content, the live read's job; the
+   description says what is still true next visit).
+3. **BESIDE** — one relational clue ("under the header, beside the filters"); the arrangement's
+   neighbor map falls out of descriptions for free.
+
+**The method's signature enforces the procedure**: the save takes `for` / `holds` / `beside`
+fields, not free text — you cannot save without answering. A merge rule keeps one description
+per container, improved per field visit by visit.
+
+**Delivery is the loop-context machinery built today**: the web-automation skill's
+`## Loop context` section carries the three questions in short form, standing every turn the
+run is open; the full instructions INJECT at the save moment (the step-inject half of the
+loop-context plan) — context at the moment of the act.
+
+**And the anchor climb gets its own small thinking-instructions: STATIC is the goal.** His
+reminder: *"when we're going up to find anchors, the whole point is to find a STATIC anchor —
+remember, there was static and dynamic anchors, and that's based on the agent's assessment. So
+they should have some small instructions of how to think about that."* The judgment is the
+agent's — which attributes look authored (ids, data-*, semantic roles: static) versus generated
+(hashed classes, indexes, timestamps: dynamic) — and the short how-to-think rides the same
+skill/loop-context/inject rails as the describing rules.
+</decision>
+
 ## What is still open
 
-Nothing — the list above is complete. Every fork landed in its block; the work runs from the
-tasks.
+- **His original prompts** — the describing procedure from the pre-rewrite system: find them and
+  compare against d-describing; differences land back in the block.
