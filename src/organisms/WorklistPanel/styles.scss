@@ -272,6 +272,9 @@
   &__skillrow--loop { align-items: flex-start; }
   // the nudge-off pills — a declared choice, two positions, never a checkbox pretending inherit
   &__pills { display: inline-flex; gap: 6px; }
+  // the hook picker wraps — a library is a row of offers, not a line that clips
+  &__hookpick { flex-wrap: wrap; row-gap: 6px; }
+  &__pill--missing { border-style: dashed; color: var(--sv-text-faint); }
   &__pill {
     font: inherit;
     font-size: 12px;
@@ -359,9 +362,26 @@
     font-size: 13px;
     color: var(--sv-text);
     padding-bottom: 6px;
-    border-bottom: 1px solid var(--sv-border);
     margin-bottom: 4px;
   }
+  // TWO CARDS, grouped by what they govern — the chase, and what the open run carries. The flat
+  // ruled pile read as one undifferentiated wall ("so whack"); the cards are the fix, not new
+  // controls. Help sits UNDER its control, in the control's column, quieter than the knob it
+  // explains.
+  &__skillcards { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; padding-bottom: 14px; }
+  &__skillcard {
+    border: 1px solid var(--sv-border);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--sv-surface) 60%, transparent);
+    padding: 10px 14px 12px;
+  }
+  &__cardtitle {
+    display: flex; align-items: baseline; gap: 10px;
+    font-size: 12px; font-weight: 700; color: var(--sv-text-strong);
+    padding-bottom: 6px; margin-bottom: 2px;
+    border-bottom: 1px solid var(--sv-border);
+  }
+  &__cardsub { font-weight: 400; font-size: 11px; color: var(--sv-text-muted); }
   &__skillrow {
     display: grid;
     grid-template-columns: 170px auto;
@@ -371,6 +391,11 @@
     border-bottom: 1px solid var(--sv-border);
     font-size: 13px;
     .wl-panel__help { grid-column: 1 / -1; }
+  }
+  &__skillcard .wl-panel__skillrow {
+    border-bottom: 0;
+    padding: 7px 0 3px;
+    .wl-panel__help { grid-column: 2 / -1; margin-top: -1px; }
   }
   &__defopen {
     white-space: nowrap;

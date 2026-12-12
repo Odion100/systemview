@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { listDefs, listSkills, saveSkill } from "../../utils/hostAgents";
+import { listDefs, listSkills, saveSkill, listHooks } from "../../utils/hostAgents";
 import { listJobs, hasHostJobs, saveJob } from "../../utils/hostJobs";
 import { skillDoc } from "../AgentProfile/skillSources";
 import {
@@ -199,6 +199,20 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
     Promise.resolve(listJobs())
       .then((list) => alive && setJobs(Array.isArray(list) ? list : []))
       .catch(() => alive && setJobs([]));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // THE HOOK LIBRARY, for the arms-hooks PICKER — the hooks are enumerable, so nobody types a
+  // name (his catch: "I can't believe you set it up with input where you got to actually type a
+  // hook — that's crazy"). null = door not answered yet; [] = answered, library empty.
+  const [hookLib, setHookLib] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    Promise.resolve(listHooks())
+      .then((r) => alive && setHookLib((r && r.hooks) || []))
+      .catch(() => alive && setHookLib([]));
     return () => {
       alive = false;
     };
@@ -558,6 +572,13 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
                   {!r.writable ? <span className="wl-panel__none"> — shipped kit, read-only here (edit at its source)</span> : null}
                   {rowErr[r.rowKey] ? <span className="wl-panel__roerr"> ✕ {rowErr[r.rowKey]}</span> : null}
                 </div>
+                {/* TWO CARDS, NOT ONE RULED PILE (his read of the first layout: "the way you set
+                    that up was so whack"). The knobs group by what they govern — the CHASE (cadence
+                    and whether this skill is chased at all), and WHAT THE OPEN RUN CARRIES (hooks,
+                    standing context). Same fields, same writes; the grouping is the design. */}
+                <div className="wl-panel__skillcards">
+                <div className="wl-panel__skillcard">
+                <div className="wl-panel__cardtitle">The chase<span className="wl-panel__cardsub">how this {r.kind}&apos;s runs are nudged — empty uses the default</span></div>
                 {PER_SKILL_NUDGE.map((k) => (
                   <label className="wl-panel__skillrow" key={k.key}>
                     <span className="wl-panel__label">{k.label}</span>
@@ -589,6 +610,9 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
                     never = this {r.kind}&apos;s runs are not nudged at all — a declared choice, stamped when each run opens; the run still shows and still closes the ordinary ways
                   </span>
                 </label>
+                </div>
+                <div className="wl-panel__skillcard">
+                <div className="wl-panel__cardtitle">While the run is open<span className="wl-panel__cardsub">armed when the run opens, retired the moment it closes</span></div>
                 {/* RUN-ARMED HOOKS — the hooks this procedure arms for the life of its run (his
                     design 2026-12-12: "the worklist can automatically set up hooks as soon as the
                     worklist goes in a certain mode… that way I won't have to tell people to arm
@@ -596,19 +620,42 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
                     touched. Edited here, saved into the document's own front matter. */}
                 <label className="wl-panel__skillrow">
                   <span className="wl-panel__label">arms hooks</span>
-                  <input
-                    key={`${r.rowKey}:hooks:${hooksOf(r.text).join(",")}`}
-                    className={`wl-panel__hooks${hooksOf(r.text).length ? " wl-panel__hooks--set" : ""}`}
-                    disabled={!r.writable || savingCell === `${r.rowKey}:hooks`}
-                    defaultValue={hooksOf(r.text).join(", ")}
-                    placeholder="hook names, comma-separated — e.g. automation-describing. Empty = none"
-                    onBlur={(e) => {
-                      const list = e.target.value.split(",").map((s) => s.trim()).filter(Boolean);
-                      commit(r, "hooks", list.length ? list.join(", ") : null);
-                    }}
-                  />
+                  {/* A PICKER, NEVER A TYPED NAME — the library is enumerable, so the hooks are
+                      offered as chips to press on and off (his catch: "you got to actually type a
+                      hook — that's crazy"). A name armed in the front matter but missing from the
+                      library still shows, marked, so it can be un-pressed rather than stranded. */}
+                  <span className="wl-panel__pills wl-panel__hookpick">
+                    {hookLib === null ? (
+                      <span className="wl-panel__none">reading the hook library…</span>
+                    ) : (
+                      (() => {
+                        const armed = hooksOf(r.text);
+                        const names = [...new Set([...(hookLib || []).map((h) => h.name), ...armed])];
+                        if (!names.length) return <span className="wl-panel__none">no hooks in the library yet</span>;
+                        return names.map((n) => {
+                          const h = (hookLib || []).find((x) => x.name === n);
+                          const on = armed.includes(n);
+                          return (
+                            <button
+                              type="button"
+                              key={n}
+                              className={`wl-panel__pill${on ? " wl-panel__pill--on" : ""}${h ? "" : " wl-panel__pill--missing"}`}
+                              disabled={!r.writable || savingCell === `${r.rowKey}:hooks`}
+                              title={h ? `on ${h.on}${h.note ? ` — ${h.note}` : ""}` : "not in the hook library — press to unarm"}
+                              onClick={() => {
+                                const next = on ? armed.filter((x) => x !== n) : [...armed, n];
+                                commit(r, "hooks", next.length ? next.join(", ") : null);
+                              }}
+                            >
+                              {n}
+                            </button>
+                          );
+                        });
+                      })()
+                    )}
+                  </span>
                   <span className="wl-panel__help">
-                    armed while this {r.kind}&apos;s run is open, dead the moment it closes — the hook must exist in the hook library; nobody&apos;s carry list changes
+                    armed while this {r.kind}&apos;s run is open, dead the moment it closes — press a hook on or off; nobody&apos;s carry list changes
                   </span>
                 </label>
                 {/* LOOP CONTEXT — the procedure's own standing text (his design 2026-12-12: "while
@@ -632,6 +679,8 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
                     into the document&apos;s own “Loop context” section
                   </span>
                 </label>
+                </div>
+                </div>
               </div>
             );
           })()}
