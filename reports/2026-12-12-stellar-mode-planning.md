@@ -29,6 +29,8 @@ read.
 <task at="1797102000007" from="d-panel-redesign" state="done" by="you" became="autobot 54eb09b">the corner theme button is two-state light ↔ dark; "follow the system" stays in the new-tab settings sheet</task>
 <task at="1797102000008" from="d-panel-redesign" state="done" by="you" became="autobot f487059">the REAL redesign after his catch: old panel chrome gone — slim bar + chips, chat full-bleed keeping its exact card (SystemView-dock look), one block language for every agent's card (Stellar first, once), opens to Stellar, all colours tokens (light+dark real)</task>
 <task at="1797102000009" from="d-panel-redesign" state="done" by="you" became="autobot f487059 + systemview (embedded card un-flatten)">the floating chat freed from the frame: a transparent frameless overlay window hosts the component unchanged over any page — pass-through clicks, top-right seed, tab-bound; floatChat + the summon menu route here, and the frame never carries the chat again</task>
+<task at="1797102000010" from="d-panel-redesign" state="done" by="you" became="autobot 30c4b50">the floating chat PARKED on his call ("hide that feature since it's not working") — ↗ hidden, overlay guarded off, summon menu's agent entry opens the side panel; also the suspected fix for browser-goes-black on tab close</task>
+<task at="1797102000011" from="d-panel-redesign" state="done" by="you" became="systemview f33ef860 + autobot 30c4b50">embedded goes FLUSH (edge to edge, recording ring intact); the chrome publishes the shell's THEME to the library (kills boots-light-in-dark-mode — appTheme stripped sv-dark at chunk load) and the shell's VOICE (kokoro samples over both bridges); the drawer resizes both ways (views blank for the gesture)</task>
 <task at="1797083569994" from="d-stellar-level" state="done" by="you" became="autobot 512c8c5">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later; its definition carries the web-automation skill</task>
 <task at="1797083590872" from="d-reaches" state="done" by="you" became="the skill file + hook automation-describing + autobot 70c2c22">the web-automation SKILL grows the new verbs — agent-save with its own container description, routes, guess-into-container — so the procedure teaches what the engine now carries</task>
 <task at="1797083612660" from="d-run-armed-hooks" state="done" by="systemview-test" became="autobot 26d4d08 + ea42337">run-armed hooks AND subscriptions: a skill's front matter declares them; opening the run arms, closing disarms — plus the one new event, run.step (the item's text, index, progress), so a named step reached can inject or fire for any skill</task>
@@ -217,6 +219,22 @@ taking the pointer only over its own pixels. Seeded **top right** (his pick), ta
 survives navigation on purpose: the conversation is not about the page under it. The ↗ in the
 panel and the summon menu's agent entry both open this; the summon frame no longer carries the
 chat anywhere.
+
+**Then PARKED, the same evening — his call after it misbehaved live:** *"forget the floating
+chat, let's hide that feature since it's not working. You could hide the button."* The ↗ is
+hidden and the overlay machinery sleeps behind a guard; the summon menu's agent entry opens the
+side panel instead. Parking is also the likely cure for his browser-goes-black-on-tab-close
+report — a transparent child window over the content area is the prime suspect, and none is
+created while the guard stands. The feature comes back when it earns it.
+
+**And the embedded chat is FLUSH — the final word on the padding:** *"why isn't it flush with
+the corners? why is there this unnecessary padding?"* Edge to edge, no margin, no radius; the
+recording ring still lights the whole box. Two more host doors closed the night: the chrome
+publishes the shell's THEME to the library (appTheme was stripping sv-dark at chunk load with
+its own localStorage default — the boots-light-in-dark-mode bug), and the shell's VOICE
+(*"voice should be coming from autobot"*) — kokoro generates in the shell, the chat plays, on
+the chrome and over the summon transport both. The drawer resizes both ways again (the shrink
+drag's pointer crossed into the page view and went deaf; the views blank for the gesture now).
 </decision>
 
 <decision label="Where the agent lives — a real project called Stellar" id="d-stellar-level" state="decided" chose="Stellar is a real project — a real folder, a real registry, the agent first-class like every other; the browser-level-ness lives in its front door, not in a new data model" by="odion">
