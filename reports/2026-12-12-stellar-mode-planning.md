@@ -22,6 +22,7 @@ read.
 <task at="1797081000000" from="d-stellar-mode">wire the shell's dead side-panel button: the agent column as Stellar's second door</task>
 <task at="1797080000000" from="d-stellar-level">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later; its definition carries the web-automation skill</task>
 <task at="1797083000000" from="d-reaches">the web-automation SKILL grows the new verbs — agent-save with its own container description, routes, guess-into-container — so the procedure teaches what the engine now carries</task>
+<task at="1797084000000" from="d-run-armed-hooks">run-armed hooks: a skill's front matter declares hooks; opening the run arms them, closing disarms — then the describing instructions and static-anchor thinking inject at their moments through the existing hook machinery</task>
 <task at="1797078022201" from="d-stellar-chat">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone</task>
 <task at="1797079000000" from="d-overlay">the shell-level overlay: any agent's chat above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
 </group>
@@ -249,9 +250,39 @@ they should have some small instructions of how to think about that."* The judgm
 agent's — which attributes look authored (ids, data-*, semantic roles: static) versus generated
 (hashed classes, indexes, timestamps: dynamic) — and the short how-to-think rides the same
 skill/loop-context/inject rails as the describing rules.
+
+**COMPARED AGAINST HIS ORIGINALS** (`agents/WebAssistant/schema.js`, `common/constants.js` —
+the pre-rewrite system), at his ask:
+
+- **Enforcement-by-signature was HIS design first**: the original schema REQUIRED
+  containerName/containerFunctionality/containerText — no save without describing. Kept.
+- **Inject-at-the-moment was his too**: SEARCH_HELP_MESSAGE fired the full revise-and-describe
+  procedure at the failure moment. Kept, generalized below.
+- **The real difference is TWO MOMENTS, layered rather than reconciled**: the original demanded
+  instance-bearing specificity ("iPhone 14 Pro configuration panel", never "product container")
+  because its fields served SELECTION, present tense — which box is this, now. FOR/HOLDS/BESIDE
+  serves MEMORY, future tense — where would an unseen element live next visit, when the iPhone
+  is gone. So the record carries both layers: the act names it his original way (specific,
+  content-bearing, plus live container text as evidence); the memory keeps the durable layer
+  (FOR — containerFunctionality's descendant — HOLDS, BESIDE).
+</decision>
+
+<decision label="Injection rides RUN-ARMED HOOKS — the worklist arms them when it enters a mode" id="d-run-armed-hooks" state="decided" chose="a skill/run declares hooks; opening the run arms them, closing disarms — the broad hook machinery (tool.call matching, deliver now, until run:<source>) is the injection mechanism, not a bespoke step-inject" by="odion">
+His words: *"We can inject at a different moment pretty easy because we got really broad hooks —
+we could even listen for many things. The worklist can automatically set up hooks as soon as the
+worklist goes in a certain mode. I think that's what we're reaching for. Even subscription
+hooks."*
+
+The machinery is nearly whole: hooks already match broad events (`tool.call` with a `when` on
+the method), deliver `now`, and know `until: run:<source>` — fire until a run closes. The
+missing piece is the ARMING: a run's skill declaring hooks that are carried for the run's life.
+Then "describing instructions at the save moment" is a run-armed hook on the save method's
+tool.call; the static-anchor thinking rides the same rails; subscriptions can arm the same way.
+This SUPERSEDES the loop-context plan's bespoke step-inject half — run-armed hooks are the more
+general mechanism, mostly built.
 </decision>
 
 ## What is still open
 
-- **His original prompts** — the describing procedure from the pre-rewrite system: find them and
-  compare against d-describing; differences land back in the block.
+Nothing — the originals were found and compared (the layers landed in d-describing), and
+injection landed on run-armed hooks. The work runs from the tasks.
