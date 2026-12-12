@@ -933,46 +933,65 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
               {toolLib === null && <div className="tsb__quiet">waiting on the harness for the tool set…</div>}
               {toolLib && !toolRows.length && <div className="tsb__quiet">the harness reports no selectable tools</div>}
               <div className="tsb__ticks">
-                {/* EVERY tool row unfolds, tickable included (his catch: "you thought I only meant
-                    the uncheckable ones"). The caret expands; the rest of the label still ticks. */}
-                {toolRows.map((t) => {
-                  const on = carriesSkill(asList(def.tools), t.name);
-                  const openT = !!tickOpen[t.name];
-                  return (
-                    <div key={t.name} className="tsb__tick-row">
-                      <label className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
-                        <input
-                          type="checkbox"
-                          checked={on}
-                          onChange={() => setDefList("tools", nextSkills(asList(def.tools), toolAll, t.name))}
-                        />
+                {/* THE ROW IS THE SERVER (his design): claude's built-ins are one row like every
+                    other server — his servers first — and expanding a row shows its tickable
+                    tools. A tool's description rides under its name when the discovery index
+                    carries one; absent stays absent. */}
+                {(() => {
+                  const groups = new Map();
+                  for (const t of toolRows) {
+                    const key = t.server || "claude";
+                    if (!groups.has(key)) groups.set(key, []);
+                    groups.get(key).push(t);
+                  }
+                  const HARNESS = new Set(["worklist", "discovery", "systemlynx", "context", "systemview"]);
+                  const rank = (k) => (k === "systemview" ? 0 : HARNESS.has(k) ? 1 : k === "claude" ? 3 : 2);
+                  const rows = [...groups.entries()]
+                    .map(([server, tools]) => ({ server, tools, rank: rank(server) }))
+                    .sort((a, b) => a.rank - b.rank || a.server.localeCompare(b.server));
+                  return rows.map((g) => {
+                    const openG = !!tickOpen[g.server];
+                    const carried = g.tools.filter((t) => carriesSkill(asList(def.tools), t.name)).length;
+                    return (
+                      <div key={g.server} className="tsb__toolgrp">
                         <button
                           type="button"
-                          className="tsb__tick-caret"
-                          title={openT ? "Fold the description" : "What this tool says to the agent"}
-                          onClick={(e) => {
-                            e.preventDefault(); // a button inside a label would also tick the box
-                            e.stopPropagation();
-                            setTickOpen((o) => ({ ...o, [t.name]: !o[t.name] }));
-                          }}
+                          className="tsb__always-srv"
+                          onClick={() => setTickOpen((o) => ({ ...o, [g.server]: !o[g.server] }))}
+                          title={openG ? "Fold this server's tools" : "Show this server's tools"}
                         >
-                          {openT ? "\u25be" : "\u25b8"}
+                          <span className="tsb__always-caret">{openG ? "\u25be" : "\u25b8"}</span>
+                          <span className="tsb__always-srv-name">{g.server}</span>
+                          <span className="tsb__always-srv-tools">
+                            {carried}/{g.tools.length} carried
+                          </span>
                         </button>
-                        <span className="tsb__tick-name">{t.label}</span>
-                        {t.server ? <span className="tsb__tick-on">{t.server}</span> : null}
-                        {t.unknown && <span className="tsb__tick-flag">not in the SDK set</span>}
-                      </label>
-                      {openT && (
-                        <div className="tsb__tick-desc">
-                          {alwaysIndex[t.name] ||
-                            (t.server
-                              ? "not in the discovery index yet — it fills when discovery reindexes (a session touching findTool refreshes it)"
-                              : "one of Claude Code's own — its description ships in the SDK, where the harness cannot read it")}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                        {openG && (
+                          <div className="tsb__toolgrp-tools">
+                            {g.tools.map((t) => {
+                              const on = carriesSkill(asList(def.tools), t.name);
+                              const desc = alwaysIndex[t.name];
+                              return (
+                                <div key={t.name} className="tsb__toolrow">
+                                  <label className={`tsb__tick${on ? " tsb__tick--on" : ""}`}>
+                                    <input
+                                      type="checkbox"
+                                      checked={on}
+                                      onChange={() => setDefList("tools", nextSkills(asList(def.tools), toolAll, t.name))}
+                                    />
+                                    <span className="tsb__tick-name">{t.label}</span>
+                                    {t.unknown && <span className="tsb__tick-flag">not in the SDK set</span>}
+                                  </label>
+                                  {desc ? <div className="tsb__toolrow-desc">{desc}</div> : null}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  });
+                })()}
               </div>
             </Section>
 

@@ -215,14 +215,18 @@ it("unticking the only carried hook removes the key instead of leaving an empty 
   expect("hooks" in body.def).toBe(false);
 });
 
-it("the Tools section ticks the SELECTABLE universe into def.tools, and shows the always-on ones apart", async () => {
+it("the Tools section groups by SERVER — claude's built-ins one row like everybody — and ticks into def.tools", async () => {
   await openProfile();
   await expand("Tools");
+  // THE ROW IS THE SERVER (his design): tools hide until their server row is expanded
+  expect(screen.queryByText("Bash")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText("claude").closest("button"));
   // the carried tool is ticked; a selectable one it does not carry is not
   expect(screen.getByText("Bash").closest("label").querySelector("input").checked).toBe(true);
   const read = screen.getByText("Read").closest("label").querySelector("input");
   expect(read.checked).toBe(false);
-  // an MCP selectable reads friendly — its tool, with the server as a tag
+  // an MCP selectable sits under ITS server's row
+  fireEvent.click(screen.getByText("systemview").closest("button"));
   expect(screen.getByText("act")).toBeInTheDocument();
   // the harness tools that ride regardless are shown, not tickable
   expect(screen.getByText(/always on/)).toBeInTheDocument();

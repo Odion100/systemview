@@ -250,18 +250,15 @@
 
 // tick lists — corpora and hooks
 .tsb__ticks { display: flex; flex-direction: column; gap: 2px; }
-.tsb__tick-row { display: flex; flex-direction: column; }
-.tsb__tick-caret {
-  border: none;
-  background: none;
-  padding: 0 2px;
-  font-size: 9px;
-  color: var(--sv-text-faint);
-  cursor: pointer;
-  &:hover { color: #6a74c4; }
-}
-.tsb__tick-desc {
-  margin: 1px 6px 4px 46px;
+// TOOLS GROUPED BY SERVER (his design, said twice before it landed): the row is the SERVER —
+// claude's built-ins are one row like everybody else — and expanding it shows the tickable tools.
+// NOTE the skills section owns `.tsb__tick-row` (label + open-arrow, horizontal); a tools rule on
+// that class once stacked skills vertically — shared class, broken neighbour. Scoped names only.
+.tsb__toolgrp { display: flex; flex-direction: column; }
+.tsb__toolgrp-tools { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 16px; }
+.tsb__toolrow { display: flex; flex-direction: column; }
+.tsb__toolrow-desc {
+  margin: 0 6px 3px 32px;
   font-size: 11.5px;
   line-height: 1.45;
   color: var(--sv-text-muted);
