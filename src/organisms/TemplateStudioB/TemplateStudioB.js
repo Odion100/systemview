@@ -24,6 +24,7 @@ import {
   docsList,
 } from "../../utils/hostAgents";
 import { skillDoc } from "../AgentProfile/skillSources";
+import { records as loadRecords } from "../../utils/hostContext";
 import { carriesSkill, nextSkills } from "../../utils/skillCarry";
 import JobsSection from "./sections/JobsSection";
 import HooksEditor from "./sections/HooksEditor";
@@ -130,6 +131,24 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
   const [skillNew, setSkillNew] = useState(null); // inline "+ new skill" name, or null when closed
   const [newSrv, setNewSrv] = useState({ name: "", url: "" }); // the add-an-MCP-server blanks
   const [toolLib, setToolLib] = useState(null); // null = still asking; { selectable, always, source }
+  // ALWAYS-ON ROWS UNFOLD TO THEIR METHOD CALLS (his ask 2026-12-12): one server per row, the row
+  // expandable to what each method actually says — the same discovery-index text findTool searches.
+  const [alwaysOpen, setAlwaysOpen] = useState({});
+  const [alwaysIndex, setAlwaysIndex] = useState({});
+  useEffect(() => {
+    let dead = false;
+    loadRecords("mcp-tools")
+      .then((r) => {
+        if (dead) return;
+        const idx = {};
+        ((r && r.records) || []).forEach((rec) => {
+          if (rec.meta && rec.meta.kind === "mcp" && rec.meta.callable) idx[rec.meta.callable] = rec.text;
+        });
+        setAlwaysIndex(idx);
+      })
+      .catch(() => {});
+    return () => { dead = true; };
+  }, []);
   const [docLib, setDocLib] = useState(null); // the open AGENT's doc stack — [{every}] + [{this}]; null = none/loading
   const [sel, setSel] = useState(null);
   const [secs, setSecs] = useState({ doc: true });
@@ -859,20 +878,46 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
                     const byServer = new Map();
                     for (const n of alwaysTools) {
                       const m = toolMeta(n);
-                      if (m.server) (byServer.get(m.server) || byServer.set(m.server, []).get(m.server)).push(m.label);
-                      else builtin.push(m.label);
+                      if (m.server) {
+                        if (!byServer.has(m.server)) byServer.set(m.server, []);
+                        byServer.get(m.server).push({ name: n, label: m.label });
+                      } else builtin.push({ name: n, label: m.label });
                     }
-                    return (
-                      <span className="tsb__always-list">
-                        {[...byServer.entries()].map(([server, tools]) => (
-                          <span key={server} className="tsb__always-srv">
-                            <span className="tsb__always-srv-name">{server}</span>
-                            <span className="tsb__always-srv-tools">{tools.join(", ")}</span>
-                          </span>
-                        ))}
-                        {builtin.length ? <span className="tsb__always-srv">{builtin.join(", ")}</span> : null}
-                      </span>
-                    );
+                    const rows = [...byServer.entries()].map(([server, tools]) => ({ key: server, server, tools }));
+                    if (builtin.length) rows.push({ key: "built-in", server: "built-in", tools: builtin });
+                    // ONE SERVER PER ROW, EXPANDABLE TO ITS METHOD CALLS (his ask): the summary keeps
+                    // the old look (named server + its verbs), the fold shows what each method says
+                    // to the agent — read from the discovery index, never asserted by this surface.
+                    return rows.map((row) => {
+                      const openRow = !!alwaysOpen[row.key];
+                      return (
+                        <div key={row.key} className={`tsb__always-row${openRow ? " tsb__always-row--open" : ""}`}>
+                          <button
+                            type="button"
+                            className="tsb__always-srv"
+                            onClick={() => setAlwaysOpen((o) => ({ ...o, [row.key]: !o[row.key] }))}
+                            title={openRow ? "Fold the method calls" : "Show this server's method calls"}
+                          >
+                            <span className="tsb__always-caret">{openRow ? "\u25be" : "\u25b8"}</span>
+                            <span className="tsb__always-srv-name">{row.server}</span>
+                            <span className="tsb__always-srv-tools">{row.tools.map((t) => t.label).join(", ")}</span>
+                          </button>
+                          {openRow && (
+                            <div className="tsb__always-methods">
+                              {row.tools.map((t) => (
+                                <div key={t.name} className="tsb__always-method">
+                                  <span className="tsb__always-method-name">{t.label}</span>
+                                  <span className="tsb__always-method-desc">
+                                    {alwaysIndex[t.name] ||
+                                      "not in the discovery index yet — it fills when discovery reindexes (a session touching findTool refreshes it)"}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    });
                   })()}
                 </div>
               ) : null}
