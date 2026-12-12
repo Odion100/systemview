@@ -26,6 +26,7 @@ read.
 <task at="1797086000000" from="d-run-armed-hooks">the Worklist tab's per-skill editor grows the hooks a skill arms — beside its cadence and loop context, one document, edited by him or any agent</task>
 <task at="1797086000000" from="d-run-armed-hooks">per-skill nudge OFF: "this skill's runs are never nudged" joins the per-skill settings — the option that doesn't exist today</task>
 <task at="1797085000000" from="d-page-rag">page RAG rebuilt: the chunked-with-provenance index, as a ladder rung (after structural, before vision) AND as Automation.find — with the overlay lighting the hit so selection is visible and testable</task>
+<task at="1797087000000" from="d-page-rag">the picture-taking step gets his numbered boxes back: RAG catalog → overlay draws the candidates numbered → screenshot with boxes on → clear → vision picks a number instead of hunting pixels</task>
 <task at="1797078022201" from="d-stellar-chat">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone</task>
 <task at="1797079000000" from="d-overlay">the shell-level overlay: any agent's chat above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
 </group>
@@ -319,6 +320,17 @@ text-first instinct, not the provenance-chunked page index.
 SELECTION. And the test is visible by design — the overlay op draws the hit on the page: type a
 meaning, watch the element light up. *"We could really test this — I should be able to see you
 select things like that."*
+
+**THE CATALOG + THE PICTURE — his original flow, rebuilt from parts that all exist.** The
+search returns MULTIPLE candidates on purpose: *"it brings back a catalog of selections — it
+makes it more likely that the agent can find exactly which one was the match. It doesn't
+require vision, but vision helps."* Today's vision rung hands the model a CLEAN screenshot
+beside a text candidate list and makes it correlate the two in its head; his original drew
+NUMBERED bounding boxes around the candidates in the screenshot, turning vision from
+find-it-in-the-pixels into choose-among-marked-options — the easier, cheaper question. The
+rebuild: RAG top-k → the overlay draws the candidates' boxes NUMBERED (op "map" already draws
+N boxes; numbering is the missing variant) → screenshot with the boxes on → clear → the agent
+picks a number. Draw, shoot, clear — three existing ops plus wiring.
 </decision>
 
 ## What is still open
