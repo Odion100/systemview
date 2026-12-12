@@ -36,6 +36,21 @@ const STYLES = `
     font: 13px/1.6 system-ui, -apple-system, sans-serif;
     color: #8b93a7; padding: 18px; text-align: center;
   }
+  /* BACKDROP — the host page's own visual reads THROUGH the chat (d-stellar-chat: "that same
+     background that's for the new tabs would become the background of the agent level chat").
+     The chat paints every surface with the theme tokens, so translucency is a TOKEN override on
+     the shadow host, never a restyle of the organism: the whole chat goes glassy in one move and
+     stays coherent. Resolved by CSS on the host attribute, same mechanism as theme. */
+  :host([backdrop="translucent"]) .sv-host {
+    --sv-bg: rgba(8, 13, 21, 0.55);
+    --sv-surface: rgba(18, 26, 38, 0.6);
+    --sv-inset: rgba(12, 18, 28, 0.5);
+  }
+  :host([backdrop="translucent"][theme="light"]) .sv-host {
+    --sv-bg: rgba(244, 248, 253, 0.6);
+    --sv-surface: rgba(252, 253, 255, 0.62);
+    --sv-inset: rgba(233, 240, 248, 0.55);
+  }
 `;
 
 // The agent bridge the shell injects into a capability-granted page (the `agents` grant). A tiny
@@ -149,6 +164,13 @@ defineReactComponent("sv-agent-chat", SvAgentChat, {
       default: false,
       label: "Open",
       description: "show the floating chat's conversation open instead of the collapsed hovering bot — so pulling up the chat SHOWS the chat, not an icon to find and click.",
+    },
+    backdrop: {
+      type: "enum",
+      options: ["", "translucent"],
+      default: "",
+      label: "Backdrop",
+      description: "translucent = the host page's own background reads through the chat (token-level glass) — the Stellar page's sky, a themed host, anything the page paints.",
     },
     "project-code": {
       type: "string",
