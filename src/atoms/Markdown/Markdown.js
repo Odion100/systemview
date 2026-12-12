@@ -72,7 +72,7 @@ import { clearAllReviews, reviewedCountOf } from "./objectives";
 
 // default-interop off the CJS module (webpack misreads its named exports), destructured AFTER the
 // import block (import/first).
-const { tagsToFences } = tagGrammar;
+const { tagsToFences, fencesToTags } = tagGrammar;
 
 // Register the grammars PrismLight needs, AFTER all imports (import/first). Unlisted languages render
 // unhighlighted — a cheap, fine fallback, and far better than bundling ~200 grammars into boot.

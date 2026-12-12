@@ -115,8 +115,14 @@ function stripAudience(row) {
 // The `::members` line goes ENTIRELY, rather than being stripped to `::members{}`: a document
 // GAINING membership is not a change to the document either, and a line appearing would be one.
 // Every other directive keeps its line and loses only its audience.
+// SPELLING-INVARIANT (canonical = tags, 2026-12-12): the hash answers "has the CONTENT moved",
+// and the settle rewriting a file between spellings is not the content moving — so the body is
+// colon-normalized before anything is stripped or hashed. Without this, a settle re-dirtied
+// every member's sent= stamp and the band argued with the chip forever. Lazy require: docHash is
+// imported in more places than tagGrammar and must not change its load order.
 const bodyOf = (src) =>
-  String(src || "")
+  require("./tagGrammar")
+    .tagsToFences(String(src || ""))
     .split("\n")
     .filter((l) => !/^\s*::members\b/.test(l))
     .map(stripAudience)

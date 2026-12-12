@@ -38,6 +38,11 @@ const listOf = (raw) =>
 // the window never did, so removing somebody from a thread made every DOCUMENT member behind.
 // `src/shared/` is in the package's `files` so this require survives the published layout.
 const { AUDIENCE_KEYS, bodyOf, hashOf } = require("../src/shared/docHash");
+// CANONICAL = TAGS (his decision 2026-12-12): disk holds the tag form, and this module's matchers
+// speak colon. Every content entry translates to colon-space first (identical for colon input),
+// and the one function that RETURNS edited text translates back, so the caller writes the stored
+// form. Both transforms are line-preserving, so nobody's line math moves.
+const { tagsToFences, fencesToTags } = require("../src/shared/tagGrammar");
 
 const sentOf = (raw) =>
   String(raw || "")
@@ -81,6 +86,7 @@ const audienceOf = (attrs, docWho) => {
 };
 
 function threadsOf(content, docWho = []) {
+  content = tagsToFences(String(content == null ? "" : content));
   const lines = String(content || "").split("\n");
   const out = [];
   for (let i = 0; i < lines.length; i += 1) {
@@ -133,6 +139,7 @@ function threadsOf(content, docWho = []) {
 // had already been retired where the first copy lived. This verb answers membership: who is on the
 // document, who is on each thread, nothing about who has been told what.
 function membersOf(content) {
+  content = tagsToFences(String(content == null ? "" : content));
   const m = LINE.exec(String(content || ""));
   const who = m ? listOf(attrOf(m[1], "who")) : [];
   // The roster is read first because a bare thread inherits it.
@@ -216,7 +223,12 @@ function documentMembersOn({ listFiles, readFile }) {
 function stampDocSent(docText, member, hash) {
   const who_ = String(member || "").trim();
   if (!who_) return { error: "stampDocSent needs the member being stamped" };
-  const text = String(docText || "");
+  // in colon-space for the matchers; the return goes back to THE DIALECT IT WAS HANDED — a pure
+  // function answers in the caller's spelling (colon fixtures stay colon; a tag-canonical file
+  // round-trips to tags), and the hash is spelling-invariant either way (docHash normalizes).
+  const raw = String(docText || "");
+  const text = tagsToFences(raw);
+  const wasTags = text !== raw;
   const m = LINE.exec(text);
   if (!m) return { error: "this document has no ::members line" };
   const roster = listOf(attrOf(m[1], "who"));
@@ -239,7 +251,8 @@ function stampDocSent(docText, member, hash) {
     : `${attrs.trimEnd()} ${attr}`;
   const line = m[0];
   const indent = (line.match(/^\s*/) || [""])[0];
-  return { content: text.replace(line, `${indent}::members{${nextAttrs}}`) };
+  const stamped = text.replace(line, `${indent}::members{${nextAttrs}}`);
+  return { content: wasTags ? fencesToTags(stamped) : stamped };
 }
 
 module.exports = { documentMembersOn, membersOf, threadsOf, hashOf, bodyOf, listOf, stampDocSent };
