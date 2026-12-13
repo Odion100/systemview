@@ -55,8 +55,17 @@ case, swatch cleanly.
 
 ## The syntax
 
-Directives — and every one of them also answers to a tag (next section). Raw HTML stays disabled:
-a tag only means something when its name is a registered block.
+**Two spellings, one grammar — and TAGS ARE THE CANONICAL ONE.** His decision, 2026-12-12:
+*"Everything is supposed to transform down into tags, not the other way."* Write tags. Disk settles
+to tags whichever you wrote, so an author who reaches for colons is writing a spelling the file will
+not keep.
+
+```
+<name attr="v">label</name>      the tag form — canonical, and what every example below should be read as
+```
+
+Colons parse, will keep parsing, and you WILL meet them — most documents on disk predate the flip,
+and the headings in this file are still named for them because that is how a block is looked up:
 
 ```
 :name[label]{attrs}      inline
@@ -64,12 +73,21 @@ a tag only means something when its name is a registered block.
 :::name{attrs} … :::     container (wraps content; the outer one takes one MORE colon when nesting)
 ```
 
+So a `:::decision` in a live document is not broken, and the rules below are about the GRAMMAR, not
+about the spelling — every one of them holds in both. Raw HTML stays disabled: a tag only means
+something when its name is a registered block.
+
 ## Every block answers to a tag — write either form
 
 Every registered block can be written as an HTML-style tag instead of colons. The engine translates
 tags into the directive form before any parse — document, chat message, host — so both spellings
-are ONE grammar, and the reader sees the same block whichever you reached for. Reach for whichever
-is natural; deep nesting is where tags earn their keep.
+are ONE grammar, and the reader sees the same block whichever you reached for.
+
+**Reach for tags.** Not taste — named closers make depth derivable, so the translator computes every
+colon count itself and a tag-authored document *cannot* hold a fence-length error. An anonymous
+`::::` that never closes swallows everything after it with a green parse and no error: that is
+G-72's 400 lost lines, and it happened again to another agent's live document. Tags delete the
+class.
 
 | directive form | tag form |
 |---|---|
@@ -86,6 +104,11 @@ What the tag form buys you:
 - **Position decides kind, same as colons.** The same tag alone on its line is the LEAF (a file
   embedded); woven into a sentence it is the INLINE form (a file linked). A multi-line pair is the
   container. `label="…"` carries the bracket label; a one-line body is the label.
+- **But only four names HAVE an inline form** — `report`, `file`, `ns`, `ui` — and each wants a
+  label, because each is a chip for a *thing*. Any other registered name written mid-sentence stays
+  a visible tag instead of translating. So a commit record goes on **its own line**: three
+  `<commit sha="…"/>` written inline came out as the literal text `:commit{sha=…}` ×3 on his screen
+  (2026-12-13), and the refusal is what replaced it.
 - **Quoted attributes.** HTML-style double quotes — `note="two words"` — no bag quoting rules to
   remember.
 
@@ -98,9 +121,15 @@ The hard edges, each deliberate:
 - **Backtick spans and code fences never translate** — an example stays an example.
 - **A literal double quote in an attribute value refuses the line** (it stays text) rather than
   being written into the directive quote trap.
-- **Disk settles to the canonical form.** Save a registered document in tags and the watcher
-  rewrites the file to colons — greps, presses and marks keep meeting one spelling. Chat messages
-  are ephemeral and just render. The canonical is a switch; flipping it system-wide is his call.
+- **Disk settles to TAGS — that is the canonical form, and it was decided.** His words:
+  *"Everything is supposed to transform down into tags, not the other way."* Save a registered
+  document in either spelling and the watcher settles the file to tags
+  (`fencesToTags(tagsToFences(src))`, autobot `electron/agents/sessions.cjs`) — greps, presses and
+  marks keep meeting one spelling, and that spelling has named closers. Chat messages are ephemeral
+  and just render.
+- **A registered name with no inline form is untouched in BOTH directions.** The settle will not
+  turn a document's existing `:commit{sha=…}` into a tag, because the read pass would not turn it
+  back — one sweep would break a block that renders today.
 
 ## `:ns[…]` — a namespace chip
 
