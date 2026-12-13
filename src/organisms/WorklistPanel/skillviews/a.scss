@@ -1,0 +1,436 @@
+// THE LIFELINE — the per-skill editor as the run's own life: a swimlane from "run opens" (left
+// post) to "run closes" (right post). Lane one is the chase drawn as a timeline with the settings
+// edited at their stations; lane two is a band spanning the whole life, holding what the run arms
+// at birth and retires at death. Everything scoped under .wlsv-a; tokens only, both themes read.
+.wlsv-a {
+  padding: 10px 20px 0;
+  max-width: 880px;
+  color: var(--sv-text);
+  font-size: 13px;
+
+  &--ro {
+    opacity: 0.72;
+  }
+
+  // ── the head line — who this is, and that it is the skill's own, for every agent ──
+  &__head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding-bottom: 12px;
+  }
+  &__title {
+    font-size: 13px;
+    color: var(--sv-text-muted);
+    strong {
+      color: var(--sv-text-strong);
+      font-weight: 650;
+    }
+  }
+  &__sub {
+    font-size: 11.5px;
+    font-style: italic;
+    color: var(--sv-text-muted);
+  }
+  &__err {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--sv-text-strong);
+    background: color-mix(in srgb, var(--sv-text-strong) 9%, transparent);
+    border: 1px solid var(--sv-border);
+    border-radius: 6px;
+    padding: 1px 8px;
+  }
+
+  // ── the life: open post | lanes | close post ──
+  &__life {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) 20px;
+    padding-bottom: 22px;
+  }
+  &__post {
+    display: flex;
+    justify-content: center;
+    span {
+      writing-mode: vertical-rl;
+      padding-top: 8px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sv-text-faint);
+      white-space: nowrap;
+    }
+    // the opening post is solid and blue-leaning — the moment everything arms
+    &--open {
+      border-right: 2px solid color-mix(in srgb, var(--sv-blue) 55%, var(--sv-border));
+      span {
+        transform: rotate(180deg);
+      }
+    }
+    // the closing post is dashed — the moment it all retires
+    &--close {
+      border-left: 2px dashed var(--sv-border);
+    }
+  }
+
+  &__lanes {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 12px 0 4px;
+    min-width: 0;
+  }
+  &__lane {
+    position: relative;
+  }
+  &__lanehead {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 0 16px 10px;
+  }
+  &__lanename {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sv-text-strong);
+  }
+  &__lanesub {
+    font-size: 11px;
+    color: var(--sv-text-faint);
+  }
+
+  // the chased/never switch — a declared choice, two positions, at the lane's own head
+  &__switch {
+    margin-left: auto;
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    background: var(--sv-inset);
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 999px;
+  }
+  &__switchbtn {
+    font: inherit;
+    font-size: 11px;
+    padding: 1px 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sv-text-muted);
+    cursor: pointer;
+    &:hover:not(:disabled):not(.wlsv-a__switchbtn--on) {
+      color: var(--sv-text);
+      background: var(--sv-hover);
+    }
+    &--on {
+      border-color: var(--sv-blue);
+      background: var(--sv-surface);
+      color: var(--sv-text-strong);
+      font-weight: 600;
+    }
+    &:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+  }
+  &__offsaid {
+    padding: 0 16px 10px;
+    font-size: 11px;
+    font-style: italic;
+    color: var(--sv-text-muted);
+    max-width: 64ch;
+  }
+
+  // ── the track: one line from post to post, stations sitting on it ──
+  &__track {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    padding: 0 16px;
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 5px;
+      height: 2px;
+      background: linear-gradient(
+        to right,
+        color-mix(in srgb, var(--sv-blue) 55%, var(--sv-border)),
+        var(--sv-border)
+      );
+    }
+  }
+  // never nudged: the clock stays visible and editable, dimmed — the words above say why
+  &__lane--off &__track {
+    opacity: 0.45;
+  }
+
+  &__station {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  // the station markers: first nudge (solid), the cooldown (a pulse that repeats, echoed
+  // rightward), the ceiling (a hollow stop)
+  &__dot {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--sv-blue);
+    border: 2px solid var(--sv-bg);
+    margin-bottom: 6px;
+    &--repeat {
+      box-shadow:
+        18px 0 0 -3px var(--sv-blue),
+        34px 0 0 -4px color-mix(in srgb, var(--sv-blue) 55%, transparent);
+    }
+    &--stop {
+      background: var(--sv-surface);
+      border: 2.5px solid var(--sv-text-muted);
+    }
+  }
+  &__stname {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--sv-text);
+  }
+  &__stphrase {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--sv-text-muted);
+    max-width: 26ch;
+    min-height: 2.8em; // two lines, so the inputs line up across stations
+  }
+  &__stctl {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    margin-top: 2px;
+    em {
+      font-style: normal;
+      font-size: 11px;
+      color: var(--sv-text-faint);
+    }
+  }
+  &__num {
+    width: 64px;
+    padding: 3px 8px;
+    font: inherit;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--sv-inset) 70%, transparent);
+    color: var(--sv-text);
+    // the placeholder is the default this skill falls back to — never "empty"
+    &::placeholder {
+      color: var(--sv-text-faint);
+      opacity: 1;
+    }
+    &:hover:not(:disabled) {
+      border-color: var(--sv-border);
+    }
+    &:focus {
+      outline: none;
+      border-color: var(--sv-blue);
+      background: var(--sv-surface);
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    // a set value OVERRIDES the default — marked apart from a fallback
+    &--set {
+      border-color: var(--sv-blue);
+      background: var(--sv-inset);
+      color: var(--sv-text-strong);
+      font-weight: 600;
+    }
+  }
+  &__ststate {
+    font-size: 10.5px;
+    font-style: italic;
+    color: var(--sv-text-faint);
+  }
+
+  // ── the carried band: spans post to post, because that is exactly how long it exists ──
+  &__band {
+    border-top: 2px solid color-mix(in srgb, var(--sv-blue) 30%, var(--sv-border));
+    border-bottom: 2px solid var(--sv-border);
+    background: color-mix(in srgb, var(--sv-inset) 45%, transparent);
+    padding: 12px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  &__carry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 14px 28px;
+  }
+  &__cluster {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1 1 280px;
+    min-width: 220px;
+    &--loop {
+      flex-basis: 100%;
+    }
+  }
+  &__clusterlabel {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sv-text-strong);
+    em {
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--sv-text-faint);
+      margin-left: 6px;
+    }
+  }
+  &__pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  &__pill {
+    font: inherit;
+    font-size: 12px;
+    padding: 3px 12px;
+    border: 1px solid var(--sv-border);
+    border-radius: 999px;
+    background: var(--sv-surface);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+    &:hover:not(:disabled) {
+      border-color: var(--sv-blue);
+    }
+    &--on {
+      border-color: var(--sv-blue);
+      background: color-mix(in srgb, var(--sv-blue) 12%, var(--sv-surface));
+      color: var(--sv-text-strong);
+      font-weight: 600;
+    }
+    // armed but gone from the library — dashed, still pressable to unarm
+    &--missing {
+      border-style: dashed;
+      color: var(--sv-text-faint);
+      background: transparent;
+    }
+    &:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+  }
+  // a milestone flag — a FACT wearing a marker shape: not pressable, never pretends
+  &__flag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    padding: 3px 11px;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--sv-text-faint) 10%, transparent);
+    color: var(--sv-text-muted);
+    cursor: default;
+  }
+  &__none {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--sv-text-muted);
+  }
+  &__said {
+    font-size: 10.5px;
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--sv-text-faint);
+    max-width: 58ch;
+  }
+  &__looptext {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 60px;
+    padding: 7px 10px;
+    font: inherit;
+    font-size: 12.5px;
+    line-height: 1.5;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 8px;
+    background: var(--sv-surface);
+    color: var(--sv-text);
+    resize: vertical;
+    &::placeholder {
+      color: var(--sv-text-faint);
+      opacity: 1;
+    }
+    &:focus {
+      outline: none;
+      border-color: var(--sv-blue);
+    }
+    &--set {
+      border-color: var(--sv-blue);
+      background: color-mix(in srgb, var(--sv-blue) 6%, var(--sv-surface));
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  // ── narrow pane: the track turns vertical, stations hanging off a left rail ──
+  @media (max-width: 680px) {
+    &__track {
+      flex-direction: column;
+      gap: 16px;
+      padding: 0 16px 0 40px;
+      &::before {
+        left: 19px;
+        right: auto;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        height: auto;
+        background: linear-gradient(
+          to bottom,
+          color-mix(in srgb, var(--sv-blue) 55%, var(--sv-border)),
+          var(--sv-border)
+        );
+      }
+    }
+    &__station {
+      min-width: 0;
+    }
+    &__dot {
+      position: absolute;
+      left: -26px;
+      top: 2px;
+      margin-bottom: 0;
+      &--repeat {
+        box-shadow:
+          0 16px 0 -3px var(--sv-blue),
+          0 30px 0 -4px color-mix(in srgb, var(--sv-blue) 55%, transparent);
+      }
+    }
+    &__stphrase {
+      min-height: 0;
+    }
+  }
+}

@@ -440,15 +440,14 @@
   }
 }
 
-// ── THE PAGE SWITCHER'S OWN ROW — above whichever page is showing ──────────────────────────────
+// ── THE DESIGN SWITCH — inside per-skill, under the list of skills (his level, his word) ──────
 // Deliberately almost nothing: the chips are .wl-panel__chip so the switch reads as part of the
-// family, and the row keeps out of every version's way. Gone when he picks.
-.wl-pages { display: flex; flex-direction: column; min-height: 0; flex: 1; }
-.wl-pages__switch {
-  display: flex; align-items: center; gap: 6px;
-  padding: 8px 20px 2px;
+// family. Gone when he picks a design.
+.wl-panel__designrow {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 2px 0 8px;
 }
-.wl-pages__switchlabel {
+.wl-panel__designlabel {
   font-size: 10.5px; color: var(--sv-text-faint);
   text-transform: lowercase; letter-spacing: 0.4px;
 }

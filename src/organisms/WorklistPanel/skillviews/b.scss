@@ -1,0 +1,291 @@
+// DIALS — the per-skill editor as an instrument band. Everything scoped under .wlsv-b; tokens only,
+// so both themes read: the track is border, the ghost/default is faint text, the override is blue.
+.wlsv-b {
+  padding: 4px 2px 10px;
+  color: var(--sv-text);
+
+  // ── the headline ──
+  &__head {
+    font-size: 13px;
+    color: var(--sv-text-strong);
+    strong { font-weight: 600; }
+  }
+  &__headnote {
+    font-size: 11.5px;
+    color: var(--sv-text-faint);
+    font-weight: 400;
+  }
+  &__err {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--sv-text-strong);
+    border-bottom: 1px dashed var(--sv-text-strong);
+  }
+
+  // ── the band: three gauges and the power ring ──
+  &__band {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 10px 30px;
+    padding: 18px 6px 6px;
+  }
+  &__dial {
+    width: 118px;
+    text-align: center;
+  }
+  &__face {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto;
+    svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+  }
+  &__track {
+    fill: none;
+    stroke: var(--sv-border);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+  &__needle {
+    fill: none;
+    stroke: var(--sv-blue);
+    stroke-width: 5;
+    stroke-linecap: round;
+    // blank field: the arc drawn to the DEFAULT, faint — the value the skill actually runs on
+    &--ghost {
+      stroke: var(--sv-text-faint);
+      opacity: 0.55;
+    }
+  }
+  &__ticked {
+    stroke: var(--sv-text-faint);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  &__readout {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    input {
+      width: 56px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 500;
+      font-family: inherit;
+      color: var(--sv-text-muted);
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed transparent;
+      padding: 0 0 1px;
+      appearance: textfield;
+      -moz-appearance: textfield;
+      &::-webkit-outer-spin-button,
+      &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      &::placeholder { color: var(--sv-text-faint); }
+      &:hover:not(:disabled) { border-bottom-color: var(--sv-border); }
+      &:focus {
+        outline: none;
+        border-bottom-color: var(--sv-blue);
+      }
+      &:disabled { cursor: default; }
+    }
+    em {
+      font-style: normal;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--sv-text-faint);
+    }
+  }
+  &__dial--set &__readout input { color: var(--sv-text-strong); }
+  &__dialname {
+    margin-top: 7px;
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--sv-text-muted);
+  }
+  // under each face, the state in words: "uses the default" / "back to 10 min" / "chased"
+  &__onbase {
+    margin-top: 2px;
+    font-size: 10.5px;
+    color: var(--sv-text-faint);
+  }
+  &__back {
+    margin-top: 2px;
+    font-size: 10.5px;
+    font-family: inherit;
+    color: var(--sv-blue);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    &:hover:not(:disabled) { color: var(--sv-blue-deep); text-decoration: underline; }
+    &:disabled { color: var(--sv-text-faint); cursor: default; }
+  }
+
+  // the power ring — same geometry as a face, a word where the number would be
+  &__power {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    margin: 8px auto;
+    border-radius: 50%;
+    border: 2.5px dashed var(--sv-border);
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: var(--sv-text-faint);
+    cursor: pointer;
+    &:hover:not(:disabled) { border-color: var(--sv-blue); color: var(--sv-blue); }
+    &--on {
+      border-style: solid;
+      border-color: var(--sv-blue);
+      color: var(--sv-text-strong);
+      background: var(--sv-inset);
+    }
+    &:disabled { cursor: default; opacity: 0.6; }
+  }
+
+  // ── the deck: what the open run carries ──
+  &__deckhead {
+    margin: 16px 4px 8px;
+    font-size: 10.5px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--sv-text-faint);
+    border-top: 1px solid var(--sv-border-soft);
+    padding-top: 10px;
+    span {
+      margin-left: 10px;
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 11px;
+    }
+  }
+  &__strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 30px;
+    padding: 2px 4px;
+  }
+  &__zone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  &__zonename {
+    font-size: 11px;
+    color: var(--sv-text-faint);
+    margin-right: 2px;
+  }
+  &__said {
+    font-size: 11.5px;
+    font-style: italic;
+    color: var(--sv-text-faint);
+  }
+  // a milestone flag — a FACT, visibly inert: squared, inset, no hover life
+  &__flag {
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--sv-border-soft);
+    background: var(--sv-inset);
+    color: var(--sv-text-muted);
+    &::before {
+      content: "◇ ";
+      color: var(--sv-text-faint);
+    }
+  }
+  // a hook switch — pressable, with its armed light
+  &__switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--sv-border);
+    background: var(--sv-surface);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+    i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sv-border);
+    }
+    &:hover:not(:disabled) { border-color: var(--sv-blue); color: var(--sv-blue); }
+    &--on {
+      border-color: var(--sv-blue);
+      background: var(--sv-inset);
+      color: var(--sv-text-strong);
+      i {
+        background: var(--sv-blue);
+        box-shadow: 0 0 5px var(--sv-blue);
+      }
+    }
+    &--missing {
+      border-style: dashed;
+      color: var(--sv-text-faint);
+    }
+    &:disabled { cursor: default; opacity: 0.6; }
+  }
+
+  // ── loop context: the run's standing text, full width under the strip ──
+  &__loop {
+    display: block;
+    margin: 12px 4px 0;
+  }
+  &__looptext {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 6px 0 4px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--sv-text);
+    background: var(--sv-inset);
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 8px;
+    resize: vertical;
+    min-height: 58px;
+    &::placeholder { color: var(--sv-text-faint); }
+    &:focus {
+      outline: none;
+      border-color: var(--sv-blue);
+    }
+    &--set {
+      background: var(--sv-surface);
+      border-color: var(--sv-border);
+    }
+    &:disabled { cursor: default; opacity: 0.7; }
+  }
+
+  // ── shipped kit: everything already carries disabled; just quiet the band a little ──
+  &--ro {
+    .wlsv-b__band { opacity: 0.85; }
+  }
+}

@@ -12,20 +12,31 @@ import {
   toggleMember,
   usable,
 } from "../AgentChat/nudgeSettings";
-import { PER_SKILL_NUDGE, workSettingsOf, patchFrontMatter, loopContextOf, patchLoopContext, hooksOf, milestonesOf } from "./defSettings";
-// THE FRESH VERSIONS — three complete rewrites of this ENTIRE page, authored by three parallel
-// design agents given his words and a free hand ("try different versions of this entire shit…
-// let them think for themselves"). All three independently landed on the same idea and the same
-// name — "prose": the page talks instead of tabulating. The switcher below flips the WHOLE page.
-import PageOne, { NAME as ONE_NAME } from "./versions/One";
-import PageTwo, { NAME as TWO_NAME } from "./versions/Two";
-import PageThree, { NAME as THREE_NAME } from "./versions/Three";
+import { PER_SKILL_NUDGE, workSettingsOf, patchFrontMatter, loopContextOf, patchLoopContext } from "./defSettings";
+import SkillEditorOriginal from "./skillviews/Original";
+import SkillEditorA, { NAME as A_NAME } from "./skillviews/A";
+import SkillEditorB, { NAME as B_NAME } from "./skillviews/B";
+import SkillEditorC, { NAME as C_NAME } from "./skillviews/C";
 import "./styles.scss";
 
 // THE PANEL IS TABBED, not one long scroll — the three sections are chips-as-tabs, so the chaser's
 // knobs, the per-definition table and the live runs each get the whole pane instead of competing
 // for one. Only the active section renders; the data hooks run on mount regardless, so switching
 // tabs reveals what already loaded.
+// THE PER-SKILL DESIGNS — alternative designs of the editor below the skill chips (his
+// direction: alternatives are DESIGNS, switched right where the editor lives, underneath the
+// list of skills — never a page-level hoist, never a re-skin of one DOM). Each entry
+// implements the contract documented in skillviews/Original.js.
+// Three parallel authors, forced apart by rank (each drafted a shortlist and built a DIFFERENT
+// rank off it): lifeline — the run's own timeline; dials — an instrument band of gauges;
+// focus — a master–detail index and stage. The losers' files go when he picks.
+const SKILL_DESIGNS = [
+  ["", "original", SkillEditorOriginal],
+  ["a", A_NAME, SkillEditorA],
+  ["b", B_NAME, SkillEditorB],
+  ["c", C_NAME, SkillEditorC],
+];
+
 const SECTIONS = [
   { key: "chaser", label: "Defaults" },
   { key: "defs", label: "Per-skill" },
@@ -82,8 +93,17 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
   // WHICH SKILL is being configured — the skills are CHIPS you pick one of (his "skill chips as
   // tabs"), and the picked one's nudge settings show below. rowKey, or "" for none picked yet.
   const [defSel, setDefSel] = useState("");
-  // (The four per-section "dressings" and their layout chips lived here one evening and are gone —
-  // his correction: alternatives are whole-page DESIGNS, switched above, not a re-skin of one DOM.)
+  // WHICH DESIGN of the per-skill editor is showing — persisted; the losers go when he picks.
+  const [skillDesign, setSkillDesign] = useState(() => {
+    try { return window.localStorage.getItem("sv.wlSkillDesign") || ""; } catch { return ""; }
+  });
+  const pickSkillDesign = (v) => {
+    setSkillDesign(v);
+    try {
+      if (v) window.localStorage.setItem("sv.wlSkillDesign", v);
+      else window.localStorage.removeItem("sv.wlSkillDesign");
+    } catch { /* the pick still holds for this session */ }
+  };
 
   // ── THE CHASER'S OWN KNOBS — same door, same fields, same validation as the band's cog ──
   const [settings, setSettings] = useState(null);
@@ -319,49 +339,6 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
     }
   };
 
-  // ONE PER-SKILL NUDGE SETTING — a number that OVERRIDES the chaser default for this skill's runs.
-  // When the skill has set nothing the field is empty and shows the chaser default as its
-  // placeholder, so the value the skill actually USES is visible without leaving this tab. A set
-  // value reads as an override (highlighted); clearing it removes the key and the skill falls back
-  // to the default again. Commits on blur/Enter — one write, not one per keystroke. Read-only
-  // (shipped) kits render disabled.
-  const dflt = (k) => (settings && settings[k.defaultKey] != null ? settings[k.defaultKey] : null);
-  const renderNudgeControl = (r, k) => {
-    const raw = r.parsed.values[k.key];
-    const disabled = !r.writable || savingCell === `${r.rowKey}:${k.key}`;
-    const commitNum = (e) => {
-      const v = String(e.target.value).trim();
-      if (v === "") return commit(r, k.key, "");
-      let n = Math.round(Number(v));
-      if (!Number.isFinite(n)) return;
-      if (k.max != null) n = Math.min(k.max, n);
-      if (k.min != null) n = Math.max(k.min, n);
-      return commit(r, k.key, n);
-    };
-    const def = dflt(k);
-    return (
-      <span className="wl-panel__nudgecell">
-        <input
-          key={`${r.rowKey}:${k.key}:${raw == null ? "" : raw}`}
-          type="number"
-          onWheel={(e) => e.currentTarget.blur()}
-          className={`wl-panel__defnum${raw != null ? " wl-panel__defnum--override" : ""}`}
-          min={k.min}
-          max={k.max}
-          disabled={disabled}
-          defaultValue={raw == null ? "" : raw}
-          placeholder={def == null ? "—" : String(def)}
-          title={raw != null ? `overrides the default (${def == null ? "unset" : `${def} ${k.unit}`})` : k.help}
-          onBlur={commitNum}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") e.target.blur();
-          }}
-        />
-        <em className="wl-panel__nudgeunit">{k.unit}</em>
-      </span>
-    );
-  };
-
   const pickRows = picks
     ? Object.entries(picks)
         .filter(([, p]) => p)
@@ -563,150 +540,38 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
           </div>
           {(() => {
             const r = defRows.find((x) => x.rowKey === defSel) || defRows[0];
+            const entry = SKILL_DESIGNS.find(([v]) => v === skillDesign) || SKILL_DESIGNS[0];
+            const Editor = entry[2];
             return (
-              <div className={`wl-panel__skillset${r.writable ? "" : " wl-panel__skillset--ro"}`}>
-                {/* THE DRESSING CHIPS ARE GONE — his correction ("it shouldn't be a layout. It
-                    should be a design. New alternative designs"): re-skinning one section was the
-                    half-page mistake; the alternatives are whole PAGES now, switched at the top. */}
-                <div className="wl-panel__skilltitle">
-                  Nudge settings for <strong>{r.name}</strong>
-                  {/* PER SKILL, NOT PER AGENT — his catch ("why is it per skill per agent in the
-                      UI if it's just per skill?"): the write lands in the skill document's own
-                      front matter, one file shared by every agent that carries it. The agent
-                      picker above is only the door the list is read through, so the scope is
-                      said here or the dressing lies. */}
-                  <span className="wl-panel__none"> — the {r.kind}&apos;s own settings, for every agent that runs it</span>
-                  {!r.writable ? <span className="wl-panel__none"> · shipped kit, read-only here (edit at its source)</span> : null}
-                  {rowErr[r.rowKey] ? <span className="wl-panel__roerr"> ✕ {rowErr[r.rowKey]}</span> : null}
-                </div>
-                {/* TWO CARDS, NOT ONE RULED PILE (his read of the first layout: "the way you set
-                    that up was so whack"). The knobs group by what they govern — the CHASE (cadence
-                    and whether this skill is chased at all), and WHAT THE OPEN RUN CARRIES (hooks,
-                    standing context). Same fields, same writes; the grouping is the design. */}
-                <div className="wl-panel__skillcards">
-                <div className="wl-panel__skillcard">
-                <div className="wl-panel__cardtitle">The chase<span className="wl-panel__cardsub">how this {r.kind}&apos;s runs are nudged — empty uses the default</span></div>
-                {PER_SKILL_NUDGE.map((k) => (
-                  <label className="wl-panel__skillrow" key={k.key}>
-                    <span className="wl-panel__label">{k.label}</span>
-                    {renderNudgeControl(r, k)}
-                    <span className="wl-panel__help">{k.help}</span>
-                  </label>
-                ))}
-                {/* NUDGE OFF — "this skill's runs are never nudged", the option that didn't exist
-                    (his call 2026-12-12: "you can remove the nudge should be an option — but
-                    that's not an option"). A declared choice stamped at each run's birth: the run
-                    still shows and still closes the ordinary ways; it is simply never chased. */}
-                <label className="wl-panel__skillrow">
-                  <span className="wl-panel__label">nudges</span>
-                  <span className="wl-panel__pills">
-                    <button
-                      type="button"
-                      className={`wl-panel__pill${r.parsed.values.nudgeOff !== "true" ? " wl-panel__pill--on" : ""}`}
-                      disabled={!r.writable || savingCell === `${r.rowKey}:nudgeOff`}
-                      onClick={() => commit(r, "nudgeOff", null)}
-                    >chased</button>
-                    <button
-                      type="button"
-                      className={`wl-panel__pill${r.parsed.values.nudgeOff === "true" ? " wl-panel__pill--on" : ""}`}
-                      disabled={!r.writable || savingCell === `${r.rowKey}:nudgeOff`}
-                      onClick={() => commit(r, "nudgeOff", true)}
-                    >never</button>
-                  </span>
-                  <span className="wl-panel__help">
-                    never = this {r.kind}&apos;s runs are not nudged at all — a declared choice, stamped when each run opens; the run still shows and still closes the ordinary ways
-                  </span>
-                </label>
-                </div>
-                <div className="wl-panel__skillcard">
-                <div className="wl-panel__cardtitle">While the run is open<span className="wl-panel__cardsub">armed when the run opens, retired the moment it closes</span></div>
-                {/* MILESTONES, READ-ONLY — the skill's fixed posts, declared in ITS front matter
-                    and validated at the worklist door; arbitrary to the skill, so nothing here
-                    edits them (his read, confirmed). Shown because this surface displays the rest
-                    of that front matter and a silent omission reads as "none declared" — and
-                    because run-armed hooks aim at these moments (when: {step}). */}
-                {milestonesOf(r.text).length > 0 && (
-                  <div className="wl-panel__skillrow">
-                    <span className="wl-panel__label">milestones</span>
-                    <span className="wl-panel__pills">
-                      {milestonesOf(r.text).map((m) => (
-                        <span key={m} className="wl-panel__pill wl-panel__pill--ro" title={`declared by the ${r.kind} itself — a run must carry an item with id="${m}"`}>{m}</span>
-                      ))}
-                    </span>
-                    <span className="wl-panel__help">
-                      the {r.kind}&apos;s own fixed posts, declared in its document — read-only here; run-armed hooks can aim at them
-                    </span>
+              <>
+                {/* THE DESIGN SWITCH — under the list of skills, where it belongs (his
+                    correction: "it should be a design. New alternative designs" — and at THIS
+                    level, never hoisted over the whole page). */}
+                {SKILL_DESIGNS.length > 1 && (
+                  <div className="wl-panel__designrow">
+                    <span className="wl-panel__designlabel">design</span>
+                    {SKILL_DESIGNS.map(([v, label]) => (
+                      <button
+                        type="button"
+                        key={v || "original"}
+                        className={`wl-panel__chip${skillDesign === v ? " wl-panel__chip--on" : ""}`}
+                        onClick={() => pickSkillDesign(v)}
+                      >
+                        {label}
+                      </button>
+                    ))}
                   </div>
                 )}
-                {/* RUN-ARMED HOOKS — the hooks this procedure arms for the life of its run (his
-                    design 2026-12-12: "the worklist can automatically set up hooks as soon as the
-                    worklist goes in a certain mode… that way I won't have to tell people to arm
-                    hooks"). Opening the run arms them, closing disarms — nobody's carry list is
-                    touched. Edited here, saved into the document's own front matter. */}
-                <label className="wl-panel__skillrow">
-                  <span className="wl-panel__label">arms hooks</span>
-                  {/* A PICKER, NEVER A TYPED NAME — the library is enumerable, so the hooks are
-                      offered as chips to press on and off (his catch: "you got to actually type a
-                      hook — that's crazy"). A name armed in the front matter but missing from the
-                      library still shows, marked, so it can be un-pressed rather than stranded. */}
-                  <span className="wl-panel__pills wl-panel__hookpick">
-                    {hookLib === null ? (
-                      <span className="wl-panel__none">reading the hook library…</span>
-                    ) : (
-                      (() => {
-                        const armed = hooksOf(r.text);
-                        const names = [...new Set([...(hookLib || []).map((h) => h.name), ...armed])];
-                        if (!names.length) return <span className="wl-panel__none">no hooks in the library yet</span>;
-                        return names.map((n) => {
-                          const h = (hookLib || []).find((x) => x.name === n);
-                          const on = armed.includes(n);
-                          return (
-                            <button
-                              type="button"
-                              key={n}
-                              className={`wl-panel__pill${on ? " wl-panel__pill--on" : ""}${h ? "" : " wl-panel__pill--missing"}`}
-                              disabled={!r.writable || savingCell === `${r.rowKey}:hooks`}
-                              title={h ? `on ${h.on}${h.note ? ` — ${h.note}` : ""}` : "not in the hook library — press to unarm"}
-                              onClick={() => {
-                                const next = on ? armed.filter((x) => x !== n) : [...armed, n];
-                                commit(r, "hooks", next.length ? next.join(", ") : null);
-                              }}
-                            >
-                              {n}
-                            </button>
-                          );
-                        });
-                      })()
-                    )}
-                  </span>
-                  <span className="wl-panel__help">
-                    armed while this {r.kind}&apos;s run is open, dead the moment it closes — press a hook on or off; nobody&apos;s carry list changes
-                  </span>
-                </label>
-                {/* LOOP CONTEXT — the procedure's own standing text (his design 2026-12-12: "while
-                    you open a run like this, just like system context — context that always reads").
-                    Edited HERE because this is the worklist settings surface he reaches for, and
-                    saved into the document's own `## Loop context` section — the single copy the
-                    harness reads. Commits on blur: one write, not one per keystroke. */}
-                <label className="wl-panel__skillrow wl-panel__skillrow--loop">
-                  <span className="wl-panel__label">loop context</span>
-                  <textarea
-                    key={`${r.rowKey}:loop:${loopContextOf(r.text) || ""}`}
-                    className={`wl-panel__looptext${loopContextOf(r.text) ? " wl-panel__looptext--set" : ""}`}
-                    disabled={!r.writable || savingCell === `${r.rowKey}:loop`}
-                    defaultValue={loopContextOf(r.text) || ""}
-                    placeholder="standing text this run carries on every turn — e.g. “you are in planning mode: converge in the document, capture decisions as they land”. Empty = none"
-                    rows={3}
-                    onBlur={(e) => commitLoop(r, e.target.value)}
-                  />
-                  <span className="wl-panel__help">
-                    stands in the loop like system context while this {r.kind}&apos;s run is open; retired the moment it closes. Saved
-                    into the document&apos;s own “Loop context” section
-                  </span>
-                </label>
-                </div>
-                </div>
-              </div>
+                <Editor
+                  row={r}
+                  defaults={settings}
+                  hookLib={hookLib}
+                  savingCell={savingCell}
+                  err={rowErr[r.rowKey] || ""}
+                  onSet={(key, value) => commit(r, key, value)}
+                  onLoop={(t) => commitLoop(r, t)}
+                />
+              </>
             );
           })()}
         </>
@@ -775,59 +640,4 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
   );
 };
 
-// ── THE PAGE SWITCHER — original + three fresh pages, his pick persisted ──────────────────────
-// Page-LEVEL, not a dressing of one section (his correction: "why did you redesign half the page
-// and not the entire page?"). Each entry is a complete component on the same doors; the chips stay
-// above whichever page is showing so he can always come back. Cleanup when he picks: the losers'
-// files and this switch go, the winner becomes the page.
-const PAGE_KEY = "sv.wlPageVersion";
-const dedupe = (names) => {
-  const seen = {};
-  return names.map((n) => {
-    seen[n] = (seen[n] || 0) + 1;
-    return seen[n] > 1 ? `${n} ${["", "II", "III", "IV"][seen[n] - 1] || seen[n]}` : n;
-  });
-};
-const labels = dedupe([ONE_NAME, TWO_NAME, THREE_NAME].map((n) => String(n || "untitled")));
-// all three chose the same name, so the first wears it bare and the rest are numbered
-const PAGES = [
-  ["", "original", null],
-  ["one", labels[0], PageOne],
-  ["two", labels[1], PageTwo],
-  ["three", labels[2], PageThree],
-];
-
-const WorklistSettings = (props) => {
-  const [pageV, setPageV] = useState(() => {
-    try { return window.localStorage.getItem(PAGE_KEY) || ""; } catch { return ""; }
-  });
-  const pick = (v) => {
-    setPageV(v);
-    try {
-      if (v) window.localStorage.setItem(PAGE_KEY, v);
-      else window.localStorage.removeItem(PAGE_KEY);
-    } catch { /* the pick still holds for this session */ }
-  };
-  const entry = PAGES.find(([v]) => v === pageV) || PAGES[0];
-  const Page = entry[2];
-  return (
-    <div className="wl-pages">
-      <div className="wl-pages__switch">
-        <span className="wl-pages__switchlabel">design</span>
-        {PAGES.map(([v, label]) => (
-          <button
-            type="button"
-            key={v || "original"}
-            className={`wl-panel__chip${(pageV || "") === v ? " wl-panel__chip--on" : ""}`}
-            onClick={() => pick(v)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {Page ? <Page {...props} /> : <WorklistPanel {...props} />}
-    </div>
-  );
-};
-
-export default WorklistSettings;
+export default WorklistPanel;
