@@ -256,10 +256,21 @@ chat, which dispatches to the same registry. A block written in any of them work
 **The chat's PROSE is the exception** — its headings, lists, quotes and tables are a line parser in
 `AgentChat.js` with its own type scale, because a bubble is not a page; see markdown.md.
 
-The syntax is **directives**, not HTML (raw HTML is disabled):
+**Write tags — that is the canonical form**, and it is a decision, not a preference (2026-12-12:
+*"everything is supposed to transform down into tags"*). Disk settles to tags whichever you wrote,
+and named closers mean a tag-authored document cannot hold a fence-length error:
 
 ```
-:name[label]{attrs}      inline
+<name attr="v">label</name>
+```
+
+Raw HTML is still disabled: a tag means something only when its name is a registered block, and it
+is translated to a directive before any parse. The colon spelling below is the same grammar, still
+parses, and is what you will meet in documents that predate the flip — the quick reference in this
+file is written in it, and `markdown.md` is the full vocabulary:
+
+```
+:name[label]{attrs}      inline — only report, file, ns and ui have this form, and all four want a label
 ::name[label]{attrs}     block
 :::name{attrs} … :::     container (wraps content; the outer one takes one MORE colon when nesting)
 ```
