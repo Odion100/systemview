@@ -13,6 +13,13 @@ import {
   usable,
 } from "../AgentChat/nudgeSettings";
 import { PER_SKILL_NUDGE, workSettingsOf, patchFrontMatter, loopContextOf, patchLoopContext, hooksOf, milestonesOf } from "./defSettings";
+// THE FRESH VERSIONS — three complete rewrites of this ENTIRE page, authored by three parallel
+// design agents given his words and a free hand ("try different versions of this entire shit…
+// let them think for themselves"). All three independently landed on the same idea and the same
+// name — "prose": the page talks instead of tabulating. The switcher below flips the WHOLE page.
+import PageOne, { NAME as ONE_NAME } from "./versions/One";
+import PageTwo, { NAME as TWO_NAME } from "./versions/Two";
+import PageThree, { NAME as THREE_NAME } from "./versions/Three";
 import "./styles.scss";
 
 // THE PANEL IS TABBED, not one long scroll — the three sections are chips-as-tabs, so the chaser's
@@ -803,4 +810,59 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
   );
 };
 
-export default WorklistPanel;
+// ── THE PAGE SWITCHER — original + three fresh pages, his pick persisted ──────────────────────
+// Page-LEVEL, not a dressing of one section (his correction: "why did you redesign half the page
+// and not the entire page?"). Each entry is a complete component on the same doors; the chips stay
+// above whichever page is showing so he can always come back. Cleanup when he picks: the losers'
+// files and this switch go, the winner becomes the page.
+const PAGE_KEY = "sv.wlPageVersion";
+const dedupe = (names) => {
+  const seen = {};
+  return names.map((n) => {
+    seen[n] = (seen[n] || 0) + 1;
+    return seen[n] > 1 ? `${n} ${["", "II", "III", "IV"][seen[n] - 1] || seen[n]}` : n;
+  });
+};
+const labels = dedupe([ONE_NAME, TWO_NAME, THREE_NAME].map((n) => String(n || "untitled")));
+// all three chose the same name, so the first wears it bare and the rest are numbered
+const PAGES = [
+  ["", "original", null],
+  ["one", labels[0], PageOne],
+  ["two", labels[1], PageTwo],
+  ["three", labels[2], PageThree],
+];
+
+const WorklistSettings = (props) => {
+  const [pageV, setPageV] = useState(() => {
+    try { return window.localStorage.getItem(PAGE_KEY) || ""; } catch { return ""; }
+  });
+  const pick = (v) => {
+    setPageV(v);
+    try {
+      if (v) window.localStorage.setItem(PAGE_KEY, v);
+      else window.localStorage.removeItem(PAGE_KEY);
+    } catch { /* the pick still holds for this session */ }
+  };
+  const entry = PAGES.find(([v]) => v === pageV) || PAGES[0];
+  const Page = entry[2];
+  return (
+    <div className="wl-pages">
+      <div className="wl-pages__switch">
+        <span className="wl-pages__switchlabel">page</span>
+        {PAGES.map(([v, label]) => (
+          <button
+            type="button"
+            key={v || "original"}
+            className={`wl-panel__chip${(pageV || "") === v ? " wl-panel__chip--on" : ""}`}
+            onClick={() => pick(v)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {Page ? <Page {...props} /> : <WorklistPanel {...props} />}
+    </div>
+  );
+};
+
+export default WorklistSettings;

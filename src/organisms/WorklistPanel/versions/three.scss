@@ -1,0 +1,328 @@
+// VERSION THREE — "prose". The settings written as sentences, every knob a word or number inside
+// the sentence that explains it. No ruled rows, no boxed cards, no grid: editorial typography on
+// the app's own tokens, scoped entirely under the root so it leaks nothing onto its siblings.
+.wlv-three-prose {
+  padding: 22px 32px 90px;
+  max-width: 720px;
+  color: var(--sv-text);
+  font-size: 13.5px;
+  line-height: 1.8;
+
+  // ── the opening ──
+  &__top {
+    margin-bottom: 8px;
+  }
+  &__title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--sv-text-strong);
+  }
+  &__standing {
+    margin: 2px 0 0;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--sv-blue);
+  }
+  &__lead {
+    margin: 10px 0 0;
+    color: var(--sv-text-muted);
+  }
+
+  // ── a passage — one subject, set apart by space and a quiet hairline, never a box ──
+  &__passage {
+    margin-top: 34px;
+    padding-top: 18px;
+    border-top: 1px solid var(--sv-border-soft);
+  }
+  &__h {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--sv-text-strong);
+  }
+  &__sub {
+    margin: 1px 0 10px;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--sv-text-faint);
+  }
+
+  &__line {
+    margin: 0 0 14px;
+    &--saving {
+      opacity: 0.55;
+    }
+    &--loop {
+      margin-bottom: 4px;
+    }
+  }
+  &__aside {
+    color: var(--sv-text-faint);
+    font-size: 12px;
+    font-style: italic;
+  }
+  &__absent {
+    margin: 0 0 12px;
+    color: var(--sv-text-muted);
+    font-style: italic;
+  }
+  &__err {
+    margin: 0 0 12px;
+    padding: 4px 10px;
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--sv-text-strong);
+    background: var(--sv-inset);
+    border: 1px solid var(--sv-border);
+    border-left: 3px solid var(--sv-blue-deep);
+    border-radius: 4px;
+  }
+
+  // ── a number, standing in the sentence — a written-in value, not a boxed field ──
+  &__num {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    text-align: center;
+    padding: 0 1px 1px;
+    margin: 0 2px;
+    border: none;
+    border-bottom: 2px solid var(--sv-blue);
+    border-radius: 0;
+    background: transparent;
+    color: var(--sv-text-strong);
+    appearance: textfield;
+    -moz-appearance: textfield;
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    &:focus {
+      outline: none;
+      background: var(--sv-inset);
+      border-bottom-color: var(--sv-blue-deep);
+    }
+    &:disabled {
+      opacity: 0.5;
+      border-bottom-color: var(--sv-border);
+    }
+    // a skill's blank — dashed like a fill-in line, the default showing through as the placeholder
+    &--blank {
+      border-bottom: 2px dashed var(--sv-border);
+      font-weight: 500;
+      &::placeholder {
+        color: var(--sv-text-faint);
+        font-style: italic;
+      }
+      &:focus {
+        border-bottom-color: var(--sv-blue);
+      }
+    }
+    // a value the skill set itself
+    &--own {
+      border-bottom-color: var(--sv-blue-deep);
+      color: var(--sv-blue);
+    }
+  }
+
+  // ── a toggle, spoken — press the words and the sentence changes what it claims ──
+  &__phrase {
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0 1px 1px;
+    margin: 0;
+    color: var(--sv-text-strong);
+    border-bottom: 2px solid var(--sv-blue);
+    &:hover {
+      color: var(--sv-blue);
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+      border-bottom-color: var(--sv-border);
+    }
+  }
+
+  // ── a set, as words — lit is in, dim is out ──
+  &__words {
+    display: inline;
+  }
+  &__word {
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0 1px 1px;
+    margin: 0 10px 0 0;
+    color: var(--sv-text-faint);
+    border-bottom: 2px solid transparent;
+    &:hover {
+      color: var(--sv-blue);
+    }
+    &--on {
+      color: var(--sv-text-strong);
+      font-weight: 650;
+      border-bottom-color: var(--sv-blue);
+    }
+    &--gone {
+      text-decoration: line-through;
+      border-bottom-style: dashed;
+      color: var(--sv-text-muted);
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+  }
+
+  // a milestone — read-only, so a quiet small-caps post rather than a pressable word
+  &__post {
+    display: inline-block;
+    margin: 0 8px 0 0;
+    padding: 0 6px;
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: 0.03em;
+    color: var(--sv-text-muted);
+    background: var(--sv-inset);
+    border-radius: 4px;
+  }
+
+  // ── the index of procedures — a flowing contents line, not a chip strip ──
+  &__seenby {
+    margin: 0 0 14px;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--sv-text-faint);
+  }
+  &__sel {
+    font: inherit;
+    font-size: 12px;
+    font-style: normal;
+    padding: 1px 6px;
+    border: 1px solid var(--sv-border);
+    border-radius: 6px;
+    background: var(--sv-surface);
+    color: var(--sv-text);
+    &:focus {
+      outline: none;
+      border-color: var(--sv-blue);
+    }
+  }
+  &__index {
+    margin: 0 0 16px;
+    padding: 10px 0;
+    border-top: 1px solid var(--sv-border-soft);
+    border-bottom: 1px solid var(--sv-border-soft);
+    line-height: 2.1;
+  }
+  &__ix {
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0 1px 1px;
+    margin: 0 18px 0 0;
+    color: var(--sv-text-muted);
+    border-bottom: 2px solid transparent;
+    &:hover {
+      color: var(--sv-blue);
+    }
+    &--on {
+      color: var(--sv-text-strong);
+      font-weight: 700;
+      border-bottom-color: var(--sv-blue);
+    }
+  }
+  &__ixdot {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-right: 5px;
+    vertical-align: 2px;
+    border-radius: 50%;
+    background: var(--sv-blue);
+  }
+  &__ixtag {
+    margin-left: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--sv-text-faint);
+  }
+
+  // ── the selected procedure's story ──
+  &__story {
+    padding-left: 16px;
+    border-left: 2px solid var(--sv-border-soft);
+    &--ro {
+      opacity: 0.85;
+    }
+  }
+  &__name {
+    color: var(--sv-text-strong);
+    font-weight: 700;
+  }
+  &__open {
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--sv-blue);
+    &:hover {
+      color: var(--sv-blue-deep);
+      text-decoration: underline;
+    }
+  }
+
+  // the standing word — a quotation, not a form field
+  &__loop {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 2px 0 4px;
+    padding: 8px 14px;
+    font: inherit;
+    font-style: italic;
+    line-height: 1.65;
+    color: var(--sv-text);
+    background: var(--sv-inset);
+    border: none;
+    border-left: 3px solid var(--sv-border);
+    border-radius: 0 8px 8px 0;
+    resize: vertical;
+    &::placeholder {
+      color: var(--sv-text-faint);
+    }
+    &:focus {
+      outline: none;
+      border-left-color: var(--sv-blue);
+    }
+    &:disabled {
+      opacity: 0.6;
+    }
+    &--set {
+      border-left-color: var(--sv-blue);
+    }
+  }
+
+  // the late additions, set slightly apart inside the defaults passage
+  &__postscript {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--sv-border-soft);
+  }
+}

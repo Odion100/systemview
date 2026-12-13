@@ -440,6 +440,19 @@
   }
 }
 
+// ── THE PAGE SWITCHER'S OWN ROW — above whichever page is showing ──────────────────────────────
+// Deliberately almost nothing: the chips are .wl-panel__chip so the switch reads as part of the
+// family, and the row keeps out of every version's way. Gone when he picks.
+.wl-pages { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.wl-pages__switch {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 20px 2px;
+}
+.wl-pages__switchlabel {
+  font-size: 10.5px; color: var(--sv-text-faint);
+  text-transform: lowercase; letter-spacing: 0.4px;
+}
+
 // ═══ THE VERSIONS ROUND (his direction, 2026-12-12: "send agents to create different versions
 // of this page… have me be able to switch between them") — three dressings of the SAME per-skill
 // DOM, drafted by three parallel design agents, switchable live via the layout chips. The pick
