@@ -1,3 +1,4 @@
+import { directiveBag } from "./attrBag";
 import { unfenced } from "./unfenced";
 
 // RFC-072 §4 — AN OBJECTIVE IS A BLOCK, NOT A PARSED LINE, and this file is the half of that
@@ -76,8 +77,10 @@ const attrList = (raw) =>
 // never nests. `::objective` wraps the prose a person reads, so it is a container; `::arc` is one
 // line at the top of the file saying which arc this is, so it is a leaf — the same shape as
 // `::members`. Matching a leaf with the container rule is why both arc claims failed first time.
-const CONTAINER = (name) => new RegExp(`^\\s*(:{3,})\\s*${name}\\{([^}]*)\\}\\s*$`);
-const LEAF = (name) => new RegExp(`^\\s*(:{2})\\s*${name}\\{([^}]*)\\}\\s*$`);
+// QUOTE-AWARE, NOT A CHARACTER CLASS — same walker the claims and decisions roll-ups now use.
+// A `}` inside a quoted attribute value must not end the bag, or the whole line stops matching.
+const CONTAINER = (name) => ({ exec: (line) => { const r = directiveBag(line, name); return r && r.fence.length >= 3 ? [line, r.fence, r.attrs] : null; } });
+const LEAF = (name) => ({ exec: (line) => { const r = directiveBag(line, name); return r && r.fence.length === 2 ? [line, r.fence, r.attrs] : null; } });
 
 const attrOf = (attrs, key) => {
   const m = new RegExp(`\\b${key}=("[^"]*"|[^\\s}]*)`).exec(attrs || "");

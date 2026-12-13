@@ -1,3 +1,4 @@
+import { directiveLabelAndBag } from "./attrBag";
 import { unfenced } from "./unfenced";
 
 // DECISIONS — THE RECORD OF A CHOICE, AND DELIBERATELY NOT AN APPROVAL.
@@ -33,11 +34,14 @@ import { unfenced } from "./unfenced";
 // `::decision[the fork, in one line]{attrs}` — leaf or container, two or more colons. The label is
 // the QUESTION and it stays the question after the choice is made: a record that overwrote its own
 // fork with the answer would lose the thing that makes it worth keeping.
-const DECISION = /^\s*(:{2,})decision\[(.*)\](?:\{([^}]*)\})?\s*$/;
+// QUOTE-AWARE, NOT A CHARACTER CLASS — a `}` inside a quoted attribute used to make the whole
+// line stop matching, so a decision whose body quoted one vanished from the roll-up. Same defect
+// the claims bar carried; one walker now, in attrBag.
+const decisionOpener = (line) => directiveLabelAndBag(line, "decision");
 
 // THE PICKS INSIDE — `:::question` blocks nested in a decision container, each a fork still open
 // until its press writes `answer=`. They are what the decision's CURRENT state derives from.
-const QUESTION = /^\s*:{2,}question\[.*\](?:\{([^}]*)\})?\s*$/;
+const questionOpener = (line) => directiveLabelAndBag(line, "question");
 
 /**
  * The question blocks inside one decision container: from the line after the opener to the fence
@@ -51,10 +55,10 @@ function picksOf(lines, i, colons) {
   const close = new RegExp(`^\\s*:{${colons.length}}\\s*$`);
   for (let j = i + 1; j < lines.length; j += 1) {
     if (close.test(lines[j])) break;
-    const q = QUESTION.exec(lines[j]);
+    const q = questionOpener(lines[j]);
     if (!q) continue;
     picks.total += 1;
-    if (!attrOf(q[1] || "", "answer")) {
+    if (!attrOf(q.attrs || "", "answer")) {
       picks.open += 1;
       picks.openLines.push(j + 1);
     }
@@ -110,9 +114,9 @@ export function parseDecisions(source) {
   const lines = unfenced(source).split("\n");
   const out = [];
   for (let i = 0; i < lines.length; i += 1) {
-    const m = DECISION.exec(lines[i]);
+    const m = decisionOpener(lines[i]);
     if (!m) continue;
-    const attrs = m[3] || "";
+    const attrs = m.attrs || "";
     const written = normalizeState(attrOf(attrs, "state"));
     // QUESTIONS INSIDE MAKE IT QUESTION-DRIVEN (his rule, 2026-11-15: "if there's questions in
     // there, then it's question driven"). The state derives from them in BOTH directions: any open
@@ -121,7 +125,7 @@ export function parseDecisions(source) {
     // question to a decided block and it is open again; nobody unchecks and nobody re-presses.
     // A block with no questions keeps its written word (nothing to derive from), and `reversed`
     // stands regardless: an overturning is a hand's ending, not a reading.
-    const picks = picksOf(lines, i, m[1]);
+    const picks = picksOf(lines, i, m.fence);
     const state = written === "reversed" || !picks.total ? written : picks.open ? "open" : "decided";
     const ratify = names(attrOf(attrs, "ratify"));
     const approved = names(attrOf(attrs, "approved"));
@@ -129,7 +133,7 @@ export function parseDecisions(source) {
     out.push({
       n: out.length + 1,
       line: i + 1,
-      question: m[2].trim(),
+      question: m.statement.trim(),
       picks,
       id: attrOf(attrs, "id"),
       state,

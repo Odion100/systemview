@@ -1,4 +1,5 @@
 import { unfenced } from "./unfenced";
+import { directiveLabelAndBag } from "./attrBag";
 // THE KIND VOCABULARY IS NOT THIS FILE'S — it is shared with the HOST, which derives the registry
 // row for the same document with no window open. It used to be mirrored here by hand, and the two
 // drifted: this bar read `4/7 met` while the row honestly said `2`. One definition now, in a module
@@ -30,7 +31,10 @@ import { normalizeKind as sharedNormalizeKind, kindOf, proofRe, CONTRACT_RE, KIN
 // grows with nesting (a claim holding a `:::cmd` is `::::claim`). Two or more colons, one claim;
 // the mark lives on the opening line either way. The label may hold anything but a newline; the
 // attributes are optional until the first mark writes them.
-const CLAIM = /^\s*:{2,}claim\[(.*)\](?:\{([^}]*)\})?\s*$/;
+// THE OPENER IS READ WITH THE QUOTE-AWARE WALKER, NEVER A CHARACTER CLASS — see
+// `directiveLabelAndBag`. A `[^}]*` bag cannot cross a `}`, so a claim whose note quoted one went
+// invisible to this parser and the window drew `no spec` over a fold that held its `::test`.
+const claimOpener = (line) => directiveLabelAndBag(line, "claim");
 
 export const STATES = ["met", "unmet"];
 
@@ -80,9 +84,9 @@ export function parseClaims(source) {
   const lines = unfenced(source).split("\n");
   const out = [];
   for (let i = 0; i < lines.length; i += 1) {
-    const m = CLAIM.exec(lines[i]);
+    const m = claimOpener(lines[i]);
     if (!m) continue;
-    const attrs = m[2] || "";
+    const attrs = m.attrs || "";
     const by = attrOf(attrs, "by");
     const reviewers = attrOf(attrs, "reviewers");
     // WHO OWES THIS CLAIM THE WORK — and it is a different question from who co-signs it. The owner
@@ -150,7 +154,7 @@ export function parseClaims(source) {
     out.push({
       n: out.length + 1,
       line: i + 1,
-      statement: m[1].trim(),
+      statement: m.statement.trim(),
       id: attrOf(attrs, "id"),
       state,
       kind,

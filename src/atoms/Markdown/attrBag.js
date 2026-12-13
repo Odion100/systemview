@@ -65,3 +65,52 @@ function setDirectiveAttr(source, line, key, value) {
 }
 
 export { parseAttrBag, attrBagToString, setDirectiveAttr };
+
+// ── READING A DIRECTIVE'S LABEL AND BAG — the same lesson, carried to the READERS ──────────────
+//
+// THE WRITERS LEARNED THIS AND THE READERS NEVER DID. Every roll-up in this folder matched a
+// directive with a character class — `/^\s*:{2,}claim\[(.*)\](?:\{([^}]*)\})?\s*$/` and its twins
+// in decisions.js and objectives.js — and `[^}]*` CANNOT CROSS A `}`. So a claim whose `note=`
+// quotes a brace (`note="…the exact entity {entity_type 'Users', entity_id …}…"`) stopped matching
+// ENTIRELY: the bag ended at the brace inside the note, the `\s*$` anchor then failed, and the
+// whole line became invisible to the parser.
+//
+// Measured on his screen 2026-12-13, buAPI RFC-051: five of fifteen claims carry a braced note, and
+// every one of them drew `no spec` over a fold containing its `::test`. The badge was not wrong
+// about the spec — it never read the claim at all, and the `contractual?` pill beside it was the
+// tell, since an unparsed claim has no declared kind either. Meanwhile the HOST read the same
+// document correctly (`specd: 14`), because its parse goes through remark-directive, which handles
+// quoted braces. Two parsers over one document, disagreeing, and only one of them on screen.
+//
+// So readers go through the same quote- and label-aware walker the writers use. Returns
+// `{ statement, attrs }` — `attrs` is the bag's inner text, `""` when there is no bag — or null
+// when the line is not this directive at all.
+export function directiveLabelAndBag(row, name) {
+  const line = String(row == null ? "" : row);
+  const open = new RegExp(`^\\s*(:{2,})${name}\\[`).exec(line);
+  if (!open) return null;
+  const bag = findAttrBag(line);
+  // Everything before the bag is the opener; with no bag it is the whole line, trailing space cut.
+  const head = bag ? line.slice(0, bag.index) : line.replace(/\s+$/, "");
+  // The label's close is the LAST `]` before the bag — a label may hold `[` and `]` inside inline
+  // code, and the grammar refuses a label whose text would end it early, so last-wins is right.
+  const close = head.lastIndexOf("]");
+  const start = open[0].length - 1; // index of the `[` that opened the label
+  if (close <= start) return null;
+  // A bag must be the end of the line. Anything after it is not this directive's opener.
+  if (bag && line.slice(bag.index + bag.full.length).trim()) return null;
+  if (!bag && head.length !== line.replace(/\s+$/, "").length) return null;
+  return { fence: open[1], statement: head.slice(start + 1, close), attrs: bag ? bag.inner : "" };
+}
+
+/** The same walker for a directive with NO label — `::objective{…}`, `::members{…}`. */
+export function directiveBag(row, name) {
+  const line = String(row == null ? "" : row);
+  const open = new RegExp(`^\\s*(:{2,})\\s*${name}\\{`).exec(line);
+  if (!open) return null;
+  const bag = findAttrBag(line);
+  if (!bag) return null;
+  if (line.slice(bag.index + bag.full.length).trim()) return null;
+  if (line.slice(0, bag.index).trim() !== open[0].slice(0, -1).trim()) return null;
+  return { fence: open[1], attrs: bag.inner };
+}

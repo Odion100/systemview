@@ -394,3 +394,48 @@ describe("owner — who owes the work, which is not who co-signs it", () => {
     expect(c.reviewed).toBe(false);
   });
 });
+
+// ── A BRACE IN A NOTE MADE THE WHOLE CLAIM INVISIBLE ───────────────────────────────────────────
+// His screen, 2026-12-13, buAPI RFC-051: five of fifteen claims drew `no spec` over a fold holding
+// their `::test`. The badge was never wrong about the spec — `claimAt` returned null, because the
+// opener was matched with `/\{([^}]*)\}\s*$/` and `[^}]*` cannot cross the `}` inside
+// note="…the exact entity {entity_type 'Users', entity_id the follower}…". The bag ended early,
+// the end anchor failed, and the line stopped being a claim at all. The `contractual?` pill beside
+// it was the tell: an unparsed claim has no declared kind either.
+//
+// The host read the same document correctly the whole time (`specd: 14`) because its parse goes
+// through remark-directive, which handles quoted braces. Two parsers, one document, disagreeing.
+describe("a quoted brace in an attribute does not hide the claim", () => {
+  const BRACED = [
+    ':::claim[Upon the app reading a notification, what it is about arrives as an entity type and id]' +
+      '{id=c-entity-link-not-a-path owner=buAPI state=met by=buAPI|BUApp at=1796946324000 ' +
+      'note="queried by the exact entity {entity_type \'Users\', entity_id the follower} finds the one document"}',
+    "::test[Networking.Notifications.mine]{project=buAPI}",
+    ":::",
+  ].join("\n");
+
+  it("parses the claim at all — this is the bug, and everything else follows from it", () => {
+    const rows = parseClaims(BRACED);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].id).toBe("c-entity-link-not-a-path");
+  });
+
+  it("and therefore SEES the spec in its fold rather than reporting none", () => {
+    const [row] = parseClaims(BRACED);
+    expect(row.hasSpec).toBe(true);
+    expect(row.proved).toBe(true);
+    expect(row.owed).toBe(false); // `owed` is what draws the amber "no spec" chip
+  });
+
+  it("the note survives whole, braces and all", () => {
+    const [row] = parseClaims(BRACED);
+    expect(row.note).toContain("{entity_type 'Users', entity_id the follower}");
+  });
+
+  it("a brace in the STATEMENT is survivable too — a label may quote a block", () => {
+    const rows = parseClaims(':::claim[Put a `::rfc{id=X}` leaf at the top]{id=c8 state=met}\n::test[A.b.c]\n:::');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].id).toBe("c8");
+    expect(rows[0].hasSpec).toBe(true);
+  });
+});
