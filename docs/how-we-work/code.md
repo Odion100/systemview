@@ -77,6 +77,7 @@ module.exports = function () {
   this.signIn = signIn;
   this.before("signUp", resolveLocationHierarchy);
   this.before("edit", setUserId, replaceId(), rejectEdits(RESTRICTED));
+  this.after("signUp", emitSignedUp);
 };
 ```
 
@@ -84,8 +85,20 @@ Nothing is a handler and nothing takes a request — they are functions. That is
 object be hosted, called in-process, or wrapped for a test without changing a line.
 
 **The middleware chain is DECLARED next to the wiring, per method.** One file then answers *what can
-this module do, and what runs before each thing* — so authorisation is readable without tracing a
+this module do, and what runs around each thing* — so authorisation is readable without tracing a
 router.
+
+**And the chain has BOTH HALVES — `before` and `after` are symmetric.** One middleware capability
+registers both, under the same namespace rules, and both the client and the server compose it. The
+difference is what each half holds: a `before` runs ahead of the call and is where a thing is
+guarded, resolved or rejected; an `after` runs with the **return value** in hand, which makes it
+the place for what follows from a result — an emit, a projection, a cache write — without the
+method itself knowing who cares. Writing that work into the method instead is how a method acquires
+consumers it cannot see.
+
+A chain registers against `$all`, a module, or one `module.method`, so the same reading answers
+*what runs around everything here* and *what runs around just this*. The registration detail is the
+framework's: `context("systemlynx before and after middleware")`.
 
 **`common/` exists at every level**, and which level a thing sits at is not a filing preference —
 it is a declaration. That is the next subject.
