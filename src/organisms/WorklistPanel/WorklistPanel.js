@@ -367,31 +367,43 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
         </select>
       )}
       {f.kind === "slots" && (
-        <span className="wl-panel__sources">
-          {(roster || []).map((id) => (
-            <button
-              type="button"
-              key={id}
-              className={`wl-panel__src${(settings[f.key] || []).includes(id) ? " wl-panel__src--on" : ""}`}
-              onClick={() => send(patchFor(settings, f.key, toggleMember(settings, f.key, id), roster))}
-            >
-              {id}
-            </button>
-          ))}
-          {/* A NAME SET BUT NOT ON THE ROSTER STILL SHOWS, marked — dropping it silently
-              would rewrite his setting the next time he touched anything else here. */}
-          {(settings[f.key] || [])
-            .filter((id) => roster && !roster.includes(id))
-            .map((id) => (
+        <span className="wl-panel__sources wl-panel__sources--picked">
+          {/* CHOSEN FIRST — the same move the armed hooks got, and for the same reason: with a
+              long roster, who is actually a manager was a hunt through an alphabetical wall.
+              His call: "managers could do something similar, that's easier to read." Selected
+              names lift to the top band, the rest sit under it. */}
+          {(() => {
+            const on = (settings[f.key] || []);
+            const live = (roster || []).filter((id) => on.includes(id));
+            const gone = on.filter((id) => roster && !roster.includes(id));
+            const off = (roster || []).filter((id) => !on.includes(id));
+            const chip = (id, missing) => (
               <button
                 type="button"
-                key={`gone-${id}`}
-                className="wl-panel__src wl-panel__src--on wl-panel__src--gone"
-                onClick={() => send(patchFor(settings, f.key, toggleMember(settings, f.key, id), null))}
+                key={missing ? `gone-${id}` : id}
+                className={`wl-panel__src${on.includes(id) ? " wl-panel__src--on" : ""}${missing ? " wl-panel__src--gone" : ""}`}
+                title={missing ? "set here, but no agent by that name — press to remove" : undefined}
+                onClick={() => send(patchFor(settings, f.key, toggleMember(settings, f.key, id), missing ? null : roster))}
               >
-                {id} — no such agent
+                {id}{missing ? " — no such agent" : ""}
               </button>
-            ))}
+            );
+            return (
+              <>
+                <span className="wl-panel__pickedband">
+                  {live.length || gone.length ? (
+                    <>
+                      {live.map((id) => chip(id, false))}
+                      {gone.map((id) => chip(id, true))}
+                    </>
+                  ) : (
+                    <span className="wl-panel__none">nobody — no agent may hand work to another</span>
+                  )}
+                </span>
+                {off.length > 0 ? <span className="wl-panel__restband">{off.map((id) => chip(id, false))}</span> : null}
+              </>
+            );
+          })()}
           {roster && !roster.length && <span className="wl-panel__none">no agents defined to choose from</span>}
         </span>
       )}

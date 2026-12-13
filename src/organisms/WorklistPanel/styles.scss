@@ -957,3 +957,16 @@
     textarea.wl-panel__looptext { cursor: default; }
   }
 }
+
+// ── CHOSEN FIRST — the managers field wears the armed-hooks move (his call) ──────────────────
+// With a long roster, which agents are managers was a hunt through an alphabetical wall. The
+// chosen ones lift into their own band; the rest sit under it, quieter.
+.wl-panel__sources--picked { display: block; }
+.wl-panel__pickedband {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 7px 9px; margin-bottom: 7px;
+  border: 1px solid color-mix(in srgb, var(--sv-blue) 28%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--sv-blue) 6%, transparent);
+}
+.wl-panel__restband { display: flex; flex-wrap: wrap; gap: 6px; opacity: 0.92; }
