@@ -1,4 +1,4 @@
-::gap{id=G-17 subscribe=buapp from="BUApp session, 2026-11-12 — he asked what a folder in my prompt was"}
+<gap id="G-17" subscribe="buapp" from="BUApp session, 2026-11-12 — he asked what a folder in my prompt was"/>
 
 # Every agent loads a per-project memory store this system cannot see, and nothing surfaces it
 
@@ -114,9 +114,9 @@ now carries the kill switch, including custom-prompt agents whose string prompt 
 - **Measured before**: 16 memory dirs had regrown since the gap author's deletion of 345 files;
   one agent (`RelativeScaleTheory`) was carrying 3 live memory files at fix time.
 
-::commit{sha=07c16f8 project=autobot}
+<commit sha="07c16f8" project="autobot"/>
 
-::commit{sha=13f802cc}
+<commit sha="13f802cc"/>
 
 **Still open, tracked on the board — not done here:**
 

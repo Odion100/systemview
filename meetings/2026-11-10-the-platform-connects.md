@@ -1,10 +1,10 @@
-::report{id="The platform connects" as=planning retain=permanent}
+<report id="The platform connects" as="planning" retain="permanent"/>
 
 # The platform connects
 
-::members{who=systemview-test}
+<members who="systemview-test"/>
 
-:::glance
+<glance>
 - **agent** — systemview-test
 - **run** — `skill:arc-planning`, run `rmwbd0q8906` — declared abandoned at 5/10, waiting on you
 - **new features** — none. No code has been written for this arc
@@ -13,9 +13,9 @@
 - **decisions** — the live count is the block below, never a number typed here
 - **live** — nothing
 - **checked** — SystemLynx's connection model, what in systemview assumes one machine, autobot's identity surface, and the standing lanes (none). Measured where it says measured; **nothing was run across two machines**, because there is only one
-:::
+</glance>
 
-::decisions
+<decisions/>
 
 **The forks below are the ones the design cannot proceed past** — two answers, two different
 systems. Everything else in a section's *also to settle* list is detail that gets settled by
@@ -127,7 +127,7 @@ which is exactly the piece §2's clone question runs into:
 own RFC is a candidate first objective, and the arc either amends RFC-010 or supersedes it. It does
 not get a parallel design; two documents for one problem is two sources drifting.
 
-:::decision[Does this arc amend RFC-010, or supersede it?]{id=d-rfc010 owner=you state=open at=1794504697149}
+<decision label="Does this arc amend RFC-010, or supersede it?" id="d-rfc010" owner="you" state="open" at="1794504697149">
 **Two documents for one problem is two sources drifting**, so one of them has to stop being the
 plan of record.
 
@@ -136,7 +136,7 @@ mechanism cleanly, without carrying an argument nobody is making any more.
 
 **What actually carries forward is one paragraph** — the one in RFC-010 §3 that wanted its own RFC.
 Whether that is an amendment or a new plan depends on how much of §2's clone form survives your cut.
-:::
+</decision>
 
 **Also to settle, in passing:** does this arc **close** `AGENT_REACH_IS_ONE_TIER_TODAY`, so its
 first objective names that gap? My position: yes, and it should be stated in the objective so the
@@ -195,7 +195,7 @@ Your words:
 
 > "This is about businesses and organizations and their ability to control their data."
 
-:::decision[Is GitHub part of this, or do organizations run their own remotes?]{id=d-ownremote owner=you state=decided chose="our own remotes — git as the substrate for ALL an org's data, no GitHub, no web interface" over="GitHub per org|a hosted service we run for other businesses" by=odion at=1794681800136}
+<decision label="Is GitHub part of this, or do organizations run their own remotes?" id="d-ownremote" owner="you" state="decided" chose="our own remotes — git as the substrate for ALL an org's data, no GitHub, no web interface" over="GitHub per org|a hosted service we run for other businesses" by="odion" at="1794681800136">
 **A remote is just a repository git can reach** — a bare repo on a box the org controls is the
 whole thing. GitHub was never git.
 
@@ -213,7 +213,7 @@ sovereign over its own data — others running it with their own repository *is*
 
 **Which turns §3's instinct into the spine of the arc:** git is content-addressed, it merges, it
 survives being offline, and both nodes already have it — no longer just the shared-document answer.
-:::
+</decision>
 
 **And git being distributed is what makes "ideally peer-to-peer" fit the tool rather than fight
 it.** Every clone is a complete repository; no node is intrinsically the source of truth, so the
@@ -312,7 +312,7 @@ in this system is it written down how an organization works. Every objective in 
 waiting on that, and no amount of block design substitutes for it.
 
 
-:::decision[What has to be written down about how an organization WORKS — and is it one model or three?]{id=d-orgdocs owner=you}
+<decision label="What has to be written down about how an organization WORKS — and is it one model or three?" id="d-orgdocs" owner="you">
 **Both neighbouring sections are stuck on the same undefined word.** §1 asks who may add a member
 and who may revoke one; §2 asks whose approval a visiting agent needs — unanswerable while
 *organization* is undefined.
@@ -327,9 +327,9 @@ insulting. **One model** means *organization* has to be thin enough that a house
 a suit. **Three models** mean membership, approval and who-may-decide each need three answers, and
 the documentation takes a section per kind — the form you reached for: *"you'd consider those, or
 you would have sections in documentation for each one."*
-:::
+</decision>
 
-:::decision[Where does identity come from?]{id=d-identity owner=you}
+<decision label="Where does identity come from?" id="d-identity" owner="you">
 **Three roads.** A **keypair per install** — nothing central, you own your own name. **Accounts on
 something central** — a directory exists, and so does whoever runs it. Or **the account we are
 already standing on** — §2's finding that the harness underneath already models a user whose
@@ -354,10 +354,10 @@ keys unless device linking is solved. Both are real work, both arc-sized on thei
 database.** It has its own keypair; membership is a signed statement by the org's key naming a
 person's key; a node proves membership by holding that statement — transferable, offline-verifiable,
 auditable. The org is a thing, not a service.
-:::
+</decision>
 
 
-:::decision[Are relationships part of identity?]{id=d-relationships owner=you state=decided chose="yes — relationships are part of identity, and the agents' relationships govern how things work between the people and the agents" by=odion at=1794681318406}
+<decision label="Are relationships part of identity?" id="d-relationships" owner="you" state="decided" chose="yes — relationships are part of identity, and the agents' relationships govern how things work between the people and the agents" by="odion" at="1794681318406">
 **Relationships are the edges of the identity graph.** Person→agent (owns, delegates) ·
 agent→person (acts-for) · person→person (colleague, manager) · org→person (member, role) — the same
 shape org membership already is, one step out.
@@ -367,7 +367,7 @@ colleague"* was already reading one of its edges.
 
 **Still open:** the set of types the system knows, and whether person↔agent is special — an agent
 acting *for* a person is the edge that decides who is really asking.
-:::
+</decision>
 
 **Also to settle, in passing:**
 2. Is an organization a **set of people**, a **set of nodes**, or a **set of agents**? Who can add a
@@ -428,7 +428,7 @@ would arrive already expiring.
 
 
 
-:::decision[Does a visiting agent RUN on the host's machine or the sender's?]{id=d-runs owner=you}
+<decision label="Does a visiting agent RUN on the host's machine or the sender's?" id="d-runs" owner="you">
 Everything in this section changes with it:
 
 | | **on the HOST's machine** | **on MINE, reaching into theirs** |
@@ -461,9 +461,9 @@ further out: RFC-081's territory.
 **And the approval comes first in your own sentence** — *"go GET APPROVAL… and THEN you can go and
 pop up in their screen."* An arriving agent has a state before it is approved: a request standing at
 the door — visible, pressable, refusable.
-:::
+</decision>
 
-:::decision[Ride the SDK's cross-machine peer channel, or build our own?]{id=d-channel owner=you}
+<decision label="Ride the SDK's cross-machine peer channel, or build our own?" id="d-channel" owner="you">
 **A cross-machine agent-to-agent channel ALREADY EXISTS one tier below us, unconfigured.**
 `SendMessage` and `ListAgents` are not autobot's — no implementation in the repo. They are Claude
 Agent SDK built-ins, and the SDK's typings model precisely the thing you described:
@@ -489,7 +489,7 @@ account is the address.
 **The fastest route to a demo, and the wrong foundation for the goal** — and it decides `d-identity`
 with it (riding the SDK is the third road), so the two should be cut together rather than one at a
 time.
-:::
+</decision>
 
 **Also to settle, in passing:**
 3. What is the approval a gate on: **arriving**, **reading**, **writing**, **committing**, or each
@@ -684,7 +684,7 @@ For telling the room when the updates section moves. Nothing else goes in here.
 **Added 2026-11-14.** Your question: in a leaderless mesh where everyone runs the same application,
 how do you avoid forking, and how would versions know?
 
-:::decision[How is forking avoided in a leaderless mesh?]{id=d-forkpolicy owner=you state=decided chose="per class — you do not prevent forks universally; you decide per kind of data whether it is even allowed to fork" over="one universal sync/merge policy|prevent forks globally" by=odion at=1794681800136}
+<decision label="How is forking avoided in a leaderless mesh?" id="d-forkpolicy" owner="you" state="decided" chose="per class — you do not prevent forks universally; you decide per kind of data whether it is even allowed to fork" over="one universal sync/merge policy|prevent forks globally" by="odion" at="1794681800136">
 Three kinds, three answers, all three genuine situations, and lumping them is the trap:
 
 - **An org's own data** (its decisions, its documents) — **single writer.** The owning node is the
@@ -709,7 +709,7 @@ moment divergence is detected is just *which of the three classes the data is*.
 What this leaves open is the mesh shape underneath it: whether a class's policy needs an org to have
 a central node at all — that is §5's `d-mesh` — and what the efficiency logic looks like when it
 does not.
-:::
+</decision>
 
 This feeds §3's Q3 (is anything kept in sync, and why not git) and §4 (how updates propagate).
 
@@ -771,7 +771,7 @@ peer-to-peer bulk. It still needs signalling (see above) and a TURN relay for th
 networks where hole-punching fails — which means "pure p2p with nothing in the middle" is not
 achievable in the real world, and pretending otherwise would cost us a redesign later.
 
-::::decision[What does the mesh really look like?]{id=d-mesh owner=you state=decided chose="a real peer-to-peer mesh — no central discovery (humans come talk: you send your friend the token and the address), and no dedicated central server: any node can play the meeting point" over="a directory or rendezvous service somebody runs|a permanent central node per org|a roaming elected coordinator" by=odion at=1794681800136}
+<decision label="What does the mesh really look like?" id="d-mesh" owner="you" state="decided" chose="a real peer-to-peer mesh — no central discovery (humans come talk: you send your friend the token and the address), and no dedicated central server: any node can play the meeting point" over="a directory or rendezvous service somebody runs|a permanent central node per org|a roaming elected coordinator" by="odion" at="1794681800136">
 **Discovery is manual, and that is the point of peer-to-peer, not a hole in it** — no directory,
 no rendezvous service, nothing known-in-common that anybody runs. A human sends a friend the token
 and the address; from there the nodes know each other. The only piece that stays infrastructural is
@@ -791,7 +791,7 @@ mesh.
 (single-writer feeds and shared repos per `d-forkpolicy`), and the protocol underneath is a carrier,
 not a second store.
 
-:::question[What carries the off-grid layer — SSB-shape gossip, or something else?]{id=q-protocol options="SSB-shape gossip — keypair feeds, replicas carry each other|Secret Network — TEE-encrypted agent execution|something else / our own"}
+<question label="What carries the off-grid layer — SSB-shape gossip, or something else?" id="q-protocol" options="SSB-shape gossip — keypair feeds, replicas carry each other|Secret Network — TEE-encrypted agent execution|something else / our own">
 Researched 2026-11-14 — the two named candidates sit on different layers, and the mesh only gets its
 "no central node" from one of them:
 
@@ -809,8 +809,8 @@ Researched 2026-11-14 — the two named candidates sit on different layers, and 
 Whatever carries it, it is complementary with git, not competing: gossip-style feeds are
 single-writer-append-only, so they cannot do the shared-document class — exactly git's strength.
 Gossip for the sovereign feeds and the off-grid propagation; git for the shared mergeable documents.
-:::
-::::
+</question>
+</decision>
 
 **DECIDE HERE:**
 1. Do you accept **something small in the middle for introductions only**, holding no data — or is
@@ -985,7 +985,7 @@ CORS is `*`, and a write needs no CORS cooperation whatsoever. **A loopback bind
 because the browser is already on localhost. It is open today and no second node has to exist for
 it to be open.
 
-:::decision[What do we do about the hub's open door — and when?]{id=d-hubdoor owner=you state=open at=1794683895261}
+<decision label="What do we do about the hub's open door — and when?" id="d-hubdoor" owner="you" state="open" at="1794683895261">
 **The two halves of the hole are different problems:**
 
 - **The LAN half** — any device on the network can call ~90 methods with no credential: `readPath`
@@ -1007,7 +1007,7 @@ it to be open.
 
 **Either way, every later section assumes a call can carry an identity — this is where that becomes
 true.**
-:::
+</decision>
 
 **Also to settle, in passing:**
 1. **Does the hub's door become an objective in this arc, and is it FIRST?** My position: yes and

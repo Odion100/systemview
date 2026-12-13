@@ -1,10 +1,10 @@
 # RFC-076 — Every registered document walks a lifecycle, and nothing but a hand moves it
 
-::rfc{id=RFC-076}
+<rfc id="RFC-076"/>
 
-::members{who=systemview-test sent=systemview-test:1w73fns}
+<members who="systemview-test" sent="systemview-test:1w73fns"/>
 
-::claims
+<claims/>
 
 The argument is settled and it is not in this file: it is in
 ::file[meetings/2026-10-27-the-lifecycle-of-every-kind-we-register.md], written with him over a
@@ -131,38 +131,38 @@ shouldn't be allowed to not be something, so that they split up properly"):
 
 #### This section's claims
 
-::::claim[Save a report whose leaf has no as= → its registry row and its document both wear 'invalid — no subtype', and the drawer shows it as invalid instead of silently filing it under the bare kind]{id=c42 state=met by=systemview-test at=1793282419000 note="Seen: autobot's state suite derives invalid='no subtype' onto the row for exactly this leaf; the jest leaf test renders 'invalid — no subtype, no retention' on the document. The drawer chip reads the same state.invalid the row carries — wired, with the row derivation tested" told=systemview-test}
+<claim label="Save a report whose leaf has no as= → its registry row and its document both wear 'invalid — no subtype', and the drawer shows it as invalid instead of silently filing it under the bare kind" id="c42" state="met" by="systemview-test" at="1793282419000" note="Seen: autobot's state suite derives invalid='no subtype' onto the row for exactly this leaf; the jest leaf test renders 'invalid — no subtype, no retention' on the document. The drawer chip reads the same state.invalid the row carries — wired, with the row derivation tested" told="systemview-test">
 **What it asks:** a report leaf with no `as=` is invalid, and the reason names the missing subtype —
 not silently filed under the bare kind. **What breaks without it:** a subtype-less report files
 itself anyway and the drawer cannot tell it apart from a well-formed one.
 
-:::run{title="a report with no as= → invalid, naming the missing subtype"}
+<run title="a report with no as= → invalid, naming the missing subtype">
 - Test.Proofs.rfc076StateDerivations({}){title="invalid reads 'no subtype' — the host's own parse + deriveState"}
   - results.c42ReportNoSubtype = true
-:::
-::::
+</run>
+</claim>
 
-::::claim[Save a report whose leaf has as= but no retain= → the same invalid treatment, naming the missing retention]{id=c43 state=met by=systemview-test at=1793282419000 note="Seen: the state suite's same case set derives invalid='no retention' for as= without retain=, both-absences as 'no subtype, no retention', and nothing for a declared leaf — with retain=permanent riding the row as the explicit forever" told=systemview-test}
+<claim label="Save a report whose leaf has as= but no retain= → the same invalid treatment, naming the missing retention" id="c43" state="met" by="systemview-test" at="1793282419000" note="Seen: the state suite's same case set derives invalid='no retention' for as= without retain=, both-absences as 'no subtype, no retention', and nothing for a declared leaf — with retain=permanent riding the row as the explicit forever" told="systemview-test">
 **What it asks:** a report with a subtype but no `retain=` is invalid the same way, naming the
 missing retention. **What breaks without it:** a report with no clock files silently, and nothing
 ever says when it should go.
 
-:::run{title="as= but no retain= → invalid, naming the missing retention"}
+<run title="as= but no retain= → invalid, naming the missing retention">
 - Test.Proofs.rfc076StateDerivations({}){title="invalid reads 'no retention' — the host's own parse + deriveState"}
   - results.c43ReportNoRetention = true
-:::
-::::
+</run>
+</claim>
 
-::::claim[File a report with a subtype nobody has ever used → it is accepted, and the report still reads filed]{id=c14 state=met by=systemview-test at=1793191085847 note="any subtype is accepted and the report still reads filed — the vocabulary is open because nothing branches on it" told=systemview-test}
+<claim label="File a report with a subtype nobody has ever used → it is accepted, and the report still reads filed" id="c14" state="met" by="systemview-test" at="1793191085847" note="any subtype is accepted and the report still reads filed — the vocabulary is open because nothing branches on it" told="systemview-test">
 **What it asks:** an `as=` the vocabulary has never seen is accepted, and the report still reads
 filed — nothing branches on the subtype. **What breaks without it:** the subtype list becomes a
 closed enum and a new kind of report is rejected for being new.
 
-:::run{title="an unknown subtype → accepted, still filed"}
+<run title="an unknown subtype → accepted, still filed">
 - Test.Proofs.rfc076StateDerivations({}){title="a valid report with a novel as= is not invalid and not retired — the host's own parse + deriveState"}
   - results.c14UnknownSubtypeFiled = true
-:::
-::::
+</run>
+</claim>
 
 #### The subtype decides what done means
 
@@ -189,21 +189,21 @@ closed enum and a new kind of report is rejected for being new.
 
 #### This section's claims
 
-::::claim[Press forward from built on an RFC whose claims are not all yours → it marks the ones that are yours and names the ones that are not]{id=c20 state=met by=systemview-test at=1794130544683 note="the forward press opens the step whose one button writes met on the claims that are yours (yours = no reviewers, or reviewers including you); the others are named by their OWNER with a count ('1 belong to buapi — their marks are theirs to make'), the §3 table's own form, and are never written for — facilitation.test.js c20, red when the split is cut" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Press forward from built on an RFC whose claims are not all yours → it marks the ones that are yours and names the ones that are not" id="c20" state="met" by="systemview-test" at="1794130544683" note="the forward press opens the step whose one button writes met on the claims that are yours (yours = no reviewers, or reviewers including you); the others are named by their OWNER with a count ('1 belong to buapi — their marks are theirs to make'), the §3 table's own form, and are never written for — facilitation.test.js c20, red when the split is cut" told="systemview-test" kind="behavioural">
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern="facilitation" 2>&1 | tail -4
-:::
+</cmd>
 
-:::details{summary="what built c20"}
-::commit{sha=2a427f78}
-:::
-::::
+<details summary="what built c20">
+<commit sha="2a427f78"/>
+</details>
+</claim>
 
-::::claim[Try to press backward to approved from built → it refuses, and says that the heading cannot be unwritten]{id=c21 state=met by=systemview-test at=1793191085847 note="backward to approved from built refuses and names the STATUS heading a press cannot unwrite" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Try to press backward to approved from built → it refuses, and says that the heading cannot be unwritten" id="c21" state="met" by="systemview-test" at="1793191085847" note="backward to approved from built refuses and names the STATUS heading a press cannot unwrite" told="systemview-test" kind="behavioural">
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern="lifecycleState|lifecycle.test"
-:::
-::::
+</cmd>
+</claim>
 
 ### ARC
 
@@ -217,30 +217,30 @@ CI=true npx react-scripts test --watchAll=false --testPathPattern="lifecycleStat
 
 #### This section's claims
 
-::::claim[Open an arc that has an objective nobody has planned → the panel names that objective, rather than only showing a count]{id=c19 state=met by=systemview-test at=1794130544683 note="STANDING, on open, no press: an approved arc wears '1 objective with no plan attached — ARC-nnn-Ox (the title)' in its panel the moment the registry answers — never a count, never during the fetch beat (rows answer null until then), and the forward press's ladder names the same objectives behind one derivation. A blind review caught the first build answering a weaker sentence (press-only); the code moved to the sentence" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Open an arc that has an objective nobody has planned → the panel names that objective, rather than only showing a count" id="c19" state="met" by="systemview-test" at="1794130544683" note="STANDING, on open, no press: an approved arc wears '1 objective with no plan attached — ARC-nnn-Ox (the title)' in its panel the moment the registry answers — never a count, never during the fetch beat (rows answer null until then), and the forward press's ladder names the same objectives behind one derivation. A blind review caught the first build answering a weaker sentence (press-only); the code moved to the sentence" told="systemview-test" kind="behavioural">
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern="(facilitation|lifecycle.test)" 2>&1 | tail -4
-:::
+</cmd>
 
-:::details{summary="what built c19"}
-::commit{sha=2a427f78}
-::commit{sha=3eb53e53}
-:::
-::::
+<details summary="what built c19">
+<commit sha="2a427f78"/>
+<commit sha="3eb53e53"/>
+</details>
+</claim>
 
-::::claim[Press forward on an arc that is already settled → there is no button at all, and the panel says an arc settles when its plans do]{id=c22 state=met by=systemview-test at=1794130544683 note="literally no button: a derived station you stand on renders as a SPAN (the read-only trail's own shape), the derivation in its title — the same rule also caught a declined RFC's draft station — and the panel STANDS saying 'an arc settles when its plans do — RFC-nn (settled date) was the last to close', the last plan picked by the plans' own settled dates with dated rows outranking a bare settled=true; lifecycle.test.js c22 + arcSettledLine's pure claims, each red under its own mutation" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Press forward on an arc that is already settled → there is no button at all, and the panel says an arc settles when its plans do" id="c22" state="met" by="systemview-test" at="1794130544683" note="literally no button: a derived station you stand on renders as a SPAN (the read-only trail's own shape), the derivation in its title — the same rule also caught a declined RFC's draft station — and the panel STANDS saying 'an arc settles when its plans do — RFC-nn (settled date) was the last to close', the last plan picked by the plans' own settled dates with dated rows outranking a bare settled=true; lifecycle.test.js c22 + arcSettledLine's pure claims, each red under its own mutation" told="systemview-test" kind="behavioural">
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern="(facilitation|lifecycle.test)" 2>&1 | tail -4
-:::
+</cmd>
 
-:::details{summary="what built c22"}
-::commit{sha=2a427f78}
-::commit{sha=3eb53e53}
-::commit{sha=9a92975c}
-::commit{sha=f6665b32}
-::commit{sha=770c976 project=autobot}
-:::
-::::
+<details summary="what built c22">
+<commit sha="2a427f78"/>
+<commit sha="3eb53e53"/>
+<commit sha="9a92975c"/>
+<commit sha="f6665b32"/>
+<commit sha="770c976" project="autobot"/>
+</details>
+</claim>
 
 ### GAP
 
@@ -292,56 +292,56 @@ no approval block at all stays `draft` — `verdicts.length` is the floor.
 
 #### This section's claims
 
-::::claim[Put two approval blocks on an RFC and approve only one of them → the document still reads draft]{id=c1 reviewers=autobot state=met by=systemview-test at=1793191085847 note="deriveState folds every approval block and the weakest answer wins — pinned in both orders in smoke:markdown-state, verified RED against the old first-approval-only code, confirmed by autobot as the named reviewer. The live half holds too: after the shell restart this document's own row reads no verdict with one approval waiting, which is draft." told=autobot|systemview-test}
+<claim label="Put two approval blocks on an RFC and approve only one of them → the document still reads draft" id="c1" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="deriveState folds every approval block and the weakest answer wins — pinned in both orders in smoke:markdown-state, verified RED against the old first-approval-only code, confirmed by autobot as the named reviewer. The live half holds too: after the shell restart this document's own row reads no verdict with one approval waiting, which is draft." told="autobot|systemview-test">
 **What it asks:** that a document carrying two approval blocks with one answered reads as a DRAFT,
 off every block rather than off whichever was typed first. **What breaks without it:** the row says
 a design was approved while a reviewer is still holding the second block — which is what this
 document's own row said before this landed.
 
-:::run{title="two approval blocks, one answered → draft, off every block"}
+<run title="two approval blocks, one answered → draft, off every block">
 - Test.Proofs.rfc076StateDerivations({}){title="an RFC with one of two approvals answered reads draft — the host's own parse + deriveState"}
   - results.c1Draft = true
-:::
+</run>
 
 **And the half that makes it a tripwire rather than a demo** — put `approvals[0]` back and the first
 assertion goes red. Checked that way before the fix was kept.
 
-:::cmd
+<cmd>
 cd ~/autobot && git stash list >/dev/null; grep -n 'verdicts.every((v) => v === "approved")' electron/markdown/blocks.cjs
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Reject one approval block on an RFC whose others are all approved → the document reads rejected]{id=c2 reviewers=autobot state=met by=systemview-test at=1793191085847 note="a rejection anywhere is the verdict, tested behind two approvals where a short-circuit would miss it" told=autobot|systemview-test}
+<claim label="Reject one approval block on an RFC whose others are all approved → the document reads rejected" id="c2" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="a rejection anywhere is the verdict, tested behind two approvals where a short-circuit would miss it" told="autobot|systemview-test">
 **What it asks:** a rejection on any one approval block is the document's verdict, even behind
 approvals. **What breaks without it:** a short-circuit that reads the first block calls a rejected
 design approved.
 
-:::run{title="one block rejected behind an approved one → rejected"}
+<run title="one block rejected behind an approved one → rejected">
 - Test.Proofs.rfc076StateDerivations({}){title="a rejection anywhere wins the verdict — the host's own parse + deriveState"}
   - results.c2Rejected = true
-:::
-::::
+</run>
+</claim>
 
-::::claim[Approve every approval block on an RFC → only then does it read approved]{id=c3 reviewers=autobot state=met by=systemview-test at=1793191085847 note="only every block approved reads approved — one block alone also covered" told=autobot|systemview-test}
+<claim label="Approve every approval block on an RFC → only then does it read approved" id="c3" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="only every block approved reads approved — one block alone also covered" told="autobot|systemview-test">
 **What it asks:** approved means EVERY approval block carries the verdict, not the last one pressed.
 **What breaks without it:** a design reads approved while a reviewer still holds an unanswered block.
 
-:::run{title="every approval block approved → approved"}
+<run title="every approval block approved → approved">
 - Test.Proofs.rfc076StateDerivations({}){title="all blocks approved reads approved — the host's own parse + deriveState"}
   - results.c3Approved = true
-:::
-::::
+</run>
+</claim>
 
-::::claim[Write an RFC with no approval block at all → it reads draft, and never approved]{id=c4 reviewers=autobot state=met by=systemview-test at=1793191085847 note="no approval block reads draft — the empty-set floor, every-of-nothing never approves" told=autobot|systemview-test}
+<claim label="Write an RFC with no approval block at all → it reads draft, and never approved" id="c4" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="no approval block reads draft — the empty-set floor, every-of-nothing never approves" told="autobot|systemview-test">
 **What it asks:** with no approval block, a document reads draft and can never read approved.
 **What breaks without it:** "every block approved" over an empty set reads vacuously true — a file
 nobody reviewed calls itself approved.
 
-:::run{title="no approval block → draft, never approved"}
+<run title="no approval block → draft, never approved">
 - Test.Proofs.rfc076StateDerivations({}){title="the empty-set floor — the host's own parse + deriveState"}
   - results.c4Draft = true
-:::
-::::
+</run>
+</claim>
 
 ### 4.2 · The reason, and what reads it
 
@@ -360,30 +360,30 @@ of shelving is intending to come back.
 
 #### This section's claims
 
-::::claim[Retire a draft RFC and give the reason cancelled → it retires, and nothing refuses it for not being finished]{id=c5 state=met by=systemview-test at=1793191085847 note="cancelled goes through from draft and writes retired= with retiredAs=cancelled — the press was never the thing to refuse" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Retire a draft RFC and give the reason cancelled → it retires, and nothing refuses it for not being finished" id="c5" state="met" by="systemview-test" at="1793191085847" note="cancelled goes through from draft and writes retired= with retiredAs=cancelled — the press was never the thing to refuse" told="systemview-test" kind="behavioural">
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern="lifecycleState"
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Retire a document with a reason nobody put on the list → it does not land as an ending or as a pause, and the document says so]{id=c6 reviewers=autobot state=met by=systemview-test at=1793191085847 note="an unlisted reason groups as neither ending nor pause, the row stays listed, the drawer line says it cannot be read — and the DOCUMENT now says it too: a retired leaf with an unreadable reason renders the line visibly under the trail, read-only included, not in a hover" told=autobot|systemview-test kind=behavioural}
-:::cmd
+<claim label="Retire a document with a reason nobody put on the list → it does not land as an ending or as a pause, and the document says so" id="c6" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="an unlisted reason groups as neither ending nor pause, the row stays listed, the drawer line says it cannot be read — and the DOCUMENT now says it too: a retired leaf with an unreadable reason renders the line visibly under the trail, read-only included, not in a hover" told="autobot|systemview-test" kind="behavioural">
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern="lifecycleState|rfcRows"
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Retire a document as superseded → it cannot be completed without naming what superseded it, and that pointer lands on the document's own first line]{id=c7 state=met by=systemview-test at=1793191085847 note="superseded with nothing named is refused by the menu and the rule; named, supersededBy lands on the leaf line" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Retire a document as superseded → it cannot be completed without naming what superseded it, and that pointer lands on the document's own first line" id="c7" state="met" by="systemview-test" at="1793191085847" note="superseded with nothing named is refused by the menu and the rule; named, supersededBy lands on the leaf line" told="systemview-test" kind="behavioural">
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern="lifecycleState|lifecycle.test"
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Retire one document with an ending → it leaves the active list. Retire another with a pause → it is still in the list, showing its reason]{id=c17 state=met by=systemview-test at=1793191085847 note="retiredAs grouped ending leaves the drawer list, pause stays showing its reason — one rule in rfcRows and gapRows" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Retire one document with an ending → it leaves the active list. Retire another with a pause → it is still in the list, showing its reason" id="c17" state="met" by="systemview-test" at="1793191085847" note="retiredAs grouped ending leaves the drawer list, pause stays showing its reason — one rule in rfcRows and gapRows" told="systemview-test" kind="behavioural">
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern="rfcRows|gapRows"
-:::
+</cmd>
 Feel it: retire the mock as *shelf* and it stays in the band's RFC tab reading retired — shelf; edit the leaf to retiredAs=cancelled and the row leaves.
-::::
+</claim>
 
 ### 4.3 · The gate dies; the menu replaces it
 
@@ -395,27 +395,27 @@ reason instead. The reason list offered is filtered by where you are — `cancel
 
 #### This section's claims
 
-::::claim[Press retire on a draft document → the menu opens rather than the press being refused]{id=c15 state=met by=systemview-test at=1793191085847 note="pressing retire opens the reason menu and writes nothing until a word is chosen" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Press retire on a draft document → the menu opens rather than the press being refused" id="c15" state="met" by="systemview-test" at="1793191085847" note="pressing retire opens the reason menu and writes nothing until a word is chosen" told="systemview-test" kind="behavioural">
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern="lifecycle.test"
-:::
+</cmd>
 Feel it: open ::file[RFCs/proofs/mock-rfc.md], press **retired** on the trail — the menu asks why, and *never mind* backs out with nothing written.
-::::
+</claim>
 
-::::claim[Press retire on a draft document and read the reasons offered → cancelled is one of them and out of service is not; do the same on a settled document and it is the other way round]{id=c16 state=met by=systemview-test at=1793191085847 note="from draft the menu offers cancelled and not out of service; from settled the other way round — the words narrow, the button never goes" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Press retire on a draft document and read the reasons offered → cancelled is one of them and out of service is not; do the same on a settled document and it is the other way round" id="c16" state="met" by="systemview-test" at="1793191085847" note="from draft the menu offers cancelled and not out of service; from settled the other way round — the words narrow, the button never goes" told="systemview-test" kind="behavioural">
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern="lifecycleState|lifecycle.test"
-:::
+</cmd>
 1. `node RFCs/proofs/mock.js rfc draft`, press retired — cancelled offered, out of service absent.
 2. `node RFCs/proofs/mock.js rfc settled`, press retired — the other way round.
-::::
+</claim>
 
-::::claim[Press any forward control, then read the document's own first line → it carries a date, a verdict or a reason and no state word anywhere, and the state comes back from a fresh parse with nothing stored]{id=c23 reviewers=autobot state=met by=systemview-test at=1793191085847 note="every ok press on every kind from every state writes only dates, reasons and pointers — swept against STATE_WORDS, and the leaf line re-derives from a cold parse" told=autobot|systemview-test kind=behavioural}
-:::cmd
+<claim label="Press any forward control, then read the document's own first line → it carries a date, a verdict or a reason and no state word anywhere, and the state comes back from a fresh parse with nothing stored" id="c23" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="every ok press on every kind from every state writes only dates, reasons and pointers — swept against STATE_WORDS, and the leaf line re-derives from a cold parse" told="autobot|systemview-test" kind="behavioural">
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern="lifecycleState"
 cd /Users/odionedwards/autobot && npm run -s smoke:markdown-state
-:::
-::::
+</cmd>
+</claim>
 
 ### 4.4 · An arc derives upward, and this is the architectural change
 
@@ -441,45 +441,45 @@ plan attached"* without a second read.
 
 #### This section's claims
 
-::::claim[Attach a plan to one objective of a two-objective arc by that objective's address, settle the plan in its own document, and never touch the arc → the arc reads in progress]{id=c24 reviewers=autobot state=unmet by=systemview-test at=1793191085847 note="this claim contradicts the approved section 2 table: with one objective of two planned the arc reads approved, because inProgress requires EVERY objective planned. The table was built; the claim describes a different rule — resolve at this press" told=autobot|systemview-test kind=behavioural}
-:::cmd
+<claim label="Attach a plan to one objective of a two-objective arc by that objective's address, settle the plan in its own document, and never touch the arc → the arc reads in progress" id="c24" reviewers="autobot" state="unmet" by="systemview-test" at="1793191085847" note="this claim contradicts the approved section 2 table: with one objective of two planned the arc reads approved, because inProgress requires EVERY objective planned. The table was built; the claim describes a different rule — resolve at this press" told="autobot|systemview-test" kind="behavioural">
+<cmd>
 cd /Users/odionedwards/autobot && npm run -s smoke:registry
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Settle the last unsettled plan of an arc whose every objective is planned → the arc reads settled, with no edit to the arc]{id=c25 reviewers=autobot state=met by=systemview-test at=1793191085847 note="the counts are pinned end to end in smoke:registry (ARC-800: settle the last plan, complete goes 2 of 2 with the arc file untouched), and the WORD settled derives from those counts in lifecycleState, pinned in its own suite — two suites, each holding its own half" told=autobot|systemview-test kind=behavioural}
-:::cmd
+<claim label="Settle the last unsettled plan of an arc whose every objective is planned → the arc reads settled, with no edit to the arc" id="c25" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="the counts are pinned end to end in smoke:registry (ARC-800: settle the last plan, complete goes 2 of 2 with the arc file untouched), and the WORD settled derives from those counts in lifecycleState, pinned in its own suite — two suites, each holding its own half" told="autobot|systemview-test" kind="behavioural">
+<cmd>
 cd /Users/odionedwards/autobot && npm run -s smoke:registry
-:::
+</cmd>
 Feel it: walk ::file[RFCs/proofs/mock-arc.md] — *inProgress* then *settled* move only the plan files.
-::::
+</claim>
 
-::::claim[Give every objective of an approved arc a plan, leaving at least one plan unsettled → the arc reads in progress and not approved]{id=c26 reviewers=autobot state=met by=systemview-test at=1793191085847 note="every objective planned with one plan unsettled reads inProgress and not approved" told=autobot|systemview-test kind=behavioural}
-:::cmd
+<claim label="Give every objective of an approved arc a plan, leaving at least one plan unsettled → the arc reads in progress and not approved" id="c26" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="every objective planned with one plan unsettled reads inProgress and not approved" told="autobot|systemview-test" kind="behavioural">
+<cmd>
 cd /Users/odionedwards/autobot && npm run -s smoke:registry
 CI=true npx react-scripts test --watchAll=false --testPathPattern="lifecycleState"
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Attach two plans to one objective and settle only one of them → that objective is not complete, and the arc does not settle]{id=c27 reviewers=autobot state=met by=systemview-test at=1793191085847 note="a second unsettled plan on a complete objective un-completes it — every plan must settle" told=autobot|systemview-test kind=behavioural}
-:::cmd
+<claim label="Attach two plans to one objective and settle only one of them → that objective is not complete, and the arc does not settle" id="c27" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="a second unsettled plan on a complete objective un-completes it — every plan must settle" told="autobot|systemview-test" kind="behavioural">
+<cmd>
 cd /Users/odionedwards/autobot && npm run -s smoke:registry
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Leave one objective of an arc with no plan attached → the arc cannot reach settled, however many of the others are done]{id=c28 reviewers=autobot state=met by=systemview-test at=1793191085847 note="an unplanned objective holds the arc short of settled whatever the others do" told=autobot|systemview-test kind=behavioural}
-:::cmd
+<claim label="Leave one objective of an arc with no plan attached → the arc cannot reach settled, however many of the others are done" id="c28" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="an unplanned objective holds the arc short of settled whatever the others do" told="autobot|systemview-test" kind="behavioural">
+<cmd>
 cd /Users/odionedwards/autobot && npm run -s smoke:registry
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Attach a plan to an arc the old way, naming only the arc and not an objective → no objective claims it, and nothing reads as planned]{id=c29 reviewers=autobot state=met by=systemview-test at=1793191085847 note="arc= naming only the arc serves no objective and is credited to none" told=autobot|systemview-test kind=behavioural}
-:::cmd
+<claim label="Attach a plan to an arc the old way, naming only the arc and not an objective → no objective claims it, and nothing reads as planned" id="c29" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="arc= naming only the arc serves no objective and is credited to none" told="autobot|systemview-test" kind="behavioural">
+<cmd>
 cd /Users/odionedwards/autobot && npm run -s smoke:registry
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Land the slice that writes the objective's address, and look at every arc in the repo → not one of them changed state]{id=c30 reviewers=autobot state=met by=systemview-test at=1793191085847 note="slice 4 landed state-free: planned was ADDED to every arc's objectives and no arc's STATE moved — ARC-001 kept done false. Pinned in smoke:registry: plan every objective of a two-objective arc and done stays exactly what the objectives' own flags said." told=autobot|systemview-test kind=behavioural}
+<claim label="Land the slice that writes the objective's address, and look at every arc in the repo → not one of them changed state" id="c30" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="slice 4 landed state-free: planned was ADDED to every arc's objectives and no arc's STATE moved — ARC-001 kept done false. Pinned in smoke:registry: plan every objective of a two-objective arc and done stays exactly what the objectives' own flags said." told="autobot|systemview-test" kind="behavioural">
 **What it asks:** that slice 4 landed the objective address and moved **no arc's state at all** —
 the promise that lets it land without a flag day. **What breaks without it:** every arc in the repo
 silently re-reads its own completion the moment the attachment ships, which is the single most
@@ -488,16 +488,16 @@ expensive way this could go wrong.
 **The repo-wide check, not the fixture one** — re-derives every registered document and prints only
 rows whose state actually differs:
 
-:::cmd
+<cmd>
 cd ~/autobot && node -e 'const fs=require("fs"),path=require("path"),os=require("os");const {parse}=require("./electron/markdown/parse.cjs");const {deriveState}=require("./electron/markdown/blocks.cjs");const rows=JSON.parse(fs.readFileSync(os.homedir()+"/.autobot/documents.json","utf8"));const projs=JSON.parse(fs.readFileSync(os.homedir()+"/.autobot/projects.json","utf8"));(async()=>{let n=0;for(const r of rows){const root=projs[r.project]&&(projs[r.project].path||projs[r.project]);if(!root)continue;const f=path.join(root,r.path);if(!fs.existsSync(f))continue;const src=fs.readFileSync(f,"utf8");const next=deriveState(await parse(src),r.kind,src);const was=r.state||{};const d=["verdict","approvals","done","retired","built","settled"].filter(k=>JSON.stringify(was[k])!==JSON.stringify(next[k]));if(d.length){n++;console.log("DIFFERS",r.id,d.join(","))}}console.log(n===0?"every row matches its file — no arc moved":n+" rows differ")})()'
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Search the repository for a second function that decides whether an arc is finished, starting with the teaching page's own copy → there is one left]{id=c40 state=met by=systemview-test at=1793191085847 note="one definition per process, each pointed at: the completeness fold (has plans AND every plan settled, empty never complete) lives in lifecycleState as objectiveComplete — the teaching page imports it, its own copy deleted — and the host's deriveArc is the same rule on the other side of the process seam, where an import cannot reach. The grep in the proof finds exactly those two, and the seam is why two is the floor" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Search the repository for a second function that decides whether an arc is finished, starting with the teaching page's own copy → there is one left" id="c40" state="met" by="systemview-test" at="1793191085847" note="one definition per process, each pointed at: the completeness fold (has plans AND every plan settled, empty never complete) lives in lifecycleState as objectiveComplete — the teaching page imports it, its own copy deleted — and the host's deriveArc is the same rule on the other side of the process seam, where an import cannot reach. The grep in the proof finds exactly those two, and the seam is why two is the floor" told="systemview-test" kind="behavioural">
+<cmd>
 grep -rln "function deriveArc\|objectiveState" /Users/odionedwards/Systemly/systemview/src /Users/odionedwards/autobot/electron | grep -v test
-:::
-::::
+</cmd>
+</claim>
 
 ### 4.5 · A gap needs a proof
 
@@ -514,56 +514,56 @@ writes gaps, not in an enforcement rule somebody has to bend.
 
 #### This section's claims
 
-::::claim[Say a gap is resolved while nothing runnable sits in the document → it does not read resolved]{id=c8 state=met by=systemview-test at=1793191085847 note="resolved= with nothing runnable stays open — the row carries resolvedDeclared without done" told=systemview-test}
+<claim label="Say a gap is resolved while nothing runnable sits in the document → it does not read resolved" id="c8" state="met" by="systemview-test" at="1793191085847" note="resolved= with nothing runnable stays open — the row carries resolvedDeclared without done" told="systemview-test">
 **What it asks:** writing `resolved=` with no runnable proof in the document does not reach resolved.
 **What breaks without it:** a gap buys its way closed with the word alone, and nothing was ever shown
 to work.
 
-:::run{title="resolved= with no proof → still open"}
+<run title="resolved= with no proof → still open">
 - Test.Proofs.rfc076StateDerivations({}){title="resolvedDeclared without a proof block is not done — the host's own parse + deriveState"}
   - results.c8GapStaysOpen = true
-:::
-::::
+</run>
+</claim>
 
-::::claim[Add a run block to that same gap and change nothing else → it reads resolved]{id=c9 state=met by=systemview-test at=1793191085847 note="adding one proof block and nothing else completes the gap" told=systemview-test}
+<claim label="Add a run block to that same gap and change nothing else → it reads resolved" id="c9" state="met" by="systemview-test" at="1793191085847" note="adding one proof block and nothing else completes the gap" told="systemview-test">
 **What it asks:** adding one runnable proof block to a declared-resolved gap, and nothing else,
 completes it. **What breaks without it:** the proof requirement is cosmetic — resolution never
 actually depended on evidence.
 
-:::run{title="resolved= plus one proof block → resolved"}
+<run title="resolved= plus one proof block → resolved">
 - Test.Proofs.rfc076StateDerivations({}){title="a run block in the body completes the gap — the host's own parse + deriveState"}
   - results.c9GapResolves = true
-:::
-::::
+</run>
+</claim>
 
-::::claim[Resolve one gap whose only evidence is a test, and another whose only evidence is a command → both read resolved]{id=c10 state=met by=systemview-test at=1793191085847 note="a test chip and a cmd block each count — one evidence vocabulary, PROOF_KINDS.spec" told=systemview-test}
+<claim label="Resolve one gap whose only evidence is a test, and another whose only evidence is a command → both read resolved" id="c10" state="met" by="systemview-test" at="1793191085847" note="a test chip and a cmd block each count — one evidence vocabulary, PROOF_KINDS.spec" told="systemview-test">
 **What it asks:** a gap closes on a `::test` OR a `:::cmd` — one evidence vocabulary, not a
 privileged block. **What breaks without it:** proof kinds fork, and a gap closed by a command reads
 differently from one closed by a test.
 
-:::run{title="a test-proof gap and a cmd-proof gap → both resolved"}
+<run title="a test-proof gap and a cmd-proof gap → both resolved">
 - Test.Proofs.rfc076StateDerivations({}){title="PROOF_KINDS.spec treats test and cmd alike — the host's own parse + deriveState"}
   - results.c10TestAndCmdBothResolve = true
-:::
-::::
+</run>
+</claim>
 
-::::claim[Reject a gap, with a reason → it reads rejected, and it does not read resolved]{id=c11 state=met by=systemview-test at=1793191085847 note="rejected= with why= reads rejected and never resolved — the fork shares no term" told=systemview-test}
+<claim label="Reject a gap, with a reason → it reads rejected, and it does not read resolved" id="c11" state="met" by="systemview-test" at="1793191085847" note="rejected= with why= reads rejected and never resolved — the fork shares no term" told="systemview-test">
 **What it asks:** a rejected gap reads rejected and never resolved — the two endings share no term.
 **What breaks without it:** a declined gap is indistinguishable from a resolved one, or from one
 nobody looked at.
 
-:::run{title="rejected= with a reason → rejected, not resolved"}
+<run title="rejected= with a reason → rejected, not resolved">
 - Test.Proofs.rfc076StateDerivations({}){title="the rejection fork is not the resolution fork — the host's own parse + deriveState"}
   - results.c11GapRejected = true
-:::
-::::
+</run>
+</claim>
 
-::::claim[Press resolved on a gap that has no proof → the control offers to attach one instead of refusing]{id=c18 state=met by=systemview-test at=1793191085847 note="resolved on an unproven gap answers with what is missing and an add-a-proof button that writes the skeleton" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Press resolved on a gap that has no proof → the control offers to attach one instead of refusing" id="c18" state="met" by="systemview-test" at="1793191085847" note="resolved on an unproven gap answers with what is missing and an add-a-proof button that writes the skeleton" told="systemview-test" kind="behavioural">
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern="lifecycle.test"
-:::
+</cmd>
 Feel it: delete the proof cmd in ::file[RFCs/proofs/mock-gap.md], press **resolved** — the control offers the block instead of refusing.
-::::
+</claim>
 
 ### 4.6 · The windows: one survives, differently
 
@@ -598,87 +598,87 @@ sweep is withdrawn. The sweep's other job — re-parsing documents nobody has op
 
 #### This section's claims
 
-::::claim[File a report with no retain= → no countdown ever starts, and its row and its leaf both read invalid, naming the missing retention]{id=c34 state=met by=systemview-test at=1793282419000 note="reworded at the second opinion: the countdown half duplicated c44 and now lives only there. Seen: autobot's state suite derives invalid='no retention' for a leaf with as= and no retain=; the jest leaf test renders the same words on the document" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="File a report with no retain= → no countdown ever starts, and its row and its leaf both read invalid, naming the missing retention" id="c34" state="met" by="systemview-test" at="1793282419000" note="reworded at the second opinion: the countdown half duplicated c44 and now lives only there. Seen: autobot's state suite derives invalid='no retention' for a leaf with as= and no retain=; the jest leaf test renders the same words on the document" told="systemview-test" kind="behavioural">
+<cmd>
 cd /Users/odionedwards/autobot && npm run -s smoke:markdown-state | grep "declares as= and retain="
 CI=true npx react-scripts test --watchAll=false --testPathPattern "blocks/(retention|Report)" 2>&1 | tail -3
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[File a report that carries a retention and never open it → its row never says retired]{id=c35 state=met by=systemview-test at=1793282419000 note="unread never retires: the sweep skips any report with no openedAt in the ledger — an unopened report is still owed to its reader. Seen: the test files a 3d report, never opens it, sweeps past expiry, and the leaf carries no retired=" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="File a report that carries a retention and never open it → its row never says retired" id="c35" state="met" by="systemview-test" at="1793282419000" note="unread never retires: the sweep skips any report with no openedAt in the ledger — an unopened report is still owed to its reader. Seen: the test files a 3d report, never opens it, sweeps past expiry, and the leaf carries no retired=" told="systemview-test" kind="behavioural">
+<cmd>
 cd /Users/odionedwards/autobot && node --test --test-name-pattern "unread never retires" tests/markdown-retention.cjs 2>&1 | grep -E "^# (pass|fail)"
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Open that report for the first time → the clock starts at that moment, and not at the moment it was filed]{id=c36 state=met by=systemview-test at=1793282419000 note="the anchors DISCRIMINATE now (the second opinion caught the first test proving nothing): filed 100 days ago + opened 5 days ago + 14d window WAITS, while filed-fresh + opened 20 days ago FIRES — only open-time anchoring produces both. Structurally, filing time is not even an input the sweep reads" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Open that report for the first time → the clock starts at that moment, and not at the moment it was filed" id="c36" state="met" by="systemview-test" at="1793282419000" note="the anchors DISCRIMINATE now (the second opinion caught the first test proving nothing): filed 100 days ago + opened 5 days ago + 14d window WAITS, while filed-fresh + opened 20 days ago FIRES — only open-time anchoring produces both. Structurally, filing time is not even an input the sweep reads" told="systemview-test" kind="behavioural">
+<cmd>
 cd /Users/odionedwards/autobot && node --test --test-name-pattern "first open, not filing" tests/markdown-retention.cjs 2>&1 | grep -E "^# (pass|fail)"
 cd /Users/odionedwards/Systemly/systemview && node --test --test-name-pattern "first open stamps once" api/documentsRegistry.test.js 2>&1 | grep -E "^# (pass|fail)"
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Open a report that is three days from retiring → the document itself says so, and its row in the drawer says so too]{id=c37 state=met by=systemview-test at=1793282419000 note="the leaf's render is OBSERVED in jest ('retires in 14 days' on screen, urgent under three days from retainLine's table); the drawer row is WIRED to the same retainLine and its words are the same code path, but its render is not test-observed — AgentChat cannot mount under jest. One observed surface, one shared-code surface, said plainly" told=systemview-test kind=experiential}
-:::cmd
+<claim label="Open a report that is three days from retiring → the document itself says so, and its row in the drawer says so too" id="c37" state="met" by="systemview-test" at="1793282419000" note="the leaf's render is OBSERVED in jest ('retires in 14 days' on screen, urgent under three days from retainLine's table); the drawer row is WIRED to the same retainLine and its words are the same code path, but its render is not test-observed — AgentChat cannot mount under jest. One observed surface, one shared-code surface, said plainly" told="systemview-test" kind="experiential">
+<cmd>
 cd /Users/odionedwards/Systemly/systemview && CI=true npx react-scripts test --watchAll=false --testPathPattern "blocks/retention" 2>&1 | tail -3
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Divert a report that is counting down → the clock RESTARTS from the divert, and the next sweep does not retire it]{id=c38 state=met by=systemview-test at=1793282419000 note="reworded at the second opinion: 'clears' read as no-clock-remains, which is permanent's behaviour — divert re-measures. Seen: the hub test shows the stamp moving only under a restart, and the leaf test shows the divert press sending exactly that" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Divert a report that is counting down → the clock RESTARTS from the divert, and the next sweep does not retire it" id="c38" state="met" by="systemview-test" at="1793282419000" note="reworded at the second opinion: 'clears' read as no-clock-remains, which is permanent's behaviour — divert re-measures. Seen: the hub test shows the stamp moving only under a restart, and the leaf test shows the divert press sending exactly that" told="systemview-test" kind="behavioural">
+<cmd>
 cd /Users/odionedwards/Systemly/systemview && node --test --test-name-pattern "divert restarts" api/documentsRegistry.test.js 2>&1 | grep -E "^# (pass|fail)"
 cd /Users/odionedwards/Systemly/systemview && CI=true npx react-scripts test --watchAll=false --testPathPattern "blocks/Report" 2>&1 | tail -3
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Un-retire a report whose clock had already run out → the SAME press restarts the clock, so the sweep does not immediately retire it again]{id=c39 state=met by=systemview-test at=1793282419000 note="reworded at the second opinion (the press is the reset, not the re-open) and the wiring is now OBSERVED, not grepped: the jest mount presses 'filed' on a retired report and sees both facts of the one motion — setAttr clears retired= and the restart stamp fires at the hub" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Un-retire a report whose clock had already run out → the SAME press restarts the clock, so the sweep does not immediately retire it again" id="c39" state="met" by="systemview-test" at="1793282419000" note="reworded at the second opinion (the press is the reset, not the re-open) and the wiring is now OBSERVED, not grepped: the jest mount presses 'filed' on a retired report and sees both facts of the one motion — setAttr clears retired= and the restart stamp fires at the hub" told="systemview-test" kind="behavioural">
+<cmd>
 cd /Users/odionedwards/Systemly/systemview && grep -n "restart: true" src/atoms/Markdown/blocks/lifecycle.js
 cd /Users/odionedwards/Systemly/systemview && node --test --test-name-pattern "divert restarts" api/documentsRegistry.test.js 2>&1 | grep -E "^# (pass|fail)"
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Save a registered document from outside the window → its row is re-derived, carrying the retirement reason with it]{id=c31 reviewers=autobot state=met by=systemview-test at=1793191085847 note="the save-and-register round trip is pinned in smoke:registry — write the file, register, the row carries retired= and retiredAs= together; un-retire and both leave. No window anywhere in the path. smoke:markdown-state holds the derivation half over bare strings" told=autobot|systemview-test kind=behavioural}
-:::cmd
+<claim label="Save a registered document from outside the window → its row is re-derived, carrying the retirement reason with it" id="c31" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="the save-and-register round trip is pinned in smoke:registry — write the file, register, the row carries retired= and retiredAs= together; un-retire and both leave. No window anywhere in the path. smoke:markdown-state holds the derivation half over bare strings" told="autobot|systemview-test" kind="behavioural">
+<cmd>
 cd /Users/odionedwards/autobot && npm run -s smoke:markdown-state
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Change a registered document nobody has open → it is still re-parsed and its row still updates]{id=c32 reviewers=autobot state=met by=systemview-test at=1793191085847 note="measured live: RFC-075's row was observed stale during this session while nobody had the file open, and after the shell restart sweepDocuments re-derived it — the row now reads settled true with no retired, matching its leaf. How the stale value got there is not traceable from history and the note does not claim to know; what the claim asks — a document nobody has open is still re-parsed and its row updates — is what the sweep demonstrably did" told=autobot|systemview-test kind=behavioural}
-:::cmd
+<claim label="Change a registered document nobody has open → it is still re-parsed and its row still updates" id="c32" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="measured live: RFC-075's row was observed stale during this session while nobody had the file open, and after the shell restart sweepDocuments re-derived it — the row now reads settled true with no retired, matching its leaf. How the stale value got there is not traceable from history and the note does not claim to know; what the claim asks — a document nobody has open is still re-parsed and its row updates — is what the sweep demonstrably did" told="autobot|systemview-test" kind="behavioural">
+<cmd>
 node -e 'const r=require(process.env.HOME+"/.autobot/documents.json");const x=r.find(z=>z.id==="RFC-075");console.log("row:",JSON.stringify(x.state.settled),"retired:",JSON.stringify(x.state.retired))' && grep -n "^::rfc{" /Users/odionedwards/Systemly/systemview/RFCs/RFC-075-a-claim-carries-its-proof.md
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Run the parse over a document old enough to have passed every window that used to exist → no retirement is written onto it, by anything]{id=c33 reviewers=autobot state=met by=systemview-test at=1793191085847 note="no window, no sweep, no parse writes retired= onto an old document — all FOUR deleted windows left no successor, asserted over a 2019 RFC and a 2019 gap in smoke:markdown-state, and age is not an input to the derivation anywhere" told=autobot|systemview-test}
+<claim label="Run the parse over a document old enough to have passed every window that used to exist → no retirement is written onto it, by anything" id="c33" reviewers="autobot" state="met" by="systemview-test" at="1793191085847" note="no window, no sweep, no parse writes retired= onto an old document — all FOUR deleted windows left no successor, asserted over a 2019 RFC and a 2019 gap in smoke:markdown-state, and age is not an input to the derivation anywhere" told="autobot|systemview-test">
 **What it asks:** age is not an input to the derivation — no window, no sweep, no parse writes
 `retired=` onto an old document. **What breaks without it:** a document retires itself by getting
 old, which is exactly the four deleted per-kind windows coming back by accident.
 
-:::run{title="a long-settled document → never auto-retired"}
+<run title="a long-settled document → never auto-retired">
 - Test.Proofs.rfc076StateDerivations({}){title="age writes no retirement — the host's own parse + deriveState"}
   - results.c33OldNeverAutoRetired = true
-:::
-::::
+</run>
+</claim>
 
-::::claim[Search for the four per-kind windows → all four are gone, and retention survives only as a report's own per-document retain=]{id=c41 state=met by=systemview-test at=1793282419000 note="reworded at the second opinion to match reality — the survivor is a different mechanism, not a fourth window. Seen: the grep finds zero windows; the retention suite shows the per-document clock doing everything the windows never did (open-anchored, divertable, reversible)" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Search for the four per-kind windows → all four are gone, and retention survives only as a report's own per-document retain=" id="c41" state="met" by="systemview-test" at="1793282419000" note="reworded at the second opinion to match reality — the survivor is a different mechanism, not a fourth window. Seen: the grep finds zero windows; the retention suite shows the per-document clock doing everything the windows never did (open-anchored, divertable, reversible)" told="systemview-test" kind="behavioural">
+<cmd>
 grep -n "window" /Users/odionedwards/autobot/electron/markdown/blocks.cjs | head -4
 cd /Users/odionedwards/autobot && node --test tests/markdown-retention.cjs 2>&1 | grep -E "^# (pass|fail)"
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Open a report carrying retain=14d → the rendered leaf itself shows the countdown, counting from the first open and not from filing]{id=c44 state=met by=systemview-test at=1793282419000 note="Seen in jest: mounting the leaf stamps the first open once, by id, and 'retires in 14 days' renders from the stamp the hub returns — filing time is not an input anywhere in the component. The not-from-filing half is the same discriminating fact c36 now pins at the sweep" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Open a report carrying retain=14d → the rendered leaf itself shows the countdown, counting from the first open and not from filing" id="c44" state="met" by="systemview-test" at="1793282419000" note="Seen in jest: mounting the leaf stamps the first open once, by id, and 'retires in 14 days' renders from the stamp the hub returns — filing time is not an input anywhere in the component. The not-from-filing half is the same discriminating fact c36 now pins at the sweep" told="systemview-test" kind="behavioural">
+<cmd>
 cd /Users/odionedwards/Systemly/systemview && CI=true npx react-scripts test --watchAll=false --testPathPattern "blocks/(Report|retention)" 2>&1 | tail -3
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[Press permanent on a counting report → the leaf reads retain=permanent, and the next open shows no countdown]{id=c45 state=met by=systemview-test at=1793282419000 note="both halves observed (the second opinion asked for the split and each side has its test): the press half — jest sees the permanent press call setAttr(line, 'retain', 'permanent'), the document's own write channel — and the render half — a permanent leaf shows the word and no countdown" told=systemview-test kind=behavioural}
-:::cmd
+<claim label="Press permanent on a counting report → the leaf reads retain=permanent, and the next open shows no countdown" id="c45" state="met" by="systemview-test" at="1793282419000" note="both halves observed (the second opinion asked for the split and each side has its test): the press half — jest sees the permanent press call setAttr(line, 'retain', 'permanent'), the document's own write channel — and the render half — a permanent leaf shows the word and no countdown" told="systemview-test" kind="behavioural">
+<cmd>
 cd /Users/odionedwards/Systemly/systemview && CI=true npx react-scripts test --watchAll=false --testPathPattern "blocks/(Report|retention)" 2>&1 | tail -3
-:::
-::::
+</cmd>
+</claim>
 
 ## 5 · The empty-set floors, in one place
 
@@ -694,7 +694,7 @@ Every derived state needs a floor or the empty document takes the whole trail fo
 
 #### This section's claims
 
-::::claim[Delete every claim from an RFC that reads settled → it stops reading settled]{id=c12 state=met by=systemview-test at=1793191085847 note="a document carrying a settled date, a verdict, a STATUS heading and ZERO claim blocks reads neither built nor settled — the floor, pinned in smoke:markdown-state. The floor ONLY: section 2's fuller condition, claims all met and co-signed, is assigned to no slice and is not built." told=systemview-test}
+<claim label="Delete every claim from an RFC that reads settled → it stops reading settled" id="c12" state="met" by="systemview-test" at="1793191085847" note="a document carrying a settled date, a verdict, a STATUS heading and ZERO claim blocks reads neither built nor settled — the floor, pinned in smoke:markdown-state. The floor ONLY: section 2's fuller condition, claims all met and co-signed, is assigned to no slice and is not built." told="systemview-test">
 **What it asks:** that an RFC with no claim blocks cannot read `built` or `settled`, however its leaf
 is written. **What breaks without it:** `settled` means *"there is nothing left to satisfy"*, and
 without the floor a document that never said what it would satisfy gets the top of the trail for
@@ -705,22 +705,22 @@ free. Measured before the fix: a verdict + a STATUS heading + zero claims read
 I landed it on that judgement, having first re-derived every registered document to confirm no live
 row changes state. If you disagree, this is the one thing in the run to pull.
 
-:::run{title="a settled leaf with zero claim blocks → not settled, not built"}
+<run title="a settled leaf with zero claim blocks → not settled, not built">
 - Test.Proofs.rfc076StateDerivations({}){title="the claims floor — a verdict + STATUS + zero claims reads neither — the host's own parse + deriveState"}
   - results.c12SettledNeedsClaims = true
-:::
-::::
+</run>
+</claim>
 
-::::claim[Delete every objective from an arc that reads settled → it stops reading settled]{id=c13 state=met by=systemview-test at=1793191085847 note="an arc with no objectives reads approved and never settled — the total greater than zero floor in stateOf, asserted in lifecycleState.test (the empty-set floor case) and in arcDemo.test, where an empty fixture arc refuses to settle with the reason said out loud" told=systemview-test}
+<claim label="Delete every objective from an arc that reads settled → it stops reading settled" id="c13" state="met" by="systemview-test" at="1793191085847" note="an arc with no objectives reads approved and never settled — the total greater than zero floor in stateOf, asserted in lifecycleState.test (the empty-set floor case) and in arcDemo.test, where an empty fixture arc refuses to settle with the reason said out loud" told="systemview-test">
 **What it asks:** an arc with no objectives left cannot read settled — settled is "every objective's
 plans closed," and there are none. **What breaks without it:** an empty arc settles vacuously, the
 same empty-set trap as c4 one kind over.
 
-:::run{title="an arc stripped of objectives → not settled"}
+<run title="an arc stripped of objectives → not settled">
 - Test.Proofs.rfc076StateDerivations({}){title="the objectives floor (total > 0) — the host's own parse + deriveState"}
   - results.c13ArcNeedsObjectives = true
-:::
-::::
+</run>
+</claim>
 
 ## 6 · Slices, in landing order
 
@@ -774,7 +774,7 @@ same empty-set trap as c4 one kind over.
 
 ## 9 · The approval
 
-:::approval{ask="Approve RFC-076 — every registered document walks a lifecycle, and nothing but a hand moves it?" verdict=approved told=systemview-test}
+<approval ask="Approve RFC-076 — every registered document walks a lifecycle, and nothing but a hand moves it?" verdict="approved" told="systemview-test">
 Approving commits to:
 
 - **§4.1** — `deriveState` reads every approval block; a rejection anywhere is the verdict, and
@@ -801,9 +801,9 @@ and not five, and §4.4's fold loses a rung. Everything in §4.4 and slice 5 cha
 **Second-worth-rejecting: §1's double meaning for `as=`** — the same attribute as a closed reason on
 one kind and an open vocabulary on another. `why=` for the reason costs one word and removes the
 cleverness.
-:::
+</approval>
 
-:::approval{ask="Approve the 2026-10-29 amendment — a report declares its subtype AND its ending, and the countdown lives at the leaf?" verdict=approved by=you at=1794333170621 told=systemview-test}
+<approval ask="Approve the 2026-10-29 amendment — a report declares its subtype AND its ending, and the countdown lives at the leaf?" verdict="approved" by="you" at="1794333170621" told="systemview-test">
 The amendment (argued in chat, 2026-10-29, over a drawer of six unlabelled "reports") commits to:
 
 - **§2** — `as=` is required and the ending is explicit: every report leaf carries `retain=<window>`
@@ -819,7 +819,7 @@ The piece most worth rejecting is the `invalid` registration in §2: if you woul
 leaf simply REFUSE to register (absent from the drawer entirely), the surfaced-invalid row and its
 derive change shape — surfaced was chosen because a document the system silently denies is worse
 than one it visibly questions.
-:::
+</approval>
 
 ## 10 · What §9 asked you to reject — a reviewer's ruling
 
@@ -889,7 +889,7 @@ nothing else depends on:**
 
 ## Claims
 
-::claims
+<claims/>
 
 **The claims live beside the sections they verify** (his design, 2026-10-29): every design section
 above ends in its own claims, so a future change to one section puts its contract in front of
@@ -904,7 +904,7 @@ whole document, stored nowhere, so the bar cannot disagree with the blocks where
 > modules that already have tests beside them. A second blind pass (2026-10-29) reviewed the
 > retention walk's marks; what it changed is written on the claims themselves.
 
-:::approval{ask="Is this the complete list of claims for RFC-076?" verdict=approved by=you at=1794333170621 told=systemview-test}
+<approval ask="Is this the complete list of claims for RFC-076?" verdict="approved" by="you" at="1794333170621" told="systemview-test">
 Pressing this makes the list the contract. A behaviour missing from it is one we agreed not to
 check — so the thing to read for is what is NOT here.
 
@@ -927,11 +927,11 @@ I said no action existed for it. There is one, and it is the rule the whole desi
 (c20, c21, c22) but not for their wording — the checkbox counts, the warning naming whose verdicts
 they are. If a step list ships silently wrong in a way those three do not catch, no claim here would
 find it.
-:::
+</approval>
 
 ## STATUS — built 2026-10-29, the clock included
 
-::claims
+<claims/>
 
 **Built and live** — slices 1 through 5 whole, and slice 6's deletion half: the verdict folds every
 approval block; retirement carries a reason (`retiredAs=`, because both of §9's options collide with

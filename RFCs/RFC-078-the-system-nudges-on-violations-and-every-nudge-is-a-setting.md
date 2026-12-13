@@ -1,15 +1,15 @@
 # RFC-078 — The system nudges on violations, and every nudge is a setting
 
-::rfc{id=RFC-078}
+<rfc id="RFC-078"/>
 
-::claims
+<claims/>
 
 Out of the planning meeting at `meetings/2026-11-08-arc-dev-infrastructure.md`. One sentence of
 design: **the nudging the system already has stays his to control, and the violations it carries are
 found by an agent he assigns rather than derived by a machine — a correction is work somebody owes,
 so it rides the worklist like every other kind.**
 
-::members{who=systemview-test sent=systemview-test:w8wba1}
+<members who="systemview-test" sent="systemview-test:w8wba1"/>
 ## 1 · The problem, as what it costs now
 
 **He audits by hand what nobody else is going to.** On 2026-11-08 he opened filed reports and found
@@ -87,16 +87,16 @@ already says what becomes true, the objective section's job is to point at it, n
 attachment`. Abandoned alone keeps the chase alive. This is an autobot change (the worklist/nudge
 machinery in `electron/agents/`), and it is the settings panel's own help text becoming true.
 
-::::claim[When a run is declared abandoned with nothing attached, the chase continues exactly as if nothing had been said]{id=c13 reviewers=autobot state=met by=systemview-test|autobot|you at=1794157325231 note="Was already true (the slice's first finding — his observation overturned): excusedOf required the word AND the record from the start. Now pinned starts-with too (a mid-sentence 'abandon' never excuses). nudge.cjs:171-176 read with my own eyes; smoke:nudge 27 assertions green under my hands; mutation seen red. autobot cd2d84c0." told=autobot|systemview-test}
-:::run{title="the real excusedOf over declared runs — the word alone is nothing, and a mention is not a declaration"}
+<claim label="When a run is declared abandoned with nothing attached, the chase continues exactly as if nothing had been said" id="c13" reviewers="autobot" state="met" by="systemview-test|autobot|you" at="1794157325231" note="Was already true (the slice's first finding — his observation overturned): excusedOf required the word AND the record from the start. Now pinned starts-with too (a mid-sentence 'abandon' never excuses). nudge.cjs:171-176 read with my own eyes; smoke:nudge 27 assertions green under my hands; mutation seen red. autobot cd2d84c0." told="autobot|systemview-test">
+<run title="the real excusedOf over declared runs — the word alone is nothing, and a mention is not a declaration">
 - Test.Nudging.excused({ "status": "abandoned — blocked on his review", "attachments": [] }){title="declared abandoned with nothing attached — not excused, the chase continues"}
   - results.excused = false
 - Test.Nudging.excused({ "status": "we may abandon this later", "attachments": ["report:some-account"] }){title="the word mid-sentence, even with an attachment — never excuses, the status must START with it"}
   - results.excused = false
-:::
-::::
-::::claim[When a run is declared abandoned with a report attached, the nudging stops — the same end every item done reaches; a branch, a document or a card instead says what the work touched and never why it stopped, so the chase continues]{id=c14 reviewers=autobot state=met by=systemview at=1796631722336 note="CORRECTED 2026-12-07. His design was always report-required (2026-10-26): the word AND a report holding the account, both halves. A completeness press had widened the wording to 'any attachment' and c14 was marked met on that lenient version — but the code was corrected back to his design and this claim had never caught up: nudge.cjs ACCOUNT_KINDS holds report alone, so excusedOf excuses only a report and a branch/document/card is still chased (tests/nudge.js: 'abandoned ends the nudging only with a REPORT on it — a branch, a document and a card do not'). The CODE moved — to his design — and the claim now matches it rather than the lenient press. Proof re-pointed: a report excuses, a branch does not, and the suite's current named cases." told=autobot|systemview|systemview-test}
-:::run{title="the real excusedOf, and the chaser's own suite — the account is a report, not any attachment"}
+</run>
+</claim>
+<claim label="When a run is declared abandoned with a report attached, the nudging stops — the same end every item done reaches; a branch, a document or a card instead says what the work touched and never why it stopped, so the chase continues" id="c14" reviewers="autobot" state="met" by="systemview" at="1796631722336" note="CORRECTED 2026-12-07. His design was always report-required (2026-10-26): the word AND a report holding the account, both halves. A completeness press had widened the wording to 'any attachment' and c14 was marked met on that lenient version — but the code was corrected back to his design and this claim had never caught up: nudge.cjs ACCOUNT_KINDS holds report alone, so excusedOf excuses only a report and a branch/document/card is still chased (tests/nudge.js: 'abandoned ends the nudging only with a REPORT on it — a branch, a document and a card do not'). The CODE moved — to his design — and the claim now matches it rather than the lenient press. Proof re-pointed: a report excuses, a branch does not, and the suite's current named cases." told="autobot|systemview|systemview-test">
+<run title="the real excusedOf, and the chaser's own suite — the account is a report, not any attachment">
 - Test.Nudging.excused({ "status": "abandoned — blocked on his review", "attachments": [{ "kind": "report", "ref": "why-it-died" }] }){title="abandoned with a REPORT attached — excused, the same end every item done reaches"}
   - results.excused = true
 - Test.Nudging.excused({ "status": "abandoned — blocked on his review", "attachments": [{ "kind": "branch", "ref": "lane/some-work" }] }){title="abandoned with only a branch — still chased: a branch says what was touched, never why it stopped"}
@@ -105,8 +105,8 @@ machinery in `electron/agents/`), and it is the settings panel's own help text b
   - results.suitePassed = true
   - results.matchedAll = true
   - results.missing = "||"
-:::
-::::
+</run>
+</claim>
 
 **Do these claims add up to the intent?** Yes — the pair covers both directions of the one condition: the word alone keeps the chase alive (c13), the word with its account ends it (c14). The wording decision that once rode this press is settled: the account is a **report**, not any attachment — `nudge.cjs` excuses only a `report` kind, and `tests/nudge.js` holds a branch, a document and a card as "not an account." c14's text and proof say report (corrected 2026-12-07).
 
@@ -129,39 +129,39 @@ Delete-with-confirm on run rows (already being built on its own board card) land
 area and reuses the same press-turns-into-confirm pattern; this RFC binds its *placement*, not its
 build.
 
-::::claim[When the cog is pressed, the settings open as a panel in the band area where the tabs live — nothing pops up over the band; and never does a work tab read selected while they are showing]{id=c15 state=met by=systemview-test at=1794180000000 note="The cog is a button and owns no panel — it cannot pop anything up, which is the structural half, asserted. The pane is a SIBLING of the tab row in the band, which is why the open state had to move up to AgentChat: a child of that flex row could only ever have drawn over the band it belongs to, and that is how it became a popup originally. The claim grew a second clause on his rule that settings is just another tab — picking a kind of work leaves settings, settings leaves every work tab unselected, and the pane REPLACES the strip rather than appearing beside it. Seen rendered in his window by me. systemview 3272744b + e1a091e1." told=systemview-test}
-:::run{title="the panel's own jest suite as a door — the cog owns no panel, and the pane is what draws"}
+<claim label="When the cog is pressed, the settings open as a panel in the band area where the tabs live — nothing pops up over the band; and never does a work tab read selected while they are showing" id="c15" state="met" by="systemview-test" at="1794180000000" note="The cog is a button and owns no panel — it cannot pop anything up, which is the structural half, asserted. The pane is a SIBLING of the tab row in the band, which is why the open state had to move up to AgentChat: a child of that flex row could only ever have drawn over the band it belongs to, and that is how it became a popup originally. The claim grew a second clause on his rule that settings is just another tab — picking a kind of work leaves settings, settings leaves every work tab unselected, and the pane REPLACES the strip rather than appearing beside it. Seen rendered in his window by me. systemview 3272744b + e1a091e1." told="systemview-test">
+<run title="the panel's own jest suite as a door — the cog owns no panel, and the pane is what draws">
 - Test.BandPanel.settings({}){title="src/organisms/AgentChat/BandSettings.test.js — the cog cases by name"}
   - results.suiteProducedResults = true
   - results.failed = 0
   - results.cogOwnsNoPanel = true
   - results.cogReportsItsPressUpward = true
-:::
-::::
+</run>
+</claim>
 
-:::details{summary="what built c15, c16, c17, c19 and c36 — the pane, and the door its claims press"}
-::commit{sha=3272744b}
-::commit{sha=b4013448}
-:::
-::::claim[When a knob in the settings panel is changed, the harness's own door is what receives it — one field at a time, and the panel keeps no copy of the value]{id=c17 state=met by=systemview-test at=1794230000000 note="RE-CUT, because the half this claim used to be about is withdrawn: it said the RECORD file is what changes, and there is no record. What never depended on it is the reason the claim exists at all — the harness reads these values on every idle tick and every usage report, so a value the window kept would be a setting that changes nothing, and that bug is silent and looks like the knob working. Asserted fresh, since the cases it used to rest on went with the list: a worklist knob reaches the chaser's door and only the chaser's, an auto-compaction knob reaches the valve's, each carrying exactly one field, and the two never cross. Seen RED under mutation — making the worklist section drop its send fails 'a worklist knob goes to the chaser's door and nowhere else'. The panel re-reads the door's answer rather than storing one, which is what makes a clamped or refused value visible at once instead of looking accepted until the next open." told=systemview-test}
-:::run{title="both doors, one field each, and the panel holding nothing of its own"}
+<details summary="what built c15, c16, c17, c19 and c36 — the pane, and the door its claims press">
+<commit sha="3272744b"/>
+<commit sha="b4013448"/>
+</details>
+<claim label="When a knob in the settings panel is changed, the harness's own door is what receives it — one field at a time, and the panel keeps no copy of the value" id="c17" state="met" by="systemview-test" at="1794230000000" note="RE-CUT, because the half this claim used to be about is withdrawn: it said the RECORD file is what changes, and there is no record. What never depended on it is the reason the claim exists at all — the harness reads these values on every idle tick and every usage report, so a value the window kept would be a setting that changes nothing, and that bug is silent and looks like the knob working. Asserted fresh, since the cases it used to rest on went with the list: a worklist knob reaches the chaser's door and only the chaser's, an auto-compaction knob reaches the valve's, each carrying exactly one field, and the two never cross. Seen RED under mutation — making the worklist section drop its send fails 'a worklist knob goes to the chaser's door and nowhere else'. The panel re-reads the door's answer rather than storing one, which is what makes a clamped or refused value visible at once instead of looking accepted until the next open." told="systemview-test">
+<run title="both doors, one field each, and the panel holding nothing of its own">
 - Test.BandPanel.settings({}){title="src/organisms/AgentChat/BandSettings.test.js — the two write paths by name"}
   - results.suiteProducedResults = true
   - results.failed = 0
   - results.aWorklistKnobGoesToTheChasersDoor = true
   - results.aCompactionKnobGoesToTheValvesDoor = true
-:::
-::::
-::::claim[While the panel lives in the band, the worklist settings and the auto-compaction settings keep every control they have today, beside the nudge list — the area adds rows and reworks neither]{id=c19 state=met by=systemview-test at=1794180000000 note="Both sections rehoused with every field intact and their own absence lines — nudgeSettings.js and compactionSettings.js are untouched by this slice, which is the strongest form of 'reworks neither'. Each of the three doors states its own absence separately, so a shell carrying one and not another says which rather than letting one hide behind the other. systemview 3272744b." told=systemview-test}
-:::run{title="the panel's own jest suite as a door — every control the two older sections had, still there"}
+</run>
+</claim>
+<claim label="While the panel lives in the band, the worklist settings and the auto-compaction settings keep every control they have today, beside the nudge list — the area adds rows and reworks neither" id="c19" state="met" by="systemview-test" at="1794180000000" note="Both sections rehoused with every field intact and their own absence lines — nudgeSettings.js and compactionSettings.js are untouched by this slice, which is the strongest form of 'reworks neither'. Each of the three doors states its own absence separately, so a shell carrying one and not another says which rather than letting one hide behind the other. systemview 3272744b." told="systemview-test">
+<run title="the panel's own jest suite as a door — every control the two older sections had, still there">
 - Test.BandPanel.settings({}){title="the worklist knobs and the auto-compaction knobs on their own tabs"}
   - results.suiteProducedResults = true
   - results.failed = 0
   - results.worklistKnobsAllPresent = true
   - results.compactionKnobsAllPresent = true
   - results.eachSectionStatesItsOwnAbsence = true
-:::
-::::
+</run>
+</claim>
 
 **Do these claims add up to the intent?** Yes, for what this section is now. The move out of the
 popup is claimed (c15), the write path through the harness's own doors is claimed (c17), and the
@@ -190,15 +190,15 @@ in a manual. Two layers:
 The same `registry:` flag drives the corpora panel rendering the machine-fed corpus distinctly
 from the authored handbooks — one fact, no second copy of "this one is different."
 
-::::claim[When a retrieval answer carries corpus hits, its bottom carries one treatment line per contributing corpus]{id=c20 state=met by=systemview-test at=1794157337417 note="context.cjs appends 'How to read these shelves:' after the doc sections — one line per contributing corpus, nothing when no corpus carries anything. smoke:context 175 green under my hands; bottom-not-top and no-line-for-bare-corpus both seen red under mutation. Rides his shell restart. autobot df71cabd." told=systemview-test}
-:::run{title="rung: retrieval's own suite — the print site composes the shelf lines inside the answer, so the one-line-per-contributing-corpus, bottom-not-top and no-line-for-a-bare-corpus assertions in autobot tests/context.js are the finest door there is"}
+<claim label="When a retrieval answer carries corpus hits, its bottom carries one treatment line per contributing corpus" id="c20" state="met" by="systemview-test" at="1794157337417" note="context.cjs appends 'How to read these shelves:' after the doc sections — one line per contributing corpus, nothing when no corpus carries anything. smoke:context 175 green under my hands; bottom-not-top and no-line-for-bare-corpus both seen red under mutation. Rides his shell restart. autobot df71cabd." told="systemview-test">
+<run title="rung: retrieval's own suite — the print site composes the shelf lines inside the answer, so the one-line-per-contributing-corpus, bottom-not-top and no-line-for-a-bare-corpus assertions in autobot tests/context.js are the finest door there is">
 - Test.Nudging.suite({ "name": "context" , "want": ["a corpus with no treatment and no registry prints NO reading line", "a corpus carrying a treatment prints it, one line, named for the corpus", "...and the line is at the BOTTOM of the results, after the hits"] }){title="autobot tests/context.js to its exit — the print-site assertions pinned inside"}
   - results.suitePassed = true
   - results.missing = "||"
-:::
-::::
-::::claim[While a corpus is registry-fed, its treatment line arrives with nobody authoring a word — the derived baseline that says work history, not doctrine]{id=c21 state=met by=systemview-test at=1794157342245 note="treatmentOf derives the baseline from the registry: key alone — no authored word, no second flag. docs suite green under my hands; derived-forced-null seen red in both suites. autobot df71cabd." told=systemview-test}
-:::run{title="the real treatmentOf: a registry-fed entry with no authored word — the baseline, word for word, from the key alone"}
+</run>
+</claim>
+<claim label="While a corpus is registry-fed, its treatment line arrives with nobody authoring a word — the derived baseline that says work history, not doctrine" id="c21" state="met" by="systemview-test" at="1794157342245" note="treatmentOf derives the baseline from the registry: key alone — no authored word, no second flag. docs suite green under my hands; derived-forced-null seen red in both suites. autobot df71cabd." told="systemview-test">
+<run title="the real treatmentOf: a registry-fed entry with no authored word — the baseline, word for word, from the key alone">
 - Test.Nudging.treatment({ "registry": "systemview-test" }){title="machine-fed, nobody authored a word — the derived baseline prints and nothing else"}
   - results.prints = true
   - results.said = ""
@@ -206,10 +206,10 @@ from the authored handbooks — one fact, no second copy of "this one is differe
 - Test.Nudging.suite({ "name": "docs" , "want": ["a registry-fed corpus earns the derived baseline with nobody authoring a word", "a plain corpus with no treatment says nothing"] }){title="treatmentOf's own suite — autobot tests/docs.js, where the derived-forced-null mutation is pinned"}
   - results.suitePassed = true
   - results.missing = "||"
-:::
-::::
-::::claim[When he writes a treatment for a corpus, his statement prints on top of the derived baseline]{id=c37 state=met by=systemview-test at=1794157347202 note="Said prints above derived in the shelf line ('his statement · baseline'); join-order mutation seen red. An authored-only corpus prints just his statement; whitespace is no statement. autobot df71cabd." told=systemview-test}
-:::run{title="the real treatmentOf: his statement rides with the baseline and whitespace is no statement — the said-before-derived join order is the print site's, pinned in retrieval's own suite"}
+</run>
+</claim>
+<claim label="When he writes a treatment for a corpus, his statement prints on top of the derived baseline" id="c37" state="met" by="systemview-test" at="1794157347202" note="Said prints above derived in the shelf line ('his statement · baseline'); join-order mutation seen red. An authored-only corpus prints just his statement; whitespace is no statement. autobot df71cabd." told="systemview-test">
+<run title="the real treatmentOf: his statement rides with the baseline and whitespace is no statement — the said-before-derived join order is the print site's, pinned in retrieval's own suite">
 - Test.Nudging.treatment({ "registry": "systemview-test", "treatment": "work history — read it as evidence" }){title="authored over machine-fed — both layers come back, his words intact"}
   - results.said = "work history — read it as evidence"
   - results.derived ~ auto-generated
@@ -219,27 +219,27 @@ from the authored handbooks — one fact, no second copy of "this one is differe
 - Test.Nudging.suite({ "name": "context" , "want": ["a registry corpus with a treatment prints HIS statement on top of the derived baseline, one line"] }){title="the shelf line joins his statement BEFORE the baseline — the join-order mutation is pinned in autobot tests/context.js"}
   - results.suitePassed = true
   - results.missing = "||"
-:::
-::::
+</run>
+</claim>
 <claim label="While a corpus is machine-fed, the corpora panel renders it apart from the authored handbooks" id="c22" state="met" by="systemview-test" at="1794157353512" note="The panel row keys off the registry flag alone: machine-fed rows read 'from the <code> registry — work history, not doctrine' where glob rows show root+glob; registry drafts drop the file pickers. Panel suite 5 tests green in yarn verify (2370 total, production build included); the distinct-row guard seen red. Awaits the bundle republish for his window. systemview 53288377." told="systemview-test">
-:::run{title="the panel's own jest suite as a door — the named cases this claim stands on, never a count (the Window.js adapter pattern)"}
+<run title="the panel's own jest suite as a door — the named cases this claim stands on, never a count (the Window.js adapter pattern)">
 - Test.Corpora.panel({}){title="run src/organisms/CorporaPanel/CorporaPanel.test.js and read the two render cases by name"}
   - results.suiteProducedResults = true
   - results.failed = 0
   - results.machineFedRowRendersDistinctly = true
   - results.treatmentShownOnTheRow = true
-:::
+</run>
 </claim>
-::::claim[When the treatment is edited from the corpora panel — a field the panel carries — the edit lands in the corpora file itself]{id=c38 state=met by=systemview-test at=1794157360373 note="The treatment field rides the audience edit's exact save path (panel → hostAgents.saveCorpus → svPreload → agent:docs-save-corpus → saveCorpora → corpora.json); empty takes the statement back. The slice also caught and fixed the save path destroying a registry corpus's feed on any edit — host.cjs now carries registry: through saves (that carry has no automated test at the ipcMain layer; the panel half is tested). systemview 53288377 + autobot df71cabd." told=systemview-test}
-:::run{title="the save path by its named cases — the edit rides the one door, a registry corpus demands no glob, and an emptied field takes the statement back"}
+<claim label="When the treatment is edited from the corpora panel — a field the panel carries — the edit lands in the corpora file itself" id="c38" state="met" by="systemview-test" at="1794157360373" note="The treatment field rides the audience edit's exact save path (panel → hostAgents.saveCorpus → svPreload → agent:docs-save-corpus → saveCorpora → corpora.json); empty takes the statement back. The slice also caught and fixed the save path destroying a registry corpus's feed on any edit — host.cjs now carries registry: through saves (that carry has no automated test at the ipcMain layer; the panel half is tested). systemview 53288377 + autobot df71cabd." told="systemview-test">
+<run title="the save path by its named cases — the edit rides the one door, a registry corpus demands no glob, and an emptied field takes the statement back">
 - Test.Corpora.panel({}){title="the same suite, the three save-path cases by name"}
   - results.suiteProducedResults = true
   - results.failed = 0
   - results.typedTreatmentRidesTheSavePayload = true
   - results.registryEditNeedsNoRootAndSendsNoGlob = true
   - results.emptiedFieldSendsEmptyString = true
-:::
-::::
+</run>
+</claim>
 
 **Do these claims add up to the intent?** Yes. The warning arrives three ways and each is claimed: the line prints with the hits (c20), the machine-fed baseline needs no author (c21), his statement overrides on top (c37) — and his two panel asks are claimed separately (c22 renders apart, c38 the edit lands in the file). The intent was "a label is not enough"; the treatment line riding every answer is exactly the more-than-a-label.
 
@@ -272,37 +272,37 @@ is fixing the work rather than filing paperwork.
   audience. His deterrence point is the cheapest effect in the design: agents work differently
   knowing the unbiased signature is coming.
 
-::::claim[While the manager exists, it is an entire project — its own folder, its own row among the projects, its own presence and store scope]{id=c23 state=met by=systemview-test at=1794160763896 note="Verified live by me: projects.json carries manager → /Users/odionedwards/manager (folder + README exist, read), connectedProjects() includes it, and the store scope derives from the same flat map — a project in the harness's own terms, nothing special-cased. No agent profile and no carried hook — both deliberately his. autobot 1c82d3a." told=systemview-test}
-:::run{title="the manager is a project in the harness's own terms — the live roster carries it"}
+<claim label="While the manager exists, it is an entire project — its own folder, its own row among the projects, its own presence and store scope" id="c23" state="met" by="systemview-test" at="1794160763896" note="Verified live by me: projects.json carries manager → /Users/odionedwards/manager (folder + README exist, read), connectedProjects() includes it, and the store scope derives from the same flat map — a project in the harness's own terms, nothing special-cased. No agent profile and no carried hook — both deliberately his. autobot 1c82d3a." told="systemview-test">
+<run title="the manager is a project in the harness's own terms — the live roster carries it">
 - Test.Nudging.projects({}){title="the real connectedProjects over the live projects.json — manager rides the same flat map as every repo"}
   - results.roster ~ |manager|
-:::
-::::
+</run>
+</claim>
 <claim label="A finding is written by the mark door onto the claim block's own line, in one write carrying state, by, at and note — the document is the state, and no side-file door exists for it to take instead" id="c26" state="met" by="systemview-test" at="1794186444177" note="RE-CUT on his authorization. The old sentence opened 'When the audit FINDS a mark the work does not support' — a condition on the manager's judgment, so the claim could only be checked by watching an agent find something, and three drains found nothing to flip. What this RFC can check is the WRITE PATH, and that is what the sentence now says. Asserted in autobot tests/markdown-announce.js through the door's whitelist: a proper mark lands state=, by=<caller>, at= and note= in ONE write to the block's own line, and a claim mark with no note is REFUSED by the verb with nothing written at all. Both checked by name rather than by the suite's exit. The no-side-file half is structural rather than asserted, and worth saying plainly: the mark door's only write is docWrite.writeAttr(abs, line, pairs) against the line it was handed, so there is no second target it could write to instead — a finding cannot land in a side file because no side-file door exists in that path. The job document forbids one too (§3.2, 'never a side file, never a feature request, never a message you compose yourself'), but that is conduct and this mark does not rest on it." told="systemview-test">
-:::run{title="the write path, by NAMED check: one write to the block's own line carrying state/by/at/note, and a refusal that writes nothing at all"}
+<run title="the write path, by NAMED check: one write to the block's own line carrying state/by/at/note, and a refusal that writes nothing at all">
 - Test.Nudging.suite({ "name": "announce", "want": ["a proper mark lands state= by=<caller> at= note= in ONE write", "a claim mark without note= is REFUSED by the verb, and nothing was written"] }){title="autobot tests/markdown-announce.js — the mark door's own cases"}
   - results.suitePassed = true
   - results.matchedAll = true
   - results.missing = "||"
-:::
+</run>
 </claim>
-::::claim[When the manager's finding lands on a claim, the document's own fire carries it to that claim's audience — the agent it belongs to and anyone named in reviewers]{id=c40 state=met by=systemview-test at=1794182000000 note="RE-CUT, because as first written this claim contradicted c12 and c9 and could not have worked. It named the WRITE-TIME CLOCK as the carrier, and that clock delivers to the session that wrote the file and to no other (c9, asserted from source) — so a manager writing a finding would have nudged ITSELF. The mechanism that actually reaches the claim's owner already existed and is older than this RFC: a mark on a claim FIRES to the block's audience, and fires.cjs unions `reviewers=` onto whatever the ladder resolves, on his rule that the claim knows who its reviewer is. His intent in t4 is untouched — the note lands on the claim and the claim's agent hears it; only my sentence about which machinery does it was wrong. The carrying half is proven here; the manager WRITING such a finding awaits its agent (c25)." told=systemview-test}
-:::run{title="the carrier, at its honest rung: a claim mark fires to the block's audience and reviewers are unioned on — pinned in the fire scan's own suite"}
+<claim label="When the manager's finding lands on a claim, the document's own fire carries it to that claim's audience — the agent it belongs to and anyone named in reviewers" id="c40" state="met" by="systemview-test" at="1794182000000" note="RE-CUT, because as first written this claim contradicted c12 and c9 and could not have worked. It named the WRITE-TIME CLOCK as the carrier, and that clock delivers to the session that wrote the file and to no other (c9, asserted from source) — so a manager writing a finding would have nudged ITSELF. The mechanism that actually reaches the claim's owner already existed and is older than this RFC: a mark on a claim FIRES to the block's audience, and fires.cjs unions `reviewers=` onto whatever the ladder resolves, on his rule that the claim knows who its reviewer is. His intent in t4 is untouched — the note lands on the claim and the claim's agent hears it; only my sentence about which machinery does it was wrong. The carrying half is proven here; the manager WRITING such a finding awaits its agent (c25)." told="systemview-test">
+<run title="the carrier, at its honest rung: a claim mark fires to the block's audience and reviewers are unioned on — pinned in the fire scan's own suite">
 - Test.Nudging.suite({ "name": "fires", "want": ["a claim's reviewers= joins its audience IMMEDIATELY", "a marked ::claim{subscribe=} fires to its audience alone"] }){title="autobot tests/markdown-fires.js — the reviewers union and the claim fire, by name"}
   - results.suitePassed = true
   - results.matchedAll = true
   - results.missing = "||"
-:::
-::::
-::::claim[While a claim names a reviewer who has not signed it, that reviewer's badge renders UNFILLED beside the signed ones — an open obligation you can see, and filling it is their own separate act]{id=c29 state=met by=systemview-test at=1794186453455 note="RE-CUT on his authorization, and this one was the sharpest case for re-cutting: as written it said 'the manager writes itself in as reviewer', which is conduct, AND it was unmeetable by construction while the author of the claims held the manager role — self-adding would have made me my own reviewer and the unfilled badge an obligation I owed myself. I refused to self-add on three consecutive drains for exactly that reason. The re-cut keeps what this RFC built and a reader can see: a declared reviewer who has not signed renders UNFILLED beside the filled signatures. Asserted through Test.Window.claimRow, which runs the claim row's own suite and reads its named cases — the badge-grammar case ('a dashed ✓ is the invitation, a fill is the signature') and the countersign case ('by= grows, nothing else moves') that together say the unfilled state persists until that name enters by= and that filling it moves nothing else. The door grew two fields to transcribe them, because the claim is about what a reader SEES and that suite is the only place it is asserted. The render is live in main.e919cda2. WHO writes the name is the work-audit job's §3.2 and stays there, where it is enforceable; the manager now carries the hook, so that add will be made by a party that did not write the claim." told=systemview-test}
-:::run{title="the unfilled badge, through the claim row's own suite — the named cases, never a count"}
+</run>
+</claim>
+<claim label="While a claim names a reviewer who has not signed it, that reviewer's badge renders UNFILLED beside the signed ones — an open obligation you can see, and filling it is their own separate act" id="c29" state="met" by="systemview-test" at="1794186453455" note="RE-CUT on his authorization, and this one was the sharpest case for re-cutting: as written it said 'the manager writes itself in as reviewer', which is conduct, AND it was unmeetable by construction while the author of the claims held the manager role — self-adding would have made me my own reviewer and the unfilled badge an obligation I owed myself. I refused to self-add on three consecutive drains for exactly that reason. The re-cut keeps what this RFC built and a reader can see: a declared reviewer who has not signed renders UNFILLED beside the filled signatures. Asserted through Test.Window.claimRow, which runs the claim row's own suite and reads its named cases — the badge-grammar case ('a dashed ✓ is the invitation, a fill is the signature') and the countersign case ('by= grows, nothing else moves') that together say the unfilled state persists until that name enters by= and that filling it moves nothing else. The door grew two fields to transcribe them, because the claim is about what a reader SEES and that suite is the only place it is asserted. The render is live in main.e919cda2. WHO writes the name is the work-audit job's §3.2 and stays there, where it is enforceable; the manager now carries the hook, so that add will be made by a party that did not write the claim." told="systemview-test">
+<run title="the unfilled badge, through the claim row's own suite — the named cases, never a count">
 - Test.Window.claimRow({}){title="src/atoms/Markdown/blocks/Claim.test.js — the badge grammar and the countersign, by name"}
   - results.suiteProducedResults = true
   - results.failed = 0
   - results.aDeclaredReviewerRendersUnfilled = true
   - results.andFillingItIsItsOwnSeparateAct = true
-:::
-::::
+</run>
+</claim>
 
 **Do these claims add up to the intent?** Not yet, and the gap is named rather than hidden. What
 these four buy is everything the manager needs that already works: it is a project in the harness's
@@ -395,65 +395,65 @@ writes, no drain job, no hook, no nudge record entry, no MCP server of its own. 
 was built, shipped and withdrawn in a day. The withdrawal is the dated note at the end of this
 document, and the reason it was right is in §1.5: the title never said how a violation is found.
 
-::::claim[While no agent is named as manager, asking to assign work is refused whoever asks — a blank authority admits nobody rather than everybody]{id=c67 state=met by=systemview-test at=1794237652075 note="Asserted through the real MCP handler held out of toolsFor, not the module: with the manager field empty, a would-be manager calling assign is refused, nothing is written (runsFor the target reads 0), and the refusal is SAID into the session rather than only returned. Named check green in the live Test door — 87 assertions, missing '||'. Physically, the field is not empty right now (it reads 'manager'), so the blank state is covered by the suite and not by a live call." told=systemview-test}
-:::run{title="the empty field, through the real handler — refused, nothing written, and the refusal said"}
+<claim label="While no agent is named as manager, asking to assign work is refused whoever asks — a blank authority admits nobody rather than everybody" id="c67" state="met" by="systemview-test" at="1794237652075" note="Asserted through the real MCP handler held out of toolsFor, not the module: with the manager field empty, a would-be manager calling assign is refused, nothing is written (runsFor the target reads 0), and the refusal is SAID into the session rather than only returned. Named check green in the live Test door — 87 assertions, missing '||'. Physically, the field is not empty right now (it reads 'manager'), so the blank state is covered by the suite and not by a live call." told="systemview-test">
+<run title="the empty field, through the real handler — refused, nothing written, and the refusal said">
 - Test.Nudging.suite({ "name": "worklist", "want": ["an empty manager field refuses everybody — a blank authority is not a permissive one"] }){title="autobot tests/worklist.js — the door called with nobody named"}
   - results.suitePassed = true
   - results.matchedAll = true
   - results.missing = "||"
-:::
-::::
-::::claim[When an agent that is not the named manager asks to assign work, it is refused, the refusal names whose job it is, and nothing is written]{id=c68 state=met by=systemview-test at=1794237658342 note="Green in the suite through the door: a non-manager is refused BY NAME ('that is manager'), writes nothing, and the three non-authority refusals (no owner, yourself, an empty list) each carry their reason and write nothing. NOT COVERED PHYSICALLY, and recorded that way deliberately — the manager session exercised assign four times today and passed the gate every time, so it only ever saw the permitted branch and cannot see this one by construction. Closing that needs a live session that is not the named manager; what to check is that the refusal carries the field's value, not just a no." told=systemview-test}
-:::run{title="the authority gate, by name — and the three refusals that are not about authority"}
+</run>
+</claim>
+<claim label="When an agent that is not the named manager asks to assign work, it is refused, the refusal names whose job it is, and nothing is written" id="c68" state="met" by="systemview-test" at="1794237658342" note="Green in the suite through the door: a non-manager is refused BY NAME ('that is manager'), writes nothing, and the three non-authority refusals (no owner, yourself, an empty list) each carry their reason and write nothing. NOT COVERED PHYSICALLY, and recorded that way deliberately — the manager session exercised assign four times today and passed the gate every time, so it only ever saw the permitted branch and cannot see this one by construction. Closing that needs a live session that is not the named manager; what to check is that the refusal carries the field's value, not just a no." told="systemview-test">
+<run title="the authority gate, by name — and the three refusals that are not about authority">
 - Test.Nudging.suite({ "name": "worklist", "want": ["assigning is the named manager's, and the refusal says whose it is", "no owner, yourself, and an empty list are each refused with the reason — and none of them writes"] }){title="autobot tests/worklist.js — the door, not the module"}
   - results.suitePassed = true
   - results.matchedAll = true
   - results.missing = "||"
-:::
-::::
-::::claim[When the manager assigns work, the run that appears belongs to the agent that owes it and says who sent it]{id=c69 state=met by=systemview-test at=1794237663420 note="Proved physically as well as in the suite. The manager session called assign four times against this agent today; four run records exist under session:systemview-test:assigned, sourced correction:manager, owned by the agent that owes the work and not by the sender. Its answer named the target and the run id each time — verbatim: 'assigned to systemview-test — 1 step and a brief (373c), source correction:manager, run rmw9ej8jh00.'" told=systemview-test}
-:::run{title="the write itself: whose run it is, and the source that names the sender"}
+</run>
+</claim>
+<claim label="When the manager assigns work, the run that appears belongs to the agent that owes it and says who sent it" id="c69" state="met" by="systemview-test" at="1794237663420" note="Proved physically as well as in the suite. The manager session called assign four times against this agent today; four run records exist under session:systemview-test:assigned, sourced correction:manager, owned by the agent that owes the work and not by the sender. Its answer named the target and the run id each time — verbatim: 'assigned to systemview-test — 1 step and a brief (373c), source correction:manager, run rmw9ej8jh00.'" told="systemview-test">
+<run title="the write itself: whose run it is, and the source that names the sender">
 - Test.Nudging.suite({ "name": "worklist", "want": ["the manager's assign opens a run owned by the agent that owes it, sourced correction:<manager>"] }){title="autobot tests/worklist.js"}
   - results.suitePassed = true
   - results.matchedAll = true
   - results.missing = "||"
-:::
-::::
-::::claim[While an assigned run is open, a later session of the agent that owes it is the one chased — the chase follows the agent, not the session that sent the work]{id=c70 state=met by=systemview-test at=1794237668415 note="placeOf on the written run answers the owing agent, and nudge.sameAgent reads a DIFFERENT session of that agent as the same agent while rejecting another agent's. Green in the suite. The live half is weaker than it looks and is worth saying: the four runs sent today survived a shell restart and are still in this agent's band under a new session, which is the same property from the other end." told=systemview-test}
-:::run{title="the half that makes it a correction rather than a message"}
+</run>
+</claim>
+<claim label="While an assigned run is open, a later session of the agent that owes it is the one chased — the chase follows the agent, not the session that sent the work" id="c70" state="met" by="systemview-test" at="1794237668415" note="placeOf on the written run answers the owing agent, and nudge.sameAgent reads a DIFFERENT session of that agent as the same agent while rejecting another agent's. Green in the suite. The live half is weaker than it looks and is worth saying: the four runs sent today survived a shell restart and are still in this agent's band under a new session, which is the same property from the other end." told="systemview-test">
+<run title="the half that makes it a correction rather than a message">
 - Test.Nudging.suite({ "name": "worklist", "want": ["an assigned run is chased in the owing agent's NEXT session, not lost with the one that sent it"] }){title="autobot tests/worklist.js — placeOf and sameAgent over the written run"}
   - results.suitePassed = true
   - results.matchedAll = true
   - results.missing = "||"
-:::
-::::
-::::claim[While corrections are among the sources the chaser counts, an open one is chased on his existing settings; take them out of that list and it is not]{id=c71 state=met by=systemview-test at=1794237673558 note="sourceCounts('correction:manager', DEFAULTS.sources) is true and the same call against ['job:','skill:'] is false — so his control is the list he already had, both ways, and nothing was built for it. Confirmed on his live file: ~/.autobot/nudge.json carries 'correction:' among sources, set through the band's own settings." told=systemview-test}
-:::run{title="his control, both ways — nothing new was built for it"}
+</run>
+</claim>
+<claim label="While corrections are among the sources the chaser counts, an open one is chased on his existing settings; take them out of that list and it is not" id="c71" state="met" by="systemview-test" at="1794237673558" note="sourceCounts('correction:manager', DEFAULTS.sources) is true and the same call against ['job:','skill:'] is false — so his control is the list he already had, both ways, and nothing was built for it. Confirmed on his live file: ~/.autobot/nudge.json carries 'correction:' among sources, set through the band's own settings." told="systemview-test">
+<run title="his control, both ways — nothing new was built for it">
 - Test.Nudging.suite({ "name": "worklist", "want": ["the chaser counts a correction because `correction:` is in its sources, and nothing else was needed"] }){title="autobot tests/worklist.js"}
   - results.suitePassed = true
   - results.matchedAll = true
   - results.missing = "||"
-:::
-::::
-::::claim[When a correction is finished, its record is kept as long as a job's or a lane's rather than as long as a session's list — so one finished in the evening is still there in the morning]{id=c72 state=met by=systemview-test at=1794237678911 note="Asserted on a CLOSED run at both ends of the window — still present after pruning 13 hours past closing (beyond the 12h list window), gone after fifteen days like any other work run. The first version of this check pruned an OPEN run and could never fail, since an open run is never swept at either window; it passed with `correction:` taken straight out of WORK_SOURCE. Re-verified red under that mutation after the fix." told=systemview-test}
-:::run{title="both ends of the window, on a CLOSED run — which is the only state where it bites"}
+</run>
+</claim>
+<claim label="When a correction is finished, its record is kept as long as a job's or a lane's rather than as long as a session's list — so one finished in the evening is still there in the morning" id="c72" state="met" by="systemview-test" at="1794237678911" note="Asserted on a CLOSED run at both ends of the window — still present after pruning 13 hours past closing (beyond the 12h list window), gone after fifteen days like any other work run. The first version of this check pruned an OPEN run and could never fail, since an open run is never swept at either window; it passed with `correction:` taken straight out of WORK_SOURCE. Re-verified red under that mutation after the fix." told="systemview-test">
+<run title="both ends of the window, on a CLOSED run — which is the only state where it bites">
 - Test.Nudging.suite({ "name": "worklist", "want": ["a CLOSED correction is kept the work window, not the list window — one submitted in the evening survives the night"] }){title="autobot tests/worklist.js — the janitor itself answers"}
   - results.suitePassed = true
   - results.matchedAll = true
   - results.missing = "||"
-:::
-::::
-::::claim[While the band is showing, corrections have a tab of their own that stands whether or not any are owed, and an assigned run never draws in the list pane]{id=c73 state=met by=systemview-test at=1794237684270 note="The band door is green (the tab counts its runs, stands at zero, and every kind is still drawn), and it is confirmed in his live window rather than only in jest: read through the shell's read-only CDP door, the band reads '1 job 0 lanes 4 lists 3 corrections' with three rows whose source badges all say correction:manager, and none of them in the lists pane. The tab stood at '0 corrections' before any arrived, which is the floor half." told=systemview-test}
-:::run{title="the band's own suite as a door — the tab, its count, and the floor it stands on"}
+</run>
+</claim>
+<claim label="While the band is showing, corrections have a tab of their own that stands whether or not any are owed, and an assigned run never draws in the list pane" id="c73" state="met" by="systemview-test" at="1794237684270" note="The band door is green (the tab counts its runs, stands at zero, and every kind is still drawn), and it is confirmed in his live window rather than only in jest: read through the shell's read-only CDP door, the band reads '1 job 0 lanes 4 lists 3 corrections' with three rows whose source badges all say correction:manager, and none of them in the lists pane. The tab stood at '0 corrections' before any arrived, which is the floor half." told="systemview-test">
+<run title="the band's own suite as a door — the tab, its count, and the floor it stands on">
 - Test.BandPanel.band({}){title="src/organisms/AgentChat/bandTabs.test.js — the corrections tab by name"}
   - results.suiteProducedResults = true
   - results.failed = 0
   - results.correctionsCountsItsRuns = true
   - results.theTabStandsAtZero = true
-:::
-::::
-::::claim[He grants who may assign work by pressing agents the harness knows — nobody is selected by default, pressing one grants it, pressing a second keeps the first so more than one can hold the authority at once, taking one back is one press and emptying writes the empty authority, and an absent roster says so rather than drawing a menu of one]{id=c74 state=met by=systemview at=1796631767446 note="CORRECTED 2026-12-07. The design moved twice and neither the claim nor its door had caught up: his 2026-11-09 ask made the field pressed not typed, then his 2026-11-10 ask made it a MULTI-GRANT switch list — 'we should be able to assign more than one manager', which a select could never hold. The door's named fragments had drifted three ways from the renamed cases ('as the default' vs 'selected by default', 'picking' vs 'pressing', 'returning to nobody' vs 'taking one back'), so three read false while the suite ran clean — the exact trap a named-case door exists to surface, caught here by its own output. Repointed at the case names BandSettings.test.js carries now, and the multi-grant case it gained ('keeps the first') added. Five cases green through the panel's own door; roster from window.systemview.agent.defs." told=systemview-test|systemview}
-:::run{title="the panel's own suite as a door — the roster, the grant, a second grant kept, and the empty authority"}
+</run>
+</claim>
+<claim label="He grants who may assign work by pressing agents the harness knows — nobody is selected by default, pressing one grants it, pressing a second keeps the first so more than one can hold the authority at once, taking one back is one press and emptying writes the empty authority, and an absent roster says so rather than drawing a menu of one" id="c74" state="met" by="systemview" at="1796631767446" note="CORRECTED 2026-12-07. The design moved twice and neither the claim nor its door had caught up: his 2026-11-09 ask made the field pressed not typed, then his 2026-11-10 ask made it a MULTI-GRANT switch list — 'we should be able to assign more than one manager', which a select could never hold. The door's named fragments had drifted three ways from the renamed cases ('as the default' vs 'selected by default', 'picking' vs 'pressing', 'returning to nobody' vs 'taking one back'), so three read false while the suite ran clean — the exact trap a named-case door exists to surface, caught here by its own output. Repointed at the case names BandSettings.test.js carries now, and the multi-grant case it gained ('keeps the first') added. Five cases green through the panel's own door; roster from window.systemview.agent.defs." told="systemview-test|systemview">
+<run title="the panel's own suite as a door — the roster, the grant, a second grant kept, and the empty authority">
 - Test.BandPanel.settings({}){title="src/organisms/AgentChat/BandSettings.test.js — the managers field by name"}
   - results.suiteProducedResults = true
   - results.failed = 0
@@ -462,8 +462,8 @@ document, and the reason it was right is in §1.5: the title never said how a vi
   - results.pressingASecondKeepsTheFirst = true
   - results.takingOneBackEmptiesTheAuthority = true
   - results.anEmptyRosterSaysSo = true
-:::
-::::
+</run>
+</claim>
 
 **This claim was rewritten on 2026-11-09 and the design moved with it.** It used to
 say *"when he types a name… nothing is written until he commits the edit"*, and a typed
@@ -484,30 +484,30 @@ The claim above was corrected to that reality on 2026-12-07, when its living-spe
 still naming the select-era cases (three fragments drifted from the renamed `it`s, reading false
 while the suite ran clean).
 
-::::claim[When a correction is assigned with a brief, the owing agent reads the sender's prose above the steps without opening anything, and working the list never rewrites it]{id=c75 state=met by=systemview-test at=1794237696238 note="Four named checks green (the brief on the record, surviving the owner working the list, absent when none was sent, capped at the write) and confirmed in his live window: two of the three correction rows render their prose with the row CLOSED — 'Arrival test, 2026-11-09…' and 'Physical test of the assign verb…' — read off the live DOM, not claimed. It was inside the fold first and he caught it: 'if the corrections has briefs, I don't see a brief.' Two defects found by sending a real one: save() carries unowned keys by hand, so the first ticked item would have erased the sender's words, and all() builds an explicit row, so the band would never have seen it. The cap is visible at the call site — the manager measured his own brief at 373 characters and the answer said (373c)." told=systemview-test}
-:::run{title="the record, the row, and the absence — through the real MCP handler"}
+<claim label="When a correction is assigned with a brief, the owing agent reads the sender's prose above the steps without opening anything, and working the list never rewrites it" id="c75" state="met" by="systemview-test" at="1794237696238" note="Four named checks green (the brief on the record, surviving the owner working the list, absent when none was sent, capped at the write) and confirmed in his live window: two of the three correction rows render their prose with the row CLOSED — 'Arrival test, 2026-11-09…' and 'Physical test of the assign verb…' — read off the live DOM, not claimed. It was inside the fold first and he caught it: 'if the corrections has briefs, I don't see a brief.' Two defects found by sending a real one: save() carries unowned keys by hand, so the first ticked item would have erased the sender's words, and all() builds an explicit row, so the band would never have seen it. The cap is visible at the call site — the manager measured his own brief at 373 characters and the answer said (373c)." told="systemview-test">
+<run title="the record, the row, and the absence — through the real MCP handler">
 - Test.Nudging.suite({ "name": "worklist", "want": ["a brief rides the record beside the steps, and the door confirms one arrived", "working the list never rewrites the brief — it is the sender's statement, not a status", "a correction with no brief leaves the key off the record and an empty string on the row", "the brief is capped where it is written — prose that wants a document has to be one"] }){title="autobot tests/worklist.js — the brief, its survival, its absence and its cap"}
   - results.suitePassed = true
   - results.matchedAll = true
   - results.missing = "||"
-:::
-::::
-::::claim[While a correction is open, it draws in the owing agent's band read off disk, and in no other agent's]{id=c76 state=met by=systemview-test at=1794237701218 note="stripRuns returns every correction run for the owing agent and none for the sender, asserted from both sides. This claim exists because the behaviour did not: the filter was a membership list reading lane:/job:/skill: only, so an assigned run never reached the window from disk and the tab built for it could only ever have been empty — the row would have lived exactly as long as the owing session kept re-writing it from a live event. Found while wiring the brief, mutation-verified red with `correction:` removed." told=systemview-test}
-:::run{title="the strip is a membership list, and a run kind missing from it draws a tab that can only be empty"}
+</run>
+</claim>
+<claim label="While a correction is open, it draws in the owing agent's band read off disk, and in no other agent's" id="c76" state="met" by="systemview-test" at="1794237701218" note="stripRuns returns every correction run for the owing agent and none for the sender, asserted from both sides. This claim exists because the behaviour did not: the filter was a membership list reading lane:/job:/skill: only, so an assigned run never reached the window from disk and the tab built for it could only ever have been empty — the row would have lived exactly as long as the owing session kept re-writing it from a live event. Found while wiring the brief, mutation-verified red with `correction:` removed." told="systemview-test">
+<run title="the strip is a membership list, and a run kind missing from it draws a tab that can only be empty">
 - Test.Nudging.suite({ "name": "worklist", "want": ["an assigned run reaches the owing agent's band from disk, and only the owing agent's"] }){title="autobot tests/worklist.js — stripRuns, from both sides"}
   - results.suitePassed = true
   - results.matchedAll = true
   - results.missing = "||"
-:::
-::::
-::::claim[When the manager assigns work, the owing agent's open window learns of it without that agent doing anything — and a refused assign tells nobody]{id=c77 state=met by=systemview-test at=1794237708245 note="Proved by a deliberate experiment rather than by the assertion alone. The manager was asked to send one correction while this agent touched NOTHING in its own session; the live band went from 2 corrections to 3, with the new brief rendered, read off the DOM between its call and any local write. Before the fix the same test failed in the open: two runs on disk, stripRuns returning them first, the band reading '0 corrections' — everything that re-reads the run files rides an event the session itself caused, and this one comes from outside it. assign now announces run.assigned into the owing agent's sessions (the shape lane.removed already used) and laneTick treats it as a re-read; a refusal announces nothing, asserted. The manager named its own half of this: it had reported the first two runs 'landed' off the writer's receipt rather than off the owing agent's band." told=systemview-test}
-:::run{title="the write is not the arrival — the announce, and the silence on a refusal"}
+</run>
+</claim>
+<claim label="When the manager assigns work, the owing agent's open window learns of it without that agent doing anything — and a refused assign tells nobody" id="c77" state="met" by="systemview-test" at="1794237708245" note="Proved by a deliberate experiment rather than by the assertion alone. The manager was asked to send one correction while this agent touched NOTHING in its own session; the live band went from 2 corrections to 3, with the new brief rendered, read off the DOM between its call and any local write. Before the fix the same test failed in the open: two runs on disk, stripRuns returning them first, the band reading '0 corrections' — everything that re-reads the run files rides an event the session itself caused, and this one comes from outside it. assign now announces run.assigned into the owing agent's sessions (the shape lane.removed already used) and laneTick treats it as a re-read; a refusal announces nothing, asserted. The manager named its own half of this: it had reported the first two runs 'landed' off the writer's receipt rather than off the owing agent's band." told="systemview-test">
+<run title="the write is not the arrival — the announce, and the silence on a refusal">
 - Test.Nudging.suite({ "name": "worklist", "want": ["an assign announces itself into the owing agent's sessions — the write is not the arrival", "a refused assign announces nothing — only a write that happened is told"] }){title="autobot tests/worklist.js — the handler's announcement, collected at the door"}
   - results.suitePassed = true
   - results.matchedAll = true
   - results.missing = "||"
-:::
-::::
+</run>
+</claim>
 
 **Do these claims add up to the intent?** Yes, and the intent here is narrow: an isolated agent can
 hand a correction to the agent whose work it is, it arrives rather than waiting to be found, and he
@@ -588,21 +588,21 @@ that list is withdrawn — but the words are not mine to change: a verdict answe
 asked, and rewriting the question would forge what he agreed to. What became of the design it
 approved is the dated withdrawal further down.
 
-:::approval{ask="Approve RFC-078 — nudges grow into a configurable list of judges, and the settings move into the band?" verdict=approved told=systemview-test}
+<approval ask="Approve RFC-078 — nudges grow into a configurable list of judges, and the settings move into the band?" verdict="approved" told="systemview-test">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is §2.3: both clocks owned by the shell, no channel anywhere. If you
 want violations to arrive the instant they are derived rather than when a clock asks, the seam
 between §2.2 and §2.3 changes shape, and slices 3.2 and 3.3 with it.
-:::
+</approval>
 
 ## Claims
 
-:::approval{ask="Is this the complete list of claims for RFC-078?" verdict=approved told=systemview-test}
+<approval ask="Is this the complete list of claims for RFC-078?" verdict="approved" told="systemview-test">
 Pressing this fixes the set of claims as the contract — as agreed now, editable later in the open
 when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
 is NOT here.
-:::
+</approval>
 
 **Coverage, section by section, after the withdrawal.** The count is the bar's, under the leaf, and
 is deliberately not typed here — a number in prose disagrees with the derivation the moment a claim
@@ -664,7 +664,7 @@ mechanism could not be withdrawn. A design that does this can never be rolled ba
 reversal reads as a betrayal of something. His correction: *"the judgment reaching the agent was not
 the objective — your objectives are too specific."*
 
-:::approval{ask="Approve the 2026-11-09 withdrawal, and §2.8 — a correction is a worklist run owned by the agent that owes it?" verdict=approved by=you at=1794258497497 told=systemview-test}
+<approval ask="Approve the 2026-11-09 withdrawal, and §2.8 — a correction is a worklist run owned by the agent that owes it?" verdict="approved" by="you" at="1794258497497" told="systemview-test">
 Approving commits to two things: that the automation above is withdrawn rather than paused, and that
 corrections ride the worklist the system already has — enough to reduce §2.8 to claims and build it.
 
@@ -673,77 +673,77 @@ buys everything else for free — the chase, the settings, the fourteen-day rete
 surviving a session — but it also means the owing agent closes its own correction. The first build
 refused that on purpose and the refusal was the author's invention, not his; if the loop needs a
 second party after all, §2.8 is not a worklist run and the whole section changes shape.
-:::
+</approval>
 
 **EVERY COMMIT THAT BUILT THIS DOCUMENT, INCLUDING THE ONES WHOSE SECTIONS ARE GONE.** A commit
 record parked inside a claim's fold dies when that claim is removed, which is how 45 of these were
 lost once already — so they live here, at the document level, where nothing but the document's own
 deletion can take them. The withdrawn work is part of what this document cost and stays walkable.
 
-:::details{summary="what built RFC-078 — every commit, in order"}
-::commit{sha=56e32c94}
-::commit{sha=f22c697b}
-::commit{sha=38b4fb3c}
-::commit{sha=6609507 project=autobot}
-::commit{sha=eeb8202f}
-::commit{sha=442d8aa project=autobot}
-::commit{sha=a94ba8d project=autobot}
-::commit{sha=711b0bb project=autobot}
-::commit{sha=66e3e6c6}
-::commit{sha=e5ad6dc project=autobot}
-::commit{sha=6893a13 project=autobot}
-::commit{sha=806bf86e}
-::commit{sha=0187663 project=autobot}
-::commit{sha=8446b18d}
-::commit{sha=ab4bd2db}
-::commit{sha=e6a4c422}
-::commit{sha=801935f4}
-::commit{sha=4ef8e2b project=autobot}
-::commit{sha=49374da6}
-::commit{sha=2fbd7e38}
-::commit{sha=f33315ac}
-::commit{sha=131752e2}
-::commit{sha=1f52c6c5}
-::commit{sha=fc5b0045}
-::commit{sha=d14daddf}
-::commit{sha=c7d600da}
-::commit{sha=c5bdec7a}
-::commit{sha=c8acaa62}
-::commit{sha=e64117fa}
-::commit{sha=c5511f54}
-::commit{sha=6c822f4b}
-::commit{sha=7b371467}
-::commit{sha=2ad41141}
-::commit{sha=18bb142e}
-::commit{sha=6a685ca9}
-::commit{sha=caf91f08}
-::commit{sha=db468f9f}
-::commit{sha=3f007598}
-::commit{sha=e832cb53}
-::commit{sha=02d70d39}
-::commit{sha=f30cb336}
-::commit{sha=e1a091e1}
-::commit{sha=0780c150}
-::commit{sha=328d1c4e}
-::commit{sha=e97b6437}
-::commit{sha=40c268e2}
-::commit{sha=39bfa04a}
-::commit{sha=53288377}
-::commit{sha=ce04e13 project=autobot}
-::commit{sha=ac680d9 project=autobot}
-::commit{sha=897363db}
-::commit{sha=2c148a2b}
-::commit{sha=3abc3313}
-::commit{sha=cd3415b6}
-::commit{sha=f7fb5575}
-::commit{sha=dae0c11f}
-::commit{sha=d644f489}
-::commit{sha=f5c06897}
-::commit{sha=5d1904a5}
-::commit{sha=b702e443}
-::commit{sha=68158150}
-::commit{sha=afa51dfb}
-:::
+<details summary="what built RFC-078 — every commit, in order">
+<commit sha="56e32c94"/>
+<commit sha="f22c697b"/>
+<commit sha="38b4fb3c"/>
+<commit sha="6609507" project="autobot"/>
+<commit sha="eeb8202f"/>
+<commit sha="442d8aa" project="autobot"/>
+<commit sha="a94ba8d" project="autobot"/>
+<commit sha="711b0bb" project="autobot"/>
+<commit sha="66e3e6c6"/>
+<commit sha="e5ad6dc" project="autobot"/>
+<commit sha="6893a13" project="autobot"/>
+<commit sha="806bf86e"/>
+<commit sha="0187663" project="autobot"/>
+<commit sha="8446b18d"/>
+<commit sha="ab4bd2db"/>
+<commit sha="e6a4c422"/>
+<commit sha="801935f4"/>
+<commit sha="4ef8e2b" project="autobot"/>
+<commit sha="49374da6"/>
+<commit sha="2fbd7e38"/>
+<commit sha="f33315ac"/>
+<commit sha="131752e2"/>
+<commit sha="1f52c6c5"/>
+<commit sha="fc5b0045"/>
+<commit sha="d14daddf"/>
+<commit sha="c7d600da"/>
+<commit sha="c5bdec7a"/>
+<commit sha="c8acaa62"/>
+<commit sha="e64117fa"/>
+<commit sha="c5511f54"/>
+<commit sha="6c822f4b"/>
+<commit sha="7b371467"/>
+<commit sha="2ad41141"/>
+<commit sha="18bb142e"/>
+<commit sha="6a685ca9"/>
+<commit sha="caf91f08"/>
+<commit sha="db468f9f"/>
+<commit sha="3f007598"/>
+<commit sha="e832cb53"/>
+<commit sha="02d70d39"/>
+<commit sha="f30cb336"/>
+<commit sha="e1a091e1"/>
+<commit sha="0780c150"/>
+<commit sha="328d1c4e"/>
+<commit sha="e97b6437"/>
+<commit sha="40c268e2"/>
+<commit sha="39bfa04a"/>
+<commit sha="53288377"/>
+<commit sha="ce04e13" project="autobot"/>
+<commit sha="ac680d9" project="autobot"/>
+<commit sha="897363db"/>
+<commit sha="2c148a2b"/>
+<commit sha="3abc3313"/>
+<commit sha="cd3415b6"/>
+<commit sha="f7fb5575"/>
+<commit sha="dae0c11f"/>
+<commit sha="d644f489"/>
+<commit sha="f5c06897"/>
+<commit sha="5d1904a5"/>
+<commit sha="b702e443"/>
+<commit sha="68158150"/>
+<commit sha="afa51dfb"/>
+</details>
 
 ## STATUS — withdrawn in part, and §2.8 built 2026-11-09
 

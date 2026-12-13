@@ -1,8 +1,8 @@
 # The lifecycle walk — every kind, every state, pressable
 
-::report{id=lifecycle-walk as=spec retain=permanent title="The lifecycle walk — a living spec of RFC-076"}
+<report id="lifecycle-walk" as="spec" retain="permanent" title="The lifecycle walk — a living spec of RFC-076"/>
 
-:::glance
+<glance>
 - **agent** — systemview-test
 - **run** — the lifecycle walk
 - **agenda** — drive the four mock documents through every state in RFC-076 §2's tables
@@ -12,7 +12,7 @@
 - **decisions** — none
 - **live** — the lifecycle it walks is live; this document is current-or-drifted
 - **checked** — the walks are pressable `cmd` blocks; `lifecycleState.test.js` + `markdown-state.js` pin the transitions
-:::
+</glance>
 
 **This is a living spec, not an account.** It is never done — it is *current or drifted* — and the
 difference is pressable: the walks below drive the four mock documents through every state in
@@ -42,16 +42,16 @@ they do not, which is how this fixture found three real bugs in its first hour.
 
 ## Reset everything
 
-:::cmd
+<cmd>
 node RFCs/proofs/mock.js rfc draft && node RFCs/proofs/mock.js arc draft && node RFCs/proofs/mock.js gap open && node RFCs/proofs/mock.js report filed
-:::
+</cmd>
 
 ## Tear everything down
 
-:::cmd
+<cmd>
 node RFCs/proofs/mock.js rfc off && node RFCs/proofs/mock.js arc off && node RFCs/proofs/mock.js gap off && node RFCs/proofs/mock.js report off && node RFCs/proofs/mock.js plan off
-:::
+</cmd>
 
-:::cmd
+<cmd>
 node RFCs/proofs/mock.js rfc on && node RFCs/proofs/mock.js arc on && node RFCs/proofs/mock.js gap on && node RFCs/proofs/mock.js report on && node RFCs/proofs/mock.js plan on
-:::
+</cmd>

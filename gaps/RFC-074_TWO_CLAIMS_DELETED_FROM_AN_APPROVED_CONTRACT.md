@@ -1,4 +1,4 @@
-::gap{id=G-13 from="spec-maintenance walk of RFC-075, 2026-11-08"}
+<gap id="G-13" from="spec-maintenance walk of RFC-075, 2026-11-08"/>
 
 # RFC-074 lost two claims from under an approved completeness verdict, silently
 
@@ -28,11 +28,11 @@ promises, so a deletion with no decision behind it is DRIFT against the contract
 Until one happens, RFC-075's L357 tripwire stays red **on purpose** — it is the one spec in that
 document whose red is the finding, and re-pinning it to 59 would be erasing the evidence.
 
-::test[Test.Proofs.leavesInTheOtherRfcsStillParse]{project=systemview-test}
+<test project="systemview-test">Test.Proofs.leavesInTheOtherRfcsStillParse</test>
 
 ## What filed this
 
-::commit{sha=74731581}
+<commit sha="74731581"/>
 
 The commit that wrote this document carries `Serves: G-13`, and until now nothing here said it
 back — which read as a **crossed** link, because the sitting's own account carried the sha while

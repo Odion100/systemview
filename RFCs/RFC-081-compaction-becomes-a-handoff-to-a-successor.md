@@ -1,6 +1,6 @@
 # RFC-081 — compaction becomes a handoff to a successor
 
-::rfc{id=RFC-081}
+<rfc id="RFC-081"/>
 
 **DRAFT. Nothing here is approved, nothing is built, and the author is not sold.** His words:
 *"I don't know if I'm sold at all. Just put [it] down in a draft RFC… and then later on we'll see
@@ -68,17 +68,17 @@ pull becomes a read, not a dialogue.
 
 ## Open — none of this is settled
 
-::decision[Is the pull a LIVE predecessor B talks to, or a RETAINED transcript B reads after A retires?]{id=d1 owner=systemview-test}
+<decision id="d1" owner="systemview-test">Is the pull a LIVE predecessor B talks to, or a RETAINED transcript B reads after A retires?</decision>
 
-::decision[Does querying the previous conversation go light (read the tail / grep it) or rich (embed it as a queryable corpus B asks in plain language, dropped at the next handoff)?]{id=d2 owner=systemview-test}
+<decision id="d2" owner="systemview-test">Does querying the previous conversation go light (read the tail / grep it) or rich (embed it as a queryable corpus B asks in plain language, dropped at the next handoff)?</decision>
 
-::decision[Does the compaction run async while the agent keeps working — the successor reading the delta — or does work pause for it?]{id=d3 owner=systemview-test}
+<decision id="d3" owner="systemview-test">Does the compaction run async while the agent keeps working — the successor reading the delta — or does work pause for it?</decision>
 
-::decision[Is the handover visible in the chat — a quiet indicator of the moment — or fully invisible?]{id=d4 owner=systemview-test}
+<decision id="d4" owner="systemview-test">Is the handover visible in the chat — a quiet indicator of the moment — or fully invisible?</decision>
 
-::decision[Is one retained previous enough depth, given each seed already carries a fading summary of everything before it?]{id=d5 owner=systemview-test}
+<decision id="d5" owner="systemview-test">Is one retained previous enough depth, given each seed already carries a fading summary of everything before it?</decision>
 
-::decisions
+<decisions/>
 
 ## What this does NOT propose
 

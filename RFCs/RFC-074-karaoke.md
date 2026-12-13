@@ -1,6 +1,6 @@
 # RFC-074 — Karaoke: the sentence being read is shown
 
-::rfc{id=RFC-074}
+<rfc id="RFC-074"/>
 
 **Status: approved** · 2026-10-25 · extends the voice queue (`speechQueue.js`) and the spoken form
 (`spokenForm.js`); touches nothing the engine does not already report
@@ -121,90 +121,90 @@ green on its own and the first two are invisible.
   same field; the TV has no row to light yet.
 - **Any engine change.** `speechEngine` already reports what is needed.
 
-:::approval{ask="Approve RFC-074 — karaoke: the sentence being read, shown?" verdict=approved}
+<approval ask="Approve RFC-074 — karaoke: the sentence being read, shown?" verdict="approved">
 Approving commits to: the spoken form keeping source lines per sentence and a chunk map aligned to the engine's own chunking (§1.1); the queue carrying `position` on the playing item, set by every caller of `speak()` (§1.2); the compact row showing the sentence as a subtitle with a one-pass ticker when it overflows, the full line showing it in place of the label (§1.3); the owning say row lighting the paragraph or block covering the sentence's lines, paragraph granularity, following with nearest-scroll unless he is scrolling (§1.4).
 
 The piece most worth rejecting is §1.2 — the caller owning the map. If the engine should carry lines itself (speak a structured list instead of a string), the map moves into `speechEngine` and every engine has to learn markdown, which §1 of `voice.js` forbids.
-:::
+</approval>
 
 ## Claims
 
-::claims
+<claims/>
 
 Each one checked against the build of 2026-10-25. A mark carries who, when, and what was seen; an unmarked claim is unchecked, never met.
 
 ::::claim[`spokenMap(md).map(text).join(" ")` equals `spokenForm(md)` for any reply → the recital is unchanged by the map.]{id=c1 state=met by=systemview-test at=1792958045531 note="`spokenForm.test.js`, 'reads exactly what spokenForm reads'"}
 **What it asks:** the map's sentences re-joined are exactly what the voice speaks. **What breaks without it:** the subtitle and the highlight drift from what is heard.
 
-:::run{title="the map's recital equals the spoken form"}
+<run title="the map's recital equals the spoken form">
 - Test.Proofs.rfc074KaraokeMap({}){title="spokenMap joined === spokenForm — the real src loaded and exercised"}
   - results.c1RecitalUnchanged = true
-:::
+</run>
 ::::
 ::::claim[A paragraph written over lines 1–2 → its sentence carries `lines: [1, 2]`; a list item, a task and a `::leaf` carry their one line; a heading's pause and the heading share its line.]{id=c2 state=met by=systemview-test at=1792958045531 note="checked against the build of 2026-10-25"}
 **What it asks:** each sentence carries the source lines it was made from. **What breaks without it:** the highlight lights the wrong lines.
 
-:::run{title="paragraph, leaf and heading line spans"}
+<run title="paragraph, leaf and heading line spans">
 - Test.Proofs.rfc074KaraokeMap({}){title="a paragraph spans its lines, a leaf is one, a heading shares its pause's line — the real src"}
   - results.c2ParagraphLeafHeadingLines = true
-:::
+</run>
 ::::
-::::claim[A `:::container` spans its fences; a container he did not tick still hands out its body's own lines, offset to the outer text.]{id=c3 state=met by=systemview-test at=1792958045531 note="checked against the build of 2026-10-25"}
+<claim label="A `:::container` spans its fences; a container he did not tick still hands out its body's own lines, offset to the outer text." id="c3" state="met" by="systemview-test" at="1792958045531" note="checked against the build of 2026-10-25">
 **What it asks:** a container's sentence spans its fences, and an unselected one still yields its body's own line spans. **What breaks without it:** a callout lights the wrong span or nothing.
 
-:::run{title="a container spans its fences; unselected keeps body lines"}
+<run title="a container spans its fences; unselected keeps body lines">
 - Test.Proofs.rfc074KaraokeMap({}){title="container span [2,4]; only:[PROSE] keeps [[1,1],[3,3],[5,5]] — the real src"}
   - results.c3ContainerSpansFences = true
-:::
-::::
-::::claim[A code fence → one announced sentence spanning the fence lines.]{id=c4 state=met by=systemview-test at=1792958045531 note="checked against the build of 2026-10-25"}
+</run>
+</claim>
+<claim label="A code fence → one announced sentence spanning the fence lines." id="c4" state="met" by="systemview-test" at="1792958045531" note="checked against the build of 2026-10-25">
 **What it asks:** a code fence is one announced sentence spanning the whole fence. **What breaks without it:** the fence lights partially or line by line.
 
-:::run{title="a code fence spans its fence lines"}
+<run title="a code fence spans its fence lines">
 - Test.Proofs.rfc074KaraokeMap({}){title="the fence is one sentence, lines [2,5] — the real src"}
   - results.c4CodeFenceSpans = true
-:::
-::::
-::::claim[A reply over `MAX_SPOKEN` → the cut notice carries `lines: null`; the kept sentences keep theirs.]{id=c5 state=met by=systemview-test at=1792958045531 note="checked against the build of 2026-10-25"}
+</run>
+</claim>
+<claim label="A reply over `MAX_SPOKEN` → the cut notice carries `lines: null`; the kept sentences keep theirs." id="c5" state="met" by="systemview-test" at="1792958045531" note="checked against the build of 2026-10-25">
 **What it asks:** the cut notice points nowhere on screen (`lines: null`), while the kept sentences keep their spans. **What breaks without it:** the notice lights a real line it never came from.
 
-:::run{title="the cut notice comes from nowhere"}
+<run title="the cut notice comes from nowhere">
 - Test.Proofs.rfc074KaraokeMap({}){title="cut notice lines === null, kept[0] keeps [1,1] — the real src"}
   - results.c5CutNoticeFromNowhere = true
-:::
-::::
-::::claim[`chunkMap` with one chunk per sentence → each chunk's lines; one chunk covering three sentences → first sentence's `from` to last sentence's `to`; a sentence split at a word → both halves carry the same paragraph.]{id=c6 state=met by=systemview-test at=1792958045531 note="checked against the build of 2026-10-25"}
+</run>
+</claim>
+<claim label="`chunkMap` with one chunk per sentence → each chunk's lines; one chunk covering three sentences → first sentence's `from` to last sentence's `to`; a sentence split at a word → both halves carry the same paragraph." id="c6" state="met" by="systemview-test" at="1792958045531" note="checked against the build of 2026-10-25">
 **What it asks:** the engine's chunks align back to the source lines, and a split sentence keeps its paragraph on both halves. **What breaks without it:** the highlight lags or jumps as the engine re-chunks.
 
-:::run{title="chunkMap aligns chunks to sentence spans"}
+<run title="chunkMap aligns chunks to sentence spans">
 - Test.Proofs.rfc074KaraokeMap({}){title="per-sentence [[1,1],[3,4],[6,6]]; one chunk [1,6]; a split keeps [2,3] — the real src"}
   - results.c6ChunkMapAligns = true
-:::
-::::
-::::claim[`setPosition(key, pos)` on the playing key → `view().playing.position` is `{index, total, text, lines}` and every subscriber hears it; on a key that is not playing → `false`, nothing changes.]{id=c7 state=met by=systemview-test at=1792958045531 note=`speechQueue.test.js`}
+</run>
+</claim>
+<claim label="`setPosition(key, pos)` on the playing key → `view().playing.position` is `{index, total, text, lines}` and every subscriber hears it; on a key that is not playing → `false`, nothing changes." id="c7" state="met" by="systemview-test" at="1792958045531" note="`speechQueue.test.js`">
 **What it asks:** the queue carries the current position on the playing item, and refuses a key that is not playing. **What breaks without it:** no subscriber can follow where the voice is.
 
-:::run{title="the queue carries position, and refuses a non-playing key"}
+<run title="the queue carries position, and refuses a non-playing key">
 - Test.Proofs.rfc074KaraokeMap({}){title="setPosition on the playing key lands {index,total,text,lines}; a non-playing key returns false — the real src"}
   - results.c7QueueCarriesPosition = true
-:::
-::::
-::claim[Press listen, auto-read, the closed-chat reader, and box-select each pass `onposition` into the line.]{id=c8 state=met by=systemview-test at=1792958045531 note="by reading (`SpeakReply.js` ×2, `AgentChat.js` ×2) and live" kind=behavioural}
-::claim[Reading, docked → the peek's row shows the sentence being spoken; loading or waiting → the reply's first words.]{id=c10 state=met by=systemview-test at=1792958045531 note=", seen by him 2026-10-25 (chat closed, docked and hovering" kind=behavioural}
-::claim[Reading, hovering → the row under the bubble shows the sentence; one that overflows slides through once, ~40px/s after a 0.8s hold, and the next sentence starts from the left.]{id=c11 state=met by=systemview-test at=1792958045531 note=", seen by him 2026-10-25 (hovering" kind=experiential}
-::claim[Reading with the chat open → the full line's go-to button reads the sentence instead of the label.]{id=c12 state=met by=systemview-test at=1792958045531 note=", seen by him 2026-10-25" kind=behavioural}
-::claim[Reading a reply in this chat → the one innermost block covering the sentence's lines wears `.md-karaoke` (a callout lights whole); a chunk no block covers lights every block it touches; blocks no longer touched lose it; the end of the reading clears it.]{id=c13 state=met by=systemview-test at=1792958045531 note="on screen 2026-10-25 for the covering case; the straddle fallback built after his catch, not yet seen" kind=behavioural}
-::claim[A `::ask` or a table being announced → the whole block lights.]{id=c14 state=met by=systemview-test at=1792958045531 note="the callout, seen by him: 'it looked really nice when it was grabbing the entire callout'" kind=behavioural}
-::claim[The chat is following → the lit block is scrolled into view and centered, pinned so it does not count as him scrolling away; he has scrolled off → nothing moves.]{id=c16 state=met by=systemview-test at=1792958045531 note="Seen by him 2026-10-25 (chat closed, docked and hovering). Narrowed from `nearest` to centered to match the code: both lit-block sites scroll with block:center (AgentChat.js:2420 and :2422); the `nearest` at :5583 is a different element. claims.md — the claim moves to the code, not the reverse." kind=experiential}
+</run>
+</claim>
+<claim id="c8" state="met" by="systemview-test" at="1792958045531" note="by reading (`SpeakReply.js` ×2, `AgentChat.js` ×2) and live" kind="behavioural">Press listen, auto-read, the closed-chat reader, and box-select each pass `onposition` into the line.</claim>
+<claim id="c10" state="met" by="systemview-test" at="1792958045531" note=", seen by him 2026-10-25 (chat closed, docked and hovering" kind="behavioural">Reading, docked → the peek's row shows the sentence being spoken; loading or waiting → the reply's first words.</claim>
+<claim id="c11" state="met" by="systemview-test" at="1792958045531" note=", seen by him 2026-10-25 (hovering" kind="experiential">Reading, hovering → the row under the bubble shows the sentence; one that overflows slides through once, ~40px/s after a 0.8s hold, and the next sentence starts from the left.</claim>
+<claim id="c12" state="met" by="systemview-test" at="1792958045531" note=", seen by him 2026-10-25" kind="behavioural">Reading with the chat open → the full line's go-to button reads the sentence instead of the label.</claim>
+<claim id="c13" state="met" by="systemview-test" at="1792958045531" note="on screen 2026-10-25 for the covering case; the straddle fallback built after his catch, not yet seen" kind="behavioural">Reading a reply in this chat → the one innermost block covering the sentence's lines wears `.md-karaoke` (a callout lights whole); a chunk no block covers lights every block it touches; blocks no longer touched lose it; the end of the reading clears it.</claim>
+<claim id="c14" state="met" by="systemview-test" at="1792958045531" note="the callout, seen by him: 'it looked really nice when it was grabbing the entire callout'" kind="behavioural">A `::ask` or a table being announced → the whole block lights.</claim>
+<claim id="c16" state="met" by="systemview-test" at="1792958045531" note="Seen by him 2026-10-25 (chat closed, docked and hovering). Narrowed from `nearest` to centered to match the code: both lit-block sites scroll with block:center (AgentChat.js:2420 and :2422); the `nearest` at :5583 is a different element. claims.md — the claim moves to the code, not the reverse." kind="experiential">The chat is following → the lit block is scrolled into view and centered, pinned so it does not count as him scrolling away; he has scrolled off → nothing moves.</claim>
 
-:::approval{ask="Is this the complete list of claims for RFC-074?" verdict=approved}
+<approval ask="Is this the complete list of claims for RFC-074?" verdict="approved">
 Pressing this makes the list the contract. A behaviour missing from it is one we agreed not to
 check — so the thing to read for is what is NOT here.
-:::
+</approval>
 
 ## STATUS — built 2026-10-25
 
-::claims
+<claims/>
 
 ### Claim kinds and proof — classified 2026-12-07
 

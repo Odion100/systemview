@@ -1,6 +1,6 @@
 # RFC-079 — a block publishes itself to the registry
 
-::rfc{id=RFC-079}
+<rfc id="RFC-079"/>
 
 **DRAFT. Nothing here is approved and nothing is built.** It exists so the argument is not
 re-derived — the conversation that produced it was 2026-11-14 and it reached a shape worth keeping.
@@ -86,15 +86,15 @@ are two truths.
 
 ## Open — none of this is settled
 
-::decision[Does a block publish a flat bag of declared attributes, or a shaped record the registry validates?]{id=d1 owner=systemview-test}
+<decision id="d1" owner="systemview-test">Does a block publish a flat bag of declared attributes, or a shaped record the registry validates?</decision>
 
-::decision[What bounds the published size — a field cap, a count cap, or nothing and we watch it?]{id=d2 owner=systemview-test}
+<decision id="d2" owner="systemview-test">What bounds the published size — a field cap, a count cap, or nothing and we watch it?</decision>
 
-::decision[Do the three existing lists get REPLACED by the declaration, or does the declaration feed them while they stay?]{id=d3 owner=systemview-test}
+<decision id="d3" owner="systemview-test">Do the three existing lists get REPLACED by the declaration, or does the declaration feed them while they stay?</decision>
 
-::decision[Where does the declaration live when the parser is autobot's and the blocks are systemview's?]{id=d4 owner=systemview-test}
+<decision id="d4" owner="systemview-test">Where does the declaration live when the parser is autobot's and the blocks are systemview's?</decision>
 
-::decisions
+<decisions/>
 
 ## What this does NOT propose
 

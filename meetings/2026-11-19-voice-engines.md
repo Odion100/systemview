@@ -1,6 +1,6 @@
 # Voice engines — speak and transcribe become transferable
 
-::report{id="Voice engines — speak and transcribe become transferable" as=planning retain=permanent}
+<report id="Voice engines — speak and transcribe become transferable" as="planning" retain="permanent"/>
 
 His call, 2026-11-19: no RFC — the work is wanted, this document is its plan. The design below was
 converged in conversation and stands as the record; the slices in §3 are the build order.

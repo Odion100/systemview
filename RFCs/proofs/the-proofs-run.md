@@ -1,8 +1,8 @@
 # The proofs run — a document's own specs, collected and run
 
-::report{id=proofs-run as=spec retain=permanent title="The proofs run — a living spec of the collector and the runner"}
+<report id="proofs-run" as="spec" retain="permanent" title="The proofs run — a living spec of the collector and the runner"/>
 
-:::glance
+<glance>
 - **agent** — systemview-test
 - **run** — the proofs-run living spec
 - **agenda** — exercise the collector that gathers a document's `:::run`/`::test` blocks, and the runner
@@ -12,7 +12,7 @@
 - **decisions** — none
 - **live** — the mechanism it exercises is live; this document is current-or-drifted
 - **checked** — its own run blocks, re-run by the proofs loop
-:::
+</glance>
 
 **This is a living spec, not an account.** It is never done — it is *current or drifted*. It exercises
 the mechanism that collects the `:::run` and `::test` blocks a project's documents carry and runs
@@ -35,9 +35,9 @@ each one now carrying a run block so there is something to collect:
 **The test service has to be up**, because these run blocks call it. That is deliberate: a proof that
 cannot fail proves nothing.
 
-:::cmd
+<cmd>
 node test/service/index.js &
-:::
+</cmd>
 
 ## What a spec is, and what is deliberately not one
 
@@ -58,9 +58,9 @@ JSON read; only a document actually about to run gets opened, to slice the span.
 copied into the registry, because a document's text in two places is a document that can disagree
 with itself.
 
-:::cmd
+<cmd>
 node -e 'const r=require(require("os").homedir()+"/.autobot/documents.json");const w=r.filter(x=>x.specs&&x.specs.length);console.log(w.length+" registered documents carry specs:");w.forEach(x=>console.log("  "+x.id.padEnd(16)+x.specs.map(s=>s.kind+"@L"+s.line).join(", ")))'
-:::
+</cmd>
 
 ## Walk it
 
@@ -69,9 +69,9 @@ node -e 'const r=require(require("os").homedir()+"/.autobot/documents.json");con
 The arc needs its plans attached, which is what the walk does. `inProgress` attaches both and leaves
 one plan moving.
 
-:::cmd
+<cmd>
 node RFCs/proofs/mock.js arc inProgress
-:::
+</cmd>
 
 ### 2 · From the diagram — the three scopes
 
@@ -106,94 +106,94 @@ runProofs({ projectCode: "systemview-test", document: "MOCK-RFC-2" })
 A proof that cannot go red is decoration. Change an assertion in a plan and run it again — the row
 carries the comparison that failed (expected against received, at a path), not a transcript.
 
-:::cmd
+<cmd>
 sed -i '' 's/results.sum = 5/results.sum = 99/' RFCs/proofs/mock-rfc-2.md && echo "MOCK-RFC-2 now claims 2+3=99 — run it"
-:::
+</cmd>
 
-:::cmd
+<cmd>
 sed -i '' 's/results.sum = 99/results.sum = 5/' RFCs/proofs/mock-rfc-2.md && echo "put back"
-:::
+</cmd>
 
 ### 6 · Put it away
 
-:::cmd
+<cmd>
 node RFCs/proofs/mock.js arc off
-:::
+</cmd>
 
 ## Claims
 
-::claims
+<claims/>
 
 **Where you stand to check these** — the files (the inventory on the rows), the host with no window
 (the agent door), and the window (the diagram and the panel).
 
-::::claim[register a document carrying a run block → its registry row lists that spec with an exact line span]{id=r1 state=met by=systemview-test at=1793328887000 note="registered the 8 fixture files through the shell's own registry: 9 rows, every spec listed with line/end checked against the real fence lines"}
-:::run{title="the inventory is a JSON read — and this block is its own subject"}
+<claim label="register a document carrying a run block → its registry row lists that spec with an exact line span" id="r1" state="met" by="systemview-test" at="1793328887000" note="registered the 8 fixture files through the shell's own registry: 9 rows, every spec listed with line/end checked against the real fence lines">
+<run title="the inventory is a JSON read — and this block is its own subject">
 - Math.add { "a": 1, "b": 2 }
   - results.sum = 3
-:::
-::::
+</run>
+</claim>
 
-::::claim[put a :::cmd in a document → it is never collected as a runnable spec]{id=r2 state=met by=systemview-test at=1793328887000 note="28 cmd blocks across the fixture, 0 collected — specsOf is test|run only, and tests/registry.js holds it"}
-:::cmd
+<claim label="put a :::cmd in a document → it is never collected as a runnable spec" id="r2" state="met" by="systemview-test" at="1793328887000" note="28 cmd blocks across the fixture, 0 collected — specsOf is test|run only, and tests/registry.js holds it">
+<cmd>
 node RFCs/proofs/proofs-inventory.js
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[run an arc → the arc's own document and every plan on any of its objectives run]{id=r3 state=met by=systemview-test at=1793328887000 note="arc MOCK-ARC collected 7 specs in 7 documents and ran them all green. First attempt collected ONE — arcOf was a narrower copy of the shell's rule and matched no MOCK-ARC-On address"}
-:::cmd
+<claim label="run an arc → the arc's own document and every plan on any of its objectives run" id="r3" state="met" by="systemview-test" at="1793328887000" note="arc MOCK-ARC collected 7 specs in 7 documents and ran them all green. First attempt collected ONE — arcOf was a narrower copy of the shell's rule and matched no MOCK-ARC-On address">
+<cmd>
 node --test api/proofs.test.js 2>&1 | tail -4
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[run an objective → only the plans pointed at that objective's address run, never the arc's other plans]{id=r4 state=met by=systemview-test at=1793328887000 note="MOCK-ARC-O3 collected exactly the two plans that share it; an unplanned objective collected nothing and said so"}
-:::cmd
+<claim label="run an objective → only the plans pointed at that objective's address run, never the arc's other plans" id="r4" state="met" by="systemview-test" at="1793328887000" note="MOCK-ARC-O3 collected exactly the two plans that share it; an unplanned objective collected nothing and said so">
+<cmd>
 node --test api/proofs.test.js 2>&1 | tail -4
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[run one document → that document alone, however many plans share its objective]{id=r5 state=met by=systemview-test at=1793328887000 note="document MOCK-RFC-2 collected 1 spec, not the sibling that shares its objective"}
-:::cmd
+<claim label="run one document → that document alone, however many plans share its objective" id="r5" state="met" by="systemview-test" at="1793328887000" note="document MOCK-RFC-2 collected 1 spec, not the sibling that shares its objective">
+<cmd>
 node --test api/proofs.test.js 2>&1 | tail -4
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[a document whose file cannot be read → reported as a problem beside the results, never as a passing run]{id=r6}
-:::cmd
+<claim label="a document whose file cannot be read → reported as a problem beside the results, never as a passing run" id="r6">
+<cmd>
 node --test api/proofs.test.js 2>&1 | tail -4
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[a run of four where a fifth spec could not be built → the count says both, so a thinner run is never read as clean]{id=r7 state=met by=systemview-test at=1793328887000 note="summaryOf prints both numbers — proofRows.test.js pins the four things it has to be able to say"}
-:::cmd
+<claim label="a run of four where a fifth spec could not be built → the count says both, so a thinner run is never read as clean" id="r7" state="met" by="systemview-test" at="1793328887000" note="summaryOf prints both numbers — proofRows.test.js pins the four things it has to be able to say">
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern=proofRows 2>&1 | tail -5
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[start a run from the diagram with the Proofs panel closed → open the panel afterwards and the run is there]{id=r8}
-:::cmd
+<claim label="start a run from the diagram with the Proofs panel closed → open the panel afterwards and the run is there" id="r8">
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern=proofsBus 2>&1 | tail -5
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[a document with two registration leaves → collected once, so its specs are not counted or run twice]{id=r9 state=met by=systemview-test at=1793328887000 note="mock-rfc.md carries a report and an rfc leaf; the arc run collected 7 documents from 9 rows, deduped by path"}
-:::cmd
+<claim label="a document with two registration leaves → collected once, so its specs are not counted or run twice" id="r9" state="met" by="systemview-test" at="1793328887000" note="mock-rfc.md carries a report and an rfc leaf; the arc run collected 7 documents from 9 rows, deduped by path">
+<cmd>
 cd ~/autobot && node tests/registry.js 2>&1 | tail -3
-:::
-::::
+</cmd>
+</claim>
 
-::::claim[an assertion the parser cannot read → dropped AND counted, so the run says what it did not check]{id=r10 state=met by=systemview-test at=1793328887000 note="an unreadable assertion is dropped and counted into problems — api/proofs.test.js, and the run reports what it did not check"}
-:::cmd
+<claim label="an assertion the parser cannot read → dropped AND counted, so the run says what it did not check" id="r10" state="met" by="systemview-test" at="1793328887000" note="an unreadable assertion is dropped and counted into problems — api/proofs.test.js, and the run reports what it did not check">
+<cmd>
 node --test api/proofs.test.js 2>&1 | tail -4
-:::
-::::
+</cmd>
+</claim>
 
-::claim[the same run block run headless and in the window → the same steps, because one builder serves both]{id=r11}
+<claim id="r11">the same run block run headless and in the window → the same steps, because one builder serves both</claim>
 
-:::approval{ask="Is this the complete list of claims for the proofs run?"}
+<approval ask="Is this the complete list of claims for the proofs run?">
 Pressing this makes the list the contract. A behaviour missing from it is one we agreed not to
 check — so the thing to read for is what is NOT here.
-:::
+</approval>
 
 ## What defends these without anybody remembering
 

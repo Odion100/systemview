@@ -1,11 +1,11 @@
 # RFC-075 — A claim carries its proof
 
-::rfc{id=RFC-075 settled=2026-12-11}
+<rfc id="RFC-075" settled="2026-12-11"/>
 
 **Status: approved** · 2026-10-26 · extends RFC-073 (claims as blocks, the mark, the fire) · the
 conversation this records is his: *"the whole thing is to make these documents specs"*
 
-::members{who=systemview-test sent=systemview-test:k1mrdw}
+<members who="systemview-test" sent="systemview-test:k1mrdw"/>
 ## The problem, as what it costs now
 
 **A claim can be marked; it cannot be re-checked without re-deriving the check.** RFC-073 carries 56
@@ -286,7 +286,7 @@ the fact, but it is two things that drift: a proof whose claim was reworded, a c
 moved files. A claim and its proof are one thought; the container keeps them one line apart. If the
 reference form wins, §1.1, §2 and the retrofit gesture all change shape.
 
-:::approval{ask="Approve RFC-075 — a claim carries its proof?" verdict=approved told=systemview-test}
+<approval ask="Approve RFC-075 — a claim carries its proof?" verdict="approved" told="systemview-test">
 Approving commits to:
 
 1. §1.1 — `::claim` grows a same-name container form: folded `proof ▸`, children are ordinary
@@ -312,17 +312,17 @@ Approving commits to:
 
 The piece most worth rejecting is §1.1. If proofs attach by reference (`:::proof{for=cN}`) instead
 of containment, §1.1, §2 and the retrofit all change shape.
-:::
+</approval>
 
 ## Claims
 
-::claims
+<claims/>
 
 Each one is *do this → this should happen*, grouped by where you stand when you check it.
 
 **In the window — the claim and its fold** (slices 1, 2)
 
-::::claim[A claim with a proof still reads as one line, with the proof tucked behind a ▸ you open when you want it.]{id=c1 note="met. Checked by opening this claim's own fold, and by the run below: the window draws exactly as many claim rows as the file has claims, with every proof fold sitting inside one. The page is the fixture — the jsdom harness that used to model it is gone, and the old note's 'the render cannot be asserted' went with it." told=systemview-test state=met by=systemview-test|you at=1793042280716}
+<claim label="A claim with a proof still reads as one line, with the proof tucked behind a ▸ you open when you want it." id="c1" note="met. Checked by opening this claim's own fold, and by the run below: the window draws exactly as many claim rows as the file has claims, with every proof fold sitting inside one. The page is the fixture — the jsdom harness that used to model it is gone, and the old note's 'the render cannot be asserted' went with it." told="systemview-test" state="met" by="systemview-test|you" at="1793042280716">
 A proof could fail in two directions and only one of them is visible by eye. It could fail to fold —
 you would see that immediately. Or it could break OUT of its claim and become a claim of its own,
 and that failure looks like nothing at all: the page still reads fine, and the bar at the top quietly
@@ -331,7 +331,7 @@ the file's own parse, and the window you are reading this in.
 
 Add a claim to this document and this block goes red until you up the number. That is a living spec
 sitting in the thing it describes — you are already editing the file.
-:::run{title="A proof must never break out and become a claim of its own: 26 claims in the file, 26 rows on screen, 25 proofs and every one of them inside a claim"}
+<run title="A proof must never break out and become a claim of its own: 26 claims in the file, 26 rows on screen, 25 proofs and every one of them inside a claim">
 - Test.Claims.bar({ "path": "RFCs/RFC-075-a-claim-carries-its-proof.md" }){title="the file's own parse — 26 claims, 25 of them holding a proof"}
   - results.total = 26
   - results.specd = 25
@@ -339,20 +339,20 @@ sitting in the thing it describes — you are already editing the file.
   - results.found = 26
 - AutobotShell.Window.count({ "selector": ".md-claim > .md-claim__proof" }){title="proof folds drawn as a direct child of a claim — a proof belongs to its claim, so 25"}
   - results.found = 25
-:::
+</run>
 
 **What it asks:** does the window agree with the file about how many claims there are and how many
 proofs are folded inside one — counted as a direct child, so a proof that escaped its claim shows
 up as a missing fold and an extra row at the same time.
 **If it stopped holding,** the bar would overcount claims and undercount proofs, and a document
 would read as badly defended for a reason nobody could see on the page.
-::::
+</claim>
 
-::::claim[Every claim in RFC-073 and RFC-074 that has no proof still reads as a claim, with its statement and its number.]{id=c1b note="met and spec'd: Proofs.leavesInTheOtherRfcsStillParse runs every proofless leaf claim in the other two RFCs through the real parser. The spec asserts the count (52, hard-coded — grow one and it goes red) and that the list of broken ones comes back empty; the method itself decides nothing. Count re-pinned 61 to 52 on 2026-12-09 (correction:work-manager): the claim-kind pass grew nine RFC-073 leaves into container claims, so the tripwire fired on a legitimate edit, and re-pinning is the designed response (a living spec doing its job) rather than a fragility to engineer around." told=systemview-test state=met by=systemview-test|you at=1793042280716}
+<claim label="Every claim in RFC-073 and RFC-074 that has no proof still reads as a claim, with its statement and its number." id="c1b" note="met and spec'd: Proofs.leavesInTheOtherRfcsStillParse runs every proofless leaf claim in the other two RFCs through the real parser. The spec asserts the count (52, hard-coded — grow one and it goes red) and that the list of broken ones comes back empty; the method itself decides nothing. Count re-pinned 61 to 52 on 2026-12-09 (correction:work-manager): the claim-kind pass grew nine RFC-073 leaves into container claims, so the tripwire fired on a legitimate edit, and re-pinning is the designed response (a living spec doing its job) rather than a fragility to engineer around." told="systemview-test" state="met" by="systemview-test|you" at="1793042280716">
 Count them yourself — 61 plain claims across the two documents, and not one of them has grown a fold:
-:::cmd
+<cmd>
 cd ~/Systemly/systemview && node -e 'const P=require("./systemview-test/methods/Proofs.js");P.leavesInTheOtherRfcsStillParse().then(r=>console.log(r.leavesFound,"plain claims |",r.missing.length,"documents missing |",r.broken.length,"broken"))'
-:::
+</cmd>
 
 **What it asks:** are the 61 plain claims in RFC-073 and RFC-074 still claims? Adding the wrapping
 syntax meant the system had to recognise a second shape, and the risk was that it would start
@@ -362,14 +362,14 @@ fixture I wrote to pass, while those files carry real nesting, threads and spaci
 
 **If it stopped holding,** plain claims in documents nobody has open would be quietly disappearing
 from their own bars, and the first person to notice would be whoever opened one months later.
-::test[Test.Proofs.leavesInTheOtherRfcsStillParse]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Proofs.leavesInTheOtherRfcsStillParse</test>
+</claim>
 
-::::claim[Open a claim's proof and press the command inside it → it runs there, and its exit code and output stay inside the fold. It is the live thing, not a picture of one.]{id=c2 state=met by=systemview-test|you at=1793037767715 note="met and spec'd — and the first version of this spec was two true facts with the claim sitting between them. Claim.test put a plain div in a fold; CmdBlock.test ran a block standing alone; neither asserted the COMPOSITION. blocks/claimProof.test.js now renders a real CmdBlock as a claim's proof and does the whole gesture: folded and unrun, expand, press, exit and output land INSIDE the fold, collapse keeps them, and a run still in flight survives a collapse and delivers its exit into a closed fold. That last case is the defect he found. The claim used to send you to c14's fold to try the gesture; it holds its own command now, because a claim that borrows another claim's evidence is not carrying its own." told=systemview-test}
+<claim label="Open a claim's proof and press the command inside it → it runs there, and its exit code and output stay inside the fold. It is the live thing, not a picture of one." id="c2" state="met" by="systemview-test|you" at="1793037767715" note="met and spec'd — and the first version of this spec was two true facts with the claim sitting between them. Claim.test put a plain div in a fold; CmdBlock.test ran a block standing alone; neither asserted the COMPOSITION. blocks/claimProof.test.js now renders a real CmdBlock as a claim's proof and does the whole gesture: folded and unrun, expand, press, exit and output land INSIDE the fold, collapse keeps them, and a run still in flight survives a collapse and delivers its exit into a closed fold. That last case is the defect he found. The claim used to send you to c14's fold to try the gesture; it holds its own command now, because a claim that borrows another claim's evidence is not carrying its own." told="systemview-test">
 Press this one twice. The clock moves, which is the whole claim — a picture of a result cannot do that:
-:::cmd
+<cmd>
 date "+%H:%M:%S" && wc -c < ~/Systemly/systemview/RFCs/RFC-075-a-claim-carries-its-proof.md
-:::
+</cmd>
 
 **What it asks:** is the command inside a proof the real block, or a quotation of one? Renders an
 actual command block as a claim's proof and does the whole gesture — folded and unrun, open it,
@@ -377,39 +377,39 @@ press it, exit and output land inside the fold, close it and they survive; and a
 flight delivers its exit into a fold that has since been closed. **If it stopped holding,** a
 proof would show you a result it never ran — which is the one failure that makes every green
 meaningless.
-::test[Test.Window.liveCmdInTheFold]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Window.liveCmdInTheFold</test>
+</claim>
 
 
 <claim label="Press ✓ on a claim that has a proof folded inside it → the mark lands on the claim's first line and is announced to the people on the document, exactly as it is for a claim with no proof. One path, not two." id="c3" told="systemview-test" state="met" by="systemview-test|you" at="1793019616186" note="met and spec'd: Proofs.claimFiresOffItsOpeningLine drives the host's own parse -> fires -> setAttr chain on a CONTAINER claim — one summary ('c3 met — <statement>'), the document's members as audience, unmet announcing as not met, unchecked never firing, told= reading as silence, the mark landing on the opening line with the proof body untouched. The Window field beside it is thin by comparison (it asserts Claim forwards its own line prop), so this Proofs method is the defence, not a second one.">
-The fire reads the mark off the opening line's attributes for EITHER kind — one table entry, :file[electron/markdown/blocks.cjs#L64-69]{project=autobot}, no second path for containers.
+The fire reads the mark off the opening line's attributes for EITHER kind — one table entry, <file project="autobot">electron/markdown/blocks.cjs#L64-69</file>, no second path for containers.
 
 Supplement, for the code-side reader — the suite holding the container fire case. A pass means: a claim that has grown a proof body still marks and announces exactly like a bare one — the mark on its opening line, the fire to the document's audience, no second path:
-:::cmd
+<cmd>
 cd ~/autobot && node tests/markdown-fires.js | tail -2
-:::
+</cmd>
 
 **What it asks:** when you press ✓ on a claim that has a proof, does the mark land in the right
 place and does the announcement go out — through the host's own parse-and-announce chain, not a
 copy of it. Also that an unchecked claim announces nothing, and that *not met* announces as not
 met. **If it stopped holding,** marking a claim with a proof would either write to the wrong line
 or tell nobody, so the people on the document would learn about decisions by re-reading the file.
-::test[Test.Proofs.claimFiresOffItsOpeningLine]{project=systemview-test}
+<test project="systemview-test">Test.Proofs.claimFiresOffItsOpeningLine</test>
 </claim>
 
-::::claim[Right-click a claim that has no proof and choose *add a proof* → it is rewritten in place to make room for one, and its statement and its mark come through untouched.]{id=c4 state=met by=systemview-test|you at=1793017353142 note="met and spec'd for the transform: Proofs.growProof — statement and mark verbatim, the fence under an empty body, what followed still there, and a container, a non-claim and a line off the end each a no-op. NOT spec'd, and said plainly: the right-click affordance and its gating (offered on a leaf, withheld on a container) live inline in Markdown.js, which no suite can mount because react-markdown is ESM. That is a missing observable, which the doctrine calls a finding — it is on the board, not hidden here." told=systemview-test}
+<claim label="Right-click a claim that has no proof and choose *add a proof* → it is rewritten in place to make room for one, and its statement and its mark come through untouched." id="c4" state="met" by="systemview-test|you" at="1793017353142" note="met and spec'd for the transform: Proofs.growProof — statement and mark verbatim, the fence under an empty body, what followed still there, and a container, a non-claim and a line off the end each a no-op. NOT spec'd, and said plainly: the right-click affordance and its gating (offered on a leaf, withheld on a container) live inline in Markdown.js, which no suite can mount because react-markdown is ESM. That is a missing observable, which the doctrine calls a finding — it is on the board, not hidden here." told="systemview-test">
 **Try it HERE — this claim is the fixture.** The sentence below is a real claim with no proof,
 sitting in this document so the gesture can be done where you are reading it rather than in another
 file:
 
-::claim[A disposable claim, for trying the gesture on → right-click it, choose *add a proof*, and watch it grow room for one]{id=cTRY kind=experiential told=systemview-test state=met by=you at=1796994773483}
+<claim id="cTRY" kind="experiential" told="systemview-test" state="met" by="you" at="1796994773483">A disposable claim, for trying the gesture on → right-click it, choose *add a proof*, and watch it grow room for one</claim>
 
 Right-click it, pick *Add a proof*, and watch the line grow its fences around an empty body with the
 statement untouched. Then put it back and do it again:
 
-:::cmd
+<cmd>
 cd ~/Systemly/systemview && node -e 'const f="RFCs/RFC-075-a-claim-carries-its-proof.md",fs=require("fs");let t=fs.readFileSync(f,"utf8");const leaf="::claim[A disposable claim, for trying the gesture on → right-click it, choose *add a proof*, and watch it grow room for one]{id=cTRY kind=experiential}";const grown=new RegExp("^:::claim\\[A disposable claim[^\\n]*\\n[\\s\\S]*?^:::$","m");if(grown.test(t)){fs.writeFileSync(f,t.replace(grown,leaf));console.log("cTRY is a leaf again — right-click it once more")}else{console.log("cTRY is already a leaf — nothing to undo")}'
-:::
+</cmd>
 
 **What the spec asks:** hand the real rewriter a claim and take back the document it produced —
 the statement and the mark verbatim, the empty body under a closing fence, the line that followed
@@ -417,17 +417,17 @@ still following. And that it refuses the three things it should: a claim that al
 a line that is not a claim at all, and a line past the end of the file.
 **If it stopped holding,** the gesture would silently eat a statement or a signature — and nobody
 would notice until a claim came back wearing somebody else's mark.
-::test[Test.Proofs.growProof]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Proofs.growProof</test>
+</claim>
 
-::::claim[Open a document the system knows about → the coloured lifecycle strip at its top lights the stage the system actually believes it is at, read from the record rather than typed by an author. You cannot fake it by writing a word.]{id=c5 state=met by=systemview-test|you at=1793017353142 note="met and spec'd in two halves: Window.lifecycleTrail pins the render law (station lit off the row, no row means no trail at all, no hub means nothing rather than an error, a declined RFC stands in draft — his ruling, 17e557bf: 'I will never reject an RFC', the verdict stays on the approval block) and Proofs.registryLightsThisDocument asserts the LIVE row behind it — kind rfc, path matching this file, state derived by the shell's parse, station 'built' present in the kind's own list. The suite MOCKS the registry, so only the second half would notice the row going missing." told=systemview-test}
+<claim label="Open a document the system knows about → the coloured lifecycle strip at its top lights the stage the system actually believes it is at, read from the record rather than typed by an author. You cannot fake it by writing a word." id="c5" state="met" by="systemview-test|you" at="1793017353142" note="met and spec'd in two halves: Window.lifecycleTrail pins the render law (station lit off the row, no row means no trail at all, no hub means nothing rather than an error, a declined RFC stands in draft — his ruling, 17e557bf: 'I will never reject an RFC', the verdict stays on the approval block) and Proofs.registryLightsThisDocument asserts the LIVE row behind it — kind rfc, path matching this file, state derived by the shell's parse, station 'built' present in the kind's own list. The suite MOCKS the registry, so only the second half would notice the row going missing." told="systemview-test">
 The leaf at the top of THIS document is the probe — *built* is lit. **Press this to see the whole
 record it reads, and the complete field vocabulary** — the trail is drawing six booleans and a word,
 and there is nothing else in there:
 
-:::cmd
+<cmd>
 node -e "const r=JSON.parse(require('fs').readFileSync(process.env.HOME+'/.autobot/documents.json'));const d=r.find(x=>x.id==='RFC-075');console.log('THIS ROW:');console.log(JSON.stringify(d,null,2));const t=new Set(),st=new Set();r.forEach(x=>{Object.keys(x).forEach(k=>t.add(k));Object.keys(x.state||{}).forEach(k=>st.add(k))});console.log('\nALL '+r.length+' ROWS use only these fields:');console.log('  identity:  '+[...t].join(' '));console.log('  in state:  '+[...st].join(' ')+'  (+settled/retired when a leaf declares them)')"
-:::
+</cmd>
 
 Two kinds of field and the difference decides where a press can write. `verdict`, `built`,
 `objectives` and `approvals` are read out of the document's **body** by the shell's parse, so they
@@ -442,22 +442,22 @@ It hands the renderer the record itself, so it is a drawing law and nothing more
 **If it stopped holding,** the strip would guess a stage no record supports — and a declined RFC
 would grow a rejected station again, which he ruled out: declined stands in draft, the verdict on
 the approval block carrying the ending.
-::test[Test.Window.lifecycleTrail]{project=systemview-test}
+<test project="systemview-test">Test.Window.lifecycleTrail</test>
 
 **What the second one asks:** is there a real record behind the strip at the top of THIS document —
 the right kind, the right path, and a stage the system derives rather than reads off the page.
 This is the one that touches the live registry; the one above is handed its record.
 **If it stopped holding,** the strip would keep drawing confidently from nothing.
-::test[Test.Proofs.registryLightsThisDocument]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Proofs.registryLightsThisDocument</test>
+</claim>
 
 **The guards — what a proof can never do** (§1.2, §5)
 
-::::claim[Run every proof in a document → not one claim's mark changes. A proof passing is evidence, never a signature: the mark still waits for a person.]{id=c6 state=met by=systemview-test|you at=1793017353142 note="met and spec'd in two halves, after a blind review caught the first version's non-sequitur. The FIRING table governs what a block ANNOUNCES, so Proofs.resultBlocksNeverAnnounce proves no proof run reaches anybody's feed (all four result kinds absent, claim present, so the absence is a decision rather than an empty table) — it does NOT prove no write. The write half is asserted where a write would come from: CmdBlock.test's 'running a proof writes NOTHING into the document' runs a proof to its exit, pass AND fail, with a write door in scope, and watches setAttr stay unused. The markBlock phrase in the statement is asserted by neither and is the one clause carried on this note alone." told=systemview-test}
+<claim label="Run every proof in a document → not one claim's mark changes. A proof passing is evidence, never a signature: the mark still waits for a person." id="c6" state="met" by="systemview-test|you" at="1793017353142" note="met and spec'd in two halves, after a blind review caught the first version's non-sequitur. The FIRING table governs what a block ANNOUNCES, so Proofs.resultBlocksNeverAnnounce proves no proof run reaches anybody's feed (all four result kinds absent, claim present, so the absence is a decision rather than an empty table) — it does NOT prove no write. The write half is asserted where a write would come from: CmdBlock.test's 'running a proof writes NOTHING into the document' runs a proof to its exit, pass AND fail, with a write door in scope, and watches setAttr stay unused. The markBlock phrase in the statement is asserted by neither and is the one clause carried on this note alone." told="systemview-test">
 The FIRING table's own words — result blocks write nothing, so no proof run can mark anything:
-:::cmd
+<cmd>
 grep -n "Result blocks" -A 1 ~/autobot/electron/markdown/blocks.cjs
-:::
+</cmd>
 
 One decision, two halves of evidence — because a mark can move by being announced or by being
 written, and a check on one is blind to the other.
@@ -466,20 +466,20 @@ written, and a check on one is blind to the other.
 announced to a document's audience? It is not, and the list has claims in it, so the absence is a
 decision rather than an empty table. **If it stopped holding,** pressing a command would notify
 everybody on a document that something had been decided.
-::test[Test.Proofs.resultBlocksNeverAnnounce]{project=systemview-test}
+<test project="systemview-test">Test.Proofs.resultBlocksNeverAnnounce</test>
 
 **The writing half — and this is the one that actually defends the claim.** What it asks: run a
 proof all the way to its exit code, passing and failing, with the document's write door open, and
 watch nothing get written. The announcement check above cannot see a write; this can.
 **If it stopped holding,** a command exiting zero would mark the claim, and the document's progress
 toward *built* would be decided by a shell exit instead of by a person.
-:::cmd
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern "blocks/CmdBlock.test" 2>&1 | tail -4
-:::
-::test[Test.Window.liveCmdInTheFold]{project=systemview-test}
-::::
+</cmd>
+<test project="systemview-test">Test.Window.liveCmdInTheFold</test>
+</claim>
 
-:::claim[Where two people have signed a claim, both signatures stay — a second reviewer adds a name and moves nothing else, one person stepping off leaves the other's standing, and changing your answer stashes the old one rather than erasing it.]{id=c6b state=met by=systemview-test|you at=1793017353142 note="met and spec'd: three named cases in Window.claimRow — countersigning adds a name and moves nothing else, one signer stepping off leaves the other's signature standing, and changing an answer stashes the old one. Split out of c6 on a blind review's recommendation: c6 is about a MACHINE never marking, this is about two PEOPLE both being recorded, and one spec was carrying both." told=systemview-test}
+<claim label="Where two people have signed a claim, both signatures stay — a second reviewer adds a name and moves nothing else, one person stepping off leaves the other's standing, and changing your answer stashes the old one rather than erasing it." id="c6b" state="met" by="systemview-test|you" at="1793017353142" note="met and spec'd: three named cases in Window.claimRow — countersigning adds a name and moves nothing else, one signer stepping off leaves the other's signature standing, and changing an answer stashes the old one. Split out of c6 on a blind review's recommendation: c6 is about a MACHINE never marking, this is about two PEOPLE both being recorded, and one spec was carrying both." told="systemview-test">
 The stamp under any signed claim here is the probe — look at the names beside the ✓.
 
 **What it asks:** countersigning adds a name and moves nothing else; one person stepping off leaves
@@ -487,14 +487,14 @@ the other's signature standing; changing your answer stashes the old one rather 
 **If it stopped holding,** the second reviewer would overwrite the first, and a document would show
 one signature where two people had looked — which is the worst possible failure for a record whose
 whole job is saying who agreed.
-::test[Test.Window.claimRow]{project=systemview-test}
-:::
+<test project="systemview-test">Test.Window.claimRow</test>
+</claim>
 
-::::claim[Search the document machinery for anything that could run a proof on its own — a timer, a watcher, a scheduler, a poll → there is nothing. A proof runs when a person presses it, and at no other moment.]{id=c7 state=met by=systemview-test|you at=1793017353142 note="met and spec'd, after the claim's own words were narrowed to what is defended. The spec scans every module in the host's document machinery plus documentUpdate.cjs for setInterval, setTimeout, fs.watch, fs.watchFile, a bare watch(, chokidar and cron — seven spellings, where the first version looked for two. The claim used to say 'the shell and the hub': run that grep where it pointed and it does NOT come back none (api/index.js and hostProject.js schedule and watch for their own reasons, CmdBlock polls a run), none of it a proof runner. A spec that redefines its claim's surface is worse than a narrower claim, so the claim is narrower now." told=systemview-test}
+<claim label="Search the document machinery for anything that could run a proof on its own — a timer, a watcher, a scheduler, a poll → there is nothing. A proof runs when a person presses it, and at no other moment." id="c7" state="met" by="systemview-test|you" at="1793017353142" note="met and spec'd, after the claim's own words were narrowed to what is defended. The spec scans every module in the host's document machinery plus documentUpdate.cjs for setInterval, setTimeout, fs.watch, fs.watchFile, a bare watch(, chokidar and cron — seven spellings, where the first version looked for two. The claim used to say 'the shell and the hub': run that grep where it pointed and it does NOT come back none (api/index.js and hostProject.js schedule and watch for their own reasons, CmdBlock polls a run), none of it a proof runner. A spec that redefines its claim's surface is worse than a narrower claim, so the claim is narrower now." told="systemview-test">
 Zero hits in the document machinery is the answer:
-:::cmd
+<cmd>
 grep -rn "setInterval\|fs.watch(" ~/autobot/electron/markdown ~/autobot/electron/apps/documentUpdate.cjs || echo "none — a proof runs when somebody presses it"
-:::
+</cmd>
 
 **What it asks, and the list is the proof.** It scans every module of the host's markdown engine
 and the document-update path for seven spellings of "something runs by itself" — `setInterval`,
@@ -502,59 +502,59 @@ and the document-update path for seven spellings of "something runs by itself" �
 negative is only as strong as what it hunted, so the hunt is written here rather than left in the
 method's name. **If it stopped holding,** proofs would start running unattended, and a document's
 greens would stop meaning anybody had checked anything.
-::test[Test.Proofs.noProofRunner]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Proofs.noProofRunner</test>
+</claim>
 
-::::claim[Running a proof must never move a document's met count — only a person's press may do that: presence of evidence is read, exit codes never are, and an unmarked claim with a proof inside is still not met.]{id=c8 state=met by=systemview-test|you at=1793017353142 note="SUPERSEDED IN HALF by RFC-076 (2026-11-08): 'marked is not met' — met now requires the mark AND the proof the claim's kind owes inside it, so the original second sentence ('ignores proofs entirely; a claim with a proof and one without count the same') is the pre-076 law, retired. What SURVIVES is the half that mattered: running a proof moves nothing, no exit code is consulted, and the mark stays the only human word in the count. Proofs.countsMarksNotProofs asserts that survival: proofed+marked met, bare mark not met, proof alone not met." told=systemview-test}
+<claim label="Running a proof must never move a document's met count — only a person's press may do that: presence of evidence is read, exit codes never are, and an unmarked claim with a proof inside is still not met." id="c8" state="met" by="systemview-test|you" at="1793017353142" note="SUPERSEDED IN HALF by RFC-076 (2026-11-08): 'marked is not met' — met now requires the mark AND the proof the claim's kind owes inside it, so the original second sentence ('ignores proofs entirely; a claim with a proof and one without count the same') is the pre-076 law, retired. What SURVIVES is the half that mattered: running a proof moves nothing, no exit code is consulted, and the mark stays the only human word in the count. Proofs.countsMarksNotProofs asserts that survival: proofed+marked met, bare mark not met, proof alone not met." told="systemview-test">
 Two documents are the contrast, and you can read both bars yourself. This one: 25 of its 26 claims
 hold a proof, and its met count says **24 of 26** — one marked not met, one nobody has marked at
 all. RFC-073:
 **not one** of its 53 claims holds a proof, and its met count says **36 of 53**. Same arithmetic
-both times, because the scan reads colons and marks and nothing else — :file[src/atoms/Markdown/claims.js#L22-27].
+both times, because the scan reads colons and marks and nothing else — <file>src/atoms/Markdown/claims.js#L22-27</file>.
 
-:::cmd
+<cmd>
 cd ~/Systemly/systemview && node -e 'const C=require("./systemview-test/methods/Claims.js");(async()=>{for(const f of ["RFC-075-a-claim-carries-its-proof","RFC-073-a-document-state-lives-in-the-system"]){const b=await C.bar({path:`RFCs/${f}.md`});console.log(f.slice(0,7),"met",b.met+"/"+b.total," proofs",b.specd)}})()'
-:::
+</cmd>
 
 **What it asks, under the law RFC-076 settled:** a mark plus its owed proof is met, a bare mark is
 not, and a proof with no mark is not — so the count can never move because a shell exited zero,
 which is the risk this claim exists to rule out. The pre-076 arithmetic (identical counts with and
 without a proof) was superseded by his ruling, *marked is not met*; the spec pins the decided law
 and the surviving half of the original claim.
-::test[Test.Proofs.countsMarksNotProofs]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Proofs.countsMarksNotProofs</test>
+</claim>
 
 **The proving ground** (slice 3)
 
-::::claim[The claims in RFC-073 that carry the most weight have their checks written into them — the greps and record-reads that were once described in a note are now blocks you can press, and pressing one re-runs the very check that marked it.]{id=c9 state=met by=systemview-test|you at=1793017353142 note="met. The eight load-bearing claims in RFC-073 were named one by one (c17 c36 c40 c41 c42 c44 c45 c47) and each was found holding a real, runnable block in its own fold — not an empty one. An earlier version counted only the claims that HAD grown a fold, which let the denominator pick itself: un-grow one and the count still agreed with itself. Pressing one is his gesture and was not checked by anything but him." told=systemview-test}
+<claim label="The claims in RFC-073 that carry the most weight have their checks written into them — the greps and record-reads that were once described in a note are now blocks you can press, and pressing one re-runs the very check that marked it." id="c9" state="met" by="systemview-test|you" at="1793017353142" note="met. The eight load-bearing claims in RFC-073 were named one by one (c17 c36 c40 c41 c42 c44 c45 c47) and each was found holding a real, runnable block in its own fold — not an empty one. An earlier version counted only the claims that HAD grown a fold, which let the denominator pick itself: un-grow one and the count still agreed with itself. Pressing one is his gesture and was not checked by anything but him." told="systemview-test">
 Count the grown fences in RFC-073 — eight:
-:::cmd
+<cmd>
 grep -c "^::::claim" RFCs/RFC-073-a-document-state-lives-in-the-system.md
-:::
+</cmd>
 
 **What it asks:** take the eight claims in RFC-073 that carry the most weight, by name, and check
 each one still holds a real runnable block rather than an empty fold. Named rather than counted,
 because counting only the ones that grew a fold lets the question answer itself.
 **If it stopped holding,** RFC-073 would look proofed from its bar while its folds had gone hollow,
 which is the exact condition this whole design exists to make impossible.
-::test[Test.Proofs.rfc073ProofsStand]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Proofs.rfc073ProofsStand</test>
+</claim>
 
 **The context** (slice 4, commitments 7–8)
 
-::::claim[Ask the store how to leave a proof on a claim → the chapter comes back, and it answers with the sequence in order: check the thing first, then mark it, then write the proof for the person who will doubt the mark later.]{id=c10 state=met by=systemview-test|you at=1793017353142 note="met. The chapter was read for every part the claim promises — the proof section, the approach section, the sequence in order, and all three approach items — and the file sits inside an indexed corpus, because words nothing indexes answer nobody. The old note said retrieval itself could not be reached by a spec; that was wrong twice. A door exists (the shell answers the query at 0.737 on the right chunk), and the structural half needs no store at all — the real chunker says the subject owns one whole chunk under a heading that names it, which is what a query needs to find it." told=systemview-test}
+<claim label="Ask the store how to leave a proof on a claim → the chapter comes back, and it answers with the sequence in order: check the thing first, then mark it, then write the proof for the person who will doubt the mark later." id="c10" state="met" by="systemview-test|you" at="1793017353142" note="met. The chapter was read for every part the claim promises — the proof section, the approach section, the sequence in order, and all three approach items — and the file sits inside an indexed corpus, because words nothing indexes answer nobody. The old note said retrieval itself could not be reached by a spec; that was wrong twice. A door exists (the shell answers the query at 0.737 on the right chunk), and the structural half needs no store at all — the real chunker says the subject owns one whole chunk under a heading that names it, which is what a query needs to find it." told="systemview-test">
 **Ask it yourself** — this is the real retrieval, through the shell's own door, and it is the half
 the note used to call unassertable:
 
-:::cmd
+<cmd>
 cd ~/autobot && node -e 'const{createClient}=require("systemlynx");createClient().loadService("http://localhost:6110/autobotshell/api").then(async s=>{const r=await s.Docs.search({q:"how do I leave a proof on a claim",limit:1});const h=r.hits[0];console.log(h.score, "|", h.source, "|", h.heading.join(" › "))}).catch(e=>console.log("shell down —", e.message))'
-:::
+</cmd>
 
 **What the first spec asks:** does the chapter still CONTAIN what the claim says it answers with —
 the proof section and the approach section by heading, the sequence said in order, and all three
 approach items. **If it stopped holding,** `context()` would keep answering and the answer would
 have gone hollow.
-::test[Test.Proofs.chapterAnswersTheProofQuestion]{project=systemview-test}
+<test project="systemview-test">Test.Proofs.chapterAnswersTheProofQuestion</test>
 
 **What the second spec asks, and it is new because the old note was wrong twice.** It said *"context
 has no door a saved spec can call"* — but retrieval has a structural precondition that needs no
@@ -564,150 +564,150 @@ names it, inside a corpus root that covers the file. All three are computable fr
 corpus — words nothing indexes answer nobody — then that the proof subject is one whole chunk with
 the sequence in it. **If it stopped holding,** an edit would split the subject across two chunks and
 the question would start returning half an answer, with nothing going red.
-::test[Test.Retrieval.chunkByHeading]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Retrieval.chunkByHeading</test>
+</claim>
 
-::::claim[The skill that writes RFCs mentions the proof briefly and points at the chapter for the rest — so there is one description of how to write a proof, not a copy in the skill drifting from the copy in the handbook.]{id=c11 state=met by=systemview-test|you at=1793017353142 note="met and spec'd — and the previous note claimed an assertion about the WRONG FILE (it cited a check on rfc-execution). Proofs.authoringPointsAtTheChapter asserts rfc-authoring itself: the proof line present, a pointer at the chapter, and no second copy of the shapes or the approach in the skill. Two corrections the review earned: the claim's 'ONE line' is really a four-line paragraph, and the shapes TABLE is in this RFC's own 1.4 rather than in the chapter — the chapter carries the shapes in prose, which is what the spec asserts." told=systemview-test}
+<claim label="The skill that writes RFCs mentions the proof briefly and points at the chapter for the rest — so there is one description of how to write a proof, not a copy in the skill drifting from the copy in the handbook." id="c11" state="met" by="systemview-test|you" at="1793017353142" note="met and spec'd — and the previous note claimed an assertion about the WRONG FILE (it cited a check on rfc-execution). Proofs.authoringPointsAtTheChapter asserts rfc-authoring itself: the proof line present, a pointer at the chapter, and no second copy of the shapes or the approach in the skill. Two corrections the review earned: the claim's 'ONE line' is really a four-line paragraph, and the shapes TABLE is in this RFC's own 1.4 rather than in the chapter — the chapter carries the shapes in prose, which is what the spec asserts." told="systemview-test">
 The one line, in the skill:
-:::cmd
+<cmd>
 grep -n "leave the PROOF" ~/.claude/skills/rfc-authoring/SKILL.md
-:::
+</cmd>
 
 **What it asks:** read the authoring skill itself and check three things — it mentions the proof, it
 points at the chapter, and it does *not* carry a second copy of the shapes or the approach.
 **If it stopped holding,** there would be two descriptions of how to write a proof in two places
 that nothing compares, which is how six copies of a dead CLI once taught six agents the wrong thing.
-::test[Test.Proofs.authoringPointsAtTheChapter]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Proofs.authoringPointsAtTheChapter</test>
+</claim>
 
-::::claim[The chapter says you may hand proof-writing to another agent, and says what that agent has to be given — the chapter itself, plus the claim's mark and note. It grants permission; it does not prescribe how.]{id=c12 state=met by=systemview-test|you at=1793017353142 note="met and spec'd — and the first version was a single word that matched a HEADING: the entire permission paragraph could have been deleted with the spec still green. Proofs.chapterPermitsADelegatedProof now asserts the three things the claim says: 'Proof-writing may be delegated; verification may not', the brief (the claim, its mark, its note, this section), and 'never tools alone' — plus permitted-never-required, which is what makes it permission rather than procedure." told=systemview-test}
+<claim label="The chapter says you may hand proof-writing to another agent, and says what that agent has to be given — the chapter itself, plus the claim's mark and note. It grants permission; it does not prescribe how." id="c12" state="met" by="systemview-test|you" at="1793017353142" note="met and spec'd — and the first version was a single word that matched a HEADING: the entire permission paragraph could have been deleted with the spec still green. Proofs.chapterPermitsADelegatedProof now asserts the three things the claim says: 'Proof-writing may be delegated; verification may not', the brief (the claim, its mark, its note, this section), and 'never tools alone' — plus permitted-never-required, which is what makes it permission rather than procedure." told="systemview-test">
 The permission and the brief, in the chapter:
-:::cmd
+<cmd>
 grep -n "delegated" docs/how-we-work/rfcs.md
-:::
+</cmd>
 
 **What it asks:** that the permission is really in the chapter as a paragraph — the delegation
 allowed, and the brief it requires — rather than a word that happens to appear in a heading.
 **If it stopped holding,** an agent would hand a proof to a subagent with tools and no doctrine,
 which produces a green it cannot account for.
-::test[Test.Proofs.chapterPermitsADelegatedProof]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Proofs.chapterPermitsADelegatedProof</test>
+</claim>
 
-::::claim[There is a skill for building an approved RFC, and its steps are the ones this design commits to — read the verdict first, land the slices in the RFC's own order, walk every claim and mark it, and finish by writing the dated status line.]{id=c13 state=met by=systemview-test|you at=1793017353142 note="met and spec'd: Proofs.executionSkillWalksAnRfc asserts the procedure by heading — the verdict gate, the slices in the RFC's order, the claims walk with marks, closing with STATUS. Four headings the first version never checked while asserting only that the file was non-empty, which is the defect a blind review found. Split from the tracked-run half on the same review's recommendation: a document on disk and a run record are different things and one spec was carrying both." told=systemview-test}
+<claim label="There is a skill for building an approved RFC, and its steps are the ones this design commits to — read the verdict first, land the slices in the RFC's own order, walk every claim and mark it, and finish by writing the dated status line." id="c13" state="met" by="systemview-test|you" at="1793017353142" note="met and spec'd: Proofs.executionSkillWalksAnRfc asserts the procedure by heading — the verdict gate, the slices in the RFC's order, the claims walk with marks, closing with STATUS. Four headings the first version never checked while asserting only that the file was non-empty, which is the defect a blind review found. Split from the tracked-run half on the same review's recommendation: a document on disk and a run record are different things and one spec was carrying both." told="systemview-test">
 The skill on disk, its trigger naming execution and refusing authoring:
-:::cmd
+<cmd>
 sed -n 1,3p ~/.claude/skills/rfc-execution/SKILL.md
-:::
+</cmd>
 
 **What it asks:** the four steps the claim names are really in the skill, by heading — not that the
 file exists and is long, which is what the first version of this spec checked while reading green.
 **If it stopped holding,** the skill would still fire and still look followed, and an RFC would get
 built in whatever order the agent felt like, with the claims walk quietly dropped.
-::test[Test.Proofs.executionSkillWalksAnRfc]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Proofs.executionSkillWalksAnRfc</test>
+</claim>
 
-::::claim[Run that skill → it opens one tracked run under its own name, so afterwards there is a record on disk saying the procedure was followed rather than just chosen. This document's own claims walk is one of those records.]{id=c13b state=met by=systemview-test|you at=1793017353142 note="met. Checked by looking before opening one: zero runs sourced skill:rfc-execution existed on disk while this claim already read met — which is exactly the hole the whole doctrine is about. This document's walk is now one of them. The Skill tool proves a skill was chosen; only the sourced run proves it was followed." told=systemview-test}
+<claim label="Run that skill → it opens one tracked run under its own name, so afterwards there is a record on disk saying the procedure was followed rather than just chosen. This document's own claims walk is one of those records." id="c13b" state="met" by="systemview-test|you" at="1793017353142" note="met. Checked by looking before opening one: zero runs sourced skill:rfc-execution existed on disk while this claim already read met — which is exactly the hole the whole doctrine is about. This document's walk is now one of them. The Skill tool proves a skill was chosen; only the sourced run proves it was followed." told="systemview-test">
 The record itself. Run FILES are retention-pruned after 14 days — a decided policy (RFC-067 §4;
 worklist.cjs rules "pruneRuns is not reopened") — so the durable record is the per-source close
 stamp the system keeps on purpose, and the files appear too whenever a walk ran inside the window:
-:::run{title="The skill leaves a record on disk: at least one run sourced skill:rfc-execution, at least one of them driven all the way to done"}
+<run title="The skill leaves a record on disk: at least one run sourced skill:rfc-execution, at least one of them driven all the way to done">
 - Test.Runs.sourced({ "source": "skill:rfc-execution" }){title="the records inside the 14-day retention window, and the close stamp that outlives them"}
   - results.ok = true
   - results.everClosed = true
-:::
+</run>
 
 **What it asks:** is there a run record on disk carrying this skill's own name — because the Skill
 tool only proves the skill was *chosen*, and a procedure chosen and abandoned at step one is
 indistinguishable from one followed to the end unless the list is there to look at.
 **If it stopped holding,** "built by the skill" would be the agent's word for it and nothing else,
 which is the weakest evidence this system accepts.
-::::
+</claim>
 
 **The nudge pair** (slice 5, at the back)
 
-::::claim[An agent that goes quiet with a procedure half-finished gets woken and pointed back at it — and the message tells it which procedure, which step it stopped on, and how far it got. The count of wakings is kept with the record, and any movement resets it.]{id=c14 state=met by=systemview-test|you at=1793017346091 note="met and spec'd, both halves. Proofs.nudgeSelectsAndNames drives the real selector (an open run selected, the message naming the source, the item left active and 4/6, saying it is not from the human, carrying WORK TO COMPLETION; a closed run, a quiet below the floor and the knob off each selecting nothing) and then the half no spec touched before: the count lives on the run record and MOVEMENT RESETS IT, proven by nudging a run and moving its list in a scratch worklists directory — never his live store. Also verified live 2026-10-26 across four real nudges." told=systemview-test}
-The real proof arrived on its own, four times over. The mechanism is :file[electron/agents/nudge.cjs#L1-30]{project=autobot} — and the re-check, for the code-side reader:
-:::cmd
+<claim label="An agent that goes quiet with a procedure half-finished gets woken and pointed back at it — and the message tells it which procedure, which step it stopped on, and how far it got. The count of wakings is kept with the record, and any movement resets it." id="c14" state="met" by="systemview-test|you" at="1793017346091" note="met and spec'd, both halves. Proofs.nudgeSelectsAndNames drives the real selector (an open run selected, the message naming the source, the item left active and 4/6, saying it is not from the human, carrying WORK TO COMPLETION; a closed run, a quiet below the floor and the knob off each selecting nothing) and then the half no spec touched before: the count lives on the run record and MOVEMENT RESETS IT, proven by nudging a run and moving its list in a scratch worklists directory — never his live store. Also verified live 2026-10-26 across four real nudges." told="systemview-test">
+The real proof arrived on its own, four times over. The mechanism is <file project="autobot">electron/agents/nudge.cjs#L1-30</file> — and the re-check, for the code-side reader:
+<cmd>
 cd ~/autobot && node tests/nudge.js | tail -2
-:::
+</cmd>
 
 **What it asks:** given a quiet session with a half-finished procedure, does the picker find that
 procedure — and does the message it builds name the procedure, the step left open, and the progress?
 **If it stopped holding,** a procedure would die half-done in silence, which is the one failure the
 whole run record exists to make impossible.
-::test[Test.Proofs.nudgeSelectsAndNames]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Proofs.nudgeSelectsAndNames</test>
+</claim>
 
-::::claim[The waking was supposed to stop after a set number of tries. It does not — and that is the answer: nothing stops it but finishing the work, or saying out loud that it is abandoned and leaving an account of why.]{id=c14b state=met by=you at=1793096923194 note="NOT MET, and the valuable outcome — now with a living spec of what happens INSTEAD. Proofs.nudgeNeverGivesUp asserts the law that replaced it: the first nudge is 1 of 3, the third is the FINAL NOTICE, past the cap the position WRAPS, an ordinary nudge never mentions the exit, and neither the declared word alone nor the attached report alone excuses a run. A blind review caught that all of this was arithmetic on cycleOf, which structurally cannot see a stop — so the selector is asserted too: pickNudge with a count of 9 still returns the run, which is the field that would go red if the give-up were ever put back. The knob at zero is the one real stop, and it is now written down. Kept rather than rewritten because the mark it carried was TRUE when made; a claim that went false while nobody was asking is this document's own argument for 1.5." told=systemview-test unmetBy=systemview-test}
+<claim label="The waking was supposed to stop after a set number of tries. It does not — and that is the answer: nothing stops it but finishing the work, or saying out loud that it is abandoned and leaving an account of why." id="c14b" state="met" by="you" at="1793096923194" note="NOT MET, and the valuable outcome — now with a living spec of what happens INSTEAD. Proofs.nudgeNeverGivesUp asserts the law that replaced it: the first nudge is 1 of 3, the third is the FINAL NOTICE, past the cap the position WRAPS, an ordinary nudge never mentions the exit, and neither the declared word alone nor the attached report alone excuses a run. A blind review caught that all of this was arithmetic on cycleOf, which structurally cannot see a stop — so the selector is asserted too: pickNudge with a count of 9 still returns the run, which is the field that would go red if the give-up were ever put back. The knob at zero is the one real stop, and it is now written down. Kept rather than rewritten because the mark it carried was TRUE when made; a claim that went false while nobody was asking is this document's own argument for 1.5." told="systemview-test" unmetBy="systemview-test">
 The old law and the new one, in the same file — the selector no longer stops on a count:
-:::cmd
+<cmd>
 cd ~/autobot && grep -n "THE COUNT NEVER STOPS THE NUDGING" -A 3 electron/agents/nudge.cjs
-:::
+</cmd>
 
 **What it asks:** push a run past the old cap and see what happens — the cycle wraps and keeps
 going; and check that neither saying "abandoned" nor filing a report is enough on its own to stop
 it. **If it stopped holding** — if the cap came back — an agent could outlast the system by waiting,
 and the cheapest way to finish a procedure would be to ignore it. This is the one claim in this
 document marked **not met**, and the spec defends what happens *instead* of what was promised.
-::test[Test.Proofs.nudgeNeverGivesUp]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Proofs.nudgeNeverGivesUp</test>
+</claim>
 
-::::claim[The settings cog beside the worklist opens real controls for the waking — how long quiet counts as idle, and whether it is on at all — instead of the placeholder that used to say there was no door yet.]{id=c15 state=met by=systemview-test|you at=1793017346091 note="met and spec'd in two halves, because a registered IPC channel is not a rendered cog and the first version only had the channel. Proofs.nudgeSettingsDoor asserts the knobs' contract (defaults with no file at all, every knob defaulted, garbage falling back, a round-trip through a SCRATCH file so the spec never edits the settings his own sessions are nudged by) and the shell's door answering with nudgePicks. Window.nudgeCog wires the fourteen-case suite that renders the knobs — which was addressed by NOTHING until the review found it — including the line the claim was written against: it says plainly when there is no door rather than inventing a state." told=systemview-test}
+<claim label="The settings cog beside the worklist opens real controls for the waking — how long quiet counts as idle, and whether it is on at all — instead of the placeholder that used to say there was no door yet." id="c15" state="met" by="systemview-test|you" at="1793017346091" note="met and spec'd in two halves, because a registered IPC channel is not a rendered cog and the first version only had the channel. Proofs.nudgeSettingsDoor asserts the knobs' contract (defaults with no file at all, every knob defaulted, garbage falling back, a round-trip through a SCRATCH file so the spec never edits the settings his own sessions are nudged by) and the shell's door answering with nudgePicks. Window.nudgeCog wires the fourteen-case suite that renders the knobs — which was addressed by NOTHING until the review found it — including the line the claim was written against: it says plainly when there is no door rather than inventing a state." told="systemview-test">
 Eyes: the cog at the right end of the band tab row — open it, the knobs are live. The door it writes through:
-:::cmd
+<cmd>
 grep -n "nudge:settings" ~/autobot/electron/apps/files-host.cjs
-:::
+</cmd>
 
 **What the first one asks:** do the controls actually save and come back — written and re-read
 through a scratch file, never your real settings, so running the proof cannot change your window.
 **If it stopped holding,** the knobs would look live and change nothing.
-::test[Test.Proofs.nudgeSettingsDoor]{project=systemview-test}
+<test project="systemview-test">Test.Proofs.nudgeSettingsDoor</test>
 
 **What the second one asks, and it is a different thing:** does the cog RENDER the controls? A
 working door behind the scenes is not a control on screen. Fourteen cases cover the knobs drawing,
 and the line shown when there genuinely is no door.
 **If it stopped holding,** the door would work and nobody could reach it.
-::test[Test.Window.nudgeCog]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Window.nudgeCog</test>
+</claim>
 
 **The amendment's claims** (§1.5, added 2026-10-26 — the declaration and what it derives)
 
-::::claim[Write a claim and say nothing about what kind it is → it is treated as a CONTRACT and owes a durable check the change loop re-runs. Say in so many words that a person's own eye concludes it → that is the one and only excuse, and silence never buys it.]{id=c16 state=met by=systemview-test|you at=1793063000000 note="met and spec'd: Proofs.claimKind — absence reads CONTRACTUAL (the strict default moved from behavioural to contractual when the third kind landed; §1.5's two-kind vocabulary is superseded by the three-kind model in systemview-plugin/claimKinds.js and the claims chapter), four spellings exempt, case and space tolerated, the TYPO case pinned (kind=experential must not buy an exemption); then the consequence, that a marked CONTRACTUAL claim with no spec is owed, a behavioural one is not (a cmd is its own proof, not a defence), an experiential one never is, and an unmarked one is asked for nothing yet. Updated 2026-12-09 under correction:work-manager." told=systemview-test}
-The rule is one function, and the strict default is the whole point — :file[src/atoms/Markdown/claims.js#L43-L70].
+<claim label="Write a claim and say nothing about what kind it is → it is treated as a CONTRACT and owes a durable check the change loop re-runs. Say in so many words that a person's own eye concludes it → that is the one and only excuse, and silence never buys it." id="c16" state="met" by="systemview-test|you" at="1793063000000" note="met and spec'd: Proofs.claimKind — absence reads CONTRACTUAL (the strict default moved from behavioural to contractual when the third kind landed; §1.5's two-kind vocabulary is superseded by the three-kind model in systemview-plugin/claimKinds.js and the claims chapter), four spellings exempt, case and space tolerated, the TYPO case pinned (kind=experential must not buy an exemption); then the consequence, that a marked CONTRACTUAL claim with no spec is owed, a behavioural one is not (a cmd is its own proof, not a defence), an experiential one never is, and an unmarked one is asked for nothing yet. Updated 2026-12-09 under correction:work-manager." told="systemview-test">
+The rule is one function, and the strict default is the whole point — <file>src/atoms/Markdown/claims.js#L43-L70</file>.
 
 Supplement — a pass means absence reads contractual (the strict default) and only the written word exempts:
-:::cmd
+<cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern "Markdown/claims.test" 2>&1 | tail -4
-:::
+</cmd>
 
 **What it asks:** hand the real reader every spelling that should excuse a claim and every one
 that should not — including a typo of the magic word, which must NOT excuse it — and check that
 saying nothing comes back as behaviour every time.
 **If it stopped holding,** the exemption would widen by accident, and an agent facing a check it
 would rather not write would discover the claim had always been one somebody just looks at.
-::test[Test.Proofs.claimKind]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Proofs.claimKind</test>
+</claim>
 
-::::claim[A claim counts as defended when its fold holds a real saved test or a run — not when it holds a shell command, and not when it merely quotes one inside a code example. Showing what a test looks like is not having one.]{id=c17 state=met by=systemview-test|you at=1793063000000 note="met and spec'd: Proofs.specDetection — ::test and :::run count, a cmd and prose do not, a leaf carries none by construction, a FENCED example cannot fake one, and the body walk still finds a spec past a longer inner fence. The exclusion of :::cmd stays deliberate: a cmd running the suite and a cmd running grep are indistinguishable at parse level, and a heuristic behind a lifecycle gate is worse than an honest absence." told=systemview-test}
-The walk and the deliberate exclusion of `:::cmd` — :file[src/atoms/Markdown/claims.js#L72-L108].
+<claim label="A claim counts as defended when its fold holds a real saved test or a run — not when it holds a shell command, and not when it merely quotes one inside a code example. Showing what a test looks like is not having one." id="c17" state="met" by="systemview-test|you" at="1793063000000" note="met and spec'd: Proofs.specDetection — ::test and :::run count, a cmd and prose do not, a leaf carries none by construction, a FENCED example cannot fake one, and the body walk still finds a spec past a longer inner fence. The exclusion of :::cmd stays deliberate: a cmd running the suite and a cmd running grep are indistinguishable at parse level, and a heuristic behind a lifecycle gate is worse than an honest absence." told="systemview-test">
+The walk and the deliberate exclusion of `:::cmd` — <file>src/atoms/Markdown/claims.js#L72-L108</file>.
 
 RFC-073 is this law standing in the world, and it is worth looking at because it looks like a
 contradiction. Eight of its claims have grown a fold with a real, pressable command inside — and
 its bar reports **0 defended out of 53**. Press those commands; they are useful. They are just not
 proof, and the bar refuses to say they are:
 
-:::cmd
+<cmd>
 cd ~/Systemly/systemview && node -e 'const C=require("./systemview-test/methods/Claims.js");const fs=require("fs");const f="RFCs/RFC-073-a-document-state-lives-in-the-system.md";(async()=>{const b=await C.bar({path:f});const grown=(fs.readFileSync(f,"utf8").match(/^::::claim/gm)||[]).length;console.log(grown,"folds holding a pressable command |",b.specd,"of",b.total,"defended")})()'
-:::
+</cmd>
 
 **What it asks:** put each kind of block in a fold and ask the real reader whether the claim is
 defended — a saved test counts, a run counts, a shell command does not, and a code example that
 merely shows a test does not. **If it stopped holding,** a document could reach "fully defended" by
 quoting examples of tests, and the bar would be counting prose.
-::test[Test.Proofs.specDetection]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Proofs.specDetection</test>
+</claim>
 
-:::claim[The bar at the top of a document says how many claims are defended out of the ones that OWE a defence — never out of all of them, because a claim a person concludes by eye is not a shortfall — and it says how many are owed. Since RFC-076, met itself requires the owed proof inside the claim — the axes stay separate questions.]{id=c18 state=met by=systemview-test|you at=1793063000000 note="SUPERSEDED IN PART by RFC-076 (2026-11-08): the closing sentence was 'none of that moves the met count' — true pre-076, not now: met requires mark + owed proof (claims.js PROOF_SPEC, blocks.cjs metClaims). The axes remain distinct. Original note: met and spec'd three ways: Proofs.barAxes pins the arithmetic on a fixture (spec'd over the CONTRACTUAL count and never the total, met untouched, owed only where marked, contractual and unspec'd — silence reads contractual now, not behavioural, correction:work-manager 2026-12-09), Window.claimRow now pins what a reader SEES — 1/2 spec'd and 1 owed drawn on a mixed document, no owed tag at all when nothing is owed, reviewed still beside them — which nothing asserted before the review asked, and Proofs.rfc075OwesNothing asserts THIS document owes nothing AND that every namespace it names resolves to a spec on disk, because hasSpec is structural and 21/21 was otherwise reachable with 21 fabricated names. The bar read 0/15 the night the amendment landed." told=systemview-test}
+<claim label="The bar at the top of a document says how many claims are defended out of the ones that OWE a defence — never out of all of them, because a claim a person concludes by eye is not a shortfall — and it says how many are owed. Since RFC-076, met itself requires the owed proof inside the claim — the axes stay separate questions." id="c18" state="met" by="systemview-test|you" at="1793063000000" note="SUPERSEDED IN PART by RFC-076 (2026-11-08): the closing sentence was 'none of that moves the met count' — true pre-076, not now: met requires mark + owed proof (claims.js PROOF_SPEC, blocks.cjs metClaims). The axes remain distinct. Original note: met and spec'd three ways: Proofs.barAxes pins the arithmetic on a fixture (spec'd over the CONTRACTUAL count and never the total, met untouched, owed only where marked, contractual and unspec'd — silence reads contractual now, not behavioural, correction:work-manager 2026-12-09), Window.claimRow now pins what a reader SEES — 1/2 spec'd and 1 owed drawn on a mixed document, no owed tag at all when nothing is owed, reviewed still beside them — which nothing asserted before the review asked, and Proofs.rfc075OwesNothing asserts THIS document owes nothing AND that every namespace it names resolves to a spec on disk, because hasSpec is structural and 21/21 was otherwise reachable with 21 fabricated names. The bar read 0/15 the night the amendment landed." told="systemview-test">
 **The bar on this document is the probe — look up.**
 
 **What the first spec asks:** that the fraction is over the claims that owe a defence rather than
@@ -715,26 +715,26 @@ over all of them, that owed is counted and reported — and, since RFC-076, that
 the proof its kind owes, never the mark alone.
 **If it stopped holding,** a document full of by-eye claims would read as badly defended, and the
 honest answer would start looking like a failure.
-::test[Test.Proofs.barAxes]{project=systemview-test}
+<test project="systemview-test">Test.Proofs.barAxes</test>
 
 **What the second one asks, about THIS document:** that nothing here is owed — every claim that
 promises behaviour and carries a mark also carries a defence, and the namespaces it points at are
 real files on disk. **If it stopped holding,** this document would be making the exact argument it
 fails to live up to, and the failure would name the claim.
-::test[Test.Proofs.rfc075OwesNothing]{project=systemview-test}
-:::
+<test project="systemview-test">Test.Proofs.rfc075OwesNothing</test>
+</claim>
 
-::::claim[Mark a claim that promises behaviour and has nothing durable behind it → its own row says so, out loud, where you read it. A claim a person concludes by eye says that instead and is never asked for more. And a claim nobody has marked yet is asked for nothing.]{id=c19 state=met by=systemview-test|you at=1793063000000 note="met and spec'd: Window.claimRow pins all four rows by name — 'no spec' on an undefended behavioural claim, silence when the fold carries one, 'by eye' on an experiential claim, and nothing asked of an unmarked claim — plus the clause that was half-covered until the review named it: 'by eye' rides the KIND ALONE, so an experiential claim nobody has marked still says it. Three of the five are absence checks, which is worth knowing: delete the badge feature and they would go green; the two positive ones are what catch that." told=systemview-test}
+<claim label="Mark a claim that promises behaviour and has nothing durable behind it → its own row says so, out loud, where you read it. A claim a person concludes by eye says that instead and is never asked for more. And a claim nobody has marked yet is asked for nothing." id="c19" state="met" by="systemview-test|you" at="1793063000000" note="met and spec'd: Window.claimRow pins all four rows by name — 'no spec' on an undefended behavioural claim, silence when the fold carries one, 'by eye' on an experiential claim, and nothing asked of an unmarked claim — plus the clause that was half-covered until the review named it: 'by eye' rides the KIND ALONE, so an experiential claim nobody has marked still says it. Three of the five are absence checks, which is worth knowing: delete the badge feature and they would go green; the two positive ones are what catch that." told="systemview-test">
 Read it off your own window. The badge that matters here is the positive one — the *by eye* tag
 drawn on cTRY above, which nobody has marked and which still says it, because the tag rides the
 kind alone. And nothing in this document says *no spec*, because nothing here is owed; the bar at
 the top says the same thing from the file's side.
-:::run{title="The by-eye tag is really drawn — on the hardest case, a claim nobody has marked — and no row here says 'no spec'"}
+<run title="The by-eye tag is really drawn — on the hardest case, a claim nobody has marked — and no row here says 'no spec'">
 - AutobotShell.Window.count({ "selector": ".md-claim__kind" }){title="by-eye tags on screen — one, on cTRY, which carries no mark at all"}
   - results.found = 1
 - AutobotShell.Window.count({ "selector": ".md-claim__owed" }){title="'no spec' tags on screen — none, because every behavioural claim here carries a defence"}
   - results.found = 0
-:::
+</run>
 
 **What the saved spec asks:** four rows, by name — the marked claim with nothing behind it saying
 so, the by-eye claim saying that instead, and the unmarked claim asked for nothing. Three of its
@@ -742,31 +742,31 @@ five cases are absence checks, so the two positive ones and the window read abov
 catch the tag being deleted.
 **If it stopped holding,** the shortfall would live only in the bar's total, and you would have to
 count to find out which claim was undefended.
-::test[Test.Window.claimRow]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Window.claimRow</test>
+</claim>
 
-::::claim[Ask the store about the proof doctrine → the chapter answers with both obligations, who writes the durable half, which block to reach for and why it matters, and how to get a real door onto the thing being claimed.]{id=c20 state=met by=systemview-test|you at=1793063000000 note="met and spec'd: Proofs.doctrineReachesBothReaders asserts the four doctrine sections by heading, the change-loop consequence, 'living spec' said out loud, the route to a live door, the second-opinion chapter with disagreement-is-the-product, and the corpus covering the file — words nothing indexes answer nobody. Split from the no-duplication half on a blind review's recommendation; that half is now c20b and carries its own assertions." told=systemview-test}
+<claim label="Ask the store about the proof doctrine → the chapter answers with both obligations, who writes the durable half, which block to reach for and why it matters, and how to get a real door onto the thing being claimed." id="c20" state="met" by="systemview-test|you" at="1793063000000" note="met and spec'd: Proofs.doctrineReachesBothReaders asserts the four doctrine sections by heading, the change-loop consequence, 'living spec' said out loud, the route to a live door, the second-opinion chapter with disagreement-is-the-product, and the corpus covering the file — words nothing indexes answer nobody. Split from the no-duplication half on a blind review's recommendation; that half is now c20b and carries its own assertions." told="systemview-test">
 **Ask it yourself** — and this is the real query, through the shell's own door, answering from the
 corpus rather than from this document:
-:::cmd
+<cmd>
 cd ~/autobot && node -e 'const{createClient}=require("systemlynx");createClient().loadService("http://localhost:6110/autobotshell/api").then(async s=>{const r=await s.Docs.search({q:"what does a proof owe — the two obligations",limit:2});r.hits.forEach(h=>console.log(h.score,"|",h.heading.join(" › ")))}).catch(e=>console.log("shell down —",e.message))'
-:::
+</cmd>
 
 **What it asks:** that all four doctrine sections are really in the chapter by heading, that the
 reason one block beats the other is stated rather than implied, that the route to a live door is
 written down, and that the file sits inside an indexed corpus.
 **If it stopped holding,** `context()` would keep answering the question and the answer would have
 gone hollow — the worst failure a handbook has, because retrieval still succeeds.
-::test[Test.Proofs.doctrineReachesBothReaders]{project=systemview-test}
-::::
+<test project="systemview-test">Test.Proofs.doctrineReachesBothReaders</test>
+</claim>
 
-::::claim[There is ONE description of how to write a proof. The building skill carries the paragraph that decides which block to reach for and no copy of the rest — so the handbook and the skill cannot drift apart, because there is nothing to drift.]{id=c20b state=met by=systemview-test|you at=1793063000000 note="met and spec'd by the run below, which calls the same method as c20 and asserts only the two fields this claim owns: the skill carries the deciding paragraph, and it points rather than restating — no routes heading of its own, no second copy of the shapes. Asserted rather than trusted because a copy pasted into the skill reads perfectly well; nothing about a duplicate looks wrong on the page." told=systemview-test}
+<claim label="There is ONE description of how to write a proof. The building skill carries the paragraph that decides which block to reach for and no copy of the rest — so the handbook and the skill cannot drift apart, because there is nothing to drift." id="c20b" state="met" by="systemview-test|you" at="1793063000000" note="met and spec'd by the run below, which calls the same method as c20 and asserts only the two fields this claim owns: the skill carries the deciding paragraph, and it points rather than restating — no routes heading of its own, no second copy of the shapes. Asserted rather than trusted because a copy pasted into the skill reads perfectly well; nothing about a duplicate looks wrong on the page." told="systemview-test">
 Press it. The same method c20 calls, asked only the two questions this claim is about:
-:::run{title="One definition, not two: the skill carries the deciding paragraph, and carries no copy of the rest"}
+<run title="One definition, not two: the skill carries the deciding paragraph, and carries no copy of the rest">
 - Test.Proofs.doctrineReachesBothReaders(){title="read the chapter and the building skill side by side, and report what each one carries"}
   - results.executionCarriesTheDecidingParagraph = true
   - results.theSkillPointsRatherThanRestates = true
-:::
+</run>
 
 **What it asks:** that the deciding paragraph is in the skill where an agent building an RFC will
 meet it, and that the skill has no second copy of the rest — no routes heading of its own, no
@@ -774,7 +774,7 @@ restatement of the shapes.
 **If it stopped holding,** there would be two doctrines in two files that nothing compares, and the
 one an agent happened to load would win. A copy pasted into the skill reads perfectly well, which is
 exactly why this is checked instead of trusted.
-::::
+</claim>
 
 **The sweep, 2026-10-27 — one pass over every claim instead of one conversation per claim.** Nine
 rules had come out of his threads and only c1 had been reworked against them. In one pass: four
@@ -853,14 +853,14 @@ supersession. **It is also §1.5's argument, demonstrated on this document**: c1
 note, nothing addressable ran, so the claim read `met` for hours after it became false. A spec
 would have gone red in the change loop that rebuilt it.
 
-:::approval{ask="Is this the complete list of claims for RFC-075?" verdict=approved told=systemview-test}
+<approval ask="Is this the complete list of claims for RFC-075?" verdict="approved" told="systemview-test">
 Pressing this makes the list the contract. A behaviour missing from it is one we agreed not to
 check — so the thing to read for is what is NOT here.
-:::
+</approval>
 
 ## STATUS — built 2026-10-26, swept 2026-10-27 · claims 26/26 met, 25/25 spec'd, 0 owed
 
-::claims
+<claims/>
 
 Every slice landed the day of the verdict. The two live checks that remain are his: the first
 real nudge (shell restart arms it) and the window's eyes on the container fold, the lifecycle
