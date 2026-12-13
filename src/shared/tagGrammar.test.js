@@ -165,11 +165,25 @@ describe("fencesToTags — the sweep's inverse", () => {
 });
 
 describe("the emitter refuses what the reader cannot read back", () => {
-  test("an attr value holding < or > stays COLON — never an unreadable tag line", () => {
+  // THIS TEST ONCE PINNED THE READER'S LIMITATION AND NOW PINS THE SYMMETRY. On 2026-12-12 a `<` or
+  // `>` in an attr value made the whole tag line unreadable, so the emitter refused to write one and
+  // the line stayed colon. The reader learned the quote-aware walk on 2026-12-13 — and leaving the
+  // emitter's refusal in place after that was not caution but a MUTATION, because the watcher's
+  // settle is `fencesToTags(tagsToFences(src))`: a tag the reader could suddenly read and the
+  // emitter still would not write came back as colons, and the save meant to preserve the canonical
+  // form is what rewrote it. What the emitter must still refuse is the `"` alone, which has no
+  // escape in this grammar.
+  test("an attr value holding < or > now travels BOTH ways — the settle is a fixed point", () => {
     const line = '::decision[x]{id=d1 chose="until: run:<source> ends it"}';
-    expect(fencesToTags(line)).toBe(line); // measured 2026-12-12: four such lines broke his window
-    const roundtrip = tagsToFences(fencesToTags(line));
-    expect(roundtrip).toBe(line);
+    const tag = fencesToTags(line);
+    expect(tag).toBe('<decision id="d1" chose="until: run:<source> ends it">x</decision>');
+    expect(tagsToFences(tag)).toBe(line); // the reader reads back exactly what the emitter wrote
+    expect(fencesToTags(tagsToFences(tag))).toBe(tag); // and the settle leaves the document alone
+  });
+
+  test("a literal double quote still stays COLON — this grammar has no escape for it", () => {
+    const line = ':::claim[x]{id=c9 note=\'he said "no"\'}\nbody\n:::';
+    expect(fencesToTags(line)).toBe(line);
   });
 });
 
