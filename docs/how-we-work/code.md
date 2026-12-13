@@ -61,10 +61,10 @@ comment that an afternoon had already gone to getting the wrapping wrong, the ot
 prose that it "assumes the route shape, so nothing else can be attached." Nobody chose that; it was
 easier to write one `fetch` than to load a client, twice, a year apart.
 
-## The shape of a service — modules are plain objects, middleware declared per method
+## The shape of a service — modules are plain objects, specs beside them
 
-Four things that are the shape rather than one project's taste. buAPI is where this is practised
-most fully and is worth reading if you have it; what follows is the pattern, which is what travels.
+The shape rather than one project's taste. buAPI is where this is practised most fully and is
+worth reading if you have it; what follows is the pattern, which is what travels.
 
 **A module is a plain object whose methods are assigned to `this`.** The methods live beside it in
 their own file; the module file only wires them up.
@@ -84,8 +84,19 @@ module.exports = function () {
 Nothing is a handler and nothing takes a request — they are functions. That is what lets the same
 object be hosted, called in-process, or wrapped for a test without changing a line.
 
-**The middleware chain is DECLARED next to the wiring, per method.** One file then answers *what can
-this module do, and what runs around each thing* — so authorisation is readable without tracing a
+**`common/` exists at every level**, and which level a thing sits at is not a filing preference —
+it is a declaration — which is what *Depth declares coupling* below is about.
+
+**And the specs sit beside the service, one file per method** — `<service>/specs/tests/<Module>.<method>.json`.
+**That is the whole payoff of this chapter in one path shape.** Because the method has a namespace,
+the spec has an address; because the spec has an address, a claim in a document can point at it and
+re-run forever. A method behind a hand-rolled request cannot be named, so it cannot be pointed at,
+so the claim above it falls back to prose.
+
+## The middleware chain — `before` and `after`, declared per method
+
+**The chain is DECLARED next to the wiring, per method.** One file then answers *what can this
+module do, and what runs around each thing* — so authorisation is readable without tracing a
 router.
 
 **And the chain has BOTH HALVES — `before` and `after` are symmetric.** One middleware capability
@@ -99,15 +110,6 @@ consumers it cannot see.
 A chain registers against `$all`, a module, or one `module.method`, so the same reading answers
 *what runs around everything here* and *what runs around just this*. The registration detail is the
 framework's: `context("systemlynx before and after middleware")`.
-
-**`common/` exists at every level**, and which level a thing sits at is not a filing preference —
-it is a declaration. That is the next subject.
-
-**And the specs sit beside the service, one file per method** — `<service>/specs/tests/<Module>.<method>.json`.
-**That is the whole payoff of this chapter in one path shape.** Because the method has a namespace,
-the spec has an address; because the spec has an address, a claim in a document can point at it and
-re-run forever. A method behind a hand-rolled request cannot be named, so it cannot be pointed at,
-so the claim above it falls back to prose.
 
 ## Depth declares coupling, and a file GRADUATES up to it
 
