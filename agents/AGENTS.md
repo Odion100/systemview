@@ -278,9 +278,12 @@ file is written in it, and `markdown.md` is the full vocabulary:
 ### Links — they reveal, they don't navigate
 
 ```markdown
-:ns[Math.chainUse]                    a namespace chip — points the navigator at it
-:file[src/atoms/Markdown/registry.js#L20-46]   a file, at a line range
-:help[markdown]                       opens a help topic
+Call <ns>Math.chainUse</ns> first.                 Call :ns[Math.chainUse] first.
+See <file>src/atoms/Markdown/registry.js#L20-46</file>.   See :file[src/atoms/Markdown/registry.js#L20-46].
+Try <help>markdown</help>.                         Try :help[markdown].
+
+   a namespace chip pointing the navigator at it · a file at a line range · a help topic.
+   INLINE forms live in a SENTENCE — alone on a line the same name is the leaf instead.
 ```
 
 **`:ns` and `:file` OPEN what they point at** — one behaviour, no modifier to learn (⌘-click does
@@ -298,14 +301,18 @@ renders the image viewer.
 ### Embeds — live things inside prose
 
 ```markdown
-::chart{report=throughput range=1h}    throughput | errors | latency, + range, service, height
-::topology                             the service call graph
-::load{limit=8}                        load concentration
-::logs[Math.chainUse]{limit=50}        the Logs viewer, scoped by the block
-::test[Math.chainUse]                  a SAVED test, runnable in place
-::file[cli/stage.js#L43-52]            the file itself, in the document
-::diff[cli/runTests.js]                working copy vs git HEAD (read-only here)
-::commit{message="feat(nav): the lens"}  a commit message he PRESSES instead of copying
+<chart report="throughput" range="1h"/>        ::chart{report=throughput range=1h}
+<topology/>                                    ::topology
+<load limit="8"/>                              ::load{limit=8}
+<logs limit="50">Math.chainUse</logs>          ::logs[Math.chainUse]{limit=50}
+<test>Math.chainUse</test>                     ::test[Math.chainUse]
+<file src="cli/stage.js#L43-52"/>              ::file{src=cli/stage.js#L43-52}
+<diff>cli/runTests.js</diff>                   ::diff[cli/runTests.js]
+<commit message="feat(nav): the lens"/>        ::commit{message="feat(nav): the lens"}
+
+   throughput | errors | latency (+ range, service, height) · the service call graph · load
+   concentration · the Logs viewer scoped by the block · a SAVED test, runnable in place · the file
+   itself in the document · working copy vs git HEAD · a commit message he PRESSES.
 ```
 
 `::commit` shows the branch, what would go in (staged / changes / untracked, with `+` and `−` on
@@ -319,13 +326,13 @@ that absence is the design. Full rules in [markdown.md](markdown.md).
 The point is assembling steps **in the document**, for a human to press Run on:
 
 ```markdown
-:::run{title="Seed and chain"}
-- use: seedSum
-- Math.multiply({ "a": tv(seedSum[0].results.sum), "b": 4 })
-  - results.product = 20
-- Math.describe("combine", 2, true, [1, 2, 3])
-  - results.summary = "combine x2"
-:::
+<run title="Seed and chain">                                 :::run{title="Seed and chain"}
+- use: seedSum                                               - use: seedSum
+- Math.multiply({ "a": tv(seedSum[0].results.sum), "b": 4 })  - Math.multiply({ "a": tv(…), "b": 4 })
+  - results.product = 20                                       - results.product = 20
+- Math.describe("combine", 2, true, [1, 2, 3])               - Math.describe("combine", 2, true, […])
+  - results.summary = "combine x2"                             - results.summary = "combine x2"
+</run>                                                       :::
 ```
 
 - A step is a **method call with as many arguments as the method takes** — positional, comma
@@ -342,9 +349,11 @@ The point is assembling steps **in the document**, for a human to press Run on:
 Blocks that take input write back **into the markdown** — there is no second store:
 
 ```markdown
-- [ ] a task list that saves when you tick it
-::question[Which approach?]{options=a|b}     answer=… is written into the block
-:::approval{ask="Approve the plan?"} … :::   verdict=approved|rejected is written into the block
+- [ ] a task list that saves when you tick it            (the same in both spellings)
+<question options="a|b">Which approach?</question>       ::question[Which approach?]{options=a|b}
+<approval ask="Approve the plan?"> … </approval>         :::approval{ask="Approve the plan?"} … :::
+
+   `answer=…` is written into the question · `verdict=approved|rejected` into the approval.
 ```
 
 **`:::approval` is how you ask for a decision.** Wrap what you're proposing, and read the verdict back
@@ -353,9 +362,9 @@ off the document later — that is the entire handshake.
 ### Conversation
 
 ```markdown
-:::thread{id=extraction}
-Anything wrapped here carries a reply thread.
-:::
+<thread id="extraction">                        :::thread{id=extraction}
+Anything wrapped here carries a reply thread.   Anything wrapped here carries a reply thread.
+</thread>                                       :::
 ```
 
 Replies are `{ text, ts, author }`; write yours with `author: "agent"` and they render distinctly.
@@ -364,11 +373,14 @@ They live in a sidecar (`.systemview/comments.<key>.json`), not in the document.
 ### Structure
 
 ```markdown
-:::callout{type=info|warn|danger|success} … :::
-:::details{summary="Click to open"} … :::
-::::tabs / :::tab{label="…"}
-::::columns{split=55} / :::col          ← content side by side: a lead beside its evidence
-::::carousel / :::slide{label="…"}
+<callout type="info|warn|danger|success"> … </callout>   :::callout{type=info|warn|danger|success} … :::
+<details summary="Click to open"> … </details>           :::details{summary="Click to open"} … :::
+<tabs> / <tab>…</tab>                                    ::::tabs / :::tab{label="…"}
+<columns split="55"> / <col>                             ::::columns{split=55} / :::col
+<carousel> / <slide>…</slide>                            ::::carousel / :::slide{label="…"}
+
+   `columns` puts content side by side — a lead beside its evidence. Note the colon column has to
+   count 4-then-3 on every one of these; the tag column never does.
 ```
 
 `::::columns` is the one to remember for layout — a claim on the left, the thing that proves it on

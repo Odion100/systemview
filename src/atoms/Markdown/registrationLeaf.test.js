@@ -1,5 +1,11 @@
 import { LEAF_KINDS, leafLineNo, idFromKey, addLeafPlan, registrationOf, kindBadge } from "./registrationLeaf";
 
+// READ A REAL DOCUMENT THE WAY THE PARSER DOES — THROUGH `tagsToFences` FIRST.
+// These assertions run against live files in this repo, and on 2026-12-13 all three went red at
+// once without a line of their own changing: the canonical spelling flipped to tags, the watcher
+// settled 32 documents, and tests coupled to the COLON spelling on disk broke. No real consumer
+// reads a document raw — every parse seam runs the translation first — so neither do these.
+const { tagsToFences } = require("../../shared/tagGrammar");
 // RFC-073 c10 — registering a document is a PICK. These guard the plan: the leaf lands at the TOP
 // (where ::members lands), it is filled from where the document lives, and a document that already
 // says what it is takes no second identity.
@@ -98,9 +104,8 @@ describe("registrationOf — what a document says it is", () => {
   it("answers for a real registered document in this repo", () => {
     const fs = require("fs");
     const path = require("path");
-    const rfc = fs.readFileSync(
-      path.join(__dirname, "..", "..", "..", "RFCs", "RFC-064-one-portable-folder.md"),
-      "utf8"
+    const rfc = tagsToFences(
+      fs.readFileSync(path.join(__dirname, "..", "..", "..", "RFCs", "RFC-064-one-portable-folder.md"), "utf8")
     );
     expect(registrationOf(rfc)).toEqual({ kind: "rfc", id: "RFC-064" });
   });

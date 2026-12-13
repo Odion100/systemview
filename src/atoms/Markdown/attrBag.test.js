@@ -3,6 +3,12 @@ import path from "path";
 import { setDirectiveAttr } from "./attrBag";
 import { pressTo, stateOf } from "./blocks/lifecycleState";
 
+// READ A REAL DOCUMENT THE WAY THE PARSER DOES — THROUGH `tagsToFences` FIRST.
+// These assertions run against live files in this repo, and on 2026-12-13 all three went red at
+// once without a line of their own changing: the canonical spelling flipped to tags, the watcher
+// settled 32 documents, and tests coupled to the COLON spelling on disk broke. No real consumer
+// reads a document raw — every parse seam runs the translation first — so neither do these.
+const { tagsToFences } = require("../../shared/tagGrammar");
 // THE LAST LINK A PRESS WALKS. The control was proven in jsdom (it calls setAttr with the leaf's
 // line and the right pairs) and the plan was proven pure. What this closes is the join: hand the
 // real writer a document and the plan a press would make, and read back a leaf the shell's own
@@ -14,7 +20,7 @@ import { pressTo, stateOf } from "./blocks/lifecycleState";
 // back for "no change". A test that fails because the user used the feature is a bad test. The real
 // document still proves the LINE-ADDRESSING half below, where its content does not matter.
 const FILE = path.join(__dirname, "../../../RFCs/RFC-075-a-claim-carries-its-proof.md");
-const REAL = fs.readFileSync(FILE, "utf8");
+const REAL = tagsToFences(fs.readFileSync(FILE, "utf8"));
 const REAL_LEAF = REAL.split("\n").findIndex((l) => /^::rfc\{/.test(l)) + 1;
 
 // the fixture: a document shaped like a real one, with a leaf on line 3 and prose around it

@@ -89,14 +89,32 @@ describe("tagsToFences", () => {
 
 describe("the inline pass — a tag inside a sentence is the LINK form", () => {
   test("a self-closing tag and a paired tag in prose become inline directives (one colon)", () => {
-    expect(tagsToFences('See the <file src="notes.md">spec</file> and the <ns ref="Math.add"/> chip.')).toBe(
-      "See the :file[spec]{src=notes.md} and the :ns{ref=Math.add} chip."
+    expect(tagsToFences('See the <file src="notes.md">spec</file> and the <ns>Math.add</ns> chip.')).toBe(
+      "See the :file[spec]{src=notes.md} and the :ns[Math.add] chip."
     );
   });
 
-  test("position decides kind — the same tag alone on its line is the leaf, in a sentence the inline", () => {
+  // THESE TWO ASSERTED A BUG, AND IT REACHED HIS SCREEN. A LABELLESS INLINE DIRECTIVE RENDERS AS
+  // RAW TEXT: the chat's matcher is `/:(report|file|ns|ui)\[…\]/` (chatLinks.js LINKISH) and it
+  // REQUIRES the bracketed label, so `:ns{ref=Math.add}` matches nothing and the source lands as
+  // prose. Measured 2026-12-13 on three `<commit sha="…"/>` written in one sentence. So the inline
+  // pass now refuses a labelless tag and leaves it visible as itself — a `<file src="x.md"/>` that
+  // shows up as `<file src="x.md"/>` tells the author what is wrong; `:file{src=x.md}` does not.
+  test("a labelless inline tag stays a VISIBLE TAG — there is no labelless inline form to translate into", () => {
+    expect(tagsToFences('Open <file src="x.md"/> now.')).toBe('Open <file src="x.md"/> now.');
+    expect(tagsToFences('A <ns ref="Math.add"/> chip.')).toBe('A <ns ref="Math.add"/> chip.');
+  });
+
+  test("position still decides kind — the same tag ALONE on its line is the leaf", () => {
     expect(tagsToFences('<file src="x.md"/>')).toBe("::file{src=x.md}");
-    expect(tagsToFences('Open <file src="x.md"/> now.')).toBe("Open :file{src=x.md} now.");
+  });
+
+  // Only four names have an inline form at all. A registered name with no inline form, written
+  // mid-sentence, is the case that put `:commit{sha=…}` on screen as text three times.
+  test("a registered name with NO inline form stays a visible tag mid-sentence", () => {
+    const src = 'Three landed: <commit sha="c1ecb5fc"/> and <commit sha="ba12b8f9"/>.';
+    expect(tagsToFences(src)).toBe(src);
+    expect(tagsToFences('<commit sha="c1ecb5fc"/>')).toBe("::commit{sha=c1ecb5fc}");
   });
 
   test("backtick spans are quoted speech — an example never translates", () => {
@@ -110,8 +128,17 @@ describe("the inline pass — a tag inside a sentence is the LINK form", () => {
   });
 
   test("inline round trip — colon prose → tags → the same colon prose", () => {
-    const colon = "See the :file[spec]{src=notes.md} and :ns{ref=Math.add} chip.";
+    const colon = "See the :file[spec]{src=notes.md} and :ns[Math.add] chip.";
     expect(tagsToFences(fencesToTags(colon))).toBe(colon);
+  });
+
+  // THE SETTLE IS fencesToTags(tagsToFences(src)), so the inverse must be gated the same way or a
+  // sweep converts a working `:commit{sha=…}` into a tag the read pass no longer translates —
+  // breaking a block that renders today.
+  test("the inverse is gated identically — an inline directive with no tag form is left alone", () => {
+    const colon = "Three landed: :commit{sha=c1ecb5fc} and :file[src/x.js] too.";
+    expect(fencesToTags(colon)).toContain(":commit{sha=c1ecb5fc}");
+    expect(tagsToFences(fencesToTags(colon))).toBe(tagsToFences(colon));
   });
 
   test("a bare :word in prose never becomes a tag — ratios, times, emoticons are safe", () => {

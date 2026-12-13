@@ -3,9 +3,14 @@
 Every markdown surface in SystemView renders BLOCKS through ONE renderer: the Documentation tab,
 the Report tab, story markdown panes, `.md` file panes, notes on tests, help topics, the codebase
 preview — and the chat, which dispatches to the same registry rather than growing its own copy of a
-commit block. A block written in any of them works in all of them. Raw HTML is disabled —
-directives are the only extension point, and `src/atoms/Markdown/registry.js` is the complete list
-of what exists.
+commit block. A block written in any of them works in all of them, and
+`src/atoms/Markdown/registry.js` is the complete list of what exists.
+
+**EVERY BLOCK ANSWERS TO TWO SPELLINGS, AND EVERY EXAMPLE BELOW SHOWS BOTH, SIDE BY SIDE** — the tag
+form in the left column, the colon form in the right. Tags are canonical and what you should write;
+colons parse, will keep parsing, and are what you will meet in documents that predate the flip. Raw
+HTML is still disabled: a tag means something only when its name is a registered block, and it is
+translated to a directive before any parse. Neither column is the "real" one — they are one grammar.
 
 **THE CHAT'S PROSE IS ITS OWN, AND THAT IS THE ONE EXCEPTION WORTH KNOWING.** Headings, lists,
 quotes, rules, tables and code spans in a chat reply go through a line parser inside
@@ -133,11 +138,17 @@ The hard edges, each deliberate:
 
 ## `:ns[…]` — a namespace chip
 
+**An inline chip is shown IN A SENTENCE on purpose — position decides kind, so the same thing alone
+on its line is the leaf instead.** Both spellings, side by side:
+
 ```markdown
-:ns[Math.chainUse]                              this document's service, from scope
-:ns[GatedService.Auth.getSession]               a named service
-:ns[systemview-test.TestService.Math.add]       fully qualified
+Call <ns>Math.chainUse</ns> first.                        Call :ns[Math.chainUse] first.
+Call <ns>GatedService.Auth.getSession</ns> first.         Call :ns[GatedService.Auth.getSession] first.
+Call <ns>systemview-test.TestService.Math.add</ns>.       Call :ns[systemview-test.TestService.Math.add].
 ```
+
+Which is `Module.method` from this document's service, a named service, and the fully qualified
+form, in that order.
 
 Resolves against the **live connection tree** — the services connected right now. A name that isn't
 in it renders dashed and says why instead of lying. Clicking opens what it points at and the
@@ -149,10 +160,13 @@ navigator expands to mark where you arrived.
 in a sentence links; alone on its line it embeds — the either-form rule above.)
 
 ```markdown
-:file[src/atoms/Markdown/registry.js#L20-46]    a chip that opens the file at a line range
-::file[cli/stage.js#L43-52]                     the file itself, in the document
-:file[src/Pages/ResourcesPage.js]{project=BUApp}   a file in ANOTHER repo
+See <file>src/atoms/Markdown/registry.js#L20-46</file> here.   See :file[src/atoms/Markdown/registry.js#L20-46] here.
+<file src="cli/stage.js#L43-52"/>                              ::file{src=cli/stage.js#L43-52}
+See <file project="BUApp">src/Pages/ResourcesPage.js</file>.   See :file[src/Pages/ResourcesPage.js]{project=BUApp}.
 ```
+
+Line one is the CHIP, in a sentence, opening the file at a line range. Line two is alone on its
+line, so it EMBEDS the file in the document. Line three is a chip into another repo.
 
 **Cross-repo needs `project=`.** Without it the chip resolves against the current project and
 silently points at nothing — it renders, it just goes nowhere.
@@ -171,7 +185,7 @@ Whole documents are fine — generous cap, stoppable at any sentence.
 ## `:help[…]` — a help topic
 
 ```markdown
-:help[markdown] :help[scratchpad] :help[navigator]
+Try <help>markdown</help> or <help>navigator</help>.    Try :help[markdown] or :help[navigator].
 ```
 
 Opens that topic in the centre panel — the same channel every **?** icon uses. `:help` is the one
@@ -190,9 +204,11 @@ teach the layout on the fly instead of describing it. An unknown region renders 
 ## Linking a report — a plain `:file` chip
 
 ```markdown
-:file[reports/the-subject-of-the-report.md]
-:file[reports/the-subject-of-the-report.md]{project=<code>}   a report in ANOTHER repo
+See <file>reports/the-subject.md</file>.                  See :file[reports/the-subject.md].
+See <file project="<code>">reports/the-subject.md</file>. See :file[reports/the-subject.md]{project=<code>}.
 ```
+
+The second is a report in ANOTHER repo.
 
 A report is a **registered document**: its `::report` leaf is what identifies it, and the file embed
 renders a registered document as a report. Pointing at the file is the whole mechanism.
@@ -206,7 +222,10 @@ position** ("the next iteration" only works once).
 ## `::chart{…}` — a live chart
 
 ```markdown
-::chart{report=throughput range=1h}      throughput | errors | latency
+<chart report="throughput" range="1h"/>
+<chart project="buAPI" report="errors" range="4h" height="70"/>
+
+::chart{report=throughput range=1h}   throughput | errors | latency
 ::chart{project=buAPI report=errors range=4h height=70}
 ```
 
@@ -216,13 +235,17 @@ that is the bounded-memory contract, not a bug.
 ## `::test[…]` — a saved test, runnable in place
 
 ```markdown
-::test[Math.chainUse]                                    Module.method — the service comes from scope
-::test[GatedService.Auth.getSession]                     Service.Module.method — fully addressed
-::test[Users]                                            a bare Module: ALL of its saved tests
-::test[Math.add:1]                                       `:N` pins one test by index
-::test[Profiles.Users.signUp]{project=buAPI}             another repo's spec
-::test[Math.add]{ran=".systemview/runs/r1.json"}         the same block ALREADY RAN
+<test>Math.chainUse</test>                                  ::test[Math.chainUse]
+<test>GatedService.Auth.getSession</test>                   ::test[GatedService.Auth.getSession]
+<test>Users</test>                                          ::test[Users]
+<test>Math.add:1</test>                                     ::test[Math.add:1]
+<test project="buAPI">Profiles.Users.signUp</test>          ::test[Profiles.Users.signUp]{project=buAPI}
+<test ran=".systemview/runs/r1.json">Math.add</test>        ::test[Math.add]{ran=".systemview/runs/r1.json"}
 ```
+
+In order: `Module.method` with the service from scope · `Service.Module.method` fully addressed ·
+a bare Module, meaning ALL of its saved tests · `:N` pinning one test by index · another repo's
+spec · and the same block AFTER it has already run.
 
 **The label is a METHOD NAMESPACE, not a file path** — the same grammar `runTests({namespace})` and
 the story `--test` flag take, resolved as `Service.Module.method` → `Module.method` (service from
@@ -238,15 +261,15 @@ badge. Play re-runs it fresh.
 ## `::logs[…]` — the log viewer, scoped
 
 ```markdown
-::logs[Math.chainUse]{limit=50}
-::logs{project=buAPI service=Profiles limit=20}
+<logs limit="50">Math.chainUse</logs>                    ::logs[Math.chainUse]{limit=50}
+<logs project="buAPI" service="Profiles" limit="20"/>    ::logs{project=buAPI service=Profiles limit=20}
 ```
 
 ## `::diff[…]` — working copy vs git HEAD
 
 ```markdown
-::diff[cli/runTests.js]
-::diff[api/index.js]{project=systemview-test}
+<diff>cli/runTests.js</diff>                           ::diff[cli/runTests.js]
+<diff project="systemview-test">api/index.js</diff>    ::diff[api/index.js]{project=systemview-test}
 ```
 
 Read-only in a document. **Not for reports**: a `::file` embed already
@@ -256,6 +279,8 @@ anyway. Reach for `::diff` only where the diff IS the subject and no file stands
 ## `::image[path]{caption=…}` — an image
 
 ```markdown
+<image caption="the corpora surface">docs/shot.png</image>
+
 ::image[docs/shot.png]{caption="the corpora surface"}
 ```
 
@@ -264,8 +289,8 @@ An image is just another file kind — a block-form `::file` pointed at one rend
 ## `::topology` and `::load` — the rest of the Stats page
 
 ```markdown
-::topology                the service call graph — who calls whom
-::load{limit=8}           load concentration
+<topology/>          ::topology   the service call graph — who calls whom
+<load limit="8"/>    ::load{limit=8}   load concentration
 ```
 
 ## `:::run{title=…}` — steps written on the fly
@@ -273,6 +298,16 @@ An image is just another file kind — a block-form `::file` pointed at one rend
 The point is assembling steps **in the document**, for a human to press Run on:
 
 ```markdown
+<run title="Seed and chain">
+Seed a sum, then scale it — the multiply reads the seed's result, so this
+checks that `tv(…)` carries a value across steps.
+- use: seedSum
+- Math.multiply({ "a": tv(seedSum[0].results.sum), "b": 4 })
+  - results.product = 20
+- Math.describe("combine", 2, true, [1, 2, 3])
+  - results.summary = "combine x2"
+</run>
+
 :::run{title="Seed and chain"}
 Seed a sum, then scale it — the multiply reads the seed's result, so this
 checks that `tv(…)` carries a value across steps.
@@ -310,6 +345,10 @@ is not an npm script, it is a specific invocation with env vars, so it survives 
 someone reads and retypes. This block makes the document that explains a command carry it.
 
 ```markdown
+<cmd title="Rebuild the bundle">
+BUILD_PATH=build.next NODE_OPTIONS=--max-old-space-size=4096 ./node_modules/.bin/react-scripts build && rm -rf build && mv build.next build
+</cmd>
+
 :::cmd{title="Rebuild the bundle"}
 BUILD_PATH=build.next NODE_OPTIONS=--max-old-space-size=4096 ./node_modules/.bin/react-scripts build && rm -rf build && mv build.next build
 :::
@@ -350,17 +389,22 @@ it renders in a report or page, **not in the chat bubble**, because the nesting 
 the chat's parser reaches only 2–3 (use `:::walkthrough` for the chat).
 
 ```markdown
-:::::instructions{title="Rebuild the bundle"}
-::::step[Build it]
-:::cmd
-yarn build
-:::
-::::
-::::step[Check the artifact]
-::file[build/static/js/main.js]
-::::
-:::::
+<instructions title="Rebuild the bundle">    :::::instructions{title="Rebuild the bundle"}
+<step>Build it</step>                        ::::step[Build it]
+<cmd>                                        :::cmd
+yarn build                                   yarn build
+</cmd>                                       :::
+<step>Check the artifact</step>              ::::
+<file src="build/static/js/main.js"/>        ::::step[Check the artifact]
+</instructions>                              ::file{src=build/static/js/main.js}
+                                             ::::
+                                             :::::
 ```
+
+**This is the section where the two spellings stop being a matter of taste.** The colon column needs
+5-4-3 counted by hand and every bare closer matched by eye; the tag column needs neither, because
+`</cmd>` can only close a `cmd`. Note the tag column puts `<cmd>` INSIDE the step by nesting, where
+the colon column needs `::::` to close the step first.
 
 - Numbering is a **CSS counter** — steps number themselves 1..N in document order, contiguous and
   robust to prose sitting between them.
@@ -376,6 +420,12 @@ It is a **single block** whose body is one step per line — so there are no nes
 tick it off (it turns to ✓ and dims); a tally counts `2 of 4 done`. Nothing runs — no commands.
 
 ```markdown
+<walkthrough title="Launch day" sub="Everything to do, in order">
+[Point the domain](https://dash.cloudflare.com "Open Cloudflare") Add an A record for @ and a CNAME for www.
+[Flip billing live](https://dashboard.stripe.com/settings) Toggle out of test mode, add your bank.
+Call the bank to confirm the first payout cleared.
+</walkthrough>
+
 :::walkthrough{title="Launch day" sub="Everything to do, in order"}
 [Point the domain](https://dash.cloudflare.com "Open Cloudflare") Add an A record for @ and a CNAME for www.
 [Flip billing live](https://dashboard.stripe.com/settings) Toggle out of test mode, add your bank.
@@ -409,6 +459,13 @@ item a leaf directive so a press and an agent's write land on the same line — 
 pattern. The header and every section header are ALWAYS on screen — there is no summary-only collapsed state; what folds is each section's items (the whole header row is the click, the top-level header opens or closes every section). The header carries the counts.
 
 ```markdown
+<tasks>
+<group label="The panel">
+<task id="t-header" at="1797000000000">Wire the collapsed header counts</task>
+<task id="t-age" at="1797000000000" state="reviewed" by="odion">Age badge names the debt</task>
+</group>
+</tasks>
+
 ::::tasks
 :::group[The panel]
 ::task[Wire the collapsed header counts]{id=t-header at=1797000000000}
@@ -442,6 +499,9 @@ carries `tasks = {done, reviewed, written}`, the way an RFC's row carries its cl
 ## `::question{…}` — the document asks *you* something
 
 ```markdown
+<question options="a|b">Which approach?</question>
+<question options="close the hole|show who is caught up">Which?</question>
+
 ::question[Which approach?]{options=a|b}
 ::question[Which?]{options="close the hole|show who is caught up"}
 ```
@@ -466,6 +526,10 @@ land its press immediately; a commit's receipt always lands immediately, as a lo
 ## `::ask[…]` — the one thing you need from them, made visible
 
 ```markdown
+<ask>Should the corpus point at agents/ or docs/?</ask>
+<ask>Restart the shell — the origin fix is in electron/ and cached until then</ask>
+<ask why="both touch the same file, so the order matters">Which do you want first?</ask>
+
 ::ask[Should the corpus point at agents/ or docs/?]
 ::ask[Restart the shell — the origin fix is in electron/ and cached until then]
 ::ask[Which do you want first?]{why="both touch the same file, so the order matters"}
@@ -486,6 +550,13 @@ makes it a decision record. This is the opposite: one sentence to be looked at, 
 ## `:::decision[…]{…}` — the record of a CHOICE, which is not an approval
 
 ```markdown
+<decision label="Host's machine or sender's machine?" id="d-runs" owner="you">
+**why it is a decision** — everything in this section changes with it.
+**my position** — none; I can argue either, which is the tell that it is his.
+</decision>
+
+<decisions/>
+
 :::decision[Host's machine or sender's machine?]{id=d-runs owner=you}
 **why it is a decision** — everything in this section changes with it.
 **my position** — none; I can argue either, which is the tell that it is his.
@@ -536,6 +607,11 @@ sits BETWEEN the question and the options — what is being asked, what you need
 choice. The one-line form is unchanged and carries no body.
 
 ```markdown
+<question id="q1" options="host|sender" label="Host's machine or sender's machine?">
+On the host's hardware a visitor is a process somebody else is paying for. On the sender's it is a
+remote hand reaching in, and every verb has to cross the wire with its identity attached.
+</question>
+
 :::question[Host's machine or sender's machine?]{id=q1 options="host|sender"}
 On the host's hardware a visitor is a process somebody else is paying for. On the sender's it is a
 remote hand reaching in, and every verb has to cross the wire with its identity attached.
@@ -545,9 +621,9 @@ remote hand reaching in, and every verb has to cross the wire with its identity 
 ## `:::approval{…}` — ask for a decision
 
 ```markdown
-:::approval{ask="Approve the plan?"}
-…what is being decided, in full…
-:::
+<approval ask="Approve the plan?">    :::approval{ask="Approve the plan?"}
+…what is being decided, in full…      …what is being decided, in full…
+</approval>                           :::
 ```
 
 Wrap what you are proposing and read `verdict=approved|rejected` back off the document later. That
@@ -556,6 +632,11 @@ is the entire handshake — there is nowhere else to check.
 ## `::rfc` · `::arc` · `::report` · `::gap` — the registration leaves
 
 ```markdown
+<rfc id="RFC-073" arc="ARC-004"/>
+<arc id="ARC-004" owner="systemview-test" title="Arcs become trackable"/>
+<report id="subscribe-and-registration"/>
+<gap id="G-12"/>
+
 ::rfc{id=RFC-073 arc=ARC-004}
 ::arc{id=ARC-004 owner=systemview-test title="Arcs become trackable"}
 ::report{id=subscribe-and-registration}
@@ -594,10 +675,14 @@ first line.
 ## `subscribe=` and `told=` — who hears a block, and the receipt
 
 ```markdown
-:::approval{ask="Approve this?" subscribe=buapi}         ← buapi alone hears the verdict
-::claim[x → y]{id=c4 subscribe=reviewer-x}               ← a non-member can be the audience
-::::thread{id=t2 subscribe=buapi}                        ← everything in the thread goes to buapi
+<approval ask="Approve this?" subscribe="buapi">     :::approval{ask="Approve this?" subscribe=buapi}
+<claim id="c4" subscribe="reviewer-x">x → y</claim>  ::claim[x → y]{id=c4 subscribe=reviewer-x}
+<thread id="t2" subscribe="buapi">                   ::::thread{id=t2 subscribe=buapi}
 ```
+
+In order: **buapi alone** hears that approval's verdict · a **non-member** can be the audience of a
+claim · and everything inside that thread goes to buapi. The first and third are openers — their
+closers are left off here to keep the attribute in view.
 
 In a REGISTERED document, a block with an answer announces itself at parse: approval's `verdict=`,
 question's `answer=`, an objective reaching `state=done`, a claim's mark, a gap's `resolved=`. The
@@ -611,6 +696,8 @@ Nobody named anywhere → no fire, no error. Result blocks (`::commit`, `:::cmd`
 ## `::claim[…]{id=…}` — a statement somebody can check, and the mark
 
 ```markdown
+<claim id="c9">Approve an approval on a document with members buapi|systemlynx → both receive one document.updated</claim>
+
 ::claim[Approve an approval on a document with members buapi|systemlynx → both receive one document.updated]{id=c9}
 ```
 
@@ -624,6 +711,8 @@ never erases the note** — withdrawal and flips keep the words; `edit` is the o
 changes them. The mark is written INTO the line:
 
 ```markdown
+<claim id="c9" state="met" by="you" at="1792956000000" note="pressed approve with two sessions up; both got document.updated">…</claim>
+
 ::claim[…]{id=c9 state=met by=you at=1792956000000 note="pressed approve with two sessions up; both got document.updated"}
 ```
 
@@ -668,11 +757,17 @@ restores them when the state returns — a signature belongs to the state it sig
 the mark will be doubted:
 
 ```markdown
-:::claim[Save a registered document → its row's state is re-derived]{id=c36 state=met by=you at=…}
+<claim id="c36" state="met" by="you" at="…" label="Save a registered document → its row's state is re-derived">
+<cmd>
+node -e "…read the registry row…"
+</cmd>
+</claim>
+
+::::claim[Save a registered document → its row's state is re-derived]{id=c36 state=met by=you at=…}
 :::cmd
 node -e "…read the registry row…"
 :::
-:::
+::::
 ```
 
 Renders as the same one-line claim with a `proof ▸` fold; the children are ordinary result blocks
@@ -685,7 +780,7 @@ approach and shapes: `context("how do I leave a proof on a claim")`.
 ## `::claims` — the count, derived
 
 ```markdown
-::claims
+<claims/>    ::claims
 ```
 
 Recounts every `::claim` in the same document on each render: met / not met / unchecked, and a bar.
@@ -702,10 +797,17 @@ signed). A chosen lens overrides until the document changes phase under it.
 ## `::::thread{id=…}` and `:::reply{…}` — a conversation in the document
 
 ```markdown
-::::thread{id=extraction}
-Anything wrapped here carries a reply thread.
-::::
+<thread id="extraction">                        ::::thread{id=extraction}
+Anything wrapped here carries a reply thread.   Anything wrapped here carries a reply thread.
+</thread>                                       ::::
 ```
+
+**FOUR colons in the right column even though nothing is nested yet, and that is not a typo** — a
+thread's floor is four because it will hold `:::reply` blocks and must out-fence them. Write it at
+three and the first reply closes the thread instead of landing in it: the thread still renders,
+still invites an answer, and silently refuses every one. The left column cannot make that mistake —
+`</thread>` closes a thread and nothing else — which is the clearest case in this file for why tags
+are canonical.
 
 **Replies live IN the document** as `:::reply{author=… ts=…}` blocks, so reading the document is
 reading the whole exchange. (A sidecar remains only for surfaces with no file to write to — the help
@@ -744,7 +846,7 @@ levels**.
 ## `::members{who=…}` — who is on this document
 
 ```markdown
-::members{who=buapi|systemlynx auto=buapi}
+<members who="buapi|systemlynx" auto="buapi"/>    ::members{who=buapi|systemlynx auto=buapi}
 ```
 
 One line at the top of a document naming the **project codes** that are on it. A member is a room,
@@ -832,9 +934,9 @@ exists for hooks to match on, but membership is the subscription on its own.
 ## `::commit` — two forms: a commit you press, and a commit that happened
 
 ```markdown
-::commit{message="feat(git): line-level staging"}   the OFFER — he presses it
-::commit{sha=a4f81c2}                               the RECORD — it already happened
-::commit{sha=2f6df6d project=autobot}               a record from ANOTHER repo
+<commit message="feat(git): line-level staging"/>    ::commit{message="feat(git): line-level staging"}   the OFFER — he presses it
+<commit sha="a4f81c2"/>                              ::commit{sha=a4f81c2}   the RECORD — it already happened
+<commit sha="2f6df6d" project="autobot"/>            ::commit{sha=2f6df6d project=autobot}   a record from ANOTHER repo
 ```
 
 **THE RECORD IS THE NORMAL ONE NOW.** Agents commit their own work, so the usual shape is an
@@ -883,6 +985,10 @@ repo's default branch is computed when the document is looked at, so it cannot g
 report sits unread.
 
 ```markdown
+<branch>refine/dead-code</branch>
+
+<branch project="buAPI" base="develop">feature/live-scores</branch>
+
 ::branch[refine/dead-code]
 
 ::branch[feature/live-scores]{project=buAPI base=develop}
@@ -922,6 +1028,10 @@ a delivery report: `::branch` up top → the walk-through → `::commit` at the 
 ## `:::callout` — the one thing they need to know
 
 ```markdown
+<callout>
+Percentiles stay **all-time** even under a time range — that is the bounded-memory contract.
+</callout>
+
 :::callout
 Percentiles stay **all-time** even under a time range — that is the bounded-memory contract.
 :::
@@ -941,9 +1051,9 @@ every paragraph you think is important — a page of bands is a page with no ban
 ## `:::details{summary=…}` — a fold
 
 ```markdown
-:::details{summary="Why raw HTML stays off"}
-…anything, including other blocks…
-:::
+<details summary="Why raw HTML stays off">    :::details{summary="Why raw HTML stays off"}
+…anything, including other blocks…            …anything, including other blocks…
+</details>                                    :::
 ```
 
 Deliberately not `<details>` — the native element cannot be styled consistently across the light
@@ -952,15 +1062,18 @@ document and the dark one.
 ## `::::tabs` and `:::tab{label=…}` — tabs
 
 ```markdown
-::::tabs
-:::tab{label="before"}
-…
-:::
-:::tab{label="after"}
-…
-:::
-::::
+<tabs>                      ::::tabs
+<tab>before</tab>           :::tab{label="before"}
+<tab>after</tab>            …
+</tabs>                     :::
+                            :::tab{label="after"}
+                            …
+                            :::
+                            ::::
 ```
+
+A one-line tag body IS the label, which is why the tag column is four lines and the colon column is
+eight. A tab with real content opens and closes across lines like any container.
 
 The container takes one MORE colon than its children. Reach for it when the same thing has two
 forms worth comparing.
@@ -968,14 +1081,14 @@ forms worth comparing.
 ## `::::columns{split=…}` and `:::col` — side by side
 
 ```markdown
-::::columns{split=55}
-:::col
-a claim
-:::
-:::col
-the thing that proves it
-:::
-::::
+<columns split="55">        ::::columns{split=55}
+<col>                       :::col
+a claim                     a claim
+</col>                      :::
+<col>                       :::col
+the thing that proves it    the thing that proves it
+</col>                      :::
+</columns>                  ::::
 ```
 
 **The one to remember for layout** — a claim on the left, its evidence on the right, in one
@@ -985,11 +1098,11 @@ the block.
 ## `::::carousel` and `:::slide{label=…}` — a carousel
 
 ```markdown
-::::carousel
-:::slide{label="step one"}
-…
-:::
-::::
+<carousel>                  ::::carousel
+<slide>step one</slide>     :::slide{label="step one"}
+</carousel>                 …
+                            :::
+                            ::::
 ```
 
 One thing at a time, in order — a walkthrough rather than a comparison.
@@ -1001,10 +1114,15 @@ against the project whose room the document is in; `project=` overrides that on 
 reaches for data:
 
 ```markdown
-::file[src/Pages/ResourcesPage.js#L101-L125]{project=BUApp}
-::diff[api/index.js]{project=systemview-test}
-::logs{project=buAPI service=Profiles limit=20}
-:file[cli/chat.js#L290-300]{project=systemview}     ← the inline chip, same attribute
+<file project="BUApp">src/Pages/ResourcesPage.js#L101-L125</file>   ::file[src/Pages/ResourcesPage.js#L101-L125]{project=BUApp}
+<diff project="systemview-test">api/index.js</diff>                 ::diff[api/index.js]{project=systemview-test}
+<logs project="buAPI" service="Profiles" limit="20"/>               ::logs{project=buAPI service=Profiles limit=20}
+```
+
+And the same attribute on the INLINE chip, which lives in a sentence rather than on its own line:
+
+```markdown
+See <file project="systemview">cli/chat.js#L290-300</file>.   See :file[cli/chat.js#L290-300]{project=systemview}.
 ```
 
 The path is relative to THAT project's root — the hub reads it from the registry, so the pin works
@@ -1044,6 +1162,18 @@ Clicking a chosen answer or verdict again CLEARS it — the attribute is removed
 ## `:::glance` — the fixed header every report opens with
 
 ```markdown
+<glance>
+- **agent** — systemview-test
+- **run** — the proactive-development job
+- **agenda** — the file-opening card off the board
+- **new features** — none
+- **fixes** — the URL decides whether a file is open, not a prop a render behind
+- **corrections** — none
+- **decisions** — none
+- **live** — `src/` only, the bundle is rebuilt and swapped
+- **checked** — 2675 window · 453 hub · 23 cli · verify green
+</glance>
+
 :::glance
 - **agent** — systemview-test
 - **run** — the proactive-development job
