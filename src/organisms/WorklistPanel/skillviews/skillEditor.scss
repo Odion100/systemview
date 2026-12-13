@@ -435,11 +435,14 @@
   &__bar {
     position: relative;
     display: flex; align-items: stretch; gap: 10px;
-    // ABOVE THE RULE, NOT BELOW IT — the margin is the air he asked for (it sits between the
-    // cards and the line); the padding only lifts the stations off the line a little. I had put
-    // 14px under it, which is the opposite of what he said.
+    // AIR ABOVE, FLUSH BELOW. The margin is the air he asked for — it sits between the cards and
+    // the line. BELOW the line there is none, and that is the whole trick of this bar: the
+    // stations start exactly at the rule and their dots (top: -7px) STRADDLE it, so the line runs
+    // straight through the circles and the square. Any padding here lifts the stations off the
+    // rule and the dots stop touching it ("that line was going straight through those circles and
+    // that square… there was no space between them, it was flush. That's why it worked").
     margin: 34px 0 0;
-    padding: 6px 0 4px;
+    padding: 0 0 4px;
     &::before {
       content: "";
       position: absolute;
