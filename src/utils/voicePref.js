@@ -61,19 +61,40 @@ const adoptHostPrefs = (scope) => {
   adopted.add(key);
   Promise.resolve(api.prefs(key))
     .then((p) => {
-      if (!p) return;
       const s = store();
       if (!s) return;
+      const held = p || {};
       try {
-        if (typeof p.voice === "string") {
-          if (p.voice) s.setItem(base(KEY, scope), p.voice);
+        if (typeof held.voice === "string") {
+          if (held.voice) s.setItem(base(KEY, scope), held.voice);
           else s.removeItem(base(KEY, scope));
         }
-        if (p.settings && typeof p.settings === "object")
-          s.setItem(base(SETTINGS_KEY, scope), JSON.stringify(p.settings));
-        announceWrite(scope);
+        if (held.settings && typeof held.settings === "object")
+          s.setItem(base(SETTINGS_KEY, scope), JSON.stringify(held.settings));
+        if (typeof held.voice === "string" || held.settings) announceWrite(scope);
       } catch {
         /* a pref is never worth taking the chat down for */
+      }
+      // THE SEED — adoption is two-way or the store never fills. His catch (2026-12-12, round
+      // two): "they have different voice settings when I chose the speed and the voice" — picks
+      // made BEFORE the door existed live only in one origin's localStorage, and a write-through
+      // that fires on change never fires for a setting he already made. So whatever the harness
+      // does NOT hold for this scope, and this host DOES, is pushed up now — resolved exactly as
+      // a read here would resolve it (scoped key, then the unscoped legacy fallback), so the
+      // other hosts hear what this one plays. Where the harness holds a field, the harness wins.
+      try {
+        const seed = {};
+        if (typeof held.voice !== "string") {
+          const lv = s.getItem(base(KEY, scope)) || s.getItem(KEY) || "";
+          if (lv) seed.voice = lv;
+        }
+        if (!(held.settings && typeof held.settings === "object")) {
+          const raw = s.getItem(base(SETTINGS_KEY, scope)) || s.getItem(SETTINGS_KEY);
+          if (raw) seed.settings = JSON.parse(raw);
+        }
+        if (seed.voice || seed.settings) pushHostPrefs(scope, seed);
+      } catch {
+        /* same — a failed seed just means this host keeps its own copy for now */
       }
     })
     .catch(() => {});

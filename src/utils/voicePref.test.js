@@ -203,3 +203,52 @@ describe("elsewhere: pop out and read, or nothing", () => {
     expect(after.waiting.length).toBe(0);
   });
 });
+
+// ── the harness's copy — adoption is TWO-WAY ────────────────────────────────────────────────────
+//
+// localStorage is per origin and the same chat mounts in several hosts; the harness keeps the one
+// copy behind window.systemview.voice.prefs/setPrefs. Pull-down alone shipped first and left the
+// store empty forever for settings picked BEFORE the door existed — "they have different voice
+// settings when I chose the speed and the voice" (his catch, 2026-12-12). These pin both halves.
+describe("adopting the harness's copy", () => {
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+  afterEach(() => {
+    delete window.systemview;
+    window.localStorage.clear();
+  });
+
+  it("pulls the harness's copy down when it holds one — the harness wins", async () => {
+    window.localStorage.setItem(`${KEY}.adopt-pull`, "local_voice");
+    window.systemview = {
+      voice: {
+        prefs: () => Promise.resolve({ voice: "harness_voice", settings: { speed: 1.25, mode: "all", blocks: null, background: false } }),
+        setPrefs: jest.fn(),
+      },
+    };
+    readVoicePref("adopt-pull"); // triggers the once-per-scope adopt
+    await flush();
+    expect(window.localStorage.getItem(`${KEY}.adopt-pull`)).toBe("harness_voice");
+    expect(readVoiceSettings("adopt-pull").speed).toBe(1.25);
+  });
+
+  it("SEEDS the harness when it holds nothing and this host does — the pick he already made travels", async () => {
+    window.localStorage.setItem(`${KEY}.adopt-seed`, "af_heart");
+    window.localStorage.setItem(`${SETTINGS_KEY}.adopt-seed`, JSON.stringify({ speed: 1.35, mode: "all", blocks: null, background: false }));
+    const setPrefs = jest.fn(() => Promise.resolve({}));
+    window.systemview = { voice: { prefs: () => Promise.resolve(null), setPrefs } };
+    readVoicePref("adopt-seed");
+    await flush();
+    expect(setPrefs).toHaveBeenCalledWith("adopt-seed", expect.objectContaining({
+      voice: "af_heart",
+      settings: expect.objectContaining({ speed: 1.35 }),
+    }));
+  });
+
+  it("seeds nothing when this host also holds nothing — an empty store is not an answer to copy", async () => {
+    const setPrefs = jest.fn(() => Promise.resolve({}));
+    window.systemview = { voice: { prefs: () => Promise.resolve(null), setPrefs } };
+    readVoicePref("adopt-empty");
+    await flush();
+    expect(setPrefs).not.toHaveBeenCalled();
+  });
+});
