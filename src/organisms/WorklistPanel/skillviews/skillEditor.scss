@@ -1,0 +1,1115 @@
+// FOCUS — the per-skill editor as a master–detail. Everything scoped under .wlsv-c-focus;
+// nothing leaks. Color through the app's tokens only, so both themes read.
+.wlsv-c-focus {
+  margin: 10px 20px 0;
+  font-size: 13px;
+  color: var(--sv-text);
+  max-width: 1000px;
+
+  // ── the header line: whose settings, and for whom ──
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    padding: 0 2px 8px;
+  }
+  &__title {
+    font-size: 13px;
+    color: var(--sv-text);
+
+    strong { color: var(--sv-text-strong); }
+  }
+  &__sub {
+    color: var(--sv-text-muted);
+    font-size: 12px;
+    font-style: italic;
+  }
+  &__err {
+    color: var(--sv-text-strong);
+    font-size: 12px;
+    padding: 1px 8px;
+    border: 1px solid var(--sv-border);
+    border-radius: 999px;
+    background: var(--sv-inset);
+  }
+
+  // ── the two halves: ONE index on the left (definitions, the picked one opened in place),
+  //    one stage on the right ──
+  // THREE PANES — concerns, stage, definitions. The skills moved OUT of the concern rail and to
+  // the right (his catch: "that shit don't make sense how you got all the skills and jobs, I'm
+  // seeing the same bar") — two lists stop reading as one list by not sharing a column.
+  //
+  // RESPONSIVE BY CONTAINER, NOT VIEWPORT, because the thing that squeezes this surface is HIS
+  // DOC PANE opening beside it, which never changes the window's width ("you gotta consider
+  // responsive design… the document can open up on the side of it"). A media query cannot see
+  // that; a container query can.
+  container-type: inline-size;
+
+  &__body {
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr) 234px;
+    border: 1px solid var(--sv-border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--sv-surface);
+  }
+
+  // SQUEEZED: the definitions roll up to the top as a band (lifeline's own shape), concerns stay
+  // beside the stage.
+  @container (max-width: 860px) {
+    &__body { grid-template-columns: 184px minmax(0, 1fr); }
+    &__index {
+      grid-row: 1; grid-column: 1 / -1;
+      border-right: 0; border-bottom: 1px solid var(--sv-border-soft);
+    }
+    // ROLLED UP, BUT SHORT — his catch: "you rolled the selector above when the screen shrunk,
+    // but you're showing too much of it. It's scrollable — you don't want to push the form down."
+    // Two rows of lines, then it scrolls: the band says what is there and the form stays on screen,
+    // which is the whole reason it rolled up rather than the reason it took the page.
+    &__linerail {
+      flex-direction: row; flex-wrap: wrap; align-items: center;
+      max-height: 62px; overflow-y: auto; overscroll-behavior: contain;
+      padding: 5px 10px 6px;
+      scrollbar-width: thin;
+    }
+    &__index { max-height: 132px; overflow-y: auto; }
+    &__indexhead { padding: 6px 10px 4px; }
+    // the legend is a luxury at this width — the lines keep their titles
+    &__legend { display: none; }
+    &__group + &__group { border-top: 1px solid var(--sv-border-soft); }
+    &__line { width: auto; }
+    &__scroll { max-height: none; }
+  }
+
+  // NARROW: one column — definitions band, then concerns as a wrapping row, then the stage.
+  @container (max-width: 560px) {
+    &__body { grid-template-columns: minmax(0, 1fr); }
+    &__concernrail {
+      flex-direction: row; flex-wrap: wrap; gap: 4px;
+      border-right: 0; border-bottom: 1px solid var(--sv-border-soft);
+    }
+    &__track { grid-auto-flow: row; grid-auto-columns: auto; border-top: 0; }
+    &__station { border-radius: 8px; border-top: 1px solid var(--sv-border-soft); padding-top: 10px; }
+    &__dot { top: 10px; left: -5px; }
+    &__barend { max-width: none; }
+    &__bar { flex-direction: column; gap: 4px; }
+  }
+  // ── HOOKS, small and armed-first ───────────────────────────────────────────────────────────
+  &__hookband {
+    padding: 8px 10px; margin: 2px 0 10px;
+    border: 1px solid color-mix(in srgb, var(--sv-blue) 28%, transparent);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--sv-blue) 6%, transparent);
+  }
+  &__hooklabel {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+    color: var(--sv-text-faint); padding: 0 2px 5px;
+  }
+  &__hookchips { display: flex; flex-wrap: wrap; gap: 5px; }
+  &__hookchips--off { opacity: 0.92; }
+  &__hookchip {
+    display: inline-flex; align-items: center; gap: 5px;
+    font: inherit; font-size: 11.5px; line-height: 1.1;
+    padding: 4px 9px 4px 7px;
+    border: 1px solid var(--sv-border); border-radius: 999px;
+    background: var(--sv-bg); color: var(--sv-text-muted); cursor: pointer;
+    &:hover:not(:disabled) { border-color: var(--sv-blue); color: var(--sv-text); }
+    &:disabled { opacity: 0.55; cursor: not-allowed; }
+    &--on {
+      border-color: var(--sv-blue); background: var(--sv-inset);
+      color: var(--sv-text-strong); font-weight: 600;
+    }
+    &--missing { border-style: dashed; color: var(--sv-text-faint); }
+  }
+  &__hookdot {
+    width: 6px; height: 6px; border-radius: 50%; flex: none;
+    border: 1px solid var(--sv-border); background: transparent;
+  }
+  &__hookchip--on &__hookdot { background: var(--sv-blue); border-color: var(--sv-blue); }
+
+
+  // ── MILESTONE POSTS and the TICKED LOOP STRIP, adopted from lifeline ───────────────────────
+  &__posts {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 14px 12px;
+    padding-top: 13px;
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 2px;
+      height: 1.5px;
+      background: repeating-linear-gradient(
+        to right,
+        var(--sv-border) 0 6px,
+        color-mix(in srgb, var(--sv-border) 40%, transparent) 6px 10px
+      );
+    }
+  }
+
+  &__flag {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--sv-text-faint) 9%, transparent);
+    color: var(--sv-text-muted);
+    cursor: default;
+    b {
+      font-size: 9.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--sv-text-faint);
+    }
+  }
+
+  &__flagpost {
+    position: absolute;
+    left: 13px;
+    top: -11px;
+    width: 1.5px;
+    height: 11px;
+    background: var(--sv-border);
+  }
+
+  &__loopstrip {
+    position: relative;
+    display: block;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 8px;
+    background: var(--sv-surface);
+    padding-left: 13px;
+    &:focus-within {
+      border-color: var(--sv-blue);
+    }
+    &--set {
+      border-color: var(--sv-blue);
+      background: color-mix(in srgb, var(--sv-blue) 6%, var(--sv-surface));
+    }
+  }
+
+  &__ticks {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 13px;
+    border-right: 1px solid var(--sv-border-soft);
+    border-radius: 7px 0 0 7px;
+    background: repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--sv-blue) 45%, transparent) 0 2px,
+      transparent 2px 9px
+    );
+  }
+
+  &__looptext {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 62px;
+    padding: 7px 10px;
+    font: inherit;
+    font-size: 12.5px;
+    line-height: 1.5;
+    border: none;
+    border-radius: 0 7px 7px 0;
+    background: transparent;
+    color: var(--sv-text);
+    resize: vertical;
+    &::placeholder {
+      color: var(--sv-text-faint);
+      opacity: 1;
+    }
+    &:focus {
+      outline: none;
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+  &__empty {
+    margin: 6px 0 0; font-size: 12px; line-height: 1.5; font-style: italic;
+    color: var(--sv-text-muted);
+  }
+  &__ro {
+    margin-left: 7px; padding: 1px 7px; border-radius: 999px;
+    border: 1px dashed var(--sv-border);
+    font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--sv-text-faint); vertical-align: middle;
+  }
+
+  // ── THE LINE SELECTOR, ported from lifeline (his pick) ─────────────────────────────────────
+  // Each definition is a miniature of the chase bar in the stage. The rail is a COLUMN here
+  // (lifeline wrapped it into a band); the container query below rolls it back into a band on
+  // top when the pane is squeezed — "it can roll up to being on top, also go to the side."
+  &__linerail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px 8px;
+    padding: 9px 10px;
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: color-mix(in srgb, var(--sv-inset) 45%, transparent);
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sv-border) transparent;
+  }
+  &__line {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font: inherit;
+    font-size: 12px;
+    padding: 4px 11px 10px;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 8px;
+    background: var(--sv-surface);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+    &:hover:not(.wlsv-a__line--on) {
+      border-color: var(--sv-blue);
+      color: var(--sv-text);
+    }
+    // a job reads differently from a skill — flatter, cooler, machine-run
+    &--job {
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--sv-text-faint) 7%, var(--sv-surface));
+    }
+    // a shipped kit cannot be written here, and says so
+    &--ro {
+      border-style: dashed;
+    }
+    // THE PICKED LINE — tinted and blue-ruled. The downward notch went with it: it pointed INTO
+    // the timeline that used to sit directly below, and on a side rail it points at nothing (his
+    // catch: "it may have looked neat as part of the other page, but it's completely unnecessary
+    // here").
+    &--on {
+      border-color: var(--sv-blue);
+      border-style: solid;
+      background: color-mix(in srgb, var(--sv-blue) 12%, var(--sv-surface));
+      color: var(--sv-text-strong);
+      font-weight: 600;
+      box-shadow: inset 0 -2px 0 0 var(--sv-blue);
+    }
+  }
+  &__linename {
+    white-space: nowrap;
+  }
+  &__linekind {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0 4px;
+    border: 1px solid var(--sv-border);
+    border-radius: 3px;
+    color: var(--sv-text-faint);
+    &--ro {
+      border-style: dashed;
+    }
+  }
+
+  // the miniature lifeline inside a line — the same three stops as the big track
+  &__mini {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 16px;
+    flex: none;
+    &::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      right: 0;
+      top: 7px;
+      height: 1.5px;
+      background: var(--sv-border);
+    }
+    // never nudged: the clock is there, but the line is broken
+    &--off::before {
+      background: repeating-linear-gradient(to right, var(--sv-border) 0 2px, transparent 2px 4px);
+    }
+  }
+  &__minicap {
+    position: relative;
+    z-index: 1;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--sv-blue) 60%, var(--sv-border));
+  }
+  // a job's opening post is square — the shape says machine before the word does
+  &__line--job &__minicap {
+    border-radius: 1px;
+    background: var(--sv-text-muted);
+  }
+  &__ministop {
+    position: relative;
+    z-index: 1;
+    width: 6px;
+    height: 6px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 1.5px solid var(--sv-border);
+    background: var(--sv-surface);
+    // LIT = this definition carries that cadence setting of its own
+    &--set {
+      border-color: var(--sv-blue);
+      background: var(--sv-blue);
+    }
+  }
+  // the carried band, shrunk: present only when hooks or loop context really ride the run
+  &__minicarry {
+    position: absolute;
+    left: 2px;
+    right: 0;
+    bottom: 1px;
+    height: 2px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--sv-blue) 40%, var(--sv-border));
+  }
+
+
+  // the rail reads as a column inside focus's right pane
+  &__linerail {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 2px 0 6px;
+  }
+  &__line { width: 100%; justify-content: flex-start; }
+  &__indexhead {
+    display: flex; flex-direction: column; gap: 5px;
+    padding: 9px 10px 6px;
+    border-bottom: 1px solid var(--sv-border-soft);
+  }
+  &__indexn {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--sv-text-faint);
+  }
+  &__legend {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 10.5px; line-height: 1.35; color: var(--sv-text-muted);
+    .wlsv-c-focus__mini { flex: none; }
+  }
+
+  // ── THE CHASE BAR IN THE CARD, ported from lifeline ────────────────────────────────────────
+  &__bar {
+    display: flex; align-items: stretch; gap: 10px;
+    padding: 10px 2px 4px;
+  }
+  &__barend {
+    flex: none; align-self: center; max-width: 54px;
+    font-size: 9.5px; line-height: 1.2; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--sv-text-faint);
+  }
+  &__track {
+    flex: 1; min-width: 0;
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px;
+    border-top: 2px solid var(--sv-border);
+    padding-top: 0;
+  }
+  &__bar--off &__track { border-top-style: dashed; opacity: 0.72; }
+  &__station {
+    position: relative; text-align: left;
+    display: grid; gap: 2px;
+    padding: 14px 10px 10px; margin: 0;
+    border: 1px solid transparent; border-radius: 0 0 8px 8px;
+    background: none; font: inherit; color: inherit; cursor: pointer;
+    &:hover { background: var(--sv-hover); }
+    &--on {
+      background: color-mix(in srgb, var(--sv-blue) 9%, transparent);
+      border-color: color-mix(in srgb, var(--sv-blue) 34%, transparent);
+      border-top-color: transparent;
+    }
+  }
+  &__dot {
+    position: absolute; top: -7px; left: 10px;
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--sv-bg); border: 2px solid var(--sv-border);
+    &--repeat { border-style: double; border-width: 3px; }
+    &--stop { border-radius: 2px; }
+  }
+  &__station--on &__dot { border-color: var(--sv-blue); }
+  &__stname { font-size: 12px; font-weight: 650; color: var(--sv-text-strong); }
+  &__stphrase { font-size: 11px; line-height: 1.4; color: var(--sv-text-muted); }
+  &__stctl {
+    display: inline-flex; align-items: baseline; gap: 5px; margin-top: 3px;
+    em { font-style: normal; font-size: 11px; color: var(--sv-text-faint); }
+  }
+  &__stnum {
+    width: 66px; padding: 4px 7px; font: inherit; font-size: 13px;
+    border: 1px solid var(--sv-border); border-radius: 6px;
+    background: var(--sv-bg); color: var(--sv-text);
+    &::placeholder { color: var(--sv-text-faint); opacity: 1; }
+    &:focus { outline: none; border-color: var(--sv-blue); }
+    &:disabled { opacity: 0.55; cursor: not-allowed; }
+    &--set {
+      border-color: var(--sv-blue); background: var(--sv-inset);
+      color: var(--sv-text-strong); font-weight: 650;
+    }
+  }
+  &__ststate { font-size: 10.5px; font-style: italic; color: var(--sv-text-faint); }
+  &__stagewhy {
+    margin: 6px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--sv-text-muted);
+  }
+  &__concernrail {
+    display: flex; flex-direction: column; gap: 1px;
+    padding: 8px 8px 10px;
+    border-right: 1px solid var(--sv-border-soft);
+    overflow-y: auto;
+  }
+
+
+  &__index {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--sv-border-soft);
+    min-width: 0;
+    overflow: hidden;
+    border-right: 1px solid var(--sv-border);
+    background: var(--sv-inset);
+  }
+
+  // the filter earns its place only once the list is long enough to need one
+  &__filter {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--sv-border-soft);
+  }
+  &__filterinput {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 4px 8px;
+    font: inherit;
+    font-size: 12px;
+    border: 1px solid var(--sv-border);
+    border-radius: 6px;
+    background: var(--sv-bg);
+    color: var(--sv-text);
+
+    &:focus { outline: none; border-color: var(--sv-blue); }
+    &::placeholder { color: var(--sv-text-faint); }
+  }
+
+  // 15 or 50 definitions behave the same: the rail scrolls, it never clips
+  &__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 520px;
+    overflow-y: auto;
+    padding: 4px 0 10px;
+  }
+  &__nomatch {
+    margin: 6px 12px 2px;
+    font-size: 11.5px;
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--sv-text-muted);
+  }
+
+  &__group + &__group { border-top: 1px solid var(--sv-border-soft); }
+  &__grouphead {
+    padding: 10px 14px 4px;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sv-text-faint);
+    font-weight: 700;
+
+    // a skill and a job read apart: their own heading, and their own tag on the row
+    &--kind {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  }
+  &__groupn {
+    font-weight: 400;
+    letter-spacing: normal;
+    color: var(--sv-text-faint);
+  }
+
+  // ── a definition in the rail: the pills, become the index ──
+  &__def--on { background: var(--sv-surface); }
+  &__defbtn {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    width: 100%;
+    font: inherit;
+    font-size: 12.5px;
+    text-align: left;
+    padding: 6px 10px 6px 12px;
+    background: none;
+    border: none;
+    border-left: 2px solid transparent;
+    color: var(--sv-text-muted);
+    cursor: pointer;
+
+    &:hover { background: var(--sv-hover); color: var(--sv-text); }
+    &--on {
+      border-left-color: var(--sv-blue);
+      color: var(--sv-text-strong);
+      font-weight: 700;
+
+      &:hover { background: none; }
+    }
+  }
+  &__defname {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__kind {
+    flex: 0 0 auto;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 1px 5px;
+    border: 1px solid var(--sv-border);
+    border-radius: 4px;
+    color: var(--sv-text-faint);
+    background: var(--sv-bg);
+
+    &--ro { font-weight: 400; letter-spacing: 0.02em; }
+  }
+  // the mark that answers "which of these carry settings of their own" without opening each
+  &__count {
+    flex: 0 0 auto;
+    min-width: 16px;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 999px;
+    color: var(--sv-bg);
+    background: var(--sv-blue);
+  }
+
+  // ── the picked definition's concerns, indented UNDER it: one list, two depths ──
+  &__concerns {
+    display: flex;
+    flex-direction: column;
+    margin: 2px 0 8px 14px;
+    padding-left: 1px;
+    border-left: 1px solid var(--sv-border);
+
+    .wlsv-c-focus__grouphead { padding: 8px 12px 3px; }
+  }
+  &__item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    padding: 5px 12px 5px 11px;
+    background: none;
+    border: none;
+    border-left: 2px solid transparent;
+    color: var(--sv-text-muted);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--sv-hover);
+      color: var(--sv-text);
+    }
+    &--on {
+      border-left-color: var(--sv-blue);
+      background: var(--sv-surface);
+      color: var(--sv-text-strong);
+      font-weight: 600;
+    }
+  }
+  &__itemlabel {
+    flex: 0 0 auto;          // the NAME never shrinks — a long reading crushed it to "N."
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__itemval {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: right;
+    font-size: 11.5px;
+    font-weight: 400;
+    white-space: nowrap;
+
+    // an override reads apart from a fallback: set = blue, default = faint, absence = said faintly
+    &--set { color: var(--sv-blue); font-weight: 600; }
+    &--default { color: var(--sv-text-faint); }
+    &--ro { color: var(--sv-text-muted); }
+    &--none { color: var(--sv-text-faint); font-style: italic; }
+  }
+
+  // ── the stage: one concern, edited with room ──
+  &__stage {
+    padding: 16px 20px 18px;
+    min-height: 184px;
+    min-width: 0;
+  }
+  // A PAGE GETS A REAL TITLE — this was a micro-label in caps, and when the title and its lead
+  // moved inside it they inherited the shouting (his catch: "why isn't this a regular title? why
+  // did the title go away?"). The head is now a plain block; the h3 is the title, the lead is a
+  // sentence under it.
+  &__stagehead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: var(--sv-text-faint);
+  }
+  &__stagetitle {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--sv-text-strong);
+  }
+  &__stagelead {
+    flex: 1 1 260px;
+    min-width: 0;
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    font-style: italic;
+    color: var(--sv-text-muted);
+  }
+  &__saving {
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--sv-text-muted);
+  }
+  // read-only said in the open, not left to a tooltip
+  &__robadge {
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 400;
+    font-size: 11px;
+    padding: 1px 8px;
+    border: 1px solid var(--sv-border);
+    border-radius: 999px;
+    color: var(--sv-text-muted);
+    background: var(--sv-inset);
+  }
+
+  // the number, big enough to be the subject of the pane
+  &__bignum {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+
+    em {
+      font-style: normal;
+      color: var(--sv-text-muted);
+      font-size: 12px;
+    }
+  }
+  &__range {
+    font-size: 11px;
+    color: var(--sv-text-faint);
+  }
+  &__num {
+    width: 112px;
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 21px;
+    font-weight: 600;
+    border: 1px solid var(--sv-border);
+    border-radius: 8px;
+    background: var(--sv-bg);
+    color: var(--sv-text-strong);
+
+    &:focus { outline: none; border-color: var(--sv-blue); }
+    // the default shown faint IN the field: blank never reads as empty, it reads as "uses it"
+    &::placeholder { color: var(--sv-text-faint); opacity: 1; font-weight: 400; }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+    &--override { border-color: var(--sv-blue); }
+  }
+  &__standing {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: var(--sv-text-faint);
+    font-style: italic;
+
+    &--override { color: var(--sv-blue); font-style: normal; }
+  }
+  // the opening sentence of a stage: what this thing DOES, at full size
+  &__lead {
+    margin: 0 0 12px;
+    max-width: 560px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--sv-text);
+
+    strong { color: var(--sv-text-strong); }
+  }
+  &__why {
+    margin: 10px 0 0;
+    max-width: 560px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--sv-text-muted);
+
+    code {
+      font-size: 11px;
+      padding: 0 3px;
+      border-radius: 3px;
+      background: var(--sv-inset);
+      color: var(--sv-text);
+    }
+  }
+  &__none {
+    margin: 0 0 10px;
+    max-width: 560px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    font-style: italic;
+    color: var(--sv-text-muted);
+
+    code { font-style: normal; font-size: 11px; color: var(--sv-text); }
+  }
+
+  // the chased/never decision as two spoken-for choices, not a checkbox
+  &__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  &__choice {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 250px;
+    padding: 10px 12px;
+    font: inherit;
+    text-align: left;
+    border: 1px solid var(--sv-border);
+    border-radius: 10px;
+    background: var(--sv-bg);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+
+    strong { font-size: 13px; color: var(--sv-text); }
+    span { font-size: 11.5px; line-height: 1.45; }
+
+    &:hover:not(:disabled) { border-color: var(--sv-blue); }
+    &--on {
+      border-color: var(--sv-blue);
+      background: var(--sv-inset);
+
+      strong { color: var(--sv-text-strong); }
+    }
+    &:disabled { opacity: 0.55; cursor: not-allowed; }
+  }
+
+  // ── MILESTONES — the posts in the order the document declares them, each with the literal id a
+  //    run must carry. Read-only, and it reads as a sequence rather than a row of chips. ──
+  &__posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--sv-bg);
+  }
+  &__post {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 7px 12px;
+
+    & + & { border-top: 1px solid var(--sv-border-soft); }
+  }
+  &__postn {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    border-radius: 999px;
+    color: var(--sv-text-muted);
+    background: var(--sv-inset);
+  }
+  &__postid {
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sv-text-strong);
+  }
+  &__postwhy {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 11px;
+    color: var(--sv-text-faint);
+
+    code { color: var(--sv-text-muted); }
+  }
+
+  // ── RUN-ARMED HOOKS — each one says what it fires ON and what it is for, so pressing it is a
+  //    decision and not a guess at a name. Pressed off the library, never typed. ──
+  &__hooklist {
+    display: flex;
+    flex-direction: column;
+    max-height: 272px;
+    overflow-y: auto;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 8px;
+    background: var(--sv-bg);
+  }
+  &__hook {
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 2px 10px;
+    font: inherit;
+    text-align: left;
+    padding: 8px 12px;
+    background: none;
+    border: none;
+    border-left: 2px solid transparent;
+    cursor: pointer;
+
+    & + & { border-top: 1px solid var(--sv-border-soft); }
+    &:hover:not(:disabled) { background: var(--sv-hover); }
+    &--on {
+      border-left-color: var(--sv-blue);
+      background: var(--sv-inset);
+    }
+    &:disabled { opacity: 0.55; cursor: not-allowed; }
+  }
+  &__hookstate {
+    grid-row: span 2;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 2px 0;
+    border: 1px solid var(--sv-border);
+    border-radius: 4px;
+    color: var(--sv-text-faint);
+
+    .wlsv-c-focus__hook--on & {
+      color: var(--sv-bg);
+      border-color: var(--sv-blue);
+      background: var(--sv-blue);
+    }
+  }
+  &__hookname {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--sv-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    .wlsv-c-focus__hook--on & { color: var(--sv-text-strong); }
+    .wlsv-c-focus__hook--missing & { font-style: italic; }
+  }
+  &__hookon {
+    grid-column: 2;
+    font-size: 11px;
+    color: var(--sv-blue);
+
+    .wlsv-c-focus__hook--missing & { color: var(--sv-text-faint); font-style: italic; }
+  }
+  &__hooknote {
+    grid-column: 2;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--sv-text-muted);
+  }
+
+  // ── LOOP CONTEXT — what is standing there right now, counted, then the box with the stage's width
+  &__loopmeta {
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 400;
+    font-size: 11px;
+    font-style: italic;
+    color: var(--sv-text-faint);
+
+    &--set { color: var(--sv-blue); font-style: normal; }
+  }
+  &__looptext {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 12.5px;
+    line-height: 1.5;
+    border: 1px solid var(--sv-border);
+    border-radius: 8px;
+    background: var(--sv-bg);
+    color: var(--sv-text);
+    resize: vertical;
+
+    &:focus { outline: none; border-color: var(--sv-blue); }
+    &::placeholder { color: var(--sv-text-faint); }
+    &--set { border-color: var(--sv-blue); }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+
+  // a shipped kit: everything stays readable, the words in the header carry the why
+  &--ro &__stage { opacity: 0.85; }
+}
+
+// THE LOOP BOX — TALLER, AND THE DRAG STILL WORKS. First attempt flexed the STRIP to fill the
+// page, which fixed the strip's height: dragging the textarea's own handle then grew the input
+// inside a box that could not follow, so only the inner scroll area moved (his catch: "the
+// container, you resized it in a way that... it's the input space resizing"). The textarea owns
+// its height — a comfortable default and room to breathe — and the strip sizes to it.
+.wlsv-c-focus__loopstrip { display: flex; align-items: stretch; height: auto; min-height: 0; }
+.wlsv-c-focus__looptext {
+  // A LITTLE TALLER, WITH A MAX — his correction: "it's not that it needs padding, it needs
+  // common sense not to just grow completely. It just needed a bit more height, while still
+  // having a max." The handle still moves it; the box simply stops being a three-line slot.
+  // The ceiling is on how tall it STARTS, never on how far the handle can take it — his
+  // clarification: "not a max that it can't be resized, but as far as how it was." So a sensible
+  // default height and no max-height, which would have capped the drag.
+  // TALL, NOT PAGE-HEIGHT — he asked twice: "make the shit taller… just go tall without trying
+  // to touch the bottom." First pass filled the page, second went back to a slot; this is the
+  // middle he actually asked for, and the handle still takes it anywhere.
+  height: 320px;
+  min-height: 120px;
+  padding: 11px 13px;
+  line-height: 1.55;
+  resize: vertical;
+  flex: 1 1 auto;
+}
+
+// ── RESPONSIVE, LAST WORD ───────────────────────────────────────────────────────────────────
+// These live at the END on purpose: the ported line-rail rules reset max-height, and a container
+// query written ABOVE them loses the cascade at equal specificity.
+//
+// THREE THINGS HE HAD TO SAY TWICE, fixed here together:
+//   · ONE SCROLLER, NOT TWO. The index and the line rail were both scrollable, so rolled up on
+//     top you were scrolling a list inside a list ("why do you have these places separately
+//     scrollable — it's just retarded"). The INDEX scrolls; the rail is plain content inside it.
+//   · THE FILTER IS STICKY, always — a filter that scrolls away is a filter you cannot reach
+//     while using the thing it filters.
+//   · THE HEIGHT IS A HEIGHT. Page-tall was too much, 58px was a sliver; this shows about three
+//     lines and then scrolls, which is what "rolled up on top" was supposed to mean.
+
+// sticky in BOTH shapes — on the side and rolled up
+.wlsv-c-focus__filter {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--sv-surface);
+  padding: 7px 10px 8px;
+  border-bottom: 1px solid var(--sv-border-soft);
+}
+
+@container (max-width: 860px) {
+  .wlsv-c-focus__index {
+    grid-row: 1; grid-column: 1 / -1;
+    border-left: 0; border-bottom: 1px solid var(--sv-border-soft);
+    max-height: 196px;          // ~three rows of lines, then it scrolls
+    overflow-y: auto;           // THE one scroller
+    overscroll-behavior: contain;
+  }
+  // everything inside the index stops scrolling on its own
+  .wlsv-c-focus__scroll,
+  .wlsv-c-focus__linerail {
+    max-height: none;
+    overflow: visible;
+  }
+  .wlsv-c-focus__linerail {
+    flex-direction: row; flex-wrap: wrap; align-items: center;
+    padding: 6px 10px 8px;
+  }
+  .wlsv-c-focus__line { width: auto; }
+  .wlsv-c-focus__indexhead { display: none; }   // the legend and count are a side-rail luxury
+  .wlsv-c-focus__grouphead--kind { position: sticky; top: 38px; z-index: 2; background: var(--sv-surface); }
+}
+
+@container (max-width: 560px) {
+  .wlsv-c-focus__concernrail {
+    flex-direction: row; flex-wrap: wrap; gap: 4px;
+    border-right: 0; border-bottom: 1px solid var(--sv-border-soft);
+  }
+  .wlsv-c-focus__looptext { height: 220px; }
+}
+
+// THE FILTER'S CLEAR BUTTON IS A BUTTON — his catch. A search input's native ✕ keeps the text
+// cursor in WebKit, which reads as "this is part of the field" when it is the one thing in there
+// you press.
+.wlsv-c-focus__filterinput::-webkit-search-cancel-button { cursor: pointer; }
+
+
+// ── CHASED / NEVER — the pair of cards he pointed at, restored verbatim from the version
+// he was looking at when he said he liked them. Re-inventing them is what lost them twice.
+.wlsv-c-focus {
+  &__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  &__choice {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 250px;
+    padding: 10px 12px;
+    font: inherit;
+    text-align: left;
+    border: 1px solid var(--sv-border);
+    border-radius: 10px;
+    background: var(--sv-bg);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+
+    strong { font-size: 13px; color: var(--sv-text); }
+    span { font-size: 11.5px; line-height: 1.45; }
+
+    &:hover:not(:disabled) { border-color: var(--sv-blue); }
+    &--on {
+      border-color: var(--sv-blue);
+      background: var(--sv-inset);
+
+      strong { color: var(--sv-text-strong); }
+    }
+    &:disabled { opacity: 0.55; cursor: not-allowed; }
+  }
+}

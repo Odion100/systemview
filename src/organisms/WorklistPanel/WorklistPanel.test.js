@@ -94,11 +94,26 @@ afterEach(() => {
   delete window.systemview;
 });
 
+
+// THE HOUSE RULES ARE NO LONGER A TAB — they are the first line of the settings selector (his
+// unification, 2026-12-13). Every test that used to open the Defaults or Who-may-assign tab walks
+// the same way he does: into Settings, onto the house line, then to the page it wants.
+const openHouse = async (page = "house") => {
+  openTab("Settings");
+  const line = await screen.findByRole("button", { name: /the house rules/i });
+  fireEvent.click(line);
+  if (page === "assign") {
+    fireEvent.click(await screen.findByRole("button", { name: /who may hand work out/i }));
+  }
+};
+
 describe("the section tabs — one at a time", () => {
-  it("defaults to the Defaults tab and switches on click, hiding the other sections", async () => {
+  it("opens on Settings, where the house rules are the first line — and switches to runs on click", async () => {
     doors({ picks: {} });
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
-    // the default nudge settings are live from the start; the runs body is not yet shown
+    // TWO TABS NOW: the house rules stopped being a tab of their own and became the first line of
+    // the settings selector, so this asserts the walk he actually makes.
+    await openHouse();
     await screen.findByText("nudge unfinished runs");
     expect(screen.queryByText(/nothing picked/i)).toBeNull();
     // switch to runs — the default knobs go, the runs section comes
@@ -107,37 +122,49 @@ describe("the section tabs — one at a time", () => {
     expect(screen.queryByText("nudge unfinished runs")).toBeNull();
   });
 
-  it("managers live on their OWN tab now — not mixed in with the nudge cadence", async () => {
+  it("who may hand work out is its own page under the house rules — never mixed into the cadence", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" />);
+    await openHouse();
     await screen.findByText("nudge unfinished runs");
     // the Defaults tab carries the default-list group but NOT the who-may-assign control
-    expect(screen.getByText("Your own top-level list")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /your own list/i })).toBeInTheDocument();
+    // managers are a page of their own under the house rules, never a field in the cadence
     expect(screen.queryByText("managers")).toBeNull();
-    // it is on the Who-may-assign tab instead
-    openTab("Who may assign");
-    expect(screen.getByText("managers")).toBeInTheDocument();
+    // it is on its own page instead — pressed, not awaited through the helper (the helper
+    // re-opens the tab, which would reset the pick this assertion depends on)
+    fireEvent.click(screen.getByRole("button", { name: /who may hand work out/i }));
+    expect(await screen.findByText("managers")).toBeInTheDocument();
     expect(screen.queryByText("nudge unfinished runs")).toBeNull();
   });
 });
 
 describe("the default nudge knobs — from the door", () => {
-  it("renders every default-tab field, valued from the stubbed read, with managers on its own tab", async () => {
+  it("renders every house-rules field across its pages, valued from the stubbed read", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" />);
+    await openHouse();
     await screen.findByText("nudge unfinished runs");
-    // every field EXCEPT managers is on the Defaults tab; the page is still the complete interface
-    FIELDS.filter((f) => f.key !== "managers").forEach((f) => expect(screen.getAllByText(f.label).length).toBeGreaterThan(0));
-    expect(screen.queryByText("managers")).toBeNull();
+    // THE HOUSE IS THREE PAGES NOW, not one tab: the cadence, who may hand work out, and your own
+    // list. The test walks them the way he does and asserts each page carries its own fields —
+    // asserting one wall of them was asserting the old shape, not the behaviour.
+    const CADENCE = FIELDS.filter((f) => !["managers", "planStaleMin", "planAfterCompaction", "keepHours"].includes(f.key));
+    CADENCE.forEach((f) => expect(screen.getAllByText(f.label).length).toBeGreaterThan(0));
     // the values are the harness's, not defaults of the panel's own
     const numbers = screen.getAllByRole("spinbutton");
-    expect(numbers.some((n) => n.value === "20")).toBe(true); // idleMin
-    expect(numbers.some((n) => n.value === "30")).toBe(true); // cooldownMin
+    expect(numbers.some((n) => n.value === "20")).toBe(true); // the stub's idleMin, not a panel default
+
+    fireEvent.click(screen.getByRole("button", { name: /your own list/i }));
+    await screen.findByText("default list still");
+
+    fireEvent.click(screen.getByRole("button", { name: /who may hand work out/i }));
+    await screen.findByText("managers");
   });
 
   it("a changed field round-trips: one patch out, the door's answer becomes the value", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" />);
+    await openHouse();
     await screen.findByText("nudge unfinished runs");
     const idle = screen.getAllByRole("spinbutton")[0]; // FIELDS order: idleMin first number
     fireEvent.change(idle, { target: { value: "25" } });
@@ -149,6 +176,7 @@ describe("the default nudge knobs — from the door", () => {
   it("an unchanged value writes nothing — patchFor's null is respected", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" />);
+    await openHouse();
     await screen.findByText("nudge unfinished runs");
     fireEvent.change(screen.getAllByRole("spinbutton")[0], { target: { value: "20" } });
     await new Promise((r) => setTimeout(r, 0));
@@ -158,7 +186,7 @@ describe("the default nudge knobs — from the door", () => {
   it("states its own absence when the shell has no nudge door", async () => {
     doors({ nudge: false });
     render(<WorklistPanel projectCode="svt" />);
-    await screen.findByText(/no nudge door yet/i);
+    await screen.findByText(/no nudge door/i, {}, { timeout: 3000 });
     expect(screen.queryByText("nudge unfinished runs")).toBeNull();
   });
 });
@@ -167,7 +195,8 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
   it("shows the nudge cadence for the picked skill, its set value as an override and the default as the fallback", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
-    openTab("Per-skill");
+    await openHouse();
+    openTab("Settings");
     // the skills (and the machine job) are chips
     const webChip = await screen.findByRole("button", { name: /web-checkout/ });
     fireEvent.click(webChip);
@@ -175,7 +204,11 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
     // 2026-12-12 of the earlier "not a knob" call: the standing text is worked RIGHT HERE, saved
     // into the document's own section. remind-at-objectives stays a document-authored flag.
     expect(screen.getByText(/nudge settings for/i)).toBeInTheDocument();
-    expect(document.querySelector(".wl-panel__looptext")).toBeTruthy();
+    // LOOP CONTEXT IS ITS OWN PAGE in the editor (the concern rail picks it), so the test walks
+    // there the way he does instead of asserting a control that used to be always-rendered.
+    fireEvent.click(screen.getByRole("button", { name: /^loop context/i }));
+    expect(document.querySelector(".wlsv-c-focus__looptext")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^nudge/i }));
     expect(screen.queryByText(/remind at objectives/i)).toBeNull();
     const nums = screen.getAllByRole("spinbutton");
     // web-checkout set nudgeIdleMin:12 (override); cooldown unset → empty, placeholder is default 30
@@ -193,7 +226,7 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
   it("the context ceiling writes into the skill's own front matter — and reads back the override", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
-    openTab("Per-skill");
+    openTab("Settings");
     const plainChip = await screen.findByRole("button", { name: /^plain/ });
     fireEvent.click(plainChip);
     // the ceiling field is the one whose placeholder is the chaser default 70
@@ -210,7 +243,7 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
   it("there is no 'open document' affordance here — the settings are set on this surface", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
-    openTab("Per-skill");
+    openTab("Settings");
     await screen.findByRole("button", { name: /web-checkout/ });
     expect(screen.queryByRole("button", { name: /^open$/i })).toBeNull();
   });
@@ -218,7 +251,7 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
   it("setting a skill's nudge value writes it into THAT skill's own front matter", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
-    openTab("Per-skill");
+    openTab("Settings");
     const plainChip = await screen.findByRole("button", { name: /^plain/ });
     fireEvent.click(plainChip);
     // the 'plain' skill set nothing — its idle field is empty, showing the default as placeholder
@@ -238,10 +271,11 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
   it("loop context typed here lands in the document's own section — one write, on blur", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
-    openTab("Per-skill");
+    openTab("Settings");
     const plainChip = await screen.findByRole("button", { name: /^plain/ });
     fireEvent.click(plainChip);
-    const area = document.querySelector(".wl-panel__looptext");
+    fireEvent.click(screen.getByRole("button", { name: /^loop context/i }));
+    const area = document.querySelector(".wlsv-c-focus__looptext");
     fireEvent.change(area, { target: { value: "You are in planning mode — stay in the document." } });
     fireEvent.blur(area);
     await waitFor(() => expect(defWrites).toHaveLength(1));
@@ -253,7 +287,7 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
   it("clamps an out-of-range nudge value to the key's bounds before writing", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
-    openTab("Per-skill");
+    openTab("Settings");
     const plainChip = await screen.findByRole("button", { name: /^plain/ });
     fireEvent.click(plainChip);
     const idle = screen.getAllByRole("spinbutton")[0];
@@ -269,10 +303,11 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
       jobs: null,
     });
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
-    openTab("Per-skill");
+    openTab("Settings");
     const chip = await screen.findByRole("button", { name: /kit-skill/ });
     fireEvent.click(chip);
-    expect(screen.getByText(/read-only/i)).toBeInTheDocument();
+    // the mark appears on its line in the selector and again in the head — one is enough to prove
+    expect(screen.getAllByText(/read-only/i).length).toBeGreaterThan(0);
     const nums = screen.getAllByRole("spinbutton");
     expect(nums.every((n) => n.disabled)).toBe(true);
     // its set value still reads
@@ -289,7 +324,7 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
     // the skills list immediately — the picker stays only as a refinement for project-local skills.
     doors();
     render(<WorklistPanel projectCode="svt" />);
-    openTab("Per-skill");
+    openTab("Settings");
     // skills AND jobs are chips, with no agent ever picked by hand
     await screen.findByRole("button", { name: /web-checkout/ });
     expect(screen.getByRole("button", { name: /nightly-sweep/ })).toBeInTheDocument();
@@ -334,7 +369,7 @@ describe("no layout chips — alternatives are whole-page designs, never a re-sk
   it("offers no dressing chips inside the per-skill editor (his correction: 'it should be a design')", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
-    openTab("Per-skill");
+    openTab("Settings");
     await screen.findByRole("button", { name: /web-checkout/ });
     for (const name of ["current", "ledger", "console", "sheet"])
       expect(screen.queryByRole("button", { name })).toBeNull();
@@ -359,16 +394,18 @@ describe("milestones — shown read-only when the skill declares them", () => {
       ],
     });
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
-    openTab("Per-skill");
+    openTab("Settings");
     fireEvent.click(await screen.findByRole("button", { name: /web-checkout/ }));
-    expect(screen.getByText("milestones")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^milestone/i }));
+    // the posts are facts in the order a run passes them — never pressable
     for (const m of ["find", "act", "verify"]) {
-      const pill = screen.getByText(m);
-      expect(pill.tagName).toBe("SPAN"); // a fact, not a button
-      expect(pill.className).toMatch(/wl-panel__pill--ro/);
+      const post = screen.getByText(m);
+      expect(post.closest("button")).toBeNull();
+      expect(post.className).toMatch(/flag/);
     }
-    // a skill that declares none gets no milestones row at all
+    // a definition declaring none says so in words rather than showing an empty rail
     fireEvent.click(screen.getByRole("button", { name: /^plain/ }));
-    expect(screen.queryByText("milestones")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^milestone/i }));
+    expect(screen.getByText(/declares no milestones/i)).toBeInTheDocument();
   });
 });

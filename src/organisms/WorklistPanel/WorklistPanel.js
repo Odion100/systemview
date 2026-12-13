@@ -12,35 +12,26 @@ import {
   toggleMember,
   usable,
 } from "../AgentChat/nudgeSettings";
-import { PER_SKILL_NUDGE, workSettingsOf, patchFrontMatter, loopContextOf, patchLoopContext } from "./defSettings";
-import SkillEditorOriginal from "./skillviews/Original";
-import SkillEditorA, { NAME as A_NAME } from "./skillviews/A";
-import SkillEditorB, { NAME as B_NAME } from "./skillviews/B";
-import SkillEditorC, { NAME as C_NAME } from "./skillviews/C";
+import { workSettingsOf, patchFrontMatter, patchLoopContext } from "./defSettings";
+// THE PER-SKILL EDITOR — one design now. He flipped the four and picked: "just use focus."
+// What focus is today is not what it was when he picked it: the selector is lifeline's line rail,
+// the chase settings are lifeline's bar shown in the card, milestones are its numbered posts and
+// loop context its ticked strip — the pieces he liked, living inside the shape he liked. The
+// other three designs and the switch between them are gone; the contract they shared is
+// documented at the top of SkillEditor.js.
+import SkillEditor from "./skillviews/SkillEditor";
 import "./styles.scss";
 
 // THE PANEL IS TABBED, not one long scroll — the three sections are chips-as-tabs, so the chaser's
 // knobs, the per-definition table and the live runs each get the whole pane instead of competing
 // for one. Only the active section renders; the data hooks run on mount regardless, so switching
 // tabs reveals what already loaded.
-// THE PER-SKILL DESIGNS — alternative designs of the editor below the skill chips (his
-// direction: alternatives are DESIGNS, switched right where the editor lives, underneath the
-// list of skills — never a page-level hoist, never a re-skin of one DOM). Each entry
-// implements the contract documented in skillviews/Original.js.
-// Three parallel authors, forced apart by rank (each drafted a shortlist and built a DIFFERENT
-// rank off it): lifeline — the run's own timeline; dials — an instrument band of gauges;
-// focus — a master–detail index and stage. The losers' files go when he picks.
-const SKILL_DESIGNS = [
-  ["", "original", SkillEditorOriginal],
-  ["a", A_NAME, SkillEditorA],
-  ["b", B_NAME, SkillEditorB],
-  ["c", C_NAME, SkillEditorC],
-];
-
+// TWO TABS GONE — his call: "we got default in a completely different tab, now it seems like we
+// can unify things. And who may assign is just one small thing that could live on the same page."
+// The house rules and who-may-assign are the first line of the per-skill selector now, picked the
+// same way a skill is, so there is ONE surface for what a run obeys instead of three.
 const SECTIONS = [
-  { key: "chaser", label: "Defaults" },
-  { key: "defs", label: "Per-skill" },
-  { key: "assign", label: "Who may assign" },
+  { key: "defs", label: "Settings" },
   { key: "runs", label: "Live runs" },
 ];
 
@@ -79,7 +70,7 @@ const defaultListFields = FIELDS.filter((f) => DEFAULTLIST_KEYS.includes(f.key))
 const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
   // THE ACTIVE SECTION — which of the three tabs is showing. Chaser first: it is the one with no
   // precondition (no agent to pick, no picks map), so it always has something to say.
-  const [section, setSection] = useState("chaser");
+  const [section, setSection] = useState("defs");
 
   // PER-SKILL EDITS, held until the save-back lands. The per-definition settings live in the
   // skill's/job's OWN front matter, and this surface WORKS them there (RFC-084): on a change we
@@ -93,18 +84,6 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
   // WHICH SKILL is being configured — the skills are CHIPS you pick one of (his "skill chips as
   // tabs"), and the picked one's nudge settings show below. rowKey, or "" for none picked yet.
   const [defSel, setDefSel] = useState("");
-  // WHICH DESIGN of the per-skill editor is showing — persisted; the losers go when he picks.
-  const [skillDesign, setSkillDesign] = useState(() => {
-    try { return window.localStorage.getItem("sv.wlSkillDesign") || ""; } catch { return ""; }
-  });
-  const pickSkillDesign = (v) => {
-    setSkillDesign(v);
-    try {
-      if (v) window.localStorage.setItem("sv.wlSkillDesign", v);
-      else window.localStorage.removeItem("sv.wlSkillDesign");
-    } catch { /* the pick still holds for this session */ }
-  };
-
   // ── THE CHASER'S OWN KNOBS — same door, same fields, same validation as the band's cog ──
   const [settings, setSettings] = useState(null);
   const [kinds, setKinds] = useState(null);
@@ -516,35 +495,41 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
         <div className="wl-panel__absent">This shell's skills door can't answer for {agentSel} — an older harness, or no session.</div>
       )}
       {jobs === null && <div className="wl-panel__absent">This shell has no jobs door — jobs would list here.</div>}
-      {defRows.length > 0 ? (
+      {/* THE HOUSE DOES NOT DEPEND ON A DEFINITION EXISTING — a shell with no skills still has
+          house rules, and gating the whole surface on defRows meant they became unreachable the
+          moment the skills door answered empty. */}
+      {door !== "present" && defRows.length === 0 ? (
+        <div className="wl-panel__absent">
+          {door === "asking"
+            ? "asking the shell…"
+            : "This shell has no nudge door yet — the harness half of it has not landed. Nothing here would be read."}
+        </div>
+      ) : null}
+      {defRows.length > 0 || door === "present" ? (
         <>
-          {/* THE SWITCH SITS ABOVE THE PILLS — his correction, said twice: "I told you to bring it
-              above it" (and when I took it above the whole PAGE instead, that was the second
-              miss). Above the pills, inside per-skill: the design owns everything under this row,
-              the SKILL SELECTOR INCLUDED — which is the part I kept leaving out of the redesign. */}
-          {SKILL_DESIGNS.length > 1 && (
-            <div className="wl-panel__designrow">
-              <span className="wl-panel__designlabel">design</span>
-              {SKILL_DESIGNS.map(([v, label]) => (
-                <button
-                  type="button"
-                  key={v || "original"}
-                  className={`wl-panel__chip${skillDesign === v ? " wl-panel__chip--on" : ""}`}
-                  onClick={() => pickSkillDesign(v)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
           {(() => {
-            const r = defRows.find((x) => x.rowKey === defSel) || defRows[0];
-            const entry = SKILL_DESIGNS.find(([v]) => v === skillDesign) || SKILL_DESIGNS[0];
-            const Editor = entry[2];
+            // "__house__" is a legitimate selection that matches no definition — the chaser's own
+            // settings, picked from the same rail (his unification). The row handed over stays the
+            // last real definition so every per-skill write still has a document behind it.
+            const r = defRows.find((x) => x.rowKey === defSel) || defRows[0] || null;
+            if (!r && defSel !== "__house__") return null;
+            // THE PICK, NOT THE RESOLVED ROW — the house key ("__house__") matches no definition,
+            // so handing `selected` the resolved row meant the house line could never read as
+            // selected and its pages never opened.
             return (
-              <Editor
+              <SkillEditor
+                house={{
+                  door,
+                  settings,
+                  groups: [
+                    { id: "house", label: "The house rules", lead: "what every run uses when its own procedure says nothing", fields: cadenceFields },
+                    { id: "assign", label: "Who may hand work out", lead: "which agents may hand work to another — a correction or an assignment; not a cadence setting, its own concern", fields: governanceFields },
+                    { id: "ownlist", label: "Your own list", lead: "the sourceless list this session keeps, and how long closed runs are kept", fields: defaultListFields },
+                  ],
+                  renderField,
+                }}
                 rows={defRows}
-                selected={r.rowKey}
+                selected={defSel || (defRows[0] && defRows[0].rowKey)}
                 onPick={setDefSel}
                 row={r}
                 defaults={settings}
