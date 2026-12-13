@@ -4,6 +4,12 @@ import { PER_SKILL_NUDGE, hooksOf, milestonesOf, loopContextOf } from "../defSet
 // THE ORIGINAL PER-SKILL EDITOR, extracted whole from WorklistPanel so the alternative designs
 // plug into the same seam. THE CONTRACT every design in this folder implements:
 //
+//   rows       — EVERY definition, in order: the SKILL SELECTOR is part of this design, not
+//                chrome above it (his correction, 2026-12-13: "why do you keep leaving out
+//                improving the agent selection pills as a part of this thing?"). The design owns
+//                the pills and the editor as one surface; only the design SWITCH sits above.
+//   selected   — the picked row's rowKey
+//   onPick     — (rowKey) switches which definition is being configured
 //   row        — the picked definition: { rowKey, kind ("skill"|"job"), name, where, writable,
 //                text (the whole document), parsed (workSettingsOf(text)) }
 //   defaults   — the chaser's settings object (or null); PER_SKILL_NUDGE[i].defaultKey reads the
@@ -14,13 +20,15 @@ import { PER_SKILL_NUDGE, hooksOf, milestonesOf, loopContextOf } from "../defSet
 //   onSet      — (key, value|null) writes one front-matter key; null/"" CLEARS back to default
 //   onLoop     — (text) writes the document's own "Loop context" section; "" removes it
 //
-// BEHAVIOR EVERY DESIGN KEEPS, whatever it looks like: per skill for EVERY agent (never per
+// BEHAVIOR EVERY DESIGN KEEPS, whatever it looks like: a definition with settings of its own is
+// marked in the selector (so you can see which carry overrides without opening each); a job is
+// distinguishable from a skill; per skill for EVERY agent (never per
 // agent); blank shows the default faint and means "uses it"; a set value reads as an override;
 // numbers commit on blur/Enter, never per keystroke; hooks are PRESSED off the library, never
 // typed; milestones and shipped kits are read-only; absences and refusals are said in words.
 export const NAME = "original";
 
-const SkillEditorOriginal = ({ row: r, defaults, hookLib, savingCell = "", err = "", onSet, onLoop }) => {
+const SkillEditorOriginal = ({ rows = [], selected, onPick, row: r, defaults, hookLib, savingCell = "", err = "", onSet, onLoop }) => {
   const dflt = (k) => (defaults && defaults[k.defaultKey] != null ? defaults[k.defaultKey] : null);
   const renderNudgeControl = (k) => {
     const raw = r.parsed.values[k.key];
@@ -60,6 +68,27 @@ const SkillEditorOriginal = ({ row: r, defaults, hookLib, savingCell = "", err =
 
   return (
     <div className={`wl-panel__skillset${r.writable ? "" : " wl-panel__skillset--ro"}`}>
+      {/* THE SELECTOR, part of the surface — the baseline keeps exactly the chips it always had,
+          so "original" stays an honest comparison rather than a redesign in disguise. */}
+      <div className="wl-panel__chips">
+        {rows.map((x) => {
+          const over = PER_SKILL_NUDGE.some((k) => x.parsed.values[k.key] != null);
+          const on = (selected || (rows[0] && rows[0].rowKey)) === x.rowKey;
+          return (
+            <button
+              type="button"
+              key={x.rowKey}
+              className={`wl-panel__chip${on ? " wl-panel__chip--on" : ""}${over ? " wl-panel__chip--set" : ""}`}
+              onClick={() => onPick(x.rowKey)}
+              title={x.kind === "job" ? "a machine job" : "a skill"}
+            >
+              {over ? <span className="wl-panel__chipdot" title="has its own nudge settings" /> : null}
+              {x.name}
+              {x.kind === "job" ? <span className="wl-panel__kindtag">job</span> : null}
+            </button>
+          );
+        })}
+      </div>
       <div className="wl-panel__skilltitle">
         Nudge settings for <strong>{r.name}</strong>
         {/* PER SKILL, NOT PER AGENT — the write lands in the skill document's own front matter,

@@ -518,60 +518,42 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
       {jobs === null && <div className="wl-panel__absent">This shell has no jobs door — jobs would list here.</div>}
       {defRows.length > 0 ? (
         <>
-          {/* THE SKILLS ARE THE CHIPS — pick one, configure it below (his "skill chips as tabs"). */}
-          <div className="wl-panel__chips">
-            {defRows.map((r) => {
-              const over = PER_SKILL_NUDGE.some((k) => r.parsed.values[k.key] != null);
-              const on = (defSel || defRows[0].rowKey) === r.rowKey;
-              return (
+          {/* THE SWITCH SITS ABOVE THE PILLS — his correction, said twice: "I told you to bring it
+              above it" (and when I took it above the whole PAGE instead, that was the second
+              miss). Above the pills, inside per-skill: the design owns everything under this row,
+              the SKILL SELECTOR INCLUDED — which is the part I kept leaving out of the redesign. */}
+          {SKILL_DESIGNS.length > 1 && (
+            <div className="wl-panel__designrow">
+              <span className="wl-panel__designlabel">design</span>
+              {SKILL_DESIGNS.map(([v, label]) => (
                 <button
                   type="button"
-                  key={r.rowKey}
-                  className={`wl-panel__chip${on ? " wl-panel__chip--on" : ""}${over ? " wl-panel__chip--set" : ""}`}
-                  onClick={() => setDefSel(r.rowKey)}
-                  title={r.kind === "job" ? "a machine job" : "a skill"}
+                  key={v || "original"}
+                  className={`wl-panel__chip${skillDesign === v ? " wl-panel__chip--on" : ""}`}
+                  onClick={() => pickSkillDesign(v)}
                 >
-                  {over ? <span className="wl-panel__chipdot" title="has its own nudge settings" /> : null}
-                  {r.name}
-                  {r.kind === "job" ? <span className="wl-panel__kindtag">job</span> : null}
+                  {label}
                 </button>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
           {(() => {
             const r = defRows.find((x) => x.rowKey === defSel) || defRows[0];
             const entry = SKILL_DESIGNS.find(([v]) => v === skillDesign) || SKILL_DESIGNS[0];
             const Editor = entry[2];
             return (
-              <>
-                {/* THE DESIGN SWITCH — under the list of skills, where it belongs (his
-                    correction: "it should be a design. New alternative designs" — and at THIS
-                    level, never hoisted over the whole page). */}
-                {SKILL_DESIGNS.length > 1 && (
-                  <div className="wl-panel__designrow">
-                    <span className="wl-panel__designlabel">design</span>
-                    {SKILL_DESIGNS.map(([v, label]) => (
-                      <button
-                        type="button"
-                        key={v || "original"}
-                        className={`wl-panel__chip${skillDesign === v ? " wl-panel__chip--on" : ""}`}
-                        onClick={() => pickSkillDesign(v)}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <Editor
-                  row={r}
-                  defaults={settings}
-                  hookLib={hookLib}
-                  savingCell={savingCell}
-                  err={rowErr[r.rowKey] || ""}
-                  onSet={(key, value) => commit(r, key, value)}
-                  onLoop={(t) => commitLoop(r, t)}
-                />
-              </>
+              <Editor
+                rows={defRows}
+                selected={r.rowKey}
+                onPick={setDefSel}
+                row={r}
+                defaults={settings}
+                hookLib={hookLib}
+                savingCell={savingCell}
+                err={rowErr[r.rowKey] || ""}
+                onSet={(key, value) => commit(r, key, value)}
+                onLoop={(t) => commitLoop(r, t)}
+              />
             );
           })()}
         </>

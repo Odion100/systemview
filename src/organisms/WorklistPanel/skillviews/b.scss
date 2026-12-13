@@ -1,19 +1,156 @@
-// DIALS — the per-skill editor as an instrument band. Everything scoped under .wlsv-b; tokens only,
-// so both themes read: the track is border, the ghost/default is faint text, the override is blue.
+// DIALS — the per-skill editor as ONE instrument: key rack, nameplate, gauge band, lower console.
+// Everything scoped under .wlsv-b; tokens only, so both themes read: bezels are inset, the track is
+// border, the ghost/default is faint text, anything LIVE (an override, a lit lamp, an armed switch,
+// the pressed key) is blue.
 .wlsv-b {
-  padding: 4px 2px 10px;
+  padding: 2px 2px 10px;
   color: var(--sv-text);
 
-  // ── the headline ──
-  &__head {
-    font-size: 13px;
-    color: var(--sv-text-strong);
-    strong { font-weight: 600; }
+  // ── THE KEY RACK — the selector, in the instrument's own language ──
+  // A bezel at the top of the panel holding one bank per kind. It WRAPS, then scrolls inside the
+  // bank: at 15, 40 or 100 definitions it gets taller rows and a scrollbar, never a clipped edge.
+  &__rack {
+    background: var(--sv-inset);
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 10px;
+    padding: 7px 9px 9px;
   }
-  &__headnote {
+  &__rackhead {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-bottom: 7px;
+  }
+  // every caption on this instrument is engraved the same way
+  &__engrave {
+    font-size: 10px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--sv-text-faint);
+    white-space: nowrap;
+  }
+  &__count {
+    font-size: 11px;
+    color: var(--sv-text-muted);
+  }
+  &__bank {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--sv-border-soft);
+    & + & { margin-top: 2px; }
+  }
+  &__banklabel {
+    flex: 0 0 38px;
+    padding-top: 5px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sv-text-faint);
+    text-align: right;
+  }
+  &__keys {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 112px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  // a key: round rubber for a skill, squared machine-plate for a job (the --job modifier)
+  &__key {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.2;
+    padding: 4px 10px 4px 8px;
+    border-radius: 13px;
+    border: 1px solid var(--sv-border);
+    background: var(--sv-surface);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+    &:hover {
+      border-color: var(--sv-blue);
+      color: var(--sv-blue);
+    }
+    // THE PICKED KEY IS PRESSED — strong label, blue rim, and a blue bar across its top edge: the
+    // band below is reading this one, and the nameplate repeats its name.
+    &--on {
+      border-color: var(--sv-blue);
+      background: var(--sv-inset);
+      color: var(--sv-text-strong);
+      font-weight: 600;
+      box-shadow: inset 0 2.5px 0 var(--sv-blue);
+    }
+  }
+  &__key--job {
+    border-radius: 4px;
+    background: var(--sv-bg);
+    letter-spacing: 0.02em;
+  }
+  &__keyname {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__keytag {
+    font-style: normal;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sv-text-faint);
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 3px;
+    padding: 0 3px;
+  }
+
+  // ── THE LAMP — one part, three truths, used on keys, hook switches and the loop tape ──
+  // dark = rides the defaults · lit = carries its own · hollow = declared never nudged
+  &__lamp {
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--sv-border);
+    border: 1px solid transparent;
+  }
+  &__key--own &__lamp,
+  &__switch--on &__lamp,
+  &__gauge--live &__lamp {
+    background: var(--sv-blue);
+    box-shadow: 0 0 5px var(--sv-blue);
+  }
+  &__key--off &__lamp {
+    background: transparent;
+    border-color: var(--sv-text-faint);
+    box-shadow: none;
+  }
+
+  // ── THE NAMEPLATE — whose faces the band is reading ──
+  &__plate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 11px 4px 0;
+    strong {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--sv-text-strong);
+    }
+  }
+  &__platenote {
     font-size: 11.5px;
     color: var(--sv-text-faint);
-    font-weight: 400;
+    &::before {
+      content: "· ";
+    }
   }
   &__err {
     font-size: 11.5px;
@@ -22,23 +159,23 @@
     border-bottom: 1px dashed var(--sv-text-strong);
   }
 
-  // ── the band: three gauges and the power ring ──
+  // ── THE BAND: three gauges and the power ring ──
   &__band {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     align-items: flex-start;
-    gap: 10px 30px;
-    padding: 18px 6px 6px;
+    gap: 8px 28px;
+    padding: 12px 6px 4px;
   }
   &__dial {
-    width: 118px;
+    width: 112px;
     text-align: center;
   }
   &__face {
     position: relative;
-    width: 96px;
-    height: 96px;
+    width: 90px;
+    height: 90px;
     margin: 0 auto;
     svg {
       position: absolute;
@@ -113,7 +250,7 @@
   }
   &__dial--set &__readout input { color: var(--sv-text-strong); }
   &__dialname {
-    margin-top: 7px;
+    margin-top: 6px;
     font-size: 11px;
     letter-spacing: 0.09em;
     text-transform: uppercase;
@@ -143,9 +280,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 80px;
-    height: 80px;
-    margin: 8px auto;
+    width: 78px;
+    height: 78px;
+    margin: 6px auto;
     border-radius: 50%;
     border: 2.5px dashed var(--sv-border);
     background: transparent;
@@ -164,15 +301,15 @@
     &:disabled { cursor: default; opacity: 0.6; }
   }
 
-  // ── the deck: what the open run carries ──
-  &__deckhead {
-    margin: 16px 4px 8px;
-    font-size: 10.5px;
-    letter-spacing: 0.11em;
+  // ── THE LOWER CONSOLE — bays of the same instrument, not a pile under the gauges ──
+  &__rule {
+    margin: 14px 4px 9px;
+    padding-top: 9px;
+    border-top: 1px solid var(--sv-border-soft);
+    font-size: 10px;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
     color: var(--sv-text-faint);
-    border-top: 1px solid var(--sv-border-soft);
-    padding-top: 10px;
     span {
       margin-left: 10px;
       text-transform: none;
@@ -180,70 +317,82 @@
       font-size: 11px;
     }
   }
-  &__strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 30px;
-    padding: 2px 4px;
+  &__console {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 10px;
+    padding: 0 2px;
   }
-  &__zone {
+  &__bay {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--sv-inset);
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 10px;
+    padding: 8px 10px 9px;
   }
-  &__zonename {
+  &__bay--loop { grid-column: 1 / -1; }
+  &__bayhead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 7px;
+    margin-bottom: 7px;
+    border-bottom: 1px solid var(--sv-border-soft);
+  }
+  // the bay's own readout — "3 of 11 armed", "2 declared", "none rides the loop"
+  &__gauge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     font-size: 11px;
-    color: var(--sv-text-faint);
-    margin-right: 2px;
+    color: var(--sv-text-muted);
+    white-space: nowrap;
+    &--live { color: var(--sv-text-strong); }
   }
+  // the words a bay says along its bottom edge — the rule, in prose, once per bay
+  &__baysaid {
+    margin-top: 8px;
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: var(--sv-text-faint);
+  }
+  // an absence or a wait, said in words
   &__said {
     font-size: 11.5px;
     font-style: italic;
     color: var(--sv-text-faint);
   }
-  // a milestone flag — a FACT, visibly inert: squared, inset, no hover life
-  &__flag {
-    font-size: 11.5px;
-    padding: 2px 8px;
-    border-radius: 4px;
-    border: 1px solid var(--sv-border-soft);
-    background: var(--sv-inset);
-    color: var(--sv-text-muted);
-    &::before {
-      content: "◇ ";
-      color: var(--sv-text-faint);
-    }
+
+  // the switch bank: one rocker per hook, its event printed on the rocker itself
+  &__switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 132px;
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
-  // a hook switch — pressable, with its armed light
   &__switch {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
+    max-width: 100%;
     font-family: inherit;
     font-size: 12px;
-    padding: 3px 10px;
+    padding: 3px 9px;
     border-radius: 6px;
     border: 1px solid var(--sv-border);
     background: var(--sv-surface);
     color: var(--sv-text-muted);
     cursor: pointer;
-    i {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--sv-border);
-    }
     &:hover:not(:disabled) { border-color: var(--sv-blue); color: var(--sv-blue); }
     &--on {
       border-color: var(--sv-blue);
-      background: var(--sv-inset);
+      background: var(--sv-hover);
       color: var(--sv-text-strong);
-      i {
-        background: var(--sv-blue);
-        box-shadow: 0 0 5px var(--sv-blue);
-      }
     }
     &--missing {
       border-style: dashed;
@@ -251,23 +400,48 @@
     }
     &:disabled { cursor: default; opacity: 0.6; }
   }
-
-  // ── loop context: the run's standing text, full width under the strip ──
-  &__loop {
-    display: block;
-    margin: 12px 4px 0;
+  &__switchname {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
+  &__switchon {
+    font-style: normal;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--sv-text-faint);
+  }
+
+  // the etched plate: milestones are FACTS — squared, inset, no hover life
+  &__flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  &__flag {
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--sv-border-soft);
+    background: var(--sv-bg);
+    color: var(--sv-text-muted);
+    &::before {
+      content: "◇ ";
+      color: var(--sv-text-faint);
+    }
+  }
+
+  // the tape: the run's standing text, full width across the console
   &__looptext {
     display: block;
     width: 100%;
     box-sizing: border-box;
-    margin: 6px 0 4px;
     padding: 8px 10px;
     font-family: inherit;
     font-size: 12px;
     line-height: 1.5;
     color: var(--sv-text);
-    background: var(--sv-inset);
+    background: var(--sv-bg);
     border: 1px solid var(--sv-border-soft);
     border-radius: 8px;
     resize: vertical;
@@ -284,8 +458,14 @@
     &:disabled { cursor: default; opacity: 0.7; }
   }
 
-  // ── shipped kit: everything already carries disabled; just quiet the band a little ──
+  // narrow panel: the console stacks rather than squeezing the bays
+  @media (max-width: 700px) {
+    &__console { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  // ── shipped kit: everything already carries disabled; just quiet the live parts a little ──
   &--ro {
-    .wlsv-b__band { opacity: 0.85; }
+    .wlsv-b__band,
+    .wlsv-b__console { opacity: 0.85; }
   }
 }

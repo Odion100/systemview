@@ -2,14 +2,21 @@ import React from "react";
 import { PER_SKILL_NUDGE, hooksOf, milestonesOf, loopContextOf } from "../defSettings";
 import "./b.scss";
 
-// DIALS — the per-skill editor as an instrument band: one round gauge per cadence number, a power
-// ring for the nudge switch, and one airy strip underneath for what the open run carries. No rows,
-// no cards, no sentences — a cockpit. The contract is Original.js's, and every line of its BEHAVIOR
-// block is kept: per skill for EVERY agent; blank means "uses the default", shown faint ON the face
-// (the ghost arc and the tick ARE the fallback the skill actually runs on); a set value reads as an
-// override (live arc, strong number, a "back to…" word); numbers commit on blur/Enter, never per
-// keystroke; hooks are pressed off the library, never typed; milestones and shipped kits read-only;
-// absences and refusals said in words.
+// DIALS — the per-skill editor as ONE instrument, top to bottom: a KEY RACK that selects the
+// definition, the nameplate that says whose face you are reading, the gauge band for the chase, and
+// a lower CONSOLE of bays for what the open run carries. The selector is not chrome bolted above the
+// design — it is the instrument's own bank of keys (his correction, 2026-12-13: "why do you keep
+// leaving out improving the agent selection pills as a part of this thing?"), and the bays exist so
+// hooks, milestones and loop context stop being a pile trailing the gauges.
+//
+// The contract is Original.js's, and every line of its BEHAVIOR block is kept: the rack LIGHTS the
+// definitions that carry settings of their own; a job is a squared machine key in its own bank, a
+// skill a round one; the picked key is pressed and its name is repeated on the nameplate; the rack
+// wraps and then scrolls, so 15+ entries never clip; per skill for EVERY agent; blank means "uses
+// the default", shown faint ON the face (the ghost arc and the tick ARE the fallback the skill
+// actually runs on); a set value reads as an override (live arc, strong number, a "back to…" word);
+// numbers commit on blur/Enter, never per keystroke; hooks are PRESSED off the library, never typed;
+// milestones and shipped kits are read-only; absences and refusals are said in words.
 export const NAME = "dials";
 
 const A0 = -135; // the face opens at 7 o'clock…
@@ -30,6 +37,64 @@ const angleOf = (v, min, max) => {
   if (v == null || v === "" || !Number.isFinite(n)) return null;
   const c = Math.min(max, Math.max(min, n));
   return A0 + SWEEP * Math.sqrt((c - min) / (max - min || 1));
+};
+
+// Does this definition carry nudge settings of ITS OWN — the one thing the rack must say at a
+// glance, so you can see which documents override without opening each one.
+const carriesOwn = (x) => PER_SKILL_NUDGE.some((k) => x.parsed.values[k.key] != null);
+
+// ── THE KEY RACK — the selector, in the instrument's own language ──
+// Two banks, because the kinds are not interchangeable: round rubber keys for skills, squared
+// machine keys for jobs, each bank engraved with its name. A lamp on the key is lit when that
+// definition sets a gauge of its own, hollow when it declares itself never nudged, dark when it just
+// rides the defaults. The rack WRAPS and then scrolls inside its bezel — it can never clip.
+const Rack = ({ rows, selected, onPick }) => {
+  const picked = selected || (rows[0] && rows[0].rowKey);
+  const lit = rows.filter(carriesOwn).length;
+  const banks = [
+    { kind: "skill", caption: "skills", items: rows.filter((x) => x.kind === "skill") },
+    { kind: "job", caption: "jobs", items: rows.filter((x) => x.kind === "job") },
+  ].filter((b) => b.items.length);
+  return (
+    <div className="wlsv-b__rack">
+      <div className="wlsv-b__rackhead">
+        <span className="wlsv-b__engrave">select</span>
+        <span className="wlsv-b__count">
+          {rows.length} definition{rows.length === 1 ? "" : "s"} ·{" "}
+          {lit ? `${lit} lit — ${lit === 1 ? "it carries" : "they carry"} gauge settings of ${lit === 1 ? "its" : "their"} own` : "none carries gauge settings of its own yet"}
+        </span>
+      </div>
+      {banks.map((b) => (
+        <div className={`wlsv-b__bank wlsv-b__bank--${b.kind}`} key={b.kind}>
+          <span className="wlsv-b__banklabel">{b.caption}</span>
+          <div className="wlsv-b__keys">
+            {b.items.map((x) => {
+              const on = picked === x.rowKey;
+              const own = carriesOwn(x);
+              const off = x.parsed.values.nudgeOff === "true";
+              return (
+                <button
+                  type="button"
+                  key={x.rowKey}
+                  aria-pressed={on}
+                  className={`wlsv-b__key${on ? " wlsv-b__key--on" : ""}${own ? " wlsv-b__key--own" : ""}${off ? " wlsv-b__key--off" : ""}`}
+                  onClick={() => onPick && onPick(x.rowKey)}
+                  title={`${x.kind === "job" ? "a machine job" : `a skill${x.where ? ` from ${x.where}` : ""}`}${
+                    own ? " — carries gauge settings of its own" : " — rides the defaults on every gauge"
+                  }${off ? " · declared never nudged" : ""}${x.writable ? "" : " · shipped kit, read-only here"}`}
+                >
+                  <i className="wlsv-b__lamp" aria-hidden="true" />
+                  <span className="wlsv-b__keyname">{x.name}</span>
+                  {x.kind === "job" ? <em className="wlsv-b__keytag">job</em> : null}
+                  {x.writable ? null : <em className="wlsv-b__keytag">kit</em>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 };
 
 const Dial = ({ k, r, defaults, savingCell, onSet }) => {
@@ -116,22 +181,31 @@ const Dial = ({ k, r, defaults, savingCell, onSet }) => {
   );
 };
 
-const SkillEditorDials = ({ row: r, defaults, hookLib, savingCell = "", err = "", onSet, onLoop }) => {
+const SkillEditorDials = ({ rows = [], selected, onPick, row: r, defaults, hookLib, savingCell = "", err = "", onSet, onLoop }) => {
   const chased = r.parsed.values.nudgeOff !== "true";
   const milestones = milestonesOf(r.text);
   const armed = hooksOf(r.text);
   const loop = loopContextOf(r.text);
+  const libNames = hookLib === null ? [] : [...new Set([...(hookLib || []).map((h) => h.name), ...armed])];
+  // a name armed but absent from the library — said in words in the bay, never hidden
+  const strays = hookLib === null ? [] : armed.filter((n) => !(hookLib || []).some((h) => h.name === n));
   return (
     <div className={`wlsv-b wlsv-b--dials${r.writable ? "" : " wlsv-b--ro"}`}>
-      <div className="wlsv-b__head">
-        Nudge settings for <strong>{r.name}</strong>
+      {/* THE SELECTOR IS THE INSTRUMENT'S OWN RACK — part of this design, not chrome above it */}
+      <Rack rows={rows} selected={selected} onPick={onPick} />
+
+      {/* THE NAMEPLATE — whose faces the band below is reading. It repeats the picked key's name,
+          which is how the rack and the band read as one panel. */}
+      <div className="wlsv-b__plate">
+        <span className="wlsv-b__engrave">reading</span>
+        <strong>{r.name}</strong>
         {/* PER SKILL, NOT PER AGENT — the write lands in the skill document's own front matter,
             one file shared by every agent that carries it. */}
-        <span className="wlsv-b__headnote"> — the {r.kind}&apos;s own settings, for every agent that runs it</span>
+        <span className="wlsv-b__platenote">the {r.kind}&apos;s own settings, for every agent that runs it</span>
         {!r.writable ? (
-          <span className="wlsv-b__headnote"> · shipped kit, read-only here (edit at its source)</span>
+          <span className="wlsv-b__platenote">shipped kit, read-only here (edit at its source)</span>
         ) : null}
-        {err ? <span className="wlsv-b__err"> ✕ {err}</span> : null}
+        {err ? <span className="wlsv-b__err">✕ {err}</span> : null}
       </div>
 
       {/* THE BAND — the three cadence gauges and the power ring, one glance for the whole chase */}
@@ -160,52 +234,41 @@ const SkillEditorDials = ({ row: r, defaults, hookLib, savingCell = "", err = ""
         </div>
       </div>
 
-      {/* THE DECK — what the open run carries: armed when it opens, retired the moment it closes */}
-      <div className="wlsv-b__deckhead">
+      {/* ── THE LOWER CONSOLE — what the open run carries, in bays of the same instrument: a switch
+          bank for the hooks, an etched plate for the milestones, a tape for the loop context ── */}
+      <div className="wlsv-b__rule">
         while the run is open
         <span>armed when the run opens, retired the moment it closes</span>
       </div>
-      <div className="wlsv-b__strip">
-        {/* MILESTONES, READ-ONLY — the skill's fixed posts, declared in ITS front matter and
-            validated at the worklist door; run-armed hooks aim at them. */}
-        <div className="wlsv-b__zone">
-          <span className="wlsv-b__zonename">milestones</span>
-          {milestones.length ? (
-            milestones.map((m) => (
-              <span
-                key={m}
-                className="wlsv-b__flag"
-                title={`declared by the ${r.kind} itself — a run must carry an item with id="${m}". Read-only here; run-armed hooks can aim at it`}
-              >
-                {m}
-              </span>
-            ))
-          ) : (
-            <span className="wlsv-b__said">declares none — fixed posts live in the {r.kind}&apos;s own document</span>
-          )}
-        </div>
+      <div className="wlsv-b__console">
         {/* RUN-ARMED HOOKS — pressed off the library, never typed; a name armed but missing from
             the library still shows, marked, so it can be un-pressed. Nobody's carry list changes. */}
-        <div className="wlsv-b__zone">
-          <span className="wlsv-b__zonename">arms hooks</span>
-          {hookLib === null ? (
-            <span className="wlsv-b__said">reading the hook library…</span>
-          ) : (
-            (() => {
-              const names = [...new Set([...(hookLib || []).map((h) => h.name), ...armed])];
-              if (!names.length) return <span className="wlsv-b__said">no hooks in the library yet</span>;
-              return names.map((n) => {
+        <section className="wlsv-b__bay wlsv-b__bay--hooks">
+          <div className="wlsv-b__bayhead">
+            <span className="wlsv-b__engrave">arms hooks</span>
+            <span className="wlsv-b__gauge">
+              {hookLib === null ? "reading the library…" : `${armed.length} of ${libNames.length} armed`}
+            </span>
+          </div>
+          <div className="wlsv-b__switches">
+            {hookLib === null ? (
+              <span className="wlsv-b__said">reading the hook library…</span>
+            ) : !libNames.length ? (
+              <span className="wlsv-b__said">no hooks in the library yet — nothing to arm</span>
+            ) : (
+              libNames.map((n) => {
                 const h = (hookLib || []).find((x) => x.name === n);
                 const on = armed.includes(n);
                 return (
                   <button
                     type="button"
                     key={n}
+                    aria-pressed={on}
                     className={`wlsv-b__switch${on ? " wlsv-b__switch--on" : ""}${h ? "" : " wlsv-b__switch--missing"}`}
                     disabled={!r.writable || savingCell === `${r.rowKey}:hooks`}
                     title={
                       h
-                        ? `on ${h.on}${h.note ? ` — ${h.note}` : ""} · armed while this ${r.kind}'s run is open, dead the moment it closes`
+                        ? `${h.note ? `${h.note} · ` : ""}armed while this ${r.kind}'s run is open, dead the moment it closes — nobody's carry list changes`
                         : "not in the hook library — press to unarm"
                     }
                     onClick={() => {
@@ -213,34 +276,73 @@ const SkillEditorDials = ({ row: r, defaults, hookLib, savingCell = "", err = ""
                       onSet("hooks", next.length ? next.join(", ") : null);
                     }}
                   >
-                    <i aria-hidden="true" />
-                    {n}
+                    <i className="wlsv-b__lamp" aria-hidden="true" />
+                    <span className="wlsv-b__switchname">{n}</span>
+                    <em className="wlsv-b__switchon">{h ? h.on : "not in the library"}</em>
                   </button>
                 );
-              });
-            })()
-          )}
-        </div>
-      </div>
+              })
+            )}
+          </div>
+          <div className="wlsv-b__baysaid">
+            {strays.length
+              ? `${strays.length} armed name${strays.length === 1 ? " is" : "s are"} not in the library — press to unarm`
+              : "pressed on or off here; nobody’s carry list changes"}
+          </div>
+        </section>
 
-      {/* LOOP CONTEXT — the document's own section is the single copy the harness reads.
-          Commits on blur: one write, not one per keystroke. */}
-      <label className="wlsv-b__loop">
-        <span className="wlsv-b__zonename">loop context</span>
-        <textarea
-          key={`${r.rowKey}:loop:${loop || ""}`}
-          className={loop ? "wlsv-b__looptext wlsv-b__looptext--set" : "wlsv-b__looptext"}
-          disabled={!r.writable || savingCell === `${r.rowKey}:loop`}
-          defaultValue={loop || ""}
-          placeholder="standing text this run carries on every turn — e.g. “you are in planning mode: converge in the document, capture decisions as they land”. Empty = none"
-          rows={3}
-          onBlur={(e) => onLoop(e.target.value)}
-        />
-        <span className="wlsv-b__said">
-          stands in the loop like system context while this {r.kind}&apos;s run is open; retired the moment it
-          closes. Saved into the document&apos;s own &ldquo;Loop context&rdquo; section
-        </span>
-      </label>
+        {/* MILESTONES, READ-ONLY — the skill's fixed posts, declared in ITS front matter and
+            validated at the worklist door; run-armed hooks aim at them. */}
+        <section className="wlsv-b__bay wlsv-b__bay--posts">
+          <div className="wlsv-b__bayhead">
+            <span className="wlsv-b__engrave">milestones</span>
+            <span className="wlsv-b__gauge">{milestones.length ? `${milestones.length} declared` : "none declared"}</span>
+          </div>
+          <div className="wlsv-b__flags">
+            {milestones.length ? (
+              milestones.map((m) => (
+                <span
+                  key={m}
+                  className="wlsv-b__flag"
+                  title={`declared by the ${r.kind} itself — a run must carry an item with id="${m}". Read-only here; run-armed hooks can aim at it`}
+                >
+                  {m}
+                </span>
+              ))
+            ) : (
+              <span className="wlsv-b__said">this {r.kind} declares no fixed posts</span>
+            )}
+          </div>
+          <div className="wlsv-b__baysaid">
+            etched by the {r.kind}&apos;s own document — read-only here; armed hooks can aim at them
+          </div>
+        </section>
+
+        {/* LOOP CONTEXT — the document's own section is the single copy the harness reads.
+            Commits on blur: one write, not one per keystroke. */}
+        <section className="wlsv-b__bay wlsv-b__bay--loop">
+          <div className="wlsv-b__bayhead">
+            <span className="wlsv-b__engrave">loop context</span>
+            <span className={`wlsv-b__gauge${loop ? " wlsv-b__gauge--live" : ""}`}>
+              <i className="wlsv-b__lamp" aria-hidden="true" />
+              {loop ? "riding every turn of this run" : "none — nothing rides the loop"}
+            </span>
+          </div>
+          <textarea
+            key={`${r.rowKey}:loop:${loop || ""}`}
+            className={loop ? "wlsv-b__looptext wlsv-b__looptext--set" : "wlsv-b__looptext"}
+            disabled={!r.writable || savingCell === `${r.rowKey}:loop`}
+            defaultValue={loop || ""}
+            placeholder="standing text this run carries on every turn — e.g. “you are in planning mode: converge in the document, capture decisions as they land”. Empty = none"
+            rows={3}
+            onBlur={(e) => onLoop(e.target.value)}
+          />
+          <div className="wlsv-b__baysaid">
+            stands in the loop like system context while this {r.kind}&apos;s run is open; retired the moment it
+            closes. Saved into the document&apos;s own “Loop context” section
+          </div>
+        </section>
+      </div>
     </div>
   );
 };
