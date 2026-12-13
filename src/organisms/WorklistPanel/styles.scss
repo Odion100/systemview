@@ -368,13 +368,10 @@
   // ruled pile read as one undifferentiated wall ("so whack"); the cards are the fix, not new
   // controls. Help sits UNDER its control, in the control's column, quieter than the knob it
   // explains.
-  // SIDE BY SIDE, his call (2026-12-12): "they can sit side by side instead of being elongated…
-  // they can only go under each other, become stacked, after becoming really skinny." Each card
-  // claims half the row down to ~340px of its own; below that the wrap stacks them.
-  &__skillcards { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-top: 8px; padding-bottom: 14px; }
+  // ROLLED BACK (his call, minutes after seeing it: "the side-by-side is unusable") — stacked
+  // until the versions round below replaces this surface. The side-by-side wrap lived one build.
+  &__skillcards { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; padding-bottom: 14px; }
   &__skillcard {
-    flex: 1 1 340px;
-    min-width: 0;
     border: 1px solid var(--sv-border);
     border-radius: 10px;
     background: color-mix(in srgb, var(--sv-surface) 60%, transparent);
