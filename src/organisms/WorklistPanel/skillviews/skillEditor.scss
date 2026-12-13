@@ -47,6 +47,7 @@
   container-type: inline-size;
 
   &__body {
+    overflow-x: hidden;   // a child that outgrows its column must never push a rail off-screen
     display: grid;
     grid-template-columns: 196px minmax(0, 1fr) 234px;
     border: 1px solid var(--sv-border);
@@ -426,13 +427,27 @@
   // SPACE ABOVE IT, which is what he actually asked for — "there was a certain amount of space
   // there, I said MORE" — and then I took the lot and made it touch. The rule still runs edge to
   // edge (it is the separator); the air above it is now bigger than it ever was.
+  // THE RULE REACHES THE EDGES WITHOUT TAKING WIDTH. Negative margins did reach, and they also
+  // made the bar wider than its grid column — which overflowed the body and pushed the concern
+  // rail clean off the left of the surface (his shot: "the selectors aren't on the bar"). An
+  // absolutely-positioned line contributes nothing to layout, so it can run past the padding
+  // without making anything wider.
   &__bar {
+    position: relative;
     display: flex; align-items: stretch; gap: 10px;
-    margin: 26px -20px 0;       // out to the card's own edges, with real air above the rule
-    padding: 14px 20px 4px;
-    border-top: 1px solid var(--sv-border);
+    // ABOVE THE RULE, NOT BELOW IT — the margin is the air he asked for (it sits between the
+    // cards and the line); the padding only lifts the stations off the line a little. I had put
+    // 14px under it, which is the opposite of what he said.
+    margin: 34px 0 0;
+    padding: 6px 0 4px;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0; left: -20px; right: -20px;
+      border-top: 1px solid var(--sv-border);
+    }
   }
-  &__bar--off { border-top-style: dashed; }
+  &__bar--off::before { border-top-style: dashed; }
   &__barend {
     flex: none; align-self: center; max-width: 54px;
     font-size: 9.5px; line-height: 1.2; letter-spacing: 0.06em;
