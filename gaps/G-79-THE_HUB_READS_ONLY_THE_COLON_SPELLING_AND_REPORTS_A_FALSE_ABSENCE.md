@@ -1,6 +1,6 @@
-# G-78 — the hub reads only the colon spelling, so a tag-authored document has no threads and no leaf
+# G-79 — the hub reads only the colon spelling, so a tag-authored document has no threads and no leaf
 
-<gap id="G-78" by="systemview-test" subscribe="systemview-test"/>
+<gap id="G-79" by="systemview-test" subscribe="systemview-test"/>
 
 Tags became the canonical spelling on 2026-12-12 — *"everything is supposed to transform down into
 tags, not the other way"* — and the watcher settles saved documents into them. `api/reports.js`
