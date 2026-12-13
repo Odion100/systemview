@@ -1075,6 +1075,7 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
                       type="number"
                       min={1}
                       max={30}
+                      onWheel={(e) => e.currentTarget.blur()}
                       className="tsb__chore-count"
                       title="how many times per period — twice weekly, three times a month"
                       value={v.count || 1}
@@ -1192,6 +1193,7 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
                     type="number"
                     min={1024}
                     step={1024}
+                    onWheel={(e) => e.currentTarget.blur()}
                     placeholder="adaptive"
                     value={thinking.budget != null ? thinking.budget : ""}
                     onChange={(e) => setThinking({ budget: e.target.value === "" ? null : e.target.value })}
@@ -1263,10 +1265,15 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
                 <div className="tsb__compact-controls">
                   <label>
                     <span>soft line %</span>
+                    {/* THE RUNAWAY STEPPER, CURED (his catch: "it just started running on its
+                        own, going up and up — you got some kind of race"): no race — Chromium
+                        increments a FOCUSED, hovered number input on WHEEL, so the press that
+                        focused it plus trackpad inertia reads as self-running. Wheel blurs. */}
                     <input
                       type="number"
                       min={1}
                       max={100}
+                      onWheel={(e) => e.currentTarget.blur()}
                       placeholder={compactSys ? `${compactSys.softPct} — system default` : "system default"}
                       value={compactionDef.softPct != null ? compactionDef.softPct : ""}
                       onChange={(e) => setCompaction({ softPct: e.target.value === "" ? null : e.target.value })}
@@ -1278,6 +1285,7 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
                       type="number"
                       min={1}
                       max={100}
+                      onWheel={(e) => e.currentTarget.blur()}
                       placeholder={compactSys ? `${compactSys.hardPct} — system default` : "system default"}
                       value={compactionDef.hardPct != null ? compactionDef.hardPct : ""}
                       onChange={(e) => setCompaction({ hardPct: e.target.value === "" ? null : e.target.value })}

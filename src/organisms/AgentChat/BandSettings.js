@@ -106,6 +106,7 @@ const BandSettings = ({ projectCode = "" }) => {
                 <span className="agent-chat__bandcog-num">
                   <input
                     type="number"
+                    onWheel={(e) => e.currentTarget.blur()}
                     min={f.min}
                     max={f.max}
                     placeholder={globalCfg && globalCfg[f.key] != null ? `${globalCfg[f.key]} — default` : "default"}
@@ -271,6 +272,7 @@ const BandSettings = ({ projectCode = "" }) => {
                     <span className="agent-chat__bandcog-num">
                       <input
                         type="number"
+                        onWheel={(e) => e.currentTarget.blur()}
                         min={f.min}
                         max={f.max}
                         value={settings[f.key]}
@@ -398,6 +400,7 @@ const BandSettings = ({ projectCode = "" }) => {
                     <span className="agent-chat__bandcog-num">
                       <input
                         type="number"
+                        onWheel={(e) => e.currentTarget.blur()}
                         min={f.min}
                         max={f.max}
                         value={compactionCfg[f.key]}

@@ -1110,6 +1110,7 @@ const CodePane = ({ file, onClose }) => {
               <span>keep at most</span>
               <input
                 type="number"
+                onWheel={(e) => e.currentTarget.blur()}
                 min="0"
                 max="99"
                 value={capDraft}

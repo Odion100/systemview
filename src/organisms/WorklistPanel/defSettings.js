@@ -38,6 +38,20 @@ export function hooksOf(text) {
     .filter(Boolean);
 }
 
+// MILESTONES — the skill's fixed posts, declared in its own front matter and validated at the
+// worklist door (a run whose list misses one is refused). READ here, never edited: they are the
+// skill's design, arbitrary to it — but the settings surface shows the rest of this front matter
+// and a surface that silently omits one field reads as complete (his question: "am I supposed to
+// see something about milestones here?"). Shown read-only, because hooks aim at them.
+export function milestonesOf(text) {
+  const raw = frontMatterOf(text).milestones;
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 // THE NUDGE SETTINGS, PER SKILL — the whole point of the surface: apply the nudge cadence per
 // skill, each setting OVERRIDING the chaser's default for that skill's runs. Only the cadence keys
 // the harness honors per definition (runConfig.cjs) are here, each mapped to the chaser field it

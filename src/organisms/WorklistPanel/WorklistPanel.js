@@ -12,7 +12,7 @@ import {
   toggleMember,
   usable,
 } from "../AgentChat/nudgeSettings";
-import { PER_SKILL_NUDGE, workSettingsOf, patchFrontMatter, loopContextOf, patchLoopContext, hooksOf } from "./defSettings";
+import { PER_SKILL_NUDGE, workSettingsOf, patchFrontMatter, loopContextOf, patchLoopContext, hooksOf, milestonesOf } from "./defSettings";
 import "./styles.scss";
 
 // THE PANEL IS TABBED, not one long scroll — the three sections are chips-as-tabs, so the chaser's
@@ -75,6 +75,21 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
   // WHICH SKILL is being configured — the skills are CHIPS you pick one of (his "skill chips as
   // tabs"), and the picked one's nudge settings show below. rowKey, or "" for none picked yet.
   const [defSel, setDefSel] = useState("");
+  // THE LAYOUT IS HIS TO PICK — his direction after three rejected forms ("send agents to create
+  // different versions of this page… have me be able to switch between them"): the per-skill
+  // settings ship FOUR dressings of one DOM — current, ledger (v1), console (v2), sheet (v3) —
+  // and this switch flips them live. Persisted so the one he likes stays.
+  const [skillLayout, setSkillLayout] = useState(() => {
+    try { return window.localStorage.getItem("sv.wlSkillLayout") || ""; } catch { return ""; }
+  });
+  const pickLayout = (v) => {
+    setSkillLayout(v);
+    try {
+      if (v) window.localStorage.setItem("sv.wlSkillLayout", v);
+      else window.localStorage.removeItem("sv.wlSkillLayout");
+    } catch { /* the pick still holds for this session */ }
+  };
+  const LAYOUTS = [["", "current"], ["v1", "ledger"], ["v2", "console"], ["v3", "sheet"]];
 
   // ── THE CHASER'S OWN KNOBS — same door, same fields, same validation as the band's cog ──
   const [settings, setSettings] = useState(null);
@@ -335,6 +350,7 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
         <input
           key={`${r.rowKey}:${k.key}:${raw == null ? "" : raw}`}
           type="number"
+          onWheel={(e) => e.currentTarget.blur()}
           className={`wl-panel__defnum${raw != null ? " wl-panel__defnum--override" : ""}`}
           min={k.min}
           max={k.max}
@@ -374,6 +390,7 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
         <span className="wl-panel__num">
           <input
             type="number"
+            onWheel={(e) => e.currentTarget.blur()}
             min={f.min}
             max={f.max}
             value={settings[f.key]}
@@ -566,10 +583,28 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
           {(() => {
             const r = defRows.find((x) => x.rowKey === defSel) || defRows[0];
             return (
-              <div className={`wl-panel__skillset${r.writable ? "" : " wl-panel__skillset--ro"}`}>
+              <div className={`wl-panel__skillset${r.writable ? "" : " wl-panel__skillset--ro"}${skillLayout ? ` wl-panel__skillset--${skillLayout}` : ""}`}>
+                {/* the version switch — four dressings of the same DOM; press to flip live */}
+                <div className="wl-panel__layoutpick">
+                  <span className="wl-panel__layoutword">layout</span>
+                  {LAYOUTS.map(([v, name]) => (
+                    <button
+                      type="button"
+                      key={name}
+                      className={`wl-panel__layoutchip${skillLayout === v ? " wl-panel__layoutchip--on" : ""}`}
+                      onClick={() => pickLayout(v)}
+                    >{name}</button>
+                  ))}
+                </div>
                 <div className="wl-panel__skilltitle">
                   Nudge settings for <strong>{r.name}</strong>
-                  {!r.writable ? <span className="wl-panel__none"> — shipped kit, read-only here (edit at its source)</span> : null}
+                  {/* PER SKILL, NOT PER AGENT — his catch ("why is it per skill per agent in the
+                      UI if it's just per skill?"): the write lands in the skill document's own
+                      front matter, one file shared by every agent that carries it. The agent
+                      picker above is only the door the list is read through, so the scope is
+                      said here or the dressing lies. */}
+                  <span className="wl-panel__none"> — the {r.kind}&apos;s own settings, for every agent that runs it</span>
+                  {!r.writable ? <span className="wl-panel__none"> · shipped kit, read-only here (edit at its source)</span> : null}
                   {rowErr[r.rowKey] ? <span className="wl-panel__roerr"> ✕ {rowErr[r.rowKey]}</span> : null}
                 </div>
                 {/* TWO CARDS, NOT ONE RULED PILE (his read of the first layout: "the way you set
@@ -613,6 +648,24 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
                 </div>
                 <div className="wl-panel__skillcard">
                 <div className="wl-panel__cardtitle">While the run is open<span className="wl-panel__cardsub">armed when the run opens, retired the moment it closes</span></div>
+                {/* MILESTONES, READ-ONLY — the skill's fixed posts, declared in ITS front matter
+                    and validated at the worklist door; arbitrary to the skill, so nothing here
+                    edits them (his read, confirmed). Shown because this surface displays the rest
+                    of that front matter and a silent omission reads as "none declared" — and
+                    because run-armed hooks aim at these moments (when: {step}). */}
+                {milestonesOf(r.text).length > 0 && (
+                  <div className="wl-panel__skillrow">
+                    <span className="wl-panel__label">milestones</span>
+                    <span className="wl-panel__pills">
+                      {milestonesOf(r.text).map((m) => (
+                        <span key={m} className="wl-panel__pill wl-panel__pill--ro" title={`declared by the ${r.kind} itself — a run must carry an item with id="${m}"`}>{m}</span>
+                      ))}
+                    </span>
+                    <span className="wl-panel__help">
+                      the {r.kind}&apos;s own fixed posts, declared in its document — read-only here; run-armed hooks can aim at them
+                    </span>
+                  </div>
+                )}
                 {/* RUN-ARMED HOOKS — the hooks this procedure arms for the life of its run (his
                     design 2026-12-12: "the worklist can automatically set up hooks as soon as the
                     worklist goes in a certain mode… that way I won't have to tell people to arm

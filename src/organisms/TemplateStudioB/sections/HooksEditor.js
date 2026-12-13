@@ -267,6 +267,7 @@ export default function HooksEditor({ carried = [], onToggleCarry, onChanged }) 
                     <>
                       <input
                         type="number"
+                        onWheel={(e) => e.currentTarget.blur()}
                         className="tsb-hooks__input tsb-hooks__input--num"
                         value={r.val}
                         placeholder="0"

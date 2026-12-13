@@ -505,6 +505,7 @@ export default function CorporaPanel() {
               maxChars
               <input
                 type="number"
+                onWheel={(e) => e.currentTarget.blur()}
                 value={maxChars}
                 min={400}
                 step={100}

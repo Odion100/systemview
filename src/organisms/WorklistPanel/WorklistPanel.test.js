@@ -324,3 +324,60 @@ describe("live runs — honest about what the window can read", () => {
     await screen.findByText(/nothing picked/i);
   });
 });
+
+// THE VERSIONS ROUND (his direction after three rejected layouts: "send agents to create
+// different versions of this page… have me be able to switch between them") — four dressings of
+// one DOM, flipped live by the layout chips, the pick persisted. Alternatives land ON SCREEN as
+// switchers, cleaned up when he picks (his ruling) — so the switch itself is load-bearing.
+describe("the layout switch — four dressings of the per-skill editor", () => {
+  afterEach(() => {
+    try { window.localStorage.removeItem("sv.wlSkillLayout"); } catch { /* storage off */ }
+  });
+  it("offers current/ledger/console/sheet, dresses the skillset with the pick, and persists it", async () => {
+    doors();
+    render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
+    openTab("Per-skill");
+    await screen.findByRole("button", { name: /web-checkout/ });
+    for (const name of ["current", "ledger", "console", "sheet"])
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    const skillset = document.querySelector(".wl-panel__skillset");
+    expect(skillset.className).not.toMatch(/--v\d/);
+    fireEvent.click(screen.getByRole("button", { name: "console" }));
+    expect(document.querySelector(".wl-panel__skillset").className).toMatch(/wl-panel__skillset--v2/);
+    expect(window.localStorage.getItem("sv.wlSkillLayout")).toBe("v2");
+    fireEvent.click(screen.getByRole("button", { name: "current" }));
+    expect(document.querySelector(".wl-panel__skillset").className).not.toMatch(/--v\d/);
+    expect(window.localStorage.getItem("sv.wlSkillLayout")).toBeNull();
+  });
+});
+
+// MILESTONES, READ-ONLY — the skill's own posts, shown because the surface displays the rest of
+// its front matter and a silent omission reads as "none declared" (his question answered: they
+// are the skill's design, arbitrary to it, nothing to edit here).
+describe("milestones — shown read-only when the skill declares them", () => {
+  it("renders the declared milestones as non-pressable pills, and no row when none declared", async () => {
+    doors({
+      skills: [
+        {
+          name: "web-checkout",
+          where: "user",
+          path: "/Users/x/.claude/skills/web-checkout/SKILL.md",
+          text: "---\nname: web-checkout\nmilestones: find, act, verify\n---\n\n# web-checkout\n",
+        },
+        { name: "plain", where: "user", path: "/Users/x/.claude/skills/plain/SKILL.md", text: PLAIN_SKILL_DOC },
+      ],
+    });
+    render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
+    openTab("Per-skill");
+    fireEvent.click(await screen.findByRole("button", { name: /web-checkout/ }));
+    expect(screen.getByText("milestones")).toBeInTheDocument();
+    for (const m of ["find", "act", "verify"]) {
+      const pill = screen.getByText(m);
+      expect(pill.tagName).toBe("SPAN"); // a fact, not a button
+      expect(pill.className).toMatch(/wl-panel__pill--ro/);
+    }
+    // a skill that declares none gets no milestones row at all
+    fireEvent.click(screen.getByRole("button", { name: /^plain/ }));
+    expect(screen.queryByText("milestones")).toBeNull();
+  });
+});

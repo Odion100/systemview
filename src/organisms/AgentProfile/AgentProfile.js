@@ -1009,6 +1009,7 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
                               <>
                                 <input
                                   type="number"
+                                  onWheel={(e) => e.currentTarget.blur()}
                                   className="agent-profile__hookform-input agent-profile__hookform-input--num"
                                   value={r.val}
                                   placeholder="0"
@@ -2056,6 +2057,7 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
                   <span className="agent-profile__chore-times" title="how many times per period — twice weekly, three times a month">
                     <input
                       type="number"
+                      onWheel={(e) => e.currentTarget.blur()}
                       min={1}
                       max={30}
                       className="agent-profile__chore-count"
