@@ -57,9 +57,11 @@
 
   // SQUEEZED: the definitions roll up to the top as a band (lifeline's own shape), concerns stay
   // beside the stage.
-  // ROLLS LATE, NOT EARLY — his catch: "it's rolling above too early." 860px still had room for
-  // three columns; the rail only leaves when the stage would genuinely be squeezed.
-  @container (max-width: 700px) {
+  // ROLLS EARLY AGAIN — 700px was too late: the three-station bar needs real width, and at that
+  // size "never above" ran under the skills rail (his shot). "It seems like you may have been
+  // more correct how you had it before… it's blocking this." The rail leaves while the stage
+  // still has room to be a stage.
+  @container (max-width: 880px) {
     &__body { grid-template-columns: 184px minmax(0, 1fr); }
     &__index {
       grid-row: 1; grid-column: 1 / -1;
@@ -417,24 +419,34 @@
   }
 
   // ── THE CHASE BAR IN THE CARD, ported from lifeline ────────────────────────────────────────
+  // THE LINE IS A SEPARATOR TOO — his read: "I feel like the line can touch all the way to the
+  // edge, you know what I mean? Like, it's a separator as well." So the track's rule runs the
+  // full width of the card rather than stopping at the stage's padding, and the air above it
+  // comes down ("it can lose a lower padding above").
   &__bar {
     display: flex; align-items: stretch; gap: 10px;
-    padding: 10px 2px 4px;
+    margin: 2px -20px 0;        // out to the card's own edges
+    padding: 0 20px 4px;
+    border-top: 1px solid var(--sv-border);
   }
+  &__bar--off { border-top-style: dashed; }
   &__barend {
     flex: none; align-self: center; max-width: 54px;
     font-size: 9.5px; line-height: 1.2; letter-spacing: 0.06em;
     text-transform: uppercase; color: var(--sv-text-faint);
   }
+  // minmax(0, 1fr) AND min-width:0 ON THE STATIONS — a grid item's default min-width is
+  // min-content, so the longest station ("nudging stops past this context fill") pushed the track
+  // wider than its column and the last stop ran UNDER the skills rail. That was the real cause of
+  // "it's blocking this", not only the breakpoint.
   &__track {
     flex: 1; min-width: 0;
-    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px;
-    border-top: 2px solid var(--sv-border);
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px;
     padding-top: 0;
   }
-  &__bar--off &__track { border-top-style: dashed; opacity: 0.72; }
+  &__bar--off &__track { opacity: 0.72; }
   &__station {
-    position: relative; text-align: left;
+    position: relative; text-align: left; min-width: 0;
     display: grid; gap: 2px;
     padding: 14px 10px 10px; margin: 0;
     border: 1px solid transparent; border-radius: 0 0 8px 8px;
@@ -455,7 +467,7 @@
   }
   &__station--on &__dot { border-color: var(--sv-blue); }
   &__stname { font-size: 12px; font-weight: 650; color: var(--sv-text-strong); }
-  &__stphrase { font-size: 11px; line-height: 1.4; color: var(--sv-text-muted); }
+  &__stphrase { font-size: 11px; line-height: 1.4; color: var(--sv-text-muted); overflow-wrap: anywhere; }
   &__stctl {
     display: inline-flex; align-items: baseline; gap: 5px; margin-top: 3px;
     em { font-style: normal; font-size: 11px; color: var(--sv-text-faint); }
@@ -1044,7 +1056,7 @@
 
 // ROLLS LATE, NOT EARLY — his catch: "it's rolling above too early." 860px still had room for
 // three columns; the rail only has to leave when the stage would genuinely be squeezed.
-@container (max-width: 700px) {
+@container (max-width: 880px) {
   // ROLLED UP = ROWS THAT SCROLL SIDEWAYS, not a block that wraps. His design, and it is the
   // obvious one: "why didn't you just have the bar show jobs, skills, default and the filter,
   // and they just scroll horizontal — each row with the filter at the top? You didn't have to
