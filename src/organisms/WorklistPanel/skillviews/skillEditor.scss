@@ -698,11 +698,11 @@
     font-weight: 400;
     white-space: nowrap;
 
-    // an override reads apart from a fallback: set = blue, default = faint, absence = said faintly
+    // TWO TREATMENTS, FOUR PAGES — carried reads in the accent, fallen-back reads faint and
+    // italic. Nothing here ever wears the LABEL's colour: a reading that looks like a label reads
+    // as a second label, which is exactly what "Nudge  5m quiet, then every 5m" was doing.
     &--set { color: var(--sv-blue); font-weight: 600; }
-    &--default { color: var(--sv-text-faint); }
-    &--ro { color: var(--sv-text-muted); }
-    &--none { color: var(--sv-text-faint); font-style: italic; }
+    &--none { color: var(--sv-text-faint); font-style: italic; font-weight: 400; }
   }
 
   // ── the stage: one concern, edited with room ──

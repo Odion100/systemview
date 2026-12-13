@@ -89,43 +89,43 @@ const SkillEditorFocus = ({
   const chased = r ? r.parsed.values.nudgeOff !== "true" : true;
 
   // ── the index reading for each concern: what it stands at RIGHT NOW, override vs default ──
+  // THE READING, ONE RULE FOR ALL FOUR PAGES. His catch, and it is about consistency rather than
+  // any single word: "you got nudge and then you got '5m quiet, then every 5m' — same colour.
+  // Meanwhile milestone says 'none' and it's a different colour. That shit was stupid."
+  //
+  // So every page answers the same question the same way — DOES THIS DEFINITION CARRY ONE OF ITS
+  // OWN? — in the same two treatments: carried reads in the accent, fallen-back or empty reads
+  // faint and italic. And they are all SHORT: a reading is a glance, not a sentence. "5m quiet,
+  // then every 5m" was a second label wearing the first one's colour.
   const summaryOf = (id) => {
+    const carried = (text) => ({ text, tone: "set" });
+    const fallback = (text) => ({ text, tone: "none" });
     if (id === "chase") {
-      if (!chased) return { text: "never", tone: "off" };
+      if (!chased) return carried("never");
       const own = ownNudge(r);
-      // SAY THE CADENCE, NOT A COUNT — "all three use the defaults" told him nothing about what
-      // this skill actually does; the numbers it runs on do.
+      if (!own.length) return fallback("defaults");
       const val = (key) => {
         const k = PER_SKILL_NUDGE.find((x) => x.key === key);
-        if (!k) return null;
-        const raw = r.parsed.values[k.key];
-        return raw != null ? raw : dflt(k);
+        const raw = k ? r.parsed.values[k.key] : null;
+        return raw != null ? raw : null;
       };
       const idle = val("nudgeIdleMin");
       const cool = val("nudgeCooldownMin");
-      if (idle == null && cool == null) return { text: "on the house rules", tone: "dim" };
-      return {
-        text: `${idle == null ? "—" : idle}m quiet, then every ${cool == null ? "—" : cool}m`,
-        tone: own.length ? "set" : "dim",
-      };
+      // the numbers it actually overrides, terse — not a sentence about them
+      if (idle != null && cool != null) return carried(`${idle}m · ${cool}m`);
+      if (idle != null) return carried(`${idle}m first`);
+      if (cool != null) return carried(`every ${cool}m`);
+      return carried(`${own.length} of ${PER_SKILL_NUDGE.length}`);
     }
-    const k = PER_SKILL_NUDGE.find((x) => x.key === id);
-    if (k) {
-      const raw = r.parsed.values[k.key];
-      if (raw != null) return { text: `${raw} ${k.unit}`, tone: "set" };
-      const def = dflt(k);
-      return def == null ? { text: "—", tone: "none" } : { text: `${def} ${k.unit}`, tone: "default" };
-    }
-    if (id === "nudgeOff") return chased ? { text: "chased", tone: "default" } : { text: "never", tone: "set" };
-    if (id === "milestones") {
-      return milestones.length
-        ? { text: `${milestones.length} post${milestones.length === 1 ? "" : "s"}`, tone: "ro" }
-        : { text: "none", tone: "none" };
-    }
+    if (id === "milestones") return milestones.length ? carried(`${milestones.length} posts`) : fallback("none");
     if (id === "hooks") {
-      return armed.length ? { text: `${armed.length} armed`, tone: "set" } : { text: "none", tone: "none" };
+      if (hookLib === null) return fallback("…");
+      return armed.length ? carried(`${armed.length} armed`) : fallback("none");
     }
-    return loop ? { text: "set", tone: "set" } : { text: "none", tone: "none" };
+    if (id === "loop") return loop ? carried("set") : fallback("none");
+    // the house's own pages answer the same shape
+    const g = (house && house.groups ? house.groups : []).find((x) => x.id === id);
+    return g ? fallback("") : fallback("none");
   };
 
   const concernItem = ({ id, label }) => {
