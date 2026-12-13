@@ -111,6 +111,35 @@ A chain registers against `$all`, a module, or one `module.method`, so the same 
 *what runs around everything here* and *what runs around just this*. The registration detail is the
 framework's: `context("systemlynx before and after middleware")`.
 
+## The surface has TWO halves — methods answer, events announce
+
+A service is not only its methods. The same module that answers `Service.Module.method` also
+**emits events over the socket**, and a consumer listens with `module.on(eventName, callback)`.
+Both halves are the published surface, so a module that only answers is half a surface — and the
+half that is missing is the one that would have told anybody that something happened.
+
+**Which half a thing belongs in is decided by who starts the conversation.** A caller that wants
+an answer calls a method; a caller that wants to know when something CHANGED subscribes. Polling a
+method on a timer to find out whether something happened is the tell that an event was owed and
+never published, and it is the event-shaped version of hand-rolling a request.
+
+**The natural home for an emit is the `after` chain**, because that is where the return value is
+in hand — the result is announced from the same place it becomes true, and the method stays
+ignorant of who cares. An emit written into the method body couples the method to its audience.
+
+**`emit` and `$emit` are NOT the same verb, and the difference is silent when you get it wrong.**
+`emit` goes out over the socket to every subscribed client *and* locally; `$emit` stays in-process,
+never broadcast. So a local observer written with `emit` leaks to every client, and a client-facing
+announcement written with `$emit` reaches nobody and raises nothing — the failure mode of each is
+to look like it worked.
+
+**And an event is a CONTRACT, which is why this is method rather than API detail.** Delivery is
+testable: a spec subscribes with `on` and asserts the payload it receives, exactly as it asserts a
+method's response. So the same rule reaches it as reaches a method — an announcement that never
+joins the published surface cannot be subscribed to, cannot be spec'd, and leaves the claim above
+it resting on prose. The registration detail — options, unsubscribe, the built-in local `"error"`
+event — is the framework's: `context("systemlynx events emit and on")`.
+
 ## Depth declares coupling, and a file GRADUATES up to it
 
 **The goal of a folder structure is to make coupling checkable** — not merely visible. Where a file
@@ -314,17 +343,22 @@ governs or code a pass met — never a repo sweep nobody commissioned.
 2. **The shape of what crossed.** A service's modules are plain objects, middleware declared per
    method, specs beside the service at the method's namespace. A method without a namespace is a
    claim without an addressable proof — that is what the shape buys, and why it is checked.
-3. **Depth and coupling.** A file sits at the narrowest level that works and GRADUATES when a
+3. **Both halves of the surface.** Methods answer; events announce. Look for the announcement that
+   was owed and never published — a consumer polling a method on a timer to detect a change, or a
+   result that nothing emits — and for the two verbs confused: `emit` where `$emit` was meant
+   leaks in-process business to every subscribed client, and `$emit` where `emit` was meant reaches
+   nobody and says nothing. Both read as working code.
+4. **Depth and coupling.** A file sits at the narrowest level that works and GRADUATES when a
    second consumer appears; coupling runs up, never sideways. Both defects get looked for: the
    file too high (nothing demanded the generality) and the sibling reach (the one nobody looks
    for). The tree declares what MAY couple — read the requires to see what DOES.
-4. **Comments as leads.** A comment met during the reading is a LEAD, never evidence — it comes out
+5. **Comments as leads.** A comment met during the reading is a LEAD, never evidence — it comes out
    modified, deleted, or leveraged, per the comments chapter. A comment stating a RULE nominates a
    lint entry, not a paragraph.
-5. **The gate.** The project owes ONE composite gate and the agent landing work runs it. A pass
+6. **The gate.** The project owes ONE composite gate and the agent landing work runs it. A pass
    that finds conventions regrowing checks first whether the gate exists and was run — a rule
    nobody enforces is the defect behind most of the others.
-6. **Produce findings that cite the rule they rest on** — a finding with no written rule behind it
+7. **Produce findings that cite the rule they rest on** — a finding with no written rule behind it
    is refused by review doctrine, and that refusal is correct. Corrections go to the owner; a rule
    that can be mechanised is nominated as one lint entry at its current baseline, which moves a
    codebase without a thousand corrections.
