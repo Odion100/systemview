@@ -3600,6 +3600,26 @@ $sv-board-states: (
 // THE WORK BAND — strip + whiteboard in one resizable container (his design, 2026-10-16: the
 // band resizes instead of toggling; its height is engine state, so the 40vh cap the strip used
 // to carry is retired — the drag IS the bound now, clamped 8–60%).
+// THE SEAM TRAVELS WITH THE CHAT. `.panel-divider` is dressed in src/pages/SystemView/styles.scss
+// — a PAGE stylesheet — so inside the library component (sv-agent-chat's shadow root, autobot's
+// panel) the band's seam rendered with NO box at all: zero height, no cursor, nothing to grab.
+// Measured 2026-12-12 by the offscreen drag probe (electron/drawer-drag-probe.cjs in autobot):
+// seam h:0, down-drag dead — his "you can drag the drawer open but you can't drag it close".
+// Same values as the page rule, scoped to the chat, so SystemView's window changes nothing and
+// every other host finally gets the seam.
+.agent-chat .panel-divider--h {
+  flex: 0 0 5px;
+  margin: -2px 0;
+  width: auto;
+  cursor: row-resize;
+  z-index: 6;
+  border-radius: 2px;
+  transition: background 0.12s;
+  &:hover,
+  &.panel-divider--live {
+    background: #c9cfe8;
+  }
+}
 .agent-chat__workband {
   display: flex;
   flex-direction: column;
@@ -6328,11 +6348,13 @@ $sv-board-states: (
   position: static;
   inset: auto;
   transform: none;
-  // FLUSH WITH ITS CONTAINER (his call, after seeing the inset card live: "why isn't it flush
-  // with the corners? why is there this unnecessary padding?"). Embedded fills its host EDGE TO
-  // EDGE — no margin, no radius, no shadow bleeding at the seams; the host's own edges frame it.
-  // The chat's inner design is untouched, and the border stays in the layout but transparent so
-  // the recording ring still lights the whole box (--recording recolours it).
+  // THE CARD, IN A CONTAINER — his final call (2026-12-12, reversing the flush pass): "what
+  // happened to the chat's border? The corners were rounded… it's supposed to sit inside a
+  // container, up a little bit from the bottom… and when you start recording, the borders turn
+  // red — you got rid of them?" So embedded keeps the chat's OWN card — the visible border, the
+  // rounded corners, the recording ring lighting the frame — with a little air at the sides and
+  // bottom, flush only at the top where it meets the host's own bar. "The panel fits the chat,
+  // never the reverse" still holds: the card's dress is the chat's, the host just gives it room.
   width: auto;
   align-self: stretch;
   height: auto; // flex gives the height; height:100% would reintroduce the % that needs a definite parent
@@ -6340,9 +6362,8 @@ $sv-board-states: (
   min-height: 0;
   max-width: none;
   max-height: none;
-  margin: 0;
-  border-radius: 0;
-  border-color: transparent;
+  margin: 0 6px 8px;
+  border-radius: 10px;
   box-shadow: none;
 }
 // The collapsed-bubble identity row — the 🤖 fab and the project-name pill (.agent-chat__bot) — and

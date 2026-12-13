@@ -30,7 +30,9 @@ read.
 <task at="1797102000008" from="d-panel-redesign" state="done" by="you" became="autobot f487059">the REAL redesign after his catch: old panel chrome gone — slim bar + chips, chat full-bleed keeping its exact card (SystemView-dock look), one block language for every agent's card (Stellar first, once), opens to Stellar, all colours tokens (light+dark real)</task>
 <task at="1797102000009" from="d-panel-redesign" state="done" by="you" became="autobot f487059 + systemview (embedded card un-flatten)">the floating chat freed from the frame: a transparent frameless overlay window hosts the component unchanged over any page — pass-through clicks, top-right seed, tab-bound; floatChat + the summon menu route here, and the frame never carries the chat again</task>
 <task at="1797102000010" from="d-panel-redesign" state="done" by="you" became="autobot 30c4b50">the floating chat PARKED on his call ("hide that feature since it's not working") — ↗ hidden, overlay guarded off, summon menu's agent entry opens the side panel; also the suspected fix for browser-goes-black on tab close</task>
-<task at="1797102000011" from="d-panel-redesign" state="done" by="you" became="systemview f33ef860 + autobot 30c4b50">embedded goes FLUSH (edge to edge, recording ring intact); the chrome publishes the shell's THEME to the library (kills boots-light-in-dark-mode — appTheme stripped sv-dark at chunk load) and the shell's VOICE (kokoro samples over both bridges); the drawer resizes both ways (views blank for the gesture)</task>
+<task at="1797102000011" from="d-panel-redesign" state="done" by="you" became="systemview f33ef860 + autobot 30c4b50">embedded went flush for an evening (superseded — the card came back); the chrome publishes the shell's THEME to the library (kills boots-light-in-dark-mode — appTheme stripped sv-dark at chunk load) and the shell's VOICE (kokoro samples over both bridges); the drawer got a dragMode fix (superseded — the real cause was the seam's page-scoped styles)</task>
+<task at="1797102000012" from="d-panel-redesign" state="done" by="you" became="autobot 51cc1ec">the agents view in the STELLAR direction: the column (bar included) wears the new-tab sky, every card the hero block, Stellar one identity (no def card beside a live run); the resize black-overlay killed (dragMode removed — macOS routes a held drag to the mousedown view); voice prefs move to the shell (voice-prefs.json behind the voice door, per chat scope, relayed on the summon transport)</task>
+<task at="1797102000013" from="d-panel-redesign" state="done" by="you">the embedded card restored (border, rounded corners, bottom air, recording ring); the drawer seam root-caused (panel-divider styled only in SystemView's page stylesheet — height 0 in every other host) and the chat now carries it, proven both directions by autobot's drawer-drag-probe; embedded drops the eight dead edge zones; the sky behind the cooking line and drawer head (stellar strips the bottom-region wash); chat blocks shed the markdown document ground (his glance ruling, both themes); light-stellar border tokens legible over the day sky; voicePref adopts the host's copy and writes through</task>
 <task at="1797083569994" from="d-stellar-level" state="done" by="you" became="autobot 512c8c5">create Stellar: the project (real folder, registry) and its agent — focused charter, web automation first, grows later; its definition carries the web-automation skill</task>
 <task at="1797083590872" from="d-reaches" state="done" by="you" became="the skill file + hook automation-describing + autobot 70c2c22">the web-automation SKILL grows the new verbs — agent-save with its own container description, routes, guess-into-container — so the procedure teaches what the engine now carries</task>
 <task at="1797083612660" from="d-run-armed-hooks" state="done" by="systemview-test" became="autobot 26d4d08 + ea42337">run-armed hooks AND subscriptions: a skill's front matter declares them; opening the run arms, closing disarms — plus the one new event, run.step (the item's text, index, progress), so a named step reached can inject or fire for any skill</task>
@@ -207,9 +209,24 @@ anything in the side panel?"* The old chrome went whole: one slim bar (chips, th
 real. **The panel fits the chat, never the reverse** — the embedded chat keeps its exact card,
 as it does docked in SystemView: *"you still see the borders, the rounded corners, the borders
 light up when it's recording — I don't understand why you think it should be different. The only
-thing that needed to change was things around it."* **One language, one listing:** *"converge to
-the stellar thing for everybody"* — every agent's card wears the Stellar block's style, Stellar
-pinned first with the spark, never listed twice.
+thing that needed to change was things around it."* The card sits IN the panel — border, rounded
+corners, the recording ring, a little air at the sides and bottom: *"it's supposed to sit inside
+a container, up a little bit from the bottom… maybe round the bottom, like the original."*
+**One language, one listing — and the direction is the STELLAR PAGE'S, not the old grid's:**
+*"converge to the stellar thing for everybody… why did you choose to go with this direction
+instead of the one you created when you created Stellar?"* The agents view wears the new-tab
+sky — the whole column, bar and chips included (*"the background needs to go up to the tabs
+above… the switches feel like they should be a part of the chat"*) — and every agent's card is
+the hero block: translucent surface floating on the sky, glow border, the spark leading Stellar,
+pinned first, never listed twice (a stellar run with no agentId no longer leaves the def card
+beside it). In light mode the stellar backdrop carries its own border tokens, deep sky-blue —
+*"the light mode border colors around the header, the bar that shows how much context is
+building up — you don't see the lines"* — so the header rules and the meter read over the day
+sky. And inside the chat the sky goes BEHIND everything: *"can the background go behind things
+like the cooking message and the drawer header?"* — the bottom region's surface wash is
+transparent under the stellar backdrop, and a rendered block in any chat sheds the markdown
+document's own ground entirely (*"it's actually supposed to be just blending into the
+background"* — both themes, his ruling on the dark glance slab).
 
 **The floating chat was freed from the frame — his final ruling on the old machinery.** *"No
 floating chat in the frame, and no chat on the page that's embedded… the whole point is to fix
@@ -227,14 +244,23 @@ side panel instead. Parking is also the likely cure for his browser-goes-black-o
 report — a transparent child window over the content area is the prime suspect, and none is
 created while the guard stands. The feature comes back when it earns it.
 
-**And the embedded chat is FLUSH — the final word on the padding:** *"why isn't it flush with
-the corners? why is there this unnecessary padding?"* Edge to edge, no margin, no radius; the
-recording ring still lights the whole box. Two more host doors closed the night: the chrome
-publishes the shell's THEME to the library (appTheme was stripping sv-dark at chunk load with
-its own localStorage default — the boots-light-in-dark-mode bug), and the shell's VOICE
-(*"voice should be coming from autobot"*) — kokoro generates in the shell, the chat plays, on
-the chrome and over the summon transport both. The drawer resizes both ways again (the shrink
-drag's pointer crossed into the page view and went deaf; the views blank for the gesture now).
+**Host doors closed the same night:** the chrome publishes the shell's THEME to the library
+(appTheme was stripping sv-dark at chunk load with its own localStorage default — the
+boots-light-in-dark-mode bug), and the shell's VOICE (*"voice should be coming from autobot"*) —
+kokoro generates in the shell, the chat plays, on the chrome and over the summon transport both.
+**Voice SETTINGS are the shell's too:** *"they're all the same chat… they should have the same
+voice settings, the type of voice I chose, the speed"* — the per-chat scope stands (2026-10-21),
+but localStorage is per ORIGIN, so the one copy now lives in the shell (voice-prefs.json) behind
+the voice door; every host adopts it and writes through.
+
+**The drawer drags both ways, for the real reason.** The first fix blanked the native views for
+the gesture (dragMode) — wrong twice: the blanking painted a black overlay he saw immediately
+(*"there's no reason to blank the screen"*), and the deafness theory was false — a held-button
+drag keeps delivering to the mousedown view on macOS. The measured cause (offscreen drag probe,
+autobot electron/drawer-drag-probe.cjs): the band's seam, `.panel-divider`, is styled only in
+SystemView's PAGE stylesheet — in any other host the seam rendered at height 0, ungrabbable. The
+chat now carries the seam's dress itself, and embedded mode drops the floating card's eight edge
+resize zones (dead controls there, and the west zone sat exactly on the panel's width handle).
 </decision>
 
 <decision label="Where the agent lives — a real project called Stellar" id="d-stellar-level" state="decided" chose="Stellar is a real project — a real folder, a real registry, the agent first-class like every other; the browser-level-ness lives in its front door, not in a new data model" by="odion">

@@ -103,10 +103,25 @@ const STYLES = `
     --sv-surface: rgba(252, 253, 255, 0.55);
     --sv-inset: rgba(233, 240, 248, 0.5);
     --sv-pane-header: rgba(240, 245, 251, 0.55);
+    /* LEGIBLE LINES OVER THE DAY SKY — his catch: "the light mode border colors around the
+       header… the bar that shows how much context is building up — you don't see the lines."
+       The default light border tokens vanish against the pale sky, so stellar-light carries
+       its own, in the sky's deep blue. */
+    --sv-border: rgba(19, 93, 137, 0.42);
+    --sv-border-soft: rgba(19, 93, 137, 0.26);
   }
   :host([backdrop="stellar"]) .sv-host .agent-chat__panel {
     background-image: ${SKY_LAYERS};
     background-color: var(--sv-sky-b0);
+  }
+  /* THE SKY GOES BEHIND EVERYTHING — his ask: "can the background go behind things like the
+     cooking message and the drawer header?" The organism's own region rule (.agent-chat__list ~ *)
+     paints everything below the conversation with --sv-surface so a HOST PAGE can never read
+     through the composer — but under the stellar backdrop the thing behind those rows is the
+     chat's OWN sky, which is exactly what should show. The compaction chip keeps its tint: it is
+     a notice ON the bottom, not part of it. */
+  :host([backdrop="stellar"]) .sv-host .agent-chat__list ~ *:not(.agent-chat__compaction) {
+    background: transparent;
   }
 `;
 

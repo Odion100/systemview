@@ -98,6 +98,16 @@
       max-width: 100%;
     }
   }
+  // THE BLOCK BLENDS — his ruling (2026-12-12, looking at a ::glance slab in the transcript):
+  // "this block is the same color in light and dark mode. Regardless, it's actually supposed to
+  // be just blending into the background." The `markdown` scope class SvChatBlock adds for the
+  // block STYLES also carries the document's own ground (#fff / the dark slab) and padding — a
+  // document is a page with a surface, a chat block is furniture on the chat's own surface, so
+  // the ground comes off in both themes and the sky (or the panel) reads through.
+  .chat-md__block.markdown {
+    background-color: transparent;
+    padding: 0;
+  }
   // INLINE CODE AND A FENCE ARE ONE FAMILY — his instruction, and it is the reason both of these
   // rules read the same way down to the token: *"the inline ones will take on the same style as
   // the bigger blocks."* Same face, same fill, same no-border; the only difference is size and the

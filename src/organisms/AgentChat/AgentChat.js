@@ -7152,7 +7152,11 @@ const countdown = (str, now = Date.now()) => {
                   }
           }
         >
-          <ResizeBorder start={panelResize} onReset={panelReset} />
+          {/* EMBEDDED HAS NO EDGES OF ITS OWN — the host sizes it (the panel fits the chat, the
+              chat fills the host), so the eight zones are dead controls there; worse, the west
+              zone sat exactly on autobot's panel-width handle and ate the grab (his "can't drag
+              it closed"). The zones are the floating chat's. */}
+          {!embedded && <ResizeBorder start={panelResize} onReset={panelReset} />}
           {/* THE PANEL'S TOP — head, meter, usage, roster — is one chunk, and when the chat is pinned
               (tabs view) the chunk is portaled above the scroller inside a panel-shaped shell. Same
               elements either way; only where they land differs. The IIFE is so the 450 lines below

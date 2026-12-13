@@ -42,6 +42,52 @@ const announceWrite = (scope) => {
   }
 };
 
+// ── THE HOST'S COPY ────────────────────────────────────────────────────────────────────────────
+// localStorage is per ORIGIN, and the same chat now mounts in several — SystemView's window, the
+// browser's side panel, a summoned frame. His catch (2026-12-12): "they're all the same chat…
+// they should have the same voice settings, the type of voice I chose, the speed." The per-CHAT
+// scope (the 2026-10-21 ruling) stands; the harness keeps the one copy, behind the voice door
+// (`window.systemview.voice.prefs/setPrefs`). Reads stay sync off localStorage — the host's copy
+// is ADOPTED once per scope per session (announced, so open controls refresh), and every local
+// write pushes through. A host without the door changes nothing.
+const hostVoice = () =>
+  (typeof window !== "undefined" && window.systemview && window.systemview.voice) || null;
+const adopted = new Set();
+const adoptHostPrefs = (scope) => {
+  const api = hostVoice();
+  if (!api || typeof api.prefs !== "function") return;
+  const key = String(scope || "default");
+  if (adopted.has(key)) return;
+  adopted.add(key);
+  Promise.resolve(api.prefs(key))
+    .then((p) => {
+      if (!p) return;
+      const s = store();
+      if (!s) return;
+      try {
+        if (typeof p.voice === "string") {
+          if (p.voice) s.setItem(base(KEY, scope), p.voice);
+          else s.removeItem(base(KEY, scope));
+        }
+        if (p.settings && typeof p.settings === "object")
+          s.setItem(base(SETTINGS_KEY, scope), JSON.stringify(p.settings));
+        announceWrite(scope);
+      } catch {
+        /* a pref is never worth taking the chat down for */
+      }
+    })
+    .catch(() => {});
+};
+const pushHostPrefs = (scope, patch) => {
+  const api = hostVoice();
+  if (!api || typeof api.setPrefs !== "function") return;
+  try {
+    Promise.resolve(api.setPrefs(String(scope || "default"), patch)).catch(() => {});
+  } catch {
+    /* same */
+  }
+};
+
 export const KEY = "sv.voice";
 // THE REST OF THE SETTINGS, UNDER THEIR OWN KEY. The voice id stays where it has always been so a
 // pick made yesterday survives this change; speed, the auto switch and the block set are new and
@@ -65,6 +111,7 @@ const store = () => {
  * would silently reset him to "choose for me" and look like the feature had broken.
  */
 export function readVoicePref(scope) {
+  adoptHostPrefs(scope); // async, once per scope — the next read reflects the harness's copy
   const s = store();
   if (!s) return "";
   try {
@@ -84,6 +131,7 @@ export function writeVoicePref(id, scope) {
   } catch {
     /* nothing to do — the picker still works for this session */
   }
+  pushHostPrefs(scope, { voice: id ? String(id) : "" });
   announceWrite(scope);
   return id ? String(id) : "";
 }
@@ -145,6 +193,7 @@ const clampSpeed = (v) => {
  * feature would look broken on the first run.
  */
 export function readVoiceSettings(scope) {
+  adoptHostPrefs(scope); // async, once per scope — the next read reflects the harness's copy
   const s = store();
   if (!s) return { ...DEFAULTS };
   try {
@@ -180,6 +229,7 @@ export function writeVoiceSettings(patch = {}, scope) {
       /* the panel still works for this session */
     }
   }
+  pushHostPrefs(scope, { settings: next });
   announceWrite(scope);
   return next;
 }
