@@ -1,6 +1,6 @@
-::report{id="Every registered project is searchable by default" as=account retain=30d}
+<report id="Every registered project is searchable by default" as="account" retain="30d"/>
 
-:::glance
+<glance>
 - **agent** — systemview-test
 - **run** — `job:proactive-development`
 - **agenda** — G-45 (filed by BUApp at his direction): the `<project>-doc-registry` corpus existed for one project; 7 others' decisions were unsearchable
@@ -10,7 +10,7 @@
 - **decisions** — doc-registries are policy NAMED-ONLY (carried by nobody); dedup by registry code, not corpus name, so systemview's is refreshed not duplicated
 - **live** — the 9 corpora are seeded live now; the boot sweep **arms on the next shell restart** (autobot electron). autobot `4ac9583`
 - **checked** — `smoke:doc-registry` 5 · `smoke:docs` · `smoke:context` 177 — green; verified by use against a previously-dark project
-:::
+</glance>
 
 ## Terms
 
@@ -34,7 +34,7 @@ The filer's own follow-up corrected the shape: **RFC-078 §2.6 already ships** t
 
 **Named-only is enforced, not defaulted** — a doc-registry in every agent's unscoped search would load one project's plans onto all the others, so the sweep also corrected `buapp-doc-registry` back from `everyone` (709 chunks) to named-only.
 
-::commit{sha=4ac9583 project=autobot}
+<commit sha="4ac9583" project="autobot"/>
 
 ## Seeded live, all nine (the claim, met)
 
@@ -54,15 +54,15 @@ The filer's own follow-up corrected the shape: **RFC-078 §2.6 already ships** t
 
 ## Walk it yourself
 
-::file[~/autobot/electron/agents/docs.cjs]
+<file>~/autobot/electron/agents/docs.cjs</file>
 
 - [ ] `git show 4ac9583` (autobot) — `ensureRegistryCorpora`, its boot wiring in `main.cjs`, and the 5-check suite.
 - [ ] `docsList` — all nine `*-doc-registry` corpora, each `named only`.
 - [ ] Ask a previously-dark project a question:
 
-:::cmd
+<cmd>
 echo 'context("what has been decided here", { corpus: "systemlynx-doc-registry" })'
-:::
+</cmd>
 
 - [ ] It is autobot `electron/`, so the boot sweep **rides your next shell restart** — the nine are seeded now; after the restart it keeps them current and picks up any project added later.
 
