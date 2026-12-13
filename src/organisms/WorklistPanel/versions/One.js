@@ -591,22 +591,9 @@ const One = ({ projectCode, agentId = null, onOpenDoc }) => {
         <p className="one-aside">
           A setting here lands in the skill’s or job’s own document, so it holds for every agent that runs it — the
           skills are the machine’s, not any one agent’s. Blank means it reads the defaults above, shown faint right in
-          the blank. Seen through{" "}
-          <select
-            className="one-select"
-            value={agentSel}
-            onChange={(e) => {
-              touchedRef.current = true;
-              setAgentSel(e.target.value);
-            }}
-          >
-            {(roster || []).map((id) => (
-              <option key={id} value={id}>
-                {id}
-              </option>
-            ))}
-          </select>{" "}
-          — the pick only adds that agent’s project-local skills; jobs list regardless.
+          the blank.
+          {/* NO AGENT FILTER — his ruling: per skill, never per skill per agent; the eye the list
+              is read through seeds itself and is nobody's to choose. */}
         </p>
 
         {agentSel && skillsAsked && skills === null && (

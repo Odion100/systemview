@@ -1,4 +1,4 @@
-import { frontMatterOf, workSettingsOf, patchFrontMatter, WORK_KEYS, PER_SKILL_NUDGE, loopContextOf, patchLoopContext } from "./defSettings";
+import { frontMatterOf, workSettingsOf, patchFrontMatter, WORK_KEYS, PER_SKILL_NUDGE, loopContextOf, patchLoopContext, hooksOf } from "./defSettings";
 
 // The reading half of RFC-084's per-definition settings: what a skill's/job's own front matter set
 // of the worklist keys, with null meaning UNSET — the definition defers to the config layer —
@@ -147,7 +147,6 @@ describe("the Loop context section — the procedure's standing text, worked in 
 });
 
 // ── run-armed hooks + nudge OFF (the Stellar-mode plan, d-run-armed-hooks) ──────────────────────
-import { hooksOf } from "./defSettings";
 
 describe("hooksOf — the hooks a run arms, read off the front matter", () => {
   const doc2 = (fm) => `---\n${fm}\n---\n\n# body\n`;

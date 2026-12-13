@@ -567,25 +567,8 @@ const ThreeProse = ({ projectCode, agentId = null, onOpenDoc }) => {
           a skill or job may carry its own settings in its own document — one file, shared by every agent that runs
           it; anything left blank reads the defaults above
         </p>
-        <p className={`${C}__seenby`}>
-          listing skills as{" "}
-          <select
-            className={`${C}__sel`}
-            value={agentSel}
-            onChange={(e) => {
-              touchedRef.current = true;
-              setAgentSel(e.target.value);
-            }}
-          >
-            {(roster || []).map((id) => (
-              <option key={id} value={id}>
-                {id}
-              </option>
-            ))}
-          </select>{" "}
-          sees them — skills are the machine&apos;s; this only adds that agent&apos;s project-local ones, and jobs list
-          regardless.
-        </p>
+        {/* NO AGENT FILTER — his ruling: per skill, never per skill per agent; the eye the list
+            is read through seeds itself and is nobody's to choose. */}
         {agentSel && skillsAsked && skills === null && (
           <p className={`${C}__absent`}>This shell&apos;s skills door can&apos;t answer for {agentSel} — an older harness, or no session.</p>
         )}

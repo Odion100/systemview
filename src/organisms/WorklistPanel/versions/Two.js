@@ -553,25 +553,8 @@ const WorklistProse = ({ agentId = null, onOpenDoc }) => {
           that runs it. Anything left blank keeps the house rules above; the faint number in a blank is the rule it is
           actually using.
         </p>
-        <p className="p-faint p-scope">
-          The list is read through{" "}
-          <select
-            className="p-select"
-            value={agentSel}
-            onChange={(e) => {
-              touchedRef.current = true;
-              setAgentSel(e.target.value);
-            }}
-          >
-            {(roster || []).map((id) => (
-              <option key={id} value={id}>
-                {id}
-              </option>
-            ))}
-          </select>
-          's eyes — skills are the machine's; the pick only adds that agent's project-local ones, and jobs list
-          regardless.
-        </p>
+        {/* NO AGENT FILTER — his ruling: per skill, never per skill per agent; the eye the list
+            is read through seeds itself and is nobody's to choose. */}
         {agentSel && skillsAsked && skills === null && (
           <p className="p-absent">
             This shell's skills door can't answer for {agentSel} — an older harness, or no session.

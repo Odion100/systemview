@@ -295,8 +295,9 @@ describe("per-skill nudge settings — the skills are chips, the picked one is c
     expect(screen.getByRole("button", { name: /nightly-sweep/ })).toBeInTheDocument();
     // and the old "no agent picked" gate is gone
     expect(screen.queryByText(/no agent picked/i)).toBeNull();
-    // the picker frames itself as a refinement, not a gate
-    expect(screen.getByText(/skills are the machine's/i)).toBeInTheDocument();
+    // NO AGENT FILTER AT ALL — his ruling, said twice: per skill, never per skill per agent.
+    // The eye the list is read through seeds itself; no combobox offers it.
+    expect(screen.queryByRole("combobox")).toBeNull();
   });
 });
 
@@ -329,25 +330,15 @@ describe("live runs — honest about what the window can read", () => {
 // different versions of this page… have me be able to switch between them") — four dressings of
 // one DOM, flipped live by the layout chips, the pick persisted. Alternatives land ON SCREEN as
 // switchers, cleaned up when he picks (his ruling) — so the switch itself is load-bearing.
-describe("the layout switch — four dressings of the per-skill editor", () => {
-  afterEach(() => {
-    try { window.localStorage.removeItem("sv.wlSkillLayout"); } catch { /* storage off */ }
-  });
-  it("offers current/ledger/console/sheet, dresses the skillset with the pick, and persists it", async () => {
+describe("no layout chips — alternatives are whole-page designs, never a re-skin of one section", () => {
+  it("offers no dressing chips inside the per-skill editor (his correction: 'it should be a design')", async () => {
     doors();
     render(<WorklistPanel projectCode="svt" agentId="systemview-test" />);
     openTab("Per-skill");
     await screen.findByRole("button", { name: /web-checkout/ });
     for (const name of ["current", "ledger", "console", "sheet"])
-      expect(screen.getByRole("button", { name })).toBeInTheDocument();
-    const skillset = document.querySelector(".wl-panel__skillset");
-    expect(skillset.className).not.toMatch(/--v\d/);
-    fireEvent.click(screen.getByRole("button", { name: "console" }));
-    expect(document.querySelector(".wl-panel__skillset").className).toMatch(/wl-panel__skillset--v2/);
-    expect(window.localStorage.getItem("sv.wlSkillLayout")).toBe("v2");
-    fireEvent.click(screen.getByRole("button", { name: "current" }));
-    expect(document.querySelector(".wl-panel__skillset").className).not.toMatch(/--v\d/);
-    expect(window.localStorage.getItem("sv.wlSkillLayout")).toBeNull();
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    expect(screen.queryByText(/^layout$/)).toBeNull();
   });
 });
 

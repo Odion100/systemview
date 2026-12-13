@@ -82,21 +82,8 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
   // WHICH SKILL is being configured — the skills are CHIPS you pick one of (his "skill chips as
   // tabs"), and the picked one's nudge settings show below. rowKey, or "" for none picked yet.
   const [defSel, setDefSel] = useState("");
-  // THE LAYOUT IS HIS TO PICK — his direction after three rejected forms ("send agents to create
-  // different versions of this page… have me be able to switch between them"): the per-skill
-  // settings ship FOUR dressings of one DOM — current, ledger (v1), console (v2), sheet (v3) —
-  // and this switch flips them live. Persisted so the one he likes stays.
-  const [skillLayout, setSkillLayout] = useState(() => {
-    try { return window.localStorage.getItem("sv.wlSkillLayout") || ""; } catch { return ""; }
-  });
-  const pickLayout = (v) => {
-    setSkillLayout(v);
-    try {
-      if (v) window.localStorage.setItem("sv.wlSkillLayout", v);
-      else window.localStorage.removeItem("sv.wlSkillLayout");
-    } catch { /* the pick still holds for this session */ }
-  };
-  const LAYOUTS = [["", "current"], ["v1", "ledger"], ["v2", "console"], ["v3", "sheet"]];
+  // (The four per-section "dressings" and their layout chips lived here one evening and are gone —
+  // his correction: alternatives are whole-page DESIGNS, switched above, not a re-skin of one DOM.)
 
   // ── THE CHASER'S OWN KNOBS — same door, same fields, same validation as the band's cog ──
   const [settings, setSettings] = useState(null);
@@ -543,24 +530,11 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
           skill's own front matter. (context-maintenance ships "never above 100" so it is nudged to completion.)
         </span>
       </div>
-      <div className="wl-panel__agentpick">
-        <span className="wl-panel__label">skills seen by</span>
-        <select
-          className="wl-panel__slot"
-          value={agentSel}
-          onChange={(e) => {
-            touchedRef.current = true;
-            setAgentSel(e.target.value);
-          }}
-        >
-          {(roster || []).map((id) => (
-            <option key={id} value={id}>
-              {id}
-            </option>
-          ))}
-        </select>
-        <span className="wl-panel__help">skills are the machine's — this only changes which agent's project-local skills also show. Jobs list regardless</span>
-      </div>
+      {/* NO AGENT FILTER — his ruling, said twice ("it's per skill, right? It's not per skill per
+          agent. So why is their agent filter up there?"): the settings are the SKILL's, one
+          document for every agent that runs it, and a picker here dressed a global write as
+          agent-scoped. The agent was only ever the enumeration door — agentSel still seeds itself
+          silently from the roster so the list reads; nothing about it is his to choose. */}
       {agentSel && skillsAsked && skills === null && (
         <div className="wl-panel__absent">This shell's skills door can't answer for {agentSel} — an older harness, or no session.</div>
       )}
@@ -590,19 +564,10 @@ const WorklistPanel = ({ projectCode, agentId = null, onOpenDoc }) => {
           {(() => {
             const r = defRows.find((x) => x.rowKey === defSel) || defRows[0];
             return (
-              <div className={`wl-panel__skillset${r.writable ? "" : " wl-panel__skillset--ro"}${skillLayout ? ` wl-panel__skillset--${skillLayout}` : ""}`}>
-                {/* the version switch — four dressings of the same DOM; press to flip live */}
-                <div className="wl-panel__layoutpick">
-                  <span className="wl-panel__layoutword">layout</span>
-                  {LAYOUTS.map(([v, name]) => (
-                    <button
-                      type="button"
-                      key={name}
-                      className={`wl-panel__layoutchip${skillLayout === v ? " wl-panel__layoutchip--on" : ""}`}
-                      onClick={() => pickLayout(v)}
-                    >{name}</button>
-                  ))}
-                </div>
+              <div className={`wl-panel__skillset${r.writable ? "" : " wl-panel__skillset--ro"}`}>
+                {/* THE DRESSING CHIPS ARE GONE — his correction ("it shouldn't be a layout. It
+                    should be a design. New alternative designs"): re-skinning one section was the
+                    half-page mistake; the alternatives are whole PAGES now, switched at the top. */}
                 <div className="wl-panel__skilltitle">
                   Nudge settings for <strong>{r.name}</strong>
                   {/* PER SKILL, NOT PER AGENT — his catch ("why is it per skill per agent in the
@@ -848,7 +813,7 @@ const WorklistSettings = (props) => {
   return (
     <div className="wl-pages">
       <div className="wl-pages__switch">
-        <span className="wl-pages__switchlabel">page</span>
+        <span className="wl-pages__switchlabel">design</span>
         {PAGES.map(([v, label]) => (
           <button
             type="button"

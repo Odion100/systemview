@@ -97,7 +97,10 @@ const STYLES = `
   }
   :host([backdrop="stellar"][theme="light"]) .sv-host {
     --sv-sky-b0: #c6d6ea; --sv-sky-b1: #f0f5fb;
-    --sv-sky-star: rgba(26, 44, 66, 0.58);
+    /* WHITE STARS ON THE BLUE — his call ("make the stars visible… plain white? since you have it
+       looking so blue"): the chat's tall box shows mostly the gradient's blue edge, where white
+       reads and the day sky's dark specks vanish. home-c keeps its specks; this rendition is blue. */
+    --sv-sky-star: rgba(255, 255, 255, 0.95);
     --sv-sky-neb-a: rgba(148, 180, 217, 0.44); --sv-sky-neb-b: rgba(236, 196, 158, 0.26);
     --sv-bg: rgba(244, 248, 253, 0.5);
     --sv-surface: rgba(252, 253, 255, 0.55);
