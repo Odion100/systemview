@@ -423,10 +423,13 @@
   // edge, you know what I mean? Like, it's a separator as well." So the track's rule runs the
   // full width of the card rather than stopping at the stage's padding, and the air above it
   // comes down ("it can lose a lower padding above").
+  // SPACE ABOVE IT, which is what he actually asked for — "there was a certain amount of space
+  // there, I said MORE" — and then I took the lot and made it touch. The rule still runs edge to
+  // edge (it is the separator); the air above it is now bigger than it ever was.
   &__bar {
     display: flex; align-items: stretch; gap: 10px;
-    margin: 2px -20px 0;        // out to the card's own edges
-    padding: 0 20px 4px;
+    margin: 26px -20px 0;       // out to the card's own edges, with real air above the rule
+    padding: 14px 20px 4px;
     border-top: 1px solid var(--sv-border);
   }
   &__bar--off { border-top-style: dashed; }
@@ -1112,6 +1115,27 @@
     width: auto;
     margin: 6px 10px;
   }
+}
+
+// THE STATIONS HAVE A FLOOR — squeezed far enough, three columns crushed into each other and
+// the words ran together ("quiet firstcooldownnever above"). His own fix, and it is the right
+// one: "have a minimum of how skinny you would get no matter what." Below that floor the clock
+// stops being a row and becomes a column; nothing ever overlaps.
+@container (max-width: 660px) {
+  .wlsv-c-focus__track {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    gap: 2px;
+  }
+  .wlsv-c-focus__station {
+    border-top: 1px solid var(--sv-border-soft);
+    border-radius: 8px;
+    padding: 12px 10px 10px;
+  }
+  .wlsv-c-focus__station:first-child { border-top: 0; }
+  .wlsv-c-focus__dot { top: 14px; left: -5px; }
+  .wlsv-c-focus__barend { max-width: none; align-self: flex-start; }
+  .wlsv-c-focus__bar { flex-direction: column; gap: 2px; }
 }
 
 @container (max-width: 470px) {
