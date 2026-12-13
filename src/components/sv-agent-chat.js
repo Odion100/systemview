@@ -97,10 +97,12 @@ const STYLES = `
   }
   :host([backdrop="stellar"][theme="light"]) .sv-host {
     --sv-sky-b0: #c6d6ea; --sv-sky-b1: #f0f5fb;
-    /* WHITE STARS ON THE BLUE — his call ("make the stars visible… plain white? since you have it
-       looking so blue"): the chat's tall box shows mostly the gradient's blue edge, where white
-       reads and the day sky's dark specks vanish. home-c keeps its specks; this rendition is blue. */
-    --sv-sky-star: rgba(255, 255, 255, 0.95);
+    /* BLUE STARS ON THE DAY SKY — two misses before this one: the near-navy specks home-c uses
+       disappear at this size, and white washed straight out ("make the stars white… I can't
+       really see them"). His call: "they need to be a shade of blue, enough to see them a bit."
+       A saturated mid-blue registers against BOTH ends of this gradient — the pale centre and
+       the blue outer edge — where either extreme only reads against one. */
+    --sv-sky-star: rgba(46, 96, 168, 0.72);
     --sv-sky-neb-a: rgba(148, 180, 217, 0.44); --sv-sky-neb-b: rgba(236, 196, 158, 0.26);
     --sv-bg: rgba(244, 248, 253, 0.5);
     --sv-surface: rgba(252, 253, 255, 0.55);
