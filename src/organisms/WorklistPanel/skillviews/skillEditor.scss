@@ -57,7 +57,9 @@
 
   // SQUEEZED: the definitions roll up to the top as a band (lifeline's own shape), concerns stay
   // beside the stage.
-  @container (max-width: 860px) {
+  // ROLLS LATE, NOT EARLY — his catch: "it's rolling above too early." 860px still had room for
+  // three columns; the rail only leaves when the stage would genuinely be squeezed.
+  @container (max-width: 700px) {
     &__body { grid-template-columns: 184px minmax(0, 1fr); }
     &__index {
       grid-row: 1; grid-column: 1 / -1;
@@ -83,7 +85,7 @@
   }
 
   // NARROW: one column — definitions band, then concerns as a wrapping row, then the stage.
-  @container (max-width: 560px) {
+  @container (max-width: 470px) {
     &__body { grid-template-columns: minmax(0, 1fr); }
     &__concernrail {
       flex-direction: row; flex-wrap: wrap; gap: 4px;
@@ -1040,30 +1042,67 @@
   border-bottom: 1px solid var(--sv-border-soft);
 }
 
-@container (max-width: 860px) {
+// ROLLS LATE, NOT EARLY — his catch: "it's rolling above too early." 860px still had room for
+// three columns; the rail only has to leave when the stage would genuinely be squeezed.
+@container (max-width: 700px) {
+  // ROLLED UP = ROWS THAT SCROLL SIDEWAYS, not a block that wraps. His design, and it is the
+  // obvious one: "why didn't you just have the bar show jobs, skills, default and the filter,
+  // and they just scroll horizontal — each row with the filter at the top? You didn't have to
+  // make them roll over into multiple rows." So the band is the filter plus one line per group,
+  // each scrolling in its own direction, and it never pushes the form down.
   .wlsv-c-focus__index {
     grid-row: 1; grid-column: 1 / -1;
     border-left: 0; border-bottom: 1px solid var(--sv-border-soft);
-    max-height: 196px;          // ~three rows of lines, then it scrolls
-    overflow-y: auto;           // THE one scroller
-    overscroll-behavior: contain;
-  }
-  // everything inside the index stops scrolling on its own
-  .wlsv-c-focus__scroll,
-  .wlsv-c-focus__linerail {
-    max-height: none;
+    max-height: none;            // nothing here scrolls vertically any more
     overflow: visible;
   }
-  .wlsv-c-focus__linerail {
-    flex-direction: row; flex-wrap: wrap; align-items: center;
-    padding: 6px 10px 8px;
+  .wlsv-c-focus__scroll { max-height: none; overflow: visible; }
+  .wlsv-c-focus__indexhead { display: none; }
+
+  // THE FILTER SITS AT THE TOP OF THE BAND, full width, and stays put
+  .wlsv-c-focus__filter {
+    position: static;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--sv-border-soft);
   }
-  .wlsv-c-focus__line { width: auto; }
-  .wlsv-c-focus__indexhead { display: none; }   // the legend and count are a side-rail luxury
-  .wlsv-c-focus__grouphead--kind { position: sticky; top: 38px; z-index: 2; background: var(--sv-surface); }
+
+  // ONE ROW PER GROUP — its name on the left, its lines running off to the right
+  .wlsv-c-focus__group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    min-width: 0;
+    & + & { border-top: 1px solid var(--sv-border-soft); }
+  }
+  .wlsv-c-focus__grouphead--kind {
+    flex: 0 0 auto;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+  .wlsv-c-focus__linerail {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-direction: row;
+    flex-wrap: nowrap;            // never a second row
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    max-height: none;
+    padding: 6px 0;
+    scrollbar-width: thin;
+  }
+  .wlsv-c-focus__line { width: auto; flex: 0 0 auto; }
+
+  // the house rules line is a row of its own, above the groups
+  .wlsv-c-focus__line--house {
+    width: auto;
+    margin: 6px 10px;
+  }
 }
 
-@container (max-width: 560px) {
+@container (max-width: 470px) {
   .wlsv-c-focus__concernrail {
     flex-direction: row; flex-wrap: wrap; gap: 4px;
     border-right: 0; border-bottom: 1px solid var(--sv-border-soft);
