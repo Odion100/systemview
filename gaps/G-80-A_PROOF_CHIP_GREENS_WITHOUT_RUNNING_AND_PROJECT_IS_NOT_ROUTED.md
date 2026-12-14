@@ -75,7 +75,13 @@ spec files. So `project=` is honoured for COLLECTION and dropped at the DIAL.
 `:::run` block's pool already did. The executor was left dialling the holding project's registry.
 Before that commit a cross-project chip failed LOUDLY — *"no saved test matching …"*. After it, the
 spec is found and then passed without being called. **A loud miss became a silent pass, which is why
-nine days went by.** Store note `ix95` carries both halves.
+nine days went by.**
+
+**The two notes, and they are not interchangeable** — a wrong id here answers confidently to whoever
+reads this next. `jhjo` carries the MEASUREMENT: both sides' runs, the same-project 3006ms control,
+the dryRun titles reading and the header/rows mismatch. `ix95` carries the HISTORY: `75251461`, and
+the separate requirement that a chip's label be the full `Service.Module.method` because `project=`
+never supplies the service.
 
 **Three attempts at the verdict layer did not move it, and that is now evidence rather than noise.**
 `7ea54bfa` fixed two genuine defects there (below) and the nine greens survived both. A third gate —
