@@ -32,11 +32,26 @@ const paint = (root, term, look) => {
     term.options.fontSize = look.fontSize;
   }
   if (!root) return;
-  root.style.background = t.background;
+  // A SEE-THROUGH GROUND MUST BE PAINTED ONCE, NOT THREE TIMES. These are three STACKED elements —
+  // wrapper, root, viewport — and an opaque colour on all three is harmless because the top one
+  // simply wins. An rgba one is not: the alphas composite, so `rgba(…, 0.38)` on three layers lands
+  // near 0.76 and the "see-through" option reads as barely translucent.
+  //
+  // So for a translucent theme the OUTERMOST element carries it and the inner two go fully clear.
+  // Opaque themes keep the belt-and-braces painting they have always had, which is what stops
+  // xterm's own stylesheet (it hardcodes a black viewport) showing through at the edges.
+  const translucent = /^(rgba|hsla)\(|^#[0-9a-f]{8}$/i.test(String(t.background).trim());
   const wrap = root.closest(".sv-term");
-  if (wrap) wrap.style.background = t.background;
   const vp = root.querySelector(".xterm-viewport");
-  if (vp) vp.style.backgroundColor = t.background;
+  if (translucent) {
+    if (wrap) wrap.style.background = t.background;
+    root.style.background = "transparent";
+    if (vp) vp.style.backgroundColor = "transparent";
+  } else {
+    root.style.background = t.background;
+    if (wrap) wrap.style.background = t.background;
+    if (vp) vp.style.backgroundColor = t.background;
+  }
 };
 
 const Terminal = ({ projectCode, sessionId = null, cwd = null, onExit = null, height = null }) => {
@@ -64,6 +79,10 @@ const Terminal = ({ projectCode, sessionId = null, cwd = null, onExit = null, he
         fontFamily: '"SF Mono", Menlo, Consolas, monospace',
         cursorBlink: true,
         scrollback: 5000,
+        // WITHOUT THIS AN rgba BACKGROUND IS DISCARDED. xterm composites onto opaque black unless it
+        // is told the ground may be see-through, so the `glass`/`frost` themes would render as a
+        // dark slab and read as a broken option rather than a transparent one.
+        allowTransparency: true,
         theme: (THEMES[look.theme] || THEMES.midnight).theme,
       });
       termRef.current = term;

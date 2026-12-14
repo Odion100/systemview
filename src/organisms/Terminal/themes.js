@@ -37,6 +37,44 @@ export const THEMES = {
       brightCyan: "#005159",
     },
   },
+  // ── SEE-THROUGH, one per mode ────────────────────────────────────────────────────────────────
+  // His ask: *"the terminal background should be see-through… the terminal actually has multiple
+  // options to choose from as far as backgrounds, we need one that's see-through."*
+  //
+  // AN rgba BACKGROUND ONLY WORKS WITH `allowTransparency: true` ON THE EMULATOR. Without it xterm
+  // composites every cell onto opaque black and the alpha is simply discarded — the theme would look
+  // like a dark slab and read as "the see-through one doesn't work". That flag is set in Terminal.js.
+  //
+  // The foreground and palette stay fully opaque: text over a moving background is the one thing
+  // that must not lose contrast, so only the GROUND is see-through.
+  glass: {
+    label: "glass",
+    theme: {
+      background: "rgba(9, 14, 24, 0.38)",
+      foreground: "#d6dae3",
+      cursor: "#8fd98f",
+      selectionBackground: "rgba(42, 53, 80, 0.8)",
+    },
+  },
+  frost: {
+    label: "frost",
+    theme: {
+      background: "rgba(255, 255, 255, 0.34)",
+      foreground: "#1f2328",
+      cursor: "#1f2328",
+      selectionBackground: "rgba(215, 227, 244, 0.85)",
+      // Same rule as `white` and `paper`: on a pale ground the "bright" half of the palette is
+      // invisible unless it is darkened.
+      brightWhite: "#8c8c8c",
+      white: "#6e6e6e",
+      yellow: "#8a6d00",
+      brightYellow: "#6f5700",
+      green: "#1f7a2e",
+      brightGreen: "#146022",
+      cyan: "#00666f",
+      brightCyan: "#005159",
+    },
+  },
   paper: {
     label: "paper",
     theme: {
