@@ -195,7 +195,10 @@
     }
     // Code files sit on the oneDark canvas edge-to-edge — no white frame peeking around the editor.
     &--dark {
-      background: #282c34;
+      // THE DARK BODY. Measured on a real document page in dark Nebula: `.markdown--dark` was
+      // already transparent and THIS was still rgb(40,44,52) — the one element left painting, and
+      // the reason he kept seeing no change in dark while light worked. I had only done `--light`.
+      background: var(--sv-doc-body, #282c34);
       .code-editor,
       .code-editor .cm-editor {
         min-height: calc(100vh - 200px);

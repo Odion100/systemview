@@ -230,8 +230,13 @@
   // MARKDOWN BLOCKS ARE LIFTED, not tinted-the-same. A callout, a commit record, a cmd block: each
   // has to read as sitting ON the ground rather than being a patch of it. In light that means
   // brighter than the veil it lands on; translucent, so the sky still carries through it.
-  --sv-block: rgba(255, 255, 255, 0.58);
-  --sv-block-border: rgba(19, 93, 137, 0.26);
+  // SUBTLE, STILL SEE-THROUGH, BUT DISTINCT — his spec for the interactive blocks: *"they need a
+  // border and a subtle background, subtle still see-through but low, that's distinct."* 0.58 was a
+  // plate; this is a LIFT you can see the sky through, carried by the border rather than the fill.
+  --sv-block: rgba(255, 255, 255, 0.38);
+  // AND THE BORDER DOES THE WORK. These blocks were on `--sv-border-soft`, which in Nebula is almost
+  // invisible — so with the body transparent they had neither a fill nor an edge.
+  --sv-block-border: rgba(19, 93, 137, 0.34);
   --sv-nav-hover: rgba(227, 235, 246, 0.5);
   --sv-nav-border: rgba(19, 93, 137, 0.18);
   --sv-sky: radial-gradient(62% 46% at 20% 16%, rgba(148, 180, 217, 0.44) 0%, transparent 70%),
@@ -368,8 +373,8 @@
   --sv-nav-head: transparent;
   // In dark the lift is UPWARD off #090e18 and cool rather than grey — a neutral grey block on a
   // navy ground is the foreign lump the hardcoded #2c313a was producing.
-  --sv-block: rgba(46, 66, 98, 0.52);
-  --sv-block-border: rgba(124, 196, 255, 0.2);
+  --sv-block: rgba(124, 196, 255, 0.07);
+  --sv-block-border: rgba(124, 196, 255, 0.34);
   --sv-nav-hover: rgba(20, 29, 42, 0.5);
   --sv-nav-border: rgba(124, 196, 255, 0.14);
   // ── THE STARS. His catch, and it is the thing that makes Nebula Nebula: *"where's my stars? This

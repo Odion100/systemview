@@ -568,7 +568,10 @@
 
   // DARK rendered document — follows the global editor theme (same oneDark canvas the code editor uses).
   &--dark {
-    background-color: #282c34;
+    // THE DARK BODY, and missing this is why he saw nothing change: `.code-pane__body--light` is by
+    // definition the light variant and the block above is the explicitly-light `.markdown`, so the
+    // whole first pass only ever touched the light path while I reported it done for both.
+    background-color: var(--sv-doc-body, #282c34);
     color: #abb2bf;
 
     & a {
@@ -1755,7 +1758,10 @@
   // green/red once you have, because a document someone shares should show the verdict at a glance.
   .md-approval {
     margin: 16px 0;
-    border: 1px solid var(--sv-border);
+    // THE BORDER CARRIES IT, same as the decision and claim blocks. With the document body
+    // transparent these blocks have no fill of their own — his ruling: *"the borders were all we
+    // need. We don't need the background, we just need the borders."*
+    border: 1px solid var(--sv-block-border, var(--sv-border));
     border-left: 4px solid #b0b7c9;
     border-radius: 6px;
     overflow: hidden;
@@ -4220,7 +4226,7 @@
 .md-objective {
   margin: 8px 0;
   padding: 8px 10px;
-  border: 1px solid var(--sv-border-soft);
+  border: 1px solid var(--sv-block-border, var(--sv-border-soft));
   border-left: 3px solid var(--sv-border);
   border-radius: 8px;
 
@@ -4320,7 +4326,7 @@
 .md-objectives {
   margin: 8px 0;
   padding: 8px 10px;
-  border: 1px solid var(--sv-border-soft);
+  border: 1px solid var(--sv-block-border, var(--sv-border-soft));
   border-radius: 8px;
   font-size: 12px;
 
@@ -4575,7 +4581,7 @@
   // NO PADDING ON THE CARD — the decision card's architecture: the card clips, and each inner
   // container pads itself, which is what lets the header run edge-to-edge and BE a header instead
   // of a strip floating inside the card's padding (his catch).
-  border: 1px solid var(--sv-border-soft);
+  border: 1px solid var(--sv-block-border, var(--sv-border-soft));
   border-left: 4px solid #b0b7c9;
   border-radius: 6px;
   overflow: hidden;
@@ -4822,7 +4828,7 @@
     &:hover { background: #3f9e6a; color: #fff; }
   }
   padding: 8px 10px;
-  border: 1px solid var(--sv-border-soft);
+  border: 1px solid var(--sv-block-border, var(--sv-border-soft));
   border-radius: 8px;
   font-size: 12px;
   &--empty { color: var(--sv-text-muted); font-style: italic; }
@@ -5302,7 +5308,7 @@
 // potentially use colors on the shits themselves."* Lines and colour, nothing drawn between things.
 .md-decision {
   margin: 8px 0;
-  border: 1px solid var(--sv-border-soft);
+  border: 1px solid var(--sv-block-border, var(--sv-border-soft));
   border-left: 3px solid var(--sv-border);
   border-radius: 8px;
   overflow: hidden;
