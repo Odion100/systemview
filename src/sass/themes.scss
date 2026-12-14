@@ -103,6 +103,13 @@
   // same gradient inside the first — which is exactly the sameness he saw. It wants to be a VEIL:
   // transparent enough that the page's one sky reads through it, opaque enough to hold text.
   --sv-doc-veil: rgba(252, 253, 255, 0.42);
+  // THE CODEBASE PANEL, DELIBERATELY THE QUIETEST SURFACE IN THE WINDOW — his ask: *"the codebase
+  // panel which it sits in needs to be something very subtle… allow it to do its thing."* It is the
+  // thing the chat SITS IN, so it must not compete: lower alpha than the document veil, which puts
+  // the sky closest to the surface here and leaves the chat as the thing you look at.
+  --sv-nav-surface: rgba(252, 253, 255, 0.3);
+  --sv-nav-hover: rgba(227, 235, 246, 0.5);
+  --sv-nav-border: rgba(19, 93, 137, 0.18);
   --sv-sky: radial-gradient(62% 46% at 20% 16%, rgba(148, 180, 217, 0.44) 0%, transparent 70%),
     radial-gradient(56% 52% at 84% 78%, rgba(236, 196, 158, 0.26) 0%, transparent 72%),
     radial-gradient(130% 95% at 50% 42%, #f0f5fb 0%, #c6d6ea 74%);
@@ -139,6 +146,9 @@
   // translucent block that still reads as part of the background.
   --sv-surface: rgba(18, 26, 38, 0.6);
   --sv-doc-veil: rgba(18, 26, 38, 0.42);
+  --sv-nav-surface: rgba(18, 26, 38, 0.3);
+  --sv-nav-hover: rgba(20, 29, 42, 0.5);
+  --sv-nav-border: rgba(124, 196, 255, 0.14);
   --sv-sky: radial-gradient(62% 46% at 20% 16%, rgba(54, 112, 200, 0.17) 0%, transparent 70%),
     radial-gradient(56% 52% at 84% 78%, rgba(128, 88, 198, 0.12) 0%, transparent 72%),
     radial-gradient(130% 95% at 50% 42%, #090e18 0%, #04070c 74%);

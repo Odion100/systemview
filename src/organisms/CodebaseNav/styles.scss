@@ -10,7 +10,17 @@
     // OPAQUE, or it is not a header — it is a line with the list sliding under it. `--sv-surface`
     // is not defined in this stylesheet's scope, so it resolved to nothing and the rows showed
     // straight through. Same literal the card's own header uses.
-    background: #f8f9fc;
+    // AND IT GOES THROUGH A TOKEN NOW, with this literal as the FALLBACK. The comment above
+    // mis-diagnosed why the token "resolved to nothing": custom properties inherit through the DOM,
+    // not per stylesheet, so `--sv-surface` on `:root` reaches here fine. Whatever the real cause
+    // was, hardcoding it made this panel colour-blind to every theme — measured in Nebula dark, it
+    // computed rgb(248,249,252), a near-white, because it was still wearing the light literal.
+    //
+    // `--sv-nav-surface` is UNSET unless a theme has an opinion, so every theme without one gets
+    // exactly this hex, byte for byte. His ask for Nebula: *"the codebase panel it sits in needs to
+    // be something very subtle… allow it to do its thing"* — so Nebula sets it low enough that the
+    // sky carries the panel and the chat on top is the thing you look at.
+    background: var(--sv-nav-surface, #f8f9fc);
     margin-bottom: 8px;
     // clip, not hidden: same corner clipping, but hidden would make this the sticky containing
     // block and the filter row must stick against the NAV's scroll, not the card.
@@ -25,7 +35,7 @@
     gap: 6px;
     width: 100%;
     border: none;
-    background: #f8f9fc;
+    background: var(--sv-nav-surface, #f8f9fc);
     padding: 7px 10px;
     cursor: pointer;
     text-align: left;
@@ -1268,13 +1278,13 @@
   &--dark {
     .codebase-nav__codebase,
     &.codebase-nav .codebase-nav__codebase {
-      background: #21252b;
-      border-color: #181a1f;
+      background: var(--sv-nav-surface, #21252b);
+      border-color: var(--sv-nav-border, #181a1f);
     }
     .codebase-nav__cb-head {
-      background: #282c34;
+      background: var(--sv-nav-surface, #282c34);
       &:hover {
-        background: #2c313a;
+        background: var(--sv-nav-hover, #2c313a);
       }
     }
     .codebase-nav__cb-name {
