@@ -49,7 +49,17 @@
   // it by drawing the card's own edge, which is the honest one — the card is the thing, not the gap
   // around it.
   background: var(--sv-doc-veil, var(--sv-surface));
-  backdrop-filter: var(--sv-surface-blur);
+  // NO backdrop-filter HERE, AND IT IS NOT A STYLE CHOICE. A backdrop-filter makes an element a
+  // CONTAINING BLOCK for every `position: fixed` descendant, so the document's right-click menu —
+  // fixed, placed at the pointer's viewport coordinates — got re-based to this pane's corner and
+  // shoved off its right edge, where the pane clipped it. That is his "my right click menu on the
+  // document is going all the way off to the side of the document, being cut off", and I caused it
+  // in this same session by adding the blur here.
+  //
+  // Measured: a fixed probe at left:0/top:0 inside this element landed at x=322 — the pane's own
+  // left edge — instead of 0.
+  //
+  // It bought nothing anyway: the pane is transparent now, so the blur only softened the stars.
   font-size: 13.5px;
   line-height: 1.62;
   padding-bottom: 72px;

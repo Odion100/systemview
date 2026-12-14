@@ -1979,7 +1979,8 @@ $sv-board-states: (
     // `--sv-panel-canvas` defaults to `--sv-surface`, so for every theme without a sky this line is
     // exactly the declaration it replaces.
     background: var(--sv-sky, var(--sv-surface));
-    backdrop-filter: var(--sv-surface-blur);
+    // No backdrop-filter — it would make this a containing block for the fixed menus that drop
+    // out of the chat's head (model, visitors), the same trap that broke the document menu.
     border: 1px solid var(--sv-border);
     border-radius: 10px;
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22);
