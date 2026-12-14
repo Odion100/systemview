@@ -1,4 +1,4 @@
-import { foldEvents, foldState, pathsWritten, parseVisitorTurn, parseUsageReport, CTX_DUE, CTX_MARK, CTX_WARN } from "./feedRows";
+import { foldEvents, foldState, pathsWritten, parseVisitorTurn, parseUsageReport, CTX_DUE, CTX_MARK, CTX_WARN, compactionLine } from "./feedRows";
 
 const ev = (kind, rest = {}) => ({ kind, ts: 1, ...rest });
 
@@ -1582,5 +1582,78 @@ describe("the compaction state comes off the host", () => {
     const { state } = fold([{ kind: "usage", snapshot: true, contextTokens: 9000, contextWindow: 100000 }]);
     expect(state.toCompact).toBeNull();
     expect(state.softPct).toBe(0); // nothing reported yet — the render falls back to CTX_MARK
+  });
+});
+
+// ── THE STEADY COMPACTION LINE — and the state that used to render as nothing ────────────────────
+//
+// His ask was a bar that tells the truth about when a session compacts. The hard part was never the
+// countdown; it was the states that look identical to health. MEASURED 2026-12-14: the global
+// settings file was written `on: false` at 01:29:56, every agent but work-manager (whose def
+// override carries `on: true`) silently stopped compacting, and BUApp reached 72% with this line
+// drawing NOTHING — the host omits the distance when off, so the window had nothing to show. He had
+// to come and ask why his auto-compaction was not working.
+describe("compactionLine — off, held, counting, or genuinely nothing", () => {
+  const on = { compactOn: true, softPct: 60, hardPct: 70, holdReason: "", toCompact: null };
+
+  test("OFF is said out loud once it matters, and it beats every other state", () => {
+    expect(compactionLine({ ...on, compactOn: false, toCompact: -12 }, { pct: 72 })).toEqual({
+      text: "auto-compaction OFF",
+      tone: "due",
+    });
+    // even with a hold reason sitting there — a switched-off session is not holding, it is dormant
+    expect(compactionLine({ ...on, compactOn: false, holdReason: "pass-not-done" }, { pct: 72 }).text).toBe(
+      "auto-compaction OFF",
+    );
+  });
+
+  test("but off below the line is a preference, not news", () => {
+    expect(compactionLine({ ...on, compactOn: false }, { pct: 40 })).toBeNull();
+  });
+
+  test("and with no reading at all it still says so — silence is what failed", () => {
+    expect(compactionLine({ ...on, compactOn: false }, { pct: null }).text).toBe("auto-compaction OFF");
+  });
+
+  test("a host that never sent the field reads as UNKNOWN, never as off", () => {
+    // The one misreading worse than silence: telling him compaction is off when nobody said that.
+    expect(compactionLine({ ...on, compactOn: null, toCompact: 4 }, { pct: 56 })).toEqual({
+      text: "4 to compaction",
+      tone: "mark",
+    });
+    expect(compactionLine({ ...on, compactOn: null }, { pct: 72 })).toBeNull();
+  });
+
+  test("a hold is shown INSTEAD of a distance, in words a person can act on", () => {
+    expect(compactionLine({ ...on, holdReason: "pass-not-done", toCompact: -7 }, { pct: 67 })).toEqual({
+      text: "waiting on context maintenance",
+      tone: "mark",
+    });
+    expect(compactionLine({ ...on, holdReason: "compacting", toCompact: -7 }, { pct: 67 }).text).toBe("compacting…");
+    expect(compactionLine({ ...on, holdReason: "snoozed" }, { pct: 67 }).text).toBe("compaction snoozed");
+    // QUEUED IS ITS OWN SENTENCE. A session mid-turn when the valve fires cannot take the push —
+    // a busy queue discards it — so the host holds it for the boundary. Saying "compacting…" there
+    // is what he sat and watched for three minutes about a /compact that had been thrown away.
+    expect(compactionLine({ ...on, holdReason: "queued", toCompact: -17 }, { pct: 77 })).toEqual({
+      text: "compaction queued — fires at the turn's end",
+      tone: "mark",
+    });
+    // an unrecognised reason is still the host's word, passed through rather than swallowed
+    expect(compactionLine({ ...on, holdReason: "something-new" }, { pct: 67 }).text).toBe(
+      "compaction held — something-new",
+    );
+  });
+
+  test("the distance only inside ten points, and `<= 0` reads as due", () => {
+    expect(compactionLine({ ...on, toCompact: 40 }, { pct: 20 })).toBeNull();
+    expect(compactionLine({ ...on, toCompact: 10 }, { pct: 50 }).text).toBe("10 to compaction");
+    expect(compactionLine({ ...on, toCompact: 0 }, { pct: 60 })).toEqual({ text: "compaction due", tone: "due" });
+    expect(compactionLine({ ...on, toCompact: -12 }, { pct: 72 }).text).toBe("compaction due");
+  });
+
+  test("nothing to say is null, not an empty unit", () => {
+    expect(compactionLine({ ...on }, { pct: 20 })).toBeNull();
+    expect(compactionLine({}, {})).toBeNull();
+    expect(compactionLine()).toBeNull();
   });
 });

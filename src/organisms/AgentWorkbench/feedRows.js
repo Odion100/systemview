@@ -1187,6 +1187,10 @@ export function foldState(events) {
     // work-manager actually compacts at 50 and any agent may carry its own override. A meter drawn
     // against a guess is a meter that lies on exactly the sessions somebody tuned.
     softPct: 0, hardPct: 0, toCompact: null,
+    // IS AUTO-COMPACTION ON AT ALL — `null` until a reading says, because an older host does not
+    // send it and "we have not been told" must never render as "off". Only an explicit `false` is
+    // off. See `compactionLine` for why the distance alone could not answer this.
+    compactOn: null,
     // WHY IT IS NOT COMPACTING, in the host's own words — "pass-not-done", "snoozed", "compacting".
     // Empty means nothing is holding it.
     holdReason: "", visitors: [], usage: null, tokIn: 0, tokOut: 0, turnOut: 0, liveChars: 0, lastUsage: null };
@@ -1424,6 +1428,9 @@ export function foldState(events) {
       if (typeof ev.autoCompactSoftPct === "number") s.softPct = ev.autoCompactSoftPct;
       if (typeof ev.autoCompactHardPct === "number") s.hardPct = ev.autoCompactHardPct;
       s.toCompact = typeof ev.pctToAutoCompact === "number" ? ev.pctToAutoCompact : null;
+      // AND WHETHER IT IS ARMED AT ALL. Left alone when the field is absent, so an older host reads
+      // as unknown rather than as off — the one misreading that would be worse than silence.
+      if (typeof ev.autoCompactOn === "boolean") s.compactOn = ev.autoCompactOn;
       if (!ev.snapshot && typeof ev.costUsd === "number") s.cost += ev.costUsd;
       // THE SESSION'S OWN USAGE — tokens in and out, summed off the same receipts that carry cost.
       // This is what the usage view draws, because the host cannot run the terminal's /usage:
@@ -1568,6 +1575,64 @@ export const contextWindowFor = (model, seen = 0, stated = 0) => {
 export const CTX_MARK = 0.6;
 export const CTX_WARN = 0.75;
 export const CTX_DUE = 0.9;
+
+/**
+ * WHAT THE STEADY LINE SAYS ABOUT COMPACTION — one function, because it was two copies.
+ *
+ * His ask 2026-12-14: *"a bar that tells me the truth so I can see when they['re] supposed to
+ * compact… so I know what's happening in real life."* The hard part of keeping that promise is not
+ * the countdown, it is the states that look like nothing.
+ *
+ * ORDER MATTERS AND IT IS NOT ARBITRARY — it runs most-final first:
+ *
+ *  1. **OFF beats everything.** A session whose auto-compaction is switched off is not counting down
+ *     to anything and never will, so a distance or a hold would both be lies with a number on them.
+ *     MEASURED, and it is why this field exists: `~/.autobot/compaction.json` was written `on:false`
+ *     on 2026-12-14 at 01:29:56 and every agent but work-manager (whose def override carries
+ *     `on:true`) silently stopped compacting for five hours. BUApp reached 72% with this line
+ *     rendering NOTHING — because the host omits the distance when off, and the window had nothing
+ *     to draw. He had to come and ask why. Absence and health had the same shape, again.
+ *  2. **A HOLD IS SHOWN INSTEAD OF A DISTANCE, never beside it.** A held session is not counting
+ *     down; "7 to compaction" while the gate is shut is the kind of true-ish sentence that sends a
+ *     reader to the wrong place. And the host's field is not a sentence — `pass-not-done` is the
+ *     state, *"waiting on context maintenance"* is the thing a person can act on.
+ *  3. **The distance, inside ten points only** — a distance of 40 is noise. `<= 0` means at or past
+ *     the line, which reads "due" rather than "0 to go".
+ *
+ * NEVER AN INFERENCE ON ANY OF IT: every input here is the host's own — `autoCompactOn`,
+ * `compaction.hold`, `pctToAutoCompact`. `compactOn === null` means the host has not said, which
+ * renders as nothing rather than as off.
+ *
+ * @returns {{text: string, tone: string}|null} null when there is genuinely nothing to say.
+ */
+export function compactionLine(state = {}, { pct = null } = {}) {
+  const { compactOn = null, holdReason = "", toCompact = null, softPct = 0 } = state || {};
+
+  if (compactOn === false) {
+    // Only worth saying once it MATTERS. Below the line an off switch is a preference; at or past it
+    // the session is accumulating context that nothing will ever release, which is the fact he was
+    // missing. With no reading at all, say it — silence is what failed last time.
+    if (pct == null || !softPct || pct >= softPct) return { text: "auto-compaction OFF", tone: "due" };
+    return null;
+  }
+
+  const heldText =
+    holdReason === "pass-not-done" ? "waiting on context maintenance"
+    : holdReason === "compacting" ? "compacting…"
+    // QUEUED IS NOT COMPACTING, and conflating them is what he watched happen: a session mid-turn
+    // when the valve fires cannot take the push (a busy queue DISCARDS it), so the host holds it for
+    // the turn boundary. For three minutes the only thing the window could have said was "compacting"
+    // about a `/compact` that had been thrown away. This is the honest sentence for that state.
+    : holdReason === "queued" ? "compaction queued — fires at the turn's end"
+    : holdReason === "snoozed" ? "compaction snoozed"
+    : holdReason ? `compaction held — ${holdReason}` : "";
+  if (heldText) return { text: heldText, tone: holdReason === "compacting" ? "" : "mark" };
+
+  if (toCompact != null && toCompact <= 10)
+    return { text: toCompact <= 0 ? "compaction due" : `${toCompact} to compaction`, tone: toCompact <= 0 ? "due" : "mark" };
+
+  return null;
+}
 
 // EVERY PATH THIS SESSION WROTE, newest last — what the diff surface subscribes to. Reads are
 // excluded on purpose: looking at a file is not changing it, and lighting the diff for a read is

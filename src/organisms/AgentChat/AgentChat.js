@@ -50,7 +50,7 @@ import { takeIfNew } from "../../molecules/SpeakReply/autoSpeak";
 import usePresenceLease, { LeaseContext } from "../../shared/presenceLease";
 import Feed, { timeOf } from "../AgentWorkbench/Feed";
 import useAgentSession from "../AgentWorkbench/useAgentSession";
-import { CTX_MARK, CTX_WARN, CTX_DUE, tokensShort, parseUsageLines, foldEvents, laneLog } from "../AgentWorkbench/feedRows";
+import { CTX_MARK, CTX_WARN, CTX_DUE, tokensShort, parseUsageLines, foldEvents, laneLog, compactionLine } from "../AgentWorkbench/feedRows";
 import laneCook from "./laneCook";
 import { laneWork, laneFollow, laneLiveness, laneFolds, laneFoldOrder, laneChanges, etaWords } from "./laneBlock";
 import { createChatMessageRenderer } from "./chatMessage";
@@ -8464,21 +8464,13 @@ const countdown = (str, now = Date.now()) => {
                     // is not counting down to anything, and "7 to compaction" while the gate is shut
                     // is the sort of true-ish sentence that sends a reader to the wrong place.
                     {
-                      const held = work.state.holdReason;
-                      const to = work.state.toCompact;
-                      // THE HOST'S FIELD IS NOT A SENTENCE. `pass-not-done` is the state; "waiting on
-                      // context maintenance" is the thing a person can act on, which is what he asked
-                      // to be able to see.
-                      const heldText =
-                        held === "pass-not-done" ? "waiting on context maintenance"
-                        : held === "compacting" ? "compacting…"
-                        : held === "snoozed" ? "compaction snoozed"
-                        : held ? `compaction held — ${held}` : "";
-                      if (heldText) parts.push(unit("compaction", heldText, 100, held === "compacting" ? "" : "mark"));
-                      else if (to != null && to <= 10)
-                        // Inside ten points only — a distance of 40 is noise. Zero or less means it is
-                        // AT or PAST the line, which reads "due" rather than "0 to go".
-                        parts.push(unit("compaction", to <= 0 ? "compaction due" : `${to} to compaction`, 100, to <= 0 ? "due" : "mark"));
+                      // ONE FUNCTION, IN feedRows, BECAUSE THIS WAS TWO COPIES — and they had already
+                      // drifted inside a day: the other one toned a hold "due" where this one said
+                      // "mark", and drew the distance with a weight and no tone at all. The order of
+                      // states (off beats a hold beats a distance) is argued in `compactionLine`, and
+                      // the OFF case is the one that cost five hours of silence.
+                      const line = compactionLine(work.state, { pct: ctxPct });
+                      if (line) parts.push(unit("compaction", line.text, 100, line.tone));
                     }
                     // WHAT COMPACTION IS ACTUALLY DOING — his ask 2026-12-14: "I need to see the
                     // context information in the UI… so I know what's happening in real life." The
@@ -8493,20 +8485,10 @@ const countdown = (str, now = Date.now()) => {
                     // not counting down to anything — saying "7 to compact" while the gate is shut
                     // is the kind of true-ish sentence that sends a reader to the wrong place.
                     {
-                      const held = work.state.holdReason;
-                      const to = work.state.toCompact;
-                      // The host's word, in his: "waiting on context maintenance" is the one a
-                      // person can act on — `pass-not-done` is the field, not the sentence.
-                      const heldText =
-                        held === "pass-not-done" ? "waiting on context maintenance"
-                        : held === "compacting" ? "compacting…"
-                        : held === "snoozed" ? "compaction snoozed"
-                        : held ? `compaction held — ${held}` : "";
-                      if (heldText) parts.push(unit("compaction", heldText, 100, held === "compacting" ? "" : "due"));
-                      else if (to != null && to <= 10)
-                        // Only inside ten points, because a distance of 40 is noise — and `0` or
-                        // less means it is AT or PAST the line, which reads as "due", not "0 to go".
-                        parts.push(unit("compaction", to <= 0 ? "compaction due" : `${to} to compaction`, to <= 0 ? 100 : 80));
+                      // THE SAME ONE FUNCTION. This block and the one above are the two copies that
+                      // had drifted; they now ask the same question of the same host fields.
+                      const line = compactionLine(work.state, { pct: ctxPct });
+                      if (line) parts.push(unit("compaction", line.text, 100, line.tone));
                     }
                     if (barPrefs.tokens) {
                       const live = work.state.state === "working" && work.state.liveChars ? Math.round(work.state.liveChars / 4) : work.state.turnOut || 0;
