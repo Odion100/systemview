@@ -5,6 +5,27 @@ it closes, and that chase is the only mechanism keeping a task alive past the se
 it — a task with no run is a sentence that scrolled past. This chapter is what a run's endings
 mean, what each state owes, and how a manager reads them.
 
+## A run carries its WHY, not only its steps
+
+A list of steps answers *what*; it never answers *why*, and the why is exactly what a compaction
+takes. `worklist get` is the one call built to survive one — it returns the steps, the status and
+the whiteboard, and from 2026-12-14 the run's **`brief`** beside them.
+
+A manager has always written one when it ASSIGNS work, for a reason that is worth saying plainly
+because it generalises: **the agent that owes the work cannot infer the reason from a list of
+steps.** After a compaction you are that agent, reading a list whose reasoning a summary
+paraphrased away — so an agent writes its own brief through `set`, for the same reason, one layer in.
+
+**Write it when the work will outlive the conversation that started it** — an assignment, a job, a
+lane, a long build. Not a short mechanical list that finishes in one turn; a brief on three steps
+nobody will re-read is ceremony, and the loaded layer is paid in attention.
+
+**It is not a status.** A status is the row's dated, clearable headline — what is happening now. A
+brief is what the work was FOR, written once and preserved by every later list write, so the
+repeated `set` calls a procedure makes as it advances cannot wipe it. And it is not the whiteboard:
+that is the session's surface and gets replaced wholesale, while a brief is attached to the run and
+travels with it.
+
 ## A run ends exactly two ways
 
 **Every item done — or declared abandoned with its account attached.** There is no third. A status

@@ -61,10 +61,15 @@ the point — the vocabulary is what lets an author notice the one that is missi
   gets misapplied in the case the author never foresaw."* That sentence is commander's intent at the
   altitude of a single step, and it was written before anyone here had the term.
 
-**And the fifth has no written home: the brief.** When work is handed to a lane or a subagent, the
-why travels only if the author happens to write one. A brief carrying tasks and no intent is what
-produces a lane that misses its brief — and `delegation` can only say *"a lane that missed its brief
-goes back"*, which is the cost arriving after the fact. Brief the intent, not only the task.
+**And the fifth now HAS a written home: the brief, on the run record.** It had none until
+2026-12-14 — a manager could attach one when it ASSIGNED work, and an agent opening its own run
+could not write one at all, so the why travelled only if the author happened to say it somewhere
+that survived. `set` takes a `brief` now and `get` hands it back beside the steps.
+
+What has not changed is the failure it exists against: **a brief carrying tasks and no intent.**
+`delegation` can still only say *"a lane that missed its brief goes back"*, which is the cost
+arriving after the fact. A field does not make anybody write the why into it. Brief the intent, not
+only the task.
 
 ## Standing intent — the why of an agent, and it cannot be shared
 
