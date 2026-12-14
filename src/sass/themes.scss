@@ -229,6 +229,10 @@
   // holds: no second gradient behind the chat. Transparent is the strongest form of that — there is
   // no fill at all to double with the page's sky, and the chat lands on the one sky directly.
   --sv-nav-surface: transparent;
+  // THE STUCK ROLL-UP'S GROUND — the sky's own base stop, so a pinned bar reads as part of the sky
+  // rather than a slab on it. Firmer on hover, because reaching for it should say it is pressable.
+  --sv-pin-ground: #eef4fb;
+  --sv-pin-ground-hover: #e3ebf6;
   // THE SECTION HEADERS DO NOT TAKE THE PANEL'S FILL — his catch: *"the headers take on that gray
   // colour too. That needs not."* A header that paints the same veil as the panel is a second band
   // of the same thing; transparent, it reads as a label on the panel rather than a slab in it.
@@ -378,6 +382,9 @@
   // Transparent in dark too — his call, both halves: *"for both light and dark, we just need
   // borders."* No fill anywhere on the panel; the chat lands straight on the one sky.
   --sv-nav-surface: transparent;
+  // The sky's dark base stop, same rule as the light half.
+  --sv-pin-ground: #0a1018;
+  --sv-pin-ground-hover: #141d2a;
   --sv-nav-head: transparent;
   // In dark the lift is UPWARD off #090e18 and cool rather than grey — a neutral grey block on a
   // navy ground is the foreign lump the hardcoded #2c313a was producing.

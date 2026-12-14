@@ -5791,11 +5791,31 @@
 // A colour and nothing else: no fold, no padding, no shadow games — layout at the boundary is
 // untouchable. Keyed to `.is-pinned` since the pin now says what shows: a hidden float paints no
 // ground either.
+// AND THE STUCK GROUND HAS TO BLEND WITH THE SKY NOW. These two literals are the old document-body
+// colours, which was right while the body WAS that colour — with the body transparent they became a
+// solid slab sitting on the nebula. His ask: *"needs a background… the background needs to blend in
+// with the rest of the background as much as possible."*
+//
+// It cannot be transparent: a floating roll-up with text scrolling through it is unreadable, which
+// is the whole reason it goes solid in flight. So the closest honest blend is the sky's own BASE
+// STOP — the flat colour at the gradient's 0% — which is the same rule he gave for the panel
+// ("the lightest colour of the gradient"). `--sv-surface-blur` carries the rest.
 .markdown .md-pin.is-pinned.is-stuck {
-  background: #fff;
+  background: var(--sv-pin-ground, #fff);
+  backdrop-filter: var(--sv-surface-blur);
 }
 .markdown--dark .md-pin.is-pinned.is-stuck {
-  background: #282c34;
+  background: var(--sv-pin-ground, #282c34);
+  backdrop-filter: var(--sv-surface-blur);
+}
+// ON HOVER IT FIRMS UP — his ask for the roll-up bars (arc progress, objectives, claims). Stuck,
+// the ground blends; reaching for one, it reads as a thing you can press rather than part of the
+// page. Falls back to the same stuck colour, so a theme with no opinion sees no hover change.
+.markdown .md-pin.is-pinned.is-stuck:hover {
+  background: var(--sv-pin-ground-hover, var(--sv-pin-ground, #fff));
+}
+.markdown--dark .md-pin.is-pinned.is-stuck:hover {
+  background: var(--sv-pin-ground-hover, var(--sv-pin-ground, #282c34));
 }
 // NO ELEVATION — tried, disliked, removed ("let's just get rid of it"). The float says itself with
 // the background fade alone.
