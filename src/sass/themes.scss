@@ -94,6 +94,15 @@
   // `rgba(252, 253, 255, 0.65)` — and #fcfdff IS rgb(252,253,255), so this is the same colour the
   // theme already had, with the browser's alpha on it rather than a number I picked.
   --sv-surface: rgba(252, 253, 255, 0.65);
+  // THE DOCUMENT VEIL — and it is NOT the sky, which is his correction: *"it almost seems like the
+  // same background at different backgrounds… all the document backgrounds need to take on
+  // something more transparent."*
+  //
+  // A small floating card (the chat) wants its OWN sky, because nothing behind it is visible. A
+  // document pane is large and sits ON the page, so giving it a sky too paints a second copy of the
+  // same gradient inside the first — which is exactly the sameness he saw. It wants to be a VEIL:
+  // transparent enough that the page's one sky reads through it, opaque enough to hold text.
+  --sv-doc-veil: rgba(252, 253, 255, 0.42);
   --sv-sky: radial-gradient(62% 46% at 20% 16%, rgba(148, 180, 217, 0.44) 0%, transparent 70%),
     radial-gradient(56% 52% at 84% 78%, rgba(236, 196, 158, 0.26) 0%, transparent 72%),
     radial-gradient(130% 95% at 50% 42%, #f0f5fb 0%, #c6d6ea 74%);
@@ -129,6 +138,7 @@
   // lift is what separates it from the sky. Keeping the theme's own darker value would have made a
   // translucent block that still reads as part of the background.
   --sv-surface: rgba(18, 26, 38, 0.6);
+  --sv-doc-veil: rgba(18, 26, 38, 0.42);
   --sv-sky: radial-gradient(62% 46% at 20% 16%, rgba(54, 112, 200, 0.17) 0%, transparent 70%),
     radial-gradient(56% 52% at 84% 78%, rgba(128, 88, 198, 0.12) 0%, transparent 72%),
     radial-gradient(130% 95% at 50% 42%, #090e18 0%, #04070c 74%);

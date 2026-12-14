@@ -7,7 +7,7 @@
   //
   // `--sv-panel-canvas` defaults to `--sv-surface`, so for every theme without a sky this line is
   // exactly the declaration it replaces, byte for byte.
-  background: var(--sv-sky, var(--sv-surface));
+  background: var(--sv-doc-veil, var(--sv-surface));
   backdrop-filter: var(--sv-surface-blur);
   border: 1px solid var(--sv-border);
   border-radius: 8px;
