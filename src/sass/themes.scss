@@ -103,6 +103,175 @@
 [data-sv-theme="nebula"].sv-dark,
 [data-sv-theme="nebula"][data-sv-mode="dark"] { @include nebula-dark; }
 
+// ── SLATE — no colour at all, on purpose ──────────────────────────────────────────────────────
+// THE READING THEME, and the only one here with a FLAT canvas. Every other theme puts something
+// behind the panes; this one deliberately does not, because the case it serves is a long session in
+// the docs where anything behind the text is one more thing competing with it.
+//
+// Its difference from the default is CHROMA, not brightness: the default palette is blue-grey
+// throughout (`--sv-text: #46506a`, `--sv-blue: #6886ba`), and this is true neutral — the greys have
+// no hue to argue with the four kind colours or the three reds, which are the only colour on screen.
+//
+// `--sv-blue` STAYS A REAL COLOUR, muted steel rather than grey. It is the action role, not a
+// decoration: neutralising it completely would make every control stop reading as a control, which
+// is the one thing a reading theme must not do.
+@mixin slate-light {
+  --sv-bg: #f4f4f5;
+  --sv-canvas: #f4f4f5;
+  --sv-surface: #ffffff;
+  --sv-inset: #ededef;
+  --sv-hover: #e7e7ea;
+  --sv-text: #3f3f46;
+  --sv-text-strong: #27272a;
+  --sv-text-muted: #71717a;
+  --sv-text-faint: #a1a1aa;
+  --sv-border: #d4d4d8;
+  --sv-border-soft: #e4e4e7;
+  --sv-blue: #4f6478;
+  --sv-blue-hover: #3f5160;
+  --sv-blue-deep: #27272a;
+  --sv-pane-header: #ededef;
+  --sv-on-header: #27272a;
+  --sv-on-header-muted: #71717a;
+}
+
+@mixin slate-dark {
+  --sv-bg: #18181b;
+  --sv-canvas: #18181b;
+  --sv-surface: #1f1f23;
+  --sv-inset: #1b1b1f;
+  --sv-hover: #2a2a30;
+  --sv-text: #d4d4d8;
+  --sv-text-strong: #fafafa;
+  --sv-text-muted: #8f8f99;
+  --sv-text-faint: #5a5a63;
+  --sv-border: #35353c;
+  --sv-border-soft: #2a2a30;
+  --sv-blue: #9fb6c9;
+  --sv-blue-hover: #bcd0de;
+  --sv-blue-deep: #dce7ef;
+  --sv-pane-header: #1b1b1f;
+  --sv-on-header: #d4d4d8;
+  --sv-on-header-muted: #8f8f99;
+}
+
+[data-sv-theme="slate"] { @include slate-light; }
+[data-sv-theme="slate"].sv-dark,
+[data-sv-theme="slate"][data-sv-mode="dark"] { @include slate-dark; }
+
+// ── MERIDIAN — water, and the deep end of it ──────────────────────────────────────────────────
+// Blue like Nebula is blue, and that is why it has to be clearly NOT Nebula: Nebula's blue is indigo
+// drifting to violet (it is a night sky), so this one is pulled hard the other way into teal and
+// cyan. Side by side in the picker they read as different places rather than two mixes of one.
+//
+// Dark is depth — the canvas gets darker and greener toward the bottom, which is the one gradient
+// direction that reads as "under" rather than "behind". Light is sea glass: a pale green-blue wash
+// with the warmth taken out entirely.
+@mixin meridian-light {
+  --sv-bg: #e6f0f0;
+  --sv-canvas: radial-gradient(58% 44% at 22% 14%, rgba(132, 195, 198, 0.40) 0%, transparent 70%),
+    radial-gradient(54% 50% at 82% 80%, rgba(150, 206, 190, 0.24) 0%, transparent 72%),
+    radial-gradient(130% 95% at 50% 40%, #f0f8f8 0%, #c4dcdd 74%);
+  --sv-surface: #fbfefe;
+  --sv-inset: #eff7f7;
+  --sv-hover: #dfeded;
+  --sv-text: #143338;
+  --sv-text-strong: #0a2227;
+  --sv-text-muted: #4d6e72;
+  --sv-text-faint: #87a3a6;
+  --sv-border: rgba(10, 52, 58, 0.22);
+  --sv-border-soft: rgba(10, 52, 58, 0.11);
+  --sv-blue: #0f6d78;
+  --sv-blue-hover: #0b5660;
+  --sv-blue-deep: #0a2227;
+  --sv-pane-header: #d8e9e9;
+  --sv-on-header: #143338;
+  --sv-on-header-muted: #4d6e72;
+}
+
+@mixin meridian-dark {
+  --sv-bg: #06141a;
+  --sv-canvas: radial-gradient(60% 44% at 24% 12%, rgba(38, 140, 155, 0.20) 0%, transparent 70%),
+    radial-gradient(56% 50% at 80% 84%, rgba(26, 108, 96, 0.16) 0%, transparent 72%),
+    radial-gradient(130% 100% at 50% 32%, #0a1d25 0%, #03090d 76%);
+  --sv-surface: #0a1a21;
+  --sv-inset: #08161c;
+  --sv-hover: #11272f;
+  --sv-text: #d9e9ec;
+  --sv-text-strong: #eefafc;
+  --sv-text-muted: #6f8f96;
+  --sv-text-faint: #3a5158;
+  --sv-border: #17313a;
+  --sv-border-soft: rgba(110, 220, 230, 0.13);
+  --sv-blue: #4fd1de;
+  --sv-blue-hover: #7ae0ea;
+  --sv-blue-deep: #c2f2f7;
+  --sv-pane-header: #08161c;
+  --sv-on-header: #d9e9ec;
+  --sv-on-header-muted: #6f8f96;
+}
+
+[data-sv-theme="meridian"] { @include meridian-light; }
+[data-sv-theme="meridian"].sv-dark,
+[data-sv-theme="meridian"][data-sv-mode="dark"] { @include meridian-dark; }
+
+// ── MOSS — the one that is not in the blue family at all ───────────────────────────────────────
+// Three of the four themes above are some argument about blue, so this is the one that leaves it.
+// Green rather than warm, deliberately: the warm version of this idea was tried and rejected —
+// *"it's using yellowish orange instead of blue — it's the only one that's a different colour that
+// I don't really like."* So the hue moves and the temperature does not.
+//
+// `--sv-blue` becomes green here, which looks wrong written down and is right: the name is historic
+// and the ROLE is "the action colour". A theme that moved every token except that one would have a
+// blue button sitting on a green ground in every pane.
+@mixin moss-light {
+  --sv-bg: #eaf0e8;
+  --sv-canvas: radial-gradient(58% 44% at 20% 16%, rgba(150, 190, 152, 0.38) 0%, transparent 70%),
+    radial-gradient(54% 50% at 84% 80%, rgba(176, 204, 160, 0.24) 0%, transparent 72%),
+    radial-gradient(130% 95% at 50% 42%, #f2f8f0 0%, #cbdcc6 74%);
+  --sv-surface: #fcfdfb;
+  --sv-inset: #f1f6ef;
+  --sv-hover: #e3ebe0;
+  --sv-text: #1f3324;
+  --sv-text-strong: #13241a;
+  --sv-text-muted: #556b59;
+  --sv-text-faint: #8ba18f;
+  --sv-border: rgba(19, 44, 26, 0.22);
+  --sv-border-soft: rgba(19, 44, 26, 0.11);
+  --sv-blue: #2f6b45;
+  --sv-blue-hover: #255538;
+  --sv-blue-deep: #13241a;
+  --sv-pane-header: #dde7da;
+  --sv-on-header: #1f3324;
+  --sv-on-header-muted: #556b59;
+}
+
+@mixin moss-dark {
+  --sv-bg: #0b120c;
+  --sv-canvas: radial-gradient(60% 44% at 22% 14%, rgba(58, 150, 88, 0.16) 0%, transparent 70%),
+    radial-gradient(56% 50% at 82% 82%, rgba(96, 140, 60, 0.12) 0%, transparent 72%),
+    radial-gradient(130% 98% at 50% 36%, #101c12 0%, #050806 76%);
+  --sv-surface: #101a12;
+  --sv-inset: #0d160f;
+  --sv-hover: #18271b;
+  --sv-text: #dde8df;
+  --sv-text-strong: #eef7ef;
+  --sv-text-muted: #7b9180;
+  --sv-text-faint: #425043;
+  --sv-border: #1e2f21;
+  --sv-border-soft: rgba(126, 214, 150, 0.13);
+  --sv-blue: #74d69a;
+  --sv-blue-hover: #96e3b4;
+  --sv-blue-deep: #cdf2db;
+  --sv-pane-header: #0d160f;
+  --sv-on-header: #dde8df;
+  --sv-on-header-muted: #7b9180;
+}
+
+[data-sv-theme="moss"] { @include moss-light; }
+[data-sv-theme="moss"].sv-dark,
+[data-sv-theme="moss"][data-sv-mode="dark"] { @include moss-dark; }
+
 // ── THE DEFAULT THEME IS theme.scss ITSELF, and it is named here only so the picker can offer it ──
 // There is deliberately no `[data-sv-theme="default"]` token block: the default IS the bare `:root`
 // and `:root.sv-dark` already in `theme.scss`, so selecting it means REMOVING the attribute rather
@@ -112,7 +281,7 @@
 // It still needs its dark half reachable from a scoped card, though — the class form only ever
 // lands on <html>. This is the one place the default's dark tokens are restated, and it is a
 // genuine copy: anything added to `:root.sv-dark` must be added here too or the card stops matching
-// the theme it claims to show. Pinned by `themePreview.test.js`.
+// the theme it claims to show. Pinned by `themes.test.js`.
 [data-sv-theme="default"][data-sv-mode="dark"],
 [data-sv-mode="dark"]:not([data-sv-theme]) {
   --sv-surface: #282c34;

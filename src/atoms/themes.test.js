@@ -39,6 +39,44 @@ describe("the registry and the stylesheet agree", () => {
     }
   });
 
+  it("and BOTH halves of every pair are reachable — the global class AND the scoped attribute", () => {
+    // A THEME IS A PAIR, so a block for the light half alone is half a theme — and the failure is
+    // silent in the worst possible place: the app would flip to dark and keep the theme's LIGHT
+    // tokens, because `.sv-dark` would match nothing for that name and fall through to theme.scss.
+    //
+    // Both selectors are required and they are not redundant. `.sv-dark` is the global class, which
+    // only ever lands on <html>; `[data-sv-mode="dark"]` is the scoped twin, which is the ONLY way a
+    // preview card can show the dark half while the window is still light. Ship one without the
+    // other and either the app or the card is wrong, never both.
+    for (const t of THEMES) {
+      if (t.id === DEFAULT_THEME) continue;
+      expect(themes).toContain(`[data-sv-theme="${t.id}"].sv-dark`);
+      expect(themes).toContain(`[data-sv-theme="${t.id}"][data-sv-mode="dark"]`);
+    }
+  });
+
+  it("a theme never reaches past its own tokens — no DESCENDANT selectors", () => {
+    // THE ONE RULE THAT KEEPS A PREVIEW HONEST, and it is a rule about SELECTORS. A card renders a
+    // theme by scoping `data-sv-theme` to itself, which works only while a theme is a pure token
+    // override. The moment one reaches a component — `[data-sv-theme="x"] .agent-chat__foo` — the
+    // card would have to re-implement that rule to show it, and the card stops being the theme and
+    // becomes a drawing of one.
+    //
+    // A descendant is exactly a SPACE in the selector, which is why this reads the selector and not
+    // the body. (A first pass checked every line inside each block began with `--sv-`; it failed on
+    // the wrapped continuation lines of the multi-line `--sv-canvas: radial-gradient(...)` values,
+    // which is the test being naive rather than the stylesheet being wrong.)
+    const selectors = themes.split("\n").filter((l) => /^\[data-sv-(theme|mode)/.test(l.trim()));
+    expect(selectors.length).toBeGreaterThan(0); // the regex still finds them at all
+    for (const raw of selectors) {
+      // CUT AT THE FIRST BRACE, not at a trailing one: the light halves are written as one-liners
+      // (`[data-sv-theme="nebula"] { @include nebula-light; }`), so stripping only a trailing `{`
+      // leaves the whole body attached to the "selector" and every one of them reads as a descendant.
+      const sel = raw.split("{")[0].replace(/,\s*$/, "").trim();
+      expect(sel).not.toMatch(/\s/);
+    }
+  });
+
   it("every theme has a label and a blurb — a card shows what it looks like, the blurb says what it is for", () => {
     for (const t of THEMES) {
       expect(t.label.length).toBeGreaterThan(0);
@@ -96,8 +134,13 @@ describe("--sv-canvas is additive, never a migration", () => {
   it("and the fallback is declared BEFORE any theme can override it", () => {
     // Equal specificity means source order decides. The fallback sitting after a theme block would
     // overwrite that theme's canvas on <html> — which is exactly the bug this file caught once.
+    //
+    // IT ASKS FOR THE EARLIEST THEME BLOCK OF ANY NAME, never a named one. This used to pin on
+    // `nebula` because nebula happened to be first; with four themes in the file that is a
+    // coincidence, and the day somebody adds a theme above it the test would keep passing while
+    // measuring the wrong distance.
     const fallback = themes.search(/:root\s*\{\s*--sv-canvas:/);
-    const firstTheme = themes.indexOf('[data-sv-theme="nebula"]');
+    const firstTheme = themes.search(/^\[data-sv-theme="/m);
     expect(fallback).toBeGreaterThan(-1);
     expect(firstTheme).toBeGreaterThan(-1);
     expect(fallback).toBeLessThan(firstTheme);

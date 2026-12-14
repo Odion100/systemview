@@ -29,6 +29,27 @@ export const THEMES = [
       "The browser's new tab and side-panel chat, brought inside. Space at night, a cool dawn sky by day — " +
       "a gradient behind the chat and the docs rather than a flat canvas.",
   },
+  {
+    id: "slate",
+    label: "Slate",
+    blurb:
+      "True neutral grey, and the only theme with nothing behind the panes. For a long session in the " +
+      "docs, where the kind colours and the reds should be the only colour on screen.",
+  },
+  {
+    id: "meridian",
+    label: "Meridian",
+    blurb:
+      "Water, and the deep end of it. Teal and cyan rather than Nebula's indigo, so the two read as " +
+      "different places; the dark half darkens downward, which reads as under rather than behind.",
+  },
+  {
+    id: "moss",
+    label: "Moss",
+    blurb:
+      "The one that leaves the blue family. Green rather than warm — the hue moves and the temperature " +
+      "does not — with the action colour moving to green so no button sits blue on a green ground.",
+  },
 ];
 
 export const themeById = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
