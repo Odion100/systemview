@@ -127,7 +127,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0;
-    background: var(--sv-surface);
+    background: var(--sv-overlay, var(--sv-surface));
     border-radius: 0 7px 0 6px;
     padding: 1px 4px 2px 6px;
     opacity: 0;

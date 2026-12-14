@@ -831,7 +831,7 @@ $sv-board-states: (
     min-height: 200px;
     display: flex;
     flex-direction: column;
-    background: var(--sv-surface);
+    background: var(--sv-overlay, var(--sv-surface));
     border: 1px solid var(--sv-border);
     border-radius: 10px;
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22);
@@ -1686,7 +1686,7 @@ $sv-board-states: (
     left: calc(100% + 10px);
     display: flex;
     flex-direction: column;
-    background: var(--sv-surface);
+    background: var(--sv-overlay, var(--sv-surface));
     border: 1px solid var(--sv-border);
     border-radius: 10px;
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22);
@@ -2094,7 +2094,7 @@ $sv-board-states: (
     padding: 4px;
     border: 1px solid var(--sv-border);
     border-radius: 8px;
-    background: var(--sv-surface);
+    background: var(--sv-overlay, var(--sv-surface));
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
   }
   &__model-item {
@@ -2991,7 +2991,7 @@ $sv-board-states: (
     right: 0; // the hub lives near the window's right edge now — drop the menu leftward
     z-index: 40;
     min-width: 190px;
-    background: var(--sv-surface);
+    background: var(--sv-overlay, var(--sv-surface));
     border: 1px solid var(--sv-border);
     border-radius: 9px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
@@ -5537,7 +5537,7 @@ $sv-board-states: (
   z-index: 40;
   width: 320px;
   padding: 8px 10px 9px;
-  background: var(--sv-surface);
+  background: var(--sv-overlay, var(--sv-surface));
   border: 1px solid var(--sv-border);
   border-radius: 6px;
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18);

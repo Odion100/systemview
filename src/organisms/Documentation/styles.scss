@@ -621,7 +621,7 @@
   margin-top: 26px;
   right: 10px;
   width: min(520px, 60vw);
-  background: var(--sv-surface);
+  background: var(--sv-overlay, var(--sv-surface));
   border: 1px solid var(--sv-border);
   border-radius: 8px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);

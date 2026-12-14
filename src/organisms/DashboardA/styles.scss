@@ -653,7 +653,7 @@ $dba-grid: repeat(5, minmax(0, 1fr)) 210px;
   text-align: left;
   border: 1px solid var(--sv-border);
   border-radius: 5px;
-  background: var(--sv-surface);
+  background: var(--sv-overlay, var(--sv-surface));
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
   pointer-events: none;
 }
@@ -761,7 +761,7 @@ $dba-grid: repeat(5, minmax(0, 1fr)) 210px;
   z-index: -1;
   border: 1px solid var(--dba-report-dim);
   border-radius: 4px;
-  background: var(--sv-surface);
+  background: var(--sv-overlay, var(--sv-surface));
   transform: translate(calc(var(--i) * 3px), calc(var(--i) * 3px));
 }
 :root.sv-dark .dba-pile__sheet { background: var(--sv-inset); }

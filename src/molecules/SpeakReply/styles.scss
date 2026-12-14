@@ -177,7 +177,7 @@
   // IT HOVERS OVER THE CONVERSATION rather than sitting in it — an opaque fill and a soft shadow,
   // because it is floating above the last reply and a transparent control there reads as text that
   // happens to be clickable.
-  background: var(--sv-surface);
+  background: var(--sv-overlay, var(--sv-surface));
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
   overflow: hidden;
 
@@ -302,7 +302,7 @@
     overflow: hidden;
     border: 1px solid var(--sv-border);
     border-radius: 12px;
-    background: var(--sv-surface);
+    background: var(--sv-overlay, var(--sv-surface));
     // A DEEPER SHADOW THAN THE MENUS IT GREW OUT OF, because this is no longer a dropdown riding
     // on its trigger — it is a panel floating over the whole window, and a flat one reads as part
     // of the page it is covering.
@@ -329,7 +329,7 @@
     padding: 2px;
     border: 1px solid var(--sv-border-soft);
     border-radius: 999px;
-    background: var(--sv-surface);
+    background: var(--sv-overlay, var(--sv-surface));
   }
 
   &__mode {
@@ -713,7 +713,7 @@
   padding: 0 7px 0 5px;
   border: 1px solid var(--sv-border-soft);
   border-radius: 999px;
-  background: var(--sv-surface);
+  background: var(--sv-overlay, var(--sv-surface));
   color: var(--sv-text-muted);
   font: inherit;
   // BIG ENOUGH TO READ AS A SHAPE. It was 8px, matched to the pause beside it, and at that size a

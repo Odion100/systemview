@@ -10,7 +10,7 @@
     padding: 5px 11px;
     border: 1px solid var(--sv-border);
     border-radius: 6px;
-    background: var(--sv-surface);
+    background: var(--sv-overlay, var(--sv-surface));
     color: var(--sv-text);
     cursor: pointer;
     font-size: 12.5px;
@@ -32,7 +32,7 @@
     left: 0;
     min-width: 100%;
     width: max-content;
-    background: var(--sv-surface);
+    background: var(--sv-overlay, var(--sv-surface));
     border: 1px solid var(--sv-border);
     border-radius: 8px;
     box-shadow: 0 8px 24px rgba(10, 15, 40, 0.18);

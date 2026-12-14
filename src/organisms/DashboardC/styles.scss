@@ -580,7 +580,7 @@ $dbc-foot: 30px;
       border: 1px solid var(--sv-border-soft);
       border-top: 3px solid var(--dbc-hue);
       border-radius: 5px;
-      background: var(--sv-surface);
+      background: var(--sv-overlay, var(--sv-surface));
       opacity: 0.55;
     }
   }

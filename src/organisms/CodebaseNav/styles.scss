@@ -1855,6 +1855,16 @@
     justify-content: space-between;
     gap: 8px;
     > button { flex: 1; min-width: 0; }
+    // THE BORDER BELONGS TO THE ROW, NOT THE BUTTON IN IT. `logs` and `stats` are OPENERS and are
+    // siblings of the fold button (a button inside a button is not a thing), so a border on the
+    // fold stopped short of them and the one header read as two things that had drifted apart —
+    // his catch: *"why isn't it really a part of the same row, to the point where the border
+    // doesn't stretch all the way."*
+    //
+    // Carried here it spans the whole header, openers included, and the fold gives its own up.
+    border-bottom: 1px solid var(--sv-nav-border, transparent);
+    backdrop-filter: var(--sv-band-blur, none);
+    > .codebase-nav__code-fold { border-bottom: none; backdrop-filter: none; }
   }
 
   &__term-grant {

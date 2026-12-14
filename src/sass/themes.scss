@@ -189,6 +189,15 @@
   // gets away with 0.6 because its ground is near-black and anything behind it still contrasts — a
   // white veil on a pale blue sky at the same alpha simply erases it.
   --sv-surface: rgba(252, 253, 255, 0.44);
+  // MODALS AND MENUS ARE NEVER SEE-THROUGH. His rule: *"modals cannot be see-through the same way.
+  // They need to have the solid background."* He is right and this is damage I caused — making
+  // --sv-surface translucent reached every floating thing that referenced it, so the voice control
+  // and the agent picker became menus you read text THROUGH.
+  //
+  // The value is Nebula's own pre-translucency surface: exactly what these popovers used to get.
+  // Anything that floats above content takes this instead, and a theme with no opinion falls back
+  // to --sv-surface, which is what it always used.
+  --sv-overlay: #fcfdff;
   // THE DOCUMENT VEIL — and it is NOT the sky, which is his correction: *"it almost seems like the
   // same background at different backgrounds… all the document backgrounds need to take on
   // something more transparent."*
@@ -384,6 +393,7 @@
   // lift is what separates it from the sky. Keeping the theme's own darker value would have made a
   // translucent block that still reads as part of the background.
   --sv-surface: rgba(18, 26, 38, 0.6);
+  --sv-overlay: #0c121b;
   // SEE-THROUGH ENOUGH THAT THE STARS READ THROUGH IT — his spec: *"the document itself doesn't need
   // to have its own background of Nebula. It can be more see-through, the ones that's sitting on the
   // page."* At 0.42 the veil was dense enough to swallow an 81-star field; the sky is only worth
