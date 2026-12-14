@@ -20,7 +20,7 @@ advances — a reminder, not context.
 So the CONTROL SURFACE he's describing already exists (the run's source decides), and the gap is
 three missing capabilities on top of it.
 
-::::decision[Type `skill` — standing text declared by the procedure]{id=d-loop-note state=decided chose="a skill/job's front matter declares its own standing text; it rides as <loop-context type=skill> every turn its run is open" by=odion}
+<decision label="Type `skill` — standing text declared by the procedure" id="d-loop-note" state="decided" chose="a skill/job's front matter declares its own standing text; it rides as <loop-context type='skill'> every turn its run is open" by="odion">
 The planning-mode example verbatim. The procedure owns its standing reminder the way it already
 owns its loopContext types, its nudge cadence and its reminders — one more front-matter field read
 by the same runConfig.cjs reader, composed by the same current(). No new control surface: opening
@@ -35,7 +35,7 @@ fit it.
 
 **BUILT 2026-12-12** — autobot b7cde0d (runConfig loopNoteOf + loopContext skillNotes, arms at
 restart) · systemview ca908442 (the editor back in the Worklist tab's per-skill settings).
-::::
+</decision>
 
 <decision label="A run can carry ad-hoc standing context — set from the drawer" id="d-run-note" state="open">
 *"I can go right there to the worklist settings and we can put it."* Not every run comes from a

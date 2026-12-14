@@ -729,7 +729,7 @@ grep -rn "fs.watch(\|setInterval" ~/autobot/electron/markdown ~/autobot/electron
 
 <claim id="c50" state="met" by="systemview-test" at="1792962034278" note="tests/registry.js: re-registering an already-registered document is one row, no error, updated=true" told="systemview-test" kind="behavioural">Save a document whose leaf is already registered → one row, no error, no second row.</claim>
 
-::claim[`how-we-work/registration.md` exists, is indexed, and `context("how do I register an RFC")` returns it.]{id=c51 state=met by=systemview-test at=1792964285220 note="docs/how-we-work/registration.md written and indexed; context(\\" how do I register an RFC\\") returns its chunks (and markdown.md's leaves section)" kind=behavioural}
+<claim id="c51" state="met" by="systemview-test" at="1792964285220" note="docs/how-we-work/registration.md written and indexed; context('how do I register an RFC') returns its chunks (and markdown.md's leaves section)" kind="behavioural">`how-we-work/registration.md` exists, is indexed, and `context("how do I register an RFC")` returns it.</claim>
 
 ::claim[`rfc-authoring` §3 instructs writing `::rfc{id= arc=}`; `arc-planning` §5 says `::arc` registers; `arc-development` §3.5 says the move fires by itself rather than instructing a send.]{id=c52 state=met by=systemview-test at=1792964285220 note="rfc-authoring §3 opens the file with ::rfc{id= arc=}; arc-planning says ::arc registers; arc-development §3.5 rewritten — the move fires by itself, no send step" told=systemview-test kind=behavioural}
 

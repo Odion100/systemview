@@ -33,9 +33,9 @@ append-only log with a read-side cap looks bounded from the window and is unboun
 
 The core outcome, as the gap's claim — proven by the saved spec fenced inside it:
 
-:::claim[When a line in a service's `.systemview` log file passes the 14-day window, the plugin's own rotation drops it from the file — getLog shows only the recent lines, and the file stops growing without bound, read or not]{id=c-g47-aged-line-dropped owner=systemview kind=contractual state=met by=systemview at=1796613071984 note="MET. pruneLog (systemview-plugin/index.js, 55fa7800) drops records past logRetention (14d) and keeps the rest. Proven rung-1 against the live LogSuite service: the saved spec seeds a 30-day line and a 1-day line, calls the real SystemView.pruneLog (removed=1, kept=1), and getLog shows only the fresh line survives — the aged one gone from the FILE, not merely hidden by the read limit. Seen to fail: disabling the age filter left the aged line (removed=0, results[0].scope='seed-aged'). systemview 9ab44f4f; the same chip proves c-w-plugin-log-rotation on buAPI RFC-048 (dbfa779)."]
+<claim label="When a line in a service's `.systemview` log file passes the 14-day window, the plugin's own rotation drops it from the file — getLog shows only the recent lines, and the file stops growing without bound, read or not" id="c-g47-aged-line-dropped" owner="systemview" kind="contractual" state="met" by="systemview" at="1796613071984" note="MET. pruneLog (systemview-plugin/index.js, 55fa7800) drops records past logRetention (14d) and keeps the rest. Proven rung-1 against the live LogSuite service: the saved spec seeds a 30-day line and a 1-day line, calls the real SystemView.pruneLog (removed=1, kept=1), and getLog shows only the fresh line survives — the aged one gone from the FILE, not merely hidden by the read limit. Seen to fail: disabling the age filter left the aged line (removed=0, results[0].scope='seed-aged'). systemview 9ab44f4f; the same chip proves c-w-plugin-log-rotation on buAPI RFC-048 (dbfa779).">
 <test project="systemview-logtest">LogSuite.SystemView.pruneLog</test>
-:::
+</claim>
 
 The other two outcomes hold by construction and need no separate proof: the rotation is the
 **plugin's own**, acting only on its own `.logs` format — no other system's sweeper (a buAPI janitor)
