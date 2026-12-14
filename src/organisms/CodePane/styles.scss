@@ -204,7 +204,9 @@
     // FULL FIDELITY (dark mode): editor/document toggled LIGHT → the body canvas goes light with it,
     // edit and preview alike — no dark gutters around the light surface.
     &--light {
-      background: #fff;
+      // The second of the two plates. Same token, same fallback — a theme with no opinion still
+      // gets the white canvas this has always had.
+      background: var(--sv-doc-body, #fff);
     }
   }
   &__error {

@@ -197,6 +197,11 @@
   // own, it just sits in the sky. Every step down (0.42 -> 0.24) was me still hedging that text
   // needed a plate behind it; it does not — the sky's own base layer is the plate.
   --sv-doc-veil: transparent;
+  // AND THE BODY INSIDE IT, which is the layer that actually sits between him and the stars. The
+  // pane container going transparent was necessary and not sufficient: `.markdown` and
+  // `.code-pane__body--light` each painted an opaque white ON TOP of it. Borders, rules and chrome
+  // are untouched — only the body stops painting.
+  --sv-doc-body: transparent;
   // THE CODEBASE PANEL, DELIBERATELY THE QUIETEST SURFACE IN THE WINDOW — his ask: *"the codebase
   // panel which it sits in needs to be something very subtle… allow it to do its thing."* It is the
   // thing the chat SITS IN, so it must not compete: lower alpha than the document veil, which puts
@@ -357,6 +362,7 @@
   // DARK ONLY. Light is left where it was on his call — *"maybe light mode could be left alone
   // because it blends in better with the colour, but come on now dark mode, that's never."*
   --sv-doc-veil: transparent;
+  --sv-doc-body: transparent;
   // The dark base layer's 0% stop, same rule.
   --sv-nav-surface: #090e18;
   --sv-nav-head: transparent;
