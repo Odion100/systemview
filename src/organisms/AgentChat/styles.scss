@@ -6160,7 +6160,9 @@ $sv-board-states: (
 .agent-chat__lanepart-from { font-size: 10px; color: var(--sv-text-faint); margin-top: 2px; }
 .agent-chat__lanepart-none { font-size: 11px; color: var(--sv-text-faint); font-style: italic; }
 .agent-chat__lanepart-steps { margin: 0; padding-left: 18px; font-size: 11px; line-height: 1.5; }
-.agent-chat__lanepart-step--done { color: var(--sv-text-faint); text-decoration: line-through; }
+// A lane's finished step reads the way the worklist above it does — dimmed, not struck. His ruling
+// 2026-10-17, restated 2026-12-14: a checked-off line is still a line a human wants to read.
+.agent-chat__lanepart-step--done { color: var(--sv-text-faint); }
 .agent-chat__lanepart-step--active { color: var(--sv-text-strong); font-weight: 600; }
 // A SUBAGENT WITH NO LANE — the row is a door now, so it gets the row's hover and hit area
 // rather than reading as dead text.

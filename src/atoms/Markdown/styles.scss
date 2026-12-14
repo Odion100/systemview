@@ -6357,8 +6357,10 @@
       .md-walk__body {
         opacity: 0.5;
       }
+      // Same ruling as the tasks list — a finished step keeps its words readable; the ✓ and the
+      // dimmed body are the signal.
       .md-walk__head {
-        text-decoration: line-through;
+        opacity: 0.85;
       }
       .md-walk__num::before {
         content: "✓";
@@ -6593,8 +6595,17 @@
     font-size: 13px;
     position: relative;
     z-index: 2; // the row's controls beat any document overlay
+    // NO STRIKE ON A CHECKED-OFF ITEM — his ruling, first given 2026-10-17 for the chat's worklist
+    // and restated 2026-12-14 for this list: *"when things are checked off they're not to have a
+    // line through it because yes a human still wants to read it."* And originally: *"I still want to
+    // read the line just because it's checked off… I can't really read it once there's a line through
+    // it."* Done is the CHECK plus a quiet row; the words stay legible.
+    //
+    // A STRIKE STILL MEANS SOMETHING ELSE HERE, which is why this was not a find-and-replace:
+    // `--gone` (a document whose leaf was lifted), `__alt` (the road a decision did NOT take), and
+    // `--off` / `--excluded` (a thing switched off) all keep theirs. Struck = not there. Checked
+    // off = there, and done.
     &--done { opacity: 0.62; }
-    &--done .md-tasks__label { text-decoration: line-through; }
     &--stray { display: inline-flex; opacity: 0.8; }
   }
   // THE MARK — one 15px footprint in three faces, drawn with borders so dark mode keeps contrast:
