@@ -1186,7 +1186,7 @@ export function foldState(events) {
     // PRACTICE and was the only thing this panel had, so it drew every agent's meter at 60% while
     // work-manager actually compacts at 50 and any agent may carry its own override. A meter drawn
     // against a guess is a meter that lies on exactly the sessions somebody tuned.
-    softPct: 0, hardPct: 0, toCompact: null,
+    softPct: 0, hardPct: 0, toCompact: null, noticeFromPct: null,
     // IS AUTO-COMPACTION ON AT ALL — `null` until a reading says, because an older host does not
     // send it and "we have not been told" must never render as "off". Only an explicit `false` is
     // off. See `compactionLine` for why the distance alone could not answer this.
@@ -1427,6 +1427,11 @@ export function foldState(events) {
       // so `== null` is the right test and a 0 is a real "at the line".
       if (typeof ev.autoCompactSoftPct === "number") s.softPct = ev.autoCompactSoftPct;
       if (typeof ev.autoCompactHardPct === "number") s.hardPct = ev.autoCompactHardPct;
+      // HOW EARLY THE NOTICE SHOWS IS THE HOST'S TOO. It was a literal 10 in `compactionLine` — my
+      // policy in the one surface whose job is to tell him the truth about this, and the thing he
+      // asked to control. Absent on an older host, which is why the reader below falls back rather
+      // than assuming 0 and going silent.
+      if (typeof ev.autoCompactNoticeFromPct === "number") s.noticeFromPct = ev.autoCompactNoticeFromPct;
       s.toCompact = typeof ev.pctToAutoCompact === "number" ? ev.pctToAutoCompact : null;
       // AND WHETHER IT IS ARMED AT ALL. Left alone when the field is absent, so an older host reads
       // as unknown rather than as off — the one misreading that would be worse than silence.
@@ -1606,7 +1611,7 @@ export const CTX_DUE = 0.9;
  * @returns {{text: string, tone: string}|null} null when there is genuinely nothing to say.
  */
 export function compactionLine(state = {}, { pct: pctIn } = {}) {
-  const { compactOn = null, holdReason = "", toCompact = null, softPct = 0, ctx = 0, ctxWindow = 0 } = state || {};
+  const { compactOn = null, holdReason = "", toCompact = null, softPct = 0, ctx = 0, ctxWindow = 0, noticeFromPct = null } = state || {};
   // THE FILL IS DERIVED HERE WHEN THE CALLER DOES NOT HAVE IT, so every surface that wants this
   // answer can ask with just the state — the bar above the input is not inside the usage line's
   // scope and should not have to recompute a percentage to find out whether compaction is coming.
@@ -1632,8 +1637,19 @@ export function compactionLine(state = {}, { pct: pctIn } = {}) {
     : holdReason ? `compaction held — ${holdReason}` : "";
   if (heldText) return { text: heldText, tone: holdReason === "compacting" ? "" : "mark" };
 
-  if (toCompact != null && toCompact <= 10)
-    return { text: toCompact <= 0 ? "compaction due" : `${toCompact} to compaction`, tone: toCompact <= 0 ? "due" : "mark" };
+  // HOW EARLY, FROM THE HOST — his setting, not a literal here. It was `<= 10`: my number, hardcoded
+  // in the one surface whose job is to tell him the truth about compaction, and the thing he asked
+  // to control. 0 is a real value meaning "only once it is due", so the fallback has to distinguish
+  // an absent field from a zero — an older host sends neither, and `|| 10` would read a deliberate 0
+  // as "use my default" and keep showing the bar he asked to quiet.
+  const from = typeof noticeFromPct === "number" ? noticeFromPct : 10;
+  // POINTS, SAID OUT LOUD. "7 to compaction" read as seven of something — his words — and the unit
+  // is percentage points of the context window, so the label says so.
+  if (toCompact != null && toCompact <= from)
+    return {
+      text: toCompact <= 0 ? "compaction due" : `${toCompact} points to compaction`,
+      tone: toCompact <= 0 ? "due" : "mark",
+    };
 
   return null;
 }

@@ -1618,7 +1618,7 @@ describe("compactionLine — off, held, counting, or genuinely nothing", () => {
   test("a host that never sent the field reads as UNKNOWN, never as off", () => {
     // The one misreading worse than silence: telling him compaction is off when nobody said that.
     expect(compactionLine({ ...on, compactOn: null, toCompact: 4 }, { pct: 56 })).toEqual({
-      text: "4 to compaction",
+      text: "4 points to compaction",
       tone: "mark",
     });
     expect(compactionLine({ ...on, compactOn: null }, { pct: 72 })).toBeNull();
@@ -1646,7 +1646,7 @@ describe("compactionLine — off, held, counting, or genuinely nothing", () => {
 
   test("the distance only inside ten points, and `<= 0` reads as due", () => {
     expect(compactionLine({ ...on, toCompact: 40 }, { pct: 20 })).toBeNull();
-    expect(compactionLine({ ...on, toCompact: 10 }, { pct: 50 }).text).toBe("10 to compaction");
+    expect(compactionLine({ ...on, toCompact: 10 }, { pct: 50 }).text).toBe("10 points to compaction");
     expect(compactionLine({ ...on, toCompact: 0 }, { pct: 60 })).toEqual({ text: "compaction due", tone: "due" });
     expect(compactionLine({ ...on, toCompact: -12 }, { pct: 72 }).text).toBe("compaction due");
   });
@@ -1654,6 +1654,27 @@ describe("compactionLine — off, held, counting, or genuinely nothing", () => {
   // THE BAR ABOVE THE INPUT IS NOT INSIDE THE USAGE LINE'S SCOPE, so it asks with the state alone
   // and the fill is derived here. Without this the surface that actually has to show him the state
   // would have to recompute a percentage to find out whether compaction is coming.
+  // HOW EARLY THE BAR SHOWS IS HIS, NOT MINE. It was a literal `<= 10` in this function — my number,
+  // hardcoded in the one surface whose job is to tell him the truth about compaction, and exactly
+  // what he asked to control: *"maybe I can control when it shows."*
+  test("the show-distance follows the host's setting, and 0 is a real value", () => {
+    const at = (toCompact, noticeFromPct) => compactionLine({ ...on, toCompact, noticeFromPct });
+    expect(at(12, 20).text).toBe("12 points to compaction"); // wider than my old default
+    expect(at(12, 5)).toBeNull(); // narrower — quiet until closer
+    expect(at(3, 5).text).toBe("3 points to compaction");
+
+    // 0 MEANS "ONLY ONCE IT IS DUE", and it has to survive being falsy. A `|| 10` fallback would
+    // read a deliberate 0 as "use the default" and keep showing him the bar he just asked to quiet.
+    expect(at(4, 0)).toBeNull();
+    expect(at(0, 0).text).toBe("compaction due");
+    expect(at(-9, 0).text).toBe("compaction due");
+
+    // AND ABSENT IS NOT ZERO. A shell predating this setting sends no field; falling back to 0 there
+    // would silence the notice entirely on every older host, which is the opposite of the fix.
+    expect(at(4, null).text).toBe("4 points to compaction");
+    expect(compactionLine({ ...on, toCompact: 4 }).text).toBe("4 points to compaction");
+  });
+
   test("derives the fill from the state when the caller does not pass one", () => {
     expect(compactionLine({ ...on, compactOn: false, ctx: 154000, ctxWindow: 200000 })).toEqual({
       text: "auto-compaction OFF",

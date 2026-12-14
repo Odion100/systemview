@@ -45,6 +45,17 @@ export const FIELDS = [
     help: "how long the chip counts before the compaction fires — the window to press stop in",
   },
   {
+    key: "noticeFromPct",
+    kind: "percent",
+    label: "notice shows from",
+    min: 0,
+    max: 100,
+    // HIS ASK 2026-12-14: *"maybe I can control when it shows in exactly."* One number covers the
+    // whole range rather than a list of named modes — 0 means the bar waits until compaction is
+    // actually due; a number at or past the soft line means it is up from the first reading.
+    help: "how many points BEFORE the soft line the bar above the input starts showing. 0 = only once compaction is actually due; a number past the soft line = always up. It stays until the compaction happens",
+  },
+  {
     key: "snoozeSec",
     kind: "seconds",
     label: "stop defers",
@@ -79,7 +90,11 @@ export function summaryOf(settings) {
   const s = settings || null;
   if (!s) return "auto-compaction — not available in this shell";
   if (!s.on) return "auto-compaction — off";
-  return `auto-compaction — counts ${s.countdownSec}s past ${s.softPct}%, forced at ${s.hardPct}%, stop defers ${s.snoozeSec}s`;
+  // THE NOTICE CLAUSE ONLY WHEN THERE IS ONE. A shell that predates this setting sends no value, and
+  // a summary reading "notice from undefined points out" is the surface inventing a fact — the same
+  // omission rule every other absent field here keeps.
+  const notice = typeof s.noticeFromPct === "number" ? `, notice from ${s.noticeFromPct} points out` : "";
+  return `auto-compaction — counts ${s.countdownSec}s past ${s.softPct}%, forced at ${s.hardPct}%, stop defers ${s.snoozeSec}s${notice}`;
 }
 
 /** Is this settings object one the panel can render at all? Absence is a state, not an error. */
