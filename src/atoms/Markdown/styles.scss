@@ -1845,6 +1845,60 @@
     }
   }
 
+  // `:::review` — A COUNTERSIGNING REVIEWER'S ACCOUNT, sitting inside the claim's fold beside the
+  // proof (autobot G-77). QUIETER THAN THE EVIDENCE ON PURPOSE: the proof is what the claim rests
+  // on, this is what a second reader made of it, so it reads as a margin note rather than competing
+  // with the thing it is about. No press surface — the signature already happened; this is what the
+  // signature meant.
+  .md-review {
+    margin: 10px 0 2px;
+    padding: 8px 10px;
+    border-left: 2px solid #b0b7c9;
+    background: rgba(143, 151, 232, 0.04);
+    border-radius: 0 4px 4px 0;
+
+    &__head {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+
+    &__badge {
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      color: #6b73a8;
+    }
+
+    &__by {
+      font-weight: 600;
+      color: var(--sv-text);
+      // An unattributed review still renders — hiding it would be the disappearance this block
+      // exists to stop — but it says so rather than looking signed.
+      &.is-anon {
+        font-weight: 400;
+        font-style: italic;
+        opacity: 0.6;
+      }
+    }
+
+    &__at {
+      margin-left: auto;
+      opacity: 0.55;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &__body {
+      font-size: 13px;
+      line-height: 1.5;
+      > :first-child { margin-top: 0; }
+      > :last-child { margin-bottom: 0; }
+    }
+  }
+
+
   // `::commit`. Same voice as the approval block it sits next to: kind badge, one line of
   // context, actions on the right. Green once it has run, because at that point it is a receipt.
   .md-commit {
@@ -2617,6 +2671,11 @@
           background: #2c313a;
         }
       }
+    }
+    .md-review {
+      border-left-color: #4a5160;
+      background: rgba(143, 151, 232, 0.05);
+      &__badge { color: #8f97e8; }
     }
     .md-commit {
       border-color: #3a3f4b;

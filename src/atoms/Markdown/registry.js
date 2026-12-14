@@ -12,6 +12,7 @@ import HelpLink from "./blocks/HelpLink";
 import { Question } from "./blocks/Inputs";
 import Thread, { Reply } from "./blocks/Thread";
 import Approval from "./blocks/Approval";
+import Review from "./blocks/Review";
 import LogsEmbed from "./blocks/LogsEmbed";
 import { FileEmbed, DiffEmbed } from "./blocks/FileEmbed";
 import ImageEmbed from "./blocks/ImageEmbed";
@@ -156,6 +157,13 @@ export const BLOCKS = {
   // think about it in an organization, it's different."* An approval gates the document and is
   // binary; a decision gates nothing, is n-way, and stands whether or not anybody ratified it.
   approval: { Component: Approval },
+  // `:::review` — A COUNTERSIGNING REVIEWER'S ACCOUNT, a child of the claim it signs (autobot G-77).
+  // The badge recorded only THAT someone signed, never why, and the refusal it returned pointed at
+  // a document thread no door can open — measured twice by two agents countersigning two different
+  // buAPI RFCs, each of whom then hand-wrote their scope into the prose. RFC-075 made a claim a
+  // container carrying its proof, so the reasoning is another child of that container and renders
+  // inside the claim's fold beside the evidence. It never touches the author's own note=.
+  review: { Component: Review },
   // `::decision[the fork]{id= state= chose= over= owner= by= ratify=}` — THE RECORD OF A CHOICE,
   // and the half of a planning document that had no block. The question stays the question after
   // the answer lands, the choice sits beside the road NOT taken (the part a rewritten section
