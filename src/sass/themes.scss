@@ -184,7 +184,11 @@
   // TRANSLUCENT, AT THE BROWSER'S OWN ALPHA. `app.css` paints the light card
   // `rgba(252, 253, 255, 0.65)` — and #fcfdff IS rgb(252,253,255), so this is the same colour the
   // theme already had, with the browser's alpha on it rather than a number I picked.
-  --sv-surface: rgba(252, 253, 255, 0.65);
+  // 0.65 WAS TOO DENSE FOR A PALE SKY. His comparison: in dark he can pull the drawer up and see
+  // the stars through the chat's bottom; in light that same strip reads as a solid white band. Dark
+  // gets away with 0.6 because its ground is near-black and anything behind it still contrasts — a
+  // white veil on a pale blue sky at the same alpha simply erases it.
+  --sv-surface: rgba(252, 253, 255, 0.44);
   // THE DOCUMENT VEIL — and it is NOT the sky, which is his correction: *"it almost seems like the
   // same background at different backgrounds… all the document backgrounds need to take on
   // something more transparent."*

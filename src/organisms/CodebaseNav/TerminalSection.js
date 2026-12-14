@@ -2,7 +2,7 @@ import React, { Suspense, useEffect, useState } from "react";
 import useFold from "./useFold";
 import lazyLoad from "../../utils/lazyLoad";
 import { hasTerminalHost, terminalHost } from "../Terminal/host";
-import { THEMES, readLook, writeLook } from "../Terminal/themes";
+import { THEMES, readLook, writeLook, themeOf } from "../Terminal/themes";
 import { useAppDark } from "../../atoms/appTheme";
 import { listDefs } from "../../utils/hostAgents";
 import { canGrantTerminals, terminalGrants, setTerminalGrant } from "../../utils/hostTerminalGrants";
@@ -136,7 +136,7 @@ const TerminalSection = ({ projectCode, CLASSNAME, Chevron, bulk = null }) => {
   // The tabs sit ON the terminal, so they take its colour — his catch: "the tab background stays
   // dark regardless, that needs to tweak per style". A light terminal with a black tab strip reads
   // as two different components stacked.
-  const skin = (THEMES[look.theme] || THEMES.midnight).theme;
+  const skin = themeOf(look);
   const hosted = hasTerminalHost();
 
   useEffect(() => {

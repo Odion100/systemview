@@ -368,12 +368,15 @@
     // where the header ends — the same trade the chat panel and the document bodies already make.
     background: var(--sv-nav-band, #f8f9fc);
     backdrop-filter: var(--sv-band-blur, none);
-    border-bottom: 1px solid var(--sv-nav-border, transparent);
     display: flex;
     align-items: center;
     gap: 4px;
     width: 100%;
     border: none;
+    // AFTER the reset, not before it. `border: none` is the button reset (this fold row is a
+    // <button>) and the shorthand wipes every side — my first attempt declared border-bottom four
+    // lines ABOVE it and measured 0px none, which is why he asked for these borders twice.
+    border-bottom: 1px solid var(--sv-nav-border, transparent);
     cursor: pointer;
     text-align: left;
     padding: 4px 10px 2px 8px;
@@ -427,6 +430,10 @@
   // Filter row: the text input (with its inline clear ×) + the composing toggle pills. STICKY —
   // services and files share ONE scroll now, and the search must stay reachable deep in the list.
   &__filter-row {
+    // The other sticky band, same treatment as the fold rows above it: see-through, blurred so the
+    // file rows stay readable as they pass beneath, and a border that says where it ends.
+    backdrop-filter: var(--sv-band-blur, none);
+    border-bottom: 1px solid var(--sv-nav-border, transparent);
     display: flex;
     align-items: center;
     gap: 4px;

@@ -3,7 +3,7 @@ import { Terminal as Xterm } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 import "./styles.scss";
-import { THEMES, readLook } from "./themes";
+import { readLook, themeOf } from "./themes";
 import { useAppDark } from "../../atoms/appTheme";
 
 // A REAL TERMINAL, RENDERED HERE, RUN BY THE HOST.
@@ -26,7 +26,7 @@ import { useAppDark } from "../../atoms/appTheme";
 // stayed rgb(0,0,0). So the background is ours to paint: the wrapper, the pane, and the viewport
 // element itself.
 const paint = (root, term, look) => {
-  const t = (THEMES[look.theme] || THEMES.midnight).theme;
+  const t = themeOf(look);
   if (term) {
     term.options.theme = t;
     term.options.fontSize = look.fontSize;
@@ -83,7 +83,7 @@ const Terminal = ({ projectCode, sessionId = null, cwd = null, onExit = null, he
         // is told the ground may be see-through, so the `glass`/`frost` themes would render as a
         // dark slab and read as a broken option rather than a transparent one.
         allowTransparency: true,
-        theme: (THEMES[look.theme] || THEMES.midnight).theme,
+        theme: themeOf(look),
       });
       termRef.current = term;
       const fit = new FitAddon();

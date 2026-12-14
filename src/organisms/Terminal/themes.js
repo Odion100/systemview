@@ -47,19 +47,26 @@ export const THEMES = {
   //
   // The foreground and palette stay fully opaque: text over a moving background is the one thing
   // that must not lose contrast, so only the GROUND is see-through.
+  // ONE OPTION, BOTH HALVES. He asked for "something to see through" — singular — and I shipped two
+  // (`glass` for dark, `frost` for light) with nothing saying which was which. He picked `glass` in
+  // LIGHT mode and got a dark veil composited over a pale sky: a murky grey slab, correctly
+  // rendered and completely wrong. *"Why is the glass terminal so strange in light mode? It's like
+  // not even glass."*
+  //
+  // So `glass` carries BOTH and `themeOf()` picks by the app mode. A see-through terminal is one
+  // idea; which half of it you get is not a decision anybody should have to make.
   glass: {
     label: "glass",
     theme: {
-      background: "rgba(9, 14, 24, 0.38)",
+      // GLASS IS NOT A COLOUR — his point. 0.38 is a tinted veil you look at; this is one you look
+      // THROUGH, dark enough only to hold the glyphs against whatever is moving behind them.
+      background: "rgba(9, 14, 24, 0.17)",
       foreground: "#d6dae3",
       cursor: "#8fd98f",
       selectionBackground: "rgba(42, 53, 80, 0.8)",
     },
-  },
-  frost: {
-    label: "frost",
-    theme: {
-      background: "rgba(255, 255, 255, 0.34)",
+    themeLight: {
+      background: "rgba(255, 255, 255, 0.16)",
       foreground: "#1f2328",
       cursor: "#1f2328",
       selectionBackground: "rgba(215, 227, 244, 0.85)",
@@ -110,6 +117,14 @@ const stored = () => {
 
 // Older single-theme setting still on disk: carry it into the mode it was chosen for rather than
 // dropping it. `raw.theme` was written before there were two.
+// WHICH HALF OF A THEME TO HAND xterm. Every theme but `glass` has one set of colours and this
+// returns it unchanged; `glass` carries both and picks by the app mode, so the see-through option is
+// see-through in either room instead of being a dark veil smeared over a light one.
+export const themeOf = (look) => {
+  const entry = THEMES[look && look.theme] || THEMES.midnight;
+  return look && look.mode === "light" && entry.themeLight ? entry.themeLight : entry.theme;
+};
+
 export const readLook = (dark = true) => {
   const raw = stored();
   const legacy = THEMES[raw.theme] ? raw.theme : null;
