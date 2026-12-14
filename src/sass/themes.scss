@@ -96,7 +96,10 @@
   // his note — *"they need to be a shade of blue, enough to see them a bit."* A saturated mid-blue
   // is the one value that reads against both ends of this gradient, the pale centre and the blue
   // outer edge.
-  --sv-star: rgba(46, 96, 168, 0.72);
+  // DARKER, so they actually read on a pale sky. rgba(46,96,168,0.72) is the browser's day-sky
+  // value and it disappears against the gradient's bright centre — his: *"where's my darker blue
+  // stars in light mode?"* Deeper and more opaque, the same move the dark half got.
+  --sv-star: rgba(23, 63, 125, 0.82);
   --sv-canvas: radial-gradient(0.67px 0.67px at 6.20% 97.69%, var(--sv-star), transparent),
     radial-gradient(1.28px 1.28px at 52.14% 40.55%, var(--sv-star), transparent),
     radial-gradient(1.07px 1.07px at 23.99% 55.33%, var(--sv-star), transparent),
@@ -198,6 +201,15 @@
   // Anything that floats above content takes this instead, and a theme with no opinion falls back
   // to --sv-surface, which is what it always used.
   --sv-overlay: #fcfdff;
+  // THE CHAT'S FOOT IS FIVE STACKED BANDS — cooking, workband label, usage line, compaction notice,
+  // input row — and each painted --sv-surface. Opaque that is invisible, because the top one wins;
+  // translucent the alphas COMPOUND, so 0.44 across five layers lands near 0.95 and the foot reads
+  // as a solid white slab. His: *"the bottom of the chat is too white, unless opaque."*
+  //
+  // The panel carries the ground; the bands sit on it. Defined rather than fallback-only because a
+  // used token must exist (themeTokens.test.js), and the fallback is --sv-surface so any theme
+  // without an opinion keeps exactly the painting it has today.
+  --sv-chat-band: transparent;
   // THE DOCUMENT VEIL — and it is NOT the sky, which is his correction: *"it almost seems like the
   // same background at different backgrounds… all the document backgrounds need to take on
   // something more transparent."*
@@ -394,6 +406,7 @@
   // translucent block that still reads as part of the background.
   --sv-surface: rgba(18, 26, 38, 0.6);
   --sv-overlay: #0c121b;
+  --sv-chat-band: transparent;
   // SEE-THROUGH ENOUGH THAT THE STARS READ THROUGH IT — his spec: *"the document itself doesn't need
   // to have its own background of Nebula. It can be more see-through, the ones that's sitting on the
   // page."* At 0.42 the veil was dense enough to swallow an 81-star field; the sky is only worth

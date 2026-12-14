@@ -1191,7 +1191,7 @@ $sv-board-states: (
     padding: 0.1rem 0.6rem;
     border-radius: 0.4rem;
     border: 1px solid var(--sv-border);
-    background: var(--sv-surface);
+    background: var(--sv-chat-band, var(--sv-surface));
     color: var(--sv-text);
     font-size: 0.78rem;
 
@@ -1315,7 +1315,7 @@ $sv-board-states: (
     // NOT `none` — it sits in the opaque bottom region (see `__list ~ *`) and a button declaring
     // itself transparent is the one member a region rule cannot save, because it is saying the
     // opposite on purpose. This is the block he caught me missing.
-    background: var(--sv-surface);
+    background: var(--sv-chat-band, var(--sv-surface));
     cursor: pointer;
     font-family: "SF Mono", Menlo, monospace;
     font-size: 9.5px;
@@ -5292,6 +5292,20 @@ $sv-board-states: (
 // PINNED TOP (tabs view) — the avatar row and the panel's head/meter/roster portaled above the
 // column's scroller. The wrapper carries the docked classes so every docked rule still matches;
 // `column` undoes the docked column-reverse, because up here each wrapper holds one thing.
+// THE DOCKED CHAT IS TWO BOXES AND ONE PICTURE. `__panel--pintop` is the pinned top (about 62px)
+// and the main panel is the rest — and BOTH painted `--sv-sky`, so a huge gradient was rendered
+// twice at wildly different heights. The sliver showed a flat slice of it, the panel showed the
+// whole thing, and nothing could make the two agree: his *"the top of the chat has this gradient,
+// that's not really nice, like the gradient and the white above."*
+//
+// Docked, neither half carries a ground. The nav panel behind them is transparent and the page's
+// one sky shows through both, continuously across the seam. The FLOATING panel keeps its own sky,
+// which is the case he approved — there, nothing is behind it to show.
+.agent-chat--innav .agent-chat__panel,
+.agent-chat--innav .agent-chat__panel--pintop {
+  background: transparent;
+}
+
 .agent-chat--pintop {
   flex-direction: column;
   height: auto;
