@@ -1967,7 +1967,19 @@ $sv-board-states: (
     max-height: 480px;
     display: flex;
     flex-direction: column;
-    background: var(--sv-surface);
+    // THE PANEL CARRIES ITS OWN BACKGROUND, which is his correction and not a detail: *"the chat has
+    // to take on the background on its own… because it places the gradients in the right place. The
+    // container for the background is just the right shape above the chat."*
+    //
+    // A gradient is positioned relative to the box that PAINTS it, so a window-sized nebula painted
+    // on the page meets a 340px panel as a flat slice and reads as a plain rectangle. Painted here,
+    // the nebula is sized to the panel and lands inside it — the same thing the browser's side panel
+    // does by riding its sky tokens on `.agent-column` rather than on the window.
+    //
+    // `--sv-panel-canvas` defaults to `--sv-surface`, so for every theme without a sky this line is
+    // exactly the declaration it replaces.
+    background: var(--sv-sky, var(--sv-surface));
+    backdrop-filter: var(--sv-surface-blur);
     border: 1px solid var(--sv-border);
     border-radius: 10px;
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22);

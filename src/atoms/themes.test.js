@@ -128,7 +128,41 @@ describe("--sv-canvas is additive, never a migration", () => {
   // It defaults to the flat --sv-bg so every surface that has not opted in behaves exactly as
   // before. Lose this line and a theme-less window paints its canvas with nothing.
   it("falls back to --sv-bg at :root", () => {
-    expect(themes).toMatch(/:root\s*\{\s*--sv-canvas:\s*var\(--sv-bg\);\s*\}/);
+    // Asserts the DECLARATION, not the shape of the block around it. The first version pinned
+    // `:root { --sv-canvas: var(--sv-bg); }` with its closing brace, which failed the moment a second
+    // token joined it — a test measuring formatting instead of the fact.
+    const root = themes.slice(themes.indexOf(":root {"), themes.indexOf("}", themes.indexOf(":root {")));
+    expect(root).toMatch(/--sv-canvas:\s*var\(--sv-bg\);/);
+  });
+
+  it("--sv-sky has NO global default, so each site keeps its own meaning of 'no sky'", () => {
+    // THE CORRECTION TO MY FIRST ATTEMPT, pinned so it cannot be undone by someone tidying.
+    // I gave the token a `:root` default of `--sv-surface` and it was wrong within the hour:
+    // `.hww`'s dark half wants `--sv-bg` and `.code-pane`'s wants `--sv-surface`, so any single
+    // baked-in default silently restyles one of them in every theme that has no sky.
+    //
+    // Unset at :root, each consuming site writes `var(--sv-sky, <what it had before>)` and a
+    // sky-less theme resolves to exactly its old declaration. Add a default here and the bug comes
+    // back as a quiet restyle of the default theme, which is the kind nobody files.
+    const root = themes.slice(themes.indexOf(":root {"), themes.indexOf("}", themes.indexOf(":root {")));
+    expect(root).not.toMatch(/--sv-sky\s*:/);
+    // And nothing gets a compositing layer it did not ask for.
+    expect(root).toMatch(/--sv-surface-blur:\s*none;/);
+  });
+
+  it("a theme that goes translucent supplies BOTH the alpha and the blur", () => {
+    // Translucency without the blur reads as a hole cut through the chrome; the browser's side panel
+    // pairs `rgba(18, 26, 38, 0.6)` with `backdrop-filter: blur(2px)` and that pairing is what makes
+    // a block lay IN the sky. So a theme whose surface carries alpha owes a blur too — otherwise the
+    // half that was easy to write ships without the half that makes it work.
+    const blocks = themes.split(/@mixin /).slice(1);
+    for (const b of blocks) {
+      const name = b.slice(0, b.indexOf(" "));
+      const surface = (b.match(/--sv-surface:\s*([^;]+);/) || [])[1] || "";
+      if (!/rgba?\(/.test(surface)) continue; // opaque surface — nothing owed
+      expect(`${name}:${b}`).toMatch(/--sv-surface-blur:\s*blur\(/);
+      expect(`${name}:${b}`).toMatch(/--sv-sky:/);
+    }
   });
 
   it("and the fallback is declared BEFORE any theme can override it", () => {

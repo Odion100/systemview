@@ -48,7 +48,8 @@
   // border."* A canvas colour separates a card by pushing the page away from it; a border separates
   // it by drawing the card's own edge, which is the honest one — the card is the thing, not the gap
   // around it.
-  background: var(--sv-surface);
+  background: var(--sv-sky, var(--sv-surface));
+  backdrop-filter: var(--sv-surface-blur);
   font-size: 13.5px;
   line-height: 1.62;
   padding-bottom: 72px;
@@ -78,7 +79,13 @@
 }
 :root.sv-dark .hww {
   // The dark canvas was never the problem; take the app's own back.
-  background: var(--sv-bg);
+  //
+  // AND THE FALLBACK IS `--sv-bg` HERE, not `--sv-surface`, which is why `--sv-sky` has no global
+  // default: this page wants the app's ground in dark and the code pane wants its surface. Before
+  // the token this line was a flat `var(--sv-bg)` that reached straight past any theme — it is what
+  // painted an opaque rectangle over Nebula's sky and made the whole thing look like it had not
+  // worked. A theme with no sky still resolves to exactly `var(--sv-bg)`.
+  background: var(--sv-sky, var(--sv-bg));
   --hww-you: #8ba4ef;
   --hww-agent: #c68cf5;
   --hww-derived: #3fb795;

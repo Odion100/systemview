@@ -1,6 +1,14 @@
 // the Code center pane: framed like the doc pane (header/badge + body), but edit-first.
 .code-pane {
-  background: var(--sv-surface);
+  // THE PANE CARRIES ITS OWN BACKGROUND, the same reason the chat panel does (his correction,
+  // 2026-12-14): a gradient is positioned relative to the box that PAINTS it, so a window-sized sky
+  // painted on the page meets a document pane as a flat slice and reads as a plain rectangle. One
+  // sky per pane, sized to the pane — *"the container for the background is just the right shape"*.
+  //
+  // `--sv-panel-canvas` defaults to `--sv-surface`, so for every theme without a sky this line is
+  // exactly the declaration it replaces, byte for byte.
+  background: var(--sv-sky, var(--sv-surface));
+  backdrop-filter: var(--sv-surface-blur);
   border: 1px solid var(--sv-border);
   border-radius: 8px;
   overflow: hidden;

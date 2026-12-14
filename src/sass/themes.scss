@@ -43,7 +43,37 @@
 //
 // It defaults to the flat `--sv-bg` so every existing theme and every surface that has not opted in
 // behaves precisely as before — additive, not a migration.
-:root { --sv-canvas: var(--sv-bg); }
+//
+// `--sv-sky` IS THE SAME IDEA ONE BOX DOWN, and it exists because of HIS correction:
+// *"the chat has to take on the background on its own… because it places the gradients in the right
+// place. The container for the background is just the right shape above the chat."*
+//
+// He is describing how gradients actually work and it is the thing I would have got wrong: a
+// `radial-gradient(62% 46% at 20% 16%, …)` puts its hotspot at 20%/16% OF THE PAINTING BOX. Painted
+// on the page, a 340px chat panel in the corner intersects a flat slice of a window-sized nebula and
+// reads as a plain dark rectangle. Painted on the panel, the nebula is IN the panel.
+//
+// It is exactly what the browser's side panel does — `app.css` rides the sky tokens on
+// `.agent-column`, the panel itself, with the comment *"the whole panel (bar included) wears the
+// scenery"*. Not the window.
+//
+// IT HAS NO :root DEFAULT ON PURPOSE, and that is the correction to my first attempt. I gave it one
+// (`--sv-surface`) and it was wrong within the hour: `.hww`'s dark half legitimately wants `--sv-bg`
+// while `.code-pane`'s wants `--sv-surface`, so ONE baked-in default cannot serve both and picking
+// either silently restyles the other theme. So the token is UNSET unless a theme has a sky, and each
+// consuming site supplies its OWN fallback — `var(--sv-sky, var(--sv-surface))`,
+// `var(--sv-sky, var(--sv-bg))`. A theme without a sky resolves to exactly the declaration the site
+// had before, byte for byte, and no site has to agree with any other about what "no sky" means.
+//
+// `--sv-surface-blur` is the one thing a token cannot be and a theme still needs: a PROPERTY. The
+// browser's translucent blocks carry `backdrop-filter: blur(2px)`, which is what makes a block read
+// as laying IN the sky rather than as a hole cut through it. Components consume it as
+// `backdrop-filter: var(--sv-surface-blur)`; it is `none` everywhere until a theme says otherwise, so
+// no surface acquires a compositing layer it did not ask for.
+:root {
+  --sv-canvas: var(--sv-bg);
+  --sv-surface-blur: none;
+}
 
 // ── NEBULA — the browser's new tab and side-panel chat, brought inside ─────────────────────────
 // Lifted token-for-token from `autobot/electron/home-c.html`, which is where these two sets were
@@ -60,19 +90,31 @@
   --sv-canvas: radial-gradient(62% 46% at 20% 16%, rgba(148, 180, 217, 0.44) 0%, transparent 70%),
     radial-gradient(56% 52% at 84% 78%, rgba(236, 196, 158, 0.26) 0%, transparent 72%),
     radial-gradient(130% 95% at 50% 42%, #f0f5fb 0%, #c6d6ea 74%);
-  --sv-surface: #fcfdff;
-  --sv-inset: #f2f6fc;
-  --sv-hover: #e3ebf6;
+  // TRANSLUCENT, AT THE BROWSER'S OWN ALPHA. `app.css` paints the light card
+  // `rgba(252, 253, 255, 0.65)` — and #fcfdff IS rgb(252,253,255), so this is the same colour the
+  // theme already had, with the browser's alpha on it rather than a number I picked.
+  --sv-surface: rgba(252, 253, 255, 0.65);
+  --sv-sky: radial-gradient(62% 46% at 20% 16%, rgba(148, 180, 217, 0.44) 0%, transparent 70%),
+    radial-gradient(56% 52% at 84% 78%, rgba(236, 196, 158, 0.26) 0%, transparent 72%),
+    radial-gradient(130% 95% at 50% 42%, #f0f5fb 0%, #c6d6ea 74%);
+  --sv-surface-blur: blur(2px);
+  --sv-inset: rgba(242, 246, 252, 0.6);
+  --sv-hover: rgba(227, 235, 246, 0.85);
   --sv-text: #16293c;
   --sv-text-strong: #0d1b29;
   --sv-text-muted: #566a7e;
   --sv-text-faint: #8e9db0;
-  --sv-border: rgba(22, 48, 74, 0.24);
-  --sv-border-soft: rgba(22, 48, 74, 0.12);
+  // THE LINES, AND THIS IS THE HALF HE COULD SEE BUT NOT NAME: *"I don't know if the lines are
+  // different or it's the background that makes the lines look nice."* Both — and the lines are the
+  // bigger half. The browser's card edge is the ACCENT at low alpha, `rgba(19, 93, 137, 0.3)` light,
+  // never a neutral slate. A translucent accent line also lets the sky through itself, which is what
+  // stops an edge reading as a cut.
+  --sv-border: rgba(19, 93, 137, 0.3);
+  --sv-border-soft: rgba(19, 93, 137, 0.14);
   --sv-blue: #135d89;
   --sv-blue-hover: #0f4b70;
   --sv-blue-deep: #16293c;
-  --sv-pane-header: #dbe6f3;
+  --sv-pane-header: rgba(219, 230, 243, 0.72);
   --sv-on-header: #16293c;
   --sv-on-header-muted: #566a7e;
 }
@@ -82,19 +124,28 @@
   --sv-canvas: radial-gradient(62% 46% at 20% 16%, rgba(54, 112, 200, 0.17) 0%, transparent 70%),
     radial-gradient(56% 52% at 84% 78%, rgba(128, 88, 198, 0.12) 0%, transparent 72%),
     radial-gradient(130% 95% at 50% 42%, #090e18 0%, #04070c 74%);
-  --sv-surface: #0c121b;
-  --sv-inset: #0a1018;
-  --sv-hover: #141d2a;
+  // `app.css`'s dark card is `rgba(18, 26, 38, 0.6)` — taken as-is rather than alpha'd from
+  // #0c121b, because the browser's block sits slightly LIGHTER than the panel it floats on and that
+  // lift is what separates it from the sky. Keeping the theme's own darker value would have made a
+  // translucent block that still reads as part of the background.
+  --sv-surface: rgba(18, 26, 38, 0.6);
+  --sv-sky: radial-gradient(62% 46% at 20% 16%, rgba(54, 112, 200, 0.17) 0%, transparent 70%),
+    radial-gradient(56% 52% at 84% 78%, rgba(128, 88, 198, 0.12) 0%, transparent 72%),
+    radial-gradient(130% 95% at 50% 42%, #090e18 0%, #04070c 74%);
+  --sv-surface-blur: blur(2px);
+  --sv-inset: rgba(10, 16, 24, 0.55);
+  --sv-hover: rgba(20, 29, 42, 0.85);
   --sv-text: #e3e9f2;
   --sv-text-strong: #f2f6fc;
   --sv-text-muted: #7a8798;
   --sv-text-faint: #3b4555;
-  --sv-border: #1d2733;
+  // The glow line, at the browser's exact card alpha.
+  --sv-border: rgba(124, 196, 255, 0.22);
   --sv-border-soft: rgba(124, 196, 255, 0.13);
   --sv-blue: #7cc4ff;
   --sv-blue-hover: #9ad2ff;
   --sv-blue-deep: #cfe6ff;
-  --sv-pane-header: #0a1018;
+  --sv-pane-header: rgba(10, 16, 24, 0.66);
   --sv-on-header: #e3e9f2;
   --sv-on-header-muted: #7a8798;
 }
