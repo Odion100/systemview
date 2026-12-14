@@ -211,8 +211,13 @@
   // without an opinion keeps exactly the painting it has today.
   --sv-chat-band: transparent;
   // `scroll` = each chat half paints its own dense sky. `fixed` = one continuous sky across the
-  // seam, at window scale. The whole rollback is this one word.
-  --sv-sky-attach: fixed;
+  // seam, at window scale.
+  //
+  // TRIED `fixed`, ROLLED BACK — his verdict: *"decidedly worse, just roll it back and we'll live."*
+  // Closing the seam cost the star density inside the card, which is the trade I named when I
+  // shipped it and the one he had already rejected once. The seam stays and is lived with; it is
+  // the smaller blemish. Left as a token rather than deleted so the experiment is re-runnable.
+  --sv-sky-attach: scroll;
   // A code file is a document too — the editor, its scroller and its gutter all stop painting.
   --sv-code-ground: transparent;
   // THE DOCUMENT VEIL — and it is NOT the sky, which is his correction: *"it almost seems like the
@@ -500,7 +505,7 @@
   --sv-surface: rgba(18, 26, 38, 0.6);
   --sv-overlay: #0c121b;
   --sv-chat-band: transparent;
-  --sv-sky-attach: fixed;
+  --sv-sky-attach: scroll;
   --sv-code-ground: transparent;
   // SEE-THROUGH ENOUGH THAT THE STARS READ THROUGH IT — his spec: *"the document itself doesn't need
   // to have its own background of Nebula. It can be more see-through, the ones that's sitting on the
