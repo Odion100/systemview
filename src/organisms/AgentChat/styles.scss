@@ -1979,6 +1979,22 @@ $sv-board-states: (
     // `--sv-panel-canvas` defaults to `--sv-surface`, so for every theme without a sky this line is
     // exactly the declaration it replaces.
     background: var(--sv-sky, var(--sv-surface));
+    // ONE CONTINUOUS SKY ACROSS A CHAT THAT CANNOT BE WRAPPED. His ask: *"why couldn't we wrap that
+    // so the whole thing gets the background, so it doesn't have this subtle separation at the
+    // bottom."* We cannot — the pinned top half is `createPortal(…, pinned.bot)` (AgentChat.js
+    // :9286), rendered into a different DOM node, so no single element contains both halves. The
+    // continuous BORDER he is looking at is two borders deliberately made flush: top half with
+    // `border-bottom: none` and rounded top corners, bottom half with no top edge and square ones.
+    //
+    // `background-attachment: fixed` is the same trick for the ground. It positions the gradient
+    // against the VIEWPORT rather than each element, so two separate boxes paint adjacent slices of
+    // ONE picture and the seam disappears without any shared parent.
+    //
+    // THE TRADE, stated because he asked for the risk-reward last time: the sky is then sized to the
+    // window rather than to the card, so the 81 stars spread across 1728px instead of 340px and read
+    // sparser inside the chat. ROLLBACK IS THIS ONE VALUE — set it back to `scroll` and each half
+    // paints its own dense sky again, exactly as it does today.
+    background-attachment: var(--sv-sky-attach, scroll);
     // No backdrop-filter — it would make this a containing block for the fixed menus that drop
     // out of the chat's head (model, visitors), the same trap that broke the document menu.
     border: 1px solid var(--sv-border);
