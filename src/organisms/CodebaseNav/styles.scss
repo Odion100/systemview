@@ -360,7 +360,15 @@
     // OPAQUE, or it is not a header — it is a line with the list sliding under it. Same literal the
     // card's own header uses. (A `background: none` lower in this very rule used to cancel this and
     // left words hovering over words — measured rgba(0,0,0,0) on every section header.)
-    background: #f8f9fc;
+    //
+    // THAT WARNING STILL STANDS, which is why a theme that goes transparent here owes a BLUR and a
+    // BORDER instead. He asked for *"the transparent background with good borders"* on these; a bare
+    // transparent sticky header reproduces exactly the words-over-words bug the comment above
+    // records. The blur keeps the rows readable as they pass under, and the border is what says
+    // where the header ends — the same trade the chat panel and the document bodies already make.
+    background: var(--sv-nav-band, #f8f9fc);
+    backdrop-filter: var(--sv-band-blur, none);
+    border-bottom: 1px solid var(--sv-nav-border, transparent);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -426,7 +434,7 @@
     position: sticky;
     top: 18px; // under the pinned `code` header (its measured height), never above it
     z-index: 2;
-    background: #f8f9fc; // the card's surface, so the pair reads as one pinned strip
+    background: var(--sv-nav-band, #f8f9fc); // the card's surface, so the pair reads as one pinned strip
   }
   &__filter-wrap {
     position: relative;
@@ -1308,7 +1316,7 @@
     .codebase-nav__service {
       color: #8f97e8; // the SystemLynx tab's project-link indigo — one family across both navs
       &:hover {
-        background: #2c313a;
+        background: var(--sv-nav-band, #2c313a);
       }
       &--selected {
         background: #2c313a;
@@ -1350,7 +1358,9 @@
       filter: invert(0.82) hue-rotate(180deg);
     }
     .codebase-nav__filter-row {
-      background: #21252b; // the dark card surface — sticky must not go transparent over rows
+      // Was pinned opaque so a sticky row could not go see-through over the list. With the panel
+      // itself transparent that reasoning inverts: an opaque band here is the white slab he sees.
+      background: var(--sv-nav-band, #21252b);
     }
     .codebase-nav__code-fold {
       &:hover {

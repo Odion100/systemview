@@ -231,12 +231,22 @@
   --sv-nav-surface: transparent;
   // THE STUCK ROLL-UP'S GROUND — the sky's own base stop, so a pinned bar reads as part of the sky
   // rather than a slab on it. Firmer on hover, because reaching for it should say it is pressable.
-  --sv-pin-ground: #eef4fb;
-  --sv-pin-ground-hover: #e3ebf6;
+  // BLUER, TO BLEND. #eef4fb was the gradient's 0% stop — the palest point, at the centre — but a
+  // pinned bar floats over whatever part of the sky is behind it, and the light sky runs #f0f5fb in
+  // the middle out to #c6d6ea at the edges. Sitting at the pale end made it read as a lighter slab
+  // against everything around it. His ask: *"it needs to be more blue, a little bit… it just needs
+  // to try to blend in with the background."* This sits between the two stops instead of at one end.
+  --sv-pin-ground: #dfe9f6;
+  --sv-pin-ground-hover: #d3e1f2;
   // THE SECTION HEADERS DO NOT TAKE THE PANEL'S FILL — his catch: *"the headers take on that gray
   // colour too. That needs not."* A header that paints the same veil as the panel is a second band
   // of the same thing; transparent, it reads as a label on the panel rather than a slab in it.
   --sv-nav-head: transparent;
+  // The SERVICES / CODE / TERMINAL bands and the filter row — same rule as the panel itself.
+  --sv-nav-band: transparent;
+  // Stronger than --sv-surface-blur: a sticky header has live text passing beneath it, not a
+  // static gradient, so it needs more to stay readable.
+  --sv-band-blur: blur(7px);
   // MARKDOWN BLOCKS ARE LIFTED, not tinted-the-same. A callout, a commit record, a cmd block: each
   // has to read as sitting ON the ground rather than being a patch of it. In light that means
   // brighter than the veil it lands on; translucent, so the sky still carries through it.
@@ -386,6 +396,8 @@
   --sv-pin-ground: #0a1018;
   --sv-pin-ground-hover: #141d2a;
   --sv-nav-head: transparent;
+  --sv-nav-band: transparent;
+  --sv-band-blur: blur(7px);
   // In dark the lift is UPWARD off #090e18 and cool rather than grey — a neutral grey block on a
   // navy ground is the foreign lump the hardcoded #2c313a was producing.
   --sv-block: rgba(124, 196, 255, 0.07);
@@ -404,7 +416,16 @@
   // copy that can be regenerated and diffed rather than one that drifts.
   //
   // They ride `var(--sv-star)`, so the star colour stays a token like everything else.
-  --sv-star: rgba(205, 226, 255, 0.78);
+  // BLUE, NOT BLUE-WHITE. `app.css` carries rgba(205,226,255,0.78) for its dark half and I lifted
+  // that verbatim — his catch: *"you didn't use the extra blue version of the stars in dark mode…
+  // they're blue so they stand out more. You use the old version."* At 205/226/255 the star is
+  // near-white with a blue cast, and against a navy ground it reads as grey dust.
+  //
+  // MY CALL, so it can be walked back: pulled to the theme's own accent, #7cc4ff — the same blue the
+  // glow borders and the Stellar mark already use — and lifted in alpha. It is a deliberate
+  // divergence from the browser rather than a copy, because the browser's value is the thing he
+  // said was wrong.
+  --sv-star: rgba(124, 196, 255, 0.9);
   --sv-sky: radial-gradient(0.67px 0.67px at 6.20% 97.69%, var(--sv-star), transparent),
     radial-gradient(1.28px 1.28px at 52.14% 40.55%, var(--sv-star), transparent),
     radial-gradient(1.07px 1.07px at 23.99% 55.33%, var(--sv-star), transparent),
