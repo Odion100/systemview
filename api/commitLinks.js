@@ -113,17 +113,50 @@ function stripFences(text) {
   return out.join("\n");
 }
 
+// EVERY MATCHER IN THIS FILE READS `readable(text)`, NEVER `d.text` — ONE SEAM, NOT ONE CALL PER
+// REGEX. Tags became the canonical authoring form on 2026-12-12 and the watcher settles every saved
+// document into them, so a matcher written against the colon spelling stopped asking the question it
+// thinks it asks. It does not degrade either: it reports an ABSENCE, which is indistinguishable from
+// a clean repo, so both halves of this file went silently blind at once and two agents spent a night
+// each debugging their own authoring.
+//
+// MEASURED, autobot G-80 and buAPI's report, 2026-12-13:
+//   - `recordsIn` found 0 `::commit` records in buAPI/RFCs/049-atlas-off-the-free-tier.md, which
+//     carries two. Five committed representations were tried against it — fold, top level, short
+//     sha, full sha — every one correct, every one invisible. The ONE spelling that reader could
+//     have read, the colon form, was settled back to tags by the watcher within seconds.
+//   - the objective index read 0 of the 29 `<objective …>` declarations in BUApp's ARC-001, so nine
+//     correct commits reported serving an id "this repo has NEVER held" while the registry answered
+//     with seventeen documents.
+//
+// `src/shared/tagGrammar.js` is byte-identical to autobot's `electron/markdown/tagGrammar.cjs` and
+// held that way by a parity test, so this is the ONE grammar rather than a second. Strip the fenced
+// examples FIRST and translate after, so a block quoted inside a ```markdown fence is gone before it
+// can be read as real.
+const { tagsToFences } = require("../src/shared/tagGrammar");
+const readable = (text) => tagsToFences(stripFences(String(text == null ? "" : text)));
+
 // A RECORD IS A SHA AND THE REPO IT IS IN. `project=` is not decoration: a commit from another
 // repo is only addressable with it, and a reader that drops it asks the wrong git log — which is
 // how the check written to catch exactly this fault reported ten of my own CORRECT records as
 // broken the first time it ran against real documents.
 function recordsIn(text) {
   const out = [];
-  const re = /::+commit\{([^}]*)\}/g;
+  // THIS IS A SCANNER, NOT A BLOCK PARSER — it answers "every record anywhere in this text", so it
+  // reads BOTH SPELLINGS DIRECTLY rather than leaning on the translation. The difference is real: a
+  // `<commit …/>` written MID-LINE (`<details><commit sha="…"/></details>` on one line) is
+  // deliberately NOT translated — a registered name with no inline form stays a visible tag, which
+  // is correct for rendering — and a reader that only sees translated source would therefore miss a
+  // record that is plainly there. Position decides how a tag RENDERS; it must not decide whether a
+  // record COUNTS.
+  //
+  // `(.*?)` and not `[^}]*`: a `}` inside a quoted value ends the span early and the record is then
+  // simply not there. Lazy, because several records sit on one line in a fold.
+  const re = /::+commit\{(.*?)\}|<commit\s+([^<>]*?)\s*\/?>/g;
   let m;
-  const body = stripFences(text);
+  const body = readable(text);
   while ((m = re.exec(body))) {
-    const attrs = m[1];
+    const attrs = m[1] != null ? m[1] : m[2];
     const sha = (attrs.match(/\bsha=("?)([0-9a-fA-F]{4,40})\1/) || [])[2];
     if (!sha) continue;
     const project = (attrs.match(/\bproject=("?)([A-Za-z0-9_.-]+)\1/) || [])[2] || "";
@@ -220,10 +253,14 @@ function audit({ commits = [], documents = [], retired = {}, resolved = null, un
   // Only objectives the arc actually declares are indexed, so a typo'd objective still dangles —
   // the finding this bucket exists for survives. Grammar mirrors objectives.js's CONTAINER("objective")
   // (`:{3,}`, id attr); a server module cannot import the renderer's, and the two must agree.
-  const OBJECTIVE = /^\s*:{3,}\s*objective\{([^}]*)\}\s*$/i;
+  // The optional `\[…\]` is the LABEL, which this expression had no group for — so
+  // `:::objective[Ship the website]{id=O-website}` never resolved in the colon spelling either, and
+  // that half of the bug predates the tag form entirely. `(.*)` runs to the brace that CLOSES the
+  // line for the reason above.
+  const OBJECTIVE = /^\s*:{3,}\s*objective(?:\[[^\]]*\])?\s*\{(.*)\}\s*$/i;
   for (const d of documents) {
     if (String(d.kind || "") !== "arc") continue;
-    for (const line of stripFences(d.text || "").split("\n")) {
+    for (const line of readable(d.text).split("\n")) {
       const m = OBJECTIVE.exec(line);
       if (!m) continue;
       const idm = /\bid=("[^"]*"|[^\s}]*)/.exec(m[1]);
@@ -556,4 +593,4 @@ const logLine = ({ projectCode, window: win, dangling = [], unclaimed = [], unli
 };
 
 module.exports = {
-  logLine, TRAILER, servesOf, strayServes, shasIn, recordsIn, stripFences, sameSha, audit, windowFacts };
+  logLine, TRAILER, servesOf, strayServes, shasIn, recordsIn, stripFences, readable, sameSha, audit, windowFacts };

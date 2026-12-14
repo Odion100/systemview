@@ -927,3 +927,114 @@ test("a typo'd objective address still dangles — only declared objectives reso
   assert.strictEqual(r.dangling.length, 1);
   assert.strictEqual(r.dangling[0].id, "ARC-001-O-nonexistent");
 });
+
+// ── EVERY MATCHER READS THE TRANSLATED SOURCE — BOTH SPELLINGS, ONE GRAMMAR (G-80) ──────────────
+// Tags became canonical on 2026-12-12 and the watcher settles every saved document into them, so
+// both halves of this file went blind at once: the objective index above and `recordsIn` were each
+// written against the colon spelling. Neither degraded — both reported an ABSENCE, which reads
+// exactly like a clean repo, and two agents spent a night debugging their own authoring.
+//
+// THE COVERAGE ABOVE IS WHY NOBODY CAUGHT IT: every existing case writes the colon form, so the
+// whole suite stayed green through the entire window in which every tag-authored repo was broken.
+// These assert the tag spelling for the same behaviours, which is the gap that mattered.
+
+test("an objective-level Serves resolves when the arc writes its objectives as TAGS", () => {
+  const arcText =
+    '<objective id="O-socket-leak" owner="buapp" state="open">\n**what** — close the leak.\n</objective>\n<commit sha="aaa1111"/>';
+  const r = audit({
+    commits: [{ sha: "aaa1111", subject: "feat", message: "feat\n\nServes: ARC-001-O-socket-leak" }],
+    documents: [{ id: "ARC-001", kind: "arc", path: "arc.md", text: arcText }],
+  });
+  assert.strictEqual(r.dangling.length, 0, "the tag-form objective is declared and held");
+  assert.strictEqual(r.oneWay.length, 0, "and the tag-form commit record is read, so both directions agree");
+  assert.strictEqual(r.agreed, true);
+});
+
+// MEASURED ON HIS MACHINE: BUApp's ARC-001 holds 29 tag-form objectives and zero colon-form ones,
+// so the index built for it was empty and nine correct commits reported an id the repo had "NEVER
+// held" while `registry({arc})` answered with seventeen documents.
+test("a tag-form arc with a labelled objective resolves — the label had no group in either spelling", () => {
+  for (const line of [
+    '<objective id="O-website" owner="BUApp" state="doing">',
+    ':::objective[Ship the website]{id=O-website}',
+    '<objective label="Ship the website" id="O-website" state="doing">',
+  ]) {
+    const close = line.startsWith("<") ? "</objective>" : ":::";
+    const r = audit({
+      commits: [{ sha: "aaa1111", subject: "feat", message: "feat\n\nServes: ARC-001-O-website" }],
+      documents: [{ id: "ARC-001", kind: "arc", path: "arc.md", text: `${line}\nbody\n${close}` }],
+    });
+    assert.strictEqual(r.dangling.length, 0, `did not resolve: ${line}`);
+  }
+});
+
+// The negative control, re-asserted for the tag spelling: widening the reader must not widen what
+// counts as declared, or the bucket stops being worth anything.
+test("a typo'd objective still dangles against a TAG-authored arc", () => {
+  const r = audit({
+    commits: [{ sha: "ccc3333", subject: "feat", message: "feat\n\nServes: ARC-001-O-wbesite" }],
+    documents: [{ id: "ARC-001", kind: "arc", path: "arc.md", text: '<objective id="O-website"/>' }],
+  });
+  assert.strictEqual(r.dangling.length, 1);
+  assert.strictEqual(r.dangling[0].id, "ARC-001-O-wbesite");
+});
+
+// THE DOCUMENT SIDE, reported independently by buAPI the same night with five committed attempts
+// behind it: a `Serves: RFC-049` trailer resolved and the document's own record did not, so the
+// pair reported `oneWay` naming a fix that had already been applied four different ways.
+test("a TAG-form commit record is read, so a trailer and its record agree", () => {
+  for (const record of [
+    '<commit sha="aaa1111"/>',
+    '<commit sha="aaa1111" project="buAPI"/>',
+    '<details><commit sha="aaa1111"/></details>',
+    '<commit sha="15af36020121cbb1e9eb0bca8a911e57fafa5126"/>',
+  ]) {
+    const sha = record.includes("15af") ? "15af36020121cbb1e9eb0bca8a911e57fafa5126" : "aaa1111";
+    // `project=` on a record names the repo the commit lives in, and agreement is a question about
+    // the document's OWN repo — so the project has to match for this to be local agreement, exactly
+    // as the audit already intends. Written without it, the `project="buAPI"` case reads `oneWay`
+    // and that is the CORRECT answer, not a reading failure. (My first version of this test asserted
+    // otherwise and the suite caught it.)
+    const r = audit({
+      commits: [{ sha, subject: "feat", message: "feat\n\nServes: RFC-049" }],
+      documents: [{ ...doc("RFC-049", `body\n\n${record}`), project: "buAPI" }],
+      project: "buAPI",
+    });
+    assert.strictEqual(r.oneWay.length, 0, `record not read: ${record}`);
+    assert.strictEqual(r.agreed, true, `did not agree: ${record}`);
+  }
+});
+
+// ...and the same record pointing at ANOTHER repo is still one-way here, which is the distinction
+// the line above rests on. Widening the reader must not widen what counts as local agreement.
+test("a tag-form record naming a different repo is still oneWay in this one", () => {
+  const r = audit({
+    commits: [{ sha: "aaa1111", subject: "feat", message: "feat\n\nServes: RFC-049" }],
+    documents: [{ ...doc("RFC-049", 'body\n\n<commit sha="aaa1111" project="BUApp"/>'), project: "buAPI" }],
+    project: "buAPI",
+  });
+  assert.strictEqual(r.oneWay.length, 1, "the record is READ — it just does not speak for this repo");
+});
+
+// AND A `}` IN A QUOTED VALUE NO LONGER ENDS THE SPAN — the `[^}]*` flaw both matchers carried.
+test("a record or objective whose attribute value holds a brace is still read", () => {
+  const r = audit({
+    commits: [{ sha: "aaa1111", subject: "feat", message: "feat\n\nServes: ARC-001-O-loop" }],
+    documents: [{
+      id: "ARC-001", kind: "arc", path: "arc.md",
+      text: '<objective id="O-loop" note="hooks match {step: x} regardless">\nbody\n</objective>\n<commit sha="aaa1111"/>',
+    }],
+  });
+  assert.strictEqual(r.dangling.length, 0, "the objective is declared");
+  assert.strictEqual(r.agreed, true, "and its record is read");
+});
+
+// An example inside a fenced block is NOT a declaration — stripFences runs before the translation
+// precisely so a quoted `<objective>` cannot be indexed as real.
+test("an objective quoted inside a code fence is not indexed", () => {
+  const r = audit({
+    commits: [{ sha: "aaa1111", subject: "feat", message: "feat\n\nServes: ARC-001-O-example" }],
+    documents: [{ id: "ARC-001", kind: "arc", path: "arc.md", text: '```markdown\n<objective id="O-example"/>\n```\n' }],
+  });
+  assert.strictEqual(r.dangling.length, 1, "a documentation example declares nothing");
+});
