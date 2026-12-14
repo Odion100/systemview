@@ -1644,6 +1644,26 @@ describe("compactionLine — off, held, counting, or genuinely nothing", () => {
     );
   });
 
+  test("never-started and in-progress are DIFFERENT news, and the tone says which", () => {
+    // Both are "the pass has not closed since fill crossed the line", so both used to render as
+    // "waiting on context maintenance" — a session HALFWAY THROUGH the pass looked identical to one
+    // that had never been asked, and they want opposite actions. The first is stuck; the second is
+    // working, so it gets no mark, exactly like `compacting`.
+    expect(compactionLine({ ...on, holdReason: "pass-not-started", toCompact: -7 }, { pct: 67 })).toEqual({
+      text: "waiting on context maintenance — not started",
+      tone: "mark",
+    });
+    expect(compactionLine({ ...on, holdReason: "pass-running", toCompact: -7 }, { pct: 67 })).toEqual({
+      text: "context maintenance running",
+      tone: "",
+    });
+    // AND THE LEGACY WORD IS UNTOUCHED. Any host that supplies no `passState` still emits
+    // `pass-not-done`, and it must keep reading exactly as it did — this is additive, not a rename.
+    expect(compactionLine({ ...on, holdReason: "pass-not-done" }, { pct: 67 }).text).toBe(
+      "waiting on context maintenance",
+    );
+  });
+
   test("the distance only inside ten points, and `<= 0` reads as due", () => {
     expect(compactionLine({ ...on, toCompact: 40 }, { pct: 20 })).toBeNull();
     expect(compactionLine({ ...on, toCompact: 10 }, { pct: 50 }).text).toBe("10 points to compaction");

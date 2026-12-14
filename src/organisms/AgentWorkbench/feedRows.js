@@ -1626,7 +1626,14 @@ export function compactionLine(state = {}, { pct: pctIn } = {}) {
   }
 
   const heldText =
-    holdReason === "pass-not-done" ? "waiting on context maintenance"
+    // THE TWO MAINTENANCE HOLDS ARE DIFFERENT NEWS AND THEY USED TO SHARE A SENTENCE. Both are
+    // "the pass has not closed since fill crossed the line", so both rendered as "waiting on context
+    // maintenance" — and a session HALFWAY THROUGH the pass looked identical to one that had never
+    // been asked. The first is fine and wants no action; the second is the one that is stuck.
+    holdReason === "pass-not-started" ? "waiting on context maintenance — not started"
+    : holdReason === "pass-running" ? "context maintenance running"
+    // The host's legacy word, still emitted by any caller that does not supply `passState`.
+    : holdReason === "pass-not-done" ? "waiting on context maintenance"
     : holdReason === "compacting" ? "compacting…"
     // QUEUED IS NOT COMPACTING, and conflating them is what he watched happen: a session mid-turn
     // when the valve fires cannot take the push (a busy queue DISCARDS it), so the host holds it for
@@ -1635,7 +1642,10 @@ export function compactionLine(state = {}, { pct: pctIn } = {}) {
     : holdReason === "queued" ? "compaction queued — fires at the turn's end"
     : holdReason === "snoozed" ? "compaction snoozed"
     : holdReason ? `compaction held — ${holdReason}` : "";
-  if (heldText) return { text: heldText, tone: holdReason === "compacting" ? "" : "mark" };
+  // TONE SAYS WHETHER IT IS A PROBLEM. `compacting` and `pass-running` are both GOOD NEWS — the thing
+  // being waited on is already happening — so neither gets the mark that means "somebody look at me".
+  if (heldText)
+    return { text: heldText, tone: holdReason === "compacting" || holdReason === "pass-running" ? "" : "mark" };
 
   // HOW EARLY, FROM THE HOST — his setting, not a literal here. It was `<= 10`: my number, hardcoded
   // in the one surface whose job is to tell him the truth about compaction, and the thing he asked
