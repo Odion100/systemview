@@ -70,3 +70,21 @@ test("runFullTest flattens, runs, and returns the SAME test object it ran", asyn
   expect(out).toBe(t); // the hub hands in {sections, order} and reads failures back off it
   expect(a.ran && b.ran).toBe(true);
 });
+
+test("a rejected step's error reaches `errors` — the channel the row reader actually reads", async () => {
+  // THE SILENT PASS THIS CLOSES (systemview G-80). `api/runTests.js failuresOf()` builds a row's
+  // failures from `step.errors` and from nothing else. This loop recorded a resolution-phase throw
+  // to `results` + `response_type` and left `errors` untouched, so a spec whose service could not
+  // be reached produced a row with NO failures — and `passed` then read true off an assertion count
+  // derived from what the spec DECLARES. Measured 2026-12-14 on BUApp's RFC-59: eight proof chips,
+  // eight ticks, 0ms each, against specs that were never dialled, with the same line reporting the
+  // service as unreachable.
+  //
+  // `runTest` already throws the right sentence. The defect was only ever that the recorder and the
+  // reader were on different channels — the same disease as the tag grammar's matcher/emitter pairs.
+  const s = step({ reject: 'Profiles.Users.signIn: this run holds no connection for service "Profiles"' });
+  await runSteps([s]);
+  expect(s.response_type).toBe("error");
+  expect(Array.isArray(s.errors) && s.errors.length).toBeTruthy();
+  expect(JSON.stringify(s.errors)).toContain("holds no connection");
+});

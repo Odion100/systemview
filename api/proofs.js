@@ -251,6 +251,11 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
   const specs = [];
   const problems = [];
   const namespaces = [];
+  // EVERY PROJECT A SPEC IN THIS RUN WAS BUILT AGAINST. The chips' projects are collected separately
+  // below (they decide who gets ASKED for saved tests); this set is the other half — a `:::run` block
+  // declaring `project=` builds its steps against that project's services and its serviceIds only
+  // resolve in that project's pool. Collection never needed it, the DIAL does.
+  const builtProjects = new Set();
   for (const doc of collected.documents) {
     const root = rootOf ? rootOf(doc.project) : "";
     const abs = doc.path && path.isAbsolute(doc.path) ? doc.path : root ? path.join(root, doc.path) : "";
@@ -299,6 +304,7 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
       // A run block whose every step failed to resolve has nothing to execute. Counting it as a spec
       // that ran would turn an unresolvable document into a clean sheet.
       if (!built.Main.length && !Object.keys(built.sections).length) continue;
+      builtProjects.add(declared);
       specs.push({ ...built, at: `${doc.path}#L${spec.line}` });
     }
   }
@@ -400,8 +406,35 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
         : "every spec in scope failed to build — nothing was executed",
     };
 
-  const actionMap = await actionMapFor(services, [specs], client);
-  const { rows: ranRows, ms } = await execute(specs, { services, client, actionMap, headers, bail, unreachable });
+  // THE DIAL FOLLOWS THE SPEC, exactly as the collection pool above already does — and this is the
+  // half `75251461` left behind (systemview G-80). That commit taught collection to honour each
+  // chip's `project=` and left the executor dialling the holding project's services, so a
+  // cross-project spec was FOUND and then never called: `Test.class getConnection` looks the spec's
+  // serviceId up in the pool it is handed, misses, `console.warn`s, and returns a step carrying no
+  // connection. Nothing is timed because nothing is tried.
+  //
+  // Measured through the live door on BUApp's RFC-59, whose chips name buAPI: eight chips, eight
+  // ticks, 0ms each, 1ms total, while the very same line reported a service as not answering. The
+  // control that located it: a chip on BUApp's OWN service, same run, same outage — 3006ms and red.
+  // The executor was always correct; it was being asked to dial a pool the spec was not in.
+  //
+  // `executePool` is the union of everything any spec here was built against: the document's own
+  // services, every cross-project CHIP's services (already deduped into `collectPool`), and every
+  // `:::run` block's declared project. The chips alone are not enough — `crossProjects` is derived
+  // from `namespaces`, so a run block naming another project would have kept the old silent miss.
+  const executePool = [...collectPool];
+  const pooledUrls = new Set(executePool.map((s) => s.system.connectionData.serviceUrl));
+  for (const p of builtProjects) {
+    if (p === projectCode) continue;
+    for (const s of connections.filter((c) => c.projectCode === p)) {
+      const u = s.system.connectionData.serviceUrl;
+      if (pooledUrls.has(u)) continue;
+      pooledUrls.add(u);
+      executePool.push(s);
+    }
+  }
+  const actionMap = await actionMapFor(executePool, [specs], client);
+  const { rows: ranRows, ms } = await execute(specs, { services: executePool, client, actionMap, headers, bail, unreachable });
   // every citation gets its verdict row back — the counts below then keep today's shape (a 17-chip
   // document still answers 17 rows), the window still maps each row to its chip by `at`.
   const rows = perCitation(ranRows);

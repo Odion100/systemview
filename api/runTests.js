@@ -145,7 +145,17 @@ const countErrors = (steps) => (steps || []).reduce((n, s) => n + ((s && s.error
 // both required: the registry must NAME an unreachable service, and every failure on the row must
 // read as the wire, not the work — either the raw connect-error shapes or the dead service's own
 // address. One real assertion failure on the row keeps the whole row failed.
-const WIRE_NOISE = /AggregateError|ECONNREFUSED|ECONNRESET|ENOTFOUND|EHOSTUNREACH|ETIMEDOUT|socket hang up|Network Error|connect/i;
+// `\bconnect\b` AND NOT A BARE `connect`. The alternative is here for node's own
+// "connect ECONNREFUSED 127.0.0.1:4300" wording, where `connect` is a word — and as a loose
+// substring it also matched `getConnection`, `__setConnection` and `__connectionData`, which are
+// three of the forty method names the "publishes no method" error helpfully ENUMERATES. So a
+// service that answered and merely lacks a method was classified as a service that never answered,
+// and `failed` stopped counting it — the summary then read "4 tests" above eight failing rows.
+//
+// Measured 2026-12-14 the moment cross-project proofs started executing (systemview G-80): the
+// richer the error got, the more certain this guess became. Every real case the bare form caught is
+// already caught by a more specific token on this same line, so the boundary costs nothing.
+const WIRE_NOISE = /AggregateError|ECONNREFUSED|ECONNRESET|ENOTFOUND|EHOSTUNREACH|ETIMEDOUT|socket hang up|Network Error|\bconnect\b/i;
 // WHOSE SERVICE THIS SPEC ASKS, against the list of services that did not answer. This is a FACT
 // about the run, where the message sniffing below is a guess about a string — and the guess is the
 // one that was missing the case that matters.

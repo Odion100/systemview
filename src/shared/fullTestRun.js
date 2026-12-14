@@ -48,6 +48,23 @@ async function runSteps(flat, onStep) {
       try {
         step.results = error;
         step.response_type = "error";
+        // AND IN THE CHANNEL THE ROW READER ACTUALLY READS — `api/runTests.js failuresOf()` builds a
+        // row's failures from `step.errors` and from nothing else. Recording a resolution-phase
+        // throw to `results`/`response_type` alone left `errors` empty, so a spec that threw before
+        // it ever reached its service produced a row with NO failures — and `passed` then read true,
+        // because the assertion count beside it is derived from what the spec DECLARES rather than
+        // from what ran.
+        //
+        // Measured 2026-12-14 on BUApp's RFC-59 (systemview G-80): eight cross-project proof chips,
+        // eight ticks, 0ms each, 1ms total — every one of them a `Test.class getConnection` miss
+        // that threw `holds no connection for service "Profiles"` into this catch and vanished. The
+        // recorder and the reader were on different channels; that is the whole defect, and it is
+        // the same shape as every matcher/emitter pair that reported an absence as a success.
+        //
+        // No `phase` here on purpose: `failuresOf` stamps the section name over it.
+        const message = String((error && error.message) || error || "a step threw with no message");
+        if (!Array.isArray(step.errors)) step.errors = [];
+        step.errors.push({ message });
       } catch {
         /* a frozen step cannot record — but the run must still continue */
       }

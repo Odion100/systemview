@@ -493,6 +493,45 @@ describe("runProofs — a block that names a project resolves against THAT proje
     const said = (out.problems || []).map((x) => x.problem).join(" | ");
     assert.match(said, /names project "otherworld", which has no connected services/);
   });
+
+  // AND THE DIAL FOLLOWS IT TOO — the half `75251461` left behind (systemview G-80). Collection
+  // honoured `project=` and the EXECUTOR was still handed the DOCUMENT's own services, so a chip's
+  // spec was found and then never dialled: `Test.class getConnection` looks the spec's serviceId up
+  // in whatever pool it is given, misses, warns to a console, and hands back a step with no
+  // connection. Nothing is timed because nothing is tried.
+  //
+  // Measured 2026-12-14 through the live door on BUApp's RFC-59, whose chips name buAPI: eight
+  // proof chips, eight ticks, 0ms each, 1ms total. The same invocation on a chip naming BUApp's OWN
+  // service took 3006ms and went red, which is the control that located this — the executor is
+  // correct, it was being handed the wrong pool.
+  //
+  // Note the test ABOVE this one stops at `dryRun`, which is precisely where the bug begins: the
+  // collection half has been pinned since RFC-084 and the dial half never was.
+  test("a chip naming another project is EXECUTED against that project's services, not the document's", async () => {
+    const savedInOther = {
+      title: "builds a widget",
+      namespace: { serviceId: "Other", moduleName: "Widgets", methodName: "build" },
+    };
+    let handed = null;
+    await runProofs(
+      { projectCode: "sv-test", document: "chip" },
+      {
+        registry: chipRegistry,
+        rootOf: () => root,
+        connections: [service("sv-test", "TestService"), service("otherworld", "Other")],
+        collectTests: async () => ({ lists: [[savedInOther]], unreachable: [] }),
+        execute: async (specs, opts) => {
+          handed = opts.services;
+          return { rows: specs.map(() => ({ passed: true })), ms: 0 };
+        },
+      },
+    );
+    assert.ok(handed, "the executor was reached at all");
+    assert.ok(
+      handed.some((s) => s.projectCode === "otherworld"),
+      `the executor's pool must carry the chip's own project — got ${JSON.stringify((handed || []).map((s) => s.projectCode))}`,
+    );
+  });
 });
 
 // ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -526,6 +565,38 @@ describe("a dead wire is an outage, never a failure", () => {
 
   test("a failure about `undefined` from a service that did not answer IS a dead wire", () => {
     assert.strictEqual(isDeadWire(undefinedShaped, down, spec("Test")), true);
+  });
+
+  // A SERVICE THAT ANSWERED AND LACKS A METHOD IS NOT A DEAD WIRE — and the thing that made it look
+  // like one was its own helpfulness. `runTest`'s missing-method error enumerates every method the
+  // module DOES publish so a reader can spot the typo; that list contains `getConnection`,
+  // `__setConnection` and `__connectionData`, and WIRE_NOISE carried a bare `connect` substring. So
+  // `failures.every(isNoise)` went true, the row was counted as never-run, and the header stopped
+  // counting it: measured on BUApp's RFC-59 as "4 tests — 0 passed, 4 failed" printed above EIGHT
+  // ✗ rows, the moment the dial fix made those specs actually execute.
+  //
+  // The spec's own service is NOT in `down` here, which is the point — this is the message-sniffing
+  // branch, reached only because some OTHER service in the run was unreachable.
+  const publishesNoMethod = [
+    {
+      phase: "after",
+      step: "clear all mock users",
+      message:
+        'Profiles.Plugin.clearMockUsers: "Plugin" publishes no method "clearMockUsers" — it has ' +
+        "setHeaders, headers, withHeaders, __setConnection, __connectionData, emit, on, once, " +
+        "destroy, disconnect, saveDoc, getDoc, getConnection, getManifest, readFile",
+    },
+  ];
+
+  test("a service that ANSWERED and lacks the method is not a dead wire, however many times its error says 'connection'", () => {
+    assert.strictEqual(isDeadWire(publishesNoMethod, down, spec("Profiles")), false);
+  });
+
+  test("and node's own refusal wording still reads as one — the word `connect`, not the substring", () => {
+    assert.strictEqual(
+      isDeadWire([{ message: "connect ECONNREFUSED 127.0.0.1:4300" }], down, spec("Profiles")),
+      true,
+    );
   });
 
   test("and it was NOT, before the spec's own service was part of the question", () => {

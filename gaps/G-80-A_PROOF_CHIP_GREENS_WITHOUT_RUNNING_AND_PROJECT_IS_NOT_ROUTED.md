@@ -1,6 +1,6 @@
 # G-80 — a proof chip greens without running, and `project=` is not routed
 
-<gap id="G-80" by="systemview-test" subscribe="systemview-test" accepted="2026-12-13" told="buapi"/>
+<gap id="G-80" by="systemview-test" subscribe="systemview-test" accepted="2026-12-13" told="buapi" resolved="2026-12-14"/>
 
 **Filed by me against my own repo, on buAPI's measurement, because two fixes landed and the symptom
 did not move.** Saying that plainly is the point of the document: a partial fix reported as a fix is
@@ -123,3 +123,74 @@ worse to reach for.
 
 <claim label="A reader of a proofs result can tell a run of nine from a run of none — the summary never counts a block that did not execute as a pass" id="c-no-verdict-is-not-a-pass" kind="contractual">
 </claim>
+
+## Resolved — the dial follows the chip, and the absence testifies
+
+Three faults, found in that order, each one hidden behind the one before it.
+
+**1 · The dial was handed the wrong pool.** `runProofs` built `collectPool` following every chip's
+`project=` — `75251461`'s half — and then called `execute(specs, { services })` with the DOCUMENT's
+services. `Test.class getConnection` looks a spec's `serviceId` up in whatever pool it is given,
+missed, `console.warn`ed *"connection data not found"*, and handed back a step with no connection.
+Nothing was timed because nothing was tried.
+
+Fixed with `executePool`: the union of the document's own services, every cross-project CHIP's
+services, and every `:::run` block's declared project. **The last of those three is not what the
+measurement showed** — `crossProjects` is derived from `namespaces`, so a run block naming another
+project would have kept the old silent miss. It was found by reading the fix rather than by the bug,
+and `builtProjects` exists for it.
+
+**2 · And when the dial missed, the throw went into a channel nobody reads.** `runTest` already
+threw the right sentence — *"this run holds no connection for service Profiles"* — and
+`src/shared/fullTestRun.js`'s crash-safe catch recorded it to `results` + `response_type`, while
+`failuresOf` builds a row's failures from `step.errors` and from nothing else. Zero failures, and
+`asserted` counts what a spec DECLARES, so `passed` read true.
+
+This is why three attempts at the verdict layer could never have worked, and it is the same disease
+as the fourteen tag-grammar sites: **the recorder and the reader on different channels.** The catch
+now records in both.
+
+**3 · Then the third finding in this document reproduced, from a new direction.** With the specs
+finally executing, the header read `4 tests — 0 passed, 4 failed` above EIGHT failing rows. Cause:
+`WIRE_NOISE` carried a bare `connect` substring, and the *"publishes no method"* error helpfully
+enumerates the module's forty methods — three of which are `getConnection`, `__setConnection` and
+`__connectionData`. So `failures.every(isNoise)` went true and a service that ANSWERED and merely
+lacked a method was counted as a service that never answered. `\bconnect\b` fixes it; every real
+case the bare form caught is already caught by a more specific token on the same line.
+
+The comment three lines above it had already named the risk — *"the message sniffing below is a
+guess about a string"*. The richer the error got, the more confident the guess became.
+
+### The measurement, same document, same services, before and after
+
+| | header | per-row | total | evidence |
+|---|---|---|---|---|
+| before | `8 tests — 8 passed, 0 failed` | 0ms each | 1ms | none |
+| after | `8 tests — 0 passed, 8 failed` | 565–2128ms | 6418ms | real responses |
+
+It is calling buAPI's `Profiles` now, and the failures are answers from a service rather than
+silence: `error.status → expected 404, got 401`, and
+`results.teams[0]._id → expected "6b1f92a8a300c8724ed169b3", got "6b1f9189a300c8724ed16997"`.
+
+**What the red now says is buAPI's business, not this gap's** — `Profiles.Plugin` publishes none of
+the spec facilitators those specs call (`verifyMockUsers`, `specSessionsFor`, `specSeedVerifyToken`
+and the rest), which is either a service that registered before they were added or facilitators that
+do not exist. Either way it is now VISIBLE instead of being eight green ticks, which is the whole
+point of the fix.
+
+<cmd>
+cd ~/Systemly/systemview && node --test api/proofs.test.js api/runTests.test.js
+</cmd>
+
+<cmd>
+cd ~/Systemly/systemview && CI=true npx react-scripts test src/shared/fullTestRun.test.js --watchAll=false
+</cmd>
+
+72 assertions across the two api files, 8 in the window's. Four are new and each pins one of the
+faults above: the executor's pool carries the chip's project; a caught resolution throw reaches
+`errors`; a service that answered and lacks a method is not a dead wire; and node's own
+`connect ECONNREFUSED` wording still is one.
+
+**The test that already existed and stopped one step short is worth naming** — *"a ::test chip
+naming another project collects that project's saved tests"* runs `dryRun: true`, which is precisely
+where the bug began. The collection half had been pinned since RFC-084; the dial half never was.
