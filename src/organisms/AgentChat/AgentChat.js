@@ -8412,7 +8412,13 @@ const countdown = (str, now = Date.now()) => {
                     // the model's: we compact around 60%. A plan at 60% is fine and says nothing;
                     // a conversation at 60% is exactly where we act, so the number stops reading
                     // as plain text there (his card: *"at 60 it's still gray… it shouldn't be"*).
-                    const ctxToneOf = (n) => toneOf(n) || (n >= CTX_MARK * 100 ? "mark" : "");
+                    // AND THE MARK IS THE AGENT'S OWN LINE, not our practice. `CTX_MARK` is the
+                    // fallback for a host that has not reported yet; `work.state.softPct` is what
+                    // this session will ACTUALLY compact at — 50 for work-manager, whatever an
+                    // override says for anyone else. A meter drawn at 60 for every agent is a meter
+                    // that lies on exactly the sessions somebody bothered to tune.
+                    const softLine = work.state.softPct || CTX_MARK * 100;
+                    const ctxToneOf = (n) => toneOf(n) || (n >= softLine ? "mark" : "");
                     const unit = (key, text, n, tone = null) => {
                       const t = tone || toneOf(n);
                       return (
@@ -8442,6 +8448,66 @@ const countdown = (str, now = Date.now()) => {
                     listed.filter((x) => x !== first).forEach(([name, b]) => parts.push(meter(b, name)));
                     if (barPrefs.ctx && ctxPct !== null)
                       parts.push(unit("ctx", `ctx ${ctxPct}%`, ctxPct, ctxToneOf(ctxPct)));
+                    // WHAT COMPACTION IS ACTUALLY DOING — his ask: "I need to see the context
+                    // information in the UI… so I know what's happening in real life." The top bar
+                    // stays exactly what it is: a countdown with a stop, drawn only while one is
+                    // ticking, which is his "the bar at the top should only do something simple."
+                    // This line carries the STEADY state, because it is already the thing that is
+                    // always there, right above the input.
+                    //
+                    // NEVER AN INFERENCE, ON ANY OF IT. The distance is the host's
+                    // (`pctToAutoCompact`), the hold is the host's (`compaction.hold`), and the line
+                    // this session will actually compact at is the host's too. The window used to
+                    // draw every agent's mark at our 60% PRACTICE while work-manager compacts at 50.
+                    //
+                    // A HOLD IS SHOWN INSTEAD OF A DISTANCE, not beside it: a session that is holding
+                    // is not counting down to anything, and "7 to compaction" while the gate is shut
+                    // is the sort of true-ish sentence that sends a reader to the wrong place.
+                    {
+                      const held = work.state.holdReason;
+                      const to = work.state.toCompact;
+                      // THE HOST'S FIELD IS NOT A SENTENCE. `pass-not-done` is the state; "waiting on
+                      // context maintenance" is the thing a person can act on, which is what he asked
+                      // to be able to see.
+                      const heldText =
+                        held === "pass-not-done" ? "waiting on context maintenance"
+                        : held === "compacting" ? "compacting…"
+                        : held === "snoozed" ? "compaction snoozed"
+                        : held ? `compaction held — ${held}` : "";
+                      if (heldText) parts.push(unit("compaction", heldText, 100, held === "compacting" ? "" : "mark"));
+                      else if (to != null && to <= 10)
+                        // Inside ten points only — a distance of 40 is noise. Zero or less means it is
+                        // AT or PAST the line, which reads "due" rather than "0 to go".
+                        parts.push(unit("compaction", to <= 0 ? "compaction due" : `${to} to compaction`, 100, to <= 0 ? "due" : "mark"));
+                    }
+                    // WHAT COMPACTION IS ACTUALLY DOING — his ask 2026-12-14: "I need to see the
+                    // context information in the UI… so I know what's happening in real life." The
+                    // top bar stays what it is (a countdown with a stop, and only while one is
+                    // ticking, which is his "the bar at the top should only do something simple").
+                    // This line carries the STEADY state, because it is already the thing that is
+                    // always there.
+                    //
+                    // THREE THINGS, AND NEVER AN INFERENCE. The distance comes from the host
+                    // (`pctToAutoCompact`), the hold reason comes from the host (`compaction.hold`),
+                    // and a hold is shown INSTEAD of a distance because a session that is holding is
+                    // not counting down to anything — saying "7 to compact" while the gate is shut
+                    // is the kind of true-ish sentence that sends a reader to the wrong place.
+                    {
+                      const held = work.state.holdReason;
+                      const to = work.state.toCompact;
+                      // The host's word, in his: "waiting on context maintenance" is the one a
+                      // person can act on — `pass-not-done` is the field, not the sentence.
+                      const heldText =
+                        held === "pass-not-done" ? "waiting on context maintenance"
+                        : held === "compacting" ? "compacting…"
+                        : held === "snoozed" ? "compaction snoozed"
+                        : held ? `compaction held — ${held}` : "";
+                      if (heldText) parts.push(unit("compaction", heldText, 100, held === "compacting" ? "" : "due"));
+                      else if (to != null && to <= 10)
+                        // Only inside ten points, because a distance of 40 is noise — and `0` or
+                        // less means it is AT or PAST the line, which reads as "due", not "0 to go".
+                        parts.push(unit("compaction", to <= 0 ? "compaction due" : `${to} to compaction`, to <= 0 ? 100 : 80));
+                    }
                     if (barPrefs.tokens) {
                       const live = work.state.state === "working" && work.state.liveChars ? Math.round(work.state.liveChars / 4) : work.state.turnOut || 0;
                       if (live) parts.push(unit("tok", `${work.state.state === "working" ? "≈" : ""}${live.toLocaleString()} tok`, 0));

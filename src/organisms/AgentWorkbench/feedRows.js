@@ -1181,7 +1181,15 @@ export function foldState(events) {
   // content: it belongs to the session, arrives on the session's stream, and every surface watching
   // that session draws the same list. Null until a harness actually sends one, so a host without
   // the capability shows nothing rather than an empty checklist that looks like a bug.
-  const s = { state: "idle", model: null, thinking: null, exited: null, cost: 0, turns: 0, doing: null, todo: null, todoSource: "", todoLists: [], whiteboardTs: 0, whiteboard: "", ctx: 0, ctxWindow: 0, compactions: 0, visitors: [], usage: null, tokIn: 0, tokOut: 0, turnOut: 0, liveChars: 0, lastUsage: null };
+  const s = { state: "idle", model: null, thinking: null, exited: null, cost: 0, turns: 0, doing: null, todo: null, todoSource: "", todoLists: [], whiteboardTs: 0, whiteboard: "", ctx: 0, ctxWindow: 0, compactions: 0,
+    // THE REAL LINES, READ OFF THE HOST — never a copy of the setting. `CTX_MARK` below is our
+    // PRACTICE and was the only thing this panel had, so it drew every agent's meter at 60% while
+    // work-manager actually compacts at 50 and any agent may carry its own override. A meter drawn
+    // against a guess is a meter that lies on exactly the sessions somebody tuned.
+    softPct: 0, hardPct: 0, toCompact: null,
+    // WHY IT IS NOT COMPACTING, in the host's own words — "pass-not-done", "snoozed", "compacting".
+    // Empty means nothing is holding it.
+    holdReason: "", visitors: [], usage: null, tokIn: 0, tokOut: 0, turnOut: 0, liveChars: 0, lastUsage: null };
   // ONE FIELD, ONE CONSUMER — autobot's synthesis after we each corrected the other's half-rule, and
   // it is better than either. They said clamp at the SOURCE; I said that shrinks the RECORD to fit
   // the label, so clamp at the STATUS; they answered that a rule every future call site has to
@@ -1374,10 +1382,18 @@ export function foldState(events) {
       // rather than reach for "stirring the pot".
       s.state = "working";
       doing = "compacting the conversation";
+    } else if (ev.kind === "compaction.hold") {
+      // WHY IT IS NOT COMPACTING — the host's own word, carried rather than inferred. An empty
+      // reason means nothing is holding it, which is how the hold ENDS: the host emits the clear,
+      // because a surface that can only latch on is a surface that lies the moment the state moves.
+      s.holdReason = String(ev.reason || "");
+      if (typeof ev.softPct === "number") s.softPct = ev.softPct;
+      if (typeof ev.hardPct === "number") s.hardPct = ev.hardPct;
     } else if (IS_COMPACTED(ev.kind)) {
       s.state = "ready";
       doing = null;
       s.compactions += 1;
+      s.holdReason = ""; // the window emptied; whatever it was waiting for is moot
       // The window just emptied. `postTokens` is the honest new number when the SDK sends it; when it
       // doesn't, zero is still closer to the truth than the pre-compaction figure, and the next
       // `usage` corrects it within one turn. `preTokens` also counts as a sighting for the ruler
@@ -1402,6 +1418,12 @@ export function foldState(events) {
       // number of messages in a turn. The receipt is the only thing that may pay: it is the one
       // carrying `turns`. Their trap warning was about the turn-CLOSE path (we are immune there —
       // nothing in this branch touches `state` or `doing`); this is the same shape one door over.
+      // THE COMPACTION LINES RIDE EVERY READING (autoCompactionFields), snapshot or receipt, so the
+      // bar can be honest mid-turn. Distances are ABSENT, never null, when auto-compaction is off —
+      // so `== null` is the right test and a 0 is a real "at the line".
+      if (typeof ev.autoCompactSoftPct === "number") s.softPct = ev.autoCompactSoftPct;
+      if (typeof ev.autoCompactHardPct === "number") s.hardPct = ev.autoCompactHardPct;
+      s.toCompact = typeof ev.pctToAutoCompact === "number" ? ev.pctToAutoCompact : null;
       if (!ev.snapshot && typeof ev.costUsd === "number") s.cost += ev.costUsd;
       // THE SESSION'S OWN USAGE — tokens in and out, summed off the same receipts that carry cost.
       // This is what the usage view draws, because the host cannot run the terminal's /usage:

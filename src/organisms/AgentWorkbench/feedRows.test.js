@@ -1526,3 +1526,61 @@ describe("a landed receipt that is a fault", () => {
     expect(row.fault).toBe(false);
   });
 });
+
+// ── THE COMPACTION STATE IS THE HOST'S, NOT A COPY OF OUR PRACTICE ──────────────────────────────
+// His ask 2026-12-14: "I need to see the context information in the UI… so I know what's happening
+// in real life." Two things were in the way, and both were the panel's own doing:
+//
+//   1. the only compaction number the window had was `CTX_MARK = 0.6` — OUR PRACTICE, hardcoded —
+//      so every agent's meter was drawn at 60 while work-manager actually compacts at 50 and any
+//      agent may carry its own override. A meter drawn against a guess lies on exactly the sessions
+//      somebody bothered to tune.
+//   2. a HOLD was a log line in the host and nothing else. A session sitting at its line waiting on
+//      a maintenance pass looked identical to one with room to spare, and the window could not have
+//      drawn the difference: the state never left the host.
+describe("the compaction state comes off the host", () => {
+  const fold = (events) => ({ state: foldState(events.map((e, i) => ({ ts: 1000 + i, ...e }))) });
+
+  it("takes the agent's REAL lines off the usage reading, not our 60% practice", () => {
+    const { state } = fold([
+      { kind: "usage", snapshot: true, contextTokens: 50000, contextWindow: 100000,
+        autoCompactSoftPct: 50, autoCompactHardPct: 60, pctToAutoCompact: -2, pctToForcedCompact: 8 },
+    ]);
+    expect(state.softPct).toBe(50); // work-manager's line, not ours
+    expect(state.hardPct).toBe(60);
+    expect(state.toCompact).toBe(-2); // at or past it — a negative distance is real, not a bug
+  });
+
+  it("carries the hold REASON, so the line can say what it is waiting for", () => {
+    const { state } = fold([{ kind: "compaction.hold", reason: "pass-not-done", pct: 60, softPct: 60, hardPct: 70 }]);
+    expect(state.holdReason).toBe("pass-not-done");
+    expect(state.softPct).toBe(60);
+  });
+
+  // THE HOLD HAS TO BE ABLE TO END. A surface that can only latch on lies the moment the state
+  // moves — the host emits the clear for exactly this reason.
+  it("clears the hold when the host says it is over", () => {
+    const { state } = fold([
+      { kind: "compaction.hold", reason: "pass-not-done", pct: 60 },
+      { kind: "compaction.hold", reason: "", pct: 61 },
+    ]);
+    expect(state.holdReason).toBe("");
+  });
+
+  it("clears the hold when the window actually empties — whatever it waited for is moot", () => {
+    const { state } = fold([
+      { kind: "compaction.hold", reason: "pass-not-done", pct: 60 },
+      { kind: "compaction.after", trigger: "auto", postTokens: 12000 },
+    ]);
+    expect(state.holdReason).toBe("");
+  });
+
+  // ABSENT IS NOT ZERO. The host OMITS the distances when auto-compaction is off, because
+  // `Number(null)` is 0 and a null distance would read as "at the line" on a session that will
+  // never compact at all.
+  it("reads an absent distance as unknown rather than as zero", () => {
+    const { state } = fold([{ kind: "usage", snapshot: true, contextTokens: 9000, contextWindow: 100000 }]);
+    expect(state.toCompact).toBeNull();
+    expect(state.softPct).toBe(0); // nothing reported yet — the render falls back to CTX_MARK
+  });
+});
