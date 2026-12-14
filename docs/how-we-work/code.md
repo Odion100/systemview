@@ -217,34 +217,34 @@ reading the thing they just built.
 So the question is asked twice: does this cross a wire, and does everything that calls it go
 through the client.
 
-## One gate per project, and the agent landing the work runs it
+## Verify what you landed, before you call it done
 
-**A convention with nothing running it regrows the moment nobody is watching.** That is not a
-prediction; it is why any codebase has a backlog of warnings nobody reads, and why a documented rule
-and an enforced rule are different kinds of thing.
+**Run the tests the slice touches, and run the thing itself. A slice is not landed until it passes.**
+Run by the agent that landed it — not on a schedule and not by somebody else, because nobody else
+knows what the slice touched.
 
-**So a project that ships code owes ONE composite gate** — a single script that runs its suites, its
-lint and its build together, so there is one thing to run rather than four to remember. SystemView's
-is `yarn verify` (`test` · `test:api` · `test:cli` · `lint:ratchet` · `build:check`). The shape that
-makes a lint half affordable is a **ratchet**: a per-rule baseline where a rule already failing keeps
-its allowance, a rule that gets worse fails, and a rule nobody has seen before fails loudest — so a
-new rule lands at its current count and the number can only travel down. Nothing has to be cleaned
-first, which is what usually kills adding one.
+**Scoped to what you touched, and that is the whole instruction.** The suites for the namespaces your
+change reached, the proofs for the document whose claims moved. Reaching for *all* of them to
+establish a starting state is the over-thoroughness this page's readers are meant to catch — though a
+project where running everything is genuinely cheap, or where a change genuinely reaches everything,
+is a project that should run everything. It is a judgement about the change, not a standing rule.
 
-**AND THE GATE RUNS WHEN THE WORK IS DONE, run by the agent that landed it.** Not on a schedule and
-not by somebody else: the existing instruction is already *verify as you land — run the tests the
-slice touches, run the thing itself*, and the gate is what that sentence means once a project has
-one. A slice is not landed until it passes.
+**And HOW a project packages that is the project's own business.** One composite script, four
+separate ones, or nothing but the commands themselves — all fine, and nothing here asks a project to
+grow a gate it does not want. SystemView happens to have one (`yarn verify`); buAPI deliberately has
+none and runs by namespace instead. Neither is the correct answer to a question this chapter is
+asking, because it is not asking one.
 
-**A gate nothing invokes is the same defect as a rule nobody enforces.** Measured across this
-system's thirteen repositories: **one has a lint script, one has a composite gate, and none has an
-automatic trigger of any kind** — no git hook, no CI, nothing naming the gate as a done-condition. So
-the one real gate here runs when somebody remembers, which is the state this rule exists to end.
+## The ratchet — how a lint rule lands without a cleanup first
 
-**What this does NOT decide:** whether a gate should also fire from a git hook or from CI. That is
-per-project infrastructure, it costs something to run, and a documents repository with no JavaScript
-in it owes no gate at all — a lint gate on a research folder is ceremony, and asking for one is the
-invented work this page's readers are supposed to catch.
+**A per-rule baseline: a rule already failing keeps its allowance, a rule that gets worse fails, and
+a rule nobody has seen before fails loudest.** So a new rule lands at its current count and the
+number can only travel down.
+
+Nothing has to be cleaned up first, which is what usually kills adding a rule at all — and it is why
+a convention worth enforcing becomes one lint entry rather than a sweep of corrections. The sections
+below lean on this shape twice: it is what makes graduating a comment into a rule affordable, and
+what makes a mechanisable finding one entry instead of a thousand.
 
 ## A comment is a LEAD, never evidence
 
@@ -355,9 +355,9 @@ governs or code a pass met — never a repo sweep nobody commissioned.
 5. **Comments as leads.** A comment met during the reading is a LEAD, never evidence — it comes out
    modified, deleted, or leveraged, per the comments chapter. A comment stating a RULE nominates a
    lint entry, not a paragraph.
-6. **The gate.** The project owes ONE composite gate and the agent landing work runs it. A pass
-   that finds conventions regrowing checks first whether the gate exists and was run — a rule
-   nobody enforces is the defect behind most of the others.
+6. **Was it verified as it landed?** The tests the slice touched, and the thing itself, run by
+   whoever landed it. How the project packages that — one script, several, or none — is not the
+   question; whether the change was checked against what it reached is.
 7. **Produce findings that cite the rule they rest on** — a finding with no written rule behind it
    is refused by review doctrine, and that refusal is correct. Corrections go to the owner; a rule
    that can be mechanised is nominated as one lint entry at its current baseline, which moves a
