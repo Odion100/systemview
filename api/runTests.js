@@ -168,10 +168,17 @@ const servesUnreachable = (spec, unreachable) => {
 };
 
 function isDeadWire(failures, unreachable, spec) {
-  if (!(unreachable || []).length || !(failures || []).length) return false;
-  // THE STRUCTURAL ANSWER FIRST. It needs no string to be shaped a particular way, so it survives
-  // the case above — where the failures are about `undefined` rather than about a socket.
+  if (!(unreachable || []).length) return false;
+  // THE STRUCTURAL ANSWER FIRST, AND BEFORE THE FAILURES GUARD. A spec whose own service did not
+  // answer is a dead wire whether or not it produced failures — and the no-failures case is the one
+  // that mattered: `!failures.length` used to return false here, so a spec that ran NOTHING against
+  // a service that was down came back neither failed nor dead, which left it green.
+  //
+  // Measured 2026-12-13, reported by buAPI off BUApp's RFC-59: nine proof chips, nine ticks, 1ms
+  // total, 0ms each, against a service the very same line reported as "did not answer". A reader
+  // and the bar cannot tell that from a document whose proofs run.
   if (servesUnreachable(spec, unreachable)) return true;
+  if (!(failures || []).length) return false;
   const addrs = unreachable.map((u) => String(u.at || "").replace(/^https?:\/\//, "")).filter(Boolean);
   return failures.every((f) => {
     const msg = String((f && f.message) || "");
@@ -321,7 +328,15 @@ async function executeSpecs(
     rows.push({
       namespace: nsOf(spec),
       title: title || spec.title || "",
-      passed: !failures.length,
+      // NOTHING ASSERTED IS NOT A PASS. `!failures.length` answers "did anything go wrong", which is
+      // a different question from "did anything happen" — and for a spec that never executed the
+      // answer to the first is no. The count that distinguishes them is computed three lines above
+      // this and was not being read: an agent reading `passed: true` could not tell four assertions
+      // from none, and the row for each was identical.
+      //
+      // This is the verdict half of the same incident as the dead-wire rule above. A proof that did
+      // not run is not a proof that failed, and it is not a proof that passed — it has no verdict.
+      passed: !failures.length && asserted > 0,
       ...(deadWire ? { deadWire: true } : {}),
       ...(timedOut ? { timedOut: true } : {}),
       // NOTHING RAN, SO NOTHING WAS ASSERTED. Reporting the step's assertion count after a timeout

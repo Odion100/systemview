@@ -539,9 +539,19 @@ describe("a dead wire is an outage, never a failure", () => {
     assert.strictEqual(servesUnreachable(spec("OtherService"), down), false);
   });
 
-  test("nothing unreachable and nothing failing are both answered without a spec", () => {
+  test("nothing unreachable is answered without a spec; nothing FAILING is not the same as passing", () => {
     assert.strictEqual(isDeadWire(undefinedShaped, [], spec("Test")), false, "no outage reported, so nothing to excuse");
-    assert.strictEqual(isDeadWire([], down, spec("Test")), false, "a row with no failures is not an outage, it passed");
+    // THIS ASSERTION USED TO READ `false`, WITH THE REASON "a row with no failures is not an outage,
+    // it passed" — AND THAT REASON IS THE BUG, STATED. Measured 2026-12-13 and reported by buAPI off
+    // BUApp's RFC-59: nine proof chips came back as nine ticks, 1ms total and 0ms each, against a
+    // service the very same output line reported as "did not answer". No failures, so not a dead
+    // wire; not a dead wire, so green. A reader and the claims bar cannot tell that document from
+    // one whose proofs actually run, which makes a `met` mark above it worth nothing.
+    //
+    // A spec whose own service is down ran NOTHING. That is an outage, and the absence of failures
+    // is evidence of exactly that rather than evidence of success. The verdict half lives beside it
+    // in `executeSpecs`: `passed` now also requires that something was asserted.
+    assert.strictEqual(isDeadWire([], down, spec("Test")), true, "nothing ran, so there is no verdict — not a pass");
   });
 
   test("the socket-shaped rule still answers, so the old signal is not traded away", () => {
@@ -681,5 +691,68 @@ describe("several chips citing ONE spec run it once — and every chip still get
     const reds = out.tests.filter((r) => !r.passed);
     assert.deepStrictEqual(reds.map((r) => r.at).sort(), ["cited#L3", "cited#L5"]);
     assert.ok(reds.every((r) => r.failures && r.failures[0].message === "boom"), "the evidence rides every citation row");
+  });
+});
+
+// ── A PROOF THAT DID NOT RUN IS NOT A PASS (buAPI, 2026-12-13) ───────────────────────────────────
+// The incident, verbatim from the live door: `runProofs({projectCode:"BUApp", document:"RFC-59"})`
+// answered "9 tests — 9 passed, 0 failed", every row 0ms, 1ms total, and the same line closed with
+// "did not answer: Test (http://127.0.0.1:4700/bu/api/test)". Two independent faults produced one
+// green wall: a spec with no failures could not be classified a dead wire, and `passed` asked only
+// whether anything went WRONG rather than whether anything happened.
+//
+// This is the failure class the whole system is written against — the absence reporting as success.
+// A claim marked `met` above a chip that greens in 0ms is indistinguishable, to a reader and to the
+// claims bar, from one with a proof that runs.
+describe("a proof that did not execute can never report a pass", () => {
+  const { executeSpecs } = require("./runTests");
+
+  // A spec that produced no failures AND asserted nothing — the shape of one whose service is down.
+  const nothingRan = () => Promise.resolve();
+  // The namespace is an OBJECT here, as it is on disk — `servesUnreachable` matches on its
+  // `serviceId`, which is what makes "this spec's own service is the one that is down" structural
+  // rather than a string guess about an error message.
+  const chip = {
+    namespace: { projectCode: "buAPI", serviceId: "Test", moduleName: "Users", methodName: "signIn" },
+    title: "Should sign in",
+  };
+
+  test("no failures and no assertions, against a service that did not answer, is not green", async () => {
+    const { rows } = await executeSpecs([chip], {
+      services: [],
+      client: {},
+      unreachable: [{ serviceId: "Test", at: "http://127.0.0.1:4700/bu/api/test" }],
+      runOne: nothingRan,
+    });
+    assert.strictEqual(rows.length, 1);
+    assert.strictEqual(rows[0].passed, false, "nothing ran — there is no verdict to report as a pass");
+    assert.strictEqual(rows[0].deadWire, true, "and it is an OUTAGE, so it is not counted as a failure either");
+    assert.strictEqual(rows[0].assertions, 0, "the count that makes the refusal legible");
+  });
+
+  test("a spec that asserted nothing is not green even with every service up", async () => {
+    const { rows } = await executeSpecs([chip], { services: [], client: {}, unreachable: [], runOne: nothingRan });
+    assert.strictEqual(rows[0].passed, false, "no failures answers 'did anything go wrong', not 'did anything happen'");
+    assert.ok(!rows[0].deadWire, "nothing was down, so this is not an outage — it is a spec asserting nothing");
+  });
+
+  test("a spec that really did assert something still passes — the teeth stay", async () => {
+    // A real section carrying real assertions — the engine reads them through `claimsOf`.
+    // Real assertions, counted the way the engine counts them: `claimsOf` reads a step's
+    // `savedEvaluations` and counts the ones carrying `save: true`. The runner is injected, so this
+    // asserts the VERDICT rule and nothing about the network.
+    // The spec DECLARES a Main section, so `order` carries it; the injected runner then fills in the
+    // saved evaluations the way a real execution would. Without the declaration `order` is empty and
+    // nothing the runner writes is ever read — which is itself the vacuous-step bug one layer down.
+    const ran = ({ sections, order }) => {
+      for (const name of order) for (const step of sections[name] || [])
+        step.savedEvaluations = [{ save: true }, { save: true }, { save: true }];
+      return Promise.resolve();
+    };
+    const { rows } = await executeSpecs([{ ...chip, Main: [{ name: "it signs in" }] }], {
+      services: [], client: {}, unreachable: [], runOne: ran,
+    });
+    assert.strictEqual(rows[0].passed, true, "a real pass must still read as one, or this change is useless");
+    assert.ok(rows[0].assertions > 0);
   });
 });
