@@ -87,7 +87,98 @@
 // and the warmth is demoted to a trace. Blue reads first.
 @mixin nebula-light {
   --sv-bg: #e8eff8;
-  --sv-canvas: radial-gradient(62% 46% at 20% 16%, rgba(148, 180, 217, 0.44) 0%, transparent 70%),
+  // LIGHT GETS THE STARS TOO. He offered to let light alone and then withdrew it — the offer was a
+  // compromise made out of frustration because I had not tried it, not a judgement that light was
+  // fine. The same 81 stars, same seeds.
+  //
+  // BLUE STARS ON THE DAY SKY, which the browser already settled: white washes out completely and
+  // near-navy specks vanish, so `app.css` carries `rgba(46, 96, 168, 0.72)` for the light half with
+  // his note — *"they need to be a shade of blue, enough to see them a bit."* A saturated mid-blue
+  // is the one value that reads against both ends of this gradient, the pale centre and the blue
+  // outer edge.
+  --sv-star: rgba(46, 96, 168, 0.72);
+  --sv-canvas: radial-gradient(0.67px 0.67px at 6.20% 97.69%, var(--sv-star), transparent),
+    radial-gradient(1.28px 1.28px at 52.14% 40.55%, var(--sv-star), transparent),
+    radial-gradient(1.07px 1.07px at 23.99% 55.33%, var(--sv-star), transparent),
+    radial-gradient(1.30px 1.30px at 25.78% 15.59%, var(--sv-star), transparent),
+    radial-gradient(1.33px 1.33px at 51.84% 19.71%, var(--sv-star), transparent),
+    radial-gradient(0.98px 0.98px at 29.32% 53.47%, var(--sv-star), transparent),
+    radial-gradient(0.92px 0.92px at 97.79% 24.75%, var(--sv-star), transparent),
+    radial-gradient(1.43px 1.43px at 19.08% 14.37%, var(--sv-star), transparent),
+    radial-gradient(0.80px 0.80px at 29.10% 54.79%, var(--sv-star), transparent),
+    radial-gradient(1.33px 1.33px at 7.45% 91.29%, var(--sv-star), transparent),
+    radial-gradient(1.15px 1.15px at 62.16% 68.01%, var(--sv-star), transparent),
+    radial-gradient(1.51px 1.51px at 62.44% 92.12%, var(--sv-star), transparent),
+    radial-gradient(1.39px 1.39px at 4.00% 17.49%, var(--sv-star), transparent),
+    radial-gradient(0.97px 0.97px at 42.53% 2.02%, var(--sv-star), transparent),
+    radial-gradient(0.74px 0.74px at 76.80% 36.90%, var(--sv-star), transparent),
+    radial-gradient(1.04px 1.04px at 46.87% 94.62%, var(--sv-star), transparent),
+    radial-gradient(1.28px 1.28px at 68.83% 33.06%, var(--sv-star), transparent),
+    radial-gradient(0.97px 0.97px at 13.88% 13.33%, var(--sv-star), transparent),
+    radial-gradient(1.46px 1.46px at 32.24% 19.04%, var(--sv-star), transparent),
+    radial-gradient(1.22px 1.22px at 33.68% 4.36%, var(--sv-star), transparent),
+    radial-gradient(1.26px 1.26px at 92.14% 54.79%, var(--sv-star), transparent),
+    radial-gradient(1.39px 1.39px at 65.52% 91.99%, var(--sv-star), transparent),
+    radial-gradient(0.76px 0.76px at 52.99% 64.92%, var(--sv-star), transparent),
+    radial-gradient(1.44px 1.44px at 96.05% 83.80%, var(--sv-star), transparent),
+    radial-gradient(1.18px 1.18px at 96.39% 96.75%, var(--sv-star), transparent),
+    radial-gradient(1.14px 1.14px at 81.85% 0.57%, var(--sv-star), transparent),
+    radial-gradient(1.11px 1.11px at 32.81% 72.43%, var(--sv-star), transparent),
+    radial-gradient(1.14px 1.14px at 75.54% 97.69%, var(--sv-star), transparent),
+    radial-gradient(1.15px 1.15px at 82.32% 43.00%, var(--sv-star), transparent),
+    radial-gradient(1.23px 1.23px at 73.86% 55.17%, var(--sv-star), transparent),
+    radial-gradient(0.93px 0.93px at 23.68% 0.93%, var(--sv-star), transparent),
+    radial-gradient(0.68px 0.68px at 94.34% 83.34%, var(--sv-star), transparent),
+    radial-gradient(1.21px 1.21px at 1.44% 61.89%, var(--sv-star), transparent),
+    radial-gradient(1.18px 1.18px at 71.68% 99.49%, var(--sv-star), transparent),
+    radial-gradient(0.90px 0.90px at 98.63% 65.00%, var(--sv-star), transparent),
+    radial-gradient(1.37px 1.37px at 62.44% 83.01%, var(--sv-star), transparent),
+    radial-gradient(0.78px 0.78px at 99.42% 50.69%, var(--sv-star), transparent),
+    radial-gradient(1.16px 1.16px at 16.09% 39.62%, var(--sv-star), transparent),
+    radial-gradient(0.85px 0.85px at 81.35% 86.16%, var(--sv-star), transparent),
+    radial-gradient(1.31px 1.31px at 65.85% 99.02%, var(--sv-star), transparent),
+    radial-gradient(1.20px 1.20px at 73.65% 95.54%, var(--sv-star), transparent),
+    radial-gradient(1.09px 1.09px at 22.98% 58.40%, var(--sv-star), transparent),
+    radial-gradient(1.36px 1.36px at 85.39% 18.99%, var(--sv-star), transparent),
+    radial-gradient(1.15px 1.15px at 47.77% 52.56%, var(--sv-star), transparent),
+    radial-gradient(0.82px 0.82px at 25.06% 43.90%, var(--sv-star), transparent),
+    radial-gradient(1.08px 1.08px at 17.08% 0.32%, var(--sv-star), transparent),
+    radial-gradient(2.32px 2.32px at 68.93% 37.89%, var(--sv-star), transparent),
+    radial-gradient(1.49px 1.49px at 41.18% 53.00%, var(--sv-star), transparent),
+    radial-gradient(1.81px 1.81px at 22.37% 18.31%, var(--sv-star), transparent),
+    radial-gradient(1.42px 1.42px at 8.29% 13.94%, var(--sv-star), transparent),
+    radial-gradient(1.37px 1.37px at 87.14% 83.79%, var(--sv-star), transparent),
+    radial-gradient(2.25px 2.25px at 85.83% 85.85%, var(--sv-star), transparent),
+    radial-gradient(1.52px 1.52px at 90.17% 82.30%, var(--sv-star), transparent),
+    radial-gradient(2.04px 2.04px at 13.99% 18.22%, var(--sv-star), transparent),
+    radial-gradient(1.81px 1.81px at 24.50% 34.14%, var(--sv-star), transparent),
+    radial-gradient(2.14px 2.14px at 11.02% 2.76%, var(--sv-star), transparent),
+    radial-gradient(1.67px 1.67px at 46.87% 11.44%, var(--sv-star), transparent),
+    radial-gradient(1.71px 1.71px at 56.92% 92.55%, var(--sv-star), transparent),
+    radial-gradient(1.36px 1.36px at 30.02% 14.81%, var(--sv-star), transparent),
+    radial-gradient(1.15px 1.15px at 62.88% 36.96%, var(--sv-star), transparent),
+    radial-gradient(1.57px 1.57px at 72.87% 30.53%, var(--sv-star), transparent),
+    radial-gradient(1.13px 1.13px at 44.14% 69.89%, var(--sv-star), transparent),
+    radial-gradient(1.37px 1.37px at 12.02% 26.38%, var(--sv-star), transparent),
+    radial-gradient(1.41px 1.41px at 43.24% 85.97%, var(--sv-star), transparent),
+    radial-gradient(2.24px 2.24px at 73.75% 29.85%, var(--sv-star), transparent),
+    radial-gradient(1.58px 1.58px at 83.04% 32.58%, var(--sv-star), transparent),
+    radial-gradient(1.69px 1.69px at 23.82% 99.29%, var(--sv-star), transparent),
+    radial-gradient(2.27px 2.27px at 5.50% 40.70%, var(--sv-star), transparent),
+    radial-gradient(2.21px 2.21px at 47.57% 87.49%, var(--sv-star), transparent),
+    radial-gradient(1.35px 1.35px at 18.59% 19.25%, var(--sv-star), transparent),
+    radial-gradient(1.98px 1.98px at 73.62% 92.15%, var(--sv-star), transparent),
+    radial-gradient(1.77px 1.77px at 76.15% 37.48%, var(--sv-star), transparent),
+    radial-gradient(1.58px 1.58px at 15.93% 96.56%, var(--sv-star), transparent),
+    radial-gradient(2.96px 2.96px at 89.82% 79.81%, var(--sv-star), transparent),
+    radial-gradient(2.85px 2.85px at 83.28% 88.13%, var(--sv-star), transparent),
+    radial-gradient(1.89px 1.89px at 63.74% 41.24%, var(--sv-star), transparent),
+    radial-gradient(2.32px 2.32px at 42.92% 47.97%, var(--sv-star), transparent),
+    radial-gradient(3.33px 3.33px at 12.52% 22.65%, var(--sv-star), transparent),
+    radial-gradient(1.81px 1.81px at 76.97% 65.95%, var(--sv-star), transparent),
+    radial-gradient(2.70px 2.70px at 23.22% 82.39%, var(--sv-star), transparent),
+    radial-gradient(2.72px 2.72px at 49.63% 81.49%, var(--sv-star), transparent),
+    radial-gradient(62% 46% at 20% 16%, rgba(148, 180, 217, 0.44) 0%, transparent 70%),
     radial-gradient(56% 52% at 84% 78%, rgba(236, 196, 158, 0.26) 0%, transparent 72%),
     radial-gradient(130% 95% at 50% 42%, #f0f5fb 0%, #c6d6ea 74%);
   // TRANSLUCENT, AT THE BROWSER'S OWN ALPHA. `app.css` paints the light card
@@ -102,7 +193,7 @@
   // document pane is large and sits ON the page, so giving it a sky too paints a second copy of the
   // same gradient inside the first — which is exactly the sameness he saw. It wants to be a VEIL:
   // transparent enough that the page's one sky reads through it, opaque enough to hold text.
-  --sv-doc-veil: rgba(252, 253, 255, 0.42);
+  --sv-doc-veil: rgba(252, 253, 255, 0.24);
   // THE CODEBASE PANEL, DELIBERATELY THE QUIETEST SURFACE IN THE WINDOW — his ask: *"the codebase
   // panel which it sits in needs to be something very subtle… allow it to do its thing."* It is the
   // thing the chat SITS IN, so it must not compete: lower alpha than the document veil, which puts
@@ -115,7 +206,15 @@
   //
   // ONE SKY, ON THE PAGE. Everything else is glass over it. The only exception is the floating chat
   // card, which has nothing behind it to show.
-  --sv-nav-surface: rgba(252, 253, 255, 0.3);
+  // THE PANEL IS FLAT, AND IT IS THE GRADIENT'S LIGHTEST STOP. His call, and it is the simplest
+  // thing that cannot go wrong: *"the background of the panel needs to be the lightest colour of the
+  // gradient. Because if the chat is sitting in the panel, we can't have the double gradient."*
+  //
+  // So not a gradient (that was the second sky he caught), and not a translucent veil either (a veil
+  // over a gradient still shows the gradient through, which is the same double underneath the chat).
+  // A flat solid taken from the base layer's 0% stop — `#f0f5fb` here — so the panel reads as the
+  // calmest part of the sky rather than as a different surface.
+  --sv-nav-surface: #f0f5fb;
   // THE SECTION HEADERS DO NOT TAKE THE PANEL'S FILL — his catch: *"the headers take on that gray
   // colour too. That needs not."* A header that paints the same veil as the panel is a second band
   // of the same thing; transparent, it reads as a label on the panel rather than a slab in it.
@@ -154,7 +253,92 @@
 
 @mixin nebula-dark {
   --sv-bg: #090e18;
-  --sv-canvas: radial-gradient(62% 46% at 20% 16%, rgba(54, 112, 200, 0.17) 0%, transparent 70%),
+  // THE STARS BELONG HERE FIRST. `--sv-canvas` is what the PAGE paints, and the page is the one sky
+  // everything else is see-through over — so stars that live only in `--sv-sky` (the floating chat's
+  // own backdrop) are stars he can never see. Measured: the page was painting 3 radial-gradients
+  // while the star layers sat in a token nothing on screen was using.
+  --sv-canvas: radial-gradient(0.67px 0.67px at 6.20% 97.69%, var(--sv-star), transparent),
+    radial-gradient(1.28px 1.28px at 52.14% 40.55%, var(--sv-star), transparent),
+    radial-gradient(1.07px 1.07px at 23.99% 55.33%, var(--sv-star), transparent),
+    radial-gradient(1.30px 1.30px at 25.78% 15.59%, var(--sv-star), transparent),
+    radial-gradient(1.33px 1.33px at 51.84% 19.71%, var(--sv-star), transparent),
+    radial-gradient(0.98px 0.98px at 29.32% 53.47%, var(--sv-star), transparent),
+    radial-gradient(0.92px 0.92px at 97.79% 24.75%, var(--sv-star), transparent),
+    radial-gradient(1.43px 1.43px at 19.08% 14.37%, var(--sv-star), transparent),
+    radial-gradient(0.80px 0.80px at 29.10% 54.79%, var(--sv-star), transparent),
+    radial-gradient(1.33px 1.33px at 7.45% 91.29%, var(--sv-star), transparent),
+    radial-gradient(1.15px 1.15px at 62.16% 68.01%, var(--sv-star), transparent),
+    radial-gradient(1.51px 1.51px at 62.44% 92.12%, var(--sv-star), transparent),
+    radial-gradient(1.39px 1.39px at 4.00% 17.49%, var(--sv-star), transparent),
+    radial-gradient(0.97px 0.97px at 42.53% 2.02%, var(--sv-star), transparent),
+    radial-gradient(0.74px 0.74px at 76.80% 36.90%, var(--sv-star), transparent),
+    radial-gradient(1.04px 1.04px at 46.87% 94.62%, var(--sv-star), transparent),
+    radial-gradient(1.28px 1.28px at 68.83% 33.06%, var(--sv-star), transparent),
+    radial-gradient(0.97px 0.97px at 13.88% 13.33%, var(--sv-star), transparent),
+    radial-gradient(1.46px 1.46px at 32.24% 19.04%, var(--sv-star), transparent),
+    radial-gradient(1.22px 1.22px at 33.68% 4.36%, var(--sv-star), transparent),
+    radial-gradient(1.26px 1.26px at 92.14% 54.79%, var(--sv-star), transparent),
+    radial-gradient(1.39px 1.39px at 65.52% 91.99%, var(--sv-star), transparent),
+    radial-gradient(0.76px 0.76px at 52.99% 64.92%, var(--sv-star), transparent),
+    radial-gradient(1.44px 1.44px at 96.05% 83.80%, var(--sv-star), transparent),
+    radial-gradient(1.18px 1.18px at 96.39% 96.75%, var(--sv-star), transparent),
+    radial-gradient(1.14px 1.14px at 81.85% 0.57%, var(--sv-star), transparent),
+    radial-gradient(1.11px 1.11px at 32.81% 72.43%, var(--sv-star), transparent),
+    radial-gradient(1.14px 1.14px at 75.54% 97.69%, var(--sv-star), transparent),
+    radial-gradient(1.15px 1.15px at 82.32% 43.00%, var(--sv-star), transparent),
+    radial-gradient(1.23px 1.23px at 73.86% 55.17%, var(--sv-star), transparent),
+    radial-gradient(0.93px 0.93px at 23.68% 0.93%, var(--sv-star), transparent),
+    radial-gradient(0.68px 0.68px at 94.34% 83.34%, var(--sv-star), transparent),
+    radial-gradient(1.21px 1.21px at 1.44% 61.89%, var(--sv-star), transparent),
+    radial-gradient(1.18px 1.18px at 71.68% 99.49%, var(--sv-star), transparent),
+    radial-gradient(0.90px 0.90px at 98.63% 65.00%, var(--sv-star), transparent),
+    radial-gradient(1.37px 1.37px at 62.44% 83.01%, var(--sv-star), transparent),
+    radial-gradient(0.78px 0.78px at 99.42% 50.69%, var(--sv-star), transparent),
+    radial-gradient(1.16px 1.16px at 16.09% 39.62%, var(--sv-star), transparent),
+    radial-gradient(0.85px 0.85px at 81.35% 86.16%, var(--sv-star), transparent),
+    radial-gradient(1.31px 1.31px at 65.85% 99.02%, var(--sv-star), transparent),
+    radial-gradient(1.20px 1.20px at 73.65% 95.54%, var(--sv-star), transparent),
+    radial-gradient(1.09px 1.09px at 22.98% 58.40%, var(--sv-star), transparent),
+    radial-gradient(1.36px 1.36px at 85.39% 18.99%, var(--sv-star), transparent),
+    radial-gradient(1.15px 1.15px at 47.77% 52.56%, var(--sv-star), transparent),
+    radial-gradient(0.82px 0.82px at 25.06% 43.90%, var(--sv-star), transparent),
+    radial-gradient(1.08px 1.08px at 17.08% 0.32%, var(--sv-star), transparent),
+    radial-gradient(2.32px 2.32px at 68.93% 37.89%, var(--sv-star), transparent),
+    radial-gradient(1.49px 1.49px at 41.18% 53.00%, var(--sv-star), transparent),
+    radial-gradient(1.81px 1.81px at 22.37% 18.31%, var(--sv-star), transparent),
+    radial-gradient(1.42px 1.42px at 8.29% 13.94%, var(--sv-star), transparent),
+    radial-gradient(1.37px 1.37px at 87.14% 83.79%, var(--sv-star), transparent),
+    radial-gradient(2.25px 2.25px at 85.83% 85.85%, var(--sv-star), transparent),
+    radial-gradient(1.52px 1.52px at 90.17% 82.30%, var(--sv-star), transparent),
+    radial-gradient(2.04px 2.04px at 13.99% 18.22%, var(--sv-star), transparent),
+    radial-gradient(1.81px 1.81px at 24.50% 34.14%, var(--sv-star), transparent),
+    radial-gradient(2.14px 2.14px at 11.02% 2.76%, var(--sv-star), transparent),
+    radial-gradient(1.67px 1.67px at 46.87% 11.44%, var(--sv-star), transparent),
+    radial-gradient(1.71px 1.71px at 56.92% 92.55%, var(--sv-star), transparent),
+    radial-gradient(1.36px 1.36px at 30.02% 14.81%, var(--sv-star), transparent),
+    radial-gradient(1.15px 1.15px at 62.88% 36.96%, var(--sv-star), transparent),
+    radial-gradient(1.57px 1.57px at 72.87% 30.53%, var(--sv-star), transparent),
+    radial-gradient(1.13px 1.13px at 44.14% 69.89%, var(--sv-star), transparent),
+    radial-gradient(1.37px 1.37px at 12.02% 26.38%, var(--sv-star), transparent),
+    radial-gradient(1.41px 1.41px at 43.24% 85.97%, var(--sv-star), transparent),
+    radial-gradient(2.24px 2.24px at 73.75% 29.85%, var(--sv-star), transparent),
+    radial-gradient(1.58px 1.58px at 83.04% 32.58%, var(--sv-star), transparent),
+    radial-gradient(1.69px 1.69px at 23.82% 99.29%, var(--sv-star), transparent),
+    radial-gradient(2.27px 2.27px at 5.50% 40.70%, var(--sv-star), transparent),
+    radial-gradient(2.21px 2.21px at 47.57% 87.49%, var(--sv-star), transparent),
+    radial-gradient(1.35px 1.35px at 18.59% 19.25%, var(--sv-star), transparent),
+    radial-gradient(1.98px 1.98px at 73.62% 92.15%, var(--sv-star), transparent),
+    radial-gradient(1.77px 1.77px at 76.15% 37.48%, var(--sv-star), transparent),
+    radial-gradient(1.58px 1.58px at 15.93% 96.56%, var(--sv-star), transparent),
+    radial-gradient(2.96px 2.96px at 89.82% 79.81%, var(--sv-star), transparent),
+    radial-gradient(2.85px 2.85px at 83.28% 88.13%, var(--sv-star), transparent),
+    radial-gradient(1.89px 1.89px at 63.74% 41.24%, var(--sv-star), transparent),
+    radial-gradient(2.32px 2.32px at 42.92% 47.97%, var(--sv-star), transparent),
+    radial-gradient(3.33px 3.33px at 12.52% 22.65%, var(--sv-star), transparent),
+    radial-gradient(1.81px 1.81px at 76.97% 65.95%, var(--sv-star), transparent),
+    radial-gradient(2.70px 2.70px at 23.22% 82.39%, var(--sv-star), transparent),
+    radial-gradient(2.72px 2.72px at 49.63% 81.49%, var(--sv-star), transparent),
+    radial-gradient(62% 46% at 20% 16%, rgba(54, 112, 200, 0.17) 0%, transparent 70%),
     radial-gradient(56% 52% at 84% 78%, rgba(128, 88, 198, 0.12) 0%, transparent 72%),
     radial-gradient(130% 95% at 50% 42%, #090e18 0%, #04070c 74%);
   // `app.css`'s dark card is `rgba(18, 26, 38, 0.6)` — taken as-is rather than alpha'd from
@@ -162,8 +346,16 @@
   // lift is what separates it from the sky. Keeping the theme's own darker value would have made a
   // translucent block that still reads as part of the background.
   --sv-surface: rgba(18, 26, 38, 0.6);
-  --sv-doc-veil: rgba(18, 26, 38, 0.42);
-  --sv-nav-surface: rgba(18, 26, 38, 0.3);
+  // SEE-THROUGH ENOUGH THAT THE STARS READ THROUGH IT — his spec: *"the document itself doesn't need
+  // to have its own background of Nebula. It can be more see-through, the ones that's sitting on the
+  // page."* At 0.42 the veil was dense enough to swallow an 81-star field; the sky is only worth
+  // painting if what sits on it lets it through.
+  //
+  // DARK ONLY. Light is left where it was on his call — *"maybe light mode could be left alone
+  // because it blends in better with the colour, but come on now dark mode, that's never."*
+  --sv-doc-veil: rgba(18, 26, 38, 0.2);
+  // The dark base layer's 0% stop, same rule.
+  --sv-nav-surface: #090e18;
   --sv-nav-head: transparent;
   // In dark the lift is UPWARD off #090e18 and cool rather than grey — a neutral grey block on a
   // navy ground is the foreign lump the hardcoded #2c313a was producing.
@@ -171,7 +363,100 @@
   --sv-block-border: rgba(124, 196, 255, 0.2);
   --sv-nav-hover: rgba(20, 29, 42, 0.5);
   --sv-nav-border: rgba(124, 196, 255, 0.14);
-  --sv-sky: radial-gradient(62% 46% at 20% 16%, rgba(54, 112, 200, 0.17) 0%, transparent 70%),
+  // ── THE STARS. His catch, and it is the thing that makes Nebula Nebula: *"where's my stars? This
+  // is supposed to be nebula."* The browser's sky is SIX layers — three star fields over the two
+  // nebula clouds over the base gradient — and I had lifted only the bottom three.
+  //
+  // THESE ARE THE SAME STARS, not stars like them. `App.jsx` generates them from a seeded RNG
+  // (seeds 7, 1312, 90210 at 46/24/11 stars), which is deterministic, so running that exact
+  // generator reproduces the identical positions and sizes. Baked here as literal CSS because a
+  // theme is a token override and cannot run JS — and because the seeds are the contract, this is a
+  // copy that can be regenerated and diffed rather than one that drifts.
+  //
+  // They ride `var(--sv-star)`, so the star colour stays a token like everything else.
+  --sv-star: rgba(205, 226, 255, 0.78);
+  --sv-sky: radial-gradient(0.67px 0.67px at 6.20% 97.69%, var(--sv-star), transparent),
+    radial-gradient(1.28px 1.28px at 52.14% 40.55%, var(--sv-star), transparent),
+    radial-gradient(1.07px 1.07px at 23.99% 55.33%, var(--sv-star), transparent),
+    radial-gradient(1.30px 1.30px at 25.78% 15.59%, var(--sv-star), transparent),
+    radial-gradient(1.33px 1.33px at 51.84% 19.71%, var(--sv-star), transparent),
+    radial-gradient(0.98px 0.98px at 29.32% 53.47%, var(--sv-star), transparent),
+    radial-gradient(0.92px 0.92px at 97.79% 24.75%, var(--sv-star), transparent),
+    radial-gradient(1.43px 1.43px at 19.08% 14.37%, var(--sv-star), transparent),
+    radial-gradient(0.80px 0.80px at 29.10% 54.79%, var(--sv-star), transparent),
+    radial-gradient(1.33px 1.33px at 7.45% 91.29%, var(--sv-star), transparent),
+    radial-gradient(1.15px 1.15px at 62.16% 68.01%, var(--sv-star), transparent),
+    radial-gradient(1.51px 1.51px at 62.44% 92.12%, var(--sv-star), transparent),
+    radial-gradient(1.39px 1.39px at 4.00% 17.49%, var(--sv-star), transparent),
+    radial-gradient(0.97px 0.97px at 42.53% 2.02%, var(--sv-star), transparent),
+    radial-gradient(0.74px 0.74px at 76.80% 36.90%, var(--sv-star), transparent),
+    radial-gradient(1.04px 1.04px at 46.87% 94.62%, var(--sv-star), transparent),
+    radial-gradient(1.28px 1.28px at 68.83% 33.06%, var(--sv-star), transparent),
+    radial-gradient(0.97px 0.97px at 13.88% 13.33%, var(--sv-star), transparent),
+    radial-gradient(1.46px 1.46px at 32.24% 19.04%, var(--sv-star), transparent),
+    radial-gradient(1.22px 1.22px at 33.68% 4.36%, var(--sv-star), transparent),
+    radial-gradient(1.26px 1.26px at 92.14% 54.79%, var(--sv-star), transparent),
+    radial-gradient(1.39px 1.39px at 65.52% 91.99%, var(--sv-star), transparent),
+    radial-gradient(0.76px 0.76px at 52.99% 64.92%, var(--sv-star), transparent),
+    radial-gradient(1.44px 1.44px at 96.05% 83.80%, var(--sv-star), transparent),
+    radial-gradient(1.18px 1.18px at 96.39% 96.75%, var(--sv-star), transparent),
+    radial-gradient(1.14px 1.14px at 81.85% 0.57%, var(--sv-star), transparent),
+    radial-gradient(1.11px 1.11px at 32.81% 72.43%, var(--sv-star), transparent),
+    radial-gradient(1.14px 1.14px at 75.54% 97.69%, var(--sv-star), transparent),
+    radial-gradient(1.15px 1.15px at 82.32% 43.00%, var(--sv-star), transparent),
+    radial-gradient(1.23px 1.23px at 73.86% 55.17%, var(--sv-star), transparent),
+    radial-gradient(0.93px 0.93px at 23.68% 0.93%, var(--sv-star), transparent),
+    radial-gradient(0.68px 0.68px at 94.34% 83.34%, var(--sv-star), transparent),
+    radial-gradient(1.21px 1.21px at 1.44% 61.89%, var(--sv-star), transparent),
+    radial-gradient(1.18px 1.18px at 71.68% 99.49%, var(--sv-star), transparent),
+    radial-gradient(0.90px 0.90px at 98.63% 65.00%, var(--sv-star), transparent),
+    radial-gradient(1.37px 1.37px at 62.44% 83.01%, var(--sv-star), transparent),
+    radial-gradient(0.78px 0.78px at 99.42% 50.69%, var(--sv-star), transparent),
+    radial-gradient(1.16px 1.16px at 16.09% 39.62%, var(--sv-star), transparent),
+    radial-gradient(0.85px 0.85px at 81.35% 86.16%, var(--sv-star), transparent),
+    radial-gradient(1.31px 1.31px at 65.85% 99.02%, var(--sv-star), transparent),
+    radial-gradient(1.20px 1.20px at 73.65% 95.54%, var(--sv-star), transparent),
+    radial-gradient(1.09px 1.09px at 22.98% 58.40%, var(--sv-star), transparent),
+    radial-gradient(1.36px 1.36px at 85.39% 18.99%, var(--sv-star), transparent),
+    radial-gradient(1.15px 1.15px at 47.77% 52.56%, var(--sv-star), transparent),
+    radial-gradient(0.82px 0.82px at 25.06% 43.90%, var(--sv-star), transparent),
+    radial-gradient(1.08px 1.08px at 17.08% 0.32%, var(--sv-star), transparent),
+    radial-gradient(2.32px 2.32px at 68.93% 37.89%, var(--sv-star), transparent),
+    radial-gradient(1.49px 1.49px at 41.18% 53.00%, var(--sv-star), transparent),
+    radial-gradient(1.81px 1.81px at 22.37% 18.31%, var(--sv-star), transparent),
+    radial-gradient(1.42px 1.42px at 8.29% 13.94%, var(--sv-star), transparent),
+    radial-gradient(1.37px 1.37px at 87.14% 83.79%, var(--sv-star), transparent),
+    radial-gradient(2.25px 2.25px at 85.83% 85.85%, var(--sv-star), transparent),
+    radial-gradient(1.52px 1.52px at 90.17% 82.30%, var(--sv-star), transparent),
+    radial-gradient(2.04px 2.04px at 13.99% 18.22%, var(--sv-star), transparent),
+    radial-gradient(1.81px 1.81px at 24.50% 34.14%, var(--sv-star), transparent),
+    radial-gradient(2.14px 2.14px at 11.02% 2.76%, var(--sv-star), transparent),
+    radial-gradient(1.67px 1.67px at 46.87% 11.44%, var(--sv-star), transparent),
+    radial-gradient(1.71px 1.71px at 56.92% 92.55%, var(--sv-star), transparent),
+    radial-gradient(1.36px 1.36px at 30.02% 14.81%, var(--sv-star), transparent),
+    radial-gradient(1.15px 1.15px at 62.88% 36.96%, var(--sv-star), transparent),
+    radial-gradient(1.57px 1.57px at 72.87% 30.53%, var(--sv-star), transparent),
+    radial-gradient(1.13px 1.13px at 44.14% 69.89%, var(--sv-star), transparent),
+    radial-gradient(1.37px 1.37px at 12.02% 26.38%, var(--sv-star), transparent),
+    radial-gradient(1.41px 1.41px at 43.24% 85.97%, var(--sv-star), transparent),
+    radial-gradient(2.24px 2.24px at 73.75% 29.85%, var(--sv-star), transparent),
+    radial-gradient(1.58px 1.58px at 83.04% 32.58%, var(--sv-star), transparent),
+    radial-gradient(1.69px 1.69px at 23.82% 99.29%, var(--sv-star), transparent),
+    radial-gradient(2.27px 2.27px at 5.50% 40.70%, var(--sv-star), transparent),
+    radial-gradient(2.21px 2.21px at 47.57% 87.49%, var(--sv-star), transparent),
+    radial-gradient(1.35px 1.35px at 18.59% 19.25%, var(--sv-star), transparent),
+    radial-gradient(1.98px 1.98px at 73.62% 92.15%, var(--sv-star), transparent),
+    radial-gradient(1.77px 1.77px at 76.15% 37.48%, var(--sv-star), transparent),
+    radial-gradient(1.58px 1.58px at 15.93% 96.56%, var(--sv-star), transparent),
+    radial-gradient(2.96px 2.96px at 89.82% 79.81%, var(--sv-star), transparent),
+    radial-gradient(2.85px 2.85px at 83.28% 88.13%, var(--sv-star), transparent),
+    radial-gradient(1.89px 1.89px at 63.74% 41.24%, var(--sv-star), transparent),
+    radial-gradient(2.32px 2.32px at 42.92% 47.97%, var(--sv-star), transparent),
+    radial-gradient(3.33px 3.33px at 12.52% 22.65%, var(--sv-star), transparent),
+    radial-gradient(1.81px 1.81px at 76.97% 65.95%, var(--sv-star), transparent),
+    radial-gradient(2.70px 2.70px at 23.22% 82.39%, var(--sv-star), transparent),
+    radial-gradient(2.72px 2.72px at 49.63% 81.49%, var(--sv-star), transparent),
+    radial-gradient(62% 46% at 20% 16%, rgba(54, 112, 200, 0.17) 0%, transparent 70%),
     radial-gradient(56% 52% at 84% 78%, rgba(128, 88, 198, 0.12) 0%, transparent 72%),
     radial-gradient(130% 95% at 50% 42%, #090e18 0%, #04070c 74%);
   --sv-surface-blur: blur(2px);
