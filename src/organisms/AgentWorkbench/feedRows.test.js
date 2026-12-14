@@ -1651,6 +1651,22 @@ describe("compactionLine — off, held, counting, or genuinely nothing", () => {
     expect(compactionLine({ ...on, toCompact: -12 }, { pct: 72 }).text).toBe("compaction due");
   });
 
+  // THE BAR ABOVE THE INPUT IS NOT INSIDE THE USAGE LINE'S SCOPE, so it asks with the state alone
+  // and the fill is derived here. Without this the surface that actually has to show him the state
+  // would have to recompute a percentage to find out whether compaction is coming.
+  test("derives the fill from the state when the caller does not pass one", () => {
+    expect(compactionLine({ ...on, compactOn: false, ctx: 154000, ctxWindow: 200000 })).toEqual({
+      text: "auto-compaction OFF",
+      tone: "due",
+    });
+    // 40% of the window is below the 60 line, so an off switch there is still just a preference
+    expect(compactionLine({ ...on, compactOn: false, ctx: 80000, ctxWindow: 200000 })).toBeNull();
+    // and an explicit pct still wins over the derivation
+    expect(compactionLine({ ...on, compactOn: false, ctx: 80000, ctxWindow: 200000 }, { pct: 72 }).text).toBe(
+      "auto-compaction OFF",
+    );
+  });
+
   test("nothing to say is null, not an empty unit", () => {
     expect(compactionLine({ ...on }, { pct: 20 })).toBeNull();
     expect(compactionLine({}, {})).toBeNull();

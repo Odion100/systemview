@@ -1605,8 +1605,12 @@ export const CTX_DUE = 0.9;
  *
  * @returns {{text: string, tone: string}|null} null when there is genuinely nothing to say.
  */
-export function compactionLine(state = {}, { pct = null } = {}) {
-  const { compactOn = null, holdReason = "", toCompact = null, softPct = 0 } = state || {};
+export function compactionLine(state = {}, { pct: pctIn } = {}) {
+  const { compactOn = null, holdReason = "", toCompact = null, softPct = 0, ctx = 0, ctxWindow = 0 } = state || {};
+  // THE FILL IS DERIVED HERE WHEN THE CALLER DOES NOT HAVE IT, so every surface that wants this
+  // answer can ask with just the state — the bar above the input is not inside the usage line's
+  // scope and should not have to recompute a percentage to find out whether compaction is coming.
+  const pct = pctIn !== undefined ? pctIn : ctxWindow ? Math.round((ctx / ctxWindow) * 100) : null;
 
   if (compactOn === false) {
     // Only worth saying once it MATTERS. Below the line an off switch is a preference; at or past it

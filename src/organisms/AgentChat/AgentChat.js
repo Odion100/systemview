@@ -8463,15 +8463,11 @@ const countdown = (str, now = Date.now()) => {
                     // A HOLD IS SHOWN INSTEAD OF A DISTANCE, not beside it: a session that is holding
                     // is not counting down to anything, and "7 to compaction" while the gate is shut
                     // is the sort of true-ish sentence that sends a reader to the wrong place.
-                    {
-                      // ONE FUNCTION, IN feedRows, BECAUSE THIS WAS TWO COPIES — and they had already
-                      // drifted inside a day: the other one toned a hold "due" where this one said
-                      // "mark", and drew the distance with a weight and no tone at all. The order of
-                      // states (off beats a hold beats a distance) is argued in `compactionLine`, and
-                      // the OFF case is the one that cost five hours of silence.
-                      const line = compactionLine(work.state, { pct: ctxPct });
-                      if (line) parts.push(unit("compaction", line.text, 100, line.tone));
-                    }
+                    // COMPACTION IS NOT IN THIS LINE — it is the BAR above the input. It was here
+                    // for one build and that was the wrong read of what he asked for: the usage line
+                    // is a row of small steady numbers, and "compaction due" is a notice that has to
+                    // be seen. It lives in `__compaction` below, which now arms the moment compaction
+                    // is needed and stays until it happens.
                     // WHAT COMPACTION IS ACTUALLY DOING — his ask 2026-12-14: "I need to see the
                     // context information in the UI… so I know what's happening in real life." The
                     // top bar stays what it is (a countdown with a stop, and only while one is
@@ -8484,12 +8480,7 @@ const countdown = (str, now = Date.now()) => {
                     // and a hold is shown INSTEAD of a distance because a session that is holding is
                     // not counting down to anything — saying "7 to compact" while the gate is shut
                     // is the kind of true-ish sentence that sends a reader to the wrong place.
-                    {
-                      // THE SAME ONE FUNCTION. This block and the one above are the two copies that
-                      // had drifted; they now ask the same question of the same host fields.
-                      const line = compactionLine(work.state, { pct: ctxPct });
-                      if (line) parts.push(unit("compaction", line.text, 100, line.tone));
-                    }
+                    // (compaction is the bar above the input, not a unit in this line.)
                     if (barPrefs.tokens) {
                       const live = work.state.state === "working" && work.state.liveChars ? Math.round(work.state.liveChars / 4) : work.state.turnOut || 0;
                       if (live) parts.push(unit("tok", `${work.state.state === "working" ? "≈" : ""}${live.toLocaleString()} tok`, 0));
@@ -8531,31 +8522,51 @@ const countdown = (str, now = Date.now()) => {
               counts down and a stop button in the right corner (his design). Stop is the human's
               press; the agent can stop its own through the same host door. At the hard ceiling there
               is no stop — the chip reads "forced", because the valve is the valve. */}
-          {work.compactionPending && (
-            <div
-              className={`${CLASSNAME}__compaction${work.compactionPending.hard ? ` ${CLASSNAME}__compaction--hard` : ""}`}
-              role="status"
-            >
-              <span className={`${CLASSNAME}__compaction-text`}>
-                {work.compactionPending.hard ? "context full — compacting" : "compacting"} in{" "}
-                {work.compactionPending.secondsLeft}s…
-              </span>
-              {work.compactionPending.cancellable ? (
-                <button
-                  type="button"
-                  className={`${CLASSNAME}__compaction-stop`}
-                  onClick={() => work.stopCompaction()}
-                  title="stop — hold this compaction and defer it"
-                >
-                  stop
-                </button>
-              ) : (
-                <span className={`${CLASSNAME}__compaction-forced`} title="the hard ceiling — this cannot be stopped">
-                  forced
+          {(() => {
+            // IT ARMS WHEN COMPACTION IS NEEDED AND STAYS UNTIL IT HAPPENS — his design, said twice,
+            // and I built the wrong thing in between: *"you already have a compact countdown. The
+            // problem is it takes too long to show. Once you need a compaction, that should be
+            // showing… it will stay there until you get the compaction."*
+            //
+            // WHAT WAS WRONG WITH IT. This block rendered on `work.compactionPending` alone — the
+            // host's countdown — which exists for the ten seconds of the count and not one moment
+            // before. So the surface built to tell him compaction was coming only appeared once it
+            // was already here, in a colour (`--sv-hover`) he described as blending into the
+            // background. Everything that happens BEFORE the count — past the line, waiting on the
+            // maintenance pass, queued behind a turn, or switched off entirely — had no bar at all,
+            // and I put those words in the usage line instead, which is not what either of us said.
+            //
+            // Two sources, one bar: the host's live countdown when there is one, and otherwise the
+            // steady state off the same host fields (`compactionLine`). The countdown keeps its stop
+            // button; a steady notice has nothing to press, because there is nothing counting yet.
+            const pend = work.compactionPending;
+            const notice = pend ? null : compactionLine(work.state);
+            if (!pend && !notice) return null;
+            const mode = pend ? (pend.hard ? "hard" : "soft") : notice.tone === "due" ? "due" : "mark";
+            return (
+              <div className={`${CLASSNAME}__compaction ${CLASSNAME}__compaction--${mode}`} role="status">
+                <span className={`${CLASSNAME}__compaction-text`}>
+                  {pend
+                    ? `${pend.hard ? "context full — compacting" : "compacting"} in ${pend.secondsLeft}s…`
+                    : notice.text}
                 </span>
-              )}
-            </div>
-          )}
+                {pend && pend.cancellable ? (
+                  <button
+                    type="button"
+                    className={`${CLASSNAME}__compaction-stop`}
+                    onClick={() => work.stopCompaction()}
+                    title="stop — hold this compaction and defer it"
+                  >
+                    stop
+                  </button>
+                ) : pend ? (
+                  <span className={`${CLASSNAME}__compaction-forced`} title="the hard ceiling — this cannot be stopped">
+                    forced
+                  </span>
+                ) : null}
+              </div>
+            );
+          })()}
           <div className={`${CLASSNAME}__inputrow`}>
             {/* A textarea that WRAPS and GROWS (to ~6 lines, then scrolls). Enter sends,
                 Shift+Enter breaks a line — chat conventions. */}

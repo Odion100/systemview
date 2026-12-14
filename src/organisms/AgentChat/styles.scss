@@ -1146,9 +1146,34 @@ $sv-board-states: (
     font-size: 0.8rem;
     animation: agent-chat-compaction-up 0.18s ease-out;
 
-    &--hard {
+    // IT IS A NOTICE AND IT HAS TO BE SEEN. His words about the old chip: it *"blends in with the
+    // background and only shows for 10 seconds so you barely see it."* Both halves were true — it
+    // rendered only during the count, in `--sv-hover`, which is the same wash the surface uses for a
+    // row under the pointer. A bar whose whole job is to tell him something is coming cannot be the
+    // quietest thing on the screen.
+    //
+    // Four states, each with its own weight, loudest first:
+    //   --hard  the forced valve is counting; there is no stop
+    //   --due   compaction is needed NOW, or auto-compaction is OFF while the fill keeps climbing
+    //   --soft  a stoppable countdown is running
+    //   --mark  waiting on the maintenance pass, queued behind a turn, or a few points out
+    &--hard,
+    &--due {
       border-color: var(--sv-amber);
-      background: color-mix(in srgb, var(--sv-amber) 14%, transparent);
+      background: color-mix(in srgb, var(--sv-amber) 18%, var(--sv-surface));
+      .agent-chat__compaction-text { color: var(--sv-text); font-weight: 600; }
+    }
+
+    &--soft {
+      border-color: color-mix(in srgb, var(--sv-amber) 55%, var(--sv-border));
+      background: color-mix(in srgb, var(--sv-amber) 10%, var(--sv-surface));
+      .agent-chat__compaction-text { color: var(--sv-text); }
+    }
+
+    &--mark {
+      border-color: color-mix(in srgb, var(--sv-accent, #5b8def) 50%, var(--sv-border));
+      background: color-mix(in srgb, var(--sv-accent, #5b8def) 10%, var(--sv-surface));
+      .agent-chat__compaction-text { color: var(--sv-text); }
     }
   }
 
@@ -2453,7 +2478,13 @@ $sv-board-states: (
   // THE TWO EXCEPTIONS ARE NOTICES, NOT SURFACE, and they say so with their own colour — they
   // appear ON the bottom rather than being part of it. Re-asserted here because the region rule
   // above sits later in the file than the chip's own declaration and would otherwise flatten it.
-  &__compaction {
+  //
+  // ONLY THE UNSTATED CASE. This used to be a bare `&__compaction { background: var(--sv-hover) }`,
+  // which sits later in the file than the state variants and therefore flattened every one of them
+  // back to the hover wash — the exact "blends into the background" he described, re-applied from
+  // three hundred lines away. `:not()` keeps the re-assertion for a bar with no state and lets each
+  // state keep the colour that makes it legible.
+  &__compaction:not([class*="__compaction--"]) {
     background: var(--sv-hover);
   }
   // a COMMAND in the thread: not a bubble, a quiet mono receipt line ("→ opened …").
