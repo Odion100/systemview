@@ -52,27 +52,61 @@ measurement rather than deleted.
 greens arrive through a path neither fix gates, which means at least one more fault, and the verdict
 logic is now eliminated as its cause rather than suspected.
 
+## The cause, measured — not the verdict layer, and I tried three times
+
+**buAPI's discriminating comparison settles it.** One run, one project, one dead `Test` service at
+`:4700`:
+
+| chip | result |
+|---|---|
+| BUApp's OWN (`RFC-74` → `Test.Effects.*`, its own service) | **3006ms each, every assertion RED** |
+| cross-project (`RFC-59` → `<test project="buAPI">Profiles.Users.signIn</test>`) | **0ms each, nine GREEN** |
+
+Same invocation, same outage. A chip whose namespace does not resolve is timed for three seconds and
+goes red; a chip carrying `project=` returns in 0ms and goes green. **Nothing is being timed because
+nothing is being tried.**
+
+**And the collection stage already knows the project.** `runProofs({projectCode:"BUApp",
+dryRun:true})` lists those chips by their **buAPI spec titles** — strings that exist only in buAPI's
+spec files. So `project=` is honoured for COLLECTION and dropped at the DIAL.
+
+**It was half-fixed nine days ago, and the failure flipped rather than closed.** `75251461`
+(2026-12-05) taught the collection pool to follow each chip's declared `project=`, exactly as a
+`:::run` block's pool already did. The executor was left dialling the holding project's registry.
+Before that commit a cross-project chip failed LOUDLY — *"no saved test matching …"*. After it, the
+spec is found and then passed without being called. **A loud miss became a silent pass, which is why
+nine days went by.** Store note `ix95` carries both halves.
+
+**Three attempts at the verdict layer did not move it, and that is now evidence rather than noise.**
+`7ea54bfa` fixed two genuine defects there (below) and the nine greens survived both. A third gate —
+refusing a pass unless some step carried a result — also did not move it and was REVERTED rather than
+shipped: a guard I cannot demonstrate catching anything is speculative machinery in a hot path, and
+patching the layer that is not the cause is how a wrong answer moves bucket and looks like progress.
+
+**So the verdict layer is exonerated by measurement.** The fix is in the dial: an executor that
+builds a client for the project each chip NAMES, the way the pool already does. Read `75251461`
+beside it — it is the commit that moved one half.
+
 ## Design
 
-**Find where the rows come from before changing anything else.** The two candidates, and they are
-distinguishable by one reading:
+**The dial follows the chip, the way the pool already does.** `75251461` moved the collection pool;
+the same `project=` must reach the client the executor dials, so a chip naming buAPI is called
+against buAPI's registry and its own `Test` service. Everything downstream is already correct — the
+same-project control proves the executor handles an unreachable service properly, with real timeouts
+and red rows.
 
-- **The specs carry real assertions** and executed against something that answered — in which case
-  `project=` not routing is the whole story: the chip resolves against BUApp's `Test` service,
-  matches by namespace, and runs *something that is not buAPI's suite*. `servesUnreachable` would
-  then correctly return false, because the spec's own service is not the one that is down.
-- **The specs carry no assertions** and my `asserted > 0` gate is not reached — in which case the
-  saved-test path builds its rows somewhere other than `executeSpecs`, and the "one engine, two
-  collectors" promise in `runTests.js` is not holding.
+**AND THE SHORT ADDRESS IS NOT THIS BUG** — worth stating, because it is the easy way to misread the
+measurement. `project=` never supplies the SERVICE; the chip's label must be the full
+`Service.Module.method`. buAPI's three are `Profiles.Users.signIn`, `Profiles.Users.sweepUnverified`
+and `Mocks.People.createUsers`, all fully qualified, so the short-address failure is not what is
+happening here.
 
-Read it by printing, for this document, each row's `namespace`, `assertions` and `deadWire` beside
-the `unreachable` list. **Do not require `api/index.js` to do it** — that boots a hub and hangs;
-drive `collectProofs` and `executeSpecs` directly, which is what the suite does.
+**Do not require `api/index.js` to take a reading** — it boots a hub and hangs. Drive `collectProofs`
+and `executeSpecs` directly, the way the suite does. That cost a probe.
 
-**Then honour `project=`.** It is parsed (it renders) and dropped before routing. A chip naming
-another project must resolve against THAT project's services, which is what the attribute is for —
-and until it does, `runProofs` on a cross-project document cannot be made truthful by any verdict
-rule, because it is running the wrong suite.
+**A third finding from the same output, probably the same line:** `RFC-74` printed
+`0 tests — 0 passed, 0 failed` as its header while listing three ✗ rows beneath it. Whatever counts
+the header is not what counts the rows — the same family as `passed: !failures.length`.
 
 **What must not change:** `runTests({projectCode:"buAPI", namespace:…})` is the door that works, and
 buAPI verified all three claims through it (6/6, 2/2, 1/1). The fix must not make the working door
