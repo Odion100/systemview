@@ -1,0 +1,132 @@
+// NAMED THEMES — a theme is a PAIR, and the light/dark switch picks which half.
+//
+// His design, 2026-12-14, and I misread it twice before getting it: *"I'm not asking for a switch —
+// we have a switch for light dark mode. We're talking about a different area where you pick a theme,
+// so when it does switch it would be switching on a different theme, a different light and dark."*
+//
+// So this file does NOT add a switch. `appTheme.js` still owns the one `sv-dark` flip on <html>.
+// This adds the layer above it: `data-sv-theme` names which PAIR of token sets is live, and the
+// existing switch then chooses which half of that pair.
+//
+// ── THE ONE RULE THAT KEEPS THIS TRACTABLE ────────────────────────────────────────────────────
+// A THEME IS A TOKEN OVERRIDE AND NOTHING ELSE. No component selectors, ever. `theme.scss` names
+// twenty-six role tokens and every component already references them, so a theme that only moves
+// token VALUES reaches the whole app with a blast radius of one file — and, more importantly, can
+// be rendered honestly inside a preview card (below). The moment a theme needs a component rule it
+// stops being previewable, because the card would have to re-implement that rule to show it.
+//
+// ── WHY THE SELECTORS ARE UNPREFIXED ──────────────────────────────────────────────────────────
+// `[data-sv-theme="x"]` rather than `:root[data-sv-theme="x"]`, on purpose: the bare attribute
+// matches <html> AND any element carrying it. That is what lets a PREVIEW CARD set the attribute on
+// itself and render in a theme the app is not currently wearing — *"a card shows you what the theme
+// would look like."* A card painted from a hand-picked swatch would drift the day a token moved;
+// a card that IS the theme, scoped, cannot.
+//
+// `data-sv-mode="dark"` is the scoped twin of the global `.sv-dark` class. The class stays exactly
+// what it is — hundreds of component rules key off `:root.sv-dark` and none of them change — the
+// attribute exists so one half of a card can show the dark side while <html> is still light.
+//
+// ── CASCADE ───────────────────────────────────────────────────────────────────────────────────
+// `[data-sv-theme]` is one attribute (0,1,0) and `:root` is one pseudo-class (0,1,0) — EQUAL
+// specificity, so source order decides and this file must be imported AFTER `theme.scss`.
+// `src/index.js` does exactly that, on the next line. Move it earlier and every theme silently
+// stops applying while the picker still claims to have set one.
+//
+// A theme overrides only what it changes; everything it is silent about falls through to
+// `theme.scss`. Same partial-override model the per-agent compaction settings use.
+
+// ── --sv-canvas — THE ONE NEW TOKEN, AND WHY IT HAD TO EXIST ──────────────────────────────────
+// `theme.scss` documents `--sv-bg` as *"the app canvas + quiet inset surfaces"* — two jobs on one
+// token. A gradient behind the chat and the docs is exactly what he asked for; that same gradient
+// repeating inside every inset panel is not. So the canvas gets its own token and the insets keep
+// `--sv-bg`.
+//
+// It defaults to the flat `--sv-bg` so every existing theme and every surface that has not opted in
+// behaves precisely as before — additive, not a migration.
+:root { --sv-canvas: var(--sv-bg); }
+
+// ── NEBULA — the browser's new tab and side-panel chat, brought inside ─────────────────────────
+// Lifted token-for-token from `autobot/electron/home-c.html`, which is where these two sets were
+// argued out with him. Keeping the values identical is the point: this is not "a theme like the new
+// tab", it is that theme, so the window and the browser read as one surface.
+//
+// Dark is space — its natural ground. Light is HIS correction of an earlier parchment version:
+// *"it's using yellowish orange instead of blue — it's the only one that's a different colour that
+// I don't really like"*, and what the warmth was right about: *"it kind of feels like a nice one of
+// those early mornings, when you can still see the stars a bit."* So the wash is a cool dawn sky
+// and the warmth is demoted to a trace. Blue reads first.
+@mixin nebula-light {
+  --sv-bg: #e8eff8;
+  --sv-canvas: radial-gradient(62% 46% at 20% 16%, rgba(148, 180, 217, 0.44) 0%, transparent 70%),
+    radial-gradient(56% 52% at 84% 78%, rgba(236, 196, 158, 0.26) 0%, transparent 72%),
+    radial-gradient(130% 95% at 50% 42%, #f0f5fb 0%, #c6d6ea 74%);
+  --sv-surface: #fcfdff;
+  --sv-inset: #f2f6fc;
+  --sv-hover: #e3ebf6;
+  --sv-text: #16293c;
+  --sv-text-strong: #0d1b29;
+  --sv-text-muted: #566a7e;
+  --sv-text-faint: #8e9db0;
+  --sv-border: rgba(22, 48, 74, 0.24);
+  --sv-border-soft: rgba(22, 48, 74, 0.12);
+  --sv-blue: #135d89;
+  --sv-blue-hover: #0f4b70;
+  --sv-blue-deep: #16293c;
+  --sv-pane-header: #dbe6f3;
+  --sv-on-header: #16293c;
+  --sv-on-header-muted: #566a7e;
+}
+
+@mixin nebula-dark {
+  --sv-bg: #090e18;
+  --sv-canvas: radial-gradient(62% 46% at 20% 16%, rgba(54, 112, 200, 0.17) 0%, transparent 70%),
+    radial-gradient(56% 52% at 84% 78%, rgba(128, 88, 198, 0.12) 0%, transparent 72%),
+    radial-gradient(130% 95% at 50% 42%, #090e18 0%, #04070c 74%);
+  --sv-surface: #0c121b;
+  --sv-inset: #0a1018;
+  --sv-hover: #141d2a;
+  --sv-text: #e3e9f2;
+  --sv-text-strong: #f2f6fc;
+  --sv-text-muted: #7a8798;
+  --sv-text-faint: #3b4555;
+  --sv-border: #1d2733;
+  --sv-border-soft: rgba(124, 196, 255, 0.13);
+  --sv-blue: #7cc4ff;
+  --sv-blue-hover: #9ad2ff;
+  --sv-blue-deep: #cfe6ff;
+  --sv-pane-header: #0a1018;
+  --sv-on-header: #e3e9f2;
+  --sv-on-header-muted: #7a8798;
+}
+
+[data-sv-theme="nebula"] { @include nebula-light; }
+[data-sv-theme="nebula"].sv-dark,
+[data-sv-theme="nebula"][data-sv-mode="dark"] { @include nebula-dark; }
+
+// ── THE DEFAULT THEME IS theme.scss ITSELF, and it is named here only so the picker can offer it ──
+// There is deliberately no `[data-sv-theme="default"]` token block: the default IS the bare `:root`
+// and `:root.sv-dark` already in `theme.scss`, so selecting it means REMOVING the attribute rather
+// than adding a competing set. A duplicate block would be a second copy of the same palette, and the
+// two would drift the first time somebody tuned one.
+//
+// It still needs its dark half reachable from a scoped card, though — the class form only ever
+// lands on <html>. This is the one place the default's dark tokens are restated, and it is a
+// genuine copy: anything added to `:root.sv-dark` must be added here too or the card stops matching
+// the theme it claims to show. Pinned by `themePreview.test.js`.
+[data-sv-theme="default"][data-sv-mode="dark"],
+[data-sv-mode="dark"]:not([data-sv-theme]) {
+  --sv-surface: #282c34;
+  --sv-bg: #1e2127;
+  --sv-canvas: #1e2127;
+  --sv-inset: #21252b;
+  --sv-hover: #313640;
+  --sv-text: #b8bfd3;
+  --sv-text-strong: #d7dce9;
+  --sv-text-muted: #98a0b5;
+  --sv-text-faint: #6f7789;
+  --sv-border: #3a3f4b;
+  --sv-border-soft: #333845;
+  --sv-pane-header: #2e3347;
+  --sv-on-header: #f2eff6;
+  --sv-on-header-muted: #cfc9d8;
+}

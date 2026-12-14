@@ -1171,8 +1171,11 @@ $sv-board-states: (
     }
 
     &--mark {
-      border-color: color-mix(in srgb, var(--sv-accent, #5b8def) 50%, var(--sv-border));
-      background: color-mix(in srgb, var(--sv-accent, #5b8def) 10%, var(--sv-surface));
+      // NO FALLBACK. `--sv-accent` is defined in both halves of the theme and `themeTokens.test.js`
+      // refuses a fallback on a defined token — "the old bug waiting", because the day the token
+      // moves, every fallback silently keeps rendering the old colour instead of failing loudly.
+      border-color: color-mix(in srgb, var(--sv-accent) 50%, var(--sv-border));
+      background: color-mix(in srgb, var(--sv-accent) 10%, var(--sv-surface));
       .agent-chat__compaction-text { color: var(--sv-text); }
     }
   }

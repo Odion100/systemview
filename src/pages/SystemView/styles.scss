@@ -1,7 +1,12 @@
 @import "../../sass/bootstrap/bootstrap-grid.scss";
 
 .system-viewer {
-  background: var(--sv-bg);
+  // THE APP CANVAS, and the one place `--sv-canvas` is consumed. theme.scss documents `--sv-bg` as
+  // "the app canvas + quiet inset surfaces" — two jobs on one token — so a theme that wants a
+  // gradient behind the chat and the docs had nowhere to put it that did not also repeat inside
+  // every inset panel. `--sv-canvas` defaults to `var(--sv-bg)`, so a theme that says nothing about
+  // it looks exactly as it did.
+  background: var(--sv-canvas);
   height: 100vh;
   overflow: hidden;
   // A real header on top, then the panels fill the rest — a proper column layout, no floating header.

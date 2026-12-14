@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { setEditorDark } from "./CodeView/editorTheme";
+import { DEFAULT_THEME, isTheme } from "./themes";
 
 // ONE global APP theme (light/dark) — the PageHeader pill drives it, any component can subscribe.
 // The `sv-dark` class flip on <html> lives HERE (not in the header component), so the CSS tokens and
@@ -12,8 +13,31 @@ const host = typeof window !== "undefined" && window.systemview && window.system
 if (host) {
   try { dark = !!host.current().dark; } catch {}
 }
+// ── THE THEME (which PAIR) LIVES BESIDE THE MODE (which HALF), for the reason stated above ──────
+// The `sv-dark` flip lives in this module so the CSS tokens and the JS consumers can never drift.
+// The theme is the same kind of fact one layer up, so it lives here too rather than in the picker
+// component — a picker that owned the state would be a second place `<html>` gets written.
+//
+// SELECTING THE DEFAULT REMOVES THE ATTRIBUTE rather than setting `data-sv-theme="default"`. The
+// default palette IS the bare `:root` in theme.scss; writing a competing `[data-sv-theme=default]`
+// token block would be a second copy of the same values, and the two would drift the first time
+// anybody tuned one. So absence is the default, said in one place.
+//
+// AN UNKNOWN NAME FALLS BACK rather than being written through. A stale localStorage value from a
+// theme that has since been deleted would otherwise put an attribute on `<html>` that matches no
+// block — which renders as the default anyway, but reports a theme the window is not wearing.
+let theme = DEFAULT_THEME;
+try {
+  const saved = localStorage.getItem("sv.appTheme");
+  if (saved && isTheme(saved)) theme = saved;
+} catch {}
+
 const subs = new Set();
-const apply = () => document.documentElement.classList.toggle("sv-dark", dark);
+const apply = () => {
+  document.documentElement.classList.toggle("sv-dark", dark);
+  if (theme && theme !== DEFAULT_THEME) document.documentElement.setAttribute("data-sv-theme", theme);
+  else document.documentElement.removeAttribute("data-sv-theme");
+};
 apply();
 if (host) {
   try { host.onChange((t) => setAppDark(!!t.dark)); } catch {}
@@ -29,6 +53,29 @@ export const setAppDark = (v) => {
   setEditorDark(dark);
   subs.forEach((f) => f());
 };
+
+export const getAppTheme = () => theme;
+export const setAppTheme = (id) => {
+  const next = isTheme(id) ? id : DEFAULT_THEME;
+  if (next === theme) return;
+  theme = next;
+  try { localStorage.setItem("sv.appTheme", theme); } catch {}
+  apply();
+  // The theme moves tokens only — no editor group changes, because a theme is a palette and the
+  // editor's light/dark is the MODE. Flipping the theme must not silently re-light a document.
+  subs.forEach((f) => f());
+};
+
+/** Subscribe to the theme the way useAppDark subscribes to the mode — one subscriber set, both facts. */
+export function useAppTheme() {
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const f = () => bump((n) => n + 1);
+    subs.add(f);
+    return () => subs.delete(f);
+  }, []);
+  return [theme, setAppTheme];
+}
 
 export function useAppDark() {
   const [, bump] = useState(0);

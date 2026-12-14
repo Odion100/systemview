@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { listDefs, getDef, saveDef } from "../../utils/hostAgents";
 import VoiceEngineSettings from "./VoiceEngineSettings";
+import ThemePicker from "../../molecules/ThemePicker/ThemePicker";
 import {
   FIELDS,
   sourceChoices,
@@ -224,6 +225,11 @@ const BandSettings = ({ projectCode = "" }) => {
     { key: "compaction", label: "auto-compaction" },
     // Voice & dictation — the engine rows and the transcriber picker (the voice-engines plan).
     { key: "voice", label: "voice & dictation" },
+    // APPEARANCE — the theme picker. Not in the header: that pill is deliberately hidden because the
+    // browser hosting this owns light/dark, and two controls for one setting is two places to be
+    // wrong about which won. The theme is a different fact one layer up (which PAIR, not which
+    // HALF), and the drawer is the area he already opens for settings.
+    { key: "appearance", label: "appearance" },
   ];
 
   return (
@@ -420,6 +426,11 @@ const BandSettings = ({ projectCode = "" }) => {
         {/* ── VOICE & DICTATION — engine rows and the transcriber picker (voice-engines plan) ── */}
         <div className={`agent-chat__bandcog-sec${tab === "voice" ? "" : " agent-chat__bandcog-sec--off"}`}>
           <VoiceEngineSettings />
+        </div>
+
+        {/* ── APPEARANCE — pick the theme; the light/dark switch then picks its half ── */}
+        <div className={`agent-chat__bandcog-sec${tab === "appearance" ? "" : " agent-chat__bandcog-sec--off"}`}>
+          <ThemePicker />
         </div>
       </div>
     </div>

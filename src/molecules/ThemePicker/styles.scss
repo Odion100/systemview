@@ -1,0 +1,127 @@
+// THEME PICKER — the cards.
+//
+// THE PREVIEW USES ONLY TOKENS. Not one literal colour in the miniature: `--sv-canvas` behind,
+// `--sv-surface` for the pane, `--sv-text`/`--sv-text-muted` for the lines, `--sv-border` for the
+// edges. That is what makes the card honest — it is painted by the same values the app is painted
+// by, scoped to the element, so it cannot show a theme the app would not produce.
+//
+// The CHROME of the picker (sizing, radii, the selected ring) uses tokens too, but those resolve
+// from the LIVE theme rather than the card's, because the chrome belongs to the window you are
+// standing in — only the inside of the preview wears the theme being offered.
+
+.theme-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+
+  &__intro {
+    font-size: 0.78rem;
+    color: var(--sv-text-muted);
+    line-height: 1.45;
+  }
+
+  &__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0.6rem;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    cursor: pointer;
+    text-align: left;
+    border-radius: 0.6rem;
+    border: 1px solid var(--sv-border-soft);
+    background: var(--sv-surface);
+    color: var(--sv-text);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover { border-color: var(--sv-border); }
+
+    // THE SELECTED RING IS A RING, not a fill — a filled card would recolour the preview's
+    // surroundings and make two themes harder to compare, which is the one thing the picker is for.
+    &--on {
+      border-color: var(--sv-blue);
+      box-shadow: 0 0 0 1px var(--sv-blue);
+    }
+  }
+
+  // ── the miniature ───────────────────────────────────────────────────────────────────────────
+  &__preview {
+    display: flex;
+    height: 5.5rem;
+    overflow: hidden;
+    border-radius: 0.4rem;
+    border: 1px solid var(--sv-border-soft);
+  }
+
+  &__half {
+    flex: 1 1 50%;
+    min-width: 0;
+    padding: 0.45rem;
+    // THE CANVAS TOKEN, which is the whole point of the new token existing: for Nebula this resolves
+    // to the three stacked radial gradients, and for a flat theme to a flat colour. The card asks
+    // for the canvas and gets whatever that theme's canvas is.
+    background: var(--sv-canvas);
+    background-size: cover;
+
+    + .theme-picker__half { border-left: 1px solid var(--sv-border-soft); }
+  }
+
+  &__pane {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    height: 100%;
+    padding: 0.4rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--sv-border-soft);
+    background: var(--sv-surface);
+  }
+
+  &__line {
+    display: block;
+    height: 0.3rem;
+    width: 100%;
+    border-radius: 0.15rem;
+    background: var(--sv-text-muted);
+    opacity: 0.55;
+
+    &--strong { background: var(--sv-text-strong); opacity: 0.85; width: 70%; }
+    &--short { width: 45%; }
+  }
+
+  // ── the label ───────────────────────────────────────────────────────────────────────────────
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--sv-text-strong);
+  }
+
+  &__on {
+    font-size: 0.62rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sv-blue);
+  }
+
+  &__blurb {
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: var(--sv-text-muted);
+  }
+}

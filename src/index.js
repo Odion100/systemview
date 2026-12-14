@@ -3,6 +3,10 @@ import ReactDOM from "react-dom";
 
 import "./index.css";
 import "./sass/theme.scss";
+// AFTER theme.scss, and the order is load-bearing: a theme block is `[data-sv-theme=x]` (0,1,0) and
+// the default palette is `:root` (0,1,0) — EQUAL specificity, so source order is the only thing that
+// decides. Imported earlier, every theme goes silently inert while the picker still reports success.
+import "./sass/themes.scss";
 import App from "./App";
 import reportWebVitals from "./reportWebVitals";
 import { Client } from "./systemClient";
