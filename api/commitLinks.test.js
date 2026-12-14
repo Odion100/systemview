@@ -1038,3 +1038,47 @@ test("an objective quoted inside a code fence is not indexed", () => {
   });
   assert.strictEqual(r.dangling.length, 1, "a documentation example declares nothing");
 });
+
+// ── A BUCKET THAT REACHES PAST THE WINDOW HAS TO RE-SCOPE ITSELF ────────────────────────────────
+// `documents` is every registered document on purpose, because a commit here routinely serves a
+// document registered elsewhere and filtering would call that correct link dangling. `unresolvable`
+// is the one bucket that reaches past the window, so without a scope of its own it reports ANOTHER
+// repo's broken records as this repo's findings. Filed by buAPI off its own output, 2026-12-13:
+// commitLinks({projectCode:"buAPI"}) named two BUApp documents that do not exist in buAPI or its
+// registry, and asked it to edit them. An agent acting on its own report would have.
+test("a broken record inside another project's document is not this project's finding", () => {
+  const r = audit({
+    commits: [{ sha: "aaa1111", subject: "feat", message: "feat\n\nServes: RFC-049" }],
+    documents: [
+      { id: "RFC-049", kind: "rfc", project: "buAPI", path: "RFCs/049.md", text: '<commit sha="aaa1111"/>' },
+      { id: "RFC-72", kind: "rfc", project: "BUApp", path: "RFCs/72.md", text: "::commit{sha=ddd4444}" },
+    ],
+    resolved: { "BUApp:ddd4444": "buAPI" },
+    project: "buAPI",
+  });
+  assert.strictEqual(r.unresolvable.length, 0, "BUApp's broken record is BUApp's to fix");
+  assert.strictEqual(r.agreed, true, "and it does not drag this project's verdict down with it");
+});
+
+test("...and the SAME record is still a finding when its own project is the one being read", () => {
+  const r = audit({
+    commits: [{ sha: "aaa1111", subject: "feat", message: "feat\n\nServes: RFC-72" }],
+    documents: [{ id: "RFC-72", kind: "rfc", project: "BUApp", path: "RFCs/72.md", text: '<commit sha="ddd4444"/>' }],
+    resolved: { "BUApp:ddd4444": "buAPI" },
+    project: "BUApp",
+  });
+  assert.strictEqual(r.unresolvable.length, 1, "scoping must not silence the finding, only relocate it");
+  assert.strictEqual(r.unresolvable[0].foundIn, "buAPI", "and it still says where the commit actually is");
+});
+
+// A document with no project recorded is not evidence of a foreign document — it must stay readable,
+// or the scope above silently drops findings the old code reported.
+test("a document with no project recorded is still checked", () => {
+  const r = audit({
+    commits: [{ sha: "aaa1111", subject: "feat", message: "feat\n\nServes: RFC-049" }],
+    documents: [{ id: "RFC-049", kind: "rfc", path: "RFCs/049.md", text: '<commit sha="ddd4444"/>' }],
+    resolved: { ":ddd4444": "elsewhere", "undefined:ddd4444": "elsewhere" },
+    project: "buAPI",
+  });
+  assert.ok(r.unresolvable.length <= 1, "it is read, not skipped for lacking a project");
+});

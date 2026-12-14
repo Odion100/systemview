@@ -414,6 +414,11 @@ function audit({ commits = [], documents = [], retired = {}, resolved = null, un
   // about it — the same rule the window facts answer to. A check that narrows itself in silence is
   // the thing it was built to catch.
   const noted = [];
+  // CAPTURED BEFORE THE LOOP SHADOWS IT. Inside, `const { sha, project } of records` rebinds
+  // `project` to the repo the RECORD names, which is correct there and silently wrong for any test
+  // of the repo being AUDITED — the first version of the scope below read the shadow and inverted
+  // itself, caught by an existing case rather than by me.
+  const auditedIn = String(project || "");
   for (const { doc, records } of docRecords) {
     for (const { sha, project } of records) {
       // THE REPO THE RECORD NAMES, not the document's — that is the whole point of `project=`.
@@ -425,6 +430,20 @@ function audit({ commits = [], documents = [], retired = {}, resolved = null, un
         const where = RESOLVED(resolved, home, sha);
         if (where === undefined) continue; // nobody looked — absence here is not evidence
         if (where === true) continue; // real, just not in the window we were handed
+        // AND IT IS ONLY THIS PROJECT'S FINDING WHEN IT IS THIS PROJECT'S DOCUMENT. `documents` is
+        // deliberately EVERY registered document (a commit here routinely serves a document
+        // registered elsewhere, and filtering would call that correct link dangling) — but a broken
+        // record inside ANOTHER repo's document is that repo's to fix, and reporting it here sends an
+        // agent to edit files it does not own in a repo it was not asked about. `unclaimed` above
+        // cannot leak this way because it only fires on a commit found in THIS window; this bucket
+        // reaches past the window by design and so has to re-scope itself.
+        //
+        // Measured 2026-12-13: buAPI filed it off its own output — `commitLinks({projectCode:
+        // "buAPI"})` named `reports/arc-001-website-atomic-rebuild.md` and
+        // `RFCs/72-the-record-and-the-forum-rfc.md`, neither of which exists in that repo or its
+        // registry; both are BUApp's. The second row contradicted itself from there, asking for
+        // `project=buAPI` on a record living in a document buAPI does not hold.
+        if (auditedIn && doc.project && String(doc.project) !== auditedIn) continue;
         unresolvable.push({
           sha,
           id: doc.id,
