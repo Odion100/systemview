@@ -129,6 +129,41 @@ const parseTagAttrs = (raw) => {
   return out;
 };
 
+// AN UNQUOTED VALUE HOLDING AN ANGLE BRACKET DELETES THE WHOLE BLOCK, SILENTLY — G-78.
+//
+// Measured 2026-12-06: `{id=x state=met n=a>b}` yields NO block at all, while `{... n="a>b"}`
+// reads back perfectly. The key is irrelevant; the bare `>` is the whole cause. remark-directive's
+// grammar does not admit it in an unquoted value, so the directive stops being a directive and
+// becomes a paragraph — and a claim that is a paragraph is a claim that is not counted, not
+// rendered, and not found by anything looking for it. Nothing errors.
+//
+// OUR OWN TOKENIZER ACCEPTS IT (`BAG_TOKEN`'s bare branch is `[^\s}]+`), which is exactly the
+// asymmetry worth closing: the grammar we advertise reads it, so the reader should too. Quoting on
+// the way IN costs nothing and changes no file — this is the read path; `write.cjs` owns what
+// lands on disk, and `toTagAttrs` already quotes everything it emits.
+//
+// FENCE-AWARE, because the documents where this matters are full of EXAMPLES of the broken form
+// (G-77 and G-78 both carry one), and rewriting inside a fence would silently edit the thing the
+// author is pointing at.
+const ANGLE_BARE = /(^|\s)([#.]?[A-Za-z_][\w:-]*)\s*=\s*([^\s"'}]*[<>][^\s"'}]*)/g;
+
+const quoteAngledBagValues = (text) => {
+  if (!/[<>]/.test(text)) return text; // fast path — most documents carry no angle at all
+  let inCode = false;
+  return text
+    .split("\n")
+    .map((line) => {
+      if (/^\s*(```|~~~)/.test(line)) { inCode = !inCode; return line; }
+      if (inCode) return line;
+      const m = DIR_OPEN.exec(line);
+      if (!m || !m[5] || !/[<>]/.test(m[5])) return line;
+      const bag = m[5];
+      const fixed = bag.replace(ANGLE_BARE, (_all, pre, key, val) => `${pre}${key}="${val}"`);
+      return fixed === bag ? line : line.replace(`{${bag}}`, `{${fixed}}`);
+    })
+    .join("\n");
+};
+
 // The directive bag from tag attrs: label= lifts into the bracket label; everything else lands as
 // key=value, quoted when it must be. Null refuses the line (the quote trap, a `]` in a label).
 const toDirectiveBag = (pairs) => {
@@ -142,7 +177,18 @@ const toDirectiveBag = (pairs) => {
       continue;
     }
     if (val == null) parts.push(key);
-    else if (val !== "" && !/[\s"'{}]/.test(val)) parts.push(`${key}=${val}`);
+    // WHEN A VALUE MAY GO BARE — and the list is MEASURED against the real parser, not guessed.
+    // A bare bag value carrying a backtick, `<`, `>` or `=` does not degrade: remark-directive
+    // fails the WHOLE directive and the block vanishes (parse returns 0 blocks). Measured
+    // 2026-12-13 over every punctuation character; those four and whitespace/quotes/braces are the
+    // entire set, and the fix is simply to quote instead of going bare.
+    //
+    // THREE OF THEM BIT THE SAME DAY. A real claim carried note="`speechQueue.test.js`" in RFC-074
+    // and had been invisible since; and freeing `<`/`>` in `toTagAttrs` an hour earlier made the
+    // emitter able to produce `note=dev:<device_id>` BARE, which is the same deletion arriving from
+    // the opposite direction. The settle round-tripped it perfectly — tag → colon → tag — because a
+    // fixed-point test never looks at whether the state in the MIDDLE parses. It does now.
+    else if (val !== "" && !/[\s"'{}`<>=]/.test(val)) parts.push(`${key}=${val}`);
     else parts.push(`${key}="${val}"`);
   }
   return { label, bag: parts.join(" ") };
@@ -326,8 +372,15 @@ const tagsToFences = (source, names) => {
   return normalizeAllFences(out).join("\n");
 };
 
-const DIR_LEAF = /^(\s*)::(?!:)([A-Za-z][\w-]*)(?:\[([^\]]*)\])?\s*(?:\{([^}]*)\})?\s*$/;
-const DIR_OPEN = /^(\s*)(:{3,})([A-Za-z][\w-]*)(?:\[([^\]]*)\])?\s*(?:\{([^}]*)\})?\s*$/;
+// THE BAG IS THE BRACES THAT CLOSE THE LINE, so it is matched GREEDILY TO THE LAST `}` — never
+// `[^}]*`, which stops at the first `}` inside a quoted value and then fails the anchor, leaving the
+// whole line unrecognised. Measured 2026-12-13: a decision in the Stellar-mode plan carried
+// chose="… hooks match {step: <milestone>} regardless …", so `fencesToTags` could not read its own
+// colon form — and the watcher's settle therefore moved that document OUT of tag form on every
+// save. Same `[^}]*` disease the claim readers had; `parseBag` below already tokenizes quoted
+// values correctly, so widening the span is the whole fix.
+const DIR_LEAF = /^(\s*)::(?!:)([A-Za-z][\w-]*)(?:\[([^\]]*)\])?\s*(?:\{(.*)\})?\s*$/;
+const DIR_OPEN = /^(\s*)(:{3,})([A-Za-z][\w-]*)(?:\[([^\]]*)\])?\s*(?:\{(.*)\})?\s*$/;
 const DIR_CLOSE = /^(\s*)(:{3,})\s*$/;
 const BAG_TOKEN = /([#.]?[A-Za-z_][\w:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s}]+)))?/g;
 
@@ -531,4 +584,4 @@ const tagLineAttrs = (row, names) => {
   return out;
 };
 
-module.exports = { tagsToFences, fencesToTags, setTagLineAttr, tagLineAttrs, NAMES };
+module.exports = { tagsToFences, fencesToTags, setTagLineAttr, tagLineAttrs, quoteAngledBagValues, NAMES };
