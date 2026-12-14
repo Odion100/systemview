@@ -682,7 +682,14 @@
     border: 1px solid var(--sv-border);
     border-left-width: 3px;
     border-radius: 6px;
-    background: var(--sv-bg);
+    // A RAISED BLOCK, NEVER THE BACKGROUND IT SITS ON. This was `var(--sv-bg)` — the app CANVAS —
+    // so a callout painted itself the exact colour of the thing behind it. His words: *"callouts and
+    // commit blocks… they blend into nebula… you can't just keep it same colour."* That was not a
+    // theme bug, it was this declaration.
+    //
+    // `--sv-block` is the role: a block LIFTED off whatever surface it lands on. Unset unless a theme
+    // has an opinion, with the old value as the fallback, so every theme without one is unchanged.
+    background: var(--sv-block, var(--sv-bg));
 
     &__icon {
       font-size: 14px;
@@ -985,8 +992,8 @@
       }
     }
     .md-callout {
-      border-color: #3a3f4b;
-      background: #2c313a;
+      border-color: var(--sv-block-border, #3a3f4b);
+      background: var(--sv-block, #2c313a);
       &--warn {
         background: #322d24;
       }
@@ -2678,7 +2685,7 @@
       &__badge { color: #8f97e8; }
     }
     .md-commit {
-      border-color: #3a3f4b;
+      border-color: var(--sv-block-border, #3a3f4b);
       border-left-color: #4a5160;
       &__head {
         background: rgba(143, 151, 232, 0.06);

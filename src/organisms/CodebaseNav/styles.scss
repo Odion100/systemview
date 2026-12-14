@@ -35,7 +35,7 @@
     gap: 6px;
     width: 100%;
     border: none;
-    background: var(--sv-nav-surface, #f8f9fc);
+    background: var(--sv-nav-head, #f8f9fc);
     padding: 7px 10px;
     cursor: pointer;
     text-align: left;
@@ -1282,7 +1282,7 @@
       border-color: var(--sv-nav-border, #181a1f);
     }
     .codebase-nav__cb-head {
-      background: var(--sv-nav-surface, #282c34);
+      background: var(--sv-nav-head, #282c34);
       &:hover {
         background: var(--sv-nav-hover, #2c313a);
       }
@@ -2030,11 +2030,17 @@
 // 2. the card's head is PORTALED above the scroller in tabs view, out from under `.codebase-nav--dark`,
 //    so every dark rule keyed on that ancestor stopped reaching it. These are keyed on the root's
 //    theme class instead, which is the only ancestor a portaled element is guaranteed to keep.
-.codebase-nav--dark .codebase-nav__code-fold { background: #21252b; }
+.codebase-nav--dark .codebase-nav__code-fold { background: var(--sv-nav-surface, #21252b); }
+// THIS IS THE BOX THE CHAT SITS IN, and it was the one actually blocking the sky. Measured in his
+// live window, Nebula dark: `.system-nav__pinned` painted an OPAQUE rgb(33,37,43) — this literal —
+// at 731x132, directly on the gradient. Tokenizing `.codebase-nav__codebase` (which I did first)
+// never touched it, because the chat's container is a different element in a different stylesheet.
+// His words, twice: *"the container in which the chat sits in is still taking it away from shining
+// in nebula."*
 :root.sv-dark .system-nav__pinned {
-  background: #21252b;
-  border-color: #181a1f;
-  .codebase-nav__cb-head { background: #282c34; &:hover { background: #2c313a; } }
+  background: var(--sv-nav-surface, #21252b);
+  border-color: var(--sv-nav-border, #181a1f);
+  .codebase-nav__cb-head { background: var(--sv-nav-head, #282c34); &:hover { background: var(--sv-nav-hover, #2c313a); } }
   .codebase-nav__cb-name { color: #d7dae0; }
   .codebase-nav__cb-badge { background: #61afef; color: #1b1f27; }
   .codebase-nav__cb-count { color: #5c6370; }

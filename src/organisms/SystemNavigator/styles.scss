@@ -421,10 +421,12 @@
   z-index: 5;
 }
 .system-nav__pinned {
-  border: 1px solid #c9cfe8;
+  border: 1px solid var(--sv-nav-border, #c9cfe8);
   border-bottom: none;
   border-radius: 8px 8px 0 0;
-  background: #f8f9fc;
+  // THE BOX THE CHAT SITS IN — token first, this literal as the fallback, so a theme with no
+  // opinion is byte-identical. See the dark twin in CodebaseNav's stylesheet.
+  background: var(--sv-nav-surface, #f8f9fc);
   // NOT clip — the model/thinking menus hang below this box, and clip cut them at the card's edge.
   overflow: visible;
   display: flex;
