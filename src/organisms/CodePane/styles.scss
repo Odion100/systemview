@@ -730,3 +730,26 @@
   font-style: italic;
   white-space: nowrap;
 }
+
+// ── THE CODE DOCUMENT'S OWN GROUND ───────────────────────────────────────────────────────────
+// `.code-pane__body` going transparent was not enough for a CODE file: CodeMirror paints its own
+// background from the `oneDark` theme extension, injected as a stylesheet at runtime rather than
+// written here, so the editor stayed a solid slab inside a transparent pane. His catch: *"you
+// forgot to make the background of code documents see-through."*
+//
+// Three surfaces, because CM paints all three and a missed one shows as a band: the editor, the
+// scroller and the GUTTER (line numbers). Two-class specificity (0,2,0) beats CM's injected
+// single-class rules without an !important.
+//
+// Scoped per mode so the fallback is each half's real colour — #282c34 is oneDark's own ground and
+// #fff the light one — which means a theme with no opinion renders byte-identically.
+.code-pane__body--dark {
+  .cm-editor,
+  .cm-editor .cm-scroller,
+  .cm-editor .cm-gutters { background: var(--sv-code-ground, #282c34); }
+}
+.code-pane__body--light {
+  .cm-editor,
+  .cm-editor .cm-scroller,
+  .cm-editor .cm-gutters { background: var(--sv-code-ground, #fff); }
+}

@@ -210,6 +210,8 @@
   // used token must exist (themeTokens.test.js), and the fallback is --sv-surface so any theme
   // without an opinion keeps exactly the painting it has today.
   --sv-chat-band: transparent;
+  // A code file is a document too — the editor, its scroller and its gutter all stop painting.
+  --sv-code-ground: transparent;
   // THE DOCUMENT VEIL — and it is NOT the sky, which is his correction: *"it almost seems like the
   // same background at different backgrounds… all the document backgrounds need to take on
   // something more transparent."*
@@ -407,6 +409,7 @@
   --sv-surface: rgba(18, 26, 38, 0.6);
   --sv-overlay: #0c121b;
   --sv-chat-band: transparent;
+  --sv-code-ground: transparent;
   // SEE-THROUGH ENOUGH THAT THE STARS READ THROUGH IT — his spec: *"the document itself doesn't need
   // to have its own background of Nebula. It can be more see-through, the ones that's sitting on the
   // page."* At 0.42 the veil was dense enough to swallow an 81-star field; the sky is only worth
