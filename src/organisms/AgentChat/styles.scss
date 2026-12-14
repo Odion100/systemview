@@ -5293,19 +5293,16 @@ $sv-board-states: (
 // PINNED TOP (tabs view) — the avatar row and the panel's head/meter/roster portaled above the
 // column's scroller. The wrapper carries the docked classes so every docked rule still matches;
 // `column` undoes the docked column-reverse, because up here each wrapper holds one thing.
-// THE DOCKED CHAT IS TWO BOXES AND ONE PICTURE. `__panel--pintop` is the pinned top (about 62px)
-// and the main panel is the rest — and BOTH painted `--sv-sky`, so a huge gradient was rendered
-// twice at wildly different heights. The sliver showed a flat slice of it, the panel showed the
-// whole thing, and nothing could make the two agree: his *"the top of the chat has this gradient,
-// that's not really nice, like the gradient and the white above."*
+// THE DOCKED CHAT KEEPS ITS OWN SKY. I briefly made both halves transparent to kill a seam in
+// LIGHT mode and it cost the thing that was working: the panel's own sky scales all 81 stars INTO
+// the panel, so transparent dropped the chat to a small slice of the window-sized page sky and the
+// stars thinned out. His risk-reward, and he is right: *"is that low small blemish with the
+// gradient worth missing what was already working better?"* No. Reverted.
 //
-// Docked, neither half carries a ground. The nav panel behind them is transparent and the page's
-// one sky shows through both, continuously across the seam. The FLOATING panel keeps its own sky,
-// which is the case he approved — there, nothing is behind it to show.
-.agent-chat--innav .agent-chat__panel,
-.agent-chat--innav .agent-chat__panel--pintop {
-  background: transparent;
-}
+// The seam between `__panel--pintop` and the main panel is real and still open — they are in
+// different DOM parents (the pinned shell vs the tab body), so one shared ground needs a wrapper
+// around both rather than a colour change. That is the fix to make, and it is not worth breaking
+// dark to approximate.
 
 .agent-chat--pintop {
   flex-direction: column;
