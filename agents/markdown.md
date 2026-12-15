@@ -968,9 +968,18 @@ it is one of these:
    none rendered. Standalone, own line, always — its own message is safest.
 2. **A newline inside a quoted attribute.** The attribute bag is tokenized at end of line, so a
    `message="…"` containing a newline never closes the bag and the whole block renders as raw text.
-   Put the subject in the LABEL — `::commit[subject]{…}` — which takes text without the bag.
+   Put the subject in the LABEL — `::commit[subject]{…}` — which takes text without the bag. **That
+   advice is for an OFFER only** — see 4, because the label is the message slot.
 3. **The project written in the label.** `::commit[systemview]{message="…"}` renders broken — the
    project goes in `project=<code>`, and the code must be a registered one.
+4. **THE LABEL *IS* THE MESSAGE, SO A BARE `::commit[…]` IS AN OFFER** — and this one does not look
+   broken, which is what makes it the worst of the four. `::commit[a4f81c2]` does not record that
+   commit. It offers a NEW one whose message is the string `a4f81c2`, and it renders as a live button
+   over a clean tree. `CommitBlock.js` is unambiguous: `useState(label || attrs.message || "")`, then
+   `sha = attrs.sha || localSha`, and *"the posture turns on `sha` and nothing else. No sha: an
+   offer."* So **a record is always the attribute form, `::commit{sha=…}`, never the bracket** — the
+   bracket has no spelling that means "record". Measured 2026-12-15: two already-pushed commits
+   handed to him as buttons to press, by an author who had just read item 2.
 
 Write it when he asked for a commit message, or when the work in front of him is genuinely ready to
 land — it is not a report footer, and stapling one to every report is noise. When it runs, the sha
