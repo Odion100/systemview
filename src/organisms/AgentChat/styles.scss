@@ -1319,13 +1319,23 @@ $sv-board-states: (
     cursor: pointer;
     font-family: "SF Mono", Menlo, monospace;
     font-size: 9.5px;
-    color: var(--sv-text-faint);
+    // MUTED, NOT FAINT. At 9.5px monospace the faint tone is below reading in both modes — his:
+    // "the usage text, it's hard to see." The separators stay faint, so the hierarchy survives.
+    color: var(--sv-text-muted);
     text-align: left;
     &:hover { color: var(--sv-text); }
     // The fill's colour is inline and continuous (see AgentChat.js) — it is not stepped, and the
     // text's tone no longer paints the whole line: each meter carries its own (his rule).
   }
-  &__usageline-track { flex: 1 1 auto; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--sv-border) 55%, transparent); overflow: hidden; }
+  // THE TRACK IS KEYED OFF THE TEXT TONE, NOT THE BORDER — because a theme is allowed to make its
+  // border translucent, and this rule then cut it in half again. Measured in nebula light: --sv-border
+  // is #135d894d (alpha .30), times 55% = alpha 0.166, which is a bar you cannot see.
+  //
+  // AND IT IS MUTED, NOT FAINT. Faint is the LOWER-contrast tone in both modes by construction —
+  // lighter than muted on a light band (#8e9db0 vs #566a7e), darker than muted on a dark one
+  // (#3b4555 vs #7a8798). Keying a groove you are meant to see to the tone designed to recede is
+  // the same mistake as the border, one step quieter.
+  &__usageline-track { flex: 1 1 auto; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--sv-text-muted) 45%, transparent); overflow: hidden; }
   &__usageline-fill { display: block; height: 100%; background: #6b76d6; transition: width 400ms; }
   &__usageline-text { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
   // ONE UNIT PER STRING: the meter tied to the bar carries its reset with it, every other meter is
