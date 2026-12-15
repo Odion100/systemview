@@ -5,9 +5,9 @@ what was built and say what it is worth — the code half of a manager's reading
 the three that produces findings rather than files.
 
 **It reads against the other two chapters, never against taste.** A finding needs a written rule
-behind it, and the rules are theirs: `context("how do we organize our code")` for the one rule and
-its two coupling defects, `context("what do we use for client server")` for a wire crossed outside
-the framework. A sentence this pass cannot trace to one of those is an opinion about somebody's
+behind it, and the rules are theirs: read `how-we-work/code.md` for the one rule and its two
+coupling defects, and `how-we-work/systemlynx.md` for a wire crossed outside the framework. A
+sentence this pass cannot trace to one of those is an opinion about somebody's
 code, which is exactly what a disinterested reading is not for.
 
 ## A comment is a LEAD, never evidence

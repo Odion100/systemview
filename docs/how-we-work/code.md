@@ -11,8 +11,8 @@ as **composition**: a component is written inside the screen that needs it and i
 second screen wants it. Atom, molecule and organism name where a component has got to; a `common/`
 names where a module's function has got to. Same ladder, two vocabularies.
 
-**What crosses a wire is a different subject and has its own chapter** — `context("what do we use
-for client server")`. A service is not a tier on this ladder; it is the answer to a different
+**What crosses a wire is a different subject and has its own chapter** — read
+`how-we-work/systemlynx.md`. A service is not a tier on this ladder; it is the answer to a different
 question, and asking the two at once is how a plain in-process function ends up wrapped in a
 namespace it never needed.
 

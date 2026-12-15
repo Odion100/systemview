@@ -3,7 +3,8 @@
 Every other chapter here is about how we work. This one is about what we WORK WITH: the framework
 that already solves client↔server, and the rules for reaching for it instead of re-solving it
 locally. It holds only what is **method** — when to reach, how to reach, and what it costs when you
-don't. Framework API detail is not here: ask `context("systemlynx <the thing>")` for that.
+don't. Framework API detail is not here — it is SystemLynx's own `docs/API.md`, and
+`context("systemlynx <the thing>")` finds the part of it you need.
 
 ## The transport is already written — you subscribe, you do not connect
 
@@ -21,8 +22,9 @@ have missed events while it was down, so a consumer coming back re-reads rather 
 stream was whole. A tab or app returning from the background does the same.
 
 **So the question is never whether to build a channel.** It is *which event, on which module* — and
-`context("systemlynx events")` answers that. Anything in a plan that reasons about sockets,
-reconnection or message framing has left the framework and is re-solving a closed problem.
+SystemLynx's `docs/API.md` answers that — `context("systemlynx events")` for the section. Anything
+in a plan that reasons about sockets, reconnection or message framing has left the framework and is
+re-solving a closed problem.
 
 **The same holds beyond events.** An Express route, a hand-rolled `fetch`, a rebuilt wire envelope,
 a second retry policy, a bespoke auth header on an outbound call — each is the framework's problem
@@ -48,7 +50,8 @@ direct code is not a finding. A low rung on something that already crosses a wir
 
 ## Why this is method and not the framework's own business
 
-Because a wire crossed outside the framework is what quietly costs a claim its proof, and that is the rest of this corpus's business. `claims.md` asks a CONTRACTUAL claim for
+Because a wire crossed outside the framework is what quietly costs a claim its proof, and that is
+the rest of this corpus's business. `claims.md` asks a CONTRACTUAL claim for
 a living spec — something addressable that re-runs and goes red on its own, which is what separates
 that kind from the two below it. **A method reached by a hand-rolled request has no namespace, so
 there is nothing to address, so there is no spec anybody else can run.** The claim then has to
@@ -127,7 +130,7 @@ consumers it cannot see.
 
 A chain registers against `$all`, a module, or one `module.method`, so the same reading answers
 *what runs around everything here* and *what runs around just this*. The registration detail is the
-framework's: `context("systemlynx before and after middleware")`.
+framework's — SystemLynx's `docs/API.md`, `context("systemlynx before and after middleware")`.
 
 ## The surface has TWO halves — methods answer, events announce
 
@@ -156,7 +159,7 @@ testable: a spec subscribes with `on` and asserts the payload it receives, exact
 method's response. So the same rule reaches it as reaches a method — an announcement that never
 joins the published surface cannot be subscribed to, cannot be spec'd, and leaves the claim above
 it resting on prose. The registration detail — options, unsubscribe, the built-in local `"error"`
-event — is the framework's: `context("systemlynx events emit and on")`.
+event — is the framework's: SystemLynx's `docs/API.md`, `context("systemlynx events emit and on")`.
 
 ## A custom HTTP client is the framework's seam, not a workaround
 
