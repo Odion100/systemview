@@ -939,6 +939,15 @@ exists for hooks to match on, but membership is the subscription on its own.
 <commit sha="2f6df6d" project="autobot"/>            ::commit{sha=2f6df6d project=autobot}   a record from ANOTHER repo
 ```
 
+**WRITE THE TAG FORM.** Both columns above are the same block — `tagGrammar.js` converts between
+them and the window renders either — but the left column is the one to type, and for this block
+especially. **The tag has no positional slot**, so every value must name itself: `<commit
+sha="a4f81c2"/>` cannot be mistaken for an offer, because an offer would have to say `message=`
+out loud. The fence form keeps its label slot for the message, so `::commit[a4f81c2]` is a live
+OFFER button wearing a sha — a failure the author cannot see and the reader meets as a request to
+press something. His call, 2026-12-15: *"tags, I think, are more easy to understand."* They are
+also the safer of the two here, which is the same point arriving from the other side.
+
 **THE RECORD IS THE NORMAL ONE NOW.** Agents commit their own work, so the usual shape is an
 account of a commit that already landed, not an offer. A record is how a document says *what built
 this* — the other half of the `Serves:` trailer on the commit itself
