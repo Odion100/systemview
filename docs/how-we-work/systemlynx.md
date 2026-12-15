@@ -5,33 +5,29 @@ that already solves client↔server, and the rules for reaching for it instead o
 locally. It holds only what is **method** — when to reach, how to reach, and what it costs when you
 don't. Framework API detail is not here: ask `context("systemlynx <the thing>")` for that.
 
-## It is already solved — the transport is not yours to write
+## The transport is already written — you subscribe, you do not connect
 
-**The connection, the reconnect, the retry and the message framing are the framework's.** A plan
-that reasons about sockets, reconnection backoff or message framing has left the framework and is
-re-solving what SystemLynx closed. The entire client surface for live updates is two verbs:
+**The connection, the reconnect, the retry and the message framing are the framework's.** A browser,
+an app and another service all reach a module the same way, and live updates are two verbs:
 
 ```js
 Basketball.Games.on(`addPlay:${game._id}`, handler);
 Basketball.Games.$clearEvent(`addPlay:${game._id}`);
 ```
 
-**The measured instance, 2026-12-15, and it is the reason this chapter leads with this sentence
-rather than with a decision tree.** BUApp's RFC-65 planned a live channel for the web and the word
-*websocket* got written into the plan. Their own correction, in the document: *"NOBODY BUILDS A
-WEBSOCKET. Writing that word into this plan was a mistake and it is corrected here rather than
-quietly dropped."* The reference implementation was already in their own app and had been working
-all along — `GlobalEventsListener.js`, 306 lines, containing **no transport code at all**: `.on(...)`
-and teardown, nothing else. The web was not short a mechanism; it was about to re-derive one.
+That is the whole client surface. A listener is `.on()` and its teardown — no transport code, no
+backoff, no framing, no socket to open or close. **`reconnect` means refetch**: the connection may
+have missed events while it was down, so a consumer coming back re-reads rather than assuming the
+stream was whole. A tab or app returning from the background does the same.
 
-**So the question is never "should we build a socket here".** It is *which event am I subscribing
-to, and on which module* — and if you cannot answer that, the answer is in `context("systemlynx
-events")`, never in a transport library.
+**So the question is never whether to build a channel.** It is *which event, on which module* — and
+`context("systemlynx events")` answers that. Anything in a plan that reasons about sockets,
+reconnection or message framing has left the framework and is re-solving a closed problem.
 
-**The same rule reaches further than sockets.** An Express route, a hand-rolled `fetch`, a
-reimplemented wire envelope, a second retry policy, a bespoke auth header on an outbound call — each
-is the framework's problem solved again, locally. A fix in the framework reaches nobody, and the
-local copy has to be maintained by whoever finds it next.
+**The same holds beyond events.** An Express route, a hand-rolled `fetch`, a rebuilt wire envelope,
+a second retry policy, a bespoke auth header on an outbound call — each is the framework's problem
+solved again, locally. A fix in the framework then reaches nobody, and the local copy belongs to
+whoever finds it next.
 
 ## Does it cross a wire? — the one question that decides whether something is a service
 
