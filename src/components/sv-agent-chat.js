@@ -98,7 +98,7 @@ const STYLES = `
   :host([backdrop="stellar"][theme="light"]) .sv-host {
     --sv-sky-b0: #c6d6ea; --sv-sky-b1: #f0f5fb;
     --sv-sky-star: rgba(255, 255, 255, 0.95);
-    --sv-sky-neb-a: rgba(172, 156, 216, 0.44); --sv-sky-neb-b: rgba(148, 180, 217, 0.26);
+    --sv-sky-neb-a: rgba(148, 180, 217, 0.44); --sv-sky-neb-b: rgba(126, 162, 206, 0.26);
     --sv-bg: rgba(244, 248, 253, 0.5);
     --sv-surface: rgba(252, 253, 255, 0.55);
     --sv-inset: rgba(233, 240, 248, 0.5);
