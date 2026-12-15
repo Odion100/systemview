@@ -1,4 +1,4 @@
-# Code — how we build applications
+# Code — how we organize our code
 
 Every other chapter here is about documents. This one is about the code those documents describe,
 and it holds the one rule that decides where a piece of code lives: **a piece of code is written
@@ -77,8 +77,14 @@ proven only when something presses it.
 | **molecule** | atoms composed into a unit that means something |
 | **organism** | a working section, composed of atoms and molecules in any mix |
 
-An organism can be built from atoms directly, and is often the most reused thing in a product. A
-screen is a composition of organisms; it has no atomic name because it is not a component.
+An organism can be built from atoms directly, and is often the most reused thing in a product.
+
+**These three are the same in every codebase here** — BUWeb, BUApp and SystemView each keep
+`atoms/`, `molecules/` and `organisms/`, and that is the basis. **What they compose INTO is
+platform-shaped and is not a fourth tier.** The web has **pages**; the mobile app has **screens and
+modals**. A page, a screen and a modal are all destinations — compositions of organisms, named for
+where you arrive rather than for what they are made of, which is why none of them carries an atomic
+name.
 
 **These are the same rule the backend half states as depth, with names for the result.** A file
 graduates out of a module into a service's `common/` and up to the repo root as consumers appear, so

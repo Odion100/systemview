@@ -23,7 +23,7 @@ the context stack. It is not a SystemView document.
 | `reports.md` | A report goes away — which kind to file, what each owes, and why its window is that length |
 | `second-opinion.md` | When a blind pass is owed, and the question only an outsider can ask |
 | `intent.md` | The why an agent can act on — standing and operational, and why they are not interchangeable |
-| `code.md` | **How we build applications** — a piece of code is written where it is first needed and graduates outward; server depth and client composition are one rule |
+| `code.md` | **How we organize our code** — a piece of code is written where it is first needed and graduates outward; server depth and client composition are one rule |
 | `systemlynx.md` | **What we use** — client↔server is already solved, so nobody writes a transport; when to reach, how to reach, what it costs when you don't |
 | `reading-code.md` | Reading somebody's code and saying what it is worth — the pass, in cost order, and the rule a finding has to cite |
 | `review.md` | What happens after you say it is done — the manager, a correction, and when you may refuse it |
