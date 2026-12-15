@@ -553,7 +553,8 @@
   // glow borders and the Stellar mark already use — and lifted in alpha. It is a deliberate
   // divergence from the browser rather than a copy, because the browser's value is the thing he
   // said was wrong.
-  --sv-star: rgba(124, 196, 255, 0.9);
+  // The side panel's own value — one star colour across every renderer of this sky.
+  --sv-star: rgba(205, 226, 255, 0.78);
   --sv-sky: radial-gradient(0.67px 0.67px at 6.20% 97.69%, var(--sv-star), transparent),
     radial-gradient(1.28px 1.28px at 52.14% 40.55%, var(--sv-star), transparent),
     radial-gradient(1.07px 1.07px at 23.99% 55.33%, var(--sv-star), transparent),
