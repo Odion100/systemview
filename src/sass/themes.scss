@@ -280,10 +280,14 @@
   --sv-block: rgba(255, 255, 255, 0.38);
   // AND THE BORDER DOES THE WORK. These blocks were on `--sv-border-soft`, which in Nebula is almost
   // invisible — so with the body transparent they had neither a fill nor an edge.
-  --sv-block-border: rgba(19, 93, 137, 0.34);
+  // TRANSPARENT FILLS MEAN THE BORDER CARRIES THE SHAPE. This theme takes the fill off the
+  // documents, the panels, the section headers, the chat band and the code ground — so these four
+  // are the only thing left defining an edge, and they are not the place to be subtle. Raising a
+  // fill back is not an option here; strengthening these is.
+  --sv-block-border: rgba(19, 93, 137, 0.55);
   --sv-nav-hover: rgba(227, 235, 246, 0.5);
   // It is the only thing holding the panel now, so it reads rather than whispers.
-  --sv-nav-border: rgba(19, 93, 137, 0.3);
+  --sv-nav-border: rgba(19, 93, 137, 0.52);
   // THE CHAT'S SKY GETS THE STARS TOO — they were only ever on --sv-canvas (the page), so the chat
   // panel has been painting a STARLESS gradient since the stars landed. Measured: --sv-sky carried
   // 3 radial-gradients while --sv-canvas carried 84. His "I don't see as many stars as I used to"
@@ -387,8 +391,8 @@
   // bigger half. The browser's card edge is the ACCENT at low alpha, `rgba(19, 93, 137, 0.3)` light,
   // never a neutral slate. A translucent accent line also lets the sky through itself, which is what
   // stops an edge reading as a cut.
-  --sv-border: rgba(19, 93, 137, 0.3);
-  --sv-border-soft: rgba(19, 93, 137, 0.14);
+  --sv-border: rgba(19, 93, 137, 0.52);
+  --sv-border-soft: rgba(19, 93, 137, 0.28);
   --sv-blue: #135d89;
   --sv-blue-hover: #0f4b70;
   --sv-blue-deep: #16293c;
@@ -517,10 +521,14 @@
   // In dark the lift is UPWARD off #090e18 and cool rather than grey — a neutral grey block on a
   // navy ground is the foreign lump the hardcoded #2c313a was producing.
   --sv-block: rgba(124, 196, 255, 0.07);
-  --sv-block-border: rgba(124, 196, 255, 0.34);
+  // TRANSPARENT FILLS MEAN THE BORDER CARRIES THE SHAPE. This theme takes the fill off the
+  // documents, the panels, the section headers, the chat band and the code ground — so these four
+  // are the only thing left defining an edge, and they are not the place to be subtle. Raising a
+  // fill back is not an option here; strengthening these is.
+  --sv-block-border: rgba(124, 196, 255, 0.52);
   --sv-nav-hover: rgba(20, 29, 42, 0.5);
   // The only thing holding the panel in dark now, so it has to read.
-  --sv-nav-border: rgba(124, 196, 255, 0.3);
+  --sv-nav-border: rgba(124, 196, 255, 0.50);
   // ── THE STARS. His catch, and it is the thing that makes Nebula Nebula: *"where's my stars? This
   // is supposed to be nebula."* The browser's sky is SIX layers — three star fields over the two
   // nebula clouds over the base gradient — and I had lifted only the bottom three.
@@ -634,8 +642,8 @@
   --sv-text-muted: #7a8798;
   --sv-text-faint: #3b4555;
   // The glow line, at the browser's exact card alpha.
-  --sv-border: rgba(124, 196, 255, 0.22);
-  --sv-border-soft: rgba(124, 196, 255, 0.13);
+  --sv-border: rgba(124, 196, 255, 0.42);
+  --sv-border-soft: rgba(124, 196, 255, 0.26);
   --sv-blue: #7cc4ff;
   --sv-blue-hover: #9ad2ff;
   --sv-blue-deep: #cfe6ff;
