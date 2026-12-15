@@ -30,9 +30,12 @@ sits says how many things are permitted to depend on it, and the levels are a hi
 **A file is written at the narrowest level that works, and GRADUATES when a second consumer
 appears.** That is why some modules carry their own methods and middleware while others are an
 `index.js` alone: at the time of writing, those methods were genuinely unique to that module. When
-something elsewhere needs one, it moves up a level — and **what moves is the function and the
-comment that says why it exists, together.** A method that arrives in a `common/` without its reason
-reads as a utility and gets used for a shape it was never built for.
+something elsewhere needs one, it moves up a level.
+
+**The file it lands in says what it is.** A method graduates into that level's `methods.js` — and
+when one of those grows past comfort it becomes a `methods/` folder with a file per method and an
+index. A shared utility lands in `utils/`, a shared value in `constants/`. So a method that moved up
+is never mistaken for a utility: they live in differently-named files, and the name is the answer.
 
 **So depth is a record of demand, not a design.** This cannot be laid out top-down, because at write
 time nobody knows what will be needed twice. The tree accumulates the answer, one promotion at a
@@ -103,9 +106,6 @@ the same reason — nothing breaks, and every reader after it takes the placemen
 **Movement runs both ways.** A component built high and unwieldy is refactored into atoms on the
 inside and stays an organism — the same thing from outside, neater within. Decomposition downward is
 the common direction; graduation upward is what reach costs.
-
-**What moves with a component is the comment saying why it exists.** One arriving in the shared layer
-without it gets used for a shape it was never built for.
 
 ## A look change is a composition change. It is never a rewrite.
 
