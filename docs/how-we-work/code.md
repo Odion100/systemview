@@ -1,144 +1,20 @@
-# Code — the rules that outlive one codebase
+# Code — how we build applications
 
 Every other chapter here is about documents. This one is about the code those documents describe,
-and it holds only what is **method** — true in every repo, and the reason a claim can be checked at
-all. Framework API detail is not here: ask `context("systemlynx <the thing>")` for that, because a
-second copy of an API drifts and the copy in the document nobody runs is the one that goes wrong
-quietly.
+and it holds the one rule that decides where a piece of code lives: **a piece of code is written
+where it is first needed, and graduates outward as consumers appear** — so depth records demand
+rather than a design drawn up front.
 
-It has two halves and they are one rule. The first is about services and what crosses a wire; the
-second is about components. Both say the same thing: a piece of code is written where it is first
-needed and graduates outward as consumers appear, so depth records demand rather than a design
-drawn up front.
+It has two halves and they are one rule. The server half states it as **depth**: a file sits at the
+narrowest level that works and moves up when a second consumer shows up. The client half states it
+as **composition**: a component is written inside the screen that needs it and is pulled out when a
+second screen wants it. Atom, molecule and organism name where a component has got to; a `common/`
+names where a module's function has got to. Same ladder, two vocabularies.
 
-## Does it cross a wire? — the one question that decides whether something is a service
-
-**If it already does client↔server communication — browser to hub, shell to hub, process to
-process — it belongs at a module on a service.** His rule, and the reasoning is what makes it
-method rather than preference: *that communication IS the problem the framework exists to solve
-once.* An Express route, a hand-rolled fetch, or a reimplemented wire envelope is that problem
-solved again, locally — so a fix in the framework reaches nobody, and the local copy has to be
-maintained by whoever finds it next.
-
-**If it is called directly, in-process, with no wire, it is not a candidate.** Wrapping it for
-testing is the right answer instead, and which rung that wrapper sits on is `spec-authoring`'s call.
-
-**The inverse error reads as diligence and is the common one.** Hunting a namespace for a plain
-in-process function and inventing a service to hold it. His warning, given with the rule: *"just be
-careful that you're not making up a reason to turn it into a SystemLynx service."* **A low rung on
-direct code is not a finding. A low rung on something that already crosses a wire is.**
-
-## Why this chapter is method and not the framework's own business
-
-Because it is what makes the rest of this corpus possible. `claims.md` asks a CONTRACTUAL claim for
-a living spec — something addressable that re-runs and goes red on its own, which is what separates
-that kind from the two below it. **A method reached by a hand-rolled request has no namespace, so
-there is nothing to address, so there is no spec anybody else can run.** The claim then has to
-declare down to behavioural and rest on a `cmd`, or to experiential and rest on a screenshot — both
-honest, and both a tier short of a defence that re-runs with nobody remembering to.
-
-So a wire crossed without the framework does not cost you tidiness. It costs the claim its proof,
-one rung at a time, and the bill arrives in a document weeks later.
-
-## Call it through the client — never rebuild the envelope
-
-**To call a service, use the real client.** `Client.createService(connectionData)` or
-`Client.loadService(url)` in code; the systemlynx MCP (`services` → `loadService` → `call`) for an
-attached service ad hoc. **A service becoming an MCP surface is the framework's own feature, not
-something you build** — the full account is in the `systemlynx` corpus
-(`RFCs/012-mcp-server-and-loadmcp.md` and `docs/API.md`), which every agent carries.
-
-**Do not hand-roll HTTP against the wire.** The envelope is `{"__arguments": [ … ]}` — an **ARRAY**,
-so a method taking one object takes an array of one. Rebuilding that by hand is where the
-`__arguments` trap bites, and it bites in the direction nobody checks: a wrong-shaped body does not
-error, it arrives as `undefined` and the method's own guard then blames the caller for the one
-argument they got right.
-
-**And it has been paid for here, which is why the rule is written down.** Measured in the harness:
-two separate files reached a hosted service with a raw `fetch` and a hand-built envelope **while the
-framework that solves it sat installed in that same repo's `node_modules`** — one of them carrying a
-comment that an afternoon had already gone to getting the wrapping wrong, the other admitting in
-prose that it "assumes the route shape, so nothing else can be attached." Nobody chose that; it was
-easier to write one `fetch` than to load a client, twice, a year apart.
-
-## The shape of a service — modules are plain objects, specs beside them
-
-The shape rather than one project's taste. buAPI is where this is practised most fully and is
-worth reading if you have it; what follows is the pattern, which is what travels.
-
-**A module is a plain object whose methods are assigned to `this`.** The methods live beside it in
-their own file; the module file only wires them up.
-
-```javascript
-// Users/index.js — the surface
-module.exports = function () {
-  this.db = dbContext("Users");
-  this.signUp = signUp;          // from ./methods.js
-  this.signIn = signIn;
-  this.before("signUp", resolveLocationHierarchy);
-  this.before("edit", setUserId, replaceId(), rejectEdits(RESTRICTED));
-  this.after("signUp", emitSignedUp);
-};
-```
-
-Nothing is a handler and nothing takes a request — they are functions. That is what lets the same
-object be hosted, called in-process, or wrapped for a test without changing a line.
-
-**`common/` exists at every level**, and which level a thing sits at is not a filing preference —
-it is a declaration — which is what *Depth declares coupling* below is about.
-
-**And the specs sit beside the service, one file per method** — `<service>/specs/tests/<Module>.<method>.json`.
-**That is the whole payoff of this chapter in one path shape.** Because the method has a namespace,
-the spec has an address; because the spec has an address, a claim in a document can point at it and
-re-run forever. A method behind a hand-rolled request cannot be named, so it cannot be pointed at,
-so the claim above it falls back to prose.
-
-## The middleware chain — `before` and `after`, declared per method
-
-**The chain is DECLARED next to the wiring, per method.** One file then answers *what can this
-module do, and what runs around each thing* — so authorisation is readable without tracing a
-router.
-
-**And the chain has BOTH HALVES — `before` and `after` are symmetric.** One middleware capability
-registers both, under the same namespace rules, and both the client and the server compose it. The
-difference is what each half holds: a `before` runs ahead of the call and is where a thing is
-guarded, resolved or rejected; an `after` runs with the **return value** in hand, which makes it
-the place for what follows from a result — an emit, a projection, a cache write — without the
-method itself knowing who cares. Writing that work into the method instead is how a method acquires
-consumers it cannot see.
-
-A chain registers against `$all`, a module, or one `module.method`, so the same reading answers
-*what runs around everything here* and *what runs around just this*. The registration detail is the
-framework's: `context("systemlynx before and after middleware")`.
-
-## The surface has TWO halves — methods answer, events announce
-
-A service is not only its methods. The same module that answers `Service.Module.method` also
-**emits events over the socket**, and a consumer listens with `module.on(eventName, callback)`.
-Both halves are the published surface, so a module that only answers is half a surface — and the
-half that is missing is the one that would have told anybody that something happened.
-
-**Which half a thing belongs in is decided by who starts the conversation.** A caller that wants
-an answer calls a method; a caller that wants to know when something CHANGED subscribes. Polling a
-method on a timer to find out whether something happened is the tell that an event was owed and
-never published, and it is the event-shaped version of hand-rolling a request.
-
-**The natural home for an emit is the `after` chain**, because that is where the return value is
-in hand — the result is announced from the same place it becomes true, and the method stays
-ignorant of who cares. An emit written into the method body couples the method to its audience.
-
-**`emit` and `$emit` are NOT the same verb, and the difference is silent when you get it wrong.**
-`emit` goes out over the socket to every subscribed client *and* locally; `$emit` stays in-process,
-never broadcast. So a local observer written with `emit` leaks to every client, and a client-facing
-announcement written with `$emit` reaches nobody and raises nothing — the failure mode of each is
-to look like it worked.
-
-**And an event is a CONTRACT, which is why this is method rather than API detail.** Delivery is
-testable: a spec subscribes with `on` and asserts the payload it receives, exactly as it asserts a
-method's response. So the same rule reaches it as reaches a method — an announcement that never
-joins the published surface cannot be subscribed to, cannot be spec'd, and leaves the claim above
-it resting on prose. The registration detail — options, unsubscribe, the built-in local `"error"`
-event — is the framework's: `context("systemlynx events emit and on")`.
+**What crosses a wire is a different subject and has its own chapter** — `context("what do we use
+for client server")`. A service is not a tier on this ladder; it is the answer to a different
+question, and asking the two at once is how a plain in-process function ends up wrapped in a
+namespace it never needed.
 
 ## Depth declares coupling, and a file GRADUATES up to it
 
@@ -192,80 +68,6 @@ for what it is, not folded into `utils`.)
 tree with a sideways reach are indistinguishable until something greps the requires. So a folder
 structure is a claim in exactly the sense that word carries here — it reads as proven, and it is
 proven only when something presses it.
-
-## A custom HTTP client is the framework's seam, not a workaround
-
-**This is the boundary that keeps the rule above from over-firing**, and without it a reader
-condemns code that is correct.
-
-A transport with special needs — cookies, credentials, multipart uploads — does **not** mean
-bypassing the client. The framework takes your transport: `createClient(myHttpClient)`. SystemView
-does exactly this for its browser and CLI clients, and both touch `__arguments`
-legitimately, because form-encoding the envelope is the custom client's own job.
-
-**So the violation is bypassing the client entirely, never customizing its transport.** Reading
-`__arguments` in a diff is not a finding by itself; reading it beside a bare `fetch` is.
-
-## Ask it on both sides — the tell is in the caller
-
-**Publishing at a namespace while every caller still hand-rolls HTTP has moved the problem, not
-solved it.** And this is the half that gets missed, because the service looks finished: the module
-is there, the methods are there, the namespace resolves. **The tell is never in the service — it is
-in the caller**, which is a different file, often a different repo, and nobody opens it while
-reading the thing they just built.
-
-So the question is asked twice: does this cross a wire, and does everything that calls it go
-through the client.
-
-## Verify what you landed, before you call it done
-
-**Run the tests the slice touches, and run the thing itself. A slice is not landed until it passes.**
-Run by the agent that landed it — not on a schedule and not by somebody else, because nobody else
-knows what the slice touched.
-
-**Scoped to what you touched, and that is the whole instruction.** The suites for the namespaces your
-change reached, the proofs for the document whose claims moved. Reaching for *all* of them to
-establish a starting state is the over-thoroughness this page's readers are meant to catch — though a
-project where running everything is genuinely cheap, or where a change genuinely reaches everything,
-is a project that should run everything. It is a judgement about the change, not a standing rule.
-
-**And HOW a project packages that is the project's own business.** One composite script, four
-separate ones, or nothing but the commands themselves — all fine, and nothing here asks a project to
-grow a gate it does not want. SystemView happens to have one (`yarn verify`); buAPI deliberately has
-none and runs by namespace instead. Neither is the correct answer to a question this chapter is
-asking, because it is not asking one.
-
-## The ratchet — how a lint rule lands without a cleanup first
-
-**A per-rule baseline: a rule already failing keeps its allowance, a rule that gets worse fails, and
-a rule nobody has seen before fails loudest.** So a new rule lands at its current count and the
-number can only travel down.
-
-Nothing has to be cleaned up first, which is what usually kills adding a rule at all — and it is why
-a convention worth enforcing becomes one lint entry rather than a sweep of corrections. The sections
-below lean on this shape twice: it is what makes graduating a comment into a rule affordable, and
-what makes a mechanisable finding one entry instead of a thousand.
-
-## A comment is a LEAD, never evidence
-
-A comment is unindexed prose with nothing checking it. `context()` cannot see it, no test fails when
-it goes false, and it rots against the code beside it while still reading as authoritative — which
-makes it structurally the same thing as a claim marked met with no proof under it.
-
-**So nothing is established by a comment.** Anything read in one comes out exactly one of three ways,
-and never as *the comment says so*:
-
-- **Verified against the code** — then the code is the citation and the comment was a pointer.
-- **Deleted** — it described something no longer true, or something the code says better itself.
-- **Graduated** — its content moves somewhere that can be checked, and the comment goes with it.
-
-**A comment that states a RULE is the graduation case, and its destination is a lint rule rather than
-a chapter.** A rule the codebase is expected to obey, enforced by nothing, is one `no-restricted-syntax`
-entry away from being enforced on every run — with the comment's own sentence as the message. Added at
-its current baseline it costs no cleanup, and the baseline can only travel one way.
-
-Then the comment is deleted. A rule enforced by a linter AND restated in prose is two copies of one
-rule, and the prose copy is the one that cannot fail.
 
 ## Atoms, molecules, organisms — the names for what a component is made of
 
@@ -330,35 +132,32 @@ the whole product consistent at the weaker behaviour.
 **A private copy exists for a reason often enough that the reason has to be looked for.** Carry the
 behaviour into the shared component, or file what was lost.
 
-## The reading — what a code pass does, in order
+## Verify what you landed, before you call it done
 
-Everything above is the standard; this is the pass that applies it. The subject is code a plan
-governs or code a pass met — never a repo sweep nobody commissioned.
+**Run the tests the slice touches, and run the thing itself. A slice is not landed until it passes.**
+Run by the agent that landed it — not on a schedule and not by somebody else, because nobody else
+knows what the slice touched.
 
-1. **The wire question first, on both sides.** Anything crossing a wire without the framework — a
-   hand-rolled fetch, a rebuilt envelope, an Express route beside a service — is a finding, and so
-   is the inverse: a plain in-process function dressed as a service. Check the CALLER side too:
-   publishing at a namespace while every caller still hand-rolls HTTP has moved the problem, not
-   solved it.
-2. **The shape of what crossed.** A service's modules are plain objects, middleware declared per
-   method, specs beside the service at the method's namespace. A method without a namespace is a
-   claim without an addressable proof — that is what the shape buys, and why it is checked.
-3. **Both halves of the surface.** Methods answer; events announce. Look for the announcement that
-   was owed and never published — a consumer polling a method on a timer to detect a change, or a
-   result that nothing emits — and for the two verbs confused: `emit` where `$emit` was meant
-   leaks in-process business to every subscribed client, and `$emit` where `emit` was meant reaches
-   nobody and says nothing. Both read as working code.
-4. **Depth and coupling.** A file sits at the narrowest level that works and GRADUATES when a
-   second consumer appears; coupling runs up, never sideways. Both defects get looked for: the
-   file too high (nothing demanded the generality) and the sibling reach (the one nobody looks
-   for). The tree declares what MAY couple — read the requires to see what DOES.
-5. **Comments as leads.** A comment met during the reading is a LEAD, never evidence — it comes out
-   modified, deleted, or leveraged, per the comments chapter. A comment stating a RULE nominates a
-   lint entry, not a paragraph.
-6. **Was it verified as it landed?** The tests the slice touched, and the thing itself, run by
-   whoever landed it. How the project packages that — one script, several, or none — is not the
-   question; whether the change was checked against what it reached is.
-7. **Produce findings that cite the rule they rest on** — a finding with no written rule behind it
-   is refused by review doctrine, and that refusal is correct. Corrections go to the owner; a rule
-   that can be mechanised is nominated as one lint entry at its current baseline, which moves a
-   codebase without a thousand corrections.
+**Scoped to what you touched, and that is the whole instruction.** The suites for the namespaces your
+change reached, the proofs for the document whose claims moved. Reaching for *all* of them to
+establish a starting state is the over-thoroughness this page's readers are meant to catch — though a
+project where running everything is genuinely cheap, or where a change genuinely reaches everything,
+is a project that should run everything. It is a judgement about the change, not a standing rule.
+
+**And HOW a project packages that is the project's own business.** One composite script, four
+separate ones, or nothing but the commands themselves — all fine, and nothing here asks a project to
+grow a gate it does not want. SystemView happens to have one (`yarn verify`); buAPI deliberately has
+none and runs by namespace instead. Neither is the correct answer to a question this chapter is
+asking, because it is not asking one.
+
+## The ratchet — how a lint rule lands without a cleanup first
+
+**A per-rule baseline: a rule already failing keeps its allowance, a rule that gets worse fails, and
+a rule nobody has seen before fails loudest.** So a new rule lands at its current count and the
+number can only travel down.
+
+Nothing has to be cleaned up first, which is what usually kills adding a rule at all — and it is why
+a convention worth enforcing becomes one lint entry rather than a sweep of corrections. The sections
+below lean on this shape twice: it is what makes graduating a comment into a rule affordable, and
+what makes a mechanisable finding one entry instead of a thousand.
+
