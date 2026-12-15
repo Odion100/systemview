@@ -88,6 +88,35 @@ A blocked CLAIM has its own written rule in the claims chapter: the note under i
 blocker, says whose it is, and says what event closes it. A blocked declaration with no named
 blocker is not blocked — it is stalled, wearing a better word.
 
+## Verify what you landed, before you call it done
+
+**Run the tests the slice touches, and run the thing itself. A slice is not landed until it passes.**
+Run by the agent that landed it — not on a schedule and not by somebody else, because nobody else
+knows what the slice touched.
+
+**Scoped to what you touched, and that is the whole instruction.** The suites for the namespaces your
+change reached, the proofs for the document whose claims moved. Reaching for *all* of them to
+establish a starting state is the over-thoroughness this page's readers are meant to catch — though a
+project where running everything is genuinely cheap, or where a change genuinely reaches everything,
+is a project that should run everything. It is a judgement about the change, not a standing rule.
+
+**And HOW a project packages that is the project's own business.** One composite script, four
+separate ones, or nothing but the commands themselves — all fine, and nothing here asks a project to
+grow a gate it does not want. SystemView happens to have one (`yarn verify`); buAPI deliberately has
+none and runs by namespace instead. Neither is the correct answer to a question this chapter is
+asking, because it is not asking one.
+
+## The ratchet — how a lint rule lands without a cleanup first
+
+**A per-rule baseline: a rule already failing keeps its allowance, a rule that gets worse fails, and
+a rule nobody has seen before fails loudest.** So a new rule lands at its current count and the
+number can only travel down.
+
+Nothing has to be cleaned up first, which is what usually kills adding a rule at all — and it is why
+a convention worth enforcing becomes one lint entry rather than a sweep of corrections. The sections
+below lean on this shape twice: it is what makes graduating a comment into a rule affordable, and
+what makes a mechanisable finding one entry instead of a thousand.
+
 ## The reading — what a work-in-flight pass does, in order
 
 1. **Collect what is in flight.** The open runs in scope, each with its age, its nudge count, and

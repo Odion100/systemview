@@ -50,8 +50,7 @@ the narrowest level that works, moved up when a second consumer appears. The app
 (`COLORS`, `SIZES`) and the web's `tokens.css` are the same move — one source for a value two places
 must agree on, never typed twice, so a change reaches both. And the same defect applies: a constant
 born in a top-level `constants` with exactly one reader is the born-shared defect wearing a value
-instead of a function. (`tools/` is a different thing again — dev scripts, not app code; it is named
-for what it is, not folded into `utils`.)
+instead of a function.
 
 ## The two coupling defects, and what the tree cannot tell you
 
@@ -137,33 +136,3 @@ the whole product consistent at the weaker behaviour.
 
 **A private copy exists for a reason often enough that the reason has to be looked for.** Carry the
 behaviour into the shared component, or file what was lost.
-
-## Verify what you landed, before you call it done
-
-**Run the tests the slice touches, and run the thing itself. A slice is not landed until it passes.**
-Run by the agent that landed it — not on a schedule and not by somebody else, because nobody else
-knows what the slice touched.
-
-**Scoped to what you touched, and that is the whole instruction.** The suites for the namespaces your
-change reached, the proofs for the document whose claims moved. Reaching for *all* of them to
-establish a starting state is the over-thoroughness this page's readers are meant to catch — though a
-project where running everything is genuinely cheap, or where a change genuinely reaches everything,
-is a project that should run everything. It is a judgement about the change, not a standing rule.
-
-**And HOW a project packages that is the project's own business.** One composite script, four
-separate ones, or nothing but the commands themselves — all fine, and nothing here asks a project to
-grow a gate it does not want. SystemView happens to have one (`yarn verify`); buAPI deliberately has
-none and runs by namespace instead. Neither is the correct answer to a question this chapter is
-asking, because it is not asking one.
-
-## The ratchet — how a lint rule lands without a cleanup first
-
-**A per-rule baseline: a rule already failing keeps its allowance, a rule that gets worse fails, and
-a rule nobody has seen before fails loudest.** So a new rule lands at its current count and the
-number can only travel down.
-
-Nothing has to be cleaned up first, which is what usually kills adding a rule at all — and it is why
-a convention worth enforcing becomes one lint entry rather than a sweep of corrections. The sections
-below lean on this shape twice: it is what makes graduating a comment into a rule affordable, and
-what makes a mechanisable finding one entry instead of a thousand.
-

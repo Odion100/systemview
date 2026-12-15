@@ -29,7 +29,7 @@ the context stack. It is not a SystemView document.
 | `review.md` | What happens after you say it is done — the manager, a correction, and when you may refuse it |
 | `which-side-moves.md` | Documentation, spec and functionality disagree — who moves, and who owns the call |
 | `comments.md` | Comments — what a manager does on finding one: modify, delete, or leverage |
-| `work-in-flight.md` | Runs, the chase, blocked and abandoned — a blocked declaration is a claim, and the blind reading it owes |
+| `work-in-flight.md` | Runs, the chase, blocked and abandoned — a blocked declaration is a claim, what verifying as you land means, and the blind reading it owes |
 
 Still nominated and unwritten: **jobs and chores**. (Runs and the chase landed as
 `work-in-flight.md`; the lane mechanics still live in `autobot-docs`.)
