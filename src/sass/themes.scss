@@ -87,16 +87,7 @@
 // and the warmth is demoted to a trace. Blue reads first.
 @mixin nebula-light {
   --sv-bg: #e8eff8;
-  // LIGHT GETS THE STARS TOO. He offered to let light alone and then withdrew it — the offer was a
-  // compromise made out of frustration because I had not tried it, not a judgement that light was
-  // fine. The same 81 stars, same seeds.
-  //
-  // WHITE ON THE DAY SKY. Any dark speck on a pale ground reads as dirt rather than as a star —
-  // his: *"they look too much like blemishes on the page in light mode."* White inverts what the
-  // star IS here: it catches the light instead of blocking it, so it disappears into the
-  // gradient's bright centre (#f0f5fb) and reads softly across the blue-grey outer edge
-  // (#c6d6ea). Fewer visible stars than a dark value gives, and that is the point — the ones that
-  // do show read as sky.
+  // The same 81 stars as dark, same seeds.
   --sv-star: rgba(255, 255, 255, 0.95);
   --sv-canvas: radial-gradient(0.67px 0.67px at 6.20% 97.69%, var(--sv-star), transparent),
     radial-gradient(1.28px 1.28px at 52.14% 40.55%, var(--sv-star), transparent),
@@ -179,8 +170,8 @@
     radial-gradient(1.81px 1.81px at 76.97% 65.95%, var(--sv-star), transparent),
     radial-gradient(2.70px 2.70px at 23.22% 82.39%, var(--sv-star), transparent),
     radial-gradient(2.72px 2.72px at 49.63% 81.49%, var(--sv-star), transparent),
-    radial-gradient(62% 46% at 20% 16%, rgba(148, 180, 217, 0.44) 0%, transparent 70%),
-    radial-gradient(56% 52% at 84% 78%, rgba(172, 156, 216, 0.26) 0%, transparent 72%),
+    radial-gradient(62% 46% at 20% 16%, rgba(172, 156, 216, 0.44) 0%, transparent 70%),
+    radial-gradient(56% 52% at 84% 78%, rgba(148, 180, 217, 0.26) 0%, transparent 72%),
     radial-gradient(130% 95% at 50% 42%, #f0f5fb 0%, #c6d6ea 74%);
   // TRANSLUCENT, AT THE BROWSER'S OWN ALPHA. `app.css` paints the light card
   // `rgba(252, 253, 255, 0.65)` — and #fcfdff IS rgb(252,253,255), so this is the same colour the
@@ -381,8 +372,8 @@
     radial-gradient(1.81px 1.81px at 76.97% 65.95%, var(--sv-star), transparent),
     radial-gradient(2.70px 2.70px at 23.22% 82.39%, var(--sv-star), transparent),
     radial-gradient(2.72px 2.72px at 49.63% 81.49%, var(--sv-star), transparent),
-    radial-gradient(62% 46% at 20% 16%, rgba(148, 180, 217, 0.44) 0%, transparent 70%),
-    radial-gradient(56% 52% at 84% 78%, rgba(172, 156, 216, 0.26) 0%, transparent 72%),
+    radial-gradient(62% 46% at 20% 16%, rgba(172, 156, 216, 0.44) 0%, transparent 70%),
+    radial-gradient(56% 52% at 84% 78%, rgba(148, 180, 217, 0.26) 0%, transparent 72%),
     radial-gradient(130% 95% at 50% 42%, #f0f5fb 0%, #c6d6ea 74%);
   --sv-surface-blur: blur(2px);
   --sv-inset: rgba(242, 246, 252, 0.6);

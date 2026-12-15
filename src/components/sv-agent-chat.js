@@ -97,18 +97,8 @@ const STYLES = `
   }
   :host([backdrop="stellar"][theme="light"]) .sv-host {
     --sv-sky-b0: #c6d6ea; --sv-sky-b1: #f0f5fb;
-    /* WHITE ON THE DAY SKY — his: "they look too much like blemishes on the page in light
-       mode." A dark speck on a pale ground reads as dirt, not as sky; white catches the light
-       instead of blocking it. Same value as the page's nebula half and the browser column, so
-       all three renderers of this sky agree.
-
-       KNOWN RISK, recorded rather than hidden: white was tried HERE once and washed out
-       ("make the stars white… I can't really see them") — this component paints its stars
-       smaller than the page does, so they have less area to register. If they vanish in the
-       embedded chat, the fix is to lift the star SIZE or alpha here, not to put a dark value
-       back: dark is what he has now rejected twice. */
     --sv-sky-star: rgba(255, 255, 255, 0.95);
-    --sv-sky-neb-a: rgba(148, 180, 217, 0.44); --sv-sky-neb-b: rgba(172, 156, 216, 0.26);
+    --sv-sky-neb-a: rgba(172, 156, 216, 0.44); --sv-sky-neb-b: rgba(148, 180, 217, 0.26);
     --sv-bg: rgba(244, 248, 253, 0.5);
     --sv-surface: rgba(252, 253, 255, 0.55);
     --sv-inset: rgba(233, 240, 248, 0.5);
