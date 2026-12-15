@@ -38,13 +38,13 @@ export function scssCollectPlugin() {
         if (args.path.endsWith("src/sass/theme.scss")) {
           return { contents: toDefaultExport(shadowTheme(css)), loader: "js", watchFiles: [args.path] };
         }
-        return { contents: toRegisterModule(css), loader: "js", watchFiles: [args.path] };
+        return { contents: toRegisterModule(shadowRules(css)), loader: "js", watchFiles: [args.path] };
       });
 
       // Plain CSS imports (a dependency shipping its own stylesheet) go in verbatim.
       build.onLoad({ filter: /\.css$/ }, (args) => {
         const css = readFileSync(args.path, "utf8");
-        return { contents: toRegisterModule(css), loader: "js", watchFiles: [args.path] };
+        return { contents: toRegisterModule(shadowRules(css)), loader: "js", watchFiles: [args.path] };
       });
     },
   };
@@ -79,4 +79,53 @@ function shadowTheme(css) {
   if (dark) parts.push(`:host([theme=dark]){${dark[1]}}`);
   if (light) parts.push(`:host([theme=light]){${light[1]}}`);
   return parts.join("");
+}
+
+// Every stylesheet that is NOT the token file goes into the shadow verbatim — and the dark half of
+// this app is authored against the DOCUMENT's switch, `:root.sv-dark .md-callout { … }`. Inside a
+// shadow root `:root` matches nothing, so those rules are dead on arrival: the component renders its
+// light half in both modes. Measured before this existed: 38 such rules in the component bundle,
+// including every dark rule for callouts, claims and commit blocks.
+//
+// So remap them onto the same `theme` contract shadowTheme() gives the tokens, in the same two dark
+// bands — explicit `[theme=dark]`, and OS-dark for a component nobody themed. Verified at the time of
+// writing that no `:root.sv-dark` rule sits inside an @media block, which is what makes a top-level
+// rewrite complete rather than approximate; darkBands() skips at-rules so one appearing later is
+// ignored rather than silently mangled.
+function shadowRules(css) {
+  if (!css.includes(DOC_DARK)) return css;
+  const explicit = css.split(DOC_DARK).join(":host([theme=dark])");
+  const auto = darkBands(css);
+  return auto ? `${explicit}@media (prefers-color-scheme: dark){${auto}}` : explicit;
+}
+
+const DOC_DARK = ":root.sv-dark";
+
+// The top-level rules whose selector is document-dark, re-emitted for the un-themed component.
+function darkBands(css) {
+  const out = [];
+  let i = 0;
+  let selStart = 0;
+  while (i < css.length) {
+    if (css[i] !== "{") { i++; continue; }
+    const sel = css.slice(selStart, i).trim();
+    let depth = 1;
+    let j = i + 1;
+    while (j < css.length && depth > 0) {
+      if (css[j] === "{") depth++;
+      else if (css[j] === "}") depth--;
+      j++;
+    }
+    if (!sel.startsWith("@") && sel.includes(DOC_DARK)) {
+      const kept = sel
+        .split(",")
+        .filter((one) => one.includes(DOC_DARK))
+        .map((one) => one.split(DOC_DARK).join(":host(:not([theme=light]))"))
+        .join(",");
+      if (kept) out.push(`${kept}{${css.slice(i + 1, j - 1)}}`);
+    }
+    i = j;
+    selStart = j;
+  }
+  return out.join("");
 }
