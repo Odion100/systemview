@@ -224,8 +224,12 @@
   // AND THE BODY INSIDE IT, which is the layer that actually sits between him and the stars. The
   // pane container going transparent was necessary and not sufficient: `.markdown` and
   // `.code-pane__body--light` each painted an opaque white ON TOP of it. Borders, rules and chrome
-  // are untouched — only the body stops painting.
-  --sv-doc-body: transparent;
+  // are untouched.
+  //
+  // Light carries a thin plate rather than nothing — his value, set in DevTools on
+  // `.code-pane__body--light`. Alpha .43, so the sky still reads through it; it lifts the text off
+  // the gradient without closing the window. Dark stays fully transparent.
+  --sv-doc-body: #dfe9f66e;
   // THE CODEBASE PANEL, DELIBERATELY THE QUIETEST SURFACE IN THE WINDOW — his ask: *"the codebase
   // panel which it sits in needs to be something very subtle… allow it to do its thing."* It is the
   // thing the chat SITS IN, so it must not compete: lower alpha than the document veil, which puts
