@@ -2,6 +2,12 @@ import React from "react";
 import { fillStyle } from "../../atoms/meterWidth";
 import "./styles.scss";
 
+// How far the bar has REACHED — done plus the marked-but-unproved middle, which is the same
+// fraction the ring draws and the same one the document's own ::claims bar reports. Without it the
+// words lead with `done`, which is zero wherever nothing carries a proof, and a card saying "0 of
+// 30" sits next to a ring that is visibly 13% full.
+const reached = (bar) => (bar && bar.total > 0 ? Math.round(((bar.done + bar.extra) / bar.total) * 100) : 0);
+
 export const KIND_WORD = { rfc: "RFC", arc: "arc", gap: "gap", report: "report" };
 
 /** The kind's letter in the kind's colour — the legend for every mark, bead and row. */
@@ -35,7 +41,7 @@ const DocCard = ({ kind, id, title, project, state, bar, notes = [], quiet = fal
           <span className="dba-bar__extra" style={fillStyle(bar.extra, bar.total)} />
         </span>
         <em>
-          {bar.done} of {bar.total} {bar.unitWord} {bar.doneWord}
+          <b className="dba-card__pct">{reached(bar)}%</b> {bar.done} of {bar.total} {bar.unitWord} {bar.doneWord}
           {bar.extra ? ` · ${bar.extra} ${bar.extraWord}` : ""}
         </em>
       </span>
