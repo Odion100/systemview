@@ -625,7 +625,7 @@ cd ~/autobot && node tests/markdown-fires.js | tail -2
 
 <claim id="c18" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: told= hand-edited off → the block fires again; no other baseline exists" told="systemview-test" kind="behavioural">Hand-edit `told=` off the block and save → it delivers again. There is no other baseline.</claim>
 
-<claim id="c19" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: a question with no subscribe= inside thread{subscribe=buapi} on members systemlynx|buapi → buapi alone" told="systemview-test" kind="behavioural">Answer a `::question` with no `subscribe=` inside a `::::thread{subscribe=buapi}` on a document whose members are `systemlynx|buapi` → buapi alone receives it. The thread's audience won.</claim>
+<claim id="c19" note="tests/markdown-fires.js: a question with no subscribe= inside thread{subscribe=buapi} on members systemlynx|buapi → buapi alone" kind="behavioural">Answer a `::question` with no `subscribe=` inside a `::::thread{subscribe=buapi}` on a document whose members are `systemlynx|buapi` → buapi alone receives it. The thread's audience won.</claim>
 
 <claim id="c20" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: a reply's own subscribe= is ignored — the thread decides" told="systemview-test" kind="behavioural">A `:::reply` carrying its own `subscribe=` → ignored; the thread decides who hears a reply.</claim>
 
@@ -729,9 +729,9 @@ grep -rn "fs.watch(\|setInterval" ~/autobot/electron/markdown ~/autobot/electron
 
 <claim id="c50" state="met" by="systemview-test" at="1792962034278" note="tests/registry.js: re-registering an already-registered document is one row, no error, updated=true" told="systemview-test" kind="behavioural">Save a document whose leaf is already registered → one row, no error, no second row.</claim>
 
-<claim id="c51" state="met" by="systemview-test" at="1792964285220" note="docs/how-we-work/registration.md written and indexed; context('how do I register an RFC') returns its chunks (and markdown.md's leaves section)" kind="behavioural">`how-we-work/registration.md` exists, is indexed, and `context("how do I register an RFC")` returns it.</claim>
+<claim id="c51" note="docs/how-we-work/registration.md written and indexed; context('how do I register an RFC') returns its chunks (and markdown.md's leaves section)" kind="behavioural">`how-we-work/registration.md` exists, is indexed, and `context("how do I register an RFC")` returns it.</claim>
 
-<claim id="c52" state="met" by="systemview-test" at="1792964285220" note="rfc-authoring §3 opens the file with ::rfc{id= arc=}; arc-planning says ::arc registers; arc-development §3.5 rewritten — the move fires by itself, no send step" told="systemview-test" kind="behavioural">`rfc-authoring` §3 instructs writing `::rfc{id= arc=}`; `arc-planning` §5 says `::arc` registers; `arc-development` §3.5 says the move fires by itself rather than instructing a send.</claim>
+<claim id="c52" note="rfc-authoring §3 opens the file with ::rfc{id= arc=}; arc-planning says ::arc registers; arc-development §3.5 rewritten — the move fires by itself, no send step" kind="behavioural">`rfc-authoring` §3 instructs writing `::rfc{id= arc=}`; `arc-planning` §5 says `::arc` registers; `arc-development` §3.5 says the move fires by itself rather than instructing a send.</claim>
 
 <claim id="c53" state="met" by="systemview-test" at="1792964285220" note="gap-authoring created through definitions.createSkill; its outcome is a ::gap document in the OTHER project's repo, done at resolved=" told="systemview-test" kind="behavioural">`gap-authoring` exists as a skill and its outcome is a `::gap` document in the registry.</claim>
 
