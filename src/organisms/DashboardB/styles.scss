@@ -1045,54 +1045,16 @@ button.dbb-bead__body { cursor: pointer; }
   &:hover { color: var(--sv-blue); background: var(--sv-hover); }
 }
 
-// The bead's hover card, in place of the native `title=`. FIXED, because three ancestors between
-// a bead and the page clip: the rail scrolls, the tile stack and the viewer both hide. Its
-// coordinates are written by Bead.js on hover.
-.dbb-card {
+// A bead's card is the shared DocCard; only where it SITS is B's business. Fixed, because three
+// ancestors between a bead and the page clip — the rail scrolls, the tile stack and the viewer
+// both hide — and its coordinates are written by Bead.js on hover.
+.dbb-bead .dba-card {
   position: fixed;
   left: 0;
   top: 0;
+  bottom: auto;
+  transform: none;
   z-index: 300;
-  display: none;
-  flex-direction: column;
-  gap: 4px;
-  width: 270px;
-  padding: 10px 12px;
-  text-align: left;
-  white-space: normal;
-  border: 1px solid var(--sv-border);
-  border-radius: 5px;
-  background: var(--sv-overlay, var(--sv-surface));
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
-  pointer-events: none;
 }
-:root.sv-dark .dbb-card { background: var(--sv-pane-header); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5); }
-.dbb-bead:hover .dbb-card,
-.dbb-bead:focus-within .dbb-card { display: flex; }
-.dbb-card__id { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--sv-text-strong); }
-.dbb-card__kind {
-  font-size: 9.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  padding: 1px 5px;
-  border-radius: 3px;
-  color: var(--hue);
-  border: 1px solid currentColor;
-}
-.dbb-card__title { font-size: 12.5px; font-style: normal; color: var(--sv-text-strong); line-height: 1.35; }
-.dbb-card__project { font-size: 10px; color: var(--sv-text-faint); }
-.dbb-card__says { font-size: 11px; color: var(--sv-text-muted); }
-.dbb-card__warn { font-size: 11px; color: #d19a2e; }
-.dbb-card__owes { font-size: 11px; color: var(--sv-text); }
-.dbb-card__stale { font-size: 10px; color: var(--sv-text-faint); font-style: italic; }
-.dbb-card__bar { display: flex; flex-direction: column; gap: 3px; em { font-size: 10px; font-style: normal; color: var(--sv-text-muted); } }
-.dbb-bar {
-  position: relative;
-  display: flex;
-  height: 5px;
-  border-radius: 3px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--sv-text-muted) 28%, transparent);
-}
-.dbb-bar__done { background: var(--hue, var(--sv-blue)); }
-.dbb-bar__extra { background: color-mix(in srgb, var(--hue, var(--sv-blue)) 38%, transparent); }
+.dbb-bead:hover .dba-card,
+.dbb-bead:focus-within .dba-card { display: flex; }

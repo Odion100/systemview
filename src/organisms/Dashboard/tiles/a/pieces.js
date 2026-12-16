@@ -1,4 +1,5 @@
 import React from "react";
+import DocCard, { Chip, KIND_WORD, fromMark } from "../../../../molecules/DocCard/DocCard";
 import { PHASES } from "../../../DashboardA/dashboardA.data";
 import { fillStyle } from "../../../../atoms/meterWidth";
 
@@ -13,53 +14,7 @@ import { fillStyle } from "../../../../atoms/meterWidth";
 // draws, including `open` — the surface's own opener, so a tile on the configurable surface and a
 // tile on this page send a file address through the same single door.
 
-export const KIND_WORD = { rfc: "RFC", arc: "arc", gap: "gap", report: "report" };
-
-/** The kind's letter in the kind's colour — the legend for every mark and row on the page. */
-export const Chip = ({ kind, children }) => (
-  <span className={`dba-chip dba-chip--${kind}`}>{children || KIND_WORD[kind] || kind}</span>
-);
-
-/**
- * WHAT A DOCUMENT SAYS ABOUT ITSELF — one card, every surface that wants it.
- *
- * It is shared rather than copied because the mark and the row are meant to answer identically:
- * the row is the same document the mark is, so a reader hovering either should learn the same
- * thing. Two copies would read the same the day they were written and drift the first time one
- * gained a line.
- */
-export const DocCard = ({ m, quiet }) => {
-  const total = m.bar ? m.bar.total : 0;
-  return (
-    <span className="dba-card" {...(quiet ? { "aria-hidden": "true" } : { role: "tooltip" })}>
-      <b className="dba-card__id">
-        <Chip kind={m.kind} /> {m.id}
-      </b>
-      <i className="dba-card__title">{m.title || "untitled"}</i>
-      <span className="dba-card__state">{m.line || m.station}</span>
-      {m.bar ? (
-        <span className="dba-card__bar">
-          <span className="dba-bar">
-            <span className="dba-bar__done" style={fillStyle(m.bar.done, total)} />
-            <span className="dba-bar__extra" style={fillStyle(m.bar.extra, total)} />
-          </span>
-          <em>
-            {m.bar.done} of {m.bar.total} {m.bar.unitWord} {m.bar.doneWord}
-            {m.bar.extra ? ` · ${m.bar.extra} ${m.bar.extraWord}` : ""}
-          </em>
-        </span>
-      ) : null}
-      {m.owes.map((o) => (
-        <span key={o.key} className={`dba-card__owes is-${o.group}`}>
-          {o.group === "press" ? "needs your press" : "outstanding"} — {o.says}
-        </span>
-      ))}
-      {m.stale ? <span className="dba-card__stale">the file has moved since anybody parsed it</span> : null}
-      {m.missing ? <span className="dba-card__stale">the registry points at a file that is gone</span> : null}
-      {m.fixture ? <span className="dba-card__stale">a proof fixture, not work</span> : null}
-    </span>
-  );
-};
+export { Chip, KIND_WORD };
 
 /**
  * ONE MARK ON A TRACK — three facts in one 18px circle.
@@ -103,7 +58,7 @@ export const Mark = ({ m, onPress }) => {
       aria-label={`open ${m.id} — ${m.title}`}
     >
       <span className="dba-mark__dot" />
-      <DocCard m={m} />
+      <DocCard {...fromMark(m)} />
     </button>
   );
 };
@@ -310,7 +265,7 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open }) => {
                     <span className="dba-row__bar" />
                   )}
                   <i className="dba-row__state">{m.line || m.station}</i>
-                  <DocCard m={m} quiet />
+                  <DocCard {...fromMark(m)} quiet />
                 </button>
               </li>
             ))}

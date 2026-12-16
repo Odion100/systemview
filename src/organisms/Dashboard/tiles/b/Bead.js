@@ -1,5 +1,6 @@
 import React, { useCallback, useRef } from "react";
 import Ring from "./Ring";
+import DocCard, { fromBead } from "../../../../molecules/DocCard/DocCard";
 import { HUES } from "./floor";
 
 // ─── ONE BEAD ──────────────────────────────────────────────────────────────────────────────────
@@ -12,39 +13,6 @@ import { HUES } from "./floor";
 //
 // The arrow is a SIBLING of the body, never a child, because a selectable body is a button and a
 // button inside a button is not markup.
-// The document's own words, as a card rather than a `title=` string. Outside both buttons and
-// aria-hidden, so neither button's name picks it up.
-const pct = (n, total) => (total > 0 ? `${Math.max(0, Math.min(100, (n / total) * 100))}%` : "0%");
-
-const BeadCard = ({ bead }) => {
-  const bar = bead.bar;
-  return (
-    <span className="dbb-card" aria-hidden="true">
-      <b className="dbb-card__id">
-        <span className="dbb-card__kind">{bead.kind}</span> {bead.id}
-      </b>
-      {bead.title ? <i className="dbb-card__title">{bead.title}</i> : null}
-      {bead.project ? <span className="dbb-card__project">{bead.project}</span> : null}
-      {bar ? (
-        <span className="dbb-card__bar">
-          <span className="dbb-bar">
-            <span className="dbb-bar__done" style={{ width: pct(bar.done, bar.total) }} />
-            <span className="dbb-bar__extra" style={{ width: pct(bar.extra, bar.total) }} />
-          </span>
-          <em>
-            {bar.done} of {bar.total} {bar.unitWord} {bar.doneWord}
-            {bar.extra ? ` · ${bar.extra} ${bar.extraWord}` : ""}
-          </em>
-        </span>
-      ) : null}
-      {bead.says ? <span className="dbb-card__says">{bead.says}</span> : null}
-      {bead.warn ? <span className="dbb-card__warn">{bead.warn}</span> : null}
-      {bead.owes ? <span className="dbb-card__owes">{bead.owes}</span> : null}
-      {bead.stale ? <span className="dbb-card__stale">the file has changed since this was parsed</span> : null}
-    </span>
-  );
-};
-
 const Bead = ({ bead, onOpen, onPick, picked = false }) => {
   const host = useRef(null);
   // The card is `position: fixed`, so it escapes the three overflow ancestors between a bead and
@@ -105,7 +73,7 @@ const Bead = ({ bead, onOpen, onPick, picked = false }) => {
       >
         →
       </button>
-      <BeadCard bead={bead} />
+      <DocCard {...fromBead(bead)} quiet />
     </span>
   );
 };

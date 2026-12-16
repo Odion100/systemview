@@ -3,6 +3,7 @@ import "./styles.scss";
 import ServiceContext from "../../ServiceContext";
 import { hostFiles } from "../../utils/hostFiles";
 import { fillStyle } from "../../atoms/meterWidth";
+import DocCard, { Chip, KIND_WORD, fromMark } from "../../molecules/DocCard/DocCard";
 import { openAddress } from "../../atoms/Markdown/openRef";
 import { tickFor } from "../../atoms/Markdown/blocks/retention";
 import { skippedLine, groupOwed } from "../AgentChat/owed";
@@ -40,7 +41,6 @@ import dashboard, { PHASES, readingLine, foldLanes, holdLanes } from "./dashboar
 // things a pure module cannot answer (a page nobody could read must not draw as a clear page, and
 // the only event this surface may emit is the one opener).
 
-const KIND_WORD = { rfc: "RFC", arc: "arc", gap: "gap", report: "report" };
 
 // ─── THE FETCH ─────────────────────────────────────────────────────────────────────────────────
 //
@@ -130,9 +130,6 @@ const open = ({ project, path, line }) =>
 // ─── PIECES ────────────────────────────────────────────────────────────────────────────────────
 
 /** The kind's letter in the kind's colour — the legend for every mark and row on the page. */
-const Chip = ({ kind, children }) => (
-  <span className={`dba-chip dba-chip--${kind}`}>{children || KIND_WORD[kind] || kind}</span>
-);
 
 /**
  * ONE MARK ON A TRACK — three facts in one 18px circle.
@@ -152,41 +149,6 @@ const Chip = ({ kind, children }) => (
  * A mark whose file has drifted past the last parse gets a motion trail, because on a page about
  * movement the one honest signal of movement is the registry's own lag (§1.4).
  */
-// WHAT A DOCUMENT SAYS ABOUT ITSELF — one card, every surface that wants it. The mark and the row
-// are the same document, so hovering either has to teach the same thing.
-const DocCard = ({ m, quiet }) => {
-  const total = m.bar ? m.bar.total : 0;
-  return (
-    <span className="dba-card" {...(quiet ? { "aria-hidden": "true" } : { role: "tooltip" })}>
-      <b className="dba-card__id">
-        <Chip kind={m.kind} /> {m.id}
-      </b>
-      <i className="dba-card__title">{m.title || "untitled"}</i>
-      <span className="dba-card__state">{m.line || m.station}</span>
-      {m.bar ? (
-        <span className="dba-card__bar">
-          <span className="dba-bar">
-            <span className="dba-bar__done" style={fillStyle(m.bar.done, total)} />
-            <span className="dba-bar__extra" style={fillStyle(m.bar.extra, total)} />
-          </span>
-          <em>
-            {m.bar.done} of {m.bar.total} {m.bar.unitWord} {m.bar.doneWord}
-            {m.bar.extra ? ` · ${m.bar.extra} ${m.bar.extraWord}` : ""}
-          </em>
-        </span>
-      ) : null}
-      {m.owes.map((o) => (
-        <span key={o.key} className={`dba-card__owes is-${o.group}`}>
-          {o.group === "press" ? "needs your press" : "outstanding"} — {o.says}
-        </span>
-      ))}
-      {m.stale ? <span className="dba-card__stale">the file has moved since anybody parsed it</span> : null}
-      {m.missing ? <span className="dba-card__stale">the registry points at a file that is gone</span> : null}
-      {m.fixture ? <span className="dba-card__stale">a proof fixture, not work</span> : null}
-    </span>
-  );
-};
-
 const Mark = ({ m, onPress }) => {
   const total = m.bar ? m.bar.total : 0;
   const done = total ? Math.round((m.bar.done / total) * 100) : 0;
@@ -211,7 +173,7 @@ const Mark = ({ m, onPress }) => {
       aria-label={`open ${m.id} — ${m.title}`}
     >
       <span className="dba-mark__dot" />
-      <DocCard m={m} />
+      <DocCard {...fromMark(m)} />
     </button>
   );
 };
@@ -420,7 +382,7 @@ const Lane = ({ p, fanned, onFan, pick, onPick, heldAny }) => {
                     <span className="dba-row__bar" />
                   )}
                   <i className="dba-row__state">{m.line || m.station}</i>
-                  <DocCard m={m} quiet />
+                  <DocCard {...fromMark(m)} quiet />
                 </button>
               </li>
             ))}

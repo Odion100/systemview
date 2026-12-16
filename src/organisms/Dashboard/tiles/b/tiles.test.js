@@ -616,9 +616,9 @@ describe("a bead says what it is, and a held arc takes its gaps with it", () => 
     const bead = document.querySelector(".dbb-bead");
     expect(bead).not.toBeNull();
     expect(bead.querySelector(".dbb-bead__body").getAttribute("title")).toBeNull();
-    const card = bead.querySelector(".dbb-card");
+    const card = bead.querySelector(".dba-card");
     expect(card).not.toBeNull();
-    expect(card.querySelector(".dbb-card__id")).not.toBeNull();
+    expect(card.querySelector(".dba-card__id")).not.toBeNull();
     expect(card.getAttribute("aria-hidden")).toBe("true");
   });
 
@@ -652,17 +652,17 @@ describe("the card shows the progress the ring is drawing", () => {
 
   it("draws a bar with the real numbers, not only the sentence", () => {
     render(<StandingTile data={mk({ docs: [WITH_CLAIMS], allDocs: [WITH_CLAIMS] })} />);
-    const card = document.querySelector(".dbb-track--rfc .dbb-card");
+    const card = document.querySelector(".dbb-track--rfc .dba-card");
     expect(card).not.toBeNull();
-    const bar = card.querySelector(".dbb-card__bar");
+    const bar = card.querySelector(".dba-card__bar");
     expect(bar).not.toBeNull();
-    expect(bar.querySelector(".dbb-bar__done")).not.toBeNull();
+    expect(bar.querySelector(".dba-bar__done")).not.toBeNull();
     expect(bar.querySelector("em").textContent).toMatch(/of 4 claims/);
   });
 
   it("keeps the bar at the built station, where the sentence alone says only 'built'", () => {
     render(<StandingTile data={mk({ docs: [WITH_CLAIMS], allDocs: [WITH_CLAIMS] })} />);
-    const card = document.querySelector(".dbb-track--rfc .dbb-card");
-    expect(card.querySelector(".dbb-card__bar")).not.toBeNull();
+    const card = document.querySelector(".dbb-track--rfc .dba-card");
+    expect(card.querySelector(".dba-card__bar")).not.toBeNull();
   });
 });
