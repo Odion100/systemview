@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Markdown from "../../atoms/Markdown/Markdown";
 import SvSelect from "../../atoms/SvSelect/SvSelect";
-import { fillStyle } from "../../atoms/meterWidth";
 import { useAppDark } from "../../atoms/appTheme";
 import {
   hasTemplates,
@@ -29,6 +28,7 @@ import { records as loadRecords } from "../../utils/hostContext";
 import { carriesSkill, nextSkills } from "../../utils/skillCarry";
 import JobsSection from "./sections/JobsSection";
 import HooksEditor from "./sections/HooksEditor";
+import CompactionBar from "../../molecules/CompactionBar/CompactionBar";
 import "./TemplateStudioB.scss";
 
 // THE DOSSIER STUDIO (variant B). The surface holds two kinds of thing and the WORDS are load-
@@ -1223,42 +1223,15 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
                 never on a copied number, so moving these touches no hook. Takes effect at the next
                 usage reading.
               </div>
-              {/* THE CONTEXT WINDOW AS A BAR — this setting is two positions on a line, so it is
-                  drawn as one: quiet until the soft line (maintenance pass + stoppable countdown),
-                  tinted to the hard ceiling (the valve — cannot be stopped), hot past it. The
-                  markers sit at the EFFECTIVE values: override where set, live system default
-                  otherwise. */}
               <div className={`tsb__compact${compactOff ? " tsb__compact--off" : ""}`}>
                 {effSoft != null && effHard != null ? (
-                  <div className="tsb__compact-bar">
-                    <div className="tsb__compact-track">
-                      {/* zone widths through meterWidth — a zone that exists must be visible,
-                          same floor as every meter (the callsites suite enforces the one writer) */}
-                      <div
-                        className="tsb__compact-zone tsb__compact-zone--soft"
-                        style={{ left: `${effSoft}%`, ...fillStyle(Math.max(0, effHard - effSoft), 100) }}
-                      />
-                      <div
-                        className="tsb__compact-zone tsb__compact-zone--hard"
-                        style={{ left: `${effHard}%`, ...fillStyle(Math.max(0, 100 - effHard), 100) }}
-                      />
-                      <div className="tsb__compact-mark tsb__compact-mark--soft" style={{ left: `${effSoft}%` }}>
-                        <span className="tsb__compact-tag">
-                          soft {effSoft}%{compactionDef.softPct == null ? " · default" : ""}
-                        </span>
-                      </div>
-                      <div className="tsb__compact-mark tsb__compact-mark--hard" style={{ left: `${effHard}%` }}>
-                        <span className="tsb__compact-tag tsb__compact-tag--below">
-                          hard {effHard}%{compactionDef.hardPct == null ? " · default" : ""}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="tsb__compact-scale">
-                      <span>0%</span>
-                      <span>context window</span>
-                      <span>100%</span>
-                    </div>
-                  </div>
+                  <CompactionBar
+                    soft={effSoft}
+                    hard={effHard}
+                    softDefault={compactionDef.softPct == null}
+                    hardDefault={compactionDef.hardPct == null}
+                    off={compactOff}
+                  />
                 ) : (
                   <div className="tsb__quiet">system defaults not readable in this shell — blank fields still ride them</div>
                 )}

@@ -1,0 +1,68 @@
+// quiet → soft (amber, the stoppable countdown) → hard (danger, the valve). Not a label grid: the
+// bar IS the reading, and whatever controls sit near it move the marks.
+.sv-cbar {
+  padding: 22px 6px 2px; // headroom for the marker tag above the track
+  &--off { opacity: 0.35; }
+}
+.sv-cbar__track {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--sv-inset);
+  border: 1px solid var(--sv-border-soft);
+}
+.sv-cbar__zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  &--soft { background: color-mix(in srgb, var(--sv-amber) 30%, transparent); }
+  &--hard {
+    background: color-mix(in srgb, var(--sv-danger) 35%, transparent);
+    border-radius: 0 5px 5px 0;
+  }
+}
+.sv-cbar__mark {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  margin-left: -1px;
+  &--soft { background: var(--sv-amber); }
+  &--hard { background: var(--sv-danger); }
+}
+.sv-cbar__tag {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 4px;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--sv-text-muted);
+  // ANCHORED BY ITS NEAR SIDE AT EITHER END, because a centred tag at 98% hangs off the track and
+  // makes a narrow container scroll sideways.
+  &--from-right {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  &--from-left {
+    left: 0;
+    transform: none;
+  }
+  // the two tags stagger — soft above, hard below — so close thresholds never collide
+  &--below {
+    bottom: auto;
+    top: 100%;
+    margin-bottom: 0;
+    margin-top: 8px;
+  }
+}
+.sv-cbar__scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 28px; // clears the below-track hard tag (8px gap + ~14px of tag), measured offscreen
+  font-size: 10px;
+  color: var(--sv-text-faint);
+}

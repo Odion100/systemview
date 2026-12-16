@@ -17,7 +17,7 @@ let writes = [];
 // `chaser` SEEDS THE SETTINGS THE DOOR ANSWERS WITH. A set field has to be testable from a
 // non-empty starting state — "pressing a second one keeps the first" cannot be asserted from a
 // panel that always opens with nothing selected.
-const doors = ({ nudge = true, compaction = true, agents = ["manager", "systemview-test", "blink"], chaser = {} } = {}) => {
+const doors = ({ nudge = true, compaction = true, agents = ["manager", "systemview-test", "blink"], chaser = {}, agentDef = {} } = {}) => {
   writes = [];
   const api = {};
   if (nudge)
@@ -46,7 +46,7 @@ const doors = ({ nudge = true, compaction = true, agents = ["manager", "systemvi
   if (agents)
     api.agent = {
       defs: async () => agents.map((id) => ({ id, projectCode: id })),
-      def: async (id) => ({ id, projectCode: id, def: { description: "x" } }),
+      def: async (id) => ({ id, projectCode: id, def: { description: "x", ...agentDef } }),
       saveDef: async (rec) => {
         writes.push({ def: rec });
         return { ok: true };
@@ -95,6 +95,39 @@ describe("the sections that were already there keep every control (c19)", () => 
     fireEvent.click(screen.getByText("auto-compaction"));
     await waitFor(() => expect(writes).toEqual([]));
     expect(screen.getAllByText(/compact|soft|hard|countdown|snooze/i).length).toBeGreaterThan(0);
+  });
+
+  // HIS ASK, 2026-12-16: the agent definition's compaction settings draw the context window as a
+  // bar, and the drawer's end of the same settings had six labelled rows and no picture. It is the
+  // SAME bar — `molecules/CompactionBar` — so a change to it reaches both, and it is above the
+  // rows because the rows are what move its marks.
+  it("heads the auto-compaction settings with the context-window bar, above the rows", async () => {
+    doors();
+    const { container } = render(<BandSettings />);
+    fireEvent.click(screen.getByRole("button", { name: /auto-compaction/i }));
+    await waitFor(() => expect(container.querySelector(".sv-cbar")).not.toBeNull());
+    const sec = container.querySelector(".sv-cbar").closest(".agent-chat__bandcog-sec");
+    // the door answers soft 60 / hard 70, and the bar's marks say so where the rows cannot
+    expect(within(sec).getByText(/soft 60%/)).toBeInTheDocument();
+    expect(within(sec).getByText(/hard 70%/)).toBeInTheDocument();
+    // ABOVE THE ROWS, which is the half of the ask that a mere presence check would miss
+    const first = sec.querySelector(".sv-cbar, .agent-chat__bandcog-row");
+    expect(first.className).toContain("sv-cbar");
+  });
+
+  // THE BAR DRAWS WHAT THE VALVE WILL ACTUALLY DO TO THIS AGENT. The rows below it show a global
+  // and a per-agent override as two separate numbers; a bar on the global alone would say this
+  // chat compacts at 60 while the agent it belongs to compacts at 45.
+  it("draws the per-agent override where one is set, and says which number is riding the global", async () => {
+    doors({ agentDef: { compaction: { softPct: 45 } } });
+    const { container } = render(<BandSettings projectCode="blink" />);
+    fireEvent.click(screen.getByRole("button", { name: /auto-compaction/i }));
+    await waitFor(() => expect(container.querySelector(".sv-cbar__mark--soft")).not.toBeNull());
+    await waitFor(() => expect(container.querySelector(".sv-cbar__mark--soft").style.left).toBe("45%"));
+    const sec = container.querySelector(".sv-cbar").closest(".agent-chat__bandcog-sec");
+    expect(within(sec).getByText("soft 45%")).toBeInTheDocument();
+    // the ceiling has no override, so it rides the global and the tag says so
+    expect(within(sec).getByText("hard 70% · default")).toBeInTheDocument();
   });
 });
 

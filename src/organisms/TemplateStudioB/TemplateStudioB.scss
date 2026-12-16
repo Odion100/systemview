@@ -552,65 +552,12 @@
 }
 
 // AUTO-COMPACTION — two positions on a context window, so the setting is drawn as the line it is:
-// quiet → soft (amber, the stoppable countdown) → hard (danger, the valve). Not a label grid — the
-// bar IS the reading; the inputs underneath move the marks.
+// The bar itself is `src/molecules/CompactionBar` — the drawer's auto-compaction settings mount
+// the same one. What stays here is the frame around it and the controls that move its marks.
 .tsb__compact {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  &--off .tsb__compact-bar { opacity: 0.35; }
-}
-.tsb__compact-bar { padding: 22px 6px 2px; } // headroom for the marker tags above the track
-.tsb__compact-track {
-  position: relative;
-  height: 10px;
-  border-radius: 5px;
-  background: var(--sv-inset);
-  border: 1px solid var(--sv-border-soft);
-}
-.tsb__compact-zone {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  &--soft { background: color-mix(in srgb, var(--sv-amber) 30%, transparent); }
-  &--hard {
-    background: color-mix(in srgb, var(--sv-danger) 35%, transparent);
-    border-radius: 0 5px 5px 0;
-  }
-}
-.tsb__compact-mark {
-  position: absolute;
-  top: -5px;
-  bottom: -5px;
-  width: 2px;
-  margin-left: -1px;
-  &--soft { background: var(--sv-amber); }
-  &--hard { background: var(--sv-danger); }
-}
-.tsb__compact-tag {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  margin-bottom: 4px;
-  white-space: nowrap;
-  font-size: 10.5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--sv-text-muted);
-  // the two tags stagger — soft above, hard below — so close thresholds never collide
-  &--below {
-    bottom: auto;
-    top: 100%;
-    margin-bottom: 0;
-    margin-top: 8px;
-  }
-}
-.tsb__compact-scale {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 28px; // clears the below-track hard tag (8px gap + ~14px of tag), measured offscreen
-  font-size: 10px;
-  color: var(--sv-text-faint);
 }
 .tsb__compact-controls {
   display: flex;

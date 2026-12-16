@@ -22,6 +22,7 @@ import {
   PER_AGENT_KEYS as COMPACTION_AGENT_KEYS,
   stageOverride,
 } from "./compactionSettings";
+import CompactionBar from "../../molecules/CompactionBar/CompactionBar";
 
 // THE SETTINGS, IN THE BAND AREA.
 //
@@ -209,6 +210,24 @@ const BandSettings = ({ projectCode = "" }) => {
       alive = false;
     };
   }, []);
+  // WHAT THE VALVE WILL ACTUALLY DO TO THIS CHAT'S AGENT — the override where one is set, the
+  // global where it is not, and which is which. Same resolution the agent definition's own bar
+  // draws, so the two surfaces can never disagree about one agent's lines.
+  const compactionOverride = ((agentRec && agentRec.def) || {}).compaction || {};
+  const compactionEffective = (() => {
+    const pick = (k) => (compactionOverride[k] != null ? Number(compactionOverride[k]) : compactionCfg ? compactionCfg[k] : null);
+    const off = compactionOverride.on === false || (!("on" in compactionOverride) && compactionCfg && !compactionCfg.on);
+    return {
+      soft: pick("softPct"),
+      hard: pick("hardPct"),
+      // said only where an override COULD exist — with no agent record there is nothing for the
+      // global to be a default for, and the word would be noise on the only number there is
+      softDefault: !!agentRec && compactionOverride.softPct == null,
+      hardDefault: !!agentRec && compactionOverride.hardPct == null,
+      off: !!off,
+    };
+  })();
+
   const sendCompaction = (patch) => {
     if (!patch) return;
     setCompactionSaving(Object.keys(patch)[0] || "");
@@ -388,6 +407,16 @@ const BandSettings = ({ projectCode = "" }) => {
             </div>
           ) : (
             <>
+              {/* THE BAR FIRST — the same one the agent definition draws. Two of these numbers
+                  are positions on the context window, and six labelled rows never said where they
+                  sit relative to each other; the bar does, and the rows beneath it are what move
+                  the marks.
+
+                  AT THE EFFECTIVE VALUES, which is the only honest pair to draw here: the rows
+                  below show a global and an agent override separately, and a bar on the global
+                  alone would say this chat compacts at 60 while the agent it belongs to compacts
+                  at 50. */}
+              <CompactionBar {...compactionEffective} />
               {overrideRows("compaction", COMPACTION_AGENT_KEYS, COMPACTION_FIELDS, compactionCfg, COMPACTION_UNITS)}
               {COMPACTION_FIELDS.map((f) => (
                 <label
