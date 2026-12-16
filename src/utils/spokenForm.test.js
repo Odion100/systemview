@@ -330,6 +330,45 @@ describe("spokenChunks — whole sentences, so a stop lands between them", () =>
     expect(spokenChunks("")).toEqual([]);
     expect(spokenChunks(null)).toEqual([]);
   });
+
+  // THE FIRST CHUNK IS THE ONLY SILENCE A LISTENER SITS THROUGH. Every later chunk is generated
+  // while its predecessor sounds; the first has nothing in front of it. Measured against the real
+  // voice worker, 2026-12-16: a 220-character opening chunk took 6280ms and 6022ms to produce its
+  // first audio, a 54-character one took 1404ms and 1425ms — the same reply, 4.3x sooner to speak.
+  // His report: *"it's taking forever to load the voice and play."*
+  it("keeps the OPENING chunk short so speech starts, and leaves later ones full-size", () => {
+    const reply =
+      "Measured, and it is not cold start but every sentence. The model load is fine at 670 milliseconds, " +
+      "but a first sentence takes nearly nine seconds to produce three seconds of audio. " +
+      "Kokoro should run faster than real time, so the quantized weights are the suspect.";
+    const got = spokenChunks(reply);
+    expect(got[0]).toBe("Measured, and it is not cold start but every sentence.");
+    expect(got[0].length).toBeLessThanOrEqual(80);
+    // a later chunk is allowed the full budget — the cap is about starting, not about granularity
+    expect(Math.max(...got.slice(1).map((c) => c.length))).toBeGreaterThan(80);
+  });
+
+  it("says the whole thing either way — the cap regroups, it never drops or reorders", () => {
+    const reply = "One sentence here. Another sentence follows it. And a third one closes.";
+    expect(spokenChunks(reply).join(" ")).toBe(spokenChunks(reply, { firstChars: 240 }).join(" "));
+  });
+
+  // THE CAP IS ON GROUPING, NOT ON SPLITTING. Chopping one sentence into 80-character pieces is the
+  // mid-clause cut this function exists to avoid, so an over-long FIRST sentence still breaks at
+  // maxChars rather than at the opening budget.
+  it("does not chop a long opening sentence down to the opening budget", () => {
+    const one = "This is a single opening sentence with no terminator inside it that runs well past the opening budget but stays under the full one.";
+    expect(one.length).toBeGreaterThan(80);
+    expect(one.length).toBeLessThan(240);
+    expect(spokenChunks(one)).toEqual([one]);
+  });
+
+  it("still honours an explicit firstChars, including one larger than the budget", () => {
+    const reply = "Short one. Short two. Short three.";
+    expect(spokenChunks(reply, { maxChars: 40, firstChars: 11 })[0]).toBe("Short one.");
+    // firstChars above maxChars cannot widen the first chunk past the budget
+    expect(spokenChunks(reply, { maxChars: 22, firstChars: 999 })[0]).toBe("Short one. Short two.");
+  });
 });
 
 // ── CHOOSING WHAT GETS READ ────────────────────────────────────────────────────────────────────
@@ -558,8 +597,14 @@ describe("the spoken map keeps the source lines", () => {
     const p = spokenPositions(md);
     expect(p.text).toBe(spokenForm(md));
     expect(p.chunks.length).toBe(spokenChunks(p.text).length);
-    // the sample fits one engine chunk, so the one position spans the whole reply
-    expect(p.chunks[0].lines).toEqual([1, 11]);
+    // ONE POSITION PER CHUNK, AND THE OPENING CHUNK IS DELIBERATELY SHORT — so the first position
+    // covers the start of the reply rather than all of it, and the last reaches its end. This used
+    // to assert a single chunk spanning [1, 11]; the opening cap that got speech started 4.3x
+    // sooner also made the first position finer, which is the same change seen from the karaoke
+    // side rather than a separate one.
+    expect(p.chunks[0].lines[0]).toBe(1);
+    expect(p.chunks[p.chunks.length - 1].lines[1]).toBe(11);
+    expect(p.chunks.every((c) => c.lines[0] >= 1 && c.lines[1] <= 11 && c.lines[0] <= c.lines[1])).toBe(true);
   });
 });
 

@@ -762,13 +762,26 @@ export function chunkMap(map, chunks) {
 // be interrupted on a boundary, and several builds truncate or stall on very long ones. Chunks are
 // grouped WHOLE SENTENCES — splitting mid-clause is audible — and only a sentence that is itself
 // over budget is broken at a word.
-export function spokenChunks(text, { maxChars = 240 } = {}) {
+export function spokenChunks(text, { maxChars = 240, firstChars = 80 } = {}) {
   const src = String(text || "").trim();
   if (!src) return [];
   const pieces = src.match(/[^.!?]+[.!?]+\s*|[^.!?]+$/g) || [src];
   const out = [];
   let buf = "";
   const flush = () => { if (buf.trim()) out.push(buf.trim()); buf = ""; };
+  // THE FIRST CHUNK IS THE ONLY ONE NOBODY CAN HIDE. Every later chunk is generated while the one
+  // before it is sounding, so its cost is covered; the first is silence the listener sits through.
+  // Measured on Kokoro q8, 2026-12-16: 1 word 834ms, 5 words 1158ms, 28 words 11283ms — so a
+  // full-budget opening chunk of 240 characters is around fifteen seconds before the first sound.
+  // His report: *"it's taking forever to load the voice and play."*
+  //
+  // THE CAP IS ON GROUPING, NOT ON SPLITTING. It decides whether a second sentence joins the
+  // opening chunk; a single sentence longer than the full budget is still broken at `maxChars`,
+  // because chopping one sentence into 80-character pieces is the mid-clause cut this function
+  // exists to avoid. And it holds for the whole first chunk — keying it on an empty buffer let the
+  // budget snap back to 240 the moment sentence one was buffered, so the opening chunk came out
+  // 220 characters anyway and the measurement caught it.
+  const budget = () => (out.length === 0 ? Math.min(firstChars, maxChars) : maxChars);
   for (const raw of pieces) {
     let p = raw.trim();
     if (!p) continue;
@@ -779,7 +792,7 @@ export function spokenChunks(text, { maxChars = 240 } = {}) {
       out.push(head.slice(0, at > 0 ? at : maxChars).trim());
       p = p.slice(at > 0 ? at : maxChars).trim();
     }
-    if (buf && `${buf} ${p}`.length > maxChars) flush();
+    if (buf && `${buf} ${p}`.length > budget()) flush();
     buf = buf ? `${buf} ${p}` : p;
   }
   flush();
