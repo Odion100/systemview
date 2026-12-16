@@ -137,11 +137,8 @@ export function barFor(kind, row, text, krow) {
     // it was written to match — so this is one answer with a fallback, not two answers.
     const c = typeof text === "string" && text.trim() ? claimsOf(text) : null;
     const rc = st.claims || {};
-    // A count of zero is a FACT; an unreadable file is not. The bar is drawn whenever something
-    // actually told us — the parsed text, or the row's cached count — and withheld only when
-    // neither did.
-    if (!c && rc.total == null) return null;
     const total = c ? c.total : Number(rc.total) || 0;
+    if (!total) return null;
     const done = clamp(c ? c.met : Number(rc.met) || 0, 0, total);
     return {
       total,
@@ -154,8 +151,8 @@ export function barFor(kind, row, text, krow) {
   }
   if (kind === "arc") {
     const o = st.objectives || {};
-    if (!krow && o.total == null) return null;
     const total = krow ? krow.total : Number(o.total) || 0;
+    if (!total) return null;
     const done = clamp(krow ? krow.done : Number(o.done) || 0, 0, total);
     return {
       total,
