@@ -21,7 +21,7 @@ const Bead = ({ bead, onOpen, onPick, picked = false }) => {
   // above and clamping to the viewport sideways.
   const place = useCallback(() => {
     const el = host.current;
-    const card = el && el.querySelector(".dbb-card");
+    const card = el && el.querySelector(".dba-card");
     if (!card) return;
     const r = el.getBoundingClientRect();
     card.style.visibility = "hidden";

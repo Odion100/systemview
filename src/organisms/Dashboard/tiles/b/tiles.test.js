@@ -666,3 +666,26 @@ describe("the card shows the progress the ring is drawing", () => {
     expect(card.querySelector(".dba-card__bar")).not.toBeNull();
   });
 });
+
+describe("a bead reads its title and its bar the way the A track does", () => {
+  const TITLED = doc(
+    { id: "RFC-060", kind: "rfc", path: "RFCs/RFC-060.md", state: { verdict: "approved" } },
+    ["# RFC-060 — the read path", "", "::rfc{id=RFC-060}", "", '::claim[one]{id=c1 state=met by=p at=1}', '::claim[two]{id=c2}'].join("\n"),
+  );
+
+  it("takes the title off the document rather than the registry row, which rarely has one", () => {
+    render(<StandingTile data={mk({ docs: [TITLED], allDocs: [TITLED] })} />);
+    const title = document.querySelector(".dbb-track--rfc .dba-card__title");
+    expect(title).not.toBeNull();
+    expect(title.textContent).not.toBe("untitled");
+    expect(title.textContent).toMatch(/read path/);
+  });
+
+  it("draws the same bar A would, because it is the same derivation", () => {
+    render(<StandingTile data={mk({ docs: [TITLED], allDocs: [TITLED] })} />);
+    const em = document.querySelector(".dbb-track--rfc .dba-card__bar em");
+    expect(em).not.toBeNull();
+    // the wording is barFor's, over barFor's counts — met means marked AND proved
+    expect(em.textContent).toMatch(/of 2 claims met/);
+  });
+});

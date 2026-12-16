@@ -129,7 +129,7 @@ export const isEnding = (row) => GROUP_OF(((row || {}).state || {}).retiredAs) =
 // dishonesty both derivations exist to prevent — 24 of 41 marked met with 21 resting on nothing was
 // the measurement that produced `unproved` in the first place.
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
-function barFor(kind, row, text, krow) {
+export function barFor(kind, row, text, krow) {
   const st = (row && row.state) || {};
   if (kind === "rfc") {
     // The live text when we have it, the row's cached parse when we do not. They agree by

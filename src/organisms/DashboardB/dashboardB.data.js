@@ -25,6 +25,7 @@ import { claimsOf } from "../../atoms/Markdown/claims";
 import arcRows, { arcLine } from "../AgentChat/arcRows";
 import gapRows, { gapLine } from "../AgentChat/gapRows";
 import rfcRows, { rfcLine } from "../AgentChat/rfcRows";
+import { barFor, docTitle } from "../DashboardA/dashboardA.data";
 import { isFixture, leafLine, owedFrom, skippedLine, docKey } from "../AgentChat/owed";
 // THE FIVE WORDS ALREADY IN USE, in the board's own order — the subtype chips are not a new
 // vocabulary and must not become a second one.
@@ -84,7 +85,7 @@ export function progressFor({ row, text } = {}, now = Date.now()) {
       ratio: c.total ? c.met / c.total : null,
       says: c.total ? `${c.met} of ${c.total} claims met and proved` : (r && rfcLine(r)) || "no claims list yet",
       warn: c.unproved ? `${c.unproved} marked met with no proof` : c.unchecked ? `${c.unchecked} unchecked` : "",
-      bar: { done: c.met, extra: c.unproved, total: c.total, unitWord: "claims", doneWord: "met", extraWord: "marked, unproved" },
+      bar: barFor("rfc", row, text, r),
       drains: false,
     };
   }
@@ -95,7 +96,7 @@ export function progressFor({ row, text } = {}, now = Date.now()) {
       ratio: r.total ? r.done / r.total : null,
       says: arcLine(r),
       warn: r.blocked ? `${r.blocked} blocked` : r.total ? "" : "no objectives in it",
-      bar: { done: r.done, extra: r.blocked, total: r.total, unitWord: "objectives", doneWord: "done", extraWord: "blocked" },
+      bar: barFor("arc", row, text, r),
       drains: false,
     };
   }
@@ -150,7 +151,7 @@ export function beadFor({ row, text }, owedByDoc = {}, now = Date.now()) {
     kind: row.kind,
     project: row.project || "",
     path: row.path,
-    title: row.title || "",
+    title: docTitle(row, text),
     // WHICH ARC THIS DOCUMENT IS PLANNED INTO — the leaf's own address (`arc=ARC-001-O6`),
     // carried, not parsed: `parseAddress` owns what an address is and reads it where it is
     // needed. It is what lets a held arc narrow the RFC track to the plans that serve it.
