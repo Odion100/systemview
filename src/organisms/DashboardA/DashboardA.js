@@ -152,7 +152,42 @@ const Chip = ({ kind, children }) => (
  * A mark whose file has drifted past the last parse gets a motion trail, because on a page about
  * movement the one honest signal of movement is the registry's own lag (§1.4).
  */
-const Mark = ({ m, onPress, pressed }) => {
+// WHAT A DOCUMENT SAYS ABOUT ITSELF — one card, every surface that wants it. The mark and the row
+// are the same document, so hovering either has to teach the same thing.
+const DocCard = ({ m, quiet }) => {
+  const total = m.bar ? m.bar.total : 0;
+  return (
+    <span className="dba-card" {...(quiet ? { "aria-hidden": "true" } : { role: "tooltip" })}>
+      <b className="dba-card__id">
+        <Chip kind={m.kind} /> {m.id}
+      </b>
+      <i className="dba-card__title">{m.title || "untitled"}</i>
+      <span className="dba-card__state">{m.line || m.station}</span>
+      {m.bar ? (
+        <span className="dba-card__bar">
+          <span className="dba-bar">
+            <span className="dba-bar__done" style={fillStyle(m.bar.done, total)} />
+            <span className="dba-bar__extra" style={fillStyle(m.bar.extra, total)} />
+          </span>
+          <em>
+            {m.bar.done} of {m.bar.total} {m.bar.unitWord} {m.bar.doneWord}
+            {m.bar.extra ? ` · ${m.bar.extra} ${m.bar.extraWord}` : ""}
+          </em>
+        </span>
+      ) : null}
+      {m.owes.map((o) => (
+        <span key={o.key} className={`dba-card__owes is-${o.group}`}>
+          {o.group === "press" ? "needs your press" : "outstanding"} — {o.says}
+        </span>
+      ))}
+      {m.stale ? <span className="dba-card__stale">the file has moved since anybody parsed it</span> : null}
+      {m.missing ? <span className="dba-card__stale">the registry points at a file that is gone</span> : null}
+      {m.fixture ? <span className="dba-card__stale">a proof fixture, not work</span> : null}
+    </span>
+  );
+};
+
+const Mark = ({ m, onPress }) => {
   const total = m.bar ? m.bar.total : 0;
   const done = total ? Math.round((m.bar.done / total) * 100) : 0;
   const extra = total ? Math.round(((m.bar.done + m.bar.extra) / total) * 100) : 0;
@@ -173,37 +208,10 @@ const Mark = ({ m, onPress, pressed }) => {
       className={cls}
       style={{ "--done": done, "--extra": extra }}
       onClick={onPress}
-      aria-pressed={!!pressed}
-      aria-label={`${m.id} — ${m.title}`}
+      aria-label={`open ${m.id} — ${m.title}`}
     >
       <span className="dba-mark__dot" />
-      <span className="dba-card" role="tooltip">
-        <b className="dba-card__id">
-          <Chip kind={m.kind} /> {m.id}
-        </b>
-        <i className="dba-card__title">{m.title || "untitled"}</i>
-        <span className="dba-card__state">{m.line || m.station}</span>
-        {m.bar ? (
-          <span className="dba-card__bar">
-            <span className="dba-bar">
-              <span className="dba-bar__done" style={fillStyle(m.bar.done, total)} />
-              <span className="dba-bar__extra" style={fillStyle(m.bar.extra, total)} />
-            </span>
-            <em>
-              {m.bar.done} of {m.bar.total} {m.bar.unitWord} {m.bar.doneWord}
-              {m.bar.extra ? ` · ${m.bar.extra} ${m.bar.extraWord}` : ""}
-            </em>
-          </span>
-        ) : null}
-        {m.owes.map((o) => (
-          <span key={o.key} className={`dba-card__owes is-${o.group}`}>
-            {o.group === "press" ? "needs your press" : "outstanding"} — {o.says}
-          </span>
-        ))}
-        {m.stale ? <span className="dba-card__stale">the file has moved since anybody parsed it</span> : null}
-        {m.missing ? <span className="dba-card__stale">the registry points at a file that is gone</span> : null}
-        {m.fixture ? <span className="dba-card__stale">a proof fixture, not work</span> : null}
-      </span>
+      <DocCard m={m} />
     </button>
   );
 };
@@ -323,7 +331,7 @@ const OwedGroup = ({ g, open: shown, onToggle }) => {
 };
 
 /** One project: who it is, what it owes, the track, the stack, and the numbers it is asked for. */
-const Lane = ({ p, fanned, onFan, pick, onPick, only, onOnly, heldAny }) => {
+const Lane = ({ p, fanned, onFan, pick, onPick, heldAny }) => {
   // REPORTS DO NOT TRAVEL, so holding them means something different from holding a kind that
   // does: the stack opens and the rest of the lane goes quiet. *"Yes, hide the rest, open up
   // that."* Everything else narrows the numbers.
@@ -335,7 +343,7 @@ const Lane = ({ p, fanned, onFan, pick, onPick, only, onOnly, heldAny }) => {
   // A PINNED MARK IS THE NARROWEST FILTER THERE IS, so it wins over the counts rather than
   // intersecting with them — pressing a mark means "just that one", and an intersection could
   // only ever answer with the same row or with nothing.
-  const rows = only ? p.marks.filter((m) => m.key === only) : marks;
+  const rows = marks;
   return (
   <article className={`dba-lane${p.registered ? "" : " is-quiet"}`}>
     <header className="dba-lane__head">
@@ -380,7 +388,7 @@ const Lane = ({ p, fanned, onFan, pick, onPick, only, onOnly, heldAny }) => {
               {marks
                 .filter((m) => m.phase === ph.id)
                 .map((m) => (
-                  <Mark key={m.key} m={m} pressed={only === m.key} onPress={() => onOnly(m.key)} />
+                  <Mark key={m.key} m={m} onPress={() => open({ project: m.project, path: m.path, line: (m.owes[0] && m.owes[0].line) || 1 })} />
                 ))}
             </div>
           ))}
@@ -412,6 +420,7 @@ const Lane = ({ p, fanned, onFan, pick, onPick, only, onOnly, heldAny }) => {
                     <span className="dba-row__bar" />
                   )}
                   <i className="dba-row__state">{m.line || m.station}</i>
+                  <DocCard m={m} quiet />
                 </button>
               </li>
             ))}
@@ -448,18 +457,15 @@ const DashboardA = () => {
   // WHICH KIND IS HELD INSIDE EACH LANE, keyed by project code — alpha's gaps are not beta's.
   const [picks, setPicks] = useState({});
   // WHICH SINGLE DOCUMENT A LANE IS PINNED TO, keyed by project code. Set by pressing its mark.
-  const [only, setOnly] = useState({});
   const pick = (code, kind) => {
     const next = (picks[code] || "") === kind ? "" : kind;
     // PRESSING A COUNT LETS GO OF THE PINNED MARK. One list, one question at a time: he asked for
     // the kind, so the one document he pinned a moment ago is not the answer any more.
-    setOnly((o) => ({ ...o, [code]: "" }));
     setPicks((o) => ({ ...o, [code]: next }));
     // AND HOLDING `report` OPENS THE STACK, because that is where a report actually is — it never
     // travels, so there is no row of it to narrow to. Letting go closes the fan again.
     setFanned((f) => (next === "report" ? code : f === code ? "" : f));
   };
-  const pin = (code, key) => setOnly((o) => ({ ...o, [code]: o[code] === key ? "" : key }));
   // THE FOOTNOTE LANES, OPENED ON REQUEST — folded by default, never dropped.
   const [quietOpen, setQuietOpen] = useState(false);
   // WHICH DOCUMENTS ARE FANNED OPEN in the owed lists. Keyed by `groupOwed`'s key, which carries
@@ -632,8 +638,6 @@ const DashboardA = () => {
             onFan={() => setFanned((f) => (f === p.code ? "" : p.code))}
             pick={picks[p.code] || ""}
             onPick={(kind) => pick(p.code, kind)}
-            only={only[p.code] || ""}
-            onOnly={(key) => pin(p.code, key)}
             heldAny={!!held}
           />
         ))}
@@ -674,8 +678,6 @@ const DashboardA = () => {
                     onFan={() => setFanned((f) => (f === p.code ? "" : p.code))}
                     pick={picks[p.code] || ""}
                     onPick={(kind) => pick(p.code, kind)}
-                    only={only[p.code] || ""}
-                    onOnly={(key) => pin(p.code, key)}
                     heldAny={!!held}
                   />
                 ))

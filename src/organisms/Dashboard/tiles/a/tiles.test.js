@@ -224,15 +224,29 @@ describe("the standing tile", () => {
   // A MARK IS A FILTER, NOT A DOOR — *"clicking them shouldn't take you to the document."* The
   // tile's opener is the SURFACE's, so what matters here is that the mark never reaches it and the
   // row it reveals still does.
-  it("narrows the lane on a mark's press and opens nothing; the row it reveals is the door", () => {
+  it("opens the document on a mark's press, and the row opens the same one", () => {
     const d = data([APPROVAL]);
     render(<StandingTileA data={d} />);
     document.querySelector(".dba-track .dba-mark").click();
-    expect(d.open).not.toHaveBeenCalled();
+    expect(d.open).toHaveBeenCalledWith(expect.objectContaining({ project: "alpha", path: "RFCs/RFC-071.md" }));
+    // the list is untouched by that press — the mark is a door, not a filter
     const row = document.querySelector(".dba-list .dba-row");
     expect(row).not.toBeNull();
     row.click();
-    expect(d.open).toHaveBeenCalledWith(expect.objectContaining({ project: "alpha", path: "RFCs/RFC-071.md" }));
+    expect(d.open).toHaveBeenCalledTimes(2);
+  });
+
+  // THE ROW SAYS WHAT THE MARK SAYS. His ask: the standing table should show the document's
+  // information on hover, the way the marks already do.
+  it("gives each row the same card the mark carries", () => {
+    const d = data([APPROVAL]);
+    render(<StandingTileA data={d} />);
+    const card = document.querySelector(".dba-list .dba-row .dba-card");
+    expect(card).not.toBeNull();
+    expect(card.querySelector(".dba-card__id").textContent).toContain("RFC-071");
+    // decorative: the row is already named by its own spans, and folding the card's words into
+    // that name made one row answer to every phrase inside it.
+    expect(card.getAttribute("aria-hidden")).toBe("true");
   });
 });
 

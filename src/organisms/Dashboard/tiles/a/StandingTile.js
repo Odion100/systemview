@@ -35,19 +35,13 @@ export const StandingTileA = ({ data }) => {
   const hold = (k) => setHeld((h) => (h === k ? "" : k));
   // WHICH KIND IS HELD INSIDE EACH LANE, keyed by project code — alpha's gaps are not beta's.
   const [picks, setPicks] = useState({});
-  // WHICH SINGLE DOCUMENT A LANE IS PINNED TO, keyed by project code. Set by pressing its mark.
-  const [only, setOnly] = useState({});
   const pick = (code, kind) => {
     const next = (picks[code] || "") === kind ? "" : kind;
-    // PRESSING A COUNT LETS GO OF THE PINNED MARK. One list, one question at a time: he asked for
-    // the kind, so the one document he pinned a moment ago is not the answer any more.
-    setOnly((o) => ({ ...o, [code]: "" }));
     setPicks((o) => ({ ...o, [code]: next }));
     // AND HOLDING `report` OPENS THE STACK, because that is where a report actually is — it never
     // travels, so there is no row of it to narrow to. Letting go closes the fan again.
     setFanned((f) => (next === "report" ? code : f === code ? "" : f));
   };
-  const pin = (code, key) => setOnly((o) => ({ ...o, [code]: o[code] === key ? "" : key }));
   // THE FOOTNOTE LANES, OPENED ON REQUEST — folded by default, never dropped.
   const [quietOpen, setQuietOpen] = useState(false);
 
@@ -116,8 +110,6 @@ export const StandingTileA = ({ data }) => {
             onFan={() => setFanned((f) => (f === p.code ? "" : p.code))}
             pick={picks[p.code] || ""}
             onPick={(kind) => pick(p.code, kind)}
-            only={only[p.code] || ""}
-            onOnly={(key) => pin(p.code, key)}
             heldAny={!!held}
             open={open}
           />
@@ -159,8 +151,6 @@ export const StandingTileA = ({ data }) => {
                     onFan={() => setFanned((f) => (f === p.code ? "" : p.code))}
                     pick={picks[p.code] || ""}
                     onPick={(kind) => pick(p.code, kind)}
-                    only={only[p.code] || ""}
-                    onOnly={(key) => pin(p.code, key)}
                     heldAny={!!held}
                     open={open}
                   />

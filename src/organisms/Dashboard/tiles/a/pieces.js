@@ -21,6 +21,47 @@ export const Chip = ({ kind, children }) => (
 );
 
 /**
+ * WHAT A DOCUMENT SAYS ABOUT ITSELF — one card, every surface that wants it.
+ *
+ * It is shared rather than copied because the mark and the row are meant to answer identically:
+ * the row is the same document the mark is, so a reader hovering either should learn the same
+ * thing. Two copies would read the same the day they were written and drift the first time one
+ * gained a line.
+ */
+export const DocCard = ({ m, quiet }) => {
+  const total = m.bar ? m.bar.total : 0;
+  return (
+    <span className="dba-card" {...(quiet ? { "aria-hidden": "true" } : { role: "tooltip" })}>
+      <b className="dba-card__id">
+        <Chip kind={m.kind} /> {m.id}
+      </b>
+      <i className="dba-card__title">{m.title || "untitled"}</i>
+      <span className="dba-card__state">{m.line || m.station}</span>
+      {m.bar ? (
+        <span className="dba-card__bar">
+          <span className="dba-bar">
+            <span className="dba-bar__done" style={fillStyle(m.bar.done, total)} />
+            <span className="dba-bar__extra" style={fillStyle(m.bar.extra, total)} />
+          </span>
+          <em>
+            {m.bar.done} of {m.bar.total} {m.bar.unitWord} {m.bar.doneWord}
+            {m.bar.extra ? ` · ${m.bar.extra} ${m.bar.extraWord}` : ""}
+          </em>
+        </span>
+      ) : null}
+      {m.owes.map((o) => (
+        <span key={o.key} className={`dba-card__owes is-${o.group}`}>
+          {o.group === "press" ? "needs your press" : "outstanding"} — {o.says}
+        </span>
+      ))}
+      {m.stale ? <span className="dba-card__stale">the file has moved since anybody parsed it</span> : null}
+      {m.missing ? <span className="dba-card__stale">the registry points at a file that is gone</span> : null}
+      {m.fixture ? <span className="dba-card__stale">a proof fixture, not work</span> : null}
+    </span>
+  );
+};
+
+/**
  * ONE MARK ON A TRACK — three facts in one 18px circle.
  *
  *   COLOUR    which kind it is (the same four hues the How-we-work page uses, so a colour means
@@ -31,14 +72,14 @@ export const Chip = ({ kind, children }) => (
  *             into either neighbour would be the lie the derivations were written to stop.
  *   THE PULSE it owes him something. The pulse is a POINTER, not a press.
  *
- * PRESSING ONE FILTERS THE LANE BELOW IT TO THAT ONE DOCUMENT — it does not open the file. His
- * call: *"clicking them shouldn't take you to the document. I don't like that."* The card already
- * says what the mark is, so the press is for narrowing, and the row it reveals is the door.
+ * PRESSING ONE OPENS THE DOCUMENT. The hover card is what the mark SAYS — kind, id, title, the
+ * station it is parked at and its own progress — so there is nothing a filtered row could add that
+ * the card has not already answered, and nothing left for the press to do but be the door.
  *
  * A mark whose file has drifted past the last parse gets a motion trail, because on a page about
  * movement the one honest signal of movement is the registry's own lag (§1.4).
  */
-export const Mark = ({ m, onPress, pressed }) => {
+export const Mark = ({ m, onPress }) => {
   const total = m.bar ? m.bar.total : 0;
   const done = total ? Math.round((m.bar.done / total) * 100) : 0;
   const extra = total ? Math.round(((m.bar.done + m.bar.extra) / total) * 100) : 0;
@@ -59,37 +100,10 @@ export const Mark = ({ m, onPress, pressed }) => {
       className={cls}
       style={{ "--done": done, "--extra": extra }}
       onClick={onPress}
-      aria-pressed={!!pressed}
-      aria-label={`${m.id} — ${m.title}`}
+      aria-label={`open ${m.id} — ${m.title}`}
     >
       <span className="dba-mark__dot" />
-      <span className="dba-card" role="tooltip">
-        <b className="dba-card__id">
-          <Chip kind={m.kind} /> {m.id}
-        </b>
-        <i className="dba-card__title">{m.title || "untitled"}</i>
-        <span className="dba-card__state">{m.line || m.station}</span>
-        {m.bar ? (
-          <span className="dba-card__bar">
-            <span className="dba-bar">
-              <span className="dba-bar__done" style={fillStyle(m.bar.done, total)} />
-              <span className="dba-bar__extra" style={fillStyle(m.bar.extra, total)} />
-            </span>
-            <em>
-              {m.bar.done} of {m.bar.total} {m.bar.unitWord} {m.bar.doneWord}
-              {m.bar.extra ? ` · ${m.bar.extra} ${m.bar.extraWord}` : ""}
-            </em>
-          </span>
-        ) : null}
-        {m.owes.map((o) => (
-          <span key={o.key} className={`dba-card__owes is-${o.group}`}>
-            {o.group === "press" ? "needs your press" : "outstanding"} — {o.says}
-          </span>
-        ))}
-        {m.stale ? <span className="dba-card__stale">the file has moved since anybody parsed it</span> : null}
-        {m.missing ? <span className="dba-card__stale">the registry points at a file that is gone</span> : null}
-        {m.fixture ? <span className="dba-card__stale">a proof fixture, not work</span> : null}
-      </span>
+      <DocCard m={m} />
     </button>
   );
 };
@@ -208,7 +222,7 @@ export const OwedGroup = ({ g, open: shown, onToggle, onOpen }) => {
 };
 
 /** One project: who it is, what it owes, the track, the stack, and the numbers it is asked for. */
-export const Lane = ({ p, fanned, onFan, pick, onPick, only, onOnly, heldAny, open }) => {
+export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open }) => {
   // REPORTS DO NOT TRAVEL, so holding them means something different from holding a kind that
   // does: the stack opens and the rest of the lane goes quiet. *"Yes, hide the rest, open up
   // that."* Everything else narrows the numbers.
@@ -217,10 +231,9 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, only, onOnly, heldAny, op
   // THE NUMBERS ARE ALWAYS SHOWING — that is the whole reason the show-hide went. Nothing held is
   // every document in the lane; a count NARROWS it, it does not open it.
   //
-  // A PINNED MARK IS THE NARROWEST FILTER THERE IS, so it wins over the counts rather than
-  // intersecting with them — pressing a mark means "just that one", and an intersection could
-  // only ever answer with the same row or with nothing.
-  const rows = only ? p.marks.filter((m) => m.key === only) : marks;
+  // The counts are the only thing that narrows this list. A mark is a door, so the list does not
+  // answer to it.
+  const rows = marks;
   return (
   <article className={`dba-lane${p.registered ? "" : " is-quiet"}`}>
     <header className="dba-lane__head">
@@ -265,7 +278,7 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, only, onOnly, heldAny, op
               {marks
                 .filter((m) => m.phase === ph.id)
                 .map((m) => (
-                  <Mark key={m.key} m={m} pressed={only === m.key} onPress={() => onOnly(m.key)} />
+                  <Mark key={m.key} m={m} onPress={() => open({ project: m.project, path: m.path, line: (m.owes[0] && m.owes[0].line) || 1 })} />
                 ))}
             </div>
           ))}
@@ -297,6 +310,7 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, only, onOnly, heldAny, op
                     <span className="dba-row__bar" />
                   )}
                   <i className="dba-row__state">{m.line || m.station}</i>
+                  <DocCard m={m} quiet />
                 </button>
               </li>
             ))}

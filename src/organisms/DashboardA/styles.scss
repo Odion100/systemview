@@ -725,8 +725,24 @@ $dba-grid: repeat(5, minmax(0, 1fr)) 210px;
   border-bottom: 1px solid var(--sv-border-soft);
   background: none;
   cursor: pointer;
+  // THE ROW CARRIES THE SAME CARD THE MARK DOES, so it needs to be the thing that card is
+  // positioned against — without this it would hang off whatever ancestor happened to be
+  // positioned, which is the lane.
+  position: relative;
   &:hover { background: var(--sv-hover); }
 }
+// A ROW IS WIDE AND SHORT, so the mark's centred `left: 50%` placement is wrong here: the card
+// would float in the middle of a full-width button, far from the pointer. It sits at the id
+// instead, which is where the eye already is, and ABOVE the row so it never covers the next one.
+.dba-row .dba-card {
+  left: 74px;
+  bottom: calc(100% + 4px);
+  transform: none;
+}
+.dba-row:hover .dba-card,
+.dba-row:focus-visible .dba-card { display: flex; }
+// The last rows in a lane have nothing above them to grow into, so those drop their card BELOW.
+.dba-list li:nth-child(-n + 2) .dba-card { bottom: auto; top: calc(100% + 4px); }
 .dba-row__id { font-size: 11px; font-weight: 600; color: var(--sv-text-strong); white-space: nowrap; }
 .dba-row__title { font-size: 12px; color: var(--sv-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dba-row__bar { display: flex; flex-direction: column; gap: 2px; em { font-size: 9.5px; font-style: normal; color: var(--sv-text-faint); } }

@@ -271,25 +271,25 @@ it("shows every number by default and narrows to the count pressed, toggling bet
   const gap = within(counts).getByRole("button", { name: /1 gap/ });
 
   // NOTHING HELD IS EVERYTHING — the numbers are on screen before anybody presses anything
-  expect(within(lane.querySelector(".dba-list")).getByText("RFC-081")).toBeInTheDocument();
-  expect(within(lane.querySelector(".dba-list")).getByText("G-21")).toBeInTheDocument();
+  expect(within(lane.querySelector(".dba-list")).getByText("RFC-081", { selector: ".dba-row__id" })).toBeInTheDocument();
+  expect(within(lane.querySelector(".dba-list")).getByText("G-21", { selector: ".dba-row__id" })).toBeInTheDocument();
 
   fireEvent.click(rfc);
   expect(rfc).toHaveAttribute("aria-pressed", "true");
   const list = () => lane.querySelector(".dba-list");
-  expect(within(list()).getByText("RFC-081")).toBeInTheDocument();
-  expect(within(list()).queryByText("G-21")).not.toBeInTheDocument();
+  expect(within(list()).getByText("RFC-081", { selector: ".dba-row__id" })).toBeInTheDocument();
+  expect(within(list()).queryByText("G-21", { selector: ".dba-row__id" })).not.toBeInTheDocument();
 
   // ONE AT A TIME — the gap takes over from the RFC rather than joining it
   fireEvent.click(gap);
   expect(rfc).toHaveAttribute("aria-pressed", "false");
-  expect(within(list()).getByText("G-21")).toBeInTheDocument();
-  expect(within(list()).queryByText("RFC-081")).not.toBeInTheDocument();
+  expect(within(list()).getByText("G-21", { selector: ".dba-row__id" })).toBeInTheDocument();
+  expect(within(list()).queryByText("RFC-081", { selector: ".dba-row__id" })).not.toBeInTheDocument();
 
   // and letting the held one go shows all of them again, rather than closing
   fireEvent.click(gap);
-  expect(within(list()).getByText("RFC-081")).toBeInTheDocument();
-  expect(within(list()).getByText("G-21")).toBeInTheDocument();
+  expect(within(list()).getByText("RFC-081", { selector: ".dba-row__id" })).toBeInTheDocument();
+  expect(within(list()).getByText("G-21", { selector: ".dba-row__id" })).toBeInTheDocument();
 });
 
 it("keeps each lane's kinds its own — narrowing alpha does not narrow beta", async () => {
@@ -306,21 +306,20 @@ it("keeps each lane's kinds its own — narrowing alpha does not narrow beta", a
   const alpha = screen.getByText("alpha").closest(".dba-lane");
   const beta = screen.getByText("beta").closest(".dba-lane");
   // both lanes show their numbers to begin with
-  expect(within(alpha.querySelector(".dba-list")).getByText("G-30")).toBeInTheDocument();
-  expect(within(beta.querySelector(".dba-list")).getByText("G-31")).toBeInTheDocument();
+  expect(within(alpha.querySelector(".dba-list")).getByText("G-30", { selector: ".dba-row__id" })).toBeInTheDocument();
+  expect(within(beta.querySelector(".dba-list")).getByText("G-31", { selector: ".dba-row__id" })).toBeInTheDocument();
   // holding alpha's gaps leaves alpha narrowed to them and beta untouched
   fireEvent.click(within(alpha.querySelector(".dba-lane__counts")).getByRole("button", { name: /1 gap/ }));
   expect(within(alpha.querySelector(".dba-lane__counts")).getByRole("button", { name: /1 gap/ })).toHaveAttribute("aria-pressed", "true");
   expect(within(beta.querySelector(".dba-lane__counts")).getByRole("button", { name: /1 gap/ })).toHaveAttribute("aria-pressed", "false");
-  expect(within(beta.querySelector(".dba-list")).getByText("G-31")).toBeInTheDocument();
+  expect(within(beta.querySelector(".dba-list")).getByText("G-31", { selector: ".dba-row__id" })).toBeInTheDocument();
 });
 
-// ─── A MARK IS A FILTER, NOT A DOOR ────────────────────────────────────────────────────────────
+// ─── A MARK IS A DOOR ──────────────────────────────────────────────────────────────────────────
 //
-// *"Clicking them shouldn't take you to the document. I don't like that. I like clicking them kind
-// of filtering the list below to only show that one that is referring to."* So the one event this
-// page was allowed to emit is now emitted by the ROWS, and a mark emits nothing at all.
-it("narrows the lane to one document when its mark is pressed, and opens nothing", async () => {
+// *"It just needs to open the document and stop filtering."* The hover card already answers what
+// the mark is, so there is nothing a narrowed list could add — and the list below stays whole.
+it("opens the document when its mark is pressed, and narrows nothing", async () => {
   mockFiles["RFCs/RFC-090-one.md"] = "# RFC-090 — the first\n\n::rfc{id=RFC-090}\n";
   mockFiles["RFCs/RFC-091-two.md"] = "# RFC-091 — the second\n\n::rfc{id=RFC-091}\n";
   mount(
@@ -336,31 +335,29 @@ it("narrows the lane to one document when its mark is pressed, and opens nothing
   window.addEventListener("sv:openFileInNav", listen);
 
   const lane = screen.getByText("alpha").closest(".dba-lane");
-  const mark = within(lane).getByRole("button", { name: /^RFC-090 —/ });
+  const mark = within(lane).getByRole("button", { name: /^open RFC-090 —/ });
   fireEvent.click(mark);
 
-  // IT OPENED NOTHING — that is the whole of the complaint
-  expect(opened).toHaveLength(0);
-  expect(mark).toHaveAttribute("aria-pressed", "true");
-  // and the list below is narrowed to that one document, not to its kind
-  const list = () => lane.querySelector(".dba-list");
-  expect(within(list()).getByText("RFC-090")).toBeInTheDocument();
-  expect(within(list()).queryByText("RFC-091")).not.toBeInTheDocument();
-
-  // THE ROW IS STILL THE DOOR. The mark narrows; the row it reveals opens.
-  within(list()).getByText("RFC-090").closest("button").click();
+  // IT OPENED THE DOCUMENT — the mark is the door now
   expect(opened).toHaveLength(1);
   expect(opened[0]).toMatchObject({ projectCode: "alpha", path: "RFCs/RFC-090-one.md" });
-  window.removeEventListener("sv:openFileInNav", listen);
+  // and it is not a toggle, so it carries no pressed state
+  expect(mark).not.toHaveAttribute("aria-pressed");
 
-  // pressing the same mark again lets go, and the whole list is back
-  fireEvent.click(mark);
-  expect(mark).toHaveAttribute("aria-pressed", "false");
-  expect(within(list()).getByText("RFC-090")).toBeInTheDocument();
-  expect(within(list()).getByText("RFC-091")).toBeInTheDocument();
+  // THE LIST IS UNTOUCHED. Nothing was narrowed, which is the half of the change that is easy to
+  // lose: an opener that still filtered would look right on the press and wrong forever after.
+  const list = () => lane.querySelector(".dba-list");
+  expect(within(list()).getByText("RFC-090", { selector: ".dba-row__id" })).toBeInTheDocument();
+  expect(within(list()).getByText("RFC-091", { selector: ".dba-row__id" })).toBeInTheDocument();
+
+  // and the row opens the same document, so both doors agree
+  within(list()).getByText("RFC-091", { selector: ".dba-row__id" }).closest("button").click();
+  expect(opened).toHaveLength(2);
+  expect(opened[1]).toMatchObject({ projectCode: "alpha", path: "RFCs/RFC-091-two.md" });
+  window.removeEventListener("sv:openFileInNav", listen);
 });
 
-it("lets a count take over from a pinned mark rather than intersecting with it", async () => {
+it("narrows the whole lane to the count pressed — the track, not just the list", async () => {
   mockFiles["RFCs/RFC-092.md"] = "# RFC-092 — a design\n\n::rfc{id=RFC-092}\n";
   mockFiles["gaps/g-40.md"] = "# G-40 — a thing missing\n\n::gap{id=G-40}\n";
   mount(
@@ -372,18 +369,16 @@ it("lets a count take over from a pinned mark rather than intersecting with it",
   );
   await screen.findByText("alpha");
   const lane = screen.getByText("alpha").closest(".dba-lane");
-  fireEvent.click(within(lane).getByRole("button", { name: /^RFC-092 —/ }));
   const list = () => lane.querySelector(".dba-list");
-  expect(within(list()).getByText("RFC-092")).toBeInTheDocument();
+  expect(within(list()).getByText("RFC-092", { selector: ".dba-row__id" })).toBeInTheDocument();
 
-  // ASK FOR THE GAPS and the pin lets go — an intersection could only answer with nothing
   fireEvent.click(within(lane.querySelector(".dba-lane__counts")).getByRole("button", { name: /1 gap/ }));
-  expect(within(list()).getByText("G-40")).toBeInTheDocument();
-  expect(within(list()).queryByText("RFC-092")).not.toBeInTheDocument();
+  expect(within(list()).getByText("G-40", { selector: ".dba-row__id" })).toBeInTheDocument();
+  expect(within(list()).queryByText("RFC-092", { selector: ".dba-row__id" })).not.toBeInTheDocument();
   // AND THE REST OF THE LANE IS NARROWED TOO, not just the list — the RFC's mark is off the track
   // while the gaps are held, which is what "hide the rest" means on a lane.
-  expect(within(lane).queryByRole("button", { name: /^RFC-092 —/ })).not.toBeInTheDocument();
-  expect(within(lane).getByRole("button", { name: /^G-40 —/ })).toBeInTheDocument();
+  expect(within(lane).queryByRole("button", { name: /^open RFC-092 —/ })).not.toBeInTheDocument();
+  expect(within(lane).getByRole("button", { name: /^open G-40 —/ })).toBeInTheDocument();
 });
 
 // ─── THE REPORT COUNT OPENS, IT DOES NOT NARROW ────────────────────────────────────────────────
@@ -411,11 +406,11 @@ it("fans the stack and hides the rest when a lane's report count is pressed", as
   // THE STACK IS OPEN
   expect(within(lane).getByRole("button", { name: /1 report — press to fan/ })).toHaveAttribute("aria-expanded", "true");
   // AND THE REST OF THE LANE IS QUIET — no mark on the track, no numbers underneath
-  expect(within(lane).queryByRole("button", { name: /^RFC-095 —/ })).not.toBeInTheDocument();
+  expect(within(lane).queryByRole("button", { name: /^open RFC-095 —/ })).not.toBeInTheDocument();
   expect(lane.querySelector(".dba-list")).toBeNull();
 
   // letting it go closes the fan and brings the lane back
   fireEvent.click(within(lane.querySelector(".dba-lane__counts")).getByRole("button", { name: /1 report/ }));
   expect(within(lane).getByRole("button", { name: /1 report — press to fan/ })).toHaveAttribute("aria-expanded", "false");
-  expect(within(lane).getByRole("button", { name: /^RFC-095 —/ })).toBeInTheDocument();
+  expect(within(lane).getByRole("button", { name: /^open RFC-095 —/ })).toBeInTheDocument();
 });
