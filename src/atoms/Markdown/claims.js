@@ -1,4 +1,5 @@
 import { unfenced } from "./unfenced";
+import tagGrammar from "../../shared/tagGrammar";
 import { directiveLabelAndBag } from "./attrBag";
 // THE KIND VOCABULARY IS NOT THIS FILE'S — it is shared with the HOST, which derives the registry
 // row for the same document with no window open. It used to be mirrored here by hand, and the two
@@ -81,7 +82,11 @@ const SPEC_BLOCK = CONTRACT_RE;
  * on so a press knows where to write back.
  */
 export function parseClaims(source) {
-  const lines = unfenced(source).split("\n");
+  // A claim is written either way — `::claim[…]{…}` or `<claim …>…</claim>` — and the window
+  // converts tags to fences before it renders. Anything reading the SOURCE has to do the same or
+  // it sees only the fenced half: RFC-073 carries 50 claims as tags and 6 as fences, so every
+  // count taken off the raw text reported 6 while the rendered document reported 50.
+  const lines = unfenced(tagGrammar.tagsToFences(String(source || ""))).split("\n");
   const out = [];
   for (let i = 0; i < lines.length; i += 1) {
     const m = claimOpener(lines[i]);
