@@ -108,7 +108,11 @@ const SystemNav = ({
     let dead = false;
     const poll = async () => {
       const l = await liveSessions();
-      if (!dead) setLivePcs(new Set((l || []).map((x) => x.projectCode || x.project).filter(Boolean)));
+      if (dead) return;
+      const next = new Set((l || []).map((x) => x.projectCode || x.project).filter(Boolean));
+      // A NEW SET EVERY EIGHT SECONDS IS A RE-RENDER EVERY EIGHT SECONDS, and which agents are live
+      // almost never changes between two polls. Publish only on a real difference.
+      setLivePcs((cur) => (cur.size === next.size && [...next].every((pc) => cur.has(pc)) ? cur : next));
     };
     poll();
     const t = setInterval(poll, 8000);

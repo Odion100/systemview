@@ -11,6 +11,7 @@ const {
   ensureDir,
   getName,
   getFilesByNamespace,
+  getSpecList: readSpecList,
 } = require("./utils");
 const fileProviders = require("./fileProviders");
 // `root` = the observed project's directory (default cwd — the plugin's own case). A HOSTED
@@ -173,19 +174,10 @@ module.exports = ({ App, specs, projectCode, serviceId, module = {}, credentials
       return { error: false, name };
     };
     // Internal only — it was on the public surface for years with zero external callers; the spec
-    // list travels inside getConnection() and the push, which is how every consumer reads it.
-    const getSpecList = () => ({
-      docs: fs.readdirSync(`${specs}/docs/`),
-      tests: fs.readdirSync(`${specs}/tests/`),
-      // actions/ is a newer sibling — may not exist in older repos, so tolerate its absence.
-      actions: (() => {
-        try {
-          return fs.readdirSync(`${specs}/actions/`);
-        } catch {
-          return [];
-        }
-      })(),
-    });
+    // list travels inside getConnection() and the push, which is how every consumer reads it. The
+    // shared reader is the only one, so what registration stores and what a push sends are the
+    // same shape and a consumer comparing them can tell a real change from a repeat.
+    const getSpecList = () => readSpecList(specs);
     this.getConnection = () => {
       const specList = getSpecList();
       // `credentials` and `hosted` must survive this path — refreshConnections re-pulls

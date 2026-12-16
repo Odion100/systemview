@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import ErrorBoundary from "./atoms/ErrorBoundary/ErrorBoundary";
 import AgentChat from "./organisms/AgentChat/AgentChat";
 import SystemView from "./pages/SystemView/SystemView";
@@ -128,10 +128,17 @@ function useSelfUpdate() {
 function App({ SystemViewService }) {
   const [connectedServices, setConnectedServices] = useState([]);
   useSelfUpdate();
+  // ONE IDENTITY UNLESS SOMETHING IN IT CHANGED. An inline object here is a new context value on
+  // every App render, and every `useContext(ServiceContext)` consumer re-renders off it — around
+  // twenty of them, including the test panel, whose effect then clears and refetches the saved-test
+  // list. `setConnectedServices` is stable and `SystemViewService` is a prop, so the array is the
+  // only thing that can honestly move this.
+  const serviceCtx = useMemo(
+    () => ({ SystemViewService, connectedServices, setConnectedServices }),
+    [SystemViewService, connectedServices],
+  );
   return (
-    <ServiceContext.Provider
-      value={{ SystemViewService, connectedServices, setConnectedServices }}
-    >
+    <ServiceContext.Provider value={serviceCtx}>
       {/* RFC-053 — what a document is allowed to touch IN THIS APP, granted once at the root so
           every markdown surface inherits it: the docs tab, help, story panes, code comments, the
           chat. A block asks the bag; nothing in the registry knows which app it is running in. */}

@@ -65,12 +65,28 @@ function getFilesByNamespace(folder, namespace) {
     }, []);
 }
 
+// ONE SHAPE, AND IT IS SORTED, because a consumer compares two of these to decide whether
+// anything changed. This returned {docs, tests} while SystemViewModule kept its own copy that also
+// returned `actions` — registration stored the two-key shape and every save pushed the three-key
+// one, so the window's no-op guard (JSON.stringify of one against the other) could never match. It
+// replaced the service array on every push instead, handing every ServiceContext consumer a new
+// identity, and the saved-tests panel emptied and refetched for a save that changed no file list.
+// readdirSync returns directory order, which is not a promise either, so the lists are sorted.
 const getSpecList = (specs) => {
   ensureDir(`${specs}/docs/`);
   ensureDir(`${specs}/tests/`);
+  // actions/ is a newer sibling and may be absent in an older repo — an empty list, never a throw.
+  const read = (dir) => {
+    try {
+      return fs.readdirSync(dir).sort();
+    } catch {
+      return [];
+    }
+  };
   return {
-    docs: fs.readdirSync(`${specs}/docs/`),
-    tests: fs.readdirSync(`${specs}/tests/`),
+    docs: read(`${specs}/docs/`),
+    tests: read(`${specs}/tests/`),
+    actions: read(`${specs}/actions/`),
   };
 };
 
