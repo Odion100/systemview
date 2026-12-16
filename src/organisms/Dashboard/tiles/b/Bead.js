@@ -12,17 +12,23 @@ import { HUES } from "./floor";
 //
 // The arrow is a SIBLING of the body, never a child, because a selectable body is a button and a
 // button inside a button is not markup.
+// The document's own words, as a card rather than a `title=` string. Outside both buttons and
+// aria-hidden, so neither button's name picks it up.
+const BeadCard = ({ bead }) => (
+  <span className="dbb-card" aria-hidden="true">
+    <b className="dbb-card__id">
+      <span className="dbb-card__kind">{bead.kind}</span> {bead.id}
+    </b>
+    {bead.title ? <i className="dbb-card__title">{bead.title}</i> : null}
+    {bead.project ? <span className="dbb-card__project">{bead.project}</span> : null}
+    {bead.says ? <span className="dbb-card__says">{bead.says}</span> : null}
+    {bead.warn ? <span className="dbb-card__warn">{bead.warn}</span> : null}
+    {bead.owes ? <span className="dbb-card__owes">{bead.owes}</span> : null}
+    {bead.stale ? <span className="dbb-card__stale">the file has changed since this was parsed</span> : null}
+  </span>
+);
+
 const Bead = ({ bead, onOpen, onPick, picked = false }) => {
-  const words = [
-    `${bead.id}${bead.title ? ` — ${bead.title}` : ""}`,
-    bead.project,
-    bead.says,
-    bead.warn,
-    bead.owes,
-    bead.stale ? "the file has changed since this was parsed" : "",
-  ]
-    .filter(Boolean)
-    .join("\n");
   const face = (
     <>
       <Ring ratio={bead.ratio} hue={HUES[bead.kind]} drains={bead.drains} />
@@ -43,14 +49,12 @@ const Bead = ({ bead, onOpen, onPick, picked = false }) => {
           className="dbb-bead__body"
           aria-pressed={picked}
           onClick={() => onPick(bead)}
-          title={`${words}\n\n${picked ? "showing only this arc below — press to show everything" : "press to show only this arc below"}`}
+          title={picked ? "showing only this arc below — press to show everything" : "press to show only this arc below"}
         >
           {face}
         </button>
       ) : (
-        <span className="dbb-bead__body" title={words}>
-          {face}
-        </span>
+        <span className="dbb-bead__body">{face}</span>
       )}
       <button
         type="button"
@@ -61,6 +65,7 @@ const Bead = ({ bead, onOpen, onPick, picked = false }) => {
       >
         →
       </button>
+      <BeadCard bead={bead} />
     </span>
   );
 };

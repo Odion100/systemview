@@ -603,3 +603,36 @@ it("the index names every one of B's tiles, each at variant b", () => {
     expect(t.label).toMatch(/^B · /);
   });
 });
+
+describe("a bead says what it is, and a held arc takes its gaps with it", () => {
+  const ON_ARC = doc(
+    { id: "G-10", kind: "gap", path: "gaps/on.md", arc: "ARC-001-O1" },
+    "::gap{id=G-10 arc=ARC-001-O1}\n",
+  );
+  const OFF_ARC = doc({ id: "G-11", kind: "gap", path: "gaps/off.md" }, "::gap{id=G-11}\n");
+
+  it("carries a card instead of a native title", () => {
+    render(<StandingTile data={mk()} />);
+    const bead = document.querySelector(".dbb-bead");
+    expect(bead).not.toBeNull();
+    expect(bead.querySelector(".dbb-bead__body").getAttribute("title")).toBeNull();
+    const card = bead.querySelector(".dbb-card");
+    expect(card).not.toBeNull();
+    expect(card.querySelector(".dbb-card__id")).not.toBeNull();
+    expect(card.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("narrows the gap trail to the arc, not just the RFC trail", () => {
+    const docs = [WAITING, ARC, ON_ARC, OFF_ARC];
+    const set = jest.fn();
+    const up = (filter) => render(<StandingTile data={mk({ docs, allDocs: docs })} filter={filter} />);
+    const ids = (root, kind) => [...root.querySelectorAll(`.dbb-track--${kind} .dbb-bead__id`)].map((n) => n.textContent);
+
+    const loose = up({ above: {}, mine: {}, set }).container;
+    expect(ids(loose, "gap").sort()).toEqual(["G-10", "G-11"]);
+
+    const hold = docKey({ project: "p", id: "ARC-001" });
+    const held = up({ above: {}, mine: { arc: hold }, set }).container;
+    expect(ids(held, "gap")).toEqual(["G-10"]);
+  });
+});

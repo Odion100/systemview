@@ -550,9 +550,6 @@
   border-radius: 4px;
   border: 1px solid transparent;
   min-width: 0;
-  // THE CARD IS POSITIONED AGAINST THE BEAD, so the bead has to be the positioned ancestor —
-  // without this it would hang off whatever happened to be positioned further up, which is the
-  // track, and every card on a trail would stack in the same place.
   position: relative;
   &:hover {
     background: var(--sv-hover);
@@ -1048,13 +1045,7 @@ button.dbb-bead__body { cursor: pointer; }
   &:hover { color: var(--sv-blue); background: var(--sv-hover); }
 }
 
-
-// ─── THE HOVER CARD ────────────────────────────────────────────────────────────────────────────
-//
-// What a bead says about itself, in place of the native `title=` it used to carry: the browser's
-// tooltip arrives after its own delay, in its own typeface, and can only ever be one run of text.
-// Same role as the A track's card and deliberately the same shape, because they answer the same
-// question about the same documents.
+// The bead's hover card, in place of the native `title=`.
 .dbb-card {
   position: absolute;
   left: 0;
@@ -1069,16 +1060,13 @@ button.dbb-bead__body { cursor: pointer; }
   white-space: normal;
   border: 1px solid var(--sv-border);
   border-radius: 5px;
-  // SOLID, like every other floating thing — a translucent card over a trail of beads is a card
-  // you read the trail through.
   background: var(--sv-overlay, var(--sv-surface));
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
   pointer-events: none;
 }
 :root.sv-dark .dbb-card { background: var(--sv-pane-header); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5); }
 .dbb-bead:hover .dbb-card,
-.dbb-bead:focus-visible .dbb-card { display: flex; }
-// The first rows of a trail have nothing above them to grow into, so they drop downward instead.
+.dbb-bead:focus-within .dbb-card { display: flex; }
 .dbb-station:first-child .dbb-bead:first-child .dbb-card { bottom: auto; top: calc(100% + 6px); }
 .dbb-card__id { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--sv-text-strong); }
 .dbb-card__kind {

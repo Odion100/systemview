@@ -111,8 +111,11 @@ export function openBead(bead, open = openDoc) {
  * should be able to click on arcs and it should filter all the RFCs for that arc."* A pure
  * function of the track and the held arc's id, so the claim is provable without a mount.
  */
+// A plan and a gap both carry the arc they serve; nothing else on a trail does.
+const NARROWS_TO_AN_ARC = new Set(["rfc", "gap"]);
+
 export function trackForArc(track, arcId) {
-  if (!track || !arcId || track.kind !== "rfc") return track;
+  if (!track || !arcId || !NARROWS_TO_AN_ARC.has(track.kind)) return track;
   const mine = (b) => {
     const a = parseAddress(b.arc);
     return !!a && a.arc === arcId;

@@ -5,7 +5,7 @@ import { pctStyle } from "../../atoms/meterWidth";
 import ServiceContext from "../../ServiceContext";
 import { hostFiles } from "../../utils/hostFiles";
 import { onCodePage, openAddress } from "../../atoms/Markdown/openRef";
-import { KINDS, emptyWords, floorFrom, trackFor } from "./dashboardB.data";
+import { KINDS, emptyWords, floorFrom } from "./dashboardB.data";
 
 // ─── THE FLOOR ─────────────────────────────────────────────────────────────────────────────────
 //
@@ -94,42 +94,26 @@ const Ring = ({ ratio, hue, drains }) => {
 
 // ─── ONE BEAD ──────────────────────────────────────────────────────────────────────────────────
 
-// WHAT A DOCUMENT SAYS ABOUT ITSELF, on hover. This was a native `title=` — one newline-joined
-// string, which the browser renders in its own typeface after its own delay, with no way to show
-// the ring's reading as anything but more text. A card can carry the same facts as separate lines
-// and arrive the moment the pointer does.
-//
-// DECORATIVE on purpose: the bead names itself with `aria-label`, so folding these words into the
-// button's name as well would make one bead answer to every phrase inside it.
-const BeadCard = ({ bead }) => {
-  const k = KINDS.find((x) => x.kind === bead.kind);
-  return (
-    <span className="dbb-card" aria-hidden="true">
-      <b className="dbb-card__id">
-        <span className="dbb-card__kind">{(k && k.one) || bead.kind}</span> {bead.id}
-      </b>
-      {bead.title ? <i className="dbb-card__title">{bead.title}</i> : null}
-      <span className="dbb-card__project">{bead.project}</span>
-      {bead.says ? <span className="dbb-card__says">{bead.says}</span> : null}
-      {bead.warn ? <span className="dbb-card__warn">{bead.warn}</span> : null}
-      {bead.owes ? <span className="dbb-card__owes">{bead.owes}</span> : null}
-      {bead.stale ? <span className="dbb-card__stale">the file has changed since this was parsed</span> : null}
-    </span>
-  );
-};
-
 const Bead = ({ bead, onOpen }) => (
   <button
     type="button"
     className={`dbb-bead${bead.press ? " is-press" : ""}${bead.work ? " is-work" : ""}${bead.stale ? " is-stale" : ""}`}
     style={{ "--hue": HUES[bead.kind] }}
     onClick={() => onOpen(bead)}
-    aria-label={`open ${bead.id}${bead.title ? ` — ${bead.title}` : ""}`}
+    title={[
+      `${bead.id}${bead.title ? ` — ${bead.title}` : ""}`,
+      bead.project,
+      bead.says,
+      bead.warn,
+      bead.owes,
+      bead.stale ? "the file has changed since this was parsed" : "",
+    ]
+      .filter(Boolean)
+      .join("\n")}
   >
     <Ring ratio={bead.ratio} hue={HUES[bead.kind]} drains={bead.drains} />
     <span className="dbb-bead__id">{bead.id}</span>
     {bead.mark ? <span className="dbb-bead__mark">{bead.mark}</span> : null}
-    <BeadCard bead={bead} />
   </button>
 );
 
@@ -274,22 +258,6 @@ export default function DashboardB() {
     );
 
   const { head, owed, tide, tracks, stacks, projects, beads, measured } = floor;
-
-  // HOLDING THE ARCS NARROWS THE OTHER TRAILS TO WHAT SERVES AN ARC — it does not dim them away.
-  // Every plan and every gap carries the arc it is planned into (`arc=ARC-001-O6` on its leaf,
-  // kept on the bead as `arc`), and somebody holding the arc trail is asking about the body of
-  // work, not only about the four arc documents themselves. Dimming the rest answered a narrower
-  // question than the one being asked, and the field that makes the real answer possible was
-  // already being computed and read by nothing.
-  //
-  // Any OTHER held kind still dims, because there is no equivalent relation to follow: an RFC does
-  // not own gaps the way an arc owns both.
-  //
-  // Not memoised, deliberately: this sits below an early return, so a hook here would be a
-  // conditional one. It is a filter and a regroup over the beads already in hand, and only when
-  // the arcs are held.
-  const shownTracks =
-    openTrack === "arc" ? tracks.map((t) => (t.kind === "arc" ? t : trackFor(t.kind, beads.filter((b) => b.arc)))) : tracks;
   const live = projects.filter((p) => !p.quiet);
   const quiet = projects.filter((p) => p.quiet);
 
@@ -404,11 +372,9 @@ export default function DashboardB() {
           <h2>where everything is standing</h2>
           <span>each kind on its own trail · a ring is that document's own progress · ⚑ a decision of yours · ⧗ a clock</span>
         </div>
-        {shownTracks.map((t) => {
+        {tracks.map((t) => {
           const k = KINDS.find((x) => x.kind === t.kind);
-          // With the arcs held the other trails are NARROWED rather than dimmed, so dimming them
-          // too would hide the very thing the hold just selected.
-          const alone = openTrack && openTrack !== t.kind && openTrack !== "arc";
+          const alone = openTrack && openTrack !== t.kind;
           return (
             <div key={t.kind} className={`dbb-track dbb-track--${t.kind}${alone ? " is-dimmed" : ""}`} style={{ "--hue": HUES[t.kind] }}>
               <button
