@@ -636,3 +636,33 @@ describe("a bead says what it is, and a held arc takes its gaps with it", () => 
     expect(ids(held, "gap")).toEqual(["G-10"]);
   });
 });
+
+describe("the card shows the progress the ring is drawing", () => {
+  const WITH_CLAIMS = doc(
+    { id: "RFC-050", kind: "rfc", path: "RFCs/RFC-050.md", state: { verdict: "approved", built: true } },
+    [
+      "::rfc{id=RFC-050}",
+      "",
+      '::claim[one]{id=c1 state=met by=p at=1}',
+      '::claim[two]{id=c2 state=met by=p at=1}',
+      '::claim[three]{id=c3}',
+      '::claim[four]{id=c4}',
+    ].join("\n"),
+  );
+
+  it("draws a bar with the real numbers, not only the sentence", () => {
+    render(<StandingTile data={mk({ docs: [WITH_CLAIMS], allDocs: [WITH_CLAIMS] })} />);
+    const card = document.querySelector(".dbb-track--rfc .dbb-card");
+    expect(card).not.toBeNull();
+    const bar = card.querySelector(".dbb-card__bar");
+    expect(bar).not.toBeNull();
+    expect(bar.querySelector(".dbb-bar__done")).not.toBeNull();
+    expect(bar.querySelector("em").textContent).toMatch(/of 4 claims/);
+  });
+
+  it("keeps the bar at the built station, where the sentence alone says only 'built'", () => {
+    render(<StandingTile data={mk({ docs: [WITH_CLAIMS], allDocs: [WITH_CLAIMS] })} />);
+    const card = document.querySelector(".dbb-track--rfc .dbb-card");
+    expect(card.querySelector(".dbb-card__bar")).not.toBeNull();
+  });
+});

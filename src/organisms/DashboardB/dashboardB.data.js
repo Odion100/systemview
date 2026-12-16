@@ -84,6 +84,9 @@ export function progressFor({ row, text } = {}, now = Date.now()) {
       ratio: c.total ? c.met / c.total : null,
       says: c.total ? `${c.met} of ${c.total} claims met and proved` : (r && rfcLine(r)) || "no claims list yet",
       warn: c.unproved ? `${c.unproved} marked met with no proof` : c.unchecked ? `${c.unchecked} unchecked` : "",
+      bar: c.total
+        ? { done: c.met, extra: c.unproved, total: c.total, unitWord: "claims", doneWord: "met and proved", extraWord: "marked, unproved" }
+        : null,
       drains: false,
     };
   }
@@ -94,6 +97,9 @@ export function progressFor({ row, text } = {}, now = Date.now()) {
       ratio: r.total ? r.done / r.total : null,
       says: arcLine(r),
       warn: r.blocked ? `${r.blocked} blocked` : r.total ? "" : "no objectives in it",
+      bar: r.total
+        ? { done: r.done, extra: r.blocked, total: r.total, unitWord: "objectives", doneWord: "done", extraWord: "blocked" }
+        : null,
       drains: false,
     };
   }
@@ -160,6 +166,7 @@ export function beadFor({ row, text }, owedByDoc = {}, now = Date.now()) {
     ratio: p.ratio,
     says: p.says,
     warn: p.warn,
+    bar: p.bar || null,
     drains: !!p.drains,
     unread: !!p.unread,
     // WHAT KIND OF REPORT — `as=` on the leaf (planning, notice, audit, account, brief, spec). It
