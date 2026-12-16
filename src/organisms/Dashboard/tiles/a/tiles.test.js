@@ -21,6 +21,18 @@ const APPROVAL = doc(
   { id: "RFC-071", kind: "rfc", path: "RFCs/RFC-071.md", state: { verdict: "approved", parsed: NOW } },
   ["# RFC-071", "", '::rfc{id=RFC-071 title="the read path"}', "", ':::approval{ask="ship the read path?"}', "sign it", ":::"].join("\n"),
 );
+const claimDoc = (id, { proved = 0, marked = 0, unmet = 0 }) => {
+  const c = [];
+  for (let i = 0; i < proved; i += 1)
+    c.push(`::::claim[proved ${i}]{id=p${i} state=met by=you note="shown"}\n:::run{title="r${i}"}\n- A.b {}\n:::\n::::`);
+  for (let i = 0; i < marked; i += 1) c.push(`::claim[marked only ${i}]{id=m${i} state=met by=you note="said"}`);
+  for (let i = 0; i < unmet; i += 1) c.push(`::claim[not done ${i}]{id=x${i} state=unmet}`);
+  return doc(
+    { id, kind: "rfc", path: `RFCs/${id}.md`, state: { verdict: "approved", parsed: NOW } },
+    [`# ${id} — a design`, "", `::rfc{id=${id} title="a design"}`, "", "## Claims", "", c.join("\n\n")].join("\n"),
+  );
+};
+
 const BLOCKED = doc(
   { id: "ARC-001", kind: "arc", path: "RFCs/arcs/ARC-001.md", state: { verdict: "approved", parsed: NOW } },
   [
@@ -221,9 +233,6 @@ describe("the standing tile", () => {
     expect(screen.getByText(/no document in this project carries a leaf/)).toBeInTheDocument();
   });
 
-  // A MARK IS A FILTER, NOT A DOOR — *"clicking them shouldn't take you to the document."* The
-  // tile's opener is the SURFACE's, so what matters here is that the mark never reaches it and the
-  // row it reveals still does.
   it("opens the document on a mark's press, and the row opens the same one", () => {
     const d = data([APPROVAL]);
     render(<StandingTileA data={d} />);
@@ -283,5 +292,44 @@ describe("tiles inside one fold share the switch", () => {
     const box = document.querySelector(".dba__fixtures input");
     box.click();
     expect(document.querySelector(".dba__reading").textContent).toMatch(/fixtures? shown/);
+  });
+});
+
+// ─── THE RING ──────────────────────────────────────────────────────────────────────────────────
+//
+// `barFor`'s arithmetic was pinned; what it PAINTS was not, and the two numbers it hands the ring
+// are the whole of the page's honesty about proof. `--done` is met — marked AND carrying its
+// evidence — and `--extra` is where the dim wedge ends, so the band between them is exactly the
+// marks resting on nothing. Fold one into the other and the ring reports a document as finished on
+// its author's word.
+describe("the ring says proved and marked as two different things", () => {
+  const vars = (el) => ({ done: el.style.getPropertyValue("--done"), extra: el.style.getPropertyValue("--extra") });
+
+  it("leads with PROVED and ends the dim wedge at marked", () => {
+    render(<StandingTileA data={data([claimDoc("RFC-200", { proved: 1, marked: 1, unmet: 1 })])} />);
+    // 1 of 3 proved, 2 of 3 marked — 33 and 67, never 67 and 67
+    expect(vars(document.querySelector(".dba-track .dba-mark"))).toEqual({ done: "33", extra: "67" });
+  });
+
+  it("still draws the marks when NOTHING is proved — a wedge, not a blank ring", () => {
+    render(<StandingTileA data={data([claimDoc("RFC-201", { proved: 0, marked: 1, unmet: 2 })])} />);
+    const mark = document.querySelector(".dba-track .dba-mark");
+    // THE RFC-073 SHAPE, and the reason this is not a bug: the solid segment is empty because
+    // nothing in the document carries a proof, and the wedge is the honest 33% it does carry.
+    expect(vars(mark)).toEqual({ done: "0", extra: "33" });
+    expect(mark.className).toContain("has-ring");
+    expect(mark.querySelector(".dba-card .dba-card__pct").textContent).toBe("33%");
+  });
+
+  // A DOCUMENT WITH NO CLAIMS AT ALL HAS NO RING — the solid dot is the ABSENCE of a bar, and a
+  // zero-count bar once made `has-ring` apply and turned every solid circle into an empty one.
+  it("gives a document with no claims a solid dot rather than an empty ring", () => {
+    render(<StandingTileA data={data([APPROVAL])} />);
+    const mark = document.querySelector(".dba-track .dba-mark");
+    // The vars are still written — they are inert, because the conic-gradient they feed only
+    // exists under `has-ring`. The class is the whole switch, so the class is what is asserted.
+    expect(mark.className).not.toContain("has-ring");
+    expect(vars(mark)).toEqual({ done: "0", extra: "0" });
+    expect(mark.querySelector(".dba-card .dba-card__pct")).toBeNull();
   });
 });
