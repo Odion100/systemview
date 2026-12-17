@@ -78,10 +78,12 @@ named, and naming is telling: a declared reviewer joins the claim's audience.
 
 **Two things a filled badge does not say, and both matter when you read one:**
 
-- **It does not say what was checked.** A countersignature appends a name and never rewrites the
-  standing note, which is the first signer's account. So the scope of a second signature lives in the
-  document's thread or nowhere — and a reviewer that signs without saying what its signature does
-  *not* cover has left a reader to assume it covered everything.
+- **It does not say what was checked — unless you say it.** A countersignature appends a name and
+  never rewrites the standing note, which is the first signer's account. Your own scope goes in the
+  note you pass to the countersign, which writes a `review` child inside the claim it signs; passing
+  none writes nothing, because a block that looked empty would read as a review that said nothing
+  rather than as no review. A reviewer that signs without saying what its signature does *not* cover
+  has left a reader to assume it covered everything.
 - **It cannot go stale, which means it cannot stay honest on its own.** A signature is given once.
   Editing the claim's sentence afterwards re-opens no mark, so a name can stand behind wording it
   never read, and no surface says so.

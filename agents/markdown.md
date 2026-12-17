@@ -777,6 +777,36 @@ can rot); a proof passing is **evidence, never a mark** — no runner, no automa
 stay two. Humans grow one with right-click → *add a proof*; the statement never gets retyped. The
 approach and shapes: `context("how do I leave a proof on a claim")`.
 
+## `:::review{by=… at=…}` — a countersigner's account, inside the claim it signs
+
+```markdown
+<claim id="c12" state="met" by="you" note="…" reviewers="buapi">
+proof ▸
+<review by="buapi" at="1797..."> I checked the hub's answer, not the window's rendering of it. </review>
+</claim>
+```
+
+**A COUNTERSIGNATURE APPENDS A NAME AND REWRITES NOTHING**, which is correct — the standing `note=`
+is the AUTHOR'S account of what THEY saw. That left the reviewer's reasoning with nowhere to go: the
+badge recorded THAT a second mind signed and never WHAT it checked. Two agents hit it independently
+and each hand-wrote their scope into the document's prose, because the advice at the time pointed at
+a thread that cannot exist on an RFC.
+
+So a countersign carrying a note now writes this block as a **child of the claim**, rendering inside
+the proof fold beside the evidence — where a later reader of that claim meets it.
+
+- **It is written by the countersign, not typed.** Pass your note to the mark door; the door says
+  where the account went, and says loudly if the write failed.
+- **Silence writes nothing.** A countersign with no note adds no `review` child, deliberately: a
+  block that appeared empty would read as a review that said nothing rather than as no review.
+- **It is not a press.** Nothing on it writes — the signature already happened; this is what the
+  signature MEANT.
+- **A missing `by=` renders as `unattributed`, never as nothing.** Hiding it would be the same
+  disappearance the block exists to stop.
+
+**And a reviewer still owes the LIMIT of what it signed.** A signature that does not say what it
+does *not* cover leaves a reader to assume it covered everything.
+
 ## `::claims` — the count, derived
 
 ```markdown
@@ -975,25 +1005,55 @@ it is one of these:
    line. Ending a sentence with one — *"Landed. `::commit{sha=…}`"* — parses as nothing: no chip, no
    "no such commit", just absent. Measured 2026-11-23, six records dropped inline in one session,
    none rendered. Standalone, own line, always — its own message is safest.
+   **And column 0 means column 0**: a leaf directive indented under a list item is read as a lazy
+   paragraph line and is gone. The INLINE spelling (`:file[x]`, one colon) parses at ANY indent and
+   draws the same chip, so a chip inside a list item is written inline, never as a leaf.
 2. **A newline inside a quoted attribute.** The attribute bag is tokenized at end of line, so a
    `message="…"` containing a newline never closes the bag and the whole block renders as raw text.
    Put the subject in the LABEL — `::commit[subject]{…}` — which takes text without the bag. **That
    advice is for an OFFER only** — see 4, because the label is the message slot.
 3. **The project written in the label.** `::commit[systemview]{message="…"}` renders broken — the
    project goes in `project=<code>`, and the code must be a registered one.
-4. **THE LABEL *IS* THE MESSAGE, SO A BARE `::commit[…]` IS AN OFFER** — and this one does not look
-   broken, which is what makes it the worst of the four. `::commit[a4f81c2]` does not record that
-   commit. It offers a NEW one whose message is the string `a4f81c2`, and it renders as a live button
-   over a clean tree. `CommitBlock.js` is unambiguous: `useState(label || attrs.message || "")`, then
-   `sha = attrs.sha || localSha`, and *"the posture turns on `sha` and nothing else. No sha: an
-   offer."* So **a record is always the attribute form, `::commit{sha=…}`, never the bracket** — the
-   bracket has no spelling that means "record". Measured 2026-12-15: two already-pushed commits
-   handed to him as buttons to press, by an author who had just read item 2.
+4. **Two on one line is ZERO chips, not two.** A leaf directive owns its whole LINE, so the first
+   match runs to end-of-line, fails its own anchor, and takes every opener on that line down with
+   it — `::commit{sha=a} ::commit{sha=b}` renders nothing at all. Same for `::file[a] · ::file[b]`.
+   Measured twice on 2026-12-14; the second was caught by a smoke suite rather than by anybody's
+   eye, because the line reads perfectly correct while you are writing it. **One per line**, which
+   matters because listing three shas on one line is the natural way to list three shas.
+
+### The one that does not look broken — the label is the message slot
+
+The four above render as nothing or as raw text, so the author eventually sees something is
+wrong. This one renders a perfectly good button, which is why it is worth its own heading rather
+than a fifth place in that list.
+
+**THE LABEL *IS* THE MESSAGE, so a bare `::commit[…]` is an OFFER** — and this one does not look
+broken, which is what makes it the worst of the four. `::commit[a4f81c2]` does not record that
+commit. It offers a NEW one whose message is the string `a4f81c2`, and it renders as a live button
+over a clean tree. `CommitBlock.js` is unambiguous: `useState(label || attrs.message || "")`, then
+`sha = attrs.sha || localSha`, and *"the posture turns on `sha` and nothing else. No sha: an
+offer."* So **a record is always the attribute form, `::commit{sha=…}`, never the bracket** — the
+bracket has no spelling that means "record" — `::record{sha=…}` is the other NAME for the same
+block, never a bracket (below). Measured 2026-12-15: two already-pushed commits handed to him as
+buttons to press, by an author who had just read item 2.
 
 Write it when he asked for a commit message, or when the work in front of him is genuinely ready to
 land — it is not a report footer, and stapling one to every report is noise. When it runs, the sha
 lands in the block itself (`sha=a4f81c2 ts=…`), so the report that describes the work becomes the
 receipt for the commit it caused.
+
+**NEVER OFFER ONE OVER A CLEAN TREE.** Check `git status --short` in the target repo first. He
+presses it, nothing happens, and the block has asked him to do work that does not exist — which is
+the same disappointment as a dead record, arriving from the other direction. If the work already
+landed, the right block is the record.
+
+### `::record{sha=…}` — the same block, named for the posture
+
+`::record{sha=…}` IS `::commit{sha=…}`; the registry points both names at one component. There was
+briefly a separate block and it was the wrong shape — *"wouldn't it be the same thing? You would use
+the same mechanism, right?"* Yes: an offer that is pressed writes `sha=` into its own line, and that
+is what turns it into the record. So the name is a reading aid, never a different mechanism, and
+everything above about `project=`, the silent failures and the firing map applies to it unchanged.
 
 ## `::branch[name]` — a branch offered for review
 
