@@ -9,6 +9,34 @@ const sv = () => (typeof window !== "undefined" && window.systemview) || null;
 
 export const hasAgents = () => !!(sv() && sv().agent && typeof sv().agent.defs === "function");
 
+// WHO IS SIGNED IN, AND THE DOOR TO CHANGE IT. Separate verbs deliberately: the setup page this
+// replaces had one word, "sign in", wired only to a READ — so it reported state and could never
+// change it, which is exactly why it read as broken.
+export const hasAuth = () => !!(sv() && sv().agent && typeof sv().agent.auth === "function");
+
+export async function readAuth() {
+  const a = sv() && sv().agent;
+  if (!a || typeof a.auth !== "function") return null;
+  try {
+    return (await a.auth()) || {};
+  } catch {
+    return {};
+  }
+}
+
+// Opens a REAL terminal running the bundled binary's `setup-token` and hands back the session to
+// mount on. It answers with where the session is, never with whether the human finished — the token
+// lands in a file, so the only honest check afterwards is to read the auth state again.
+export async function startSignIn() {
+  const a = sv() && sv().agent;
+  if (!a || typeof a.signIn !== "function") return { ok: false, error: "this shell has no sign-in door" };
+  try {
+    return (await a.signIn()) || { ok: false, error: "the shell answered nothing" };
+  } catch (e) {
+    return { ok: false, error: (e && e.message) || String(e) };
+  }
+}
+
 export async function listDefs() {
   const a = sv() && sv().agent;
   if (!a) return [];
