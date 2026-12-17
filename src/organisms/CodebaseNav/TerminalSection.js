@@ -1,6 +1,6 @@
 import React, { Suspense, useEffect, useState } from "react";
 import useFold from "./useFold";
-import { termCeiling, clampTermHeight } from "./termCeiling";
+import { readTermHeight, writeTermHeight, splitTermHeight, SIGNAL, TREE_FLOOR } from "./termHeight";
 import lazyLoad from "../../utils/lazyLoad";
 import { hasTerminalHost, terminalHost } from "../Terminal/host";
 import { THEMES, readLook, writeLook, themeOf } from "../Terminal/themes";
@@ -23,7 +23,6 @@ const Terminal = lazyLoad(() => import("../Terminal/Terminal"));
 // a `sessionId`, and the host keys its pty by it — so a tab that is not on screen keeps running, and
 // coming back to it repaints from the host's scrollback.
 const sessKey = (pc) => `sv.cbNav.termTabs.${pc}`;
-const heightKey = (pc) => `sv.cbNav.termH.${pc}`;
 
 const loadTabs = (pc) => {
   try {
@@ -95,10 +94,15 @@ const TerminalSection = ({ projectCode, CLASSNAME, Chevron, bulk = null }) => {
   // THE TERMINAL IS THE LAST SECTION, so by default it takes whatever space is left — resize the
   // panel and the shell grows with it. Drag its top edge and you have said a number out loud, and
   // that number wins from then on (double-click the grip hands the space back to the flex).
-  const [height, setHeight] = useState(() => {
-    const v = Number(localStorage.getItem(heightKey(projectCode)));
-    return Number.isFinite(v) && v > 60 ? v : null;
-  });
+  // Shared with the seam above it — both grips move the same number, so they cannot disagree.
+  const [height, setHeight] = useState(() => readTermHeight(projectCode));
+  useEffect(() => {
+    const read = (e) => {
+      if (!e || !e.detail || e.detail.projectCode === projectCode) setHeight(readTermHeight(projectCode));
+    };
+    window.addEventListener(SIGNAL, read);
+    return () => window.removeEventListener(SIGNAL, read);
+  }, [projectCode]);
   const dragRef = React.useRef(null);
   const startDrag = (e) => {
     e.preventDefault();
@@ -106,34 +110,25 @@ const TerminalSection = ({ projectCode, CLASSNAME, Chevron, bulk = null }) => {
     const grip = e.currentTarget;
     const box = grip.parentElement.querySelector(".sv-term");
     const from = box ? box.getBoundingClientRect().height : height || 220;
-    // WHAT THE COLUMN CAN ACTUALLY GIVE. Dragging used to accept any number, so the terminal could
-    // be sized past the panel that holds it: measured 2026-12-17, a 400px terminal in a 392px body
-    // took the file tree to height 0 and still overflowed. The ceiling is the scroller's height
-    // less whatever must stay above the shell, with the tree already down to its floor.
+    // HOW MUCH THE TREE CAN STILL GIVE. Dragging used to accept any number, so the shell could be
+    // sized past the column that holds it: measured 2026-12-17, a 400px shell in a 392px body took
+    // the file tree to height 0 and still overflowed. This is the shell's own bottom edge, so down
+    // means taller and the tree pays for it, down to its floor.
     const scroller = grip.closest(".codebase-nav__cb-body");
-    let ceiling = Infinity;
-    if (scroller && box) {
-      const tree = scroller.querySelector(".codebase-nav__tree");
-      ceiling = termCeiling({
-        scrollerH: scroller.clientHeight,
-        above: box.getBoundingClientRect().top - scroller.getBoundingClientRect().top,
-        treeH: tree ? tree.getBoundingClientRect().height : 0,
-        gripH: grip.offsetHeight,
-      });
-    }
-    dragRef.current = { y: e.clientY, from, ceiling };
+    const tree = scroller && scroller.querySelector(".codebase-nav__tree");
+    const room = tree ? Math.max(0, tree.getBoundingClientRect().height - TREE_FLOOR) : Infinity;
+    dragRef.current = { y: e.clientY, from, room };
     const move = (ev) => {
-      if (!dragRef.current) return;
-      setHeight(clampTermHeight(dragRef.current.from + (ev.clientY - dragRef.current.y), dragRef.current.ceiling));
+      const d = dragRef.current;
+      if (!d) return;
+      setHeight(splitTermHeight({ current: d.from, delta: ev.clientY - d.y, sign: 1, room: d.room }));
     };
     const up = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       dragRef.current = null;
       setHeight((h) => {
-        try {
-          if (h) localStorage.setItem(heightKey(projectCode), String(h));
-        } catch {}
+        writeTermHeight(projectCode, h);
         return h;
       });
     };
@@ -142,9 +137,7 @@ const TerminalSection = ({ projectCode, CLASSNAME, Chevron, bulk = null }) => {
   };
   const releaseHeight = () => {
     setHeight(null);
-    try {
-      localStorage.removeItem(heightKey(projectCode));
-    } catch {}
+    writeTermHeight(projectCode, null);
   };
   const [appDark] = useAppDark();
   const [look, setLook] = useState(() => readLook(appDark));

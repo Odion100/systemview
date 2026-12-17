@@ -12,6 +12,7 @@ import ServiceContext from "../../ServiceContext";
 import { hostFiles } from "../../utils/hostFiles";
 import { slotId, useNavDock, useDockOrder, orderProjects, moveInDock } from "../AgentChat/navDock";
 import useFold from "./useFold";
+import { isSplitColumn, writeTermHeight, splitTermHeight, TREE_FLOOR } from "./termHeight";
 import TerminalSection from "./TerminalSection";
 import { iconFor } from "../../utils/fileIcons";
 import "./styles.scss";
@@ -880,10 +881,40 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
     e.stopPropagation();
     const el = e.currentTarget.previousElementSibling;
     const from = el ? el.getBoundingClientRect().height : treeMax || 240;
-    treeDragRef.current = { y: e.clientY, from };
+    // WHICH OF TWO THINGS THIS SEAM MOVES, and it is decided by the column it is in.
+    //
+    // In a FIXED-HEIGHT column — the hovering chat's codebase panel — the total is already spent,
+    // so a cap on the tree is a ceiling nothing is touching: measured 2026-12-17, dragging down
+    // 160px moved the cap from none to 297px and the tree stayed exactly where it was. There is
+    // one free number in a column like that, the shell's height, and the seam moves THAT: down
+    // means more code and less shell, and the tree takes the difference because it holds whatever
+    // is left over.
+    //
+    // In a BLOCK column — the side navigator, which grows with its content and scrolls with the
+    // rest of the nav — there is no total to divide, and a cap is the only thing that can size the
+    // tree. So the older meaning stands there, and it works there.
+    const scroller = e.currentTarget.closest(".codebase-nav__cb-body");
+    const splitting = isSplitColumn(scroller);
+    const termBox = scroller && scroller.querySelector(".sv-term");
+    const termFrom = termBox ? termBox.getBoundingClientRect().height : 0;
+    // Pulling the seam UP grows the shell, which the tree pays for — so it is bounded by exactly
+    // what the tree can still give. Without this the shell grew past the column and the overflow
+    // came straight back (measured: 87px of it).
+    const room = Math.max(0, from - TREE_FLOOR);
+    treeDragRef.current = { y: e.clientY, from, splitting, termFrom, room };
     const move = (ev) => {
       const d = treeDragRef.current;
       if (!d) return;
+      if (d.splitting) {
+        // the seam is the shell's TOP edge: pulling it down gives the room to the code
+        writeTermHeight(projectCode, splitTermHeight({
+          current: d.termFrom,
+          delta: ev.clientY - d.y,
+          sign: -1,
+          room: d.room,
+        }));
+        return;
+      }
       const h = Math.max(90, Math.round(d.from + (ev.clientY - d.y)));
       setTreeMax(h);
     };
@@ -892,7 +923,8 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
       window.removeEventListener("pointerup", up);
       const cur = treeDragRef.current;
       treeDragRef.current = null;
-      if (cur) {
+      // a split column already wrote its number on every move, and it is not the tree's cap
+      if (cur && !cur.splitting) {
         try { localStorage.setItem(treeMaxKey, String(Math.max(90, Math.round(el ? el.getBoundingClientRect().height : 240)))); } catch {}
       }
     };

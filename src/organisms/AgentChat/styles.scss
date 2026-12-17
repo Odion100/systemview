@@ -3384,7 +3384,17 @@ $sv-board-states: (
       padding-bottom: 0; // the shell sits on the panel's edge — no strip of card under it
       overflow-y: auto;
     }
+    // THE SHELL HOLDS WHAT IT WAS GIVEN AND NOT A PIXEL MORE. It was `flex: 1 1 auto`, so every
+    // leftover pixel in the column became empty terminal — his report: "even when the terminal is
+    // de-expanded there's a bunch of space that looks like a terminal… that space belongs to the
+    // code." Leftover is the tree's now, which is also what makes folding the shell give its room
+    // back to the files instead of leaving a hole.
     .sv-term {
+      // `0 1 auto`, not `none`: it never GROWS, so leftover room belongs to the tree — but it may
+      // still give ground when the column is too short for its resting size. A rigid 220px shell
+      // in a 392px column pushed the tree to its floor and overflowed by 57px before anyone had
+      // touched a handle.
+      flex: 0 1 auto;
       min-height: 90px;
     }
     // BOTH PANES AT ONCE — the whole complaint about this panel.
@@ -3398,7 +3408,14 @@ $sv-board-states: (
     // The floor is the terminal's own, so neither pane can erase the other, and the column
     // overflows into the scrollbar `cb-body` already has instead of crushing one half to nothing.
     .codebase-nav__tree {
+      // TAKES THE REMAINDER, keeps a floor. This override is what makes `cb-body` a fixed-height
+      // flex column, and the tree is the pane that absorbs what the shell is not using — so the
+      // seam between them has one number to move and the two always add up to the column.
+      flex: 1 1 auto;
       min-height: 90px;
+      // the cap belongs to the block-layout navigator; in a split column it is a ceiling that
+      // nothing touches, which is exactly what made the seam here read as dead
+      max-height: none;
     }
   }
 }

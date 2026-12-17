@@ -48,7 +48,7 @@ const FAKE_BRIDGE = `
   try {
     localStorage.setItem("sv.chat.cbOpen.${PC}", "true");
     localStorage.setItem("sv.cbNav.code2.${PC}", "true");
-    localStorage.setItem("sv.cbNav.term.${PC}", "true");
+    localStorage.setItem("sv.cbNav.term.${PC}", ${process.env.SV_TERMFOLDED ? '"false"' : '"true"'});
     const panelH = ${Number(process.env.SV_PANELH) || 0};
     if (panelH) localStorage.setItem("sv.cbSize.${PC}", JSON.stringify({ w: 406, h: panelH }));
     const forced = ${Number(process.env.SV_TERMH) || 0};
@@ -155,30 +155,31 @@ const PROBE = `(() => {
     const before = await read("both sections open, nothing dragged");
     if (before.err) { console.log("panes: FAIL —", before.err); ws.close(); cleanup(); process.exit(2); }
 
-    // DRAG THE TERMINAL'S GRIP DOWN — his gesture, "expand terminal".
-    //
-    // Dispatched pointer events rather than CDP Input: the panel hangs off the hovering bot and
-    // lands below the fold at any window size, so viewport-coordinate mouse events cannot reach the
-    // grip at all. These run the SAME onPointerDown handler and the same window listeners it
-    // installs, against the same real layout — only the transport differs.
-    if (before.gripAt) {
-      await evalIn(`(() => {
-        const sr = ${ROOT_Q};
-        const panelEl = sr.querySelector('[data-sv="codebase"]');
-        const grip = panelEl.querySelector('.codebase-nav__term-grip');
-        const r = grip.getBoundingClientRect();
-        const x = r.x + r.width / 2, y0 = r.y + r.height / 2;
-        const fire = (type, y, target) => target.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true, buttons: 1, pointerId: 1 }));
-        fire("pointerdown", y0, grip);
-        for (const dy of [40, 90, 150, 220, 320]) fire("pointermove", y0 + dy, window);
-        fire("pointerup", y0 + 320, window);
-        return true;
-      })()`);
-      await sleep(700);
-      await read("after dragging the terminal grip down 320px");
-    } else {
-      console.log("\n(no terminal grip found — the terminal section did not render a shell)");
-    }
+    // DRAG EACH GRIP IN TURN and report what each one actually moved. His question, verbatim:
+    // "what actually gets resized when you resize the bottom and the one that's under the files?"
+    const dragGrip = async (cls, dy) => evalIn(`(() => {
+      const sr = ${ROOT_Q};
+      const panelEl = sr.querySelector('[data-sv="codebase"]');
+      const grip = panelEl.querySelector('${cls}');
+      if (!grip) return 'no such grip';
+      const r = grip.getBoundingClientRect();
+      const x = r.x + r.width / 2, y0 = r.y + r.height / 2;
+      const fire = (type, y, target) => target.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true, buttons: 1, pointerId: 1 }));
+      fire("pointerdown", y0, grip);
+      for (let i = 1; i <= 6; i++) fire("pointermove", y0 + (${dy} * i) / 6, window);
+      fire("pointerup", y0 + ${dy}, window);
+      return 'dragged';
+    })()`);
+
+    await dragGrip(".codebase-nav__tree-grip", 160);
+    await sleep(600);
+    await read("THE SEAM UNDER THE FILES, dragged DOWN 160");
+    await dragGrip(".codebase-nav__tree-grip", -160);
+    await sleep(600);
+    await read("the same seam, dragged back UP 160");
+    await dragGrip(".codebase-nav__term-grip", 160);
+    await sleep(600);
+    await read("THE GRIP AT THE BOTTOM, dragged DOWN 160");
 
     const shot = await cmd("Page.captureScreenshot", { format: "png" });
     fs.writeFileSync("/tmp/chat-panes.png", Buffer.from(shot.data, "base64"));
