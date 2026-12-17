@@ -493,6 +493,36 @@ it("opening an agent loads its def and an edit saves the WHOLE record through sa
   expect(saved.id).toBe("manager");
 });
 
+// HOW MUCH THE AGENT SAYS — his ask 2026-12-17. The load-bearing half is the BLANK: choosing
+// "unset" must leave `verbosity` ABSENT rather than an empty string or a level somebody did not
+// pick, so an agent defined before this control existed keeps doing exactly what it did.
+it("saves the chosen verbosity onto the def, and saves UNSET as absent", async () => {
+  await mount();
+  await act(async () => {
+    fireEvent.click(screen.getByText("manager"));
+  });
+  await expand("Verbosity");
+  // SvSelect is a button + menu, not a native select — press it open, then press the option
+  const open = () => fireEvent.click(document.querySelector(".tsb__verbosity .sv-select__btn"));
+  const choose = (re) => fireEvent.click(screen.getByText(re));
+  expect(document.querySelector(".tsb__verbosity .sv-select__btn")).not.toBeNull();
+  open();
+  choose(/terse — as few words/);
+  await act(async () => {
+    fireEvent.click(screen.getByText("update the agent"));
+  });
+  expect(hostAgents.saveDef.mock.calls[0][0].def.verbosity).toBe("terse");
+
+  // and back to unset — absent, not ""
+  open();
+  choose(/unset — say nothing about length/);
+  await act(async () => {
+    fireEvent.click(screen.getByText("update the agent"));
+  });
+  const last = hostAgents.saveDef.mock.calls[hostAgents.saveDef.mock.calls.length - 1][0];
+  expect("verbosity" in last.def && last.def.verbosity !== undefined).toBe(false);
+});
+
 // the pure readers — the fingerprint counts honestly, both chore shapes read, a sub address parses
 it("fingerprintOf, choreView and subParts read the record shapes honestly", () => {
   expect(fingerprintOf(REC)).toEqual(["6-word doc", "1 hook", "1 chore", "1 sub"]);

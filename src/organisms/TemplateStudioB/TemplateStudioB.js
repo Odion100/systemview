@@ -31,6 +31,13 @@ import HooksEditor from "./sections/HooksEditor";
 import CompactionBar from "../../molecules/CompactionBar/CompactionBar";
 import "./TemplateStudioB.scss";
 
+// What each level means, in the summary line — the same three the harness composes into the prompt.
+const VERBOSITY_SUMMARY = {
+  terse: "as few words as carry the answer",
+  brief: "the answer, then a short why",
+  full: "reasoning and what was measured",
+};
+
 // THE DOSSIER STUDIO (variant B). The surface holds two kinds of thing and the WORDS are load-
 // bearing — a TEMPLATE is a reusable shape with the identity blanked; an AGENT is a live def. The
 // rail lists Templates on top, Agents below; opening either maps it as a dossier, not a form: a
@@ -386,6 +393,10 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
   // only the fields set here move; blank = the system default. The hooks never carry the number:
   // they do arithmetic on pctToAutoCompact (distance in points to the soft line), derived from
   // whatever this resolves to. One concept, one field — there is no `near` boolean beside it.
+  // HOW MUCH THE AGENT SAYS. Named levels rather than a slider: a number reaches the model as
+  // nothing it can act on, where each of these is a sentence it can follow. Blank means UNSET —
+  // the agent keeps whatever it did before this control existed, which is why it is not a default.
+  const verbosity = String(def.verbosity || "");
   const compactionDef = def.compaction && typeof def.compaction === "object" ? def.compaction : {};
   const setCompaction = (patch) => {
     const next = { ...compactionDef, ...patch };
@@ -1204,6 +1215,32 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
 
             <Section
               num="13"
+              label="Verbosity"
+              summary={verbosity ? `${verbosity} — ${VERBOSITY_SUMMARY[verbosity]}` : "unset — whatever it did before"}
+              open={!!secs.verb}
+              onToggle={() => toggleSec("verb")}
+            >
+              <div className="tsb__hint">
+                how much this agent says back. Blank changes nothing — it is the absence of an instruction, not a
+                default. Takes effect next session.
+              </div>
+              <label className="tsb__verbosity">
+                <span>length</span>
+                <SvSelect
+                  value={verbosity}
+                  onChange={(v) => patchDef({ verbosity: v || undefined })}
+                  options={[
+                    { value: "", label: "unset — say nothing about length" },
+                    { value: "terse", label: "terse — as few words as carry the answer" },
+                    { value: "brief", label: "brief — the answer, then a short why" },
+                    { value: "full", label: "full — reasoning and what was measured" },
+                  ]}
+                />
+              </label>
+            </Section>
+
+            <Section
+              num="14"
               label="Auto-compaction"
               summary={
                 compactOff
@@ -1289,7 +1326,7 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
             </Section>
 
             <Section
-              num="14"
+              num="15"
               label="MCP servers"
               summary={
                 asList(def.mcpServers).length

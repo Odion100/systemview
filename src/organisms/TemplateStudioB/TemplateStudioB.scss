@@ -551,6 +551,17 @@
   input { padding: 5px 8px; }
 }
 
+// VERBOSITY — one named level, so it is one labelled control rather than a row of knobs.
+.tsb__verbosity {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 190px;
+  max-width: 420px;
+  font-size: 11px;
+  color: var(--sv-text-muted);
+}
+
 // AUTO-COMPACTION — two positions on a context window, so the setting is drawn as the line it is:
 // The bar itself is `src/molecules/CompactionBar` — the drawer's auto-compaction settings mount
 // the same one. What stays here is the frame around it and the controls that move its marks.
