@@ -2378,7 +2378,7 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
               to hang off; it is not a service and must not be drawn as one. The plugin adds real
               services on top, and the section appears when there are some. */}
           {realServices.length > 0 && (
-          <SectionPane pc={projectCode} name="services" open={servicesOpen}>
+          <SectionPane pc={projectCode} name="services" open={servicesOpen} className="cbnav-pane--services">
           <div className={`${CLASSNAME}__services${servicesOpen ? "" : ` ${CLASSNAME}__services--closed`}`}>
             {/* LOGS AND STATS RIDE ON THE SERVICES ROW ITSELF (his layout call). Both are
                 SystemLynx's — what the services did, and how much — so they sit on the line with

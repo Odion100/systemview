@@ -3407,6 +3407,22 @@ $sv-board-states: (
     //
     // The floor is the terminal's own, so neither pane can erase the other, and the column
     // overflows into the scrollbar `cb-body` already has instead of crushing one half to nothing.
+    // SERVICES IS THE THIRD PANE, not furniture above the other two. With the tree taking the
+    // remainder, services was the only other thing in the column that could shrink — measured
+    // 2026-12-17 at 26px tall while its rows wanted 126, with `overflow: visible`, so the other
+    // 104px was not scrolled past, it was CLIPPED. His report: "I can't see all my services at the
+    // same time, I have to de-expand code. There's enough space."
+    //
+    // `flex: none` makes it take its rows, which is also what gives its own grip meaning back: a
+    // max-height is a real size on a content-sized box and a dead ceiling on a shrinking one.
+    .cbnav-pane--services {
+      flex: none;
+    }
+    // and nothing in this column is ever clipped in silence again — a pane that does get squeezed
+    // hands its overflow to a scrollbar instead of swallowing it
+    .cbnav-pane__body {
+      overflow-y: auto;
+    }
     .codebase-nav__tree {
       // TAKES THE REMAINDER, keeps a floor. This override is what makes `cb-body` a fixed-height
       // flex column, and the tree is the pane that absorbs what the shell is not using — so the

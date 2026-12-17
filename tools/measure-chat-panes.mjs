@@ -86,6 +86,9 @@ const PROBE = `(() => {
   const tree  = q('.codebase-nav__tree');
   const term  = q('.sv-term');
   const grip  = q('.codebase-nav__term-grip');
+  const svc   = q('.codebase-nav__services');
+  const svcPane = svc && svc.closest('.cbnav-pane');
+  const svcBody = svcPane && svcPane.querySelector('.cbnav-pane__body');
   const tgrip = q('.codebase-nav__tree-grip');
   // "cannot be seen" is about the VISIBLE slice inside the scroller, not the layout height.
   const seen = (el, within) => {
@@ -101,6 +104,16 @@ const PROBE = `(() => {
     cbodyScroll: cbody && { scrollH: cbody.scrollHeight, clientH: cbody.clientHeight },
     bodyScroll: body && { scrollH: body.scrollHeight, clientH: body.clientHeight },
     gripAt: grip && box(grip), treeGripAt: tgrip && box(tgrip),
+    // THE THIRD SECTION, which the split so far has not accounted for at all.
+    services: svcPane && {
+      h: Math.round(svcPane.getBoundingClientRect().height),
+      wants: svcBody ? svcBody.scrollHeight : null,
+      shown: svcBody ? svcBody.clientHeight : null,
+      flex: getComputedStyle(svcPane).flex,
+      maxH: getComputedStyle(svcPane).maxHeight,
+      bodyOv: svcBody && getComputedStyle(svcBody).overflowY,
+      clipped: svcBody ? svcBody.scrollHeight - svcBody.clientHeight : null,
+    },
     // THE VERDICT, in his words: can both be seen at once?
     bothSeen: !!(tree && term && seen(tree, cbody) >= 60 && seen(term, cbody) >= 60),
     overflow: cbody ? cbody.scrollHeight - cbody.clientHeight : null,
@@ -170,6 +183,24 @@ const PROBE = `(() => {
       fire("pointerup", y0 + ${dy}, window);
       return 'dragged';
     })()`);
+
+    // SERVICES' OWN GRIP — his spec was "each section needs to be resizable", and a section whose
+    // handle moves nothing is the complaint that started this. Note it uses mousedown, not pointer.
+    await evalIn(`(() => {
+      const sr = ${ROOT_Q};
+      const pane = sr.querySelector('[data-sv="codebase"] .cbnav-pane--services');
+      if (!pane) return 'no services pane';
+      const grip = pane.querySelector('.cbnav-pane__grip');
+      const r = grip.getBoundingClientRect();
+      const x = r.x + r.width / 2, y0 = r.y + r.height / 2;
+      const fire = (type, y, target) => target.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true, buttons: 1 }));
+      fire("mousedown", y0, grip);
+      for (let i = 1; i <= 6; i++) fire("mousemove", y0 - (60 * i) / 6, window);
+      fire("mouseup", y0 - 60, window);
+      return 'dragged';
+    })()`);
+    await sleep(600);
+    await read("SERVICES' OWN GRIP, dragged UP 60");
 
     await dragGrip(".codebase-nav__tree-grip", 160);
     await sleep(600);

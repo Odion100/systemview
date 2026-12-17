@@ -93,6 +93,24 @@ describe("the stylesheet agrees with the arithmetic", () => {
     expect(b[0]).toContain("flex: 0 1 auto");
   });
 
+  it("makes services a pane in its own right, not the column's shrink donor", () => {
+    // measured before this: 26px tall against 126px of rows, overflow visible — 104px CLIPPED
+    const b = chatBlock("\\.cbnav-pane--services");
+    expect(b).toBeTruthy();
+    expect(b[0]).toContain("flex: none");
+  });
+
+  it("gives every pane in the column a scrollbar, so none is clipped in silence", () => {
+    const b = chatBlock("\\.cbnav-pane__body");
+    expect(b).toBeTruthy();
+    expect(b[0]).toContain("overflow-y: auto");
+  });
+
+  it("keeps the services pane addressable from the stylesheet at all", () => {
+    const nav = fs.readFileSync(path.join(__dirname, "CodebaseNav.js"), "utf8");
+    expect(nav).toMatch(/name="services"[^>]*className="cbnav-pane--services"/);
+  });
+
   it("keeps the shell's grip out of the shrink — a 0px handle cannot be grabbed", () => {
     const grip = read("./styles.scss").match(/&__term-grip \{[\s\S]*?\n  \}/);
     expect(grip).toBeTruthy();
