@@ -551,68 +551,6 @@
   input { padding: 5px 8px; }
 }
 
-// THE ACCOUNT — above the roster, because it is the credential every agent runs on rather than any
-// one agent's setting. Signed-out is stated, never implied by an absent dot.
-.tsb__acct {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px 10px;
-  margin-bottom: 8px;
-  border: 1px solid var(--sv-border-soft);
-  border-radius: 7px;
-  background: var(--sv-inset);
-  font-size: 11.5px;
-  &--asking { color: var(--sv-text-faint); }
-}
-.tsb__acct-row { display: flex; align-items: center; gap: 6px; }
-.tsb__acct-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--sv-danger);
-  flex: 0 0 auto;
-  // THE THEME HAS NO GREEN, and adding one is a colour decision rather than a bug fix — so
-  // signed-in wears the app's own affirmative accent instead of a token invented here.
-  .tsb__acct--in & { background: var(--sv-blue); }
-}
-.tsb__acct-who { color: var(--sv-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tsb__acct-key {
-  font-size: 9.5px;
-  padding: 1px 5px;
-  border-radius: 999px;
-  border: 1px solid var(--sv-border-soft);
-  color: var(--sv-text-faint);
-}
-.tsb__acct-btn {
-  align-self: flex-start;
-  padding: 3px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--sv-border);
-  background: var(--sv-surface);
-  color: var(--sv-text);
-  font-size: 11px;
-  &:disabled { opacity: 0.5; }
-}
-
-// THE SIGN-IN TERMINAL sits in the MAIN pane — setup-token prints a URL to read and waits for a code
-// pasted back, and the rail is 300px wide.
-.tsb__signin {
-  margin-bottom: 14px;
-  padding: 10px;
-  border: 1px solid var(--sv-border);
-  border-radius: 8px;
-  background: var(--sv-surface);
-}
-.tsb__signin-head {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 8px;
-  b { font-size: 12.5px; }
-  .tsb__quiet { flex: 1 1 auto; }
-}
-
 // VERBOSITY — one named level, so it is one labelled control rather than a row of knobs.
 .tsb__verbosity {
   display: flex;

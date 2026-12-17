@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Markdown from "../../atoms/Markdown/Markdown";
 import SvSelect from "../../atoms/SvSelect/SvSelect";
-import AccountPanel from "./AccountPanel";
-import Terminal from "../Terminal/Terminal";
 import { useAppDark } from "../../atoms/appTheme";
 import {
   hasTemplates,
@@ -24,8 +22,6 @@ import {
   listDocs,
   listHelp,
   docsList,
-  readAuth,
-  startSignIn,
 } from "../../utils/hostAgents";
 import { skillDoc } from "../AgentProfile/skillSources";
 import { records as loadRecords } from "../../utils/hostContext";
@@ -168,14 +164,6 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
   // reads — the harness owns the values — so the defaults shown here are the live ones, never a
   // copy baked into this file. null = door absent or still asking; the UI then says so instead of
   // inventing a number.
-  // SIGNING IN OPENS A TERMINAL IN THE MAIN PANE, not in the rail — `setup-token` prints a URL to
-  // read and waits for a code pasted back, and the rail is 300px. It does NOT touch the selection
-  // model: one flag short-circuits the dossier, so an agent stays open underneath it.
-  const [signIn, setSignIn] = useState(null);
-  const beginSignIn = useCallback(async () => {
-    const r = await startSignIn();
-    setSignIn(r && r.ok ? r : { error: (r && r.error) || "could not start a sign-in" });
-  }, []);
   const [compactSys, setCompactSys] = useState(null);
   useEffect(() => {
     let dead = false;
@@ -504,7 +492,6 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
     <div className="tsb">
       {/* ── THE RAIL: agents on top, templates below — click EITHER to open the dossier ── */}
       <div className="tsb__rail">
-        <AccountPanel auth={readAuth} onSignIn={beginSignIn} signingIn={!!(signIn && signIn.ok)} />
         <div className="tsb__intro">Open an agent or template to configure, spawn, or cut a template.</div>
 
         {/* The lists scroll on their own — the rail never runs the page off, however many agents
@@ -577,26 +564,6 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
               Either one maps out as numbered sections — read it collapsed, edit it in place, save it whole.
               A template spawns a new agent; an agent you configure in place, or cut a template from.
             </div>
-          </div>
-        )}
-
-        {signIn && (
-          <div className="tsb__signin">
-            <div className="tsb__signin-head">
-              <b>Signing in</b>
-              <span className="tsb__quiet">
-                authorise in the browser it opens, then paste the code back here. Nothing else on this page is
-                affected — what you had open is still open underneath.
-              </span>
-              <button type="button" className="tsb__acct-btn" onClick={() => setSignIn(null)}>
-                close
-              </button>
-            </div>
-            {signIn.error ? (
-              <div className="tsb__quiet">{signIn.error}</div>
-            ) : (
-              <Terminal projectCode={signIn.projectCode} sessionId={signIn.sessionId} height={300} />
-            )}
           </div>
         )}
 
