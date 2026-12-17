@@ -61,7 +61,9 @@ every item on it is done — nothing else marks it complete.
    is wrong. `job:`, `skill:`, `lane:` and `assignment:` are the prefixes YOU write. There is
    a fifth the system reads — `correction:`, written by the assign verb when work is handed to
    ANOTHER agent, never chosen for a list of your own. Any other prefix is written to disk, draws
-   no row, and is never nudged, so it runs unheld and invisible.
+   no row, and is never nudged, so it runs unheld and invisible. And a **`brief`** when the work
+   will outlive this conversation — a sentence or two of WHY: a compaction leaves the steps and
+   takes the reason, and `get` hands the brief back beside them.
 2. **Mark one active** as you reach it and **done** as you finish it. `set` REPLACES the whole
    list, so send every item every time — one omitted item is one deleted item. A list written once
    and never moved is indistinguishable from a procedure abandoned at step 1.
@@ -89,7 +91,12 @@ chat, and survives a compaction — which is the whole job here, because an assi
 he said. Your summary degrades across a boundary; his meaning does not. His phrasing is rough
 because he talks — keep it rough.
 
-The worklist carries the STEPS. The whiteboard carries the ASSIGNMENT.
+The worklist carries the STEPS. The whiteboard carries the ASSIGNMENT. And the run's **`brief`**
+carries WHAT YOU UNDERSTOOD HE WANTED — the third surface, and the one that travels: the
+whiteboard is the session's and gets replaced wholesale as the work moves, while a brief is
+attached to the run itself and comes back with it in `get`, next to the steps, for whoever opens
+it next. That is usually you on the far side of a compaction, reading a list whose reason has
+been summarised away. Write it when you open the run, in your words — his go on the whiteboard.
 
 ## 2 · The ending is the WORK, and you declare the artifact that proves it
 

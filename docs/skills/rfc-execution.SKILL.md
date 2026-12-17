@@ -24,7 +24,9 @@ every item on it is done — nothing else marks it complete.
    is wrong. `job:`, `skill:`, `lane:` and `assignment:` are the prefixes YOU write. There is
    a fifth the system reads — `correction:`, written by the assign verb when work is handed to
    ANOTHER agent, never chosen for a list of your own. Any other prefix is written to disk, draws
-   no row, and is never nudged, so it runs unheld and invisible.
+   no row, and is never nudged, so it runs unheld and invisible. And a **`brief`** when the work
+   will outlive this conversation — a sentence or two of WHY: a compaction leaves the steps and
+   takes the reason, and `get` hands the brief back beside them.
 2. **Mark one active** as you reach it and **done** as you finish it. `set` REPLACES the whole
    list, so send every item every time — one omitted item is one deleted item. A list written once
    and never moved is indistinguishable from a procedure abandoned at step 1.
@@ -59,6 +61,34 @@ what-this-does-NOT-add, the approval block. Then check the gate:
   rfc-authoring §5 is the procedure and the claims chapter (`context("what is a claim in an RFC")`)
   is the definition. Claims before building, because they are what "done" will mean.
 
+**AND READ THE TWO CHAPTERS THAT DECIDE WHERE CODE GOES — `how-we-work/code.md` and
+`how-we-work/systemlynx.md`, both of them, whole, before the first slice.** Not a retrieval, not a
+chunk: the files, at
+`~/Systemly/systemview/docs/how-we-work/` — named with their path because a pointer somebody has to
+go hunting for is one they will answer from memory instead. They are short (9KB and 12KB) and they
+are the only things in this procedure that can contradict the document you are about to build from.
+
+**Because an APPROVED RFC can carry a wrong architectural instruction, and a verdict does not make it
+right.** The gate above proves somebody agreed to the design; it proves nothing about whether the
+design puts code in the right place. An executor who reads only the RFC has no second opinion on
+that — the document is the only voice in the room, and it is the voice most likely to be wrong in
+exactly the way that is expensive to undo.
+
+**Measured, and it is why this step exists rather than being advice.** An approved RFC's §10 told its
+executor to put a per-game live subscription into the browser's GLOBAL event listener, citing the
+app's own recorder as the precedent — while that recorder subscribes inside its page and the app's
+global listener does not mention plays at all. The section cited the right line and concluded the
+opposite from it. `code.md` names that error directly (a file born shared: one consumer, a depth no
+second consumer paid for) and `systemlynx.md` names the question it skipped (never whether to build
+a channel — *which event, on which module*). Reading them caught it before a line was written; not
+reading them would have shipped a socket leak on every navigation and a design nobody could explain
+six months later.
+
+**If a chapter and the RFC disagree, that is a FINDING and the chapter is the stronger voice.** Say
+so, correct the RFC in the open, and build the corrected thing — the design was argued by people who
+could not see this code. A document edited in daylight is how the next executor inherits the
+correction instead of the error.
+
 ## 2 · Land the slices, in the RFC's order, to completion
 
 The slices and their order are the approved design — the ordering reasons are in the text, and
@@ -68,14 +98,21 @@ re-deriving a "better" order is re-arguing a settled argument. Build each slice 
   not stop to report, do not offer a commit, do not declare partial victory. The run ends when the
   STATUS heading is written, and commits belong to the human after HE verifies.
 - **Verify as you land** — run the tests the slice touches, run the thing itself. A slice handed
-  forward unverified poisons every claim that depends on it.
+  forward unverified poisons every claim that depends on it. **By the agent that landed it**, because
+  nobody else knows what the slice touched, and **scoped to what you touched** rather than everything.
+  How a project packages that is the project's own business and not something to assume: SystemView
+  has one composite script, buAPI deliberately has none and runs by namespace. The depth is
+  `how-we-work/work-in-flight.md` — `context("verify what you landed before you call it done")` —
+  and it is a pointer rather than a fourth required read, because the instruction above is the whole
+  decision and the chapter is the reasoning behind it.
 - **Change only what the RFC decided.** Adjacent cleanup nobody approved is a second change hiding
   inside the first; the what-this-does-NOT-add section is binding.
 - **Blocked is a finding, not an ending.** A slice that cannot land records WHY on the worklist and
   the run moves to what can — and if nothing can, the run says what it is waiting on and from whom.
 
 **IF THE SLICE CROSSES A WIRE, IT SHOULD BE A SERVICE MODULE — and if it does not, leave it alone.**
-That is the whole test, and it is narrow on purpose. Does this code do client↔server communication:
+That is the whole test, and it is narrow on purpose. (`how-we-work/systemlynx.md` is the canonical
+statement and wins on any disagreement with what follows; §1 already had you read it.) Does this code do client↔server communication:
 browser to hub, shell to hub, process to process? Then it belongs at a module on a SystemLynx
 service, because that communication IS the problem the framework exists to solve once. An Express
 route, a hand-rolled `fetch`, a reimplemented wire protocol — each is that problem solved again,
@@ -148,8 +185,16 @@ is `unproved`, and an experiential claim with an empty body is too.
 it to be written fresh; it requires it to be *in the claim*, pressable, where the next reader stands.
 **How you write that spec is `spec-authoring`'s** — which door to press, when to wrap a method that
 has none, which rung of purity the check sits on, and whether to extend a test that runs or write a
-new one. This skill says a claim owes a spec; that skill says how the spec is built. Reach for it
-the moment a mark needs evidence and you are deciding what to run.
+new one. This skill says a claim owes a spec; that skill says how the spec is built. **INVOKE it —
+the Skill, off disk, not from memory — the MOMENT a mark needs evidence, BEFORE you write a line of
+proof.** Hand-rolling a `:::cmd` that shells out to a jest file or a node script is the failure
+spec-authoring exists to prevent: a `:::cmd` leaves a CONTRACTUAL claim `unproved`, and a
+window-or-browser check that seems to have "no loop-addressable door" is the exact case the skill
+answers — by WRAPPING one as `Test.<Module>.<method>` on the project's hosted test service (three
+lines, not a limitation to accept), so the proof becomes a real `::test`/`:::run` the loop re-runs.
+Measured 2026-12-01: three contractual claims (RFC-080) were marked met on hand-rolled `:::cmd`
+proofs because this was read as prose and skipped — the window-jest-isn't-addressable "limit" was
+never a limit, it was a door nobody wrapped.
 
 **The proof is EMBEDDED in the claim, and met is DERIVED.** A mark with nothing in its own fold
 reads unproved — the host counts it, there is nothing to remember and nothing to honour. **And a
@@ -184,6 +229,16 @@ window actually rendered")`. A proof-writing SUBAGENT is permitted, never requir
 claim, its mark, its note, the chapter's approach section and the project's doors — never tools alone,
 or it writes harness-shaped proofs instead of doors — and have it REPORT the rung it had to settle
 for, because a subject with no namespace is a fact about the build that the executor needs back.
+**AND RUN THE PROOF AFTER THE LAST COMMIT THAT TOUCHES WHAT IT READS, not after the one that wrote
+it.** A proof embedded in a claim is re-read far more often than it is re-run, and a later slice in
+the same RFC is exactly what breaks it — the commit that fixes the thing the claim is about is also
+the commit that renames what the check asserts against. Measured on RFC-65 §10: a slice moved a
+subscription down one component, `state.game` became `game` and `prev.game` became `prev`, and two
+source-level assertions went RED — including one of the three links a peer's countersignature
+explicitly rested on. The claim read `met` and `proved` for a day, the reviewer read the file rather
+than running it, and nothing in the document could have said otherwise. **Reading a check is not
+running it**, on either side of a review.
+
 A claim that RESISTS proving is a finding — it names
 a missing observable, and that goes in the report as work, not as an excuse.
 
@@ -269,6 +324,9 @@ own eye, never the account of work that is already in the tree.
 
 ## Done when
 
+- **`how-we-work/code.md` and `how-we-work/systemlynx.md` were both read, whole, before the first
+  slice** — and where either disagreed with the RFC, the disagreement is a finding, said out loud,
+  with the document corrected in the open rather than built around
 - Every slice the RFC ordered is built and verified, or its blocker is named on the run
 - Every claim carries met / not met, or its unchecked reason is in the report
 - **Every spec this run wrote is POINTED AT by the claims it covers** — the mapping was made before

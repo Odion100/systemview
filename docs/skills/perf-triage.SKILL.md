@@ -27,7 +27,9 @@ every item on it is done — nothing else marks it complete.
    is wrong. `job:`, `skill:`, `lane:` and `assignment:` are the prefixes YOU write. There is
    a fifth the system reads — `correction:`, written by the assign verb when work is handed to
    ANOTHER agent, never chosen for a list of your own. Any other prefix is written to disk, draws
-   no row, and is never nudged, so it runs unheld and invisible.
+   no row, and is never nudged, so it runs unheld and invisible. And a **`brief`** when the work
+   will outlive this conversation — a sentence or two of WHY: a compaction leaves the steps and
+   takes the reason, and `get` hands the brief back beside them.
 2. **Mark one active** as you reach it and **done** as you finish it. `set` REPLACES the whole
    list, so send every item every time — one omitted item is one deleted item. A list written once
    and never moved is indistinguishable from a procedure abandoned at step 1.

@@ -1,6 +1,6 @@
 ---
 name: arc-dispatch
-description: Dispatch an APPROVED arc — hand its objectives to the agents who own them, and the other half, receive an objective dispatched to you and plan it. Use the moment an arc is approved and its work must reach its owners ("the plan's approved, dispatch it", "hand out ARC-005 to its owners", "send the objectives out"), AND when you are told an objective is yours ("ARC-005-O3 is yours", "absorb arc-dispatch for your part") and must write its plan. Two roles, one procedure, so both read the same doctrine instead of one agent paraphrasing it to the other. The dispatcher points each owner at their objective's address and never copies the receiving steps into the message; the owner writes their one-or-more plans — an RFC, gaps filed into the repos that own them, a child-arc where it decomposes — and attaches them. Agents are encouraged to discuss and help each other plan. Do NOT use it to PLAN the arc or break goals into objectives — that is arc-planning, which ends by invoking this; arc-dispatch starts once the arc exists and is approved.
+description: Dispatch an APPROVED arc — hand its objectives to the agents who own them, and the other half, receive an objective dispatched to you and plan it. Use the moment an arc is approved and its work must reach its owners ("the plan's approved, dispatch it", "hand out ARC-005 to its owners", "send the objectives out"), AND when you are told an objective is yours ("ARC-005-O3 is yours", "absorb arc-dispatch for your part") and must write its plan. Two roles, one procedure, so both read the same doctrine instead of one agent paraphrasing it to the other. The dispatcher points each owner at their objective's address and never copies the receiving steps into the message; the owner writes their one-or-more plans — an RFC, gaps filed into the repos that own them, a child-arc where it decomposes — and attaches them. Agents are encouraged to discuss and help each other plan. Do NOT use it to PLAN the arc or break goals into objectives — that is arc-authoring, which ends by invoking this; arc-dispatch starts once the arc exists and is approved.
 ---
 
 # Dispatching an arc
@@ -31,7 +31,9 @@ every item on it is done — nothing else marks it complete.
    is wrong. `job:`, `skill:`, `lane:` and `assignment:` are the prefixes YOU write. There is
    a fifth the system reads — `correction:`, written by the assign verb when work is handed to
    ANOTHER agent, never chosen for a list of your own. Any other prefix is written to disk, draws
-   no row, and is never nudged, so it runs unheld and invisible.
+   no row, and is never nudged, so it runs unheld and invisible. And a **`brief`** when the work
+   will outlive this conversation — a sentence or two of WHY: a compaction leaves the steps and
+   takes the reason, and `get` hands the brief back beside them.
 2. **Mark one active** as you reach it and **done** as you finish it. `set` REPLACES the whole
    list, so send every item every time — one omitted item is one deleted item. A list written once
    and never moved is indistinguishable from a procedure abandoned at step 1.
@@ -55,7 +57,7 @@ every item on it is done — nothing else marks it complete.
 - **You hold an approved arc and are handing it out** — the DISPATCHER half, §1.
 - **You were messaged that an objective is yours** — the DISPATCHED half, §2.
 
-A conductor who just finished arc-planning runs §1 directly — planning ends by continuing into this.
+A conductor who just finished arc-authoring runs §1 directly — planning ends by continuing into this.
 A cold agent handed "dispatch this arc" also runs §1. An owner who gets a message runs §2.
 
 ## 1 · Dispatcher — hand each objective to its owner
@@ -136,7 +138,7 @@ normal state, not an exception:
   meets it and the only place it will ever be acted on; its `resolved=` (declaration, proof, claim)
   is its settling (`gap-authoring`). If that repo has no gap folder, create one — "they have nowhere
   to put it" is how a gap becomes a note in your own store its owner never sees;
-- a **child arc** where your one objective is honestly several pieces (`arc-planning`, one level down).
+- a **child arc** where your one objective is honestly several pieces (`arc-authoring`, one level down).
 
 **Each plan attaches by the objective's ADDRESS, on its own leaf** — `::rfc{id=RFC-NNN
 arc=ARC-004-O2}`, never `arc=ARC-004`. That is the attachment the arc's state is folded from

@@ -1,6 +1,7 @@
 ---
 name: context-maintenance
 description: Curate what this session leaves behind — square the worklist, write down what a future session would otherwise rediscover, and remove notes that have become outdated or wrong. Use before a compaction, at the end of a long build, when handing work over, or whenever the conversation is about to lose its shape.
+nudgeCtxCeilingPct: 100
 ---
 
 # Context maintenance
@@ -24,7 +25,9 @@ every item on it is done — nothing else marks it complete.
    is wrong. `job:`, `skill:`, `lane:` and `assignment:` are the prefixes YOU write. There is
    a fifth the system reads — `correction:`, written by the assign verb when work is handed to
    ANOTHER agent, never chosen for a list of your own. Any other prefix is written to disk, draws
-   no row, and is never nudged, so it runs unheld and invisible.
+   no row, and is never nudged, so it runs unheld and invisible. And a **`brief`** when the work
+   will outlive this conversation — a sentence or two of WHY: a compaction leaves the steps and
+   takes the reason, and `get` hands the brief back beside them.
 2. **Mark one active** as you reach it and **done** as you finish it. `set` REPLACES the whole
    list, so send every item every time — one omitted item is one deleted item. A list written once
    and never moved is indistinguishable from a procedure abandoned at step 1.
@@ -371,6 +374,25 @@ them:
 One line each, with a title, naming the thing and what's wrong with it. Not a design, not a plan —
 the board is a place to put a fact so it stops living only in your context.
 
+**AND THE BOARD DOES NOT HAND YOUR OWN WORK FORWARD — a card WAITS.** Nothing retrieves it, nothing
+nudges it; it is picked up only if he or a later agent chooses to. So the board is for work for
+SOMEBODY-LATER — a fact you noticed, not a thread you are mid-way through and mean to finish.
+**Work YOU intend to continue past the boundary needs a vehicle that CARRIES and NUDGES**, and
+choosing the board for it is how a thread dies at a compaction. Measured 2026-12-06: automation
+follow-ups were parked on the board, where the next session would never be chased to resume them.
+The vehicles that actually carry work across the boundary:
+
+- **A sourced worklist run** — `set` with `source: "assignment:<name>"` (or `job:`/`skill:`). It
+  survives the compaction AND the idle nudge chases it, so the next session is pointed back at it.
+  This is the default for "I was doing this and mean to finish it." Leave it OPEN — do not abandon
+  work you intend to continue.
+- **The whiteboard** — the conversation's working state, carried across and read back with
+  `worklist get`. For the SHAPE of what you were on, beside the run that lists the steps.
+- **A nudge / hook / `post-compaction` subscription** — when the continuation must MEET the next
+  session unasked rather than be found: `hooksWrite`/`hooksCarry`, or a subscribed note.
+
+So before you close: anything you mean to keep working, put it where it will come back to you.
+
 **AND THE CARD IS FOR HIM, NOT FOR YOU.** Measured 2026-10-19: 26 cards, median 463 characters,
 seventeen over 400, not one under 200 — every card an agent's own working notes (an in-run
 evaluation, a plan, a verdict trail) parked on the one surface he reads. His words: *"are you just
@@ -379,7 +401,7 @@ and its consequence in the voice he would use to raise it himself; an evaluation
 the run record or the report, which is where someone goes looking for reasoning. If a card needs a
 paragraph to be understood, it needs a report and the card is the pointer.
 
-## 4 · Say what you did, and offer the compaction
+## 4 · Say what you did — and closing this run IS the press
 
 Briefly, in the chat: what you squared, what you wrote, what you corrected, what you retired, which
 cards you PRUNED and the account that closed each one, what you put on the board —
@@ -389,11 +411,23 @@ nominations as intake on its next run, and saying it is how the human can pull t
 This is the only moment anyone can catch you keeping the wrong thing. After the boundary, nobody
 can.
 
-**Then offer the compaction.** If this pass ran because context crossed a threshold, you are the
-one who saw the meter — so say so plainly: you are ready, and now is a clean moment. The human
-presses; you never compact on your own. Offering early is not a failure, it is the point:
-compacting at 60% costs a little and buys a lot, while compacting at 95% means the pass you just
-did gets swallowed by the thing it was preparing for.
+**THEN CLOSE THE RUN, BECAUSE CLOSING IT IS THE PRESS — THERE IS NOBODY TO ASK.** Compaction in
+this harness is self-firing: past the soft threshold a stoppable countdown arms, past the hard
+ceiling it forces, and at zero it pushes a bare `/compact` through the session's own input queue.
+The soft gate waits on exactly one thing — the run that this agent's own `usage` hook points at
+going all-done. **So an agent that finishes the pass and then sits waiting for a press is holding
+its own gate shut**, and the worklist nudge will come for the unfinished list a few minutes later.
+His correction, 2026-12-01: *“compactions will happen automatically after 60% if you complete
+context maintenance… I don't press compaction.”*
+
+Say where the meter stands if this pass ran because it crossed — that is information, not a
+request. Early is the point: compacting at 60% costs a little and buys a lot, while compacting at
+95% means the pass you just did gets swallowed by the thing it was preparing for.
+
+**Two live gotchas about the meter.** `pct`'s denominator is the MODEL's window, so switching model
+moves every threshold under a running session. And each fresh soft-crossing RESETS the gate — the
+pass must close AFTER the latest crossing, so a dip-and-recross demands a fresh pass, not a second
+look at this one.
 
 Then stop. Maintenance is not the moment to start new work.
 
@@ -413,5 +447,7 @@ Then stop. Maintenance is not the moment to start new work.
   in the report as owing nothing
 - Each thing you learned is either a note with its shelf answered, a board card, or a deliberate
   nothing — and a `doc-candidate` names its corpus, or says *no home yet* in those words
-- The chat carries what you squared, wrote, corrected, retired and pruned — and the compaction is
-  OFFERED, because after the boundary nobody can catch you keeping the wrong thing
+- The chat carries what you squared, wrote, corrected, retired and pruned — said BEFORE the run
+  closes, because after the boundary nobody can catch you keeping the wrong thing
+- **The run is CLOSED.** That is the press: the soft gate waits on this run going all-done and
+  nothing else, so a finished pass left open holds the boundary shut and earns a nudge instead

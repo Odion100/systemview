@@ -1,6 +1,6 @@
 ---
 name: rfc-authoring
-description: Write, draft, number or revise an RFC — use this ALWAYS when one is being written, including for a short ask like "write up an rfc for this", "this design is settled, write it down as an rfc", or "write it up as a design doc". An RFC here is not a free-form design document: it has a required shape — the objective, the problem as what it costs now, implementation detail, slices in landing order, and a verdict block naming what approving commits to and the piece most worth rejecting — one written without this comes out missing the parts that make it checkable later. Also use it when someone asks for the implementation detail worked out before anybody builds, and when work has landed and somebody needs to confirm it does what the RFC said it would. It ENDS AT THE VERDICT: do NOT use it to write the CLAIMS, their own step once the press lands (claim-authoring), or to break work into owned objectives and dispatch them (arc-planning). An arc is who builds what; an RFC is how it gets built.
+description: Write, draft, number or revise an RFC — use this ALWAYS when one is being written, including for a short ask like "write up an rfc for this", "this design is settled, write it down as an rfc", or "write it up as a design doc". An RFC here is not a free-form design document: it has a required shape — the objective, the problem as what it costs now, implementation detail, slices in landing order, and a verdict block naming what approving commits to and the piece most worth rejecting — one written without this comes out missing the parts that make it checkable later. Also use it when someone asks for the implementation detail worked out before anybody builds, and when work has landed and somebody needs to confirm it does what the RFC said it would. It ENDS AT THE VERDICT: do NOT use it to write the CLAIMS, their own step once the press lands (claim-authoring), or to break work into owned objectives and dispatch them (arc-authoring). An arc is who builds what; an RFC is how it gets built.
 ---
 
 # Writing an RFC
@@ -33,7 +33,9 @@ every item on it is done — nothing else marks it complete.
    is wrong. `job:`, `skill:`, `lane:` and `assignment:` are the prefixes YOU write. There is
    a fifth the system reads — `correction:`, written by the assign verb when work is handed to
    ANOTHER agent, never chosen for a list of your own. Any other prefix is written to disk, draws
-   no row, and is never nudged, so it runs unheld and invisible.
+   no row, and is never nudged, so it runs unheld and invisible. And a **`brief`** when the work
+   will outlive this conversation — a sentence or two of WHY: a compaction leaves the steps and
+   takes the reason, and `get` hands the brief back beside them.
 2. **Mark one active** as you reach it and **done** as you finish it. `set` REPLACES the whole
    list, so send every item every time — one omitted item is one deleted item. A list written once
    and never moved is indistinguishable from a procedure abandoned at step 1.
@@ -71,6 +73,15 @@ An existing RFC on the subject is **amended or superseded, never duplicated** �
 one design is two sources drifting. And a DECLINED one is a dead draft, not a quarry: the verdict
 on its approval was a decision, so do not mine it, do not cite it, and do not build from it — a
 duplicate of a declined design re-argues a settled no.
+
+**And BEFORE the shape test, the authorization test: is this work already COMMISSIONED?** Work
+arriving with his press behind it ("I approve this setup. You guys can just do it") executes
+DIRECTLY — the planning decisions are the design record, and an RFC on top re-gates work he already
+authorized, turning his approval into another press for him. His correction, with heat, 2026-12-11:
+*"You're under a misconception that everything has to go through a fucking RFC… ask for a task
+list, do a task list."* An RFC is for a design that still needs ARGUING before any authorization
+exists — measured cost of getting this wrong: RFC-086, written for an already-commissioned feature,
+deleted the same day, and it soured a legitimate RFC beside it.
 
 Then the test that decides whether this is an RFC at all: **implementation detail.** Files, shapes,
 the algorithm, the order things land in. A document that argues a position without committing to
@@ -179,8 +190,9 @@ Sections, each earning its place:
   go in the ordering and the reason goes in the text.
 - **What this does NOT add.** The cheapest section to write and the one that stops scope being
   re-argued every time somebody reads the document.
-- **The approval block**, last — and it is the FIRST of the two this file is born with: it approves
-  the DESIGN. The second, below, approves the CLAIMS.
+- **The approval block**, last — and it is the FIRST of the THREE this file is born with: it
+  approves the DESIGN. The second approves the CLAIMS; the third is the work manager's read of the
+  DOCUMENT. Both are below.
 
 ```markdown
 :::approval{ask="Approve RFC-NNN — <the thing in one line>?"}
@@ -227,10 +239,57 @@ exist yet, and a drawer counting it as settled business. With both blocks presen
 leaves it at draft until the claims list is pressed too, which is the truth: **an RFC is not
 approved until its contract is.**
 
-So the file is born with two approval blocks and a `## Claims` section that is only the completeness
+So the file is born with three approval blocks and a `## Claims` section that is only the completeness
 press — no claims in it, and none ever go in it: when they are written they land beside the
 design they check, not under this heading. Nothing is a claim before the verdict, which is why there
 are none to write yet rather than a list waiting to be filled.
+
+- **The third block — the work manager's read of the DOCUMENT, not of the design.** Press 3 of four
+  (arc manager on the design, arc manager on the claims, **work manager on the document**, then his),
+  and it is in the file so the arithmetic above carries it instead of a convention nobody can check:
+
+```markdown
+:::approval{ask="Is RFC-NNN in shape to be read — the document, not the design?"}
+The work manager's press, and it is on the DOCUMENT: the leaf and its attributes, the glance, the
+decisions bar, the Terms block, and the ABSENCES — no provenance stamps, no narration, no change log.
+
+Nothing here is a judgement about the design or about the claims; those are the two blocks above.
+Pressable from the moment this file exists, so it never sits in series behind either of them.
+:::
+```
+
+**It is deliberately the cheapest of the three, and that is what makes it safe to add.** It reads
+shape, so it can land the minute the file is written — before the design press, before a claim
+exists, in parallel with everything. A third block that could only be answered after the build would
+hold every RFC in the system at draft behind one agent; this one cannot, because nothing it checks
+depends on anything else landing. **Press 3 exists so press 4 is cheap**: he should be reading an
+argument, not a format.
+
+**TWO LIMITS, MEASURED, AND THE SECOND ONE REACHES THE OTHER TWO BLOCKS TOO.** Say them out loud
+rather than letting a reader infer enforcement from the block's presence:
+
+1. **An approval block cannot name its reader.** `:::approval` takes `ask`, `label`, `verdict` and
+   `told` — there is no `reviewers=` the way a claim line has one, so no badge to fill and nothing
+   for a signature to be owed to. Any party can write `verdict=approved` here, the author included,
+   and an author who does is signing their own work.
+2. **One press signs every unpressed block in the document.** The facilitation ladder's draft →
+   approved step collects *all* awaiting approvals and writes `verdict=approved by=you` onto each of
+   them in one save (`facilitation.js` `stepApprovals`, and `rfcCurrent` is the arithmetic above). So
+   a single press from the band sweeps the design block, the claims-completeness block and this one
+   together — **which means the claims block's own argument two paragraphs up holds only for a press
+   made block-by-block in the document, not for the ladder.** Filed as a gap in systemview; the
+   direction is genuinely open, because a bulk sign-off may be exactly what the band is for.
+
+**So this block buys honesty, not enforcement, and the honest way to run it is the order:** the
+document read lands FIRST, block-by-block, before the design is offered — then his press has nothing
+of mine left to sweep. Unpressed, it holds the RFC at `draft` and every mark in it reads provisional
+(`marksProvisional`), which is a true statement about a document nobody disinterested has read.
+
+**It does NOT reach arcs, decided.** An arc is how work is distributed, its document keeps changing
+as objectives land, and *"in shape to be read"* is not a one-time answer there — so a block would
+gate dispatch on a check that goes stale. An arc document's shape is read by `work-audit` off the
+registry instead, and what it finds lands as a correction in the owner's place: a finding, never a
+gate.
 
 ## 4 · Offer the verdict, and stop
 
@@ -264,7 +323,7 @@ document cannot read approved while its contract is still unwritten.
 ## 6 · Then it is work — and the claims are what closes it
 
 Building is not this skill's: slices land one at a time, cross-repo ones as paired lanes, and work
-owned by several agents becomes an arc (`arc-planning`). What belongs here is the ending.
+owned by several agents becomes an arc (`arc-authoring`). What belongs here is the ending.
 
 **A proof owes two halves, and two lines per chip** — `context("what does a proof owe besides the
 test chip")`. Both halves, because the half the human presses is not a courtesy and it is the one
