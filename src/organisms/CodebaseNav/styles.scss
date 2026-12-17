@@ -1531,6 +1531,10 @@
   // The seam between the file tree and the shell — 5px of nothing you can grab.
   &__term-grip {
     height: 5px;
+    // A HANDLE IS NEVER A SHRINK DONOR. Without this it is a flex item like any other, and in the
+    // hovering panel's column it was measured at 1px with the terminal at rest and 0px once the
+    // terminal had an explicit height — the grip for sizing the shell, unhittable.
+    flex: none;
     cursor: ns-resize;
     background: transparent;
     &:hover {

@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useState } from "react";
 import useFold from "./useFold";
+import { termCeiling, clampTermHeight } from "./termCeiling";
 import lazyLoad from "../../utils/lazyLoad";
 import { hasTerminalHost, terminalHost } from "../Terminal/host";
 import { THEMES, readLook, writeLook, themeOf } from "../Terminal/themes";
@@ -102,13 +103,28 @@ const TerminalSection = ({ projectCode, CLASSNAME, Chevron, bulk = null }) => {
   const startDrag = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    const box = e.currentTarget.parentElement.querySelector(".sv-term");
+    const grip = e.currentTarget;
+    const box = grip.parentElement.querySelector(".sv-term");
     const from = box ? box.getBoundingClientRect().height : height || 220;
-    dragRef.current = { y: e.clientY, from };
+    // WHAT THE COLUMN CAN ACTUALLY GIVE. Dragging used to accept any number, so the terminal could
+    // be sized past the panel that holds it: measured 2026-12-17, a 400px terminal in a 392px body
+    // took the file tree to height 0 and still overflowed. The ceiling is the scroller's height
+    // less whatever must stay above the shell, with the tree already down to its floor.
+    const scroller = grip.closest(".codebase-nav__cb-body");
+    let ceiling = Infinity;
+    if (scroller && box) {
+      const tree = scroller.querySelector(".codebase-nav__tree");
+      ceiling = termCeiling({
+        scrollerH: scroller.clientHeight,
+        above: box.getBoundingClientRect().top - scroller.getBoundingClientRect().top,
+        treeH: tree ? tree.getBoundingClientRect().height : 0,
+        gripH: grip.offsetHeight,
+      });
+    }
+    dragRef.current = { y: e.clientY, from, ceiling };
     const move = (ev) => {
       if (!dragRef.current) return;
-      const next = Math.max(90, Math.round(dragRef.current.from + (ev.clientY - dragRef.current.y)));
-      setHeight(next);
+      setHeight(clampTermHeight(dragRef.current.from + (ev.clientY - dragRef.current.y), dragRef.current.ceiling));
     };
     const up = () => {
       window.removeEventListener("pointermove", move);

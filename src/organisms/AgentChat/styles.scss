@@ -3387,6 +3387,19 @@ $sv-board-states: (
     .sv-term {
       min-height: 90px;
     }
+    // BOTH PANES AT ONCE — the whole complaint about this panel.
+    //
+    // This override is what turns `cb-body` into a fixed-height flex column, and the tree was the
+    // only child in it that could shrink: `flex: 0 1 auto` with `min-height: auto` resolving to 0,
+    // because the tree scrolls. So the terminal's height came entirely out of the tree. Measured
+    // 2026-12-17 with the terminal at 400px: tree height 0 — not scrolled past, gone — while the
+    // terminal itself still overflowed the body by 142px.
+    //
+    // The floor is the terminal's own, so neither pane can erase the other, and the column
+    // overflows into the scrollbar `cb-body` already has instead of crushing one half to nothing.
+    .codebase-nav__tree {
+      min-height: 90px;
+    }
   }
 }
 
