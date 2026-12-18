@@ -775,6 +775,10 @@ function rootOf(projectCode, root) {
   const dir = root || projectRoot(projectCode);
   return dir && fsGit.existsSync(dir) ? dir : null;
 }
+// THE REFUSAL NAMES THE CODE AND THE NEAR MISS — `api/projectMiss.js` carries the rules and the
+// reason. Every `rootOf` failure below answers through it, so there is one sentence rather than
+// thirty-three copies of a wording that could drift apart.
+const { noFolder } = require("./projectMiss");
 // `git status --porcelain=v1` — two status columns then the path, with renames as "old -> new".
 const STATUS_WORDS = { M: "modified", A: "added", D: "deleted", R: "renamed", C: "copied", "?": "untracked", U: "conflicted" };
 function parseStatus(out) {
@@ -920,7 +924,7 @@ function inside(root, rel) {
 }
 async function readFile(projectCode, { path: rel, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const abs = inside(cwd, rel);
   if (!abs) return { ok: false, error: "outside the project folder" };
   try {
@@ -931,7 +935,7 @@ async function readFile(projectCode, { path: rel, root } = {}) {
 }
 async function writeFile(projectCode, { path: rel, content, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const abs = inside(cwd, rel);
   if (!abs) return { ok: false, error: "outside the project folder" };
   try {
@@ -949,7 +953,7 @@ const { originGate } = require("./originGate");
 
 async function deleteFile(projectCode, { path: rel, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const abs = inside(cwd, rel);
   if (!abs || abs === path_.resolve(cwd)) return { ok: false, error: "outside the project folder" };
   try {
@@ -1026,7 +1030,7 @@ function listDirShallow(root, dir) {
 }
 async function listFiles(projectCode, { dir, root, max, shallow } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project", files: [] };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())), files: [] };
   const start = dir && dir !== "." ? dir : "";
   if (start && !inside(cwd, start)) return { ok: false, error: "outside the project folder", files: [] };
   const cap = Number(max) || 4000;
@@ -1072,7 +1076,7 @@ function walkMatches(root, dir, query, out, max) {
 }
 async function searchFiles(projectCode, { query, max, root, names } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project", results: [] };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())), results: [] };
   if (!String(query || "").trim()) return { ok: true, results: [], names: !!names };
   if (names) {
     const cap = Number(max) || 500;
@@ -1141,7 +1145,7 @@ async function showCommit(projectCode, opts = {}) {
   // commit should be. `rootOf(projectCode, root)` is the real resolver and takes the root itself,
   // not the options object.
   const cwd = rootOf(projectCode, opts.root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const sha = String(opts.sha || "").trim();
   // Anchored, and no dots: a sha is hex, and anything else here is an argument being smuggled into
   // `git show`. `--` would not save us — the value is the REVISION, not a path.
@@ -1191,7 +1195,7 @@ async function showCommit(projectCode, opts = {}) {
 // reported honestly as a delete and an add, both of which are real paths.
 async function commitRecord(projectCode, opts = {}) {
   const cwd = rootOf(projectCode, opts.root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const sha = String(opts.sha || "").trim();
   // Anchored hex: the value is a REVISION, so `--` cannot protect it and anything else here is an
   // argument being smuggled into `git show`.
@@ -1260,7 +1264,7 @@ async function commitRecord(projectCode, opts = {}) {
 // other would put a number on screen that the marks beneath it contradict.
 async function fileAtCommit(projectCode, opts = {}) {
   const cwd = rootOf(projectCode, opts.root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const sha = String(opts.sha || "").trim();
   const rel = String(opts.path || "");
   if (!/^[0-9a-fA-F]{4,40}$/.test(sha)) return { ok: false, error: "bad sha" };
@@ -1312,7 +1316,7 @@ async function fileAtCommit(projectCode, opts = {}) {
 // button and not a ceremony.
 async function undoCommit(projectCode, opts = {}) {
   const cwd = rootOf(projectCode, opts.root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const sha = String(opts.sha || "").trim();
   if (!/^[0-9a-fA-F]{4,40}$/.test(sha)) return { ok: false, error: "bad sha" };
   // IS IT EVEN ON THIS BRANCH? Resetting to a commit the branch never contained would move HEAD
@@ -1344,7 +1348,7 @@ async function gitState(projectCode, opts = {}) {
 }
 async function gitStateRaw(projectCode, { root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { repo: false, ok: false, error: "no folder for this project" };
+  if (!cwd) return { repo: false, ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const inside = await git(cwd, ["rev-parse", "--is-inside-work-tree"]);
   if (!inside.ok || inside.out.trim() !== "true") return { repo: false, ok: true };
   const [branch, upstream, counts] = await Promise.all([
@@ -1396,14 +1400,14 @@ async function changedFiles(projectCode, opts = {}) {
 }
 async function changedFilesRaw(projectCode, { root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project", files: [] };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())), files: [] };
   const res = await git(cwd, ["status", "--porcelain=v1", "--untracked-files=all"]);
   if (!res.ok) return { ok: false, error: res.error, files: [] };
   return { ok: true, files: parseStatus(res.out) };
 }
 async function getDiff(projectCode, { path: rel, staged, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   // WHAT THE CALLERS ACTUALLY WANT IS CONTENT, NOT A PATCH. Every diff surface in this app —
   // the ::diff block, the stripes in the editor, the file embed — compares the working file against
   // the committed one itself, so it asks for `{ base, index }`: the two OTHER versions of the file.
@@ -1438,7 +1442,7 @@ async function getDiff(projectCode, { path: rel, staged, root } = {}) {
 
 async function stageFiles(projectCode, { paths, unstage, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const list = (Array.isArray(paths) ? paths : [paths]).filter(Boolean);
   if (!list.length) return { ok: false, error: "nothing to stage" };
   const res = await serial(cwd, () => git(cwd, unstage ? ["restore", "--staged", ...list] : ["add", "--", ...list]));
@@ -1452,7 +1456,7 @@ async function stageFiles(projectCode, { paths, unstage, root } = {}) {
 // a hunk failed — and the pane blanked the file to show the error.
 async function stageHunk(projectCode, { path: rel, content, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   if (!rel || typeof content !== "string") return { ok: false, error: "nothing to stage" };
   const res = await serial(cwd, async () => {
     const hashed = await new Promise((resolve) => {
@@ -1485,7 +1489,7 @@ async function stageHunk(projectCode, { path: rel, content, root } = {}) {
 // time, never a frozen patch, so it cannot go stale while the report sits open.
 async function branches(projectCode, { root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const res = await git(cwd, ["for-each-ref", "refs/heads", "--format=%(refname:short)\u001f%(HEAD)\u001f%(committerdate:iso8601)\u001f%(subject)"]);
   if (!res.ok) return { ok: false, error: res.error };
   const rows = res.out.split("\n").filter(Boolean).map((l) => {
@@ -1497,7 +1501,7 @@ async function branches(projectCode, { root } = {}) {
 
 async function switchBranch(projectCode, { name, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   if (!String(name || "").trim()) return { ok: false, error: "which branch?" };
   // `git switch` refuses rather than clobbers when local changes collide — that refusal IS the
   // answer we surface; nothing here stashes or forces on the user's behalf.
@@ -1509,7 +1513,7 @@ async function switchBranch(projectCode, { name, root } = {}) {
 
 async function branchDiff(projectCode, { branch, base, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const b = String(branch || "").trim();
   if (!b) return { ok: false, error: "which branch?" };
   // IS IT EVEN HERE? Asked for a branch this repo does not have, git answers about the RANGE —
@@ -1556,7 +1560,7 @@ async function branchDiff(projectCode, { branch, base, root } = {}) {
 // and nothing is left half-merged for the user to discover.
 async function mergeBranch(projectCode, { branch, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const b = String(branch || "").trim();
   if (!b) return { ok: false, error: "which branch?" };
   return serial(cwd, async () => {
@@ -1578,7 +1582,7 @@ async function mergeBranch(projectCode, { branch, root } = {}) {
 // archaeology.
 async function worktrees(projectCode, { root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const res = await git(cwd, ["worktree", "list", "--porcelain"]);
   if (!res.ok) return { ok: false, error: res.error };
   const rows = [];
@@ -1702,7 +1706,7 @@ function laneReceipt(branch) {
 
 async function branchState(projectCode, { branch, base, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const b = String(branch || "").trim();
   if (!b) return { ok: false, error: "which branch?" };
   let bs = String(base || "").trim();
@@ -1847,7 +1851,7 @@ async function branchState(projectCode, { branch, base, root } = {}) {
 // THIS, which is proof rather than recall and costs nothing until somebody wants it.
 async function lanes(projectCode, { root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const res = await git(cwd, ["branch", "--list", "lane/*", "--format=%(refname:short)"]);
   const names = res.ok ? res.out.split("\n").map((x) => x.trim()).filter(Boolean) : [];
   const out = [];
@@ -2134,7 +2138,7 @@ async function branchOwner(_projectCode, { branch } = {}) {
 
 async function removeWorktree(projectCode, { path: wt, root, force } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const p = String(wt || "").trim();
   if (!p) return { ok: false, error: "which worktree?" };
   const args = ["worktree", "remove", ...(force ? ["--force"] : []), p];
@@ -2146,7 +2150,7 @@ async function removeWorktree(projectCode, { path: wt, root, force } = {}) {
 
 async function deleteBranch(projectCode, { name, root, force } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const b = String(name || "").trim();
   if (!b) return { ok: false, error: "which branch?" };
   // -d refuses an unmerged branch; -D is only sent by a confirm that said "not merged" out loud
@@ -2164,7 +2168,7 @@ async function deleteBranch(projectCode, { name, root, force } = {}) {
 // surfaced; nothing is half-applied.
 async function applyBranch(projectCode, { branch, base, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const b = String(branch || "").trim();
   if (!b) return { ok: false, error: "which branch?" };
   let bs = String(base || "").trim();
@@ -2192,7 +2196,7 @@ async function applyBranch(projectCode, { branch, base, root } = {}) {
 // moved since the fork, go stand on it and land with a real merge.
 async function fastForward(projectCode, { branch, to, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const b = String(branch || "").trim();
   const t = String(to || "").trim();
   if (!b || !t) return { ok: false, error: "which branch, onto which?" };
@@ -2204,7 +2208,7 @@ async function fastForward(projectCode, { branch, to, root } = {}) {
 
 async function push(projectCode, { root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const up = await git(cwd, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]);
   // No upstream is not a failure to hide — it is the one case where push needs to say what it will
   // do (create the branch there) rather than silently doing it.
@@ -2227,7 +2231,7 @@ async function push(projectCode, { root } = {}) {
 // Commits that touched one path — the file's own history, newest first.
 async function fileHistory(projectCode, { path: rel, limit, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project", commits: [] };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())), commits: [] };
   const SEP = "\u001f";
   const res = await git(cwd, [
     "log", `-${Number(limit) || 20}`, `--pretty=format:%h${SEP}%s${SEP}%an${SEP}%ar`, "--", rel || ".",
@@ -2244,7 +2248,7 @@ async function fileHistory(projectCode, { path: rel, limit, root } = {}) {
 // One file as it was AT a commit — what the history rows open into.
 async function readSnapshot(projectCode, { path: rel, sha, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   if (!rel || !sha) return { ok: false, error: "a snapshot needs a path and a sha" };
   const res = await git(cwd, ["show", `${sha}:${rel}`]);
   return res.ok ? { ok: true, path: rel, sha, content: res.out } : { ok: false, error: res.error };
@@ -2252,7 +2256,7 @@ async function readSnapshot(projectCode, { path: rel, sha, root } = {}) {
 
 async function discardFiles(projectCode, { paths, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const list = (Array.isArray(paths) ? paths : [paths]).filter(Boolean);
   if (!list.length) return { ok: false, error: "nothing to discard" };
   // TRACKED and UNTRACKED are different operations and `restore` only knows the first — an untracked
@@ -2272,7 +2276,7 @@ async function discardFiles(projectCode, { paths, root } = {}) {
 }
 async function commit(projectCode, { message, root } = {}) {
   const cwd = rootOf(projectCode, root);
-  if (!cwd) return { ok: false, error: "no folder for this project" };
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   if (!String(message || "").trim()) return { ok: false, error: "a commit needs a message" };
   // NO AGENT SIGNS HIS COMMITS, AND THE DOOR IS WHERE THAT IS TRUE. The rule was written into the
   // system context every agent loads, and agents kept adding the trailer anyway — because their
@@ -3073,7 +3077,7 @@ module.exports = function launchSystemView(port = 3000) {
     try {
       const rel = String(req.query.path || "");
       const cwd = rootOf(req.params.pc, req.query.root);
-      if (!cwd) return res.status(404).send("no folder for this project");
+      if (!cwd) return res.status(404).send(noFolder(req.params.pc, Object.keys(projectRoots())));
       const abs = inside(cwd, rel);
       if (!abs || !fsGit.existsSync(abs)) return res.status(404).send("not found");
       const ext = path_.extname(abs).toLowerCase().slice(1);
@@ -3563,7 +3567,7 @@ module.exports = function launchSystemView(port = 3000) {
       // whole repo to a question about three directories. I did it twice before reading this line.
       armed: async ({ projectCode, since, paths, groups: groupsIn, root } = {}) => {
         const cwd = rootOf(projectCode, root);
-        if (!cwd) return { ok: false, error: "no folder for this project" };
+        if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
         const at = Number(since) > 0 ? Number(since) : HUB_STARTED_AT;
         const SEP = "\u001f";
         const REC = "\u001e";
@@ -3609,7 +3613,7 @@ module.exports = function launchSystemView(port = 3000) {
       },
       commitLinks: async ({ projectCode, since, root } = {}) => {
         const cwd = rootOf(projectCode, root);
-        if (!cwd) return { ok: false, error: "no folder for this project" };
+        if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
         const SEP = "\u001f";
         const REC = "\u001e";
         // THE FILE LIST RIDES ALONG, so the audit can tell a report's own writing commit from a

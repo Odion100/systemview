@@ -16,18 +16,27 @@
 // So: a refusal carries the hub's own words, an unresolvable code names itself as the likely cause,
 // a genuine non-repo still says so, and only a real absence of an answer blames the hub.
 export function gitNotice(state, caught, projectCode) {
-  const where = projectCode ? ` for "${projectCode}"` : "";
+  const asked = String(projectCode || "").trim();
+  const where = asked ? ` for "${asked}"` : "";
 
   // THE HUB ANSWERED AND SAID NO. Its sentence beats anything written here, because it is the only
   // one that knows which of the refusals happened.
   if (state && state.ok === false) {
     const said = String((state && state.error) || "").trim();
     const unresolved = /no folder|not known|unknown project/i.test(said);
+    // THE HUB GOT BETTER AND THIS HAD TO STOP TALKING OVER IT. Since 2026-12-18 its refusal NAMES
+    // the code it was asked for and, where the registry holds something close, names that too
+    // (`api/projectMiss.js`). Appending `${where}` on top of that said the code twice — *no folder
+    // for "systemview" — did you mean "systemview-test"? for "systemview" — check the project code
+    // against the registry* — and the registry pointer is noise once the registry's own answer is
+    // already in the sentence. So each half is added only when the hub left it out.
+    const names = asked && said.includes(`"${asked}"`);
+    const offered = /did you mean/i.test(said);
     return {
       kind: "refused",
       text: said
         ? unresolved
-          ? `${said}${where} — check the project code against the registry, not the hub`
+          ? `${said}${names ? "" : where}${offered ? "" : " — check the project code against the registry, not the hub"}`
           : said
         : `git refused${where}, and said nothing about why`,
     };

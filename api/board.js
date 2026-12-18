@@ -214,7 +214,11 @@ function boardOn({ readFile, writeFile }) {
     // project the hub has never heard of — the same silent shrug as "no tests to run" standing in
     // for "nothing was ever asked". The file layer already knows the difference; ask it.
     const probe = await readFile(projectCode, { path: boardPath(name) });
-    if (probe && probe.ok === false && /no folder for this project/i.test(probe.error || ""))
+    // `/no folder/` and not the whole old sentence: the hub names the CODE now (and the near miss
+    // beside it), so matching on "…for this project" would silently stop recognising its own refusal
+    // — and this branch failing open means an unknown project reads as an EMPTY BOARD again, which
+    // is the exact shrug the comment above is about.
+    if (probe && probe.ok === false && /no folder/i.test(probe.error || ""))
       return { error: `no connected project "${projectCode}"` };
     const board = await load(projectCode, name);
     const where = { project: projectCode, board: name || "board" };

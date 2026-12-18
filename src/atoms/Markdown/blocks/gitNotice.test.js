@@ -18,6 +18,27 @@ describe("gitNotice", () => {
     expect(n.text).toMatch(/registry, not the hub/);
   });
 
+  // THE HUB GOT BETTER (2026-12-18, api/projectMiss.js): its refusal names the code and, where the
+  // registry holds something close, names that too. These two are about NOT TALKING OVER IT — the
+  // old wording appended the code and a "go look at the registry" pointer unconditionally, which on
+  // the new sentence said the code twice and sent the reader to look up an answer already on screen.
+  it("does not repeat the code the hub already named", () => {
+    const n = gitNotice(
+      { repo: false, ok: false, error: 'no folder for "systemview"' },
+      null,
+      "systemview",
+    );
+    expect(n.text.match(/"systemview"/g)).toHaveLength(1);
+    expect(n.text).toMatch(/registry, not the hub/);
+  });
+
+  it("drops the registry pointer when the hub has already offered the candidate", () => {
+    const said = 'no folder for "systemview" — did you mean "systemview-test" or "systemview-logtest"? project codes match exactly';
+    const n = gitNotice({ repo: false, ok: false, error: said }, null, "systemview");
+    expect(n.kind).toBe("refused");
+    expect(n.text).toBe(said);
+  });
+
   it("passes a refusal that is NOT about resolution through in the hub's own words", () => {
     const n = gitNotice({ repo: false, ok: false, error: "git could not spawn (EBADF)" }, null, "bu1");
     expect(n.kind).toBe("refused");
