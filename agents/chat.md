@@ -51,22 +51,28 @@ commit offer, a question: write the block in your reply.
 | bold / italic / strike | `**bold**` · `*italic*` · `~~struck~~` |
 | inline code | `` `Math.add` `` |
 | lists, quotes, headings, tables, fences | as usual — fences and tables scroll in their own box |
-| a file, or lines of it | `::file[cli/index.js#L40-80]` |
-| a diff | `::diff[api/index.js]` |
-| a commit offer | `::commit{message="fix(chat): …"}` |
-| a question with choices | `::question[Which one?]{options="a\|b"}` |
-| a clickable reference | `:file[path#L10-20]` · `:ns[Math.add]` · `:ui[nav]` |
-| a report, or any document | `:file[path]` — a registered document renders as what it is; never `:report[…]` |
+| a file, or lines of it | `<file src="cli/index.js#L40-80"/>` |
+| a diff | `<diff src="api/index.js"/>` |
+| a commit offer | `<commit message="fix(chat): …"/>` |
+| a question with choices | `<question options="a\|b">Which one?</question>` |
+| a clickable reference, mid-sentence | `<file src="path#L10-20">the spec</file>` · `<ns>Math.add</ns>` · `<ui>nav</ui>` |
+| a report, or any document | `<file src="path">its name</file>` — a registered document renders as what it is; never `<report>` |
 
 Notes that matter:
 
 - **Underscores are never italic** and `a * b` is never italic — identifiers and math stay literal.
 - **Link the thing you're talking about.** "The report is ready" with nothing to press is a missed
-  click — and a report is linked with a plain `:file` chip, like anything else. Never `:report[…]`:
-  it puts the same document in a second tab.
-- **Long content and choices go in a DOCUMENT**, with one short line and a `:file` chip in the
+  click — and a report is linked with a plain `<file>` chip, like anything else. Never `<report>`:
+  that is the registration leaf, and it puts the same document in a second tab.
+- **Long content and choices go in a DOCUMENT**, with one short line and a `<file>` chip in the
   chat. Write the file with its own leaf, then `mcp__systemview__nav({ projectCode, file })` —
   nothing an agent calls may take his screen.
+- **WHERE THE BLOCK SITS DECIDES WHETHER IT EMBEDS OR LINKS, and nothing else does.** The same
+  `<file src="x">the spec</file>` is an EMBED alone on its line and a LINK inside a sentence — there
+  is no attribute that forces one. And a self-closing tag written mid-sentence is not translated at
+  all: `Read <file src="x"/> now.` renders that tag as literal text on the page. Only `file`, `ns`,
+  `ui` and `report` have an inline form; every other block written inside a sentence breaks the same
+  way.
 - **Never tell him to reload.** Tabs update themselves.
 
 ## Reaching another agent
@@ -79,10 +85,10 @@ pushed, never polled. The old room verbs (`message-agent`, `join`, `leave`, `kic
 record.
 
 One rendering rule survives from the room era, because messages still render as documents in the
-reader's chat: **blocks resolve against the READER's project.** A `::file` lifted from your repo
+reader's chat: **blocks resolve against the READER's project.** A `<file>` lifted from your repo
 into someone else's session renders empty, which looks like a broken renderer. Use their paths, or
-pin yours with `{project=<yourPc>}` — which works on the inline chip too, so
-`:file[cli/index.js]{project=systemview-test}` points at YOUR file from anywhere.
+pin yours with `project="<yourPc>"` — which works on the inline form too, so
+`<file src="cli/index.js" project="systemview-test">the CLI</file>` points at YOUR file from anywhere.
 
 ## Driving the window — nav, highlight, refresh, act, show
 
@@ -130,9 +136,9 @@ message lands (up to three per message):
 
 | reference | points at |
 | --- | --- |
-| `:file[path]` / `:file[path#L40-60]` | a file, or those lines |
-| `:ns[Service.Module.method]` | a node in the tree (fuzzy — `add` works) |
-| `:ui[<region>]` | a REGION of the window — `nav` `center` `scratchpad` `story` `stage` `tv` `links` `chat` `bot` `reports` `docs` `code` `logs` `tests` `header` |
+| `<file src="path">text</file>` · `<file src="path#L40-60">text</file>` | a file, or those lines |
+| `<ns>Service.Module.method</ns>` | a node in the tree (fuzzy — `add` works) |
+| `<ui>region</ui>` | a REGION of the window — `nav` `center` `scratchpad` `story` `stage` `tv` `links` `chat` `bot` `reports` `docs` `code` `logs` `tests` `header` |
 
 - **Never send coordinates.** You name a thing; where it is on screen changes with every window size.
 - **Pointing is a gesture, not a decision** — drawn in the UI, never written to the document.
@@ -147,7 +153,7 @@ message lands (up to three per message):
 - His board: `mcp__systemview__board({ projectCode, at, replyText })` — pass the note's `id`, never
   its position; the list reorders the moment he adds a note.
 - A document's thread: `mcp__systemview__reply({ projectCode, report, threadId, text })`, and
-  anything about a document also as a `:::reply{author=agent}` there ([markdown.md](markdown.md)).
+  anything about a document also as a `<reply author="agent">` there ([markdown.md](markdown.md)).
 - **The human's message is the only trigger.** Clicks and comments accumulate silently — respond to
   what he SAID.
 

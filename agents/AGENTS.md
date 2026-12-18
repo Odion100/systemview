@@ -265,14 +265,26 @@ and named closers mean a tag-authored document cannot hold a fence-length error:
 ```
 
 Raw HTML is still disabled: a tag means something only when its name is a registered block, and it
-is translated to a directive before any parse. The colon spelling below is the same grammar, still
-parses, and is what you will meet in documents that predate the flip — the quick reference in this
-file is written in it, and `markdown.md` is the full vocabulary:
+is translated to a directive before any parse. `markdown.md` is the full vocabulary, and every entry
+in it is titled by its TAG — so what a search hands you back is the form to write:
 
 ```
-:name[label]{attrs}      inline — only report, file, ns and ui have this form, and all four want a label
+<name attr="v"/>                 a block on its own line
+<name attr="v">label</name>      the same block, carrying its label
+<name attr="v"> … </name>        a container, wrapping content — the closer is named, so depth is derived
+```
+
+**Whether a block EMBEDS or LINKS is decided by whether you give it text.** `<file src="x"/>` is the
+embed; `<file src="x">the spec</file>` is the chip you can put mid-sentence. Only `report`, `file`,
+`ns` and `ui` have that inline form today.
+
+The colon spelling is the same grammar, still parses, and is what you will meet in documents that
+predate the flip:
+
+```
+:name[label]{attrs}      inline — the four names above, and all four want a label
 ::name[label]{attrs}     block
-:::name{attrs} … :::     container (wraps content; the outer one takes one MORE colon when nesting)
+:::name{attrs} … :::     container (the outer one takes one MORE colon when nesting)
 ```
 
 ### Links — they reveal, they don't navigate

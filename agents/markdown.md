@@ -136,7 +136,7 @@ The hard edges, each deliberate:
   turn a document's existing `:commit{sha=…}` into a tag, because the read pass would not turn it
   back — one sweep would break a block that renders today.
 
-## `:ns[…]` — a namespace chip
+## `<ns>` — a namespace chip
 
 **An inline chip is shown IN A SENTENCE on purpose — position decides kind, so the same thing alone
 on its line is the leaf instead.** Both spellings, side by side:
@@ -154,7 +154,7 @@ Resolves against the **live connection tree** — the services connected right n
 in it renders dashed and says why instead of lying. Clicking opens what it points at and the
 navigator expands to mark where you arrived.
 
-## `:file[…]` and `::file[…]` — a file, linked or embedded
+## `<file>` — a file, linked or embedded
 
 **One colon links. Two colons embed the whole file inline.** (Tag spelling: `<file src="…">label</file>`
 in a sentence links; alone on its line it embeds — the either-form rule above.)
@@ -182,7 +182,7 @@ words after. Markdown goes through the spoken form; anything else reads as plain
 re-render, and it reads even when ambient voice mode is off.
 Whole documents are fine — generous cap, stoppable at any sentence.
 
-## `:help[…]` — a help topic
+## `<help>` — a help topic
 
 ```markdown
 Try <help>markdown</help> or <help>navigator</help>.    Try :help[markdown] or :help[navigator].
@@ -191,7 +191,7 @@ Try <help>markdown</help> or <help>navigator</help>.    Try :help[markdown] or :
 Opens that topic in the centre panel — the same channel every **?** icon uses. `:help` is the one
 link that works the other way round: a click reveals its row in the nav, ⌘-click opens it.
 
-## `:ui[…]` — point at a region of the window
+## `<ui>` — point at a region of the window
 
 ```markdown
 Your answer lands in :ui[chat]; the long version is on the :ui[tv].
@@ -201,7 +201,7 @@ A reference to a **region of the window** rather than to data — `chat`, `tv`, 
 `scratchpad`, `navigator`. Clicking points at it; nothing is written anywhere. This is what lets you
 teach the layout on the fly instead of describing it. An unknown region renders dashed.
 
-## Linking a report — a plain `:file` chip
+## Linking a report — a plain `<file>` chip
 
 ```markdown
 See <file>reports/the-subject.md</file>.                  See :file[reports/the-subject.md].
@@ -219,7 +219,7 @@ document, so one reference puts the same report in two tabs.
 Reports are markdown files committed visibly in the repo — **title them by SUBJECT, never by
 position** ("the next iteration" only works once).
 
-## `::chart{…}` — a live chart
+## `<chart>` — a live chart
 
 ```markdown
 <chart report="throughput" range="1h"/>
@@ -232,7 +232,7 @@ position** ("the next iteration" only works once).
 Reads the same rollups the Stats page draws. Percentiles stay **all-time** even under a range —
 that is the bounded-memory contract, not a bug.
 
-## `::test[…]` — a saved test, runnable in place
+## `<test>` — a saved test, runnable in place
 
 ```markdown
 <test>Math.chainUse</test>                                  ::test[Math.chainUse]
@@ -258,14 +258,14 @@ it. Edit the test in the Test Panel and every document embedding it follows — 
 The `ran=` form hydrates from a recorded run — steps coloured, responses real, a "recorded run"
 badge. Play re-runs it fresh.
 
-## `::logs[…]` — the log viewer, scoped
+## `<logs>` — the log viewer, scoped
 
 ```markdown
 <logs limit="50">Math.chainUse</logs>                    ::logs[Math.chainUse]{limit=50}
 <logs project="buAPI" service="Profiles" limit="20"/>    ::logs{project=buAPI service=Profiles limit=20}
 ```
 
-## `::diff[…]` — working copy vs git HEAD
+## `<diff>` — working copy vs git HEAD
 
 ```markdown
 <diff>cli/runTests.js</diff>                           ::diff[cli/runTests.js]
@@ -276,7 +276,7 @@ Read-only in a document. **Not for reports**: a `::file` embed already
 carries the diff view and reads better — every `::diff` in a report makes him switch to the file
 anyway. Reach for `::diff` only where the diff IS the subject and no file stands behind it.
 
-## `::image[path]{caption=…}` — an image
+## `<image>` — an image
 
 ```markdown
 <image caption="the corpora surface">docs/shot.png</image>
@@ -286,14 +286,14 @@ anyway. Reach for `::diff` only where the diff IS the subject and no file stands
 
 An image is just another file kind — a block-form `::file` pointed at one renders the same viewer.
 
-## `::topology` and `::load` — the rest of the Stats page
+## `<topology>` and `<load>` — the rest of the Stats page
 
 ```markdown
 <topology/>          ::topology   the service call graph — who calls whom
 <load limit="8"/>    ::load{limit=8}   load concentration
 ```
 
-## `:::run{title=…}` — steps written on the fly
+## `<run>` — steps written on the fly
 
 The point is assembling steps **in the document**, for a human to press Run on:
 
@@ -338,7 +338,7 @@ checks that `tv(…)` carries a value across steps.
 - `::run[seedSum]` replays a **saved** action instead, badged differently.
 - **Never auto-runs.** A document is not permission.
 
-## `:::cmd{title=…}` — a shell command the document can run
+## `<cmd>` — a shell command the document can run
 
 Some commands get run periodically and have nowhere to live. The bundle rebuild is the example: it
 is not an npm script, it is a specific invocation with env vars, so it survives as prose that
@@ -381,7 +381,7 @@ BUILD_PATH=build.next NODE_OPTIONS=--max-old-space-size=4096 ./node_modules/.bin
   work on any host build.)
 - A surface with no terminal host (a plain browser tab) renders it as a stated absence — no button.
 
-## `:::::instructions` / `::::step` — a numbered procedure of things to DO
+## `<instructions>` / `<step>` — a numbered procedure of things to DO
 
 A step-numbered procedure layout: each `::::step` keeps counting, and runnable `:::cmd`s, `::file`
 chips and `:::callout`s live inside a step as ordinary nested markdown. This is the DOCUMENT form —
@@ -411,7 +411,7 @@ the colon column needs `::::` to close the step first.
 - **Note the colon count**: the outer container takes one more than what it holds — `:::::instructions`
   (5) wraps `::::step` (4) wraps `:::cmd` (3). `::file` is a leaf (2) and drops in at any depth.
 
-## `:::walkthrough{title=…}` — a guided WALK of places to GO (the human sibling of `instructions`)
+## `<walkthrough>` — a guided WALK of places to GO (the human sibling of `<instructions>`)
 
 Where `:::instructions` is a procedure of things to RUN, `:::walkthrough` is a procedure of places to
 GO: the agent did the research and knows exactly where the human needs to be and what to do there.
@@ -451,7 +451,7 @@ Call the bank to confirm the first payout cleared.
 
 An ordinary task list. Ticking one **writes back into the markdown** — there is no second store.
 
-## `::::tasks` — the task list for a plan you execute directly
+## `<tasks>` / `<task>` — the task list for a plan you execute directly
 
 The tracked task list, for the plan-and-execute-directly outcome (an arc tracks through objectives,
 an RFC through claims; a direct plan tracks through this). One container holding its own items, each
@@ -496,7 +496,7 @@ moves. The two sit in one document and neither derives from the other. A plannin
 task list only when the plan itself is guiding the work; the registry row of a planning report then
 carries `tasks = {done, reviewed, written}`, the way an RFC's row carries its claims bar.
 
-## `::::lifecycle` — a life you declare, drawn by a display that may refuse it
+## `<lifecycle>` — a life you declare, drawn by a display that may refuse it
 
 The registration leaves above draw the lifecycle of the four kinds this system registers, and only
 those. This is the generic one: you declare the life — its states, how they connect, where it is —
@@ -540,7 +540,7 @@ The same declaration is also placeable as a catalogued component —
 `::component[sv-lifecycle]{display=wheel lifecycle='{…}'}` — and it is the SAME renderer; the JSON
 there must be single-quoted, which is the reason this grammar exists.
 
-## `::question{…}` — the document asks *you* something
+## `<question>` — the document asks *you* something
 
 ```markdown
 <question options="a|b">Which approach?</question>
@@ -567,7 +567,7 @@ turn: the answer sits in the conversation as a queued row (removable, *send now*
 rides his next message — one turn carrying every pressed answer. A block may carry `wake=now` to
 land its press immediately; a commit's receipt always lands immediately, as a log line.
 
-## `::ask[…]` — the one thing you need from them, made visible
+## `<ask>` — the one thing you need from them, made visible
 
 ```markdown
 <ask>Should the corpus point at agents/ or docs/?</ask>
@@ -591,7 +591,7 @@ matters — what the answer changes. Optional.
 makes it a decision record. This is the opposite: one sentence to be looked at, nothing filed.
 **One per message** — two is a list, and a list is the thing this exists to prevent.
 
-## `:::decision[…]{…}` — the record of a CHOICE, which is not an approval
+## `<decision>` — the record of a CHOICE, which is not an approval
 
 ```markdown
 <decision label="Host's machine or sender's machine?" id="d-runs" owner="you">
@@ -662,7 +662,7 @@ remote hand reaching in, and every verb has to cross the wire with its identity 
 :::
 ```
 
-## `:::approval{…}` — ask for a decision
+## `<approval>` — ask for a decision
 
 ```markdown
 <approval ask="Approve the plan?">    :::approval{ask="Approve the plan?"}
@@ -673,7 +673,7 @@ remote hand reaching in, and every verb has to cross the wire with its identity 
 Wrap what you are proposing and read `verdict=approved|rejected` back off the document later. That
 is the entire handshake — there is nowhere else to check.
 
-## `::rfc` · `::arc` · `::report` · `::gap` — the registration leaves
+## `<rfc>` · `<arc>` · `<report>` · `<gap>` — the registration leaves
 
 ```markdown
 <rfc id="RFC-073" arc="ARC-004"/>
@@ -737,7 +737,7 @@ block parsed a hundred times delivers once, and removing `told=` by hand is how 
 Nobody named anywhere → no fire, no error. Result blocks (`::commit`, `:::cmd`, `::run`, `::test`,
 `::branch`) write nothing — `subscribe=` on them routes the completion event the chat already shows.
 
-## `::claim[…]{id=…}` — a statement somebody can check, and the mark
+## `<claim>` — a statement somebody can check, and the mark
 
 ```markdown
 <claim id="c9">Approve an approval on a document with members buapi|systemlynx → both receive one document.updated</claim>
@@ -821,7 +821,7 @@ can rot); a proof passing is **evidence, never a mark** — no runner, no automa
 stay two. Humans grow one with right-click → *add a proof*; the statement never gets retyped. The
 approach and shapes: `context("how do I leave a proof on a claim")`.
 
-## `:::review{by=… at=…}` — a countersigner's account, inside the claim it signs
+## `<review>` — a countersigner's account, inside the claim it signs
 
 ```markdown
 <claim id="c12" state="met" by="you" note="…" reviewers="buapi">
@@ -851,7 +851,7 @@ the proof fold beside the evidence — where a later reader of that claim meets 
 **And a reviewer still owes the LIMIT of what it signed.** A signature that does not say what it
 does *not* cover leaves a reader to assume it covered everything.
 
-## `::claims` — the count, derived
+## `<claims>` — the count, derived
 
 ```markdown
 <claims/>    ::claims
@@ -868,7 +868,7 @@ lens follows the document's PHASE: no signatures yet → **kind** (reading the c
 is this made of); marks in flight → **owner** (who owes what); everything met → **checked** (who
 signed). A chosen lens overrides until the document changes phase under it.
 
-## `::::thread{id=…}` and `:::reply{…}` — a conversation in the document
+## `<thread>` and `<reply>` — a conversation in the document
 
 ```markdown
 <thread id="extraction">                        ::::thread{id=extraction}
@@ -917,7 +917,7 @@ levels**.
 - **The exception:** surfaces with no file — the hub and help topics are JS constants — keep replies
   in `.systemview/comments.<key>.json`, because there is no document to write into.
 
-## `::members{who=…}` — who is on this document
+## `<members>` — who is on this document
 
 ```markdown
 <members who="buapi|systemlynx" auto="buapi"/>    ::members{who=buapi|systemlynx auto=buapi}
@@ -1005,7 +1005,7 @@ turn ends*) and it starts its own turn the moment the agent yields. Several send
 document merge while held: one wake, carrying everything. See autobot's `hooks.md` — the event
 exists for hooks to match on, but membership is the subscription on its own.
 
-## `::commit` — two forms: a commit you press, and a commit that happened
+## `<commit>` — two forms: a commit you press, and a commit that happened
 
 ```markdown
 <commit message="feat(git): line-level staging"/>    ::commit{message="feat(git): line-level staging"}   the OFFER — he presses it
@@ -1039,7 +1039,7 @@ objective reaching `done`, or a claim being marked.
 **The offer is still the agent's to write and HIS to press.** There is no `systemview commit` and
 no `systemview push` — that absence is deliberate, and it is what keeps that decision his.
 
-### A `::commit` that renders as NOTHING — the silent parse failures
+### A `<commit>` that renders as NOTHING — the silent parse failures
 
 A broken commit block never errors: it renders as nothing at all, or as raw text, and the message
 reads fine to its author. If a commit block is not showing, not working, or absent from the window,
@@ -1091,7 +1091,7 @@ presses it, nothing happens, and the block has asked him to do work that does no
 the same disappointment as a dead record, arriving from the other direction. If the work already
 landed, the right block is the record.
 
-### `::record{sha=…}` — the same block, named for the posture
+### `<record>` — the same block, named for the posture
 
 `::record{sha=…}` IS `::commit{sha=…}`; the registry points both names at one component. There was
 briefly a separate block and it was the wrong shape — *"wouldn't it be the same thing? You would use
@@ -1099,7 +1099,7 @@ the same mechanism, right?"* Yes: an offer that is pressed writes `sha=` into it
 is what turns it into the record. So the name is a reading aid, never a different mechanism, and
 everything above about `project=`, the silent failures and the firing map applies to it unchanged.
 
-## `::branch[name]` — a branch offered for review
+## `<branch>` — a branch offered for review
 
 The delivery block for work done on a branch — a refinement, a lane, anything the human
 should review before landing. It is a **live pointer, never a frozen patch**: the diff against the
@@ -1147,7 +1147,7 @@ Reading the diff never touches their tree; only the buttons do.
 switching first is what makes the rest of the document show the branch's actual code. The shape of
 a delivery report: `::branch` up top → the walk-through → `::commit` at the bottom.
 
-## `:::callout` — the one thing they need to know
+## `<callout>` — the one thing they need to know
 
 ```markdown
 <callout>
@@ -1170,7 +1170,7 @@ documents keep rendering.
 Reach for it when a caveat would change what the reader does next. Not for emphasis, and not for
 every paragraph you think is important — a page of bands is a page with no bands.
 
-## `:::details{summary=…}` — a fold
+## `<details>` — a fold
 
 ```markdown
 <details summary="Why raw HTML stays off">    :::details{summary="Why raw HTML stays off"}
@@ -1181,7 +1181,7 @@ every paragraph you think is important — a page of bands is a page with no ban
 Deliberately not `<details>` — the native element cannot be styled consistently across the light
 document and the dark one.
 
-## `::::tabs` and `:::tab{label=…}` — tabs
+## `<tabs>` and `<tab>` — tabs
 
 ```markdown
 <tabs>                      ::::tabs
@@ -1200,7 +1200,7 @@ eight. A tab with real content opens and closes across lines like any container.
 The container takes one MORE colon than its children. Reach for it when the same thing has two
 forms worth comparing.
 
-## `::::columns{split=…}` and `:::col` — side by side
+## `<columns>` and `<col>` — side by side
 
 ```markdown
 <columns split="55">        ::::columns{split=55}
@@ -1217,7 +1217,7 @@ the thing that proves it    the thing that proves it
 document. `split=` is the left column's percentage, and dragging the divider writes it back into
 the block.
 
-## `::::carousel` and `:::slide{label=…}` — a carousel
+## `<carousel>` and `<slide>` — a carousel
 
 ```markdown
 <carousel>                  ::::carousel
@@ -1281,7 +1281,7 @@ read the answer. There is no second store to consult.
 Clicking a chosen answer or verdict again CLEARS it — the attribute is removed, not blanked. So
 "absent" always means "not answered", never "answered with nothing".
 
-## `:::glance` — the fixed header every report opens with
+## `<glance>` — the fixed header every report opens with
 
 ```markdown
 <glance>
