@@ -142,6 +142,42 @@ export function scopeLabel(scope) {
 }
 
 
+/**
+ * WHICH SAVED TEST A `::test[…]` LABEL MEANS — one, or none, and never a group.
+ *
+ * His instruction, 2026-12-18: *"This makes no sense for these tests to be running in groups on
+ * the side panel."* It was a bare `includes()`, so a label was matched anywhere inside a saved
+ * test's dotted namespace with no segment boundary — and every match became a card that ran. On
+ * his own data `::test[Api.chat]` quietly ran four: chatDeliveryRules, chatOutboxFlush,
+ * chatPluginRoom, chatTvReadsCurrent. One press, four live calls, nothing on screen saying why.
+ *
+ * Matching is on SEGMENTS now, and the answer is a single test or a stated ambiguity:
+ *   - the label IS the namespace                       → that test
+ *   - the label is its tail on a dot boundary          → that test   (`Api.getProjects`)
+ *   - the label names an ancestor                      → its tests   (`Users` → `Users.signUp`, …)
+ *
+ * and if more than one survives, NOTHING RUNS. An ambiguous chip is a question for the author, not
+ * a licence to run everything that could have been meant — the panel names the candidates instead.
+ */
+export const matchSavedTests = (savedTests, label) => {
+  const want = String(label || "").trim();
+  if (!want) return { chosen: null, candidates: [] };
+  const all = savedTests || [];
+  const exact = all.filter((t) => nsOf(t) === want);
+  if (exact.length === 1) return { chosen: exact[0], candidates: exact };
+  if (exact.length > 1) return { chosen: null, candidates: exact };
+  // on a dot boundary only — `Api.chat` no longer reaches `Api.chatOutboxFlush`
+  const seg = all.filter((t) => {
+    const ns = nsOf(t);
+    // the label has to sit on dot boundaries — as the tail, as the head, or whole segments in the
+    // middle (`Users` inside `p.Users.signUp`). `Api.chat` is therefore NOT part of
+    // `Api.chatOutboxFlush`, which is the four-at-once he was looking at.
+    return ns.endsWith(`.${want}`) || ns.startsWith(`${want}.`) || ns.includes(`.${want}.`);
+  });
+  if (seg.length === 1) return { chosen: seg[0], candidates: seg };
+  return { chosen: null, candidates: seg };
+};
+
 // A saved test's namespace as the dotted string a `::test[…]` label is matched against.
 const nsOf = (t) => {
   const n = (t && t.namespace) || {};
@@ -173,12 +209,14 @@ export function buildProofCards(rows, { projectCode, services = [], allServices 
   const byTest = new Map();
   for (const r of rows || []) {
     if (r.specKind === "test") {
-      // A LABEL MATCHES BY INCLUSION, so one `::test[Test.Api.chat]` legitimately answers to
-      // several saved tests — chatDelivery, chatOutbox, chatPlugin. That is the design and it is
-      // why one press runs more than one thing.
-      const hit = (savedTests || []).filter((t) => nsOf(t).includes(r.label));
-      if (!hit.length)
+      const { chosen, candidates } = matchSavedTests(savedTests, r.label);
+      if (!chosen && candidates.length > 1)
+        issues.push(
+          `${r.document}#L${r.line} — "${r.label}" matches ${candidates.length} saved tests (${candidates.map(nsOf).join(", ")}) — name one, nothing was run`,
+        );
+      if (!chosen && !candidates.length)
         issues.push(`${r.document}#L${r.line} — no saved test matches "${r.label}"`);
+      const hit = chosen ? [chosen] : [];
       // ONE TEST, ONE CARD, HOWEVER MANY PROOFS POINT AT IT. Proofs naming the same test is the
       // normal case, and every one of them used to build its own card — so the same saved test
       // ran once per proof, and a document with four claims resting on one test paid for it four

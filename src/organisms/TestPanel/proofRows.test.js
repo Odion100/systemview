@@ -315,10 +315,41 @@ describe("one saved test, one card — however many proofs point at it", () => {
     line, specKind: "test", label, name: label,
   });
 
-  it("a label matching three saved tests still builds three cards — that part is the design", () => {
+  // His instruction, 2026-12-18: "This makes no sense for these tests to be running in groups on
+  // the side panel." A truncated label used to reach every sibling that merely CONTAINED it — four
+  // live calls from one press on his own data — and the panel never said so.
+  it("a truncated label runs NOTHING — `Api.chat` is not part of `Api.chatOutbox`", () => {
     const savedTests = [saved("p", "Api", "chatDelivery"), saved("p", "Api", "chatOutbox"), saved("p", "Api", "chatPlugin")];
+    const { cards, issues } = buildProofCards([row("RFC-1", 10, "p.Api.chat")], { projectCode: "p", savedTests });
+    expect(cards).toHaveLength(0);
+    expect(issues.join(" ")).toMatch(/no saved test matches/);
+  });
+
+  it("a label naming a MODULE with several tests under it runs nothing and names them", () => {
+    const savedTests = [saved("p", "Api", "chatDelivery"), saved("p", "Api", "chatOutbox"), saved("p", "Api", "chatPlugin")];
+    const { cards, issues } = buildProofCards([row("RFC-1", 10, "Api")], { projectCode: "p", savedTests });
+    expect(cards).toHaveLength(0);
+    expect(issues.join(" ")).toMatch(/matches 3 saved tests/);
+    expect(issues.join(" ")).toMatch(/nothing was run/);
+  });
+
+  it("the full method name runs exactly that one, and no sibling with the same prefix", () => {
+    const savedTests = [saved("p", "Api", "chat"), saved("p", "Api", "chatDelivery"), saved("p", "Api", "chatOutbox")];
     const { cards } = buildProofCards([row("RFC-1", 10, "p.Api.chat")], { projectCode: "p", savedTests });
-    expect(cards).toHaveLength(3);
+    expect(cards).toHaveLength(1);
+    expect(cards[0].namespace.methodName).toBe("chat");
+  });
+
+  it("a tail on a dot boundary still resolves — the short form people actually write", () => {
+    const savedTests = [saved("p", "Api", "getProjects")];
+    const { cards } = buildProofCards([row("RFC-1", 10, "Api.getProjects")], { projectCode: "p", savedTests });
+    expect(cards).toHaveLength(1);
+  });
+
+  it("a label naming an ancestor resolves when it names exactly one test under it", () => {
+    const savedTests = [saved("p", "Users", "signUp")];
+    const { cards } = buildProofCards([row("RFC-1", 10, "Users")], { projectCode: "p", savedTests });
+    expect(cards).toHaveLength(1);
   });
 
   it("TWO proofs naming the same test build ONE card, not two runs of it", () => {
@@ -341,7 +372,10 @@ describe("one saved test, one card — however many proofs point at it", () => {
 
   it("every card carries a stable id, which is what lets a result be kept per card", () => {
     const savedTests = [saved("p", "Api", "chatDelivery"), saved("p", "Api", "chatOutbox")];
-    const { cards } = buildProofCards([row("RFC-1", 10, "p.Api.chat")], { projectCode: "p", savedTests });
+    const { cards } = buildProofCards(
+      [row("RFC-1", 10, "p.Api.chatDelivery"), row("RFC-1", 20, "p.Api.chatOutbox")],
+      { projectCode: "p", savedTests },
+    );
     const ids = cards.map((c) => c.__id);
     expect(new Set(ids).size).toBe(2);
     expect(ids.every(Boolean)).toBe(true);
