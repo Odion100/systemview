@@ -27,6 +27,7 @@ the context stack. It is not a SystemView document.
 | `systemlynx.md` | **What we use** — client↔server is already solved, so nobody writes a transport; when to reach, how to reach, what it costs when you don't |
 | `reading-code.md` | Reading somebody's code and saying what it is worth — the pass, in cost order, and the rule a finding has to cite |
 | `review.md` | What happens after you say it is done — the manager, a correction, and when you may refuse it |
+| `another-agents-work.md` | **Another agent's work** — which door onto it (gap, correction, countersign, message), the rule that a partial edit of their file is worse than none, and the refusals you will meet |
 | `which-side-moves.md` | Documentation, spec and functionality disagree — who moves, and who owns the call |
 | `comments.md` | Comments — what a manager does on finding one: modify, delete, or leverage |
 | `work-in-flight.md` | Runs, the chase, blocked and abandoned — a blocked declaration is a claim, what verifying as you land means, and the blind reading it owes |
