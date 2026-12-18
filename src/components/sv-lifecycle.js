@@ -99,10 +99,23 @@ const STYLES = `
                        font-family: "SF Mono", Menlo, monospace; }
 `;
 
+// A DECLARATION ARRIVING THROUGH AN ATTRIBUTE COMES WRAPPED. The markdown attribute bag cannot
+// hold bare JSON — braces and spaces make the bag unparseable and the whole directive falls
+// through as plain text (measured 2026-12-18, which is exactly what it did). Single-quoting the
+// value is the form that parses, and the quotes then arrive as part of the string, so they are
+// stripped here rather than in every caller.
+const unwrap = (v) => {
+  const t = String(v).trim();
+  if (t.length > 1 && ((t[0] === "'" && t.endsWith("'")) || (t[0] === "`" && t.endsWith("`")))) {
+    return t.slice(1, -1);
+  }
+  return t;
+};
+
 const parse = (v, fallback) => {
   if (v == null || v === "") return fallback;
   if (typeof v === "object") return v;
-  try { return JSON.parse(v); } catch { return fallback; }
+  try { return JSON.parse(unwrap(v)); } catch { return fallback; }
 };
 
 function SvLifecycle(props) {

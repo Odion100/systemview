@@ -78,3 +78,28 @@ describe("the declaration is normalised once, so every display reads the same th
     expect(lc.states).toEqual([]); expect(lc.edges).toEqual([]); expect(lc.at).toEqual([]);
   });
 });
+
+// A DECLARATION THAT CANNOT REACH THE COMPONENT IS A COMPONENT THAT DOES NOT EXIST. Measured
+// 2026-12-18: `::component[sv-lifecycle]{lifecycle={"a":1}}` does not parse as a directive at all —
+// the attribute bag cannot hold bare braces, so the whole block rendered as literal text in the
+// chat. Single-quoting is the form that survives the bag, and the quotes arrive with the value.
+describe("the declaration survives the trip through a markdown attribute", () => {
+  const parse = (v, fallback) => {
+    if (v == null || v === "") return fallback;
+    if (typeof v === "object") return v;
+    const t = String(v).trim();
+    const inner = t.length > 1 && ((t[0] === "'" && t.endsWith("'")) || (t[0] === "`" && t.endsWith("`"))) ? t.slice(1, -1) : t;
+    try { return JSON.parse(inner); } catch { return fallback; }
+  };
+
+  it("reads a single-quoted declaration — the form the attribute bag accepts", () => {
+    expect(parse(`'{"states":["a","b"]}'`, null)).toEqual({ states: ["a", "b"] });
+  });
+  it("still reads a bare one, for a host that passes a property rather than an attribute", () => {
+    expect(parse(`{"states":["a"]}`, null)).toEqual({ states: ["a"] });
+  });
+  it("falls back rather than throwing on something that is not JSON at all", () => {
+    expect(parse("not json", { states: [] })).toEqual({ states: [] });
+    expect(parse("'also not'", { states: [] })).toEqual({ states: [] });
+  });
+});
