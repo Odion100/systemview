@@ -485,6 +485,75 @@ describe("runProofs — a block that names a project resolves against THAT proje
     assert.ok(!(out.problems || []).length, JSON.stringify(out.problems || []));
   });
 
+  // THE DECLARED PROJECT BOUNDS THE MATCH, NOT ONLY THE POOL. Reported by buAPI 2026-12-18, the
+  // second independent instance in a day. On BUApp's RFC-72 a chip reading
+  // `<test project="buAPI">Networking.Plugin.specAnonymousForumRead</test>` came back PASSED in
+  // 79ms against BUApp's OWN Test on :4700, while buAPI's Networking on :5100 was never dialled —
+  // the chip's project pulled buAPI's services into the pool, and then the label was compared
+  // against every pooled service's saved tests, so the invoking project's own test won on a tail
+  // match. Eleven claims were about to be repointed at that shape; a green chip that never reached
+  // the service it names is worse than a red one, because the shape invites trust.
+  test("the chip's project bounds the MATCH — the invoking project's same-named test cannot win", async () => {
+    const here = { title: "the invoking project's own", namespace: { projectCode: "sv-test", serviceId: "TestService", moduleName: "Other.Widgets", methodName: "build" } };
+    const there = { title: "the one the chip names", namespace: { projectCode: "otherworld", serviceId: "Other", moduleName: "Widgets", methodName: "build" } };
+    const out = await runProofs(
+      { projectCode: "sv-test", document: "chip", dryRun: true },
+      {
+        registry: chipRegistry,
+        rootOf: () => root,
+        connections: [service("sv-test", "TestService"), service("otherworld", "Other")],
+        collectTests: async () => ({ lists: [[here, there]], unreachable: [] }),
+      },
+    );
+    assert.ok(!out.error, JSON.stringify(out));
+    assert.strictEqual((out.tests || []).length, 1, "one spec, not both — the label alone matches each");
+    assert.strictEqual(out.tests[0].namespace.projectCode, "otherworld", "and it is the project the chip NAMED");
+  });
+
+  // AND WHEN THE NAMED PROJECT HAS NOTHING MATCHING, THAT IS SAID — never satisfied by a lookalike
+  // next door. This is the half that turns a silent wrong pass into a readable miss.
+  test("a chip whose named project has no such test says so, and does not borrow one", async () => {
+    const here = { title: "the invoking project's own", namespace: { projectCode: "sv-test", serviceId: "TestService", moduleName: "Other.Widgets", methodName: "build" } };
+    const out = await runProofs(
+      { projectCode: "sv-test", document: "chip", dryRun: true },
+      {
+        registry: chipRegistry,
+        rootOf: () => root,
+        connections: [service("sv-test", "TestService"), service("otherworld", "Other")],
+        collectTests: async () => ({ lists: [[here]], unreachable: [] }),
+      },
+    );
+    assert.strictEqual((out.tests || []).length, 0, "nothing ran — the lookalike was not borrowed");
+    const said = (out.problems || []).map((x) => x.problem).join(" | ");
+    assert.match(said, /no saved test matching "Other.Widgets.build" in project "otherworld", which this chip names/);
+  });
+
+  // THE FOOTER NAMES WHAT IT RAN AGAINST, which is the EXECUTION pool. Reported by buAPI
+  // 2026-12-18 from the opposite direction to the bound above: their chips executed correctly and
+  // the summary still said "ran against: Test :4700" — the invoking project's service — while
+  // naming that same service under "did not answer". The run was right and only the footer made it
+  // read as hollow, which cost half an hour looking for a bug that was not there.
+  //
+  // NOT A DRY RUN: a dry run builds no execution pool because nothing is executed, so the claim
+  // only means anything on the real path. `execute` is stubbed; the assertion is about what the
+  // summary SAYS it reached.
+  test("what it ran against names the EXECUTION pool, including the project a chip named", async () => {
+    const there = { title: "the one the chip names", namespace: { projectCode: "otherworld", serviceId: "Other", moduleName: "Widgets", methodName: "build" } };
+    const out = await runProofs(
+      { projectCode: "sv-test", document: "chip" },
+      {
+        registry: chipRegistry,
+        rootOf: () => root,
+        connections: [service("sv-test", "TestService"), service("otherworld", "Other")],
+        collectTests: async () => ({ lists: [[there]], unreachable: [] }),
+        execute: async (specs) => ({ rows: specs.map((sp) => ({ passed: true, at: sp.at })), ms: 42 }),
+      },
+    );
+    const at = (out.services || []).map((x) => x.serviceId);
+    assert.ok(at.includes("Other"), `the service the chip named must be listed as run against — got ${JSON.stringify(at)}`);
+    assert.ok(at.includes("TestService"), "and the document's own services are still named");
+  });
+
   test("a chip naming a project with nothing connected is a NAMED problem", async () => {
     const out = await runProofs(
       { projectCode: "sv-test", document: "chip", dryRun: true },
@@ -827,3 +896,4 @@ describe("a proof that did not execute can never report a pass", () => {
     assert.ok(rows[0].assertions > 0);
   });
 });
+

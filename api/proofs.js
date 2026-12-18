@@ -353,9 +353,28 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
   // every citation site, and fan the single verdict back out below so each chip still gets its row.
   const bySaved = new Map();
   for (const want of namespaces) {
-    const hit = saved.filter((t) => matchNamespace(nsStringOf(t), want.ns));
+    // THE DECLARED PROJECT BOUNDS THE MATCH, not just the collection pool. `project=` already pulls
+    // that project's services into `collectPool` above — and then this compared the chip's label
+    // against EVERY pooled service's saved tests, so a namespace that matched in the wrong project
+    // won. Measured 2026-12-18 on BUApp's RFC-72: `<test project="buAPI">Networking.Plugin.spec…`
+    // matched `BUApp.Test.Networking.Plugin.spec…` (the label is a tail, and the invoking project's
+    // own services were in the pool), ran against BUApp's Test on :4700, and reported PASSED while
+    // buAPI's Networking on :5100 was never dialled at all. A green chip that never reached the
+    // service it names is worse than a red one: the shape invites trust.
+    const hit = saved.filter((t) => {
+      const ns = (t && t.namespace) || {};
+      if (want.project && ns.projectCode && ns.projectCode !== want.project) return false;
+      return matchNamespace(nsStringOf(t), want.ns);
+    });
     if (!hit.length) {
-      problems.push({ document: want.document, line: want.line, problem: `no saved test matching "${want.ns}"` });
+      problems.push({
+        document: want.document,
+        line: want.line,
+        problem:
+          want.project && want.project !== projectCode
+            ? `no saved test matching "${want.ns}" in project "${want.project}", which this chip names`
+            : `no saved test matching "${want.ns}"`,
+      });
       continue;
     }
     hit.forEach((t) => {
@@ -441,6 +460,14 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
 
   return {
     ...where,
+    // WHAT IT RAN AGAINST IS THE EXECUTION POOL, NOT THE DOCUMENT'S OWN SERVICES. `where` carries
+    // the invoking project's pool — right for the scope line, wrong for this — so a run whose
+    // cross-project chips executed against another project's service reported "ran against" a
+    // service that never hosted the namespace, and named it under "did not answer" in the same
+    // breath. Reported by buAPI 2026-12-18 on BUApp's RFC-72: the chips genuinely ran, and the
+    // footer was the only reason it read as hollow. A surface that describes a different pool from
+    // the one that ran is a surface testifying rather than reading.
+    services: executePool.map((s) => ({ serviceId: idOf(s), at: s.system.connectionData.serviceUrl })),
     ...(unreachable.length ? { unreachable } : {}),
     ms,
     passed: rows.filter((r) => r.passed).length,
