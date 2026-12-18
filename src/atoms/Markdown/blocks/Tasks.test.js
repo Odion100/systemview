@@ -175,3 +175,25 @@ describe("the header still informs", () => {
     expect(fn.tagName).toBe("SUP");
   });
 });
+
+// G-53 IN THE TRACKER. The item line was matched with `(?:\{([^}]*)\})?`, and that class cannot
+// cross a `}` inside a quoted value — so a task whose `became=` or `note=` carried one failed the
+// whole match and the item was simply ABSENT from the list. Not mis-rendered: gone, with the
+// counts still reading clean, which is the version of this bug nobody notices.
+describe("a brace in a task's attributes does not delete the task", () => {
+  it("keeps the item, its label and its state", () => {
+    const body = [
+      "::task[Wire the seam]{state=done by=me at=1 became=\"see note {ref}\"}",
+      "::task[The next one]{state=reviewed by=me at=2}",
+    ].join("\n");
+    const groups = parseTasks(body, 0);
+    const items = groups.flatMap((g) => g.items);
+    expect(items.map((it) => it.label)).toEqual(["Wire the seam", "The next one"]);
+    expect(items[0].state).toBe("done");
+    expect(items[0].attrs.became).toBe("see note {ref}");
+  });
+
+  it("still ignores a line that is a task plus something else", () => {
+    expect(parseTasks("::task[x]{state=done} and then some", 0).flatMap((g) => g.items)).toEqual([]);
+  });
+});

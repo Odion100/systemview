@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useMarkdownWrite } from "../context";
 import { parseAttrBag } from "../attrBag";
+import { matchDirectiveLine } from "../../../shared/docHash";
 
 // `::::tasks` — the task list for the plan-and-execute-directly outcome (his scaffold, the manager
 // plan's "TASK LIST block" section; the design argued in reports/2026-12-11-task-list-block…).
@@ -32,7 +33,9 @@ import { parseAttrBag } from "../attrBag";
 // (innerSource slices between the fences), which is what makes every press land on the right line.
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-const TASK_RE = /^::task\[([^\]]*)\]\s*(?:\{([^}]*)\})?\s*$/;
+// THE BAG IS FOUND, NOT PATTERN-MATCHED (G-53). `(?:\{([^}]*)\})?` cannot cross a `}` inside a
+// quoted value, so a task whose `became=` or `note=` carried one failed the whole line match and the
+// item DISAPPEARED from the list — not mis-rendered, absent, with the tracker still reading clean.
 const GROUP_RE = /^:{3,}group\[([^\]]*)\]\s*$/;
 const CLOSE_RE = /^:{3,}\s*$/;
 
@@ -60,11 +63,12 @@ export const parseTasks = (body, baseLine) => {
       current = groups[0];
       return;
     }
-    const t = line.match(TASK_RE);
-    if (!t) return;
-    const attrs = attrsOf(t[2]);
+    const t = matchDirectiveLine(line);
+    // `::task` is a leaf at exactly two colons, with a label; anything deeper is a container fence.
+    if (!t || t[1].length !== 2 || t[2] !== "task" || t[3] == null) return;
+    const attrs = attrsOf(t[4]);
     current.items.push({
-      label: t[1],
+      label: t[3],
       attrs,
       state: attrs.state === "done" ? "done" : attrs.state === "reviewed" ? "reviewed" : "written",
       line: baseLine + 1 + i, // the document line this item's attributes live on
