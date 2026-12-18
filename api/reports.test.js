@@ -107,6 +107,52 @@ const MEETING = [
   "::::",
 ].join("\n");
 
+// A THREAD WRITTEN AS TAGS CAN BE REPLIED TO.
+//
+// Tags are the canonical form and what every agent is now told to write — and this door read the
+// RAW file with a colon-only matcher, so a `<thread>` answered `no thread "t1"` AND `threads: []`,
+// which tells the caller the document has no threads at all rather than that one was not found.
+// Found 2026-12-18 by a sweep rewriting the doctrine to teach tags, i.e. at the exact moment it was
+// about to start happening to every document in the system.
+//
+// Two halves had to move. `tagGrammar.normalizeAllFences` had no per-kind FLOOR, so a bare tag
+// thread normalised to `:::thread` — three colons, which `/^(:{4,})thread\{/` rejects. And the
+// scan reads a TRANSLATED view while writing into the original lines, which is only sound because
+// translation is line-for-line; the fallback when it is not is to scan the raw lines.
+describe("a thread written as tags is found and replied into", () => {
+  const TAGGED = [
+    '<report id="tagged" as="account" retain="30d"/>',
+    "",
+    "# A document written the way agents are told to write",
+    "",
+    '<thread id="t1" subscribe="me">',
+    "the point being discussed",
+    "</thread>",
+    "",
+  ].join("\n");
+
+  test("the reply lands inside the tag thread, not at the end of the document", () => {
+    const r = replyInto(TAGGED, "t1", "answered", "systemview-test");
+    assert.equal(r.error, undefined, JSON.stringify(r));
+    const lines = r.content.split("\n");
+    const reply = lines.findIndex((l) => l.trim().startsWith(":::reply{") || l.trim().startsWith("<reply"));
+    const close = lines.findIndex((l) => l.trim() === "</thread>");
+    assert.ok(reply > 0, "a reply was written");
+    assert.ok(reply < close, `the reply must sit INSIDE the thread — reply ${reply}, close ${close}`);
+  });
+
+  test("and the document's own tag spelling is left alone around it", () => {
+    const r = replyInto(TAGGED, "t1", "answered", "systemview-test");
+    assert.match(r.content, /<thread id="t1"/, "the opener is still the tag the author wrote");
+    assert.match(r.content, /<\/thread>/, "and so is its closer");
+  });
+
+  test("a thread id that genuinely is not there still says so", () => {
+    const r = replyInto(TAGGED, "nope", "x", "systemview-test");
+    assert.ok(r.error, "an absent thread is an error, not a silent append");
+  });
+});
+
 describe("replyInto — the id is the first attribute, not the whole brace", () => {
   test("answers in a thread that carries members, sent and auto", () => {
     const r = replyInto(MEETING, "bugs", "the reply verb could not reach me", "autobot");

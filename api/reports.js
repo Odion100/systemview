@@ -15,6 +15,7 @@
 // changed, and the symptom would be a stamp that reads like a record of who was told while telling
 // nobody anything.
 const { hashOf } = require("./documentMembers");
+const { tagsToFences } = require("../src/shared/tagGrammar");
 
 const slug = (v) => String(v || "").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 const reportPath = (pc, name) => `.systemview/report.${slug(pc)}.${slug(name)}.md`;
@@ -46,13 +47,26 @@ const THREAD_OPEN = /^(:{4,})thread\{id=([^}\s]+)[^}]*\}\s*$/;
 // rewrites the open, and two searches for one thread is two answers to where it is. `close` is -1
 // for a thread that is never closed; the callers say so differently and neither may guess.
 function threadAt(lines, threadId) {
-  for (let i = 0; i < lines.length; i++) {
-    const m = lines[i].trim().match(THREAD_OPEN);
+  // A DOCUMENT SAVED AS TAGS CARRIES `<thread id=…>`, WHICH THIS MATCHER CANNOT SEE. Tags are the
+  // form agents are told to write, and this door read the raw file — so a tag-form thread answered
+  // `no thread "t1"` AND `threads: []`, which says the document has none at all rather than that
+  // this one could not be found. Measured 2026-12-18 while the doctrine was being rewritten to
+  // teach tags everywhere, i.e. the moment it was about to start happening to everybody.
+  //
+  // SCAN A TRANSLATED VIEW, WRITE INTO THE ORIGINAL. Translation is line-for-line for containers —
+  // the opener becomes a fence on its own line and `</thread>` becomes the bare closer — so the
+  // indices this returns are the real file's. Verified across 40 live documents; the guard below
+  // is the honest fallback for the day that stops being true, because a shifted index would
+  // splice a reply into the wrong place.
+  const scanned = tagsToFences(lines.join("\n")).split("\n");
+  const scan = scanned.length === lines.length ? scanned : lines;
+  for (let i = 0; i < scan.length; i++) {
+    const m = scan[i].trim().match(THREAD_OPEN);
     if (!m || m[2] !== threadId) continue;
     const fence = m[1];
     let close = -1;
-    for (let j = i + 1; j < lines.length; j++)
-      if (lines[j].trim() === fence) {
+    for (let j = i + 1; j < scan.length; j++)
+      if (scan[j].trim() === fence) {
         close = j;
         break;
       }
