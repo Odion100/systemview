@@ -125,6 +125,14 @@ const SvBlock = ({ dname, dtype, dattrs, dlabel, dline, dend, dsrc, children }) 
   // that did translate reached components that render a diff, a commit record or a claim row inside
   // a `<p>`, which is invalid markup before it is bad layout. That is the whole of "a lot of them
   // just break too".
+  // A BARE `:name` IN PROSE IS PROSE. remark-directive reads `:commit` with no bracket and no bag as
+  // a textDirective — so a sentence quoting a directive by name (*"the record is:commit{sha=…"*,
+  // with the closing brace lost to a line wrap) arrived here as a block and drew a chip with no
+  // subject. The grammar already refuses the same shape on the way in (`inlineDirective` returns
+  // null without a label or a bag); this is the renderer keeping the same rule, because the two
+  // spellings must not disagree about what counts as a block.
+  const bare = kind === "inline" && !dlabel && !Object.keys(attrs).length;
+  if (bare) return `:${dname}`;
   if (asChip({ name: dname, kind, attrs }))
     return <InlineChip name={dname} label={dlabel} attrs={attrs} />;
   const Component = entry.Component;

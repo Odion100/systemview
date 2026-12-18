@@ -70,3 +70,16 @@ describe("render= — the forced reading", () => {
     expect(asChip({ name: "thread", kind: "container", attrs: {} })).toBe(false);
   });
 });
+
+// A BARE `:name` IN PROSE IS PROSE. remark-directive reads `:commit` with no bracket and no bag as
+// a textDirective, so a sentence that quotes a directive by name arrives at the renderer looking
+// like a block. Measured on this change's own account report: *"the record is:commit{sha=…"* — the
+// closing brace lost to a line wrap — drew a chip with no subject. The grammar refuses the same
+// shape on the way in; the renderer keeps the same rule (`Markdown.js`, the `bare` branch).
+describe("the shape neither half treats as a block", () => {
+  test("a directive with no label and no attributes is not a chip", () => {
+    // asChip answers the weight; the renderer's `bare` guard is what returns it to prose. Both are
+    // needed, and this pins the half that lives here: there is nothing for identOf to say.
+    expect(identOf({ label: "", attrs: {} })).toBe("");
+  });
+});

@@ -181,8 +181,17 @@ try {
         cls: c.className, text: c.textContent.trim(),
       }));
       // RAW SOURCE ON THE PAGE is the failure this instrument exists to catch — a tag or a directive
-      // that reached the reader as text rather than as a block.
-      const raw = document.body.innerText.match(/<[a-z]+ [^>]*\\/?>|:{1,4}[a-z]+\\{[^}]*\\}/g) || [];
+      // that reached the reader as text rather than as a block. CODE IS EXEMPT, and the exemption is
+      // not a convenience: a document ABOUT this grammar is full of examples, and an instrument that
+      // cannot tell an example from a failure reports every handbook page as broken. Walk the text
+      // nodes and skip anything under a <code> or <pre>.
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let prose = "";
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (!n.parentElement || n.parentElement.closest("code, pre")) continue;
+        prose += n.nodeValue + "\\n";
+      }
+      const raw = prose.match(/<[a-z]+ [^>]*\\/?>|:{1,4}[a-z]+\\{[^}]*\\}/g) || [];
       return { chips, raw, blocks: document.querySelectorAll("[data-md-start]").length };
     })()`,
   });
