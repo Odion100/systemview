@@ -627,6 +627,87 @@ $dba-grid: repeat(5, minmax(0, 1fr)) 210px;
 
 // ─── THE PER-PROJECT LIST, ON REQUEST ──────────────────────────────────────────────────────────
 .dba-list { list-style: none; margin: 8px 0 0; padding: 0; }
+// THE ROW AND ITS DOT SHARE THE LINE. `.dba-row` is a `<button>` and cannot contain another, so the
+// item is the flex parent and the dot sits after the row — which is also exactly where he asked for
+// it: *"put a circular button at the end."*
+.dba-list__item {
+  display: flex;
+  align-items: stretch;
+  // THE ROW TAKES THE SPACE, the dot takes what it needs. Without this the grid inside `.dba-row`
+  // collapses to its content and the whole list stops lining up with the lane above it.
+  > .dba-row { flex: 1 1 auto; min-width: 0; }
+}
+
+// ── HIS OWN MARK ON A ROW ───────────────────────────────────────────────────────────────────────
+// SCOPED UNDER `.dba-ctx`, AND THAT IS NOT DECORATION. Every tile renders inside `.dba-ctx`, which
+// carries `button { font: inherit; color: inherit }` — (0,1,1), so it OUTRANKS a lone `.dba-dot`
+// and silently takes the colour off every state. Measured in the browser: all three states came
+// back `rgb(70,80,106)`, which is neither value this file asks for. The claims roll-up has the same
+// trap under `.pl` and its own comment says the same thing: two classes beat class+element.
+// *"Instead of words, use a circular button at the end of the row… with different symbols."*
+// Three states, three shapes, three weights — and the difference between them has to read at a
+// glance across a page of two hundred rows, which is the half he asked for twice: *"makes it
+// easier to see visually the difference between them."*
+.dba-ctx .dba-dot {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0;
+  border: 1px solid var(--sv-border);
+  border-radius: 50%;
+  background: var(--sv-surface);
+  color: var(--sv-text-muted);
+  font: inherit;
+  font-size: 10px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  // UNMARKED IS THE QUIET ONE, BUT NOT HIDDEN. Every row has a dot, so at full strength a page
+  // reads as a column of circles and the work stops being the thing you see — and at 0.35, which
+  // is where this started, it was so faint on the light theme that a control he is meant to press
+  // on every row took hunting for. Quiet enough to recede, loud enough to find.
+  opacity: 0.5;
+  &:hover { opacity: 1; border-color: var(--sv-blue); color: var(--sv-blue); }
+
+  // REVIEWED — filled, in the page's own green. Done with, and it recedes rather than shouting.
+  &--seen {
+    opacity: 1;
+    border-color: #3f9e6a;
+    background: #3f9e6a;
+    color: #fff;
+    &:hover { border-color: #3f9e6a; background: #357f58; color: #fff; }
+  }
+  // NEEDS YOU — the loud one, and the only loud one. A page he has walked leaves exactly these
+  // standing, which is the thing the whole control is for.
+  &--flag {
+    opacity: 1;
+    border-color: #e0a030;
+    background: #fff7e8;
+    color: #a06a10;
+    font-weight: 700;
+    &:hover { border-color: #c98a1c; background: #ffefd4; color: #8a5a0c; }
+  }
+}
+// AND THE ROW ITSELF CARRIES IT, not only the dot — *"makes it easier to see visually the
+// difference between them."* A dot alone is 18px of difference on a 900px line; the row is what
+// the eye actually scans.
+.dba-ctx .dba-list__item:has(> .dba-dot--seen) > .dba-row { opacity: 0.55; }
+.dba-ctx .dba-list__item:has(> .dba-dot--flag) > .dba-row { box-shadow: inset 2px 0 0 #e0a030; }
+
+.dba--dark {
+  .dba-ctx .dba-dot, & .dba-dot {
+    border-color: #3a3f4b;
+    background: #2c313a;
+    color: #7f8799;
+    &:hover { border-color: #6f8fd0; color: #8fb0ee; }
+    &--seen { border-color: #3f9e6a; background: #2f7a52; color: #e8f5ee; }
+    &--flag { border-color: #b8832a; background: #3a3020; color: #e8c07a; }
+  }
+}
 .dba-row {
   display: grid;
   grid-template-columns: auto 74px minmax(0, 1fr) 180px auto;
@@ -784,3 +865,44 @@ $dba-grid: repeat(5, minmax(0, 1fr)) 210px;
   color: var(--sv-text-faint);
 }
 .dba-legend--rule { flex: 1 1 100%; display: block; line-height: 1.5; max-width: 70ch; }
+
+// ── REPORTS HIDDEN IN THIS TILE ─────────────────────────────────────────────────────────────────
+// *"Make the report row in that component hideable. I don't want to see the report row in my
+// particular use of it. I got reports somewhere else."*
+//
+// THE GRID HAS TO LOSE THE COLUMN TOO, not just its contents. `$dba-grid` is `repeat(5, 1fr) 210px`
+// and the axis and every track share it — that shared grid IS the read, which is why they are one
+// tile. Hiding only the markup would leave a 210px hole on the right of every lane and the five
+// phases squeezed into what was left, so the alignment survives but the page gets narrower for no
+// stated reason.
+.dba-axis--nostack,
+.dba-track--nostack { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+// The toggle sits in the subhead beside the number it governs — a quiet word, not a control that
+// competes with the filters.
+.dba-ctx .dba__subtoggle {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: inherit;
+  color: var(--sv-text-muted);
+  text-decoration: underline dotted;
+  cursor: pointer;
+  &:hover { color: var(--sv-blue); }
+}
+
+// ── THE REVIEW FILTER CHIPS, in the lane's own row beside the kinds ─────────────────────────────
+// They read as counts like their neighbours; the symbol carries the state so the row does not grow
+// three more words competing with `17 RFC`.
+.dba-ctx .dba-count--review {
+  .dba-count__sym { font-weight: 700; margin-right: 1px; }
+  &.dba-count--review-seen { color: #3f9e6a; }
+  &.dba-count--review-flag { color: #a06a10; }
+  &.dba-count--review-none { color: var(--sv-text-muted); }
+}
+.dba--dark .dba-count--review, .dba-ctx.dba--dark .dba-count--review {
+  &.dba-count--review-seen { color: #6fc295; }
+  &.dba-count--review-flag { color: #e8c07a; }
+}

@@ -155,6 +155,33 @@ describe("the fixture itself is worth comparing over", () => {
   });
 });
 
+// ── WHAT THE TILE IS STILL HELD TO ──────────────────────────────────────────────────────────────
+// The review controls are the SECOND commissioned difference on this page, and they are handled the
+// way the gauge already is: the tile is held to the page on everything the two still SHARE, and the
+// additions come off a clone first rather than the assertion being weakened to a shrug.
+//
+// What he commissioned on the tile and never on the retired page: a circular review button at the
+// end of every row, review filters in the lane's counts row, and a hide-reports toggle in the
+// subhead. The equivalence check was an EXTRACTION check — it proves the port was faithful — so the
+// moment the tile deliberately grows past the original, the original stops being the reference for
+// those nodes and stays the reference for every other one. Deleting the assertion outright would
+// throw away the guard that still works on the other ninety-odd.
+const ADDED = ".dba-dot, .dba-count--review, .dba__subtoggle";
+const sharedFlowHtml = (root) => {
+  const clone = root.querySelector(".dba__flow").cloneNode(true);
+  clone.querySelectorAll(ADDED).forEach((n) => n.remove());
+  // The two grid classes are conditional on the toggle and absent at rest; strip them so a future
+  // default flip is a visible test change rather than a silent pass.
+  clone.querySelectorAll(".dba-axis--nostack, .dba-track--nostack").forEach((n) => {
+    n.classList.remove("dba-axis--nostack", "dba-track--nostack");
+  });
+  // AND THE `<li>` GAINED A CLASS, which is the dot's doing rather than drift: `.dba-row` is a
+  // button and cannot contain one, so the item became the flex parent that lays the two out. It is
+  // as commissioned as the dot it exists to hold.
+  clone.querySelectorAll("li.dba-list__item").forEach((n) => n.removeAttribute("class"));
+  return clone.outerHTML;
+};
+
 describe("tile over section, node for node", () => {
   it("owed — the tile's DOM EQUALS the page's `.dba__owed`", async () => {
     const page = await mountPage();
@@ -162,10 +189,31 @@ describe("tile over section, node for node", () => {
     expect(tile.querySelector(".dba__owed").outerHTML).toEqual(page.querySelector(".dba__owed").outerHTML);
   });
 
-  it("standing — the tile's DOM EQUALS the page's `.dba__flow`", async () => {
+  // THE REVIEW CONTROLS ARE THE SECOND COMMISSIONED DIFFERENCE, and they are handled the way the
+  // gauge already is: the tile is held to the page on everything the two still SHARE, and the
+  // additions are taken off a clone first rather than the assertion being weakened to a shrug.
+  //
+  // What he commissioned on this tile and never on the retired page: a circular review button at
+  // the end of every row, review filters in the lane's counts row, and a hide-reports toggle in the
+  // subhead. The equivalence check was an EXTRACTION check — it proves the port was faithful — so
+  // the moment the tile deliberately grows past the original, the original stops being the
+  // reference for those nodes and stays the reference for every other one. Deleting the whole
+  // assertion would throw away the guard that still works on the other ninety-odd nodes.
+  it("standing — every node the tile SHARES with the page is still byte-equal", async () => {
     const page = await mountPage();
     const tile = mountTile(StandingTileA);
-    expect(tile.querySelector(".dba__flow").outerHTML).toEqual(page.querySelector(".dba__flow").outerHTML);
+    expect(sharedFlowHtml(tile)).toEqual(sharedFlowHtml(page));
+  });
+
+  it("standing — and what it added is exactly the three he asked for, nowhere else", async () => {
+    const page = await mountPage();
+    const tile = mountTile(StandingTileA);
+    // the page has none of them…
+    expect(page.querySelectorAll(ADDED)).toHaveLength(0);
+    // …and the tile has a review dot on EVERY row, not on some of them
+    expect(tile.querySelectorAll(".dba-dot").length).toBe(tile.querySelectorAll(".dba-row").length);
+    expect(tile.querySelectorAll(".dba-dot").length).toBeGreaterThan(0);
+    expect(tile.querySelector(".dba__subtoggle").textContent).toBe("hide reports");
   });
 
   // THE MASTHEAD, MINUS THE ONE COMMISSIONED DIFFERENCE. Everything but the gauge is held to the
@@ -215,7 +263,7 @@ describe("tile over section, with the fixtures shown", () => {
     );
     showOn(tiles);
     expect(tiles.querySelector(".dba__owed").outerHTML).toEqual(page.querySelector(".dba__owed").outerHTML);
-    expect(tiles.querySelector(".dba__flow").outerHTML).toEqual(page.querySelector(".dba__flow").outerHTML);
+    expect(sharedFlowHtml(tiles)).toEqual(sharedFlowHtml(page));
     expect(tiles.querySelector(".dba__mast").outerHTML).toEqual(page.querySelector(".dba__mast").outerHTML);
   });
 });

@@ -1,0 +1,180 @@
+import React from "react";
+import { render, fireEvent, within } from "@testing-library/react";
+import { StandingTileA } from "./index";
+import { markKey } from "../../reviewMark";
+
+// WHAT HE ASKED THE DASHBOARD TO BECOME: *"I need the ability to use the dashboard to just track my
+// progress and reviewing things… something that I can check and uncheck… multiple states… makes it
+// easier to see visually the difference between them… and it maintains them."*
+//
+// Three controls, each from a separate correction, each held here:
+//   · a circular button at the END of every row, with symbols rather than words
+//   · the same states as a FILTER, in the lane's own counts row beside RFC/gaps/reports
+//   · the reports row hideable, because he has reports somewhere else
+
+const NOW = Date.now();
+const doc = (row, text) => ({ row: { project: "alpha", at: NOW, state: { parsed: NOW }, ...row }, text });
+
+// THE SAME SHAPE `tiles.test.js` PROVES — one `data` prop, no hub, no provider. My first fixture
+// here was hand-built lanes, which `foldLanes` never sees: the tile derives its lanes from `docs`
+// through `useFold`, so a fixture that skips that step renders an empty page and every assertion
+// fails for a reason that has nothing to do with the thing under test.
+const rfc = (id) =>
+  doc(
+    { id, kind: "rfc", path: `RFCs/${id}.md`, state: { verdict: "approved", parsed: NOW } },
+    [`# ${id} — a design`, "", `::rfc{id=${id} title="a design"}`].join("\n"),
+  );
+const REPORT = doc(
+  { id: "the-account", kind: "report", path: "reports/the-account.md", state: { parsed: NOW } },
+  ["# The account", "", '::report{id="the-account" as=account retain=30d}'].join("\n"),
+);
+
+const data = (docs, over = {}) => ({
+  read: true,
+  error: "",
+  docs,
+  allDocs: docs,
+  roots: { alpha: "/repos/alpha" },
+  beat: 0,
+  open: jest.fn(),
+  only: null,
+  setOnly: jest.fn(),
+  filtering: false,
+  ...over,
+});
+
+const mount = (docs, over) => render(<StandingTileA data={data(docs, over)} />).container;
+
+beforeEach(() => window.localStorage.clear());
+
+describe("the circular button at the end of a row", () => {
+  const ONE = [rfc("RFC-1")];
+
+  it("there is one per row, and it is the LAST thing in the row's item", () => {
+    const c = mount(ONE);
+    const item = c.querySelector(".dba-list__item");
+    expect(item.lastElementChild.className).toContain("dba-dot");
+  });
+
+  // SYMBOLS, NOT WORDS — his correction on the claims list, applied before he had to make it twice.
+  it("cycles through three states on click, and back on shift-click", () => {
+    const c = mount(ONE);
+    const dot = c.querySelector(".dba-dot");
+    expect(dot.textContent).toBe("○");
+    fireEvent.click(dot);
+    expect(c.querySelector(".dba-dot").textContent).toBe("✓");
+    fireEvent.click(c.querySelector(".dba-dot"));
+    expect(c.querySelector(".dba-dot").textContent).toBe("!");
+    fireEvent.click(c.querySelector(".dba-dot"), { shiftKey: true });
+    expect(c.querySelector(".dba-dot").textContent).toBe("✓");
+  });
+
+  // *"And it maintains them."*
+  it("maintains the mark in the store, and the resting state removes it again", () => {
+    const c = mount(ONE);
+    fireEvent.click(c.querySelector(".dba-dot"));
+    expect(window.localStorage.getItem(markKey("alpha", "RFCs/RFC-1.md"))).toBe("seen");
+    fireEvent.click(c.querySelector(".dba-dot")); // flag
+    fireEvent.click(c.querySelector(".dba-dot")); // back to resting
+    expect(window.localStorage.getItem(markKey("alpha", "RFCs/RFC-1.md"))).toBe(null);
+  });
+
+  // THE ROW IS A BUTTON THAT OPENS THE DOCUMENT. Pressing the dot must not open it.
+  it("pressing it does not open the document", () => {
+    const opened = [];
+    const c = mount(ONE, { open: (x) => opened.push(x) });
+    fireEvent.click(c.querySelector(".dba-dot"));
+    expect(opened).toHaveLength(0);
+  });
+});
+
+describe("the filter, in the same row as RFC / gaps / reports", () => {
+  const TWO = [rfc("RFC-1"), rfc("RFC-2")];
+
+  it("a state with nothing in it is not drawn — no lane grows dead controls", () => {
+    const c = mount(TWO);
+    const row = c.querySelector(".dba-lane__counts");
+    expect(within(row).queryByText(/reviewed/)).toBeNull();
+    expect(within(row).queryByText(/flagged/)).toBeNull();
+    expect(within(row).getByText(/not looked at/)).toBeTruthy();
+  });
+
+  it("marking one puts a counted chip in that row", () => {
+    const c = mount(TWO);
+    fireEvent.click(c.querySelectorAll(".dba-dot")[0]);
+    const row = c.querySelector(".dba-lane__counts");
+    expect(within(row).getByText(/1 reviewed/)).toBeTruthy();
+    expect(within(row).getByText(/1 not looked at/)).toBeTruthy();
+  });
+
+  it("pressing it narrows the lane to that state, and pressing again lets go", () => {
+    const c = mount(TWO);
+    fireEvent.click(c.querySelectorAll(".dba-dot")[0]);
+    expect(c.querySelectorAll(".dba-row")).toHaveLength(2);
+    const chip = within(c.querySelector(".dba-lane__counts")).getByText(/1 reviewed/);
+    fireEvent.click(chip);
+    expect(c.querySelectorAll(".dba-row")).toHaveLength(1);
+    fireEvent.click(within(c.querySelector(".dba-lane__counts")).getByText(/1 reviewed/));
+    expect(c.querySelectorAll(".dba-row")).toHaveLength(2);
+  });
+
+  // ONE AT A TIME, the page's own rule — the review hold shares the kind's slot, so holding one
+  // lets go of the other rather than compounding into a filter nobody can read.
+  it("holding a review state lets go of a kind hold", () => {
+    const c = mount(TWO);
+    fireEvent.click(c.querySelectorAll(".dba-dot")[0]);
+    const counts = () => c.querySelector(".dba-lane__counts");
+    fireEvent.click(within(counts()).getByText(/2 RFC/));
+    expect(counts().querySelector(".dba-count--rfc").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(within(counts()).getByText(/1 reviewed/));
+    expect(counts().querySelector(".dba-count--rfc").getAttribute("aria-pressed")).toBe("false");
+  });
+});
+
+describe("the reports row, hideable", () => {
+  const WITH_REPORTS = [rfc("RFC-1"), REPORT];
+
+  it("shows reports by default — the stack, the axis column and the count", () => {
+    const c = mount(WITH_REPORTS);
+    expect(c.querySelector(".dba-axis__col--stack")).toBeTruthy();
+    expect(c.querySelector(".dba-track__stack")).toBeTruthy();
+    expect(c.querySelector(".dba-count--report")).toBeTruthy();
+  });
+
+  // ALL THREE FACES GO TOGETHER. Hiding one and leaving the others is a page that says reports are
+  // gone and still offers to filter by them.
+  it("hiding takes all three, and the subhead stops counting them", () => {
+    const c = mount(WITH_REPORTS);
+    // THE COUNT LINE, NOT THE WHOLE HEADING — the toggle lives in there too and says the word
+    // "reports" itself, so asserting on the heading passes and fails for the wrong reason.
+    const countLine = () => {
+      const h2 = c.querySelector(".dba__h2").cloneNode(true);
+      h2.querySelectorAll(".dba__subtoggle").forEach((n) => n.remove());
+      return h2.textContent;
+    };
+    expect(countLine()).toContain("1 reports");
+    fireEvent.click(c.querySelector(".dba__subtoggle"));
+    expect(c.querySelector(".dba-axis__col--stack")).toBeNull();
+    expect(c.querySelector(".dba-track__stack")).toBeNull();
+    expect(c.querySelector(".dba-count--report")).toBeNull();
+    expect(countLine()).not.toContain("reports");
+  });
+
+  // THE GRID HAS TO LOSE THE COLUMN TOO, or every lane keeps a 210px hole where the stack was.
+  it("the axis and the track drop the stack column from the grid", () => {
+    const c = mount(WITH_REPORTS);
+    fireEvent.click(c.querySelector(".dba__subtoggle"));
+    expect(c.querySelector(".dba-axis").className).toContain("dba-axis--nostack");
+    expect(c.querySelector(".dba-track").className).toContain("dba-track--nostack");
+  });
+
+  // *"My particular use of it"* is a standing preference, not a gesture.
+  it("is remembered, so he does not press it every time", () => {
+    const c = mount(WITH_REPORTS);
+    fireEvent.click(c.querySelector(".dba__subtoggle"));
+    expect(window.localStorage.getItem("sv.dash.standing.noreports")).toBe("1");
+    const again = mount(WITH_REPORTS);
+    expect(again.querySelector(".dba-axis__col--stack")).toBeNull();
+    expect(again.querySelector(".dba__subtoggle").textContent).toBe("show reports");
+  });
+});

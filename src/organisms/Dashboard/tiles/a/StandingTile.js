@@ -3,6 +3,7 @@ import "../../../DashboardA/styles.scss";
 import { PHASES, foldLanes, holdLanes } from "../../../DashboardA/dashboardA.data";
 import { Lane } from "./pieces";
 import { useFold } from "./fold";
+import { marksFor, writeMark, markKey } from "../../reviewMark";
 
 // ─── KIND `standing`, VARIANT A — THE AXIS AND EVERY LANE UNDER IT ─────────────────────────────
 //
@@ -42,8 +43,56 @@ export const StandingTileA = ({ data }) => {
     // travels, so there is no row of it to narrow to. Letting go closes the fan again.
     setFanned((f) => (next === "report" ? code : f === code ? "" : f));
   };
+  // REPORTS, HIDEABLE — his ask: *"make the report row in that component hideable. I don't want to
+  // see the report row in my particular use of it. I got reports somewhere else."* They have their
+  // own tile, so in THIS one they are a choice rather than furniture.
+  //
+  // IT HIDES ALL THREE FACES AT ONCE, because they are one thing wearing three: the stack at the
+  // end of each track, the `reports` column in the axis, and the count in every lane header.
+  // Hiding one and leaving the others is a page that says reports are gone while still offering to
+  // filter by them.
+  //
+  // REMEMBERED, because *"my particular use of it"* is a standing preference and not a gesture —
+  // a toggle that resets on every open is one he has to press forever.
+  const [noReports, setNoReports] = useState(() => {
+    try {
+      return window.localStorage.getItem("sv.dash.standing.noreports") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const toggleReports = () => {
+    setNoReports((v) => {
+      try {
+        if (v) window.localStorage.removeItem("sv.dash.standing.noreports");
+        else window.localStorage.setItem("sv.dash.standing.noreports", "1");
+      } catch {
+        /* a window that cannot remember still toggles for this sitting */
+      }
+      return !v;
+    });
+  };
+
   // THE FOOTNOTE LANES, OPENED ON REQUEST — folded by default, never dropped.
   const [quietOpen, setQuietOpen] = useState(false);
+
+  // HIS OWN MARKS ON THESE ROWS — "have I been through this one". Held in state so a press redraws,
+  // and in localStorage so it survives the tab (`reviewMark.js` carries why it is not in the
+  // document). Seeded ONCE from the store rather than read per row: a page of two hundred
+  // documents would otherwise make two hundred `getItem` calls on every render.
+  const store = typeof window === "undefined" ? null : window.localStorage;
+  const [review, setReview_] = useState(() => marksFor(store, (d.projects || []).flatMap((p) => p.marks || [])));
+  const setReview = (project, path, next) => {
+    writeMark(store, project, path, next);
+    setReview_((o) => {
+      const k = markKey(project, path);
+      if (!next) {
+        const { [k]: _gone, ...rest } = o;
+        return rest;
+      }
+      return { ...o, [k]: next };
+    });
+  };
 
   // THE FOLD FIRST, THEN THE FILTER, and they stay separate on purpose: a lane with nothing in it
   // is a fact about the project, and a lane the filter excluded is a fact about what he is
@@ -62,9 +111,15 @@ export const StandingTileA = ({ data }) => {
               "22 travelling documents" over a filtered page would be describing a page he is not
               looking at. With nothing held they are the same number. */}
           <span>
-            {showing} travelling {showing === 1 ? "document" : "documents"} · {showingReports} reports · across{" "}
-            {lanes.length} of {totals.projects} projects
+            {showing} travelling {showing === 1 ? "document" : "documents"}
+            {noReports ? "" : ` · ${showingReports} reports`} · across {lanes.length} of {totals.projects} projects
             {held ? ` · holding ${held}` : ""}
+            {/* THE SUBHEAD IS WHAT IS ON SCREEN. With reports hidden it must stop counting them,
+                or the one line whose job is to describe the page describes a different one. And
+                the toggle lives here, beside the number it governs. */}
+            <button type="button" className="dba__subtoggle" onClick={toggleReports}>
+              {noReports ? "show reports" : "hide reports"}
+            </button>
           </span>
         </h2>
         {/* THE LEGEND IS THE HEADER, ONCE, and the lanes are a grid under it so a column means the
@@ -77,7 +132,7 @@ export const StandingTileA = ({ data }) => {
             across every project at once — more than one at a time, and `reports` is a column like
             any other. Nothing held means everything, which is why there is nothing here that
             means "all": the page is already in that state before anybody presses. */}
-        <div className="dba-axis">
+        <div className={`dba-axis${noReports ? " dba-axis--nostack" : ""}`}>
           {PHASES.map((ph) => (
             <button
               key={ph.id}
@@ -91,16 +146,18 @@ export const StandingTileA = ({ data }) => {
               <span className="dba-axis__n">{totals.phases[ph.id] || 0}</span>
             </button>
           ))}
-          <button
-            type="button"
-            className={`dba-axis__col dba-axis__col--stack${held === "reports" ? " is-on" : ""}`}
-            aria-pressed={held === "reports"}
-            onClick={() => hold("reports")}
-          >
-            <b>reports</b>
-            <i>they do not travel — they expire. press a stack to fan it out</i>
-            <span className="dba-axis__n">{totals.reports}</span>
-          </button>
+          {noReports ? null : (
+            <button
+              type="button"
+              className={`dba-axis__col dba-axis__col--stack${held === "reports" ? " is-on" : ""}`}
+              aria-pressed={held === "reports"}
+              onClick={() => hold("reports")}
+            >
+              <b>reports</b>
+              <i>they do not travel — they expire. press a stack to fan it out</i>
+              <span className="dba-axis__n">{totals.reports}</span>
+            </button>
+          )}
         </div>
         {lanes.map((p) => (
           <Lane
@@ -112,6 +169,9 @@ export const StandingTileA = ({ data }) => {
             onPick={(kind) => pick(p.code, kind)}
             heldAny={!!held}
             open={open}
+            review={review}
+            setReview={setReview}
+            noReports={noReports}
           />
         ))}
         {/* A FILTER THAT MATCHES NOTHING SAYS SO IN THE FILTER'S OWN WORDS. "no projects" here
@@ -153,6 +213,9 @@ export const StandingTileA = ({ data }) => {
                     onPick={(kind) => pick(p.code, kind)}
                     heldAny={!!held}
                     open={open}
+                    review={review}
+                    setReview={setReview}
+                    noReports={noReports}
                   />
                 ))
               : null}

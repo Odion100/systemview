@@ -2,6 +2,8 @@ import React from "react";
 import DocCard, { Chip, KIND_WORD, fromMark } from "../../../../molecules/DocCard/DocCard";
 import { PHASES } from "../../../DashboardA/dashboardA.data";
 import { fillStyle } from "../../../../atoms/meterWidth";
+import ReviewDot from "../../ReviewDot";
+import { markKey } from "../../reviewMark";
 
 // ─── A'S PIECES — THE PARTS MORE THAN ONE OF A'S TILES DRAWS ───────────────────────────────────
 //
@@ -15,6 +17,16 @@ import { fillStyle } from "../../../../atoms/meterWidth";
 // tile on this page send a file address through the same single door.
 
 export { Chip, KIND_WORD };
+
+// THE REVIEW FILTERS, for the lane's own row. `none` is offered alongside the two marked states —
+// *"what is left that I have not looked at"* is the question a reviewer asks most, and the one a
+// page of two hundred rows cannot answer by eye.
+export const REVIEW_PREFIX = "review:";
+export const REVIEW_FILTERS = [
+  { id: "seen", symbol: "✓", word: "reviewed", title: "only the ones you have been through" },
+  { id: "flag", symbol: "!", word: "flagged", title: "only the ones you flagged to come back to" },
+  { id: "none", symbol: "○", word: "not looked at", title: "only the ones you have not marked" },
+].map((f) => ({ ...f, key: `${REVIEW_PREFIX}${f.id}` }));
 
 /**
  * ONE MARK ON A TRACK — three facts in one 18px circle.
@@ -177,12 +189,32 @@ export const OwedGroup = ({ g, open: shown, onToggle, onOpen }) => {
 };
 
 /** One project: who it is, what it owes, the track, the stack, and the numbers it is asked for. */
-export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open }) => {
+// `review`/`setReview`, NOT `marks` — in this file a "mark" is already a DOCUMENT on the track
+// (`p.marks`), and a second meaning for the word inside the same component is how a reader ends up
+// debugging the wrong thing. His review state is its own noun.
+export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open, review = {}, setReview = () => {}, noReports = false }) => {
   // REPORTS DO NOT TRAVEL, so holding them means something different from holding a kind that
   // does: the stack opens and the rest of the lane goes quiet. *"Yes, hide the rest, open up
   // that."* Everything else narrows the numbers.
   const onReports = pick === "report";
-  const marks = onReports ? [] : pick ? p.marks.filter((m) => m.kind === pick) : p.marks;
+  // WHAT HE HAS DONE IN THIS LANE — counted off the live rows rather than the store, so the chip
+  // and the rows under it can never disagree about how many there are.
+  const reviewOf = (m) => review[markKey(m.project, m.path)] || "none";
+  const reviewCounts = p.marks.reduce((acc, m) => {
+    const r = reviewOf(m);
+    acc[r] = (acc[r] || 0) + 1;
+    return acc;
+  }, {});
+  // A REVIEW HOLD IS A `pick` LIKE ANY OTHER, carried on the same key so the "one at a time" rule
+  // costs nothing to keep: pressing `✓ reviewed` lets go of `gaps`, because they are one slot.
+  const reviewPick = pick.startsWith(REVIEW_PREFIX) ? pick.slice(REVIEW_PREFIX.length) : "";
+  const marks = onReports
+    ? []
+    : reviewPick
+      ? p.marks.filter((m) => reviewOf(m) === reviewPick)
+      : pick
+        ? p.marks.filter((m) => m.kind === pick)
+        : p.marks;
   // THE NUMBERS ARE ALWAYS SHOWING — that is the whole reason the show-hide went. Nothing held is
   // every document in the lane; a count NARROWS it, it does not open it.
   //
@@ -203,7 +235,7 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open }) => {
           each other, even the higher level ones."* */}
       <span className="dba-lane__counts">
         {["rfc", "arc", "gap", "report"].map((k) =>
-          p.counts[k] ? (
+          p.counts[k] && !(noReports && k === "report") ? (
             <button
               key={k}
               type="button"
@@ -213,6 +245,28 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open }) => {
             >
               {p.counts[k]} {KIND_WORD[k]}
               {p.counts[k] === 1 || k === "rfc" ? "" : "s"}
+            </button>
+          ) : null,
+        )}
+        {/* THE REVIEW FILTER, IN THE SAME ROW — his ask: *"add those options as a filter at the
+            top. Because at the top they got filters, you could click on RFCs, ARCs, gaps and
+            reports. In that same row, we could have a new filter based on that."* Same row, same
+            toggle grammar as its neighbours: one at a time, pressing the held one lets go.
+            A STATE WITH NOTHING IN IT IS NOT DRAWN, exactly as a kind with no documents is not —
+            so no lane grows three dead controls.
+            EACH CARRIES ITS COUNT, which is what makes it worth being a filter rather than a
+            toggle: per project, how many he has been through and how many he flagged. */}
+        {REVIEW_FILTERS.map((f) =>
+          reviewCounts[f.id] ? (
+            <button
+              key={f.id}
+              type="button"
+              className={`dba-count dba-count--review dba-count--review-${f.id}${pick === f.key ? " is-on" : ""}`}
+              aria-pressed={pick === f.key}
+              title={f.title}
+              onClick={() => onPick(f.key)}
+            >
+              <span className="dba-count__sym">{f.symbol}</span> {reviewCounts[f.id]} {f.word}
             </button>
           ) : null,
         )}
@@ -227,7 +281,7 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open }) => {
     </header>
     {p.registered ? (
       <>
-        <div className="dba-track">
+        <div className={`dba-track${noReports ? " dba-track--nostack" : ""}`}>
           {PHASES.map((ph) => (
             <div key={ph.id} className={`dba-cell dba-cell--${ph.id}`}>
               {marks
@@ -237,15 +291,25 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open }) => {
                 ))}
             </div>
           ))}
-          <div className="dba-track__stack">
-            {p.reports.length || !heldAny ? <StackPile reports={p.reports} open={fanned} onToggle={onFan} /> : null}
-          </div>
+          {/* ALL THREE FACES GO TOGETHER — the stack here, the `reports` column in the axis, and
+              the count in the header. They are one thing wearing three, and hiding one while the
+              others stand is a page that says reports are gone and still offers to filter by
+              them. */}
+          {noReports ? null : (
+            <div className="dba-track__stack">
+              {p.reports.length || !heldAny ? <StackPile reports={p.reports} open={fanned} onToggle={onFan} /> : null}
+            </div>
+          )}
         </div>
-        <StackFan reports={p.reports} open={fanned} onOpen={open} />
+        {noReports ? null : <StackFan reports={p.reports} open={fanned} onOpen={open} />}
         {rows.length ? (
           <ul className="dba-list">
             {rows.map((m) => (
-              <li key={m.key}>
+              // THE ROW AND ITS DOT ARE SIBLINGS. `.dba-row` is a `<button>`, so the dot cannot be
+              // inside it — a button within a button is invalid markup and the browser hoists the
+              // inner one out, which breaks the row rather than the dot. The `<li>` lays them out
+              // together; "at the end of the row" is where it lands.
+              <li key={m.key} className="dba-list__item">
                 <button type="button" className="dba-row" onClick={() => open({ project: m.project, path: m.path, line: (m.owes[0] && m.owes[0].line) || 1 })}>
                   <Chip kind={m.kind} />
                   <b className="dba-row__id">{m.id}</b>
@@ -267,6 +331,14 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open }) => {
                   <i className="dba-row__state">{m.line || m.station}</i>
                   <DocCard {...fromMark(m)} quiet />
                 </button>
+                {/* WHERE HE STANDS, beside where the WORK stands — two axes, never merged. The
+                    `approved`/`built` to its left is the document's own truth and nothing here can
+                    move it; this is whether he has been through it. */}
+                <ReviewDot
+                  mark={review[markKey(m.project, m.path)] || ""}
+                  title={m.id}
+                  onSet={(next) => setReview(m.project, m.path, next)}
+                />
               </li>
             ))}
           </ul>
