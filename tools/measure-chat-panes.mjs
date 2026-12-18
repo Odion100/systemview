@@ -45,6 +45,15 @@ const FAKE_BRIDGE = `
       sessions: async () => [],
     },
   };
+  // TRACE THE BUS. Registered before React mounts, so the capture logger runs ahead of every
+  // other capture listener and the bubble logger ahead of every other bubble one.
+  window.__bus = [];
+  addEventListener("sv:openFileInNav", (e) => {
+    window.__bus.push({ phase: "capture-first", path: e.detail && e.detail.path, handled: !!(e.detail && e.detail.handled) });
+  }, true);
+  addEventListener("sv:openFileInNav", (e) => {
+    window.__bus.push({ phase: "bubble-first", path: e.detail && e.detail.path, handled: !!(e.detail && e.detail.handled) });
+  });
   try {
     localStorage.setItem("sv.chat.cbOpen.${PC}", "true");
     localStorage.setItem("sv.cbNav.code2.${PC}", "true");
@@ -168,49 +177,67 @@ const PROBE = `(() => {
     const before = await read("both sections open, nothing dragged");
     if (before.err) { console.log("panes: FAIL —", before.err); ws.close(); cleanup(); process.exit(2); }
 
-    // DRAG EACH GRIP IN TURN and report what each one actually moved. His question, verbatim:
-    // "what actually gets resized when you resize the bottom and the one that's under the files?"
-    const dragGrip = async (cls, dy) => evalIn(`(() => {
+    // CLICK A FILE IN THE FLOATING CHAT'S OWN CODEBASE PANEL, then ask BOTH surfaces what moved.
+    // His report: "it opens up its own display of the docs with the floating chat, but it also
+    // affects the tabs, the real document."
+    const tabsNow = () => evalIn(`JSON.stringify(Array.from(document.querySelectorAll('.doc-tab, [class*="tab-strip"] [class*="tab"]')).map(e => (e.textContent||'').trim()).filter(Boolean))`);
+    const tabsBefore = await tabsNow();
+    console.log("\nwindow tabs BEFORE:", before);
+
+    const clicked = await evalIn(`(() => {
       const sr = ${ROOT_Q};
       const panelEl = sr.querySelector('[data-sv="codebase"]');
-      const grip = panelEl.querySelector('${cls}');
-      if (!grip) return 'no such grip';
-      const r = grip.getBoundingClientRect();
-      const x = r.x + r.width / 2, y0 = r.y + r.height / 2;
-      const fire = (type, y, target) => target.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true, buttons: 1, pointerId: 1 }));
-      fire("pointerdown", y0, grip);
-      for (let i = 1; i <= 6; i++) fire("pointermove", y0 + (${dy} * i) / 6, window);
-      fire("pointerup", y0 + ${dy}, window);
-      return 'dragged';
+      if (!panelEl) return 'no panel';
+      // a FILE row in the chat's tree (not a folder) — the leaf rows carry a file icon
+      const rows = Array.from(panelEl.querySelectorAll('.codebase-nav__row'));
+      const file = rows.find(r => /\.(js|md|json|scss)$/.test((r.textContent||'').trim()));
+      if (!file) return 'no file row among ' + rows.length;
+      const name = (file.textContent||'').trim();
+      file.click();
+      return 'clicked ' + name;
     })()`);
+    console.log("in the chat's panel:", clicked);
+    await sleep(1500);
 
-    // SERVICES' OWN GRIP — his spec was "each section needs to be resizable", and a section whose
-    // handle moves nothing is the complaint that started this. Note it uses mousedown, not pointer.
-    await evalIn(`(() => {
+    const chatAfter = await evalIn(`(() => {
       const sr = ${ROOT_Q};
-      const pane = sr.querySelector('[data-sv="codebase"] .cbnav-pane--services');
-      if (!pane) return 'no services pane';
-      const grip = pane.querySelector('.cbnav-pane__grip');
-      const r = grip.getBoundingClientRect();
-      const x = r.x + r.width / 2, y0 = r.y + r.height / 2;
-      const fire = (type, y, target) => target.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true, buttons: 1 }));
-      fire("mousedown", y0, grip);
-      for (let i = 1; i <= 6; i++) fire("mousemove", y0 - (60 * i) / 6, window);
-      fire("mouseup", y0 - 60, window);
-      return 'dragged';
+      const fv = sr.querySelector('[data-sv="fileview"]');
+      return JSON.stringify({
+        chatOpenedItsOwnCard: !!fv,
+        chatCardTitle: fv ? (fv.querySelector('.agent-chat__tv-title')||{}).textContent : null,
+      });
     })()`);
-    await sleep(600);
-    await read("SERVICES' OWN GRIP, dragged UP 60");
+    console.log("the chat:          ", chatAfter);
+    console.log("window tabs AFTER: ", await tabsNow());
+    console.log("the bus:           ", await evalIn("JSON.stringify(window.__bus)"));
 
-    await dragGrip(".codebase-nav__tree-grip", 160);
-    await sleep(600);
-    await read("THE SEAM UNDER THE FILES, dragged DOWN 160");
-    await dragGrip(".codebase-nav__tree-grip", -160);
-    await sleep(600);
-    await read("the same seam, dragged back UP 160");
-    await dragGrip(".codebase-nav__term-grip", 160);
-    await sleep(600);
-    await read("THE GRIP AT THE BOTTOM, dragged DOWN 160");
+    // THE OTHER DIRECTION — a file clicked in the WINDOW'S OWN side navigator must land in the
+    // window and must NOT reach into the floating chat's card. His words: "the code panel on the
+    // side can affect the floating chat. Both are wrong."
+    const sideClick = await evalIn(`(() => {
+      const panelEl = document.querySelector('[data-sv="codebase"]');
+      // every codebase tree on the page EXCEPT the one the chat is carrying
+      const rows = Array.from(document.querySelectorAll('.codebase-nav__row'))
+        .filter(r => !panelEl || !panelEl.contains(r));
+      // A DIFFERENT FILE from the one the chat is already showing, or the reading cannot tell
+      // "the chat ignored this" from "the chat already had it open".
+      const already = panelEl ? ((document.querySelector('[data-sv="fileview"] .agent-chat__tv-title')||{}).textContent || '') : '';
+      const file = rows.find(r => {
+        const t = (r.textContent||'').trim();
+        return /\\.(js|md|json|scss)$/.test(t) && !t.includes(already);
+      });
+      if (!file) return 'no DIFFERENT side-navigator file row among ' + rows.length;
+      const name = (file.textContent||'').trim();
+      file.click();
+      return 'clicked ' + name;
+    })()`);
+    console.log("\nin the SIDE navigator:", sideClick);
+    await sleep(1500);
+    console.log("the chat's card now: ", await evalIn(`(() => {
+      const fv = ${ROOT_Q}.querySelector('[data-sv="fileview"]');
+      return JSON.stringify({ title: fv ? (fv.querySelector('.agent-chat__tv-title')||{}).textContent : null });
+    })()`));
+    console.log("window tabs now:     ", await tabsNow());
 
     const shot = await cmd("Page.captureScreenshot", { format: "png" });
     fs.writeFileSync("/tmp/chat-panes.png", Buffer.from(shot.data, "base64"));

@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import NavRail from "./NavRail";
 import SystemNavigator from "../SystemNavigator/SystemNavigator";
 import useWallPanel from "../WallPanel/useWallPanel";
+import { WINDOW } from "../../atoms/openTarget";
 
 // THE NAVIGATOR TRAVELS. Not an "agent nav", not a second side panel with its
 // own rules (his call: "we already have a navigation tab — what the fuck do you need a new nav
@@ -50,7 +51,13 @@ const AgentNav = ({ projectCode = null }) => {
           <SystemNavigator
             projectCode={projectCode}
             onCollapse={() => toggle(false)}
-            onOpenFile={(d) => window.dispatchEvent(new CustomEvent("sv:openFileInNav", { detail: d }))}
+            // ADDRESSED TO THE WINDOW. This navigator is the window's own, so a file clicked in
+            // it belongs in the window's panel — it must not be taken by a floating chat that
+            // happens to be on screen. His report, the same bug from the other side: "the code
+            // panel on the side can affect the floating chat. Both are wrong."
+            onOpenFile={(d) =>
+              window.dispatchEvent(new CustomEvent("sv:openFileInNav", { detail: { ...d, to: WINDOW } }))
+            }
           />
         </div>
       </div>

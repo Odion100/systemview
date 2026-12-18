@@ -12,6 +12,7 @@ import useWallPanel from "../../organisms/WallPanel/useWallPanel";
 import useNarrowYield from "../../organisms/WallPanel/useNarrowYield";
 import WallTab from "../../organisms/WallPanel/WallTab";
 import "./styles.scss";
+import { addressedTo, WINDOW } from "../../atoms/openTarget";
 
 // Extension → the editor's language names (see atoms/CodeView/languages.js). Anything unknown is
 // text, honestly, rather than a guess that colors wrong.
@@ -231,9 +232,15 @@ const SystemViewPage = ({ params = null }) => {
   useEffect(() => {
     const onOpen = (e) => {
       const d = e.detail || {};
-      // A floating chat in this window shows a clicked file in its OWN hovering card and marks the
-      // detail `handled` (RFC-080) — the centre must then yield, exactly as off-page panels already
-      // do, or the file opens twice: once hovering, once behind it in the centre.
+      // ADDRESSED ELSEWHERE IS NOT OURS. A file clicked inside a floating chat's own codebase
+      // panel is for that chat, and the centre adding a tab for it is the "it also affects the
+      // real document" he reported. `handled` could not carry this: the chat marks it from a
+      // capture listener, and on an event dispatched ON `window` the browser runs listeners in
+      // registration order — this sink mounts with the page, so it always ran first. See
+      // atoms/openTarget.js for the measurement.
+      if (!addressedTo(d, WINDOW)) return;
+      // …and the hovering card still marks `handled` for unaddressed details, which the centre
+      // yields to exactly as off-page panels already do.
       if (d.handled) return;
       const pane = (getTabs(projectCode).panes || [])[0] || { tabs: [], active: "" };
       if (d.navigate || !d.beside || !pane.tabs.length) return openFile(d);

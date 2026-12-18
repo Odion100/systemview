@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { addressedTo, WINDOW } from "../../atoms/openTarget";
 
 // A FILE CLICKED ANYWHERE OPENS IN THE SIDE PANEL — on every page, not just the one it was built
 // for. His call, twice: *"that side panel should be able to show up on the stats page or the agent
@@ -14,6 +15,9 @@ export default function useOpenedFile(projectCode, onOpen) {
     const handler = (e) => {
       const d = (e && e.detail) || {};
       if (!d.path) return;
+      // The side panel is the window's, so it answers to the window's address and leaves a file
+      // addressed to a floating chat alone (atoms/openTarget.js).
+      if (!addressedTo(d, WINDOW)) return;
       // A hovering chat may have already taken this file into its own card (RFC-080); it marks the
       // detail `handled` in the capture phase, before this bubble-phase listener runs. Yield to it,
       // or the same file opens twice — once hovering, once in this side panel.

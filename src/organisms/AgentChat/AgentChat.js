@@ -77,6 +77,7 @@ import SEND_ICON from "../../assets/send.png";
 import { collectLinks } from "./chatLinks";
 import { joinSpoken } from "./spokenJoin";
 import "./styles.scss";
+import { addressedTo, isAddressed } from "../../atoms/openTarget";
 
 // agent presence. SEVERAL bots, not one: every connected project has its own bot,
 // visible at ALL times — you never switch namespaces to find a bot (it can switch namespaces for
@@ -5500,6 +5501,10 @@ const countdown = (str, now = Date.now()) => {
   // beside the rail.
   const inRail = navDocked && !!slotEl && slotEl.id === spotId(projectCode);
   const inNav = navDocked && !!slotEl && !inRail;
+  // WHETHER THIS CHAT HAS ANYWHERE TO PUT A FILE. Only the hovering card renders its own CodePane
+  // (RFC-080); docked, railed or embedded it has no such place, so it must not address files to
+  // itself — the window opens them in the centre exactly as it always did.
+  const takesFiles = !inNav && !inRail && !embedded;
   // THE DOCK SCROLLS NOW, and a scroll container clips both axes — so a rail bot with anything
   // open, whose panel and icon row are deliberately drawn outside the 40px column, has to leave
   // the scroller. It is pinned to the WINDOW at the place its own spot occupies, and it keeps
@@ -5714,12 +5719,20 @@ const countdown = (str, now = Date.now()) => {
   useEffect(() => {
     const onOpenFile = (e) => {
       const d = (e && e.detail) || {};
-      if (inNav || inRail || embedded) return; // only the HOVERING chat takes it
-      if (!onScreenRef.current) return;
       if (!d.path || d.kind === "namespace") return;
-      // This card belongs to one project; take the file only when it is this project's (or a
-      // machine/project-less file, which belongs to nobody and the hovering chat can still show).
-      if (d.projectCode && !d.machine && d.projectCode !== projectCode) return;
+      // ADDRESSED SOMEWHERE ELSE — another chat's panel, or the window's own navigator. Leaving
+      // this out is how a file clicked in one project's tree surfaced in another project's chat.
+      if (!addressedTo(d, instanceId)) return;
+      // ADDRESSED TO ME is already the answer: this chat's own panel dispatched it, so none of
+      // the guesswork below applies and no phase ordering decides it.
+      const mine = isAddressed(d);
+      if (!mine) {
+        if (inNav || inRail || embedded) return; // only the HOVERING chat takes a broadcast
+        if (!onScreenRef.current) return;
+        // This card belongs to one project; take a broadcast only when it is this project's (or a
+        // machine/project-less file, which belongs to nobody and the hovering chat can still show).
+        if (d.projectCode && !d.machine && d.projectCode !== projectCode) return;
+      }
       d.handled = true;
       setFileView({
         projectCode: d.machine ? "" : d.projectCode || projectCode,
@@ -6619,8 +6632,19 @@ const countdown = (str, now = Date.now()) => {
                 connectedServices={myServices}
                 projectCode={projectCode}
                 openFile={null}
+                // ADDRESSED TO THIS CHAT. Clicking a file in the panel a chat is carrying is not
+                // a request to the window — it opened the tree, it has a card to put the file in,
+                // and the centre adding a tab for it is the "it also affects the real document"
+                // he reported. The address is what stops that; `handled` could not, because this
+                // event is dispatched ON `window` and listeners there run in registration order
+                // (atoms/openTarget.js carries the measurement).
                 onOpenFile={(detail) =>
-                  detail && window.dispatchEvent(new CustomEvent("sv:openFileInNav", { detail }))
+                  detail &&
+                  window.dispatchEvent(
+                    new CustomEvent("sv:openFileInNav", {
+                      detail: takesFiles ? { ...detail, to: instanceId } : detail,
+                    }),
+                  )
                 }
                 theme={appDark ? "dark" : "light"}
                 showHelp={false}
@@ -9057,7 +9081,12 @@ const countdown = (str, now = Date.now()) => {
             // list, so it outlived the click that put everything else away — his: "why is this
             // sticky? how disorganized are things that are supposed to be unified." One switch,
             // every panel, or it is not a switch.
-            if (open || tvOpen || linksOpen || boardOpen || cbOpen || cmdsOpen) {
+            //
+            // THEN THE HOVERING FILE CARD MADE THE SAME MISTAKE. It arrived with RFC-080 and did
+            // not join this list either, so clicking a file and then the bot left the file alone
+            // on screen with everything else gone — and with only the file open, the bot OPENED
+            // the chat instead of closing it, because the condition could not see it.
+            if (open || tvOpen || linksOpen || boardOpen || cbOpen || cmdsOpen || fileView) {
               openRef.current = false;
               setOpen(false);
               setTvOpen(false);
@@ -9065,6 +9094,7 @@ const countdown = (str, now = Date.now()) => {
               setBoardOpen(false);
               setCbOpen(false);
               setCmdsOpen(false);
+              setFileView(null);
               if (endErrandRef.current) endErrandRef.current(true);
               return;
             }
