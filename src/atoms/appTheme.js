@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { setEditorDark } from "./CodeView/editorTheme";
 import { DEFAULT_THEME, isTheme } from "./themes";
+import { isPart, partsAttr, partAppliesIn } from "./themeParts";
 
 // ONE global APP theme (light/dark) — the PageHeader pill drives it, any component can subscribe.
 // The `sv-dark` class flip on <html> lives HERE (not in the header component), so the CSS tokens and
@@ -32,11 +33,44 @@ try {
   if (saved && isTheme(saved)) theme = saved;
 } catch {}
 
+// THE PARTS A THEME IS WEARING — here and not in the picker, for the reason stated above: this
+// module is the one place `<html>` is written, and a component that owned this would be a second.
+//
+// ONE SET PER HALF, because a theme is a pair and so is this. His instruction, 2026-12-17:
+// *"remember to separate dark and light mode — configure together if they configure separately."*
+// The same embellishment is frequently right in one half and wrong in the other, which is the
+// whole reason this exists: the header sky read well at night and he was definite that it did not
+// in daylight. One switch across both halves would have forced that trade.
+//
+// Unknown ids are dropped on the way in, the same way an unknown theme falls back, so a part that
+// has since been deleted cannot leave a token on the element that matches no rule.
+const EMPTY = () => ({ light: new Set(), dark: new Set() });
+let parts = EMPTY();
+try {
+  const saved = JSON.parse(localStorage.getItem("sv.themeParts") || "null");
+  if (saved && typeof saved === "object") {
+    for (const half of ["light", "dark"]) {
+      if (Array.isArray(saved[half])) parts[half] = new Set(saved[half].filter(isPart));
+    }
+  }
+} catch {}
+
 const subs = new Set();
 const apply = () => {
   document.documentElement.classList.toggle("sv-dark", dark);
   if (theme && theme !== DEFAULT_THEME) document.documentElement.setAttribute("data-sv-theme", theme);
   else document.documentElement.removeAttribute("data-sv-theme");
+  // ONLY THE HALF THAT IS LIVE reaches the element, and only the parts that half may actually
+  // wear. That is where a part's `modes` is ENFORCED — one place, rather than repeated in the
+  // stylesheet where the two copies would drift. A part switched on for a half it cannot apply to
+  // is not quietly honoured; it never reaches the attribute.
+  //
+  // ABSENCE IS OFF, the same way absence is the default theme — no `data-sv-parts=""` sitting on
+  // the element claiming something is configured when nothing is.
+  const half = dark ? "dark" : "light";
+  const attr = partsAttr([...parts[half]].filter((id) => partAppliesIn(id, dark)));
+  if (attr) document.documentElement.setAttribute("data-sv-parts", attr);
+  else document.documentElement.removeAttribute("data-sv-parts");
 };
 apply();
 if (host) {
@@ -65,6 +99,36 @@ export const setAppTheme = (id) => {
   // editor's light/dark is the MODE. Flipping the theme must not silently re-light a document.
   subs.forEach((f) => f());
 };
+
+/** Which parts a half is wearing. `half` is "light" or "dark" — never the live mode by default,
+ *  because the picker shows both halves at once and must be able to ask about the one you are not
+ *  currently in. */
+export const getThemeParts = (half) => [...(parts[half] || [])].sort();
+export const hasThemePart = (id, half) => !!(parts[half] && parts[half].has(id));
+export const setThemePart = (id, half, on) => {
+  if (!isPart(id) || !parts[half]) return;
+  if (on) parts[half].add(id);
+  else parts[half].delete(id);
+  try {
+    localStorage.setItem(
+      "sv.themeParts",
+      JSON.stringify({ light: [...parts.light].sort(), dark: [...parts.dark].sort() }),
+    );
+  } catch {}
+  apply();
+  subs.forEach((f) => f());
+};
+
+/** The parts, on the same subscriber set as the theme and the mode — three facts, one signal. */
+export function useThemeParts() {
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const f = () => bump((n) => n + 1);
+    subs.add(f);
+    return () => subs.delete(f);
+  }, []);
+  return [hasThemePart, setThemePart];
+}
 
 /** Subscribe to the theme the way useAppDark subscribes to the mode — one subscriber set, both facts. */
 export function useAppTheme() {

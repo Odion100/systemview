@@ -148,6 +148,19 @@ body.panel-resizing--bottom .panel-divider--h {
   z-index: 10;
 }
 
+// THEME PART — `header-sky`. Optional, off until chosen, and configured per half in the theme
+// picker; `src/atoms/themeParts.js` is the registry and `appTheme`'s apply decides which half's
+// parts reach `data-sv-parts`, so there is no mode gate to repeat here.
+//
+// WHY A THEME WOULD WANT IT: the header is a 62px band across the full width, so a window-sized
+// nebula showing through it gives it one flat horizontal slice of cloud. Painted here, the sky is
+// sized to the header. It is the same argument that made the floating chat paint its own rather
+// than sit see-through over the page's.
+[data-sv-parts~="header-sky"] .page-header {
+  background: var(--sv-sky, var(--sv-surface));
+  background-attachment: var(--sv-sky-attach, scroll);
+}
+
 // Page nav — a SEGMENTED CONTROL, not three separate boxes. The links sit in one recessed track; the
 // current page is a single raised white segment. Reads as one cohesive control that says "you are here".
 .nav-links {

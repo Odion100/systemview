@@ -1,6 +1,7 @@
 import React from "react";
 import { THEMES } from "../../atoms/themes";
-import { useAppTheme } from "../../atoms/appTheme";
+import { useAppTheme, useThemeParts } from "../../atoms/appTheme";
+import { partsFor, partAppliesIn } from "../../atoms/themeParts";
 import "./styles.scss";
 
 const CLASSNAME = "theme-picker";
@@ -42,6 +43,57 @@ function Preview({ id, mode }) {
   );
 }
 
+// THE PARTS OF THE THEME THAT IS IN USE — the optional embellishments it offers, each answered
+// SEPARATELY for the two halves and shown together, which is his instruction and also the card's
+// own grammar one row down: a theme is a pair, so a part is a pair of answers.
+//
+// A HALF A PART CANNOT WEAR SAYS SO rather than disappearing. The header sky is dark-only, and a
+// missing switch would read as an oversight on a surface whose whole promise is that it shows you
+// what the window will do — so it renders, disabled, with the reason on it.
+function Parts({ theme }) {
+  const [has, set] = useThemeParts();
+  const parts = partsFor(theme);
+  if (!parts.length) return null;
+  return (
+    <div className={`${CLASSNAME}__parts`}>
+      <div className={`${CLASSNAME}__parts-head`}>
+        Parts of this theme — optional, and answered per half. Nothing here is needed for the theme
+        to work.
+      </div>
+      {parts.map((p) => (
+        <div key={p.id} className={`${CLASSNAME}__part`}>
+          <div className={`${CLASSNAME}__part-meta`}>
+            <span className={`${CLASSNAME}__part-label`}>{p.label}</span>
+            <span className={`${CLASSNAME}__part-blurb`}>{p.blurb}</span>
+          </div>
+          <div className={`${CLASSNAME}__part-halves`}>
+            {["light", "dark"].map((half) => {
+              const can = partAppliesIn(p.id, half === "dark");
+              const on = can && has(p.id, half);
+              return (
+                <button
+                  key={half}
+                  type="button"
+                  className={`${CLASSNAME}__part-half${on ? ` ${CLASSNAME}__part-half--on` : ""}`}
+                  onClick={() => set(p.id, half, !on)}
+                  disabled={!can}
+                  aria-pressed={on}
+                  title={can ? `${p.label} in ${half}` : `${p.label} is not offered in ${half}`}
+                >
+                  <span className={`${CLASSNAME}__part-half-name`}>{half}</span>
+                  <span className={`${CLASSNAME}__part-half-state`}>
+                    {can ? (on ? "on" : "off") : "not offered"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function ThemePicker() {
   const [current, setTheme] = useAppTheme();
 
@@ -78,6 +130,7 @@ export default function ThemePicker() {
           );
         })}
       </div>
+      <Parts theme={current} />
     </div>
   );
 }
