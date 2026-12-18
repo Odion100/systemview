@@ -137,7 +137,13 @@ body.panel-resizing--bottom .panel-divider--h {
 .page-header {
   height: 62px;
   flex-shrink: 0;
-  background: var(--sv-surface);
+  // ITS OWN SKY, not a slice of the page's. The header is a 62px band across the top, so letting
+  // the window-sized nebula show through it would give it one flat horizontal slice of the cloud.
+  // Painted here, the nebula is sized to the HEADER — it spreads across its own box.
+  // `--sv-sky` is unset in every theme that has no sky, so this resolves to exactly the surface it
+  // declared before and nothing outside nebula moves.
+  background: var(--sv-sky, var(--sv-surface));
+  background-attachment: var(--sv-sky-attach, scroll);
   border-bottom: 1px solid #9494b7;
   display: flex;
   align-items: center;
