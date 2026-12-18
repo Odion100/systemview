@@ -109,11 +109,20 @@ What the tag form buys you:
 - **Position decides kind, same as colons.** The same tag alone on its line is the LEAF (a file
   embedded); woven into a sentence it is the INLINE form (a file linked). A multi-line pair is the
   container. `label="…"` carries the bracket label; a one-line body is the label.
-- **But only four names HAVE an inline form** — `report`, `file`, `ns`, `ui` — and each wants a
-  label, because each is a chip for a *thing*. Any other registered name written mid-sentence stays
-  a visible tag instead of translating. So a commit record goes on **its own line**: three
-  `<commit sha="…"/>` written inline came out as the literal text `:commit{sha=…}` ×3 on his screen
-  (2026-12-13), and the refusal is what replaced it.
+- **EVERY registered name has an inline form, and a block written mid-sentence DEGRADES rather
+  than breaking.** `ns`, `file`, `ui` and `help` draw their own chip — those four navigate, and a
+  click opens what they point at. Everything else draws the *generic* chip: the block's name beside
+  the thing it points at, inert, with a title saying the block has a fuller form on a line of its
+  own. So `The record is <commit sha="93b970e0"/> and it landed.` reads as prose with a chip in it.
+  A label is optional — with none, the chip takes its text from the most identifying attribute the
+  block carries (`src`, then `path`, `sha`, `id`, and so on). A tag carrying NEITHER a label nor an
+  attribute still stays text, because a chip with no subject draws a blank.
+- **`render="link"` and `render="embed"` force the reading, from any position.** Position is the
+  default and it is usually right — a deliverable on its own line, a pointer in a sentence — but
+  when you mean one definitively, say so: `<file src="x" render="link">the spec</file>` is the chip
+  even alone on its line, and `<chart report="throughput" render="embed"/>` draws the chart even
+  written mid-sentence. `render=` is read by the RENDERER, so it works in both spellings and
+  survives the settle.
 - **Quoted attributes.** HTML-style double quotes — `note="two words"` — no bag quoting rules to
   remember.
 
@@ -132,9 +141,11 @@ The hard edges, each deliberate:
   (`fencesToTags(tagsToFences(src))`, autobot `electron/agents/sessions.cjs`) — greps, presses and
   marks keep meeting one spelling, and that spelling has named closers. Chat messages are ephemeral
   and just render.
-- **A registered name with no inline form is untouched in BOTH directions.** The settle will not
-  turn a document's existing `:commit{sha=…}` into a tag, because the read pass would not turn it
-  back — one sweep would break a block that renders today.
+- **A chip ALONE on its line is pinned, not promoted.** A one-colon directive by itself on a line
+  renders as a chip, and the tag it settles to would read back as the block — so the settle writes
+  `render="link"` onto exactly that case and the rendering survives the save. Mid-sentence nothing
+  is pinned: position already answers. Under a list item nothing is pinned either, because a leaf
+  directive does not parse at an indent, so the inline reading is the only one there is.
 
 ## `<ns>` — a namespace chip
 

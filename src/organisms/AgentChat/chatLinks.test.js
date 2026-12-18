@@ -160,3 +160,52 @@ describe("collectLinks", () => {
     expect(collectLinks()).toEqual([]);
   });
 });
+
+// EVERY REGISTERED BLOCK NAME IS A REFERENCE THE CHAT CAN SEE (2026-12-18). `LINKISH` was
+// `/:(report|file|ns|ui)\[…\]/` with the bracket mandatory, which had two measured consequences:
+// every other registered name written mid-sentence reached the bubble as literal source, and
+// `help`/`diff` sat in `REF_BLOCKS` where the matcher could never reach either of them.
+describe("the widened reference grammar", () => {
+  it("sees a name the four-name matcher could never reach", () => {
+    expect(linkRefs("Try :help[markdown] for the topic.")).toEqual([
+      { kind: "help", label: "markdown", attrs: "" },
+    ]);
+  });
+
+  it("takes a bag with NO bracket — the self-closing case that used to be untranslatable", () => {
+    expect(linkRefs("The record is :commit{sha=93b970e0 project=systemview} here.")).toEqual([
+      { kind: "commit", label: "", attrs: "sha=93b970e0 project=systemview" },
+    ]);
+  });
+
+  it("keeps the whole bag beside a label, as it always did", () => {
+    expect(linkRefs(":file[the spec]{project=buAPI}")).toEqual([
+      { kind: "file", label: "the spec", attrs: "project=buAPI" },
+    ]);
+  });
+
+  // `:claims{…}` must not be read as `:claim` with a stray `s` — the alternation is longest-first.
+  it("a longer name wins over its own prefix", () => {
+    expect(linkRefs("See :claims{met=3} and :claim[the statement].").map((e) => e.kind)).toEqual([
+      "claims",
+      "claim",
+    ]);
+  });
+
+  // A LEAF IS NOT A REFERENCE. `::commit{…}` on its own line is the block; reading it here would
+  // list the full block as a chip in the links panel.
+  it("a two-colon leaf is not a chip", () => {
+    expect(linkRefs("::commit{sha=93b970e0}")).toEqual([]);
+  });
+
+  it("a bare :word is still safe — ratios, times, emoticons", () => {
+    expect(linkRefs("At 10:30 the ratio was 1:2 :shrug and :file is bare too")).toEqual([]);
+  });
+
+  it("plain markdown links and bare URLs are untouched by the widening", () => {
+    expect(linkRefs("see [the picker](src/atoms/CodeView/colorPicker.js) and https://ex.com/x")).toEqual([
+      { kind: "file", label: "src/atoms/CodeView/colorPicker.js", attrs: "" },
+      { kind: "link", label: "ex.com/x", href: "https://ex.com/x" },
+    ]);
+  });
+});

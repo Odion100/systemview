@@ -1,0 +1,208 @@
+// LOOK AT A DOCUMENT, RENDERED — the Markdown atom in real Chrome, photographed.
+//
+// An agent's own testimony about a surface is the weakest evidence available to it, and until this
+// existed there was no cheap way to SEE a block render: the window's bundle needs the hub, and his
+// window holds its swap on purpose. This bundles the atom on its own, serves it headless on an
+// ephemeral port, reads back every chip it drew, and writes a screenshot. It never touches his
+// window.
+//
+// It earned its place the first time it ran: the generic inline chip inherited `.md-chip`'s 8px
+// right margin — correct for a chip standing alone, and in prose it left a visible hole before the
+// following comma. Nothing in jsdom could have shown that.
+//
+//   node tools/look-markdown.mjs                 the built-in sampler (every weight, both themes)
+//   node tools/look-markdown.mjs path/to/doc.md  any document on disk
+//
+// Exit 0 = it rendered and nothing was left as raw source; 1 = raw directive text reached the page.
+import http from "http";
+import fs from "fs";
+import path from "path";
+import net from "net";
+import { spawn } from "child_process";
+import { fileURLToPath } from "url";
+import { createRequire } from "module";
+
+const require = createRequire(import.meta.url);
+const WebSocket = require("ws");
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "..");
+const OUT = path.join(ROOT, "node_modules", ".cache", "look-markdown");
+const SHOT = path.join(process.env.HOME, ".autobot", "shots", "look-markdown.png");
+const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const MIME = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css" };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const freePort = () =>
+  new Promise((res) => {
+    const s = net.createServer();
+    s.listen(0, "127.0.0.1", () => {
+      const p = s.address().port;
+      s.close(() => res(p));
+    });
+  });
+
+// THE SAMPLER — one line per weight, so a regression in any of them shows in one photograph.
+const SAMPLE = `# Every block, written in a sentence
+
+The record is <commit sha="93b970e0" project="systemview"/> and it landed. A
+<test>TestService.CLI.probe</test> proves it, and the <diff src="api/index.js">change</diff> is small.
+
+The four that navigate: <ns>Math.chainUse</ns>, <file src="src/atoms/Markdown/registry.js">the registry</file>,
+<ui>scratchpad</ui> and <help>markdown</help>.
+
+A <claim id="c16">the lit block is scrolled to with center</claim>, a <task id="t1">wire it</task>, an
+<objective id="O2">the grammar</objective> and a <branch>ElementLocator</branch>.
+
+Forced: <file src="docs/cli.md" render="link">the CLI reference</file> is a chip even alone on its line.
+`;
+
+const doc = process.argv[2] ? fs.readFileSync(process.argv[2], "utf8") : SAMPLE;
+
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(
+  path.join(OUT, "entry.js"),
+  `import React from "react";
+import ReactDOM from "react-dom";
+import { MemoryRouter } from "react-router-dom";
+import Markdown from "${path.join(ROOT, "src/atoms/Markdown/Markdown")}";
+import ServiceContext from "${path.join(ROOT, "src/ServiceContext")}";
+const SRC = ${JSON.stringify(doc)};
+const One = ({ dark }) => (
+  <ServiceContext.Provider value={{ connectedServices: [] }}>
+    <div className={dark ? "markdown markdown--dark" : undefined}><Markdown dark={dark}>{SRC}</Markdown></div>
+  </ServiceContext.Provider>
+);
+ReactDOM.render(
+  <MemoryRouter>
+    <div style={{ font: "15px/1.6 Helvetica, Arial, sans-serif" }}>
+      <div style={{ padding: 24, background: "#fff" }}><One /></div>
+      <div style={{ padding: 24, background: "#21252b" }}><One dark /></div>
+    </div>
+  </MemoryRouter>,
+  document.getElementById("root"),
+);
+`,
+);
+
+const esbuild = await import("esbuild");
+await esbuild.build({
+  entryPoints: [path.join(OUT, "entry.js")],
+  bundle: true,
+  format: "esm",
+  outfile: path.join(OUT, "bundle.js"),
+  define: { "process.env.NODE_ENV": '"development"' },
+  // AUTOMATIC, NOT CLASSIC — CRA compiles with React 17's automatic runtime, so several components
+  // legitimately use JSX without importing React (`UiLink` is one). esbuild's default is classic,
+  // which turns those into `React is not defined` at runtime and the ErrorBoundary swallows it as
+  // "could not be drawn" — an instrument reporting a fault that exists only inside itself.
+  jsx: "automatic",
+  // The scss is compiled SEPARATELY and linked as an ordinary stylesheet — the component bundle's
+  // scss-collect plugin rewrites it for a shadow root, which is the wrong shape for a plain page.
+  loader: { ".js": "jsx", ".scss": "empty", ".css": "empty", ".png": "dataurl", ".svg": "text", ".jpg": "dataurl", ".gif": "dataurl" },
+  logLevel: "error",
+});
+const sass = require("sass");
+fs.writeFileSync(
+  path.join(OUT, "md.css"),
+  sass.compile(path.join(ROOT, "src/atoms/Markdown/styles.scss"), { loadPaths: [path.join(ROOT, "src")], quietDeps: true, silenceDeprecations: ["import", "global-builtin", "color-functions", "mixed-decls"] }).css,
+);
+
+const PAGE = `<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="./md.css">
+<style>:root{--sv-border:#dfe3ec;--sv-bg:#fff;--sv-text-muted:#8b93a7;--sv-dead:#b4675a}body{margin:0}</style>
+</head><body><div id="root"></div><script type="module" src="./bundle.js"></script></body></html>`;
+
+const server = http.createServer((req, res) => {
+  const url = req.url === "/" ? "/__index.html" : req.url.split("?")[0];
+  if (url === "/__index.html") {
+    res.writeHead(200, { "Content-Type": "text/html" });
+    return res.end(PAGE);
+  }
+  const f = path.join(OUT, url);
+  if (!f.startsWith(OUT) || !fs.existsSync(f)) {
+    res.writeHead(404);
+    return res.end("nf");
+  }
+  res.writeHead(200, { "Content-Type": MIME[path.extname(f)] || "application/octet-stream" });
+  return fs.createReadStream(f).pipe(res);
+});
+const port = await freePort();
+await new Promise((r) => server.listen(port, "127.0.0.1", r));
+const dbg = await freePort();
+const chrome = spawn(CHROME, [
+  "--headless=new",
+  "--disable-gpu",
+  "--window-size=1100,1000",
+  `--remote-debugging-port=${dbg}`,
+  `--user-data-dir=/tmp/sv-lookmd-${dbg}`,
+  `http://127.0.0.1:${port}/__index.html`,
+]);
+try {
+  const get = (p) =>
+    new Promise((res, rej) =>
+      http
+        .get({ host: "127.0.0.1", port: dbg, path: p }, (r) => {
+          let b = "";
+          r.on("data", (c) => (b += c));
+          r.on("end", () => res(JSON.parse(b)));
+        })
+        .on("error", rej),
+    );
+  let targets = [];
+  for (let i = 0; i < 20 && !targets.find((t) => t.type === "page"); i += 1) {
+    await sleep(500);
+    try {
+      targets = await get("/json");
+    } catch {}
+  }
+  const target = targets.find((t) => t.type === "page");
+  if (!target) throw new Error("no page target — Chrome did not come up");
+  let id = 0;
+  const ws = new WebSocket(target.webSocketDebuggerUrl, { perMessageDeflate: false });
+  await new Promise((r) => ws.on("open", r));
+  const cmd = (method, params = {}) =>
+    new Promise((resolve) => {
+      const mid = ++id;
+      const h = (raw) => {
+        const m = JSON.parse(raw);
+        if (m.id === mid) {
+          ws.off("message", h);
+          resolve(m.result);
+        }
+      };
+      ws.on("message", h);
+      ws.send(JSON.stringify({ id: mid, method, params }));
+    });
+  await sleep(3500);
+  const r = await cmd("Runtime.evaluate", {
+    returnByValue: true,
+    expression: `(() => {
+      const chips = [...document.querySelectorAll(".md-chip")].map((c) => ({
+        kind: (c.querySelector(".md-chip__kind") || {}).textContent || "",
+        cls: c.className, text: c.textContent.trim(),
+      }));
+      // RAW SOURCE ON THE PAGE is the failure this instrument exists to catch — a tag or a directive
+      // that reached the reader as text rather than as a block.
+      const raw = document.body.innerText.match(/<[a-z]+ [^>]*\\/?>|:{1,4}[a-z]+\\{[^}]*\\}/g) || [];
+      return { chips, raw, blocks: document.querySelectorAll("[data-md-start]").length };
+    })()`,
+  });
+  const v = (r.result && r.result.value) || {};
+  (v.chips || []).forEach((c) => console.log(`  ${(c.kind || "—").padEnd(12)} ${c.cls.includes("--block") ? "generic" : "own    "}  ${c.text}`));
+  console.log(`look-markdown: ${(v.chips || []).length} chip(s), ${v.blocks} placed block(s)`);
+  fs.mkdirSync(path.dirname(SHOT), { recursive: true });
+  const shot = await cmd("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
+  fs.writeFileSync(SHOT, Buffer.from(shot.data, "base64"));
+  console.log("look-markdown: shot →", SHOT);
+  if ((v.raw || []).length) {
+    console.error("look-markdown: FAIL — raw directive source reached the page:", v.raw.join(" · "));
+    process.exit(1);
+  }
+  console.log("look-markdown: nothing reached the page as raw source");
+} finally {
+  try {
+    chrome.kill();
+  } catch {}
+  try {
+    server.close();
+  } catch {}
+}

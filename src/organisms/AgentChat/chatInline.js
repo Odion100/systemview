@@ -1,8 +1,8 @@
 import React from "react";
 import { useHistory } from "react-router-dom";
-import { LINKISH, shortUrl, pathHref } from "./chatLinks";
+import { LINKISH, refParts, shortUrl, pathHref } from "./chatLinks";
 import { colorParts } from "../../atoms/Markdown/colorLens";
-import ReportLink from "../../atoms/Markdown/blocks/ReportLink";
+import InlineChip from "../../atoms/Markdown/blocks/InlineChip";
 import FileLink from "../../atoms/Markdown/blocks/FileLink";
 
 // THE INLINE CHAT RENDERER, PULLED OUT SO IT CAN BE TESTED.
@@ -104,26 +104,32 @@ export function createChatInline({ REF_BLOCKS = {}, ColorSwatch } = {}) {
       if (m.index > last) out.push(...chatColors(text.slice(last, m.index), `${kp}x${k++}`, false));
       if (m[1] !== undefined) {
         // THE WHOLE ATTRIBUTE BAG, not one key of it, so `:file[…]{project=buAPI}` keeps its project.
-        const attrs = parseAttrs(m[3] || "");
-        const Ref = REF_BLOCKS[m[1]] || ReportLink;
-        out.push(<Ref key={`${kp}${k++}`} label={m[2]} attrs={attrs} />);
-      } else if (m[4] !== undefined) {
+        const { label, attrs: raw } = refParts(m[2]);
+        const attrs = parseAttrs(raw);
+        // EVERY REGISTERED NAME REACHES HERE NOW, so the fallback had to stop being `ReportLink` —
+        // a `:commit{sha=…}` drawn as a report chip is a surface testifying to something that is
+        // not there. The generic chip says which block it is and what it points at, and presses
+        // nothing. REF_BLOCKS still overrides per name, which is how the chat keeps its own
+        // `report` chip while a document's `:report[…]` draws the generic one.
+        const Ref = REF_BLOCKS[m[1]] || InlineChip;
+        out.push(<Ref key={`${kp}${k++}`} name={m[1]} label={label} attrs={attrs} />);
+      } else if (m[3] !== undefined) {
         // A markdown link whose target is a PATH draws the file chip — the same component `:file[...]`
         // uses, so a reference means one thing however it was written. The decision is `pathHref`'s.
-        const asPath = pathHref(m[5]);
+        const asPath = pathHref(m[4]);
         out.push(
           asPath ? (
             <FileLink key={`${kp}${k++}`} label={asPath} attrs={{}} />
           ) : (
-            <ChatLink key={`${kp}${k++}`} href={m[5]}>
-              {m[4]}
+            <ChatLink key={`${kp}${k++}`} href={m[4]}>
+              {m[3]}
             </ChatLink>
           ),
         );
       } else {
         out.push(
-          <ChatLink key={`${kp}${k++}`} href={m[6]}>
-            {shortUrl(m[6])}
+          <ChatLink key={`${kp}${k++}`} href={m[5]}>
+            {shortUrl(m[5])}
           </ChatLink>,
         );
       }

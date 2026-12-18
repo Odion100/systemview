@@ -94,27 +94,51 @@ describe("the inline pass — a tag inside a sentence is the LINK form", () => {
     );
   });
 
-  // THESE TWO ASSERTED A BUG, AND IT REACHED HIS SCREEN. A LABELLESS INLINE DIRECTIVE RENDERS AS
-  // RAW TEXT: the chat's matcher is `/:(report|file|ns|ui)\[…\]/` (chatLinks.js LINKISH) and it
-  // REQUIRES the bracketed label, so `:ns{ref=Math.add}` matches nothing and the source lands as
-  // prose. Measured 2026-12-13 on three `<commit sha="…"/>` written in one sentence. So the inline
-  // pass now refuses a labelless tag and leaves it visible as itself — a `<file src="x.md"/>` that
-  // shows up as `<file src="x.md"/>` tells the author what is wrong; `:file{src=x.md}` does not.
-  test("a labelless inline tag stays a VISIBLE TAG — there is no labelless inline form to translate into", () => {
-    expect(tagsToFences('Open <file src="x.md"/> now.')).toBe('Open <file src="x.md"/> now.');
-    expect(tagsToFences('A <ns ref="Math.add"/> chip.')).toBe('A <ns ref="Math.add"/> chip.');
+  // A LABEL IS NO LONGER REQUIRED, AND THE REASON THE OLD REFUSAL EXISTED IS THE REASON IT COULD GO.
+  // It refused because a labelless directive rendered as RAW TEXT — `LINKISH` in chatLinks.js was
+  // `/:(report|file|ns|ui)\[…\]/` and the bracket was mandatory, so `:file{src=x.md}` matched nothing
+  // and the source landed as prose. Both halves of that are fixed (2026-12-18): LINKISH accepts every
+  // registered name with the label OPTIONAL, and a chip with no label takes its text from the most
+  // identifying attribute it carries. So the honest translation now exists and the pass makes it.
+  test("a labelless inline tag translates — the chip takes its text from the bag", () => {
+    expect(tagsToFences('Open <file src="x.md"/> now.')).toBe("Open :file{src=x.md} now.");
+    expect(tagsToFences('A <ns ref="Math.add"/> chip.')).toBe("A :ns{ref=Math.add} chip.");
+  });
+
+  // NEITHER a label nor a bag is still a refusal, and it is the one the old doctrine was really
+  // about: a chip with no subject draws a blank, which is what this whole seam replaces.
+  test("a tag carrying neither label nor attribute stays text — a chip needs a subject", () => {
+    expect(tagsToFences("A bare <task/> here.")).toBe("A bare <task/> here.");
   });
 
   test("position still decides kind — the same tag ALONE on its line is the leaf", () => {
     expect(tagsToFences('<file src="x.md"/>')).toBe("::file{src=x.md}");
   });
 
-  // Only four names have an inline form at all. A registered name with no inline form, written
-  // mid-sentence, is the case that put `:commit{sha=…}` on screen as text three times.
-  test("a registered name with NO inline form stays a visible tag mid-sentence", () => {
-    const src = 'Three landed: <commit sha="c1ecb5fc"/> and <commit sha="ba12b8f9"/>.';
-    expect(tagsToFences(src)).toBe(src);
+  // EVERY registered name has an inline form now — the gate is the registry, as it was before the
+  // 2026-12-13 narrowing, except that this time there is a chip behind it. `INLINE_NAMES` keeps the
+  // narrower job of naming the four whose own component IS the chip.
+  test("a registered name with no chip of its own still translates mid-sentence — it degrades, it does not break", () => {
+    expect(tagsToFences('Three landed: <commit sha="c1ecb5fc"/> and <commit sha="ba12b8f9"/>.')).toBe(
+      "Three landed: :commit{sha=c1ecb5fc} and :commit{sha=ba12b8f9}."
+    );
+    expect(tagsToFences('A <test>TestService.CLI.probe</test> proves it.')).toBe(
+      "A :test[TestService.CLI.probe] proves it."
+    );
+    // and position still decides: the same tag alone on its line is the leaf it always was
     expect(tagsToFences('<commit sha="c1ecb5fc"/>')).toBe("::commit{sha=c1ecb5fc}");
+  });
+
+  // HIS ASK, the other half of it: *"something that makes it a link or embedding definitively."*
+  // Position is still the default and `render=` is the override, read by the RENDERER (SvBlock) in
+  // both directions — so the grammar's only job is to carry the attribute through intact.
+  test("render= survives the translation in both positions, which is all the grammar owes it", () => {
+    expect(tagsToFences('<file src="x.js" render="link">the spec</file>')).toBe(
+      "::file[the spec]{src=x.js render=link}"
+    );
+    expect(tagsToFences('Read <file src="x.js" render="embed">the spec</file> now.')).toBe(
+      "Read :file[the spec]{src=x.js render=embed} now."
+    );
   });
 
   test("backtick spans are quoted speech — an example never translates", () => {
@@ -132,13 +156,30 @@ describe("the inline pass — a tag inside a sentence is the LINK form", () => {
     expect(tagsToFences(fencesToTags(colon))).toBe(colon);
   });
 
-  // THE SETTLE IS fencesToTags(tagsToFences(src)), so the inverse must be gated the same way or a
-  // sweep converts a working `:commit{sha=…}` into a tag the read pass no longer translates —
-  // breaking a block that renders today.
-  test("the inverse is gated identically — an inline directive with no tag form is left alone", () => {
+  // THE SETTLE IS fencesToTags(tagsToFences(src)), and with every name converting, the hazard moved.
+  // Mid-sentence there is none — position reads a one-colon directive and a mid-sentence tag the
+  // same way. ALONE ON ITS LINE there is: the directive renders as a chip and the tag it becomes
+  // would be read back as the LEAF, so a save would quietly promote a chip into a full block.
+  // `render="link"` is written onto exactly that case, which is what the attribute is FOR.
+  test("the inverse converts every name now, and mid-sentence needs no pin", () => {
     const colon = "Three landed: :commit{sha=c1ecb5fc} and :file[src/x.js] too.";
-    expect(fencesToTags(colon)).toContain(":commit{sha=c1ecb5fc}");
+    expect(fencesToTags(colon)).toBe('Three landed: <commit sha="c1ecb5fc"/> and <file>src/x.js</file> too.');
+    expect(fencesToTags(colon)).not.toContain("render=");
     expect(tagsToFences(fencesToTags(colon))).toBe(tagsToFences(colon));
+  });
+
+  test("a whole-line chip is PINNED rather than promoted to a leaf, and the pin is a fixed point", () => {
+    const settle = (s) => fencesToTags(tagsToFences(s));
+    expect(settle(":commit{sha=c1ecb5fc}")).toBe('<commit sha="c1ecb5fc" render="link"/>');
+    expect(settle(settle(":commit{sha=c1ecb5fc}"))).toBe('<commit sha="c1ecb5fc" render="link"/>');
+    // the pinned tag reads back as a LEAF carrying render=link — the renderer is what demotes it,
+    // so the rendering survives even though the spelling changed
+    expect(tagsToFences('<commit sha="c1ecb5fc" render="link"/>')).toBe("::commit{sha=c1ecb5fc render=link}");
+  });
+
+  test("an INDENTED chip is not pinned — a leaf does not parse at an indent, so the grammar already answers", () => {
+    const src = '- a list item\n  <file src="x.js">the spec</file>\n';
+    expect(fencesToTags(tagsToFences(src))).toBe(src);
   });
 
   test("a bare :word in prose never becomes a tag — ratios, times, emoticons are safe", () => {

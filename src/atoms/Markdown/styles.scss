@@ -6740,3 +6740,43 @@
   &__mark--done { background: #4caf50; border-color: #4caf50; }
   &__review, &__review-all { background: transparent; }
 }
+
+// ── the generic inline chip ─────────────────────────────────────────────────────────────────────
+// A block with no chip of its own, written mid-sentence. Quieter than a `:file` or a `:ns` because
+// it does NOT navigate — it is a reference to a block that has a fuller form on its own line, and
+// the cursor says so. Styled at top level like every other chip: a chip is a chip anywhere it
+// renders, the chat included.
+.md-chip--block {
+  color: #5a6180;
+  background: #f4f5f9;
+  border-color: #d8dbe6;
+  cursor: help;
+  // A CHIP IN A SENTENCE WANTS WORD SPACING, NOT BLOCK SPACING. `.md-chip`'s 8px right margin is
+  // right for a `:file` standing on its own — three in a row read as one run-on control without it
+  // — but this chip's whole job is to sit mid-prose, and 8px before the following comma leaves a
+  // visible hole: measured in the first render, *"…the grammar  , and a…"*. A word's worth of space
+  // each side instead, and two adjacent chips get their air back from the sibling rule below.
+  margin: 2px 1px;
+  & + & {
+    margin-left: 5px;
+  }
+  .md-chip__kind {
+    background: #8f96ad;
+  }
+  &:hover {
+    background: #eceef5;
+    border-color: #c6cadb;
+  }
+}
+.markdown--dark .md-chip--block {
+  color: #a3abc4;
+  background: #2a2e36;
+  border-color: #383d49;
+  .md-chip__kind {
+    background: #596073;
+  }
+  &:hover {
+    background: #30353e;
+    border-color: #454b59;
+  }
+}

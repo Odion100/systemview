@@ -103,6 +103,42 @@ scratch pad"* — without a built-in tour. An unknown region renders dashed: :ui
 
 ---
 
+## Every block, written in a sentence — the inline chip
+
+```markdown
+The record is <commit sha="93b970e0" project="systemview"/> and it landed.
+A <test>TestService.CLI.probe</test> proves it, and the <diff src="api/index.js">change</diff> is small.
+```
+
+The record is <commit sha="93b970e0" project="systemview"/> and it landed.
+A <test>TestService.CLI.probe</test> proves it, and the <diff src="api/index.js">change</diff> is small.
+
+Four names draw **their own** chip and a click opens what they point at — `<ns>`, `<file>`, `<ui>`,
+`<help>`. Every other registered name draws the **generic** chip above: the block's name beside what
+it points at, inert, its title saying the block has a fuller form on a line of its own. A label is
+optional — with none the chip takes its text from the block's most identifying attribute, which is
+why the commit above reads as its sha.
+
+Before this, fifty-four of fifty-eight registered names had no inline reading at all, so writing one
+mid-sentence put raw source on the page with no error chip and nothing reported.
+
+## `render=` — forcing link or embed
+
+```markdown
+<file src="docs/cli.md" render="link">the CLI reference</file>
+
+Mid-sentence, <chart report="throughput" render="embed"/> draws the chart anyway.
+```
+
+<file src="docs/cli.md" render="link">the CLI reference</file>
+
+Position is the default reading and it is usually right. `render="link"` draws the chip from any
+position — the line above is a chip, not an embedded file — and `render="embed"` draws the block
+even inside a sentence. It is read by the renderer, so it works in both spellings and survives the
+save.
+
+---
+
 ## Linking a report — `:file[…]`
 
 ```markdown

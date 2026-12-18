@@ -16,6 +16,7 @@ import { createSticking } from "./sticking";
 import { laneVerdict, laneChip, laneReceipt, laneConfirm } from "./laneVerdict";
 import { MarkdownWriteProvider, MarkdownScopeProvider } from "../../atoms/Markdown/context";
 import ReportLink from "../../atoms/Markdown/blocks/ReportLink";
+import InlineChip from "../../atoms/Markdown/blocks/InlineChip";
 import useWallPanel from "../WallPanel/useWallPanel";
 // RFC-080: a floating chat opens a clicked file in a HOVERING viewer of its own, so the surface no
 // longer needs the window's centre pane to show a file — it travels to any host. CodePane is the
@@ -5253,8 +5254,11 @@ const countdown = (str, now = Date.now()) => {
   // `:file[…]` has to mean one thing everywhere or there are two dialects to keep in step.
   const linkChip = (e) => {
     if (e.kind === "link") return <ChatLink href={e.href}>{e.label}</ChatLink>;
-    const Ref = REF_BLOCKS[e.kind] || ReportLink;
-    return <Ref label={e.label} attrs={parseAttrs(e.attrs)} />;
+    // The generic chip is the fallback here for the same reason it is in the bubble: the collector
+    // now sees every registered name, and drawing a `:commit{…}` as a report chip would be the
+    // panel claiming something the message never said.
+    const Ref = REF_BLOCKS[e.kind] || InlineChip;
+    return <Ref name={e.kind} label={e.label} attrs={parseAttrs(e.attrs)} />;
   };
 
   // RESIZABLE — the WHOLE border drags (his call after the corner hotzone failed him three

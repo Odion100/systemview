@@ -67,12 +67,16 @@ Notes that matter:
 - **Long content and choices go in a DOCUMENT**, with one short line and a `<file>` chip in the
   chat. Write the file with its own leaf, then `mcp__systemview__nav({ projectCode, file })` —
   nothing an agent calls may take his screen.
-- **WHERE THE BLOCK SITS DECIDES WHETHER IT EMBEDS OR LINKS, and nothing else does.** The same
-  `<file src="x">the spec</file>` is an EMBED alone on its line and a LINK inside a sentence — there
-  is no attribute that forces one. And a self-closing tag written mid-sentence is not translated at
-  all: `Read <file src="x"/> now.` renders that tag as literal text on the page. Only `file`, `ns`,
-  `ui` and `report` have an inline form; every other block written inside a sentence breaks the same
-  way.
+- **WHERE THE BLOCK SITS DECIDES WHETHER IT EMBEDS OR LINKS — and `render=` overrides it.** The
+  same `<file src="x">the spec</file>` is an EMBED alone on its line and a LINK inside a sentence.
+  When you mean one definitively, say so: `render="link"` draws the chip from any position,
+  `render="embed"` draws the block.
+- **EVERY block renders inline — one written mid-sentence degrades to a chip, it does not break.**
+  `<file>`, `<ns>`, `<ui>` and `<help>` draw their own chip and a click opens what they point at;
+  every other name draws a generic one — the block's name beside what it points at, inert, saying
+  in its title that the block has a fuller form on its own line. A label is optional, so
+  `Read <file src="x"/> now.` works too and the chip reads `x`. Prefer the labelled form in prose:
+  `<file src="x">the spec</file>` reads as English, `:file{src=x}` reads as a path.
 - **Never tell him to reload.** Tabs update themselves.
 
 ## Reaching another agent

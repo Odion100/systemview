@@ -32,14 +32,37 @@
 // A LEADING `/` STAYS A ROUTE. `/specs/RFC-067` is this app's own URL and must keep pushing through
 // the router — so only RELATIVE targets (and `~/`) are read as paths. Which side a target fell on is
 // readable from the href itself, so there is no extra capture group: see `pathHref`.
+import { NAMES } from "../../shared/tagGrammar";
+
 const ROUTEISH = String.raw`\/[^)\s]+|https?:\/\/[^)\s]+`;
 const FILEISH = String.raw`(?:~\/|\.{1,2}\/)?[\w.@+-]+(?:\/[\w.@+-]+)*\.[A-Za-z]\w{0,8}(?:#L\d+(?:-L?\d+)?|:\d+(?:-\d+)?)?`;
+// EVERY REGISTERED BLOCK NAME, longest first so `:claims{…}` cannot be read as `:claim` with a
+// stray `s`. The list is the grammar's own (`tagGrammar.js` NAMES) rather than a second copy —
+// a chip the chat cannot see is a chip the author wrote and nobody drew, and that is how `:help[…]`
+// and `:diff[…]` sat in REF_BLOCKS for weeks while LINKISH could never reach either of them.
+const NAME_ALT = [...NAMES].sort((a, b) => b.length - a.length).join("|");
+// A LABEL IS NO LONGER REQUIRED. `:commit{sha=…}` carries its identity in the bag, and demanding
+// `[…]` is what made a self-closing tag mid-sentence untranslatable. One capture for whatever
+// follows the name — label, bag, or both — split by `refParts` below, exactly as the tag grammar's
+// own INLINE_DIR does it.
 export const LINKISH = new RegExp(
-  String.raw`:(report|file|ns|ui)\[([^\]]+)\](?:\{([^}]*)\})?` +
+  String.raw`(?<!:):(` + NAME_ALT + String.raw`)(\[[^\]]*\]\{[^}]*\}|\[[^\]]*\]|\{[^}]*\})` +
     String.raw`|\[([^\]]+)\]\((` + ROUTEISH + "|" + FILEISH + String.raw`)\)` +
     String.raw`|(https?:\/\/[^\s]+)`,
   "g",
 );
+
+/**
+ * The label and the raw attribute bag of a matched chip, out of the one group that carries both.
+ * `attrs` stays RAW `{…}` source — parsing it needs the chat's own parser and this module owes
+ * nothing to React.
+ */
+export const refParts = (rest) => {
+  const r = String(rest || "");
+  const lm = r.match(/^\[([^\]]*)\]/);
+  const bm = r.match(/\{([^}]*)\}$/);
+  return { label: lm ? lm[1] : "", attrs: bm ? bm[1] : "" };
+};
 
 /**
  * The href of a markdown link, IF it is a path rather than a route or a URL — null otherwise.
@@ -68,15 +91,17 @@ export function linkRefs(text) {
   LINKISH.lastIndex = 0;
   let m;
   while ((m = LINKISH.exec(s))) {
-    if (m[1] !== undefined) out.push({ kind: m[1], label: m[2], attrs: m[3] || "" });
-    else if (m[4] !== undefined) {
+    if (m[1] !== undefined) {
+      const { label, attrs } = refParts(m[2]);
+      out.push({ kind: m[1], label, attrs });
+    } else if (m[3] !== undefined) {
       // A FILE TARGET BECOMES A FILE REF, not a link row — identical to what `:file[...]` produces,
       // so the panel dedupes `[the picker](src/x.js)` against a `:file[src/x.js]` written elsewhere
       // instead of listing the same file twice under two kinds. The author's words are dropped on
       // purpose: a file row is identified by its path, which is also what the chip shows.
-      const p = pathHref(m[5]);
-      out.push(p ? { kind: "file", label: p, attrs: "" } : { kind: "link", label: m[4], href: m[5] });
-    } else out.push({ kind: "link", label: shortUrl(m[6]), href: m[6] });
+      const p = pathHref(m[4]);
+      out.push(p ? { kind: "file", label: p, attrs: "" } : { kind: "link", label: m[3], href: m[4] });
+    } else out.push({ kind: "link", label: shortUrl(m[5]), href: m[5] });
   }
   return out;
 }

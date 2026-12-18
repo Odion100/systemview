@@ -24,6 +24,7 @@
 // voices below are this file's own; finding a directive and its attribute bag is not.
 
 import { matchDirectiveLine, scanBag } from "../shared/docHash";
+import { identOf } from "../atoms/Markdown/inlineBlock";
 
 // ── what is unspeakable ────────────────────────────────────────────────────────────────────────
 
@@ -102,7 +103,13 @@ const FENCE_RE = /^\s*(`{3,}|~{3,})\s*([\w+-]*)/;
 // Not syntax read aloud — worse, because it sounds like a sentence: half the reason, reordered,
 // with a stray quote and brace in it. A `:::cmd` lost its label entirely. This is G-53, and the
 // speech path was the third copy. `matchDirectiveLine` and `scanBag` are the shared walks.
-const INLINE_HEAD = /:{1,4}([a-z][\w-]*)\[([^\]]*)\]/g;
+//
+// AND THE BRACKET IS OPTIONAL NOW, which is the fourth copy of the same family. With every
+// registered block carrying an inline form (2026-12-18), `:commit{sha=…}` is a legal chip and this
+// head required `[…]` — so it matched nothing and the raw source was read out: *"The record
+// is:commit{sha=93b970e0 project=systemview} and it landed."* The lookahead is what keeps a bare
+// `:word` safe: a name with neither a bracket nor a bag is prose, exactly as `1:2` and `10:30` are.
+const INLINE_HEAD = /:{1,4}([a-z][\w-]*)(?:\[([^\]]*)\]|(?=\{))/g;
 const H_RE = /^(#{1,6})\s+(.*)$/;
 const TASK_RE = /^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/;
 const UL_RE = /^\s*[-*+]\s+(.*)$/;
@@ -399,9 +406,18 @@ const inlineSpoken = (src) => {
 
   // Inline directives first — a `:file[…]` inside a sentence must become a word before anything
   // else starts deleting punctuation out from under it.
-  s = replaceInline(s, (name, label, attrs) =>
-    sayBlock({ name, label, attrs: parseAttrs(attrs), kind: "inline" }),
-  );
+  s = replaceInline(s, (name, label, attrs) => {
+    const bag = parseAttrs(attrs);
+    const said = sayBlock({ name, label, attrs: bag, kind: "inline" });
+    // A CHIP WITH NO LABEL MUST STILL BE A WORD. Several `SPOKEN` handlers answer from the label
+    // alone, so the labelless inline form (`:file{src=x.js}`, legal since 2026-12-18) came back
+    // EMPTY and the sentence closed over the hole: *"Read now."* The chip on screen says the block's
+    // name and its most identifying attribute, so that is what is read out — one surface, one
+    // reading, and never a silent deletion.
+    if (said) return said;
+    const ident = identOf({ label, attrs: bag });
+    return ident ? `a ${name}, ${ident}` : `a ${name}`;
+  });
 
   // An image's alt text is a description; a link's text is the sentence. Both beat the URL.
   s = s.replace(/!\[([^\]]*)\]\([^)]*\)/g, (_m, alt) => (alt ? `an image, ${alt}` : "an image"));

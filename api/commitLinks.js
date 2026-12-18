@@ -143,16 +143,18 @@ const readable = (text) => tagsToFences(stripFences(String(text == null ? "" : t
 function recordsIn(text) {
   const out = [];
   // THIS IS A SCANNER, NOT A BLOCK PARSER — it answers "every record anywhere in this text", so it
-  // reads BOTH SPELLINGS DIRECTLY rather than leaning on the translation. The difference is real: a
-  // `<commit …/>` written MID-LINE (`<details><commit sha="…"/></details>` on one line) is
-  // deliberately NOT translated — a registered name with no inline form stays a visible tag, which
-  // is correct for rendering — and a reader that only sees translated source would therefore miss a
-  // record that is plainly there. Position decides how a tag RENDERS; it must not decide whether a
-  // record COUNTS.
+  // reads BOTH SPELLINGS DIRECTLY rather than leaning on the translation, and it accepts a record at
+  // EVERY WEIGHT. One colon is not a typo here: since 2026-12-18 every registered name has an inline
+  // form, so a `<commit …/>` written MID-LINE (`<details><commit sha="…"/></details>` on one line)
+  // translates to `:commit{sha=…}` — the chip. The header of this function already said the rule
+  // that decides the matter and it still holds: position decides how a record RENDERS; it must not
+  // decide whether a record COUNTS. The old comment here claimed a mid-line commit was never
+  // translated, which is how a correct record wrapped in a fold stopped being read the day that
+  // changed.
   //
   // `(.*?)` and not `[^}]*`: a `}` inside a quoted value ends the span early and the record is then
   // simply not there. Lazy, because several records sit on one line in a fold.
-  const re = /::+commit\{(.*?)\}|<commit\s+([^<>]*?)\s*\/?>/g;
+  const re = /:{1,4}commit\{(.*?)\}|<commit\s+([^<>]*?)\s*\/?>/g;
   let m;
   const body = readable(text);
   while ((m = re.exec(body))) {

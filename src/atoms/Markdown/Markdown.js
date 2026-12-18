@@ -46,6 +46,8 @@ import { readLastChat } from "../../utils/lastChat";
 import { subscribe as subscribeSpeech, view as speechView } from "../../molecules/SpeakReply/speechQueue";
 import ServiceContext from "../../ServiceContext";
 import BLOCKS from "./registry";
+import InlineChip from "./blocks/InlineChip";
+import { asChip, renderAs } from "./inlineBlock";
 import TaskItem from "./blocks/TaskItem";
 import { findTaskBox, stripTaskBox } from "./taskBox";
 import { colorParts, recolorAt, rehypeColorLens } from "./colorLens";
@@ -108,6 +110,23 @@ const SvBlock = ({ dname, dtype, dattrs, dlabel, dline, dend, dsrc, children }) 
       </span>
     );
   }
+  // EVERY REGISTERED BLOCK HAS AN INLINE RENDERING, AND `render=` IS WHAT MAKES POSITION STOP BEING
+  // THE ONLY READING. `inlineBlock.js` carries both facts; here is where they are spent.
+  //   · `render="embed"` on an inline directive promotes it to block weight (and to its own range,
+  //     so the document menu can still target it)
+  //   · `render="link"` demotes a leaf to the chip
+  //   · otherwise position decides, exactly as it always did
+  const forced = renderAs(attrs);
+  const kind =
+    forced === "embed" && dtype === "inline" ? "leaf" : forced === "link" && dtype === "leaf" ? "inline" : dtype;
+  // A block with no chip of its own, written inside a sentence, draws the GENERIC chip rather than
+  // its block-weight component. Measured 2026-12-18: fifty-four of fifty-eight registered names had
+  // no inline reading at all, so writing one mid-sentence put raw source on the page — and the four
+  // that did translate reached components that render a diff, a commit record or a claim row inside
+  // a `<p>`, which is invalid markup before it is bad layout. That is the whole of "a lot of them
+  // just break too".
+  if (asChip({ name: dname, kind, attrs }))
+    return <InlineChip name={dname} label={dlabel} attrs={attrs} />;
   const Component = entry.Component;
   // ONE BAD BLOCK IS NOT A BAD DOCUMENT. Every directive renders arbitrary component code against
   // attributes a human typed, so a missing field in a `{…}` is one `undefined.foo` away from
@@ -116,7 +135,7 @@ const SvBlock = ({ dname, dtype, dattrs, dlabel, dline, dend, dsrc, children }) 
   // reading. `quiet` because a document is not the place for a panel-sized notice.
   const block = (
     <ErrorBoundary label={`The ${dname} block`} quiet>
-      <Component name={dname} kind={dtype} attrs={attrs} label={dlabel} line={dline} src={dsrc}>
+      <Component name={dname} kind={kind} attrs={attrs} label={dlabel} line={dline} src={dsrc}>
         {children}
       </Component>
     </ErrorBoundary>
@@ -124,7 +143,7 @@ const SvBlock = ({ dname, dtype, dattrs, dlabel, dline, dend, dsrc, children }) 
   // An inline directive (`:ns[…]`) sits INSIDE a paragraph — its paragraph already carries the range,
   // and wrapping it in a div would break the line. A leaf or container block gets its own range, so
   // the document menu can target the block itself: "remove this thread", "insert after this chart".
-  if (dtype === "inline" || !dline) return block;
+  if (kind === "inline" || !dline) return block;
   return (
     // `data-md-id` is the block's OWN id (`::question{id=pick}`) — the only stable address for one
     // block among several of the same kind, and the one thing a namespace or a file line-range

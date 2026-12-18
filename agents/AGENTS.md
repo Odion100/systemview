@@ -274,15 +274,20 @@ in it is titled by its TAG — so what a search hands you back is the form to wr
 <name attr="v"> … </name>        a container, wrapping content — the closer is named, so depth is derived
 ```
 
-**Whether a block EMBEDS or LINKS is decided by whether you give it text.** `<file src="x"/>` is the
-embed; `<file src="x">the spec</file>` is the chip you can put mid-sentence. Only `report`, `file`,
-`ns` and `ui` have that inline form today.
+**Whether a block EMBEDS or LINKS is decided by WHERE YOU PUT IT** — alone on its line it is the
+block, inside a sentence it is the chip — **and `render=` overrides that when you mean one
+definitively**: `render="link"` is the chip from any position, `render="embed"` the block.
+
+**Every registered name has an inline form.** `ns`, `file`, `ui` and `help` draw their own chip and
+a click opens what they point at; everything else draws a generic chip — the block's name beside
+what it points at — so a block written mid-sentence degrades instead of landing as raw source. A
+label is optional; with none the chip takes its text from the block's most identifying attribute.
 
 The colon spelling is the same grammar, still parses, and is what you will meet in documents that
 predate the flip:
 
 ```
-:name[label]{attrs}      inline — the four names above, and all four want a label
+:name[label]{attrs}      inline — any registered name; the label is optional
 ::name[label]{attrs}     block
 :::name{attrs} … :::     container (the outer one takes one MORE colon when nesting)
 ```
