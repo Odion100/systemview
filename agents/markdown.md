@@ -147,6 +147,49 @@ The hard edges, each deliberate:
   is pinned: position already answers. Under a list item nothing is pinned either, because a leaf
   directive does not parse at an indent, so the inline reading is the only one there is.
 
+## `render="link"` / `render="embed"` — forcing the weight
+
+```markdown
+<file src="docs/cli.md" render="link">the CLI reference</file>   a chip, even alone on its line
+Mid-sentence, <chart report="throughput" render="embed"/> draws the chart anyway
+```
+
+Position is the default reading — a block alone on its line, a chip inside a sentence — and it is
+usually what you meant. `render=` is for when it is not. It is read by the RENDERER, so it works in
+both spellings, from either position, and survives the save.
+
+**It is also what the settle writes for you.** A one-colon directive alone on its line renders as a
+chip, and the tag it would otherwise settle to reads back as the block — so the save writes
+`render="link"` onto exactly that case. Mid-sentence nothing is pinned, because position already
+answers; under a list item nothing is pinned either, because a leaf directive does not parse at an
+indent and the chip is the only reading there is.
+
+**`as=` is NOT this attribute.** `as=` is the report's kind (`<report as="planning"/>`); one word
+meaning two things is how a reader ends up guessing.
+
+## Every block has an inline form — the generic chip
+
+A block written inside a sentence **degrades**; it does not break. `<ns>`, `<file>`, `<ui>` and
+`<help>` draw their own chip and a click opens what they point at. Every other registered name draws
+the GENERIC chip: the block's name beside what it points at, inert, its title saying the block has a
+fuller form on a line of its own.
+
+```markdown
+The record is <commit sha="93b970e0" project="systemview"/> and it landed.
+A <test>TestService.CLI.probe</test> proves it, and the <diff src="api/index.js">change</diff> is small.
+```
+
+**A label is optional.** With none, the chip takes its text from the block's most identifying
+attribute — `src`, then `path`, `file`, `sha`, `branch`, `id`, and so on — which is why the commit
+above reads as its sha. A tag carrying NEITHER a label nor an attribute stays text, because a chip
+with no subject draws a blank.
+
+Prefer the labelled form in prose anyway: `<file src="x">the spec</file>` reads as English where
+`<file src="x"/>` reads as a path.
+
+Before 2026-12-18, fifty-four of fifty-eight registered names had no inline reading at all, so
+writing one mid-sentence put raw source on the page — no error chip, nothing reported.
+
 ## `<ns>` — a namespace chip
 
 **An inline chip is shown IN A SENTENCE on purpose — position decides kind, so the same thing alone
