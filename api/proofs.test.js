@@ -554,6 +554,26 @@ describe("runProofs — a block that names a project resolves against THAT proje
     assert.ok(at.includes("TestService"), "and the document's own services are still named");
   });
 
+  // A CASE NEAR-MISS IS NAMED. Project codes match exactly and should — accepting a different one
+  // silently would mask a real typo — but an agent's SLOT is `buapi` while the project code is
+  // `buAPI`, so the natural thing to type finds nothing and says only that. Reported by
+  // work-manager 2026-12-18, who read a spec off SOURCE instead of off a result because of it.
+  test("asking with the wrong case is refused by name, pointing at the code that exists", async () => {
+    const out = await runProofs(
+      { projectCode: "sv-TEST", dryRun: true },
+      { registry: () => [], rootOf: () => root, connections: [service("sv-test", "TestService")], collectTests: async () => ({ lists: [] }) },
+    );
+    assert.match(out.error, /did you mean "sv-test"\? project codes match exactly/);
+  });
+
+  test("and a genuine miss still says only that, with nothing invented", async () => {
+    const out = await runProofs(
+      { projectCode: "nowhere", dryRun: true },
+      { registry: () => [], rootOf: () => root, connections: [service("sv-test", "TestService")], collectTests: async () => ({ lists: [] }) },
+    );
+    assert.strictEqual(out.error, "no connected services for nowhere");
+  });
+
   test("a chip naming a project with nothing connected is a NAMED problem", async () => {
     const out = await runProofs(
       { projectCode: "sv-test", document: "chip", dryRun: true },

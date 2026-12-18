@@ -219,7 +219,14 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
   if (collected.error) return collected;
 
   const services = connections.filter((c) => c.projectCode === projectCode);
-  if (!services.length) return { ...collected, error: `no connected services for ${projectCode}` };
+  // A NEAR-MISS ON CASE IS NAMED, NOT LEFT AS A DEAD END. Project codes match exactly — accepting a
+  // different one silently would mask a real typo — but an agent's SLOT is `buapi` while the
+  // project code is `buAPI`, so the natural thing to type is the one that finds nothing. Reported
+  // by work-manager 2026-12-18, having read a spec off source instead of off a result because of it.
+  const nearMiss =
+    !services.length &&
+    connections.find((c) => String(c.projectCode).toLowerCase() === String(projectCode).toLowerCase());
+  if (!services.length) return { ...collected, error: `no connected services for ${projectCode}${nearMiss ? ` — did you mean "${nearMiss.projectCode}"? project codes match exactly` : ""}` };
 
   const where = {
     ...collected,
