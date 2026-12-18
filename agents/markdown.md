@@ -496,6 +496,50 @@ moves. The two sit in one document and neither derives from the other. A plannin
 task list only when the plan itself is guiding the work; the registry row of a planning report then
 carries `tasks = {done, reviewed, written}`, the way an RFC's row carries its claims bar.
 
+## `::::lifecycle` — a life you declare, drawn by a display that may refuse it
+
+The registration leaves above draw the lifecycle of the four kinds this system registers, and only
+those. This is the generic one: you declare the life — its states, how they connect, where it is —
+and a display draws it.
+
+```markdown
+::::lifecycle[How an RFC lives]{display=wheel at=review}
+::state[draft]{note="argued until settled"}
+::state[review]{gate="he presses approve"}
+::state[approved]
+::state[built]
+::edge{from=review to=draft kind=return label="changes asked"}
+::lap[first time round]{done="draft|review" at=approved}
+::::
+```
+
+**The parts are children, each on its own line.** `::state[id]` takes `label=` (when the id is not
+what to show), `note=`, `gate=` (what has to be true to leave it) and `evidence=`. `::edge{from= to=}`
+takes `kind=forward|return|branch|exit` and a `label=`. `::lap` is history for the laps display —
+`done=`, `at=` and `skipped=` are pipe-lists, the way `who=me|you` already is. Anything else inside
+the block, prose included, is left alone.
+
+**`at=` is a SET, not a state.** `at="o1|o2"` says the thing is in two places at once — an arc with
+every objective live. That is a real shape and most drawings cannot survive it.
+
+**THE SHAPE IS DERIVED FROM THE EDGES, NEVER DECLARED.** There is no attribute that says "this is a
+cycle". An author says what connects to what, and whether that is a line, a cycle (some edge returns
+to a state already passed) or a live split (more than one `at`) is arithmetic. A declared label could
+disagree with the graph, and then a display would lay out from the wrong one of the two.
+
+**A display says which shapes it can draw and REFUSES the rest, naming what it cannot say.** `line`
+draws linear only; `wheel` adds cyclic and puts anything an `exit` edge points at on a spur, because
+"the way out" is the one thing a circle cannot imply; `laps` and `ladder` take all three. Handed a
+cycle, the line renders *"line cannot draw this — every lap would draw identically"* rather than a
+drawing that quietly flattens the loop.
+
+**Leave `display=` off and the drawing is derived too** — a cycle defaults to the wheel, a live split
+to the laps, everything else to the line. Naming one is how you get a refusal.
+
+The same declaration is also placeable as a catalogued component —
+`::component[sv-lifecycle]{display=wheel lifecycle='{…}'}` — and it is the SAME renderer; the JSON
+there must be single-quoted, which is the reason this grammar exists.
+
 ## `::question{…}` — the document asks *you* something
 
 ```markdown

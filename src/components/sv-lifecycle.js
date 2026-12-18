@@ -118,9 +118,15 @@ const parse = (v, fallback) => {
   try { return JSON.parse(unwrap(v)); } catch { return fallback; }
 };
 
+const DEFAULT_DISPLAY = { linear: "line", cyclic: "wheel", split: "laps" };
+
 function SvLifecycle(props) {
   const lc = readLifecycle(parse(props.lifecycle, parse(props.props, {})));
-  const display = String(props.display || "line");
+  // NO DISPLAY DECLARED IS NOT A MISSING DISPLAY. The shape is derived from the edges, so the
+  // drawing that can honestly carry it is derivable too: a cycle defaults to the wheel and a live
+  // split to the laps, because a line handed either draws every lap identically. An explicit
+  // `display=` overrides this and gets a refusal when it cannot say what the declaration says.
+  const display = String(props.display || DEFAULT_DISPLAY[lc.shape] || "line");
   if (!lc.states.length)
     return React.createElement("div", { className: "lc" },
       React.createElement("span", { className: "lc__empty" },

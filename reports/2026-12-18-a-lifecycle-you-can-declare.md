@@ -12,6 +12,27 @@ if it's something that actually goes in a cycle? And I think that's maybe a matt
 
 <image caption="Round one — five displays of one lifecycle. Round two — the three kinds of branch, lanes for one lifecycle firing another, and the same thing as a free graph.">~/.autobot/shots/lifecycle-displays-light.png | ~/.autobot/shots/lifecycle-branches-light.png</image>
 
+## What now exists — `::::lifecycle`
+
+<image caption="What the block draws now, in real Chrome: three declarations with NO display= each drawn by the display their shape can carry, and a fourth naming one that cannot — the refusal rather than a flattened loop.">~/.autobot/shots/lifecycle-derived-display.png</image>
+
+```markdown
+::::lifecycle[How an RFC lives]{display=wheel at=review}
+::state[draft]{note="argued until settled"}
+::state[review]{gate="he presses approve"}
+::state[approved]
+::edge{from=review to=draft kind=return label="changes asked"}
+::lap[first time round]{done="draft|review" at=approved}
+::::
+```
+
+The parts are CHILDREN, each on its own line — which is how this vocabulary already says "a thing
+with parts" (`::::tasks`/`::task`, `::::decision`), and it is also what makes one state addressable
+by a write or a press without rewriting the whole declaration. The drawing is not the block's: the
+parsed declaration is handed to `<sv-lifecycle>` through the same mount primitive `::component`
+uses, so there is one set of displays, one stylesheet and one refusal rule rather than two.
+
+
 ## What the pictures settled
 
 <decision label="The declaration is a graph; a display is a layout that may refuse it" id="d1" owner="systemview-test" state="decided" chose="graph declaration + refusing displays" over="one drawing that stretches to fit everything">
@@ -66,14 +87,55 @@ rows. *What fires what* is a different question from *where is this one thing*, 
 answering both answers neither.
 </decision>
 
+<decision label="The declaration is a container with children, not a value in an attribute" id="d5" owner="systemview-test" state="decided" chose="::::lifecycle with ::state/::edge/::lap children" over="a JSON declaration riding in one attribute">
+The first reachable version put the whole declaration in `lifecycle='{…}'`, and a markdown attribute
+bag cannot hold bare JSON — braces end the bag early and the directive falls through as plain text
+with no error chip. Single-quoting it parses, so the quoting had an answer.
+
+**The quoting was never the defect.** A whole declaration riding in one attribute is not how this
+vocabulary says "a thing with parts", and the cost is not aesthetic: a part inside an attribute has
+no line of its own, so nothing can write to one state, press one state, or point at one. Every other
+compound block here is a container with children for exactly that reason.
+
+Both doors stay. `::component[sv-lifecycle]{lifecycle='{…}'}` still places it — the catalogue needs
+a way to pass a declaration as a value — and it is the same renderer underneath.
+</decision>
+
+<decision label="No display declared is not a missing display — it is derived, like the shape" id="d6" owner="systemview-test" state="decided" chose="derive the default drawing from the derived shape" over="defaulting to the line, or requiring display=">
+The shape is already derived rather than declared (d1), so the drawing that can honestly carry it is
+derivable too: linear → line, cyclic → wheel, split → laps. Proven in real Chrome
+(`tools/proof-lifecycle-derived-display.mjs`).
+
+This also quietly answers *which displays ship first*, which was open above and was never really a
+choice: all four ship, and the declaration picks. Naming `display=` is how you get a REFUSAL — it is
+the author overruling the derivation, and the refusal is the display saying it cannot.
+</decision>
+
+<decision label="Laps are declared, and the honest version says so" id="d7" owner="systemview-test" state="decided" chose="::lap children" over="deriving history from somewhere">
+The laps view needs history and nothing records a lap today — *derived from what* had no answer, and
+inventing a store for it is a bigger commitment than the display is worth yet. So `::lap[label]{done=
+at= skipped=}` is a child like any other, and the history is somebody's statement rather than an
+instrument's reading. If a real source for laps turns up, it feeds the same field.
+</decision>
+
+<decision label="There is no `::trigger` child, because nothing draws one" id="d8" owner="systemview-test" state="decided" chose="leave triggers out of the grammar until a display draws them" over="accepting the child now and rendering nothing">
+One lifecycle firing another is real and already happens (d3). Nothing DRAWS it. A grammar term with
+no drawing behind it is a promise the picture cannot cash — an author writes `::trigger`, the parse
+accepts it, and the block renders as though it were never written. The lanes drawing (d4) is what
+earns the child; the child arrives with it.
+</decision>
+
 ## What is still open
 
-- **Which displays ship first.** The wheel and the laps are the only two the existing line genuinely
-  cannot do, so they are the argued pair — not yet his call.
-- **Whether laps are stored or derived.** The laps view needs history, and nothing records a lap
-  today. Derived from what, is unanswered.
 - **Whether a trigger can be derived across documents at render time**, or whether the honest first
-  version declares everything and says so.
-- **The agents' round.** His plan: set up the declaration and the display seam, then let subagents
-  write displays with little instruction — *"the creativity without being told much."* The seam is
-  what makes a bad one cost one line to stop showing.
+  version declares everything and says so. d8 leaves the child out until a display draws one, which
+  defers this rather than answering it.
+- **Composition — the lanes drawing (d4).** Nothing renders one lifecycle firing another yet, and it
+  is the piece that turns four displays of one life into a picture of a system.
+- **The agents' round, and it is unblocked now.** His plan: set up the declaration and the display
+  seam, then let subagents write displays with little instruction — *"the creativity without being
+  told much."* The seam exists: a display is one file plus one entry in `DISPLAYS`, it reads the
+  normalised declaration and nothing else, and it declares which shapes it accepts. A bad one costs
+  one line to stop showing.
+- **The wheel's ring is honest and not yet beautiful** — with few states it is a large circle holding
+  small dots, and "the way out" floats beside it unattached. That is taste, and taste is his.

@@ -38,6 +38,7 @@ import { Walkthrough, WalkStep } from "./blocks/Walkthrough";
 import ComponentBlock from "./blocks/ComponentBlock";
 import Credentials from "./blocks/Credentials";
 import Tasks, { TaskFallback } from "./blocks/Tasks";
+import LifecycleBlock, { StateFallback } from "./blocks/LifecycleBlock";
 
 // `file` is TWO things depending on how it's written — the same split `run` has. Inline is a
 // reference (`:file[path]` → a chip that points at it); block is the thing itself (`::file[path]` →
@@ -178,6 +179,15 @@ export const BLOCKS = {
   tasks: { Component: Tasks },
   task: { Component: TaskFallback },
   group: { Component: ({ children }) => children || null },
+  // `::::lifecycle` — a life declared as a container with `::state`, `::edge` and `::lap` children,
+  // drawn by `<sv-lifecycle>` through the same mount primitive `::component` uses. The SHAPE is
+  // derived from the edges (line, cycle, or live split) and a display refuses what it cannot say,
+  // so the drawing can never flatten a loop into a line. The container self-parses its body, so
+  // `state`/`edge`/`lap` here are only the stray-child faces.
+  lifecycle: { Component: LifecycleBlock },
+  state: { Component: StateFallback },
+  edge: { Component: StateFallback },
+  lap: { Component: StateFallback },
   decisions: { Component: Decisions },
   // a commit message you press instead of copy. An agent writes it, a human clicks it;
   // the sha lands back in the document like any other input block's answer.
