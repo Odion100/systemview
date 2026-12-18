@@ -5,6 +5,7 @@ import { kindOf, DEFAULT_KIND, KIND_NAMES } from "systemview-plugin/claimKinds";
 import { inlineParts } from "../inlineText";
 import { owesOf } from "../claimRows";
 import { marksProvisional } from "./facilitation";
+import { pressClaim, signersOf } from "../claimPress";
 import { useBlockFailure } from "../blockFailure";
 
 // THE BADGE WORD PER KIND. `by eye` was his word for the experiential one and it stays, because it
@@ -142,41 +143,12 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
   //   · press the OTHER state → the state flips under your name alone — and the note still stays;
   //     what somebody saw is a record. There is no note UI at all (his: "there's no need for that")
   //     — notes are the statements agents write WITH their marks; changing one is a document edit.
-  const signersOf = (by) => String(by || "").split(/[|,]/).map((s) => s.trim()).filter(Boolean);
+  // THE RULES ARE IN `../claimPress`, not here, because the `::claims` roll-up now offers the same
+  // press beside each id chip. Four clauses, each one his correction; one copy, two surfaces.
   const press = (value) => {
     if (!editable) return;
-    const signers = signersOf(mark.by);
-    if (mark.state === value) {
-      if (!signers.includes("you")) {
-        // countersign — agreement adds a name, touches nothing else
-        const by = [...signers, "you"].join("|");
-        setLocal({ ...mark, by });
-        setAttr(line, { by });
-      } else if (signers.length > 1) {
-        // step off — the mark stands on the other signatures
-        const by = signers.filter((s) => s !== "you").join("|");
-        setLocal({ ...mark, by });
-        setAttr(line, { by });
-      } else {
-        // the last signature comes off — unchecked, the note kept in the line
-        setLocal({ state: "", by: "", at: 0, note: mark.note });
-        setAttr(line, { state: null, by: null, at: null });
-      }
-      return;
-    }
-    // A FLIP NEVER EATS SIGNATURES (his: "why did yours go away just because I said unmet? It
-    // better come back when I switch to met"). A signature belongs to the STATE it signed: the
-    // outgoing state's signers are stashed (metBy=/unmetBy=) and restored when the state returns.
-    const stashKey = mark.state === "met" ? "metBy" : mark.state === "unmet" ? "unmetBy" : null;
-    const restoreKey = value === "met" ? "metBy" : "unmetBy";
-    const restored = signersOf(attrs[restoreKey]).filter((s) => s !== "you");
-    const by = [...restored, "you"].join("|");
-    const pairs = { state: value, by, at: Date.now(), [restoreKey]: null };
-    if (stashKey) {
-      const others = signers.filter((s) => s !== "you");
-      pairs[stashKey] = others.length ? others.join("|") : null;
-    }
-    setLocal({ state: value, by, at: pairs.at, note: mark.note });
+    const { pairs, next } = pressClaim({ mark, attrs, value });
+    setLocal(next);
     setAttr(line, pairs);
   };
 

@@ -58,6 +58,14 @@ Forced: <file src="docs/cli.md" render="link">the CLI reference</file> is a chip
 const doc = process.argv[2] ? fs.readFileSync(process.argv[2], "utf8") : SAMPLE;
 
 fs.mkdirSync(OUT, { recursive: true });
+// `onSourceChange` IS WHAT MAKES A BLOCK LIVE, and the entry below passes a no-op one. Without it
+// `editable` is false and every input block renders DISABLED — the claim checks measured at opacity
+// 0.3 across the board, a faithful picture of a read-only pane and useless for judging a control he
+// presses. Nothing saves anywhere; the handler only has to exist.
+//
+// AND THIS COMMENT IS HERE RATHER THAN INSIDE THE TEMPLATE because a backtick in a comment inside a
+// template literal TERMINATES it. Written in there, this file stopped parsing — and the tool then
+// served its last successful build, so two measurements came back looking fine and were stale.
 fs.writeFileSync(
   path.join(OUT, "entry.js"),
   `import React from "react";
@@ -68,7 +76,9 @@ import ServiceContext from "${path.join(ROOT, "src/ServiceContext")}";
 const SRC = ${JSON.stringify(doc)};
 const One = ({ dark }) => (
   <ServiceContext.Provider value={{ connectedServices: [] }}>
-    <div className={dark ? "markdown markdown--dark" : undefined}><Markdown dark={dark}>{SRC}</Markdown></div>
+    <div className={dark ? "markdown markdown--dark" : undefined}>
+      <Markdown dark={dark} onSourceChange={() => {}}>{SRC}</Markdown>
+    </div>
   </ServiceContext.Provider>
 );
 ReactDOM.render(
@@ -100,10 +110,21 @@ await esbuild.build({
   loader: { ".js": "jsx", ".scss": "empty", ".css": "empty", ".png": "dataurl", ".svg": "text", ".jpg": "dataurl", ".gif": "dataurl" },
   logLevel: "error",
 });
+// EVERY STYLESHEET A BLOCK IMPORTS, not just the markdown one. `::claims` and the arc's ledger
+// share `PlanLedger/styles.scss` deliberately — one visual vocabulary for "where is this and what
+// does it owe" — so compiling only `Markdown/styles.scss` renders the roll-up as unstyled text and
+// the instrument reports a surface the window never shows. Caught looking at the claims bar.
 const sass = require("sass");
+const SHEETS = ["src/atoms/Markdown/styles.scss", "src/atoms/PlanLedger/styles.scss"];
 fs.writeFileSync(
   path.join(OUT, "md.css"),
-  sass.compile(path.join(ROOT, "src/atoms/Markdown/styles.scss"), { loadPaths: [path.join(ROOT, "src")], quietDeps: true, silenceDeprecations: ["import", "global-builtin", "color-functions", "mixed-decls"] }).css,
+  SHEETS.map((rel) =>
+    sass.compile(path.join(ROOT, rel), {
+      loadPaths: [path.join(ROOT, "src")],
+      quietDeps: true,
+      silenceDeprecations: ["import", "global-builtin", "color-functions", "mixed-decls"],
+    }).css,
+  ).join("\n"),
 );
 
 const PAGE = `<!doctype html><html><head><meta charset="utf-8">

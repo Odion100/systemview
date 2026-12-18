@@ -1,7 +1,7 @@
 import React from "react";
 import { render, fireEvent } from "@testing-library/react";
 import Claims from "./Claims";
-import { MarkdownMembersProvider } from "../context";
+import { MarkdownMembersProvider, MarkdownWriteProvider } from "../context";
 
 // THE LENS — one grouping for the links row, and the DEFAULT follows the document's phase. These
 // tests discriminate: against a bar that always groups by signature (the old behaviour), the
@@ -80,5 +80,72 @@ describe("the nudge", () => {
     expect(groupWords(container)).toEqual(["unchecked"]); // nothing signed in a fresh contract
     fireEvent.click(container.querySelector('[aria-label="previous grouping"]'));
     expect(lensWord(container)).toBe("owner"); // and back
+  });
+});
+
+// THE CHECK BESIDE EACH CLAIM — his ask: *"get a little check next to the claims and the list. If I
+// check them off, I will easily track them."* Walking the contract from the bar instead of
+// scrolling to each card.
+describe("the check in the links row", () => {
+  const MIXED = [
+    "::claim[When a user presses the check, the signature lands]{id=c-one kind=contractual state=met by=systemview-test at=111 note=walked}",
+    "::claim[When the hub is asked for a missing record, it says so]{id=c-two kind=contractual}",
+    "::claim[When a proof does not run, no chip reads as a pass]{id=c-three kind=behavioral state=unmet by=you at=222 note=masked}",
+  ].join("\n\n");
+
+  const writable = (source, setAttr) =>
+    render(
+      <MarkdownWriteProvider value={{ editable: true, setAttr }}>
+        <MarkdownMembersProvider value={{ projectCode: "systemview-test", source }}>
+          <Claims />
+        </MarkdownMembersProvider>
+      </MarkdownWriteProvider>,
+    );
+
+  it("every claim carries one, and only the MET ones are on", () => {
+    const { container } = mount(MIXED);
+    const checks = [...container.querySelectorAll(".md-claims__check")];
+    expect(checks).toHaveLength(3);
+    expect(checks.filter((b) => b.className.includes("is-on"))).toHaveLength(1);
+  });
+
+  // IT IS THE CARD'S BUTTON, not a lookalike — the class is what makes the glyph, the size and the
+  // green one definition instead of two that drift.
+  it("wears the card's own class", () => {
+    const { container } = mount(MIXED);
+    const check = container.querySelector(".md-claims__check");
+    expect(check.className).toContain("md-claim__btn");
+    expect(check.className).toContain("md-claim__btn--met");
+    expect(check.textContent).toBe("✓");
+  });
+
+  it("pressing an unchecked claim writes the mark on ITS line", () => {
+    const writes = [];
+    const { container } = writable(MIXED, (line, pairs) => writes.push({ line, pairs }));
+    const checks = [...container.querySelectorAll(".md-claims__check")];
+    const two = checks.find((b) => (b.nextElementSibling || {}).textContent === "c-two");
+    fireEvent.click(two);
+    expect(writes).toHaveLength(1);
+    expect(writes[0].pairs.state).toBe("met");
+    expect(writes[0].pairs.by).toBe("you");
+    // the line is the CLAIM's, not the roll-up's — a press from the bar edits the card
+    expect(writes[0].line).toBeGreaterThan(1);
+  });
+
+  // THE PRESS IS THE CARD'S PRESS. Pressing a claim somebody else marked met is agreement, not an
+  // overwrite — the behaviour `claimPress` holds and the whole reason it was extracted.
+  it("pressing an already-met claim COUNTERSIGNS rather than overwriting", () => {
+    const writes = [];
+    const { container } = writable(MIXED, (line, pairs) => writes.push({ line, pairs }));
+    const one = [...container.querySelectorAll(".md-claims__check")].find(
+      (b) => (b.nextElementSibling || {}).textContent === "c-one",
+    );
+    fireEvent.click(one);
+    expect(writes[0].pairs).toEqual({ by: "systemview-test|you" });
+  });
+
+  it("is disabled where the document cannot be written", () => {
+    const { container } = mount(MIXED);
+    expect(container.querySelector(".md-claims__check").disabled).toBe(true);
   });
 });

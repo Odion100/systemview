@@ -3,6 +3,7 @@ import { useDocMembers, useMarkdownWrite } from "../context";
 import { useStickyRollup, PinToggle } from "./stickyRollup";
 import { revealBlock } from "../revealBlock";
 import { parseClaims, claimsOf } from "../claims";
+import { pressClaim } from "../claimPress";
 import { kindOf } from "systemview-plugin/claimKinds";
 import { rowsOf } from "../claimRows";
 import { fillStyle } from "../../meterWidth";
@@ -40,7 +41,7 @@ import "../../PlanLedger/styles.scss";
 // and what does it owe", so a colour or a control means the same thing in an arc and in a plan.
 const Claims = ({ attrs = {} }) => {
   const { source = "", id: docId = "" } = useDocMembers() || {};
-  const { editable, appendEnd } = useMarkdownWrite();
+  const { editable, appendEnd, setAttr } = useMarkdownWrite();
   const projectCode = useEffectiveProject(attrs.projectCode);
   const c = claimsOf(source);
   const view = rowsOf(c);
@@ -205,6 +206,37 @@ const Claims = ({ attrs = {} }) => {
                   {list.map((r, i) => (
                     <React.Fragment key={`${r.id || r.i}-${r.line}`}>
                       {i ? <span className="md-claims__sep"> · </span> : null}
+                      {/* THE CHECK, BESIDE THE NAME — his ask: *"get a little check next to the
+                          claims and the list. If I check them off, I will easily track them. It
+                          could be the same style as the check that's the check off button on a
+                          claim."* It IS that button: `md-claim__btn md-claim__btn--met` is the
+                          card's own class, so the glyph, the size and the green it turns are one
+                          definition and cannot drift. The press is the card's too — `pressClaim`,
+                          which is why it countersigns rather than overwriting, and why pressing a
+                          met claim you already signed steps your name off instead of clearing
+                          somebody else's work.
+                          IT MARKS; IT DOES NOT PROVE. A claim marked met with nothing in its fold
+                          still reads `unheld` on the chip next to it, so walking the list cannot
+                          turn the bar green on testimony alone. */}
+                      <button
+                        type="button"
+                        className={`md-claim__btn md-claim__btn--met md-claims__check${r.state === "met" ? " is-on" : ""}`}
+                        disabled={!editable}
+                        title={
+                          !editable
+                            ? "this document is read-only here"
+                            : r.state === "met"
+                            ? "Take your signature off, or agree if you have not signed"
+                            : `Met — writes into the document: ${r.statement}`
+                        }
+                        onClick={() => {
+                          if (!editable || !setAttr) return;
+                          const { pairs } = pressClaim({ mark: r, attrs: r, value: "met" });
+                          setAttr(r.line, pairs);
+                        }}
+                      >
+                        ✓
+                      </button>
                       <button
                         type="button"
                         className={`md-claims__link md-claims__link--${

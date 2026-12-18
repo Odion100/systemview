@@ -6004,6 +6004,44 @@
 .md-claims-ledger .md-claims__sep {
   opacity: 0.55;
 }
+// THE CHECK BESIDE EACH CLAIM IN THE LIST — his ask: *"get a little check next to the claims and
+// the list… the same style as the check off button on a claim."* It carries the CARD's own class
+// (`md-claim__btn--met`) so the glyph and the green are one definition, and it is restated here at
+// chip scale — the list is a run of ids a few pixels apart, where the card's 3px/7px button would
+// be a row of buttons with the ids hidden between them.
+//
+// SCOPED THE SAME WAY THE LINK BELOW IS, AND FOR THE SAME REASON I HAD TO BE SHOWN TWICE. Written
+// as a lone `.md-claims__check` it lost to `.pl button` (0,1,1 beats 0,1,0) and NOTHING applied:
+// measured in the browser, `padding: 0px` and `font-size: 11px` where the rule said 1px 4px and
+// 9.5px. Only the `--met.is-on` pair survived, because two classes outrank the reset — which is
+// exactly the fact the comment below already recorded.
+.md-claims-ledger .md-claims__check {
+  border: 1px solid var(--sv-border);
+  background: var(--sv-surface);
+  color: var(--sv-text);
+  font: inherit;
+  font-size: 9.5px;
+  line-height: 1;
+  padding: 1px 4px;
+  margin-right: 3px;
+  border-radius: 4px;
+  cursor: pointer;
+  vertical-align: baseline;
+  // DIM UNTIL IT MEANS SOMETHING. Every claim carries one, so at full strength the row reads as a
+  // column of ticks and the STATES — which is what the row is for — stop being the thing you see.
+  // An unpressed check is an affordance; a pressed one is a fact, and only the fact is loud.
+  opacity: 0.45;
+  &:hover { opacity: 1; background: var(--sv-bg); }
+  &.is-on { opacity: 1; border-color: #3f9e6a; color: #3f9e6a; }
+  // READ-ONLY MUST STILL TELL THE TRUTH. A disabled check dims to say it cannot be pressed — but a
+  // check that is ON is a FACT about the document, not an affordance, so it stays legible in a pane
+  // nobody can write to (a preview, a help topic, somebody else's document).
+  &:disabled { opacity: 0.3; cursor: default; }
+  &:disabled:hover { opacity: 0.3; background: var(--sv-surface); }
+  &.is-on:disabled,
+  &.is-on:disabled:hover { opacity: 0.8; }
+}
+
 // SCOPED UNDER THE LEDGER ON PURPOSE — the roll-up's root carries `.pl`, whose bare `button` reset
 // (`color: inherit; border: 0`) outweighs a lone class. Measured: every tone and the hover
 // underline were being silently stripped. Two classes beat class+element; that is the whole fix.

@@ -175,6 +175,11 @@ export function parseClaims(source) {
       // different things — `owed` wants a proof, `jammed` wants one character of fence.
       jammed,
       by,
+      // THE STASHED SIGNERS, carried because the `::claims` roll-up presses the same claim from a
+      // row rather than from the card, and `pressClaim` needs them to put a flipped state's
+      // signatures back. The card reads them straight off its own attrs; a row has only this.
+      metBy: attrOf(attrs, "metBy"),
+      unmetBy: attrOf(attrs, "unmetBy"),
       at: Number(attrOf(attrs, "at")) || 0,
       note: attrOf(attrs, "note"),
       reviewers,
