@@ -1157,7 +1157,7 @@ function WorkbandHead({ open, segs = [], onToggle, onPick, projectCode = "" }) {
   );
 }
 
-function Whiteboard({ text, onWipe, shown = null, onShow = null }) {
+function Whiteboard({ text, onWipe, shown = null, onShow = null, projectCode = "", chat = "" }) {
   // THE TOGGLE CAN LIVE SOMEWHERE ELSE. It now has a button at the end of the band's tab row, which
   // is where he asked for it — *"put a button at the end of the tabs for the whiteboard, whiteboard
   // icon, so show and hide it"* — and two toggles for one fold is how a surface starts disagreeing
@@ -1216,7 +1216,18 @@ function Whiteboard({ text, onWipe, shown = null, onShow = null }) {
           </span>
         )}
       </div>
-      {open && <div className={`${CLASSNAME}__whiteboard-body`}>{renderChatMessage(text)}</div>}
+      {/* THE FIFTH SURFACE. The four other places that render chat markdown each carry a scope
+          provider, and the comments on them record this being chased twice — a `::file`/`::diff`/
+          `::commit` with no `project=` reads `scope.projectCode`, which without a provider falls
+          through to the URL (`/specs/<pc>/…`) and is therefore whatever page the window happens to
+          be on. Measured 2026-12-18: on `/specs/BUApp` a bare block in the chat resolves to BUApp,
+          and on a page that is not `/specs` at all it resolves to nothing. The whiteboard was
+          missed both times because it is the one chat surface the agent writes for itself. */}
+      {open && (
+        <div className={`${CLASSNAME}__whiteboard-body`}>
+          <MarkdownScopeProvider value={{ projectCode, chat }}>{renderChatMessage(text)}</MarkdownScopeProvider>
+        </div>
+      )}
     </div>
   );
 }
@@ -8195,7 +8206,7 @@ const countdown = (str, now = Date.now()) => {
                   hidden state: closing the settings brings it straight back, unchanged, because
                   the board lives on the host and this is only whether it draws. */}
               {!bandSettings && (
-                <Whiteboard text={work.state.whiteboard} onWipe={() => work.wipeWhiteboard()} />
+                <Whiteboard text={work.state.whiteboard} onWipe={() => work.wipeWhiteboard()} projectCode={projectCode} chat={chat} />
               )}
             </div>
           )}
