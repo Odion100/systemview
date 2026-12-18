@@ -3,7 +3,7 @@
 
 ## Every report opens with the same nine fields
 
-`:::glance`, directly under the leaf — **agent · run · agenda · new features · fixes · corrections ·
+`<glance>`, directly under the leaf — **agent · run · agenda · new features · fixes · corrections ·
 decisions · live · checked** — all nine, in that order, in every report, including the ones with
 nothing to say.
 
@@ -93,11 +93,11 @@ sitting's account on the drawer for three months.
 | when you are writing one | `as=` | what it carries beyond the basics | `retain=` |
 |---|---|---|---|
 | a design conversation, before there is a plan | `planning` | the argument, the choice made, what is most worth rejecting | `7d` |
-| an unattended job's sitting | `account` | what landed, what it could not verify, and a `::commit` record per commit | `1d`–`7d` |
+| an unattended job's sitting | `account` | what landed, what it could not verify, and a `<commit/>` record per commit | `1d`–`7d` |
 | a run that was **abandoned** | `account` | why it stopped, and what the next person picks up from | `6–12h` |
 | a code or architecture audit | `audit` | the count, the method, the tree state it counted against | `7d` |
 | work handed to another agent | `brief` | the problem, the constraints, the measured facts — no sketch | `7d` |
-| a spec with living proofs | `spec` | the claims, the evidence that still runs, and a `::commit` record per commit | `30d`–`permanent` |
+| a spec with living proofs | `spec` | the claims, the evidence that still runs, and a `<commit/>` record per commit | `30d`–`permanent` |
 
 **The vocabulary is OPEN** (RFC-076 §2 — the picker carries a free field, so `as=` is a vocabulary
 rather than an enum). A scenario that is genuinely none of these takes a new word and the report says
@@ -161,7 +161,7 @@ It is not why it should persist.
 **Because the durable half is supposed to LEAVE.** This chapter already says it above: anything
 durable inside a report is written somewhere durable before the window closes. A long window on an
 account works against that — it keeps the account alive INSTEAD of moving its findings to a gap, its
-lesson to a note, its link to a `::commit` record on the document the work served. A wide window does
+lesson to a note, its link to a `<commit/>` record on the document the work served. A wide window does
 not preserve the durable part; it postpones having to move it, and then the clock takes it anyway.
 
 So: `1d` for a sitting whose whole value was today — a blocker, a small landing already visible in
@@ -228,23 +228,23 @@ window costs nothing: the clock starts at the first open, and DIVERT restarts it
 
 ## What each kind attaches — the records that let somebody trace the work back
 
-**EVERY REPORT OVER WORK THAT LANDED ATTACHES ITS COMMITS — a `::commit{sha=}` record each** (an
+**EVERY REPORT OVER WORK THAT LANDED ATTACHES ITS COMMITS — a `<commit sha="…"/>` record each** (an
 `account` and a `spec` always; a `planning` report attaches whatever its conclusions became, an
 `audit` the command that regenerates its count, a `brief` its lane's branch). A report that names no
 commit cannot be walked back to, which is most of what a report is for.
 
 The two-pointer convention is not this chapter's — a commit carries a `Serves:` trailer, the document
-says it back with a `::commit{sha=}` block, and `commitLinks` checks the two against each other:
+says it back with a `<commit sha="…"/>` block, and `commitLinks` checks the two against each other:
 `context("how does a commit say what it served, and how does the document say it back")`. What is
 this chapter's is WHICH report owes which attachment.
 
 | `as=` | what it attaches |
 |---|---|
 | `planning` | whatever its conclusions became — an arc, an RFC, gaps or cards. A plan the work proceeds from directly attaches nothing: the record itself is the output, and the commits point back at it |
-| `account` | a `::commit` record per commit, plus `::file` chips for what was touched and what could not be verified |
-| `audit` | the `:::cmd` that regenerates the count, and the gaps or cards its findings left for |
-| `brief` | the lane's branch (`::branch`), so the brief and the work it commissioned are one press apart |
-| `spec` | a `::commit` record per commit, and the proof on each claim — a `::test` chip or a `:::run` block |
+| `account` | a `<commit/>` record per commit, plus `<file>` chips for what was touched and what could not be verified |
+| `audit` | the `<cmd>` that regenerates the count, and the gaps or cards its findings left for |
+| `brief` | the lane's branch (`<branch>`), so the brief and the work it commissioned are one press apart |
+| `spec` | a `<commit/>` record per commit, and the proof on each claim — a `<test>` chip or a `<run>` block |
 
 **The skipped half is always the same one.** The trailer gets written because it rides the commit you
 are already making; the record in the report gets forgotten because by then the work feels done. Say
@@ -291,13 +291,13 @@ read.
 
 - **The answer first.** The finding, the outcome, the number — in the first screen. Method and
   evidence follow it, so a reader who stops early still leaves with the truth.
-- **Evidence, not testimony.** `::file` chips to what was touched, `::test` and `:::cmd` blocks a
+- **Evidence, not testimony.** `<file>` chips to what was touched, `<test>` and `<cmd>` blocks a
   reader can press, the measured number beside the claim. A sentence that cannot point at anything
   is the weakest line in the document.
 - **What was NOT done or verified**, named. Being exact there is what makes the rest believable;
   a report that omits is a report that lies.
 - **A decision that is his at the TOP**, never the last paragraph, where it gets made by default.
-  `::question` or `:::approval` where his answer is the next step.
+  `<question>` or `<approval>` where his answer is the next step.
 
 ## The file, the leaf, and the pointer
 
@@ -321,7 +321,7 @@ So the ignore rule is narrow — the reports are in, the machine state around th
 manifests, comment sidecars, and his board, which is his) stays out.
 
 ```markdown
-::report{id="<Title>" as=<subtype> retain=<window|permanent>}
+<report id="<Title>" as="<subtype>" retain="<window|permanent>"/>
 ```
 
 **Then attach it to the run that produced it** — `attach({kind: "report", ref: "<the report's

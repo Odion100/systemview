@@ -91,7 +91,7 @@ checked:
 |---|---|
 | Attachments are general | Attach a report to a lane's run and to a card — both take it |
 | The arc document is the single state | Edit an objective's state in the file; the band row changes with no other write |
-| Progress is derived, not stored | Delete every run record for an arc; `::objectives` still counts correctly |
+| Progress is derived, not stored | Delete every run record for an arc; `<objectives/>` still counts correctly |
 | The parser is shared | Never two objective parsers — a grep for a second finds nothing |
 
 The shape that works: **do this → this should happen.** If you cannot write the "do this" half, the
@@ -137,7 +137,7 @@ all: *"mark a container clean. Hmm. I don't know."* A claim nobody can read alou
 cannot be voiced, and cannot be quoted in a mark's announcement — which is three surfaces, not a
 style preference.
 
-**And a claim that reads as common sense has not said what it protects against.** *"`::claims`
+**And a claim that reads as common sense has not said what it protects against.** *"`<claims/>`
 counts marks, not proofs"* invites the obvious answer — of course it does, why would it not — and
 the thing worth writing down was the risk it rules out: a proof exiting zero must never advance the
 document toward *built*, because only a person's press may do that. Same fact, and now a reader can
@@ -266,15 +266,15 @@ that evaporated the moment it was done — to believe it next month somebody re-
 proof is that check written down where the mark will be doubted: the claim grows a container —
 
 ```markdown
-:::claim[Save a registered document → its row's state is re-derived]{id=c36 state=met by=you at=…}
-:::cmd
+<claim label="Save a registered document → its row's state is re-derived" id="c36" state="met" by="you" at="…">
+<cmd>
 node -e "…read the registry row…"
-:::
-:::
+</cmd>
+</claim>
 ```
 
 — rendered as the same one-line claim with a `proof ▸` fold. The children are **ordinary result
-blocks** run in place (`:::cmd` holds its exit and log, `:::run` its steps, `::test` its verdict);
+blocks** run in place (`<cmd>` holds its exit and log, `<run>` its steps, `<test>` its verdict);
 the claim adds no execution machinery, only an address. Right-click a leaf claim → *add a proof*
 rewrites it as the container with an empty body — nobody retypes a statement.
 
@@ -295,8 +295,8 @@ silence is still never a pass, and no runner or scheduler re-runs proofs: they r
 
 **A claim carries two different obligations and a fold owes BOTH — the CONFIRMING HALF and the
 LIVING SPEC.** The confirming half lets a reviewer conclude right now without re-deriving anything:
-a screenshot, a link, a `:::cmd`, a document to open. The living spec is the check that keeps
-answering later: `::test` or `:::run`, and nothing else counts as one. Proof kinds are not a menu to
+a screenshot, a link, a `<cmd>`, a document to open. The living spec is the check that keeps
+answering later: `<test>` or `<run>`, and nothing else counts as one. Proof kinds are not a menu to
 pick the best item from — they answer different questions and neither answers the other's:
 
 | | answers | for whom | when |
@@ -309,11 +309,11 @@ pick the best item from — they answer different questions and neither answers 
   takes: sign up, then add this, then the thing under test — buAPI's `Basketball/specs/tests/` is
   the model, 53 of them, each threading saved values step to step). It re-runs forever and goes
   red on its own — and the machinery already exists: these are SystemView's own saved service
-  tests (the `savedEvaluations` format that `TestSummary` renders and the document's `:::run`
+  tests (the `savedEvaluations` format that `TestSummary` renders and the document's `<run>`
   block speaks); SystemLynx keeps its own `specs/tests` the same way. Nothing new to build. This
   is what makes the document a spec rather than a story, and it is the durable half: red is
   information, because it only rots when the system itself changed.
-- **The confirming half** — the `:::cmd` he can press, the `:file` link, the fixture to try the
+- **The confirming half** — the `<cmd>` he can press, the `<file>` link, the fixture to try the
   gesture on, the document to open. **This is OWED by default, not a courtesy:** *"by default you
   got to try to give me something I can easily see and confirm, right, running confirm or
   something. That's separate from the spec."* The half that gets used is not the lesser half. A
@@ -325,7 +325,7 @@ pick the best item from — they answer different questions and neither answers 
   the gesture can actually be performed, not that it happens inside these particular lines.
 
   **With one condition on the pointer: the document it points at must be a SPEC**
-  (`::report{as=spec}`). A proof that lives elsewhere is only as good as the elsewhere — an
+  (`<report as="spec"/>`). A proof that lives elsewhere is only as good as the elsewhere — an
   ordinary document mutates under the pointer and the proof rots silently, while a spec is
   *current or drifted* by definition, carries its own runnable evidence, and sits in the drawer
   where drift is visible. So: embed, or point at a spec; pointing at anything else is a proof
@@ -362,7 +362,7 @@ claim whose altitude is awkward owes a pinned case, not silence.
 
 **A chip is not a proof; a chip plus its two lines is.** A method name carries all the meaning and
 delivers none of it: `leavesInTheOtherRfcsStillParse` stacked under a claim reads as thoroughness
-and tells a reader nothing. So above every `::test` and `:::run`, two lines in plain English:
+and tells a reader nothing. So above every `<test>` and `<run>`, two lines in plain English:
 
 - **what it asks** — the question, as a question. *"Parses the other two RFCs and checks their 61
   leaf claims kept their statement, number and leafness."*
@@ -420,9 +420,9 @@ file, a service, a count, a behaviour over time — it is back under the two obl
 look at it"* is the short circuit wearing this paragraph as cover. The test: could a reader with no
 tools and no shell finish the check from the page alone? If not, this does not apply.
 
-**For the window half, prefer `:::run` over `::test`.** A run lives only in its fold and only runs
+**For the window half, prefer `<run>` over `<test>`.** A run lives only in its fold and only runs
 where the document is, which is the exact shape of a claim that is only true in a window. Reaching
-for `::test` because addressable sounds more durable is backwards here: there is nothing to address
+for `<test>` because addressable sounds more durable is backwards here: there is nothing to address
 from outside the room the claim is about.
 
 ## A claim declares which obligation it is under
@@ -433,16 +433,16 @@ reader needs and the thing one word could never carry:
 
 | `kind=` | owes | who answers | how it rots |
 |---|---|---|---|
-| **contractual** (default, silence included) | a **spec** — `::test` or `:::run` | the system, from inside the document | it does not; breaking it goes red in front of whoever broke it |
-| **behavioural** | a **command line or above** — `:::cmd`, or a spec, which is stronger | a person runs it, out of band | true only while somebody runs it |
-| **experiential** | **shown** evidence — `::image`, `::file`, `::diff`, `::logs`, `::branch` | a human's eye | it is a snapshot of one moment |
+| **contractual** (default, silence included) | a **spec** — `<test>` or `<run>` | the system, from inside the document | it does not; breaking it goes red in front of whoever broke it |
+| **behavioural** | a **command line or above** — `<cmd>`, or a spec, which is stronger | a person runs it, out of band | true only while somebody runs it |
+| **experiential** | **shown** evidence — `<image>`, `<file>`, `<diff>`, `<logs>`, `<branch>` | a human's eye | it is a snapshot of one moment |
 
 
-A `:::cmd` and a `:::run` are not the same instrument and the difference decides whether a
+A `<cmd>` and a `<run>` are not the same instrument and the difference decides whether a
 behavioural claim's proof is what it looks like — `context("what is a run block and how is it
 different from a cmd block")`.
 
-**THE DECLARATION IS WHAT KEEPS A CLAIM FROM READING MET AND OWED AT ONCE.** A `:::cmd` is enough
+**THE DECLARATION IS WHAT KEEPS A CLAIM FROM READING MET AND OWED AT ONCE.** A `<cmd>` is enough
 for a behavioural claim to read **met**, and it is not the defended spec a contractual claim owes —
 so an undeclared claim resting on one reads met and is flagged `no spec` at the same time, with
 nothing able to resolve it. Declaring
@@ -459,7 +459,7 @@ unwritten is not unreachable. Could any program answer it by a command somebody 
 behavioural. Otherwise a person's eye settles it and it is experiential.
 
 **AND REACHABLE MEANS ADDRESSABLE — the step turns on this and it is the one an author gets wrong.**
-A `::test` names a NAMESPACE on a running service, never a file path, and a `:::run` is a sequence
+A `<test>` names a NAMESPACE on a running service, never a file path, and a `<run>` is a sequence
 of live calls. So the question is not *could a test be written for this*, it is **is there a door to
 call, or one I could wrap**. A repo whose claims are about what a screen shows, with no service
 behind them, has no contractual door until somebody builds one — and building a testing layer
@@ -505,7 +505,8 @@ part is checked and the claim still says the thing a person actually experiences
 *and* its own body holds the evidence its kind owes — `metClaims` in autobot's `blocks.cjs`, reading
 one vocabulary — `systemview-plugin/claimKinds`, which the window's bar reads too, so the row and the bar can no longer disagree about the same document — and which a gap's `resolved` reads as well. The row carries
 `claims: {total, met, unproved}`, where **`unproved` is how many marks are resting on nothing.** A
-one-line `::claim[…]` can therefore never read met: there is nowhere in it for evidence to live.
+`<claim>` written on one line — the statement and nothing else — can therefore never read met:
+there is nowhere in it for evidence to live.
 
 It is a condition rather than a convention because a convention here fails quietly and at scale: an
 execution run produced **24 of 41 claims marked met, 21 carrying nothing**, while 164 assertions
@@ -530,7 +531,7 @@ visible edit to an approved contract, which is what the press is for: it makes t
 does not prevent it.
 
 **What a surface may say about it.** `claims.js` derives *carries a spec* from the fold holding a
-`::test` or `:::run` — never from a `:::cmd`, because a cmd running the suite and a cmd running
+`<test>` or `<run>` — never from a `<cmd>`, because a cmd running the suite and a cmd running
 `grep` are indistinguishable at parse level and a heuristic behind a lifecycle gate is worse than
 an honest absence. So the bar reads *"6/12 spec'd"* and never *"proved"*: **presence is
 enforceable, substance is a reviewer's call.** A claim that asserts behaviour, reads met, and has
@@ -546,27 +547,27 @@ may run the spec or never touch it; their signature does not depend on it. A rev
 from outside any procedure to do exactly this, which is why the doctrine is a chapter rather than a
 step inside one skill.
 
-## `::test` or `:::run` — a test is addressable, a run lives only in its fold
+## `<test>` or `<run>` — a test is addressable, a run lives only in its fold
 
 Two blocks, and their natural definitions already point at the durable one:
 
-- **`::test` — the library spec.** The contract lives as a FILE in the project's `specs/tests/`,
+- **`<test>` — the library spec.** The contract lives as a FILE in the project's `specs/tests/`,
   where the whole suite runs it and it keeps answering long after the document settles; the claim's
-  fold carries `::test` pointing at it, pass/fail shown where the commitment was made. A flow
+  fold carries `<test>` pointing at it, pass/fail shown where the commitment was made. A flow
   another claim, a service, or next month will lean on is always this. The block EMBEDS the saved
   test and never copies it, so editing the test updates every document pointing at it — one
   definition, by construction.
-- **`:::run` — the in-fold walk, the narrow case.** A sequence of live calls that only means
+- **`<run>` — the in-fold walk, the narrow case.** A sequence of live calls that only means
   anything as THIS claim's verification; it lives in the fold, and the document's durability
   carries it. If you find yourself writing a run another claim could use, it was a test wanting a
   file.
 
 **The distinction that decides it: WHERE THE CONTRACT BELONGS.** A saved test lives at a namespace
 — asked for from anywhere (`runTests({projectCode, namespace})` answers in any chat), pointed at by
-five claims in three documents, one definition every pointer shares. A `:::run` is document-local —
+five claims in three documents, one definition every pointer shares. A `<run>` is document-local —
 a sequence whose subject is the sequence itself, with no namespace to file it under, carried by the
 document it verifies. Both are machine-runnable: the suite runs the tests, and
-`runProofs({projectCode, document})` collects a document's `:::run` blocks and `::test` chips and
+`runProofs({projectCode, document})` collects a document's `<run>` blocks and `<test>` chips and
 runs them headless, scoped by document, objective, arc, or project. So the choice is never about
 protection — it is about locality: does this check have a namespace to live at, or is the sequence
 the subject? One definition, or it drifts: never a library spec copy-pasted into a fold, never a
@@ -576,7 +577,7 @@ contract with a rightful namespace buried in one document's fold.
 
 **How to WRITE a saved test is already documented — do not re-derive it:** `context("how do I
 write a saved test")` for its sections, steps, and the rule that the top-level namespace IS the
-file it saves to; `context("the ::test block")` for the label grammar that points at one.
+file it saves to; `context("the test block")` for the label grammar that points at one.
 
 - **A SystemLynx project** — direct. Every module's methods are already callable; the spec is a
   sequence of the real calls, threading saved values step to step (buAPI's `specs/tests/`).
@@ -631,10 +632,10 @@ The procedure for actually writing one is `spec-authoring`'s; this is the argume
   a fold. These documents are specs; the reader is not inside the code.
 
 **What a proof can be** — every shape already renders and runs; the claim is only the place they
-stand: a SystemLynx call (`:::run`), a command or a grep written down instead of retyped (`:::cmd`),
-**a pointer at the lines** (an inline `:file[path#Lx-y]` link — a chip, never a wall of code in the
-fold; `project=` reaches another repo), **a screenshot** (`::file` at an image), a wrapped test with
-its pass/fail shown (`::test`), human instructions in the fold where the "run" is a press and eyes —
+stand: a SystemLynx call (`<run>`), a command or a grep written down instead of retyped (`<cmd>`),
+**a pointer at the lines** (an inline `<file>path#Lx-y</file>` link — a chip, never a wall of code in the
+fold; `project=` reaches another repo), **a screenshot** (`<file>` at an image), a wrapped test with
+its pass/fail shown (`<test>`), human instructions in the fold where the "run" is a press and eyes —
 and most often a **composite** of several: *here's the thing* (link, screenshot) → *here's it doing
 it* (cmd) → *here's the record it left* (a read).
 
@@ -642,7 +643,7 @@ it* (cmd) → *here's the record it left* (a read).
 one: *"this test doesn't do nothing for me"*). A test command convinces the person who can read the
 test file — the exact unit-test trap this design exists to kill — so it rides LAST in the fold, for
 the code-side reader, under an artifact the human can judge. When a cmd runs a test, anchor it with
-a `:file` link at the lines it tests, and let the cmd follow. The anchor is a LINK, not an embed
+a `<file>` link at the lines it tests, and let the cmd follow. The anchor is a LINK, not an embed
 (his reversal, round one, same day it was proposed): embedding the mechanism puts a wall of code in
 the fold — the unit-test trap wearing a viewer. The chip points; the reader presses if they care.
 
@@ -656,7 +657,7 @@ the pointer dies in days. Copy it into the repo beside the document that claims 
 ## A failing proof, and a delegated one
 
 **A failing proof on a met claim is a finding, not an unmark.** It says the world moved under a mark
-that was true when made — exactly the staleness the `::claims` recount cannot see, surfaced for the
+that was true when made — exactly the staleness the `<claims/>` recount cannot see, surfaced for the
 cost of a press. For a **living** spec that moment demands one of exactly three answers — **update
 it, supersede it, or retire it** — and the one thing it never means is unmarking the claim. Updating
 means the spec was right and the world moved; superseding means another document owns this now

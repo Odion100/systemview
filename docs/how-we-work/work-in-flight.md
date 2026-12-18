@@ -69,7 +69,7 @@ read at the next run's birth, never mutating a live one.
 ## Nothing waits on him
 
 A run held open "waiting on him" is, almost always, a decision its owner could have made and
-recorded — a `::decision` in the document, a claim, a note that can be walked back later. That is
+recorded — a `<decision>` in the document, a claim, a note that can be walked back later. That is
 the system's posture: make the call, record it, keep building. Wrong calls are found and fixed
 through the record; frozen work is found by the chase and costs more.
 

@@ -64,7 +64,7 @@ produces — and the answer is one of three: update the spec (it lives again), s
 (`superseded=RFC-nnn` on its leaf, so the pointer survives), or retire it (`retired=<date>`).
 Without proofs that moment is invisible; with them it costs a press.
 
-**All claims met is a moment, never a silent jump.** The `::claims` bar says "all met — awaiting
+**All claims met is a moment, never a silent jump.** The `<claims/>` bar says "all met — awaiting
 STATUS" and offers one press that writes the dated `## STATUS` heading; the registry re-derives and
 the trail advances to built through a dated line, never behind anyone's back.
 
@@ -74,12 +74,12 @@ An RFC ends with an approval block carrying what approving commits to, and the p
 verdict into the attribute:
 
 ```markdown
-:::approval{ask="Approve RFC-072 — arcs as trackable documents?" verdict=approved}
+<approval ask="Approve RFC-072 — arcs as trackable documents?" verdict="approved">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is §3. If progress should live in a run record instead, everything
 below it changes shape.
-:::
+</approval>
 ```
 
 Two things earn their place in that body. **What approving commits to** — the DESIGN as argued, not
@@ -107,7 +107,7 @@ him is the shape the rule was written against. What genuinely needs him is a PRE
 and even then the rest of the work continues around it.
 
 **An amendment to a pressed RFC needs no approval.** It carries a recorded decision, never an
-`::approval` gate — and the gate is not a harmless extra, because an unpressed approval block drags
+`<approval>` gate — and the gate is not a harmless extra, because an unpressed approval block drags
 the whole document's derived state back to not-approved, so inventing one blocks the objective it was
 meant to protect.
 

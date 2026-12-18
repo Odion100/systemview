@@ -1,6 +1,6 @@
 # Planning — the report, the room, and the arc
 
-**Planning happens in a PLANNING REPORT — `::report{as=planning retain=7d}`.** That is the kind,
+**Planning happens in a PLANNING REPORT — `<report as="planning" retain="7d"/>`.** That is the kind,
 it is how the document registers, and it is how anything finds it. The report is a vehicle: the
 plan is argued in a document SEPARATE from the plan that will be written, so the argument has a
 place to land while it is still an argument — the considered roads, the choices, who made them —
@@ -32,7 +32,7 @@ the work. Nobody else picks it up if they stop.
 computed, nobody announces it, and their corner shows it the next time they look at the document.
 **Being behind does not reach anybody.** Reaching them is the press: a chip in the corner tells one
 member, `all N` tells everyone behind, and only then does a turn land in their session. Writing
-`::members{who=…}` declares membership and notifies nobody.
+`<members who="…"/>` declares membership and notifies nobody.
 
 **An agent cannot press.** The send is a window control today, so an agent that writes into a
 planning report waits for him to announce it. Plan around that: it is the current shape, not a
@@ -55,7 +55,7 @@ Two reasons, and the second is not a lesser one.
 
 ## Opening one
 
-1. **Give it its leaf.** `::report{id="<Subject>" as=planning retain=7d}` at the top. The leaf is
+1. **Give it its leaf.** `<report id="<Subject>" as="planning" retain="7d"/>` at the top. The leaf is
    what makes the document exist to the system — it registers on save, and from that moment the
    registry finds it, the band lists it, and anything can point at it. **A planning document with
    no leaf is not merely unlisted, it is invisible**, and then the only way anybody finds it is
@@ -67,7 +67,7 @@ Two reasons, and the second is not a lesser one.
    members elsewhere can read it. The leaf decides its life, not its directory: 7d is the deciding
    window, and promoting it to `permanent` is one of its legitimate endings, chosen at close
    rather than at opening.
-2. **Members only when updates should flow — most planning reports need none.** `::members` exists
+2. **Members only when updates should flow — most planning reports need none.** `<members>` exists
    to deliver fires; a report without it still registers, renders and closes. (A member is a
    project code, and only a CONNECTED project is one — an unknown code renders fine and delivers
    to nobody.)
@@ -114,7 +114,7 @@ So `auto` and `managed` describe members, not documents — one document can hol
 Document level — one line, under the lead paragraph, before the first section heading:
 
 ```markdown
-::members{who=buapi|autobot auto=buapi}
+<members who="buapi|autobot" auto="buapi"/>
 ```
 
 `who=` is the room; `auto=` names which of them hear fires without a press. A thread aims its own
@@ -122,9 +122,9 @@ audience with ONE attribute — `subscribe=` — and anything it names is author
 the moment something lands in the thread, no press involved:
 
 ```markdown
-::::thread{id=plumbing subscribe=buapi|autobot}
+<thread id="plumbing" subscribe="buapi|autobot">
 <<the thread for this goal>>
-::::
+</thread>
 ```
 
 A thread with no `subscribe=` inherits the document's members — and inherits the gate with them:
@@ -211,7 +211,7 @@ somebody's summary is the weakest evidence here.
   part most easily left in the chat, and a decision that lives in a transcript was never made as
   far as the document is concerned.
 - **An objective that becomes definitive is written down the moment it is definitive** — as an
-  `::objective` block carrying what is being built, its owner, and its requirements. A line could
+  `<objective>` block carrying what is being built, its owner, and its requirements. A line could
   only be read by eye; a block carries an ADDRESS, which is what lets the work point back at it.
   Never planned in advance, never a list of what the planning ought to decide.
 ### Ownership across projects
@@ -235,7 +235,7 @@ somebody's summary is the weakest evidence here.
 - **Nothing about the mapping is rigid.** An objective can cover two goals; a goal can need three;
   a goal can need none.
 
-## Capturing what lands — `::decision`
+## Capturing what lands — `<decision>`
 
 **The prose of a section is the LANDSCAPE; the decision blocks are where the conversation LANDS.**
 Goals, measured reality and the argument are the setup; what makes the document a record is the
@@ -247,7 +247,7 @@ A `**DECIDE HERE:**` list cannot do that, and the reasons are specific rather th
 1. **No address.** Nothing can point at it — not an objective it blocks, not a commit that
    implements it, not a later decision that reverses it.
 2. **No state**, in a document whose doctrine is that the document IS the state.
-3. **Nothing can count it.** An arc has `::objectives`, an RFC has `::claims`; a plan had nothing,
+3. **Nothing can count it.** An arc has `<objectives/>`, an RFC has `<claims/>`; a plan had nothing,
    so its first screen could not say how many choices were open or whose they were. Reading every
    section was the only way to find out, so nobody did.
 4. **The answer erases the question.** Rewriting the section is right for describing a mechanism —
@@ -266,7 +266,7 @@ recording the choice.
 **One block per concept.** A concept with five questions inside it is ONE block carrying all five.
 Fifteen fragments of one thing is a counter nobody can read and a case nobody can follow.
 
-**`::decisions` at the top recounts them** — a bar, the counts, and who still owes which, with
+**`<decisions/>` at the top recounts them** — a bar, the counts, and who still owes which, with
 every id pressable through to its block. The number is derived on every render and stored nowhere,
 so it can never disagree with the blocks below it. **Never type a count beside it.**
 
@@ -289,21 +289,23 @@ Three ways a block is fake, each cheaper to catch at writing time than at the co
   prose beside it. The block absorbed nothing, so the counter is counting a label.
 
 **Questions and decisions compose, and the line between them is what the block OUTPUTS.** A
-`:::question` puts a closed set to the human and captures the ANSWER — `options=` he can press,
+`<question>` puts a closed set to the human and captures the ANSWER — `options=` he can press,
 `answer=` where it lands. It is for PICKS: a bundle id, a minimum version, which countries at
 launch — things whose whole output is the value, with nothing to track once it is given. A
 decision records a CHOICE as an act — `state`, `chose=`/`over=`, who made it, what still awaits
-ratification — and is what `::decisions` counts. So a section's concept-level fork is a decision
-written as a CONTAINER — **`::::decision`, four colons, one fence deeper than what nests inside** —
-and the enumerable picks that feed it NEST INSIDE it as `:::question` blocks: the decision's prose
-introduces them, each question's body carrying its case just as richly. What the two kinds never
-do is ask the SAME fork twice — one fork, one block, whichever kind fits its output.
+ratification — and is what `<decisions/>` counts. So a section's concept-level fork is a decision
+written as a CONTAINER — an opening `<decision …>` and a closing `</decision>` with the whole
+argument between them — and the enumerable picks that feed it NEST INSIDE it as `<question>` blocks:
+the decision's prose introduces them, each question's body carrying its case just as richly. What
+the two kinds never do is ask the SAME fork twice — one fork, one block, whichever kind fits its
+output.
 
-**The fence depth fails SILENTLY, so check it.** A `::decision` at two colons is a LEAF — it has
-no body at all, so the prose after it and the questions meant to nest inside render as loose
-siblings and the counter counts an empty label. Nothing errors; the source reads fine. The outer
-fence must be LONGER than anything nested inside it — `::::decision` wrapping `:::question` — and
-the shape to copy is any decided block in a report that renders right, not memory.
+**Write it as a container and the nesting cannot go wrong.** `</decision>` names what it closes, so
+nothing about the shape depends on counting anything — the only mistake left is leaving the closer
+off, and an unclosed tag stays visible as literal text on the page instead of silently swallowing
+what follows. A `<decision/>` written self-closing is a different block on purpose: no body, so the
+prose meant to go inside it ends up outside and the counter counts an empty label. If a decision has
+an argument — and it always does — it has an opener and a closer.
 
 **And questions inside make it QUESTION-DRIVEN** — the state derives from them in both directions,
 and nobody presses it: any question open and the block reads open, whatever was pressed before;
@@ -367,24 +369,27 @@ that only looks finished.
 ### Embedding an arc, and attaching its decision
 
 ```markdown
-::file[RFCs/RFC-072-a-thing.md]
-::file[/Users/odionedwards/autobot/RFCs/RFC-014-another.md]
+<file>RFCs/RFC-072-a-thing.md</file>
+<file>/Users/odionedwards/autobot/RFCs/RFC-014-another.md</file>
 ```
 
 Relative in this repo, **absolute in another** — a relative path resolves against the wrong repo and
 silently embeds nothing.
 
 ```markdown
-:::approval{ask="Approve this arc?"}
+<approval ask="Approve this arc?">
 …what is being decided, in full…
-:::
+</approval>
 
-::question[Which first?]{options="the hub-side timer|the navigator pill"}
+<question options="the hub-side timer|the navigator pill">Which first?</question>
 ```
 
 `verdict=approved|rejected` and `answer=…` are written back into the blocks, so the document carries
-the decision and there is nowhere else to check. **Quote any value containing a space** — an
-unquoted space kills the directive silently and it renders as literal text.
+the decision and there is nowhere else to check. **Quote every attribute value, always** — spaces,
+pipes, paths, angle brackets all ride safely inside the quotes. Two things a value may not hold: a
+literal `"` and a blank line. Either one leaves the tag standing on the page as literal text instead
+of becoming a block, which is the tell — so write a note as ONE paragraph with em-dashes, and keep
+quoted speech out of an attribute and in the body where it belongs.
 
 ### The dispatch is instructed, not done for them
 
@@ -413,13 +418,13 @@ A close where only the conductor wrote anything is a plan that produced one agen
 ## What an arc looks like
 
 The planning document is where a shape is argued. The **arc** is what comes out of it: the epic
-that holds the objectives. It is its OWN kind of document — not an RFC. It carries an `::arc`
-leaf, and inside it one `::objective` block per ownable piece, each with an owner — who owes that
+that holds the objectives. It is its OWN kind of document — not an RFC. It carries an `<arc/>`
+leaf, and inside it one `<objective>` block per ownable piece, each with an owner — who owes that
 piece's planning, all of it — what is being built and the requirements that say when it is done.
 The plan an objective's owner writes to serve it comes later and one level down — normally an RFC,
 a CHILD ARC when that one objective is honestly several pieces, or a GAP when it is mostly a bug
 that needs to die (a gap's resolved — declaration, proof and claim — is its settled). The report
-embeds the arc back with `::file[…]` so it reads inline — **relative when the arc is in this repo,
+embeds the arc back with `<file>…</file>` on its own line so it reads inline — **relative when the arc is in this repo,
 absolute when it is in another**, which is the common case for a cross-repo goal.
 
 ONE arc carries the whole goal, however many projects own objectives inside it — it lives in its
@@ -427,7 +432,7 @@ carrier's repo, a cross-repo owner finds it through the registry
 (`registry({kind: "arc", member: "<project code>"})`) rather than by having the file, and the
 carrier is the only one who commits it.
 
-**An arc registers off its `::arc` leaf the moment the file is saved, and that is the whole of it.**
+**An arc registers off its `<arc/>` leaf the moment the file is saved, and that is the whole of it.**
 The leaf is the identity: no path makes a document an arc and no path stops one, so there is
 nothing here to get right and nothing to be told. **Find one by asking** —
 `registry({kind: "arc"})`, or `registry({kind: "arc", member: "<your project code>"})` for the
@@ -441,12 +446,11 @@ it is why an arc says its own state from its first version rather than from the 
 a surface to it.
 
 ```markdown
-::arc{id=ARC-004 owner=systemview-test title="Arcs become trackable"}
+<arc id="ARC-004" owner="systemview-test" title="Arcs become trackable"/>
 
-::objectives
-::timeline
+<objectives/>
 
-:::objective{id=O1 owner=systemview-test state=done}
+<objective id="O1" owner="systemview-test" state="done">
 **what we are building** — the attachment shape, `{kind, ref, project}`, carried on the run record
 rather than in a second index. Nine of his lists show steps and no way to reach what they made,
 and both of the slices below depend on this one landing first.
@@ -455,9 +459,9 @@ and both of the slices below depend on this one landing first.
 
 - an arc attachment round-trips on a run record
 - `attach` is refused on a closed run, so the order is part of the contract
-:::
+</objective>
 
-:::objective{id=O2 owner=autobot state=open needs=ARC-004-O1}
+<objective id="O2" owner="autobot" state="open" needs="ARC-004-O1">
 **what we are building** — the row that reads the attachment: a finished skill run opens what it
 produced from the strip, so a procedure never points at nothing.
 
@@ -465,7 +469,7 @@ produced from the strip, so a procedure never points at nothing.
 
 - a skill run with an attached report opens it from the row
 - a run with no attachment draws no chip, rather than a dead one
-:::
+</objective>
 ```
 
 **The two labels, and nothing else.** `**what we are building**` — prose, as long as it needs to be —
@@ -494,13 +498,14 @@ is already a whole objective of its own next door, the flat list is right — tu
 into one provider line is scaffolding, not legibility. The test is that one question, not the mere
 fact that two codes are touched.
 
-- **`::arc`** is a LEAF — one line, the same shape as `::members`. It says which arc this is.
-- **`::objective`** is a CONTAINER — it wraps the prose a person reads, so it opens at three colons
-  and closes. Getting those two the wrong way round is the commonest mistake against this
-  vocabulary.
-- **`::objectives`** recounts the objectives in its own document every time, so it cannot disagree
-  with the blocks above it. **`::timeline`** orders them by `needs`, so the reading order is the
-  doing order; a circular dependency is emitted and says so rather than looping or vanishing.
+- **`<arc/>`** is a LEAF — one self-closing line, the same shape as `<members/>`. It says which arc
+  this is, and it never wraps anything.
+- **`<objective>`** is a CONTAINER — it wraps the prose a person reads, so it is written open and
+  closed, `</objective>` on its own line. Writing it self-closing is the commonest mistake against
+  this vocabulary: a leaf has no body, so everything meant to be inside it lands outside.
+- **`<objectives/>`** recounts the objectives in its own document every time, so it cannot disagree
+  with the blocks above it. The count is derived on every render and stored nowhere — never type a
+  number beside it.
 
 ### The address is the identity
 
@@ -513,14 +518,14 @@ doing it, and the arc answers "what is serving O2" from the attachments, with no
 
 A plan serving an objective is normally an RFC. **When one objective is honestly several pieces of
 work, its owner writes a CHILD ARC instead** — attached exactly the way an RFC is, by the address on
-its own leaf: `::arc{id=ARC-NNN … arc=<PARENT-ARC>-O-<objective>}`. From that moment the child IS a
+its own leaf: `<arc id="ARC-NNN" … arc="<PARENT-ARC>-O-<objective>"/>`. From that moment the child IS a
 plan of that objective — counted, folded, its rolled-up claims feeding the parent's bar, its own
 derived settling what completes the objective. The test for writing one is the arc test applied
 again: can you name the pieces, and is there more than one?
 
 - **It is decomposition, never duplication.** One arc still carries the goal, one carrier each —
   what stays forbidden is a goal copied into an arc per project.
-- **No second planning session.** The child points its `:file[…]` at the SAME planning report the
+- **No second planning session.** The child points its `<file>…</file>` at the SAME planning report the
   parent came out of; the decomposition was decided there, and re-arguing it is re-opening a settled
   section.
 - **Depth is navigated, never drawn.** Filtering an arc shows its DIRECT plans — RFC chips and
@@ -573,9 +578,9 @@ prose that is not in `<<…>>` only if it is inside the fence.
 **Where this file is:** `<<absolute path to this file>>` — absolute, because members live in
 different repos. Read the file; this document is the state, never the summary you were sent.
 
-::decisions
+<decisions/>
 
-<<Leave this line exactly as it is. It recounts the `::decision` blocks below on every render —
+<<Leave this line exactly as it is. It recounts the `<decision>` blocks below on every render —
 a bar, the counts, and who owes which, each id pressable through to its block. Never type a
 number beside it.>>
 
@@ -596,24 +601,24 @@ heading exists only for a choice that belongs to no single section.>>
 
 ## Objectives, as they become definitive
 
-<<Nothing here at the start. One `::objective` block each as they settle — see "What an arc looks
+<<Nothing here at the start. One `<objective>` block each as they settle — see "What an arc looks
 like" above for the shape. A line could only be read by eye; a block carries an ADDRESS, which is
 what lets the work point back at it.>>
 
 ## Arcs
 
-<<Empty until one is written. Then one ::file embed per arc — relative if it lives in this repo,
-absolute if it lives in another.>>
+<<Empty until one is written. Then one `<file>` embed per arc, each on its own line — relative if it
+lives in this repo, absolute if it lives in another.>>
 
 ## What we learned on the way
 
-::::thread{id=bugs members=<<project>>|<<project>>}
+<thread id="bugs" members="<<project>>|<<project>>">
 Anything that did not work, the moment it did not work. One line, by whoever hit it.
-::::
+</thread>
 
-::::thread{id=procedure members=<<project>>|<<project>>}
+<thread id="procedure" members="<<project>>|<<project>>">
 A move that worked and should happen again, named precisely enough to be a step in a skill.
-::::
+</thread>
 ```
 
 **Per-thread members narrow; they do not copy.** `members=` on a thread is its OWN subscription —
@@ -647,15 +652,17 @@ opinion.>>
 touch, in what order, by what mechanism, what has to exist first, what it needs from somebody else.
 A signature line, never a `###` heading — a heading here joins the document's real outline.>>
 
-::::thread{id=<<kebab-id, unique in this document; `bugs` and `procedure` are reserved>> members=<<project>>|<<project>>}
+<thread id="<<kebab-id, unique in this document; `bugs` and `procedure` are reserved>>" members="<<project>>|<<project>>">
 <<For telling the room about this goal. Nothing else goes in here.>>
-::::
+</thread>
 ```
 
 **The thread does not wrap the section** — it sits at the end of it, as a sibling of the landscape
 and the plans. Wrapping was the earlier shape and it put the work inside the notification channel,
 which is backwards: the plans are the document, the thread is how you say you changed one.
 
-**Fences.** A `::::thread` wraps content, so it opens with four colons and closes with a line of
-four. A block that takes no children (`::members`, `::file`) uses two and never closes. Getting the
-depth wrong makes the block silently not render — see `markdown.md`.
+**Openers and closers.** A `<thread>` wraps content, so it is written open and closed —
+`</thread>` on its own line, naming what it closes. A block that takes no children (`<members/>`,
+`<file>path</file>`) is written self-closing or on one line and never gets a closer. Leaving a
+container's closer off makes the tag stay on the page as literal text rather than swallowing what
+follows, which is the tell — see `markdown.md` for the block vocabulary.

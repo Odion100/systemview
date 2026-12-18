@@ -7,13 +7,13 @@ design; this chapter is the part every agent needs.)
 
 ## The four leaves
 
-One line at the top of the document, after the title and lead, beside `::members`:
+One line at the top of the document, after the title and lead, beside `<members/>`:
 
 ```markdown
-::rfc{id=RFC-073 arc=ARC-004}
-::arc{id=ARC-004 owner=systemview-test title="Arcs become trackable"}
-::report{id=subscribe-and-registration}
-::gap{id=G-12}
+<rfc id="RFC-073" arc="ARC-004"/>
+<arc id="ARC-004" owner="systemview-test" title="Arcs become trackable"/>
+<report id="subscribe-and-registration"/>
+<gap id="G-12"/>
 ```
 
 - **`id` is the identity.** The number travels; the kebab title after it is cosmetic. A moved or
@@ -21,16 +21,31 @@ One line at the top of the document, after the title and lead, beside `::members
 - **`arc=` on an RFC** is the one relationship the registry holds: *"what is being built for this
   arc"* becomes a read, not a grep.
 - **A file in `RFCs/` with no leaf is a file**, not an RFC. A design in `docs/designs/` carrying
-  `::rfc` is an RFC wherever it lives.
+  `<rfc/>` is an RFC wherever it lives.
 - In the window: right-click → **Register this document** picks the leaf and fills the id from the
   filename. No typing a block by hand.
+
+### Write blocks as TAGS — and what the colon form you will meet in old documents is
+
+**Every block in this system answers to a TAG, and a tag is what you write.** An opener with quoted
+attributes, a named closer on its own line for anything with a body, self-closing for anything
+without one. That is the authoring form everywhere in this handbook, and it is the form to write
+today.
+
+**The colon/directive form — `::rfc{id=RFC-073}`, `:::approval{…}` — still parses, and it is what
+documents written before the flip carry.** One grammar, two spellings: tags are translated to
+directives before any parse, so both read identically and neither is a second parser. You will open
+plenty of documents in the older spelling and nothing is wrong with them — **read it, do not write
+it.** What the tag form buys is that a closer NAMES what it closes, so the nesting depth is computed
+for you instead of being counted by hand, and a tag you get wrong stays visible on the page as
+literal text rather than silently swallowing everything after it.
 
 ## How a document registers
 
 Write the leaf and save — that is all. Every write that the harness can see (an agent's Edit/Write
 or Bash, his save in the window through `files:write`) causes one parse; a registration leaf at the
 top upserts `{ id, kind, path, project }` into `~/.autobot/documents.json`. A report filed through
-`show()` gets its `::report` leaf written for it — no skill has to remember.
+`show()` gets its `<report/>` leaf written for it — no skill has to remember.
 
 The registry is a **lookup, never an authority**: delete the file and it rebuilds from the
 documents. Beside identity each row carries a derived `state` (done-ness, verdict, objective
@@ -43,7 +58,7 @@ Declared in one place — the harness's own block parser — and read off the do
 | kind | done when | stays listed after done |
 |---|---|---|
 | `rfc` | `verdict=` lands on its approval (built at its `## STATUS`) | ~30 days |
-| `arc` | every `::objective` is `state=done` | ~30 days |
+| `arc` | every `<objective>` is `state=done` | ~30 days |
 | `gap` | its leaf carries `resolved=` | ~14 days |
 | `report` | never — a view only gets old | ~7 days |
 
@@ -53,13 +68,13 @@ goes later (a report is deleted; an RFC or arc is his to delete).
 ## A gap is written into the OTHER project's repo
 
 A bug, or a missing feature, found in another project while doing work that needed it: write a
-document INTO THAT PROJECT'S repo carrying `::gap{id=… by=<your projectCode>}` — the id is the
+document INTO THAT PROJECT'S repo carrying `<gap id="…" by="<your projectCode>"/>` — the id is the
 address and `by=` is the sender's name on the message, rendered prominently where the receiver
 reads it. It is a message from outside, filed where
 the fix lives, for that project's owner to pick up. A gap is **not** a board card — the board is the
 owner's own notes.
 
-**It is short, but not bare: it carries one `::claim`** — the statement its fix is checked against,
+**It is short, but not bare: it carries one `<claim>`** — the statement its fix is checked against,
 written as the OUTCOME you needed rather than the change you think they should make. A filer owns
 neither the code nor a suite, so a sentence naming a mechanism is an outsider designing somebody
 else's fix: it reads met while the real fix goes further.
@@ -92,7 +107,7 @@ author arrived.** A reader wants the shape of the thing and the case against eac
 not want *"I had this wrong"*, *"this reverses what I said earlier"*, *"what I got wrong twice"*, or a
 ledger of corrections — and a section whose subject is the author's own earlier position is the
 clearest form of the mistake. **No change logs.** `planning.md`'s rule against process labels inside a
-`::decision` body is the same instinct scoped to one block; this is the general case.
+`<decision>` body is the same instinct scoped to one block; this is the general case.
 
 The road NOT taken is the exception that proves the rule, and it is not a change log: *what else was
 considered and why it lost* is the thing a reader cannot get from git, and it belongs in the document
@@ -107,11 +122,11 @@ author's own earlier position.
 
 Run these as the author's last pass, not the reader's problem:
 
-1. **The leaf** — `::arc`, `::rfc`, `::gap`, `::report`. Without it the document is invisible, not
+1. **The leaf** — `<arc/>`, `<rfc/>`, `<gap/>`, `<report/>`. Without it the document is invisible, not
    merely unlisted.
-2. **The glance** — `:::glance` with its `- **label** — value` rows. An empty field is written
+2. **The glance** — `<glance>` with its `- **label** — value` rows. An empty field is written
    (`none`), never omitted.
-3. **The counter** — `::decisions` where the document holds any, as a bare leaf. Derived on every
+3. **The counter** — `<decisions/>` where the document holds any, written self-closing. Derived on every
    render; never type a number beside it.
 4. **Terms** — the definitions sweep: jargon and shorthand a reader would stumble on, defined in a
    **Terms** block at the top, one term per line, each set bold inline-code followed by an em-dash.
@@ -128,12 +143,12 @@ and its one-line summary — and stamps `told=` on the block's own line for exac
 
 The audience ladder: the block's own `subscribe=` (may name a non-member) → the enclosing thread's
 `subscribe=` (a reply ALWAYS takes the thread's; legacy `members=` on a thread still answers) → the
-document's `::members{who=}`. No audience anywhere → no fire, no error.
+document's `<members who="…"/>`. No audience anywhere → no fire, no error.
 
 `told=` is the only baseline: covered means silence forever; hand-edit it off and the block
 delivers again; a fire nobody was running for is delivered by the next session's start sweep.
 
-Result blocks (`::commit`, `:::cmd`, `::run`, `::test`, `::branch`) write nothing into the
+Result blocks (`<commit/>`, `<cmd>`, `<run>`, `<test>`, `<branch>`) write nothing into the
 document — `subscribe=` on them routes the completion event the chat already shows.
 
 ## A commit says what it served, and the document says it back
@@ -172,11 +187,11 @@ Ask what the work was FOR, not what you were doing when you did it. An assignmen
 round are all containers; the thing served is the objective, the plan, the gap, or the report the
 work actually answers.
 
-**The document says it back** with a `::commit{sha=…}` block. That is the other direction, and
+**The document says it back** with a `<commit sha="…"/>` block. That is the other direction, and
 both are needed: the trailer answers *what did this commit serve*, the block answers *what built
 this*. Either alone is a claim nobody can check.
 
-**A commit in ANOTHER REPO needs `project=` on the block** — `::commit{sha=506c727 project=autobot}`,
+**A commit in ANOTHER REPO needs `project=` on the block** — `<commit sha="506c727" project="autobot"/>`,
 the project CODE as `projects.json` keeps it. A record with no project resolves against the chat's or
 document's own repo, finds nothing, and renders *no such commit* — which reads as a lie about work
 that really happened rather than as a missing attribute. Work here is routinely two repos, so this is
@@ -187,7 +202,7 @@ in four kinds because each needs a different fix:
 
 | | |
 |---|---|
-| `oneWay` | the commit names the document, the document does not carry the sha — add the `::commit` block |
+| `oneWay` | the commit names the document, the document does not carry the sha — add the `<commit/>` block |
 | `dangling` | it serves an id nothing registered — a typo, or a document that never registered |
 | `unclaimed` | the document names a sha whose commit points elsewhere — the wrong sha was pasted |
 | `unlinked` | the commit served nothing. Honest for a typo fix; a hole for a slice |
