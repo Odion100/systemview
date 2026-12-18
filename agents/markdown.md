@@ -175,7 +175,7 @@ the GENERIC chip: the block's name beside what it points at, inert, its title sa
 fuller form on a line of its own.
 
 ```markdown
-The record is <commit sha="93b970e0" project="systemview"/> and it landed.
+The record is <commit sha="93b970e0"/> and it landed.
 A <test>TestService.CLI.probe</test> proves it, and the <diff src="api/index.js">change</diff> is small.
 ```
 
@@ -1085,6 +1085,12 @@ this* — the other half of the `Serves:` trailer on the commit itself
 a dead block: the sha resolves against the document's own project, finds nothing, and renders *"no
 such commit"* — a line that reads like a broken commit rather than a mis-addressed block.
 
+**AND IT IS WRONG FOR YOUR OWN REPO — a wrong code is worse than no code.** Pinned to a project the
+registry does not hold, the block renders *"no folder for this project"*, which reads like the hub
+is down. The code is a registry key and not the folder's name: this repo is `systemview-test`, there
+is no `systemview`, and that exact miss has shipped twice. `context("what is this project's code")`
+or read `~/.autobot/projects.json` — never infer it from the path.
+
 **A record does not wake anybody.** `::commit` is deliberately absent from the firing map: writing
 down a commit that already happened decides nothing, and fifteen records added to one report woke
 every member of it fifteen times before that was fixed. What announces that work landed is the
@@ -1298,13 +1304,27 @@ reaches for data:
 And the same attribute on the INLINE chip, which lives in a sentence rather than on its own line:
 
 ```markdown
-See <file project="systemview">cli/chat.js#L290-300</file>.   See :file[cli/chat.js#L290-300]{project=systemview}.
+See <file project="autobot">electron/agents/nudge.cjs#L40-60</file>.   See :file[electron/agents/nudge.cjs#L40-60]{project=autobot}.
 ```
 
 The path is relative to THAT project's root — the hub reads it from the registry, so the pin works
 with that project's services down. **The project you name must be connected** (a registered folder
 is enough, no live service needed); if it isn't, the panel says so and names the project rather than
 quietly reading the same path out of a different repo.
+
+### A project code is a registry key, not the folder's name
+
+`~/.autobot/projects.json` is the authority: this repo sits at `Systemly/systemview` and its code is
+**`systemview-test`**. There is no project called `systemview`, and a block pinned to one renders
+*"no folder for this project"* — a sentence that reads like the hub is broken. Odion hit it on
+2026-10-13 and the refusal was made honest in response (`src/atoms/Markdown/blocks/gitNotice.js`);
+it happened again on 2026-12-18 because the worked example on this page was itself pinned to the
+code that does not exist. The codes are case-exact too — `buAPI` and `BUApp` are the projects, where
+`buapi` and `buapp` are the agent SLOTS, and typing your own slot name is the commonest way to miss.
+
+**And leave `project=` OFF for your own repo.** It is required for another repo's sha or path and is
+noise-with-teeth on your own: an own-repo block that names its project gains nothing and breaks the
+moment the code is wrong.
 
 A path that belongs to no project at all — something under `/tmp`, a lane worktree, a file outside
 every repo — is a **machine address** since RFC-069: `nav {file: "/abs/path"}` opens it, the tab

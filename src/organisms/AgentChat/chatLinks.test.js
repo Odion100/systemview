@@ -116,7 +116,9 @@ describe("collectLinks", () => {
   it("treats the same path in two projects as two things", () => {
     const out = collectLinks({
       records: [],
-      rows: [say(":file[a.js]{project=buAPI}", 1000), say(":file[a.js]{project=systemview}", 2000)],
+      // REAL CODES, even in a fixture that does not resolve one. `systemview` stood here and is not a
+      // project — `systemview-test` is — and an example is the most-copied line in any file.
+      rows: [say(":file[a.js]{project=buAPI}", 1000), say(":file[a.js]{project=autobot}", 2000)],
     });
     expect(out).toHaveLength(2);
   });

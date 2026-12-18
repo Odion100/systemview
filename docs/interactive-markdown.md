@@ -106,11 +106,11 @@ scratch pad"* — without a built-in tour. An unknown region renders dashed: :ui
 ## Every block, written in a sentence — the inline chip
 
 ```markdown
-The record is <commit sha="93b970e0" project="systemview"/> and it landed.
+The record is <commit sha="93b970e0"/> and it landed.
 A <test>TestService.CLI.probe</test> proves it, and the <diff src="api/index.js">change</diff> is small.
 ```
 
-The record is <commit sha="93b970e0" project="systemview"/> and it landed.
+The record is <commit sha="93b970e0"/> and it landed.
 A <test>TestService.CLI.probe</test> proves it, and the <diff src="api/index.js">change</diff> is small.
 
 Four names draw **their own** chip and a click opens what they point at — `<ns>`, `<file>`, `<ui>`,
