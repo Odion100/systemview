@@ -12,6 +12,7 @@ import "./sv-button";
 import "./sv-badge";
 import "./sv-toggle";
 import "./sv-frame";
+import "./sv-lifecycle";
 import { catalogueTags } from "./catalogue";
 
 export { defineElement, defineReactComponent, SYSTEM_PROPS } from "./boundary";

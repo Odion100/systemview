@@ -1,0 +1,80 @@
+import { readLifecycle, shapeOf, canDraw, standingOf, returningEdges } from "./shape";
+
+// His design, 2026-12-17: generic, agnostic, declare the life and pick how it is drawn — "but what
+// if it's something that actually goes in a cycle? And I think that's maybe a matter of display."
+
+const linear = { states: ["draft", "review", "done"], edges: [{ from: "draft", to: "review" }, { from: "review", to: "done" }], at: "review" };
+const cyclic = { states: ["plan", "build", "verify", "report", "settled"],
+  edges: [{ from: "report", to: "plan", kind: "return" }, { from: "verify", to: "settled", kind: "exit" }], at: "verify" };
+const split = { states: ["approved", "o1", "o2", "settled"], edges: [{ from: "approved", to: "o1", kind: "branch" }, { from: "approved", to: "o2", kind: "branch" }], at: ["o1", "o2"] };
+
+describe("the shape is DERIVED from the graph, never declared", () => {
+  it("no edge goes backwards — linear", () => {
+    expect(shapeOf(readLifecycle(linear))).toBe("linear");
+  });
+  it("an edge returns to somewhere already passed — cyclic", () => {
+    expect(shapeOf(readLifecycle(cyclic))).toBe("cyclic");
+    expect(returningEdges(readLifecycle(cyclic).states, readLifecycle(cyclic).edges)).toHaveLength(1);
+  });
+  it("more than one state current at once — split, and it outranks the others", () => {
+    expect(shapeOf(readLifecycle(split))).toBe("split");
+  });
+  it("an author cannot declare a shape the edges disagree with — there is no field for it", () => {
+    expect(shapeOf(readLifecycle({ ...linear, shape: "cyclic" }))).toBe("linear");
+  });
+});
+
+describe("`at` is a SET — the thing a live split breaks", () => {
+  it("one current is the common case, not the only one", () => {
+    expect(readLifecycle(linear).at).toEqual(["review"]);
+    expect(readLifecycle(split).at).toEqual(["o1", "o2"]);
+  });
+  it("both of a split's currents read as AT, not one of them", () => {
+    const lc = readLifecycle(split);
+    expect(standingOf(lc, "o1")).toBe("at");
+    expect(standingOf(lc, "o2")).toBe("at");
+  });
+  it("nothing current at all leaves everything ahead rather than guessing", () => {
+    const lc = readLifecycle({ ...linear, at: [] });
+    expect(lc.states.map((s) => standingOf(lc, s.id))).toEqual(["ahead", "ahead", "ahead"]);
+  });
+});
+
+// THE RULE THE WHOLE SEAM RESTS ON. Today's trail, handed a cycle, draws lap 3 identically to
+// lap 1 — the loop is simply absent. A generic block where any display renders any graph
+// reproduces that at scale, so a display refuses what it cannot say.
+describe("a display refuses what it cannot draw, and names what it cannot say", () => {
+  it("a line takes a line", () => {
+    expect(canDraw(["linear"], readLifecycle(linear)).ok).toBe(true);
+  });
+  it("a line REFUSES a cycle, rather than drawing every lap the same", () => {
+    const v = canDraw(["linear"], readLifecycle(cyclic));
+    expect(v.ok).toBe(false);
+    expect(v.shape).toBe("cyclic");
+    expect(v.reason).toMatch(/returns on itself/);
+  });
+  it("a wheel takes a cycle and still refuses a live split", () => {
+    expect(canDraw(["linear", "cyclic"], readLifecycle(cyclic)).ok).toBe(true);
+    const v = canDraw(["linear", "cyclic"], readLifecycle(split));
+    expect(v.ok).toBe(false);
+    expect(v.reason).toMatch(/more than one state at once/);
+  });
+  it("the laps view survives all three — it can light several cells honestly", () => {
+    for (const lc of [linear, cyclic, split]) {
+      expect(canDraw(["linear", "cyclic", "split"], readLifecycle(lc)).ok).toBe(true);
+    }
+  });
+});
+
+describe("the declaration is normalised once, so every display reads the same thing", () => {
+  it("a bare string is a state with no annotations", () => {
+    expect(readLifecycle({ states: ["a", { id: "b", note: "n" }] }).states).toEqual([{ id: "a" }, { id: "b", note: "n" }]);
+  });
+  it("an edge missing either end is dropped rather than drawn to nowhere", () => {
+    expect(readLifecycle({ states: ["a"], edges: [{ from: "a" }, { to: "b" }, { from: "a", to: "b" }] }).edges).toHaveLength(1);
+  });
+  it("garbage in the slots is empty, not a crash", () => {
+    const lc = readLifecycle({ states: "nope", edges: 7, at: null });
+    expect(lc.states).toEqual([]); expect(lc.edges).toEqual([]); expect(lc.at).toEqual([]);
+  });
+});
