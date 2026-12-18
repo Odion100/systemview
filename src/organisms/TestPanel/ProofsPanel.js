@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { getAgent } from "../../utils/hub";
 // NO `run` DOOR IS IMPORTED HERE ANY MORE, and that is the guard rather than tidiness: this panel
 // LISTS and the cards below RUN. While `run` was in scope, the widen control reached for it.
@@ -8,6 +8,7 @@ import ServiceContext from "../../ServiceContext";
 import { openAddress } from "../../atoms/Markdown/openRef";
 import useEffectiveProject from "../../utils/effectiveProject";
 import { listRows, summaryOf, scopeLabel, buildProofCards } from "./proofRows";
+import { rollupOf } from "../../utils/specRun";
 
 // THE PROOFS TAB — a project's documents run their own specs, outside any document.
 //
@@ -160,11 +161,20 @@ const ProofsPanel = ({ projectCode: routeCode, services: givenServices = [], sav
   // answers with ISSUES beside the cards: a spec whose steps resolve to nothing is NAMED instead of
   // silently skipped, and a block's `{project=…}` picks its pool. Both halves are his catches,
   // 2026-11-07: "you click it and nothing's happened."
+  // EVERY CARD'S OWN OUTCOME, kept beside the per-spec marks because one spec can have several
+  // cards. A ref, not state: it is read inside the result handler and must never lag a render.
+  const cardResults = useRef({});
   const { cards: built, issues } = useMemo(
     () => buildProofCards(rows, { projectCode, services, allServices: connectedServices, savedTests }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [rows, projectCode, services, connectedServices, savedTests],
   );
+  // A NEW RUN CLEARS THE MARKS, so it has to clear these too — otherwise the first card of the
+  // second run rolls up against the first run's results and a fixed test still reads failed.
+  useEffect(() => {
+    cardResults.current = {};
+  }, [ask, cleared]);
+
 
   // AN ASK WITH NOTHING RUNNABLE IN IT STILL HAS TO SETTLE. A scope whose specs could not be built
   // into cards would otherwise leave every surface saying "running" for the rest of the session.
@@ -281,7 +291,22 @@ const ProofsPanel = ({ projectCode: routeCode, services: givenServices = [], sav
         // LISTING and never from the run, so pressing run in a document left these cards blank
         // beside the word "running…". They are the same specs; there is one map; neither side
         // has to be told about the other.
-        onCardResult={(t, status) => t && t.__key && mark({ [t.__key]: status })}
+        // A SPEC'S DOT IS THE ROLLUP OF EVERY CARD THAT ANSWERS IT, never the last one to finish.
+        // One `::test` label can match several saved tests, and every one of those cards used to
+        // write the SAME key — so three results collapsed into one dot and the last writer won.
+        // A failing test followed by a passing one read as a pass, which is the one thing a proof
+        // must never do. Results are kept per CARD and each spec is derived from all of its own.
+        onCardResult={(t, status) => {
+          if (!t || !t.__id) return;
+          cardResults.current = { ...cardResults.current, [t.__id]: status };
+          const keys = t.__keys && t.__keys.length ? t.__keys : t.__key ? [t.__key] : [];
+          const patch = {};
+          for (const k of keys) {
+            const ids = built.filter((c) => (c.__keys || []).includes(k)).map((c) => c.__id);
+            patch[k] = rollupOf(ids, cardResults.current);
+          }
+          if (Object.keys(patch).length) mark(patch);
+        }}
         // A RUN PRESSED SOMEWHERE ELSE IS STILL THIS LIST'S RUN. A document's ▶ collects its scope
         // and raises an ask; this is the list that answers it, with the same ▶ Run all sequence a
         // press here would drive. There is no second runner anywhere — which is why the ledger's

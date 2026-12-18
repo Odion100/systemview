@@ -296,3 +296,84 @@ describe("buildProofCards — nothing is skipped silently", () => {
     expect(issues[0]).toMatch(/no saved test matches "Hub\.Agent\.board"/);
   });
 });
+
+// HIS QUESTION, 2026-12-18: "you click one block and then three test blocks run. Why? … does it
+// dedupe or does it run the proofs? Because the proofs point back to the same test all the time,
+// very normal."
+//
+// The three are real and intended: a ::test label matches saved tests by INCLUSION, so one chip
+// naming a module answers to every method under it. What was not intended is that each of those
+// matches built its own card carrying the SAME spec key, so N results collapsed into one dot.
+describe("one saved test, one card — however many proofs point at it", () => {
+  const { buildProofCards } = require("./proofRows");
+  const saved = (projectCode, moduleName, methodName) => ({
+    title: `${moduleName}.${methodName}`,
+    namespace: { projectCode, moduleName, methodName },
+  });
+  const row = (doc, line, label) => ({
+    key: `${doc}#L${line}`, at: `${doc}#L${line}`, document: doc, kind: "rfc", path: `${doc}.md`,
+    line, specKind: "test", label, name: label,
+  });
+
+  it("a label matching three saved tests still builds three cards — that part is the design", () => {
+    const savedTests = [saved("p", "Api", "chatDelivery"), saved("p", "Api", "chatOutbox"), saved("p", "Api", "chatPlugin")];
+    const { cards } = buildProofCards([row("RFC-1", 10, "p.Api.chat")], { projectCode: "p", savedTests });
+    expect(cards).toHaveLength(3);
+  });
+
+  it("TWO proofs naming the same test build ONE card, not two runs of it", () => {
+    const savedTests = [saved("p", "Api", "chatDelivery")];
+    const { cards } = buildProofCards(
+      [row("RFC-1", 10, "p.Api.chatDelivery"), row("RFC-1", 44, "p.Api.chatDelivery")],
+      { projectCode: "p", savedTests },
+    );
+    expect(cards).toHaveLength(1);
+  });
+
+  it("and that one card answers to BOTH specs, so neither claim loses its dot", () => {
+    const savedTests = [saved("p", "Api", "chatDelivery")];
+    const { cards } = buildProofCards(
+      [row("RFC-1", 10, "p.Api.chatDelivery"), row("RFC-2", 7, "p.Api.chatDelivery")],
+      { projectCode: "p", savedTests },
+    );
+    expect(cards[0].__keys).toEqual(["RFC-1#L10", "RFC-2#L7"]);
+  });
+
+  it("every card carries a stable id, which is what lets a result be kept per card", () => {
+    const savedTests = [saved("p", "Api", "chatDelivery"), saved("p", "Api", "chatOutbox")];
+    const { cards } = buildProofCards([row("RFC-1", 10, "p.Api.chat")], { projectCode: "p", savedTests });
+    const ids = cards.map((c) => c.__id);
+    expect(new Set(ids).size).toBe(2);
+    expect(ids.every(Boolean)).toBe(true);
+  });
+
+  it("a run block is shaped the same way, so nothing downstream has to branch", () => {
+    const { cards } = buildProofCards(
+      [{ key: "RFC-1#L5", at: "RFC-1#L5", document: "RFC-1", path: "RFC-1.md", line: 5, specKind: "run",
+         name: "steps", src: "- p.Api.ping()", attrs: {} }],
+      { projectCode: "p", services: [{ projectCode: "p", serviceId: "s", moduleName: "Api" }] },
+    );
+    if (cards.length) {
+      expect(cards[0].__keys).toEqual(["RFC-1#L5"]);
+      expect(cards[0].__id).toBeTruthy();
+    }
+  });
+});
+
+// A SPEC'S DOT IS A ROLLUP OF ITS OWN CARDS. This is the arithmetic the panel runs on every card
+// result; it is `rollupOf`, and the thing it must never do is let a pass overwrite a fail.
+describe("three results on one spec never collapse to the last one", () => {
+  const { rollupOf } = require("../../utils/specRun");
+
+  it("one failure among three passes is a FAIL, whatever order they land in", () => {
+    expect(rollupOf(["a", "b", "c"], { a: "pass", b: "fail", c: "pass" })).toBe("fail");
+    expect(rollupOf(["a", "b", "c"], { b: "fail", c: "pass", a: "pass" })).toBe("fail");
+  });
+  it("still running while any card is", () => {
+    expect(rollupOf(["a", "b"], { a: "pass", b: "running" })).toBe("running");
+  });
+  it("passes only when every card did", () => {
+    expect(rollupOf(["a", "b"], { a: "pass", b: "pass" })).toBe("pass");
+    expect(rollupOf(["a", "b"], { a: "pass" })).toBe("");
+  });
+});

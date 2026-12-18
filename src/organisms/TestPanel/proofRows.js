@@ -168,12 +168,33 @@ const nsOf = (t) => {
 export function buildProofCards(rows, { projectCode, services = [], allServices = [], savedTests = [] } = {}) {
   const cards = [];
   const issues = [];
+  // test identity -> the card already built for it, so a second proof naming it joins rather than
+  // duplicating it
+  const byTest = new Map();
   for (const r of rows || []) {
     if (r.specKind === "test") {
+      // A LABEL MATCHES BY INCLUSION, so one `::test[Test.Api.chat]` legitimately answers to
+      // several saved tests — chatDelivery, chatOutbox, chatPlugin. That is the design and it is
+      // why one press runs more than one thing.
       const hit = (savedTests || []).filter((t) => nsOf(t).includes(r.label));
       if (!hit.length)
         issues.push(`${r.document}#L${r.line} — no saved test matches "${r.label}"`);
-      hit.forEach((t) => cards.push({ ...t, __at: `${r.document}#L${r.line}`, __key: r.at, __doc: r.document, __claim: r.claim || "", __path: r.path, __line: r.line, __end: r.end || r.line, __claimLine: r.claimLine || 0 }));
+      // ONE TEST, ONE CARD, HOWEVER MANY PROOFS POINT AT IT. Proofs naming the same test is the
+      // normal case, and every one of them used to build its own card — so the same saved test
+      // ran once per proof, and a document with four claims resting on one test paid for it four
+      // times. The card carries every spec address that asked for it instead, and reports its one
+      // result to all of them.
+      hit.forEach((t) => {
+        const id = `${nsOf(t)}::${t.title || ""}`;
+        const already = byTest.get(id);
+        if (already) {
+          if (!already.__keys.includes(r.at)) already.__keys.push(r.at);
+          return;
+        }
+        const card = { ...t, __id: id, __at: `${r.document}#L${r.line}`, __key: r.at, __keys: [r.at], __doc: r.document, __claim: r.claim || "", __path: r.path, __line: r.line, __end: r.end || r.line, __claimLine: r.claimLine || 0 };
+        byTest.set(id, card);
+        cards.push(card);
+      });
       continue;
     }
     if (!r.src) continue; // no body yet — the hub answers the inventory before the source
@@ -206,7 +227,9 @@ export function buildProofCards(rows, { projectCode, services = [], allServices 
       sectionRefs: {},
       run: ["steps"],
       __at: `${r.document}#L${r.line}`,
+      __id: `run::${r.at}`,
       __key: r.at,
+      __keys: [r.at],
       __doc: r.document,
       __claim: r.claim || "",
       __path: r.path,
