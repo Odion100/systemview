@@ -18,10 +18,12 @@
 // his standing constraint: *"I'm not trying to use Mac OS exclusively… this is eventually gonna be
 // used by other people."* Nothing here knows what OS it is on, and nothing here ever should.
 //
-// THE ATTRIBUTE/DIRECTIVE REGEXES ARE A DELIBERATE SECOND COPY of the shapes in `AgentChat.js` and
-// `atoms/Markdown`. Importing either would drag a 7,000-line component (and a stylesheet) into a
-// unit test, which is exactly the coupling that would stop this from being tested at all. The cost
-// is two definitions of one grammar; the alternative was no test for any of it.
+// THE GRAMMAR IS READ BY THE SHARED WALKS, NOT BY A LOCAL COPY OF THEM. `src/shared/docHash.js` is
+// a plain module — no React, no stylesheet, nothing that would drag a component into a unit test —
+// so this file reads a directive the same way the document renderer and the chat do. The prose
+// voices below are this file's own; finding a directive and its attribute bag is not.
+
+import { matchDirectiveLine, scanBag } from "../shared/docHash";
 
 // ── what is unspeakable ────────────────────────────────────────────────────────────────────────
 
@@ -89,9 +91,18 @@ const sayCode = (code) => {
 // ── the grammar ────────────────────────────────────────────────────────────────────────────────
 
 const FENCE_RE = /^\s*(`{3,}|~{3,})\s*([\w+-]*)/;
-const LEAF_RE = /^\s*(:{2,})([a-z][\w-]*)(?:\[([^\]]*)\])?(?:\{([^}]*)\})?\s*$/;
-const OPEN_RE = /^\s*(:{3,})([a-z][\w-]*)(?:\[([^\]]*)\])?(?:\{([^}]*)\})?\s*$/;
-const INLINE_RE = /:{1,4}([a-z][\w-]*)\[([^\]]*)\](?:\{([^}]*)\})?/g;
+// A DIRECTIVE'S ATTRIBUTE BAG IS FOUND, NOT PATTERN-MATCHED. The three matchers here each carried
+// `(?:\{([^}]*)\})?`, and that class cannot cross a `}` inside a quoted value — so the bag was read
+// TRUNCATED at the first brace and the rest of the line leaked into the spoken sentence. Measured
+// 2026-12-18, what he actually heard for `::ask[Should the corpus point at agents/?]{why="the bag
+// closes with a } and that is the point"}`:
+//
+//   A question. Should the corpus point at agents/? Because "the. and that is the point"}.
+//
+// Not syntax read aloud — worse, because it sounds like a sentence: half the reason, reordered,
+// with a stray quote and brace in it. A `:::cmd` lost its label entirely. This is G-53, and the
+// speech path was the third copy. `matchDirectiveLine` and `scanBag` are the shared walks.
+const INLINE_HEAD = /:{1,4}([a-z][\w-]*)\[([^\]]*)\]/g;
 const H_RE = /^(#{1,6})\s+(.*)$/;
 const TASK_RE = /^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/;
 const UL_RE = /^\s*[-*+]\s+(.*)$/;
@@ -363,12 +374,32 @@ const sayBlock = ({ name, label, attrs, body, kind }) => {
 
 // ── the inline pass ────────────────────────────────────────────────────────────────────────────
 
+// An inline directive's bag closes mid-sentence rather than at end of line, so `findAttrBag`'s end
+// anchor cannot find it — `scanBag` walks from the `{` the head left off at, and the sentence
+// resumes after the `}` the walk found, never after the first one on the line.
+const replaceInline = (src, say) => {
+  const s = String(src);
+  let out = "";
+  let last = 0;
+  let m;
+  INLINE_HEAD.lastIndex = 0;
+  while ((m = INLINE_HEAD.exec(s))) {
+    const headEnd = m.index + m[0].length;
+    const bag = s[headEnd] === "{" ? scanBag(s, headEnd) : null;
+    const end = bag ? headEnd + bag.full.length : headEnd;
+    out += s.slice(last, m.index) + say(m[1], m[2], bag ? bag.inner : undefined);
+    last = end;
+    INLINE_HEAD.lastIndex = end;
+  }
+  return out + s.slice(last);
+};
+
 const inlineSpoken = (src) => {
   let s = String(src || "");
 
   // Inline directives first — a `:file[…]` inside a sentence must become a word before anything
   // else starts deleting punctuation out from under it.
-  s = s.replace(INLINE_RE, (_m, name, label, attrs) =>
+  s = replaceInline(s, (name, label, attrs) =>
     sayBlock({ name, label, attrs: parseAttrs(attrs), kind: "inline" }),
   );
 
@@ -505,7 +536,8 @@ function walkMap(lines, only = null, base = 0) {
     // nine colons.
     // (a `:::name` WITH a closing fence below is a container; with none it falls through to the
     // leaf branch below and is spoken as a leaf — a half-written block still says something.)
-    const open = line.match(OPEN_RE);
+    const dir = matchDirectiveLine(line);
+    const open = dir && dir[1].length >= 3 ? dir : null;
     if (open) {
       const colons = open[1];
       let j = i + 1;
@@ -542,7 +574,7 @@ function walkMap(lines, only = null, base = 0) {
     }
 
     // A LEAF — `::name[label]{attrs}` alone on its line.
-    const leaf = line.match(LEAF_RE);
+    const leaf = dir;
     if (leaf) {
       if (wantBlock(leaf[2]))
         push(sayBlock({ name: leaf[2], label: leaf[3], attrs: parseAttrs(leaf[4]), kind: "leaf" }), at(i), at(i));

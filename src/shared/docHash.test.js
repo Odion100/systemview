@@ -1,4 +1,4 @@
-const { AUDIENCE_KEYS, bodyOf, hashOf, stripAudience, findAttrBag } = require("./docHash");
+const { AUDIENCE_KEYS, bodyOf, hashOf, stripAudience, findAttrBag, scanBag, matchDirectiveLine } = require("./docHash");
 
 // WHAT EACH SPEC IS DOING. The claim is his rule: an update is owed when the document's CONTENT
 // moves — prose edited, a reply added, a block created — and NEVER when a subscription moves.
@@ -145,5 +145,48 @@ describe("findAttrBag — the trailing bag, found across braces the old characte
     // and editing the note's PROSE still counts as a change
     const edited = '::claim[x]{id=c1 note="he said {gone}" state=met subscribe=me}';
     expect(hashOf(doc)).not.toBe(hashOf(edited));
+  });
+});
+
+// THE TWO WALKS EVERY SURFACE READS A DIRECTIVE WITH. Three copies of this grammar existed — the
+// document renderer, the chat's parser, the speech path — and G-53 was fixed in the first, then the
+// second, and left standing in the third for a day. One implementation is the point; these are its
+// specs.
+describe("a directive line is matched head-by-regex, bag-by-walk", () => {
+  it("returns the colons, the name, the label and the bag for a line that is one directive", () => {
+    expect(matchDirectiveLine('::ask[Is it?]{why="because"}')).toEqual([
+      '::ask[Is it?]{why="because"}',
+      "::",
+      "ask",
+      "Is it?",
+      'why="because"',
+    ]);
+  });
+
+  it("reads a bag whose quoted value carries a closing brace, which a character class cannot", () => {
+    expect(matchDirectiveLine('::ask[Is it?]{why="a } inside"}')[4]).toBe('why="a } inside"');
+    expect('::ask[Is it?]{why="a } inside"}'.match(/\{([^}]*)\}\s*$/)).toBe(null);
+  });
+
+  it("refuses a line that is a directive plus something else, so prose is never eaten", () => {
+    expect(matchDirectiveLine("Press :file[x]{src=y} now")).toBe(null);
+    expect(matchDirectiveLine("::ask[Is it?]{why=x} and then some")).toBe(null);
+    expect(matchDirectiveLine("just a sentence")).toBe(null);
+  });
+
+  it("takes a bare directive with no bag, and reports an empty one", () => {
+    expect(matchDirectiveLine("::divider")).toEqual(["::divider", "::", "divider", undefined, ""]);
+  });
+
+  it("scans an inline bag from where it starts, wherever on the line that is", () => {
+    const line = 'Press :file[the spec]{src="a } b.md"} to read it.';
+    const bag = scanBag(line, line.indexOf("{"));
+    expect(bag.inner).toBe('src="a } b.md"');
+    expect(line.slice(bag.index + bag.full.length)).toBe(" to read it.");
+  });
+
+  it("answers null when the brace it was pointed at never closes", () => {
+    expect(scanBag("::ask[x]{why=unclosed", 8)).toBe(null);
+    expect(scanBag("no brace here", 3)).toBe(null);
   });
 });

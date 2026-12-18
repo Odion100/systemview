@@ -91,6 +91,51 @@ function findAttrBag(row) {
   return { index: start, inner: line.slice(start + 1, close), full: line.slice(start) };
 }
 
+// THE SAME WALK, FROM A KNOWN `{`, WHEREVER IT SITS — the INLINE case. `findAttrBag` above is
+// anchored to the end of the line, which is right for a leaf and useless for `:file[x]{src=y}`
+// sitting mid-sentence: there the bag closes and the sentence carries on. A character class is
+// wrong here for the identical reason — `[^}]*` stops at the first `}` inside a quoted value, so
+// the bag is read TRUNCATED and the rest of the value leaks into whatever the caller does next.
+function scanBag(row, from) {
+  const line = String(row);
+  if (line[from] !== "{") return null;
+  let quote = null;
+  for (let i = from + 1; i < line.length; i += 1) {
+    const c = line[i];
+    if (quote) {
+      if (c === quote) quote = null;
+      continue;
+    }
+    if (c === '"' || c === "'") quote = c;
+    else if (c === "}") return { index: from, inner: line.slice(from + 1, i), full: line.slice(from, i + 1) };
+  }
+  return null;
+}
+
+// A WHOLE-LINE DIRECTIVE, MATCHED THE HONEST WAY — the head by regex, the bag FOUND. Returns the
+// same five-element shape a character-class match used to give its callers
+// (`[line, colons, name, label, innerBag]`) so a caller swaps one call for another, or null when
+// the line is not a directive on its own.
+//
+// It lives here, shared, because this is the third surface to need it: the document renderer, the
+// chat's own parser, and the speech path all read the same grammar, and three copies of a matcher
+// is how G-53 came to be fixed twice and left standing once.
+const DIRECTIVE_HEAD = /^\s*(:{2,})([a-z][\w-]*)(?:\[([^\]]*)\])?/;
+
+function matchDirectiveLine(row) {
+  const line = String(row);
+  const head = line.match(DIRECTIVE_HEAD);
+  if (!head) return null;
+  const after = line.slice(head[0].length);
+  if (!after.trim()) return [line, head[1], head[2], head[3], ""];
+  const bag = findAttrBag(line);
+  // the bag has to BE the rest of the line: it starts where the head ended and closes it
+  if (!bag || bag.index < head[0].length) return null;
+  if (line.slice(head[0].length, bag.index).trim()) return null;
+  if (line.slice(bag.index + bag.full.length).trim()) return null;
+  return [line, head[1], head[2], head[3], bag.inner];
+}
+
 // WHAT THE AUDIENCE ATTRIBUTES DO NOT GET TO DO: move the hash. Everything else on the line still
 // counts — `id=`, `state=`, `ask=`, a lifecycle stamp — so this is narrower than dropping the whole
 // bag, which is what the hub used to do to thread openers. Dropping the bag means a real attribute
@@ -142,4 +187,15 @@ const hashOf = (src) => {
   return h.toString(36);
 };
 
-module.exports = { AUDIENCE_ATTRS, AUDIENCE_KEYS, parseAttrBag, attrBagToString, findAttrBag, stripAudience, bodyOf, hashOf };
+module.exports = {
+  AUDIENCE_ATTRS,
+  AUDIENCE_KEYS,
+  parseAttrBag,
+  attrBagToString,
+  findAttrBag,
+  scanBag,
+  matchDirectiveLine,
+  stripAudience,
+  bodyOf,
+  hashOf,
+};

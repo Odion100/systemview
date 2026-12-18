@@ -1,5 +1,5 @@
 import React from "react";
-import { findAttrBag } from "../../shared/docHash";
+import { matchDirectiveLine } from "../../shared/docHash";
 import { headingLevel, listItem, nestList, startsNewList } from "./chatBlocks";
 import { fenceLangOf } from "./chatFence";
 import tagGrammar from "../../shared/tagGrammar";
@@ -39,30 +39,12 @@ const QUOTE_RE = /^\s*>\s?(.*)$/;
 // fence deeper than its children is what lets blocks nest (a `:::cmd` inside a `::::walkthrough`),
 // exactly as the document renderer does it. Capping at three was never a decision — only one level
 // was ever built — so a command block, or any block, could not live inside another in the chat.
-// THE HEAD OF A DIRECTIVE — the colons, the name, the optional label. The attribute bag is NOT
-// matched here, and that is the whole point.
-const HEAD_RE = /^\s*(:{2,})([a-z][\w-]*)(?:\[([^\]]*)\])?/;
-
-// A BAG IS FOUND, NOT PATTERN-MATCHED — this is G-53, and the chat was the copy that never got it.
-// The document parser moved to `findAttrBag` because a character class `\{([^}]*)\}` cannot cross a
-// `}`: a directive whose attributes carry one — a quoted note with a brace in it, a JSON value —
-// fails to match, and the whole line renders as LITERAL TEXT with no error chip, because nothing
-// ever parsed. Measured 2026-12-18: `::component[sv-lifecycle]{display=wheel lifecycle='{"a":1}'}`
-// did not match here while matching fine in a document, so the same message rendered two different
-// ways depending on which surface read it.
-const matchLeaf = (line) => {
-  const head = line.match(HEAD_RE);
-  if (!head) return null;
-  const after = line.slice(head[0].length);
-  if (!after.trim()) return [line, head[1], head[2], head[3], ""];
-  const bag = findAttrBag(line);
-  // the bag has to BE the rest of the line: it starts where the head ended and closes it
-  if (!bag || bag.index < head[0].length) return null;
-  if (line.slice(head[0].length, bag.index).trim()) return null;
-  if (line.slice(bag.index + bag.full.length).trim()) return null;
-  return [line, head[1], head[2], head[3], bag.inner];
-};
-
+// A WHOLE-LINE DIRECTIVE IS MATCHED BY THE SHARED `matchDirectiveLine` — head by regex, bag FOUND.
+// The chat used the character class `\{([^}]*)\}` for the bag, which cannot cross a `}`: a
+// directive whose attributes carried one — a quoted note with a brace, a JSON value — failed to
+// match and the whole line rendered as LITERAL TEXT with no error chip. Measured 2026-12-18:
+// `::component[sv-lifecycle]{display=wheel lifecycle='{"a":1}'}` did not match here while matching
+// fine in a document, so one message rendered two ways depending on which surface read it.
 // The factory: inject the heavy deps (BLOCKS, SvChatBlock) and the inline renderer's emitters
 // (renderInline, chatColors) plus parseAttrs. Returns the hoistable parser and the list component.
 export function createChatMessageRenderer({
@@ -198,7 +180,7 @@ export function createChatMessageRenderer({
         );
         continue;
       }
-      const dir = matchLeaf(line);
+      const dir = matchDirectiveLine(line);
       if (dir && BLOCKS[dir[2]]) {
         flushAll();
         const [, fenceMark, name, dlabel, dattrs] = dir;

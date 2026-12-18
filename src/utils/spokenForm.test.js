@@ -659,3 +659,42 @@ describe("spokenPassageMap — the embed can follow the voice", () => {
     expect(spokenPassage(MD, [3, 5], "notes.md")).toBe(spokenPassageMap(MD, [3, 5], "notes.md").text);
   });
 });
+
+// A BRACE INSIDE A QUOTED ATTRIBUTE VALUE — G-53, and the speech path was the third copy to carry
+// it. The failure was not syntax read aloud; it was worse, because it sounded like a sentence.
+// Measured 2026-12-18, before the fix, for the first case below:
+//
+//   "A question. Should the corpus point at agents/? Because \"the. and that is the point\"}."
+//
+// Half the reason, reordered, with a stray quote and brace welded on — and a `:::cmd` whose bag
+// carried one lost its whole block. The bag is FOUND now (`matchDirectiveLine`, `scanBag`), so a
+// brace in a value is ordinary text and changes nothing about what he hears.
+describe("a brace in a quoted attribute value is text, not the end of the bag", () => {
+  it("speaks the whole reason, not half of it plus the rest of the line", () => {
+    expect(
+      spokenForm('::ask[Should the corpus point at agents/?]{why="the bag closes with a } and that is the point"}'),
+    ).toBe("A question. Should the corpus point at agents/? Because the bag closes with a } and that is the point.");
+  });
+
+  it("resumes an inline directive's sentence after its bag, not after the first brace", () => {
+    expect(spokenForm('Press :file[the spec]{src="a } b.md"} to read it.')).toBe("Press the spec to read it.");
+  });
+
+  it("still opens a container whose opener carries one, so the body is walked", () => {
+    expect(spokenForm(':::callout[Heads up]{why="a } inside"}\nThe body is here.\n:::')).toBe(
+      "Worth knowing. The body is here.",
+    );
+  });
+
+  it("sounds the same with the brace as with any other character in its place", () => {
+    const withBrace = ':::cmd[Run the suite]{why="a } inside"}';
+    const without = ':::cmd[Run the suite]{why="a - inside"}';
+    expect(spokenForm(withBrace)).toBe(spokenForm(without));
+  });
+
+  it("speaks a JSON-valued attribute's block instead of spelling the declaration", () => {
+    expect(spokenForm('::component[sv-lifecycle]{display=wheel lifecycle=\'{"states":["a","b"]}\'}')).toBe(
+      "sv-lifecycle.",
+    );
+  });
+});
