@@ -79,6 +79,28 @@ describe("the circular button at the end of a row", () => {
     expect(window.localStorage.getItem(markKey("alpha", "RFCs/RFC-1.md"))).toBe(null);
   });
 
+  // *"IT DOESN'T HOLD THE STAIN… WHAT DO YOU THINK, IT'S JUST UNTIL YOU REFRESH THE PAGE?"*
+  //
+  // The test above only ever proved the WRITE, which is the half that worked. A mark that is
+  // stored and never read back is indistinguishable from no mark at all on the next open, and
+  // that is what he got: the dots held for the sitting and were blank again every morning.
+  it("a mark already in the store is on the dot the first time the row is drawn", () => {
+    window.localStorage.setItem(markKey("alpha", "RFCs/RFC-1.md"), "flag");
+    const c = mount(ONE);
+    expect(c.querySelector(".dba-dot").textContent).toBe("!");
+  });
+
+  // AND THE ROWS ARRIVE AFTER THE FIRST RENDER, which is the actual bug: the surface mounts while
+  // it is still waiting on the hub, so the first render has no rows to read marks for. Anything
+  // that reads the store once, on mount, reads it against an empty page.
+  it("survives the rows arriving late — the hub answers after the tile is already on screen", () => {
+    window.localStorage.setItem(markKey("alpha", "RFCs/RFC-1.md"), "seen");
+    const view = render(<StandingTileA data={data([], { read: false })} />);
+    expect(view.container.querySelector(".dba-dot")).toBeNull();
+    view.rerender(<StandingTileA data={data(ONE)} />);
+    expect(view.container.querySelector(".dba-dot").textContent).toBe("✓");
+  });
+
   // THE ROW IS A BUTTON THAT OPENS THE DOCUMENT. Pressing the dot must not open it.
   it("pressing it does not open the document", () => {
     const opened = [];

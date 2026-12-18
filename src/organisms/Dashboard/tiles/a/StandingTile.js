@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import "../../../DashboardA/styles.scss";
 import { PHASES, foldLanes, holdLanes } from "../../../DashboardA/dashboardA.data";
 import { Lane } from "./pieces";
@@ -76,12 +76,25 @@ export const StandingTileA = ({ data }) => {
   // THE FOOTNOTE LANES, OPENED ON REQUEST — folded by default, never dropped.
   const [quietOpen, setQuietOpen] = useState(false);
 
-  // HIS OWN MARKS ON THESE ROWS — "have I been through this one". Held in state so a press redraws,
-  // and in localStorage so it survives the tab (`reviewMark.js` carries why it is not in the
-  // document). Seeded ONCE from the store rather than read per row: a page of two hundred
-  // documents would otherwise make two hundred `getItem` calls on every render.
+  // HIS OWN MARKS ON THESE ROWS — "have I been through this one". localStorage is the truth
+  // (`reviewMark.js` carries why it is not in the document) and this is a reading of it, held in
+  // state so a press redraws without a second pass over the store.
+  //
+  // THE ROWS ARRIVE AFTER THE FIRST RENDER, so the reading is re-taken when they do. `d.projects`
+  // is empty on mount — the surface is still waiting on the hub — and a one-shot `useState`
+  // initializer over it captured an empty map that nothing ever refilled: every mark was written
+  // to the store and none was ever read back, so the dots held for the sitting and were blank
+  // again on the next open. His report: *"it doesn't hold the stain… what do you think, it's just
+  // until you refresh the page?"*
+  //
+  // One pass per row-set change rather than per render — two hundred documents is two hundred
+  // `getItem` calls, which is worth memoising and not worth paying on a hover.
   const store = typeof window === "undefined" ? null : window.localStorage;
-  const [review, setReview_] = useState(() => marksFor(store, (d.projects || []).flatMap((p) => p.marks || [])));
+  const rows = useMemo(() => (d.projects || []).flatMap((p) => p.marks || []), [d.projects]);
+  const [review, setReview_] = useState({});
+  useEffect(() => {
+    setReview_(marksFor(store, rows));
+  }, [store, rows]);
   const setReview = (project, path, next) => {
     writeMark(store, project, path, next);
     setReview_((o) => {
