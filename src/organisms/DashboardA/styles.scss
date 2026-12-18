@@ -673,23 +673,27 @@ $dba-grid: repeat(5, minmax(0, 1fr)) 210px;
   opacity: 0.5;
   &:hover { opacity: 1; border-color: var(--sv-blue); color: var(--sv-blue); }
 
-  // REVIEWED — filled, in the page's own green. Done with, and it recedes rather than shouting.
+  // REVIEWED — the one state that FILLS, because done-with is the only thing worth a solid shape in
+  // a column of outlines. White on the green reads on either ground; the green is the page's own.
   &--seen {
     opacity: 1;
     border-color: #3f9e6a;
     background: #3f9e6a;
     color: #fff;
-    &:hover { border-color: #3f9e6a; background: #357f58; color: #fff; }
+    &:hover { border-color: #357f58; background: #357f58; color: #fff; }
   }
-  // NEEDS YOU — the loud one, and the only loud one. A page he has walked leaves exactly these
-  // standing, which is the thing the whole control is for.
+  // NEEDS YOU — THE GLYPH CARRIES IT, NOT A FILL. His catch, looking at the live page: *"the flag,
+  // the flag-down symbol, is a light exclamation on a light mark in dark mode AND light mode."*
+  // It was a hardcoded cream disc (`#fff7e8`), which is a LIGHT MARK whatever the page is — a
+  // glare on his dark theme and a washed-out `!` on a light one. An amber ring and an amber glyph
+  // over the surface TOKEN reads on both, because the only thing hardcoded is the amber itself.
   &--flag {
     opacity: 1;
     border-color: #e0a030;
-    background: #fff7e8;
-    color: #a06a10;
+    background: var(--sv-surface);
+    color: #d08a16;
     font-weight: 700;
-    &:hover { border-color: #c98a1c; background: #ffefd4; color: #8a5a0c; }
+    &:hover { border-color: #f0b44a; background: var(--sv-bg); color: #f0b44a; }
   }
 }
 // AND THE ROW ITSELF CARRIES IT, not only the dot — *"makes it easier to see visually the
@@ -698,16 +702,19 @@ $dba-grid: repeat(5, minmax(0, 1fr)) 210px;
 .dba-ctx .dba-list__item:has(> .dba-dot--seen) > .dba-row { opacity: 0.55; }
 .dba-ctx .dba-list__item:has(> .dba-dot--flag) > .dba-row { box-shadow: inset 2px 0 0 #e0a030; }
 
-.dba--dark {
-  .dba-ctx .dba-dot, & .dba-dot {
-    border-color: #3a3f4b;
-    background: #2c313a;
-    color: #7f8799;
-    &:hover { border-color: #6f8fd0; color: #8fb0ee; }
-    &--seen { border-color: #3f9e6a; background: #2f7a52; color: #e8f5ee; }
-    &--flag { border-color: #b8832a; background: #3a3020; color: #e8c07a; }
-  }
-}
+// THERE IS NO `.dba--dark` BLOCK HERE, AND THE ABSENCE IS THE FIX. I wrote one; it was dead on
+// arrival — `dba--dark` is applied by NOTHING in this app (grep it: the class exists only in this
+// stylesheet). The dashboard themes entirely through the `--sv-*` TOKENS, which the app flips, so a
+// control that wants to work on both grounds reads tokens and hardcodes only the hue that carries
+// its meaning. A dark-mode block here is a rule nobody ever matches, hiding the fact that the light
+// values are running on every theme.
+
+// AND THE ROW ITSELF CARRIES IT, not only the dot — *"makes it easier to see visually the
+// difference between them."* A dot alone is 18px of difference on a 900px line; the row is what
+// the eye actually scans.
+.dba-ctx .dba-list__item:has(> .dba-dot--seen) > .dba-row { opacity: 0.55; }
+.dba-ctx .dba-list__item:has(> .dba-dot--flag) > .dba-row { box-shadow: inset 2px 0 0 #e0a030; }
+
 .dba-row {
   display: grid;
   grid-template-columns: auto 74px minmax(0, 1fr) 180px auto;
@@ -898,11 +905,10 @@ $dba-grid: repeat(5, minmax(0, 1fr)) 210px;
 // three more words competing with `17 RFC`.
 .dba-ctx .dba-count--review {
   .dba-count__sym { font-weight: 700; margin-right: 1px; }
+  // ONE AMBER, ONE GREEN, BOTH GROUNDS. `#a06a10` stood here and is a dark amber — invisible on a
+  // dark theme, which this page is whenever the app is. The same hue the dot carries, for the same
+  // reason: the only thing hardcoded is what the colour MEANS; everything else is a token.
   &.dba-count--review-seen { color: #3f9e6a; }
-  &.dba-count--review-flag { color: #a06a10; }
+  &.dba-count--review-flag { color: #d08a16; }
   &.dba-count--review-none { color: var(--sv-text-muted); }
-}
-.dba--dark .dba-count--review, .dba-ctx.dba--dark .dba-count--review {
-  &.dba-count--review-seen { color: #6fc295; }
-  &.dba-count--review-flag { color: #e8c07a; }
 }
