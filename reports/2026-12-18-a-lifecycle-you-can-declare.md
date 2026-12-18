@@ -125,6 +125,40 @@ accepts it, and the block renders as though it were never written. The lanes dra
 earns the child; the child arrives with it.
 </decision>
 
+<decision label="A fourth standing — `aside`, the road not taken" id="d9" owner="systemview-test" state="decided" chose="read standing off the edges, with aside as a fourth word" over="three words and declaration-index arithmetic">
+The agents' round found this, in code that predates all of it. `standingOf` was index arithmetic —
+anything declared before the current state read `done` — and on a FORK that is **a tick on the road
+not taken**: a gap sitting at `accepted`, with `rejected` declared before it, drew rejected as
+walked. Every display colours from that function, so every drawing told it.
+
+With forward edges present the standing is now read off the graph, and `aside` is the word that
+failure needed: a state no longer reachable because the fork went the other way. Neither behind you
+nor coming. A declaration with no edges at all still falls back to declaration order, because then
+the order is the only ordering there is.
+
+**And fixing it broke something else, which is the part worth keeping.** Five layouts tested
+"walked" as `standing !== "ahead"` — exhaustive with three words, a lie with four, lighting the
+untaken fork's edge as though the walk went that way. The agent whose display it broke reported it
+rather than patching around it. `walked()` is one predicate now, beside the standing it reads.
+</decision>
+
+## The agents' round — what three of them did with a thin brief
+
+<image caption="Every display against every shape. A cell either draws or refuses and names what it cannot say; the proof fails on a blank, because a blank is what the refusal replaces.">~/.autobot/shots/lifecycle-gallery.png</image>
+
+Three agents, told to read the declaration and the four existing displays and nothing else, given no
+instruction about what to draw:
+
+| | draws | what it is for that the others are not |
+|---|---|---|
+| **braid** | linear, split | chips over a wire layer — a fork physically forks and the strands run side by side |
+| **fan** | linear, split | columns from longest-path depth, each edge carrying its own condition |
+| **trellis** | linear, cyclic, split | rank and lane read off the edges, a dashed FRONT threading every current state, returns into a gutter underneath |
+
+Two of the three refused `cyclic` on their own reasoning — one place per state cannot say *again* —
+and that refusal is worth more than a fifth drawing would have been. The seam held: adding a display
+is one file and one entry, and nothing any of them wrote touched the parser or each other.
+
 ## What is still open
 
 - **Whether a trigger can be derived across documents at render time**, or whether the honest first
@@ -132,10 +166,9 @@ earns the child; the child arrives with it.
   defers this rather than answering it.
 - **Composition — the lanes drawing (d4).** Nothing renders one lifecycle firing another yet, and it
   is the piece that turns four displays of one life into a picture of a system.
-- **The agents' round, and it is unblocked now.** His plan: set up the declaration and the display
-  seam, then let subagents write displays with little instruction — *"the creativity without being
-  told much."* The seam exists: a display is one file plus one entry in `DISPLAYS`, it reads the
-  normalised declaration and nothing else, and it declares which shapes it accepts. A bad one costs
-  one line to stop showing.
+- **The wheel's ring is honest and not yet beautiful** — with few states it is a large circle holding
+  small dots, and "the way out" floats beside it unattached. Braid's linear form still overlaps an
+  edge label against the next chip, and trellis's cyclic form crowds its return label into the
+  states above it. All taste, and taste is his.
 - **The wheel's ring is honest and not yet beautiful** — with few states it is a large circle holding
   small dots, and "the way out" floats beside it unattached. That is taste, and taste is his.
