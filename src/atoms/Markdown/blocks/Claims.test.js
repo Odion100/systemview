@@ -83,9 +83,16 @@ describe("the nudge", () => {
   });
 });
 
-// THE CHECK BESIDE EACH CLAIM — his ask: *"get a little check next to the claims and the list. If I
-// check them off, I will easily track them."* Walking the contract from the bar instead of
-// scrolling to each card.
+// THE CHECK BESIDE EACH CLAIM AND EACH ROW — his ask: *"get a little check next to the claims and
+// the list. If I check them off, I will easily track them."*
+//
+// REWRITTEN AFTER HE SAW THE FIRST ONE, and both corrections are pinned here because I made each of
+// them against an explicit warning:
+//   · *"why the fuck did you put any design around the check? Why isn't it just a check? Very
+//     subtle. Text right next to text."* — it had a border, a fill and a radius
+//   · *"I said use the check that's used to check off in claims, but I saw that there was two checks
+//     and I knew you was going to be lazy."* — the card has two, and I took the corner button that
+//     ASSERTS a state instead of the signer badge that CHECKS OFF
 describe("the check in the links row", () => {
   const MIXED = [
     "::claim[When a user presses the check, the signature lands]{id=c-one kind=contractual state=met by=systemview-test at=111 note=walked}",
@@ -93,59 +100,126 @@ describe("the check in the links row", () => {
     "::claim[When a proof does not run, no chip reads as a pass]{id=c-three kind=behavioral state=unmet by=you at=222 note=masked}",
   ].join("\n\n");
 
-  const writable = (source, setAttr) =>
+  const writable = (source, write) =>
     render(
-      <MarkdownWriteProvider value={{ editable: true, setAttr }}>
+      <MarkdownWriteProvider value={{ editable: true, setAttr: write.setAttr, setAttrs: write.setAttrs }}>
         <MarkdownMembersProvider value={{ projectCode: "systemview-test", source }}>
           <Claims />
         </MarkdownMembersProvider>
       </MarkdownWriteProvider>,
     );
 
-  it("every claim carries one, and only the MET ones are on", () => {
-    const { container } = mount(MIXED);
-    const checks = [...container.querySelectorAll(".md-claims__check")];
-    expect(checks).toHaveLength(3);
-    expect(checks.filter((b) => b.className.includes("is-on"))).toHaveLength(1);
-  });
+  const checkFor = (container, id) =>
+    [...container.querySelectorAll(".md-claims__check")].find(
+      (b) => (b.nextElementSibling || {}).textContent === id,
+    );
 
-  // IT IS THE CARD'S BUTTON, not a lookalike — the class is what makes the glyph, the size and the
-  // green one definition instead of two that drift.
-  it("wears the card's own class", () => {
+  it("is JUST A CHECK — it carries no button class of its own", () => {
     const { container } = mount(MIXED);
     const check = container.querySelector(".md-claims__check");
-    expect(check.className).toContain("md-claim__btn");
-    expect(check.className).toContain("md-claim__btn--met");
+    // `md-claim__btn` is the card's CORNER control. Borrowing it is what put a box in the list.
+    expect(check.className).not.toContain("md-claim__btn");
     expect(check.textContent).toBe("✓");
   });
 
-  it("pressing an unchecked claim writes the mark on ITS line", () => {
+  // FILLED MEANS YOU SIGNED, not that the claim is met — the signer badge's grammar. c-one is met
+  // by somebody else, so the row's question ("have I checked it off") is still unanswered.
+  it("is hollow for a claim somebody ELSE marked", () => {
+    const { container } = mount(MIXED);
+    expect(checkFor(container, "c-one").className).not.toContain("is-on");
+    expect(checkFor(container, "c-three").className).toContain("is-on");
+  });
+
+  // THE GLYPH SAYS WHAT IS BEING SIGNED. On an unmet claim a check-off signs "not met, and I
+  // checked" — so it wears the ✗, exactly as the card's badges do.
+  it("wears ✗ on an unmet claim", () => {
+    const { container } = mount(MIXED);
+    expect(checkFor(container, "c-three").textContent).toBe("✗");
+    expect(checkFor(container, "c-three").className).toContain("md-claims__check--unmet");
+  });
+
+  it("checking off an unmarked claim writes the mark on ITS line", () => {
     const writes = [];
-    const { container } = writable(MIXED, (line, pairs) => writes.push({ line, pairs }));
-    const checks = [...container.querySelectorAll(".md-claims__check")];
-    const two = checks.find((b) => (b.nextElementSibling || {}).textContent === "c-two");
-    fireEvent.click(two);
+    const { container } = writable(MIXED, { setAttr: (line, pairs) => writes.push({ line, pairs }) });
+    fireEvent.click(checkFor(container, "c-two"));
     expect(writes).toHaveLength(1);
     expect(writes[0].pairs.state).toBe("met");
     expect(writes[0].pairs.by).toBe("you");
-    // the line is the CLAIM's, not the roll-up's — a press from the bar edits the card
     expect(writes[0].line).toBeGreaterThan(1);
   });
 
-  // THE PRESS IS THE CARD'S PRESS. Pressing a claim somebody else marked met is agreement, not an
-  // overwrite — the behaviour `claimPress` holds and the whole reason it was extracted.
-  it("pressing an already-met claim COUNTERSIGNS rather than overwriting", () => {
+  // THE DIFFERENCE BETWEEN THE TWO CHECKS, and the reason the lazy one was wrong: checking off an
+  // UNMET claim AGREES with unmet. The corner button would have flipped it to met — turning "I have
+  // looked at this" into "this works", from a list.
+  it("checking off an unmet claim AGREES with unmet — it does not flip it", () => {
+    const UNSIGNED_UNMET = "::claim[When a proof does not run, no chip reads as a pass]{id=c-x kind=behavioral state=unmet by=buAPI at=222 note=masked}";
     const writes = [];
-    const { container } = writable(MIXED, (line, pairs) => writes.push({ line, pairs }));
-    const one = [...container.querySelectorAll(".md-claims__check")].find(
-      (b) => (b.nextElementSibling || {}).textContent === "c-one",
-    );
-    fireEvent.click(one);
-    expect(writes[0].pairs).toEqual({ by: "systemview-test|you" });
+    const { container } = writable(UNSIGNED_UNMET, { setAttr: (line, pairs) => writes.push({ line, pairs }) });
+    fireEvent.click(checkFor(container, "c-x"));
+    expect(writes[0].pairs).toEqual({ by: "buAPI|you" });
+    expect(writes[0].pairs.state).toBeUndefined();
+  });
+
+  it("pressing a claim you already signed steps your signature off", () => {
+    const writes = [];
+    const { container } = writable(MIXED, { setAttr: (line, pairs) => writes.push({ line, pairs }) });
+    fireEvent.click(checkFor(container, "c-three"));
+    expect(writes[0].pairs).toEqual({ state: null, by: null, at: null });
   });
 
   it("is disabled where the document cannot be written", () => {
     const { container } = mount(MIXED);
     expect(container.querySelector(".md-claims__check").disabled).toBe(true);
+  });
+});
+
+// *"I guess each person listed is no one special, huh? I mean, it still has to remain agnostic."*
+// He asked for a check next to the claims AND next to the list; the rows got nothing.
+describe("the row's own check", () => {
+  const BY_OWNER = [
+    "::claim[a]{id=a1 owner=buAPI}",
+    "::claim[b]{id=a2 owner=buAPI}",
+    "::claim[c]{id=b1 owner=work-manager state=met by=you at=1}",
+  ].join("\n\n");
+
+  const rowCheck = (container, who) =>
+    [...container.querySelectorAll(".md-claims__group")].find(
+      (g) => (g.querySelector(".md-claims__who") || {}).textContent === who,
+    ).querySelector(".md-claims__check--row");
+
+  const writable = (source, setAttrs) =>
+    render(
+      <MarkdownWriteProvider value={{ editable: true, setAttr: () => {}, setAttrs }}>
+        <MarkdownMembersProvider value={{ projectCode: "systemview-test", source }}>
+          <Claims />
+        </MarkdownMembersProvider>
+      </MarkdownWriteProvider>,
+    );
+
+  it("every row carries one, whatever the row IS — this is the agnostic part", () => {
+    const { container } = mount(BY_OWNER);
+    const rows = [...container.querySelectorAll(".md-claims__group")];
+    expect(rows.length).toBeGreaterThan(1);
+    rows.forEach((g) => expect(g.querySelector(".md-claims__check--row")).toBeTruthy());
+  });
+
+  // ONE SAVE, NOT N. Sequential setAttr calls each start from the source as it was before the save
+  // and clobber each other — a row of two would land one.
+  it("signs every unsigned claim in the row in ONE write", () => {
+    let got = null;
+    const { container } = writable(BY_OWNER, (writes) => (got = writes));
+    fireEvent.click(rowCheck(container, "buAPI"));
+    expect(got).toHaveLength(2);
+    expect(got.map((w) => w.pairs.by)).toEqual(["you", "you"]);
+    expect(new Set(got.map((w) => w.line)).size).toBe(2);
+  });
+
+  it("is filled once you have signed everything under it, and then presses nothing", () => {
+    let got = null;
+    const { container } = writable(BY_OWNER, (writes) => (got = writes));
+    const done = rowCheck(container, "work-manager");
+    expect(done.className).toContain("is-on");
+    fireEvent.click(done);
+    expect(got).toBe(null);
   });
 });

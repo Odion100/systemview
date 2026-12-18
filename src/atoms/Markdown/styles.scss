@@ -6004,42 +6004,44 @@
 .md-claims-ledger .md-claims__sep {
   opacity: 0.55;
 }
-// THE CHECK BESIDE EACH CLAIM IN THE LIST — his ask: *"get a little check next to the claims and
-// the list… the same style as the check off button on a claim."* It carries the CARD's own class
-// (`md-claim__btn--met`) so the glyph and the green are one definition, and it is restated here at
-// chip scale — the list is a run of ids a few pixels apart, where the card's 3px/7px button would
-// be a row of buttons with the ids hidden between them.
+// JUST A CHECK. NOTHING AROUND IT — his correction, said with heat: *"why the fuck did you put any
+// design around the check? Why isn't it just a check? Very subtle. Text right next to text."* It had
+// a border, a fill, padding and a radius, which turned a LIST into a row of controls. A thing you
+// tick off while reading is text beside text, and the only thing that moves is whether it is there.
 //
-// SCOPED THE SAME WAY THE LINK BELOW IS, AND FOR THE SAME REASON I HAD TO BE SHOWN TWICE. Written
-// as a lone `.md-claims__check` it lost to `.pl button` (0,1,1 beats 0,1,0) and NOTHING applied:
-// measured in the browser, `padding: 0px` and `font-size: 11px` where the rule said 1px 4px and
-// 9.5px. Only the `--met.is-on` pair survived, because two classes outrank the reset — which is
-// exactly the fact the comment below already recorded.
+// SCOPED UNDER THE LEDGER FOR THE REASON THE LINK BELOW RECORDS — `.pl button` is (0,1,1) and beats
+// a lone class, so a rule written as `.md-claims__check` applies NOTHING. Measured when it had
+// chrome: `padding: 0px` in the browser where the rule said `1px 4px`.
 .md-claims-ledger .md-claims__check {
-  border: 1px solid var(--sv-border);
-  background: var(--sv-surface);
-  color: var(--sv-text);
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-right: 4px;
   font: inherit;
-  font-size: 9.5px;
+  font-size: 11px;
   line-height: 1;
-  padding: 1px 4px;
-  margin-right: 3px;
-  border-radius: 4px;
   cursor: pointer;
   vertical-align: baseline;
-  // DIM UNTIL IT MEANS SOMETHING. Every claim carries one, so at full strength the row reads as a
-  // column of ticks and the STATES — which is what the row is for — stop being the thing you see.
-  // An unpressed check is an affordance; a pressed one is a fact, and only the fact is loud.
-  opacity: 0.45;
-  &:hover { opacity: 1; background: var(--sv-bg); }
-  &.is-on { opacity: 1; border-color: #3f9e6a; color: #3f9e6a; }
+  // HOLLOW IS AN INVITATION, FILLED IS YOUR SIGNATURE — the badge grammar from the claim card, said
+  // without the badge. Unsigned sits back at the weight of punctuation so the row still reads as
+  // ids; signed comes forward in the bar's own green, because that is the fact the row now carries.
+  color: var(--sv-text-muted);
+  opacity: 0.4;
+  &:hover { opacity: 1; color: var(--sv-blue); }
+  &.is-on { opacity: 1; color: #3f9e6a; }
+  // THE GLYPH SAYS WHAT IS BEING SIGNED — a `✗` on an unmet claim signs "not met, and I checked".
+  &--unmet.is-on { color: #e05757; }
+  // THE ROW'S OWN CHECK sits in the gutter before the name, a shade quieter than the claims' —
+  // it is a convenience over them, never a sixth thing in the list.
+  &--row { margin-right: 6px; font-size: 10px; }
   // READ-ONLY MUST STILL TELL THE TRUTH. A disabled check dims to say it cannot be pressed — but a
   // check that is ON is a FACT about the document, not an affordance, so it stays legible in a pane
   // nobody can write to (a preview, a help topic, somebody else's document).
-  &:disabled { opacity: 0.3; cursor: default; }
-  &:disabled:hover { opacity: 0.3; background: var(--sv-surface); }
-  &.is-on:disabled,
-  &.is-on:disabled:hover { opacity: 0.8; }
+  &:disabled { cursor: default; opacity: 0.25; }
+  &:disabled:hover { color: var(--sv-text-muted); opacity: 0.25; }
+  &.is-on:disabled { opacity: 0.8; }
+  &.is-on:disabled:hover { color: #3f9e6a; opacity: 0.8; }
+  &--unmet.is-on:disabled:hover { color: #e05757; }
 }
 
 // SCOPED UNDER THE LEDGER ON PURPOSE — the roll-up's root carries `.pl`, whose bare `button` reset

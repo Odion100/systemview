@@ -3,7 +3,7 @@ import { useDocMembers, useMarkdownWrite } from "../context";
 import { useStickyRollup, PinToggle } from "./stickyRollup";
 import { revealBlock } from "../revealBlock";
 import { parseClaims, claimsOf } from "../claims";
-import { pressClaim } from "../claimPress";
+import { pressClaim, signersOf } from "../claimPress";
 import { kindOf } from "systemview-plugin/claimKinds";
 import { rowsOf } from "../claimRows";
 import { fillStyle } from "../../meterWidth";
@@ -41,7 +41,7 @@ import "../../PlanLedger/styles.scss";
 // and what does it owe", so a colour or a control means the same thing in an arc and in a plan.
 const Claims = ({ attrs = {} }) => {
   const { source = "", id: docId = "" } = useDocMembers() || {};
-  const { editable, appendEnd, setAttr } = useMarkdownWrite();
+  const { editable, appendEnd, setAttr, setAttrs } = useMarkdownWrite();
   const projectCode = useEffectiveProject(attrs.projectCode);
   const c = claimsOf(source);
   const view = rowsOf(c);
@@ -201,41 +201,92 @@ const Claims = ({ attrs = {} }) => {
             const rest = filled.filter(([w]) => tailWords.has(w));
             return [...named, ...rest].map(([who, list]) => (
               <span key={who} className="md-claims__group">
+                {/* A CHECK ON THE ROW TOO — *"I guess each person listed is no one special, huh?"*
+                    He asked for one next to the claims AND next to the list, and I gave the claims
+                    one and the rows nothing. Pressing it signs every claim in the row you have not
+                    signed; it is filled once you have signed them all.
+                    AGNOSTIC, WHICH IS HIS WORD FOR IT — a row is a PERSON under the owner and
+                    checked lenses and a KIND under the third, so this cannot know what it is
+                    checking off. It signs the claims gathered under the row, whatever gathered
+                    them, and reads the same whichever way the list is grouped.
+                    ONE SAVE, NOT N — `setAttrs` exists for exactly this (RFC-076 §3, "mark the 23
+                    claims that are yours" as one press). Sequential `setAttr` calls each start from
+                    the source as it was BEFORE the save and clobber each other, so a row of five
+                    would land one. */}
+                {(() => {
+                  const open = list.filter((r) => !signersOf(r.by).includes("you"));
+                  const all = !open.length;
+                  return (
+                    <button
+                      type="button"
+                      className={`md-claims__check md-claims__check--row${all ? " is-on" : ""}`}
+                      disabled={!editable || !setAttrs}
+                      title={
+                        !editable
+                          ? "read-only here"
+                          : all
+                          ? `you have checked off all ${list.length} — press a claim to step back off it`
+                          : `Check off the ${open.length} in this row you have not signed`
+                      }
+                      onClick={() => {
+                        if (!editable || !setAttrs || all) return;
+                        setAttrs(
+                          open.map((r) => ({
+                            line: r.line,
+                            pairs: pressClaim({ mark: r, attrs: r, value: r.state || "met" }).pairs,
+                          })),
+                        );
+                      }}
+                    >
+                      ✓
+                    </button>
+                  );
+                })()}
                 <span className="md-claims__who">{who}</span>
                 <span className="md-claims__list">
                   {list.map((r, i) => (
                     <React.Fragment key={`${r.id || r.i}-${r.line}`}>
                       {i ? <span className="md-claims__sep"> · </span> : null}
-                      {/* THE CHECK, BESIDE THE NAME — his ask: *"get a little check next to the
-                          claims and the list. If I check them off, I will easily track them. It
-                          could be the same style as the check that's the check off button on a
-                          claim."* It IS that button: `md-claim__btn md-claim__btn--met` is the
-                          card's own class, so the glyph, the size and the green it turns are one
-                          definition and cannot drift. The press is the card's too — `pressClaim`,
-                          which is why it countersigns rather than overwriting, and why pressing a
-                          met claim you already signed steps your name off instead of clearing
-                          somebody else's work.
-                          IT MARKS; IT DOES NOT PROVE. A claim marked met with nothing in its fold
-                          still reads `unheld` on the chip next to it, so walking the list cannot
-                          turn the bar green on testimony alone. */}
+                      {/* JUST A CHECK. NOTHING AROUND IT. His correction, and he predicted the
+                          mistake: *"why the fuck did you put any design around the check? Why isn't
+                          it just a check? Very subtle. Text right next to text."* A box, a border
+                          and a fill turned a LIST into a row of controls, which is the opposite of
+                          a thing you tick off while reading.
+                          AND IT IS THE SIGNER'S CHECK, NOT THE CORNER BUTTON — the other mistake he
+                          called before I made it: *"I said use the check that's used to check off in
+                          claims, but I saw that there was two checks and I knew you was going to be
+                          lazy."* The card has both. The corner `✓`/`✗` ASSERT a state. The signer
+                          badge is the one that CHECKS OFF — his grammar, recorded on it: *"dashed +
+                          ✓ is the INVITATION — click this and you've checked it — and signing FILLS
+                          it."* Three things follow from using that one:
+                            · the press AGREES with whatever is standing (`r.state || "met"`), so
+                              checking off an unmet claim signs unmet rather than flipping it
+                            · the glyph says what is being signed — `✗` on an unmet claim
+                            · FILLED MEANS YOU SIGNED, not that the claim is met. Someone else's
+                              mark leaves your check hollow, because the question this row answers
+                              is "have I checked it off", and that is what he asked for. */}
                       <button
                         type="button"
-                        className={`md-claim__btn md-claim__btn--met md-claims__check${r.state === "met" ? " is-on" : ""}`}
+                        className={`md-claims__check${signersOf(r.by).includes("you") ? " is-on" : ""}${
+                          r.state === "unmet" ? " md-claims__check--unmet" : ""
+                        }`}
                         disabled={!editable}
                         title={
                           !editable
-                            ? "this document is read-only here"
-                            : r.state === "met"
-                            ? "Take your signature off, or agree if you have not signed"
-                            : `Met — writes into the document: ${r.statement}`
+                            ? "read-only here"
+                            : signersOf(r.by).includes("you")
+                            ? "Take your signature off"
+                            : r.state
+                            ? `Agree — adds your signature: ${r.statement}`
+                            : `Check it off — writes into the document: ${r.statement}`
                         }
                         onClick={() => {
                           if (!editable || !setAttr) return;
-                          const { pairs } = pressClaim({ mark: r, attrs: r, value: "met" });
+                          const { pairs } = pressClaim({ mark: r, attrs: r, value: r.state || "met" });
                           setAttr(r.line, pairs);
                         }}
                       >
-                        ✓
+                        {r.state === "unmet" ? "✗" : "✓"}
                       </button>
                       <button
                         type="button"
