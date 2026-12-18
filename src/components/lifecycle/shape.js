@@ -77,7 +77,7 @@ export const shapeOf = ({ states = [], edges = [], at = [] } = {}) => {
  * already in the codebase — today's line, handed a cycle, draws lap 3 identically to lap 1.
  */
 export const REFUSALS = {
-  cyclic: "this lifecycle returns on itself, and a line cannot say that — every lap would draw identically",
+  cyclic: "this lifecycle returns on itself, and this display has nowhere to put \"again\" — every lap would draw identically",
   split: "this lifecycle is in more than one state at once, and this display lights a single one",
 };
 
@@ -87,14 +87,57 @@ export const canDraw = (accepts, lc) => {
   return { ok: false, shape, reason: REFUSALS[shape] || `this display does not draw a ${shape} lifecycle` };
 };
 
-/** A state's position in the walk, for colouring: done | at | ahead. */
+/**
+ * A state's position in the walk: at | done | ahead | aside.
+ *
+ * READ OFF THE EDGES WHEN THERE ARE EDGES, and off declaration order only when there are none.
+ * The index arithmetic alone says a state declared before the current one was PASSED THROUGH, and
+ * for a fork that is a lie the drawing tells confidently: a gap at `accepted`, with `rejected`
+ * declared before it, rendered `rejected` as done — a tick, on the road not taken. Measured
+ * 2026-12-18.
+ *
+ * `aside` is the fourth word that failure needed — a state no longer reachable because the fork
+ * went the other way. It is neither behind you nor coming.
+ */
+const forwardEdges = (lc) => (lc.edges || []).filter((e) => e.kind !== "return");
+
+const reaches = (lc, from, targets) => {
+  const edges = forwardEdges(lc);
+  const seen = new Set([from]);
+  const queue = [from];
+  while (queue.length) {
+    const here = queue.shift();
+    if (here !== from && targets.includes(here)) return true;
+    edges.filter((e) => e.from === here).forEach((e) => {
+      if (!seen.has(e.to)) {
+        seen.add(e.to);
+        queue.push(e.to);
+      }
+    });
+  }
+  return false;
+};
+
+/**
+ * WAS THIS LEG ACTUALLY WALKED? Only `done` and `at` are. Every display tested this as
+ * `standing !== "ahead"`, which was exhaustive while there were three words and became a lie the
+ * moment `aside` arrived — the untaken fork is not ahead of you, and lighting its edge says the walk
+ * went that way. Five layouts carried that test; one word is why they cannot drift apart again.
+ */
+export const walked = (standing) => standing === "done" || standing === "at";
+
 export const standingOf = (lc, id) => {
   const at = readAt(lc.at);
   if (at.includes(id)) return "at";
   const order = lc.states.findIndex((s) => s.id === id);
   const firstCurrent = lc.states.findIndex((s) => at.includes(s.id));
   if (firstCurrent === -1) return "ahead";
-  return order < firstCurrent ? "done" : "ahead";
+  // No edges is a legitimate declaration — a bare list of states in order — and then the order IS
+  // the only ordering there is.
+  if (!forwardEdges(lc).length) return order < firstCurrent ? "done" : "ahead";
+  if (reaches(lc, id, at)) return "done";
+  if (at.some((cur) => reaches(lc, cur, [id]))) return "ahead";
+  return "aside";
 };
 
 /** The whole declaration, normalised once so every display reads the same thing. */

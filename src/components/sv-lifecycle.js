@@ -88,6 +88,102 @@ const STYLES = `
                    color: var(--sv-text-muted, #8b93a7); border: 1px solid var(--sv-border-soft, #e6e9f0);
                    border-radius: 4px; padding: 0 5px; align-self: flex-start; }
 
+  /* BRAID — columns are read off the edges, so a chip is PLACED rather than flowed, and the wires
+     are an svg layer sitting under the chips in the same coordinate space. */
+  .lc-braid { padding: 2px 4px 2px 15px; overflow-x: auto; }
+  .lc-braid__field { position: relative; }
+  .lc-braid__wires { position: absolute; top: 0; }
+  .lc-braid__wire { fill: none; stroke: var(--sv-border, #d7dbe6); stroke-width: 1.4; }
+  .lc-braid__wire--on { stroke: var(--sv-accent, #6a74c4); }
+  .lc-braid__wire--branch { stroke-dasharray: 3 3; }
+  .lc-braid__wire--back { stroke: var(--sv-amber, #c88a2e); stroke-dasharray: 2 3; }
+  .lc-braid__wire-label { font-size: 9px; fill: var(--sv-text-faint, #97a0b8); }
+  .lc-braid__brace-line { fill: none; stroke: var(--sv-accent, #6a74c4); stroke-width: 1.2; }
+  .lc-braid__brace-n { font-size: 9px; fill: var(--sv-accent, #6a74c4);
+                       font-family: "SF Mono", Menlo, monospace; }
+  .lc-braid__chip { position: absolute; display: flex; align-items: center; gap: 5px;
+                    box-sizing: border-box; padding: 0 7px; border-radius: 6px;
+                    border: 1px solid var(--sv-border, #d7dbe6); background: var(--sv-surface, #fff);
+                    font-size: 10.5px; color: var(--sv-text-muted, #8b93a7); }
+  .lc-braid__chip--done { border-color: var(--sv-accent, #6a74c4); color: var(--sv-accent, #6a74c4); }
+  .lc-braid__chip--at { border-color: var(--sv-accent, #6a74c4); background: var(--sv-accent, #6a74c4);
+                        color: #fff; font-weight: 600; }
+  .lc-braid__chip--ahead { color: var(--sv-text-faint, #97a0b8); }
+  .lc-braid__chip--aside { border-style: dashed; color: var(--sv-text-faint, #97a0b8);
+                           text-decoration: line-through; text-decoration-color: var(--sv-border, #d7dbe6); }
+  /* A JOIN IS WHERE BRANCHES ARRIVE, and the only chip whose left edge means something. */
+  .lc-braid__chip--join { border-left-width: 3px; }
+  .lc-braid__glyph { font-size: 9px; flex: none; }
+  .lc-braid__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* REACHABILITY GIVES A FOURTH STANDING THE OTHER THREE HAD NO WORD FOR: "aside", a state the
+     walk can no longer get to because the fork went the other way. Drawn muted and struck, never
+     ticked — the tick is what made the road not taken read as walked. */
+  .lc-node--aside .lc-node__ring { border-style: dashed; color: var(--sv-text-faint, #97a0b8); }
+  .lc-node--aside .lc-node__name { color: var(--sv-text-faint, #97a0b8); text-decoration: line-through;
+                                   text-decoration-color: var(--sv-border, #d7dbe6); }
+  .lc-wheel__dot--aside { stroke-dasharray: 2 2; }
+  .lc-wheel__label--aside { fill: var(--sv-text-faint, #97a0b8); text-decoration: line-through; }
+  .lc-laps__cell--aside { border-style: dashed; color: var(--sv-text-faint, #97a0b8); background: transparent; }
+  .lc-ladder__name--aside { color: var(--sv-text-faint, #97a0b8); text-decoration: line-through; }
+
+  .lc-fan { display: flex; flex-direction: column; gap: 9px; align-items: flex-start; }
+  .lc-fan__svg { overflow: visible; }
+  .lc-fan__link { fill: none; stroke: var(--sv-border, #d7dbe6); stroke-width: 1.4; }
+  .lc-fan__link--on { stroke: var(--sv-accent, #6a74c4); }
+  .lc-fan__link--open { stroke-dasharray: 3 3; }
+  .lc-fan__link--aside { stroke-dasharray: 2 4; opacity: .5; }
+  .lc-fan__edge-label { font-size: 9px; fill: var(--sv-text-faint, #97a0b8); font-style: italic; }
+  .lc-fan__box { fill: var(--sv-surface, #fff); stroke: var(--sv-border, #d7dbe6); }
+  .lc-fan__glyph { font-size: 9px; fill: var(--sv-text-faint, #97a0b8); }
+  .lc-fan__name { font-size: 10.5px; fill: var(--sv-text-muted, #8b93a7); }
+  .lc-fan__node--behind .lc-fan__box { stroke: var(--sv-accent, #6a74c4); }
+  .lc-fan__node--behind .lc-fan__glyph, .lc-fan__node--behind .lc-fan__name { fill: var(--sv-accent, #6a74c4); }
+  .lc-fan__node--at .lc-fan__box { fill: var(--sv-accent, #6a74c4); stroke: var(--sv-accent, #6a74c4); }
+  .lc-fan__node--at .lc-fan__glyph, .lc-fan__node--at .lc-fan__name { fill: #fff; font-weight: 600; }
+  .lc-fan__node--ahead .lc-fan__name { fill: var(--sv-text-faint, #97a0b8); }
+  .lc-fan__node--aside .lc-fan__box { stroke-dasharray: 3 3; opacity: .6; }
+  .lc-fan__node--aside .lc-fan__name { fill: var(--sv-text-faint, #97a0b8); text-decoration: line-through; }
+  .lc-fan__tie { stroke: var(--sv-amber, #c88a2e); stroke-width: 1.2; stroke-dasharray: 2 2; }
+  .lc-fan__tie-note { font-size: 9px; letter-spacing: .3px; fill: var(--sv-amber, #c88a2e); }
+  .lc-fan__key { display: flex; align-items: baseline; gap: 7px; }
+  .lc-fan__key-head { font-size: 9.5px; text-transform: uppercase; letter-spacing: .5px;
+                      color: var(--sv-text-faint, #97a0b8); }
+  .lc-fan__key-name { font-size: 10.5px; color: var(--sv-text-muted, #8b93a7); text-decoration: line-through; }
+
+  /* THE TRELLIS DRAWS POSITION FROM THE EDGES, so every mark in it has to stay distinguishable from
+     every other: a strand spans a column, a guide is the only vertical, the return is the only
+     amber, and the front is the only dashed thing crossing lanes. */
+  .lc-trellis { display: flex; flex-direction: column; gap: 9px; }
+  .lc-trellis__svg { display: block; max-width: 100%; height: auto; }
+  .lc-trellis__guide { stroke: var(--sv-border-soft, #e6e9f0); stroke-width: 1; }
+  .lc-trellis__edge { fill: none; stroke: var(--sv-border, #d7dbe6); stroke-width: 1.4; }
+  .lc-trellis__edge--on { stroke: var(--sv-accent, #6a74c4); }
+  .lc-trellis__edge--exit { stroke-dasharray: 3 3; }
+  .lc-trellis__edgelabel { font-size: 9px; fill: var(--sv-text-faint, #97a0b8); }
+  .lc-trellis__back { fill: none; stroke: var(--sv-amber, #c88a2e); stroke-width: 1.3; stroke-dasharray: 4 3; }
+  .lc-trellis__arrow { fill: var(--sv-amber, #c88a2e); }
+  .lc-trellis__backlabel { font-size: 9.5px; fill: var(--sv-amber, #c88a2e); }
+  .lc-trellis__front { fill: none; stroke: var(--sv-accent, #6a74c4); stroke-width: 1.2;
+                     stroke-dasharray: 2 4; opacity: .8; }
+  .lc-trellis__front-cap { font-size: 9.5px; letter-spacing: .4px; text-transform: uppercase;
+                         fill: var(--sv-accent, #6a74c4); }
+  .lc-trellis__dot { fill: var(--sv-surface, #fff); stroke: var(--sv-border, #d7dbe6); stroke-width: 1.2; }
+  .lc-trellis__dot--done { stroke: var(--sv-accent, #6a74c4); }
+  .lc-trellis__dot--at { fill: var(--sv-accent, #6a74c4); stroke: var(--sv-accent, #6a74c4); }
+  .lc-trellis__dot--aside { stroke-dasharray: 2 2; opacity: .6; }
+  .lc-trellis__label--aside { fill: var(--sv-text-faint, #97a0b8); text-decoration: line-through; }
+  .lc-trellis__glyph { font-size: 8px; fill: var(--sv-text-faint, #97a0b8); }
+  .lc-trellis__dot--done + .lc-trellis__glyph { fill: var(--sv-accent, #6a74c4); }
+  .lc-trellis__dot--at + .lc-trellis__glyph { fill: #fff; }
+  .lc-trellis__label { font-size: 10px; fill: var(--sv-text-muted, #8b93a7); }
+  .lc-trellis__node--at .lc-trellis__label { fill: var(--sv-text-strong, #3b4460); font-weight: 600; }
+  .lc-trellis__node--ahead .lc-trellis__label { fill: var(--sv-text-faint, #97a0b8); }
+  .lc-trellis__laps { font-size: 9.5px; fill: var(--sv-text-faint, #97a0b8); }
+  .lc-trellis__triggers { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lc-trellis__trigger { font-size: 9.5px; color: var(--sv-text-muted, #8b93a7); padding: 1px 6px;
+                       border: 1px solid var(--sv-border-soft, #e6e9f0); border-radius: 4px; }
+
   /* A REFUSAL IS A RENDERING. Handed a shape it cannot say, a display says so — it does not draw a
      flattened version and let the reader believe it. */
   .lc-refusal { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;

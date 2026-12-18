@@ -103,3 +103,50 @@ describe("the declaration survives the trip through a markdown attribute", () =>
     expect(parse("'also not'", { states: [] })).toEqual({ states: [] });
   });
 });
+
+// THE ROAD NOT TAKEN. `standingOf` was declaration-index arithmetic — anything declared before the
+// current state read `done`, which on a FORK is a drawing that lies with a tick on it: a gap at
+// `accepted`, with `rejected` declared before it, said the document had passed through rejected.
+// Found 2026-12-18 by a display that needed a word for it. With edges present the standing is read
+// off the graph, and `aside` is that word.
+describe("standing is read off the edges, and a fork is not a road you walked", () => {
+  const GAP = readLifecycle({
+    at: ["accepted"],
+    states: [{ id: "filed" }, { id: "rejected" }, { id: "accepted" }, { id: "resolved" }],
+    edges: [
+      { from: "filed", to: "rejected", kind: "branch" },
+      { from: "filed", to: "accepted", kind: "branch" },
+      { from: "accepted", to: "resolved" },
+    ],
+  });
+
+  it("calls the branch that was not taken aside, not done", () => {
+    expect(standingOf(GAP, "rejected")).toBe("aside");
+  });
+
+  it("still calls what actually led here done, and what follows ahead", () => {
+    expect(standingOf(GAP, "filed")).toBe("done");
+    expect(standingOf(GAP, "accepted")).toBe("at");
+    expect(standingOf(GAP, "resolved")).toBe("ahead");
+  });
+
+  it("falls back to declaration order when a declaration carries no edges at all", () => {
+    const bare = readLifecycle({ at: ["b"], states: [{ id: "a" }, { id: "b" }, { id: "c" }] });
+    expect(standingOf(bare, "a")).toBe("done");
+    expect(standingOf(bare, "c")).toBe("ahead");
+  });
+
+  it("does not let a RETURN edge make everything reachable from everything", () => {
+    const cycle = readLifecycle({
+      at: ["proved"],
+      states: [{ id: "written" }, { id: "proved" }, { id: "marked" }],
+      edges: [
+        { from: "written", to: "proved" },
+        { from: "proved", to: "written", kind: "return" },
+        { from: "proved", to: "marked" },
+      ],
+    });
+    expect(standingOf(cycle, "written")).toBe("done");
+    expect(standingOf(cycle, "marked")).toBe("ahead");
+  });
+});

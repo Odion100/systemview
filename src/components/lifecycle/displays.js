@@ -1,5 +1,8 @@
 import React from "react";
-import { canDraw, standingOf, returningEdges } from "./shape";
+import { canDraw, standingOf, returningEdges, walked } from "./shape";
+import Braid from "./display-braid";
+import Fan from "./display-fan";
+import Trellis from "./display-trellis";
 
 // THE DISPLAYS — layouts over one declaration.
 //
@@ -32,7 +35,7 @@ const Line = ({ lc }) =>
     lc.states.map((st, i) => {
       const standing = standingOf(lc, st.id);
       return h(React.Fragment, { key: st.id },
-        i ? h("span", { className: `lc-line__seg${standing === "ahead" ? "" : " lc-line__seg--on"}` }) : null,
+        i ? h("span", { className: `lc-line__seg${walked(standing) ? " lc-line__seg--on" : ""}` }) : null,
         h(Node, { st, standing }));
     }));
 Line.accepts = ["linear"];
@@ -56,11 +59,11 @@ const Wheel = ({ lc }) => {
       ring.map((st, i) => {
         const [x1, y1] = pt(i);
         const [x2, y2] = pt((i + 1) % ring.length);
-        const walked = standingOf(lc, st.id) !== "ahead" && standingOf(lc, ring[(i + 1) % ring.length].id) !== "ahead";
+        const on = walked(standingOf(lc, st.id)) && walked(standingOf(lc, ring[(i + 1) % ring.length].id));
         return h("path", {
           key: `seg-${st.id}`,
           d: `M ${x1} ${y1} A ${R} ${R} 0 0 1 ${x2} ${y2}`,
-          className: `lc-wheel__arc${walked ? " lc-wheel__arc--on" : ""}`,
+          className: `lc-wheel__arc${on ? " lc-wheel__arc--on" : ""}`,
         });
       }),
       ring.map((st, i) => {
@@ -122,7 +125,7 @@ const Ladder = ({ lc }) => {
       return h("div", { className: "lc-ladder__rung", key: st.id },
         h("span", { className: "lc-ladder__spine" },
           h("span", { className: `lc-node__ring lc-node--${standing}` }, standing === "at" ? "◆" : standing === "done" ? "✓" : "◦"),
-          i < lc.states.length - 1 ? h("span", { className: `lc-ladder__bar${standing === "ahead" ? "" : " lc-ladder__bar--on"}` }) : null),
+          i < lc.states.length - 1 ? h("span", { className: `lc-ladder__bar${walked(standing) ? " lc-ladder__bar--on" : ""}` }) : null),
         h("span", { className: "lc-ladder__body" },
           h("span", { className: `lc-ladder__name lc-ladder__name--${standing}` }, st.label || st.id),
           st.gate || out?.label ? h("span", { className: "lc-ladder__gate" }, `→ ${st.gate || out.label}`) : null,
@@ -133,7 +136,10 @@ const Ladder = ({ lc }) => {
 Ladder.accepts = ["linear", "cyclic", "split"];
 Ladder.label = "ladder";
 
-export const DISPLAYS = { line: Line, wheel: Wheel, laps: Laps, ladder: Ladder };
+// ADDING A DISPLAY IS ONE FILE AND ONE ENTRY HERE. Each reads the normalised declaration and
+// nothing else, so several can be written independently without touching the parser or each other —
+// which is exactly how `braid` and `fan` arrived.
+export const DISPLAYS = { line: Line, wheel: Wheel, laps: Laps, ladder: Ladder, braid: Braid, fan: Fan, trellis: Trellis };
 
 export function renderDisplay(name, lc) {
   const D = DISPLAYS[name] || DISPLAYS.line;
