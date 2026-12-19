@@ -92,6 +92,35 @@ export function wrapLinesInThread(source, startLine, endLine) {
   // An id that can't collide with one already in the file, and stays stable once written.
   let n = 1;
   while (source.includes(`id=t${n}`)) n++;
+  // A THREAD ABOUT A BLOCK GOES INSIDE THAT BLOCK, NEVER AROUND IT.
+  //
+  // Measured 2026-12-19 on buAPI RFC-038, found by buapi-38 and reproduced exactly: the margin
+  // click wrapped a whole `<claim>` and produced a thread CONTAINING a claim — opener after the
+  // previous claim's closer, closer after the wrapped claim's. His question was about the claim
+  // above it, and it attached to this boundary instead. Wrapping is right for prose, which has no
+  // fold of its own; for a container it makes the block a CHILD of the conversation about it,
+  // which is backwards and is also how the claim got swallowed.
+  //
+  // The document already has the correct shape in `spliceChild` (write.cjs), which the mark door
+  // uses: a thread is the last child inside the block's own fold. This is that shape, reached from
+  // the other side.
+  const opensContainer = /^\s*(?::{3,}\s*[a-zA-Z][\w-]*|<[a-zA-Z][\w-]*)/.test(lines[a] || "");
+  const closesIt = /^\s*(?::{3,}\s*$|<\/[a-zA-Z][\w-]*>\s*$)/.test(lines[b] || "");
+  const inside = opensContainer && closesIt && b > a;
+  const tagHost = /^\s*<[a-zA-Z][\w-]*/.test(lines[a] || "");
+  // AND IT IS EMITTED IN THE GRAMMAR THE DOCUMENT IS ALREADY IN — the third door in this family to
+  // need saying so, after `stampSent` and `replyInto` (3c3ed614). A colon container written into a
+  // tag document is not broken on its own, since the settle translates it, but between the write
+  // and the settle the file is in two grammars and anything reading it in between reads a shape
+  // neither half describes.
+  const open = tagHost ? `<thread id="t${n}">` : `::::thread{id=t${n}}`;
+  const close = tagHost ? "</thread>" : "::::";
+  if (inside)
+    // Inside the fold: after the block's last body line, before its closer. No blank lines — a
+    // child of a container is not a sibling block needing separation.
+    return normalizeFences(
+      [...lines.slice(0, b), open, close, ...lines.slice(b)].join("\n"),
+    );
   const before = lines.slice(0, a);
   const body = lines.slice(a, b + 1);
   const after = lines.slice(b + 1);
@@ -100,6 +129,6 @@ export function wrapLinesInThread(source, startLine, endLine) {
   return normalizeFences(
     // FOUR, at birth. normalizeFences would widen it anyway now that threads carry a floor, but a
     // writer that emits a width it knows is wrong is a second place for this bug to come back.
-    [...before, `::::thread{id=t${n}}`, ...body, "::::", "", ...after].join("\n"),
+    [...before, open, ...body, close, "", ...after].join("\n"),
   );
 }
