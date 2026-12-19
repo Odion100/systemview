@@ -1,4 +1,5 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
+import RowMenu from "../../../../atoms/RowMenu/RowMenu";
 import { skippedLine } from "../../../AgentChat/owed";
 import { Ctx, shelvesOf } from "./surface";
 
@@ -49,6 +50,8 @@ export default function HeadTileC({ data, filter }) {
   // WHAT THIS PAGE CAN BE ABOUT. Read off the UNNARROWED set, because a scope must not remove its
   // own siblings from the list that sets it — scoping to one arc and then finding the picker holds
   // only that arc is a control you cannot get out of from the control itself.
+  // The open scope menu, or null — `RowMenu`'s own shape.
+  const [menu, setMenu] = useState(null);
   const scopes = useMemo(() => {
     const seen = new Map();
     for (const row of allDocs || []) {
@@ -67,6 +70,10 @@ export default function HeadTileC({ data, filter }) {
   // reload restores it with the rest (TileStack persists the holds per page).
   const mine = filter ? filter.mine || {} : {};
   const scopeValue = mine.arc ? `arc:${mine.arc}` : mine.project ? `project:${mine.project}` : "";
+  // WHAT THE BUTTON SAYS — the held scope's own label, or "everything". Read out of `scopes` so the
+  // word on screen and the word in the menu are the same string and cannot drift.
+  const scopeLabel =
+    (scopes.find((o) => `${o.dim}:${o.value}` === scopeValue) || {}).label || "everything";
   const setScope = filter
     ? (v) => {
         // ONE SCOPE AT A TIME — picking a project lets go of an arc and the other way round, because
@@ -102,19 +109,40 @@ export default function HeadTileC({ data, filter }) {
           <h1 className="dbc-head__scope-line">
             Everything across
             {scopes.length && setScope ? (
-              <select
+              // A NATIVE SELECT SIZES ITSELF TO ITS WIDEST OPTION, which is the whole of what was
+              // wrong with the first version: the underline ran well past the words and the control
+              // read as a form bolted onto a heading. His: *"it stretches out longer than the text…
+              // if that underline was actually on the words instead of stretching out further, I
+              // probably wouldn't have much to say."* A button hugs its content, so the underline
+              // is exactly as wide as what it says, and the menu carries the options instead.
+              //
+              // `RowMenu` rather than a new popup: it was extracted from the nav for exactly this —
+              // a second caller wanting the same menu, dressed by the same stylesheet through
+              // `classname`, with the overlay and escape-to-close already in it.
+              <button
+                type="button"
                 className="dbc-head__scope"
-                value={scopeValue}
-                aria-label="what this page is about"
-                onChange={(e) => setScope(e.target.value)}
+                aria-haspopup="menu"
+                aria-expanded={!!menu}
+                title="what this page is about"
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setMenu({
+                    x: r.left,
+                    y: r.bottom + 4,
+                    title: "everything across",
+                    items: [
+                      { label: "everything", action: () => setScope("") },
+                      ...scopes.map((o) => ({
+                        label: o.label,
+                        action: () => setScope(`${o.dim}:${o.value}`),
+                      })),
+                    ],
+                  });
+                }}
               >
-                <option value="">everything</option>
-                {scopes.map((o) => (
-                  <option key={`${o.dim}:${o.value}`} value={`${o.dim}:${o.value}`}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+                {scopeLabel}
+              </button>
             ) : (
               <b> everything</b>
             )}
@@ -166,6 +194,9 @@ export default function HeadTileC({ data, filter }) {
             left out is said in `owed.js`'s own sentence, not hidden behind a count. */}
         {skipped ? <div className="dbc-head__skipped">{skipped}</div> : null}
         {d.error ? <div className="dbc-head__error">nothing was read — {d.error}</div> : null}
+        {/* Dressed by the nav's stylesheet through `classname`, which is what that prop is for —
+            one menu look in this window rather than a second one that drifts from it. */}
+        <RowMenu menu={menu} onClose={() => setMenu(null)} />
       </header>
 
       {all.empty ? <div className="dbc-void">{EMPTY[all.empty]}</div> : null}

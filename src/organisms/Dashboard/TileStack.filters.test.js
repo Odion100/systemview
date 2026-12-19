@@ -68,6 +68,10 @@ const FILES = {
 beforeEach(() => {
   mockFiles = FILES;
   window.history.pushState({}, "", "/");
+  // THE HOLDS PERSIST NOW (`sv.dash.held.<pageId>`), so one test's press is the next test's
+  // starting state unless this clears — the suite went order-dependent the moment that landed, and
+  // the tell was a scope button reading "ARC-9 · alpha" in a test that had pressed nothing.
+  window.localStorage.clear();
 });
 
 const up = async (tiles) => {
@@ -188,45 +192,58 @@ it("the counts tile asks what the page is about, and offers the arcs and the pro
   const view = await up([{ kind: "head", variant: "c" }, { kind: "standing", variant: "c" }]);
   const pick = view.container.querySelector(".dbc-head__scope");
   expect(view.container.querySelector(".dbc-head__scope-line").textContent).toMatch(/^Everything across/);
-  const options = [...pick.querySelectorAll("option")].map((o) => [o.value, o.textContent]);
+  // IT IS A BUTTON, NOT A SELECT, and that is the point rather than a detail: a native select is
+  // as wide as its widest option, so the underline ran past the words. *"It stretches out longer
+  // than the text… if that underline was actually on the words, I probably wouldn't have much to
+  // say."* A button is content-width, so the control says only what is chosen.
+  expect(pick.tagName).toBe("BUTTON");
+  expect(pick.querySelectorAll("option")).toHaveLength(0);
+  expect(pick.textContent).toBe("everything");
+
+  fireEvent.click(pick);
+  const items = [...document.querySelectorAll(".codebase-nav__menu-item")].map((b) => b.textContent);
   // everything, the arc, then the two projects — arcs first, which is the order he named
-  expect(options[0]).toEqual(["", "everything"]);
-  expect(options.map(([v]) => v)).toContain("arc:alpha\u0000ARC-9");
-  expect(options.map(([v]) => v)).toContain("project:alpha");
-  expect(options.map(([v]) => v)).toContain("project:beta");
+  expect(items[0]).toBe("everything");
+  expect(items).toContain("ARC-9 · alpha");
+  expect(items).toContain("alpha");
+  expect(items).toContain("beta");
 });
 
 it("choosing an arc narrows the tiles below it", async () => {
   const view = await up([{ kind: "head", variant: "c" }, { kind: "standing", variant: "c" }]);
-  fireEvent.change(view.container.querySelector(".dbc-head__scope"), {
-    target: { value: "arc:alpha\u0000ARC-9" },
-  });
+  fireEvent.click(view.container.querySelector(".dbc-head__scope"));
+  fireEvent.click([...document.querySelectorAll(".codebase-nav__menu-item")].find((b) => b.textContent === "ARC-9 · alpha"));
   // GAP-3 lives in beta and is addressed by no objective of ARC-9, so it leaves.
   await waitFor(() => expect(view.container.textContent).not.toMatch(/GAP-3/));
   expect(view.container.textContent).toMatch(/ARC-9/);
 });
 
 it("the scope survives a reload — the holds are written per page", async () => {
-  window.localStorage.clear();
   const view = await up([{ kind: "head", variant: "c" }, { kind: "standing", variant: "c" }]);
-  fireEvent.change(view.container.querySelector(".dbc-head__scope"), {
-    target: { value: "project:beta" },
-  });
+  const choose = (v, label) => {
+    fireEvent.click(v.container.querySelector(".dbc-head__scope"));
+    fireEvent.click([...document.querySelectorAll(".codebase-nav__menu-item")].find((b) => b.textContent === label));
+  };
+  choose(view, "beta");
   await waitFor(() => expect(window.localStorage.getItem("sv.dash.held.p1")).toBeTruthy());
   expect(JSON.parse(window.localStorage.getItem("sv.dash.held.p1"))[0]).toEqual({ project: "beta" });
 
   // A SECOND MOUNT IS THE RELOAD. The picker comes up already holding it.
   view.unmount();
   const again = await up([{ kind: "head", variant: "c" }, { kind: "standing", variant: "c" }]);
-  expect(again.container.querySelector(".dbc-head__scope").value).toBe("project:beta");
+  // AND THE BUTTON SAYS WHAT IT IS HOLDING — the label is read out of the same list the menu is
+  // built from, so the word on screen cannot drift from the word in the menu.
+  expect(again.container.querySelector(".dbc-head__scope").textContent).toBe("beta");
 });
 
 it("letting go clears the key rather than leaving an empty hold behind", async () => {
-  window.localStorage.clear();
   const view = await up([{ kind: "head", variant: "c" }, { kind: "standing", variant: "c" }]);
-  const pick = () => view.container.querySelector(".dbc-head__scope");
-  fireEvent.change(pick(), { target: { value: "project:beta" } });
+  const choose = (label) => {
+    fireEvent.click(view.container.querySelector(".dbc-head__scope"));
+    fireEvent.click([...document.querySelectorAll(".codebase-nav__menu-item")].find((b) => b.textContent === label));
+  };
+  choose("beta");
   await waitFor(() => expect(window.localStorage.getItem("sv.dash.held.p1")).toBeTruthy());
-  fireEvent.change(pick(), { target: { value: "" } });
+  choose("everything");
   await waitFor(() => expect(window.localStorage.getItem("sv.dash.held.p1")).toBe(null));
 });

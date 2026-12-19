@@ -134,6 +134,10 @@
     align-items: baseline;
     gap: 6px;
   }
+  // IT HUGS ITS OWN TEXT. A button is content-width, so the dashed underline is exactly as wide as
+  // the word it sits under — which is the whole complaint about the select this replaced, and the
+  // reason there is no width here to get wrong. No max-width either: the longest thing it can say
+  // is one arc id and a project code.
   &__scope {
     font: inherit;
     font-size: inherit;
@@ -141,10 +145,10 @@
     background: transparent;
     border: none;
     border-bottom: 1px dashed var(--sv-border);
-    padding: 0 2px;
-    max-width: 420px;
+    padding: 0;
     cursor: pointer;
-    &:hover { border-bottom-color: var(--sv-blue); }
+    &:hover { border-bottom-color: var(--sv-blue); color: var(--sv-blue); }
+    &:focus-visible { outline: 2px solid var(--sv-blue); outline-offset: 2px; }
   }
   &__counts {
     font-size: 11.5px;
