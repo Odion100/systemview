@@ -951,6 +951,7 @@ async function writeFile(projectCode, { path: rel, content, root } = {}) {
 const { machinePath, readPath, writePath, deletePath, listPath } = require("./machineDoors");
 const { originGate } = require("./originGate");
 const { groupByFile } = require("./searchHits");
+const { gitGrepLines } = require("./grepStream");
 
 async function deleteFile(projectCode, { path: rel, root } = {}) {
   const cwd = rootOf(projectCode, root);
@@ -1086,26 +1087,24 @@ async function searchFiles(projectCode, { query, max, root, names, byFile } = {}
     walkMatches(cwd, "", String(query).toLowerCase(), out, cap);
     return { ok: true, names: true, results: out.slice(0, cap), truncated: out.length > cap };
   }
-  const res = await git(cwd, ["grep", "-n", "-I", "--untracked", "-e", String(query)]);
-  // `git grep` exits 1 on "no matches", which is not an error — an empty result is the answer.
-  //
   // THE LINE CAP IS NOT THE FILE CAP. Asked by file, the caller's `max` counts FILES, so the lines
   // behind them have to be read first and a common word across a big repo is tens of thousands of
-  // them. LINE_CEILING bounds the read itself; past it the counts would start to undercount, so
-  // the answer says `truncated` rather than quietly reporting a smaller number than the truth.
-  const LINE_CEILING = 20000;
-  const all = String(res.out || "").split("\n").filter(Boolean);
-  const lineCap = byFile ? LINE_CEILING : Number(max) || 200;
-  const lines = all.slice(0, lineCap);
-  const parsed = lines.map((l) => {
+  // them. The ceiling bounds the READ; past it the counts would start to undercount, so the answer
+  // says `truncated` rather than quietly reporting a smaller number than the truth.
+  const lineCap = byFile ? 20000 : Number(max) || 200;
+  const res = await gitGrepLines(cwd, query, { maxLines: lineCap });
+  // A FAILED SEARCH IS NOT AN EMPTY ONE. This used to answer `results: []` whatever went wrong,
+  // so a grep that died reported "nothing contains that text" — a confident lie about the repo.
+  if (res.error) return { ok: false, error: res.error, results: [] };
+  const parsed = res.lines.map((l) => {
     const m = /^([^:]+):(\d+):([\s\S]*)$/.exec(l);
     return m ? { path: m[1], line: Number(m[2]), text: m[3] } : { path: l, line: 0, text: "" };
   });
   if (byFile) {
     const g = groupByFile(parsed, Number(max) || 300);
-    return { ok: true, byFile: true, results: g.files, truncated: g.truncated || all.length > lineCap, total: g.total };
+    return { ok: true, byFile: true, results: g.files, truncated: g.truncated || res.truncated, total: g.total };
   }
-  return { ok: true, results: parsed };
+  return { ok: true, results: parsed, truncated: res.truncated };
 }
 
 // A SMALL, SHORT CACHE — because the panel polls, and the panel is not alone. Every project card

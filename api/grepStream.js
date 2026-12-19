@@ -1,0 +1,60 @@
+const { spawn } = require("child_process");
+
+// ─── GREP WITHOUT SWALLOWING THE REPO ──────────────────────────────────────────────────────────
+//
+// `git grep` through `execFile` BUFFERS THE WHOLE ANSWER, and one matching line here can be a
+// megabyte: `build/static/js/main.*.js` is a minified bundle on ONE line, and `.map` files are
+// bigger. `-I` skips binaries, and a bundle is text — so searching a common word blew the 20MB
+// buffer, `git()` answered `{ok:false, out:""}`, and the search reported NOTHING FOUND.
+//
+// THAT IS THE FAILURE WORTH NAMING: not that it broke, but that it broke into a confident lie. A
+// search for "good" in a repo containing 84 of them said "nothing contains that text". Measured
+// 2026-12-19 from his report — he typed `goo`, saw no rows, and asked whether he had imagined
+// asking for the feature.
+//
+// So it STREAMS and cuts each line as it arrives: bounded memory whatever a line turns out to be,
+// and the process is killed once the ceiling is reached rather than read to the end. An error is
+// returned AS an error — exit 1 is git's "no matches" and is the only non-zero that means empty.
+function gitGrepLines(cwd, query, { maxLines = 20000, maxLineChars = 400 } = {}) {
+  return new Promise((resolve) => {
+    const child = spawn("git", ["grep", "-n", "-I", "--untracked", "-e", String(query)], { cwd });
+    const lines = [];
+    let rest = "";
+    let truncated = false;
+    let stderr = "";
+    let done = false;
+    const finish = (error) => {
+      if (done) return;
+      done = true;
+      resolve({ lines, truncated, error: error || "" });
+    };
+    const take = (line) => {
+      if (lines.length >= maxLines) {
+        truncated = true;
+        try { child.kill(); } catch {}
+        return;
+      }
+      lines.push(line.length > maxLineChars ? line.slice(0, maxLineChars) : line);
+    };
+    child.stdout.on("data", (buf) => {
+      rest += buf.toString("utf8");
+      const parts = rest.split("\n");
+      rest = parts.pop();
+      // A line longer than the cut is thrown away past the cut rather than held — the whole reason
+      // this streams is that `rest` must never be allowed to become the file.
+      if (rest.length > maxLineChars * 4) rest = rest.slice(0, maxLineChars);
+      for (const l of parts) if (l) take(l);
+    });
+    child.stderr.on("data", (b) => { if (stderr.length < 400) stderr += b.toString("utf8"); });
+    child.on("error", (e) => finish(String(e.message || e)));
+    child.on("close", (code) => {
+      if (rest) take(rest);
+      // 0 = matches, 1 = none (an answer, not a fault), anything else is a real failure. A kill we
+      // asked for arrives as a null code and is not a failure either.
+      if (code !== 0 && code !== 1 && code !== null && !truncated) return finish(stderr.trim() || `git grep exited ${code}`);
+      finish("");
+    });
+  });
+}
+
+module.exports = { gitGrepLines };
