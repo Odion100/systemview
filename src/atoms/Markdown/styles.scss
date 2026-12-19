@@ -653,6 +653,10 @@
   --sv-blue-deep: #46608f;
   // Mode-dependent since 2026-11-08, when they stopped being phantoms — same rule as the four above.
   --sv-amber: #c88a2e;
+  // `--sv-amber-text` joined them 2026-12-19: it is mode-dependent, it is read below, and a
+  // document pane is fixed-light whatever mode the app is in — so a `var()` that reached past this
+  // block would take the app's DARK value and paint it on white.
+  --sv-amber-text: #976314;
   --sv-accent: #6a74c4;
 
   &--dark {
@@ -675,6 +679,10 @@
     --sv-blue: #7d99cc;
     --sv-blue-deep: #9ab3e2;
     --sv-amber: #d89a2b;
+    // The dark half of the text amber — the same value as the fill here, because on dark the fill
+    // colour already clears as text (5.72:1). It is a separate token because LIGHT is where the two
+    // have to differ.
+    --sv-amber-text: #d89a2b;
     --sv-accent: #6c74dd;
     // The report kind's green, dark-mode value — the asymmetry guard exists because a token
     // redeclared on one side only reaches past this scope on the other and takes the APP's.
@@ -4890,8 +4898,19 @@
   color: var(--sv-text-muted, #8b93a7);
   white-space: nowrap;
 
-  &.is-soon { color: #c07a16; }
-  &.is-soon .md-pick__chip { color: #c07a16; border-color: color-mix(in srgb, #c07a16 40%, transparent); }
+  // THE CLOCK'S OWN FACE CARRIED A HEX WITH NO DARK STEP, twice on two lines — in the leaf that
+  // IS the retention clock, which is the one place a reader looks to find out how long a report
+  // has. `--sv-amber` is the token for it in as many words ("a WARNING-ish state: pending, held,
+  // attention without failure"), and unlike the hex it has both steps: #c88a2e light, #d89a2b
+  // dark. A window running out is attention without failure, not a failure.
+  &.is-soon { color: var(--sv-amber-text); }
+  &.is-soon .md-pick__chip {
+    color: var(--sv-amber-text);
+    // THE BORDER KEEPS `--sv-amber` — it is a rule, not words, and that is what the fill token is
+    // for. The two differ only in light mode and only because text needs the contrast that a 1px
+    // edge does not.
+    border-color: color-mix(in srgb, var(--sv-amber) 40%, transparent);
+  }
 
   .md-report__divert {
     font: inherit;

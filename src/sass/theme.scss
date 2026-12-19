@@ -73,6 +73,13 @@
   // concepts and were repointed; these two are real concepts. THE VALUES ARE THE FALLBACKS THEY
   // REPLACE, exactly — same rule as the reds above: naming a colour is not the moment to change one.
   --sv-amber: #c88a2e;  // a WARNING-ish state: pending, held, attention without failure
+  // AMBER AS TEXT, which `--sv-amber` cannot do in light mode: #c88a2e measures 2.95:1 on white
+  // and 2.60:1 on inset — it is tuned for FILLS and RULES, where it reads, and the same value used
+  // for words does not. Measured 2026-12-19 by an agent building a reports tile, which is the only
+  // reason it was caught: it kept the words in `--sv-text` and said why rather than using the token
+  // that semantically fit. The dark half is the same value as `--sv-amber`, because on dark the fill
+  // colour already clears as text (5.72:1).
+  --sv-amber-text: #976314; // 5.11:1 on white, 4.52:1 on inset
   --sv-accent: #6a74c4; // the quiet indigo accent chips and rails were already wearing
 
   // THE pane header band — one look for every doc-ish pane header (code, doc, story panes).
@@ -122,6 +129,7 @@
   // A notch lighter on dark, like the blues — and these exact values were already in use as the
   // dark-leaning fallbacks at a minority of the call sites, so nothing here is a new colour.
   --sv-amber: #d89a2b;
+  --sv-amber-text: #d89a2b; // 5.72:1 on the dark surface — the fill reads as text here
   --sv-accent: #6c74dd;
 
   --sv-pane-header: #2e3347; // HIS color, second pass (2026-09-07) — a bluer slate. One token, every document header follows
