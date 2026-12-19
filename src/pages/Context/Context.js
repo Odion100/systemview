@@ -4,6 +4,8 @@ import PageHeader from "../../organisms/PageHeader/PageHeader";
 import AgentNav from "../../organisms/AgentNav/AgentNav";
 import AgentProfile from "../../organisms/AgentProfile/AgentProfile";
 import TemplateStudioB from "../../organisms/TemplateStudioB/TemplateStudioB";
+import TemplateStudioC from "../../organisms/TemplateStudioC/TemplateStudioC";
+import StudioSwitch, { loadStudio, saveStudio } from "./StudioSwitch";
 import ContextManager from "../../organisms/ContextManager/ContextManager";
 import CallStats from "../../organisms/CallStats/CallStats";
 import CenterTabs, { useOpenByPath } from "../../organisms/CenterTabs/CenterTabs";
@@ -78,6 +80,10 @@ const Context = ({ params = null }) => {
     if (seed.agent) return seed.agent;
     try { return localStorage.getItem("sv.ctx.agent") || null; } catch { return null; }
   });
+  // WHICH STUDIO HE IS LOOKING AT. Read once at mount and written on every flip — the switcher
+  // is the review, so the surface has to still be the one he chose when he comes back to it.
+  const [studio, setStudio] = useState(() => loadStudio());
+  const pickStudio = (id) => setStudio(saveStudio(id));
   const pickAgent = (id) => {
     setAgentId(id);
     try { id ? localStorage.setItem("sv.ctx.agent", id) : localStorage.removeItem("sv.ctx.agent"); } catch { /* storage off */ }
@@ -372,7 +378,19 @@ const Context = ({ params = null }) => {
                 dossier and its dirty edits. It opens docs and skills through the SAME side panel the
                 profile uses — one doc-opener for the whole page. */}
             <div style={view === "agents" ? undefined : { display: "none" }}>
-              <TemplateStudioB projectCode={projectCode} onOpenDoc={openAgentDoc} selected={agentId} onSelect={pickAgent} />
+              <StudioSwitch pick={studio} onPick={pickStudio} />
+              {/* KEYED ON THE PICK, so a flip remounts instead of handing C the dossier B had open.
+                  The two studios do not share a shape: B takes the page's doc-opener and agent
+                  selection, C carries its own rail and answers only "something changed". Letting
+                  React reconcile across them would hand one variant the other's state and make
+                  the comparison a lie. */}
+              <div key={studio}>
+                {studio === "c" ? (
+                  <TemplateStudioC />
+                ) : (
+                  <TemplateStudioB projectCode={projectCode} onOpenDoc={openAgentDoc} selected={agentId} onSelect={pickAgent} />
+                )}
+              </div>
             </div>
 
             {/* CONTEXT — the per-agent context (the pills, recorded/live sessions, knowledge counts,

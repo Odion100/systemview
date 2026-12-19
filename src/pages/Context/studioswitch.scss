@@ -1,0 +1,55 @@
+// The studio switcher. Lives and dies with StudioSwitch.js.
+.studioswitch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--sv-border);
+
+  &__says {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    // MUTED, NOT FAINT. In nebula-dark --sv-text-faint is #3b4555 on a #090e18 canvas — about
+    // 2.1:1, a token for hairlines rather than words. This line is the only thing telling him
+    // what the switch is for.
+    color: var(--sv-text-muted);
+  }
+
+  &__picks {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  // THE GROUND IS NOT THE STATE. A filled pill needs a text colour that reads on it in both
+  // themes and there isn't one — so weight, the full-strength text colour and a coloured edge
+  // carry "held" instead, the same answer the dashboard filter chips landed on.
+  &__tab {
+    padding: 3px 10px;
+    border: 1px solid var(--sv-border);
+    border-radius: 5px;
+    background: none;
+    // The unheld pill is a CONTROL he is meant to press, so it takes the muted step for the same
+    // reason the hint above it does.
+    color: var(--sv-text-muted);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--sv-hover);
+      color: var(--sv-text);
+    }
+
+    &.is-on {
+      border-color: var(--sv-blue);
+      background: var(--sv-hover);
+      color: var(--sv-text);
+      font-weight: 600;
+    }
+  }
+}
