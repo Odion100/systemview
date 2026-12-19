@@ -120,20 +120,53 @@ function scanBag(row, from) {
 // It lives here, shared, because this is the third surface to need it: the document renderer, the
 // chat's own parser, and the speech path all read the same grammar, and three copies of a matcher
 // is how G-53 came to be fixed twice and left standing once.
-const DIRECTIVE_HEAD = /^\s*(:{2,})([a-z][\w-]*)(?:\[([^\]]*)\])?/;
+// THE LABEL IS SCANNED, NOT CHARACTER-CLASSED — the same bug the attr bag above already carries a
+// comment about, in the other bracket. `[^\]]*` stops at the FIRST `]`, so a label holding a chip —
+// `::callout[see :file[a/b.js] here]` — was read truncated, ` here]` was left over, and the line was
+// then refused as a directive entirely. It rendered as prose with the chip drawn inside it, which is
+// exactly how it looked on his screen: a literal `::callout[` and a live FILE chip in the same line.
+//
+// MICROMARK BALANCES BRACKETS AND ALWAYS DID, so the DOCUMENT path read these correctly while this
+// matcher — the chat, the speech path, Tasks and LifecycleBlock — did not. The two halves disagreed
+// about what a label is, and the half he looks at most was the wrong one.
+function scanLabel(row, from) {
+  const line = String(row);
+  if (line[from] !== "[") return null;
+  let depth = 1;
+  for (let i = from + 1; i < line.length; i += 1) {
+    const c = line[i];
+    if (c === "[") depth += 1;
+    else if (c === "]") {
+      depth -= 1;
+      if (!depth) return { inner: line.slice(from + 1, i), end: i + 1 };
+    }
+  }
+  // UNBALANCED STAYS NOT-A-DIRECTIVE. A `[` nobody closed is an authoring jam, and a jam that stays
+  // visible is the one the author can see; swallowing the rest of the line would hide it.
+  return null;
+}
+
+const DIRECTIVE_HEAD = /^\s*(:{2,})([a-z][\w-]*)/;
 
 function matchDirectiveLine(row) {
   const line = String(row);
   const head = line.match(DIRECTIVE_HEAD);
   if (!head) return null;
-  const after = line.slice(head[0].length);
-  if (!after.trim()) return [line, head[1], head[2], head[3], ""];
+  let at = head[0].length;
+  let label;
+  const lab = scanLabel(line, at);
+  if (lab) {
+    label = lab.inner;
+    at = lab.end;
+  }
+  const after = line.slice(at);
+  if (!after.trim()) return [line, head[1], head[2], label, ""];
   const bag = findAttrBag(line);
-  // the bag has to BE the rest of the line: it starts where the head ended and closes it
-  if (!bag || bag.index < head[0].length) return null;
-  if (line.slice(head[0].length, bag.index).trim()) return null;
+  // the bag has to BE the rest of the line: it starts where the label ended and closes it
+  if (!bag || bag.index < at) return null;
+  if (line.slice(at, bag.index).trim()) return null;
   if (line.slice(bag.index + bag.full.length).trim()) return null;
-  return [line, head[1], head[2], head[3], bag.inner];
+  return [line, head[1], head[2], label, bag.inner];
 }
 
 // WHAT THE AUDIENCE ATTRIBUTES DO NOT GET TO DO: move the hash. Everything else on the line still
