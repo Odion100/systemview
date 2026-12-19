@@ -272,8 +272,26 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open, review = {
         )}
       </span>
       <span className="dba-lane__owes">
-        {p.press ? <b className="is-press">⚑ {p.press} to press</b> : null}
-        {p.work ? <b className="is-work">{p.work} outstanding</b> : null}
+        {/* THE FOURTH FACE OF HIDING REPORTS (his, 2026-12-19): *"it still has that part that says
+            12 to press, 28 outstanding — kind of felt like that was a part of the reports, even if
+            it wasn't. I kind of want that to go away when the reports aren't showing."*
+
+            And it is not only how it reads. `press` COUNTS REPORTS — `dashboardA.data.js` builds it
+            as the documents' presses PLUS `rep.filter((r) => r.urgent)` — so with the stack, the
+            axis column and the lane count all hidden, this pair went on counting the very things
+            the page had just said were gone. That is the same disagreement the three faces above
+            are grouped to prevent, arriving in a fourth place nobody had grouped.
+
+            THE FAULT LINES BELOW STAY, and that is deliberate rather than an oversight: a document
+            pointing at a file that is gone, or a project with no folder registered, is something
+            BROKEN, not something filtered. A view toggle may hide a category of work; it may never
+            hide the fact that the page cannot read what it is describing. */}
+        {noReports ? null : (
+          <>
+            {p.press ? <b className="is-press">⚑ {p.press} to press</b> : null}
+            {p.work ? <b className="is-work">{p.work} outstanding</b> : null}
+          </>
+        )}
         {p.stale ? <i>{p.stale} moved since the last parse</i> : null}
         {p.gone ? <i className="is-press">{p.gone} pointing at a file that is gone</i> : null}
         {p.unknownRoot ? <i className="is-press">no folder registered for this project</i> : null}

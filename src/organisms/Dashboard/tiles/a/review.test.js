@@ -191,6 +191,25 @@ describe("the reports row, hideable", () => {
   });
 
   // *"My particular use of it"* is a standing preference, not a gesture.
+  // *"It still has that part that says 12 to press, 28 outstanding… I kind of want that to go away
+  // when the reports aren't showing."* The press count includes urgent reports, so it was also
+  // still counting what the page had just hidden.
+  it("the press and outstanding counts go with them", () => {
+    // AN RFC WITH A WAITING APPROVAL is what puts a number in that row — the fixture above is
+    // approved, so asserting on it proved nothing. Checked both ways round: the count is THERE
+    // first, then gone, or this test passes against the bug.
+    const WAITING = doc(
+      { id: "RFC-9", kind: "rfc", path: "RFCs/RFC-9.md" },
+      ["# RFC-9", "", '::rfc{id=RFC-9 title="a design"}', "", "::::approval{id=a1 state=waiting}", "::::"].join("\n"),
+    );
+    const c = mount([WAITING, REPORT]);
+    expect(c.querySelector(".dba-lane__owes").textContent).toMatch(/to press/);
+    fireEvent.click(within(c.querySelector(".dba__h2")).getByText(/hide reports/i));
+    const owes = c.querySelector(".dba-lane__owes");
+    expect(owes.textContent).not.toMatch(/to press/);
+    expect(owes.textContent).not.toMatch(/outstanding/);
+  });
+
   it("is remembered, so he does not press it every time", () => {
     const c = mount(WITH_REPORTS);
     fireEvent.click(c.querySelector(".dba__subtoggle"));
