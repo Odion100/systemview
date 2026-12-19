@@ -1,0 +1,254 @@
+// F · THE READING QUEUE — the reports tile's own stylesheet.
+//
+// EVERY COLOUR IS A THEME TOKEN. `src/sass/theme.scss` defines them in both halves (`:root` and
+// `:root.sv-dark`), so a rule written once follows the mode. An undefined `var()` resolves to
+// nothing — a background vanishes, text inherits whatever the chrome is — which is why nothing
+// here carries a fallback and nothing here is a hex.
+//
+// THE THREE COLOURS THAT CARRY MEANING, and why each is the one it is:
+//   --sv-kind-report  the waiting band. It is a report and nothing is happening to it; the kind's
+//                     own colour is the whole statement.
+//   --sv-accent       the running band. The quiet indigo, because an ordinary window running down
+//                     is ordinary — the clock is the content, not an alarm.
+//   --sv-amber        the urgent row. This codebase's "attention without failure", which is
+//                     exactly what a report near the end of its retention is: it is going because
+//                     going is what it is for. The reds are for a destructive verb, a failure
+//                     that happened, and a dead end, and expiry is none of the three.
+//
+// Amber and the kind colours sit at different lightnesses in the two modes, so they are used on
+// RULES AND GLYPHS and never as small text on a tinted fill — the urgent row carries its weight
+// in `--sv-text-strong` plus a 2px rule, which reads the same in both.
+.dbf {
+  color: var(--sv-text);
+  font-size: 13px;
+  line-height: 1.6;
+  // The rule down a row's left edge, at rest. Every band repoints it; see `.dbf-row`.
+  --dbf-rule: var(--sv-border);
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+// Nothing has landed yet, or the read failed. Flush with the rest of the stack, like the sections.
+.dbf--quiet {
+  padding: 28px 22px;
+  color: var(--sv-text-faint);
+
+  &.is-bad {
+    color: var(--sv-red);
+  }
+}
+
+.dbf__head {
+  padding: 22px 22px 14px;
+
+  h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--sv-blue-deep);
+    letter-spacing: 0.01em;
+  }
+
+  > span {
+    display: block;
+    max-width: 68ch;
+    margin-top: 4px;
+    color: var(--sv-text-muted);
+  }
+
+  .dbf__count {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--sv-text-faint);
+  }
+}
+
+.dbf__none {
+  margin: 0;
+  padding: 0 22px 24px;
+  color: var(--sv-text-faint);
+}
+
+// THE BANDS SIT SIDE BY SIDE, which is the argument: the relative HEIGHT of the first two columns
+// is the reading. They wrap rather than squeeze — three 260px columns is the point at which a row
+// stops being able to hold a name and an address on separate lines.
+.dbf__bands {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  padding: 0 22px 28px;
+  align-items: start;
+}
+
+.dbf-band {
+  min-width: 0;
+
+  h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sv-text-strong);
+  }
+
+  // The count leads the heading, so the shape of the pile is readable without measuring columns.
+  &__n {
+    font-size: 17px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sv-text-strong);
+  }
+
+  // The legend, on the page rather than in anybody's head.
+  &__means {
+    margin: 2px 0 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--sv-text-faint);
+  }
+
+  &__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__none {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px dashed var(--sv-border-soft);
+    border-radius: 5px;
+    font-size: 12px;
+    color: var(--sv-text-faint);
+  }
+
+  &__more {
+    margin-top: 8px;
+    padding: 3px 8px;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 4px;
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    color: var(--sv-text-muted);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--sv-hover);
+      color: var(--sv-text-strong);
+    }
+  }
+}
+
+// THE LEFT RULE IS THE BAND, repeated on every row, so a row read on its own still says which of
+// the three states it is in. `--sv-inset` rather than `--sv-surface` for the fill: the dashboard
+// page is itself `--sv-surface` in both modes, and a surface-on-surface row has no body at all.
+.dbf-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 8px 7px 10px;
+  border-radius: 5px;
+  background: var(--sv-inset);
+  // THE RULE'S COLOUR ARRIVES BY INHERITANCE, not from four competing selectors: the band sets
+  // `--dbf-rule` on its list and a row state redeclares it on the row, which is nearer. Written as
+  // selectors instead, `.dbf-band--outside .dbf-row` and `.dbf-row.is-gone` carry identical
+  // specificity and the winner would be whichever line was typed last.
+  border-left: 3px solid var(--dbf-rule);
+
+  &__body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__name {
+    color: var(--sv-text-strong);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  &__stale {
+    margin-left: 4px;
+    font-style: normal;
+    color: var(--sv-amber);
+  }
+
+  &__where {
+    font-size: 11px;
+    color: var(--sv-text-faint);
+    overflow-wrap: anywhere;
+  }
+
+  // `retainLine`'s own words, verbatim. On the waiting band this is the COST of reading — the
+  // sentence that says what pressing the arrow will start.
+  &__clock {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--sv-text-muted);
+  }
+
+  &__go {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--sv-blue);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--sv-hover);
+      color: var(--sv-blue-hover);
+    }
+  }
+
+  // A ROW ON ITS WAY OUT. Weight and a glyph carry it, so it reads the same at both lightnesses
+  // amber sits at; the colour is on the rule, where a contrast step cannot cost legibility.
+  &.is-urgent {
+    --dbf-rule: var(--sv-amber);
+
+    .dbf-row__clock {
+      color: var(--sv-text-strong);
+      font-weight: 600;
+    }
+  }
+
+  // Already gone. Quiet, and still present — a retired report leaving the surface entirely would
+  // read as one that was never filed.
+  &.is-gone {
+    --dbf-rule: var(--sv-border-soft);
+    background: transparent;
+
+    .dbf-row__name {
+      color: var(--sv-text-muted);
+    }
+  }
+}
+
+// THE BAND SETS THE RULE, each row inherits it, and a row state still wins because the row is
+// where the variable is redeclared.
+.dbf-band--waiting .dbf-band__rows {
+  --dbf-rule: var(--sv-kind-report);
+}
+
+.dbf-band--running .dbf-band__rows {
+  --dbf-rule: var(--sv-accent);
+}
+
+.dbf-band--outside .dbf-band__rows {
+  --dbf-rule: var(--sv-border);
+}
