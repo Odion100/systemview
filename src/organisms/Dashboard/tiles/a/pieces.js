@@ -196,7 +196,12 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open, review = {
   // REPORTS DO NOT TRAVEL, so holding them means something different from holding a kind that
   // does: the stack opens and the rest of the lane goes quiet. *"Yes, hide the rest, open up
   // that."* Everything else narrows the numbers.
-  const onReports = pick === "report";
+  // THE PICK IS A SET NOW — any combination, his call: *"I select RFC, I can unclick RFC if I
+  // select GAP as well. I can have RFCs and GAPs."* A bare string is still accepted because the
+  // retired page still passes one, and a prop shape that throws on the old caller would make this
+  // component the reason that page died rather than his ruling.
+  const picked = Array.isArray(pick) ? pick : pick ? [pick] : [];
+  const onReports = picked.includes("report");
   // WHAT HE HAS DONE IN THIS LANE — counted off the live rows rather than the store, so the chip
   // and the rows under it can never disagree about how many there are.
   const reviewOf = (m) => review[markKey(m.project, m.path)] || "none";
@@ -205,16 +210,22 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open, review = {
     acc[r] = (acc[r] || 0) + 1;
     return acc;
   }, {});
-  // A REVIEW HOLD IS A `pick` LIKE ANY OTHER, carried on the same key so the "one at a time" rule
-  // costs nothing to keep: pressing `✓ reviewed` lets go of `gaps`, because they are one slot.
-  const reviewPick = pick.startsWith(REVIEW_PREFIX) ? pick.slice(REVIEW_PREFIX.length) : "";
-  const marks = onReports
-    ? []
-    : reviewPick
-      ? p.marks.filter((m) => reviewOf(m) === reviewPick)
-      : pick
-        ? p.marks.filter((m) => m.kind === pick)
-        : p.marks;
+  // KIND AND REVIEW ARE TWO AXES, AND THEY COMBINE THE WAY FILTERS ARE EXPECTED TO: OR inside one
+  // axis, AND across them. Picking `rfc` and `gap` widens to both; picking `rfc` and `✓ reviewed`
+  // narrows to reviewed RFCs. He asked only for the first — the second is the reading that makes
+  // two selected filters mean something rather than fight, and it is recorded here so a different
+  // answer is an edit to a stated choice instead of a discovery.
+  const reviewPicks = picked.filter((k) => k.startsWith(REVIEW_PREFIX)).map((k) => k.slice(REVIEW_PREFIX.length));
+  const kindPicks = picked.filter((k) => k !== "report" && !k.startsWith(REVIEW_PREFIX));
+  const narrowed = p.marks.filter(
+    (m) =>
+      (kindPicks.length ? kindPicks.includes(m.kind) : true) &&
+      (reviewPicks.length ? reviewPicks.includes(reviewOf(m)) : true),
+  );
+  // HOLDING `report` ALONE STILL EMPTIES THE LANE — *"yes, hide the rest, open up that."* But it
+  // no longer has to be alone: held WITH a travelling kind it opens the stack and leaves that
+  // kind's rows standing, which is the thing single-select could not say.
+  const marks = onReports && !kindPicks.length && !reviewPicks.length ? [] : narrowed;
   // THE NUMBERS ARE ALWAYS SHOWING — that is the whole reason the show-hide went. Nothing held is
   // every document in the lane; a count NARROWS it, it does not open it.
   //
@@ -230,17 +241,17 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open, review = {
           was the same sentence twice. Nothing about them changed but what happens when you press
           one: *"nothing changed about its look."*
 
-          ONE AT A TIME. Pressing another lets go of the one before it, and pressing the held one
-          clears it — his later call, over the whole page: *"all the filters become toggles between
-          each other, even the higher level ones."* */}
+          ANY COMBINATION. Each press adds or removes its own filter and nothing lets go of
+          anything else — *"I select RFC, I can unclick RFC if I select GAP as well. I can have
+          RFCs and GAPs."* */}
       <span className="dba-lane__counts">
         {["rfc", "arc", "gap", "report"].map((k) =>
           p.counts[k] && !(noReports && k === "report") ? (
             <button
               key={k}
               type="button"
-              className={`dba-count dba-count--${k}${pick === k ? " is-on" : ""}`}
-              aria-pressed={pick === k}
+              className={`dba-count dba-count--${k}${picked.includes(k) ? " is-on" : ""}`}
+              aria-pressed={picked.includes(k)}
               onClick={() => onPick(k)}
             >
               {p.counts[k]} {KIND_WORD[k]}
@@ -251,7 +262,7 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open, review = {
         {/* THE REVIEW FILTER, IN THE SAME ROW — his ask: *"add those options as a filter at the
             top. Because at the top they got filters, you could click on RFCs, ARCs, gaps and
             reports. In that same row, we could have a new filter based on that."* Same row, same
-            toggle grammar as its neighbours: one at a time, pressing the held one lets go.
+            toggle grammar as its neighbours: each one holds or lets go on its own.
             A STATE WITH NOTHING IN IT IS NOT DRAWN, exactly as a kind with no documents is not —
             so no lane grows three dead controls.
             EACH CARRIES ITS COUNT, which is what makes it worth being a filter rather than a
@@ -261,8 +272,8 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open, review = {
             <button
               key={f.id}
               type="button"
-              className={`dba-count dba-count--review dba-count--review-${f.id}${pick === f.key ? " is-on" : ""}`}
-              aria-pressed={pick === f.key}
+              className={`dba-count dba-count--review dba-count--review-${f.id}${picked.includes(f.key) ? " is-on" : ""}`}
+              aria-pressed={picked.includes(f.key)}
               title={f.title}
               onClick={() => onPick(f.key)}
             >

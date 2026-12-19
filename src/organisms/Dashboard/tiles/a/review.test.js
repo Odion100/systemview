@@ -24,6 +24,13 @@ const rfc = (id) =>
     { id, kind: "rfc", path: `RFCs/${id}.md`, state: { verdict: "approved", parsed: NOW } },
     [`# ${id} — a design`, "", `::rfc{id=${id} title="a design"}`].join("\n"),
   );
+// A GAP, so the two-kinds-at-once case has two kinds to work with. Its shape mirrors `rfc` above:
+// the tile derives lanes from `docs` through `useFold`, so a hand-built lane proves nothing.
+const gap = (id) =>
+  doc(
+    { id, kind: "gap", path: `gaps/${id}.md`, state: { parsed: NOW } },
+    [`# ${id} — a hole`, "", `::gap{id=${id} title="a hole"}`].join("\n"),
+  );
 const REPORT = doc(
   { id: "the-account", kind: "report", path: "reports/the-account.md", state: { parsed: NOW } },
   ["# The account", "", '::report{id="the-account" as=account retain=30d}'].join("\n"),
@@ -140,16 +147,57 @@ describe("the filter, in the same row as RFC / gaps / reports", () => {
     expect(c.querySelectorAll(".dba-row")).toHaveLength(2);
   });
 
-  // ONE AT A TIME, the page's own rule — the review hold shares the kind's slot, so holding one
-  // lets go of the other rather than compounding into a filter nobody can read.
-  it("holding a review state lets go of a kind hold", () => {
+  // ANY COMBINATION, the page's rule since 2026-12-19 — this test used to assert the opposite
+  // ("holding a review state lets go of a kind hold") and his call replaced that rule outright:
+  // *"I need to be able to select multiple filters… I can have RFCs and GAPs."* Kept pointed at
+  // the same pair of controls, now proving they HOLD TOGETHER and let go one at a time.
+  it("a kind and a review state hold together, and each lets go on its own", () => {
     const c = mount(TWO);
     fireEvent.click(c.querySelectorAll(".dba-dot")[0]);
     const counts = () => c.querySelector(".dba-lane__counts");
+    const pressed = (sel) => counts().querySelector(sel).getAttribute("aria-pressed");
     fireEvent.click(within(counts()).getByText(/2 RFC/));
-    expect(counts().querySelector(".dba-count--rfc").getAttribute("aria-pressed")).toBe("true");
+    expect(pressed(".dba-count--rfc")).toBe("true");
     fireEvent.click(within(counts()).getByText(/1 reviewed/));
-    expect(counts().querySelector(".dba-count--rfc").getAttribute("aria-pressed")).toBe("false");
+    // BOTH held — the kind did not let go
+    expect(pressed(".dba-count--rfc")).toBe("true");
+    expect(pressed(".dba-count--review")).toBe("true");
+    // and each one releases by itself, leaving the other standing
+    fireEvent.click(within(counts()).getByText(/2 RFC/));
+    expect(pressed(".dba-count--rfc")).toBe("false");
+    expect(pressed(".dba-count--review")).toBe("true");
+  });
+
+  // THE ONE HE ASKED FOR, IN HIS OWN WORDS: *"I select RFC, I can unclick RFC if I select GAP as
+  // well. I can have RFCs and GAPs."* Over a fixture that really carries both kinds — the first
+  // version of this test ran against two RFCs and skipped itself, which is a green test proving
+  // nothing, and it is the same vacuum I shipped once already today.
+  const MIXED = [rfc("RFC-1"), rfc("RFC-2"), gap("G-1")];
+
+  it("two kinds hold at once — RFCs and gaps together, and either lets go alone", () => {
+    const c = mount(MIXED);
+    const counts = () => c.querySelector(".dba-lane__counts");
+    const pressed = (sel) => counts().querySelector(sel).getAttribute("aria-pressed");
+    const rows = () => c.querySelectorAll(".dba-row").length;
+    expect(counts().querySelector(".dba-count--rfc")).toBeTruthy();
+    expect(counts().querySelector(".dba-count--gap")).toBeTruthy();
+    expect(rows()).toBe(3);
+
+    fireEvent.click(counts().querySelector(".dba-count--rfc"));
+    expect(pressed(".dba-count--rfc")).toBe("true");
+    expect(rows()).toBe(2);
+
+    // adding the gap WIDENS to both rather than replacing the RFC hold
+    fireEvent.click(counts().querySelector(".dba-count--gap"));
+    expect(pressed(".dba-count--rfc")).toBe("true");
+    expect(pressed(".dba-count--gap")).toBe("true");
+    expect(rows()).toBe(3);
+
+    // and unclicking RFC leaves the gap standing on its own
+    fireEvent.click(counts().querySelector(".dba-count--rfc"));
+    expect(pressed(".dba-count--rfc")).toBe("false");
+    expect(pressed(".dba-count--gap")).toBe("true");
+    expect(rows()).toBe(1);
   });
 });
 

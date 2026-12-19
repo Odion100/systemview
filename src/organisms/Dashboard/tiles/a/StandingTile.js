@@ -23,25 +23,33 @@ import { marksFor, writeMark, markKey } from "../../reviewMark";
 // So it is filed under `standing` — "every document on its lifecycle, across every project",
 // which is literally what the axis plus the lanes draws. `projects` would be the lane block on its
 // own, and A does not have one that stands up without the axis above it.
+// One frozen empty, so a lane nobody has filtered is handed the SAME array every render — a
+// fresh `[]` per render is a new prop identity and defeats every memo below it.
+const EMPTY = [];
+
 export const StandingTileA = ({ data }) => {
   const { d, open } = useFold(data);
   const read = !!(data && data.read);
   const { totals } = d;
 
   const [fanned, setFanned] = useState("");
-  // WHICH AXIS COLUMN IS HELD — a phase id, or "reports". Empty means everything, so there is no
-  // `all` to press. ONE AT A TIME, everywhere on this page: *"all the filters become toggles
-  // between each other, even the higher level ones."*
-  const [held, setHeld] = useState("");
-  const hold = (k) => setHeld((h) => (h === k ? "" : k));
-  // WHICH KIND IS HELD INSIDE EACH LANE, keyed by project code — alpha's gaps are not beta's.
+  // WHICH AXIS COLUMNS ARE HELD — phase ids, or "reports". Empty means everything, so there is
+  // still no `all` to press. ANY COMBINATION, his call: *"I need to be able to select multiple
+  // filters. I select RFC, I can unclick RFC if I select GAP as well. I can have RFCs and GAPs."*
+  // That replaces the one-at-a-time rule this page used to keep, and it reaches the axis as well
+  // as the lane counts, because they are one family of control and a page where half the filters
+  // combine and half of them fight is a page you have to learn twice.
+  const [held, setHeld] = useState(EMPTY);
+  const hold = (k) => setHeld((h) => (h.includes(k) ? h.filter((x) => x !== k) : [...h, k]));
+  // WHICH KINDS ARE HELD INSIDE EACH LANE, keyed by project code — alpha's gaps are not beta's.
   const [picks, setPicks] = useState({});
   const pick = (code, kind) => {
-    const next = (picks[code] || "") === kind ? "" : kind;
+    const was = picks[code] || EMPTY;
+    const next = was.includes(kind) ? was.filter((k) => k !== kind) : [...was, kind];
     setPicks((o) => ({ ...o, [code]: next }));
     // AND HOLDING `report` OPENS THE STACK, because that is where a report actually is — it never
     // travels, so there is no row of it to narrow to. Letting go closes the fan again.
-    setFanned((f) => (next === "report" ? code : f === code ? "" : f));
+    setFanned((f) => (next.includes("report") ? code : f === code ? "" : f));
   };
   // REPORTS, HIDEABLE — his ask: *"make the report row in that component hideable. I don't want to
   // see the report row in my particular use of it. I got reports somewhere else."* They have their
@@ -111,7 +119,7 @@ export const StandingTileA = ({ data }) => {
   // is a fact about the project, and a lane the filter excluded is a fact about what he is
   // holding. One fold would make those read as the same thing.
   const { live: drawn, quiet } = foldLanes(d.projects);
-  const lanes = holdLanes(drawn, held ? [held] : []);
+  const lanes = holdLanes(drawn, held);
   const showing = lanes.reduce((n, p) => n + p.marks.length, 0);
   const showingReports = lanes.reduce((n, p) => n + p.reports.length, 0);
 
@@ -126,7 +134,7 @@ export const StandingTileA = ({ data }) => {
           <span>
             {showing} travelling {showing === 1 ? "document" : "documents"}
             {noReports ? "" : ` · ${showingReports} reports`} · across {lanes.length} of {totals.projects} projects
-            {held ? ` · holding ${held}` : ""}
+            {held.length ? ` · holding ${held.join(" + ")}` : ""}
             {/* THE SUBHEAD IS WHAT IS ON SCREEN. With reports hidden it must stop counting them,
                 or the one line whose job is to describe the page describes a different one. And
                 the toggle lives here, beside the number it governs. */}
@@ -150,8 +158,8 @@ export const StandingTileA = ({ data }) => {
             <button
               key={ph.id}
               type="button"
-              className={`dba-axis__col dba-axis__col--${ph.id}${held === ph.id ? " is-on" : ""}`}
-              aria-pressed={held === ph.id}
+              className={`dba-axis__col dba-axis__col--${ph.id}${held.includes(ph.id) ? " is-on" : ""}`}
+              aria-pressed={held.includes(ph.id)}
               onClick={() => hold(ph.id)}
             >
               <b>{ph.label}</b>
@@ -162,8 +170,8 @@ export const StandingTileA = ({ data }) => {
           {noReports ? null : (
             <button
               type="button"
-              className={`dba-axis__col dba-axis__col--stack${held === "reports" ? " is-on" : ""}`}
-              aria-pressed={held === "reports"}
+              className={`dba-axis__col dba-axis__col--stack${held.includes("reports") ? " is-on" : ""}`}
+              aria-pressed={held.includes("reports")}
               onClick={() => hold("reports")}
             >
               <b>reports</b>
@@ -178,9 +186,9 @@ export const StandingTileA = ({ data }) => {
             p={p}
             fanned={fanned === p.code}
             onFan={() => setFanned((f) => (f === p.code ? "" : p.code))}
-            pick={picks[p.code] || ""}
+            pick={picks[p.code] || EMPTY}
             onPick={(kind) => pick(p.code, kind)}
-            heldAny={!!held}
+            heldAny={held.length > 0}
             open={open}
             review={review}
             setReview={setReview}
@@ -190,7 +198,7 @@ export const StandingTileA = ({ data }) => {
         {/* A FILTER THAT MATCHES NOTHING SAYS SO IN THE FILTER'S OWN WORDS. "no projects" here
             would be a claim about the machine; this is a claim about what he is holding. */}
         {!lanes.length && drawn.length ? (
-          <p className="dba-lane__none">nothing is {held} in any project right now</p>
+          <p className="dba-lane__none">nothing is {held.join(" or ")} in any project right now</p>
         ) : null}
         {!d.projects.length ? (
           <p className="dba-lane__none">
@@ -222,9 +230,9 @@ export const StandingTileA = ({ data }) => {
                     p={p}
                     fanned={fanned === p.code}
                     onFan={() => setFanned((f) => (f === p.code ? "" : p.code))}
-                    pick={picks[p.code] || ""}
+                    pick={picks[p.code] || EMPTY}
                     onPick={(kind) => pick(p.code, kind)}
-                    heldAny={!!held}
+                    heldAny={held.length > 0}
                     open={open}
                     review={review}
                     setReview={setReview}
