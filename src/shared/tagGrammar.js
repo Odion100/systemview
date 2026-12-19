@@ -263,6 +263,20 @@ const inlineDirective = (name, attrsRaw, body) => {
   return `:${name}${label ? `[${label}]` : ""}${d.bag ? `{${d.bag}}` : ""}`;
 };
 
+// BRACKETS IN A LABEL ONLY HAVE TO BALANCE — they are not forbidden. The directive parser is
+// micromark's, and it reads a label the way it reads a link label: `::callout[a chip :file[x] and
+// words]` parses into THREE children — text, a nested `file` textDirective, text — not a label cut
+// short at the first `]`. Measured 2026-12-19 against remark-directive itself. So the test is depth,
+// never presence; an unbalanced `]` really would end the label early and that one still refuses.
+const balanced = (text) => {
+  let depth = 0;
+  for (const ch of text) {
+    if (ch === "[") depth += 1;
+    else if (ch === "]" && (depth -= 1) < 0) return false;
+  }
+  return depth === 0;
+};
+
 const translateInline = (line, registered) => {
   const parts = line.split(/(`[^`]*`)/); // inline code is quoted speech, never structure
   let changed = false;
@@ -397,11 +411,15 @@ const tagsToFences = (source, names) => {
         // inline names an indent picks `:file[x]` over `::file[x]`. Narrow on purpose: a tag with a
         // BODY only, so a registration leaf (`<report id=… />`, never indented) cannot take this path.
         if (op.indent && body) { inline(); continue; }
-        // a body carrying `]` or `<` is not carryable as a bracket label — but it may well be two
-        // chips on one line, which is the inline pass's job rather than a loss
-        const d = body.includes("]") || body.includes("<") ? null : toDirectiveBag(attrs);
-        if (!d || (d.label && body)) { inline(); continue; } // two labels is an authoring error
-        edits.set(n, leafLine(op.indent, op.name, body || d.label, d.bag));
+        // A ONE-LINE BLOCK MAY HOLD A CHIP, and refusing that put raw `<callout>…</callout>` source
+        // on his screen. The body becomes the bracket label, so a nested TAG cannot ride along — but
+        // its inline DIRECTIVE can, because the label is parsed and a nested directive inside one is
+        // a child node rather than a flattened string. So translate the inner tags first and judge
+        // what is left: `<callout>at <file>x</file> here</callout>` carries as `[at :file[x] here]`.
+        const carried = translateInline(body, registered) ?? body;
+        const d = !balanced(carried) || carried.includes("<") ? null : toDirectiveBag(attrs);
+        if (!d || (d.label && carried)) { inline(); continue; } // two labels is an authoring error
+        edits.set(n, leafLine(op.indent, op.name, carried || d.label, d.bag));
       } else {
         // A CONTAINER — and text trailing the opener is its LABEL, not a lost line.
         // `<claim id="x">the statement` is what a person writes; the colon form carries that

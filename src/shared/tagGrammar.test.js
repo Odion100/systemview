@@ -239,3 +239,45 @@ describe("the name set", () => {
     expect([...NAMES].sort()).toEqual([...new Set(keys)].sort());
   });
 });
+
+// A ONE-LINE BLOCK HOLDING A CHIP. His report, 2026-12-19: a one-line `<callout>` wrapping a
+// `<file>` chip reached the page as raw tag source. The body becomes the bracket label and a nested
+// TAG cannot ride in one — but its inline DIRECTIVE can, because micromark parses a label with
+// balanced brackets into children (a nested `file` textDirective, verified against remark-directive
+// itself). So the inner tag is translated first and only what is LEFT is judged.
+describe("a one-line block carrying a chip in its body", () => {
+  const one = (line) => tagsToFences(line);
+
+  it("carries a nested file chip into the label instead of staying raw source", () => {
+    const out = one("<callout>at <file>src/App.js</file> here</callout>");
+    expect(out).toBe("::callout[at :file[src/App.js] here]");
+    expect(out).not.toContain("<file>");
+    expect(out).not.toContain("<callout>");
+  });
+
+  it("keeps the outer block's own attributes beside the carried chip", () => {
+    expect(one('<callout tone="warn">see <file>a/b.js</file></callout>')).toBe(
+      "::callout[see :file[a/b.js]]{tone=warn}"
+    );
+  });
+
+  it("still refuses an UNBALANCED bracket, which really would end the label early", () => {
+    const out = one("<callout>a stray ] bracket</callout>");
+    expect(out).toContain("]");
+    expect(out).not.toBe("::callout[a stray ] bracket]");
+  });
+
+  it("is unchanged for a plain one-line body — the common case keeps its old reading", () => {
+    expect(one("<callout>just words</callout>")).toBe("::callout[just words]");
+  });
+
+  it("leaves a body holding an UNREGISTERED tag as text, so a jam stays visible", () => {
+    const out = one("<callout>a <nonsense>thing</nonsense> here</callout>");
+    expect(out).toContain("<nonsense>");
+  });
+
+  it("is still line-preserving — one tag line in, one directive line out", () => {
+    const src = ["before", "<callout>at <file>x.js</file> here</callout>", "after"].join("\n");
+    expect(tagsToFences(src).split("\n")).toHaveLength(3);
+  });
+});
