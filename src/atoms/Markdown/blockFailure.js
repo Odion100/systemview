@@ -138,7 +138,11 @@ export const _resetSentFailures = () => {
 };
 
 /**
- * `report({kind, ref, reason, fault})` — tells whoever should hear about this block, once.
+ * `report({kind, ref, reason, fault, line})` — tells whoever should hear about this block, once.
+ * `line` is the block's own 1-based line and is OPTIONAL: it rides the message as a coordinate so
+ * the reader can order several faults on one document themselves, and it is deliberately NOT in
+ * the key (see `failureKey` — and a line number moves whenever anything above it is edited, so
+ * keying on one would re-report every unchanged fault after any edit).
  * `fault` is `unresolved` (the default — a reference that leads nowhere) or `state` (the block
  * resolved and is in a state it should not be in); it picks the wording and is part of the key.
  * Answers the audience it told, or `null` when there was nobody to tell. Nobody is a legitimate
@@ -150,7 +154,7 @@ export function useBlockFailure() {
   const inFlight = useRef(new Set());
 
   return useCallback(
-    async ({ kind, ref, reason, fault = "unresolved" }) => {
+    async ({ kind, ref, reason, fault = "unresolved", line = 0 }) => {
       const members = Array.isArray(doc.members) && doc.members.length ? doc.members : [];
       const audience = members.length
         ? members
@@ -188,6 +192,12 @@ export function useBlockFailure() {
         // and it cannot regroup prose.
         faultRef: ref,
         faultReason: reason,
+        // THE COORDINATE, NOT AN ORDERING. buapi-38's argument, 2026-12-19, and it is the reason
+        // this is here rather than a claim about which block is the cause: a line number is true
+        // independently of which report arrived first, so the delivery can name the blocks and let
+        // the reader work out the earliest from the numbers. Without it they opened the document
+        // and found the order by hand — the one step the message could have saved.
+        faultLine: line,
       });
       inFlight.current.delete(key);
       // ONLY A DELIVERED MESSAGE IS REMEMBERED. A refused send that marked itself sent would make

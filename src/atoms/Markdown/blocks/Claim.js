@@ -103,12 +103,13 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
         // "points at "c1" and it does not resolve", which describes nothing that happened and
         // sends the reader hunting a bad reference they never wrote.
         fault: "state",
+        line,
         reason: "marked met with no proof embedded — it does not count as met",
       }).catch(() => {});
     }, UNPROVED_GRACE_MS);
     // The cleanup IS the fix: embed the fold and this unmounts before it ever fires.
     return () => clearTimeout(t);
-  }, [unproved, attrs.id, statement, report]);
+  }, [unproved, attrs.id, statement, line, report]);
   // AND A JAMMED FOLD TELLS ITS AUTHOR TOO, because nobody else can fix it. A fence at the claim's
   // own depth ends the claim there, so the proof written after it is outside the fold — and the
   // author is the only party who can widen that fence. It goes out as a STATE fault: the claim
@@ -125,9 +126,10 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
       kind: "claim",
       ref: attrs.id || statement,
       fault: "state",
+      line,
       reason: `closed early by a fence at or below its own depth — everything after that line is outside the fold, including any proof. ${JAM_REMEDY}`,
     }).catch(() => {});
-  }, [jammed, attrs.id, statement, report]);
+  }, [jammed, attrs.id, statement, line, report]);
   // RFC-075 round two — A CLAIM KNOWS ITS REVIEWERS (his: "the badges show up because the claim
   // knows who the reviewer is. And you check it off"). `reviewers=` declares who owes this claim a
   // look; each renders as a HOLLOW badge until their signature lands in `by=`. The human is the one

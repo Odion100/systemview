@@ -460,10 +460,16 @@ describe("what the claim owes — contractual, behavioural, or experiential", ()
     // `fault: "state"` is the part that keeps the message true. The composer's default wording
     // opens with "points at "c1" and it does not resolve", and `c1` resolves perfectly — it exists
     // and it is marked. A state fault locates the block and states the whole fact instead.
+    //
+    // AND `line` IS THE BLOCK'S OWN COORDINATE, carried so a delivery reporting one fault against
+    // several blocks can name them with their addresses and let the reader find the earliest. It
+    // is asserted as the LINE THE CLAIM IS ON — `at(2, …)` renders it on line 2 — rather than as
+    // merely present, because a coordinate that is off by one is worse than none.
     expect(mockReported).toHaveBeenCalledWith({
       kind: "claim",
       ref: "c1",
       fault: "state",
+      line: 2,
       reason: "marked met with no proof embedded — it does not count as met",
     });
     jest.useRealTimers();
