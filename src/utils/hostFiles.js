@@ -190,6 +190,16 @@ export const hostFiles = (projectCode, root) => {
     // tree cannot answer for itself. Same verb as `search`, `names: true`; the envelope is kept here
     // (unlike `search`) because `truncated` is the difference between "that is all of them" and
     // "that is the first 500", and the filter has to be able to say which.
+    // BY CONTENT, FOLDED TO FILES — "which files have this text, and how much of it". The same
+    // verb again with `byFile`, because the per-line shape `search` returns is what CodePane wants
+    // to jump between hits and is the wrong answer for a result LIST: one busy file would fill it.
+    // `truncated` is kept for the same reason `searchNames` keeps it — "that is all of them" and
+    // "that is the first 300" are different sentences and the box has to be able to say which.
+    searchText: async ({ query, max } = {}) => {
+      const res = await hub().searchFiles(projectCode, { query, max, root, byFile: true });
+      if (res && res.ok === false) throw new Error(res.error || "search did not run");
+      return { results: res.results || [], truncated: !!res.truncated, total: res.total || 0 };
+    },
     searchNames: async ({ query, max } = {}) => {
       const res = await hub().searchFiles(projectCode, { query, max, root, names: true });
       if (res && res.ok === false) throw new Error(res.error || "search did not run");

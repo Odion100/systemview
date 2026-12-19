@@ -2098,3 +2098,20 @@
 // row, not a thing you can drag taller. The card does not know the chat's open state (the chat
 // portals in), so the pane reads it off the panel's presence, as the sized height already does.
 .cbnav-pane--agent:not(:has(.agent-chat__panel)) > .cbnav-pane__grip { display: none; }
+
+// HOW MANY TIMES THE SEARCH TERM IS IN THIS FILE. It rides at the right end of the row, where the
+// git marks and the comment pip already live, so a result list reads name-first and count-second
+// rather than making the number compete with the thing you are scanning for.
+//
+// NOT A FILL. The ground is the problem, not the text on it: a chip here would be a coloured
+// rectangle in a monospace tree at 11px, and `--sv-blue` is mid-dark in one theme and mid-light in
+// the other, so no text colour reads on it in both. Weight and the muted text colour carry it.
+.codebase-nav__hits {
+  margin-left: auto;
+  padding-left: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--sv-text-muted);
+  flex: 0 0 auto;
+}

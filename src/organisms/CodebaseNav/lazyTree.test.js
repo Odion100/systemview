@@ -38,9 +38,18 @@ const makeHub = (over = {}) => ({
     },
     searchFiles: async (_p, opts) => {
       asked.search.push(opts);
-      return opts.names
-        ? { ok: true, names: true, results: [{ path: "src/deep/Tail.js" }], truncated: false }
-        : { ok: true, results: [] };
+      if (opts.names) return { ok: true, names: true, results: [{ path: "src/deep/Tail.js" }], truncated: false };
+      // BY CONTENT: a file whose NAME has nothing to do with the term, which is the only case
+      // that proves the text search reached the list at all.
+      if (opts.byFile)
+        return {
+          ok: true,
+          byFile: true,
+          truncated: false,
+          total: 1,
+          results: [{ path: "src/App.js", matches: 7, line: 12, text: "the tail end" }],
+        };
+      return { ok: true, results: [] };
     },
     changedFiles: async () => ({ ok: true, files: [] }),
     gitState: async () => ({ ok: true, repo: true, branch: "main", log: [], staged: [], unstaged: [], untracked: [] }),
@@ -130,5 +139,63 @@ describe("the codebase tree loads a folder at a time", () => {
     draw();
     fireEvent.click(await screen.findByText("src"));
     expect(await screen.findByText(/over 4000/)).toHaveTextContent("src");
+  });
+});
+
+// ─── SEARCHING THE TEXT, NOT THE NAMES ─────────────────────────────────────────────────────────
+//
+// His ask: *"I don't really need a file filter. I need to be able to search text in the files and
+// then have it filtered to the files that have the text… something in the row that shows the
+// number of matches."* The thing that can silently fail here is the MERGE — a text hit whose
+// filename does not contain the term has to survive the name filter, and the count has to reach
+// the row rather than being dropped on the way.
+
+describe("searching file contents", () => {
+  it("asks the hub by content, folded to files", async () => {
+    draw();
+    await screen.findByText("src");
+    fireEvent.change(screen.getByPlaceholderText("filter files…"), { target: { value: "tail" } });
+    await waitFor(() => expect(asked.search.some((o) => o.byFile)).toBe(true));
+    const call = asked.search.find((o) => o.byFile);
+    expect(call.query).toBe("tail");
+    expect(call.names).toBeFalsy();
+  });
+
+  it("a file whose NAME does not match still shows, because its text does", async () => {
+    draw();
+    await screen.findByText("src");
+    fireEvent.change(screen.getByPlaceholderText("filter files…"), { target: { value: "tail" } });
+    // "src/App.js" contains neither "tail" in its name nor anything a name filter would keep
+    expect(await screen.findByText("src/App.js")).toBeInTheDocument();
+  });
+
+  it("the row carries its match count", async () => {
+    draw();
+    await screen.findByText("src");
+    fireEvent.change(screen.getByPlaceholderText("filter files…"), { target: { value: "tail" } });
+    const row = await screen.findByText("src/App.js");
+    const hits = row.closest("button").querySelector(".codebase-nav__hits");
+    expect(hits).not.toBeNull();
+    expect(hits.textContent).toBe("7");
+  });
+
+  // A NAME MATCH HAS NO COUNT TO GIVE, and a 0 beside it would read as "searched, found none" —
+  // the opposite of what happened.
+  it("a name-only match carries no count", async () => {
+    draw();
+    await screen.findByText("src");
+    fireEvent.change(screen.getByPlaceholderText("filter files…"), { target: { value: "tail" } });
+    const row = await screen.findByText("src/deep/Tail.js");
+    expect(row.closest("button").querySelector(".codebase-nav__hits")).toBeNull();
+  });
+
+  // AN EXTENSION QUERY IS A SHAPE OF NAME. Grepping for the literal text "*.md" answers a question
+  // nobody asked, and on a big repo it is a real walk spent on nothing.
+  it("does not grep for an extension query", async () => {
+    draw();
+    await screen.findByText("src");
+    fireEvent.change(screen.getByPlaceholderText("filter files…"), { target: { value: "*.md" } });
+    await waitFor(() => expect(asked.search.some((o) => o.names)).toBe(true));
+    expect(asked.search.some((o) => o.byFile)).toBe(false);
   });
 });

@@ -1892,6 +1892,18 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
           );
         })()}
         <span className={`${CLASSNAME}__file-name`}>{f.name || f.path}</span>
+        {/* HOW MUCH OF THE TERM IS IN THIS FILE — his ask: *"it would have something in the row or
+            the file that shows the number of matches or something."* Only drawn for a row the TEXT
+            search found; a row that matched on its name has no count to give and a 0 beside it
+            would read as "searched, found none", which is the opposite of what happened. */}
+        {f.hit && f.hit.matches ? (
+          <span
+            className={`${CLASSNAME}__hits`}
+            title={f.hit.line ? `${f.hit.matches} match${f.hit.matches > 1 ? "es" : ""} — first at line ${f.hit.line}` : `${f.hit.matches} matches`}
+          >
+            {f.hit.matches}
+          </span>
+        ) : null}
         {/* RFC-034 — this file has comments on it. "They'd be a good thing to know where they are":
             without a mark, a thread only exists for whoever remembers writing it. Free to compute —
             the sidecars are files in this same tree. */}
@@ -2100,6 +2112,54 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [diskQuery, fileHost && fileHost.root, refreshTick]);
 
+  // ─── SEARCHING THE TEXT, NOT THE NAMES ───────────────────────────────────────────────────────
+  //
+  // His ask, and the sentence that replaced the old box: *"I don't really need a file filter. I
+  // need to be able to search text in the files and then have it filtered to the files that have
+  // the text… it would have something in the row that shows the number of matches."*
+  //
+  // IT COMPOSES WITH THE NAME SEARCH RATHER THAN REPLACING IT. Typing `lazyTree` should find the
+  // file called that AND the files that mention it, because at the moment of typing you do not yet
+  // know which of the two you wanted — making it a mode would mean choosing before you know.
+  //
+  // NOT RUN FOR AN EXTENSION QUERY (`*.md`, and the `.md` pill is that query) — those are a shape
+  // of NAME and grepping for the literal text "*.md" answers a question nobody asked. One character
+  // is not a search either; it is a keystroke on the way to one.
+  const textQuery = !commentsOnly && query.length >= 2 && !query.startsWith("*.") ? filter.trim() : "";
+  const [textHits, setTextHits] = useState(null);
+  const [textTruncated, setTextTruncated] = useState(false);
+  const [textState, setTextState] = useState("idle"); // idle | loading | done | error
+  useEffect(() => {
+    if (!fileHost || !textQuery) {
+      setTextHits(null);
+      setTextTruncated(false);
+      setTextState("idle");
+      return;
+    }
+    let live = true;
+    setTextState("loading");
+    const t = setTimeout(async () => {
+      try {
+        const api = hostFiles(projectCode, fileHost && fileHost.root);
+        if (!api.searchText) throw new Error("no text search");
+        const res = await api.searchText({ query: textQuery, max: 300 });
+        if (!live) return;
+        const m = new Map();
+        for (const h of res.results || []) m.set(h.path, h);
+        setTextHits(m);
+        setTextTruncated(!!res.truncated);
+        setTextState("done");
+      } catch {
+        if (live) setTextState("error");
+      }
+    }, 220);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [textQuery, fileHost && fileHost.root, refreshTick]);
+
   const langOf = (p) => {
     const e = entries && entries.get(p);
     return (e && e.language) || undefined;
@@ -2113,21 +2173,34 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
       : diskHits
         ? diskHits.map((h) => h.path)
         : files.map((f) => f.path);
-    return [...new Set(paths)]
+    // A FILE WHOSE TEXT MATCHES IS A CANDIDATE EVEN THOUGH ITS NAME DOES NOT — which is the whole
+    // point, and it is also why these paths skip `matchText` below: that test asks about the name
+    // and would throw away every row the text search just found.
+    const byText = textHits ? [...textHits.keys()] : [];
+    return [...new Set([...paths, ...byText])]
       .filter(
         (p) =>
-          matchText(p) &&
+          (matchText(p) || (textHits ? textHits.has(p) : false)) &&
           (!docsOnly || /\.mdx?$/i.test(p)) &&
           (!commentsOnly || commented.has(p)) &&
           // RFC-071 — "what is buAPI on?" narrows the tree like every other pill; it never
           // replaces it, so the text box and `.md` still compose on top.
           (!memberOnly || (memberDocs.byPath[p] && memberDocs.byPath[p].who.includes(memberOnly))),
       )
-      .sort()
+      // MOST MATCHES FIRST WHEN THE SEARCH WAS ABOUT TEXT, alphabetical when it was about names.
+      // Sorting a text search alphabetically buries the file the term actually lives in under the
+      // first file that merely mentions it once.
+      .sort((a, b) => {
+        const ha = textHits && textHits.get(a);
+        const hb = textHits && textHits.get(b);
+        if (ha && hb && ha.matches !== hb.matches) return hb.matches - ha.matches;
+        if (!!ha !== !!hb) return ha ? -1 : 1;
+        return a.localeCompare(b);
+      })
       .slice(0, 300)
-      .map((p) => ({ path: p, language: langOf(p) }));
+      .map((p) => ({ path: p, language: langOf(p), hit: (textHits && textHits.get(p)) || null }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [files, entries, filterActive, commentsOnly, docsOnly, query, commented, diskHits, memberOnly, memberDocs]);
+  }, [files, entries, filterActive, commentsOnly, docsOnly, query, commented, diskHits, memberOnly, memberDocs, textHits]);
 
   // The three groups git itself uses. A file that is staged AND edited again since appears in
   // BOTH — that is the honest picture, and it's the state worth seeing twice.
@@ -2645,6 +2718,11 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
               )}
               {filterActive && !commentsOnly && (
                 <div className={`${CLASSNAME}__searchnote`}>
+                  {/* THE CONTENT ANSWER IS AN ADDITION TO THIS SENTENCE, NOT A REPLACEMENT FOR
+                      IT. Written the other way it swallowed "from disk" — the one clause that says
+                      the list means the whole folder rather than the folders already open — and
+                      reported "0 by content" as though that were the headline when the real answer
+                      was a name match. Each clause is only printed when it is true of this list. */}
                   {diskState === "loading" && !diskHits
                     ? "searching the whole folder…"
                     : diskState === "error"
@@ -2654,6 +2732,15 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
                             diskTruncated ? " (first 500)" : ""
                           }`
                         : "showing only the folders already open"}
+                  {textState === "loading"
+                    ? " · searching the text…"
+                    : textState === "error"
+                      ? " · ⚠ the text search didn't run"
+                      : textHits
+                        ? textHits.size
+                          ? ` · ${textHits.size} contain the text${textTruncated ? " (capped)" : ""}`
+                          : " · nothing contains that text"
+                        : ""}
                 </div>
               )}
               {/* A CAP IS NOW A FACT ABOUT ONE FOLDER, not a verdict on the repo. The old banner —
@@ -2986,7 +3073,7 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
               <div className={`${CLASSNAME}__tree`}>
                 {filtered ? (
                   filtered.map((f) =>
-                    renderFile({ name: f.path, path: f.path, language: f.language }, 0),
+                    renderFile({ name: f.path, path: f.path, language: f.language, hit: f.hit }, 0),
                   )
                 ) : (
                   <>
