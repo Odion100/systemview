@@ -44,6 +44,12 @@
 }
 
 .dbd-inbox {
+  // THE ROW MEASURES ITSELF AGAINST THE TILE, NOT THE WINDOW. A tile is laid out in the stack's
+  // grid, so its width has nothing to do with the viewport's — a `@media` breakpoint here would
+  // restack a narrow tile on a wide screen and leave a wide one narrow. `inline-size` is what
+  // makes the row's own width the thing the query asks about.
+  container-type: inline-size;
+  container-name: dbdinbox;
   padding: 18px 20px 24px;
   color: var(--sv-text);
   font-size: 13px;
@@ -195,11 +201,22 @@
   min-width: 0;
   color: var(--sv-text-strong);
 
+  // THE ID GIVES WAY TO THE TITLE. A `nowrap` flex item's min-content width is the whole string,
+  // so a long document id out-demands the title sitting beside it — the title is a bare text node
+  // and therefore an anonymous flex item, which no selector can reach to floor at zero. Measured:
+  // one id of 78 characters left its title 4px and wrapping one word per line. Shrinkable and
+  // ellipsised instead, capped so it can never take the larger half: the id is the address, the
+  // title is the thing being read.
   em {
     font-style: normal;
     font-size: 11px;
     color: var(--sv-text-faint);
     white-space: nowrap;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
@@ -248,6 +265,40 @@
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
+}
+
+// ─── THE ROW WHEN THERE IS NOT ROOM FOR SIX COLUMNS ────────────────────────────────────────────
+//
+// Six tracks need about 700px and a reports tile gets ~516px in a two-up stack. Five of the six
+// are fixed or content-sized, so grid satisfies them first and the subject — the only `1fr` — is
+// handed what is left: measured at 3.9px for 293px of text, which wraps one word per line and
+// makes the tile 17,000px tall. Below the width where all six fit, the row becomes three lines
+// against a state rail: the subject on its own, then the two pairs that scan together.
+@container dbdinbox (max-width: 700px) {
+  .dbd-row {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "state subject subject"
+      "state proj    tags"
+      "state clock   acts";
+    align-items: start;
+    gap: 1px 10px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .dbd-row__state { grid-area: state; }
+  .dbd-row__proj { grid-area: proj; }
+  .dbd-row__subject { grid-area: subject; }
+  .dbd-row__tags { grid-area: tags; justify-content: flex-end; }
+  .dbd-row__acts { grid-area: acts; }
+
+  // Right-alignment is what makes a date column scannable, and there is no column here to scan
+  // down — the clock is now a line of its own under the subject it belongs to.
+  .dbd-row__clock {
+    grid-area: clock;
+    text-align: left;
+  }
 }
 
 // ─── THE STATES A ROW CAN BE IN ────────────────────────────────────────────────────────────────
