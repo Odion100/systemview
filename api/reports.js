@@ -15,7 +15,7 @@
 // changed, and the symptom would be a stamp that reads like a record of who was told while telling
 // nobody anything.
 const { hashOf } = require("./documentMembers");
-const { tagsToFences } = require("../src/shared/tagGrammar");
+const { tagsToFences, setTagLineAttr, tagLineAttrs } = require("../src/shared/tagGrammar");
 
 const slug = (v) => String(v || "").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 const reportPath = (pc, name) => `.systemview/report.${slug(pc)}.${slug(name)}.md`;
@@ -70,7 +70,12 @@ function threadAt(lines, threadId) {
         close = j;
         break;
       }
-    return { open: i, close, fence };
+    // AND WHICH GRAMMAR THE REAL LINE IS IN, because the scan above read a TRANSLATION. The fence
+    // belongs to the translated view; the row at `open` is whatever is on disk, and a writer handed
+    // only the fence will compose a colon opener around a tag. That is how `<thread id="t1">`
+    // became `::::thread{<thread id="t1" sent=…}` on buAPI RFC-038 — reported 2026-12-19, and the
+    // claim it sat in never closed again because the hybrid opener widened nothing.
+    return { open: i, close, fence, tag: /^\s*<thread[\s/>]/.test(lines[i] || "") };
   }
   return null;
 }
@@ -142,6 +147,20 @@ function stampSent(docText, threadId, member, hash) {
   }
   const row = lines[at.open];
   const indent = (row.match(/^\s*/) || [""])[0];
+  // THE STAMP IS WRITTEN IN THE GRAMMAR THE LINE IS ALREADY IN. A tag row has no `{…}` to slice:
+  // `indexOf("{")` answers -1 so the slice starts at 0, `lastIndexOf("}")` answers -1 so it ends one
+  // character early, and the "bag" recovered from `<thread id="t1">` is `<thread id="t1"` — which
+  // the colon composer below then wrapped in a fence. `setTagLineAttr` is the same writer every
+  // other tag attribute goes through, including the merge-not-replace rule for `sent=`.
+  if (at.tag) {
+    const prior = tagLineAttrs(row) || {};
+    const map = sentMapOf(prior.sent || "");
+    map[who] = String(hash);
+    const written = setTagLineAttr(row, "sent", sentAttrOf(map).replace(/^"|"$/g, ""));
+    if (written == null) return { error: `the thread on line ${at.open + 1} is not a writable tag line` };
+    lines[at.open] = written;
+    return { content: lines.join("\n") };
+  }
   const trimmed = row.trim();
   const attrs = trimmed.slice(trimmed.indexOf("{") + 1, trimmed.lastIndexOf("}"));
   const found = /\bsent=("[^"]*"|[^\s}]*)/.exec(attrs);
@@ -176,7 +195,15 @@ function replyInto(docText, threadId, body, author) {
   }
   if (at.close === -1)
     return { error: `thread "${threadId}" is never closed — fix the document before replying into it` };
-  const block = [`:::reply{author=${author} ts=${Date.now()}}`, ...String(body).trim().split("\n"), ":::"];
+  // THE CHILD IS EMITTED IN THE HOST'S GRAMMAR. A colon child spliced into a tag thread is not
+  // broken on its own — the settle translates it — but it leaves the document in two grammars
+  // between the write and the settle, and anything that reads it in between (the stamp, the
+  // registry, a fence check) is reading a shape neither half describes.
+  const ts = Date.now();
+  const bodyLines = String(body).trim().split("\n");
+  const block = at.tag
+    ? [`<reply author="${author}" ts="${ts}">`, ...bodyLines, "</reply>"]
+    : [`:::reply{author=${author} ts=${ts}}`, ...bodyLines, ":::"];
   return { content: [...lines.slice(0, at.close), ...block, ...lines.slice(at.close)].join("\n") };
 }
 

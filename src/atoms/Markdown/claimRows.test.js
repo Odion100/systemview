@@ -111,7 +111,7 @@ describe("a claim whose fold closes early says so before anything else", () => {
   it("leads with the jam, not with the spec it appears to be missing", () => {
     const out = owesOf(claim({ jammed: true, hasSpec: false, proved: false, owed: true, state: "met" }));
     expect(out[0].text).toContain("fold closes early");
-    expect(out[0].text).toContain("Widen the claim's fence");
+    expect(out[0].text).toContain("tags carry no depth");
     expect(out[0].kind).toBe("blocked");
   });
 

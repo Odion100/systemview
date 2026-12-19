@@ -10,6 +10,11 @@
 // THE VOCABULARY IS THE DOCTRINE'S, unchanged — marked is a word, proved is evidence embedded,
 // spec'd is a defence that re-runs without anyone remembering to, and met is marked AND proved.
 
+// THE ONE SENTENCE BOTH JAM REPORTERS SAY — `Claim.js` nudges with it and the row below shows
+// it, and two wordings for one fault is two instructions for one edit.
+export const JAM_REMEDY =
+  "an outer fence must be LONGER than every fence inside it, so widening by one is only the fix when the child is at the same depth — a deeper child needs more. Writing the claim and its children as tags settles it without counting: tags carry no depth";
+
 /** The word a claim reads as. `unproved` is not a written state — it is marked with nothing behind it. */
 export function wordOf(c) {
   if (!c.state) return "unchecked";
@@ -41,8 +46,12 @@ export function owesOf(c) {
   if (c.jammed)
     out.push({
       kind: "blocked",
-      text:
-        "this claim's fold closes early — a fence at its own depth ends it, so anything after that line is outside the claim. Widen the claim's fence by one colon",
+      // THE REMEDY IS NOT ALWAYS ONE COLON, and saying it was sent a reader to a fix that does not
+      // work. Reported 2026-12-19 on buAPI RFC-038: a claim at three holding a thread at four had
+      // this line applied, which produced four and four — still jammed, because equal depths are
+      // exactly the fault. Hand-counting colons is the thing the store's own correction says never
+      // to do, so the reliable repair is named first.
+      text: `this claim's fold closes early — a fence at or below its own depth ends it, so anything after that line is outside the claim. ${JAM_REMEDY}`,
     });
   // WORTH SAYING AFTER the fence fault and before anything about proof: a jammed claim is malformed,
   // but a provisional one is fine and merely unfinished, and conflating the two would make a normal

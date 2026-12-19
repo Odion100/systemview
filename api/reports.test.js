@@ -151,6 +151,76 @@ describe("a thread written as tags is found and replied into", () => {
     const r = replyInto(TAGGED, "nope", "x", "systemview-test");
     assert.ok(r.error, "an absent thread is an error, not a silent append");
   });
+
+  // THE CHILD IS EMITTED IN THE HOST'S GRAMMAR. The test above accepted EITHER spelling, which is
+  // how a colon child went on splicing itself into tag documents unnoticed — the assertion was
+  // about placement and said nothing about form.
+  test("the reply is written as a tag, because the thread is", () => {
+    const r = replyInto(TAGGED, "t1", "answered", "systemview-test");
+    assert.match(r.content, /<reply author="systemview-test" ts="\d+">/);
+    assert.ok(!/:::reply\{/.test(r.content), "no colon child inside a tag thread");
+  });
+
+  // AND A COLON DOCUMENT IS UNTOUCHED BY THAT — the host decides, so the other grammar must not
+  // have quietly become tags too.
+  test("a colon thread still gets a colon child", () => {
+    const r = replyInto(MEETING, "bugs", "answered", "autobot");
+    assert.match(r.content, /:::reply\{author=autobot ts=\d+\}/);
+    assert.ok(!/<reply /.test(r.content), "no tag child inside a colon thread");
+  });
+});
+
+// ── THE STAMP WROTE A HYBRID OPENER OVER A TAG THREAD ──────────────────────────────────────────
+//
+// Reported 2026-12-19 by buapi-38, measured on buAPI RFC-038, and reproduced here exactly.
+// `threadAt` scans a TRANSLATED view and returns indices into the REAL file — correct, and the
+// reason the tag thread is findable at all. `stampSent` then took the translated view's FENCE and
+// composed a colon opener around the real row, which is a tag:
+//
+//   `<thread id="t1">` has no `{…}`, so `indexOf("{")` answers -1 and the slice starts at 0, and
+//   `lastIndexOf("}")` answers -1 so it ends one character early. The "bag" recovered is
+//   `<thread id="t1"`, and the composer wrapped it: `::::thread{<thread id="t1" sent=…}`.
+//
+// The cost was not the line. That opener closes nothing, so the CLAIM it sat inside never closed
+// either, and every block below it rendered inside the claim's fold — which is why two sound
+// claims downstream were reported broken alongside the real one.
+describe("stampSent writes the grammar the thread is already in", () => {
+  const { stampSent: stamp } = require("./reports");
+  const TAGGED = [
+    '<claim label="a statement" id="c1" state="met" by="buapi">',
+    '<thread id="t1">',
+    "the point being discussed",
+    "</thread>",
+    "</claim>",
+  ].join("\n");
+
+  test("a tag thread keeps its tag opener and takes sent= as a tag attribute", () => {
+    const r = stamp(TAGGED, "t1", "buapi");
+    assert.equal(r.error, undefined, JSON.stringify(r));
+    assert.match(r.content, /<thread id="t1" sent="buapi:[^"]+">/);
+    assert.ok(!/::::thread\{/.test(r.content), "no colon opener composed over a tag row");
+    assert.ok(!/<thread id="t1" sent/.test(r.content.replace(/<thread id="t1" sent="[^"]*">/, "")), "exactly one opener");
+  });
+
+  test("the claim around it still closes — the hybrid opener is what un-closed it", () => {
+    const r = stamp(TAGGED, "t1", "buapi");
+    const lines = r.content.split("\n");
+    assert.equal(lines.filter((l) => l.trim() === "</thread>").length, 1);
+    assert.equal(lines.filter((l) => l.trim() === "</claim>").length, 1);
+    assert.equal(lines[0], TAGGED.split("\n")[0], "the claim opener is untouched");
+  });
+
+  test("merge, not replace — a second member's stamp joins the first", () => {
+    const one = stamp(TAGGED, "t1", "buapi");
+    const two = stamp(one.content, "t1", "systemview-test");
+    assert.match(two.content, /sent="buapi:[^"|]+\|systemview-test:[^"]+"/);
+  });
+
+  test("a colon thread is stamped exactly as it always was", () => {
+    const r = stamp(MEETING, "procedure", "autobot");
+    assert.equal(r.error, undefined, JSON.stringify(r));
+    assert.match(r.content, /::::thread\{id=procedure members=systemview-test\|autobot sent=autobot:[^\s}]+\}/);
+  });
 });
 
 describe("replyInto — the id is the first attribute, not the whole brace", () => {

@@ -3,7 +3,7 @@ import { useDocMembers, useMarkdownWrite } from "../context";
 import { normalizeState, normalizeKind, ordinalOf, claimAt } from "../claims";
 import { kindOf, DEFAULT_KIND, KIND_NAMES } from "systemview-plugin/claimKinds";
 import { inlineParts } from "../inlineText";
-import { owesOf } from "../claimRows";
+import { owesOf, JAM_REMEDY } from "../claimRows";
 import { marksProvisional } from "./facilitation";
 import { pressClaim, signersOf } from "../claimPress";
 import { useBlockFailure } from "../blockFailure";
@@ -125,8 +125,7 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
       kind: "claim",
       ref: attrs.id || statement,
       fault: "state",
-      reason:
-        "closed early by a fence at its own depth — everything after that line is outside the fold, including any proof. Widen the claim's fence by one colon",
+      reason: `closed early by a fence at or below its own depth — everything after that line is outside the fold, including any proof. ${JAM_REMEDY}`,
     }).catch(() => {});
   }, [jammed, attrs.id, statement, report]);
   // RFC-075 round two — A CLAIM KNOWS ITS REVIEWERS (his: "the badges show up because the claim

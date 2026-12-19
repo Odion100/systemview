@@ -659,8 +659,8 @@ describe("a claim whose fence is jammed tells the agent that wrote it", () => {
     expect(mockReported).toHaveBeenCalledWith(
       expect.objectContaining({ kind: "claim", ref: "c8", fault: "state" }),
     );
-    expect(mockReported.mock.calls[0][0].reason).toContain("closed early by a fence at its own depth");
-    expect(mockReported.mock.calls[0][0].reason).toContain("Widen the claim's fence");
+    expect(mockReported.mock.calls[0][0].reason).toContain("closed early by a fence at or below its own depth");
+    expect(mockReported.mock.calls[0][0].reason).toContain("tags carry no depth");
   });
 
   // NO GRACE PERIOD, and the contrast with the unproved nudge is the point: that one waits because
