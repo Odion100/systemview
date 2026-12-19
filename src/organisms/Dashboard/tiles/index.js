@@ -10,10 +10,10 @@ import TILES_F from "./f";
 // registers itself from its own module, because then what exists would depend on what happened
 // to be imported and "what can I put on a page" would stop being a question you can grep.
 //
-// THE THREE LANES EACH NAMED THEIR OWN VARIANTS and they did not agree on a format — "A — the
-// masthead gauge", "B · the tide", "The shelves". That is normalised HERE rather than by going
-// back and editing three lanes' files: the switch is asking *whose version of this*, so every
-// label reads the same way and the kind's own name is already on the tile above it.
+// EVERY LANE NAMED ITS OWN VARIANTS and none of them agreed on a format — "A — the masthead
+// gauge", "B · the tide", "The shelves", "the inbox". That is normalised HERE rather than by
+// going back and editing each lane's files: the switch is asking *whose version of this*, so
+// every label reads the same way and the kind's own name is already on the tile above it.
 const SOURCE = [
   ["a", "A · one track", TILES_A],
   ["b", "B · the floor", TILES_B],
