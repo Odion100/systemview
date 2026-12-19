@@ -550,9 +550,16 @@
       }
     }
   }
+  // THE COUNT IS A SEPARATE WORD FROM THE NAME. It had no margin, so a member pill rendered as
+  // `odion1` / `work-manager1` / `systemview-test8` — one unreadable token, and his report was
+  // exactly that: *"it says ODEON 1. I don't know, work manager 1… it makes no sense that I have
+  // no idea what it does."* The name is the thing being scanned; the count is a detail about it.
   &__filter-pill-n {
+    margin-left: 5px;
     font-size: 9.5px;
     font-weight: 700;
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
   }
 
   // Loud, not subtle: a capped file list means whole folders are missing from the tree.

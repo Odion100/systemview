@@ -2632,6 +2632,17 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
               {/* WHERE THE RESULTS CAME FROM. A filtered list that quietly means "of the folders you
                   happen to have opened" is worse than no filter, so the list says which question it
                   answered — and while the walk is running it says that too. */}
+              {/* WHAT THE MEMBER PILLS ARE, SAID WHERE IT CAN BE READ. They are RFC-071's "who is
+                  on what" — one per member the project's documents name — and the only place that
+                  was written down was a hover title, which he never had cause to hover. His
+                  report: *"it makes no sense that I have no idea what it does."* A control whose
+                  meaning only exists on hover has not been labelled. */}
+              {memberOnly && (
+                <div className={`${CLASSNAME}__searchnote`}>
+                  only the documents <b>{memberOnly}</b> is named on — from each document's own
+                  members line
+                </div>
+              )}
               {filterActive && !commentsOnly && (
                 <div className={`${CLASSNAME}__searchnote`}>
                   {diskState === "loading" && !diskHits
