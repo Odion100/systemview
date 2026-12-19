@@ -113,6 +113,12 @@ const SystemViewPage = ({ params = null }) => {
       // extension is always there; it is the fallback every door now shares.
       language: p.get("flang") || langOfPath(path),
       lines: lines ? lines.split("-").map((n) => parseInt(n, 10)) : null,
+      // WHAT YOU WERE SEARCHING WHEN YOU OPENED IT. His: *"if you search something and it's in the
+      // file, when you click on that file in the panel, that file should pop up in the tabs with
+      // the selections on those searched areas."* It rides in the address for the same reason
+      // `flines` does — a refresh must land on the same file with the same thing marked, and the
+      // pane cannot be told by a prop it does not take.
+      find: p.get("ffind") || "",
       // Which side of the index you opened from (the version-control lens) — in the URL like
       // everything else, so a refresh keeps showing what you asked for.
       side: p.get("fside") || undefined,
@@ -128,7 +134,7 @@ const SystemViewPage = ({ params = null }) => {
     const p = new URLSearchParams(window.location.search);
     // Closing restores the center tab you were on before the file forced Code (ftab, set on open).
     const ftab = p.get("ftab");
-    ["file", "fproj", "fsvc", "flang", "flines", "fnav", "ftab", "fside", "fsha", "fmachine"].forEach((k) => p.delete(k));
+    ["file", "fproj", "fsvc", "flang", "flines", "fnav", "ftab", "fside", "fsha", "fmachine", "ffind"].forEach((k) => p.delete(k));
     if (ftab) p.set("tab", ftab);
     history.push({ pathname: window.location.pathname, search: p.toString() });
   }, [history]);
@@ -174,6 +180,10 @@ const SystemViewPage = ({ params = null }) => {
       // sha behind would pin the NEXT file you open to a commit it has nothing to do with.
       if (detail.sha) p.set("fsha", detail.sha);
       else p.delete("fsha");
+      // ALWAYS SET OR ALWAYS CLEAR, the same rule: a file opened from a search leaving its term
+      // behind would mark the NEXT file you open for a word you are no longer looking for.
+      if (detail.find) p.set("ffind", detail.find);
+      else p.delete("ffind");
       // …same file, no lines given: leave whatever range is already there alone.
       history.push({ pathname: window.location.pathname, search: p.toString() });
     },

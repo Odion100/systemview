@@ -499,6 +499,27 @@ const CodePane = ({ file, onClose }) => {
     }
   });
   const [hits, setHits] = useState([]);
+  // ARRIVING FROM A SEARCH MARKS WHAT YOU SEARCHED. His: *"if you search something and it's in the
+  // file, when you click on that file in the panel, that file should pop up in the tabs with the
+  // selections on those searched areas."* `term` already drives the editor's marking (`search=`
+  // below), so the whole of it is putting the nav's term into `term` on arrival.
+  //
+  // AN EFFECT, NOT A SEED. `term` is seeded once from localStorage, and by the time a file opens
+  // this pane is usually already mounted — a one-shot initializer cannot see a term that arrives
+  // later, which is the same shape of bug as a tile reading persisted state before its rows exist.
+  //
+  // IT DOES NOT CLOBBER A TERM YOU TYPED. Only an incoming `find` that differs sets it, so opening
+  // a second file from the same search is not a write, and a file opened with no `find` leaves
+  // whatever you are searching alone.
+  useEffect(() => {
+    const incoming = String(file.find || "");
+    if (!incoming || incoming === term) return;
+    setTerm(incoming);
+    try {
+      localStorage.setItem(`sv.codeSearch.${file.projectCode}`, incoming);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [file.find, file.path]);
   // THE 💬 IN THE HEADER IS A LIST, not a switch. "you can click on them and go straight to
   // those lines, you can delete them on the side, you can clear all of them": one row per comment,
   // the row takes you there, the × on it deletes that one, clear-all sits at the bottom instead of

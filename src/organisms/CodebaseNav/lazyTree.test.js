@@ -47,7 +47,24 @@ const makeHub = (over = {}) => ({
           byFile: true,
           truncated: false,
           total: 1,
-          results: [{ path: "src/App.js", matches: 7, line: 12, text: "the tail end" }],
+          // THE SHAPE THE HUB REALLY ANSWERS WITH — `lines` is the preview head, capped at five,
+          // while `matches` counts every one. A mock that drops `lines` renders no preview and
+          // every assertion about it fails for a reason that is about the mock.
+          results: [
+            {
+              path: "src/App.js",
+              matches: 7,
+              line: 12,
+              text: "the tail end",
+              lines: [
+                { line: 12, text: "the tail end" },
+                { line: 20, text: "another tail" },
+                { line: 31, text: "tail again" },
+                { line: 44, text: "more tail" },
+                { line: 58, text: "tail last" },
+              ],
+            },
+          ],
         };
       return { ok: true, results: [] };
     },
@@ -197,5 +214,79 @@ describe("searching file contents", () => {
     fireEvent.change(screen.getByPlaceholderText("filter files…"), { target: { value: "*.md" } });
     await waitFor(() => expect(asked.search.some((o) => o.names)).toBe(true));
     expect(asked.search.some((o) => o.byFile)).toBe(false);
+  });
+});
+
+// ─── OPENING OUT OF A SEARCH CARRIES THE SEARCH ────────────────────────────────────────────────
+//
+// His: *"if you search something and it's in the file, when you click on that file in the panel,
+// that file should pop up in the tabs with the selections on those searched areas."* The pane
+// marks whatever `term` is, so the whole of it is whether the nav sends the term along — and the
+// thing worth pinning is that it sends it ONLY for a row the text search actually found.
+
+describe("opening a file out of a search", () => {
+  const openedWith = () => {
+    const seen = [];
+    return [seen, (d) => seen.push(d)];
+  };
+
+  it("a text hit opens with the term, so the pane can mark it", async () => {
+    const [seen, onOpenFile] = openedWith();
+    draw({ onOpenFile });
+    await screen.findByText("src");
+    fireEvent.change(screen.getByPlaceholderText("filter files…"), { target: { value: "tail" } });
+    const row = await screen.findByText("src/App.js");
+    fireEvent.click(row.closest("button"));
+    expect(seen).toHaveLength(1);
+    expect(seen[0].path).toBe("src/App.js");
+    expect(seen[0].find).toBe("tail");
+  });
+
+  // A NAME MATCH IS NOT A TEXT MATCH. Marking a file for a word it does not contain would send you
+  // to a pane that highlights nothing and looks broken.
+  it("a name-only match opens with NO term", async () => {
+    const [seen, onOpenFile] = openedWith();
+    draw({ onOpenFile });
+    await screen.findByText("src");
+    fireEvent.change(screen.getByPlaceholderText("filter files…"), { target: { value: "tail" } });
+    const row = await screen.findByText("src/deep/Tail.js");
+    fireEvent.click(row.closest("button"));
+    expect(seen).toHaveLength(1);
+    expect(seen[0].find).toBeUndefined();
+  });
+
+  it("a preview line opens the file ON that line, with the term", async () => {
+    const [seen, onOpenFile] = openedWith();
+    draw({ onOpenFile });
+    await screen.findByText("src");
+    fireEvent.change(screen.getByPlaceholderText("filter files…"), { target: { value: "tail" } });
+    await screen.findByText("src/App.js");
+    const line = document.querySelector(".codebase-nav__hitline");
+    expect(line).not.toBeNull();
+    fireEvent.click(line);
+    expect(seen).toHaveLength(1);
+    expect(seen[0].lines).toEqual([12, 12]);
+    expect(seen[0].find).toBe("tail");
+  });
+
+  it("the preview shows the matching line, with the term marked inside it", async () => {
+    draw();
+    await screen.findByText("src");
+    fireEvent.change(screen.getByPlaceholderText("filter files…"), { target: { value: "tail" } });
+    await screen.findByText("src/App.js");
+    const line = document.querySelector(".codebase-nav__hitline");
+    expect(line.querySelector(".codebase-nav__hitline-n").textContent).toBe("12");
+    expect(line.textContent).toContain("the tail end");
+    expect(line.querySelector(".codebase-nav__hitmark").textContent).toBe("tail");
+  });
+
+  // FIVE LINES UNDER A ROW THAT COUNTS SEVEN HAS TO SAY SO, or the preview reads as all of them.
+  // Seven matches, five shown, so the row owes the reader the other two.
+  it("says how many it is not showing", async () => {
+    draw();
+    await screen.findByText("src");
+    fireEvent.change(screen.getByPlaceholderText("filter files…"), { target: { value: "tail" } });
+    await screen.findByText("src/App.js");
+    expect(document.querySelector(".codebase-nav__hitmore").textContent).toContain("2 more");
   });
 });

@@ -1893,6 +1893,10 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
             serviceId: fileHost.serviceId,
             path: f.path,
             language: f.language,
+            // OPENED OUT OF A SEARCH, SO IT ARRIVES WITH THE SEARCH ON IT — the pane marks every
+            // hit and its own next/prev walk them. Only when this row IS a text hit: opening a
+            // file that merely matched by name should not mark it for a word it does not contain.
+            ...(f.hit && textQuery ? { find: textQuery } : {}),
           })
         }
         onContextMenu={(e) => fileMenu(e, f)}
@@ -3068,6 +3072,7 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
                                   path: f.path,
                                   language: f.language,
                                   lines: [l.line, l.line],
+                                  find: textQuery,
                                 })
                               }
                             >
