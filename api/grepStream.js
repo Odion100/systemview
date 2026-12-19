@@ -15,9 +15,25 @@ const { spawn } = require("child_process");
 // So it STREAMS and cuts each line as it arrives: bounded memory whatever a line turns out to be,
 // and the process is killed once the ceiling is reached rather than read to the end. An error is
 // returned AS an error — exit 1 is git's "no matches" and is the only non-zero that means empty.
+// WHAT A SEARCH IS NEVER LOOKING FOR. Generated output is not an answer: the source it was built
+// from is in the same repo, so a hit here is always a duplicate of a hit he already has, wearing a
+// path he cannot act on. Measured 2026-12-19 once the type chips made it visible — searching
+// "callout" returned `.map 2` and `.css 1` alongside the real `.js 25`, every one of them under
+// `build/`.
+//
+// NARROW ON PURPOSE, because "generated" is a guess and a wrong guess here hides real files:
+//   - `*.map` is a SOURCE MAP. Nothing writes one by hand, in any project, ever.
+//   - `build/static/` is create-react-app's output directory, which this repo commits.
+// A pathspec that matches nothing costs nothing, so a project without either is unaffected.
+const NEVER_SEARCHED = [":!*.map", ":!build/static", ":!build.next", ":!build.check"];
+
 function gitGrepLines(cwd, query, { maxLines = 20000, maxLineChars = 400 } = {}) {
   return new Promise((resolve) => {
-    const child = spawn("git", ["grep", "-n", "-I", "--untracked", "-e", String(query)], { cwd });
+    const child = spawn(
+      "git",
+      ["grep", "-n", "-I", "--untracked", "-e", String(query), "--", ".", ...NEVER_SEARCHED],
+      { cwd },
+    );
     const lines = [];
     let rest = "";
     let truncated = false;

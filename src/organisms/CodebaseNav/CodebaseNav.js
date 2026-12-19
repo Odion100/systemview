@@ -15,6 +15,7 @@ import { isSplitColumn, writeTermHeight, splitTermHeight, TREE_FLOOR } from "./t
 import TerminalSection from "./TerminalSection";
 import { iconFor } from "../../utils/fileIcons";
 import "./styles.scss";
+import { typeTally, keepsType } from "./fileTypes";
 
 // the CODEBASE navigation (the "Codebase" nav tab). Designed fresh for files, NOT a copy of
 // the service nav: monospace tree, chevrons, indent guides, a filter that flips to flat search results,
@@ -854,6 +855,22 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
   const [docsOnly, setDocsOnly] = useState(
     () => localStorage.getItem(docsOnlyKey) === "true",
   );
+  // WHICH FILE TYPES HE IS HOLDING — and NOT persisted, unlike `.md` beside it. The difference is
+  // what the two controls are: `.md` is a standing lens on the tree, so it survives the session;
+  // these are an answer to the search in front of him, and a type held over from a search he has
+  // forgotten would silently empty the next one. Multi-select, OR within — the same shape the
+  // dashboard filters landed on.
+  const [typePicks, setTypePicks] = useState([]);
+  // THE CARET — his: *"there could be a carrot right in front of the file filter input to expand
+  // it for more advanced options… they could naturally wrap that way. Who give a fuck how long
+  // they get? I mean, maybe to an extent."* So closed is one line that never grows under him, and
+  // open lets the row WRAP and drops the cap on the chips. Persisted, because it is a preference
+  // about the panel rather than an answer to one search — the opposite call from `typePicks`
+  // directly above, and for the stated reason.
+  const advancedKey = `sv.cbNav.advanced.${projectCode}`;
+  const [advanced, setAdvanced] = useState(() => localStorage.getItem(advancedKey) === "true");
+  const holdType = (ext) =>
+    setTypePicks((h) => (h.includes(ext) ? h.filter((x) => x !== ext) : [...h, ext]));
   // only the files someone has said something about. Same shape as the `.md` pill beside
   // it; the count rides on it, because "how many files have comments" is half of what you're asking
   // when you reach for this.
@@ -2182,7 +2199,7 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
     const e = entries && entries.get(p);
     return (e && e.language) || undefined;
   };
-  const filtered = useMemo(() => {
+  const preTypeFiltered = useMemo(() => {
     if (!files || !filterActive) return null;
     // Where the candidate paths come from: the complete comment set, the disk answer, or — while
     // the disk is still walking, or if it could not — what is loaded, which the note below says.
@@ -2216,6 +2233,28 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
       .map((p) => ({ path: p, language: langOf(p), hit: (textHits && textHits.get(p)) || null }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [files, entries, filterActive, commentsOnly, docsOnly, query, commented, diskHits, textHits]);
+
+  // THE CHIPS ARE COUNTED BEFORE THE TYPE FILTER IS APPLIED, which is the whole reason this list
+  // is split in two. Counting the filtered list instead would delete every chip but the one he
+  // just pressed — the same trap the version-control pill carries a comment about: a control that
+  // is on must stay on screen, and so must the ones he could switch to.
+  // A PICK DIES WITH THE SEARCH THAT EARNED IT. Holding `.scss` and then typing a term that
+  // matches no stylesheet would otherwise answer "nothing found" about a search that found plenty
+  // — a filter he cannot see doing it, because its chip is gone with the results that drew it.
+  useEffect(() => {
+    setTypePicks([]);
+  }, [query, commentsOnly]);
+
+  // OPEN, THE CAP LIFTS. 40 is still a bound — "maybe to an extent" — but it is past any real
+  // answer: the widest search measured in this repo returned four types.
+  const typeRow = useMemo(
+    () => typeTally((preTypeFiltered || []).map((f) => f.path), advanced ? 40 : 6),
+    [preTypeFiltered, advanced],
+  );
+  const filtered = useMemo(
+    () => (preTypeFiltered ? preTypeFiltered.filter((f) => keepsType(f.path, typePicks)) : null),
+    [preTypeFiltered, typePicks],
+  );
 
   // The three groups git itself uses. A file that is staged AND edited again since appears in
   // BOTH — that is the honest picture, and it's the state worth seeing twice.
@@ -2616,7 +2655,25 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
             <>
               {/* Filter row: text query (substring, or `*.ext`) + composing toggles. The clear ×
                   rides INSIDE the input's right end — one click exits the filter. */}
-              <div className={`${CLASSNAME}__filter-row`}>
+              <div className={`${CLASSNAME}__filter-row${advanced ? ` ${CLASSNAME}__filter-row--open` : ""}`}>
+                <button
+                  type="button"
+                  className={`${CLASSNAME}__filter-caret${advanced ? " is-open" : ""}`}
+                  title={advanced ? "Back to one line" : "More room — let the filters wrap"}
+                  aria-expanded={advanced}
+                  aria-label={advanced ? "Collapse the filters" : "Expand the filters"}
+                  onClick={() => {
+                    const next = !advanced;
+                    setAdvanced(next);
+                    try {
+                      localStorage.setItem(advancedKey, String(next));
+                    } catch {
+                      /* storage off — the row still opens for this page life */
+                    }
+                  }}
+                >
+                  ›
+                </button>
                 <span className={`${CLASSNAME}__filter-wrap`}>
                   <input
                     type="text"
@@ -2679,14 +2736,65 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
                     <span className={`${CLASSNAME}__filter-pill-n`}>{commented.size}</span>
                   </button>
                 )}
-                <button
-                  type="button"
-                  className={`${CLASSNAME}__filter-pill ${docsOnly ? `${CLASSNAME}__filter-pill--on` : ""}`}
-                  title="Only markdown docs"
-                  onClick={flipToggle(docsOnlyKey, docsOnly, setDocsOnly)}
-                >
-                  .md
-                </button>
+                {/* TWO CHIPS CANNOT BOTH READ `.md`. This standing pill is a lens on the TREE
+                    (the query `*.md`); the derived chip below is the type axis of a SEARCH, and it
+                    carries a count. Side by side during a search they are the same word twice, and
+                    he would have to press one to find out which is which — so while a text search
+                    is running the derived one owns the axis and this steps aside.
+
+                    ONLY WHEN IT IS OFF. Hiding it while it is ON would strand an active filter with
+                    nothing to unpress, which is the trap the version-control pill above carries a
+                    comment about and which this panel has now rebuilt twice. */}
+                {textQuery && !docsOnly ? null : (
+                  <button
+                    type="button"
+                    className={`${CLASSNAME}__filter-pill ${docsOnly ? `${CLASSNAME}__filter-pill--on` : ""}`}
+                    title="Only markdown docs"
+                    onClick={flipToggle(docsOnlyKey, docsOnly, setDocsOnly)}
+                  >
+                    .md
+                  </button>
+                )}
+                {/* THE TYPES IN THE ANSWER — his landing: "the filter should be based on the list
+                    that's showing". They appear with the results and go with them, so the row is
+                    empty until there is something to narrow, and `.md` above keeps its place
+                    because it is a lens on the TREE rather than on this search. */}
+                {typeRow.shown.map((t) => (
+                  <button
+                    key={t.ext}
+                    type="button"
+                    className={`${CLASSNAME}__filter-pill ${CLASSNAME}__filter-pill--type ${
+                      typePicks.includes(t.ext) ? `${CLASSNAME}__filter-pill--on` : ""
+                    }`}
+                    title={`${t.n} ${t.ext} file${t.n > 1 ? "s" : ""} in this list`}
+                    aria-pressed={typePicks.includes(t.ext)}
+                    onClick={() => holdType(t.ext)}
+                  >
+                    .{t.ext}
+                    <span className={`${CLASSNAME}__filter-pill-n`}>{t.n}</span>
+                  </button>
+                ))}
+                {/* NO SILENT CAP. If more types matched than there are chips, the row says how
+                    many it is not showing rather than reading as the whole answer. */}
+                {/* THE THING THAT SAYS THERE IS MORE IS THE WAY TO SEE IT. A "+2" he cannot
+                    press is a notice; pressed, it is the caret. */}
+                {typeRow.rest > 0 ? (
+                  <button
+                    type="button"
+                    className={`${CLASSNAME}__filter-rest`}
+                    title={`${typeRow.rest} more type${typeRow.rest > 1 ? "s" : ""} matched — press to show them`}
+                    onClick={() => {
+                      setAdvanced(true);
+                      try {
+                        localStorage.setItem(advancedKey, "true");
+                      } catch {
+                        /* storage off */
+                      }
+                    }}
+                  >
+                    +{typeRow.rest}
+                  </button>
+                ) : null}
               </div>
               {/* WHERE THE RESULTS CAME FROM. A filtered list that quietly means "of the folders you
                   happen to have opened" is worse than no filter, so the list says which question it

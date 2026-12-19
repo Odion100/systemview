@@ -2183,3 +2183,63 @@
   font-style: italic;
   opacity: 0.6;
 }
+
+// THE TYPE CHIPS — the extensions present in the list that is showing. They inherit the pill's
+// costume; what is their own is tabular digits, so a column of counts does not jitter as it
+// changes.
+.codebase-nav__filter-pill--type {
+  font-variant-numeric: tabular-nums;
+}
+
+// THE CARET — his control for giving the row room. Closed, the row is one line that never grows
+// under him; open, it wraps and the chips stop being capped.
+.codebase-nav__filter-caret {
+  flex: 0 0 auto;
+  width: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sv-text-muted);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 120ms ease;
+
+  &:hover {
+    color: var(--sv-text);
+  }
+
+  &.is-open {
+    transform: rotate(90deg);
+  }
+}
+
+// WRAPPING IS THE WHOLE POINT OF OPEN. The input keeps a floor so the chips cannot squeeze it to
+// nothing as they wrap around it.
+.codebase-nav__filter-row--open {
+  flex-wrap: wrap;
+  row-gap: 4px;
+
+  .codebase-nav__filter-wrap {
+    min-width: 120px;
+  }
+}
+
+// "+n" is a CONTROL, not a notice — pressing it is how the hidden types arrive.
+.codebase-nav__filter-rest {
+  margin-left: 2px;
+  padding: 0 3px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+  // MUTED, NOT FAINT — faint is #3b4555 on nebula-dark's canvas, a hairline colour, and this is
+  // the only thing saying the row is not the whole answer.
+  color: var(--sv-text-muted);
+
+  &:hover {
+    color: var(--sv-text);
+    text-decoration: underline;
+  }
+}
