@@ -33,22 +33,22 @@
     border: 1px solid var(--sv-border);
     border-radius: 5px;
     background: none;
-    // The unheld pill is a CONTROL he is meant to press, so it takes the muted step for the same
-    // reason the hint above it does.
-    color: var(--sv-text-muted);
+    // BOTH PILLS TAKE THE FULL-STRENGTH TEXT COLOUR, and the held one is told apart by weight, a
+    // blue edge and a ground — not by being a different colour. The default theme offers no step
+    // between --sv-text and --sv-text-muted, and muted measures 2.82:1 on its light canvas, so a
+    // colour-carried distinction fails one of the four canvases whichever step is chosen.
+    color: var(--sv-text);
     font: inherit;
     font-size: 11px;
     cursor: pointer;
 
     &:hover {
       background: var(--sv-hover);
-      color: var(--sv-text);
     }
 
     &.is-on {
       border-color: var(--sv-blue);
       background: var(--sv-hover);
-      color: var(--sv-text);
       font-weight: 600;
     }
   }
