@@ -385,7 +385,13 @@ export default function DashboardC() {
       {/* ── WHAT NEEDS HIM. First, loudest, in sentences. ───────────────────────────────────── */}
       <header className="dbc-head">
         <div className="dbc-head__top">
-          <h1>Across everything</h1>
+          {/* EVERYTHING ACROSS *WHAT* (his, 2026-12-19). The page standing alone has no stack to
+              publish a scope into, so it says the only thing it can honour — the tile's own rule,
+              and the reason this renders the same words with no control: a surface that draws a
+              picker it cannot act on is the lie this dashboard refuses everywhere else. */}
+          <h1 className="dbc-head__scope-line">
+            Everything across<b> everything</b>
+          </h1>
           <span className="dbc-head__counts">
             {data.projects} {data.projects === 1 ? "project" : "projects"} · {data.documents}{" "}
             {data.documents === 1 ? "document" : "documents"} · {data.counted} read

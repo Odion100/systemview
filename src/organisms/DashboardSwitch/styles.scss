@@ -33,7 +33,12 @@
   &.is-on {
     background: var(--sv-blue);
     border-color: var(--sv-blue);
-    color: #fff;
+    // DARK TEXT ON THE BLUE, which is the codebase badge's answer and his reference for it:
+    // *"the codebase badge has the right text color if you're gonna have that background."*
+    // `.codebase-nav__cb-badge` is `background: #61afef; color: #1b1f27`. White on `--sv-blue`
+    // (#6886ba light, #7d99cc dark) is the pairing he called not good, and it is worse on dark
+    // where the token lightens.
+    color: #1b1f27;
   }
   // Dragging: the one being carried dims, the same tell the centre tab strip gives.
   &.is-dragging { opacity: 0.45; }
@@ -61,6 +66,21 @@
   .dashswitch__tab:hover &,
   .dashswitch__tab.is-on & { opacity: 0.6; }
   &:hover { opacity: 1; }
+}
+// THE RENAME INPUT IS THE TAB. It inherits the strip's type and sits in the tab's own box, so the
+// strip does not reflow when a name goes from read to edit — a row that jumps as you click into it
+// reads as a different control appearing.
+.dashswitch__rename {
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 8px;
+  color: inherit;
+  min-width: 60px;
+  outline: none;
+  &::selection { background: var(--sv-blue-hover); color: #fff; }
 }
 .dashswitch__add {
   flex: none;

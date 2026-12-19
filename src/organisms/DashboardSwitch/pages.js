@@ -140,6 +140,23 @@ export function removePage(pages, id, pick) {
   return { pages: left, pick: next };
 }
 
+/**
+ * Rename a page. His ask, 2026-12-19: *"you should be able to click into the page and rename it,
+ * the tab."* A page is a whole dashboard about one thing, so the thing it is about is the only
+ * name worth having — `Page 2` says nothing a reader could use.
+ *
+ * AN EMPTY NAME IS A REFUSAL, NOT A BLANK TAB. A tab with no label is a tab nobody can press on
+ * purpose, so a cleared name keeps the one that was there; the strip's editor closes either way,
+ * which is what makes escape-to-cancel and clear-to-cancel behave the same.
+ */
+export function renamePage(pages, id, label) {
+  const name = String(label == null ? "" : label).trim().slice(0, 60);
+  if (!name) return pages;
+  const at = pages.findIndex((p) => p.id === id);
+  if (at < 0 || pages[at].label === name) return pages;
+  return pages.map((p) => (p.id === id ? { ...p, label: name } : p));
+}
+
 /** Move a page to sit where another one is — the strip reorders by drag, same as the tab strip. */
 export function movePage(pages, id, beforeId) {
   const from = pages.findIndex((p) => p.id === id);

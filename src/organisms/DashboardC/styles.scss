@@ -126,6 +126,26 @@
     gap: 14px;
     flex-wrap: wrap;
   }
+  // THE SCOPE LINE READS AS ONE SENTENCE — "Everything across <this>" — so the picker sits on the
+  // heading's baseline rather than as a box beside it. Underlined dashed because it is a thing you
+  // change, not a thing you read; a bare select here looked like a form on a heading.
+  &__scope-line {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  &__scope {
+    font: inherit;
+    font-size: inherit;
+    color: var(--sv-blue-deep);
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed var(--sv-border);
+    padding: 0 2px;
+    max-width: 420px;
+    cursor: pointer;
+    &:hover { border-bottom-color: var(--sv-blue); }
+  }
   &__counts {
     font-size: 11.5px;
     color: var(--sv-text-faint);

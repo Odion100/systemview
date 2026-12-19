@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import TileStack from "../Dashboard/TileStack";
-import { loadPages, savePages, loadPick, savePick, addPage, removePage, movePage } from "./pages";
+import { loadPages, savePages, loadPick, savePick, addPage, removePage, movePage, renamePage } from "./pages";
 import "./styles.scss";
 
 // THE DASHBOARD'S PAGES.
@@ -26,12 +26,29 @@ export default function DashboardSwitch() {
   // the `×` is also hidden at one page, because a rule enforced only where it is painted is one
   // refactor from being gone.
   const [refused, setRefused] = useState("");
+  // WHICH TAB IS BEING RENAMED, and the text while it is. His ask: *"you should be able to click
+  // into the page and rename it, the tab."* Clicking a tab you are NOT on still just goes there —
+  // renaming is a second press on the one you are already standing on, so the strip never traps a
+  // navigation behind an editor.
+  const [editing, setEditing] = useState("");
+  const [draft, setDraft] = useState("");
 
   const write = (next, nextPick) => {
     setPages(savePages(next));
     if (nextPick && nextPick !== pick) setPick(savePick(nextPick));
   };
-  const choose = (id) => setPick(savePick(id));
+  const choose = (id) => {
+    if (id === pick) {
+      setDraft((pages.find((p) => p.id === id) || {}).label || "");
+      return setEditing(id);
+    }
+    return setPick(savePick(id));
+  };
+  const commitName = () => {
+    if (editing) write(renamePage(pages, editing, draft));
+    setEditing("");
+    setDraft("");
+  };
   const add = () => {
     const { pages: next, pick: landed } = addPage(pages);
     write(next, landed);
@@ -78,9 +95,37 @@ export default function DashboardSwitch() {
                 write(movePage(pages, id, p.id));
               }}
             >
-              <button type="button" className="dashswitch__pick" onClick={() => choose(p.id)}>
-                {p.label}
-              </button>
+              {editing === p.id ? (
+                // THE INPUT IS THE TAB, not a dialog over it — the name is edited where it is read,
+                // so there is nothing to aim at and nothing to dismiss. Enter and blur both commit;
+                // escape and an empty name both leave the old one standing (`renamePage` refuses a
+                // blank rather than painting an unpressable tab).
+                <input
+                  className="dashswitch__rename"
+                  autoFocus
+                  value={draft}
+                  size={Math.max(6, draft.length + 1)}
+                  aria-label={`Rename ${p.label}`}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onBlur={commitName}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") commitName();
+                    if (e.key === "Escape") {
+                      setEditing("");
+                      setDraft("");
+                    }
+                  }}
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="dashswitch__pick"
+                  title={p.id === pick ? "press again to rename this page" : `go to ${p.label}`}
+                  onClick={() => choose(p.id)}
+                >
+                  {p.label}
+                </button>
+              )}
               {/* NOT SHOWN AT ONE PAGE. A strip that lets you close the last page leaves a
                   surface with nothing on it and no way back. */}
               {only ? null : (

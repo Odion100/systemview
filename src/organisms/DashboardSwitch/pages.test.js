@@ -1,4 +1,4 @@
-import { loadPages, savePages, loadPick, addPage, removePage, movePage, DEFAULT_PAGES } from "./pages";
+import { loadPages, savePages, loadPick, addPage, removePage, movePage, DEFAULT_PAGES , renamePage} from "./pages";
 
 // A fake store, because the real one is a browser global and these claims are about what happens
 // when it holds junk, holds nothing, or throws.
@@ -138,5 +138,35 @@ describe("reordering", () => {
     expect(movePage(DEFAULT_PAGES, "ra", null).map((p) => p.id).pop()).toBe("ra");
     expect(movePage(DEFAULT_PAGES, "ra", "ra")).toEqual(DEFAULT_PAGES);
     expect(movePage(DEFAULT_PAGES, "ghost", "ra")).toEqual(DEFAULT_PAGES);
+  });
+});
+
+// *"You should be able to click into the page and rename it, the tab."* A page is a dashboard ABOUT
+// something, so `Page 2` is a name that says nothing anybody could use.
+describe("renaming a page", () => {
+  const PAGES = [
+    { id: "p1", label: "A · one track", tiles: [] },
+    { id: "p2", label: "Page 2", tiles: [] },
+  ];
+
+  it("renames the one named and leaves the rest alone", () => {
+    const out = renamePage(PAGES, "p2", "Everything across ARC-004");
+    expect(out.map((p) => p.label)).toEqual(["A · one track", "Everything across ARC-004"]);
+    expect(out[1].tiles).toBe(PAGES[1].tiles);
+  });
+
+  it("an empty or blank name is REFUSED — a tab with no label cannot be pressed on purpose", () => {
+    expect(renamePage(PAGES, "p2", "")).toBe(PAGES);
+    expect(renamePage(PAGES, "p2", "   ")).toBe(PAGES);
+  });
+
+  it("trims, caps the length, and answers the same array when nothing moved", () => {
+    expect(renamePage(PAGES, "p2", "  spaced  ")[1].label).toBe("spaced");
+    expect(renamePage(PAGES, "p2", "x".repeat(200))[1].label).toHaveLength(60);
+    expect(renamePage(PAGES, "p2", "Page 2")).toBe(PAGES);
+  });
+
+  it("an id that is not there changes nothing", () => {
+    expect(renamePage(PAGES, "nope", "x")).toBe(PAGES);
   });
 });

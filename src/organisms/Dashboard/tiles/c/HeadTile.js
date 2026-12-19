@@ -46,11 +46,79 @@ export default function HeadTileC({ data, filter }) {
   // that quietly does nothing — the same rule as a segment with no items behind it.
   const setOnly = filter ? (key) => filter.set("kind", key) : typeof d.setOnly === "function" ? d.setOnly : null;
 
+  // WHAT THIS PAGE CAN BE ABOUT. Read off the UNNARROWED set, because a scope must not remove its
+  // own siblings from the list that sets it — scoping to one arc and then finding the picker holds
+  // only that arc is a control you cannot get out of from the control itself.
+  const scopes = useMemo(() => {
+    const seen = new Map();
+    for (const row of allDocs || []) {
+      const r = (row && row.row) || row || {};
+      if (!r.project) continue;
+      if (r.kind === "arc" && r.id) {
+        const key = `${r.project}\u0000${r.id}`;
+        if (!seen.has(`arc:${key}`)) seen.set(`arc:${key}`, { dim: "arc", value: key, label: `${r.id} · ${r.project}` });
+      }
+      if (!seen.has(`project:${r.project}`)) seen.set(`project:${r.project}`, { dim: "project", value: r.project, label: r.project });
+    }
+    const list = [...seen.values()];
+    return [...list.filter((o) => o.dim === "arc"), ...list.filter((o) => o.dim === "project")];
+  }, [allDocs]);
+  // The scope is a held filter like any other, so it reads back out of what this tile holds and a
+  // reload restores it with the rest (TileStack persists the holds per page).
+  const mine = filter ? filter.mine || {} : {};
+  const scopeValue = mine.arc ? `arc:${mine.arc}` : mine.project ? `project:${mine.project}` : "";
+  const setScope = filter
+    ? (v) => {
+        // ONE SCOPE AT A TIME — picking a project lets go of an arc and the other way round, because
+        // two scopes at once is a page about an intersection nobody asked for.
+        if (mine.arc) filter.set("arc", mine.arc);
+        if (mine.project) filter.set("project", mine.project);
+        if (!v) return;
+        const at = v.indexOf(":");
+        filter.set(v.slice(0, at), v.slice(at + 1));
+      }
+    : null;
+
   return (
     <Ctx>
       <header className="dbc-head">
         <div className="dbc-head__top">
-          <h1>Across everything</h1>
+          {/* EVERYTHING ACROSS *WHAT* — his ask, 2026-12-19: *"on the count component it says
+              across everything. Switch that around. It should say everything across, and then it
+              should let you select… you could choose an arc. That's all I really care about for
+              now, maybe a project."*
+
+              The flip is not cosmetic: "Across everything" is a statement, and "Everything across
+              ___" is a question the page answers, which is what makes a dashboard about ONE thing
+              rather than about all of them. The scope publishes through the same `filter.set` the
+              segments use, so everything under this tile narrows with it and no tile below needs
+              to know a scope exists — and `filters.js` already carried `arc` and `project` as
+              dimensions, so this is a door onto narrowing that was already there and only the
+              standing tile could reach.
+
+              ARCS FIRST, PROJECTS AFTER, because that is the order he named them in and the arc is
+              the one he said he cared about. Scoping to an arc keeps the arc itself and every
+              document whose leaf addresses it. */}
+          <h1 className="dbc-head__scope-line">
+            Everything across
+            {scopes.length && setScope ? (
+              <select
+                className="dbc-head__scope"
+                value={scopeValue}
+                aria-label="what this page is about"
+                onChange={(e) => setScope(e.target.value)}
+              >
+                <option value="">everything</option>
+                {scopes.map((o) => (
+                  <option key={`${o.dim}:${o.value}`} value={`${o.dim}:${o.value}`}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <b> everything</b>
+            )}
+          </h1>
           <span className="dbc-head__counts">
             {all.projects} {all.projects === 1 ? "project" : "projects"} · {all.documents}{" "}
             {all.documents === 1 ? "document" : "documents"} · {owed.counted} read

@@ -176,3 +176,57 @@ it("a row's body moves the window nowhere; the arrow takes it to the Code page's
   expect(q.get("file")).toBe("a.md");
   expect(q.get("fproj")).toBe("alpha");
 });
+
+// ─── THE SCOPE PICKER, AND THAT A PRESS SURVIVES A RELOAD ──────────────────────────────────────
+//
+// His ask, 2026-12-19: *"on the count component it says across everything. Switch that around. It
+// should say everything across, and then it should let you select… you could choose an arc."* And,
+// in the same breath, the reason it has to persist: *"just like I made it so that these presses
+// remain here, even if I refresh the page, we need more of that on a dashboard."*
+
+it("the counts tile asks what the page is about, and offers the arcs and the projects", async () => {
+  const view = await up([{ kind: "head", variant: "c" }, { kind: "standing", variant: "c" }]);
+  const pick = view.container.querySelector(".dbc-head__scope");
+  expect(view.container.querySelector(".dbc-head__scope-line").textContent).toMatch(/^Everything across/);
+  const options = [...pick.querySelectorAll("option")].map((o) => [o.value, o.textContent]);
+  // everything, the arc, then the two projects — arcs first, which is the order he named
+  expect(options[0]).toEqual(["", "everything"]);
+  expect(options.map(([v]) => v)).toContain("arc:alpha\u0000ARC-9");
+  expect(options.map(([v]) => v)).toContain("project:alpha");
+  expect(options.map(([v]) => v)).toContain("project:beta");
+});
+
+it("choosing an arc narrows the tiles below it", async () => {
+  const view = await up([{ kind: "head", variant: "c" }, { kind: "standing", variant: "c" }]);
+  fireEvent.change(view.container.querySelector(".dbc-head__scope"), {
+    target: { value: "arc:alpha\u0000ARC-9" },
+  });
+  // GAP-3 lives in beta and is addressed by no objective of ARC-9, so it leaves.
+  await waitFor(() => expect(view.container.textContent).not.toMatch(/GAP-3/));
+  expect(view.container.textContent).toMatch(/ARC-9/);
+});
+
+it("the scope survives a reload — the holds are written per page", async () => {
+  window.localStorage.clear();
+  const view = await up([{ kind: "head", variant: "c" }, { kind: "standing", variant: "c" }]);
+  fireEvent.change(view.container.querySelector(".dbc-head__scope"), {
+    target: { value: "project:beta" },
+  });
+  await waitFor(() => expect(window.localStorage.getItem("sv.dash.held.p1")).toBeTruthy());
+  expect(JSON.parse(window.localStorage.getItem("sv.dash.held.p1"))[0]).toEqual({ project: "beta" });
+
+  // A SECOND MOUNT IS THE RELOAD. The picker comes up already holding it.
+  view.unmount();
+  const again = await up([{ kind: "head", variant: "c" }, { kind: "standing", variant: "c" }]);
+  expect(again.container.querySelector(".dbc-head__scope").value).toBe("project:beta");
+});
+
+it("letting go clears the key rather than leaving an empty hold behind", async () => {
+  window.localStorage.clear();
+  const view = await up([{ kind: "head", variant: "c" }, { kind: "standing", variant: "c" }]);
+  const pick = () => view.container.querySelector(".dbc-head__scope");
+  fireEvent.change(pick(), { target: { value: "project:beta" } });
+  await waitFor(() => expect(window.localStorage.getItem("sv.dash.held.p1")).toBeTruthy());
+  fireEvent.change(pick(), { target: { value: "" } });
+  await waitFor(() => expect(window.localStorage.getItem("sv.dash.held.p1")).toBe(null));
+});

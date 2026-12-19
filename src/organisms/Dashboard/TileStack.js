@@ -170,7 +170,34 @@ const Stack = ({ page, onChange }) => {
   // and it travels WITH its tile through a drag (it is the tile's selection, not the slot's),
   // leaves with a removed tile, and clears when the slot is swapped for something else — a
   // selection the new tile never made must not keep narrowing the page under it.
-  const [held, setHeld] = useState([]);
+  // AND IT SURVIVES A REFRESH, PER PAGE. His ask, 2026-12-19: *"just like I made it so that these
+  // presses remain here, even if I refresh the page, we need more of that on a dashboard."* A page
+  // is a dashboard ABOUT something — once it is scoped to an arc, that scope IS the page, and
+  // losing it on every reload makes the page a thing you re-aim rather than a thing you keep.
+  //
+  // KEYED BY PAGE ID, because the selections are index-aligned with that page's tiles; replaying
+  // one page's holds onto another's tiles would narrow by whatever happened to sit at the same
+  // position. Parsed defensively — a saved array from a page whose tiles have since changed is
+  // trimmed by the index arithmetic below rather than trusted.
+  const heldKey = `sv.dash.held.${page && page.id ? page.id : "?"}`;
+  const [held, setHeld] = useState(() => {
+    try {
+      const raw = JSON.parse(window.localStorage.getItem(heldKey) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  });
+  // Written on every change rather than on each setter, so the two that move it (a press and a
+  // drag) cannot disagree about whether they save.
+  useEffect(() => {
+    try {
+      if (held.some(Boolean)) window.localStorage.setItem(heldKey, JSON.stringify(held));
+      else window.localStorage.removeItem(heldKey);
+    } catch {
+      /* a window that cannot remember still filters for this sitting */
+    }
+  }, [heldKey, held]);
   const holdAt = (i, dim, val) =>
     setHeld((h) => {
       const next = h.slice();
