@@ -950,6 +950,7 @@ async function writeFile(projectCode, { path: rel, content, root } = {}) {
 // hold its claims without booting the hub; behavior unchanged, this require is the only seam.
 const { machinePath, readPath, writePath, deletePath, listPath } = require("./machineDoors");
 const { originGate } = require("./originGate");
+const { groupByFile } = require("./searchHits");
 
 async function deleteFile(projectCode, { path: rel, root } = {}) {
   const cwd = rootOf(projectCode, root);
@@ -1074,7 +1075,7 @@ function walkMatches(root, dir, query, out, max) {
     }
   }
 }
-async function searchFiles(projectCode, { query, max, root, names } = {}) {
+async function searchFiles(projectCode, { query, max, root, names, byFile } = {}) {
   const cwd = rootOf(projectCode, root);
   if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())), results: [] };
   if (!String(query || "").trim()) return { ok: true, results: [], names: !!names };
@@ -1087,14 +1088,24 @@ async function searchFiles(projectCode, { query, max, root, names } = {}) {
   }
   const res = await git(cwd, ["grep", "-n", "-I", "--untracked", "-e", String(query)]);
   // `git grep` exits 1 on "no matches", which is not an error — an empty result is the answer.
-  const lines = String(res.out || "").split("\n").filter(Boolean).slice(0, Number(max) || 200);
-  return {
-    ok: true,
-    results: lines.map((l) => {
-      const m = /^([^:]+):(\d+):([\s\S]*)$/.exec(l);
-      return m ? { path: m[1], line: Number(m[2]), text: m[3] } : { path: l, line: 0, text: "" };
-    }),
-  };
+  //
+  // THE LINE CAP IS NOT THE FILE CAP. Asked by file, the caller's `max` counts FILES, so the lines
+  // behind them have to be read first and a common word across a big repo is tens of thousands of
+  // them. LINE_CEILING bounds the read itself; past it the counts would start to undercount, so
+  // the answer says `truncated` rather than quietly reporting a smaller number than the truth.
+  const LINE_CEILING = 20000;
+  const all = String(res.out || "").split("\n").filter(Boolean);
+  const lineCap = byFile ? LINE_CEILING : Number(max) || 200;
+  const lines = all.slice(0, lineCap);
+  const parsed = lines.map((l) => {
+    const m = /^([^:]+):(\d+):([\s\S]*)$/.exec(l);
+    return m ? { path: m[1], line: Number(m[2]), text: m[3] } : { path: l, line: 0, text: "" };
+  });
+  if (byFile) {
+    const g = groupByFile(parsed, Number(max) || 300);
+    return { ok: true, byFile: true, results: g.files, truncated: g.truncated || all.length > lineCap, total: g.total };
+  }
+  return { ok: true, results: parsed };
 }
 
 // A SMALL, SHORT CACHE — because the panel polls, and the panel is not alone. Every project card
