@@ -127,6 +127,11 @@
 // same thing floating over the page. His call — two menus answering one question is two things
 // to keep in step, and the narrow sibling-only one was answering the wrong question anyway.
 .tilestack__menu {
+  // The rows below ask about THIS panel's width, not the window's — floating over a tile the menu
+  // is as wide as the tile, which in a two-up stack is about half what it is at the foot of the
+  // page. A viewport query would get both cases wrong.
+  container-type: inline-size;
+  container-name: tilemenu;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -166,12 +171,13 @@
 .tilestack__kind {
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr) auto;
+  grid-template-areas: "label hint chips";
   align-items: baseline;
   gap: 10px;
   font-size: 11.5px;
-  > b { color: var(--sv-text); }
-  > i { font-style: normal; color: var(--sv-text-faint); }
-  > span { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+  > b { grid-area: label; color: var(--sv-text); }
+  > i { grid-area: hint; font-style: normal; color: var(--sv-text-faint); }
+  > span { grid-area: chips; display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
   > span > em { font-style: italic; color: var(--sv-text-faint); }
   > span > button {
     border: 1px solid var(--sv-border);
@@ -255,3 +261,26 @@
 .pagelegend__chip--gap { background: var(--leg-gap); }
 .pagelegend__chip--report { background: var(--leg-report); }
 .pagelegend__rule { flex: 1 1 100%; color: var(--sv-text-faint); opacity: 0.8; }
+
+
+// A CONTAINER QUERY CARRIES NO EXTRA SPECIFICITY, so this block must sit AFTER the rule it
+// overrides — `.tilestack__kind` inside `@container` ties with the bare `.tilestack__kind`, and a
+// tie is settled by source order. Placed above it the query matched, the container was established
+// at 508px, and nothing changed; measured before the cause was obvious.
+// WHEN THE PANEL IS TOO NARROW FOR THREE COLUMNS, THE CHIPS TAKE THEIR OWN LINE. The chips track
+// is `auto`, so grid sizes it to max-content before the hint's `1fr` gets anything: measured at
+// 484px of panel, the hint column was 29px on every row and 0px on the reports row once a fourth
+// variant joined it — a sentence rendered one word per line, 108px tall, against chips that had
+// all the room. Below the width where all three fit, the hint keeps the line and the chips drop
+// under it, left-aligned because there is no longer a right edge to hang them from.
+@container tilemenu (max-width: 620px) {
+  .tilestack__kind {
+    grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+    grid-template-areas:
+      "label hint"
+      "chips chips";
+    row-gap: 6px;
+  }
+
+  .tilestack__kind > span { justify-content: flex-start; }
+}
