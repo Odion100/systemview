@@ -2115,3 +2115,71 @@
   color: var(--sv-text-muted);
   flex: 0 0 auto;
 }
+
+// ─── THE MATCHING LINES, UNDER THE FILE THEY ARE IN ────────────────────────────────────────────
+//
+// His: *"it should be showing you the lines that's found, like a preview… you gotta be able to see
+// the success of what you're searching."* The file row is the heading; these are the evidence.
+//
+// INDENTED PAST THE FILE'S ICON so the hierarchy reads without a connector line, and each one is a
+// door: pressing it opens the file on that line.
+.codebase-nav__hitlines {
+  display: flex;
+  flex-direction: column;
+  padding: 1px 0 4px 26px;
+}
+
+.codebase-nav__hitline {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 1px 8px 1px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--sv-text-muted);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sv-hover);
+    color: var(--sv-text);
+  }
+}
+
+.codebase-nav__hitline-n {
+  flex: 0 0 auto;
+  min-width: 28px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.55;
+}
+
+// ONE LINE, ALWAYS. A matching line can be four hundred characters of minified bundle, and a
+// preview that wraps to six rows stops being a preview — the list is for scanning.
+.codebase-nav__hitline-t {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+// WHERE IN THE LINE THE TERM IS. No fill — the ground is the problem, not the text on it, and a
+// highlight rectangle at 10.5px in a monospace tree is a smear. Weight and the full-strength text
+// colour carry it, which reads in both themes because both values are the theme's own.
+.codebase-nav__hitmark {
+  background: none;
+  color: var(--sv-text);
+  font-weight: 700;
+}
+
+.codebase-nav__hitmore {
+  padding: 1px 0 0 36px;
+  font-size: 10px;
+  font-style: italic;
+  opacity: 0.6;
+}

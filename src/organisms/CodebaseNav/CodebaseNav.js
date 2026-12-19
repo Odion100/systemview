@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useRef, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useHistory, useLocation } from "react-router-dom";
 import { canPickThenName, canRenameHostProject, isHostProject } from "../../utils/hostProject";
@@ -8,7 +8,6 @@ import HELP_TOPICS from "../../atoms/Help/helpTopics";
 import { setHelpTopic } from "../../atoms/Help/helpStore";
 import RowMenu from "../../atoms/RowMenu/RowMenu";
 import { commentedPathSet } from "../../atoms/CodeView/codeComments";
-import ServiceContext from "../../ServiceContext";
 import { hostFiles } from "../../utils/hostFiles";
 import { slotId, useNavDock, useDockOrder, orderProjects, moveInDock } from "../AgentChat/navDock";
 import useFold from "./useFold";
@@ -78,6 +77,36 @@ function SectionPane({ pc, name, mode = "max", className = "", open = true, chil
 }
 
 const CLASSNAME = "codebase-nav";
+
+// THE TERM, MARKED INSIDE THE LINE. Seeing the line is most of it; seeing WHERE in the line is the
+// rest, and a preview without it makes you re-scan each row for the thing you already typed.
+//
+// SPLIT, NEVER innerHTML. The text is a line of somebody's source — it will contain `<`, `&` and
+// quotes, and the one way to render it that cannot execute any of them is to hand React an array
+// of strings and elements and let it escape every one.
+const markTerm = (text, term) => {
+  const t = String(text == null ? "" : text);
+  const q = String(term || "").trim();
+  if (!q) return t;
+  const out = [];
+  const hay = t.toLowerCase();
+  const needle = q.toLowerCase();
+  let at = 0;
+  for (;;) {
+    const i = hay.indexOf(needle, at);
+    if (i < 0) break;
+    if (i > at) out.push(t.slice(at, i));
+    out.push(
+      <mark key={`${i}`} className={`${CLASSNAME}__hitmark`}>
+        {t.slice(i, i + q.length)}
+      </mark>,
+    );
+    at = i + q.length;
+  }
+  if (!out.length) return t;
+  if (at < t.length) out.push(t.slice(at));
+  return out;
+};
 // A private type, so only this tree answers a file drag (the test panel's section drag uses the
 // same trick for the same reason).
 const FILE_MIME = "application/x-systemview-file";
@@ -1593,38 +1622,23 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
   }, []);
   const commented = useMemo(() => commentedPathSet(files), [files]);
 
-  // RFC-071 — WHICH DOCUMENTS HAVE MEMBERS, and who is behind on them. Asked of the HUB, which is
-  // standing in the folder: answering it here would mean reading every markdown file in the project
-  // through a door meant for one file at a time. Re-asked when the tree refreshes, because a send
-  // or an edit changes the answer and a stale pill would filter to a world that moved.
-  const { SystemViewService } = useContext(ServiceContext);
-  // No `behind` here any more: the hub's answer stopped carrying the edit channel (his ruling,
-  // 2026-11-06 — blocks are the only senders), and the Set this built from it was read by nothing.
-  const [memberDocs, setMemberDocs] = useState({ byPath: {}, members: [] });
+  // RFC-071's "who is on what" pills USED TO LIVE IN THIS ROW and are gone — his call, said four
+  // times and finally plainly: *"what is this horror's boson to list showing agents and shit? MD is
+  // the only one that makes sense."* They filtered the file tree to the documents an AGENT is named
+  // on, which is a question about documents wearing the clothes of a file filter, and they ate the
+  // width the search box needed. The fetch that fed them went with them — it asked the Agent
+  // service for every document in the project on every mount and refresh, and nothing else in this
+  // panel ever read the answer.
+  //
+  // THE SAVED VALUE IS CLEARED RATHER THAN IGNORED. A window that had one of those pills ON has
+  // `sv.cbNav.memberOnly.<pc>` on disk, and leaving it would keep filtering his tree with the only
+  // control that could turn it off no longer on screen — the exact trap the comments beside the
+  // other pills are about.
   useEffect(() => {
-    let dead = false;
-    (async () => {
-      try {
-        const svc = SystemViewService && SystemViewService.Agent;
-        if (!svc || !svc.documents) return;
-        const r = await svc.documents({ projectCode });
-        if (dead) return;
-        const byPath = {};
-        const members = new Set();
-        ((r && r.documents) || []).forEach((d) => {
-          byPath[d.path] = d;
-          (d.who || []).forEach((m) => members.add(m));
-        });
-        setMemberDocs({ byPath, members: [...members].sort() });
-      } catch {
-        if (!dead) setMemberDocs({ byPath: {}, members: [] });
-      }
-    })();
-    return () => { dead = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectCode, SystemViewService, refreshTick]);
-  const memberOnlyKey = `sv.cbNav.memberOnly.${projectCode}`;
-  const [memberOnly, setMemberOnly] = useState(() => localStorage.getItem(memberOnlyKey) || "");
+    try {
+      localStorage.removeItem(`sv.cbNav.memberOnly.${projectCode}`);
+    } catch {}
+  }, [projectCode]);
 
   const tree = useMemo(() => (files ? buildTree(files, knownDirs) : null), [files, knownDirs]);
   // Rollup: how many changed files live under each directory prefix (for the collapsed-dir badges).
@@ -2182,10 +2196,7 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
         (p) =>
           (matchText(p) || (textHits ? textHits.has(p) : false)) &&
           (!docsOnly || /\.mdx?$/i.test(p)) &&
-          (!commentsOnly || commented.has(p)) &&
-          // RFC-071 — "what is buAPI on?" narrows the tree like every other pill; it never
-          // replaces it, so the text box and `.md` still compose on top.
-          (!memberOnly || (memberDocs.byPath[p] && memberDocs.byPath[p].who.includes(memberOnly))),
+          (!commentsOnly || commented.has(p)),
       )
       // MOST MATCHES FIRST WHEN THE SEARCH WAS ABOUT TEXT, alphabetical when it was about names.
       // Sorting a text search alphabetically buries the file the term actually lives in under the
@@ -2200,7 +2211,7 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
       .slice(0, 300)
       .map((p) => ({ path: p, language: langOf(p), hit: (textHits && textHits.get(p)) || null }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [files, entries, filterActive, commentsOnly, docsOnly, query, commented, diskHits, memberOnly, memberDocs, textHits]);
+  }, [files, entries, filterActive, commentsOnly, docsOnly, query, commented, diskHits, textHits]);
 
   // The three groups git itself uses. A file that is staged AND edited again since appears in
   // BOTH — that is the honest picture, and it's the state worth seeing twice.
@@ -2212,8 +2223,7 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
     const keep = (path) =>
       matchText(path) &&
       (!docsOnly || /\.mdx?$/i.test(path)) &&
-      (!commentsOnly || commented.has(path)) &&
-      (!memberOnly || (memberDocs.byPath[path] && memberDocs.byPath[path].who.includes(memberOnly)));
+      (!commentsOnly || commented.has(path));
     const staged = [];
     const unstaged = [];
     const untracked = [];
@@ -2644,34 +2654,6 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
                     <span className={`${CLASSNAME}__filter-pill-n`}>{changed.size}</span>
                   </button>
                 )}
-                {/* RFC-071 — WHO IS ON WHAT. One pill per member the project's documents name, so
-                    "what is buAPI on?" is a press rather than a search. Same rule as every other
-                    control here: it stays on screen while it is ON, or turning it on with the last
-                    matching document would leave no way back out. */}
-                {(memberDocs.members.length > 0 || memberOnly) &&
-                  memberDocs.members.map((m) => (
-                    <button
-                      type="button"
-                      key={m}
-                      className={`${CLASSNAME}__filter-pill ${CLASSNAME}__filter-pill--member ${
-                        memberOnly === m ? `${CLASSNAME}__filter-pill--on` : ""
-                      }`}
-                      title={memberOnly === m ? "Back to every file" : `Only the documents ${m} is on`}
-                      onClick={() => {
-                        const next = memberOnly === m ? "" : m;
-                        setMemberOnly(next);
-                        try {
-                          if (next) localStorage.setItem(memberOnlyKey, next);
-                          else localStorage.removeItem(memberOnlyKey);
-                        } catch {}
-                      }}
-                    >
-                      {m}
-                      <span className={`${CLASSNAME}__filter-pill-n`}>
-                        {Object.values(memberDocs.byPath).filter((d) => d.who.includes(m)).length}
-                      </span>
-                    </button>
-                  ))}
                 {/* Only files that have comments on them — the same icon they wear in the tree, and
                     the count of them. Drawn only when there ARE any: a 0 pill is a dead control. */}
                 {/* Same rule — and I had just rebuilt the same trap here: delete the last comment
@@ -2705,17 +2687,6 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
               {/* WHERE THE RESULTS CAME FROM. A filtered list that quietly means "of the folders you
                   happen to have opened" is worse than no filter, so the list says which question it
                   answered — and while the walk is running it says that too. */}
-              {/* WHAT THE MEMBER PILLS ARE, SAID WHERE IT CAN BE READ. They are RFC-071's "who is
-                  on what" — one per member the project's documents name — and the only place that
-                  was written down was a hover title, which he never had cause to hover. His
-                  report: *"it makes no sense that I have no idea what it does."* A control whose
-                  meaning only exists on hover has not been labelled. */}
-              {memberOnly && (
-                <div className={`${CLASSNAME}__searchnote`}>
-                  only the documents <b>{memberOnly}</b> is named on — from each document's own
-                  members line
-                </div>
-              )}
               {filterActive && !commentsOnly && (
                 <div className={`${CLASSNAME}__searchnote`}>
                   {/* THE CONTENT ANSWER IS AN ADDITION TO THIS SENTENCE, NOT A REPLACEMENT FOR
@@ -3072,9 +3043,50 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
               ) : (
               <div className={`${CLASSNAME}__tree`}>
                 {filtered ? (
-                  filtered.map((f) =>
-                    renderFile({ name: f.path, path: f.path, language: f.language, hit: f.hit }, 0),
-                  )
+                  filtered.map((f) => (
+                    <React.Fragment key={f.path}>
+                      {renderFile({ name: f.path, path: f.path, language: f.language, hit: f.hit }, 0)}
+                      {/* THE LINES THEMSELVES, UNDER THE FILE. His: *"it should be showing you the
+                          lines that's found, like a preview… you gotta be able to see the success
+                          of what you're searching."* A result list that only names files makes you
+                          open each one to find out whether it was the one you meant — the count
+                          says how much is in there and says nothing about what it IS.
+                          Each line opens the file ON that line: `lines` becomes `flines` in the
+                          address, which is the same door CodePane's own wide search already uses. */}
+                      {f.hit && f.hit.lines && f.hit.lines.length ? (
+                        <div className={`${CLASSNAME}__hitlines`}>
+                          {f.hit.lines.map((l, i) => (
+                            <button
+                              key={`${l.line}:${i}`}
+                              type="button"
+                              className={`${CLASSNAME}__hitline`}
+                              title={`Open ${f.path} at line ${l.line}`}
+                              onClick={() =>
+                                onOpenFile({
+                                  projectCode,
+                                  serviceId: fileHost.serviceId,
+                                  path: f.path,
+                                  language: f.language,
+                                  lines: [l.line, l.line],
+                                })
+                              }
+                            >
+                              <span className={`${CLASSNAME}__hitline-n`}>{l.line}</span>
+                              <span className={`${CLASSNAME}__hitline-t`}>{markTerm(l.text, textQuery)}</span>
+                            </button>
+                          ))}
+                          {/* WHAT IS NOT SHOWN, SAID. Five lines under a row that counts forty is a
+                              preview; silence about the other thirty-five would make it read as all
+                              of them. */}
+                          {f.hit.matches > f.hit.lines.length ? (
+                            <span className={`${CLASSNAME}__hitmore`}>
+                              +{f.hit.matches - f.hit.lines.length} more in this file
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </React.Fragment>
+                  ))
                 ) : (
                   <>
                     {Object.keys(tree.dirs)
