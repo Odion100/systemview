@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import inlineParts from "../inlineText";
 import { useMarkdownWrite } from "../context";
 
 // structure blocks. These wrap markdown (container directives), so their children are
@@ -17,13 +18,43 @@ import { useMarkdownWrite } from "../context";
 //
 // `type=` is still accepted and ignored — documents written against the old vocabulary keep
 // rendering rather than breaking, they just stop looking different from each other.
-export const Callout = ({ children }) => (
+// A ONE-LINE CALLOUT RENDERED AN EMPTY BOX, which is the whole of his report: *"the callout block
+// is not showing text when you guys are dropping it in the chat."*
+//
+// `<callout>text</callout>` on ONE LINE translates to `::callout[text]` — the LABEL form — while a
+// multi-line one becomes the container `:::callout`. This component only ever read `children`, so
+// the container form worked and the label form drew the `!` mark beside nothing. Both renderers
+// pass `label`, so the fix is to read it when there are no children.
+//
+// THE LABEL IS A STRING, so the small inline markdown an attribute can carry is what it gets —
+// bold and code, the two things somebody writing one sentence reaches for. A label wanting more
+// than that wants to be the container form, which already renders everything.
+export const Callout = ({ label, children }) => (
   <div className="md-ask md-ask--note" role="note">
     <span className="md-ask__mark" aria-hidden="true">
       !
     </span>
     <div className="md-ask__body">
-      <div className="md-ask__more">{children}</div>
+      <div className="md-ask__more">
+        {React.Children.count(children) ? (
+          children
+        ) : (
+          inlineParts(label).map((lineParts, i) => (
+            <React.Fragment key={`l${i}`}>
+              {i ? <br /> : null}
+              {lineParts.map((part) =>
+                part.strong ? (
+                  <strong key={part.key}>{part.strong}</strong>
+                ) : part.code ? (
+                  <code key={part.key}>{part.code}</code>
+                ) : (
+                  <React.Fragment key={part.key}>{part.text}</React.Fragment>
+                ),
+              )}
+            </React.Fragment>
+          ))
+        )}
+      </div>
     </div>
   </div>
 );
