@@ -455,24 +455,31 @@ $dba-grid: repeat(5, minmax(0, 1fr)) 210px;
 .dba-lane__counts { display: flex; gap: 9px; flex-wrap: wrap; }
 // A COUNT IS A BUTTON NOW. The reset is the whole of what keeps a pressable count looking exactly
 // like the label it already was — *"nothing changed about its look."*
+// THE BORDER AND THE PADDING ARE IN THE BASE STATE, TRANSPARENT, so holding a filter costs the row
+// no width for either. Added any other way, pressing one re-flows the whole counts row and the chip
+// beside the one you aimed at moves under the cursor.
+//
+// WHAT STILL MOVES IS THE WEIGHT: measured, a held chip is ~2px wider than the same chip unheld,
+// because 700 is wider than 400. That predates the border and is kept — the bold is the look he
+// has had here all along, and the border is what was missing from it, not a replacement for it.
 .dba-count {
   appearance: none;
   -webkit-appearance: none;
   background: transparent;
-  border: 0;
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
   font: inherit;
   text-align: left;
   cursor: pointer;
   font-size: 10.5px;
   color: var(--sv-text-muted);
-  padding: 0 0 0 9px;
+  padding: 1px 6px 1px 15px;
   position: relative;
   &::before {
     content: "";
     position: absolute;
-    left: 0;
-    top: 0.45em;
+    left: 6px;
+    top: 0.65em;
     width: 5px;
     height: 5px;
     border-radius: 50%;
@@ -483,14 +490,29 @@ $dba-grid: repeat(5, minmax(0, 1fr)) 210px;
 .dba-count--gap::before { background: var(--dba-gap); }
 .dba-count--report::before { background: var(--dba-report); }
 .dba-count:hover { color: var(--sv-text-strong); }
-// HELD — the word thickens and its own dot opens up. Declared after the colour rules so the hue a
-// kind owns is never out-specified by the state, and sized off the absolute dot so a held count
-// takes exactly the width it took before.
+// HELD — AND IT HAS TO LOOK LIKE A SELECTION, not like emphasis. His: *"when you filter them all
+// you do is bold. Let's draw a border around them or something — make the filter look more like a
+// selection properly."* Bold alone reads as "this word matters", which is a different sentence
+// from "this one is on".
+//
+// A BORDER IN THE KIND'S OWN HUE, over a quiet ground — never a coloured FILL with text on it.
+// `--dba-rfc` and its siblings are dot colours, tuned to read as a 5px disc; the same value behind
+// 10.5px words is the fill-as-text mistake this palette has already been bitten by twice. So the
+// hue goes on the EDGE, where a saturated value is a rule rather than a ground, and the text stays
+// the theme's own text-on-surface pairing in both modes.
+//
+// Declared after the colour rules so the hue a kind owns is never out-specified by the state.
 .dba-count.is-on {
   color: var(--sv-text-strong);
   font-weight: 700;
-  &::before { width: 7px; height: 7px; top: 0.35em; left: -1px; }
+  background: var(--sv-hover);
+  border-color: var(--sv-border);
+  &::before { width: 7px; height: 7px; top: 0.55em; left: 5px; }
 }
+.dba-count--rfc.is-on { border-color: var(--dba-rfc); }
+.dba-count--arc.is-on { border-color: var(--dba-arc); }
+.dba-count--gap.is-on { border-color: var(--dba-gap); }
+.dba-count--report.is-on { border-color: var(--dba-report); }
 
 .dba-lane__owes {
   margin-left: auto;
@@ -911,4 +933,8 @@ $dba-grid: repeat(5, minmax(0, 1fr)) 210px;
   &.dba-count--review-seen { color: #3f9e6a; }
   &.dba-count--review-flag { color: #d08a16; }
   &.dba-count--review-none { color: var(--sv-text-muted); }
+  // HELD, THE EDGE TAKES THE CHIP'S OWN COLOUR. These keep their hue in the text when they are on
+  // — this rule sits after `.dba-count.is-on` and out-specifies it — so `currentColor` is the hue,
+  // and the selection reads the same way the kinds' do without naming three more values.
+  &.is-on { border-color: currentColor; }
 }
