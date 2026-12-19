@@ -165,7 +165,14 @@
   //
   // The two menus now differ by one property, and the difference is the only thing they do not
   // share: one sits in the page and one sits above it.
-  background: var(--sv-surface);
+  // AND --sv-surface IS NOT OPAQUE IN EVERY THEME, which is why the first fix did not hold. In
+  // Nebula it is `rgba(252, 253, 255, 0.44)` — the panel sat at opacity 1 painting a 44% colour,
+  // so it was literally see-through and measuring `opacity` said it was fine. `--sv-overlay` is
+  // the token that already exists for this, carrying his rule in `themes.scss`: *"modals cannot
+  // be see-through the same way. They need to have the solid background."* Every floating thing
+  // takes it; this menu was missed when it was rolled out. The fallback is `--sv-surface`, so a
+  // theme with no opinion keeps exactly the painting it has today.
+  background: var(--sv-overlay, var(--sv-surface));
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.3);
 }
 .tilestack__kind {
