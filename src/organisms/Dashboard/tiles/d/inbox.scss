@@ -1,0 +1,432 @@
+// ─── THE REPORTS AS AN INBOX — D ───────────────────────────────────────────────────────────────
+//
+// EVERY COLOUR HERE IS A `--sv-*` TOKEN (src/sass/theme.scss), and every one of them is re-declared
+// under `:root.sv-dark`, so this file has no dark-mode block of its own: the tokens carry the theme
+// and these rules follow. Nothing here is a hex. The one literal is `color: #fff` on the filled
+// danger press, which theme.scss names as a literal on purpose — text on an accent stays white in
+// both themes, so it is not a token.
+//
+// WHICH TOKEN SAYS WHAT, on this tile:
+//   --sv-blue          unread. The attention accent, the same job it does everywhere else.
+//   --sv-danger        a destructive VERB — theme.scss's own words, "about what a press does". The
+//                      expiry band, and the press that starts a countdown to a deletion, are the
+//                      only two things on this tile that destroy anything.
+//   --sv-amber         attention without failure: the report that declares no ending.
+//   --sv-kind-report   the report green — "kept" (retain=permanent) and a press that worked.
+//   --sv-red           a failure that HAPPENED: a press that could not reach the hub.
+//   --sv-text-faint    retired, and the hints under a band heading.
+//
+// TWO RULES, NOT ONE. `.dbd-ctx` is the ENVIRONMENT a row inherits — colour, type, the resets — and
+// it carries `display: contents` so it changes what descendants inherit and nothing about where
+// they sit. The section below is the BOX. A tile is lifted onto other surfaces, and a row painted
+// with a `var()` it cannot resolve has no colour at all.
+.dbd-ctx {
+  display: contents;
+  color: var(--sv-text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.dbd-ctx :where(*) {
+  box-sizing: border-box;
+}
+
+// A FLOOR, NOT A CEILING. `:where()` contributes no specificity, so this reset loses to every
+// single-class rule below it on source order — written as `.dbd-ctx button` it would beat each of
+// them and the presses would render as bare text with no control under them.
+.dbd-ctx :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.dbd-inbox {
+  padding: 18px 20px 24px;
+  color: var(--sv-text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.dbd-inbox__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--sv-text-strong);
+  }
+  span {
+    max-width: 78ch;
+    color: var(--sv-text-muted);
+  }
+}
+
+// ─── THE FOLDERS ───────────────────────────────────────────────────────────────────────────────
+.dbd-folders {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.dbd-folder {
+  border: 1px solid var(--sv-border);
+  border-radius: 999px;
+  padding: 2px 11px;
+  font-size: 12px;
+  color: var(--sv-text-muted);
+
+  b {
+    font-weight: 600;
+    color: var(--sv-text-strong);
+  }
+
+  &:hover {
+    background: var(--sv-hover);
+    border-color: var(--sv-blue);
+  }
+  &.is-on {
+    background: var(--sv-inset);
+    border-color: var(--sv-blue);
+    color: var(--sv-text-strong);
+  }
+}
+
+// The two folders that are not neutral facts: one is a deadline, one is unread mail.
+.dbd-folder--going b,
+.dbd-folder--going.is-on {
+  color: var(--sv-danger);
+  border-color: var(--sv-danger);
+}
+.dbd-folder--unread b {
+  color: var(--sv-blue);
+}
+.dbd-folder--noend b {
+  color: var(--sv-amber);
+}
+.dbd-folder--kept b {
+  color: var(--sv-kind-report);
+}
+.dbd-folder--retired {
+  color: var(--sv-text-faint);
+  b {
+    color: var(--sv-text-faint);
+  }
+}
+
+.dbd-folders__aside {
+  margin-left: 4px;
+  font-size: 12px;
+  color: var(--sv-text-faint);
+}
+
+// ─── THE LIST ──────────────────────────────────────────────────────────────────────────────────
+.dbd-mail {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--sv-border-soft);
+}
+
+.dbd-band {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 12px 2px 3px;
+
+  span {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--sv-text-muted);
+  }
+  em {
+    font-style: normal;
+    font-size: 12px;
+    color: var(--sv-text-faint);
+  }
+}
+
+// ONE GRID, SO THE COLUMNS LINE UP DOWN THE WHOLE INBOX — a mail list whose dates do not line up is
+// a list you have to read instead of scan. The two full-width children (the question, the note) sit
+// on their own grid row rather than in a column, so arming a row grows it downward and moves
+// nothing sideways.
+.dbd-row {
+  display: grid;
+  grid-template-columns: 16px minmax(64px, 108px) minmax(0, 1fr) auto minmax(0, 200px) auto;
+  align-items: center;
+  gap: 0 10px;
+  padding: 5px 2px 5px 8px;
+  border-bottom: 1px solid var(--sv-border-soft);
+  border-left: 2px solid transparent;
+
+  &:hover {
+    background: var(--sv-hover);
+  }
+}
+
+.dbd-row__state {
+  font-size: 11px;
+  text-align: center;
+  color: var(--sv-text-faint);
+}
+
+.dbd-row__proj {
+  font-size: 12px;
+  color: var(--sv-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dbd-row__subject {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  color: var(--sv-text-strong);
+
+  em {
+    font-style: normal;
+    font-size: 11px;
+    color: var(--sv-text-faint);
+    white-space: nowrap;
+  }
+}
+
+.dbd-row__tags {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  em {
+    font-style: normal;
+    font-size: 11px;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 3px;
+    padding: 0 5px;
+    color: var(--sv-text-muted);
+  }
+}
+
+.dbd-row__as {
+  background: var(--sv-inset);
+}
+
+.dbd-row__stale {
+  color: var(--sv-accent);
+  border-color: var(--sv-accent);
+}
+
+// THE DATE COLUMN OF A MAIL LIST, and what it carries is `retainLine`'s sentence — never a number
+// this tile worked out. Right-aligned because that is the column a scan runs down.
+.dbd-row__clock {
+  font-size: 12px;
+  text-align: right;
+  color: var(--sv-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &.is-soon {
+    color: var(--sv-danger);
+    font-weight: 600;
+  }
+}
+
+.dbd-row__acts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+// ─── THE STATES A ROW CAN BE IN ────────────────────────────────────────────────────────────────
+//
+// UNREAD IS THE ONE THAT READS FROM ACROSS THE ROOM: the filled dot, the weight, and the edge. Mail
+// taught the filled dot and the bold subject, and the whole point of borrowing the metaphor is that
+// he already knows how to read it.
+.dbd-row.is-unread {
+  border-left-color: var(--sv-blue);
+
+  .dbd-row__state {
+    color: var(--sv-blue);
+  }
+  .dbd-row__subject {
+    font-weight: 600;
+  }
+}
+
+// ABOUT TO GO — the only band on this page whose waiting DESTROYS something, so it is the only one
+// that paints the row rather than a word in it.
+.dbd-row--going {
+  border-left-color: var(--sv-danger);
+  background: color-mix(in srgb, var(--sv-danger) 7%, transparent);
+
+  .dbd-row__state {
+    color: var(--sv-danger);
+  }
+  &:hover {
+    background: color-mix(in srgb, var(--sv-danger) 12%, transparent);
+  }
+}
+
+.dbd-row--kept .dbd-row__state {
+  color: var(--sv-kind-report);
+}
+
+.dbd-row--noend {
+  .dbd-row__state,
+  .dbd-row__clock {
+    color: var(--sv-amber);
+  }
+}
+
+// RETIRED MAIL IS STILL IN THE INBOX — it is not deleted, it is out of service, and a row that
+// vanished would be a deletion wearing a softer word. It recedes instead.
+.dbd-row--retired {
+  color: var(--sv-text-faint);
+
+  .dbd-row__subject,
+  .dbd-row__proj,
+  .dbd-row__clock {
+    color: var(--sv-text-faint);
+    font-weight: 400;
+  }
+}
+
+// ─── THE PRESSES ───────────────────────────────────────────────────────────────────────────────
+.dbd-mark,
+.dbd-divert {
+  border: 1px solid var(--sv-border);
+  border-radius: 4px;
+  padding: 0 7px;
+  font-size: 11px;
+  color: var(--sv-text-muted);
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--sv-hover);
+    color: var(--sv-text-strong);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+// THE MARK CARRIES ITS CONSEQUENCE IN ITS HOVER. It is a destructive verb — it begins a countdown
+// to a deletion — and nothing about the words "mark read" says so on its own.
+.dbd-mark:hover {
+  border-color: var(--sv-danger);
+  color: var(--sv-danger);
+}
+
+.dbd-row.is-armed {
+  background: color-mix(in srgb, var(--sv-danger) 7%, transparent);
+
+  .dbd-mark {
+    border-color: var(--sv-danger);
+    color: var(--sv-danger);
+  }
+}
+
+.dbd-go {
+  font-size: 13px;
+  line-height: 1;
+  padding: 1px 4px;
+  border-radius: 4px;
+  color: var(--sv-text-muted);
+
+  &:hover {
+    background: var(--sv-blue);
+    color: #fff; // literal by theme.scss's rule — text on an accent stays white in both themes
+  }
+}
+
+// ─── THE QUESTION ──────────────────────────────────────────────────────────────────────────────
+//
+// It spans the whole grid and sits under the row it belongs to, because it is about THAT report and
+// a floating confirmation is a dialog you have to re-read the row to answer.
+.dbd-ask {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 2px;
+  padding: 6px 9px;
+  border-left: 2px solid var(--sv-danger);
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--sv-danger) 10%, transparent);
+  font-size: 12px;
+  color: var(--sv-text);
+
+  b {
+    font-weight: 600;
+    color: var(--sv-danger);
+  }
+}
+
+// THE REPORT'S OWN SENTENCE, quoted — set apart so it reads as the thing being quoted rather than
+// as more of the warning's prose.
+.dbd-ask__clock {
+  font-weight: 600;
+  color: var(--sv-text-strong);
+}
+
+.dbd-ask__yes {
+  margin-left: auto;
+  border-radius: 4px;
+  padding: 1px 9px;
+  background: var(--sv-danger);
+  color: #fff; // literal, same rule as above
+  font-size: 12px;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.dbd-ask__no {
+  border: 1px solid var(--sv-border);
+  border-radius: 4px;
+  padding: 1px 9px;
+  font-size: 12px;
+  color: var(--sv-text-muted);
+
+  &:hover {
+    background: var(--sv-hover);
+  }
+}
+
+// What a press left behind — on the row, next to the thing it happened to.
+.dbd-note {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--sv-kind-report);
+
+  &.is-bad {
+    color: var(--sv-red);
+  }
+}
+
+.dbd-empty {
+  margin: 0;
+  padding: 16px 20px;
+  color: var(--sv-text-muted);
+
+  &.is-bad {
+    color: var(--sv-red);
+  }
+}
