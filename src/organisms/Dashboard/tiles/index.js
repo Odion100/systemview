@@ -3,6 +3,7 @@ import TILES_A from "./a";
 import TILES_B from "./b";
 import TILES_C from "./c";
 import TILES_D from "./d";
+import TILES_E from "./e";
 
 // THE INVENTORY, IN ONE PLACE. Importing this file is what puts the tiles on the surface; no tile
 // registers itself from its own module, because then what exists would depend on what happened
@@ -17,6 +18,7 @@ const SOURCE = [
   ["b", "B · the floor", TILES_B],
   ["c", "C · the shelves", TILES_C],
   ["d", "D · the inbox", TILES_D],
+  ["e", "E · the reading pile", TILES_E],
 ];
 
 let done = false;

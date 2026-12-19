@@ -1,0 +1,370 @@
+// ─── E · THE READING PILE ──────────────────────────────────────────────────────────────────────
+//
+// SELF-CONTAINED ON PURPOSE. This tile can be dropped anywhere in the stack, under any other
+// variant's section, so it inherits nothing it needs: the type, the box model and the button reset
+// are all declared on the root here rather than taken from a page wrapper. Every colour is a
+// `--sv-*` token, so both themes follow from `theme.scss` and there is no dark block in this file
+// at all — the one measured failure mode is a value that looked right in one theme and vanished in
+// the other, and the only way to not have it is to own no values.
+//
+// `--dbe-edge` is the one local property: each side of the seam sets it once and every card, rule
+// and clock line on that side reads it, so "which side of the first read is this" is expressed in
+// one declaration instead of repeated per element.
+
+.dbe-pile {
+  color: var(--sv-text);
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 22px 28px 26px;
+  border-bottom: 1px solid var(--sv-border-soft);
+
+  * {
+    box-sizing: border-box;
+  }
+
+  :where(button) {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+  }
+}
+
+.dbe-pile__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+
+  h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .dbe-pile__n {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--sv-kind-report);
+  }
+  span {
+    font-size: 11.5px;
+    color: var(--sv-text-faint);
+    max-width: 68ch;
+  }
+}
+
+.dbe-pile__reading,
+.dbe-pile__none {
+  max-width: 62ch;
+  font-size: 12.5px;
+  color: var(--sv-text-muted);
+}
+
+.dbe-pile__aside {
+  margin-top: 14px;
+  font-size: 11px;
+  color: var(--sv-text-faint);
+}
+
+// THE DEFECT, NOT A STATE. Amber is the token for attention without failure, and the rule down the
+// left is what makes it read as a notice rather than as another group of reports.
+//
+// AMBER CARRIES THE RULE AND NEVER THE WORDS. Measured on both canvases: `--sv-amber` as text is
+// 2.95 : 1 on light surface and 2.60 : 1 on the inset, against 5.7 and 6.3 on dark — the one token
+// in this tile that is genuinely weak in one theme and fine in the other. As a 3px rule beside
+// body text in `--sv-text` (7.1 : 1 light, 8.4 : 1 dark) it says the same thing and is readable in
+// both.
+.dbe-pile__broken {
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  font-size: 12px;
+  background: var(--sv-inset);
+  border-left: 3px solid var(--sv-amber);
+  border-radius: 0 4px 4px 0;
+  max-width: 78ch;
+}
+
+// ─── THE TWO SIDES, AND THE SEAM BETWEEN THEM ──────────────────────────────────────────────────
+//
+// A three-column grid rather than two: the middle column is the first read itself, and it is a
+// column so the two sides cannot drift into reading as a list and a sidebar.
+.dbe-pile__sides {
+  display: grid;
+  grid-template-columns: 1fr 44px 1fr;
+  gap: 0;
+  align-items: start;
+}
+
+.dbe-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--dbe-edge);
+  }
+  &__says {
+    font-size: 11.5px;
+    color: var(--sv-text-muted);
+    min-height: 2.6em; // the two headings stay level when one side's line wraps and the other's does not
+  }
+  &__going {
+    font-weight: 600;
+    color: var(--sv-red);
+  }
+
+  // WAITING, AND DECAYING. The accent indigo is the quiet "attention is owed here" colour the rest
+  // of the app already uses for that; the report green is the kind's own, and it is correct that a
+  // running clock wears the kind colour — that is the state the kind exists in.
+  &--before {
+    --dbe-edge: var(--sv-accent);
+    padding-right: 4px;
+  }
+  &--after {
+    --dbe-edge: var(--sv-kind-report);
+    padding-left: 4px;
+  }
+}
+
+// The rule is dashed because the crossing is a thing that HAPPENS rather than a boundary between
+// two places, and the word sits above it rather than over it: a label with a background of its own
+// has to guess the page's background, and a tile does not know what it was dropped onto.
+.dbe-pile__seam {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 120px;
+
+  span {
+    writing-mode: vertical-rl;
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--sv-text-faint);
+    white-space: nowrap;
+  }
+  &::after {
+    content: "";
+    flex: 1 1 auto;
+    width: 0;
+    border-left: 1px dashed var(--sv-border);
+  }
+}
+
+// ─── ONE REPORT ────────────────────────────────────────────────────────────────────────────────
+.dbe-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "who go"
+    "title go"
+    "clock go";
+  column-gap: 8px;
+  padding: 8px 10px 8px 11px;
+  background: var(--sv-surface);
+  border: 1px solid var(--sv-border-soft);
+  border-left: 3px solid var(--dbe-edge);
+  border-radius: 0 4px 4px 0;
+
+  &__who {
+    grid-area: who;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 10px;
+    font-style: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--sv-text-faint);
+    em {
+      font-style: normal;
+    }
+  }
+  &__as {
+    color: var(--dbe-edge);
+  }
+  // The registry row has fallen behind the file. It is the one thing in the eyebrow that is a
+  // FINDING rather than a label, so it is the one that keeps full text weight instead of the faint
+  // step the rest of the line wears.
+  &__stale {
+    color: var(--sv-text);
+    font-weight: 600;
+  }
+  &__title {
+    grid-area: title;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--sv-text-strong);
+    overflow-wrap: anywhere;
+  }
+  // THE CARD'S OWN WORDS, AND THE ONLY ONES IT HAS ABOUT TIME — `retainLine`'s sentence, verbatim,
+  // on both sides of the seam. Nothing here computes a span.
+  &__clock {
+    grid-area: clock;
+    font-size: 11.5px;
+    color: var(--sv-text-muted);
+  }
+  &__go {
+    grid-area: go;
+    align-self: center;
+    font-size: 15px;
+    line-height: 1;
+    padding: 4px 2px;
+    color: var(--sv-text-faint);
+    &:hover,
+    &:focus-visible {
+      color: var(--dbe-edge);
+    }
+  }
+
+  // ABOUT TO GO. The signal is carried by the edge, the subtype and the clock together rather than
+  // by colour alone: `--sv-red` is the only token here with no dark step, and it measures 3.70 : 1
+  // on light surface and 3.78 : 1 on dark — enough for a bold 11.5px line and not enough to be the
+  // only thing saying this. The position at the top of the column and the 3px rule say it as well.
+  &.is-going {
+    --dbe-edge: var(--sv-red);
+    border-color: var(--sv-border);
+    .dbe-card__clock {
+      font-weight: 600;
+      color: var(--sv-red);
+    }
+  }
+}
+
+// ─── OUTSIDE THE CLOCK ─────────────────────────────────────────────────────────────────────────
+//
+// Rows, not cards. None of these is a decision he can make by reading, so none of them competes
+// with the two columns for the eye.
+.dbe-outside {
+  margin-top: 18px;
+  border-top: 1px solid var(--sv-border-soft);
+  padding-top: 10px;
+
+  &__fold {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sv-text-faint);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    &:hover,
+    &:focus-visible {
+      color: var(--sv-text-muted);
+    }
+  }
+  &__body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px 22px;
+    margin-top: 10px;
+  }
+}
+
+.dbe-group {
+  min-width: 0;
+
+  h4 {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--sv-text-faint);
+  }
+  ul {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  // The one group that is a fault wears the same amber RULE the notice at the top of the tile
+  // wears, so the two are visibly one subject — and for the same measured reason the notice gives,
+  // the rule carries it and the heading stays in a text token.
+  &--broken {
+    padding-left: 9px;
+    border-left: 3px solid var(--sv-amber);
+    h4 {
+      color: var(--sv-text);
+    }
+  }
+}
+
+.dbe-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 12px;
+  border-top: 1px dashed var(--sv-border-soft);
+
+  &__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--sv-text);
+  }
+  &__proj,
+  &__as {
+    flex: 0 0 auto;
+    font-style: normal;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sv-text-faint);
+  }
+  &__go {
+    flex: 0 0 auto;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--sv-text-faint);
+    &:hover,
+    &:focus-visible {
+      color: var(--sv-kind-report);
+    }
+  }
+}
+
+// NARROW: the seam cannot be a column when there is only one column, and a dashed rule lying on
+// its side between two stacked lists reads as a divider rather than as a crossing — so it goes,
+// and the two headings carry the distinction on their own.
+@media (max-width: 760px) {
+  .dbe-pile__sides {
+    grid-template-columns: 1fr;
+  }
+  .dbe-pile__seam {
+    display: none;
+  }
+  .dbe-side {
+    &--before,
+    &--after {
+      padding: 0;
+    }
+    &--after {
+      margin-top: 18px;
+    }
+    &__says {
+      min-height: 0;
+    }
+  }
+}
