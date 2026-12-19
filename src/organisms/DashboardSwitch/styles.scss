@@ -30,15 +30,24 @@
   overflow: hidden;
   color: var(--sv-text-muted);
   &:hover { background: var(--sv-hover); color: var(--sv-text); }
+  // THE ACTIVE TAB IS TEXT, NOT A FILLED CHIP.
+  //
+  // Two wrong answers first, both mine. White on `--sv-blue` was the original and he called it not
+  // good. Then I took the codebase badge's dark text — and took its TEXT without its GROUND: that
+  // badge is `#61afef`, a light blue, while `--sv-blue` is `#6886ba` in light mode, far darker.
+  // Dark text on it is worse than what it replaced, which is what *"now that shit is stupid in
+  // light mode"* is about. No text colour rescues that ground: it is mid-dark in one theme and
+  // mid-light in the other, so one of the two always loses.
+  //
+  // So the ground goes. Weight and the full-strength text colour carry the state, with the blue
+  // kept as a 2px underline — a marker rather than a fill. Every value is a token, so the contrast
+  // is the theme's own text-on-surface pairing in both modes instead of a pairing I picked.
   &.is-on {
-    background: var(--sv-blue);
-    border-color: var(--sv-blue);
-    // DARK TEXT ON THE BLUE, which is the codebase badge's answer and his reference for it:
-    // *"the codebase badge has the right text color if you're gonna have that background."*
-    // `.codebase-nav__cb-badge` is `background: #61afef; color: #1b1f27`. White on `--sv-blue`
-    // (#6886ba light, #7d99cc dark) is the pairing he called not good, and it is worse on dark
-    // where the token lightens.
-    color: #1b1f27;
+    background: var(--sv-hover);
+    border-color: var(--sv-border);
+    border-bottom: 2px solid var(--sv-blue);
+    color: var(--sv-text);
+    font-weight: 600;
   }
   // Dragging: the one being carried dims, the same tell the centre tab strip gives.
   &.is-dragging { opacity: 0.45; }
@@ -80,7 +89,9 @@
   color: inherit;
   min-width: 60px;
   outline: none;
-  &::selection { background: var(--sv-blue-hover); color: #fff; }
+  // No custom ::selection. The one I wrote here was white on `--sv-blue-hover`, which is the same
+  // mistake as the tab: that token is #5a76a8 in light and #8ea8da in dark, so white reads on one
+  // and not the other. The browser's own selection colour is already theme-correct.
 }
 .dashswitch__add {
   flex: none;
