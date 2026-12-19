@@ -225,3 +225,23 @@ export const withDefaultList = (rows = []) => {
   if (list.some((l) => l && !l.source)) return list;
   return [...list, { key: DEFAULT_LIST_KEY, source: "", items: [], status: null, attachments: null, muted: null, updatedAt: 0, startedAt: 0 }];
 };
+
+// IS THIS ROW STILL ON THE BOARD, after his two kinds of dismissal — one definition, because the
+// two call sites having their own copies is exactly how the delete broke.
+//
+// HIS REPORT, 2026-12-19: *"If I sit there and try to delete some shit that I could see in the
+// drawer. It gives me the option. Yes, delete it or not. I say yes. Nothing happens. This happens
+// sometimes with some sometimes with another."* The "sometimes" was the whole tell. A LANE row was
+// filtered on `deletedLanes`; a LIST row was filtered only on the cleared fingerprint — while the
+// delete press wrote to `deletedLanes` for both. So deleting a list wrote a key that nothing
+// rendering that list ever read, the session's own event echo rebuilt the row, and the press did
+// nothing. Lanes worked. Lists did not.
+//
+// The two dismissals are different acts and both still count: DELETED is the record gone, and it
+// must outlive the page or the echo brings the row back; CLEARED is a fingerprint of the items, so
+// a list he emptied comes back the moment the work actually moves.
+export const stillShown = (row, { deleted, cleared } = {}) => {
+  const key = String((row && row.key) || "");
+  if (deleted && typeof deleted.has === "function" && deleted.has(key)) return false;
+  return JSON.stringify(row && row.items) !== (cleared || {})[key];
+};

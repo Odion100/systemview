@@ -189,10 +189,15 @@ export default function useAgentSession({ projectCode, sessionId = "agent", gate
   }, [attached, events.length > 0, laneTicks, refreshLanes]);
   // The delete is the user's press, after the row's confirm — this only removes the RECORD; the
   // worktree and branch go through the project's own git verbs before this is called.
+  // AND IT HANDS BACK WHAT THE DOOR SAID. This awaited the answer and returned undefined, so a
+  // refusal could not be told from a removal anywhere above it — which is half of why a confirmed
+  // delete could do nothing and say nothing. The door answers `true`, `false`, or an `{error}`
+  // object; all three travel now and the caller decides what each one means.
   const deleteLaneRun = useCallback(async (id) => {
     const t = transportRef.current;
-    if (t && t.deleteLaneRun) await t.deleteLaneRun(id);
+    const answer = t && t.deleteLaneRun ? await t.deleteLaneRun(id) : false;
     refreshLanes();
+    return answer;
   }, [refreshLanes]);
 
   // MUTE A LIST — his press. Mirrors `deleteLaneRun` exactly, including the refresh: the row's

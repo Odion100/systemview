@@ -6518,3 +6518,14 @@ $sv-board-states: (
   height: 560px;
   max-height: 80vh;
 }
+
+// A REFUSED DELETE, said where the press happened. Weight and a coloured edge rather than a fill —
+// no text colour reads on --sv-amber in both themes, which is why --sv-amber-text exists.
+.agent-chat__delete-refused {
+  margin: 4px 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--sv-amber);
+  border-radius: 5px;
+  font-size: 11px;
+  color: var(--sv-amber-text, var(--sv-text));
+}

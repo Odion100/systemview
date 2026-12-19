@@ -64,7 +64,7 @@ import { useAppDark } from "../../atoms/appTheme";
 import { hostFiles } from "../../utils/hostFiles";
 // eslint-disable-next-line import/no-cycle
 import Board from "../Board/Board";
-import { bandTabs, tabOfSource, bandLabel, bandHead, withDefaultList, showsPlan, listKey, readBandTab, writeBand, TAB_KEY, DEFAULT_LIST_KEY } from "./bandTabs";
+import { bandTabs, tabOfSource, bandLabel, bandHead, withDefaultList, showsPlan, stillShown, listKey, readBandTab, writeBand, TAB_KEY, DEFAULT_LIST_KEY } from "./bandTabs";
 // AS runNowLine, NOT nowLine — this file already has a local `nowLine` deep inside the panel (the
 // live-speech line), and an import shadowed by a const 5,000 lines later is legal JavaScript and a
 // trap for whoever edits either one next.
@@ -6132,9 +6132,21 @@ const countdown = (str, now = Date.now()) => {
   // remembering half is the subtle part: the session's own event echo replays on every refresh, so
   // a deleted key has to OUTLIVE the page or the row comes back. `listsShown` already filters on
   // this set, which is why job runs and lists need nothing else to stay gone.
+  // WHY A REFUSAL IS NOT SILENT ANY MORE. `deleteRun` answers three ways — `true` deleted, `false`
+  // no such record, and an `{error}` OBJECT when it refuses. This awaited it and threw the answer
+  // away, so a refusal and a success were the same press: the row was remembered as deleted either
+  // way, and the record it claimed to have removed was still on disk for the next session to read.
+  // His rule is that a confirmed delete deletes, so the only honest readings left are "it went" and
+  // "here is why it did not".
+  const [deleteRefused, setDeleteRefused] = useState("");
   const deleteRunRecord = useCallback(
     async (key) => {
-      await work.deleteLaneRun(key);
+      const answer = await work.deleteLaneRun(key);
+      if (answer && typeof answer === "object" && answer.error) {
+        setDeleteRefused(String(answer.error));
+        return;
+      }
+      setDeleteRefused("");
       setDeletedLanes((prev) => {
         const next = new Set(prev);
         next.add(key);
@@ -6260,8 +6272,12 @@ const countdown = (str, now = Date.now()) => {
     // The cleared fingerprint still governs every sourced run (that is how a confirmed delete stops
     // the session's own event echo from resurrecting a row), and the plan is added back after it,
     // because clearing the plan is how he empties it rather than how he deletes it.
+    // THE SAME TEST THE LANES USE. This read the cleared fingerprint ALONE while the delete press
+    // wrote to `deletedLanes`, so a confirmed delete of a list row removed the record and left the
+    // row on screen — his "nothing happens". `withDefaultList` still adds the plan back afterwards,
+    // so "default list always" is unaffected by it being deletable or not.
     return withDefaultList(
-      [...rows.values()].filter((l) => JSON.stringify(l.items) !== clearedLists[l.key]),
+      [...rows.values()].filter((l) => stillShown(l, { deleted: deletedLanes, cleared: clearedLists })),
     );
   })();
   // STANDING LANES: a lane row is born from a spawn and DIES AT CLEANUP —
@@ -6293,9 +6309,7 @@ const countdown = (str, now = Date.now()) => {
       if (l.items.length && l.source.startsWith("lane:"))
         rows.set(l.key, { key: l.key, source: l.source, items: l.items, repo: (rows.get(l.key) || {}).repo || "" });
     }
-    return [...rows.values()].filter(
-      (l) => !deletedLanes.has(l.key) && JSON.stringify(l.items) !== clearedLists[l.key]
-    );
+    return [...rows.values()].filter((l) => stillShown(l, { deleted: deletedLanes, cleared: clearedLists }));
   })();
 
   // NO SUBAGENT RUNS UNSEEN (his rule: *"you shouldn't be able to spawn subagents without me
@@ -8147,6 +8161,14 @@ const countdown = (str, now = Date.now()) => {
                     </div>
                   );
                 })()}
+                {/* A REFUSED DELETE SAYS SO, where the press happened. A control that asks
+                    yes-or-no and then does nothing is the thing this drawer is not allowed to be,
+                    and it was doing exactly that. */}
+                {deleteRefused ? (
+                  <div className={`${CLASSNAME}__delete-refused`} role="status">
+                    {deleteRefused}
+                  </div>
+                ) : null}
                 {attached &&
                   listsShown
                     // THE PANE IS THE TAB'S OWN ROWS — one mapping decides, and `all` is not a
