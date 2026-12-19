@@ -184,6 +184,10 @@ export function useBlockFailure() {
         // updated", which is wrong twice over: there is no document, and the recipient is the
         // AUTHOR rather than a member. Flagged rather than inferred, the same way a decision is.
         fault: true,
+        // The same two values the sentence was composed from, unjoined — grouping is the host's
+        // and it cannot regroup prose.
+        faultRef: ref,
+        faultReason: reason,
       });
       inFlight.current.delete(key);
       // ONLY A DELIVERED MESSAGE IS REMEMBERED. A refused send that marked itself sent would make

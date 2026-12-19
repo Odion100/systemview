@@ -20,7 +20,7 @@
 // `decision` RIDES THE PAYLOAD rather than being inferred from the summary's wording. The host
 // picks the headline, and a host that had to pattern-match prose to know what kind of event this
 // was would be guessing at the one thing the sender already knows for certain.
-export const sendUpdateTo = async ({ path, project, members, summary, threads = 1, thread = "", by = "you", decision = false, fault = false }) => {
+export const sendUpdateTo = async ({ path, project, members, summary, threads = 1, thread = "", by = "you", decision = false, fault = false, faultRef = "", faultReason = "" }) => {
   const bridge = typeof window !== "undefined" && window.systemview && window.systemview.documents;
   if (!bridge || !bridge.sendUpdate)
     return { ok: false, error: "this window cannot announce a send — the host door is not granted here" };
@@ -38,6 +38,13 @@ export const sendUpdateTo = async ({ path, project, members, summary, threads = 
       // "go and look", but "the thing you wrote is broken". The headline and the closing line both
       // branch on it, so it has to travel rather than be guessed from the summary's wording.
       ...(fault ? { fault: true } : {}),
+      // AND THE FAULT'S OWN PARTS, so the host can tell SEVERAL faults from ONE fault reported
+      // against several blocks. A fold that closes early swallows every block after it, so the
+      // identical fault is reported once per swallowed block — and a host holding only the
+      // composed sentence would have to pattern-match prose to notice, which is the guessing this
+      // payload exists to avoid.
+      ...(fault && faultReason ? { faultReason: String(faultReason) } : {}),
+      ...(fault && faultRef ? { faultRef: String(faultRef) } : {}),
     });
     if (!r || r.ok === false) return { ok: false, error: (r && r.error) || "the send was refused" };
     return { ok: true };
