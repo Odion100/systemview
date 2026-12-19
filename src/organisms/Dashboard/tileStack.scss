@@ -150,10 +150,18 @@
   // sits at 50 so it can rise over its own fanned cards, and A's hover card at 20. A floating
   // menu that a report pile's open-button paints through is a menu you cannot press.
   z-index: 60;
-  // SAME FILL AS THE ONE AT THE FOOT. It is the same menu; the only thing that may differ is
-  // that this one floats, which is what the shadow says. A second background made it read as a
-  // different control.
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.26);
+  // IT IS RAISED, SO IT TAKES THE RAISED FILL. This carried `--sv-inset` to match the menu at the
+  // foot of the page — and inset is the token for a RECESSED surface (section bodies, empty
+  // states). At the foot that is right, because that menu IS recessed into the page. Floating over
+  // a tile it is the colour of a hole used for a thing that hovers: #eef1f7 against the page's
+  // white is a wash you can read the tile through. His: *"the pop-up is see-through, so it's hard
+  // to see."* Measured opaque at every step — opacity 1, no backdrop-filter — which is why the
+  // fault is the FILL and not transparency.
+  //
+  // The two menus now differ by one property, and the difference is the only thing they do not
+  // share: one sits in the page and one sits above it.
+  background: var(--sv-surface);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.3);
 }
 .tilestack__kind {
   display: grid;
@@ -176,10 +184,20 @@
     &:hover { border-color: var(--sv-blue); color: var(--sv-blue); }
     // WHAT IS ALREADY IN THIS SLOT. Opening a picker over a tile and not saying which row you
     // are standing on makes you guess, and the guess is usually the one you were looking at.
+    //
+    // THE SAME PAIRING HE REJECTED ON THE PAGE TABS, in the menu he opens to reach them: white on
+    // `--sv-blue`. His words covering this instance: *"there's other places where we're using a
+    // color wrong like that."* `--sv-blue` is #6886ba in light and #7d99cc in dark — mid-dark in
+    // one theme and mid-light in the other — so no text colour reads on it in both, and the fill
+    // is what has to go rather than the text on it.
+    //
+    // Weight and the full-strength text colour carry "this is the one you have", with the blue
+    // kept as the border. Every value is a token, so the contrast is the theme's own
+    // text-on-surface pairing instead of one chosen here.
     &.is-here {
       border-color: var(--sv-blue);
-      background: var(--sv-blue);
-      color: #fff;
+      background: var(--sv-hover);
+      color: var(--sv-text);
       font-weight: 600;
     }
   }
