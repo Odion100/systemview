@@ -22,15 +22,40 @@ describe("a callout says what it was given", () => {
     expect(container.textContent).toContain("the body as markdown");
   });
 
-  // CHILDREN WIN. A container whose label is also set must not print the label twice.
-  it("prefers children over a label when it somehow has both", () => {
+  // BOTH ARE DRAWN — this test used to assert the opposite, on the assumption that a label beside a
+  // body was the same text twice. It is not: `<callout>the lead sentence` folds that sentence into
+  // the label and leaves the rest as children, so dropping one lost the author's opening line.
+  // Measured 2026-12-20 on two documents already on disk.
+  it("draws the label as a lead ABOVE the body when it has both", () => {
     const { container } = render(
-      <Callout label="the label">
+      <Callout label="the lead sentence">
         <p>the body</p>
       </Callout>,
     );
     expect(container.textContent).toContain("the body");
-    expect(container.textContent).not.toContain("the label");
+    expect(container.textContent).toContain("the lead sentence");
+    expect(container.querySelector(".md-ask__lead").textContent).toBe("the lead sentence");
+  });
+
+  it("draws no lead element at all when there is no label to put in it", () => {
+    const { container } = render(
+      <Callout>
+        <p>the body</p>
+      </Callout>,
+    );
+    expect(container.querySelector(".md-ask__lead")).toBeNull();
+  });
+
+  it("keeps the label's bold and code when it is the lead rather than the body", () => {
+    const { container } = render(
+      <Callout label="**Two findings** in `tagGrammar.js`">
+        <p>the body</p>
+      </Callout>,
+    );
+    const lead = container.querySelector(".md-ask__lead");
+    expect(lead.querySelector("strong").textContent).toBe("Two findings");
+    expect(lead.querySelector("code").textContent).toBe("tagGrammar.js");
+    expect(lead.textContent).not.toContain("**");
   });
 
   // THE SMALL INLINE MARKDOWN AN ATTRIBUTE CARRIES — bold and code. Without it a one-line callout

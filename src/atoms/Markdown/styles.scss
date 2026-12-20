@@ -6819,3 +6819,12 @@
     border-color: #454b59;
   }
 }
+
+// A CALLOUT'S LEAD — the sentence that trailed the opener, when the block also has a body. It is
+// the author's opening line, not a heading, so it takes weight and spacing and no colour of its own.
+.md-ask__lead {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sv-text);
+  + .md-ask__more { margin-top: 4px; }
+}

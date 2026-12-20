@@ -44,34 +44,40 @@ import { useMarkdownWrite } from "../context";
 const TONES = { info: "info", note: "info", warn: "warn", danger: "danger", success: "success" };
 const TONE_MARK = { info: "i", warn: "!", danger: "!", success: "\u2713" };
 
+// The label's own inline spans — bold, code, line breaks — as React, so a label can be drawn
+// wherever it lands rather than only as a fallback for an empty body.
+const labelParts = (label) =>
+  inlineParts(label).map((lineParts, i) => (
+    <React.Fragment key={`l${i}`}>
+      {i ? <br /> : null}
+      {lineParts.map((part) =>
+        part.strong ? (
+          <strong key={part.key}>{part.strong}</strong>
+        ) : part.code ? (
+          <code key={part.key}>{part.code}</code>
+        ) : (
+          <React.Fragment key={part.key}>{part.text}</React.Fragment>
+        ),
+      )}
+    </React.Fragment>
+  ));
+
 export const Callout = ({ label, attrs = {}, children }) => {
   const tone = TONES[String(attrs.type || "").trim().toLowerCase()] || "";
+  // A LABEL AND A BODY ARE NOT ALTERNATIVES. `<callout>the lead sentence` folds that sentence into
+  // the label and leaves the rest as children, so reading one OR the other dropped the author's
+  // opening line with nothing on the page to show it had gone. Measured 2026-12-20: two documents
+  // on disk, and every callout written with its lead on the opener from here on.
+  const body = React.Children.count(children);
+  const hasLabel = String(label || "").trim().length > 0;
   return (
   <div className={`md-ask md-ask--note${tone ? ` md-ask--tone-${tone}` : ""}`} role="note">
     <span className="md-ask__mark" aria-hidden="true">
       {TONE_MARK[tone] || "!"}
     </span>
     <div className="md-ask__body">
-      <div className="md-ask__more">
-        {React.Children.count(children) ? (
-          children
-        ) : (
-          inlineParts(label).map((lineParts, i) => (
-            <React.Fragment key={`l${i}`}>
-              {i ? <br /> : null}
-              {lineParts.map((part) =>
-                part.strong ? (
-                  <strong key={part.key}>{part.strong}</strong>
-                ) : part.code ? (
-                  <code key={part.key}>{part.code}</code>
-                ) : (
-                  <React.Fragment key={part.key}>{part.text}</React.Fragment>
-                ),
-              )}
-            </React.Fragment>
-          ))
-        )}
-      </div>
+      {body && hasLabel ? <div className="md-ask__lead">{labelParts(label)}</div> : null}
+      <div className="md-ask__more">{body ? children : labelParts(label)}</div>
     </div>
   </div>
   );
