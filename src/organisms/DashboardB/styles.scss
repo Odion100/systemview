@@ -605,6 +605,32 @@
     stroke-width: 2.5;
     stroke-linecap: round;
   }
+
+  // WHERE *HE* STANDS, outside where the WORK stands. His ask: *"the circle charts can grow an
+  // extra border that helps you see what you've reviewed and flagged… so that it matches the
+  // list."* The list says it on a `ReviewDot` at the end of the row; the rings said nothing, so one
+  // document read two ways depending on which tile you were looking at.
+  //
+  // OUTSIDE THE TRACK AND NEVER TOUCHING THE FILL. `reviewMark.js` is explicit that these are two
+  // questions and the day they are drawn as one thing the page starts lying about one of them — so
+  // the inner arc keeps meaning exactly what it meant (progress, or life left) and this band only
+  // ever means whether he has looked.
+  //
+  // SHAPE FIRST, COLOUR SECOND: closed for reviewed, broken for flagged. A ring read at 18px by
+  // colour alone is a legend nobody has, and it has to survive four canvases — theme by mode.
+  // `--sv-amber` is the theme's own "attention without failure" and carries a dark step; muted
+  // carries one too. Both are strokes here, which is a RULE, and rules are what these are tuned for.
+  &__band {
+    fill: none;
+    stroke-width: 1.1;
+  }
+  &__band--seen {
+    stroke: var(--sv-text-muted);
+  }
+  &__band--flag {
+    stroke: var(--sv-amber);
+    stroke-width: 1.4;
+  }
 }
 
 // ── THE REPORT STACKS ────────────────────────────────────────────────────────────────────────────

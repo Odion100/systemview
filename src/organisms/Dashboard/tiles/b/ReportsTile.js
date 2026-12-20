@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Ring from "./Ring";
 import { Ctx, HUES, Reading, floorOf, openBead } from "./floor";
 import { reportChips, filterCards } from "../../../DashboardB/dashboardB.data";
+import { marksFor, markKey } from "../../reviewMark";
 
 // ─── THE REPORT STACKS ─────────────────────────────────────────────────────────────────────────
 //
@@ -59,6 +60,9 @@ export default function ReportsTile({ data }) {
                 setOnly((prev) => ({ ...prev, [s.project]: (prev[s.project] || "") === k ? "" : k }));
               };
               const shown = isOpen ? filterCards(s.cards, mine) : s.cards;
+              // HIS REVIEW STATE, READ ONCE FOR THE WHOLE STACK rather than once per card — the
+              // same pass `marksFor` exists for, and the reason the list tile does it that way.
+              const review = marksFor(typeof localStorage === "undefined" ? null : localStorage, shown);
               return (
                 <div key={s.project} className={`dbb-stack${isOpen ? " is-open" : ""}${s.urgent ? " is-urgent" : ""}`}>
                   <button
@@ -142,7 +146,7 @@ export default function ReportsTile({ data }) {
                         title={`${c.id}${c.title ? ` — ${c.title}` : ""}\n${c.says}`}
                       >
                         <span className="dbb-rcard__top">
-                          <Ring ratio={c.ratio} hue={HUES.report} drains />
+                          <Ring ratio={c.ratio} hue={HUES.report} drains review={review[markKey(c.project, c.path)] || ""} />
                           {c.mark ? <b className="dbb-rcard__mark">{c.mark}</b> : null}
                           <button
                             type="button"
