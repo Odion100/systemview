@@ -15,6 +15,14 @@
 // So they run for a bounded burst and then hold still. The indicator only RENDERS while the work is
 // happening, so presence is the signal and motion is the announcement; nothing is lost by the
 // announcement ending. To put any of them back, the word is `infinite`.
+//
+// AND THE CRITERION IS HIS EYE, which turned out to be the right test. Within the hour he said:
+// *"my cooking message isn't animating anymore… since I've noticed it, I want it back. And if
+// there was another animation, I guess I was way too long noticing."* So `sv-cook` and
+// `system-nav-cooking` are infinite again and the rest stay bounded — a change nobody can see is
+// one worth keeping for what it saves, and a change he spotted inside an hour is not. The two
+// restored are a fraction of the measurement: the 40%-to-11% was the whole set of fourteen, so
+// buying these two back costs little.
 .system-nav {
   // Proper container structure: the nav itself does NOT scroll. Flex column — a FIXED header (title +
   // tabs) and a single scrolling BODY (the service tree). The body IS the bootstrap .container so the
@@ -542,7 +550,7 @@
 // from any tab who is busy. Idle, it is the still green dot it always was.
 .system-nav__agenttab-dot--cooking {
   background: #e2ad42;
-  animation: system-nav-cooking 1.2s ease-in-out 6;
+  animation: system-nav-cooking 1.2s ease-in-out infinite;
 }
 @keyframes system-nav-cooking {
   0%, 100% { opacity: 1; transform: scale(1); }
