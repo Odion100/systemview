@@ -32,7 +32,9 @@ test("a megabyte-long matching line does not swallow the search", async () => {
     // this test passes against the very code it exists to condemn.
     "bundle.js": `var x="${"needle ".repeat(3600000)}";\n`,
   });
-  const res = await gitGrepLines(dir, "needle", {});
+  // CASE-SENSITIVE on purpose: this test is about what a child process does with a very long
+  // line, and `-i` on 24MB of one line never returns (the test below pins that separately).
+  const res = await gitGrepLines(dir, "needle", { matchCase: true });
   assert.equal(res.error, "", "it must not fail");
   const paths = new Set(res.lines.map((l) => l.split(":")[0]));
   assert.ok(paths.has("small.js"), "the small file's matches survive the big one");
@@ -62,4 +64,25 @@ test("the line ceiling says when it bit", async () => {
 test("a real failure comes back AS a failure, never as an empty answer", async () => {
   const res = await gitGrepLines(path.join(os.tmpdir(), "sv-no-such-dir-" + Date.now()), "x", {});
   assert.notEqual(res.error, "", "a missing folder must not read as 'nothing found'");
+});
+
+// THE DEADLINE, and the number it exists for: `-F` answers this fixture in 0s and `-i -F` was still
+// running at 45s on the same file, because case-insensitivity case-folds the buffer instead of
+// taking git's fast literal path. Measured 2026-12-20, after one such search held a core for fifty
+// minutes. An unbounded search is the worse failure of the two it can have — a partial answer that
+// says it is partial can be read, where a search that never returns costs a core until somebody
+// finds the process by hand.
+test("a search that cannot finish is cut, and says it was cut", async () => {
+  const dir = repoWith({
+    "small.js": "the needle is here\n",
+    "bundle.js": `var x="${"needle ".repeat(3600000)}";\n`,
+  });
+  const started = Date.now();
+  const res = await gitGrepLines(dir, "needle", { deadlineMs: 1500 });
+  const took = Date.now() - started;
+  assert.equal(res.timedOut, true, "it says the deadline bit");
+  assert.equal(res.truncated, true, "a cut answer reads as capped to every existing caller");
+  assert.equal(res.error, "", "a deadline is an answer, not a fault");
+  assert.ok(took < 20000, `it came back in ${took}ms rather than running on`);
+  fs.rmSync(dir, { recursive: true, force: true });
 });

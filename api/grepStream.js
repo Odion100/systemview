@@ -49,7 +49,14 @@ const GREP_FLAGS = ({ matchCase, regex, wholeWord }) => [
 function gitGrepLines(
   cwd,
   query,
-  { maxLines = 20000, maxLineChars = 400, matchCase = false, regex = false, wholeWord = false } = {},
+  {
+    maxLines = 20000,
+    maxLineChars = 400,
+    matchCase = false,
+    regex = false,
+    wholeWord = false,
+    deadlineMs = 15000,
+  } = {},
 ) {
   return new Promise((resolve) => {
     const child = spawn(
@@ -71,12 +78,27 @@ function gitGrepLines(
     const lines = [];
     let rest = "";
     let truncated = false;
+    let timedOut = false;
     let stderr = "";
     let done = false;
+    // A DEADLINE, because `-i` on a very long line has no ceiling of its own. Case-insensitive
+    // matching case-folds the buffer instead of taking git's fast literal path, and on a 24MB
+    // single line that costs minutes: measured 2026-12-20, `-F` answered in 0s and `-i -F` was
+    // still running at 45s on the same file. Every engine behaves the same way with `-i` (`-P`
+    // and basic regex were both killed at 40s), so the cost is the fold, not the matcher — which
+    // is why this is a deadline rather than a different flag. The partial answer is kept and
+    // flagged; a searcher who gets 200 of 300 rows and is told so is better off than one whose
+    // search never returns and whose machine is a core down until the process is found by hand.
+    const deadline = setTimeout(() => {
+      timedOut = true;
+      truncated = true;
+      try { child.kill("SIGKILL"); } catch {}
+    }, deadlineMs);
     const finish = (error) => {
       if (done) return;
       done = true;
-      resolve({ lines, truncated, error: error || "" });
+      clearTimeout(deadline);
+      resolve({ lines, truncated, timedOut, error: error || "" });
     };
     const take = (line) => {
       if (lines.length >= maxLines) {
