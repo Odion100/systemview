@@ -1793,6 +1793,26 @@
       }
     }
 
+    // THE REASON A VERDICT WAS GIVEN — the `note=` attribute, which until now rendered nowhere at
+    // all. It is prose and often long (RFC-057's runs to seven hundred characters quoting him), so
+    // it reads at body weight rather than as a caption: it is the most valuable thing in the block,
+    // and a caption-coloured version of it would be a second way of hiding it.
+    &__why {
+      padding: 8px 12px 10px;
+      border-top: 1px solid var(--sv-border-soft, var(--sv-border));
+      color: var(--sv-text);
+      font-size: 12.5px;
+      line-height: 1.5;
+
+      p {
+        margin: 0 0 6px;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+
     &__head {
       display: flex;
       align-items: center;

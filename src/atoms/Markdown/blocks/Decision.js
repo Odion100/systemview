@@ -30,6 +30,16 @@ import { normalizeState, nextState, names, parseDecisions } from "../decisions";
 // be modelling a ceremony that does not happen, and a decision recorded with nothing chosen says so
 // out loud rather than pretending the fork closed cleanly.
 const Decision = ({ attrs = {}, label = "", line, children }) => {
+  // `title=` IS A REAL SPELLING IN REAL DOCUMENTS, and it rendered nothing. Ten decision blocks
+  // across five documents — two buAPI RFCs, a planning report, and one of this repo's own RFCs —
+  // carry `title=` with no `label=`, and this block only ever read the lifted `label`. So the
+  // heading of each of those decisions, the one line saying what was being decided, was invisible.
+  // Measured 2026-12-20 by auditing which attributes documents write that no component reads.
+  //
+  // Accepting the synonym rather than refusing it, for the same reason `Approval` accepts
+  // `ask || label`: the documents already exist and are not wrong, the two words mean the same
+  // thing to whoever typed them, and a block that stays silent teaches nobody which one to use.
+  const heading = String(label || attrs.title || "").trim();
   const { editable, setAttr } = useMarkdownWrite();
   const { source: docSource = "" } = useDocMembers() || {};
   const written = normalizeState(attrs.state);
@@ -109,7 +119,7 @@ const Decision = ({ attrs = {}, label = "", line, children }) => {
       </div>
       {/* THE QUESTION, AND IT STAYS. A record that overwrote its own fork with the answer would
           lose the thing worth keeping — the reader a year out is asking what the choice WAS. */}
-      {label ? <div className="md-decision__question">{label}</div> : null}
+      {heading ? <div className="md-decision__question">{heading}</div> : null}
       {state === "open" ? (
         // AN OPEN DECISION THAT ALREADY CARRIES AN ANSWER IS A REAL STATE, and rendering it as
         // "nothing chosen yet" was this block LYING about its own contents. Found by reading the

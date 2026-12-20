@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useMarkdownWrite } from "../context";
+import inlineParts from "../inlineText";
 
 // `:::approval{id=…}` — the story APPROVAL verdict, as a wrapper.
 //
@@ -79,7 +80,33 @@ const Approval = ({ attrs = {}, line, children }) => {
           </button>
         </span>
       </div>
-      <div className="md-approval__body">{children}</div>
+      {/* NO BODY, NO BOX. A self-closing `<approval …/>` has no children, and this rendered the
+          empty div anyway — a blank gap under the ask, which is what he photographed on RFC-057.
+          Same family as the one-line callout that drew an empty box: a component reading only
+          `children` says nothing when the content arrived as an attribute. */}
+      {React.Children.count(children) ? <div className="md-approval__body">{children}</div> : null}
+      {/* THE NOTE IS THE REASON, AND IT WAS RENDERED NOWHERE. On RFC-057 it holds seven hundred
+          characters quoting him on why the thing was approved — the single most valuable line in
+          the block — sitting in an attribute no component read. It gets its own row, whether or
+          not a verdict has landed yet, because a note explaining a decision outlives the press. */}
+      {String(attrs.note || "").trim() ? (
+        <div className="md-approval__why">
+          {inlineParts(attrs.note).map((parts, i) => (
+            // eslint-disable-next-line react/no-array-index-key
+            <p key={i}>
+              {parts.map((piece) =>
+                piece.strong ? (
+                  <strong key={piece.key}>{piece.strong}</strong>
+                ) : piece.code ? (
+                  <code key={piece.key}>{piece.code}</code>
+                ) : (
+                  <React.Fragment key={piece.key}>{piece.text}</React.Fragment>
+                ),
+              )}
+            </p>
+          ))}
+        </div>
+      ) : null}
       {verdict ? (
         <div className="md-approval__stamp">
           {verdict === "approved" ? "approved" : "rejected"}
