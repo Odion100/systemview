@@ -80,8 +80,19 @@ export function failureSummary({ kind, ref, reason, where = "", fault = "unresol
 // `reason` is what separates two faults on one block, and it already does: a claim's unproved
 // nudge and its jammed-fence nudge carry different reasons and so get different keys. `fault` only
 // picks the SENTENCE, and the sentence is not part of the fact.
-export const failureKey = ({ kind, ref, reason, audience = [] } = {}) =>
-  [kind, ref, reason, [...audience].sort().join(",")].join(" ");
+//
+// WHICH LEAVES ONE HOLE THE RULE ABOVE DOES NOT CLOSE, AND IT WAS WALKED INTO 2026-12-20. Keeping
+// `fault` out of the key protects the key's FORMAT; it does nothing about the key's CONTENT, and
+// `reason` is prose. Improving a message's wording therefore re-tells every fault still on a page,
+// for exactly the reason the measured flood above happened — the key stopped matching. `::commit`'s
+// unresolved message was rewritten to name the repo it searched, and the next bundle he took
+// re-reported a commit fault he had already been told about and already seen fixed.
+//
+// So a caller whose WORDING may change passes `code`: the stable fact behind the sentence. It is
+// what the key uses when present, and `reason` remains what the agent reads. A caller that passes
+// none keys on `reason` exactly as before — so adding this invalidated nothing that existed.
+export const failureKey = ({ kind, ref, reason, code, audience = [] } = {}) =>
+  [kind, ref, code || reason, [...audience].sort().join(",")].join(" ");
 
 // ONE SEND PER FAILURE, AND IT HAS TO SURVIVE A RELOAD.
 //
@@ -145,6 +156,8 @@ export const _resetSentFailures = () => {
  * keying on one would re-report every unchanged fault after any edit).
  * `fault` is `unresolved` (the default — a reference that leads nowhere) or `state` (the block
  * resolved and is in a state it should not be in); it picks the wording and is part of the key.
+ * `code` is the stable FACT behind the message, for a caller whose wording may change — the key
+ * uses it when present, so rewording a message no longer re-tells a fault already told.
  * Answers the audience it told, or `null` when there was nobody to tell. Nobody is a legitimate
  * answer: a block rendered where no agent stands behind it has no writer to inform.
  */
@@ -154,13 +167,13 @@ export function useBlockFailure() {
   const inFlight = useRef(new Set());
 
   return useCallback(
-    async ({ kind, ref, reason, fault = "unresolved", line = 0 }) => {
+    async ({ kind, ref, reason, code = "", fault = "unresolved", line = 0 }) => {
       const members = Array.isArray(doc.members) && doc.members.length ? doc.members : [];
       const audience = members.length
         ? members
         : [String(scope.projectCode || "").trim()].filter(Boolean);
       if (!audience.length) return null;
-      const key = failureKey({ kind, ref, reason, audience });
+      const key = failureKey({ kind, ref, reason, code, audience });
       if (wasSent(key) || inFlight.current.has(key)) return null;
       inFlight.current.add(key);
       // THE PATH HAS TO BE A FILE THAT EXISTS, because the message the agent receives ends with

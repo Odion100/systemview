@@ -177,7 +177,11 @@ const CommitBlock = ({ label, attrs = {}, line }) => {
       const diagnosis = attrs.project
         ? seen
         : `${seen} — this block names no project=, so it resolved against the surface's own repo. A sha from another repo needs project="<code>".`;
-      report({ kind: "commit", ref: sha, reason: diagnosis }).catch(() => {});
+      // KEYED ON THE FACT, NOT THE SENTENCE. The dedupe is persisted, so wording that feeds the key
+      // re-tells every fault still on a page the moment it is improved — which is what rewriting
+      // the sentence above did on 2026-12-20. The fact is "this sha did not resolve in this repo",
+      // and it is the same fact however well it comes to be phrased.
+      report({ kind: "commit", ref: sha, reason: diagnosis, code: `unresolved-in:${projectCode}` }).catch(() => {});
     };
     (async () => {
       try {

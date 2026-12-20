@@ -344,3 +344,30 @@ describe("the shape reaches the message", () => {
     expect(summary).not.toContain("does not resolve");
   });
 });
+
+// THE KEY IS THE FACT, NOT THE SENTENCE. The dedupe is persisted to his disk, so anything in the
+// key that can be rewritten re-tells every fault still on a page the next time it is. The file's
+// own history records this happening once via the key FORMAT (forty claims, 2026-11-11); it
+// happened again 2026-12-20 via the key's CONTENT, when a ::commit message was improved to name
+// the repo it had searched. `code` is the seam that separates the two.
+describe("rewording a failure must not re-tell it", () => {
+  const base = { kind: "commit", ref: "c4d4977", audience: ["systemview-test"] };
+
+  it("keys on `code` when one is given, so the message can be rewritten freely", () => {
+    const before = failureKey({ ...base, reason: "no commit by that name in this repo", code: "unresolved-in:systemview-test" });
+    const after = failureKey({ ...base, reason: "no commit by that name in systemview-test — and this block names no project=", code: "unresolved-in:systemview-test" });
+    expect(after).toBe(before);
+  });
+
+  it("still separates two genuinely different faults on the same block", () => {
+    const a = failureKey({ ...base, reason: "x", code: "unresolved-in:systemview-test" });
+    const b = failureKey({ ...base, reason: "x", code: "unresolved-in:autobot" });
+    expect(a).not.toBe(b);
+  });
+
+  it("keys on `reason` when no code is given — so adding this invalidated nothing on disk", () => {
+    expect(failureKey({ ...base, reason: "a stated reason" })).toBe(
+      ["commit", "c4d4977", "a stated reason", "systemview-test"].join(" "),
+    );
+  });
+});
