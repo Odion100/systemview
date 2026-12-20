@@ -1,3 +1,20 @@
+
+// MOTION IS A CUE THAT SOMETHING STARTED, NOT A STATE THAT PERSISTS. Every activity indicator in
+// this file used to run `infinite`, and six of them are typically live at once while agents work.
+//
+// The dots are not the cost — each is 5-7px and animates only transform and opacity, which is why
+// they read as free and why I cleared them twice before measuring properly. The cost is that ANY
+// running animation makes the compositor produce a new frame every refresh, and this page carries
+// 22 composited elements, 12 backdrop-filter layers and a 39,000px scroller. Six dots therefore
+// recomposite all of that 60 times a second for as long as an agent is working.
+//
+// Measured 2026-12-20 against his live window, the GPU process: 40% of a core with them running,
+// 11% with animation off, 41% when restored. His own gauge agreed and was faster than the probe —
+// live transcription lags exactly when an agent is busy.
+//
+// So they run for a bounded burst and then hold still. The indicator only RENDERS while the work is
+// happening, so presence is the signal and motion is the announcement; nothing is lost by the
+// announcement ending. To put any of them back, the word is `infinite`.
 .system-nav {
   // Proper container structure: the nav itself does NOT scroll. Flex column — a FIXED header (title +
   // tabs) and a single scrolling BODY (the service tree). The body IS the bootstrap .container so the
@@ -525,7 +542,7 @@
 // from any tab who is busy. Idle, it is the still green dot it always was.
 .system-nav__agenttab-dot--cooking {
   background: #e2ad42;
-  animation: system-nav-cooking 1.2s ease-in-out infinite;
+  animation: system-nav-cooking 1.2s ease-in-out 6;
 }
 @keyframes system-nav-cooking {
   0%, 100% { opacity: 1; transform: scale(1); }
