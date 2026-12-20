@@ -46,4 +46,34 @@ describe("a callout says what it was given", () => {
     const { container } = render(<Callout />);
     expect(container.querySelector(".md-ask--note")).not.toBeNull();
   });
+
+  // `type=` WAS DOCUMENTED AND READ BY NOTHING — 30 writes across the repos, zero reads, found by
+  // the attribute diff. The component took no `attrs` at all, so every tone rendered the neutral
+  // note. The tone is the left rule and the mark; the glyph carries it too, so a reader who cannot
+  // separate the colours still gets it.
+  it.each([
+    ["info", "md-ask--tone-info", "i"],
+    ["warn", "md-ask--tone-warn", "!"],
+    ["danger", "md-ask--tone-danger", "!"],
+    ["success", "md-ask--tone-success", "\u2713"],
+  ])("type=%s lands as its own tone, with its own mark", (type, cls, mark) => {
+    const { container } = render(<Callout attrs={{ type }} label="a thing to know" />);
+    expect(container.querySelector(`.${cls}`)).not.toBeNull();
+    expect(container.querySelector(".md-ask__mark").textContent).toBe(mark);
+    expect(container.textContent).toContain("a thing to know");
+  });
+
+  it("an unknown type is the neutral note rather than a broken one", () => {
+    const { container } = render(<Callout attrs={{ type: "sideways" }} label="still readable" />);
+    expect(container.querySelector(".md-ask--note")).not.toBeNull();
+    expect(container.className).not.toContain("tone-");
+    expect(container.querySelector(".md-ask__mark").textContent).toBe("!");
+    expect(container.textContent).toContain("still readable");
+  });
+
+  // CASE AND SPACING are what a hand-written document actually carries.
+  it("reads the type however it was typed", () => {
+    const { container } = render(<Callout attrs={{ type: " WARN " }} label="x" />);
+    expect(container.querySelector(".md-ask--tone-warn")).not.toBeNull();
+  });
 });

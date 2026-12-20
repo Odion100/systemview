@@ -29,10 +29,27 @@ import { useMarkdownWrite } from "../context";
 // THE LABEL IS A STRING, so the small inline markdown an attribute can carry is what it gets —
 // bold and code, the two things somebody writing one sentence reaches for. A label wanting more
 // than that wants to be the container form, which already renders everything.
-export const Callout = ({ label, children }) => (
-  <div className="md-ask md-ask--note" role="note">
+// `type=` WAS DOCUMENTED AND READ BY NOTHING. The handbook teaches
+// `<callout type="info|warn|danger|success">` in both forms, and this component took
+// `({ label, children })` — no `attrs` at all — so every callout rendered the neutral note whatever
+// it declared. Found 2026-12-20 by the attribute diff across 780 documents in 14 repos: 30 writes,
+// zero reads. The same shape as the three blocks that shipped empty the week before.
+//
+// A STYLESHEET BLOCK FOR `.md-callout--warn|danger|success` already existed and was reachable from
+// no renderer in either repo, which is what made the feature look built. It is not wired here: its
+// warn, danger and success cases carry hardcoded light-mode backgrounds with no dark step, and a
+// callout renders in the chat as well as the fixed-light document pane. So the tone lands the way
+// `--do` already does — the left rule and the mark, no fill — and the GLYPH carries it too, so the
+// tone survives for a reader who cannot separate the colours.
+const TONES = { info: "info", note: "info", warn: "warn", danger: "danger", success: "success" };
+const TONE_MARK = { info: "i", warn: "!", danger: "!", success: "\u2713" };
+
+export const Callout = ({ label, attrs = {}, children }) => {
+  const tone = TONES[String(attrs.type || "").trim().toLowerCase()] || "";
+  return (
+  <div className={`md-ask md-ask--note${tone ? ` md-ask--tone-${tone}` : ""}`} role="note">
     <span className="md-ask__mark" aria-hidden="true">
-      !
+      {TONE_MARK[tone] || "!"}
     </span>
     <div className="md-ask__body">
       <div className="md-ask__more">
@@ -57,7 +74,8 @@ export const Callout = ({ label, children }) => (
       </div>
     </div>
   </div>
-);
+  );
+};
 
 //   :::details{summary="Why this is bounded"}
 //   …

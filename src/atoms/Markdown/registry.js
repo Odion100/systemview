@@ -2,6 +2,9 @@ import React from "react";
 import NsLink from "./blocks/NsLink";
 import FileLink from "./blocks/FileLink";
 import { Callout, Details, Columns, Col, Tabs, Tab, Carousel, Slide } from "./blocks/Structure";
+// `src=` is the same attribute as `path=` — the alias and the spec read, as pure functions so
+// they can be checked without importing this file (which drags react-markdown into jest).
+import { fileProps, fileSpec } from "./blocks/fileProps";
 import Glance from "./blocks/Glance";
 import UiLink from "./blocks/UiLink";
 import ChartEmbed from "./blocks/ChartEmbed";
@@ -46,9 +49,9 @@ import LifecycleBlock, { StateFallback } from "./blocks/LifecycleBlock";
 // An image is just another file kind: a block-form ::file pointed at one renders the image viewer.
 const IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico)(\s|$)/i;
 const FileBlock = (props) => {
-  if (props.kind !== "inline" && IMAGE_EXT.test(String(props.label || "").trim()))
-    return <ImageEmbed {...props} />;
-  return props.kind === "inline" ? <FileLink {...props} /> : <FileEmbed {...props} />;
+  const p = fileProps(props);
+  if (p.kind !== "inline" && IMAGE_EXT.test(fileSpec(p))) return <ImageEmbed {...p} />;
+  return p.kind === "inline" ? <FileLink {...p} /> : <FileEmbed {...p} />;
 };
 
 // THE REGISTRY. Adding a feature to every markdown surface in the app is adding a line

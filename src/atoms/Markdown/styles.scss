@@ -657,6 +657,11 @@
   // document pane is fixed-light whatever mode the app is in — so a `var()` that reached past this
   // block would take the app's DARK value and paint it on white.
   --sv-amber-text: #976314;
+  // The success tone's green, added 2026-12-20 when `type=` on a callout stopped being fiction.
+  // Both steps declared for the reason the four above carry: a token redeclared on one side only
+  // reaches past this scope on the other and takes the APP's value. The pair is the one already
+  // tuned for `--sv-kind-report`, rather than two new values nobody has measured.
+  --sv-green: #0d8065;
   --sv-accent: #6a74c4;
 
   &--dark {
@@ -683,6 +688,7 @@
     // colour already clears as text (5.72:1). It is a separate token because LIGHT is where the two
     // have to differ.
     --sv-amber-text: #d89a2b;
+    --sv-green: #3fb795;
     --sv-accent: #6c74dd;
     // The report kind's green, dark-mode value — the asymmetry guard exists because a token
     // redeclared on one side only reaches past this scope on the other and takes the APP's.
@@ -690,71 +696,6 @@
   }
 
   // (the .md-chip block moved to TOP LEVEL — chips render outside .markdown too, e.g. chat)
-
-  // ── :::callout{type=…} ──
-  .md-callout {
-    display: flex;
-    gap: 10px;
-    margin: 15px 0;
-    padding: 10px 13px;
-    border: 1px solid var(--sv-border);
-    border-left-width: 3px;
-    border-radius: 6px;
-    // A RAISED BLOCK, NEVER THE BACKGROUND IT SITS ON. This was `var(--sv-bg)` — the app CANVAS —
-    // so a callout painted itself the exact colour of the thing behind it. His words: *"callouts and
-    // commit blocks… they blend into nebula… you can't just keep it same colour."* That was not a
-    // theme bug, it was this declaration.
-    //
-    // `--sv-block` is the role: a block LIFTED off whatever surface it lands on. Unset unless a theme
-    // has an opinion, with the old value as the fallback, so every theme without one is unchanged.
-    background: var(--sv-block, var(--sv-bg));
-
-    &__icon {
-      font-size: 14px;
-      line-height: 1.5;
-      flex: 0 0 auto;
-    }
-    &__body > *:first-child {
-      margin-top: 0;
-    }
-    &__body > *:last-child {
-      margin-bottom: 0;
-    }
-
-    &--info {
-      border-left-color: #6886ba;
-      .md-callout__icon {
-        color: #6886ba;
-      }
-    }
-    &--note {
-      border-left-color: #6886ba;
-      .md-callout__icon {
-        color: #6886ba;
-      }
-    }
-    &--warn {
-      border-left-color: #c9922e;
-      background: #fdf8ee;
-      .md-callout__icon {
-        color: #c9922e;
-      }
-    }
-    &--danger {
-      border-left-color: #c0392b;
-      background: #fdf1ef;
-      .md-callout__icon {
-        color: #c0392b;
-      }
-    }
-    &--success {
-      border-left-color: #2e8b74;
-      background: #eff8f5;
-      .md-callout__icon {
-        color: #2e8b74;
-      }
-    }
-  }
 
   // ── :::details{summary=…} ──
   .md-details {
@@ -1007,19 +948,6 @@
         color: #cbb87f;
         background: #322f27;
         border-color: #544e3c;
-      }
-    }
-    .md-callout {
-      border-color: var(--sv-block-border, #3a3f4b);
-      background: var(--sv-block, #2c313a);
-      &--warn {
-        background: #322d24;
-      }
-      &--danger {
-        background: #322727;
-      }
-      &--success {
-        background: #24312e;
       }
     }
     .md-details {
@@ -3208,6 +3136,21 @@
 
   .md-ask__mark { background: var(--sv-text-muted); }
   .md-ask__more { margin-top: 0; }
+
+  // THE TONE IS THE RULE AND THE MARK, NEVER A FILL — the band stays `::ask`'s, which is the choice
+  // the rule above states: a callout is the same band one weight down, so an ask keeps its pull.
+  //
+  // A `.md-callout--warn|danger|success` design existed in this sheet, in BOTH modes, reachable from
+  // no renderer in either repo — a superseded shape, not an unfinished one, and the thing that made
+  // `type=` look built while the component read no attributes at all. Removed with this change so
+  // the next reader is not told twice.
+  //
+  // Each value here is read as a FILL: the mark is a 20px disc carrying white, which is what these
+  // tokens are tuned for, and `--sv-blue`, `--sv-amber` and `--sv-green` each carry a dark step.
+  &.md-ask--tone-info { border-left-color: var(--sv-blue); .md-ask__mark { background: var(--sv-blue); } }
+  &.md-ask--tone-warn { border-left-color: var(--sv-amber); .md-ask__mark { background: var(--sv-amber); } }
+  &.md-ask--tone-danger { border-left-color: var(--sv-danger); .md-ask__mark { background: var(--sv-danger); } }
+  &.md-ask--tone-success { border-left-color: var(--sv-green); .md-ask__mark { background: var(--sv-green); } }
 }
 
 // ::branch — a branch offered for review: live diff vs base, switch/back as the human's verbs.
