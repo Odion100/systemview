@@ -117,3 +117,64 @@ export const keepsFolder = (path, picks) =>
   !picks ||
   !picks.length ||
   picks.some((d) => String(path || "") === d || String(path || "").startsWith(`${d}/`));
+
+// ── THE ADVANCED SCOPES ────────────────────────────────────────────────────────────────────────
+//
+// His ask, after the caret landed: *"You created an expansion for expanded filters, but you didn't
+// come up with some expanded filter options."* True — the caret only raised the chip caps, which is
+// more ROOM and not more OPTIONS.
+//
+// Each of these answers a question the chips cannot, and every one is computed from data the panel
+// already holds, so none of them costs a hub call: the type and folder chips narrow by WHERE a file
+// is and WHAT it is, and these narrow by what STATE it is in.
+//
+// They are predicates rather than a filter so the counts can be taken before the picks are applied
+// — the same split the type chips needed, for the same reason: counting the filtered list deletes
+// every chip but the one just pressed.
+
+// A TEST FILE IS NOT A SECOND-CLASS FILE, it is just rarely the one being looked for. This repo
+// carries 234 suites, so a search for a function name returns its test beside it almost every time.
+export const isTest = (path) =>
+  /(^|\/)__tests__\//.test(path) || /\.(test|spec)\.[a-z]+$/i.test(path);
+
+// GENERATED OUTPUT, by the narrowest definition that is still true — the same posture the grep
+// door's exclusions take: "generated" is a guess, and a wrong guess here hides real files. A
+// minified bundle and a source map are nobody's hand-written source in any project.
+export const isGenerated = (path) =>
+  /(^|\/)(build|dist|coverage)\//.test(path) ||
+  /(^|\/)node_modules\//.test(path) ||
+  /\.min\.[a-z]+$/i.test(path) ||
+  /\.map$/i.test(path);
+
+// THE SCOPES THEMSELVES. `when` says which are worth drawing: a control that cannot affect anything
+// is a control that lies about what it does, which is the rule the query-mode pills already follow.
+export const SCOPES = [
+  {
+    key: "notest",
+    label: "no tests",
+    title: "Hide .test / .spec files and __tests__ — the suite answers nearly every name search",
+    when: ({ anyTest }) => anyTest,
+    test: (f) => !isTest(f.path),
+  },
+  {
+    key: "deep",
+    label: "2+ hits",
+    title: "Only files the term appears in more than once — drops the ones that merely mention it",
+    when: ({ searching }) => searching,
+    test: (f) => !!(f.hit && f.hit.matches > 1),
+  },
+  {
+    key: "source",
+    label: "source only",
+    title: "Hide build output, bundles, source maps and vendored code",
+    when: ({ anyGenerated }) => anyGenerated,
+    test: (f) => !isGenerated(f.path),
+  },
+];
+
+// EVERY PICKED SCOPE MUST HOLD — they compose as AND, because each one is a narrowing and a reader
+// who picks two means both. No picks keeps everything, which is what makes the row safe to ignore.
+export const keepsScopes = (file, picks, ctx = {}) =>
+  !picks ||
+  !picks.size ||
+  SCOPES.every((s) => !picks.has(s.key) || s.test(file, ctx));

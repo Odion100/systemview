@@ -15,7 +15,7 @@ import { isSplitColumn, writeTermHeight, splitTermHeight, TREE_FLOOR } from "./t
 import TerminalSection from "./TerminalSection";
 import { iconFor } from "../../utils/fileIcons";
 import "./styles.scss";
-import { typeTally, keepsType, folderTally, keepsFolder } from "./fileTypes";
+import { typeTally, keepsType, folderTally, keepsFolder, SCOPES, keepsScopes, isTest, isGenerated } from "./fileTypes";
 
 // the CODEBASE navigation (the "Codebase" nav tab). Designed fresh for files, NOT a copy of
 // the service nav: monospace tree, chevrons, indent guides, a filter that flips to flat search results,
@@ -876,6 +876,39 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
   // open lets the row WRAP and drops the cap on the chips. Persisted, because it is a preference
   // about the panel rather than an answer to one search — the opposite call from `typePicks`
   // directly above, and for the stated reason.
+  // THE SCOPES ARE REMEMBERED, unlike the type and folder picks. Those are about ONE search and die
+  // with it; a scope is a standing preference about what he ever wants to see — "no tests" is still
+  // true next time. The same split the `.md` pill already makes.
+  const scopeKey = `sv.cbNav.scopes.${projectCode}`;
+  const [scopePicks, setScopePicks] = useState(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(scopeKey) || "[]"));
+    } catch {
+      return new Set();
+    }
+  });
+  const toggleScope = (key) =>
+    setScopePicks((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      try {
+        localStorage.setItem(scopeKey, JSON.stringify([...next]));
+      } catch {
+        /* storage off — it still holds for this page life */
+      }
+      return next;
+    });
+  // FIND AND REPLACE. His ask when the caret turned out to open onto more chips: *"I thought that
+  // it was going to open up with options underneath. You got things like find and replace."*
+  //
+  // IT OPERATES ON THE LIST THAT IS SHOWING, not on the repo — the same principle the type chips
+  // already follow. What he can see is what he is about to change, so the count in the button is
+  // the count of rows in front of him and there is no second scope to reason about.
+  const [replaceWith, setReplaceWith] = useState("");
+  const [replacePlan, setReplacePlan] = useState(null);
+  const [replaceBusy, setReplaceBusy] = useState("");
+  const [replaceSaid, setReplaceSaid] = useState("");
   const advancedKey = `sv.cbNav.advanced.${projectCode}`;
   const [advanced, setAdvanced] = useState(() => localStorage.getItem(advancedKey) === "true");
   const holdType = (ext) =>
@@ -2270,13 +2303,80 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
     () => folderTally((preTypeFiltered || []).map((f) => f.path), advanced ? 10 : 5),
     [preTypeFiltered, advanced],
   );
+  // THE PREVIEW AND THE WRITE ARE ONE CALL with one flag between them, so what the button counts
+  // is what the write will do. `apply` is never defaulted on this side — the hub's default is
+  // false and re-stating it here is how the two drift and one of them starts writing.
+  const runReplace = React.useCallback(
+    async (apply) => {
+      const paths = (filteredRef.current || []).map((f) => f.path);
+      if (!textQuery || !paths.length) return;
+      setReplaceBusy(apply ? "writing" : "counting");
+      setReplaceSaid("");
+      try {
+        const svc = { Plugin: hostFiles(projectCode, fileHost && fileHost.root) };
+        const res = await svc.Plugin.replaceText({
+          paths,
+          query: textQuery,
+          replacement: replaceWith,
+          apply,
+          matchCase,
+          regex: rxMode,
+          wholeWord,
+        });
+        if (apply) {
+          setReplacePlan(null);
+          const wrote = res.files.filter((f) => f.written).length;
+          const failed = res.files.filter((f) => f.error);
+          setReplaceSaid(
+            `${res.total} replaced in ${wrote} file${wrote === 1 ? "" : "s"}` +
+              (failed.length ? ` — ${failed.length} could not be written` : ""),
+          );
+        } else {
+          setReplacePlan(res);
+        }
+      } catch (e) {
+        setReplacePlan(null);
+        setReplaceSaid(String((e && e.message) || e));
+      } finally {
+        setReplaceBusy("");
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [textQuery, replaceWith, matchCase, rxMode, wholeWord, projectCode, fileHost],
+  );
+
+  // WHAT EACH SCOPE WOULD LEAVE, counted on the list BEFORE the scopes are applied — the same
+  // before/after split the type chips needed. Counting the filtered list would make every pill read
+  // as the number it already produced, and the ones he could switch to read zero.
+  const scopeShown = useMemo(() => {
+    const rows = preTypeFiltered || [];
+    const ctx = {
+      changed,
+      changedSize: changed.size,
+      anyTest: rows.some((f) => isTest(f.path)),
+      anyGenerated: rows.some((f) => isGenerated(f.path)),
+      searching: !!textQuery,
+    };
+    return SCOPES.filter((sc) => sc.when(ctx)).map((sc) => ({
+      ...sc,
+      n: rows.filter((f) => sc.test(f, ctx)).length,
+    }));
+  }, [preTypeFiltered, changed, textQuery]);
+
+  const filteredRef = React.useRef([]);
   const filtered = useMemo(
     () =>
       preTypeFiltered
-        ? preTypeFiltered.filter((f) => keepsType(f.path, typePicks) && keepsFolder(f.path, dirPicks))
+        ? preTypeFiltered.filter(
+            (f) =>
+              keepsType(f.path, typePicks) &&
+              keepsFolder(f.path, dirPicks) &&
+              keepsScopes(f, scopePicks, { changed }),
+          )
         : null,
-    [preTypeFiltered, typePicks, dirPicks],
+    [preTypeFiltered, typePicks, dirPicks, scopePicks, changed],
   );
+  filteredRef.current = filtered;
 
   // The three groups git itself uses. A file that is staged AND edited again since appears in
   // BOTH — that is the honest picture, and it's the state worth seeing twice.
@@ -2745,6 +2845,51 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
                       </button>
                     ))
                   : null}
+                {/* THE SCOPES — what STATE a file is in, where the chips above say where it is and
+                    what it is. Each is drawn only when it could change the list and carries what it
+                    would leave, so the cost of pressing it is visible before it is pressed. A pill
+                    that would leave nothing is still drawn while it is ON, because a control that is
+                    on must stay on screen — the rule the version-control pill below was taught. */}
+                {advanced
+                  ? scopeShown.map((sc) => {
+                      const on = scopePicks.has(sc.key);
+                      return (
+                        <button
+                          key={sc.key}
+                          type="button"
+                          className={`${CLASSNAME}__filter-pill ${CLASSNAME}__filter-pill--scope ${
+                            on ? `${CLASSNAME}__filter-pill--on` : ""
+                          }`}
+                          title={`${sc.title} — ${sc.n} of ${(preTypeFiltered || []).length}`}
+                          aria-pressed={on}
+                          onClick={() => toggleScope(sc.key)}
+                        >
+                          {sc.label}
+                          <span className={`${CLASSNAME}__filter-pill-n`}>{sc.n}</span>
+                        </button>
+                      );
+                    })
+                  : null}
+                {/* A SCOPE THAT IS ON WHILE THE ROW IS SHUT IS A FILTER HE CANNOT SEE — so the shut
+                    row says how many are holding, and pressing it opens the row rather than
+                    clearing them silently. */}
+                {!advanced && scopePicks.size > 0 ? (
+                  <button
+                    type="button"
+                    className={`${CLASSNAME}__filter-pill ${CLASSNAME}__filter-pill--scope ${CLASSNAME}__filter-pill--on`}
+                    title={`${scopePicks.size} filter${scopePicks.size > 1 ? "s" : ""} held behind the caret — open it to see them`}
+                    onClick={() => {
+                      setAdvanced(true);
+                      try {
+                        localStorage.setItem(advancedKey, "true");
+                      } catch {
+                        /* storage off */
+                      }
+                    }}
+                  >
+                    +{scopePicks.size}
+                  </button>
+                ) : null}
                 {/* VERSION CONTROL — the branch icon IS the control, with the count riding on it.
                     Click to swap the tree for git's groups; click again to come back. */}
                 {/* A CONTROL THAT IS ON MUST STAY ON SCREEN. Gated on `changed.size` alone, committing
@@ -2882,6 +3027,74 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
                   )
                 ) : null}
               </div>
+              {/* THE PANEL — UNDERNEATH THE INPUT, which is the whole point of a caret. It used to
+                  expand by letting the chips WRAP on the same row, and his verdict was exactly
+                  right: *"the point of expanding when there's no expansion."* A control that
+                  promises a drawer owes a drawer.
+
+                  FIND AND REPLACE OPERATES ON THE LIST THAT IS SHOWING. Not the repo, not a second
+                  scope he has to hold in his head — the rows in front of him, which is why the
+                  button counts files rather than naming a folder. */}
+              {advanced ? (
+                <div className={`${CLASSNAME}__panel`}>
+                  <div className={`${CLASSNAME}__panel-row`}>
+                    <span className={`${CLASSNAME}__panel-label`}>replace</span>
+                    <input
+                      type="text"
+                      className={`${CLASSNAME}__panel-input`}
+                      placeholder={textQuery ? `replace "${textQuery}" with…` : "search for text first"}
+                      disabled={!textQuery}
+                      value={replaceWith}
+                      onChange={(e) => {
+                        setReplaceWith(e.target.value);
+                        setReplacePlan(null);
+                        setReplaceSaid("");
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className={`${CLASSNAME}__panel-btn`}
+                      disabled={!textQuery || !!replaceBusy || !(filtered || []).length}
+                      title="Count what would change — nothing is written"
+                      onClick={() => runReplace(false)}
+                    >
+                      {replaceBusy === "counting" ? "counting…" : "preview"}
+                    </button>
+                    {/* THE WRITE IS ONLY REACHABLE THROUGH THE PREVIEW. A button that rewrites
+                        files on a first click is a footgun; having to see the count first is the
+                        confirmation, and it is a real one because the count is the truth. */}
+                    {replacePlan && replacePlan.total ? (
+                      <button
+                        type="button"
+                        className={`${CLASSNAME}__panel-btn ${CLASSNAME}__panel-btn--go`}
+                        disabled={!!replaceBusy}
+                        title="Write it — this changes the files on disk"
+                        onClick={() => runReplace(true)}
+                      >
+                        {replaceBusy === "writing"
+                          ? "writing…"
+                          : `replace ${replacePlan.total} in ${replacePlan.files.length} file${
+                              replacePlan.files.length === 1 ? "" : "s"
+                            }`}
+                      </button>
+                    ) : null}
+                  </div>
+                  {/* WHAT IT FOUND, OR WHAT IT DID — said in the panel rather than a toast, because
+                      the number is the thing he is deciding on and it has to stay on screen while
+                      he decides. A preview of zero is an ANSWER and says so. */}
+                  {replacePlan && !replacePlan.total ? (
+                    <div className={`${CLASSNAME}__panel-said`}>
+                      nothing to replace — "{textQuery}" is in the names but not in the text of these files
+                    </div>
+                  ) : null}
+                  {replacePlan && replacePlan.capped ? (
+                    <div className={`${CLASSNAME}__panel-said`}>
+                      only the first {replacePlan.files.length} files — {replacePlan.capped} more matched
+                    </div>
+                  ) : null}
+                  {replaceSaid ? <div className={`${CLASSNAME}__panel-said`}>{replaceSaid}</div> : null}
+                </div>
+              ) : null}
               {/* WHERE THE RESULTS CAME FROM. A filtered list that quietly means "of the folders you
                   happen to have opened" is worse than no filter, so the list says which question it
                   answered — and while the walk is running it says that too. */}

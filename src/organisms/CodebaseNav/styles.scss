@@ -2259,8 +2259,90 @@
   font-size: 10px;
 }
 
+// THE SCOPES — what STATE a file is in, where the type and folder chips say what it is and where.
+// They wear the same pill, because they compose with those chips and a different costume would
+// imply they are a different kind of control. What separates them is the LABEL: a scope is a phrase
+// ("uncommitted", "no tests") where a chip is a token (".js", "blocks/"), so the two never read as
+// the same thing even sitting side by side. No colour of their own — the shared `--on` state is the
+// whole signal, which is also why it is a border and not a fill.
+.codebase-nav__filter-pill--scope {
+  font-variant-numeric: tabular-nums;
+  padding: 0 6px;
+}
+
 // THE FOLDER CHIPS — the same costume as the type chips; the trailing slash is what says this one
 // is a place rather than a kind, since both are a short word with a count beside it.
 .codebase-nav__filter-pill--dir {
   font-variant-numeric: tabular-nums;
+}
+
+// ── THE ADVANCED PANEL ─────────────────────────────────────────────────────────────────────────
+//
+// His verdict on the first attempt, and it was right: *"I thought that it was going to open up with
+// options underneath… the point of expanding when there's no expansion."* The caret used to do one
+// thing — let the chips wrap onto more rows — which is more ROOM, not a drawer. A control shaped
+// like a disclosure owes something disclosed, and it owes it UNDERNEATH the input it hangs off.
+.codebase-nav__panel {
+  margin: 4px 8px 2px;
+  padding: 7px 8px;
+  border: 1px solid var(--sv-border);
+  border-radius: 6px;
+  // RAISED, NOT RECESSED — it floats over the list rather than being cut into the page, so it takes
+  // the surface token and not the inset one. The same mistake the floating tile picker made.
+  background: var(--sv-surface);
+
+  &-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  &-label {
+    flex: none;
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sv-text-muted);
+  }
+  &-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 1px solid var(--sv-border);
+    border-radius: 4px;
+    background: var(--sv-bg);
+    color: var(--sv-text);
+    font-size: 11px;
+    padding: 3px 6px;
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+  &-btn {
+    flex: none;
+    border: 1px solid var(--sv-border);
+    border-radius: 4px;
+    background: var(--sv-hover);
+    color: var(--sv-text);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    cursor: pointer;
+    &:hover:not(:disabled) { border-color: var(--sv-blue); }
+    &:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    // THE WRITE READS AS THE WRITE. Border and weight carry it, never a fill — a filled button is
+    // one colour that has to work on four canvases, and the measured answer has been no every time.
+    &--go {
+      border-color: var(--sv-amber);
+      border-width: 2px;
+      color: var(--sv-amber-text, var(--sv-text));
+      font-weight: 700;
+    }
+  }
+  &-said {
+    margin-top: 5px;
+    font-size: 10.5px;
+    color: var(--sv-text-muted);
+  }
 }

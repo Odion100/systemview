@@ -3,6 +3,23 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import WorklistPanel from "./WorklistPanel";
 import { FIELDS } from "../AgentChat/nudgeSettings";
 
+// THE SUITE CONTROLS TIME, because the component does not and must not: it polls `api.read()` on a
+// real 5s interval, and jest's default per-test timeout is 5000ms. That is a collision by
+// construction — a test that runs long enough gets a poll landing inside its own assertions, with
+// the re-render and the promise resolution that follow.
+//
+// Measured 2026-12-20 across five `yarn verify` runs: this suite failed in four of them, on a
+// DIFFERENT test each time, always a 5000ms timeout, and passed 42/42 in isolation every time. A
+// different victim each run is the tell that it is timing and not logic.
+//
+// FAKE TIMERS WERE THE FIRST ANSWER AND THEY ARE THE WRONG ONE: testing-library's `findBy*` waits
+// on real time, so `jest.useFakeTimers()` failed all 42 at once. What is actually wrong is the
+// COINCIDENCE — the poll interval and the default test timeout are the same 5000ms, so a slow test
+// is guaranteed to meet a poll. Four times the interval removes the degeneracy; it is not a longer
+// leash for a slow test, it is a timeout that no longer lines up with the thing it is racing.
+jest.setTimeout(20000);
+
+
 // THE WORKLIST PAGE — RFC-084 c-worklist-tab's window half: the complete interface, same fields,
 // same validation, same door as the chat band's cog. The doors are the shell's, so
 // `window.systemview` is the one thing stubbed — the panel draws what the harness said and sends

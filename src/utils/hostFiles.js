@@ -208,6 +208,26 @@ export const hostFiles = (projectCode, root) => {
       if (res && res.ok === false) throw new Error(res.error || "search did not run");
       return { results: res.results || [], truncated: !!res.truncated, total: res.total || 0 };
     },
+    // FIND AND REPLACE, over the paths the panel is already showing. The SAME three flags the
+    // search sent, because a preview that matched by different rules than the write would be a lie
+    // about what is about to happen to his repo.
+    //
+    // `apply` IS NOT DEFAULTED HERE. The hub defaults it to false and the caller has to mean it;
+    // re-stating the default in the seam is how the two drift and one of them starts writing.
+    replaceText: async ({ paths, query, replacement, apply, matchCase, regex, wholeWord } = {}) => {
+      const res = await hub().replaceFiles(projectCode, {
+        paths,
+        query,
+        replacement,
+        apply,
+        root,
+        matchCase,
+        regex,
+        wholeWord,
+      });
+      if (res && res.ok === false) throw new Error(res.error || "the replace did not run");
+      return { files: res.files || [], total: res.total || 0, capped: res.capped || 0, applied: !!res.applied };
+    },
     searchNames: async ({ query, max } = {}) => {
       const res = await hub().searchFiles(projectCode, { query, max, root, names: true });
       if (res && res.ok === false) throw new Error(res.error || "search did not run");

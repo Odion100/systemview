@@ -1,4 +1,5 @@
 import { extOf, typeTally, keepsType, folderTally, keepsFolder } from "./fileTypes";
+import { SCOPES, keepsScopes, isTest, isGenerated } from "./fileTypes";
 
 describe("the file-type chips come from the list that is showing", () => {
   it("reads an extension off a path, lowercased, and has none for a file with none", () => {
@@ -98,5 +99,74 @@ describe("the folder axis descends to where it discriminates", () => {
     const { shown } = folderTally(["a/b/c/d/e/f.js", "a/b/c/d/e/g.js"]);
     expect(shown.length).toBeGreaterThan(0);
     expect(shown.length).toBeLessThanOrEqual(2);
+  });
+});
+
+// THE ADVANCED SCOPES — his ask after the caret landed: the expansion had more ROOM and no more
+// OPTIONS. Each of these narrows by what STATE a file is in, which is the question the type and
+// folder chips cannot answer, and each is computed from what the panel already holds.
+describe("the advanced scopes", () => {
+  const scope = (key) => SCOPES.find((s) => s.key === key);
+
+  it("knows a test file by either convention", () => {
+    expect(isTest("src/a.test.js")).toBe(true);
+    expect(isTest("src/a.spec.ts")).toBe(true);
+    expect(isTest("src/__tests__/a.js")).toBe(true);
+    expect(isTest("src/a.js")).toBe(false);
+    // NOT a test just because the word appears in the path — the panel is full of these.
+    expect(isTest("src/organisms/TestStory/TestStory.js")).toBe(false);
+  });
+
+  it("calls generated output generated, and nothing else", () => {
+    expect(isGenerated("build/static/js/main.abc.js")).toBe(true);
+    expect(isGenerated("node_modules/ws/index.js")).toBe(true);
+    expect(isGenerated("src/a.min.js")).toBe(true);
+    expect(isGenerated("build/static/css/main.css.map")).toBe(true);
+    expect(isGenerated("src/atoms/Markdown/registry.js")).toBe(false);
+    // `cli/build.js` is SOURCE that happens to be named for the thing it makes.
+    expect(isGenerated("cli/build.js")).toBe(false);
+  });
+
+  it("keeps everything when nothing is picked — the row is safe to ignore", () => {
+    expect(keepsScopes({ path: "a.js" }, new Set())).toBe(true);
+    expect(keepsScopes({ path: "a.js" }, null)).toBe(true);
+  });
+
+
+  it("2+ hits drops the files that merely mention the term once", () => {
+    const picks = new Set(["deep"]);
+    expect(keepsScopes({ path: "a.js", hit: { matches: 5 } }, picks)).toBe(true);
+    expect(keepsScopes({ path: "b.js", hit: { matches: 1 } }, picks)).toBe(false);
+    expect(keepsScopes({ path: "c.js", hit: null }, picks)).toBe(false);
+  });
+
+  // THEY COMPOSE AS AND, because each is a narrowing and picking two means both.
+
+  // THEY COMPOSE AS AND, because each is a narrowing and picking two means both.
+  it("two scopes both have to hold", () => {
+    const picks = new Set(["notest", "source"]);
+    expect(keepsScopes({ path: "src/a.test.js" }, picks)).toBe(false);
+    expect(keepsScopes({ path: "build/a.js" }, picks)).toBe(false);
+    expect(keepsScopes({ path: "src/a.js" }, picks)).toBe(true);
+  });
+
+  // A CONTROL THAT CANNOT AFFECT ANYTHING IS A CONTROL THAT LIES ABOUT WHAT IT DOES — the rule the
+  // query-mode pills already follow, so each scope says when it is worth drawing.
+  it("each scope says when it is worth drawing", () => {
+    expect(scope("deep").when({ searching: false })).toBe(false);
+    expect(scope("deep").when({ searching: true })).toBe(true);
+    expect(scope("notest").when({ anyTest: false })).toBe(false);
+    expect(scope("source").when({ anyGenerated: true })).toBe(true);
+  });
+
+  it("every scope has a key, a label, a reason and both functions", () => {
+    SCOPES.forEach((s) => {
+      expect(typeof s.key).toBe("string");
+      expect(s.label.length).toBeGreaterThan(0);
+      expect(s.title.length).toBeGreaterThan(10);
+      expect(typeof s.when).toBe("function");
+      expect(typeof s.test).toBe("function");
+    });
+    expect(new Set(SCOPES.map((s) => s.key)).size).toBe(SCOPES.length);
   });
 });

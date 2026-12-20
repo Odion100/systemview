@@ -946,12 +946,25 @@ async function writeFile(projectCode, { path: rel, content, root } = {}) {
     return { ok: false, error: String(e.message || e) };
   }
 }
+// FIND AND REPLACE, over the paths the search already matched. The window sends the SAME three
+// flags it sent to the search, so the preview and the write agree with what the panel is showing;
+// the matching itself is `./replaceInFiles.js`, which a suite holds without booting the hub.
+//
+// `apply` DEFAULTS TO FALSE. The identical call draws the preview and performs the write, so the
+// safe one has to be the one you get by saying nothing.
+async function replaceFiles(projectCode, opts = {}) {
+  const cwd = rootOf(projectCode, opts.root);
+  if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())), files: [] };
+  return replaceLib({ readFile, writeFile }, projectCode, opts);
+}
+
 // ── THE MACHINE DOOR lives in ./machineDoors.js — extracted whole so a suite can
 // hold its claims without booting the hub; behavior unchanged, this require is the only seam.
 const { machinePath, readPath, writePath, deletePath, listPath } = require("./machineDoors");
 const { originGate } = require("./originGate");
 const { groupByFile } = require("./searchHits");
 const { gitGrepLines } = require("./grepStream");
+const { replaceInFiles: replaceLib } = require("./replaceInFiles");
 
 async function deleteFile(projectCode, { path: rel, root } = {}) {
   const cwd = rootOf(projectCode, root);
@@ -3193,6 +3206,7 @@ module.exports = function launchSystemView(port = 3000) {
       deletePath,
       listPath,
       searchFiles,
+      replaceFiles,
       gitState,
       branches,
       switchBranch,
