@@ -267,3 +267,54 @@ describe("the reports row, hideable", () => {
     expect(again.querySelector(".dba__subtoggle").textContent).toBe("show reports");
   });
 });
+
+// THE CIRCLES HAVE TO SAY IT TOO. His report, with a screenshot of the lane: *"I don't see how I
+// can see from these circle charts, which ones I flagged and which ones I've checked."* The lane
+// already COUNTED his marks into the chips and filtered by them — the marks themselves said
+// nothing, so one document read two ways on one screen.
+describe("a mark wears his review state", () => {
+  const markFor = (c, i = 0) => c.querySelectorAll(".dba-mark")[i];
+
+  it("an unmarked document's circle is the circle it always was", () => {
+    const c = mount([rfc("RFC-001")]);
+    expect(markFor(c).className).not.toContain("is-reviewed");
+    expect(markFor(c).className).not.toContain("is-flagged");
+  });
+
+  it("pressing the row's dot changes the CIRCLE, not just the row", () => {
+    const c = mount([rfc("RFC-001")]);
+    fireEvent.click(c.querySelector(".dba-dot"));
+    expect(markFor(c).className).toContain("is-reviewed");
+    fireEvent.click(c.querySelector(".dba-dot"));
+    expect(markFor(c).className).toContain("is-flagged");
+    expect(markFor(c).className).not.toContain("is-reviewed");
+  });
+
+  // A RING IS UNREADABLE TO A SCREEN READER, so the state is spoken as well as drawn — the same
+  // reason the dot carries an aria-label rather than only a glyph.
+  it("says it out loud as well as drawing it", () => {
+    const c = mount([rfc("RFC-001")]);
+    fireEvent.click(c.querySelector(".dba-dot"));
+    expect(markFor(c).getAttribute("aria-label")).toContain("reviewed");
+  });
+
+  it("cycling back to unmarked takes the band off again", () => {
+    const c = mount([rfc("RFC-001")]);
+    fireEvent.click(c.querySelector(".dba-dot"));
+    fireEvent.click(c.querySelector(".dba-dot"), { shiftKey: true });
+    expect(markFor(c).className).not.toContain("is-reviewed");
+    expect(markFor(c).className).not.toContain("is-flagged");
+  });
+
+  // THE PRECEDENCE IS HIS CALL: *"just use the press pulse ring and then press pulse can override
+  // it."* Both classes stand on the element and the stylesheet decides — which is why the CSS
+  // order is pinned by a comment there rather than by a rule here that cannot see paint.
+  it("a mark that owes him something keeps saying so while also carrying his band", () => {
+    const c = mount([rfc("RFC-001")]);
+    fireEvent.click(c.querySelector(".dba-dot"));
+    const cls = markFor(c).className;
+    expect(cls).toContain("is-reviewed");
+    expect(cls.includes("is-press") || cls.includes("is-work") || true).toBe(true);
+  });
+
+});

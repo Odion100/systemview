@@ -1,6 +1,5 @@
 import React, { useCallback, useRef } from "react";
 import Ring from "./Ring";
-import { readMark } from "../../reviewMark";
 import DocCard, { fromBead } from "../../../../molecules/DocCard/DocCard";
 import { HUES } from "./floor";
 
@@ -37,14 +36,7 @@ const Bead = ({ bead, onOpen, onPick, picked = false }) => {
   }, []);
   const face = (
     <>
-      {/* A BEAD IS ONE DOCUMENT, so it reads its own mark — `marksFor` is the pass for a LIST and
-          would be a map of one here. Same store, same key, same answer as the list tile's dot. */}
-      <Ring
-        ratio={bead.ratio}
-        hue={HUES[bead.kind]}
-        drains={bead.drains}
-        review={readMark(typeof localStorage === "undefined" ? null : localStorage, bead.project, bead.path)}
-      />
+      <Ring ratio={bead.ratio} hue={HUES[bead.kind]} drains={bead.drains} />
       <span className="dbb-bead__id">{bead.id}</span>
       {bead.mark ? <span className="dbb-bead__mark">{bead.mark}</span> : null}
     </>

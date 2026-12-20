@@ -46,7 +46,7 @@ export const REVIEW_FILTERS = [
  * A mark whose file has drifted past the last parse gets a motion trail, because on a page about
  * movement the one honest signal of movement is the registry's own lag (§1.4).
  */
-export const Mark = ({ m, onPress }) => {
+export const Mark = ({ m, onPress, review = "none" }) => {
   const total = m.bar ? m.bar.total : 0;
   const done = total ? Math.round((m.bar.done / total) * 100) : 0;
   const extra = total ? Math.round(((m.bar.done + m.bar.extra) / total) * 100) : 0;
@@ -58,6 +58,11 @@ export const Mark = ({ m, onPress }) => {
     m.missing ? "is-gone" : "",
     m.fixture ? "is-fixture" : "",
     m.bar ? "has-ring" : "",
+    // WHERE *HE* STANDS, as a band around where the WORK stands. His ask: *"the circle charts can
+    // grow an extra border that helps you see what you've reviewed and flagged… so that it matches
+    // the list."* The lane already COUNTED his marks into the chips above and filtered by them; the
+    // circles themselves said nothing, so the same document read two ways on one screen.
+    review === "seen" ? "is-reviewed" : review === "flag" ? "is-flagged" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -67,7 +72,7 @@ export const Mark = ({ m, onPress }) => {
       className={cls}
       style={{ "--done": done, "--extra": extra }}
       onClick={onPress}
-      aria-label={`open ${m.id} — ${m.title}`}
+      aria-label={`open ${m.id} — ${m.title}${review === "seen" ? " — reviewed" : review === "flag" ? " — flagged" : ""}`}
     >
       <span className="dba-mark__dot" />
       <DocCard {...fromMark(m)} />
@@ -316,7 +321,12 @@ export const Lane = ({ p, fanned, onFan, pick, onPick, heldAny, open, review = {
               {marks
                 .filter((m) => m.phase === ph.id)
                 .map((m) => (
-                  <Mark key={m.key} m={m} onPress={() => open({ project: m.project, path: m.path, line: (m.owes[0] && m.owes[0].line) || 1 })} />
+                  <Mark
+                    key={m.key}
+                    m={m}
+                    review={reviewOf(m)}
+                    onPress={() => open({ project: m.project, path: m.path, line: (m.owes[0] && m.owes[0].line) || 1 })}
+                  />
                 ))}
             </div>
           ))}

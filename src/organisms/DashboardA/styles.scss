@@ -619,15 +619,38 @@ $dba-grid: repeat(5, minmax(0, 1fr)) 210px;
   border: 1.5px solid transparent;
   pointer-events: none;
 }
+// WHERE *HE* STANDS, IN THE SAME RING SLOT — his call: *"just use the press pulse ring and then
+// press pulse can override it."* One outer ring with a precedence rather than three concentric
+// circles crammed into a 7px gap, and the precedence is the right way round: what the DOCUMENT
+// needs from him outranks what he has already done about it. A mark he reviewed that then started
+// owing him something goes back to saying so.
+//
+// SHAPE CARRIES IT, NOT ONLY COLOUR — reviewed is a solid edge, flagged is a dashed one. A ring at
+// 18px read by colour alone is a legend nobody has, and it has to survive four canvases.
+// `--sv-amber` is the theme's own "attention without failure" and carries a dark step; muted does
+// too. Both are a 1.5px edge, which is a RULE, and rules are what these tokens are tuned for.
+//
+// THESE SIT ABOVE `is-press`/`is-work` ON PURPOSE: same specificity, so source order is what makes
+// the override his way round. Moving them below would silently invert it.
+.dba-mark.is-reviewed::after {
+  border-color: var(--sv-text-muted);
+}
+.dba-mark.is-flagged::after {
+  border-color: var(--sv-amber);
+  border-style: dashed;
+}
 .dba-mark.is-press::after {
   border-color: var(--dba-press);
+  // SOLID AGAIN, because a flagged mark that starts owing him something must not keep the dashes:
+  // the override has to replace BOTH halves of the signal or it only half-overrides.
+  border-style: solid;
   // CLAMPED, NOT REMOVED (his call, 2026-11-28: "don't take it away, but turn it off… put a
   // clamp on it"). An infinite ripple per pressable mark ticked a style recalc every frame for
   // as long as the dashboard stood open — he closed the tab and felt the machine come back.
   // Four ripples when the mark appears catch the eye; then the mark says press-needed statically.
   animation: dba-pulse 2s ease-out 4;
 }
-.dba-mark.is-work::after { border-color: var(--sv-text-faint); }
+.dba-mark.is-work::after { border-color: var(--sv-text-faint); border-style: solid; }
 // MOVEMENT, AND IT IS THE ONLY HONEST ONE ON THE PAGE: the registry row is a cache of the last
 // parse and `stale` is its lag (§1.4) — this document has changed since anything read it.
 .dba-mark.is-stale .dba-mark__dot {
