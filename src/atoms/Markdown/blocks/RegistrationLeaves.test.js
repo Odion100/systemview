@@ -78,4 +78,18 @@ describe("the registry knows them", () => {
     expect(registrySource).toMatch(/report: \{ Component: Report \},/);
     expect(registrySource).toMatch(/gap: \{ Component: Gap \},/);
   });
+
+  // `arc=` IS WRITTEN ON GAPS 50 TIMES ACROSS SIX REPOS and was rendered nowhere — the same
+  // relation `::rfc` has always shown. A gap doing an arc's work looked unattached beside an RFC
+  // that said what it was for.
+  it("names the arc it serves, the way an RFC does", () => {
+    render(<Gap attrs={{ id: "G-78", by: "buAPI", arc: "ARC-004" }} />);
+    expect(screen.getByText("for ARC-004")).toBeInTheDocument();
+    expect(screen.getByTitle("this gap serves ARC-004")).toBeInTheDocument();
+  });
+
+  it("a gap serving no arc says only what it is", () => {
+    render(<Gap attrs={{ id: "G-12", by: "buAPI" }} />);
+    expect(screen.queryByText(/^for /)).not.toBeInTheDocument();
+  });
 });

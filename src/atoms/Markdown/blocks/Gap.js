@@ -25,6 +25,15 @@ const Gap = ({ attrs = {}, line }) => (
         filed by <b>{attrs.by || "?"}</b>
       </span>
       {attrs.title ? <span className="md-arc__title">{attrs.title}</span> : null}
+      {/* THE ARC IT SERVES, the same relation `::rfc` has carried all along. `arc=` is written on
+          gaps 50 times across six repos and rendered nowhere, so a gap filed as part of an arc's
+          work looked unattached while an RFC beside it said what it was for. Found by the attribute
+          diff — every pair a document writes, minus every pair a component reads. */}
+      {attrs.arc ? (
+        <span className="md-arc__relation" title={`this gap serves ${attrs.arc}`}>
+          for {attrs.arc}
+        </span>
+      ) : null}
     </span>
     <LifecycleTrail kind="gap" id={attrs.id} line={line} attrs={attrs} />
   </div>
