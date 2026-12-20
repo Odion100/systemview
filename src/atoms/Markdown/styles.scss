@@ -1819,6 +1819,23 @@
       margin-left: 8px;
       opacity: 0.8;
     }
+    // THE SIGNATURE READS AT FULL STRENGTH, and it is the one thing in this row that does. A
+    // settled approval's most valuable fact is who gave it and when; the row around it is
+    // bookkeeping. No `opacity` either — the painted value is never the one in the rule, and
+    // `--sv-text-muted` under 0.8 composites toward whatever ground it lands on.
+    &__stamp-who {
+      text-transform: none;
+      letter-spacing: 0;
+      margin-left: 8px;
+      font-weight: 600;
+      color: var(--sv-text);
+    }
+    // WHO IS BEING ASKED — a quiet name in the head, beside the question rather than under it.
+    &__for {
+      font-size: 11px;
+      color: var(--sv-text-muted);
+      white-space: nowrap;
+    }
   }
 
   // `:::review` — A COUNTERSIGNING REVIEWER'S ACCOUNT, sitting inside the claim's fold beside the

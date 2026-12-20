@@ -12,6 +12,22 @@ import inlineParts from "../inlineText";
 // Same wrapper logic as `:::thread`: it belongs to what it surrounds, so it moves with it. And like
 // `::question`, clicking the verdict you already gave CLEARS it — "I take that back" has to be
 // expressible, or the first click is a trap.
+// A STAMP WITH NO SIGNATURE. `at=` arrives as epoch milliseconds from a press and as a plain day
+// (`2026-12-01`) when an agent wrote it by hand; both are the same fact to a reader, so both parse.
+const when = (raw) => {
+  const v = String(raw == null ? "" : raw).trim();
+  if (!v) return "";
+  // A BARE DAY IS A LOCAL DAY. `new Date("2026-12-01")` is parsed as UTC midnight, so west of
+  // Greenwich it renders as the thirtieth of November — an approval showing the day before the one
+  // written in the document. Caught by its own test. Epoch milliseconds carry a real instant and
+  // are left alone; anything else is handed to the parser as written.
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  const d = day
+    ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3]))
+    : new Date(/^\d+$/.test(v) ? Number(v) : v);
+  return Number.isNaN(d.getTime()) ? v : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+};
+
 const Approval = ({ attrs = {}, line, children }) => {
   const { editable, setAttr } = useMarkdownWrite();
   const [local, setLocal] = useState(null);
@@ -19,6 +35,9 @@ const Approval = ({ attrs = {}, line, children }) => {
   // block, so it lives in the hook rather than here.
   const verdict = local != null ? local : attrs.verdict || "";
   const label = attrs.ask || attrs.label || "Approval needed";
+  const asked = String(attrs.for || "").trim();
+  const by = local != null ? "" : String(attrs.by || "").trim();
+  const at = local != null ? "" : when(attrs.at);
 
   // THE WRITE FIRST, ALWAYS. The decision is the point and the telling is bookkeeping, so a send
   // that refuses — no host door, nobody on the document, a hub that is down — must never cost the
@@ -47,6 +66,9 @@ const Approval = ({ attrs = {}, line, children }) => {
       <div className="md-approval__head">
         <span className="md-approval__kind">approval</span>
         <span className="md-approval__label">{label}</span>
+        {/* WHO IS BEING ASKED. `for=` names the party the approval is addressed to — on a
+            cross-repo RFC that is the whole point of the block, and it rendered nowhere. */}
+        {asked ? <span className="md-approval__for">{asked}</span> : null}
         <span className="md-approval__actions">
           <button
             type="button"
@@ -110,6 +132,17 @@ const Approval = ({ attrs = {}, line, children }) => {
       {verdict ? (
         <div className="md-approval__stamp">
           {verdict === "approved" ? "approved" : "rejected"}
+          {/* THE SIGNATURE. `by=` and `at=` are written by the press and by agents recording one,
+              and the stamp said "written into the document" without ever saying BY WHOM or WHEN —
+              the two things a reader of a settled approval most wants. A press that just landed
+              shows neither, because the attributes are not on disk until the save returns. */}
+          {by || at ? (
+            <span className="md-approval__stamp-who">
+              {by ? `by ${by}` : ""}
+              {by && at ? " · " : ""}
+              {at}
+            </span>
+          ) : null}
           <span className="md-approval__stamp-note">written into the document</span>
         </div>
       ) : null}
