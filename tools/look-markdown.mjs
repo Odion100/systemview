@@ -115,7 +115,18 @@ await esbuild.build({
 // does it owe" — so compiling only `Markdown/styles.scss` renders the roll-up as unstyled text and
 // the instrument reports a surface the window never shows. Caught looking at the claims bar.
 const sass = require("sass");
-const SHEETS = ["src/atoms/Markdown/styles.scss", "src/atoms/PlanLedger/styles.scss"];
+// AND THE THEME, because without it this tool cannot be trusted about COLOUR — which is most of
+// what it is for. A token the markdown scope redeclares (`--sv-blue`, `--sv-amber`) resolved
+// here and one the theme owns (`--sv-danger`, `--sv-red`, `--sv-dead`) resolved to NOTHING, so
+// a danger callout photographed with no disc and a rule the colour of the text. The block was
+// correct; the instrument was missing the half of the cascade that colours it, and reported the
+// absence as a rendering. Measured 2026-12-20, the second time this tool was caught reporting
+// confidently about something it could not see.
+const SHEETS = [
+  "src/sass/theme.scss",
+  "src/atoms/Markdown/styles.scss",
+  "src/atoms/PlanLedger/styles.scss",
+];
 fs.writeFileSync(
   path.join(OUT, "md.css"),
   SHEETS.map((rel) =>
