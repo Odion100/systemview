@@ -3585,8 +3585,14 @@ module.exports = function launchSystemView(port = 3000) {
         // unlike commitLinks, which reads a fixed count and has to say so. Committer date on both
         // sides (`%ct` and `--since`), because that is when the bytes reached the repository, which
         // is the question a process start time is being compared against.
+        // `--no-renames` IS A SIX-SECOND FLAG HERE, for the same reason `commitRecord` already
+        // passes it: rename detection re-reads blob contents to decide whether a delete+add was a
+        // move, and this door asks for `--name-only` over an open-ended window. Measured
+        // 2026-12-19 on this repo — 200 commits took 6.32s WITH it and 0.066s without, 96x; thirty
+        // days of history measured 14.5s. The names are what this answers with, and a rename
+        // reported as one path instead of two is the wrong answer for "what changed since".
         const log = await git(cwd, [
-          "log", `--since=@${Math.floor(at / 1000)}`, "--name-only",
+          "log", `--since=@${Math.floor(at / 1000)}`, "--name-only", "--no-renames",
           `--pretty=format:${REC}%H${SEP}%ct${SEP}%s`,
         ]);
         if (!log.ok) return { ok: false, error: log.error || "git log failed" };
@@ -3636,9 +3642,11 @@ module.exports = function launchSystemView(port = 3000) {
         // land before the files, and `%B` is multi-line so the body and the names blur without a
         // `SEP` between them. (The `armed` handler above can split on lines because its format is
         // single-line; this one cannot.)
+        // `--no-renames`, same six seconds as the door above and worse at this one's ceiling: the
+        // count here reaches 2,000, which measured 33.5s with rename detection on.
         const log = await git(cwd, [
           "log", `--max-count=${Math.min(Math.max(Number(since) || 200, 1), 2000)}`,
-          "--name-only",
+          "--name-only", "--no-renames",
           `--pretty=format:${REC}%H${SEP}%s${SEP}%B${SEP}`,
         ]);
         if (!log.ok) return { ok: false, error: log.error || "git log failed" };
