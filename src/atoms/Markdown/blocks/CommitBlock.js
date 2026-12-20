@@ -150,9 +150,34 @@ const CommitBlock = ({ label, attrs = {}, line }) => {
     // broken block still on screen. Every refresh woke him again. The dedupe is persisted now
     // (`blockFailure.js`), which is the actual fix — and the lesson underneath is that the unit
     // test passed throughout, because it tested a module reset and called it a reload.
+    //
+    // AND THE REPORT NAMES THE LIKELIEST CAUSE, because the commonest way this block dies is not a
+    // bad sha — it is a good sha addressed to the wrong repo. `project=` defaults to the surface's
+    // own project, so a cross-repo record with the attribute left off resolves against the reader's
+    // repo, finds nothing, and reports "no such commit": a sentence that sends the writer hunting a
+    // sha that is perfectly real. Measured three times — ten autobot shas in RFC-078 (2026-11-09),
+    // one in a buAPI reply (2026-12-14), one in the chat (2026-12-20) — against a doc entry, three
+    // store notes and a hook, all of which say the right thing and none of which reach the writer at
+    // the moment the report does. So the report says it, where it cannot be missed.
     const fail = (why) => {
       setRecErr(why);
       report({ kind: "commit", ref: sha, reason: why }).catch(() => {});
+    };
+    // Only the NOT-FOUND case earns any of this. A service that is down and a hub that answered
+    // nothing are not addressing mistakes, and sending their reader after `project=` would be the
+    // same misdirection one layer along.
+    //
+    // THE TWO AUDIENCES WANT DIFFERENT SENTENCES. The reader cannot fix it and only needs the fact
+    // the bare message is missing — WHICH REPO was searched, because "no such commit" reads as a
+    // claim the work never happened. The WRITER can fix it and gets the instruction, in the report,
+    // which is the only half of this loop that lands where it is actionable.
+    const failUnresolved = (why) => {
+      const seen = /this repo/.test(why) ? why.replace(/this repo/, projectCode) : `${why} (${projectCode})`;
+      setRecErr(seen);
+      const diagnosis = attrs.project
+        ? seen
+        : `${seen} — this block names no project=, so it resolved against the surface's own repo. A sha from another repo needs project="<code>".`;
+      report({ kind: "commit", ref: sha, reason: diagnosis }).catch(() => {});
     };
     (async () => {
       try {
@@ -167,7 +192,7 @@ const CommitBlock = ({ label, attrs = {}, line }) => {
         // tell a dead commit from a slow one. Rewriting history is not exotic here; stripping a
         // trailer off ten commits changed 96 shas in one command, and every record block in the
         // chat pointing at an old one landed on this branch at once.
-        if (r && r.ok === false) fail(r.error || "no commit by that name in this repo");
+        if (r && r.ok === false) failUnresolved(r.error || "no commit by that name in this repo");
         // `depthKnown` SEPARATES "at the head" FROM "this hub cannot say". `behind` arrives only
         // from the newer door, and only once the hub process restarted carrying it — a missing
         // field read as 0 would print "at the head" over a commit six back.
