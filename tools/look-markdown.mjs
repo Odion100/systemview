@@ -212,7 +212,17 @@ try {
         if (!n.parentElement || n.parentElement.closest("code, pre")) continue;
         prose += n.nodeValue + "\\n";
       }
-      const raw = prose.match(/<[a-z]+ [^>]*\\/?>|:{1,4}[a-z]+\\{[^}]*\\}/g) || [];
+      // THE PATTERN WAS BLIND TO THE COMMONEST FAILURE. It demanded a SPACE after the tag name, so
+      // it saw a tag carrying attributes and never a bare one, and a closing tag never matched at
+      // all. Measured 2026-12-20: a document whose third callout sat on the page as literal source,
+      // in both themes, in this tool's own screenshot, was reported as "nothing reached the page as
+      // raw source". A checker that passes while the thing it checks is visibly wrong is worse than
+      // no checker, because it gets cited.
+      //
+      // Attributes optional, closing tags counted, and a directive carrying only a LABEL counted
+      // too — one that failed to render is raw source exactly as a bagged one is.
+      // (Backslashes are doubled: this whole block is a template literal evaluated in the page.)
+      const raw = prose.match(/<\\/?[a-z][\\w-]*(?:\\s[^>]*?)?\\/?>|:{1,4}[a-z][\\w-]*[[{][^\\]}]*[\\]}]/g) || [];
       return { chips, raw, blocks: document.querySelectorAll("[data-md-start]").length };
     })()`,
   });
