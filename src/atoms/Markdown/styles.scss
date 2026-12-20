@@ -3166,7 +3166,15 @@
   // tokens are tuned for, and `--sv-blue`, `--sv-amber` and `--sv-green` each carry a dark step.
   &.md-ask--tone-info { border-left-color: var(--sv-blue); .md-ask__mark { background: var(--sv-blue); } }
   &.md-ask--tone-warn { border-left-color: var(--sv-amber); .md-ask__mark { background: var(--sv-amber); } }
-  &.md-ask--tone-danger { border-left-color: var(--sv-danger); .md-ask__mark { background: var(--sv-danger); } }
+  // `--sv-danger` IS THE APP ROOT'S, NOT THIS SCOPE'S — used three times in this sheet and
+  // declared nowhere in it. In the window it paints; in any host that mounts the atom alone it
+  // resolves to nothing, and LOOKING is what showed it: the danger callout rendered with no disc
+  // and a rule the colour of the text. The fallback is the token's own value, so the window is
+  // unchanged and a bare host is correct — the same shape `var(--sv-block, …)` uses above.
+  &.md-ask--tone-danger {
+    border-left-color: var(--sv-danger, #c0504d);
+    .md-ask__mark { background: var(--sv-danger, #c0504d); }
+  }
   &.md-ask--tone-success { border-left-color: var(--sv-green); .md-ask__mark { background: var(--sv-green); } }
 }
 
