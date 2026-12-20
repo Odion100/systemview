@@ -2243,3 +2243,10 @@
     text-decoration: underline;
   }
 }
+
+// THE QUERY MODES — `Aa`, `.*`, `word`. They change what the words MEAN rather than which files
+// survive, so they read in the pill's own costume with a monospace face to mark them as syntax.
+.codebase-nav__filter-pill--mode {
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 10px;
+}

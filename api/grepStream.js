@@ -27,11 +27,45 @@ const { spawn } = require("child_process");
 // A pathspec that matches nothing costs nothing, so a project without either is unaffected.
 const NEVER_SEARCHED = [":!*.map", ":!build/static", ":!build.next", ":!build.check"];
 
-function gitGrepLines(cwd, query, { maxLines = 20000, maxLineChars = 400 } = {}) {
+// HOW THE QUERY IS READ, and two of these three were decided by accident rather than chosen.
+//
+// CASE. The NAME half of this search lowercases both sides, and `markTerm` in the window highlights
+// case-insensitively — only the CONTENT half was case-sensitive, because nothing passed `-i`. So
+// `usestate` found 0 files out of 131 and the panel said "nothing contains that text". Measured
+// 2026-12-19. That is the same confident lie the buffer bug made, reached by a different road, so
+// insensitive is the default now and exactness is the thing you ask for.
+//
+// LITERAL. Nothing passed `-F` either, so the box has silently been a basic regular expression.
+// Typing `textHits[` — on the way to `textHits[0]` — answers `fatal: brackets ([ ]) not balanced`
+// and the search does not run at all. Literal is the default now; regex is `-P`, not `-E`, because
+// on this build `-E` LOSES `\s` and `\b` (measured: `\bset\b` → 940 under the old default and `-P`,
+// 0 under `-E`) while gaining only alternation.
+const GREP_FLAGS = ({ matchCase, regex, wholeWord }) => [
+  ...(matchCase ? [] : ["-i"]),
+  ...(regex ? ["-P"] : ["-F"]),
+  ...(wholeWord ? ["-w"] : []),
+];
+
+function gitGrepLines(
+  cwd,
+  query,
+  { maxLines = 20000, maxLineChars = 400, matchCase = false, regex = false, wholeWord = false } = {},
+) {
   return new Promise((resolve) => {
     const child = spawn(
       "git",
-      ["grep", "-n", "-I", "--untracked", "-e", String(query), "--", ".", ...NEVER_SEARCHED],
+      [
+        "grep",
+        "-n",
+        "-I",
+        "--untracked",
+        ...GREP_FLAGS({ matchCase, regex, wholeWord }),
+        "-e",
+        String(query),
+        "--",
+        ".",
+        ...NEVER_SEARCHED,
+      ],
       { cwd },
     );
     const lines = [];
@@ -73,4 +107,4 @@ function gitGrepLines(cwd, query, { maxLines = 20000, maxLineChars = 400 } = {})
   });
 }
 
-module.exports = { gitGrepLines };
+module.exports = { gitGrepLines, GREP_FLAGS };

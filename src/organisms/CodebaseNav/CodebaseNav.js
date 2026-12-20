@@ -861,6 +861,14 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
   // forgotten would silently empty the next one. Multi-select, OR within — the same shape the
   // dashboard filters landed on.
   const [typePicks, setTypePicks] = useState([]);
+  // HOW THE QUERY IS READ — the three that live behind the caret. Two of them exist because the
+  // box was silently doing the wrong thing: content search was case-SENSITIVE while the name half
+  // and the highlighter were not (`usestate` found 0 of 131), and it was silently a REGEX, so a
+  // typed `[` answered "brackets not balanced" and the search did not run. The defaults are now
+  // insensitive and literal; these chips are how you ask for the other thing.
+  const [matchCase, setMatchCase] = useState(false);
+  const [rxMode, setRxMode] = useState(false);
+  const [wholeWord, setWholeWord] = useState(false);
   // THE CARET — his: *"there could be a carrot right in front of the file filter input to expand
   // it for more advanced options… they could naturally wrap that way. Who give a fuck how long
   // they get? I mean, maybe to an extent."* So closed is one line that never grows under him, and
@@ -2177,7 +2185,7 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
       try {
         const api = hostFiles(projectCode, fileHost && fileHost.root);
         if (!api.searchText) throw new Error("no text search");
-        const res = await api.searchText({ query: textQuery, max: 300 });
+        const res = await api.searchText({ query: textQuery, max: 300, matchCase, regex: rxMode, wholeWord });
         if (!live) return;
         const m = new Map();
         for (const h of res.results || []) m.set(h.path, h);
@@ -2193,7 +2201,7 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
       clearTimeout(t);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [textQuery, fileHost && fileHost.root, refreshTick]);
+  }, [textQuery, fileHost && fileHost.root, refreshTick, matchCase, rxMode, wholeWord]);
 
   const langOf = (p) => {
     const e = entries && entries.get(p);
@@ -2263,8 +2271,13 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
   // else: picking `.md` or comments or typing in the box while version control is on used to do
   // nothing at all, so the two halves of the row looked like they belonged to different panels.
   const vcGroups = useMemo(() => {
+    // A FILE WHOSE TEXT MATCHES IS A MATCH HERE TOO — the same clause the main list has used for a
+    // while, two hundred lines above. Without it the lens tested the NAME only, so with a content
+    // search running this pane printed "29 changed files — none match the filter" directly under
+    // its own note saying 8 of them contain the text. Two sentences in one panel disagreeing about
+    // one search, and the pane was the one that was wrong.
     const keep = (path) =>
-      matchText(path) &&
+      (matchText(path) || (textHits ? textHits.has(path) : false)) &&
       (!docsOnly || /\.mdx?$/i.test(path)) &&
       (!commentsOnly || commented.has(path));
     const staged = [];
@@ -2286,7 +2299,7 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
       untracked: untracked.sort(byName),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [changed, query, docsOnly, commentsOnly, commented]);
+  }, [changed, query, docsOnly, commentsOnly, commented, textHits]);
 
   // is this project's agent docked in here right now?
   // NOT INSIDE THE AGENT'S OWN PANEL. A docked agent renders itself through a portal into the slot
@@ -2774,6 +2787,31 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
                     <span className={`${CLASSNAME}__filter-pill-n`}>{t.n}</span>
                   </button>
                 ))}
+                {/* THE QUERY MODES — behind the caret, because they change what the WORDS mean
+                    rather than which files survive, and because two of them exist to undo a
+                    default that was silently wrong. They are only drawn while a content search is
+                    running: a control that cannot affect anything is a control that lies about
+                    what it does. */}
+                {advanced && textQuery
+                  ? [
+                      ["Aa", matchCase, setMatchCase, "Match case — off, 'usestate' finds the 131 files that say useState"],
+                      [".*", rxMode, setRxMode, "Regular expression — off, every character is literal, so a typed [ is just a ["],
+                      ["word", wholeWord, setWholeWord, "Whole word only — 'set' stops matching setFilter and setAdvanced"],
+                    ].map(([label, on, set, why]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        className={`${CLASSNAME}__filter-pill ${CLASSNAME}__filter-pill--mode ${
+                          on ? `${CLASSNAME}__filter-pill--on` : ""
+                        }`}
+                        title={why}
+                        aria-pressed={on}
+                        onClick={() => set((v) => !v)}
+                      >
+                        {label}
+                      </button>
+                    ))
+                  : null}
                 {/* NO SILENT CAP. If more types matched than there are chips, the row says how
                     many it is not showing rather than reading as the whole answer. */}
                 {/* THE THING THAT SAYS THERE IS MORE IS THE WAY TO SEE IT. A "+2" he cannot

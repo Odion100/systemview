@@ -1076,7 +1076,7 @@ function walkMatches(root, dir, query, out, max) {
     }
   }
 }
-async function searchFiles(projectCode, { query, max, root, names, byFile } = {}) {
+async function searchFiles(projectCode, { query, max, root, names, byFile, matchCase, regex, wholeWord } = {}) {
   const cwd = rootOf(projectCode, root);
   if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())), results: [] };
   if (!String(query || "").trim()) return { ok: true, results: [], names: !!names };
@@ -1092,7 +1092,7 @@ async function searchFiles(projectCode, { query, max, root, names, byFile } = {}
   // them. The ceiling bounds the READ; past it the counts would start to undercount, so the answer
   // says `truncated` rather than quietly reporting a smaller number than the truth.
   const lineCap = byFile ? 20000 : Number(max) || 200;
-  const res = await gitGrepLines(cwd, query, { maxLines: lineCap });
+  const res = await gitGrepLines(cwd, query, { maxLines: lineCap, matchCase, regex, wholeWord });
   // A FAILED SEARCH IS NOT AN EMPTY ONE. This used to answer `results: []` whatever went wrong,
   // so a grep that died reported "nothing contains that text" — a confident lie about the repo.
   if (res.error) return { ok: false, error: res.error, results: [] };

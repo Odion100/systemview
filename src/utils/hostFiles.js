@@ -195,8 +195,16 @@ export const hostFiles = (projectCode, root) => {
     // to jump between hits and is the wrong answer for a result LIST: one busy file would fill it.
     // `truncated` is kept for the same reason `searchNames` keeps it — "that is all of them" and
     // "that is the first 300" are different sentences and the box has to be able to say which.
-    searchText: async ({ query, max } = {}) => {
-      const res = await hub().searchFiles(projectCode, { query, max, root, byFile: true });
+    searchText: async ({ query, max, matchCase, regex, wholeWord } = {}) => {
+      const res = await hub().searchFiles(projectCode, {
+        query,
+        max,
+        root,
+        byFile: true,
+        matchCase,
+        regex,
+        wholeWord,
+      });
       if (res && res.ok === false) throw new Error(res.error || "search did not run");
       return { results: res.results || [], truncated: !!res.truncated, total: res.total || 0 };
     },
