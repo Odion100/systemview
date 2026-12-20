@@ -299,7 +299,7 @@
     border-radius: 50%;
     box-shadow: inset 0 0 0 1.5px var(--pl-open);
 
-    &.is-running { box-shadow: none; background: var(--pl-moving); animation: pl-pulse 0.8s ease-in-out infinite; }
+    &.is-running { box-shadow: none; background: var(--pl-moving); animation: pl-pulse 0.8s ease-in-out 6; }
     &.is-pass { box-shadow: none; background: var(--pl-done); }
     &.is-fail { box-shadow: none; background: var(--pl-fail); }
   }
@@ -324,7 +324,7 @@
     &:hover { color: var(--pl-accent); }
     &.is-pass { color: var(--pl-done); path { fill: currentColor; } }
     &.is-fail { color: var(--pl-fail); path { fill: currentColor; } }
-    &.is-running { color: var(--pl-moving); path { fill: currentColor; } animation: pl-pulse 0.8s ease-in-out infinite; }
+    &.is-running { color: var(--pl-moving); path { fill: currentColor; } animation: pl-pulse 0.8s ease-in-out 6; }
   }
 
   // Holds the play's column when a row has nothing to run, so the counts above and below it stay

@@ -2607,7 +2607,7 @@
       &--on {
         border-color: #e05252;
         background: rgba(224, 82, 82, 0.12);
-        animation: md-mic-pulse 1.4s ease-in-out infinite;
+        animation: md-mic-pulse 1.4s ease-in-out 6;
       }
     }
     &__interim {
@@ -2625,7 +2625,7 @@
       height: 8px;
       border-radius: 50%;
       background: #e05252;
-      animation: md-mic-pulse 1.4s ease-in-out infinite;
+      animation: md-mic-pulse 1.4s ease-in-out 6;
     }
     @keyframes md-mic-pulse {
       0%,
@@ -3266,7 +3266,7 @@
   &--fail &__state { color: #c66; }
   &--unrun &__state { color: #c66; }
   // it is RUNNING even while it prints nothing — the one state a long build has to be able to show
-  &--busy &__state { color: var(--sv-blue, #5b8def); animation: md-cmd-pulse 1.4s ease-in-out infinite; }
+  &--busy &__state { color: var(--sv-blue, #5b8def); animation: md-cmd-pulse 1.4s ease-in-out 6; }
 
   &__btn {
     border: 1px solid var(--sv-border-soft);
