@@ -1,4 +1,4 @@
-import { extOf, typeTally, keepsType } from "./fileTypes";
+import { extOf, typeTally, keepsType, folderTally, keepsFolder } from "./fileTypes";
 
 describe("the file-type chips come from the list that is showing", () => {
   it("reads an extension off a path, lowercased, and has none for a file with none", () => {
@@ -47,5 +47,56 @@ describe("the file-type chips come from the list that is showing", () => {
     expect(keepsType("a.js", ["js", "md"])).toBe(true);
     expect(keepsType("a.md", ["js", "md"])).toBe(true);
     expect(keepsType("a.scss", ["js", "md"])).toBe(false);
+  });
+});
+
+describe("the folder axis descends to where it discriminates", () => {
+  const spread = (n, dir) => Array.from({ length: n }, (_, i) => `${dir}/f${i}.js`);
+
+  it("stays shallow when nothing dominates — the narrow-search case", () => {
+    const paths = [...spread(27, "src"), ...spread(3, "RFCs"), ...spread(2, "api")];
+    expect(folderTally(paths).shown.map((f) => f.dir)).toEqual(["src", "RFCs", "api"]);
+  });
+
+  it("DESCENDS when one folder holds most of the answer — the `filter` case", () => {
+    const paths = [
+      ...spread(141, "src/organisms"),
+      ...spread(73, "src/atoms"),
+      ...spread(26, "src/utils"),
+      ...spread(30, "api"),
+      ...spread(18, "cli"),
+    ];
+    const dirs = folderTally(paths).shown.map((f) => f.dir);
+    expect(dirs).toContain("src/organisms");
+    expect(dirs).toContain("src/atoms");
+    expect(dirs).not.toContain("src");
+  });
+
+  it("counts survive the descent — nothing is lost or double-counted", () => {
+    const paths = [...spread(141, "src/organisms"), ...spread(73, "src/atoms"), ...spread(30, "api")];
+    const { shown } = folderTally(paths);
+    expect(shown.reduce((n, f) => n + f.n, 0)).toBe(244);
+  });
+
+  it("ignores files at the repo root rather than drawing a blank chip", () => {
+    expect(folderTally(["README.md", "a/b.js"]).shown).toEqual([{ dir: "a", n: 1 }]);
+  });
+
+  it("reports what the cap dropped", () => {
+    const paths = ["a/1.js", "b/1.js", "c/1.js", "d/1.js", "e/1.js", "f/1.js", "g/1.js"];
+    expect(folderTally(paths, 6).rest).toBe(1);
+  });
+
+  it("a pick keeps everything UNDER it, and a sibling prefix is not under it", () => {
+    expect(keepsFolder("src/organisms/a.js", ["src/organisms"])).toBe(true);
+    expect(keepsFolder("src/organisms-old/a.js", ["src/organisms"])).toBe(false);
+    expect(keepsFolder("api/a.js", ["src"])).toBe(false);
+    expect(keepsFolder("api/a.js", [])).toBe(true);
+  });
+
+  it("terminates on a single deep path instead of walking itself to one chip per file", () => {
+    const { shown } = folderTally(["a/b/c/d/e/f.js", "a/b/c/d/e/g.js"]);
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.length).toBeLessThanOrEqual(2);
   });
 });

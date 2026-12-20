@@ -577,7 +577,15 @@
   &__searchnote {
     margin: 0 8px 3px;
     font-size: 10.5px;
-    opacity: 0.6;
+    // NO COLOUR AT ALL IS WHAT THIS HAD, so it inherited the browser's black and `opacity: 0.6`
+    // dimmed it toward whatever was behind. Measured 2026-12-19 in nebula dark: black on a #090e18
+    // canvas, effective 1.05:1 — the sentence explaining what the list MEANS was invisible in the
+    // theme he actually runs. Light measured 5.46 and looked fine, which is how it survived.
+    //
+    // Opacity on text is the same mistake as choosing a weak colour, one step removed: it
+    // composites toward the ground, so the painted value is never the one in the rule. A token
+    // instead, and the token carries both halves of the theme.
+    color: var(--sv-text-muted);
   }
 
   // One scrollbar for the whole nav — the tree scrolls WITH the services above it, so no
@@ -2249,4 +2257,10 @@
 .codebase-nav__filter-pill--mode {
   font-family: "SF Mono", Menlo, monospace;
   font-size: 10px;
+}
+
+// THE FOLDER CHIPS — the same costume as the type chips; the trailing slash is what says this one
+// is a place rather than a kind, since both are a short word with a count beside it.
+.codebase-nav__filter-pill--dir {
+  font-variant-numeric: tabular-nums;
 }

@@ -43,3 +43,77 @@ export const typeTally = (paths, cap = 6) => {
 /** Does this path survive the picked types? No pick is not a filter — it is every type. */
 export const keepsType = (path, picks) =>
   !picks || !picks.length || picks.includes(extOf(path));
+
+
+// THE FOLDER AXIS — and it DESCENDS, because a flat top-level split saturates on exactly the
+// searches that need it most.
+//
+// MEASURED 2026-12-19. Searching `filter` returns 388 files. By TYPE that is `js 323` — 83% behind
+// one chip, so the type axis offers nothing on the search most in need of narrowing. By top-level
+// FOLDER it is `src 270 · api 30 · cli 18 · RFCs 11` — better, but `src` is still 70% on its own.
+// One level deeper it is `src/organisms 141 · src/atoms 73 · src/utils 26 · src/molecules 8 ·
+// src/pages 7 · src/components 7` and the saturation is gone.
+//
+// So the rule is not a depth, it is a CONDITION: while one folder holds most of the answer, replace
+// it with its own children and ask again. A narrow search stays shallow (`callout` splits
+// `src 27 · RFCs 3 · tools 2 · reports 2 · api 2`, nothing dominates, nothing descends), and a
+// broad one goes as deep as it needs to. Bounded at four segments so a deep tree cannot walk the
+// axis into one chip per file.
+
+const DOMINANT = 0.6;
+const MAX_DEPTH = 4;
+
+/** The first `depth` segments of a path's FOLDER — "" for a file sitting at the root. */
+export const folderOf = (path, depth = 1) => {
+  const parts = String(path || "").split("/").filter(Boolean);
+  if (parts.length < 2) return "";
+  return parts.slice(0, Math.min(depth, parts.length - 1)).join("/");
+};
+
+/**
+ * The folders present in a list of paths, commonest first — `{ shown, rest }`, the same contract
+ * `typeTally` answers with, so the row renders them the same way.
+ */
+export const folderTally = (paths, cap = 6) => {
+  const list = (paths || []).filter((p) => folderOf(p, 1));
+  const total = list.length;
+  const group = (depths) => {
+    const counts = new Map();
+    for (const p of list) {
+      // each path is filed under the DEEPEST key any ancestor of it has been expanded to
+      let key = folderOf(p, 1);
+      for (let d = 2; d <= MAX_DEPTH; d += 1) {
+        if (!depths.has(key)) break;
+        const deeper = folderOf(p, d);
+        if (!deeper || deeper === key) break;
+        key = deeper;
+      }
+      if (key) counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    return counts;
+  };
+  const expanded = new Set();
+  let counts = group(expanded);
+  for (let i = 0; i < MAX_DEPTH && total; i += 1) {
+    let big = "";
+    let n = 0;
+    for (const [k, v] of counts) if (v > n) [big, n] = [k, v];
+    // STOP ON NO PROGRESS, not just on the condition. A folder whose children are all one more
+    // level of the same single path would otherwise expand forever against an unchanged count.
+    if (!big || n <= total * DOMINANT || expanded.has(big)) break;
+    expanded.add(big);
+    const next = group(expanded);
+    if (next.size <= counts.size) break;
+    counts = next;
+  }
+  const all = [...counts.entries()]
+    .map(([dir, n]) => ({ dir, n }))
+    .sort((a, b) => b.n - a.n || a.dir.localeCompare(b.dir));
+  return { shown: all.slice(0, cap), rest: Math.max(0, all.length - cap) };
+};
+
+/** Does this path sit under any of the picked folders? No pick is every folder. */
+export const keepsFolder = (path, picks) =>
+  !picks ||
+  !picks.length ||
+  picks.some((d) => String(path || "") === d || String(path || "").startsWith(`${d}/`));

@@ -15,7 +15,7 @@ import { isSplitColumn, writeTermHeight, splitTermHeight, TREE_FLOOR } from "./t
 import TerminalSection from "./TerminalSection";
 import { iconFor } from "../../utils/fileIcons";
 import "./styles.scss";
-import { typeTally, keepsType } from "./fileTypes";
+import { typeTally, keepsType, folderTally, keepsFolder } from "./fileTypes";
 
 // the CODEBASE navigation (the "Codebase" nav tab). Designed fresh for files, NOT a copy of
 // the service nav: monospace tree, chevrons, indent guides, a filter that flips to flat search results,
@@ -861,6 +861,7 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
   // forgotten would silently empty the next one. Multi-select, OR within — the same shape the
   // dashboard filters landed on.
   const [typePicks, setTypePicks] = useState([]);
+  const [dirPicks, setDirPicks] = useState([]);
   // HOW THE QUERY IS READ — the three that live behind the caret. Two of them exist because the
   // box was silently doing the wrong thing: content search was case-SENSITIVE while the name half
   // and the highlighter were not (`usestate` found 0 of 131), and it was silently a REGEX, so a
@@ -2251,17 +2252,30 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
   // — a filter he cannot see doing it, because its chip is gone with the results that drew it.
   useEffect(() => {
     setTypePicks([]);
+    setDirPicks([]);
   }, [query, commentsOnly]);
 
-  // OPEN, THE CAP LIFTS. 40 is still a bound — "maybe to an extent" — but it is past any real
-  // answer: the widest search measured in this repo returned four types.
+  // OPEN, THE CAP RISES — it does not come off. 40 was my first guess and LOOKING AT IT settled
+  // it: searching `filter` drew 24 folder chips, eight rows deep, and pushed the query modes off
+  // the bottom of the panel. His "maybe to an extent" is a real bound and 10 is where the tail
+  // stops being worth a row — below that the chips are counts of 1 and 2.
+  // BOTH AXES ARE COUNTED OFF THE SAME PRE-FILTER LIST, so neither one deletes the other's chips.
+  // Across the two it is AND (a `.js` in `api/`), within one it is OR — the same shape the
+  // dashboard filters landed on, and the only shape that does not make a chip mean two things.
   const typeRow = useMemo(
-    () => typeTally((preTypeFiltered || []).map((f) => f.path), advanced ? 40 : 6),
+    () => typeTally((preTypeFiltered || []).map((f) => f.path), advanced ? 10 : 6),
+    [preTypeFiltered, advanced],
+  );
+  const dirRow = useMemo(
+    () => folderTally((preTypeFiltered || []).map((f) => f.path), advanced ? 10 : 5),
     [preTypeFiltered, advanced],
   );
   const filtered = useMemo(
-    () => (preTypeFiltered ? preTypeFiltered.filter((f) => keepsType(f.path, typePicks)) : null),
-    [preTypeFiltered, typePicks],
+    () =>
+      preTypeFiltered
+        ? preTypeFiltered.filter((f) => keepsType(f.path, typePicks) && keepsFolder(f.path, dirPicks))
+        : null,
+    [preTypeFiltered, typePicks, dirPicks],
   );
 
   // The three groups git itself uses. A file that is staged AND edited again since appears in
@@ -2706,6 +2720,31 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
                     </span>
                   )}
                 </span>
+                {/* THE QUERY MODES — behind the caret, because they change what the WORDS mean
+                    rather than which files survive, and because two of them exist to undo a
+                    default that was silently wrong. They are only drawn while a content search is
+                    running: a control that cannot affect anything is a control that lies about
+                    what it does. */}
+                {advanced && textQuery
+                  ? [
+                      ["Aa", matchCase, setMatchCase, "Match case — off, 'usestate' finds the 131 files that say useState"],
+                      [".*", rxMode, setRxMode, "Regular expression — off, every character is literal, so a typed [ is just a ["],
+                      ["word", wholeWord, setWholeWord, "Whole word only — 'set' stops matching setFilter and setAdvanced"],
+                    ].map(([label, on, set, why]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        className={`${CLASSNAME}__filter-pill ${CLASSNAME}__filter-pill--mode ${
+                          on ? `${CLASSNAME}__filter-pill--on` : ""
+                        }`}
+                        title={why}
+                        aria-pressed={on}
+                        onClick={() => set((v) => !v)}
+                      >
+                        {label}
+                      </button>
+                    ))
+                  : null}
                 {/* VERSION CONTROL — the branch icon IS the control, with the count riding on it.
                     Click to swap the tree for git's groups; click again to come back. */}
                 {/* A CONTROL THAT IS ON MUST STAY ON SCREEN. Gated on `changed.size` alone, committing
@@ -2787,51 +2826,60 @@ function Codebase({ entry, isCurrent, openFile, onOpenFile, selection, onNavigat
                     <span className={`${CLASSNAME}__filter-pill-n`}>{t.n}</span>
                   </button>
                 ))}
-                {/* THE QUERY MODES — behind the caret, because they change what the WORDS mean
-                    rather than which files survive, and because two of them exist to undo a
-                    default that was silently wrong. They are only drawn while a content search is
-                    running: a control that cannot affect anything is a control that lies about
-                    what it does. */}
-                {advanced && textQuery
-                  ? [
-                      ["Aa", matchCase, setMatchCase, "Match case — off, 'usestate' finds the 131 files that say useState"],
-                      [".*", rxMode, setRxMode, "Regular expression — off, every character is literal, so a typed [ is just a ["],
-                      ["word", wholeWord, setWholeWord, "Whole word only — 'set' stops matching setFilter and setAdvanced"],
-                    ].map(([label, on, set, why]) => (
-                      <button
-                        key={label}
-                        type="button"
-                        className={`${CLASSNAME}__filter-pill ${CLASSNAME}__filter-pill--mode ${
-                          on ? `${CLASSNAME}__filter-pill--on` : ""
-                        }`}
-                        title={why}
-                        aria-pressed={on}
-                        onClick={() => set((v) => !v)}
-                      >
-                        {label}
-                      </button>
-                    ))
-                  : null}
+                {/* WHERE THE ANSWER LIVES. The type axis SATURATES on exactly the searches that
+                    need narrowing — `filter` returns 388 files and 323 of them are `.js`, 83%
+                    behind one chip — while the same answer splits 270/30/18/11 by folder, and
+                    deeper still once `src` is expanded. Same zero cost, and it discriminates where
+                    the other axis cannot. */}
+                {dirRow.shown.map((d) => (
+                  <button
+                    key={d.dir}
+                    type="button"
+                    className={`${CLASSNAME}__filter-pill ${CLASSNAME}__filter-pill--dir ${
+                      dirPicks.includes(d.dir) ? `${CLASSNAME}__filter-pill--on` : ""
+                    }`}
+                    title={`${d.n} match${d.n > 1 ? "es" : ""} under ${d.dir}/`}
+                    aria-pressed={dirPicks.includes(d.dir)}
+                    onClick={() =>
+                      setDirPicks((h) => (h.includes(d.dir) ? h.filter((x) => x !== d.dir) : [...h, d.dir]))
+                    }
+                  >
+                    {d.dir.split("/").pop()}/
+                    <span className={`${CLASSNAME}__filter-pill-n`}>{d.n}</span>
+                  </button>
+                ))}
                 {/* NO SILENT CAP. If more types matched than there are chips, the row says how
                     many it is not showing rather than reading as the whole answer. */}
                 {/* THE THING THAT SAYS THERE IS MORE IS THE WAY TO SEE IT. A "+2" he cannot
                     press is a notice; pressed, it is the caret. */}
-                {typeRow.rest > 0 ? (
-                  <button
-                    type="button"
-                    className={`${CLASSNAME}__filter-rest`}
-                    title={`${typeRow.rest} more type${typeRow.rest > 1 ? "s" : ""} matched — press to show them`}
-                    onClick={() => {
-                      setAdvanced(true);
-                      try {
-                        localStorage.setItem(advancedKey, "true");
-                      } catch {
-                        /* storage off */
-                      }
-                    }}
-                  >
-                    +{typeRow.rest}
-                  </button>
+                {/* A CONTROL ONLY WHILE IT HAS SOMEWHERE TO TAKE HIM. Opening the caret raises the
+                    cap, so while it is already open this is a NOTICE — a button that re-opens what
+                    is open is the do-nothing press this panel keeps being caught building. */}
+                {typeRow.rest + dirRow.rest > 0 ? (
+                  advanced ? (
+                    <span
+                      className={`${CLASSNAME}__filter-rest`}
+                      title="the long tail is capped — narrow the search to see it"
+                    >
+                      +{typeRow.rest + dirRow.rest}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`${CLASSNAME}__filter-rest`}
+                      title={`${typeRow.rest + dirRow.rest} more matched — press to widen the row`}
+                      onClick={() => {
+                        setAdvanced(true);
+                        try {
+                          localStorage.setItem(advancedKey, "true");
+                        } catch {
+                          /* storage off */
+                        }
+                      }}
+                    >
+                      +{typeRow.rest + dirRow.rest}
+                    </button>
+                  )
                 ) : null}
               </div>
               {/* WHERE THE RESULTS CAME FROM. A filtered list that quietly means "of the folders you
