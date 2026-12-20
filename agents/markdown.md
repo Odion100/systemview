@@ -132,6 +132,14 @@ The hard edges, each deliberate:
   HTML door.
 - **An unclosed or mismatched tag stays visible text.** It cannot jam and swallow what follows; you
   see the broken opener on the page.
+- **The CLOSER wants its own line — and trailing it is tolerated only when a blank line follows.**
+  The opener has always taken trailing text (`<claim id="x">the statement` folds it into the label),
+  so writing `…and that is the point.</callout>` feels symmetric and is not. The directive form's
+  closer must own a line, and the translator cannot invent one — a press writes back by LINE NUMBER,
+  so an inserted line aims every later press one row wrong. What it can do is spend the BLANK LINE
+  below the closer, and that is what it does. No blank line under it, or a second closer on the same
+  line, and the whole block reaches the page as literal source. Put the closer on its own line and
+  none of this applies.
 - **Backtick spans and code fences never translate** — an example stays an example.
 - **A literal double quote in an attribute value refuses the line** (it stays text) rather than
   being written into the directive quote trap.

@@ -67,6 +67,21 @@ const FLOOR = { thread: 4 };
 const CODE_FENCE = /^\s*(```|~~~)/;
 const TAG_CLOSE = /^(\s*)<\/([A-Za-z][\w-]*)>\s*$/;
 
+// A CLOSER AT THE END OF A PROSE LINE — `…deliberately not made quietly.</callout>`. By every HTML
+// instinct that is a perfectly closed block, and the opener already accepts the mirror of it (text
+// trailing `<claim id="x">` becomes the label), so the asymmetry is invisible until a reader meets
+// the raw tags on the page. Measured 2026-12-20 on a chat message: both sides trailing, the whole
+// block reached the screen as literal source.
+//
+// The directive closer must own its line, and this translator cannot spend a line it was not
+// given — a press writes back BY LINE NUMBER, so an inserted line aims every later press one row
+// wrong. The line-safe reading is to spend the BLANK LINE that follows instead: a blank holds no
+// content and carries no press, and `:::` needs no blank after it (`:::` then a paragraph is
+// already what a normal close emits). The count is unchanged, so every line-addressed consumer
+// holds. With no blank line after it the closer stays text, exactly as before.
+const TAG_CLOSE_TRAILING = /^(.*\S)\s*<\/([A-Za-z][\w-]*)>\s*$/;
+const BLANK_LINE = /^\s*$/;
+
 // THE OPENING TAG IS SCANNED, NOT REGEXED — AND A `>` INSIDE A QUOTED VALUE IS NOT THE END OF IT.
 //
 // These were four regexes carrying `[^<>]*?` for the attribute section, so the FIRST `>` anywhere
@@ -362,11 +377,31 @@ const tagsToFences = (source, names) => {
     if (inCode) continue;
     const close = line.match(TAG_CLOSE);
     const op = close ? null : scanOpen(line);
-    if (close) {
+    // A closer trailing prose is read as one only when three things hold, and the FIRST is what a
+    // regression sweep over 252 documents taught: the line must not itself OPEN a registered block.
+    // `<claim id="cTRY" …>one statement</claim>` ends in a closer and trails prose, and it is the
+    // one-line LEAF form — read as a trailing closer it was stolen to close the container three
+    // claims above it, which silently merged two claims in RFC-075.
+    // Then: the blank line below it has to be there to spend, and the prose half must close nothing
+    // else. That last judgement is made AFTER the inline pass, the same way the leaf case makes it —
+    // `See <file …>the file</file> here.</callout>` holds a `</file>` that is a complete pair and
+    // carries fine, while `a</inner></outer>` holds a closer with no opener and would need the
+    // second line this reading does not have.
+    let trail = null;
+    if (!close && !(op && registered.has(op.name))) {
+      const t = line.match(TAG_CLOSE_TRAILING);
       const top = stack[stack.length - 1];
-      if (top && top.name === close[2]) {
+      if (t && top && top.name === t[2] && BLANK_LINE.test(lines[n + 1] ?? "x")) {
+        const carried = translateInline(t[1], registered) ?? t[1];
+        if (!/<\/[A-Za-z]/.test(carried)) trail = { name: t[2], text: carried };
+      }
+    }
+    if (close || trail) {
+      const name = close ? close[2] : trail.name;
+      const top = stack[stack.length - 1];
+      if (top && top.name === name) {
         stack.pop();
-        pairs.push({ open: top.line, close: n, name: top.name, indent: top.indent, attrs: top.attrs, lead: top.lead });
+        pairs.push({ open: top.line, close: n, name: top.name, indent: top.indent, attrs: top.attrs, lead: top.lead, trail: trail ? trail.text : null });
       }
       // no match → the closer stays text, and whatever it failed to close stays text too
     } else if (op && registered.has(op.name)) {
@@ -450,7 +485,13 @@ const tagsToFences = (source, names) => {
     // depth (children + 1) over the finished document, tag-born and colon-born fences alike.
     const fence = ":::";
     edits.set(p.open, `${p.indent}${fence}${p.name}${label ? `[${label}]` : ""}${d.bag ? `{${d.bag}}` : ""}`);
-    edits.set(p.close, `${p.indent}${fence}`);
+    if (p.trail == null) edits.set(p.close, `${p.indent}${fence}`);
+    else {
+      // The prose keeps its own line — already carrying the inline pass from the walk, so a chip in
+      // the last sentence survives — and the blank line below it becomes the closer.
+      edits.set(p.close, p.trail);
+      edits.set(p.close + 1, `${p.indent}${fence}`);
+    }
   }
 
   if (!edits.size) return text;

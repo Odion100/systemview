@@ -281,3 +281,87 @@ describe("a one-line block carrying a chip in its body", () => {
     expect(tagsToFences(src).split("\n")).toHaveLength(3);
   });
 });
+
+// A CLOSER AT THE END OF A PROSE LINE. The opener has always accepted trailing text — it becomes
+// the label — and the closer never did, so a block written the way HTML allows reached the page as
+// literal source. The reading spends the BLANK LINE below the closer rather than inserting one,
+// because a press writes back by line number.
+describe("a closing tag at the end of a prose line", () => {
+  const lines = (s) => tagsToFences(s).split("\n");
+
+  it("closes the container, spending the blank line below it", () => {
+    const src = [
+      "<callout>Two findings, neither mine to close quietly:",
+      "",
+      "One-line fix, deliberately not made quietly.</callout>",
+      "",
+      "Also answered in passing.",
+    ].join("\n");
+    expect(lines(src)).toEqual([
+      ":::callout[Two findings, neither mine to close quietly:]",
+      "",
+      "One-line fix, deliberately not made quietly.",
+      ":::",
+      "Also answered in passing.",
+    ]);
+  });
+
+  it("is line-preserving, which is the whole reason it spends a blank instead of inserting", () => {
+    const src = "<callout>lead\n\nbody\n\ntail.</callout>\n\nafter";
+    expect(lines(src)).toHaveLength(src.split("\n").length);
+  });
+
+  it("stays text when there is no blank line below it to spend", () => {
+    const src = "<callout>lead\n\ntail.</callout>\nimmediately after";
+    expect(tagsToFences(src)).toBe(src);
+  });
+
+  it("carries a chip that sits in the trailing sentence", () => {
+    const src = '<callout>lead\n\nsee <file src="a.js">the file</file> here.</callout>\n';
+    const out = tagsToFences(src);
+    expect(out).toContain(":file[the file]{src=a.js}");
+    expect(out).not.toContain("</callout>");
+  });
+
+  it("refuses a second closer that opens nothing — two closers need two lines", () => {
+    const src = '<decision id="d">lead\n\ntail.</callout></decision>\n';
+    expect(tagsToFences(src)).toBe(src);
+  });
+
+  it("does not steal a ONE-LINE LEAF sitting inside an open container as its closer", () => {
+    // Measured on RFC-075: read as a trailing closer, this line closed the claim three above it and
+    // silently merged two claims. A line that opens a registered block belongs to the opener.
+    const src = [
+      '<claim id="c4">Container lead.',
+      "",
+      '<claim id="cTRY">A disposable claim</claim>',
+      "",
+      "more body",
+      "",
+      "</claim>",
+    ].join("\n");
+    const out = lines(src);
+    expect(out[2]).toBe("::claim[A disposable claim]{id=cTRY}");
+    expect(out[6]).toBe(":::");
+  });
+
+  it("leaves a mismatched name as text", () => {
+    const src = "<callout>lead\n\nbody.</decision>\n\n";
+    expect(tagsToFences(src)).toBe(src);
+  });
+
+  it("never fires inside a code fence", () => {
+    const src = "```\n<callout>lead\n\nbody.</callout>\n\n```\n";
+    expect(tagsToFences(src)).toBe(src);
+  });
+});
+
+// THE FILE MUST STAY TEXT. One NUL byte written into it made `file` report "data" and made the
+// shimmed `grep` (ugrep -I, skip-binary) return exit 1 with no output for every search against it —
+// silently, so the file read as having no matches rather than as unsearchable.
+describe("the source file itself", () => {
+  it("holds no NUL byte", () => {
+    const raw = fs.readFileSync(path.join(__dirname, "tagGrammar.js"));
+    expect(raw.indexOf(0)).toBe(-1);
+  });
+});
