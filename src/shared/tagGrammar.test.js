@@ -365,3 +365,16 @@ describe("the source file itself", () => {
     expect(raw.indexOf(0)).toBe(-1);
   });
 });
+
+// THE TWIN. The parity assertion lives in autobot's suite, which `yarn verify` does not run — so
+// editing THIS copy goes green here while the host silently runs a different grammar. Measured
+// 2026-12-20: the balanced() fix landed 2026-12-19 and never crossed, and the watcher settled
+// documents to disk with the old reader for a day. The gate belongs on both sides of the pair.
+describe("the host twin", () => {
+  const TWIN = path.join(require("os").homedir(), "autobot", "electron", "markdown", "tagGrammar.cjs");
+  const here = path.join(__dirname, "tagGrammar.js");
+
+  (fs.existsSync(TWIN) ? it : it.skip)("is byte-identical to this copy", () => {
+    expect(fs.readFileSync(TWIN, "utf8")).toBe(fs.readFileSync(here, "utf8"));
+  });
+});
