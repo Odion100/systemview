@@ -64,6 +64,16 @@ const InlineChip = ({ name, label, attrs = {}, Block = null, children = null }) 
   const detail = extras.length ? ` · ${extras.map((k) => `${k}=${attrs[k]}`).join(" ")}` : "";
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(null);
+  // THE SCOPE TRAVELS WITH THE PORTAL, and forgetting it is why the first build drew nothing he
+  // recognised. Every block's CSS is written INSIDE `.markdown { }` — `.md-commit` sits at depth 1
+  // of it — so a block rendered on `document.body` gets none of its styling and lands as raw
+  // markup. His read of it was exactly right: *"that's not how commit blocks look at all… maybe the
+  // styling ain't getting to it."* The portal escaped the clipping paragraph AND the stylesheet.
+  //
+  // Copied off the chip's own `.markdown` ancestor rather than rebuilt, so the dark variant and
+  // anything else the host put there comes with it — the document pane and the chat bubble both
+  // wrap in `markdown`/`markdown--dark`, and this works for whichever one the chip was written in.
+  const [scope, setScope] = useState("markdown");
   const wrapRef = useRef(null);
   const chipRef = useRef(null);
   const panelRef = useRef(null);
@@ -78,6 +88,8 @@ const InlineChip = ({ name, label, attrs = {}, Block = null, children = null }) 
   const place = useCallback(() => {
     const chip = chipRef.current;
     if (!chip) return;
+    const host = chip.closest && chip.closest(".markdown");
+    if (host && host.className) setScope(String(host.className));
     const r = chip.getBoundingClientRect();
     const vw = window.innerWidth || 0;
     const vh = window.innerHeight || 0;
@@ -189,18 +201,18 @@ const InlineChip = ({ name, label, attrs = {}, Block = null, children = null }) 
             // whole file — so the panel takes a reading width and a height it cannot exceed rather
             // than growing until it is taller than the window and unreachable at both ends.
             <div
-              className="md-chip-pop__panel"
+              className={`md-chip-pop__panel ${scope}`}
               ref={panelRef}
               role="dialog"
               aria-label={`${name} block`}
               style={at}
             >
-              <div className="md-chip-pop__head">
-                <span className="md-chip-pop__name">{name}</span>
-                <button type="button" className="md-chip-pop__x" aria-label="close" onClick={() => close(true)}>
-                  ×
-                </button>
-              </div>
+              {/* NO CHROME. There is no title bar and no × — those were invented here and he
+                  struck them: *"what are these random fucking pop-ups… I told you I wanted to be
+                  able to interact with the same ELEMENT, even if it's a chip."* What appears is the
+                  block, on a ground that makes it readable over the text beneath it, and nothing
+                  else. A header naming the block would be this surface describing what is already
+                  on screen. Escape and a press outside close it; the chip itself toggles it. */}
               <div className="md-chip-pop__body">
                 {/* `kind="leaf"` — it is on its own now, inside the panel, so it draws at block
                     weight exactly as it would on a line of its own. That is the point of opening
