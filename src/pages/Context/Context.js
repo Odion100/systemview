@@ -513,7 +513,9 @@ const Context = ({ params = null }) => {
                 one or the button would open a tab that renders nothing. */}
             {activeTab && activeTab.kind === "start" && (
               <div className="context-page__howpane">
-                <StartSwitch projectCode={tabsPc} onClose={() => closeKey(activeTab.key)} />
+                {/* KEYED BY THE TAB, so two new tabs are two pages rather than one instance
+                    re-rendered — the same fix the Code side needed for the same reason. */}
+                <StartSwitch key={activeTab.key} projectCode={tabsPc} onClose={() => closeKey(activeTab.key)} />
               </div>
             )}
             {activeTab && activeTab.kind === "how" && (

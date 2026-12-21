@@ -1,19 +1,37 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useOpenByPath } from "../CenterTabs/CenterTabs";
 import { openTab } from "../../pages/SystemView/tabsStore";
 import { VARIANTS, FALLBACK, variantFor } from "./variants";
 import StartC from "./c/StartC";
+import StartB from "./b/StartB";
 import "./styles.scss";
 
-// THE SWITCHER — pills, then the page. Same costume as the dashboard's page strip, because they
-// answer the same question: whose version of this am I looking at.
+// THE NEW TAB — an overview you can switch, and two places it goes.
+//
+// THREE PAGES, AND THE SWITCHER IS ONLY ABOUT THE FIRST OF THEM. *"You still go into one page when
+// it comes to into the project. All of the other variations get the fuck away. I'm only talking
+// about this top."* So: several candidate OVERVIEWS on a strip, one project page, one file
+// navigation. Searching is something you do inside the project page — there was never a search
+// page, and every door I built to reach one was invented along with it.
 //
 // THE DOOR IS SHARED, NOT COPIED. `useOpenByPath` already resolves a typed path, lists the
-// directory part, filters by the basename fragment, keeps recents and opens the address — the
-// popup's whole machine. Every variant takes it as a prop, so three versions of this page cannot
-// drift into three answers about what "open" means, and a fix to resolution reaches all of them.
-// What a variant owns is the LOOK and the reach: what it shows before you type, whether it
-// searches content as well as names, how it lays the three halves out.
+// directory part, filters by the basename fragment, keeps recents and opens the address. Every page
+// takes it as a prop, so they cannot drift into several answers about what "open" means.
+//
+// THREE DEFECTS THIS FILE CAUSED, all named by him in one sitting:
+//
+//   1. IT ALWAYS STARTED IN A PROJECT. *"You always start in a project when you shouldn't."* The
+//      pane's `projectCode` was handed down as the page's project, so the tab arrived resolved. It
+//      is now only what the DOOR resolves a relative path against — never what the page is about.
+//
+//   2. THERE WAS NO WAY BACK. *"You left no way to go back on most of these pages once you click
+//      into a project."* The way back is drawn by this shell rather than by each page, so no page
+//      can forget it and there is one answer about what "back" means.
+//
+//   3. TWO NEW TABS WERE ONE PAGE. *"There's not multiple new tab pages. They seem to copy each
+//      other… why does this seem to be in the same state?"* The host rendered ONE of these per
+//      PANE, so every start tab in a pane shared a component and therefore a state. The host now
+//      renders one per TAB, keyed — see Documentation.js.
 
 const PICK_KEY = "sv.startTab.variant";
 
@@ -27,14 +45,13 @@ const loadPick = () => {
 
 export default function StartSwitch({ projectCode, onClose }) {
   const [pick, setPick] = useState(loadPick);
-  // THE PROJECT THIS TAB BECAME ABOUT. The front door offers five decisions and one of them is a
-  // project — "name one and the tab is about it" — so picking one is not a navigation out of the
-  // tab, it is the tab resolving. Held here rather than in the URL because the tab is deliberately
-  // project-less (`tabPc` answers "" for `start`); writing a project into the route would make the
-  // strip claim the tab belongs to one, which is the thing that was corrected out of it.
+  // WHERE THIS TAB HAS GOT TO — `top`, or one of the two destinations. It begins at `top` with
+  // nothing chosen, on every tab, with no memory: remembering it would re-create defect 3 from the
+  // other side, with two tabs opening onto the same remembered place.
+  const [at, setAt] = useState("top");
   const [chosen, setChosen] = useState("");
-  const here = chosen || projectCode;
-  const door = useOpenByPath(here);
+
+  const door = useOpenByPath(chosen || projectCode);
   const Page = variantFor(pick);
 
   const choose = (key) => {
@@ -44,32 +61,34 @@ export default function StartSwitch({ projectCode, onClose }) {
     } catch {}
   };
 
-  // THE FOUR DOORS OF THE NO-PROJECT STATE, ANSWERED HERE RATHER THAN IN EACH VARIANT. A front page
-  // is a reading of what belongs on screen; where a door LEADS is one fact and belongs in one
-  // place, or three candidates become three answers about what "the Dashboard" means.
-  //
-  // `dash` and `how` are opened as tabs, project-less on purpose — `tabPc` returns "" for them and
-  // scoping the dashboard to whatever project was in the URL is a bug this window has already had.
-  //
-  // FILE NAVIGATION IS NOT A TAB YET, IT IS A VARIANT. His design is two pages reached by the `+`,
-  // the navigator being the columns one; until that split lands, the honest wiring is to show it —
-  // a door that silently does nothing is worse than a door that is not drawn.
-  const navigate = (where) => {
-    // FILE NAVIGATION AND PROJECT SEARCH ARE PAGES IN THIS TAB, not tabs of their own — his design
-    // is two pages reached by the `+`, and these are them. `dash` and `how` are existing tabs and
-    // open as tabs, project-less on purpose: `tabPc` answers "" for both, and scoping the dashboard
-    // to whatever project was in the URL is a bug this window has already had.
-    if (where === "files") return choose("b");
-    if (where === "search") return choose("a");
-    if (where === "dash" || where === "how") openTab("", { key: where, kind: where });
+  // WHERE A DOOR LEADS IS ANSWERED ONCE, here, rather than in each overview — or several candidates
+  // become several answers about what "the Dashboard" means. `dash` and `how` are existing tabs and
+  // open as tabs, project-less on purpose: `tabPc` answers "" for both, and scoping the dashboard to
+  // whatever project was in the URL is a bug this window has already had.
+  const navigate = useCallback((where) => {
+    if (where === "files") return setAt("files");
+    if (where === "dash" || where === "how") return openTab("", { key: where, kind: where });
     return undefined;
-  };
+  }, []);
+
+  // NAMING A PROJECT IS THE TAB RESOLVING, not a navigation out of it. The overview's job ends at
+  // the decision — it never renders what comes next.
+  const pickProject = useCallback((code) => {
+    if (!code) return;
+    setChosen(code);
+    setAt("project");
+  }, []);
+
+  const top = useCallback(() => {
+    setAt("top");
+    setChosen("");
+  }, []);
 
   return (
     <div className="start-tab">
-      {/* ONE VARIANT IS NOT A CHOICE. The strip is the comparison instrument; with nothing to
-          compare it is chrome taking a line off the page it is meant to be showing. */}
-      {VARIANTS.length > 1 && (
+      {/* THE STRIP IS THE COMPARISON INSTRUMENT, so it only belongs on the page being compared. On a
+          destination it would be chrome offering to change a page you are not looking at. */}
+      {at === "top" && VARIANTS.length > 1 && (
         <div className="start-tab__switch" role="tablist" aria-label="Which version of this page">
           {VARIANTS.map(([key, label]) => (
             <button
@@ -85,22 +104,24 @@ export default function StartSwitch({ projectCode, onClose }) {
           ))}
         </div>
       )}
+      {/* THE WAY BACK. Absent on the top page because there is nowhere behind it — a control that
+          does nothing is a control that lies about what it does. */}
+      {at !== "top" && (
+        <div className="start-tab__back">
+          <button type="button" className="start-tab__backbtn" onClick={top}>
+            ‹ New tab
+          </button>
+          <span className="start-tab__where">{at === "project" ? chosen : "Files"}</span>
+        </div>
+      )}
       <div className="start-tab__body">
-        {/* ONCE A PROJECT IS NAMED, THE TAB IS ABOUT IT. The front door's job ends at the decision —
-            it never renders what comes next — so the front page takes over here, and the search
-            answer lives inside THAT page rather than on a page of its own. Typing does not move you
-            anywhere; it fills the page you are already on. */}
-        {chosen ? (
-          <StartC projectCode={chosen} door={door} onClose={onClose} />
-        ) : (
-        <Page
-          projectCode={projectCode}
-          door={door}
-          onClose={onClose}
-          onNavigate={navigate}
-          onPickProject={setChosen}
-        />
-        )}
+        {at === "top" ? (
+          <Page projectCode="" door={door} onClose={onClose} onNavigate={navigate} onPickProject={pickProject} />
+        ) : null}
+        {/* THE PROJECT PAGE IS WHERE SEARCHING HAPPENS — the answer renders inside it, so typing
+            moves you nowhere. */}
+        {at === "project" ? <StartC projectCode={chosen} door={door} onClose={onClose} /> : null}
+        {at === "files" ? <StartB projectCode={chosen || projectCode} door={door} onClose={onClose} /> : null}
       </div>
     </div>
   );

@@ -429,10 +429,6 @@ export default function Documentation({
     const holdsKey = (p, key) => (p.tabs || []).some((t) => t.key === key);
     const holdsKind = (p, kind) => (p.tabs || []).some((t) => t.kind === kind);
     const showsKey = (p, at, key, urlSays) => (at === focus ? !!urlSays : p.active === key);
-    // BY KIND, for a kind that can have several instances: the unfocused side shows whichever of
-    // them it has ACTIVE, and keying on one id would blank the pane whenever it held another.
-    const showsKind = (p, at, kind, urlSays) =>
-      at === focus ? !!urlSays : (p.tabs || []).some((t) => t.key === p.active && t.kind === kind);
     // AN OPEN HELP TOPIC TAKES ITS OWN SIDE'S CONTENT SPOT, not the window's. It is opened from a
     // document, so the side that document is on is the side it belongs over — and the other pane
     // keeping its document is the whole reason to have two.
@@ -692,11 +688,24 @@ export default function Documentation({
         )}
         {/* The `+` opens `start` from THIS strip too, so this page draws it. A strip whose host
             cannot render the kind it opens is the broken-door case the contract exists to stop. */}
-        {!hidden && holdsKind(pn, "start") && (
-          <div className={`documentation-view__data-table${showsKind(pn, i, "start", tab === "start") ? "" : " doc-kept-away"}`}>
-            <StartSwitch projectCode={tabsPc} />
-          </div>
-        )}
+        {/* ONE PER TAB, NOT ONE PER PANE — his catch: *"there's not multiple new tab pages. They
+            seem to copy each other… why does this seem to be in the same state?"* This rendered a
+            single `StartSwitch` for the whole pane however many start tabs the pane held, so two of
+            them shared one component and therefore one state: the same variant, the same chosen
+            project, the same place in the flow. Mapping over the pane's start tabs and KEYING each
+            one by its tab key gives every tab its own instance, which is what makes them two pages
+            rather than one page seen twice. `doc` tabs were already done this way. */}
+        {!hidden &&
+          (pn.tabs || [])
+            .filter((t) => t.kind === "start")
+            .map((t) => (
+              <div
+                key={t.key}
+                className={`documentation-view__data-table${showsKey(pn, i, t.key, tab === "start" && t.key === startKey(urlStart)) ? "" : " doc-kept-away"}`}
+              >
+                <StartSwitch projectCode={tabsPc} />
+              </div>
+            ))}
         {!hidden && holdsKey(pn, `board:${tabsPc}`) && (
           <div className={`doc-board${showsKey(pn, i, `board:${tabsPc}`, tab === "board") ? "" : " doc-kept-away"}`}>
             <Board projectCode={tabsPc} chrome="pane" />
