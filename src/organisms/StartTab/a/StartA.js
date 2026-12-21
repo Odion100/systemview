@@ -1,8 +1,25 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { browseSplit, browseJoin } from "../../CenterTabs/browse";
-import { searchEverywhere } from "../../../utils/searchEverywhere";
 import { openAddress } from "../../../atoms/Markdown/openRef";
+import {
+  askEverywhere,
+  answerRows,
+  AnswerSection,
+  AnswerStatus,
+  rankNames,
+  scopeSaid,
+  FILES_SHOWN,
+  MIN_QUERY,
+  DEBOUNCE,
+} from "../searchAnswer";
 import "./styles.scss";
+
+// THE ANSWER THIS PAGE SHOWS NOW LIVES NEXT DOOR — `../searchAnswer`. It was always the better half
+// of this page, and it was trapped in it: the front page had a thinner text search of its own and
+// the only way to reach this one was to BE on this page. Extracting it is the whole of his ask —
+// *"you take the inner part of that page and you put it in that part"* — and this page keeps what a
+// page is: the field pinned at the top, the navigator in the same box, and the scroller.
+export { rankNames, scopeSaid };
 
 // SEARCH-FIRST — the page IS one search field, and everything else on it is a consequence.
 //
@@ -27,15 +44,8 @@ import "./styles.scss";
 // WHAT RIDES BACK, and why each cap is where it is. Names are cheap (a disk walk) so the list can
 // be long and still be read; content hits are grouped per FILE by the hub, and six files with three
 // lines each is the most that fits a screen without the content half burying the name half.
-const NAME_MAX = 60; // asked for
-const NAMES_SHOWN = 10;
-const TEXT_MAX = 40; // asked for — files, not lines
-const FILES_SHOWN = 6;
-const LINES_PER_FILE = 3;
 // A KEYSTROKE IS NOT A SEARCH. Two characters is where a query starts being about something, and
 // 180ms is long enough that typing a ten-letter word is one search instead of nine.
-const MIN_QUERY = 2;
-const DEBOUNCE = 180;
 
 // THE ROOT LISTING IS AN ADDRESS, NOT TEXT HE TYPED. The shared door lists the directory part of
 // its `path` and treats an EMPTY path as "recents' moment" (browseSplit answers dir: null), so a
@@ -48,26 +58,10 @@ const ROOT = "./";
 // that makes a long result list readable at a glance is seeing WHERE in each row the word landed.
 // Plain substring, never a regex: the query is his typing, and `.` or `(` in it must not either
 // throw or quietly match something else.
-const marked = (text, q) => {
-  const s = String(text == null ? "" : text);
-  const i = q ? s.toLowerCase().indexOf(q.toLowerCase()) : -1;
-  if (i < 0) return s;
-  return [
-    s.slice(0, i),
-    <span className="start-a__mark" key="m">
-      {s.slice(i, i + q.length)}
-    </span>,
-    s.slice(i + q.length),
-  ];
-};
 
 // A code line arrives with its indentation, and in a result row the indentation is a column of
 // nothing. The cut is a second guard under the hub's own 400-char one — a minified bundle's single
 // "line" is a legitimate hit and it may not take the whole list with it.
-const lineText = (t) => {
-  const s = String(t == null ? "" : t).replace(/^\s+/, "");
-  return s.length > 200 ? `${s.slice(0, 200)}…` : s;
-};
 
 // NAME HITS COME BACK IN WALK ORDER, which is the order of the disk and no use to a reader. The
 // question a name search asks is about the BASENAME — typing `browse` means the file called that,
@@ -82,32 +76,7 @@ const lineText = (t) => {
 //
 // ZERO READ IS NOT ONE PROJECT. If the fan-out came back having searched nothing at all, the
 // sentence says so rather than inventing a scope; the caller's own failure lines carry the reason.
-export const scopeSaid = (hits) => {
-  const n = Number(hits && hits.searched) || 0;
-  if (n === 0) return "in any project that could be read";
-  if (n === 1) return "in the one project on this machine";
-  return `in any of the ${n} projects on this machine`;
-};
 
-export const rankNames = (rows, q) => {
-  const ql = String(q || "").toLowerCase();
-  return (rows || [])
-    .map((r) => {
-      const p = String(r.path || "");
-      const base = p.slice(p.lastIndexOf("/") + 1).toLowerCase();
-      const stem = base.replace(/\.[^.]+$/, "");
-      let score = 4;
-      if (base === ql || stem === ql) score = 0;
-      else if (base.startsWith(ql)) score = 1;
-      else if (base.includes(ql)) score = 2;
-      else if (p.toLowerCase().includes(ql)) score = 3;
-      // SPREAD, NOT REBUILD. This returned `{path, score}`, which was complete while every hit
-      // came from one project — and silently dropped `projectCode` the moment they did not, so a
-      // ranked name row lost where it came from and opened against the wrong repo.
-      return { ...r, path: p, score };
-    })
-    .sort((a, b) => a.score - b.score || a.path.length - b.path.length || a.path.localeCompare(b.path));
-};
 
 export default function StartA({ projectCode, door }) {
   const { path, setPath, err, recents, submit, found, pick, setOpen } = door;
@@ -156,40 +125,12 @@ export default function StartA({ projectCode, door }) {
     let live = true;
     setState("searching");
     const t = setTimeout(async () => {
-      // BOTH HALVES AT ONCE, ACROSS EVERY PROJECT, AND EACH ONE OWNS ITS OWN FAILURE. A failed
-      // search is not an empty one: if the grep dies the name list still stands and the page says
-      // the content half broke, rather than reporting "nothing contains that text" — a confident
-      // lie about his repos. The cross-project reach keeps that property per PROJECT too: a repo
-      // it could not read comes back in `failed` instead of being counted as having no matches.
-      const [names, text] = await Promise.all([
-        searchEverywhere({ query, max: NAME_MAX, names: true }).then(
-          (r) => r,
-          (e) => ({ error: String((e && e.message) || e) }),
-        ),
-        searchEverywhere({ query, max: TEXT_MAX, byFile: true }).then(
-          (r) => r,
-          (e) => ({ error: String((e && e.message) || e) }),
-        ),
-      ]);
+      // THE QUESTION IS ASKED BY THE ANSWER'S OWN MODULE, not here. Both halves across every
+      // project, each owning its failure — and the same call the front page now makes, so the two
+      // surfaces cannot drift into two answers about what this search means.
+      const got = await askEverywhere(query);
       if (!live) return;
-      const blocked = [...(names.failed || []), ...(text.failed || [])].map((f) => f.code);
-      setHits({
-        q: query,
-        names: names.error ? [] : rankNames(names.hits, query),
-        namesCut: !names.error && !!names.truncated,
-        namesErr: names.error || "",
-        files: text.error ? [] : text.hits || [],
-        filesCut: !text.error && !!text.truncated,
-        total: (!text.error && text.total) || 0,
-        filesErr: text.error || "",
-        // THE PROJECTS THAT COULD NOT BE READ, NAMED. Silence here would turn a repo whose folder
-        // is gone into a repo with nothing in it, which is the one thing a search may not say.
-        blocked: [...new Set(blocked)],
-        // AND WHAT IT DID READ, COUNTED — because the answer's SCOPE is the part a single box
-        // cannot show by its shape, and an empty result is only readable beside the question it
-        // came back empty for.
-        searched: [...new Set([...(names.searched || []), ...(text.searched || [])])].length,
-      });
+      setHits(got);
       setState("done");
     }, DEBOUNCE);
     return () => {
@@ -240,19 +181,9 @@ export default function StartA({ projectCode, door }) {
     if (!typed) {
       recents.forEach((r) => out.push({ key: `r:${r}`, section: "recent", kind: "recent", text: r, open: () => submit(r) }));
     }
-    if (hits && hits.q === query) {
-      hits.names
-        .slice(0, NAMES_SHOWN)
-        .forEach((h) => out.push({ key: `n:${h.projectCode || ""}:${h.path}`, section: "names", kind: "name", text: h.path, hit: h, open: () => openFile(h) }));
-      hits.files.slice(0, FILES_SHOWN).forEach((f) => {
-        out.push({ key: `f:${f.projectCode || ""}:${f.path}`, section: "text", kind: "file", file: f, open: () => openAt(f, f.line) });
-        (f.lines || [])
-          .slice(0, LINES_PER_FILE)
-          .forEach((l, i) =>
-            out.push({ key: `f:${f.projectCode || ""}:${f.path}:${l.line}:${i}`, section: "text", kind: "line", file: f, line: l, open: () => openAt(f, l.line) }),
-          );
-      });
-    }
+    // THE SEARCH HALF'S ROWS COME FROM THE ANSWER'S MODULE — what they ARE is the answer's
+    // business; where the cursor sits as it crosses them is this page's.
+    if (hits && hits.q === query) out.push(...answerRows(hits, { openFile, openAt }));
     return out;
   }, [addressy, found, typed, recents, hits, query, pick, submit, openAt, openFile]);
 
@@ -301,52 +232,12 @@ export default function StartA({ projectCode, door }) {
   const section = (id) => rows.map((r, i) => [r, i]).filter(([r]) => r.section === id);
   const q = hits ? hits.q : query;
 
-  const list = (id, label, note) => {
-    const got = section(id);
-    if (!got.length) return null;
-    return (
-      <section className="start-a__sec">
-        <div className="start-a__head">
-          <span>{label}</span>
-          {note ? <span className="start-a__note">{note}</span> : null}
-        </div>
-        <ul className="start-a__list">
-          {got.map(([r, i]) => (
-            <li key={r.key}>
-              <button
-                type="button"
-                className={`start-a__row${i === cur ? " is-on" : ""}${r.kind === "line" ? " is-line" : ""}`}
-                onMouseEnter={() => setCur(i)}
-                onClick={() => r.open()}
-              >
-                {r.kind === "entry" ? (
-                  <span className={r.entry.dir ? "start-a__name is-dir" : "start-a__name"}>
-                    {r.entry.dir ? `${r.entry.name}/` : r.entry.name}
-                  </span>
-                ) : null}
-                {r.kind === "recent" ? <span className="start-a__name">{r.text}</span> : null}
-                {r.kind === "name" ? <span className="start-a__name">{marked(r.text, q)}</span> : null}
-                {r.kind === "file" ? (
-                  <>
-                    <span className="start-a__name">{marked(r.file.path, q)}</span>
-                    <span className="start-a__count">
-                      {r.file.matches} {r.file.matches === 1 ? "match" : "matches"}
-                    </span>
-                  </>
-                ) : null}
-                {r.kind === "line" ? (
-                  <>
-                    <span className="start-a__ln">{r.line.line}</span>
-                    <code className="start-a__code">{marked(lineText(r.line.text), q)}</code>
-                  </>
-                ) : null}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-    );
-  };
+  // THE SECTIONS ARE THE ANSWER'S OWN, and this page hands them its cursor. Every row still
+  // carries the index it has in THIS page's flat list, which is what keeps one keyboard walking
+  // browse rows, recents and search hits as a single list.
+  const list = (id, label, note) => (
+    <AnswerSection label={label} note={note} rows={section(id)} cursor={cur} onHover={setCur} query={q} />
+  );
 
   const unread = !!(hits && hits.blocked && hits.blocked.length);
   const nothing = searchable && state === "done" && hits && hits.q === query && !rows.length && !unread;
@@ -376,23 +267,9 @@ export default function StartA({ projectCode, door }) {
               answered across twelve repos. The project-less case is now what an IDLE box says, not
               a verdict on whether this page can answer. */}
           {state === "searching" ? (
-            <span>Searching names and contents…</span>
+            <AnswerStatus searching />
           ) : hits && hits.q === query ? (
-            <>
-              <span>
-                {hits.names.length} by name{hits.namesCut ? " (first 60)" : ""} · {hits.total || hits.files.length} containing it
-                {hits.filesCut ? " (first 40 read)" : ""}
-              </span>
-              {hits.namesErr ? <span className="start-a__bad">names: {hits.namesErr}</span> : null}
-              {hits.filesErr ? <span className="start-a__bad">contents: {hits.filesErr}</span> : null}
-              {/* A PROJECT WHOSE READ DIED HAS NOT BEEN SEARCHED, and the count above does not
-                  cover it. It was computed into state under a comment saying it was named, and
-                  then drawn nowhere — which is worse than not computing it, because the next
-                  reader greps the name and believes the case is handled. */}
-              {hits.blocked && hits.blocked.length ? (
-                <span className="start-a__bad">could not read {hits.blocked.join(", ")}</span>
-              ) : null}
-            </>
+            <AnswerStatus hits={hits} />
           ) : typed ? (
             <span>{machine ? "Navigating this machine" : "Keep typing — two characters starts the search"}</span>
           ) : !projectCode ? (

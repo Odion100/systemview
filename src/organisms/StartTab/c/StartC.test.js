@@ -205,7 +205,7 @@ describe("typing — the document resolving into what is being looked for", () =
 
   it("drops the intro entirely the moment there is a query", async () => {
     mount(makeDoor({ path: "src/or" }));
-    await waitFor(() => expect(screen.getByText(/In the text/)).toBeVisible());
+    await waitFor(() => expect(screen.getByText(/containing it/)).toBeVisible());
     expect(screen.queryByText("the project, in a sentence")).toBeNull();
   });
 
@@ -217,32 +217,45 @@ describe("typing — the document resolving into what is being looked for", () =
     expect(door.pick).toHaveBeenCalledWith({ name: "App.js" });
   });
 
-  it("searches the project's text beside the paths, and a hit opens its file", async () => {
+  // THE ANSWER IS THE SEARCH PAGE'S OWN NOW, so what lands here is its grammar: a match count per
+  // file and the query marked inside the row. The old assertion checked `door.submit`, which
+  // resolved against THIS TAB'S project — correct while the search was one repo wide and wrong the
+  // moment it spanned every one. Rows open through `openAddress` with the hit's own project.
+  it("searches with the search page's own answer, counted its way", async () => {
     mockHost.searchText = async () => ({
       results: [{ path: "src/organisms/StartTab/variants.js", matches: 3, line: 12, text: "the inventory" }],
       truncated: false,
       total: 1,
     });
-    const door = makeDoor({ path: "inventory" });
-    mount(door);
-    await waitFor(() => expect(screen.getByText("src/organisms/StartTab/variants.js")).toBeVisible());
-    expect(screen.getByText("3 hits")).toBeVisible();
-    fireEvent.click(screen.getByText("src/organisms/StartTab/variants.js"));
-    expect(door.submit).toHaveBeenCalledWith("src/organisms/StartTab/variants.js");
+    mount(makeDoor({ path: "inventory" }));
+    await waitFor(() => expect(screen.getAllByText(/variants\.js/).length).toBeGreaterThan(0));
+    expect(screen.getByText("3 matches")).toBeVisible();
+    // and the counts line the other page was praised for — "0 by name · 5 containing it". Matched
+    // on the leading COUNT so it cannot be satisfied by the "Files by name" section heading, which
+    // is the kind of near-miss that makes a test pass without seeing the thing it names.
+    expect(screen.getByText((t) => /^\d+ by name/.test(t))).toBeVisible();
   });
 
   it("says nothing matched rather than leaving the section blank", async () => {
     mockHost.searchText = async () => ({ results: [], truncated: false, total: 0 });
     mount(makeDoor({ path: "zzzqqq" }));
-    await waitFor(() => expect(screen.getByText(/no file in any project contains that/)).toBeVisible());
+    await waitFor(() => expect(screen.getByText(/is called/)).toBeVisible());
   });
 
-  it("reports a search that FAILED as a failure, never as nothing found", async () => {
+  // A FAILED HALF NO LONGER TAKES THE WHOLE ANSWER DOWN, which is the property this page gained by
+  // using the search page's module: each half owns its failure and says which one died, so a dead
+  // grep can never print "nothing contains that" about his repos.
+  it("names WHICH half died, rather than reporting nothing found", async () => {
     mockHost.searchText = async () => {
       throw new Error("grep did not run");
     };
     mount(makeDoor({ path: "anything" }));
-    await waitFor(() => expect(screen.getByText("grep did not run")).toBeVisible());
+    // BOTH halves died here, and both say so by name — which is the point: the page reports which
+    // question failed rather than collapsing two failures into one empty answer.
+    await waitFor(() => expect(screen.getAllByText(/grep did not run/).length).toBe(2));
+    expect(screen.getByText(/contents:/)).toBeVisible();
+    expect(screen.getByText(/names:/)).toBeVisible();
+    expect(screen.queryByText(/no file in any project contains that/)).not.toBeInTheDocument();
   });
 
   // Content search is project-scoped; an absolute address is somebody navigating the machine, and
@@ -320,7 +333,7 @@ describe("the text half says what it actually searched", () => {
   it("does not claim the emptiness belongs to this project when it asked every one", async () => {
     mockHost.searchText = async () => ({ results: [], truncated: false, total: 0, failed: [] });
     mount(makeDoor({ path: "zzzqqq" }));
-    await waitFor(() => expect(screen.getByText(/no file in any project contains that/)).toBeVisible());
+    await waitFor(() => expect(screen.getByText(/is called/)).toBeVisible());
   });
 
   it("does not promise one project in the box it types into", async () => {

@@ -1,7 +1,8 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import ServiceContext from "../../../ServiceContext";
 import { hostFiles } from "../../../utils/hostFiles";
-import { searchEverywhere } from "../../../utils/searchEverywhere";
+import { openAddress } from "../../../atoms/Markdown/openRef";
+import { askEverywhere, answerRows, AnswerSection, AnswerStatus, scopeSaid } from "../searchAnswer";
 import { browseSplit, browseJoin } from "../../CenterTabs/browse";
 import { parseBoard, DONE } from "../../Board/boardFormat";
 import { ORIENT_FILES, BOARD_PATH, introLede, whereLine, changedRows, waitingDocs, boardOpen, rootChips } from "./intro";
@@ -156,20 +157,15 @@ function useTextHits(projectCode, query) {
     }
     const timer = setTimeout(async () => {
       try {
-        // ACROSS EVERY PROJECT — his correction, 2026-12-21. The front-page half above is
-        // legitimately about the project he is standing in; the SEARCH half is not, and gating it
-        // on that project meant a new tab had already chosen where to look.
-        const res = await searchEverywhere({ query: q, max: 12, byFile: true });
-        if (ticket.current === t)
-          setHits({
-            files: res.hits || [],
-            truncated: !!res.truncated,
-            total: res.total || 0,
-            // A PROJECT THAT COULD NOT BE READ IS NAMED, not counted as having nothing in it.
-            blocked: (res.failed || []).map((f) => f.code),
-          });
+        // THE SAME ANSWER THE SEARCH PAGE SHOWS, asked by the same module — his instruction after I
+        // had twice done the wrong thing: *"you take the inner part of that page, and then you put
+        // it in that part."* What was here before was a THINNER question — contents only, one list,
+        // no counts, no marks — and the fix is not to improve it but to stop having two of them.
+        // So this page now asks for both halves and draws the answer's own sections.
+        const got = await askEverywhere(q);
+        if (ticket.current === t) setHits(got);
       } catch (e) {
-        if (ticket.current === t) setHits({ files: [], error: String((e && e.message) || e) });
+        if (ticket.current === t) setHits({ q, names: [], files: [], error: String((e && e.message) || e) });
       }
     }, 220);
     return () => clearTimeout(timer);
@@ -183,6 +179,18 @@ export default function StartC({ projectCode, door }) {
   const input = useRef(null);
   const page = useFrontPage(projectCode);
   const hits = useTextHits(projectCode, path);
+  // EVERY ROW OPENS IN ITS OWN PROJECT. The answer spans every repo, so this page's own project is
+  // the wrong address for most rows — opening `src/App.js` found elsewhere against this tab would
+  // quietly open a different file. The hit carries where it came from; this tab is only the
+  // fallback for a row that has none.
+  const answer = useMemo(
+    () =>
+      answerRows(hits && !hits.error ? hits : null, {
+        openFile: (h) => openAddress({ projectCode: h.projectCode || projectCode, path: h.path }),
+        openAt: (h, line) => openAddress({ projectCode: h.projectCode || projectCode, path: h.path, lines: [line, line] }),
+      }).map((r, i) => [r, i]),
+    [hits, projectCode],
+  );
 
   // The door's listing effect is gated on `open` — it was written for a popup that is mostly shut.
   // Same note as the baseline: said here rather than loosening the gate and changing the popup.
@@ -280,43 +288,50 @@ export default function StartC({ projectCode, door }) {
             </section>
           ) : null}
 
-          <section>
-            <Head count={hits && hits.files && hits.files.length ? `${hits.total || hits.files.length}` : ""}>In the text</Head>
-            {/* A PROJECT WHOSE READ DIED HAS NOT BEEN SEARCHED, and the count on the heading does
-                not cover it. `blocked` was computed into state under a comment saying it was named
-                and then drawn nowhere — so a repo with a missing folder read as a repo with nothing
-                in it, which is the one thing a search may not say. */}
-            {hits && hits.blocked && hits.blocked.length ? (
-              <div className="start-c__err">could not read {hits.blocked.join(", ")}</div>
-            ) : null}
-            {!hits ? (
-              <div className="start-c__quiet">
-                {String(path).startsWith("/") || String(path).startsWith("~")
-                  ? "a machine address — the list above is the navigation for it"
-                  : "three characters and every project's text is searched"}
+          {/* THE SEARCH ANSWER, WHOLE, INSIDE THIS PAGE. Not a link to it, not a page it switches
+              to — the component. His words after I had done the wrong thing twice: *"you take the
+              components, you take the inner part of that page, the inner part, and then you put it
+              in that part. You don't take the whole page, and then when you start typing, you
+              switch to the page."* And on why the old section had to go rather than be improved:
+              *"these results are better for search."*
+
+              IT DROPS IN WITH NO PADDING ARGUMENT. The answer carries its own sections and rows and
+              nothing about page layout, so it sits inside this page's gutters the way any other
+              section here does — which is exactly why taking the component works and taking the
+              page did not. */}
+          <div className="start-c__answer">
+            <div className="start-a__hint">
+              {hits && !hits.error ? <AnswerStatus hits={hits} /> : null}
+              {!hits ? (
+                <span>
+                  {String(path).startsWith("/") || String(path).startsWith("~")
+                    ? "a machine address — the list above is the navigation for it"
+                    : "three characters and every project is searched, names and contents"}
+                </span>
+              ) : null}
+              {hits && hits.error ? <span className="start-a__bad">{hits.error}</span> : null}
+            </div>
+            <AnswerSection
+              label="Files by name"
+              rows={answer.filter(([r]) => r.section === "names")}
+              cursor={-1}
+              query={hits ? hits.q : ""}
+            />
+            <AnswerSection
+              label="Files containing it"
+              rows={answer.filter(([r]) => r.section === "text")}
+              cursor={-1}
+              query={hits ? hits.q : ""}
+            />
+            {/* FILTERED TO NOTHING IS NOT ABSENT, and neither is a question nobody could answer.
+                The scope sentence counts the projects actually read rather than naming this tab's
+                own, which stopped being true the moment the search spanned every repo. */}
+            {hits && !hits.error && !answer.length ? (
+              <div className="start-a__empty">
+                Nothing {scopeSaid(hits)} is called <strong>{hits.q}</strong> or contains it.
               </div>
-            ) : hits.error ? (
-              <div className="start-c__err">{hits.error}</div>
-            ) : hits.files.length === 0 ? (
-              /* THE EMPTINESS BELONGS TO THE SCOPE THAT WAS ASKED. The front page above is about
-                 the repo he is standing in; this half asks every project the hub knows, so naming
-                 one here is the surface describing what it got instead of what it asked. */
-              <div className="start-c__quiet">no file in any project contains that</div>
-            ) : (
-              <ul className="start-c__list">
-                {hits.files.map((f) => (
-                  <Row
-                    key={f.path}
-                    onOpen={() => submit(f.path)}
-                    label={f.path}
-                    title={f.text || f.path}
-                    meta={`${f.matches || 1} hit${(f.matches || 1) === 1 ? "" : "s"}`}
-                  />
-                ))}
-              </ul>
-            )}
-            {hits && hits.truncated ? <div className="start-c__quiet">more than this matched — the list is the first of them</div> : null}
-          </section>
+            ) : null}
+          </div>
         </div>
       ) : cold ? (
         <div className="start-c__cold">

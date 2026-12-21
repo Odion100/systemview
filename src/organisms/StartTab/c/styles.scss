@@ -258,3 +258,10 @@
     font-weight: 500;
   }
 }
+
+// THE ANSWER'S SLOT. It brings its own sections, rows and marks and nothing about page layout, so
+// all this page owes it is the gutter it already gives every other section — which is the whole
+// reason taking the COMPONENT works where taking the page did not.
+.start-c__answer {
+  margin-top: 4px;
+}

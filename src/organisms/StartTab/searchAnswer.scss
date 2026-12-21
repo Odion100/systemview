@@ -1,0 +1,141 @@
+// THE SEARCH ANSWER'S OWN LOOK — moved out of the search page so a second page can wear it.
+//
+// His ask, 2026-12-21: *"you take the components, you take the inner part of that page, the inner
+// part, and then you put it in that part. You don't take the whole page, and then when you start
+// typing, you switch to the page."* The inner part is the counts line and the two result lists —
+// `0 by name · 5 containing it` and the files containing it — and it is the half he judged better
+// than the other page's.
+//
+// THE CLASS NAMES KEEP THEIR `start-a__` PREFIX ON PURPOSE. Renaming them would be a second change
+// riding inside this one, and the risk it carries is exactly the thing being protected: the look.
+// These are the same declarations, byte for byte, in one place instead of one page.
+//
+// WHAT STAYED BEHIND in a/styles.scss is the PAGE — its column layout, its pinned box, its scroller.
+// A page frames an answer; it is not part of one.
+
+
+.start-a__hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--sv-text-muted);
+}
+
+.start-a__bad {
+  color: var(--sv-red);
+}
+
+.start-a__sec {
+  margin-top: 14px;
+}
+
+// THE SECTION LABEL IS LOAD-BEARING: it is what makes two answers in one list readable, so it says
+// which question the rows under it came from and how much of that answer is on screen.
+.start-a__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 6px 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sv-text-muted);
+  border-bottom: 1px solid var(--sv-border-soft);
+}
+
+.start-a__note {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--sv-text-faint);
+}
+
+.start-a__list {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+}
+
+.start-a__row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--sv-text);
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+
+  // ONE HIGHLIGHT FOR POINTER AND KEYBOARD. `is-on` follows the arrow keys AND the mouse enter, so
+  // there is never a second cursor on screen disagreeing with the first about what Enter will open.
+  &.is-on,
+  &:hover {
+    background: var(--sv-hover);
+  }
+
+  // A HIT'S LINES ARE SUBORDINATE TO ITS FILE — indented, so the three rows under a path read as
+  // that file's lines instead of as three more results.
+  &.is-line {
+    padding-left: 22px;
+  }
+}
+
+.start-a__name {
+  color: var(--sv-text-strong);
+  overflow-wrap: anywhere;
+
+  &.is-dir {
+    color: var(--sv-blue);
+  }
+}
+
+.start-a__count {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--sv-text-muted);
+}
+
+.start-a__ln {
+  flex: 0 0 auto;
+  min-width: 34px;
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--sv-text-faint);
+}
+
+// ENOUGH OF THE LINE TO RECOGNISE IT, AND ONE LINE OF IT. A hit wrapping to three rows pushes the
+// next file off the screen, and the question this list answers is "which of these is the one" —
+// which is answered by the start of the line, every time.
+.start-a__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--sv-text);
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.start-a__empty {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 6px;
+  background: var(--sv-inset);
+  color: var(--sv-text-muted);
+  font-size: 13px;
+}
+
+// THE MATCHED RUN. Weight and the brand blue rather than a highlighter fill: a fill behind text
+// inside a row that already has a hover fill is two backgrounds fighting, and the blue is the one
+// colour in the theme that is tuned for both halves.
+.start-a__mark {
+  color: var(--sv-blue);
+  font-weight: 600;
+}
