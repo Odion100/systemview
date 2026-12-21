@@ -9,6 +9,7 @@ import StudioSwitch, { loadStudio, saveStudio } from "./StudioSwitch";
 import ContextManager from "../../organisms/ContextManager/ContextManager";
 import CallStats from "../../organisms/CallStats/CallStats";
 import CenterTabs, { useOpenByPath } from "../../organisms/CenterTabs/CenterTabs";
+import StartSwitch from "../../organisms/StartTab/StartSwitch";
 import DocPanel from "../../organisms/DocPanel/DocPanel";
 import CodePane from "../../organisms/CodePane/CodePane";
 import { getTabs, subscribeTabs, openTab, focusTab, closeTab, fileKey } from "../SystemView/tabsStore";
@@ -467,7 +468,7 @@ const Context = ({ params = null }) => {
                 // board joined the renderable kinds with the 14-lane land, but this list wasn't
                 // told — so clicking a board tab navigated to the Code page while the render
                 // branch below sat unreachable (his catch). One list, kept beside the branches.
-                if (t.kind === "file" || t.kind === "agentdoc" || t.kind === "board" || t.kind === "how" || t.kind === "dash") {
+                if (t.kind === "file" || t.kind === "agentdoc" || t.kind === "board" || t.kind === "how" || t.kind === "dash" || t.kind === "start") {
                   focusTab(tabsPc, t.key);
                   setActiveKey(t.key);
                   return;
@@ -506,6 +507,13 @@ const Context = ({ params = null }) => {
             {activeTab && activeTab.kind === "dash" && (
               <div className="context-page__howpane">
                 <DashboardSwitch />
+              </div>
+            )}
+            {/* CLAIMING A KIND MEANS DRAWING IT — the `+` opens `start`, so this page must show
+                one or the button would open a tab that renders nothing. */}
+            {activeTab && activeTab.kind === "start" && (
+              <div className="context-page__howpane">
+                <StartSwitch projectCode={tabsPc} onClose={() => closeKey(activeTab.key)} />
               </div>
             )}
             {activeTab && activeTab.kind === "how" && (

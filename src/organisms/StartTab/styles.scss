@@ -1,0 +1,90 @@
+// The page the `+` opens. The SHELL only — the switcher strip and the frame it hands a variant.
+// A variant's own look belongs in its own folder, so three candidates cannot fight over one rule.
+.start-tab {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.start-tab__switch {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 8px 10px 0;
+  flex-wrap: wrap;
+}
+
+.start-tab__pill {
+  border: 1px solid var(--sv-border);
+  background: transparent;
+  color: var(--sv-text-muted);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+
+  &.is-on {
+    color: var(--sv-text);
+    border-color: var(--sv-text-muted);
+  }
+}
+
+.start-tab__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.start-plain {
+  padding: 16px;
+  max-width: 760px;
+}
+
+.start-plain__input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--sv-text);
+  background: transparent;
+  border: 1px solid var(--sv-border);
+  border-radius: 6px;
+}
+
+.start-plain__err {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--sv-danger);
+}
+
+.start-plain__head {
+  margin: 14px 0 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sv-text-muted);
+}
+
+.start-plain__list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.start-plain__row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--sv-text);
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+
+  &.is-on,
+  &:hover {
+    background: var(--sv-hover);
+  }
+}

@@ -29,6 +29,7 @@ import { raiseError } from "../../atoms/Banner/bannerStore";
 import ReportsTab from "../Reports/ReportsTab";
 import Board from "../Board/Board";
 import CenterTabs, { useOpenByPath } from "../CenterTabs/CenterTabs";
+import StartSwitch from "../StartTab/StartSwitch";
 import PaneDivider from "../CenterTabs/PaneDivider";
 import KeptScope from "../../atoms/KeptPane/KeptScope";
 import { bodyDropPlan } from "../CenterTabs/paneDrag";
@@ -259,6 +260,7 @@ export default function Documentation({
           (t.kind === "stats" && tab === "stats") ||
           (t.kind === "how" && tab === "how") ||
           (t.kind === "dash" && tab === "dash") ||
+          (t.kind === "start" && tab === "start") ||
           (t.kind === "board" && tab === "board") ||
           ((t.kind === "links" || t.kind === "cmds") && tab === t.kind) ||
           (t.kind === "logs" && tab === "logs" && t.key === `logs:${sService || ""}.${sModule || ""}.${sMethod || ""}`) ||
@@ -668,6 +670,13 @@ export default function Documentation({
         {!hidden && holdsKey(pn, "how") && (
           <div className={`documentation-view__data-table${showsKey(pn, i, "how", tab === "how") ? "" : " doc-kept-away"}`}>
             <HowWeWork />
+          </div>
+        )}
+        {/* The `+` opens `start` from THIS strip too, so this page draws it. A strip whose host
+            cannot render the kind it opens is the broken-door case the contract exists to stop. */}
+        {!hidden && holdsKey(pn, `start:${tabsPc}`) && (
+          <div className={`documentation-view__data-table${showsKey(pn, i, `start:${tabsPc}`, tab === "start") ? "" : " doc-kept-away"}`}>
+            <StartSwitch projectCode={tabsPc} />
           </div>
         )}
         {!hidden && holdsKey(pn, `board:${tabsPc}`) && (

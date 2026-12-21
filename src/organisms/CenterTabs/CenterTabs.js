@@ -329,12 +329,28 @@ export default function CenterTabs({ tabsPc, tabs = [], isActive, onOpen, afterC
               </span>
             );
           })}
+          {/* THE `+` OPENS A PAGE, NOT A POPUP. His call, 2026-12-21: the bubble was a bare text
+              input — *"you don't even really have no ability to really search, to navigate through
+              the file system."* A new tab is where searching and navigating have room, and it
+              resolves into whatever you find. Same offer-first contract as the two doors below: a
+              page that hosts the kind itself claims the event, and silence means this strip opens
+              it. Opening without the offer would navigate him off a page that could have shown it.
+
+              `plus` still gates the button, because it is the host saying it HAS an open-by-path
+              door to give the page — a strip with nowhere to resolve a path should not grow a `+`. */}
           {plus && (
             <button
               type="button"
               className="doc-tabs__plus"
-              title="Open a file by path — any path on this machine (~ works)"
-              onClick={() => plus.setOpen(!plus.open)}
+              title="New tab — search the project, or navigate to a file"
+              onClick={() => {
+                const d = { kind: "start", projectCode: tabsPc };
+                window.dispatchEvent(new CustomEvent("sv:openCenterKind", { detail: d }));
+                if (d.handled) return;
+                const t = { key: `start:${tabsPc}`, kind: "start" };
+                openTab(tabsPc, t);
+                if (onOpen) onOpen(t);
+              }}
             >
               +
             </button>
@@ -399,65 +415,6 @@ export default function CenterTabs({ tabsPc, tabs = [], isActive, onOpen, afterC
           <button type="button" className="wall-collapse" title="Push off to the edge — tabs keep standing" onClick={onCollapse}>
             ›
           </button>
-        )}
-        {plus && plus.open && (
-          <div className="doc-tabs__plus-pop">
-            <input
-              autoFocus
-              onBlur={() => plus.setOpen(false)} // a click anywhere else dismisses (his catch: it only closed on refresh); popup buttons keep focus via mousedown-preventDefault
-              className="doc-tabs__plus-input"
-              placeholder="/any/path/on/this/machine  ·  ~/works  ·  or a repo-relative path"
-              value={plus.path}
-              onChange={(e) => plus.setPath(e.target.value)}
-              onKeyDown={(e) => {
-                const n = (plus.found || []).length;
-                if (e.key === "ArrowDown" && n) { e.preventDefault(); plus.setSel((plus.sel + 1) % n); return; }
-                if (e.key === "ArrowUp" && n) { e.preventDefault(); plus.setSel((plus.sel - 1 + n) % n); return; }
-                if (e.key === "Tab" && n) {
-                  // Complete, never open: a directory descends, a file's name lands in the input.
-                  e.preventDefault();
-                  const f = plus.found[Math.min(plus.sel, n - 1)];
-                  if (f.dir) plus.pick(f);
-                  else plus.setPath(browseJoin(browseSplit(plus.path).dir, f.name));
-                  return;
-                }
-                if (e.key === "Enter") {
-                  if (n) plus.pick(plus.found[Math.min(plus.sel, n - 1)]);
-                  else plus.submit(plus.path);
-                  return;
-                }
-                if (e.key === "Escape") plus.setOpen(false);
-              }}
-            />
-            {plus.err && <div className="doc-tabs__plus-err">{plus.err}</div>}
-            {/* THE LISTING — what the typed directory holds, fragment-filtered, dirs first. A click
-                behaves like Enter on that row: descend a folder, open a file. */}
-            {plus.found && plus.found.length > 0 && (
-              <div className="doc-tabs__plus-found">
-                {plus.found.map((f, i) => (
-                  <button
-                    key={f.name}
-                    type="button"
-                    className={`doc-tabs__plus-entry${i === plus.sel ? " doc-tabs__plus-entry--sel" : ""}${f.dir ? " doc-tabs__plus-entry--dir" : ""}`}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onMouseEnter={() => plus.setSel(i)}
-                    onClick={() => plus.pick(f)}
-                  >
-                    {f.dir ? `${f.name}/` : f.name}
-                  </button>
-                ))}
-              </div>
-            )}
-            {(!plus.found || !plus.found.length) && plus.recents && plus.recents.length > 0 && (
-              <div className="doc-tabs__plus-recents">
-                {plus.recents.map((rp) => (
-                  <button key={rp} type="button" className="doc-tabs__plus-recent" title={rp} onMouseDown={(e) => e.preventDefault()} onClick={() => plus.submit(rp)}>
-                    {rp}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
         )}
       </div>
       {/* One menu instance for the strip — same atom and classes the nav rows use. */}

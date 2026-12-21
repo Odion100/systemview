@@ -45,6 +45,13 @@ export function buildRoute(t, fallbackPc, currentSearch) {
     p.delete("rdoc");
     return { pathname: `/specs/${pc}`, search: `?${p.toString()}` };
   }
+  // THE `+`'s PAGE. Per project, like a board and unlike the dashboard: it searches and navigates
+  // ONE project's tree, so two of them genuinely differ and the key has to carry which.
+  if (t.kind === "start") {
+    p.set("tab", "start");
+    p.delete("rdoc");
+    return { pathname: `/specs/${pc}`, search: `?${p.toString()}` };
+  }
   if (t.kind === "how") {
     p.set("tab", "how");
     p.delete("rdoc");
@@ -87,6 +94,7 @@ export function labelOfTab(t, pc) {
   }
   if (t.kind === "dash") return "Dashboard";
   if (t.kind === "how") return "How we work";
+  if (t.kind === "start") return "New tab";
   if (t.kind === "stats") return `Stats · ${pc}`;
   if (t.kind === "board") return `Board · ${pc}`;
   if (t.kind === "links") return `Links · ${pc}`;
@@ -173,6 +181,7 @@ export function tabForUrl({ urlTab, sService, sModule, sMethod, reportPath, proj
   // that spans projects is not.
   if (urlTab === "dash") return { key: "dash", kind: "dash" };
   if (urlTab === "how") return { key: "how", kind: "how" };
+  if (urlTab === "start") return { key: `start:${projectCode}`, kind: "start", pc };
   if (urlTab === "board") return { key: `board:${projectCode}`, kind: "board", pc };
   if (urlTab === "stats") return { key: `stats:${projectCode}`, kind: "stats", pc };
   if (urlTab === "reports")

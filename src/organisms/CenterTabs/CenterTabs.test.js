@@ -155,27 +155,37 @@ describe("the right-click menu — a verb that would do nothing is HIDDEN, not g
 });
 
 describe("the + door", () => {
-  it("renders only when the host supplies it, and the button toggles it open", () => {
-    const pc = freshPc();
-    const noPlus = mount(pc);
+  // IT OPENS A PAGE NOW, NOT A BUBBLE. The popup was a bare input — his words, 2026-12-21: *"you
+  // don't even really have no ability to really search, to navigate through the file system."*
+  // So the press opens a `start` tab, under the same offer-first contract the help and dashboard
+  // doors use: a host that renders the kind itself claims the event, and silence means this strip
+  // opens it. `plus` still gates the button, because it is the host saying it HAS a door to give.
+  it("renders only when the host supplies it", () => {
+    const noPlus = mount(freshPc());
     expect(noPlus.container.querySelector(".doc-tabs__plus")).toBeNull();
     noPlus.unmount();
-    const setOpen = jest.fn();
-    mount(freshPc(), { plus: { open: false, path: "", err: "", recents: [], setOpen, setPath: () => {}, submit: () => {} } });
-    fireEvent.click(screen.getByTitle(/Open a file by path/));
-    expect(setOpen).toHaveBeenCalledWith(true);
+    mount(freshPc(), { plus: { open: false, path: "", err: "", recents: [], setOpen: () => {}, setPath: () => {}, submit: () => {} } });
+    expect(screen.getByTitle(/New tab/)).toBeTruthy();
   });
 
-  it("open, it shows the input, a refusal, and recents that submit on click", () => {
-    const submit = jest.fn();
-    mount(freshPc(), {
-      plus: { open: true, path: "~/x.md", err: "no file at that path", recents: ["~/.autobot/presence.md"], setOpen: () => {}, setPath: () => {}, submit },
-    });
-    expect(screen.getByText("no file at that path")).toBeInTheDocument();
-    fireEvent.keyDown(screen.getByDisplayValue("~/x.md"), { key: "Enter" });
-    expect(submit).toHaveBeenCalledWith("~/x.md");
-    fireEvent.click(screen.getByText("~/.autobot/presence.md"));
-    expect(submit).toHaveBeenCalledWith("~/.autobot/presence.md");
+  it("offers the kind to the host first, and does not open a tab when the host claims it", () => {
+    const pc = freshPc();
+    const claim = (e) => { e.detail.handled = true; };
+    window.addEventListener("sv:openCenterKind", claim);
+    try {
+      mount(pc, { plus: { open: false, path: "", err: "", recents: [], setOpen: () => {}, setPath: () => {}, submit: () => {} } });
+      fireEvent.click(screen.getByTitle(/New tab/));
+      expect(getTabs(pc).panes[0].tabs.some((t) => t.kind === "start")).toBe(false);
+    } finally {
+      window.removeEventListener("sv:openCenterKind", claim);
+    }
+  });
+
+  it("opens the tab itself when nobody claims it", () => {
+    const pc = freshPc();
+    mount(pc, { plus: { open: false, path: "", err: "", recents: [], setOpen: () => {}, setPath: () => {}, submit: () => {} } });
+    fireEvent.click(screen.getByTitle(/New tab/));
+    expect(getTabs(pc).panes[0].tabs.some((t) => t.kind === "start")).toBe(true);
   });
 });
 
