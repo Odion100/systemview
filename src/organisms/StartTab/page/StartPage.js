@@ -182,7 +182,7 @@ function useProjectPage(projectCode) {
  * absolute or `~` address is skipped outright: that is somebody naming a place, and the door is what
  * opens one — grepping twelve repositories for `/usr/lib` answers a question nobody asked.
  */
-function useTextHits(query) {
+function useTextHits(query, projectCode) {
   const [hits, setHits] = useState(null);
   const ticket = useRef(0);
 
@@ -195,14 +195,14 @@ function useTextHits(query) {
     }
     const timer = setTimeout(async () => {
       try {
-        const got = await askEverywhere(q);
+        const got = await askEverywhere(q, projectCode);
         if (ticket.current === t) setHits(got);
       } catch (e) {
         if (ticket.current === t) setHits({ q, names: [], files: [], error: String((e && e.message) || e) });
       }
     }, 220);
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, projectCode]);
 
   return hits;
 }
@@ -211,7 +211,7 @@ export default function StartPage({ projectCode = "", door, onBack, onPickProjec
   const { path, setPath, err, recents, submit, found, sel, setSel, pick, setOpen } = door;
   const input = useRef(null);
   const page = useProjectPage(projectCode);
-  const hits = useTextHits(path);
+  const hits = useTextHits(path, projectCode);
   const [codes, setCodes] = useState(null);
   const [filter, setFilter] = useState("");
 
@@ -403,8 +403,16 @@ export default function StartPage({ projectCode = "", door, onBack, onPickProjec
              thing. Search files in general — so that it won't be trying to mean the same thing as
              project search."* Both are search; they search for different things, and the labels have
              to say which. */
-          placeholder="File search — a name or text in any project, or a path on this machine"
-          aria-label="File search — every project, by file name or contents, or a path on this machine"
+          placeholder={
+            projectCode
+              ? `Project search — a name or text in ${projectCode}, or a path`
+              : "File search — a name or text in any project, or a path on this machine"
+          }
+          aria-label={
+            projectCode
+              ? `Project search — ${projectCode}, by file name or contents, or a path`
+              : "File search — every project, by file name or contents, or a path on this machine"
+          }
           onChange={(e) => setPath(e.target.value)}
           onKeyDown={onKey}
         />

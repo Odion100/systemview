@@ -41,7 +41,8 @@ var mockOpened = [];
 jest.mock("../../../atoms/Markdown/openRef", () => ({ openAddress: (a) => mockOpened.push(a) }));
 
 const BOARD = ".systemview/boards/board.md";
-const BAR = /File search/;
+// THE BAR IS NAMED FOR ITS SCOPE, so a matcher pinned to one name cannot find it in the other state.
+const BAR = /(File|Project) search —/;
 
 const makeDoor = (over = {}) => ({
   open: true,
@@ -219,6 +220,32 @@ describe("the searches say which one they are", () => {
     await settle();
     expect(screen.getByPlaceholderText(/^File search/)).toBeVisible();
     expect(screen.getByText("Project search")).toBeVisible();
+  });
+
+  // THE NAME HAS TO HAVE SOMETHING BEHIND IT. Naming a project used to change the band, the page and
+  // the label and leave the QUESTION unchanged — every repo on the machine, under a banner reading
+  // one project's name. Two names for one scope is worse than one name.
+  it("becomes project search, by name, once a project is chosen", async () => {
+    mount({ projectCode: "systemview" });
+    await waitFor(() => expect(screen.getByPlaceholderText(/^Project search — a name or text in systemview/)).toBeVisible());
+  });
+
+  it("asks only that project once one is named", async () => {
+    const asked = [];
+    mockNames = async (a) => { asked.push(a); return { hits: [], failed: [], searched: ["systemview"], truncated: false }; };
+    mockText = async (a) => { asked.push(a); return { hits: [], failed: [], searched: ["systemview"], truncated: false, total: 0 }; };
+    mount({ projectCode: "systemview", door: makeDoor({ path: "useEffect" }) });
+    await waitFor(() => expect(asked.length).toBeGreaterThan(1));
+    expect(asked.every((a) => a.project === "systemview")).toBe(true);
+  });
+
+  it("asks every project when none is named", async () => {
+    const asked = [];
+    mockNames = async (a) => { asked.push(a); return { hits: [], failed: [], searched: [], truncated: false }; };
+    mockText = async (a) => { asked.push(a); return { hits: [], failed: [], searched: [], truncated: false, total: 0 }; };
+    mount({ door: makeDoor({ path: "useEffect" }) });
+    await waitFor(() => expect(asked.length).toBeGreaterThan(1));
+    expect(asked.every((a) => !a.project)).toBe(true);
   });
 
   it("does not promise one project in the box it types into", async () => {

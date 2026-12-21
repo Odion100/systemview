@@ -63,7 +63,7 @@ export const projectCodes = async () => {
   }
 };
 
-export const searchEverywhere = async ({ query, max = 200, names = false, byFile = false, matchCase, regex, wholeWord } = {}) => {
+export const searchEverywhere = async ({ query, max = 200, names = false, byFile = false, project = "", matchCase, regex, wholeWord } = {}) => {
   const q = String(query || "").trim();
   if (!q) return { hits: [], searched: [], failed: [], dropped: 0, truncated: false, total: 0 };
 
@@ -75,7 +75,18 @@ export const searchEverywhere = async ({ query, max = 200, names = false, byFile
     // was searched at all, rather than some of it.
     return { hits: [], searched: [], failed: [], dropped: 0, truncated: false, total: 0, error: String((e && e.message) || e) };
   }
-  const codes = Object.keys(roots).filter(Boolean).sort();
+  const everyCode = Object.keys(roots).filter(Boolean).sort();
+  // NAMING A PROJECT NARROWS THE QUESTION. Without this, "project search" was a LABEL with nothing
+  // behind it: the new tab put a project in its band, called the card Project search, and then asked
+  // every repo on the machine anyway. Two names for one scope is worse than one name, because the
+  // second one is a promise the answer does not keep.
+  //
+  // A NAMED PROJECT THAT IS NOT REGISTERED IS A REFUSAL, NOT A SILENT WIDENING. Falling back to "all
+  // of them" would answer a question nobody asked and look like a working search while doing it.
+  const codes = project ? everyCode.filter((c) => c === project) : everyCode;
+  if (project && !codes.length) {
+    return { hits: [], searched: [], failed: [{ code: project, error: "not a project on this machine" }], dropped: 0, truncated: false, total: 0 };
+  }
   if (!codes.length) return { hits: [], searched: [], failed: [], dropped: 0, truncated: false, total: 0 };
 
   // EACH PROJECT GETS THE WHOLE BUDGET, AND THE TRIM HAPPENS AFTER. Dividing `max` between twelve

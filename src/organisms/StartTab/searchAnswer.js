@@ -94,13 +94,15 @@ export const rankNames = (rows, q) => {
  * about his repos. The cross-project reach keeps that property per PROJECT too: a repo that could
  * not be read comes back in `blocked` instead of being counted as having no matches.
  */
-export const askEverywhere = async (query) => {
+/** `projectCode` NARROWS IT. Both halves take the same scope or the counts line would describe two
+ *  different questions — "0 by name" across one repo beside "441 containing it" across twelve. */
+export const askEverywhere = async (query, projectCode = "") => {
   const [names, text] = await Promise.all([
-    searchEverywhere({ query, max: NAME_MAX, names: true }).then(
+    searchEverywhere({ query, max: NAME_MAX, names: true, project: projectCode }).then(
       (r) => r,
       (e) => ({ error: String((e && e.message) || e) }),
     ),
-    searchEverywhere({ query, max: TEXT_MAX, byFile: true }).then(
+    searchEverywhere({ query, max: TEXT_MAX, byFile: true, project: projectCode }).then(
       (r) => r,
       (e) => ({ error: String((e && e.message) || e) }),
     ),
@@ -115,6 +117,7 @@ export const askEverywhere = async (query) => {
     filesCut: !text.error && !!text.truncated,
     total: (!text.error && text.total) || 0,
     filesErr: text.error || "",
+    scoped: projectCode || "",
     blocked: [...new Set(blocked)],
     searched: [...new Set([...(names.searched || []), ...(text.searched || [])])].length,
   };
@@ -175,6 +178,9 @@ export const AnswerStatus = ({ hits, searching = false }) => {
 /** WHAT THE EMPTY ANSWER WAS EMPTY *OF*. A count, because listing twelve projects in an empty state
  *  is a paragraph nobody reads, and the one thing the reader needs is how wide the question was. */
 export const scopeSaid = (hits) => {
+  // SCOPED, AND IT SAYS SO BY NAME. "Nothing in any of the 12 projects" under a banner reading one
+  // project's name is the answer describing a question that was not asked.
+  if (hits && hits.scoped) return `in ${hits.scoped}`;
   const n = Number(hits && hits.searched) || 0;
   if (n === 0) return "in any project that could be read";
   if (n === 1) return "in the one project on this machine";

@@ -129,3 +129,56 @@ describe("projectCodes", () => {
     expect(await projectCodes()).toEqual([]);
   });
 });
+
+// ═══ NAMING A PROJECT NARROWS THE QUESTION ═════════════════════════════════════════════════════
+//
+// Until this existed, "project search" was a LABEL: the new tab put a project in its band, called
+// the card Project search, and then asked every repo on the machine anyway. Two names for one scope
+// is worse than one name, because the second is a promise the answer does not keep.
+describe("scoping to one project", () => {
+  it("asks ONLY the project it was given, and says so in what it searched", async () => {
+    const asked = [];
+    hubWith({
+      roots: { alpha: "/a", beta: "/b", gamma: "/g" },
+      perProject: (code) => {
+        asked.push(code);
+        return { ok: true, results: hits(code, 2) };
+      },
+    });
+    const out = await searchEverywhere({ query: "set", project: "beta" });
+    expect(asked).toEqual(["beta"]);
+    expect(out.searched).toEqual(["beta"]);
+    expect(out.hits.every((h) => h.projectCode === "beta")).toBe(true);
+  });
+
+  it("still asks every project when it is given none", async () => {
+    const asked = [];
+    hubWith({
+      roots: { alpha: "/a", beta: "/b" },
+      perProject: (code) => {
+        asked.push(code);
+        return { ok: true, results: [] };
+      },
+    });
+    await searchEverywhere({ query: "set" });
+    expect(asked.sort()).toEqual(["alpha", "beta"]);
+  });
+
+  // A SILENT WIDENING WOULD ANSWER A QUESTION NOBODY ASKED, and it would look like a working search
+  // while doing it — twelve repos' worth of hits under a banner naming a project that is not there.
+  it("REFUSES a project the machine does not have, rather than falling back to all of them", async () => {
+    const asked = [];
+    hubWith({
+      roots: { alpha: "/a", beta: "/b" },
+      perProject: (code) => {
+        asked.push(code);
+        return { ok: true, results: hits(code, 3) };
+      },
+    });
+    const out = await searchEverywhere({ query: "set", project: "ghost" });
+    expect(asked).toEqual([]);
+    expect(out.hits).toEqual([]);
+    expect(out.searched).toEqual([]);
+    expect(out.failed).toEqual([{ code: "ghost", error: "not a project on this machine" }]);
+  });
+});
