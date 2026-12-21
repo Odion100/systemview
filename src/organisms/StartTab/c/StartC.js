@@ -174,7 +174,7 @@ function useTextHits(projectCode, query) {
   return hits;
 }
 
-export default function StartC({ projectCode, door }) {
+export default function StartC({ projectCode, door, onBack }) {
   const { path, setPath, err, recents, submit, found, sel, setSel, pick, setOpen } = door;
   const input = useRef(null);
   const page = useFrontPage(projectCode);
@@ -246,7 +246,22 @@ export default function StartC({ projectCode, door }) {
   return (
     <div className="start-c">
       <header className="start-c__mast">
-        <h1 className="start-c__title">{projectCode || "no project"}</h1>
+        {/* THE WAY BACK, NEXT TO THE PROJECT — his words, and the third time he has had to say it:
+            *"you don't have a carrot next to the project to go back."* I had put it in a row of its
+            own ABOVE the masthead, which is not where somebody looks: you came in by pressing a
+            project's name, so the way out belongs against that name. A caret beside the thing you
+            drilled into is the oldest shape there is for this.
+
+            IT IS ONLY DRAWN WHEN THERE IS SOMEWHERE TO GO. The page is also opened directly, with
+            no overview behind it, and a caret that leads nowhere is a control that lies. */}
+        <div className="start-c__headline">
+          {onBack ? (
+            <button type="button" className="start-c__back" onClick={onBack} title="Back to the new tab" aria-label="Back to the new tab">
+              ‹
+            </button>
+          ) : null}
+          <h1 className="start-c__title">{projectCode}</h1>
+        </div>
         {/* THE FOLDER IS A DOOR, not a caption — pressing it puts the root in the box with its
             trailing slash, which is the door's own signal to list it. That is one press from
             "where am I" to "show me". */}

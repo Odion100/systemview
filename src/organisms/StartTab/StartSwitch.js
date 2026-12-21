@@ -104,24 +104,19 @@ export default function StartSwitch({ projectCode, onClose }) {
           ))}
         </div>
       )}
-      {/* THE WAY BACK. Absent on the top page because there is nowhere behind it — a control that
-          does nothing is a control that lies about what it does. */}
-      {at !== "top" && (
-        <div className="start-tab__back">
-          <button type="button" className="start-tab__backbtn" onClick={top}>
-            ‹ New tab
-          </button>
-          <span className="start-tab__where">{at === "project" ? chosen : "Files"}</span>
-        </div>
-      )}
+      {/* THE WAY BACK IS HANDED TO THE PAGE, NOT DRAWN ABOVE IT. It was a row of its own here, and
+          that is not where anybody looks: you came in by pressing a project's NAME, so the way out
+          belongs against that name. His words, after I had put it in the wrong place twice: *"you
+          don't have a carrot next to the project to go back."* The shell still OWNS it — one answer
+          about what back means — and each page places it where its own subject is. */}
       <div className="start-tab__body">
         {at === "top" ? (
           <Page projectCode="" door={door} onClose={onClose} onNavigate={navigate} onPickProject={pickProject} />
         ) : null}
         {/* THE PROJECT PAGE IS WHERE SEARCHING HAPPENS — the answer renders inside it, so typing
             moves you nowhere. */}
-        {at === "project" ? <StartC projectCode={chosen} door={door} onClose={onClose} /> : null}
-        {at === "files" ? <StartB projectCode={chosen || projectCode} door={door} onClose={onClose} /> : null}
+        {at === "project" ? <StartC projectCode={chosen} door={door} onClose={onClose} onBack={top} /> : null}
+        {at === "files" ? <StartB projectCode={chosen || projectCode} door={door} onClose={onClose} onBack={top} /> : null}
       </div>
     </div>
   );

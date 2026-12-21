@@ -342,3 +342,38 @@ describe("the text half says what it actually searched", () => {
     await settle();
   });
 });
+
+// THE WAY BACK, AGAINST THE PROJECT NAME. He said it three times, and the third time named the
+// reason I had missed it: *"now I see you have some dumb shit above it that I didn't see, that's
+// why I was confused."* The control existed — as a row of its own above the masthead, which is not
+// where anybody looks. You arrive by pressing a project's NAME, so the way out belongs on that line.
+describe("the caret beside the project", () => {
+  it("sits on the same line as the name, and goes back when pressed", async () => {
+    const onBack = jest.fn();
+    render(
+      <ServiceContext.Provider value={{ SystemViewService: {} }}>
+        <StartC projectCode="systemview" door={makeDoor()} onBack={onBack} />
+      </ServiceContext.Provider>,
+    );
+    // THE HEADING, not any mention of the code — the cold-page sentence names the project too.
+    const title = await screen.findByRole("heading", { name: "systemview" });
+    const back = screen.getByLabelText("Back to the new tab");
+    // ON THE SAME LINE — a block button above the title is how this got missed in the first place.
+    expect(back.parentElement).toBe(title.parentElement);
+    fireEvent.click(back);
+    expect(onBack).toHaveBeenCalled();
+    await settle();
+  });
+
+  // A CARET THAT LEADS NOWHERE LIES. The page is also opened directly, with no overview behind it.
+  it("is absent when there is nowhere behind this page", async () => {
+    render(
+      <ServiceContext.Provider value={{ SystemViewService: {} }}>
+        <StartC projectCode="systemview" door={makeDoor()} />
+      </ServiceContext.Provider>,
+    );
+    await screen.findByRole("heading", { name: "systemview" });
+    expect(screen.queryByLabelText("Back to the new tab")).toBeNull();
+    await settle();
+  });
+});

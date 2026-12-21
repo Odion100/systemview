@@ -53,7 +53,7 @@ const reveal = (el, opts) => {
   if (el && typeof el.scrollIntoView === "function") el.scrollIntoView(opts);
 };
 
-export default function StartB({ projectCode, door }) {
+export default function StartB({ projectCode, door, onBack }) {
   const { recents, submit, err } = door;
   const input = useRef(null);
   const strip = useRef(null);
@@ -240,7 +240,17 @@ export default function StartB({ projectCode, door }) {
   return (
     <div className="start-b">
       <div className="start-b__intro">
-        <h2 className="start-b__title">Look around {projectCode || "this machine"}</h2>
+        {/* THE SAME CARET, AGAINST THE SAME KIND OF SUBJECT. One answer about what "back" means
+            lives in the shell; each page places it where its own title is. Drawn only when there is
+            somewhere behind this page — opened directly, there is not. */}
+        <div className="start-b__headline">
+          {onBack ? (
+            <button type="button" className="start-b__back" onClick={onBack} title="Back to the new tab" aria-label="Back to the new tab">
+              ‹
+            </button>
+          ) : null}
+          <h2 className="start-b__title">Look around {projectCode || "this machine"}</h2>
+        </div>
         <p className="start-b__say">
           Every column is a folder. Walk it with the arrows — <b>→</b> and <b>Enter</b> go in, <b>←</b> comes back out,
           and typing filters the column you are standing in. <b>Enter</b> on a file opens it here.

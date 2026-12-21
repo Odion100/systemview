@@ -22,9 +22,8 @@
 // and "what can the + open" stops being a question you can grep.
 
 import StartHome from "./home/StartHome";
+import StartCards from "./cards/StartCards";
 import Plain from "./plain/StartPlain";
-import StartE1 from "./e1/StartE1";
-import StartE2 from "./e2/StartE2";
 import StartE3 from "./e3/StartE3";
 
 /**
@@ -36,13 +35,19 @@ import StartE3 from "./e3/StartE3";
 export const VARIANTS = [
   // THE QUIET ONE LEADS. *"I just want… mostly empty page because the background is nice anyway."*
   ["home", "Home · mostly blank, the background showing", StartHome],
+  // THE SECOND PLAIN ONE, kept BESIDE the first rather than replacing it — *"you could keep the
+  // current plain one and just have another."* Cards as navigators, one of them the elongated
+  // project list, and a search that needs no project: *"you search on the high level without a
+  // project as well."*
+  ["cards", "Cards · navigators, and a project list", StartCards],
   ["plain", "Plain · the old door, as a page", Plain],
   // AND THE REST ARE KEPT RATHER THAN DELETED, on his word: *"just keep them shits, man. Make them
   // optional. Make them switchable."* He also said he does not want another dashboard — which is
   // why none of them is the default, and why the switcher exists instead of a decision.
-  ["e1", "E1 · pick up where you left off", StartE1],
-  ["e2", "E2 · an edition", StartE2],
-  ["e3", "E3 · a timeline you walk", StartE3],
+  // THE ONE HE KEPT of the three — *"you could get rid of E1 and E2. I caught the last one, the
+  // timeline."* All three had independently answered TIME; this is the one whose build of it he
+  // wanted, and the other two are deleted rather than left standing as options nobody picks.
+  ["e3", "Timeline · the machine, newest first", StartE3],
 ];
 
 // A REMEMBERED PICK THAT NO LONGER EXISTS MUST DEGRADE TO A PAGE, NEVER TO A HOLE. Variants were

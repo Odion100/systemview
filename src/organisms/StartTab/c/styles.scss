@@ -265,3 +265,34 @@
 .start-c__answer {
   margin-top: 4px;
 }
+
+// THE CARET, AGAINST THE PROJECT NAME. Sized to the title so it reads as part of the same line
+// rather than as a control parked beside it, and quiet until reached for.
+.start-c__back {
+  flex: 0 0 auto;
+  border: 0;
+  background: none;
+  padding: 0 6px 0 0;
+  margin: 0;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--sv-text);
+  cursor: pointer;
+  border-radius: 6px;
+
+  // A GROUND, NEVER WORDS ON A FILLED ACCENT — white on `--sv-blue` fails AA in seven of eleven
+  // themes (G-81).
+  &:hover,
+  &:focus-visible {
+    background: var(--sv-hover);
+    outline: none;
+  }
+}
+
+// THE CARET AND THE NAME ARE ONE LINE. Without this the button is a block above the title, which is
+// how a "back" ends up somewhere nobody looks — the thing being fixed here in the first place.
+.start-c__headline {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
