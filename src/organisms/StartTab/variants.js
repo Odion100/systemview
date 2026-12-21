@@ -19,6 +19,9 @@ import Plain from "./plain/StartPlain";
 import StartA from "./a/StartA";
 import StartB from "./b/StartB";
 import StartC from "./c/StartC";
+import StartE1 from "./e1/StartE1";
+import StartE2 from "./e2/StartE2";
+import StartE3 from "./e3/StartE3";
 import StartD1 from "./d1/StartD1";
 import StartD2 from "./d2/StartD2";
 import StartD3 from "./d3/StartD3";
@@ -40,6 +43,13 @@ export const VARIANTS = [
   // state, which is not an empty screen but the product's front door: project search, file
   // navigation, the Dashboard and How we work, which are precisely the other project-less tabs
   // (`tabPc` answers "" for `dash`, `how` and `start`, and for nothing else).
+  // THE FRONT DOORS — three readings of the page the `+` lands on. All three were asked the same
+  // question independently and all three answered TIME: pressing `+` is resuming, not browsing, so
+  // the machine is ordered by when something last happened in each repository rather than by name.
+  // Three builds of that premise, which is what makes them worth comparing.
+  ["e1", "E1 · pick up where you left off", StartE1],
+  ["e2", "E2 · an edition", StartE2],
+  ["e3", "E3 · a timeline you walk", StartE3],
   ["d1", "D1 · two zoom levels", StartD1],
   ["d2", "D2 · a shelf of every project", StartD2],
   ["d3", "D3 · a board you walk", StartD3],

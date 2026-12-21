@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useOpenByPath } from "../CenterTabs/CenterTabs";
 import { openTab } from "../../pages/SystemView/tabsStore";
 import { VARIANTS, FALLBACK, variantFor } from "./variants";
+import StartC from "./c/StartC";
 import "./styles.scss";
 
 // THE SWITCHER — pills, then the page. Same costume as the dashboard's page strip, because they
@@ -26,7 +27,14 @@ const loadPick = () => {
 
 export default function StartSwitch({ projectCode, onClose }) {
   const [pick, setPick] = useState(loadPick);
-  const door = useOpenByPath(projectCode);
+  // THE PROJECT THIS TAB BECAME ABOUT. The front door offers five decisions and one of them is a
+  // project — "name one and the tab is about it" — so picking one is not a navigation out of the
+  // tab, it is the tab resolving. Held here rather than in the URL because the tab is deliberately
+  // project-less (`tabPc` answers "" for `start`); writing a project into the route would make the
+  // strip claim the tab belongs to one, which is the thing that was corrected out of it.
+  const [chosen, setChosen] = useState("");
+  const here = chosen || projectCode;
+  const door = useOpenByPath(here);
   const Page = variantFor(pick);
 
   const choose = (key) => {
@@ -47,11 +55,14 @@ export default function StartSwitch({ projectCode, onClose }) {
   // the navigator being the columns one; until that split lands, the honest wiring is to show it —
   // a door that silently does nothing is worse than a door that is not drawn.
   const navigate = (where) => {
-    if (where === "files") {
-      choose("b");
-      return;
-    }
+    // FILE NAVIGATION AND PROJECT SEARCH ARE PAGES IN THIS TAB, not tabs of their own — his design
+    // is two pages reached by the `+`, and these are them. `dash` and `how` are existing tabs and
+    // open as tabs, project-less on purpose: `tabPc` answers "" for both, and scoping the dashboard
+    // to whatever project was in the URL is a bug this window has already had.
+    if (where === "files") return choose("b");
+    if (where === "search") return choose("a");
     if (where === "dash" || where === "how") openTab("", { key: where, kind: where });
+    return undefined;
   };
 
   return (
@@ -75,12 +86,21 @@ export default function StartSwitch({ projectCode, onClose }) {
         </div>
       )}
       <div className="start-tab__body">
+        {/* ONCE A PROJECT IS NAMED, THE TAB IS ABOUT IT. The front door's job ends at the decision —
+            it never renders what comes next — so the front page takes over here, and the search
+            answer lives inside THAT page rather than on a page of its own. Typing does not move you
+            anywhere; it fills the page you are already on. */}
+        {chosen ? (
+          <StartC projectCode={chosen} door={door} onClose={onClose} />
+        ) : (
         <Page
           projectCode={projectCode}
           door={door}
           onClose={onClose}
           onNavigate={navigate}
+          onPickProject={setChosen}
         />
+        )}
       </div>
     </div>
   );
