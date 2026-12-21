@@ -28,6 +28,11 @@ White (`#ffffff`) against every `--sv-blue` the theme files define, WCAG AA for 
 Seven of eleven fail. The worst three are under 2:1, which is not "slightly low" — it is pale text
 on a pale fill, and the row that is SELECTED is the one that becomes hardest to read.
 
+**This gap started as one pair and is now three tokens.** `--sv-blue` carrying white (below),
+`--sv-red` carried as words, and the `--sv-text-muted` / `--sv-text-faint` tiers. The subject is no
+longer a bad colour choice; it is that nothing in this codebase measures a foreground against the
+ground it lands on, so every one of these was individually legal.
+
 ## The same shape, a second token — `--sv-red` carried as WORDS
 
 Measured 2026-12-21 while adding a failure line to the new tab's search (`.start-a__bad`, which
@@ -49,6 +54,37 @@ is the least legible one on the surface.
 This is recorded here rather than fixed in place deliberately: the fix is the same fix, and doing
 it per-site is how this comes back. A `--sv-red-text` beside the existing `--sv-amber-text` is the
 shape the codebase already reaches for when a fill has to carry words.
+
+## The third token, and it is the biggest — the MUTED tiers, used 1,259 times
+
+Found 2026-12-21 by TWO independent agents building candidate pages, each measuring before using a
+token, and each arriving at the same refusal. Verified here against the theme files:
+
+```
+  --sv-text-muted as live secondary text
+  FAIL  3.07:1   #8b93a7 on --sv-surface, default light
+  FAIL  2.82:1   #8b93a7 on --sv-bg,      default light
+  ok    5.35:1   #98a0b5 on --sv-surface, default dark
+  ok    5.59:1   #566a7e on --sv-surface, nebula light
+  FAIL  4.41:1   #7a8798 on --sv-surface, nebula dark
+```
+
+`--sv-text-faint` is worse — measured at **1.99:1** on nebula dark — and on a selected row's hover
+fill, muted drops to **2.77:1**.
+
+**It passes on two canvases and fails on two**, which is the whole four-canvases lesson in one
+token: this could never be caught by looking, because whichever theme you develop in, it is either
+fine or it is not, and the other reading is invisible to you.
+
+The blast radius is the largest in this gap: **640 uses of `--sv-text-muted` and 619 of
+`--sv-text-faint`, across 61 stylesheets.** That is not a defect list, it is the house's entire
+secondary-text practice — every count, hint, caption, timestamp and status line in the window.
+
+**What is NOT in scope, said so it is not assumed.** WCAG 1.4.3 exempts text in a DISABLED control,
+so `--sv-text-muted` on an inactive button is legitimate and should stay muted — reading as
+unavailable is the point. The finding is about the 600-odd LIVE uses, and specifically about the
+ones carrying information a reader needs: the status line this repo shipped today reporting which
+projects a search could not read is painted in it.
 
 ## Why it survived
 
