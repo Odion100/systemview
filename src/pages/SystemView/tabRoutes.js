@@ -209,10 +209,20 @@ export function tabPc(t, fallback) {
   return fallback || "";
 }
 
-// THE FLOOR — How-we-work as a real, selected, closable tab rather than a page nobody can address.
-// Separate from `tabForUrl` on purpose: this is the only decision that needs to know the strip is
-// EMPTY, and keeping it out of the planner is what keeps the planner unable to feed back.
-export const floorTab = () => ({ key: "how", kind: "how" });
+// THE FLOOR — the page you land on when nothing else resolves, as a real, selected, closable tab
+// rather than a page nobody can address. Separate from `tabForUrl` on purpose: this is the only
+// decision that needs to know the strip is EMPTY, and keeping it out of the planner is what keeps
+// the planner unable to feed back.
+//
+// IT WAS How-we-work AND IS NOW THE `+`'s PAGE — his call, 2026-12-21: *"instead of how we work,
+// make this the default page that gets landed on when no other page resolves… just replace it
+// with how we work's position."* How-we-work is unchanged and still has its own door on the strip;
+// what moved is which page gets the empty-strip slot, and the new one is the one you can act from.
+//
+// THE FLOOR IS PER PROJECT NOW, where How-we-work belonged to nobody. This page searches and
+// navigates ONE project's tree, so it is keyed like a board — and `seedable()` already refuses to
+// seed a floor for `@none`, which is the placeholder a project wears before it resolves.
+export const floorTab = (projectCode) => ({ key: `start:${projectCode}`, kind: "start", pc: projectCode });
 
 // IS THIS A PROJECT WORTH SEEDING A FLOOR INTO? `@none` is the placeholder `tabsPc` wears before
 // the project resolves on a cold start, and seeding it wrote a tab into a store no surface will

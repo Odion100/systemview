@@ -221,7 +221,7 @@ export default function Documentation({
     const open = getTabs(tabsPc);
     if (open.panes.every((pn) => pn.tabs.length === 0)) {
       seeded.current = tabsPc;
-      openTab(tabsPc, floorTab());
+      openTab(tabsPc, floorTab(tabsPc));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tabsPc, urlTab, urlFile, reportPath, sService, sModule, sMethod, codeFile && codeFile.path, codeFile && codeFile.projectCode, codeFile && String(codeFile.lines), codeFile && codeFile.side]);
@@ -254,7 +254,7 @@ export default function Documentation({
     t.kind === "file"
       ? !!(fileLens && codeFile && fileKey(codeFile) === t.key)
       : onFloor
-      ? t.kind === "how"
+      ? t.kind === "start"
       : !fileLens &&
         ((t.kind === "doc" && (tab === "docs" || (tab === "reports" && !reportPath)) && t.key === `doc:${sService || ""}.${sModule || ""}.${sMethod || ""}`) ||
           (t.kind === "stats" && tab === "stats") ||
@@ -481,22 +481,29 @@ export default function Documentation({
                 </div>
               );
             })}
-        {/* NOTHING LOADED — HOW WE WORK takes the floor. The empty strip used to show SystemView's
-            own documentation, which answered "what are these panels" for somebody who already knew
-            why they would want them ("it's kind of bullshit" — his read, 2026-10-27). What belongs
-            on the surface you land on is the FLOW: a goal becoming an arc becoming plans becoming
-            claims, every kind's lifecycle, and the doors to start one.
-            AND THE FLOOR COVERS AN UNRESOLVED SCOPE TOO (his ruling, 2026-10-28: "stop going to
-            that SystemView page… the how page is built in, so it won't have that problem of things
-            not loaded yet"): the manual ships inside the bundle, needs no hub, no plugin and no
-            fetch — so when a restored tab's scope has not landed, or never lands because the
-            document failed to load, the floor is this page rather than a dead doc pane labelled
-            "SystemView". The moment the scope resolves, the real document replaces it.
+        {/* NOTHING RESOLVED — THE `+`'s PAGE TAKES THE FLOOR. His call, 2026-12-21: *"instead of
+            how we work, make this the default page that gets landed on when no other page
+            resolves… just replace it with how we work's position."* How-we-work still exists and
+            still has its own door on the strip; what it no longer is is the thing you land on.
+            The argument is the same one that put it here and then moved it: what belongs on the
+            surface you arrive at is the thing you can ACT from. How-we-work answers "how does this
+            system work", which you need once; a search over the project and a way to walk it is
+            what you need every time you open a window with nothing in it.
+
+            THE FLOOR STILL HAS TO SURVIVE AN UNRESOLVED SCOPE (his earlier ruling, 2026-10-28:
+            "stop going to that SystemView page… it won't have that problem of things not loaded
+            yet"), and this page is not built-in the way the manual was — it asks the hub to list
+            and to search. It degrades rather than dying: with no hub answering, the listing comes
+            back empty and the page is its input plus RECENTS, which are read from localStorage and
+            need no service at all. So the one thing you can do on a cold window — reopen what you
+            had — is the one thing that still works. `seedable()` covers the other half by refusing
+            to seed a floor for `@none`, the placeholder a project wears before it resolves.
+
             The condition is `onFloor`, defined once above — the effect opens the tab off the same
             boolean that draws this, so the page can never be up without its tab. */}
         {onFloor && i === focus && (
           <div className="documentation-view__data-table">
-            <HowWeWork />
+            <StartSwitch projectCode={tabsPc} />
           </div>
         )}
         {!hidden &&

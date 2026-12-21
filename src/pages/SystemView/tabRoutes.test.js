@@ -162,7 +162,10 @@ describe("tabForUrl — which tab a URL state wants", () => {
   });
 
   it("the floor is a real addressable tab, and @none is never seeded into", () => {
-    expect(floorTab()).toEqual({ key: "how", kind: "how" });
+    // THE FLOOR MOVED, 2026-12-21: *"instead of how we work, make this the default page that gets
+    // landed on when no other page resolves."* And it is per project now where How-we-work
+    // belonged to nobody — this page searches and walks ONE project's tree.
+    expect(floorTab("beta")).toEqual({ key: "start:beta", kind: "start", pc: "beta" });
     expect(seedable("p")).toBe(true);
     // `@none` is what tabsPc wears before the project resolves on a cold start — a real cached
     // store with its own localStorage key that no surface will ever show again.
