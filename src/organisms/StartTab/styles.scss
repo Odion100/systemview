@@ -7,29 +7,6 @@
   height: 100%;
 }
 
-.start-tab__switch {
-  display: flex;
-  gap: 6px;
-  flex: 0 0 auto;
-  padding: 8px 10px 0;
-  flex-wrap: wrap;
-}
-
-.start-tab__pill {
-  border: 1px solid var(--sv-border);
-  background: transparent;
-  color: var(--sv-text-muted);
-  border-radius: 999px;
-  padding: 3px 10px;
-  font-size: 12px;
-  cursor: pointer;
-
-  &.is-on {
-    color: var(--sv-text);
-    border-color: var(--sv-text-muted);
-  }
-}
-
 .start-tab__body {
   flex: 1 1 auto;
   min-height: 0;

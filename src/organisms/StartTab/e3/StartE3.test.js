@@ -192,7 +192,7 @@ describe("the page the + opens", () => {
     mockHost.gitState = standings();
     mount({}, service());
 
-    expect(screen.getByText("New tab")).toBeVisible();
+    expect(screen.getByText("Timeline")).toBeVisible();
     await waitFor(() => expect(screen.getByText("You were last in systemview, 14 minutes ago.")).toBeVisible());
     // his own last sentence in each repo, per row
     expect(screen.getByText(SUBJECT.systemview)).toBeVisible();
@@ -395,7 +395,29 @@ describe("nothing here draws an absence it never measured", () => {
     mount({}, {});
 
     await waitFor(() => expect(screen.getByText(/this window has no hub to ask for the project list/)).toBeVisible());
-    expect(screen.getByText("New tab")).toBeVisible();
+    expect(screen.getByText("Timeline")).toBeVisible();
     WAYS_NAMES.forEach((name) => expect(screen.getByRole("button", { name: new RegExp(name) })).toBeVisible());
+  });
+});
+
+// A WAY BACK, WHICH THIS PAGE HAD NONE OF. His instruction, 2026-12-21: *"the timeline card needs a
+// carrot to be able to go back into it, just remember that."* It is the shared BackHeader, so the
+// WHOLE header is the press rather than the glyph — *"you should be able to click on the entire
+// header, not have to reach for the carrot."*
+describe("the way back out of the timeline", () => {
+  it("makes the whole header the press, and goes back when it is pressed", async () => {
+    const onBack = jest.fn();
+    mount({ onBack });
+    const header = await screen.findByRole("button", { name: "Back to the new tab" });
+    expect(header.className).toMatch(/start-back__zone/);
+    fireEvent.click(header);
+    expect(onBack).toHaveBeenCalled();
+  });
+
+  // A CARET THAT LEADS NOWHERE LIES — this page renders standalone too.
+  it("is a flat header when there is nowhere behind it", async () => {
+    mount();
+    await screen.findByText("Timeline");
+    expect(screen.queryByRole("button", { name: "Back to the new tab" })).toBeNull();
   });
 });

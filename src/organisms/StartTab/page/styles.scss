@@ -13,7 +13,7 @@
   height: 100%;
   min-height: 0;
   overflow: auto;
-  padding: 7vh 24px 24px;
+  padding: 3vh 24px 24px;
 }
 
 .start-cards__mid {
@@ -169,4 +169,77 @@
   font-size: 12.5px;
   color: var(--sv-text);
   font-style: italic;
+}
+
+
+// ═══ THE BAND — the empty space above the bar, and the reason the bar never moves ═══════════════
+//
+// HIS WORDS: *"this is an empty space. Where if you clicked on a project, you would have this space
+// on top… The transition now is only a little bit off because those bars are not aligned."*
+//
+// SO THE HEIGHT IS FIXED AND IT IS FIXED IN BOTH STATES. With no project this draws NOTHING — no
+// label, no scope line, no placeholder text; it is an empty space, which is what he said it was and
+// what I first got wrong by writing a heading into it. With a project it holds the masthead. The
+// `min-height` is what makes picking a project stop being a navigation: the bar below sits at the
+// same Y either way, so the only thing that changes is that the space above it filled in.
+//
+// IT IS A MIN AND NOT A FIXED HEIGHT on purpose — a project whose root path wraps is taller, and
+// clipping the masthead to protect an alignment would be the surface lying to keep a promise.
+.start-cards__band {
+  min-height: 74px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  padding-bottom: 10px;
+  min-width: 0;
+}
+
+// WHERE THE CARD GOES, SAID BEFORE IT IS PRESSED. His distinction: *"Dashboard and how we work cards
+// need to be distinct from the [cards] which walk files and timeline, because those cards stay within
+// this new tab. Those are the ones [that] pop out a page when you navigate."*
+.start-cards__cardwhere {
+  font-size: 11px;
+  font-style: italic;
+  // NOT A MUTED TOKEN — G-81's third pair measures 3.07:1 light and 2.82:1 dark, passing on two
+  // canvases and failing on two. Italics and size carry the quiet tier instead of a colour.
+  color: var(--sv-text);
+  opacity: 0.7;
+}
+
+// THE OUTBOUND ROW — the two that LEAVE, kept apart from the two that do not.
+.start-cards__outs {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  // A SEPARATION THAT IS NOT A COLOUR. A rule above the row says "these are a different kind" in
+  // every theme and at every contrast, which a tint cannot.
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--sv-border-soft);
+}
+
+// A CARD THAT LEAVES READS DIFFERENTLY FROM ONE THAT DOES NOT — dashed rather than solid, which is
+// the same grammar the rule above the row uses, so the two halves of the page agree with each other.
+.start-cards__card--out {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  border-style: dashed;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--sv-hover);
+    border-color: var(--sv-blue);
+    outline: none;
+  }
+}
+
+// THE MARK, on the title line of an outbound card.
+.start-cards__out {
+  margin-left: 6px;
+  font-size: 11px;
+  opacity: 0.75;
 }

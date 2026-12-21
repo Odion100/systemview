@@ -1,3 +1,5 @@
+@import "../../sass/file-icons";
+
 // THE SEARCH ANSWER'S OWN LOOK — moved out of the search page so a second page can wear it.
 //
 // His ask, 2026-12-21: *"you take the components, you take the inner part of that page, the inner
@@ -49,7 +51,9 @@
 .start-a__note {
   text-transform: none;
   letter-spacing: 0;
-  color: var(--sv-text-faint);
+  // Not `--sv-text-faint` (1.99:1 on one canvas — G-81). Size and case carry the quiet tier.
+  color: var(--sv-text);
+  opacity: 0.65;
 }
 
 .start-a__list {
@@ -60,7 +64,7 @@
 
 .start-a__row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   width: 100%;
   text-align: left;
@@ -108,7 +112,8 @@
   text-align: right;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11px;
-  color: var(--sv-text-faint);
+  color: var(--sv-text);
+  opacity: 0.6;
 }
 
 // ENOUGH OF THE LINE TO RECOGNISE IT, AND ONE LINE OF IT. A hit wrapping to three rows pushes the
@@ -132,10 +137,33 @@
   font-size: 13px;
 }
 
-// THE MATCHED RUN. Weight and the brand blue rather than a highlighter fill: a fill behind text
-// inside a row that already has a hover fill is two backgrounds fighting, and the blue is the one
-// colour in the theme that is tuned for both halves.
+// THE MATCHED RUN — AND THE BUG WAS THE DECLARATION THAT WAS NOT HERE.
+//
+// His report: *"this bright yellow highlight is crazy… it has to be based on the search results
+// that we already do in the side panel."* He was reading it exactly right. `<mark>` carries a
+// USER-AGENT background (`background-color: Mark` — highlighter yellow), and this rule set `color`
+// and `font-weight` and never touched `background`. So the yellow was never a colour anybody chose;
+// it was the browser's, showing through a rule that looked complete.
+//
+// THE SIDE PANEL'S OWN RULE IS THE ANSWER, copied rather than re-derived — `codebase-nav__hitmark`
+// is `background: none; color: var(--sv-text); font-weight: 700`. WEIGHT, NOT A FILL, which is also
+// the standing answer to every contrast failure in G-81: a fill behind text inside a row that
+// already has a hover fill is two grounds fighting, and the weight reads on all four canvases.
 .start-a__mark {
-  color: var(--sv-blue);
-  font-weight: 600;
+  background: none;
+  color: var(--sv-text);
+  font-weight: 700;
+}
+
+// THE TYPE GLYPH, the same width and weight the tree gives it. `line-height` is tighter than the row
+// so a taller glyph cannot push the rows apart.
+.start-a__icon {
+  flex: none;
+  width: 14px;
+  text-align: center;
+  font-size: 10px;
+  line-height: 0.9;
+  font-weight: 700;
+  opacity: 0.85;
+  @include file-icon-kinds(10px);
 }

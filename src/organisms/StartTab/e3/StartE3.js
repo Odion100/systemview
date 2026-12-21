@@ -3,8 +3,9 @@ import ServiceContext from "../../../ServiceContext";
 import { hostFiles } from "../../../utils/hostFiles";
 import { openAddress } from "../../../atoms/Markdown/openRef";
 import { parseBoard, DONE } from "../../Board/boardFormat";
-import { BOARD_PATH, boardOpen, changedRows, waitingDocs, whereLine } from "../c/intro";
+import { BOARD_PATH, boardOpen, changedRows, waitingDocs, whereLine } from "../project/intro";
 import "./styles.scss";
+import BackHeader from "../BackHeader";
 
 // ═══ E3 · THE NEW TAB PAGE ═════════════════════════════════════════════════════════════════════
 //
@@ -317,7 +318,7 @@ const Open = ({ onOpen, mark, label, note, title }) => (
  * shared `openAddress`, because "the thing I was editing" is what a resumption screen exists to say
  * and sending him to a project page to find it again would be a step this page was built to delete.
  */
-export default function StartE3({ onNavigate = () => {}, onPickProject = () => {} }) {
+export default function StartE3({ onNavigate = () => {}, onPickProject = () => {}, onBack }) {
   const machine = useMachine();
   const standings = useStandings(machine.codes);
 
@@ -391,7 +392,11 @@ export default function StartE3({ onNavigate = () => {}, onPickProject = () => {
   return (
     <div className="start-e3">
       <header className="start-e3__mast">
-        <div className="start-e3__eyebrow">New tab</div>
+        {/* A WAY BACK, WHICH THIS PAGE HAD NONE OF. His instruction: *"the timeline card needs a
+            carrot to be able to go back into it, just remember that."* It replaces the eyebrow
+            rather than sitting beside it — the eyebrow said "New tab", and a header that says where
+            you are AND takes you back says strictly more than one that only labels the page. */}
+        <BackHeader onBack={onBack} title="Timeline" />
         <h1 className="start-e3__lede">{lede}</h1>
         <p className="start-e3__sub">
           Four ways in, then every project with the work you left in it — newest first. Every row has a key.

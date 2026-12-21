@@ -13,31 +13,29 @@
   margin: 0 auto;
   padding: 26px 24px 56px;
   color: var(--sv-text);
-}
-
-.start-c__mast {
-  margin-bottom: 14px;
-}
-
-.start-c__title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--sv-text-strong);
-}
-
-// The folder is a BUTTON wearing a caption's clothes — it reads as the masthead's address line and
+}// The folder is a BUTTON wearing a caption's clothes — it reads as the masthead's address line and
 // presses into a browse. Underline on hover is the only promise it makes.
+// ON THE HEADLINE NOW, not under it — the band has a reserved height and a masthead of three stacked
+// rows would not fit inside it. Trailing meta on the name's own line keeps the band one block high,
+// which is what keeps the bar below it from moving.
 .start-c__root {
-  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  align-self: center;
   border: 0;
   padding: 0;
-  margin-top: 3px;
+  margin-left: 8px;
   background: transparent;
   font-size: 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--sv-text-faint);
+  // WAS `--sv-text-faint`, WHICH MEASURES 1.99:1 — G-81's worst reading, and unreadable rather than
+  // quiet. Fixed here because this element is the one he asked me to work on; the other 1,259 sites
+  // are G-81's to close, not this change's.
+  color: var(--sv-text);
+  opacity: 0.6;
   cursor: pointer;
   text-align: left;
 
@@ -45,35 +43,7 @@
     color: var(--sv-blue);
     text-decoration: underline;
   }
-}
-
-.start-c__where {
-  margin-top: 5px;
-  font-size: 12px;
-  color: var(--sv-text-muted);
-}
-
-.start-c__input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  font-size: 14px;
-  color: var(--sv-text);
-  background: var(--sv-surface);
-  border: 1px solid var(--sv-border);
-  border-radius: 8px;
-
-  &::placeholder {
-    color: var(--sv-text-faint);
-  }
-
-  &:focus {
-    outline: none;
-    border-color: var(--sv-blue);
-  }
-}
-
-.start-c__err {
+}.start-c__err {
   margin-top: 6px;
   font-size: 12px;
   color: var(--sv-danger);
@@ -266,33 +236,3 @@
   margin-top: 4px;
 }
 
-// THE CARET, AGAINST THE PROJECT NAME. Sized to the title so it reads as part of the same line
-// rather than as a control parked beside it, and quiet until reached for.
-.start-c__back {
-  flex: 0 0 auto;
-  border: 0;
-  background: none;
-  padding: 0 6px 0 0;
-  margin: 0;
-  font-size: 22px;
-  line-height: 1;
-  color: var(--sv-text);
-  cursor: pointer;
-  border-radius: 6px;
-
-  // A GROUND, NEVER WORDS ON A FILLED ACCENT — white on `--sv-blue` fails AA in seven of eleven
-  // themes (G-81).
-  &:hover,
-  &:focus-visible {
-    background: var(--sv-hover);
-    outline: none;
-  }
-}
-
-// THE CARET AND THE NAME ARE ONE LINE. Without this the button is a block above the title, which is
-// how a "back" ends up somewhere nobody looks — the thing being fixed here in the first place.
-.start-c__headline {
-  display: flex;
-  align-items: baseline;
-  min-width: 0;
-}

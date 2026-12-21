@@ -1,0 +1,89 @@
+// THE HEADER THAT GOES BACK. One rule set, because it is one control — see BackHeader.js for why
+// three copies of a caret was the thing being fixed.
+
+.start-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+// THE WHOLE HEADER IS THE TARGET — his instruction. So the zone takes the width rather than hugging
+// its glyph, and the caret inside it is a sign rather than a control.
+.start-back__zone {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  // Pulled back by the caret's own left side-bearing so the TITLE lands where it would have without
+  // a caret in front of it, and the press area still starts at the column edge.
+  padding: 3px 8px 3px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  color: var(--sv-text);
+  cursor: pointer;
+
+  // A GROUND PLUS AN EDGE, NEVER WORDS ON A FILLED ACCENT — white on `--sv-blue` measures 3.68:1 in
+  // the default light theme and fails AA in seven of eleven (G-81).
+  &:hover,
+  &:focus-visible {
+    background: var(--sv-hover);
+    outline: none;
+  }
+
+  // NOTHING BEHIND THIS PAGE — a header, not a control. It keeps the layout and drops the press.
+  &.is-flat {
+    cursor: default;
+    background: none;
+  }
+}
+
+// THE CARET IS CENTRED IN A BOX, NOT ALIGNED AS TEXT.
+//
+// His catch: *"that carrot that you added is not horizontally aligned with the project."* It WAS
+// aligned correctly and looked wrong, which is why reading the rule did not find it — `‹` is a glyph
+// whose ink does not sit on the baseline the way a capital letter does, it is centred in its own em
+// box. Baseline-aligning it against a 21px title drops it below the line of the name every time. A
+// fixed square with the glyph centred inside it takes the typeface's opinion out of the geometry.
+.start-back__caret {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.start-back__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--sv-text-strong);
+}
+
+// TRAILING META ON THE TITLE'S OWN LINE, so a header stays one row high — which is what lets the band
+// above the search bar have a fixed height and the bar below it never move.
+.start-back__meta {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  // NOT `--sv-text-muted` (3.07:1 light, 2.82:1 dark — G-81's third token). Size carries the quiet
+  // tier; a colour that half the themes cannot render does not.
+  color: var(--sv-text);
+  opacity: 0.7;
+}

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { hostFiles, machineFiles } from "../../../utils/hostFiles";
 import { projectCodes } from "../../../utils/searchEverywhere";
 import { browseMatch } from "../../CenterTabs/browse";
+import BackHeader from "../BackHeader";
 import { COLUMN_CAP, descend, focusAt, joinAt, level, levelLabel, placeRows, stepSel, visible } from "./columns";
 import "./styles.scss";
 
@@ -243,14 +244,9 @@ export default function StartB({ projectCode, door, onBack }) {
         {/* THE SAME CARET, AGAINST THE SAME KIND OF SUBJECT. One answer about what "back" means
             lives in the shell; each page places it where its own title is. Drawn only when there is
             somewhere behind this page — opened directly, there is not. */}
-        <div className="start-b__headline">
-          {onBack ? (
-            <button type="button" className="start-b__back" onClick={onBack} title="Back to the new tab" aria-label="Back to the new tab">
-              ‹
-            </button>
-          ) : null}
-          <h2 className="start-b__title">Look around {projectCode || "this machine"}</h2>
-        </div>
+        {/* THE SAME HEADER AS EVERY OTHER PAGE THAT GOES BACK — his theme, one component. The
+            whole row is the press; the caret is the sign of one. */}
+        <BackHeader onBack={onBack} title={`Look around ${projectCode || "this machine"}`} />
         <p className="start-b__say">
           Every column is a folder. Walk it with the arrows — <b>→</b> and <b>Enter</b> go in, <b>←</b> comes back out,
           and typing filters the column you are standing in. <b>Enter</b> on a file opens it here.

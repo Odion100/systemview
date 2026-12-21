@@ -1,6 +1,7 @@
 import React from "react";
 import { searchEverywhere } from "../../utils/searchEverywhere";
 import { markTerm } from "../../utils/markTerm";
+import { iconFor } from "../../utils/fileIcons";
 import "./searchAnswer.scss";
 
 // THE SEARCH ANSWER — the inner part of the search page, taken out so another page can hold it.
@@ -42,6 +43,25 @@ const lineText = (t) => {
 };
 
 const marked = (text, q) => markTerm(text, q, "start-a__mark");
+
+// THE FILE TYPE, AT A GLANCE — the half of the side panel's result row this list did not have.
+//
+// His read, 2026-12-21: *"it has to be based on the search results that we already do in the side
+// panel. Look how nice those are… I mean, it IS a version of that. It just doesn't have the file
+// types and all the nice styling."*
+//
+// SAME TABLE, NOT A SECOND ONE. `iconFor` is the glyph table the tree and the tab strip already
+// share, and `file-icon-kinds` is the colour half of the same fact — a surface that shows a file
+// type includes them and owns neither, which is why markdown cannot come out blue here and purple
+// there (it did once, and that is why the table was centralised).
+const TypeIcon = ({ path }) => {
+  const { glyph, kind } = iconFor(path);
+  return (
+    <span className={`start-a__icon start-a__icon--${kind}`} aria-hidden="true">
+      {kind === "img" ? <img src={glyph} alt="" /> : glyph}
+    </span>
+  );
+};
 
 // NAME HITS COME BACK IN WALK ORDER, which is the order of the disk and no use to a reader. The
 // question a name search asks is about the BASENAME — typing `browse` means the file called that,
@@ -191,9 +211,15 @@ export const AnswerSection = ({ label, note, rows = [], cursor = -1, onHover, qu
                 </span>
               ) : null}
               {r.kind === "recent" ? <span className="start-a__name">{r.text}</span> : null}
-              {r.kind === "name" ? <span className="start-a__name">{marked(r.text, query)}</span> : null}
+              {r.kind === "name" ? (
+                <>
+                  <TypeIcon path={r.text} />
+                  <span className="start-a__name">{marked(r.text, query)}</span>
+                </>
+              ) : null}
               {r.kind === "file" ? (
                 <>
+                  <TypeIcon path={r.file.path} />
                   <span className="start-a__name">{marked(r.file.path, query)}</span>
                   <span className="start-a__count">
                     {r.file.matches} {r.file.matches === 1 ? "match" : "matches"}
