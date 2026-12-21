@@ -21,6 +21,10 @@ const theStore = () => (typeof window === "undefined" ? null : window.localStora
 
 const KEY = "sv.dash.pages";
 const PICK = "sv.dash.pick";
+// ONE SEED, ONCE. A page inserted on every load is a page he cannot close — the surface would put
+// it back and read as broken rather than as opinionated. This remembers that the insert HAPPENED,
+// so moving it, renaming it or closing it all stick.
+const SEEDED_REPORTS = "sv.dash.seeded.reports";
 
 // THREE PAGES, EACH BUILT ONLY FROM ITS OWN TILES, in the order that page stacks them.
 //
@@ -41,8 +45,42 @@ const rebuilt = (variant, label) => ({
   tiles: REBUILT[variant].map((kind) => ({ kind, variant })),
 });
 
-/** What a fresh window gets: the three pages, in the order the candidates were in. */
-export const DEFAULT_PAGES = [rebuilt("a", "A · one track"), rebuilt("b", "B · the floor"), rebuilt("c", "C · the shelves")];
+// THE INBOX GETS A PAGE OF ITS OWN, AND IT IS THE SECOND TAB. His instruction, 2026-12-21: *"have
+// it as my second tab in the dashboard."*
+//
+// A PAGE RATHER THAN A TILE ON A SHARED PAGE, because of what the inbox now is: a list beside a
+// reader, bounded to most of the window's height. Anything stacked under that is below the fold on
+// every screen — which is the same complaint recorded on card 1797681348943 from the other side,
+// when the list was 9,778px and the tiles below it were unreachable.
+export const REPORTS_PAGE = { id: "reports", label: "Reports", tiles: [{ kind: "reports", variant: "d" }] };
+
+/** What a fresh window gets: the three pages, with the inbox second. */
+export const DEFAULT_PAGES = [
+  rebuilt("a", "A · one track"),
+  REPORTS_PAGE,
+  rebuilt("b", "B · the floor"),
+  rebuilt("c", "C · the shelves"),
+];
+
+/**
+ * PUT THE INBOX IN A LAYOUT THAT PREDATES IT — once, at position two.
+ *
+ * His pages are already saved, so changing the default reaches a fresh window and nobody else. This
+ * is the migration, and it is deliberately the weakest kind: it runs if the page is absent AND the
+ * seed has never been written, so a window where he closed it does not get it back.
+ */
+export function seedReports(pages, store = theStore()) {
+  if (!Array.isArray(pages)) return pages;
+  if (pages.some((p) => p && p.id === REPORTS_PAGE.id)) return pages;
+  try {
+    if (store && store.getItem(SEEDED_REPORTS)) return pages;
+    if (store) store.setItem(SEEDED_REPORTS, "1");
+  } catch {
+    // Private mode: no memory of seeding, so do not seed at all rather than seed on every load.
+    return pages;
+  }
+  return [pages[0], REPORTS_PAGE, ...pages.slice(1)].filter(Boolean);
+}
 
 const clean = (p) => {
   if (!p || typeof p !== "object" || typeof p.id !== "string" || !p.id) return null;
@@ -71,7 +109,7 @@ export function loadPages(store = theStore()) {
     if (!raw) return DEFAULT_PAGES;
     const parsed = JSON.parse(raw);
     const pages = Array.isArray(parsed) ? parsed.map(clean).filter(Boolean) : [];
-    return pages.length ? pages : DEFAULT_PAGES;
+    return pages.length ? seedReports(pages, store) : DEFAULT_PAGES;
   } catch {
     return DEFAULT_PAGES;
   }

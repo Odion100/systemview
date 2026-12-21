@@ -206,14 +206,31 @@ describe("the folders", () => {
 });
 
 describe("the door", () => {
-  it("travels only from the arrow", () => {
+  // THE WHOLE ROW TRAVELS NOW, which reverses what this claimed. His instruction, 2026-12-21:
+  // *"you need to be able to click on it and it opens up the report on the same page."* The arrow
+  // stays, because it is still the thing that SAYS a row travels — it is no longer the only way.
+  it("travels from anywhere on the row, and still from the arrow", () => {
     const open = jest.fn();
     const c = mount([COUNTING], { open });
-    fireEvent.click(rowOf(c, "the-audit"));
     fireEvent.click(c.querySelector(".dbd-row__subject"));
-    expect(open).not.toHaveBeenCalled();
+    expect(open).toHaveBeenCalledWith({ project: "alpha", path: "reports/the-audit.md" });
+
+    open.mockClear();
     fireEvent.click(c.querySelector(".dbd-go"));
     expect(open).toHaveBeenCalledWith({ project: "alpha", path: "reports/the-audit.md" });
+  });
+
+  // THE CONTROLS ON THE ROW ARE NOT THE ROW. Marking a report read and opening it are different
+  // acts, and without the stop every press of the one would also do the other — which would start
+  // a retirement clock on a report somebody only meant to open.
+  it("does not travel when a control on the row is pressed", () => {
+    const open = jest.fn();
+    const c = mount([COUNTING], { open });
+    const mark = c.querySelector(".dbd-row__acts button:not(.dbd-go)");
+    if (mark) {
+      fireEvent.click(mark);
+      expect(open).not.toHaveBeenCalled();
+    }
   });
 });
 

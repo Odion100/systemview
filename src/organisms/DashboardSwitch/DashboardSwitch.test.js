@@ -23,19 +23,24 @@ beforeEach(() => {
 
 const tabs = (c) => [...c.querySelectorAll(".dashswitch__tab")];
 const labels = (c) => tabs(c).map((t) => t.querySelector(".dashswitch__pick").textContent);
+// ADDRESS A TAB BY ITS NAME, NEVER BY ITS POSITION. Positions shift the moment a page is added —
+// seeding the Reports inbox second moved every index in this file by one and broke seven claims
+// that were not about ordering at all.
+const tabNamed = (c, label) => tabs(c).find((t) => t.querySelector(".dashswitch__pick").textContent === label);
 
 // THE CANDIDATES ARE RETIRED. Three pages, each a stack of its own tiles, in the order the
 // candidates were in — the comparison that justified keeping them lives in `equivalence.test.js`,
 // which still mounts the original components and holds the tiles to them node for node.
-it("opens on three pages, in the order the candidates were in", () => {
+// THE INBOX IS THE SECOND TAB, by his instruction — *"have it as my second tab in the dashboard."*
+it("opens on the three stacks with the reports inbox second", () => {
   const { container } = mount();
-  expect(labels(container)).toEqual(["A · one track", "B · the floor", "C · the shelves"]);
+  expect(labels(container)).toEqual(["A · one track", "Reports", "B · the floor", "C · the shelves"]);
   expect(container.querySelector(".dashswitch__tab.is-on .dashswitch__pick").textContent).toBe("A · one track");
 });
 
 it("a page is that page's own tiles, stacked flush with no chrome of their own", () => {
   const { container } = mount();
-  fireEvent.click(within(tabs(container)[2]).getByText("C · the shelves"));
+  fireEvent.click(within(tabNamed(container, "C · the shelves")).getByText("C · the shelves"));
   expect(container.querySelectorAll(".tile")).toHaveLength(4);
   // No card, no header: the blocks fit together to make a page.
   expect(container.querySelector(".tile__bar")).toBeNull();
@@ -51,15 +56,15 @@ it("the + is one control at the end of the row, not one per tab", () => {
 it("adding a page lands you on it, and it says it is empty rather than drawing a blank", () => {
   const { container } = mount();
   fireEvent.click(screen.getByLabelText("Add a page"));
-  expect(labels(container)).toHaveLength(4);
-  expect(container.querySelector(".dashswitch__tab.is-on .dashswitch__pick").textContent).toBe("Page 4");
+  expect(labels(container)).toHaveLength(5);
+  expect(container.querySelector(".dashswitch__tab.is-on .dashswitch__pick").textContent).toBe("Page 5");
   expect(screen.getByText(/Nothing on this page yet/)).toBeVisible();
 });
 
 it("every tab carries a close, and closing lands you on the neighbour", () => {
   const { container } = mount();
   const before = labels(container).length;
-  fireEvent.click(within(tabs(container)[2]).getByLabelText("Close C · the shelves"));
+  fireEvent.click(within(tabNamed(container, "C · the shelves")).getByLabelText("Close C · the shelves"));
   expect(labels(container)).toHaveLength(before - 1);
   expect(labels(container)).not.toContain("C · the shelves");
 });
@@ -87,13 +92,13 @@ it("remembers the pages and which one you were on, across a remount", () => {
 
   const again = mount();
   expect(labels(again.container)).toEqual(before);
-  expect(again.container.querySelector(".dashswitch__tab.is-on .dashswitch__pick").textContent).toBe("Page 4");
+  expect(again.container.querySelector(".dashswitch__tab.is-on .dashswitch__pick").textContent).toBe("Page 5");
 });
 
 it("a saved layout that cannot be read falls back to the three pages, never to an empty strip", () => {
   window.localStorage.setItem("sv.dash.pages", "{{{not json");
   const { container } = mount();
-  expect(labels(container)).toEqual(["A · one track", "B · the floor", "C · the shelves"]);
+  expect(labels(container)).toEqual(["A · one track", "Reports", "B · the floor", "C · the shelves"]);
 });
 
 // HIS SAVED LAYOUT STILL NAMES THE RETIRED CANDIDATES, and this is the only place that reads it —
@@ -108,14 +113,16 @@ it("a layout saved before the retirement loses the candidates and keeps the rest
     ])
   );
   const { container } = mount();
-  expect(labels(container)).toEqual(["C · the shelves"]);
+  // AND IT GAINS THE INBOX, because a layout saved before the retirement also predates the Reports
+  // page — the seed reaches exactly the windows this test is describing.
+  expect(labels(container)).toEqual(["C · the shelves", "Reports"]);
 });
 
 it("a page carries its own body — switching remounts rather than reusing the last one", () => {
   const { container } = mount();
   const body = () => container.querySelector(".dashswitch__body");
   const firstKey = body().innerHTML;
-  fireEvent.click(within(tabs(container)[1]).getByText("B · the floor"));
+  fireEvent.click(within(tabNamed(container, "B · the floor")).getByText("B · the floor"));
   expect(body().innerHTML).not.toBe(firstKey);
 });
 
@@ -245,7 +252,7 @@ it("the add menu stays open until you pick or cancel", () => {
 describe("the floating picker", () => {
   const openOver = () => {
     const r = mount();
-    fireEvent.click(within(tabs(r.container)[2]).getByText("C · the shelves"));
+    fireEvent.click(within(tabNamed(r.container, "C · the shelves")).getByText("C · the shelves"));
     fireEvent.click(r.container.querySelectorAll(".tile__which")[0]);
     return r;
   };

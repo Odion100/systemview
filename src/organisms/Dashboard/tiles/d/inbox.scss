@@ -481,3 +481,52 @@
     color: var(--sv-red);
   }
 }
+
+// ── THE INBOX IS A SPLIT ─────────────────────────────────────────────────────────────────────────
+//
+// His design, 2026-12-21: *"it needs to work like that. You need to be able to click on it and it
+// opens up the report on the same page. Half the page can be your panel to pull in the report. That
+// way you can go through reports from that one thing."*
+//
+// AND THIS IS WHERE THE 9,778px GOES. Card 1797681348943 recorded that the list was left full-height
+// on purpose, so the choice between the three variants was honest rather than pre-edited — *"if the
+// length is the thing you dislike rather than the design, the fix is a bounded scroll region on
+// `.dbd-inbox`."* The panel decides it: a list beside a reader has to hold still while the reader
+// changes, so the list scrolls inside a bounded height and the tile below it is reachable again.
+.dbd-inboxsplit {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  // TALL ENOUGH TO READ A REPORT IN, bounded so the page keeps going underneath. `vh` rather than a
+  // fixed number because the pane this sits in is a different height on every window.
+  height: min(72vh, 900px);
+}
+
+.dbd-inboxsplit .dbd-inbox {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  // The folder head stays put while the mail moves under it — an inbox whose own header scrolls
+  // away loses the only thing saying which folder you are in.
+  position: relative;
+}
+
+.dbd-inboxsplit .dbd-inbox__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--sv-bg);
+}
+
+// THE ROW IS THE PRESS NOW, so it has to look like one.
+.dbd-row {
+  cursor: pointer;
+}
+
+// WHICH ONE IS IN THE PANEL. Without this the reader and the list disagree about what you are
+// reading the moment you scroll — a ground plus an edge, never words on a filled accent (G-81).
+.dbd-row.is-open {
+  background: var(--sv-hover);
+  box-shadow: inset 2px 0 0 var(--sv-blue);
+}

@@ -1,4 +1,4 @@
-import { loadPages, savePages, loadPick, addPage, removePage, movePage, DEFAULT_PAGES , renamePage} from "./pages";
+import { loadPages, savePages, loadPick, addPage, removePage, movePage, DEFAULT_PAGES, REPORTS_PAGE, renamePage } from "./pages";
 
 // A fake store, because the real one is a browser global and these claims are about what happens
 // when it holds junk, holds nothing, or throws.
@@ -12,6 +12,11 @@ const store = (initial = {}) => {
     _m: m,
   };
 };
+// THE PARSING CLAIMS ARE NOT ABOUT THE SEED, so they run in a store that has already been seeded —
+// otherwise every one of them is also asserting where the Reports page lands, which is a different
+// subject and would make a change to one break the other five.
+const seeded = (initial = {}) => store({ "sv.dash.seeded.reports": "1", ...initial });
+
 const broken = {
   getItem: () => {
     throw new Error("private mode");
@@ -22,9 +27,9 @@ const broken = {
 };
 
 describe("reading a saved layout", () => {
-  it("a fresh window gets three pages, each a stack of its own tiles", () => {
-    expect(loadPages(store()).map((p) => p.id)).toEqual(["ra", "rb", "rc"]);
-    const ra = loadPages(store())[0];
+  it("a fresh window gets the three stacks with the inbox second", () => {
+    expect(loadPages(seeded()).map((p) => p.id)).toEqual(["ra", "reports", "rb", "rc"]);
+    const ra = loadPages(seeded())[0];
     expect(ra.legacy).toBeUndefined();
     expect(ra.tiles.map((t) => `${t.kind}/${t.variant}`)).toEqual(["head/a", "owed/a", "standing/a"]);
   });
@@ -36,7 +41,7 @@ describe("reading a saved layout", () => {
       { id: "a", label: "A · one track", legacy: "a", tiles: [] },
       { id: "rb", label: "B · the floor", tiles: [{ kind: "owed", variant: "b" }] },
     ]);
-    const pages = loadPages(store({ "sv.dash.pages": saved }));
+    const pages = loadPages(seeded({ "sv.dash.pages": saved }));
     expect(pages.map((p) => p.id)).toEqual(["rb"]);
   });
 
@@ -45,7 +50,7 @@ describe("reading a saved layout", () => {
   // this migration must not make.
   it("keeps a legacy page that somehow has tiles on it", () => {
     const saved = JSON.stringify([{ id: "a", label: "A", legacy: "a", tiles: [{ kind: "head", variant: "c" }] }]);
-    const pages = loadPages(store({ "sv.dash.pages": saved }));
+    const pages = loadPages(seeded({ "sv.dash.pages": saved }));
     expect(pages).toEqual([{ id: "a", label: "A", tiles: [{ kind: "head", variant: "c" }] }]);
   });
 
@@ -54,7 +59,7 @@ describe("reading a saved layout", () => {
   // surface with no pages and no way back.
   it("falls back to the default on junk, on an empty list, and on a store that throws", () => {
     for (const bad of ["{{{", "null", "[]", '"a string"', "[1,2,3]", '[{"no":"id"}]']) {
-      expect(loadPages(store({ "sv.dash.pages": bad }))).toEqual(DEFAULT_PAGES);
+      expect(loadPages(seeded({ "sv.dash.pages": bad }))).toEqual(DEFAULT_PAGES);
     }
     expect(loadPages(broken)).toEqual(DEFAULT_PAGES);
     expect(loadPages(undefined)).toEqual(DEFAULT_PAGES);
@@ -62,14 +67,14 @@ describe("reading a saved layout", () => {
 
   it("keeps the pages it can read and drops the entries it cannot", () => {
     const saved = JSON.stringify([{ id: "x", label: "Mine", tiles: [{ kind: "owed", variant: "c" }, null, { nope: 1 }] }, {}]);
-    const pages = loadPages(store({ "sv.dash.pages": saved }));
+    const pages = loadPages(seeded({ "sv.dash.pages": saved }));
     expect(pages).toHaveLength(1);
     expect(pages[0].tiles).toEqual([{ kind: "owed", variant: "c" }]);
   });
 
   it("saving never throws, even where it cannot save", () => {
     expect(() => savePages(DEFAULT_PAGES, broken)).not.toThrow();
-    const s = store();
+    const s = seeded();
     savePages([{ id: "x", label: "X", tiles: [] }], s);
     expect(loadPages(s)[0].id).toBe("x");
   });
@@ -114,9 +119,9 @@ describe("adding and closing", () => {
 
   it("closing the page you are on lands you on its neighbour, not back at the start", () => {
     expect(removePage(DEFAULT_PAGES, "rc", "rc").pick).toBe("rb");
-    expect(removePage(DEFAULT_PAGES, "rb", "rb").pick).toBe("ra");
+    expect(removePage(DEFAULT_PAGES, "rb", "rb").pick).toBe("reports");
     // leftmost has no left neighbour, so it falls to the new first
-    expect(removePage(DEFAULT_PAGES, "ra", "ra").pick).toBe("rb");
+    expect(removePage(DEFAULT_PAGES, "ra", "ra").pick).toBe("reports");
   });
 
   it("closing a page you are not on leaves you where you are", () => {
@@ -130,8 +135,8 @@ describe("adding and closing", () => {
 
 describe("reordering", () => {
   it("moves a page to sit where another one is", () => {
-    expect(movePage(DEFAULT_PAGES, "rc", "ra").map((p) => p.id)).toEqual(["rc", "ra", "rb"]);
-    expect(movePage(DEFAULT_PAGES, "ra", "rc").map((p) => p.id)).toEqual(["rb", "ra", "rc"]);
+    expect(movePage(DEFAULT_PAGES, "rc", "ra").map((p) => p.id)).toEqual(["rc", "ra", "reports", "rb"]);
+    expect(movePage(DEFAULT_PAGES, "ra", "rc").map((p) => p.id)).toEqual(["reports", "rb", "ra", "rc"]);
   });
 
   it("dropping past the end sends it last, and a no-op is a no-op", () => {
@@ -168,5 +173,49 @@ describe("renaming a page", () => {
 
   it("an id that is not there changes nothing", () => {
     expect(renamePage(PAGES, "nope", "x")).toBe(PAGES);
+  });
+});
+
+// ═══ THE INBOX GETS A PAGE, SECOND ═════════════════════════════════════════════════════════════
+//
+// *"Have it as my second tab in the dashboard."* His layout is already saved, so changing the
+// default reaches a fresh window and nobody else — this is the migration that reaches his.
+describe("seeding the Reports page into a layout that predates it", () => {
+  it("puts it second, leaving the first page where it was", () => {
+    const saved = JSON.stringify([
+      { id: "ra", label: "A", tiles: [{ kind: "head", variant: "a" }] },
+      { id: "rb", label: "B", tiles: [{ kind: "owed", variant: "b" }] },
+    ]);
+    const pages = loadPages(store({ "sv.dash.pages": saved }));
+    expect(pages.map((p) => p.id)).toEqual(["ra", "reports", "rb"]);
+    expect(pages[1]).toEqual(REPORTS_PAGE);
+  });
+
+  // ONCE. A page put back on every load is a page he cannot close, and a surface that undoes him
+  // reads as broken rather than as opinionated.
+  it("does not put it back after it has been seeded once", () => {
+    const s = store({ "sv.dash.pages": JSON.stringify([{ id: "ra", label: "A", tiles: [] }]) });
+    expect(loadPages(s).map((p) => p.id)).toEqual(["ra", "reports"]);
+    // he closes it
+    savePages([{ id: "ra", label: "A", tiles: [] }], s);
+    expect(loadPages(s).map((p) => p.id)).toEqual(["ra"]);
+  });
+
+  it("leaves a layout alone that already has one", () => {
+    const saved = JSON.stringify([{ id: "reports", label: "Mail", tiles: [] }, { id: "ra", label: "A", tiles: [] }]);
+    const pages = loadPages(store({ "sv.dash.pages": saved }));
+    expect(pages.map((p) => p.id)).toEqual(["reports", "ra"]);
+  });
+
+  // NO MEMORY MEANS NO SEED. In private mode the flag cannot be written, so seeding would happen on
+  // every single load — the un-closable page, arrived at from the other direction.
+  it("does not seed where it cannot remember having seeded", () => {
+    const noMemory = {
+      getItem: (k) => (k === "sv.dash.pages" ? JSON.stringify([{ id: "ra", label: "A", tiles: [] }]) : null),
+      setItem: () => {
+        throw new Error("private mode");
+      },
+    };
+    expect(loadPages(noMemory).map((p) => p.id)).toEqual(["ra"]);
   });
 });

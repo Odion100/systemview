@@ -1,7 +1,17 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { getAgent } from "../../../../utils/hub";
 import { BANDS, Ctx, Reading, inboxOf, openCard } from "./inbox";
+import useOpenedFile from "../../../DocPanel/useOpenedFile";
 import "./inbox.scss";
+
+// THE PANEL LOADS WHEN A REPORT IS OPENED, NOT WHEN THE TILE MOUNTS.
+//
+// Two reasons and both are real. THE WEIGHT: DocPanel brings CodeMirror and the whole markdown
+// renderer, and a dashboard page holding this tile should not pay for them until a row is pressed.
+// THE WALL: `react-markdown` is ESM and jest cannot parse it, so a STATIC import here took the
+// DashboardSwitch suite down with "Unexpected token 'export'" the moment the Reports page joined
+// the defaults — the same wall `reportScope.js` records for `ReportsTab`.
+const DocPanel = React.lazy(() => import("../../../DocPanel/DocPanel"));
 
 // ─── THE REPORTS, AS AN INBOX ───────────────────────────────────────────────────────────────────
 //
@@ -106,6 +116,19 @@ export default function ReportsTile({ data }) {
   // and two open questions read as a list of them.
   const [armed, setArmed] = useState("");
   const { notes, busy, stamp } = useStamp();
+  // THE INBOX OPENS ITS OWN MAIL. His design, 2026-12-21: *"it needs to work like that. You need
+  // to be able to click on it and it opens up the report on the same page. Half the page can be
+  // your panel to pull in the report. That way you can go through reports from that one thing."*
+  //
+  // WHAT IT WAS: a list of 102 reports and an arrow per row that opened each one somewhere else, so
+  // reading three meant leaving and coming back three times — which is a list of mail, not an inbox.
+  //
+  // THE EAR IS THE SHARED ONE. `useOpenedFile` is the hook every page with a side panel already
+  // mounts, and the row's arrow already dispatches through `openCard`. So the press did not have to
+  // change to be answered HERE: the panel simply listens where the list is, and `handled` on the
+  // event is what stops a second panel elsewhere taking the same file.
+  const [doc, setDoc] = useState(null);
+  useOpenedFile(null, setDoc);
 
   const inbox = inboxOf(data);
   if (!inbox) return <Reading bad={data && data.error ? `the registry could not be read — ${data.error}` : ""} />;
@@ -120,6 +143,7 @@ export default function ReportsTile({ data }) {
 
   return (
     <Ctx>
+      <div className="dbd-inboxsplit">
       <section className="dbd-inbox">
         <div className="dbd-inbox__head">
           <h2>the reports</h2>
@@ -187,9 +211,27 @@ export default function ReportsTile({ data }) {
                     </li>
                   ) : null}
                   <li
+                    // CLICK THE ROW, NOT THE ARROW — *"you need to be able to click on it and it
+                    // opens up the report on the same page."* The arrow stays, because it is still
+                    // the thing that SAYS a row travels, but the whole row is the target now.
+                    //
+                    // A ROW IS NOT A BUTTON, deliberately: it already contains buttons (mark read,
+                    // divert, the arrow) and a button inside a button is invalid and inherits the
+                    // outer press. `role="button"` with a key handler is the shape that keeps the
+                    // children pressable on their own.
+                    role="button"
+                    tabIndex={0}
+                    aria-current={doc && doc.path === c.path ? "true" : undefined}
                     className={`dbd-row dbd-row--${c.band}${markable ? " is-unread" : ""}${
                       armed === c.id ? " is-armed" : ""
-                    }`}
+                    }${doc && doc.path === c.path ? " is-open" : ""}`}
+                    onClick={() => open(c)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        open(c);
+                      }
+                    }}
                   >
                     <span className="dbd-row__state" aria-hidden="true" title={STATE_SAYS[c.band]}>
                       {GLYPH[c.band]}
@@ -216,7 +258,10 @@ export default function ReportsTile({ data }) {
                           what they ARE instead. */}
                       {c.clock || (c.retired ? "retired" : c.undeclared ? "invalid — no retention" : "")}
                     </span>
-                    <span className="dbd-row__acts">
+                    {/* THE CONTROLS ARE NOT THE ROW. Marking a report read and opening it are
+                        different acts, and without this every press of either one would also open
+                        the report. */}
+                    <span className="dbd-row__acts" onClick={(e) => e.stopPropagation()} role="presentation">
                       {markable ? (
                         <button
                           type="button"
@@ -258,7 +303,7 @@ export default function ReportsTile({ data }) {
                     </span>
 
                     {armed === c.id ? (
-                      <span className="dbd-ask">
+                      <span className="dbd-ask" onClick={(e) => e.stopPropagation()} role="presentation">
                         {/* THE CONSEQUENCE, IN THE REPORT'S OWN WORDS. `c.clock` for an unread
                             report is literally "retires <span> after first read" — so what the
                             press will start is quoted off the thing being pressed rather than
@@ -292,6 +337,15 @@ export default function ReportsTile({ data }) {
           </ul>
         )}
       </section>
+      {/* HALF THE PAGE, AND IT KEEPS ITS OWN WIDTH. DocPanel is the window's one document panel —
+          resizable by its left edge, remembering the width, previewing markdown first — so the
+          report here reads exactly the way the same report reads anywhere else in the window. */}
+      {doc ? (
+        <Suspense fallback={<div className="dbd-empty">opening…</div>}>
+          <DocPanel key={doc.path} doc={doc} onClose={() => setDoc(null)} />
+        </Suspense>
+      ) : null}
+      </div>
     </Ctx>
   );
 }
