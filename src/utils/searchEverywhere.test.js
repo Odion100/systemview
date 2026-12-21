@@ -1,4 +1,4 @@
-import { searchEverywhere } from "./searchEverywhere";
+import { searchEverywhere, projectCodes } from "./searchEverywhere";
 import { setHub } from "./hub";
 
 // A SEARCH THAT HAS NOT BEEN TOLD WHICH PROJECT YET — and the thing it must never do is make a
@@ -104,5 +104,28 @@ describe("searching every project at once", () => {
     expect(out.error).toBe("hub is down");
     expect(out.searched).toEqual([]);
     expect(out.failed).toEqual([]);
+  });
+});
+
+describe("the name half spans projects by the same route", () => {
+  it("passes `names` through, so a search-first page does not have one local half", async () => {
+    const seen = [];
+    setHub({
+      SystemView: {
+        projectRoots: async () => ({ alpha: "/a", beta: "/b" }),
+        searchFiles: async (code, opts) => { seen.push(opts); return { ok: true, results: [] }; },
+      },
+    });
+    await searchEverywhere({ query: "nav", names: true });
+    expect(seen.every((o) => o.names === true)).toBe(true);
+  });
+});
+
+describe("projectCodes", () => {
+  it("is the widest list there is, sorted, and empty rather than thrown when the hub is down", async () => {
+    setHub({ SystemView: { projectRoots: async () => ({ zeta: "/z", alpha: "/a" }) } });
+    expect(await projectCodes()).toEqual(["alpha", "zeta"]);
+    setHub({ SystemView: { projectRoots: async () => { throw new Error("down"); } } });
+    expect(await projectCodes()).toEqual([]);
   });
 });

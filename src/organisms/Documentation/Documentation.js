@@ -75,6 +75,9 @@ export default function Documentation({
   // "window" was the retired Stories tab — old URLs land on Stage (its replacement).
   const rawTab = new URLSearchParams(location.search).get("tab") || "docs";
   const urlTab = rawTab === "window" ? "reports" : rawTab;
+  // WHICH new-tab page. They are instances, not one page — `start:3` is the third he opened — so
+  // the URL has to name one or a refresh would land on a different page than he was reading.
+  const urlStart = new URLSearchParams(location.search).get("start") || "";
   const [tab, setTab] = useState(urlTab);
   // A ? icon anywhere in the app (or the nav's help section) sets a help topic; while one is open it
   // takes the middle panel's content spot. It lives in the URL (`?help=`, owned by SystemView.js) —
@@ -185,7 +188,7 @@ export default function Documentation({
 
     // THE ONE TAB THIS URL WANTS — planned by `tabForUrl`, which reads the URL and the scope and
     // NOTHING FROM THE STORE. That purity is the fix, not a tidy-up: see below.
-    const want = tabForUrl({ urlTab, sService, sModule, sMethod, reportPath, projectCode: tabsPc });
+    const want = tabForUrl({ urlTab, sService, sModule, sMethod, reportPath, projectCode: tabsPc, urlStart });
     if (want) {
       openTab(tabsPc, want);
       return;
@@ -221,7 +224,7 @@ export default function Documentation({
     const open = getTabs(tabsPc);
     if (open.panes.every((pn) => pn.tabs.length === 0)) {
       seeded.current = tabsPc;
-      openTab(tabsPc, floorTab(tabsPc));
+      openTab(tabsPc, floorTab());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tabsPc, urlTab, urlFile, reportPath, sService, sModule, sMethod, codeFile && codeFile.path, codeFile && codeFile.projectCode, codeFile && String(codeFile.lines), codeFile && codeFile.side]);
@@ -422,6 +425,10 @@ export default function Documentation({
     const holdsKey = (p, key) => (p.tabs || []).some((t) => t.key === key);
     const holdsKind = (p, kind) => (p.tabs || []).some((t) => t.kind === kind);
     const showsKey = (p, at, key, urlSays) => (at === focus ? !!urlSays : p.active === key);
+    // BY KIND, for a kind that can have several instances: the unfocused side shows whichever of
+    // them it has ACTIVE, and keying on one id would blank the pane whenever it held another.
+    const showsKind = (p, at, kind, urlSays) =>
+      at === focus ? !!urlSays : (p.tabs || []).some((t) => t.key === p.active && t.kind === kind);
     // AN OPEN HELP TOPIC TAKES ITS OWN SIDE'S CONTENT SPOT, not the window's. It is opened from a
     // document, so the side that document is on is the side it belongs over — and the other pane
     // keeping its document is the whole reason to have two.
@@ -681,8 +688,8 @@ export default function Documentation({
         )}
         {/* The `+` opens `start` from THIS strip too, so this page draws it. A strip whose host
             cannot render the kind it opens is the broken-door case the contract exists to stop. */}
-        {!hidden && holdsKey(pn, `start:${tabsPc}`) && (
-          <div className={`documentation-view__data-table${showsKey(pn, i, `start:${tabsPc}`, tab === "start") ? "" : " doc-kept-away"}`}>
+        {!hidden && holdsKind(pn, "start") && (
+          <div className={`documentation-view__data-table${showsKind(pn, i, "start", tab === "start") ? "" : " doc-kept-away"}`}>
             <StartSwitch projectCode={tabsPc} />
           </div>
         )}

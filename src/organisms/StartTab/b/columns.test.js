@@ -9,10 +9,25 @@ describe("the places column", () => {
     const rows = placeRows("systemview", []);
     expect(rows.map((r) => r.name)).toEqual(["systemview", "~ home", "/ machine"]);
     expect(rows.map((r) => r.place)).toEqual([
-      { dir: ".", machine: false },
+      { dir: ".", machine: false, projectCode: "systemview" },
       { dir: "~", machine: true },
       { dir: "/", machine: true },
     ]);
+  });
+
+  // EVERY PROJECT IS A PLACE. His correction, 2026-12-21: a new tab had already decided which
+  // project he meant, so the one thing a column browser is for — walking into another repo —
+  // could not be done from here at all.
+  it("lists every other project after the one the tab is standing in", () => {
+    const rows = placeRows("systemview", [], ["autobot", "buAPI", "systemview"]);
+    expect(rows.map((r) => r.name)).toEqual(["systemview", "autobot", "buAPI", "~ home", "/ machine"]);
+    // and each carries WHOSE tree it is, or the column would be listed against the wrong repo
+    expect(rows[1].place).toEqual({ dir: ".", machine: false, projectCode: "autobot" });
+  });
+
+  it("does not repeat the surface's own project in the list below it", () => {
+    const names = placeRows("autobot", [], ["autobot", "buAPI"]).map((r) => r.name);
+    expect(names.filter((n) => n === "autobot")).toHaveLength(1);
   });
 
   it("names the project root by the project, because `.` tells a reader nothing", () => {

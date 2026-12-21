@@ -14,8 +14,17 @@ export const COLUMN_CAP = 4000;
 // did nothing to the other. Here the roots and the recents are entries in column zero: one
 // selection model, one set of keys, and "go to my home directory" is the same gesture as "go into
 // src".
-export const placeRows = (projectCode, recents = []) => [
-  { name: projectCode ? String(projectCode) : "project root", dir: true, place: { dir: ".", machine: false } },
+// EVERY PROJECT, NOT JUST THE ONE THE TAB HAPPENED TO OPEN IN. His correction, 2026-12-21: *"the
+// new tabs are resolving to one project immediately… who said you even want to choose a project."*
+// This column listed a single "project root" row, so walking into any other repo was impossible
+// from here — the one thing a column browser is for. The surface's own project still leads, because
+// it is the likeliest answer and this is a browser, not a quiz; the rest follow it.
+export const placeRows = (projectCode, recents = [], projects = []) => [
+  ...(projectCode ? [{ name: String(projectCode), dir: true, place: { dir: ".", machine: false, projectCode } }] : []),
+  ...projects
+    .filter((code) => code && code !== projectCode)
+    .map((code) => ({ name: String(code), dir: true, place: { dir: ".", machine: false, projectCode: code } })),
+  ...(!projectCode && !projects.length ? [{ name: "project root", dir: true, place: { dir: ".", machine: false } }] : []),
   { name: "~ home", dir: true, place: { dir: "~", machine: true } },
   { name: "/ machine", dir: true, place: { dir: "/", machine: true } },
   // A recent is a string he once typed and nothing recorded whether it named a folder or a file. So
@@ -26,7 +35,18 @@ export const placeRows = (projectCode, recents = []) => [
 
 // A LEVEL is one listed directory. `entries === null` means "not fetched yet", which on screen is a
 // different sentence from an empty folder.
-export const level = (dir, machine) => ({ dir, machine: !!machine, entries: null, err: "", sel: 0 });
+// A LEVEL CARRIES WHICH PROJECT IT IS IN. It did not need to while every column came from the
+// surface's own project; once Places can walk into any repo, a column that does not know whose
+// tree it is would be listed against the wrong one — and `listFiles` would answer about a real
+// folder of the same name somewhere else, which is worse than an error.
+export const level = (dir, machine, projectCode) => ({
+  dir,
+  machine: !!machine,
+  projectCode: projectCode || "",
+  entries: null,
+  err: "",
+  sel: 0,
+});
 
 // The address a row stands for, in the form the door wants: a project path stays relative, a machine
 // path stays absolute or `~`-rooted. `browseJoin` is the popup's own join, reused so the two

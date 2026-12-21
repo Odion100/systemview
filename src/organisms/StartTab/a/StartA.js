@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { browseSplit, browseJoin } from "../../CenterTabs/browse";
-import { hostFiles } from "../../../utils/hostFiles";
+import { searchEverywhere } from "../../../utils/searchEverywhere";
 import { openAddress } from "../../../atoms/Markdown/openRef";
 import "./styles.scss";
 
@@ -85,7 +85,10 @@ export const rankNames = (rows, q) => {
       else if (base.startsWith(ql)) score = 1;
       else if (base.includes(ql)) score = 2;
       else if (p.toLowerCase().includes(ql)) score = 3;
-      return { path: p, score };
+      // SPREAD, NOT REBUILD. This returned `{path, score}`, which was complete while every hit
+      // came from one project — and silently dropped `projectCode` the moment they did not, so a
+      // ranked name row lost where it came from and opened against the wrong repo.
+      return { ...r, path: p, score };
     })
     .sort((a, b) => a.score - b.score || a.path.length - b.path.length || a.path.localeCompare(b.path));
 };
@@ -122,7 +125,11 @@ export default function StartA({ projectCode, door }) {
   const addressy = typed === "" || typed.includes("/") || typed.startsWith("~");
   // A MACHINE ADDRESS HAS NO PROJECT TO SEARCH. `/usr/lib` is answered by the navigator and by
   // nothing else here; grepping the project for that string answers a question nobody asked.
-  const searchable = !!projectCode && query.length >= MIN_QUERY && !machine && !typed.endsWith("/");
+  // NO PROJECT REQUIRED — his correction, 2026-12-21: *"who said you even want to choose a
+  // project."* This used to be gated on `projectCode`, so a tab that had not resolved one yet
+  // could not search at all, and one that had searched only that one. The search spans every
+  // project the hub knows; the project becomes a fact ON each answer instead of a precondition.
+  const searchable = query.length >= MIN_QUERY && !machine && !typed.endsWith("/");
 
   useEffect(() => {
     if (!searchable) {
@@ -133,30 +140,35 @@ export default function StartA({ projectCode, door }) {
     let live = true;
     setState("searching");
     const t = setTimeout(async () => {
-      const api = hostFiles(projectCode);
-      // BOTH HALVES AT ONCE, AND EACH ONE OWNS ITS OWN FAILURE. A failed search is not an empty
-      // one: if the grep dies the name list still stands and the page says the content half broke,
-      // rather than reporting "nothing contains that text" — a confident lie about his repo.
+      // BOTH HALVES AT ONCE, ACROSS EVERY PROJECT, AND EACH ONE OWNS ITS OWN FAILURE. A failed
+      // search is not an empty one: if the grep dies the name list still stands and the page says
+      // the content half broke, rather than reporting "nothing contains that text" — a confident
+      // lie about his repos. The cross-project reach keeps that property per PROJECT too: a repo
+      // it could not read comes back in `failed` instead of being counted as having no matches.
       const [names, text] = await Promise.all([
-        api.searchNames({ query, max: NAME_MAX }).then(
+        searchEverywhere({ query, max: NAME_MAX, names: true }).then(
           (r) => r,
           (e) => ({ error: String((e && e.message) || e) }),
         ),
-        api.searchText({ query, max: TEXT_MAX }).then(
+        searchEverywhere({ query, max: TEXT_MAX, byFile: true }).then(
           (r) => r,
           (e) => ({ error: String((e && e.message) || e) }),
         ),
       ]);
       if (!live) return;
+      const blocked = [...(names.failed || []), ...(text.failed || [])].map((f) => f.code);
       setHits({
         q: query,
-        names: names.error ? [] : rankNames(names.results, query),
+        names: names.error ? [] : rankNames(names.hits, query),
         namesCut: !names.error && !!names.truncated,
         namesErr: names.error || "",
-        files: text.error ? [] : text.results || [],
+        files: text.error ? [] : text.hits || [],
         filesCut: !text.error && !!text.truncated,
         total: (!text.error && text.total) || 0,
         filesErr: text.error || "",
+        // THE PROJECTS THAT COULD NOT BE READ, NAMED. Silence here would turn a repo whose folder
+        // is gone into a repo with nothing in it, which is the one thing a search may not say.
+        blocked: [...new Set(blocked)],
       });
       setState("done");
     }, DEBOUNCE);
@@ -164,7 +176,7 @@ export default function StartA({ projectCode, door }) {
       live = false;
       clearTimeout(t);
     };
-  }, [query, searchable, projectCode]);
+  }, [query, searchable]);
 
   // Opening a CONTENT hit means landing on the line, and the shared door's `submit` cannot carry
   // one — it resolves a typed address and opens the file at its top. There is nothing to resolve
@@ -172,7 +184,22 @@ export default function StartA({ projectCode, door }) {
   // attached. So it rides `openAddress`, which is the SAME one opener `submit` itself ends in (and
   // the same call CodePane's in-file search already makes) — one answer about opening, with the
   // line the row is showing carried through to where it lands.
-  const openAt = useCallback((p, line) => openAddress({ projectCode, path: p, lines: [line, line] }), [projectCode]);
+  //
+  // AND THE PROJECT COMES OFF THE HIT, NEVER OFF THE PAGE. Once the search spans every project,
+  // the page's own `projectCode` is the wrong answer for most rows — opening `src/App.js` from
+  // another repo against this one would quietly open a DIFFERENT FILE, or none, with no sign that
+  // the address had been read in the wrong place. Every hit carries where it came from; that is
+  // what this uses, and the page's project is only the fallback for a row that has none.
+  const openAt = useCallback(
+    (h, line) => openAddress({ projectCode: h.projectCode || projectCode, path: h.path, lines: [line, line] }),
+    [projectCode],
+  );
+  // A NAME hit is an address in ITS OWN project too, so it cannot ride the shared `submit`, which
+  // resolves against the surface's project. Same opener, no line.
+  const openFile = useCallback(
+    (h) => openAddress({ projectCode: h.projectCode || projectCode, path: h.path }),
+    [projectCode],
+  );
 
   // ONE FLAT LIST BEHIND THE SECTIONS. The sections are for the eye — they say which question each
   // answer came from — and the keyboard walks straight through them, because a page that makes him
@@ -196,18 +223,18 @@ export default function StartA({ projectCode, door }) {
     if (hits && hits.q === query) {
       hits.names
         .slice(0, NAMES_SHOWN)
-        .forEach((h) => out.push({ key: `n:${h.path}`, section: "names", kind: "name", text: h.path, open: () => submit(h.path) }));
+        .forEach((h) => out.push({ key: `n:${h.projectCode || ""}:${h.path}`, section: "names", kind: "name", text: h.path, hit: h, open: () => openFile(h) }));
       hits.files.slice(0, FILES_SHOWN).forEach((f) => {
-        out.push({ key: `f:${f.path}`, section: "text", kind: "file", file: f, open: () => openAt(f.path, f.line) });
+        out.push({ key: `f:${f.projectCode || ""}:${f.path}`, section: "text", kind: "file", file: f, open: () => openAt(f, f.line) });
         (f.lines || [])
           .slice(0, LINES_PER_FILE)
           .forEach((l, i) =>
-            out.push({ key: `f:${f.path}:${l.line}:${i}`, section: "text", kind: "line", file: f, line: l, open: () => openAt(f.path, l.line) }),
+            out.push({ key: `f:${f.projectCode || ""}:${f.path}:${l.line}:${i}`, section: "text", kind: "line", file: f, line: l, open: () => openAt(f, l.line) }),
           );
       });
     }
     return out;
-  }, [addressy, found, typed, recents, hits, query, pick, submit, openAt]);
+  }, [addressy, found, typed, recents, hits, query, pick, submit, openAt, openFile]);
 
   // The highlight belongs to the list that is on screen, so it goes home whenever the list changes
   // under it — otherwise Enter opens whatever has drifted into the old index.

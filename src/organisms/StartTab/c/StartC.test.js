@@ -18,8 +18,19 @@ jest.mock("../../../utils/hostFiles", () => ({
     readFile: async (a) => (mockHost.readFile ? mockHost.readFile(a) : Promise.reject(new Error("no hub in jsdom"))),
     gitState: async () => (mockHost.gitState ? mockHost.gitState() : Promise.reject(new Error("no hub in jsdom"))),
     listFiles: async (a) => (mockHost.listFiles ? mockHost.listFiles(a) : Promise.reject(new Error("no hub in jsdom"))),
-    searchText: async (a) => (mockHost.searchText ? mockHost.searchText(a) : Promise.reject(new Error("no hub in jsdom"))),
   }),
+}));
+
+// THE TEXT HALF SPANS PROJECTS NOW — his correction, 2026-12-21, that a new tab had already chosen
+// one. The stub keeps the same `mockHost.searchText` seam so every existing case reads unchanged;
+// only the SHAPE moved, from one project's `{results}` to every project's `{hits}`.
+jest.mock("../../../utils/searchEverywhere", () => ({
+  searchEverywhere: async (a) => {
+    if (!mockHost.searchText) throw new Error("no hub in jsdom");
+    const r = await mockHost.searchText(a);
+    return { hits: r.results || r.hits || [], truncated: !!r.truncated, total: r.total || 0, failed: r.failed || [] };
+  },
+  projectCodes: async () => [],
 }));
 
 const BOARD = ".systemview/boards/board.md";

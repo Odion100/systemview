@@ -45,10 +45,22 @@ export function buildRoute(t, fallbackPc, currentSearch) {
     p.delete("rdoc");
     return { pathname: `/specs/${pc}`, search: `?${p.toString()}` };
   }
-  // THE `+`'s PAGE. Per project, like a board and unlike the dashboard: it searches and navigates
-  // ONE project's tree, so two of them genuinely differ and the key has to carry which.
+  // THE `+`'s PAGE, AND THERE MAY BE AS MANY AS HE LIKES. Two corrections landed on this key in
+  // one afternoon and they pull in opposite directions, so both are written down.
+  //
+  // It was `start:<project>` — he caught that a brand-new tab had already decided which project he
+  // meant, so it stopped belonging to a project. Keyed plain `start` it became a SINGLETON, and
+  // `openTab` focuses a key that is already standing: *"I don't know why you can't have multiple
+  // of these new tab pages up at the same time. They're just pages."*
+  //
+  // So the key carries an INSTANCE, not a subject. `start:3` is the third one he opened, nothing
+  // more — it names no project and promises no content, which is exactly what a blank page is.
+  // The id rides the URL so a refresh lands back on the one he was looking at.
   if (t.kind === "start") {
     p.set("tab", "start");
+    const id = String(t.key || "").slice("start:".length);
+    if (id) p.set("start", id);
+    else p.delete("start");
     p.delete("rdoc");
     return { pathname: `/specs/${pc}`, search: `?${p.toString()}` };
   }
@@ -141,7 +153,7 @@ export function labelOfTab(t, pc) {
 //
 // Returns the ONE tab this URL state wants, or null for "this state opens nothing" — which is a
 // real answer (project level with no service selected opens no document; the landing is background).
-export function tabForUrl({ urlTab, sService, sModule, sMethod, reportPath, projectCode } = {}) {
+export function tabForUrl({ urlTab, sService, sModule, sMethod, reportPath, projectCode, urlStart } = {}) {
   const ns = `${sService || ""}.${sModule || ""}.${sMethod || ""}`;
   // EVERY TAB CARRIES ITS OWN PROJECT, and this is what made the strip able to span them.
   //
@@ -181,7 +193,7 @@ export function tabForUrl({ urlTab, sService, sModule, sMethod, reportPath, proj
   // that spans projects is not.
   if (urlTab === "dash") return { key: "dash", kind: "dash" };
   if (urlTab === "how") return { key: "how", kind: "how" };
-  if (urlTab === "start") return { key: `start:${projectCode}`, kind: "start", pc };
+  if (urlTab === "start") return { key: urlStart ? `start:${urlStart}` : "start", kind: "start" };
   if (urlTab === "board") return { key: `board:${projectCode}`, kind: "board", pc };
   if (urlTab === "stats") return { key: `stats:${projectCode}`, kind: "stats", pc };
   if (urlTab === "reports")
@@ -201,7 +213,12 @@ export function tabPc(t, fallback) {
   // THE TWO THAT BELONG TO NOBODY. Answering a project for these is what put `manager` on his
   // dashboard — a label naming the project he happened to be in when the tab was made, on a
   // surface whose whole point is that it spans them.
-  if (t.kind === "dash" || t.kind === "how") return "";
+  // `start` JOINS THEM — his correction, 2026-12-21: *"the new tabs are resolving to one project
+  // immediately and you're just searching through that project… who said you even want to choose a
+  // project."* It was keyed per project on my reasoning that it walks one tree. A tab you have just
+  // opened has not been told which project it is about, and answering one for it is the same
+  // mistake that put `manager` on his dashboard.
+  if (t.kind === "dash" || t.kind === "how" || t.kind === "start") return "";
   if (t.pc) return t.pc;
   if (t.kind === "file" && t.file && t.file.projectCode) return t.file.projectCode;
   const keyed = /^(board|stats|links|cmds):(.+)$/.exec(String(t.key || ""));
@@ -219,10 +236,22 @@ export function tabPc(t, fallback) {
 // with how we work's position."* How-we-work is unchanged and still has its own door on the strip;
 // what moved is which page gets the empty-strip slot, and the new one is the one you can act from.
 //
-// THE FLOOR IS PER PROJECT NOW, where How-we-work belonged to nobody. This page searches and
-// navigates ONE project's tree, so it is keyed like a board — and `seedable()` already refuses to
-// seed a floor for `@none`, which is the placeholder a project wears before it resolves.
-export const floorTab = (projectCode) => ({ key: `start:${projectCode}`, kind: "start", pc: projectCode });
+// AND IT BELONGS TO NOBODY, exactly as How-we-work did. I keyed it per project first, reasoning
+// that it walks one tree; he caught that the page had then already chosen a project for him before
+// he typed a character. The search spans every project the hub knows, so the tab is one tab.
+// The FLOOR is the unnumbered one. There is exactly one floor — it is what an empty strip falls
+// back to — so it takes the bare key, and the numbered ones are the pages he opens on purpose.
+export const floorTab = () => ({ key: "start", kind: "start" });
+
+// THE NEXT INSTANCE. Reads the keys already standing rather than holding a counter, so it survives
+// a reload, cannot drift from what is on screen, and never hands out a key that is already taken.
+export const nextStartKey = (tabs = []) => {
+  const used = (tabs || [])
+    .map((t) => /^start:(\d+)$/.exec(String((t && t.key) || "")))
+    .filter(Boolean)
+    .map((m) => Number(m[1]));
+  return `start:${used.length ? Math.max(...used) + 1 : 1}`;
+};
 
 // IS THIS A PROJECT WORTH SEEDING A FLOOR INTO? `@none` is the placeholder `tabsPc` wears before
 // the project resolves on a cold start, and seeding it wrote a tab into a store no surface will

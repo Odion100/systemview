@@ -18,7 +18,7 @@ import {
 } from "../../pages/SystemView/tabsStore";
 import { dropPlan } from "./paneDrag";
 import { iconForTab, TAB_ICONS } from "../../utils/fileIcons";
-import { labelOfTab, tabPc } from "../../pages/SystemView/tabRoutes";
+import { labelOfTab, tabPc, nextStartKey } from "../../pages/SystemView/tabRoutes";
 import "../WallPanel/styles.scss";
 import { hostFiles, machineFiles } from "../../utils/hostFiles";
 import { browseSplit, browseMatch, browseJoin } from "./browse";
@@ -347,7 +347,10 @@ export default function CenterTabs({ tabsPc, tabs = [], isActive, onOpen, afterC
                 const d = { kind: "start", projectCode: tabsPc };
                 window.dispatchEvent(new CustomEvent("sv:openCenterKind", { detail: d }));
                 if (d.handled) return;
-                const t = { key: `start:${tabsPc}`, kind: "start" };
+                // A NEW ONE EVERY PRESS. `openTab` focuses a key that is already standing, so a
+                // fixed key made the + a no-op once one was open — *"they're just pages."*
+                const mine = (getTabs(tabsPc).panes[pane] || { tabs: [] }).tabs || [];
+                const t = { key: nextStartKey(mine), kind: "start" };
                 openTab(tabsPc, t);
                 if (onOpen) onOpen(t);
               }}

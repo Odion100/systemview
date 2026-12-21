@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import ServiceContext from "../../../ServiceContext";
 import { hostFiles } from "../../../utils/hostFiles";
+import { searchEverywhere } from "../../../utils/searchEverywhere";
 import { browseSplit, browseJoin } from "../../CenterTabs/browse";
 import { parseBoard, DONE } from "../../Board/boardFormat";
 import { ORIENT_FILES, BOARD_PATH, introLede, whereLine, changedRows, waitingDocs, boardOpen, rootChips } from "./intro";
@@ -155,8 +156,18 @@ function useTextHits(projectCode, query) {
     }
     const timer = setTimeout(async () => {
       try {
-        const res = await hostFiles(projectCode).searchText({ query: q, max: 12 });
-        if (ticket.current === t) setHits({ files: res.results || [], truncated: !!res.truncated, total: res.total || 0 });
+        // ACROSS EVERY PROJECT — his correction, 2026-12-21. The front-page half above is
+        // legitimately about the project he is standing in; the SEARCH half is not, and gating it
+        // on that project meant a new tab had already chosen where to look.
+        const res = await searchEverywhere({ query: q, max: 12, byFile: true });
+        if (ticket.current === t)
+          setHits({
+            files: res.hits || [],
+            truncated: !!res.truncated,
+            total: res.total || 0,
+            // A PROJECT THAT COULD NOT BE READ IS NAMED, not counted as having nothing in it.
+            blocked: (res.failed || []).map((f) => f.code),
+          });
       } catch (e) {
         if (ticket.current === t) setHits({ files: [], error: String((e && e.message) || e) });
       }

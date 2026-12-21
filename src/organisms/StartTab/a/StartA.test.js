@@ -15,16 +15,19 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import StartA, { rankNames } from "./StartA";
 import { browseSplit, browseMatch, browseJoin } from "../../CenterTabs/browse";
 
-// THE FILES ARE THE SHELL'S, so they are the one thing stubbed. `mock`-prefixed because
+// THE SEARCH IS THE HUB'S, so it is the one thing stubbed. `mock`-prefixed because
 // babel-plugin-jest-hoist lifts the factory above every other declaration in this file.
-var mockNames = async () => ({ results: [], truncated: false });
-var mockText = async () => ({ results: [], truncated: false, total: 0 });
-jest.mock("../../../utils/hostFiles", () => ({
-  hostFiles: () => ({
-    searchNames: (a) => mockNames(a),
-    searchText: (a) => mockText(a),
-  }),
+//
+// IT MOCKS `searchEverywhere`, NOT `hostFiles`, and that is the shape of the correction: this page
+// used to ask ONE project, gated on having resolved one. His words, 2026-12-21: *"who said you
+// even want to choose a project."* It now fans across every project the hub knows, so the answers
+// carry a `projectCode` each and the stub returns `hits`, not `results`.
+var mockNames = async () => ({ hits: [], truncated: false, failed: [] });
+var mockText = async () => ({ hits: [], truncated: false, total: 0, failed: [] });
+jest.mock("../../../utils/searchEverywhere", () => ({
+  searchEverywhere: (a) => ((a && a.names) ? mockNames(a) : mockText(a)),
 }));
+jest.mock("../../../utils/hostFiles", () => ({ hostFiles: () => ({}) }));
 
 const NOOP = () => {};
 
@@ -80,13 +83,13 @@ const HIT = {
 };
 
 beforeEach(() => {
-  mockNames = async () => ({ results: [], truncated: false });
-  mockText = async () => ({ results: [], truncated: false, total: 0 });
+  mockNames = async () => ({ hits: [], truncated: false });
+  mockText = async () => ({ hits: [], truncated: false, total: 0 });
 });
 
 it("asks both questions on one keystroke, and shows both answers with the hit's own line", async () => {
-  mockNames = async () => ({ results: [{ path: "src/organisms/CenterTabs/browse.js" }], truncated: false });
-  mockText = async () => ({ results: [HIT], truncated: false, total: 1 });
+  mockNames = async () => ({ hits: [{ path: "src/organisms/CenterTabs/browse.js" }], truncated: false });
+  mockText = async () => ({ hits: [HIT], truncated: false, total: 1 });
   render(<Harness />);
   type("browse");
 
@@ -98,7 +101,7 @@ it("asks both questions on one keystroke, and shows both answers with the hit's 
 });
 
 it("opens a content hit AT ITS LINE — the one opener, carrying the line the row is showing", async () => {
-  mockText = async () => ({ results: [HIT], truncated: false, total: 1 });
+  mockText = async () => ({ hits: [HIT], truncated: false, total: 1 });
   const seen = [];
   const listener = (e) => seen.push(e.detail);
   window.addEventListener("sv:openFileInNav", listener);
@@ -113,23 +116,49 @@ it("opens a content hit AT ITS LINE — the one opener, carrying the line the ro
   expect(seen[0].lines).toEqual([30, 30]);
 });
 
-it("opens a NAME hit through the shared door, never through a second opener of its own", async () => {
-  mockNames = async () => ({ results: [{ path: "api/searchHits.js" }], truncated: false });
+// THIS TEST USED TO ASSERT THE OPPOSITE, and the reversal is the whole point of the cross-project
+// change. A name hit rode the shared `submit`, which was right while every answer came from the
+// surface's own project: there was nothing to resolve differently.
+//
+// Once the search spans every project, `submit` is the WRONG opener for most rows — it resolves a
+// typed address against the surface's project, so `src/App.js` found in another repo would open
+// THIS repo's `src/App.js`, or nothing, with no sign the address had been read in the wrong place.
+// Silently opening a different file than the one he clicked is the worst answer available here.
+//
+// So the project comes off the HIT, through `openAddress` — which is the same one opener `submit`
+// itself ends in. Still one answer about opening; it is now told WHERE.
+it("opens a NAME hit in ITS OWN project, not the surface's", async () => {
+  mockNames = async () => ({
+    hits: [{ path: "api/searchHits.js", projectCode: "elsewhere" }],
+    truncated: false,
+  });
   const opened = [];
   const seen = [];
   const listener = (e) => seen.push(e.detail);
   window.addEventListener("sv:openFileInNav", listener);
-  render(<Harness submit={(p) => opened.push(p)} />);
+  render(<Harness projectCode="sv" submit={(p) => opened.push(p)} />);
   type("searchHits");
   fireEvent.click(await findRow(/^api\/searchHits\.js$/));
   window.removeEventListener("sv:openFileInNav", listener);
 
-  expect(opened).toEqual(["api/searchHits.js"]);
-  expect(seen).toEqual([]); // the door resolves it — this page does not reinvent that
+  expect(opened).toEqual([]); // NOT the shared submit — it would resolve against "sv"
+  expect(seen).toEqual([{ projectCode: "elsewhere", path: "api/searchHits.js" }]);
+});
+
+it("falls back to the surface's project for a hit that names none", async () => {
+  mockNames = async () => ({ hits: [{ path: "api/searchHits.js" }], truncated: false });
+  const seen = [];
+  const listener = (e) => seen.push(e.detail);
+  window.addEventListener("sv:openFileInNav", listener);
+  render(<Harness projectCode="sv" />);
+  type("searchHits");
+  fireEvent.click(await findRow(/^api\/searchHits\.js$/));
+  window.removeEventListener("sv:openFileInNav", listener);
+  expect(seen).toEqual([{ projectCode: "sv", path: "api/searchHits.js" }]);
 });
 
 it("keeps the half that worked when the other half dies, and says which one died", async () => {
-  mockNames = async () => ({ results: [{ path: "api/searchHits.js" }], truncated: false });
+  mockNames = async () => ({ hits: [{ path: "api/searchHits.js" }], truncated: false });
   mockText = async () => {
     throw new Error("git grep did not run");
   };
@@ -146,7 +175,7 @@ it("is the navigator when nothing is typed — the project root and what he open
   let asked = 0;
   mockNames = async () => {
     asked += 1;
-    return { results: [], truncated: false };
+    return { hits: [], truncated: false, failed: [] };
   };
   render(<Harness tree={{ ".": [{ name: "api", dir: true }, { name: "README.md" }] }} recents={["~/notes.md"]} />);
 
@@ -165,8 +194,8 @@ it("descends a folder through the door, and the box becomes the address", async 
 });
 
 it("walks the sections as one list, so the third answer is three keys away", async () => {
-  mockNames = async () => ({ results: [{ path: "api/searchHits.js" }], truncated: false });
-  mockText = async () => ({ results: [HIT], truncated: false, total: 1 });
+  mockNames = async () => ({ hits: [{ path: "api/searchHits.js" }], truncated: false });
+  mockText = async () => ({ hits: [HIT], truncated: false, total: 1 });
   const seen = [];
   const listener = (e) => seen.push(e.detail);
   window.addEventListener("sv:openFileInNav", listener);

@@ -53,9 +53,18 @@ const inLanes = async (items, lanes, run) => {
  * December, where a blown buffer reported NOTHING FOUND for 84 real matches. Absence stated beats
  * a clean-looking zero.
  */
-export const searchEverywhere = async ({ query, max = 200, matchCase, regex, wholeWord } = {}) => {
+export const projectCodes = async () => {
+  try {
+    const roots = (await hub().projectRoots()) || {};
+    return Object.keys(roots).filter(Boolean).sort();
+  } catch {
+    return [];
+  }
+};
+
+export const searchEverywhere = async ({ query, max = 200, names = false, byFile = false, matchCase, regex, wholeWord } = {}) => {
   const q = String(query || "").trim();
-  if (!q) return { hits: [], searched: [], failed: [], dropped: 0, truncated: false };
+  if (!q) return { hits: [], searched: [], failed: [], dropped: 0, truncated: false, total: 0 };
 
   let roots = {};
   try {
@@ -63,10 +72,10 @@ export const searchEverywhere = async ({ query, max = 200, matchCase, regex, who
   } catch (e) {
     // The LIST itself failing is different from a project failing, and reads differently: nothing
     // was searched at all, rather than some of it.
-    return { hits: [], searched: [], failed: [], dropped: 0, truncated: false, error: String((e && e.message) || e) };
+    return { hits: [], searched: [], failed: [], dropped: 0, truncated: false, total: 0, error: String((e && e.message) || e) };
   }
   const codes = Object.keys(roots).filter(Boolean).sort();
-  if (!codes.length) return { hits: [], searched: [], failed: [], dropped: 0, truncated: false };
+  if (!codes.length) return { hits: [], searched: [], failed: [], dropped: 0, truncated: false, total: 0 };
 
   // EACH PROJECT GETS THE WHOLE BUDGET, AND THE TRIM HAPPENS AFTER. Dividing `max` between twelve
   // projects sounds fair and starves the one project the answer is actually in — seventeen hits in
@@ -74,11 +83,15 @@ export const searchEverywhere = async ({ query, max = 200, matchCase, regex, who
   // could each be offered a slot they do not use.
   const answers = await inLanes(codes, LANES, async (code) => {
     try {
-      const res = await hub().searchFiles(code, { query: q, max, matchCase, regex, wholeWord });
+      // `names` is the same verb again, asking the other question — what a file is CALLED rather
+      // than what it contains. Both halves of a search-first page therefore span projects by the
+      // same route, instead of one of them quietly staying local.
+      const res = await hub().searchFiles(code, { query: q, max, names, byFile, matchCase, regex, wholeWord });
       if (res && res.ok === false) return { code, error: res.error || "search did not run" };
       return {
         code,
         truncated: !!res.truncated,
+        total: Number(res.total) || 0,
         hits: (res.results || []).map((h) => ({ ...h, projectCode: code })),
       };
     } catch (e) {
@@ -97,6 +110,9 @@ export const searchEverywhere = async ({ query, max = 200, matchCase, regex, who
     // WHAT THE CEILING ATE, OUT LOUD. A silent trim reads as "that is all of them", which is the
     // one sentence a search must never say when it is not true.
     dropped: Math.max(0, all.length - hits.length),
+    // `total` only means anything for the by-file shape, where the hub counts the LINES behind the
+    // files it folded. Summed across projects, it is the same sentence one project wide.
+    total: ok.reduce((n, a) => n + (a.total || 0), 0),
     truncated: all.length > hits.length || ok.some((a) => a.truncated),
   };
 };

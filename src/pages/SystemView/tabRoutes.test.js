@@ -2,7 +2,7 @@
 // one routing opinion; these claims are what "share" means. Pure functions, no render: every kind's
 // route and label, and the params a route must CLEAR so a file's leftovers never ride into a stats
 // tab. Written while the proof of the extraction was still "press it and see".
-import { buildRoute, labelOfTab, tabForUrl, floorTab, seedable, tabPc } from "./tabRoutes";
+import { buildRoute, labelOfTab, tabForUrl, floorTab, seedable, tabPc, nextStartKey } from "./tabRoutes";
 
 const q = (r) => Object.fromEntries(new URLSearchParams(r.search));
 
@@ -165,7 +165,7 @@ describe("tabForUrl — which tab a URL state wants", () => {
     // THE FLOOR MOVED, 2026-12-21: *"instead of how we work, make this the default page that gets
     // landed on when no other page resolves."* And it is per project now where How-we-work
     // belonged to nobody — this page searches and walks ONE project's tree.
-    expect(floorTab("beta")).toEqual({ key: "start:beta", kind: "start", pc: "beta" });
+    expect(floorTab()).toEqual({ key: "start", kind: "start" });
     expect(seedable("p")).toBe(true);
     // `@none` is what tabsPc wears before the project resolves on a cold start — a real cached
     // store with its own localStorage key that no surface will ever show again.
@@ -260,5 +260,46 @@ describe("tabForUrl stamps the project on every tab it plans", () => {
     expect(tabForUrl({ urlTab: "dash", projectCode: "alpha" }).pc).toBeUndefined();
     expect(tabForUrl({ urlTab: "how", projectCode: "alpha" }).pc).toBeUndefined();
     expect(floorTab().pc).toBeUndefined();
+  });
+});
+
+// AS MANY NEW-TAB PAGES AS HE WANTS. Two corrections landed on this one key in an afternoon and
+// they pull opposite ways: `start:<project>` decided a project for him before he typed, and plain
+// `start` made the + a no-op once one was open, because `openTab` focuses a key already standing.
+// His words: *"I don't know why you can't have multiple of these new tab pages up at the same
+// time. They're just pages."* The key carries an INSTANCE and nothing else.
+describe("the + opens a new page every time", () => {
+  it("hands out the next unused number, reading what is already standing", () => {
+    expect(nextStartKey([])).toBe("start:1");
+    expect(nextStartKey([{ key: "start:1", kind: "start" }])).toBe("start:2");
+    expect(nextStartKey([{ key: "start:1" }, { key: "start:7" }])).toBe("start:8");
+  });
+
+  it("ignores the FLOOR's bare key, and anything that is not a start tab", () => {
+    expect(nextStartKey([{ key: "start" }, { key: "dash" }, { key: "board:p" }])).toBe("start:1");
+  });
+
+  it("survives a gap, so closing the middle one cannot hand out a key already taken", () => {
+    expect(nextStartKey([{ key: "start:1" }, { key: "start:3" }])).toBe("start:4");
+  });
+
+  it("round-trips through the URL, so a refresh lands on the page he was reading", () => {
+    const route = buildRoute({ kind: "start", key: "start:3" }, "beta", "");
+    expect(route.search).toContain("tab=start");
+    expect(route.search).toContain("start=3");
+    expect(tabForUrl({ urlTab: "start", urlStart: "3", projectCode: "beta" })).toEqual({
+      key: "start:3",
+      kind: "start",
+    });
+  });
+
+  it("with no id in the URL it is the floor — the one page an empty strip falls back to", () => {
+    expect(tabForUrl({ urlTab: "start", projectCode: "beta" })).toEqual({ key: "start", kind: "start" });
+    expect(floorTab()).toEqual({ key: "start", kind: "start" });
+  });
+
+  it("belongs to no project, however it is keyed — that was the other correction", () => {
+    expect(tabPc({ key: "start:3", kind: "start" }, "beta")).toBe("");
+    expect(tabPc({ key: "start", kind: "start" }, "beta")).toBe("");
   });
 });

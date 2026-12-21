@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { hostFiles, machineFiles } from "../../../utils/hostFiles";
+import { projectCodes } from "../../../utils/searchEverywhere";
 import { browseMatch } from "../../CenterTabs/browse";
 import { COLUMN_CAP, descend, focusAt, joinAt, level, levelLabel, placeRows, stepSel, visible } from "./columns";
 import "./styles.scss";
@@ -40,7 +41,9 @@ const listOne = async (lvl, projectCode) => {
     const rows = await machineFiles().listDir({ path: lvl.dir });
     return (rows || []).map((e) => ({ name: e.name, dir: !!e.dir }));
   }
-  const res = await hostFiles(projectCode).listFiles({ dir: lvl.dir, shallow: true });
+  // The LEVEL's project wins; the page's is only the fallback for a column opened before any
+  // project row was picked.
+  const res = await hostFiles(lvl.projectCode || projectCode).listFiles({ dir: lvl.dir, shallow: true });
   return ((res && res.entries) || []).map((e) => ({ name: e.name, dir: !!e.dir }));
 };
 
@@ -64,6 +67,29 @@ export default function StartB({ projectCode, door }) {
   const [trail, setTrail] = useState(() => [
     { places: true, entries: placeRows(projectCode, recents), err: "", sel: 0 },
   ]);
+
+  // THE OTHER PROJECTS ARRIVE AFTER THE FIRST PAINT, and column zero is rebuilt in place when they
+  // do. It is read once rather than polled: the set of projects does not change while he is looking
+  // at a new tab, and a column that re-sorts under his cursor is worse than one that is late.
+  // The rebuild preserves his selection — this column is the one he is standing on at mount.
+  useEffect(() => {
+    let dead = false;
+    projectCodes().then((codes) => {
+      if (dead || !codes.length) return;
+      setTrail((t) => {
+        if (!t[0] || !t[0].places) return t;
+        const next = t.slice();
+        next[0] = { ...t[0], entries: placeRows(projectCode, recents, codes) };
+        return next;
+      });
+    });
+    return () => {
+      dead = true;
+    };
+    // `recents` is a fresh array every render (localStorage is re-read), so depending on it would
+    // rebuild this column forever — the same trap the comment above records for the initial build.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectCode]);
 
   useEffect(() => {
     if (input.current) input.current.focus();
@@ -89,7 +115,7 @@ export default function StartB({ projectCode, door }) {
       if (dead) return;
       setTrail((t) => {
         const cur = t[i];
-        if (!cur || cur.dir !== lvl.dir || cur.machine !== lvl.machine || cur.entries != null) return t;
+        if (!cur || cur.dir !== lvl.dir || cur.machine !== lvl.machine || cur.projectCode !== lvl.projectCode || cur.entries != null) return t;
         const next = t.slice();
         // Sorted ONCE, on arrival, by the popup's own ranking — so a column's resting order and its
         // filtered order are produced by the same function and cannot disagree.
@@ -132,7 +158,9 @@ export default function StartB({ projectCode, door }) {
       submit(joinAt(lvl, entry.name));
       return;
     }
-    const next = entry.place ? level(entry.place.dir, entry.place.machine) : level(joinAt(lvl, entry.name), lvl.machine);
+    const next = entry.place
+      ? level(entry.place.dir, entry.place.machine, entry.place.projectCode)
+      : level(joinAt(lvl, entry.name), lvl.machine, lvl.projectCode);
     setTrail((t) => {
       const already = t[i + 1];
       // STEPPING BACK INTO A COLUMN THAT IS STILL THERE MUST NOT REFETCH IT. Without this, walking
