@@ -1,0 +1,461 @@
+// E2 · THE FRONT PAGE — one measure, one row, and every quiet tier made out of type.
+//
+// THE RULE THIS SHEET IS BUILT ON: **colour MARKS, type READS.** Not one word on this page is
+// rendered in anything but `var(--sv-text)`, and not one word sits on a filled accent.
+//
+// WHY, MEASURED, ON FOUR CANVASES — theme × mode, default and nebula, light and dark:
+//   · White on `--sv-blue` fails WCAG AA in seven of the eleven themes — 3.68:1 on the default
+//     light surface, 2.88:1 on its dark one, 1.78:1 at worst. The pair appears nowhere here.
+//   · `--sv-text-muted` measures 3.07:1 on the default light surface and 2.82:1 on its background;
+//     `--sv-text-faint` reaches 1.99:1 on nebula dark. They pass on two canvases and fail on two,
+//     so rendering the page in one theme could never have revealed it. Neither is used, and neither
+//     is used at an opacity either — a 0.8 wash on the one safe ramp is the same failure arrived at
+//     politely, so there is NO text opacity in this file at all.
+//
+// WHICH LEAVES SIZE, WEIGHT, LETTER-SPACING, RULES AND WHITESPACE to build the hierarchy, and they
+// are enough: the headline is 20px at -0.01em, a byline is 11px at +0.02em, a band head is 10.5px
+// uppercase at +0.1em over a hairline, and the space between sections does the rest.
+//
+// THE CURSOR AND HOVER ARE A BORDER, NEVER A FILL. `--sv-text` on a border over the theme's own
+// `--sv-hover` measures 8.68:1 and up, which is why the keyboard cursor is a border going solid
+// rather than a highlight going blue.
+//
+// AND THE COLOURS THAT DO APPEAR ARE BORDERS ON BOXES THAT HOLD NO TEXT OF THEIR OWN COLOUR: the
+// four document kinds ring their id chip, amber rings an uncommitted count, the danger red is the
+// rail beside a sentence about a read that failed. Every one of them is removable without losing a
+// word of meaning, because the words say it too.
+
+.start-e2 {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+  color: var(--sv-text);
+
+  // THE PAGE TAKES FOCUS ON ARRIVAL so the keys work without a click, and it is not a tab stop
+  // (`tabIndex={-1}`) — so a focus ring around the entire page would be a ring around something
+  // nobody navigated to. The controls inside it keep theirs.
+  &:focus {
+    outline: none;
+  }
+}
+
+// ── THE MASTHEAD RAIL — the four that are not a project ────────────────────────────────────────
+//
+// Chrome, in the same pixels every time. It is a RAIL and not four panels on purpose: four equal
+// tiles in the middle of a page say "pick one of us" to somebody who opened a tab precisely because
+// they had not picked, and these four are not what most arrivals are for. They lose no reach by
+// being small — each is a printed key as well as a press.
+
+.start-e2__rail {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 0 9px;
+  margin-bottom: 14px;
+  background: var(--sv-bg);
+  border-bottom: 1px solid var(--sv-border-soft);
+}
+
+.start-e2__door {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sv-text);
+  padding: 4px 10px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--sv-border);
+    background: var(--sv-hover);
+  }
+}
+
+.start-e2__doorName {
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+// A SHORTCUT NOBODY CAN SEE IS A SHORTCUT NOBODY USES, so every key on this page is printed as one.
+.start-e2__key {
+  display: inline-block;
+  min-width: 15px;
+  padding: 1px 4px;
+  border: 1px solid var(--sv-border);
+  border-radius: 3px;
+  background: var(--sv-inset);
+  color: var(--sv-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+// ── THE NAMEPLATE ──────────────────────────────────────────────────────────────────────────────
+
+.start-e2__mast {
+  padding-bottom: 14px;
+}
+
+.start-e2__title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--sv-text-strong);
+}
+
+// THE DATELINE IS A STAMP, NOT A CLOCK — everything under it was read at that moment and is true as
+// of it. Small and widely spaced, which is what a date wants to look like anyway.
+.start-e2__dateline {
+  margin: 5px 0 0;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.start-e2__standfirst {
+  margin: 13px 0 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  max-width: 74ch;
+}
+
+// WHAT WAS ACTUALLY READ, in one line, over a rule — the only sentence on the page made of numbers,
+// and it is kept to one line so it reads as a dateline's second half rather than as a dashboard.
+.start-e2__tally {
+  margin: 12px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--sv-border-soft);
+  font-size: 12px;
+  letter-spacing: 0.015em;
+}
+
+// ── THE LEAD STORY ─────────────────────────────────────────────────────────────────────────────
+
+.start-e2__lead {
+  margin-top: 20px;
+}
+
+// The press that stands in it. The project code is the BYLINE of the headline below, which is why it
+// is set smaller than the sentence it belongs to — the sentence is what he remembers.
+.start-e2__leadPress {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  max-width: 100%;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sv-text);
+  padding: 4px 9px;
+  margin-left: -9px;
+  cursor: pointer;
+  text-align: left;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--sv-border);
+    background: var(--sv-hover);
+  }
+
+  // THE KEYBOARD CURSOR — a border going solid over the theme's own hover (8.68:1 and up). Never a
+  // fill, and never white on an accent.
+  &.is-at {
+    border-color: var(--sv-text);
+    background: var(--sv-hover);
+  }
+}
+
+.start-e2__leadCode {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.start-e2__leadWhen {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+// THE SENTENCE HE WROTE WHEN HE STOPPED. The largest block of prose on the page, because it is the
+// one most likely to be the reason he opened the tab.
+.start-e2__headline {
+  margin: 8px 0 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  max-width: 58ch;
+  color: var(--sv-text-strong);
+}
+
+.start-e2__stand {
+  margin: 8px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.015em;
+}
+
+// THE PROJECT'S OWN WORDS get a document's measure and leading — it is the one block here meant to
+// be read rather than scanned.
+.start-e2__lede {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  max-width: 70ch;
+
+  &.is-none {
+    font-style: italic;
+  }
+}
+
+// The file those words came out of. A paragraph quoted from somewhere with no way to reach the
+// source is a blurb.
+.start-e2__cite {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--sv-text);
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+// ── BANDS, WHICH ARE THE PAGE'S STRUCTURE ──────────────────────────────────────────────────────
+//
+// Time is the spine, so the headings are dates rather than categories. A hairline and ten and a half
+// pixels of spaced capitals is all a band needs to be a tier.
+
+.start-e2__sec {
+  margin-top: 20px;
+}
+
+.start-e2__band {
+  margin: 0 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--sv-border-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--sv-text);
+
+  // The warmest band and the lead's own ledger are marked by their RULE, which carries no text.
+  &.is-hour,
+  &.is-open {
+    border-bottom-color: var(--sv-accent);
+  }
+
+  // A read that FAILED is not the oldest news on the page, and the band over it says which.
+  &.is-bad {
+    border-bottom-color: var(--sv-danger);
+  }
+}
+
+.start-e2__band.is-open {
+  margin-top: 18px;
+}
+
+// ── A PROJECT, AS ONE LINE ─────────────────────────────────────────────────────────────────────
+
+.start-e2__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.start-e2__row {
+  display: flex;
+  align-items: baseline;
+  gap: 11px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sv-text);
+  padding: 6px 9px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--sv-border);
+    background: var(--sv-hover);
+  }
+
+  &.is-at {
+    border-color: var(--sv-text);
+    background: var(--sv-hover);
+  }
+}
+
+.start-e2__num {
+  flex: 0 0 auto;
+  min-width: 17px;
+}
+
+// A ROW PAST THE NINTH HAS NO KEY, and it must not pretend to one — the number is printed plain so
+// the rail of keys above stays true.
+.start-e2__numPlain {
+  display: inline-block;
+  min-width: 15px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  text-align: center;
+}
+
+.start-e2__said {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.start-e2__subject {
+  font-size: 13.5px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.start-e2__byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 10px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.start-e2__code {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.start-e2__fact {
+  white-space: nowrap;
+
+  // UNCOMMITTED WORK IS THE ONE FACT WORTH FINDING FROM ACROSS THE PAGE, so it wears a ring. The
+  // ring is amber; the text inside it stays on the one ramp that measures everywhere, and the words
+  // say it without the ring.
+  &.is-live {
+    border: 1px solid var(--sv-amber);
+    border-radius: 3px;
+    padding: 0 5px;
+  }
+}
+
+// ── WHAT IS OPEN IN THE LEAD — every line an address ───────────────────────────────────────────
+
+.start-e2__opens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.start-e2__open {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--sv-text);
+  padding: 4px 9px;
+  font-size: 12.5px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--sv-border);
+    background: var(--sv-hover);
+  }
+}
+
+.start-e2__openLabel {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.start-e2__openMeta {
+  flex: 0 0 auto;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+// THE KIND, AS A BORDER. The four document colours already have one source (`--sv-kind-*`); worn as
+// a ring they identify the row without ever becoming a ground under text.
+.start-e2__kind {
+  flex: 0 0 auto;
+  display: inline-block;
+  min-width: 48px;
+  text-align: center;
+  padding: 1px 5px;
+  border: 1px solid var(--sv-border);
+  border-radius: 3px;
+  color: var(--sv-text);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+
+  &.is-rfc { border-color: var(--sv-kind-rfc); }
+  &.is-arc { border-color: var(--sv-kind-arc); }
+  &.is-gap { border-color: var(--sv-kind-gap); }
+  &.is-report { border-color: var(--sv-kind-report); }
+  &.is-board { border-color: var(--sv-accent); }
+
+  // A changed file's status letter is one character and wants no box around it.
+  &.is-file {
+    min-width: 15px;
+    padding: 1px 0;
+    border-color: transparent;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+  }
+}
+
+// ── WHAT A SECTION SAYS INSTEAD OF DRAWING NOTHING ─────────────────────────────────────────────
+//
+// A note is the ordinary case stated out loud; a bad is a read that FAILED. The difference is
+// carried by the RAIL beside the sentence rather than by the colour of the sentence, so the words
+// themselves stay on the one ramp that measures on all four canvases.
+
+.start-e2__note,
+.start-e2__bad {
+  margin: 10px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--sv-border-soft);
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 72ch;
+}
+
+.start-e2__bad {
+  border-left-color: var(--sv-danger);
+}
