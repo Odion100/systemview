@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import ErrorBoundary from "../../ErrorBoundary/ErrorBoundary";
+import { useAppDark } from "../../appTheme";
 import { identOf } from "../inlineBlock";
 
 // THE CHIP EVERY BLOCK DEGRADES TO MID-SENTENCE — and, since 2026-12-21, the chip you can OPEN.
@@ -73,7 +74,19 @@ const InlineChip = ({ name, label, attrs = {}, Block = null, children = null }) 
   // Copied off the chip's own `.markdown` ancestor rather than rebuilt, so the dark variant and
   // anything else the host put there comes with it — the document pane and the chat bubble both
   // wrap in `markdown`/`markdown--dark`, and this works for whichever one the chip was written in.
-  const [scope, setScope] = useState("markdown");
+  //
+  // AND THE FALLBACK IS THE APP'S REAL STATE, NEVER A HARDCODED HALF. There is frequently no
+  // `.markdown` ancestor to copy: the chat's prose renders as `chat-md__p` and friends, so a chip
+  // written in a bubble finds nothing — and defaulting to the bare `markdown` class meant a LIGHT
+  // panel opening over his dark window every time. Measured from his screenshot: dark document,
+  // white panel.
+  //
+  // The THEME needs nothing here, and that is worth saying so nobody adds it: `sv-dark` and
+  // `data-sv-theme` are written on `<html>` by `appTheme.js`, so every token reaches a portal on
+  // the body already. `markdown--dark` is the separate axis — the markdown's OWN styling, not the
+  // app's tokens — which is the only one that has to be carried by hand.
+  const [appDark] = useAppDark();
+  const [scope, setScope] = useState(null);
   const wrapRef = useRef(null);
   const chipRef = useRef(null);
   const panelRef = useRef(null);
@@ -88,8 +101,10 @@ const InlineChip = ({ name, label, attrs = {}, Block = null, children = null }) 
   const place = useCallback(() => {
     const chip = chipRef.current;
     if (!chip) return;
+    // The host wins when there is one — a pane deliberately rendering light inside a dark window
+    // should open a light panel, because the block belongs to that pane and not to the app.
     const host = chip.closest && chip.closest(".markdown");
-    if (host && host.className) setScope(String(host.className));
+    setScope(host && host.className ? String(host.className) : null);
     const r = chip.getBoundingClientRect();
     const vw = window.innerWidth || 0;
     const vh = window.innerHeight || 0;
@@ -201,7 +216,7 @@ const InlineChip = ({ name, label, attrs = {}, Block = null, children = null }) 
             // whole file — so the panel takes a reading width and a height it cannot exceed rather
             // than growing until it is taller than the window and unreachable at both ends.
             <div
-              className={`md-chip-pop__panel ${scope}`}
+              className={`md-chip-pop__panel ${scope || `markdown${appDark ? " markdown--dark" : ""}`}`}
               ref={panelRef}
               role="dialog"
               aria-label={`${name} block`}

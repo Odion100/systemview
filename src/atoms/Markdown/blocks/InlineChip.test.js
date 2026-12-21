@@ -122,6 +122,34 @@ describe("the chip opens the real block", () => {
     expect(document.body.querySelector(".md-chip-pop__panel")).toBeInTheDocument();
   });
 
+  // THE SCOPE TRAVELS WITH THE PORTAL, OR THE BLOCK ARRIVES UNSTYLED. Every block's CSS is written
+  // inside `.markdown { }`, so a panel on `document.body` with no scope class renders raw markup —
+  // *"that's not how commit blocks look at all… maybe the styling ain't getting to it."*
+  test("the panel carries the markdown scope copied off the chip's host", () => {
+    const { container } = render(
+      <div className="markdown markdown--dark">
+        <InlineChip name="commit" attrs={{ sha: "aaa" }} Block={Block} />
+      </div>
+    );
+    fireEvent.click(container.querySelector("button.md-chip--opens"));
+    const panel = document.body.querySelector(".md-chip-pop__panel");
+    expect(panel.className).toContain("markdown");
+    expect(panel.className).toContain("markdown--dark");
+  });
+
+  // NO `.markdown` ANCESTOR IS THE COMMON CASE, not the edge one — the chat renders prose as
+  // `chat-md__p`, so a chip in a bubble finds nothing to copy. Defaulting to the bare light class
+  // opened a WHITE panel over his dark window; the fallback is the app's real state.
+  test("with no markdown host it still names a scope rather than rendering unscoped", () => {
+    const { container } = render(
+      <div className="chat-md__p">
+        <InlineChip name="commit" attrs={{ sha: "aaa" }} Block={Block} />
+      </div>
+    );
+    fireEvent.click(container.querySelector("button.md-chip--opens"));
+    expect(document.body.querySelector(".md-chip-pop__panel").className).toContain("markdown");
+  });
+
   // ONE AT A TIME, ACROSS THE WHOLE PAGE. Each chip only knew its own state, so opening a second
   // left the first standing — *"you just created random pop-ups?"*
   test("opening one closes any other that is open", () => {
