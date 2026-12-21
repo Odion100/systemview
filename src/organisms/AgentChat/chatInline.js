@@ -79,7 +79,10 @@ const INLINE = /`([^`\n]+)`|\*\*([^*\n]+)\*\*|~~([^~\n]+)~~|\*([^\s*][^*\n]*[^\s
 // `REF_BLOCKS` maps a chip kind (file, ns, report, …) to its component; `ColorSwatch` renders a
 // colour span. Both are handed in because both would otherwise pull the heavy Markdown graph into a
 // module that has to stay jest-importable.
-export function createChatInline({ REF_BLOCKS = {}, ColorSwatch } = {}) {
+// `blockFor(name)` resolves a registered name to its BLOCK component, so the generic chip can open
+// the real thing in the bubble the same way it does in a document. Injected for the same reason the
+// other two are: this module stays jest-importable, and the registry does not.
+export function createChatInline({ REF_BLOCKS = {}, ColorSwatch, blockFor = null } = {}) {
   // COLOURS IN THE BUBBLE. Same splitter, same swatch as the documents; `named` only where a code
   // span or fence makes a bare word safe to read as a colour.
   const chatColors = (s, kp, named) => {
@@ -112,7 +115,11 @@ export function createChatInline({ REF_BLOCKS = {}, ColorSwatch } = {}) {
         // nothing. REF_BLOCKS still overrides per name, which is how the chat keeps its own
         // `report` chip while a document's `:report[…]` draws the generic one.
         const Ref = REF_BLOCKS[m[1]] || InlineChip;
-        out.push(<Ref key={`${kp}${k++}`} name={m[1]} label={label} attrs={attrs} />);
+        // ONLY THE GENERIC CHIP TAKES A BLOCK. A `REF_BLOCKS` override is already the whole
+        // behaviour for its name — handing it a prop it does not read would be noise, and handing
+        // one to `file`/`ns` would contradict his ruling that the link chips need nothing added.
+        const Block = Ref === InlineChip && blockFor ? blockFor(m[1]) : undefined;
+        out.push(<Ref key={`${kp}${k++}`} name={m[1]} label={label} attrs={attrs} Block={Block} />);
       } else if (m[3] !== undefined) {
         // A markdown link whose target is a PATH draws the file chip — the same component `:file[...]`
         // uses, so a reference means one thing however it was written. The decision is `pathHref`'s.

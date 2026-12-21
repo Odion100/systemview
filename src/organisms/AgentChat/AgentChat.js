@@ -150,7 +150,13 @@ const langFromPath = (p = "") => {
 // imported under jest (its chain reaches react-markdown). It is wired here with the two deps that
 // would otherwise drag that weight into it: the chip registry and the colour swatch. The block
 // parser `renderChatMessage` below (shared with Board and CodePane) calls these.
-const { renderInline, chatColors } = createChatInline({ REF_BLOCKS, ColorSwatch });
+const { renderInline, chatColors } = createChatInline({
+  REF_BLOCKS,
+  ColorSwatch,
+  // The chat already holds `BLOCKS`, so the generic chip in a bubble opens the same component a
+  // document's chip opens — one registry, two parsers, which is this split's standing rule.
+  blockFor: (name) => (BLOCKS[name] || {}).Component,
+});
 
 // THE BLOCK PARSER, ITS LIST COMPONENT AND TABLE HELPERS MOVED TO chatMessage.js so they can be
 // unit-tested without AgentChat's un-importable (ESM) Markdown chain — the same move chatInline.js

@@ -6807,6 +6807,103 @@
     border-color: #c6cadb;
   }
 }
+// ─── THE CHIP THAT OPENS ────────────────────────────────────────────────────────────────────────
+//
+// His ask: *"the ones that are in line should still have all the same functionality as the ones
+// that don't… You gotta click it to bring it up or something, and then when you click out of it, it
+// goes away."* The chip is a button now and the panel under it holds the REAL block.
+//
+// TOKENS, NOT HEX. The chips above carry hardcoded colours with a `.markdown--dark` twin, which is
+// two canvases described and four that exist (theme x mode). A panel is a large filled surface —
+// the place where getting that wrong is most visible — so it reads `--sv-bg` / `--sv-border` /
+// `--sv-text` and is correct in all four by construction rather than by a second rule.
+.md-chip-pop {
+  position: relative;
+  display: inline;
+}
+
+// A BUTTON THAT IS STILL A CHIP. `.md-chip` brings the look; these are the resets a <button> needs
+// so it does not arrive with the UA's font and its own idea of line height inside a paragraph.
+.md-chip--opens {
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  &.is-open {
+    border-color: var(--sv-blue);
+    box-shadow: 0 0 0 1px var(--sv-blue);
+  }
+}
+
+// FIXED AND PORTALLED TO THE BODY — top/left/width/max-height are written by the component from the
+// chip's own rect. In place it was clipped to nothing: `.markdown` styles `p { overflow: auto }` and
+// `code-pane`/`system-viewer` are `overflow: hidden` above that, so a 197px panel painted as a 3px
+// sliver inside a 32px paragraph (measured in a real browser, 2026-12-21). There is no single rule
+// to relax, because a chip can be written inside any container the window has.
+.md-chip-pop__panel {
+  position: fixed;
+  z-index: 240;
+  display: block;
+  // A READING WIDTH THAT CANNOT EXCEED THE WINDOW, and a height it cannot grow past — some of these
+  // blocks are documents (a `::file` embed is a whole file), so the panel scrolls itself rather than
+  // running off both ends of the viewport where neither end can be reached.
+  overflow: auto;
+  background: var(--sv-bg);
+  border: 1px solid var(--sv-border);
+  border-radius: 7px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 22%);
+  // It lands on the body, outside the document's own typography, so it carries its own.
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--sv-text);
+  white-space: normal;
+  text-align: left;
+  cursor: default;
+}
+
+.md-chip-pop__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 6px 10px;
+  border-bottom: 1px solid var(--sv-border);
+  position: sticky;
+  top: 0;
+  background: var(--sv-bg);
+  z-index: 1;
+}
+
+.md-chip-pop__name {
+  // The stack this file already uses everywhere, not a token — there is no `--sv-mono` in the
+  // theme, and inventing one is how a stylesheet comes to depend on a variable nothing defines.
+  // `themeTokens.test.js` caught exactly that on the first run of this rule.
+  font-family: Monaco, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sv-text-muted);
+}
+
+.md-chip-pop__x {
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  border: 0;
+  background: none;
+  color: var(--sv-text-muted);
+  cursor: pointer;
+  padding: 0 2px;
+  &:hover {
+    color: var(--sv-text);
+  }
+}
+
+.md-chip-pop__body {
+  display: block;
+  padding: 10px 12px 12px;
+}
+
 // AND THE SAME WORD SPACING FOR THE FOUR LIVE CHIPS, because the hole is a property of sitting in
 // a sentence rather than of being generic. `.md-chip--block` fixed it for itself and left `:ns`,
 // `:file`, `:ui` and `:help` on the base 8px — which are the four written mid-prose most often, so

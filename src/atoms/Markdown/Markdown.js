@@ -133,9 +133,17 @@ const SvBlock = ({ dname, dtype, dattrs, dlabel, dline, dend, dsrc, children }) 
   // spellings must not disagree about what counts as a block.
   const bare = kind === "inline" && !dlabel && !Object.keys(attrs).length;
   if (bare) return `:${dname}`;
-  if (asChip({ name: dname, kind, attrs }))
-    return <InlineChip name={dname} label={dlabel} attrs={attrs} />;
   const Component = entry.Component;
+  // THE CHIP OPENS THE REAL BLOCK. `Component` is handed down rather than looked up inside the chip,
+  // because the registry imports the blocks and a block importing the registry back is a cycle — and
+  // because the resolution rule belongs in one place. His ask: *"the ones that are in line should
+  // still have all the same functionality as the ones that don't."*
+  if (asChip({ name: dname, kind, attrs }))
+    return (
+      <InlineChip name={dname} label={dlabel} attrs={attrs} Block={Component}>
+        {children}
+      </InlineChip>
+    );
   // ONE BAD BLOCK IS NOT A BAD DOCUMENT. Every directive renders arbitrary component code against
   // attributes a human typed, so a missing field in a `{…}` is one `undefined.foo` away from
   // unmounting the whole window — which is exactly how it went twice on 2026-10-19. Contained

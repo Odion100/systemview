@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import InlineChip from "./InlineChip";
 
 // WHAT A BLOCK LOOKS LIKE WRITTEN IN A SENTENCE. Rendered, not reasoned about — the failure this
@@ -34,9 +34,106 @@ describe("the generic inline chip", () => {
     expect(screen.getByText("task")).toBeInTheDocument();
   });
 
-  test("it presses nothing — it is a span, not a button", () => {
+  // THE HONEST DEGRADATION. A caller that could not resolve the name hands no `Block`, and then the
+  // chip must not grow a press that opens nothing — a control that cannot act should not be a
+  // control. This is the shape every chip had before 2026-12-21.
+  test("with no block to open it presses nothing — a span, not a button", () => {
     const { container } = render(<InlineChip name="commit" attrs={{ sha: "abc1234" }} />);
     expect(container.querySelector("button")).toBeNull();
     expect(container.querySelector("a")).toBeNull();
+    expect(container.querySelector(".md-chip").getAttribute("title")).toContain("on a line of its own");
+  });
+});
+
+// ─── THE CHIP THAT OPENS ────────────────────────────────────────────────────────────────────────
+//
+// His ask: *"the ones that are in line should still have all the same functionality as the ones
+// that don't… You gotta click it to bring it up or something, and then when you click out of it, it
+// goes away."*
+describe("the chip opens the real block", () => {
+  const Block = ({ name, kind, attrs, label }) => (
+    <div data-testid="the-block">
+      {name}/{kind}/{label || ""}/{attrs.sha || ""}
+    </div>
+  );
+
+  test("it is a button when there is a block behind it, and says so", () => {
+    const { container } = render(<InlineChip name="commit" attrs={{ sha: "abc1234" }} Block={Block} />);
+    const btn = container.querySelector("button.md-chip--opens");
+    expect(btn).toBeInTheDocument();
+    expect(btn.getAttribute("aria-expanded")).toBe("false");
+    expect(btn.getAttribute("title")).toContain("click to open it here");
+  });
+
+  test("closed, the block is not rendered at all — a document can hold dozens of these", () => {
+    render(<InlineChip name="commit" attrs={{ sha: "abc1234" }} Block={Block} />);
+    expect(screen.queryByTestId("the-block")).toBeNull();
+  });
+
+  // THE WHOLE POINT: what opens is the real component, at BLOCK weight, carrying the chip's own
+  // attributes — not a summary of it and not a second rendering.
+  test("clicking opens the real component at block weight with its attributes", () => {
+    const { container } = render(
+      <InlineChip name="commit" label="the fix" attrs={{ sha: "abc1234" }} Block={Block} />
+    );
+    fireEvent.click(container.querySelector("button.md-chip--opens"));
+    expect(screen.getByTestId("the-block")).toHaveTextContent("commit/leaf/the fix/abc1234");
+    expect(container.querySelector("button.md-chip--opens").getAttribute("aria-expanded")).toBe("true");
+  });
+
+  test("clicking it again closes it", () => {
+    const { container } = render(<InlineChip name="commit" attrs={{ sha: "abc1234" }} Block={Block} />);
+    const btn = container.querySelector("button.md-chip--opens");
+    fireEvent.click(btn);
+    fireEvent.click(btn);
+    expect(screen.queryByTestId("the-block")).toBeNull();
+  });
+
+  // *"when you click out of it, it goes away"* — and a press INSIDE it must not, or the block's own
+  // controls would close the panel they are in before they could act.
+  test("a press outside closes it; a press inside does not", () => {
+    const { container } = render(<InlineChip name="commit" attrs={{ sha: "abc1234" }} Block={Block} />);
+    fireEvent.click(container.querySelector("button.md-chip--opens"));
+
+    fireEvent.mouseDown(screen.getByTestId("the-block"));
+    expect(screen.getByTestId("the-block")).toBeInTheDocument();
+
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByTestId("the-block")).toBeNull();
+  });
+
+  test("Escape closes it and the focus comes back to the chip", () => {
+    const { container } = render(<InlineChip name="commit" attrs={{ sha: "abc1234" }} Block={Block} />);
+    const btn = container.querySelector("button.md-chip--opens");
+    fireEvent.click(btn);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByTestId("the-block")).toBeNull();
+    expect(document.activeElement).toBe(btn);
+  });
+
+  // THE PORTAL IS LOAD-BEARING AND EASY TO UNDO. `.markdown` styles `p { overflow: auto }`, and
+  // `code-pane` / `system-viewer` are `overflow: hidden` above it — so a panel rendered inside the
+  // chip's own span is clipped to the paragraph's line box. Measured in a real browser: a 197px
+  // panel painted 3px. This test fails the moment somebody moves it back in.
+  test("the panel is portalled out of the chip, not nested inside it", () => {
+    const { container } = render(<InlineChip name="commit" attrs={{ sha: "abc1234" }} Block={Block} />);
+    fireEvent.click(container.querySelector("button.md-chip--opens"));
+    expect(container.querySelector(".md-chip-pop__panel")).toBeNull();
+    expect(document.body.querySelector(".md-chip-pop__panel")).toBeInTheDocument();
+  });
+
+  // ONE BAD BLOCK IS NOT A BAD DOCUMENT — the same containment the document renderer gives a block
+  // on its own line. A directive renders arbitrary component code against attributes a human typed.
+  test("a block that throws is contained, and the prose around the chip survives", () => {
+    const Boom = () => {
+      throw new Error("bad attrs");
+    };
+    const { container } = render(<InlineChip name="chart" attrs={{ id: "c1" }} Block={Boom} />);
+    fireEvent.click(container.querySelector("button.md-chip--opens"));
+    // THE PANEL IS PORTALLED TO THE BODY, so it is not under `container` — `.markdown`'s paragraph
+    // carries `overflow: auto` and clipped an in-place panel to a 3px sliver (measured in a real
+    // browser, 2026-12-21). Querying the container here would pass for the wrong reason.
+    expect(document.body.querySelector(".md-chip-pop__panel")).toBeInTheDocument();
+    expect(container.querySelector("button.md-chip--opens")).toBeInTheDocument();
   });
 });
