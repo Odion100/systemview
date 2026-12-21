@@ -106,7 +106,13 @@ export function labelOfTab(t, pc) {
   }
   if (t.kind === "dash") return "Dashboard";
   if (t.kind === "how") return "How we work";
-  if (t.kind === "start") return "New tab";
+  // TWO STANDING TABS CANNOT WEAR ONE NAME. The floor keeps the bare one — there is only ever a
+  // single floor — and an instance says which it is, so the strip is something you can read before
+  // you click rather than after.
+  if (t.kind === "start") {
+    const m = /^start:(\d+)$/.exec(String(t.key || ""));
+    return m ? `New tab ${m[1]}` : "New tab";
+  }
   if (t.kind === "stats") return `Stats · ${pc}`;
   if (t.kind === "board") return `Board · ${pc}`;
   if (t.kind === "links") return `Links · ${pc}`;
@@ -153,6 +159,20 @@ export function labelOfTab(t, pc) {
 //
 // Returns the ONE tab this URL state wants, or null for "this state opens nothing" — which is a
 // real answer (project level with no service selected opens no document; the landing is background).
+// WHICH START TAB A URL NAMES — one definition, because two places disagreeing about it is the
+// whole bug.
+//
+// His, 2026-12-21: *"the tabs have the same name. And when the tabs are in the same panel, you
+// can't switch between the tabs because it doesn't know which tabs you click on. So if you have one
+// of the new tabs open, you're stuck on that new tab… both of those tabs are highlighted because
+// you're selected in both of those files."*
+//
+// `tabForUrl` keyed a start tab `start:<id>` the night the `+` learned to open more than one, and
+// the strip's active test went on matching on KIND alone — so every start tab answered yes at once.
+// Two highlighted, neither clickable, and a split showing the same tab lit on both sides. The key
+// was right and nothing compared it.
+export const startKey = (urlStart) => (urlStart ? `start:${urlStart}` : "start");
+
 export function tabForUrl({ urlTab, sService, sModule, sMethod, reportPath, projectCode, urlStart } = {}) {
   const ns = `${sService || ""}.${sModule || ""}.${sMethod || ""}`;
   // EVERY TAB CARRIES ITS OWN PROJECT, and this is what made the strip able to span them.
@@ -193,7 +213,7 @@ export function tabForUrl({ urlTab, sService, sModule, sMethod, reportPath, proj
   // that spans projects is not.
   if (urlTab === "dash") return { key: "dash", kind: "dash" };
   if (urlTab === "how") return { key: "how", kind: "how" };
-  if (urlTab === "start") return { key: urlStart ? `start:${urlStart}` : "start", kind: "start" };
+  if (urlTab === "start") return { key: startKey(urlStart), kind: "start" };
   if (urlTab === "board") return { key: `board:${projectCode}`, kind: "board", pc };
   if (urlTab === "stats") return { key: `stats:${projectCode}`, kind: "stats", pc };
   if (urlTab === "reports")

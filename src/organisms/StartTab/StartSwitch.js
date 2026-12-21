@@ -80,10 +80,6 @@ export default function StartSwitch({ projectCode, onClose }) {
           door={door}
           onClose={onClose}
           onNavigate={navigate}
-          // TYPING HANDS THE TAB OVER. A front page is what is on screen BEFORE a query exists; the
-          // moment one does, the search page owns it. Until the marriage lands, the switcher's own
-          // answer is to show the search variant and let the typed character start it.
-          onSearch={() => choose("a")}
         />
       </div>
     </div>

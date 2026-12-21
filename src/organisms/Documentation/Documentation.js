@@ -33,7 +33,7 @@ import StartSwitch from "../StartTab/StartSwitch";
 import PaneDivider from "../CenterTabs/PaneDivider";
 import KeptScope from "../../atoms/KeptPane/KeptScope";
 import { bodyDropPlan } from "../CenterTabs/paneDrag";
-import { buildRoute, tabForUrl, floorTab, seedable } from "../../pages/SystemView/tabRoutes";
+import { buildRoute, tabForUrl, floorTab, seedable, startKey } from "../../pages/SystemView/tabRoutes";
 import HowWeWork from "../HowWeWork/HowWeWork";
 import DashboardSwitch from "../DashboardSwitch/DashboardSwitch";
 
@@ -257,18 +257,22 @@ export default function Documentation({
     t.kind === "file"
       ? !!(fileLens && codeFile && fileKey(codeFile) === t.key)
       : onFloor
-      ? t.kind === "start"
+      ? t.kind === "start" && t.key === startKey(urlStart)
       : !fileLens &&
         ((t.kind === "doc" && (tab === "docs" || (tab === "reports" && !reportPath)) && t.key === `doc:${sService || ""}.${sModule || ""}.${sMethod || ""}`) ||
           (t.kind === "stats" && tab === "stats") ||
           (t.kind === "how" && tab === "how") ||
           (t.kind === "dash" && tab === "dash") ||
-          (t.kind === "start" && tab === "start") ||
+          // THE KEY, NOT THE KIND. Matching on kind alone made every start tab active at once —
+          // two of them in a strip were both lit and neither could be clicked onto, and a split
+          // showed the same tab selected on both sides. `startKey` is the one definition of which
+          // one a URL names, shared with `tabForUrl` that builds it.
+          (t.kind === "start" && tab === "start" && t.key === startKey(urlStart)) ||
           (t.kind === "board" && tab === "board") ||
           ((t.kind === "links" || t.kind === "cmds") && tab === t.kind) ||
           (t.kind === "logs" && tab === "logs" && t.key === `logs:${sService || ""}.${sModule || ""}.${sMethod || ""}`) ||
           (t.kind === "report" && tab === "reports" && (t.report ? t.report.path === reportPath : !reportPath))),
-    [fileLens, codeFile, onFloor, tab, reportPath, sService, sModule, sMethod]);
+    [fileLens, codeFile, onFloor, tab, reportPath, sService, sModule, sMethod, urlStart]);
   // WHEN THE SIDE CHANGES, THE URL FOLLOWS IT.
   //
   // The URL names the document being looked at, and with a split standing that can only mean the

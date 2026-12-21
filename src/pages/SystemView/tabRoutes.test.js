@@ -2,7 +2,7 @@
 // one routing opinion; these claims are what "share" means. Pure functions, no render: every kind's
 // route and label, and the params a route must CLEAR so a file's leftovers never ride into a stats
 // tab. Written while the proof of the extraction was still "press it and see".
-import { buildRoute, labelOfTab, tabForUrl, floorTab, seedable, tabPc, nextStartKey } from "./tabRoutes";
+import { buildRoute, labelOfTab, tabForUrl, floorTab, seedable, tabPc, nextStartKey, startKey } from "./tabRoutes";
 
 const q = (r) => Object.fromEntries(new URLSearchParams(r.search));
 
@@ -301,5 +301,58 @@ describe("the + opens a new page every time", () => {
   it("belongs to no project, however it is keyed — that was the other correction", () => {
     expect(tabPc({ key: "start:3", kind: "start" }, "beta")).toBe("");
     expect(tabPc({ key: "start", kind: "start" }, "beta")).toBe("");
+  });
+});
+
+// WHICH START TAB IS THE ACTIVE ONE — the question nothing was asking.
+//
+// His bug, 2026-12-21: *"the tabs have the same name. And when the tabs are in the same panel, you
+// can't switch between the tabs because it doesn't know which tabs you click on. So if you have one
+// of the new tabs open, you're stuck on that new tab… both of those tabs are highlighted because
+// you're selected in both of those files."*
+//
+// The cause is two places disagreeing about what IDENTIFIES a start tab: `tabForUrl` keys it
+// `start:<id>`, and the strip's active test matched on KIND alone — true for every start tab at
+// once. So one definition of the key now, used by both.
+describe("startKey — one definition of which start tab a URL names", () => {
+  it("is the bare key with no id, which is the floor", () => {
+    expect(startKey("")).toBe("start");
+    expect(startKey(undefined)).toBe("start");
+  });
+
+  it("carries the instance when the URL names one", () => {
+    expect(startKey("3")).toBe("start:3");
+  });
+
+  it("is the SAME answer tabForUrl builds, which is the whole point", () => {
+    expect(tabForUrl({ urlTab: "start", urlStart: "3" }).key).toBe(startKey("3"));
+    expect(tabForUrl({ urlTab: "start", urlStart: "" }).key).toBe(startKey(""));
+  });
+
+  it("distinguishes two start tabs, so only one of them can be active", () => {
+    const named = startKey("2");
+    expect(named === "start:2").toBe(true);
+    expect(named === "start:1").toBe(false);
+    expect(named === "start").toBe(false);
+  });
+});
+
+// AND THEY CANNOT ALL BE CALLED "New tab" — two tabs wearing one name is not a strip you can read,
+// let alone click. The floor keeps the bare name; an instance says which it is.
+describe("labelOfTab tells two new tabs apart", () => {
+  it("names the floor plainly", () => {
+    expect(labelOfTab({ key: "start", kind: "start" }, "beta")).toBe("New tab");
+  });
+
+  it("numbers an instance, so the strip is readable", () => {
+    expect(labelOfTab({ key: "start:1", kind: "start" }, "beta")).toBe("New tab 1");
+    expect(labelOfTab({ key: "start:7", kind: "start" }, "beta")).toBe("New tab 7");
+  });
+
+  it("never gives two standing tabs the same label", () => {
+    const names = [{ key: "start" }, { key: "start:1" }, { key: "start:2" }].map((t) =>
+      labelOfTab({ ...t, kind: "start" }, "beta"),
+    );
+    expect(new Set(names).size).toBe(3);
   });
 });
