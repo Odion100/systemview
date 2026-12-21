@@ -13,7 +13,18 @@ const clampW = (v) => Math.min(60, Math.max(20, v));
 // documents open for editing. Click a doc (or a skill — a skill IS a doc) in the profile and it
 // lands here, on the real machinery: CodeMirror to edit, the Markdown renderer to preview —
 // not a bare textarea.
-const DocPanel = ({ doc, onChange, onSave, onClose, saving = false }) => {
+// WHERE THE PANEL SITS DECIDES HOW WIDE IT WANTS TO BE, and it is NOT one number for the window.
+//
+// As the window's right-hand panel, 34% of a full-width row is a reading column beside a page. In
+// the reports inbox it is one half of a tile, and 34% of that is ~260px — a gutter, not something
+// you can read a report in. His instruction for the inbox was explicit: *"Half the page can be your
+// panel. to pull in the report."* So the share is a prop.
+//
+// AND THE REMEMBERED WIDTH IS KEYED BY PLACE for the same reason. One key meant dragging the
+// inbox's reader wider also widened the window's side panel on every other page — two panels with
+// different jobs fighting over one number, and the loser silently changes width on a surface
+// nobody was touching.
+const DocPanel = ({ doc, onChange, onSave, onClose, saving = false, share = 34, widthKey = "sv.docPanel.w" }) => {
   const [dark] = useAppDark();
   // Non-markdown files (the raw definition JSON) have no meaningful preview — edit only.
   const md = !doc || !doc.language || doc.language === "markdown";
@@ -21,8 +32,8 @@ const DocPanel = ({ doc, onChange, onSave, onClose, saving = false }) => {
   const [mode, setMode] = useState(md ? "preview" : "edit"); // "preview" | "edit"
   // Resizable by its left edge — % of the row, persisted, same clamp discipline as the other panels.
   const [w, setW] = useState(() => {
-    const v = parseFloat(localStorage.getItem("sv.docPanel.w"));
-    return isNaN(v) ? 34 : clampW(v);
+    const v = parseFloat(localStorage.getItem(widthKey));
+    return isNaN(v) ? clampW(share) : clampW(v);
   });
   const panelRef = useRef(null);
   const startResize = (e) => {
@@ -35,7 +46,7 @@ const DocPanel = ({ doc, onChange, onSave, onClose, saving = false }) => {
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseup", up);
       setW((cur) => {
-        localStorage.setItem("sv.docPanel.w", String(cur));
+        localStorage.setItem(widthKey, String(cur));
         return cur;
       });
     };

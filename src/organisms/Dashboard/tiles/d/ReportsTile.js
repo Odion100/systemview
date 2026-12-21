@@ -358,7 +358,18 @@ export default function ReportsTile({ data }) {
           report here reads exactly the way the same report reads anywhere else in the window. */}
       {doc ? (
         <Suspense fallback={<div className="dbd-empty">opening…</div>}>
-          <DocPanel key={doc.path} doc={doc} onClose={() => setDoc(null)} />
+          <DocPanel
+            key={doc.path}
+            doc={doc}
+            onClose={() => setDoc(null)}
+            // HALF, because that is what he asked for: *"Half the page can be your panel. to pull in
+            // the report."* The panel's own default is 34%, which is right beside a full-width page
+            // and is ~260px beside this list.
+            share={50}
+            // ITS OWN REMEMBERED WIDTH. Sharing the side panel's key made dragging the reader here
+            // resize the side panel everywhere else.
+            widthKey="sv.inboxPanel.w"
+          />
         </Suspense>
       ) : null}
       </div>
