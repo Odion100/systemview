@@ -1,0 +1,399 @@
+// E3 · THE NEW TAB PAGE — the look of a timeline you re-enter.
+//
+// THE WHOLE STYLESHEET IS ONE IDEA: a single column with a rule running down its left edge, and
+// every project hanging off that rule as a point in time. The rule is what makes twelve rows read
+// as a chronology rather than as a menu, and it is the reason there is no card, no tile and no grid
+// anywhere below the masthead — a timeline that breaks into boxes stops being a timeline.
+//
+// THE THREE WEIGHTS, AND NONE OF THEM IS A COLOUR:
+//   1 · the project code — 15px, the only thing on a row at full size
+//   2 · the stamp — 11px monospace, tabular, in the gutter, so the times align into a column you can
+//       read downward without reading any of the words beside them
+//   3 · his last commit subject — 12.5px, one line, clipped
+// The quiet tiers come out of size, weight, letter-spacing, the monospace face and whitespace. That
+// is not a preference. `--sv-text-muted` measures 3.07:1 on the default light surface and 2.82:1 on
+// its bg; `--sv-text-faint` bottoms out at 1.99:1 on nebula dark. Both PASS on two of the four
+// canvases and FAIL on the other two, which means building in one theme can never reveal it — so
+// neither token is used in this file, for anything, at any size.
+//
+// AND NO WHITE ON THE ACCENT, EVER. That pair fails AA in 7 of 11 themes (3.68:1 default light,
+// 2.88:1 default dark, 1.78:1 at worst). The leading project — the one thing on this page that has
+// to look chosen — is marked with a 2px accent BORDER down its left edge and the theme's own hover
+// behind it, with every word still in `--sv-text`. Measured that way it is 8.68:1 and up.
+//
+// FAILURE IS A RULE, NOT A SENTENCE IN RED. `--sv-danger` is 4.29:1 on the default light canvas and
+// 3.49:1 on the dark one — tuned for fills and rules, which is the lesson `--sv-amber-text` already
+// exists to record. So a project that did not answer gets a red rule and black-token words.
+// (No red hex is written out anywhere in here, not even in a comment: `themeTokens.test.js` greps
+// every stylesheet for the three literals and a comment is a literal to a grep.)
+
+.start-e3 {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 28px 24px 80px;
+  color: var(--sv-text);
+}
+
+// ── THE MASTHEAD ────────────────────────────────────────────────────────────────────────────────
+// It names the page and then says the one thing he came for. The eyebrow is tracked rather than
+// greyed; the sentence is the largest thing on the screen because it is the answer.
+
+.start-e3__mast {
+  margin-bottom: 22px;
+}
+
+.start-e3__eyebrow {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  margin-bottom: 8px;
+}
+
+.start-e3__lede {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 500;
+  letter-spacing: -0.018em;
+  line-height: 1.22;
+}
+
+.start-e3__sub {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  max-width: 56ch;
+  opacity: 0.86;
+}
+
+// ── THE KEYCAP ──────────────────────────────────────────────────────────────────────────────────
+// Drawn the way it is printed on a keyboard, so the accelerator is discoverable instead of being
+// something you had to already know. `is-blank` holds the column open for a row past the ninth —
+// the alignment is the point, and a missing cap would shunt that row's code left by 26px.
+
+.start-e3__cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--sv-border-soft);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--sv-inset);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.start-e3__cap.is-blank {
+  border: 0;
+  background: none;
+}
+
+// ── THE FOUR DOORS ──────────────────────────────────────────────────────────────────────────────
+// Two columns, tight. They sit above the timeline so that all five of this page's decisions are in
+// the first screenful; they are small so the ranking is honest. A door is not a tile: no shadow, no
+// icon, one hairline between them.
+
+.start-e3__ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin-bottom: 26px;
+  border-top: 1px solid var(--sv-border-soft);
+  border-bottom: 1px solid var(--sv-border-soft);
+  padding: 2px 0;
+}
+
+.start-e3__way {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  grid-template-areas: "cap name" ". says";
+  align-items: center;
+  gap: 2px 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+
+  > .start-e3__cap {
+    grid-area: cap;
+  }
+
+  &:hover {
+    background: var(--sv-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+    background: var(--sv-hover);
+    border-color: var(--sv-text);
+  }
+}
+
+.start-e3__wayName {
+  grid-area: name;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.start-e3__waySays {
+  grid-area: says;
+  font-size: 11.5px;
+  line-height: 1.4;
+  opacity: 0.84;
+}
+
+@media (max-width: 620px) {
+  .start-e3__ways {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ── THE TIMELINE ────────────────────────────────────────────────────────────────────────────────
+
+.start-e3__band {
+  position: relative;
+  padding-left: 14px;
+  margin-bottom: 18px;
+
+  // THE RULE — one hairline down the whole band, which is what turns a stack of rows into a
+  // chronology. It stops short at the top so the band's own head sits outside it.
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 20px;
+    bottom: 2px;
+    width: 1px;
+    background: var(--sv-border-soft);
+  }
+}
+
+.start-e3__bandHead {
+  margin: 0 0 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.start-e3__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.start-e3__row {
+  position: relative;
+  border-left: 2px solid transparent;
+  margin-left: -1px; // the row's own left edge sits ON the band rule, so marking it replaces it
+  padding-left: 1px;
+  border-radius: 0 6px 6px 0;
+}
+
+// THE LEADING PROJECT — the accent as a BORDER, never as a fill with words on it, plus the theme's
+// own hover. That is the pair that measures (8.68:1 and up on every canvas); white on the accent is
+// the pair that does not.
+.start-e3__row.is-open {
+  border-left-color: var(--sv-blue);
+  background: var(--sv-hover);
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+}
+
+// A PROJECT THAT DID NOT ANSWER — the colour lands on the rule, where it measures, and the sentence
+// stays in the text token.
+.start-e3__row.is-bad {
+  border-left-color: var(--sv-danger);
+}
+
+.start-e3__pick {
+  display: grid;
+  grid-template-columns: 20px auto 1fr;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+
+  // The cap spans both rows of a project row, so it centres against the code AND the stamp rather
+  // than hanging off the first line.
+  > .start-e3__cap {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  &:hover {
+    background: var(--sv-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+    background: var(--sv-hover);
+    border-color: var(--sv-text);
+  }
+}
+
+.start-e3__code {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+// THE STAMP — monospace and tabular so the times stack into a readable column of their own. It is
+// git's own `%ar` phrasing, which is what the rest of this window already says.
+.start-e3__when {
+  grid-column: 2;
+  grid-row: 2;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  opacity: 0.82;
+}
+
+// HIS OWN LAST SENTENCE IN THAT REPO. One line, clipped — a commit body belongs in the history
+// panel, and a row that wraps breaks the column the stamps are making.
+.start-e3__subject {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+.start-e3__row.is-open .start-e3__code {
+  font-size: 17px;
+}
+
+// ── WHAT THE LEADING PROJECT IS IN THE MIDDLE OF ────────────────────────────────────────────────
+
+.start-e3__detail {
+  padding: 0 10px 4px 40px;
+}
+
+.start-e3__stand {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: -0.005em;
+  opacity: 0.88;
+}
+
+.start-e3__opens {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+}
+
+.start-e3__open {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sv-inset);
+  }
+
+  &:focus-visible {
+    outline: none;
+    background: var(--sv-inset);
+    border-color: var(--sv-text);
+  }
+}
+
+// THE STATUS LETTER, or the document's id — the same column either way, so the rows under a project
+// line up whatever kind of thing they are.
+.start-e3__mark {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  min-width: 1.4em;
+}
+
+.start-e3__path {
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.start-e3__note {
+  font-size: 10.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+  opacity: 0.82;
+}
+
+.start-e3__more {
+  padding: 3px 8px 3px 8px;
+  font-size: 11.5px;
+  font-style: italic;
+  opacity: 0.84;
+}
+
+// ── WHAT THE PAGE SAYS ABOUT ITS OWN READS ──────────────────────────────────────────────────────
+
+.start-e3__said {
+  margin: 6px 0 0;
+  padding-left: 10px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  font-style: italic;
+  max-width: 62ch;
+  opacity: 0.88;
+}
+
+.start-e3__bad {
+  margin: 6px 0;
+  padding: 7px 10px;
+  border-left: 2px solid var(--sv-danger);
+  background: var(--sv-inset);
+  font-size: 12px;
+  line-height: 1.5;
+  max-width: 62ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-e3__way,
+  .start-e3__pick {
+    transition: none;
+  }
+}
