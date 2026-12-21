@@ -155,10 +155,12 @@
   font-size: 13px;
   cursor: pointer;
 
+  // THE GROUND ALONE. *"On a project selection get rid of that left border."* It was an inset 2px
+  // bar of `--sv-blue` down the left edge, which I had reached for as the no-fill answer to G-81 —
+  // but the hover ground already says "this row", and the bar was a second thing saying it louder.
   &:hover,
   &:focus-visible {
     background: var(--sv-hover);
-    box-shadow: inset 2px 0 0 var(--sv-blue);
     outline: none;
   }
 }

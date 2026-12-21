@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, waitFor, act } from "@testing-library/react";
-import Preview from "./Preview";
+import Preview, { kindOf } from "./Preview";
 
 // WHAT THE PREVIEW CLAIMS. Almost all of it is about telling four things apart that all render as an
 // empty box if you are careless: nothing selected, a FOLDER selected, a file that is genuinely empty,
@@ -89,4 +89,79 @@ it("drops an answer that arrives for a selection that has moved on", async () =>
   if (release) await act(async () => { release(); await Promise.resolve(); });
   expect(screen.queryByText(/THE SLOW ONE/)).toBeNull();
   await waitFor(() => expect(screen.getByText(/the quick one/)).toBeVisible());
+});
+
+// ═══ FORMATS — four kinds pointed at, one read, one refused ════════════════════════════════════
+//
+// *"You didn't think I want to look at media files? … Obviously you should be able to display
+// multiple different kinds of file formats."* The first build assumed text, which meant a PNG's bytes
+// came back AS A STRING and rendered as a screenful of mojibake.
+describe("what kind of file it is", () => {
+  it("sorts the formats it can show from the ones it cannot", () => {
+    expect(kindOf("a/b/shot.png")).toBe("image");
+    expect(kindOf("logo.SVG")).toBe("image");
+    expect(kindOf("clip.mp4")).toBe("video");
+    expect(kindOf("take.mov")).toBe("video");
+    expect(kindOf("voice.m4a")).toBe("audio");
+    expect(kindOf("paper.pdf")).toBe("pdf");
+    expect(kindOf("bundle.zip")).toBe("opaque");
+    expect(kindOf("font.woff2")).toBe("opaque");
+    expect(kindOf("src/App.js")).toBe("text");
+    expect(kindOf("README")).toBe("text");
+  });
+
+  it("points an img at the byte door instead of reading the bytes", async () => {
+    const reads = jest.fn(async () => ({ content: "never" }));
+    mockRead = reads;
+    mount({ address: "assets/shot.png", openable: true });
+    const img = await screen.findByAltText("assets/shot.png");
+    expect(img.getAttribute("src")).toBe("/sv-file/systemview?path=assets%2Fshot.png");
+    // THE WHOLE POINT: no read happened. Reading a PNG as a string is what put mojibake on screen.
+    expect(reads).not.toHaveBeenCalled();
+  });
+
+  it("uses the machine door for a file outside every project", async () => {
+    mockResolve = async () => ({ projectCode: "", path: "/Users/odion/Desktop/x.png" });
+    mount({ address: "/Users/odion/Desktop/x.png", openable: true });
+    const img = await screen.findByAltText("/Users/odion/Desktop/x.png");
+    expect(img.getAttribute("src")).toBe("/sv-machine?path=%2FUsers%2Fodion%2FDesktop%2Fx.png");
+  });
+
+  // NO AUTOPLAY. A preview that starts making noise because a row was selected has taken an action
+  // nobody asked for.
+  it("gives video and audio controls and never autoplays them", async () => {
+    const { unmount } = mount({ address: "clips/take.mp4", openable: true });
+    await waitFor(() => expect(document.querySelector("video")).toBeTruthy());
+    const v = document.querySelector("video");
+    expect(v.hasAttribute("controls")).toBe(true);
+    expect(v.hasAttribute("autoplay")).toBe(false);
+    expect(v.getAttribute("preload")).toBe("metadata");
+    unmount();
+
+    mount({ address: "voice.m4a", openable: true });
+    await waitFor(() => expect(document.querySelector("audio")).toBeTruthy());
+    const a = document.querySelector("audio");
+    expect(a.hasAttribute("controls")).toBe(true);
+    expect(a.hasAttribute("autoplay")).toBe(false);
+  });
+
+  it("hands a pdf to the browser, with a fallback sentence rather than a grey box", async () => {
+    mount({ address: "docs/paper.pdf", openable: true });
+    await waitFor(() => expect(document.querySelector("object")).toBeTruthy());
+    const o = document.querySelector("object");
+    expect(o.getAttribute("type")).toBe("application/pdf");
+    expect(o.textContent).toMatch(/cannot be shown here/);
+  });
+
+  // THE ONE IT REFUSES, and it refuses it OUT LOUD without fetching or reading anything.
+  it("says an archive is binary rather than printing its first kilobyte", async () => {
+    const reads = jest.fn(async () => ({ content: "PK\u0003\u0004garbage" }));
+    mockRead = reads;
+    const resolves = jest.fn(mockResolve);
+    mockResolve = resolves;
+    mount({ address: "dist/bundle.zip", openable: true });
+    await waitFor(() => expect(screen.getByText(/it is binary, not text/)).toBeVisible());
+    expect(reads).not.toHaveBeenCalled();
+    expect(resolves).not.toHaveBeenCalled();
+  });
 });

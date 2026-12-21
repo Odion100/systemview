@@ -3076,6 +3076,24 @@ module.exports = function launchSystemView(port = 3000) {
   // both answer the same question (where does this path live) for different consumers.
   mountResolve(server);
 
+  // ONE MIME TABLE FOR BOTH BYTE DOORS. It was written out twice, identically, which is two places
+  // to forget when a format is added — and a format that is missing here does not fail loudly, it is
+  // served as `application/octet-stream` and the browser offers to download it instead of showing it.
+  // That is exactly how a preview pane ends up "not supporting" a file the hub can read perfectly.
+  const BYTE_MIME = {
+    // images
+    png: "image/png", apng: "image/apng", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif",
+    webp: "image/webp", svg: "image/svg+xml", ico: "image/x-icon", bmp: "image/bmp", avif: "image/avif",
+    tif: "image/tiff", tiff: "image/tiff",
+    // video
+    mp4: "video/mp4", m4v: "video/mp4", webm: "video/webm", mov: "video/quicktime", ogv: "video/ogg",
+    // audio
+    mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4", aac: "audio/aac", oga: "audio/ogg",
+    ogg: "audio/ogg", flac: "audio/flac",
+    // documents a browser renders on its own
+    pdf: "application/pdf",
+  };
+
   // THE MACHINE BYTE PIPE — images, pdfs and media for files outside every project.
   // Same MIME table, same caching; the only difference is the door: absolute path, no containment,
   // because the machine door's rule is "anything the hub's own process can read".
@@ -3084,12 +3102,7 @@ module.exports = function launchSystemView(port = 3000) {
       const abs = machinePath(req.query.path);
       if (!abs || !fsGit.existsSync(abs)) return res.status(404).send("not found");
       const ext = path_.extname(abs).toLowerCase().slice(1);
-      const MIME = {
-        png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp",
-        svg: "image/svg+xml", ico: "image/x-icon", bmp: "image/bmp", avif: "image/avif",
-        pdf: "application/pdf", mp4: "video/mp4", webm: "video/webm", mp3: "audio/mpeg", wav: "audio/wav",
-      };
-      res.set("Content-Type", MIME[ext] || "application/octet-stream");
+      res.set("Content-Type", BYTE_MIME[ext] || "application/octet-stream");
       res.set("Cache-Control", "private, max-age=30");
       fsGit.createReadStream(abs).pipe(res);
     } catch (e) {
@@ -3104,12 +3117,7 @@ module.exports = function launchSystemView(port = 3000) {
       const abs = inside(cwd, rel);
       if (!abs || !fsGit.existsSync(abs)) return res.status(404).send("not found");
       const ext = path_.extname(abs).toLowerCase().slice(1);
-      const MIME = {
-        png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp",
-        svg: "image/svg+xml", ico: "image/x-icon", bmp: "image/bmp", avif: "image/avif",
-        pdf: "application/pdf", mp4: "video/mp4", webm: "video/webm", mp3: "audio/mpeg", wav: "audio/wav",
-      };
-      res.set("Content-Type", MIME[ext] || "application/octet-stream");
+      res.set("Content-Type", BYTE_MIME[ext] || "application/octet-stream");
       res.set("Cache-Control", "private, max-age=30");
       res.send(fsGit.readFileSync(abs));
     } catch (e) {

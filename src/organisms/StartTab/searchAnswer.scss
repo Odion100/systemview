@@ -122,7 +122,13 @@
 .start-a__code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
-  color: var(--sv-text);
+  // THE LINE IS THE CONTEXT, THE MATCH IS THE ANSWER — the side panel's actual mechanism, which is a
+  // quiet row with a bright run in it rather than a bold run in a bright row.
+  //
+  // A MIX, NEVER `opacity`. Opacity on the row would dim the `<mark>` inside it too, which is the
+  // same mistake one step removed: the painted value stops being the one in the rule, and a mark that
+  // inherits 0.62 is back to being invisible.
+  color: color-mix(in srgb, var(--sv-text) 66%, transparent);
   white-space: pre;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -150,9 +156,27 @@
 // the standing answer to every contrast failure in G-81: a fill behind text inside a row that
 // already has a hover fill is two grounds fighting, and the weight reads on all four canvases.
 .start-a__mark {
-  background: none;
-  color: var(--sv-text);
+  // NOT YELLOW, AND NOT NOTHING — his correction, and the second half of it was the real miss:
+  // *"I told you not yellow. Did I tell you not nothing?"*
+  //
+  // THE FIRST FIX COPIED THE SIDE PANEL'S DECLARATION AND LOST ITS RELATIONSHIP. Over there the hit
+  // LINE is `--sv-text-muted` and the mark is `--sv-text`, so the match steps UP out of a quiet row
+  // — the weight is the smaller half of why it reads. Here the row text was already `--sv-text` and
+  // `--sv-text-strong`, so `background: none; color: var(--sv-text); font-weight: 700` left the match
+  // the same colour as everything around it and merely bolder. Measured in his own window: the mark
+  // and its neighbours were both `rgb(227, 233, 242)`. Two identical declarations, no contrast.
+  //
+  // SO THE GROUND COMES BACK, FROM THE THEME'S OWN ACCENT AT LOW ALPHA. A fifth of `--sv-blue` is
+  // unmistakably a mark and nowhere near a highlighter, and because it is a MIX of a theme variable
+  // rather than a fixed colour it stays in the theme on all four canvases. The text on top goes to
+  // `--sv-text-strong`, so the match is the brightest thing in the row rather than the only bold one.
+  background: color-mix(in srgb, var(--sv-blue) 20%, transparent);
+  color: var(--sv-text-strong);
   font-weight: 700;
+  border-radius: 2px;
+  // Breathing room without moving the glyphs around it — `pre` lines cannot take horizontal padding
+  // that shifts columns, so this is deliberately a hair.
+  padding: 0 1px;
 }
 
 // THE TYPE GLYPH, the same width and weight the tree gives it. `line-height` is tighter than the row
