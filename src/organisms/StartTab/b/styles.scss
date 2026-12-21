@@ -171,13 +171,27 @@
     background: var(--sv-hover);
   }
 
+  // THE SELECTION IS THIS PAGE'S CURSOR, so it has to be unmistakable AND readable — and it was
+  // `--sv-blue` filled with `#fff`, which is the pair measured at 3.68:1 in the default light theme
+  // and 2.88:1 in the default dark. Seven of eleven themes fail it. His read, 2026-12-21: *"it just
+  // needs to be a better color."* G-81 carries the measurement and the house practice (39 files).
+  //
+  // THE FIX IS TO DROP THE FILL, which is the move that has worked every other time this came up:
+  // the ground becomes the theme's OWN hover, the blue survives as an accent down the leading edge,
+  // and the words are the theme's text colour — so the pair cannot fail, because no theme defines a
+  // text colour that is unreadable on its own surface. Weight carries the rest of the emphasis.
+  //
+  // IT STILL HAS TO BEAT `is-trail`, which also sits on `--sv-hover`: the accent bar and the weight
+  // are what separate "where I am" from "where I came through".
   &.is-on {
-    background: var(--sv-blue);
-    color: #fff;
+    background: var(--sv-hover);
+    box-shadow: inset 2px 0 0 var(--sv-blue);
+    color: var(--sv-text-strong);
+    font-weight: 600;
 
     .start-b__name,
     .start-b__in {
-      color: #fff;
+      color: var(--sv-text-strong);
     }
   }
 
@@ -230,18 +244,30 @@
   text-overflow: ellipsis;
 }
 
+// THE SAME PAIR, THE SAME CURE. This was `--sv-blue` filled with `#fff` too — the blue is sized to
+// be a border and an accent and was never chosen to carry white. Outlined, with the theme's own
+// text, it reads in every theme and still looks like the one action in the footer.
 .start-b__open {
   flex: 0 0 auto;
   border: 1px solid var(--sv-blue);
-  background: var(--sv-blue);
-  color: #fff;
+  background: transparent;
+  color: var(--sv-text-strong);
   border-radius: 6px;
   padding: 3px 12px;
   font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
 
-  &:hover {
-    background: var(--sv-blue-hover);
+  &:hover:not(:disabled) {
+    background: var(--sv-hover);
     border-color: var(--sv-blue-hover);
+  }
+
+  // DISABLED IS A SENTENCE, NOT A GHOST. It stays drawn while a folder is selected so the control
+  // keeps teaching what it is for; muted enough to read as unavailable, solid enough to read at all.
+  &:disabled {
+    border-color: var(--sv-border-soft);
+    color: var(--sv-text-muted);
+    cursor: default;
   }
 }

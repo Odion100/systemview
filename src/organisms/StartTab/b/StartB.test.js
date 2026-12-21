@@ -201,3 +201,54 @@ it("surfaces the door's own error, so a failed resolve is not silent", () => {
   render(<StartB projectCode="systemview" door={makeDoor({ err: "nothing at that path" })} />);
   expect(screen.getByText("nothing at that path")).toBeTruthy();
 });
+
+// THE FOOTER BUTTON IS ABOUT OPENING A FILE, and it said two different words depending on what was
+// selected. His read, 2026-12-21: *"It should be open 'cause you're opening a file. It only needs to
+// be selectable when you're clicking a file."* The folder behaviour he explicitly kept — *"right
+// now it goes into the next section if it's a folder, but that doesn't hurt. I ain't mad at it"* —
+// so descending stays on the ROW, and the footer stops pretending to be a second way to do it.
+describe("the footer button opens a file, and only a file", () => {
+  // ARROWING ONTO A FOLDER IS HOW ONE BECOMES *SELECTED* WITHOUT BEING ENTERED — clicking one
+  // descends immediately, which moves the selection into the new column, so the click path can
+  // never show a selected folder at all. The keyboard path is the one that can.
+  const arrowTo = (name) => {
+    for (let n = 0; n < 12; n += 1) {
+      const on = document.querySelector(".start-b__row.is-on .start-b__name");
+      if (on && on.textContent === name) return true;
+      fireEvent.keyDown(filterBox(), { key: "ArrowDown" });
+    }
+    return false;
+  };
+
+  it("says Open, never a second word — the folder case is where it said 'Go in'", async () => {
+    render(<StartB projectCode="systemview" door={makeDoor()} />);
+    fireEvent.click(screen.getByText("~ home"));
+    await screen.findByText("Systemly");
+    expect(arrowTo("Systemly")).toBe(true);
+    expect(document.querySelector(".start-b__open").textContent).toBe("Open");
+  });
+
+  it("is NOT pressable while a folder is selected — there is nothing to open yet", async () => {
+    render(<StartB projectCode="systemview" door={makeDoor()} />);
+    fireEvent.click(screen.getByText("~ home"));
+    await screen.findByText("Systemly");
+    expect(arrowTo("Systemly")).toBe(true);
+    expect(document.querySelector(".start-b__open").disabled).toBe(true);
+  });
+
+  it("still DESCENDS a folder from the row, which he kept on purpose", async () => {
+    render(<StartB projectCode="systemview" door={makeDoor()} />);
+    fireEvent.click(screen.getByText("~ home"));
+    await screen.findByText("Systemly");
+    fireEvent.click(rowIn(1, "Systemly"));
+    expect(await screen.findByText("empty folder")).toBeTruthy();
+  });
+
+  it("is pressable the moment a file is selected", async () => {
+    render(<StartB projectCode="systemview" door={makeDoor()} />);
+    fireEvent.click(screen.getByText("~ home"));
+    await screen.findByText("notes.txt");
+    fireEvent.click(rowIn(1, "notes.txt"));
+    expect(document.querySelector(".start-b__open").disabled).toBe(false);
+  });
+});

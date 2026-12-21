@@ -137,6 +137,10 @@ export default function StartB({ projectCode, door }) {
   // The address the selection stands for, which is also what the footer prints: a place carries its
   // own target, a recent is already an address, everything else is joined onto its column.
   const address = !row ? "" : row.raw || (row.place ? row.place.dir : joinAt(here, row.name));
+  // A ROW IS OPENABLE WHEN IT RESOLVES TO A FILE: a raw recent is already an address, and anything
+  // that is neither a place nor a directory is a leaf. Places and directories are walked, not
+  // opened, which is the whole distinction the single-word button now rests on.
+  const openable = !!row && (!!row.raw || (!row.place && !row.dir));
 
   const keepFocus = useCallback(() => {
     if (input.current) input.current.focus();
@@ -322,9 +326,29 @@ export default function StartB({ projectCode, door }) {
 
       <div className="start-b__foot">
         <span className="start-b__addr">{address || "nothing selected"}</span>
+        {/* THE FOOTER BUTTON OPENS A FILE, AND THAT IS ALL IT CLAIMS. It used to change its own word
+            — "Go in" on a folder, "Open" on a file — which made one control stand for two different
+            acts and left the user reading the button to find out what it had become. His read:
+            *"It should be open 'cause you're opening a file. It only needs to be selectable when
+            you're clicking a file."*
+
+            DESCENDING STAYS ON THE ROW, deliberately and on his word — *"right now it goes into the
+            next section if it's a folder, but that doesn't hurt. I ain't mad at it."* So the row,
+            the chevron and the right arrow all still walk in; the footer simply stops offering a
+            second way to do it.
+
+            IT STAYS DRAWN WHILE DISABLED rather than vanishing: a control that appears and
+            disappears under the cursor teaches nothing about what it is for, and the address beside
+            it already says what is selected. */}
         {row ? (
-          <button type="button" className="start-b__open" onClick={() => act(focus, row)}>
-            {row.dir || row.place ? "Go in" : "Open"}
+          <button
+            type="button"
+            className="start-b__open"
+            disabled={!openable}
+            title={openable ? `Open ${address}` : "Select a file — a folder opens in the next column"}
+            onClick={() => act(focus, row)}
+          >
+            Open
           </button>
         ) : null}
         {err ? <span className="start-b__err">{err}</span> : null}
