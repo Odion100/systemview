@@ -18,6 +18,7 @@
 import Plain from "./plain/StartPlain";
 import StartA from "./a/StartA";
 import StartB from "./b/StartB";
+import StartC from "./c/StartC";
 
 /**
  * One variant: its key, the label the switcher shows, and the component.
@@ -29,6 +30,7 @@ export const VARIANTS = [
   ["plain", "Plain · the old door, as a page", Plain],
   ["a", "A · search first", StartA],
   ["b", "B · columns you can walk", StartB],
+  ["c", "C · the project's front page", StartC],
 ];
 
 // A REMEMBERED PICK THAT NO LONGER EXISTS MUST DEGRADE TO A PAGE, NEVER TO A HOLE. A variant can

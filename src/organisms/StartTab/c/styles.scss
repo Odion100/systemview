@@ -1,0 +1,260 @@
+// C · THE FRONT PAGE — a READING COLUMN, not a grid.
+//
+// The whole argument of this variant is that a new tab should read like a document, so it is laid
+// out like one: a single centred measure, a masthead, a lede, and short lists under small heads.
+// A two-column dashboard was the alternative and it is the thing he already does not read — the
+// column is what keeps the page honest about being prose with doors in it.
+//
+// Every colour is a theme token, so the page is the same page in both modes. The kind chips borrow
+// the theme's four document colours rather than naming a fifth set; `--sv-kind-*` is already the
+// one source for them.
+.start-c {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 26px 24px 56px;
+  color: var(--sv-text);
+}
+
+.start-c__mast {
+  margin-bottom: 14px;
+}
+
+.start-c__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--sv-text-strong);
+}
+
+// The folder is a BUTTON wearing a caption's clothes — it reads as the masthead's address line and
+// presses into a browse. Underline on hover is the only promise it makes.
+.start-c__root {
+  display: block;
+  border: 0;
+  padding: 0;
+  margin-top: 3px;
+  background: transparent;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--sv-text-faint);
+  cursor: pointer;
+  text-align: left;
+
+  &:hover {
+    color: var(--sv-blue);
+    text-decoration: underline;
+  }
+}
+
+.start-c__where {
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--sv-text-muted);
+}
+
+.start-c__input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--sv-text);
+  background: var(--sv-surface);
+  border: 1px solid var(--sv-border);
+  border-radius: 8px;
+
+  &::placeholder {
+    color: var(--sv-text-faint);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--sv-blue);
+  }
+}
+
+.start-c__err {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--sv-danger);
+}
+
+.start-c__intro,
+.start-c__results {
+  margin-top: 18px;
+}
+
+// THE LEDE IS THE PROJECT'S OWN SENTENCE, so it gets a document's measure and leading rather than a
+// UI label's. It is the one block on the page that is there to be READ — everything under it is a
+// list of presses.
+.start-c__lede {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--sv-text);
+
+  &--none {
+    color: var(--sv-text-muted);
+    font-style: italic;
+  }
+}
+
+// The citation at the end of the lede — the file those words came out of, openable, because a
+// paragraph quoted from somewhere with no way to reach the source is just a blurb.
+.start-c__cite {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--sv-text-faint);
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--sv-blue);
+    text-decoration: underline;
+  }
+}
+
+.start-c__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 18px 0 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--sv-text-muted);
+  border-bottom: 1px solid var(--sv-border-soft);
+  padding-bottom: 4px;
+}
+
+.start-c__count {
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--sv-text-faint);
+}
+
+.start-c__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+// ONE ROW SHAPE FOR EVERY SECTION — lead mark, label, trailing meta. A document, a changed file and
+// a recent address all press the same way, which is what stops five sections reading as five
+// unrelated widgets stacked up.
+.start-c__row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--sv-text);
+  padding: 4px 7px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+
+  &.is-on,
+  &:hover {
+    background: var(--sv-hover);
+  }
+}
+
+// The status letter / directory slash — a fixed gutter so every label in a list starts on the same
+// column, which is the difference between a list and a ragged pile.
+.start-c__lead {
+  flex: 0 0 auto;
+  min-width: 11px;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--sv-text-faint);
+}
+
+.start-c__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.start-c__meta {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--sv-text-faint);
+}
+
+// The document's id, in its kind's colour. No local token: a second name for one of these four is
+// how the legend and the chips it labels started disagreeing once already.
+.start-c__kind {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+
+  &--rfc { color: var(--sv-kind-rfc); }
+  &--arc { color: var(--sv-kind-arc); }
+  &--gap { color: var(--sv-kind-gap); }
+  &--report { color: var(--sv-kind-report); }
+  // The board is not a document kind and is deliberately not given a fifth colour — it is the one
+  // row on the page whose address is a surface rather than a document.
+  &--board { color: var(--sv-text-muted); }
+}
+
+// THE ROOT, AS SOMETHING TO WALK. Chips rather than rows because this is breadth — fourteen names
+// a reader scans across, not fourteen things ranked against each other.
+.start-c__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.start-c__chip {
+  border: 1px solid var(--sv-border-soft);
+  background: transparent;
+  color: var(--sv-text-muted);
+  border-radius: 5px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sv-hover);
+    color: var(--sv-text);
+  }
+
+  &.is-dir {
+    color: var(--sv-text);
+    border-color: var(--sv-border);
+  }
+}
+
+.start-c__quiet {
+  padding: 4px 7px;
+  font-size: 12px;
+  color: var(--sv-text-faint);
+}
+
+// The sentence a page with nothing behind it says instead of drawing an empty project.
+.start-c__cold {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--sv-inset);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--sv-text-muted);
+
+  strong {
+    color: var(--sv-text);
+    font-weight: 500;
+  }
+}
