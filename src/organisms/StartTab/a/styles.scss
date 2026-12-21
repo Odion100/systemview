@@ -1,0 +1,179 @@
+// SEARCH-FIRST — the look follows the argument: one field at the top that never leaves the screen,
+// and everything below it is a result list that scrolls under it.
+//
+// THE BOX IS PINNED BY LAYOUT, NOT BY `sticky`. A sticky header inside a scroller has to paint its
+// own background, and the only honest background for it is whichever surface the centre pane
+// happens to be — a guess that shows up as a band in one theme and not the other. A flex column
+// with its own overflow has nothing to paint: the field simply does not scroll.
+.start-a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.start-a__top {
+  flex: 0 0 auto;
+  padding: 18px 20px 10px;
+  border-bottom: 1px solid var(--sv-border-soft);
+}
+
+// THE ONE CONTROL ON THE PAGE, SIZED LIKE IT. 18px is a heading's weight rather than a form
+// field's, which is the whole point: this is not an input on a page, it is the page.
+.start-a__input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 18px;
+  color: var(--sv-text-strong);
+  background: var(--sv-surface);
+  border: 1px solid var(--sv-border);
+  border-radius: 8px;
+
+  &::placeholder {
+    color: var(--sv-text-faint);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--sv-blue);
+  }
+}
+
+.start-a__hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--sv-text-muted);
+}
+
+.start-a__bad {
+  color: var(--sv-red);
+}
+
+.start-a__err {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--sv-danger);
+}
+
+.start-a__results {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 20px 20px;
+}
+
+.start-a__sec {
+  margin-top: 14px;
+}
+
+// THE SECTION LABEL IS LOAD-BEARING: it is what makes two answers in one list readable, so it says
+// which question the rows under it came from and how much of that answer is on screen.
+.start-a__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 6px 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sv-text-muted);
+  border-bottom: 1px solid var(--sv-border-soft);
+}
+
+.start-a__note {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--sv-text-faint);
+}
+
+.start-a__list {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+}
+
+.start-a__row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--sv-text);
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+
+  // ONE HIGHLIGHT FOR POINTER AND KEYBOARD. `is-on` follows the arrow keys AND the mouse enter, so
+  // there is never a second cursor on screen disagreeing with the first about what Enter will open.
+  &.is-on,
+  &:hover {
+    background: var(--sv-hover);
+  }
+
+  // A HIT'S LINES ARE SUBORDINATE TO ITS FILE — indented, so the three rows under a path read as
+  // that file's lines instead of as three more results.
+  &.is-line {
+    padding-left: 22px;
+  }
+}
+
+.start-a__name {
+  color: var(--sv-text-strong);
+  overflow-wrap: anywhere;
+
+  &.is-dir {
+    color: var(--sv-blue);
+  }
+}
+
+.start-a__count {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--sv-text-muted);
+}
+
+.start-a__ln {
+  flex: 0 0 auto;
+  min-width: 34px;
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--sv-text-faint);
+}
+
+// ENOUGH OF THE LINE TO RECOGNISE IT, AND ONE LINE OF IT. A hit wrapping to three rows pushes the
+// next file off the screen, and the question this list answers is "which of these is the one" —
+// which is answered by the start of the line, every time.
+.start-a__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--sv-text);
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// THE MATCHED RUN. Weight and the brand blue rather than a highlighter fill: a fill behind text
+// inside a row that already has a hover fill is two backgrounds fighting, and the blue is the one
+// colour in the theme that is tuned for both halves.
+.start-a__mark {
+  color: var(--sv-blue);
+  font-weight: 600;
+}
+
+.start-a__empty {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 6px;
+  background: var(--sv-inset);
+  color: var(--sv-text-muted);
+  font-size: 13px;
+}
