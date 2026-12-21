@@ -614,6 +614,35 @@ const CodePane = ({ file, onClose }) => {
   // call per letter. One press, and what comes back is grouped by file with the definition-looking
   // lines on top — the same heuristic the in-file marks use, so the two halves agree.
   const [wide, setWide] = useState(null); // null = never asked · "loading" · { groups, truncated }
+  // THE SAME THREE FLAGS THE SIDE PANEL HAS, AND REMEMBERED THE SAME WAY — per project, because
+  // how you hunt in a repo you are reading is not how you hunt in one you are building.
+  //
+  // WHOLE WORD STARTS ON, and that is a deliberate difference from the panel's all-off default
+  // rather than an oversight. This pane's search is for chasing a SYMBOL — its whole ranking is
+  // declaration-first, importers next — and whole-word was already in force here, hard-coded with
+  // no way out. Starting it off would silently change the meaning of every search he has run from
+  // a file pane. Starting it on keeps today's answers and makes the rule reachable, which was the
+  // actual complaint.
+  const flagKey = `sv.codeSearch.flags.${file.projectCode}`;
+  const [flags, setFlags] = useState(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(flagKey) || "null");
+      if (raw && typeof raw === "object") return { matchCase: !!raw.matchCase, rxMode: !!raw.rxMode, wholeWord: !!raw.wholeWord };
+    } catch {}
+    return { matchCase: false, rxMode: false, wholeWord: true };
+  });
+  const { matchCase, rxMode, wholeWord } = flags;
+  const toggleFlag = useCallback(
+    (name) =>
+      setFlags((cur) => {
+        const next = { ...cur, [name]: !cur[name] };
+        try {
+          localStorage.setItem(flagKey, JSON.stringify(next));
+        } catch {}
+        return next;
+      }),
+    [flagKey],
+  );
   // Across the project a line is judged on its own (search returns lines, not files), so the shared
   // line rule is the right one here — the multi-line import case is what the OPEN file is for.
   const KIND = (t, text) => kindOfLine(t, text);
@@ -621,13 +650,18 @@ const CodePane = ({ file, onClose }) => {
     if (!Plugin || !Plugin.search || !term) return;
     setWide("loading");
     try {
-      const res = await Plugin.search({ query: term, max: 400 });
-      const word = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`);
+      // THE SAME SEARCH THE SIDE PANEL RUNS — his ask, 2026-12-21: *"I need that to be the same
+      // search, the same search as the side panel."* It already was the same DOOR; what differed
+      // is that the flags stopped at the seam, so this button sent none and then applied a
+      // hard-coded whole-word filter to whatever came back. That made the one rule you most want
+      // to relax the one rule you could not reach: `set` would never show you `setFilter`, and
+      // case sensitivity and regex were unavailable from inside a file at all. The flags go to
+      // the server now, where they are what git grep is actually told, and the client filters
+      // nothing — a client-side filter over a server-side match is two rules disagreeing by
+      // construction the moment either is a regex.
+      const res = await Plugin.search({ query: term, max: 400, matchCase, regex: rxMode, wholeWord });
       const byFile = new Map();
       (res.hits || []).forEach((h) => {
-        // The plugin matches a SUBSTRING (it is the same search the whole app uses); the whole-word
-        // filter belongs here, where we know we are chasing a name and not a phrase.
-        if (!word.test(h.text)) return;
         if (!byFile.has(h.path)) byFile.set(h.path, []);
         const kind = KIND(term, h.text);
         byFile.get(h.path).push({ ...h, kind, def: kind === "decl" });
@@ -647,7 +681,7 @@ const CodePane = ({ file, onClose }) => {
     } catch (e) {
       setWide({ groups: [], error: (e && e.message) || "search failed" });
     }
-  }, [Plugin, term]);
+  }, [Plugin, term, matchCase, rxMode, wholeWord]);
   // THE TRACE HOP. When the name is bound HERE by an import, the box can carry you into the file it
   // came from — the chain his design is built on: click the name, see it here, keep going. It reads
   // the import line for the specifier, and the ALIAS matters: `import { a as b }` means the other
@@ -1316,6 +1350,29 @@ const CodePane = ({ file, onClose }) => {
               {`→ ${trace.spec}`}
             </button>
           )}
+          {/* THE SAME TOGGLE ROW THE SIDE PANEL HAS, in the same order and wearing the same three
+              labels, because they are the same three rules reaching the same search. A second
+              vocabulary for one mechanism is how two surfaces start disagreeing about what a
+              search means. They sit BEFORE the project button: they change what it will do, and a
+              control you can only find after pressing the thing it modifies is a control you
+              discover by being surprised. */}
+          {term &&
+            [
+              ["Aa", matchCase, "matchCase", "Match case — off, 'usestate' finds every useState"],
+              [".*", rxMode, "rxMode", "Regular expression"],
+              ["word", wholeWord, "wholeWord", "Whole word only — off, 'set' also finds setFilter"],
+            ].map(([label, on, name, hint]) => (
+              <button
+                key={name}
+                type="button"
+                className={`${CLASSNAME}__find-flag${on ? ` ${CLASSNAME}__find-flag--on` : ""}`}
+                aria-pressed={on}
+                title={hint}
+                onClick={() => toggleFlag(name)}
+              >
+                {label}
+              </button>
+            ))}
           {term && (
             <button
               type="button"

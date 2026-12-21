@@ -181,8 +181,15 @@ export const hostFiles = (projectCode, root) => {
         truncated: !!res.truncated,
       };
     },
-    search: async ({ query, max } = {}) => {
-      const res = await hub().searchFiles(projectCode, { query, max, root });
+    // BY CONTENT, PER LINE — what CodePane wants, because it jumps between hits. Same verb and the
+    // SAME THREE FLAGS as `searchText`; only the SHAPE differs (`byFile` folds to files, and the
+    // comment below says why that is the wrong answer here). The flags used to stop at this seam,
+    // so the file pane's `project` button ran a flagless search and then hard-coded whole-word on
+    // the client — no way to turn it off, no case sensitivity and no regex from inside a file,
+    // while the side panel had all three. His ask, 2026-12-21: *"I need that to be the same
+    // search, the same search as the side panel."* The hub honoured them all along.
+    search: async ({ query, max, matchCase, regex, wholeWord } = {}) => {
+      const res = await hub().searchFiles(projectCode, { query, max, root, matchCase, regex, wholeWord });
       if (res && res.ok === false) throw new Error(res.error || "search did not run");
       return res.results || [];
     },

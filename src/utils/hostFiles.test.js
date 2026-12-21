@@ -300,3 +300,39 @@ describe("isMachineAddress — the rule the embed and the reader must share", ()
     expect(isMachineAddress(null)).toBe(false);
   });
 });
+
+// THE TWO CONTENT SEARCHES DIFFER IN SHAPE AND MUST NOT DIFFER IN RULES.
+//
+// `search` is per-line (CodePane jumps between hits); `searchText` folds to files (the panel lists
+// them). That difference is real. What was NOT real was `search` dropping the three flags at this
+// seam while `searchText` forwarded them — the file pane's `project` button therefore ran a
+// flagless search and hard-coded whole-word on the client, so there was no way to turn whole-word
+// off and no case sensitivity or regex from inside a file at all. The hub honoured all three the
+// whole time: `gitGrepLines` is called with them BEFORE the `byFile` branch.
+describe("the two content searches send the same rules", () => {
+  const flags = { matchCase: true, regex: true, wholeWord: true };
+
+  it("`search` forwards all three flags, and stays per-line", async () => {
+    const seen = [];
+    setHub(hub({ searchFiles: async (pc, opts) => { seen.push(opts); return { ok: true, results: [{ path: "a.js", line: 2, text: "x" }] }; } }));
+    const out = await hostFiles("p").search({ query: "set", max: 400, ...flags });
+    expect(seen[0]).toMatchObject({ query: "set", matchCase: true, regex: true, wholeWord: true });
+    expect(seen[0].byFile).toBeFalsy();
+    expect(out).toEqual([{ path: "a.js", line: 2, text: "x" }]);
+  });
+
+  it("`searchText` sends the same three, and folds to files", async () => {
+    const seen = [];
+    setHub(hub({ searchFiles: async (pc, opts) => { seen.push(opts); return { ok: true, results: [], total: 0 }; } }));
+    await hostFiles("p").searchText({ query: "set", max: 300, ...flags });
+    expect(seen[0]).toMatchObject({ query: "set", matchCase: true, regex: true, wholeWord: true, byFile: true });
+  });
+
+  it("sends the flags as given rather than defaulting them here — the hub owns the default", async () => {
+    const seen = [];
+    setHub(hub({ searchFiles: async (pc, opts) => { seen.push(opts); return { ok: true, results: [] }; } }));
+    await hostFiles("p").search({ query: "set" });
+    expect(seen[0].matchCase).toBeUndefined();
+    expect(seen[0].wholeWord).toBeUndefined();
+  });
+});
