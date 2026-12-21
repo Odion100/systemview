@@ -16,6 +16,17 @@ import { forgetInbox } from "./inbox";
 let mockAgent;
 jest.mock("../../../../utils/hub", () => ({ getAgent: () => mockAgent }));
 
+// THE READER IS STUBBED, NOT THE OPENING. `DocPanel` pulls in `react-markdown`, which is ESM and
+// which jest cannot parse — the wall `ReportsTile`'s own header records, and the reason the import
+// there is lazy. It stays lazy; what changes here is that these tests now OPEN a report, so the
+// lazy import actually resolves and hits that wall. The stub keeps the thing under test — does a
+// row put the report in the panel beside the list — and drops only the markdown rendering, which
+// belongs to DocPanel's own suite.
+jest.mock("../../../DocPanel/DocPanel", () => ({
+  __esModule: true,
+  default: ({ doc }) => <div data-testid="reader">{doc && doc.path}</div>,
+}));
+
 const NOW = Date.now();
 const D = 86400000;
 
@@ -206,18 +217,30 @@ describe("the folders", () => {
 });
 
 describe("the door", () => {
-  // THE WHOLE ROW TRAVELS NOW, which reverses what this claimed. His instruction, 2026-12-21:
-  // *"you need to be able to click on it and it opens up the report on the same page."* The arrow
-  // stays, because it is still the thing that SAYS a row travels — it is no longer the only way.
-  it("travels from anywhere on the row, and still from the arrow", () => {
+  // THE ROW DOES NOT TRAVEL — IT OPENS IN PLACE, and that reverses what this file used to claim.
+  // His instruction, 2026-12-21: *"you need to be able to click on it and it opens up the report on
+  // the same page. Half the page can be your panel."*
+  //
+  // THE OLD TEST QUOTED THAT SENTENCE IN ITS COMMENT AND THEN ASSERTED THE OPPOSITE — that the
+  // injected `data.open` (which is `openDoc`, a pushState onto the Docs tab) was called. So the
+  // surface navigated the window off the dashboard while a comment overhead said it opened in
+  // place. Asserting the opener is NOT called is the half that was missing.
+  it("opens the report in place and never travels — row and arrow alike", () => {
     const open = jest.fn();
     const c = mount([COUNTING], { open });
-    fireEvent.click(c.querySelector(".dbd-row__subject"));
-    expect(open).toHaveBeenCalledWith({ project: "alpha", path: "reports/the-audit.md" });
 
-    open.mockClear();
-    fireEvent.click(c.querySelector(".dbd-go"));
-    expect(open).toHaveBeenCalledWith({ project: "alpha", path: "reports/the-audit.md" });
+    fireEvent.click(c.querySelector(".dbd-row__subject"));
+    expect(open).not.toHaveBeenCalled();
+    // The tile took it: the row it opened is the one the panel is showing.
+    expect(c.querySelector(".dbd-row").getAttribute("aria-current")).toBe("true");
+    expect(c.querySelector(".dbd-row").className).toContain("is-open");
+
+    // THE ARROW IS THE SAME DOOR. It stays on the row because it is the thing that SAYS a row
+    // opens something; it is no longer a different destination from the row itself.
+    const again = mount([COUNTING], { open });
+    fireEvent.click(again.querySelector(".dbd-go"));
+    expect(open).not.toHaveBeenCalled();
+    expect(again.querySelector(".dbd-row").getAttribute("aria-current")).toBe("true");
   });
 
   // THE CONTROLS ON THE ROW ARE NOT THE ROW. Marking a report read and opening it are different
@@ -229,7 +252,10 @@ describe("the door", () => {
     const mark = c.querySelector(".dbd-row__acts button:not(.dbd-go)");
     if (mark) {
       fireEvent.click(mark);
-      expect(open).not.toHaveBeenCalled();
+      // `open` is never called now that the tile opens in place, so asserting on it would pass
+      // whatever happened. What the stop actually protects is the PANEL: pressing mark-read must
+      // not also put the report in the reader.
+      expect(c.querySelector(".dbd-row").getAttribute("aria-current")).toBe(null);
     }
   });
 });

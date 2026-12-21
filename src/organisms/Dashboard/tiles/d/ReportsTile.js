@@ -130,11 +130,27 @@ export default function ReportsTile({ data }) {
   const [doc, setDoc] = useState(null);
   useOpenedFile(null, setDoc);
 
+  const openHere = useCallback(({ project, path }) => {
+    if (!path) return;
+    setDoc({ kind: "file", projectCode: project || "", path, label: path, language: "markdown" });
+  }, []);
+
   const inbox = inboxOf(data);
   if (!inbox) return <Reading bad={data && data.error ? `the registry could not be read — ${data.error}` : ""} />;
   const { cards, counts, fixtures } = inbox;
   const shown = folder ? cards.filter((c) => c.band === folder) : cards;
-  const open = (card) => openCard(card, data && data.open);
+  // THE DOOR DOES NOT TRAVEL ON THIS TILE, because this tile IS the reader. `data.open` is
+  // `openDoc`, which pushState's the window onto the Docs tab — correct for every other tile, and
+  // the one thing this page exists not to do: *"you need to be able to click on it and it opens up
+  // the report on the same page. Half the page can be your panel."* Travelling would also make the
+  // panel beside the list unreachable by the only control that fills it.
+  //
+  // AND IT CANNOT RIDE `sv:openFileInNav` EITHER. That broadcast has three sinks, and the page's own
+  // side panel (SystemView.js) registers its bubble-phase listener BEFORE this tile mounts — so it
+  // marks the detail `handled` and wins every race, opening the report in the window's side panel
+  // instead of in the half beside the list. A row therefore sets this tile's own state directly;
+  // `useOpenedFile` stays for the other direction, a file opened from somewhere else landing here.
+  const open = (card) => openCard(card, openHere);
 
   // THE BAND HEADINGS ARE THE SAME PARTITION THE CHIPS COUNT. Drawn only where the list crosses
   // into a band, and not at all while one folder is held — a single-band list headed by that band's
