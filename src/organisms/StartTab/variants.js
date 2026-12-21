@@ -16,7 +16,8 @@
 // happened to be imported, and "what can the + open" stops being a question you can grep.
 
 import Plain from "./plain/StartPlain";
-import A from "./a/StartA";
+import StartA from "./a/StartA";
+import StartB from "./b/StartB";
 
 /**
  * One variant: its key, the label the switcher shows, and the component.
@@ -26,7 +27,8 @@ import A from "./a/StartA";
  */
 export const VARIANTS = [
   ["plain", "Plain · the old door, as a page", Plain],
-  ["a", "A · search first", A],
+  ["a", "A · search first", StartA],
+  ["b", "B · columns you can walk", StartB],
 ];
 
 // A REMEMBERED PICK THAT NO LONGER EXISTS MUST DEGRADE TO A PAGE, NEVER TO A HOLE. A variant can

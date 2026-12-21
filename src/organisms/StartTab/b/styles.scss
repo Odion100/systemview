@@ -1,0 +1,247 @@
+// VARIANT B — THE COLUMN BROWSER. Its own stylesheet, in its own folder, because three candidate
+// pages sharing one is three candidates fighting over one rule.
+//
+// THE SHAPE IS THE ARGUMENT: a fixed intro and breadcrumb at the top, a strip of columns that
+// scrolls SIDEWAYS in the middle, and the selected address pinned at the bottom. Columns scroll
+// their own rows vertically and never the page, so walking deeper moves the strip and leaves the
+// breadcrumb and the filter exactly where his eye left them.
+.start-b {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--sv-text);
+}
+
+.start-b__intro {
+  flex: 0 0 auto;
+  padding: 14px 16px 6px;
+}
+
+.start-b__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sv-text-strong);
+}
+
+.start-b__say {
+  margin: 4px 0 0;
+  max-width: 76ch;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--sv-text-muted);
+
+  b {
+    font-weight: 600;
+    color: var(--sv-text);
+  }
+}
+
+.start-b__bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 6px 16px 8px;
+  border-bottom: 1px solid var(--sv-border-soft);
+}
+
+.start-b__crumbs {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.start-b__crumb {
+  border: 0;
+  background: transparent;
+  color: var(--sv-text-muted);
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--sv-hover);
+  }
+
+  &.is-on {
+    color: var(--sv-text-strong);
+    background: var(--sv-hover);
+  }
+}
+
+.start-b__sep {
+  color: var(--sv-text-faint);
+  font-size: 12px;
+}
+
+.start-b__filter {
+  flex: 0 1 260px;
+  padding: 5px 9px;
+  font-size: 12px;
+  color: var(--sv-text);
+  background: var(--sv-surface);
+  border: 1px solid var(--sv-border);
+  border-radius: 6px;
+
+  // THE ONE FOCUS ON THE PAGE, so it says so. Every key the page answers is handled here, and an
+  // input that did not look focused would make the arrows read as broken.
+  &:focus {
+    outline: none;
+    border-color: var(--sv-blue);
+  }
+}
+
+.start-b__cols {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.start-b__col {
+  flex: 0 0 216px;
+  min-width: 216px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--sv-border-soft);
+  // A COLUMN HE IS NOT IN IS RECESSED, not hidden — the trail behind him is the context that says
+  // where the current folder sits, so it stays legible and stops competing.
+  background: var(--sv-inset);
+
+  &.is-on {
+    background: var(--sv-surface);
+
+    .start-b__colhead {
+      color: var(--sv-text-strong);
+      border-bottom-color: var(--sv-blue);
+    }
+  }
+}
+
+.start-b__colhead {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sv-text-faint);
+  border-bottom: 1px solid var(--sv-border-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.start-b__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 3px 0;
+}
+
+.start-b__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 10px;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--sv-hover);
+  }
+
+  // THE ROW THE NEXT COLUMN CAME OUT OF, marked quietly in a column he has walked past — without
+  // it the trail loses its thread and a deep strip stops saying which row each step came from.
+  &.is-trail {
+    background: var(--sv-hover);
+  }
+
+  &.is-on {
+    background: var(--sv-blue);
+    color: #fff;
+
+    .start-b__name,
+    .start-b__in {
+      color: #fff;
+    }
+  }
+
+  &.is-dir .start-b__name {
+    color: var(--sv-text-strong);
+    font-weight: 500;
+  }
+}
+
+.start-b__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--sv-text);
+}
+
+.start-b__in {
+  flex: 0 0 auto;
+  color: var(--sv-text-faint);
+}
+
+.start-b__quiet {
+  padding: 6px 10px;
+  font-size: 11.5px;
+  color: var(--sv-text-faint);
+}
+
+.start-b__err {
+  padding: 4px 10px;
+  font-size: 11.5px;
+  color: var(--sv-danger);
+}
+
+.start-b__foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--sv-border-soft);
+}
+
+.start-b__addr {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  color: var(--sv-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.start-b__open {
+  flex: 0 0 auto;
+  border: 1px solid var(--sv-blue);
+  background: var(--sv-blue);
+  color: #fff;
+  border-radius: 6px;
+  padding: 3px 12px;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sv-blue-hover);
+    border-color: var(--sv-blue-hover);
+  }
+}
