@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useOpenByPath } from "../CenterTabs/CenterTabs";
+import { openTab } from "../../pages/SystemView/tabsStore";
 import { VARIANTS, FALLBACK, variantFor } from "./variants";
 import "./styles.scss";
 
@@ -35,6 +36,24 @@ export default function StartSwitch({ projectCode, onClose }) {
     } catch {}
   };
 
+  // THE FOUR DOORS OF THE NO-PROJECT STATE, ANSWERED HERE RATHER THAN IN EACH VARIANT. A front page
+  // is a reading of what belongs on screen; where a door LEADS is one fact and belongs in one
+  // place, or three candidates become three answers about what "the Dashboard" means.
+  //
+  // `dash` and `how` are opened as tabs, project-less on purpose — `tabPc` returns "" for them and
+  // scoping the dashboard to whatever project was in the URL is a bug this window has already had.
+  //
+  // FILE NAVIGATION IS NOT A TAB YET, IT IS A VARIANT. His design is two pages reached by the `+`,
+  // the navigator being the columns one; until that split lands, the honest wiring is to show it —
+  // a door that silently does nothing is worse than a door that is not drawn.
+  const navigate = (where) => {
+    if (where === "files") {
+      choose("b");
+      return;
+    }
+    if (where === "dash" || where === "how") openTab("", { key: where, kind: where });
+  };
+
   return (
     <div className="start-tab">
       {/* ONE VARIANT IS NOT A CHOICE. The strip is the comparison instrument; with nothing to
@@ -56,7 +75,16 @@ export default function StartSwitch({ projectCode, onClose }) {
         </div>
       )}
       <div className="start-tab__body">
-        <Page projectCode={projectCode} door={door} onClose={onClose} />
+        <Page
+          projectCode={projectCode}
+          door={door}
+          onClose={onClose}
+          onNavigate={navigate}
+          // TYPING HANDS THE TAB OVER. A front page is what is on screen BEFORE a query exists; the
+          // moment one does, the search page owns it. Until the marriage lands, the switcher's own
+          // answer is to show the search variant and let the typed character start it.
+          onSearch={() => choose("a")}
+        />
       </div>
     </div>
   );

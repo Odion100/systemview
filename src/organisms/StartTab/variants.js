@@ -19,6 +19,9 @@ import Plain from "./plain/StartPlain";
 import StartA from "./a/StartA";
 import StartB from "./b/StartB";
 import StartC from "./c/StartC";
+import StartD1 from "./d1/StartD1";
+import StartD2 from "./d2/StartD2";
+import StartD3 from "./d3/StartD3";
 
 /**
  * One variant: its key, the label the switcher shows, and the component.
@@ -31,6 +34,15 @@ export const VARIANTS = [
   ["a", "A · search first", StartA],
   ["b", "B · columns you can walk", StartB],
   ["c", "C · the project's front page", StartC],
+  // THE FRONT PAGES — three readings of the state the `+` actually lands on. His ruling,
+  // 2026-12-21: C's default display is the one worth keeping and A's results are the ones worth
+  // keeping, so the page becomes a marriage — and the half nobody had built is the NO-PROJECT
+  // state, which is not an empty screen but the product's front door: project search, file
+  // navigation, the Dashboard and How we work, which are precisely the other project-less tabs
+  // (`tabPc` answers "" for `dash`, `how` and `start`, and for nothing else).
+  ["d1", "D1 · two zoom levels", StartD1],
+  ["d2", "D2 · a shelf of every project", StartD2],
+  ["d3", "D3 · a board you walk", StartD3],
 ];
 
 // A REMEMBERED PICK THAT NO LONGER EXISTS MUST DEGRADE TO A PAGE, NEVER TO A HOLE. A variant can

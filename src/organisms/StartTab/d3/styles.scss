@@ -1,0 +1,296 @@
+// D3 · THE FRONT PAGE AS A BOARD — a band of sentences, three columns of addresses, and one line
+// at the bottom that says what ⏎ will do.
+//
+// THE SELECTION IS THIS PAGE'S CURSOR, so it is the one thing styled with real care. It is a FILL
+// the themes already keep for rows (`--sv-hover`) plus a rail and a border in `--sv-blue`, with the
+// label lifted to `--sv-text-strong` — never white on `--sv-blue`, which gap G-81 measured at
+// 3.68:1 in the default light theme and 2.88:1 in the default dark. Measured for this page, all
+// four canvases, strong label on the hover fill:
+//
+//     default light   #3b4460 on #f1f3fa                       8.68:1
+//     default dark    #d7dce9 on #313640                        8.83:1
+//     nebula  light   #0d1b29 on rgba(227,235,246,.85)/#e8eff8  14.62:1
+//     nebula  dark    #f2f6fc on rgba(20,29,42,.85)/#090e18     15.98:1
+//
+// And the reason the selected row lifts its SECONDARY text too: `--sv-text-muted` on that same
+// hover fill measures 2.77:1 in the default light theme, so the one row that must be wholly legible
+// would have had an illegible half. `--sv-text` on it is 7.24:1.
+//
+// `--sv-blue` is carried as a BORDER and a RAIL here, which is the job its own comment gives it;
+// nothing on this page lays words on it.
+.start-d3 {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--sv-text);
+}
+
+// ─── THE BAND ──────────────────────────────────────────────────────────────────────────────────
+// The only part of the page that is there to be READ. It gets a document's measure and leading;
+// everything below it is a list of presses.
+.start-d3__band {
+  flex: 0 0 auto;
+  padding: 20px 22px 14px;
+  border-bottom: 1px solid var(--sv-border-soft);
+
+  // The fork is the state he said was missing, and it must not look like a project page with the
+  // name blanked out. A left rail is the whole difference: an answer that is about CHOOSING.
+  &.is-fork {
+    border-left: 3px solid var(--sv-blue);
+    padding-left: 19px;
+  }
+}
+
+.start-d3__who {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.start-d3__title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--sv-text-strong);
+}
+
+.start-d3__where {
+  font-size: 12px;
+  color: var(--sv-text-muted);
+}
+
+.start-d3__lede {
+  margin: 8px 0 0;
+  max-width: 76ch;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--sv-text);
+
+  &--none {
+    color: var(--sv-text-muted);
+    font-style: italic;
+  }
+}
+
+.start-d3__err {
+  flex: 0 0 auto;
+  padding: 6px 22px;
+  font-size: 12px;
+  color: var(--sv-danger);
+}
+
+// ─── THE BOARD ─────────────────────────────────────────────────────────────────────────────────
+// Columns rather than one reading column, because this is the version he can walk: ← → are a
+// direction only a column layout can honour, and the three questions it answers are side by side
+// rather than stacked where the third one is below the fold.
+//
+// `auto-fit` with a floor, not three fixed tracks — a narrow centre pane reflows to two columns or
+// one, and the keyboard model does not care: ← → walk the columns in DOM order either way.
+.start-d3__board {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0 18px;
+  align-content: start;
+  padding: 14px 22px 18px;
+
+  // THE BOARD IS THE FOCUS HOLDER, and its focus is shown by the active column and the selected
+  // row rather than by a ring around the whole grid — a 900px outline is not a cursor.
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.start-d3__col {
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.start-d3__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 6px;
+  padding-bottom: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--sv-text-muted);
+  border-bottom: 1px solid var(--sv-border-soft);
+}
+
+// WHICH COLUMN THE CURSOR IS IN, said on the head — so ← → have a visible consequence even when
+// the column he lands in is one row long and the selection could be mistaken for the old one.
+.start-d3__col.is-on .start-d3__head {
+  color: var(--sv-text-strong);
+  border-bottom-color: var(--sv-blue);
+}
+
+.start-d3__count {
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--sv-text-muted);
+}
+
+// THE STATED ABSENCE. Not grey-on-grey filler: this sentence is the honest half of a column with
+// nothing in it, so it reads at the same weight as a row's label.
+.start-d3__note {
+  margin: 2px 2px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--sv-text);
+  font-style: italic;
+}
+
+// ─── ONE ROW SHAPE ─────────────────────────────────────────────────────────────────────────────
+// Lead mark, label, trailing meta. A door, a changed file, a document and a recent address are all
+// pressed the same way, which is what stops nine kinds of thing reading as nine widgets. The border
+// is transparent at rest so selecting one cannot move the column by a pixel.
+.start-d3__row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 7px;
+  margin: 1px 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 13px;
+  color: var(--sv-text);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sv-hover);
+  }
+
+  // THE CURSOR. Fill + rail + border + a stronger label — four signals, because on this page the
+  // selection is the only thing standing in for a mouse pointer and it has to survive a glance.
+  &.is-on {
+    background: var(--sv-hover);
+    border-color: var(--sv-blue);
+    box-shadow: inset 2px 0 0 0 var(--sv-blue);
+    color: var(--sv-text-strong);
+
+    .start-d3__meta,
+    .start-d3__lead {
+      // On the selected row the secondary text is lifted off muted, which measures short against a
+      // hover fill in the default light theme — the one row that must be wholly legible.
+      color: var(--sv-text);
+    }
+  }
+
+  // A hairline where a column changes subject — the doors, then the places under them. Cheaper than
+  // a second heading and it keeps one cursor over both.
+  &.is-break {
+    margin-top: 9px;
+    border-top-color: var(--sv-border-soft);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    padding-top: 7px;
+  }
+}
+
+// THE DOORS ARE BIGGER, because they are the fork and the fork is the page's first question. Label
+// on one line, what it reaches on the next.
+.start-d3__row--door {
+  flex-wrap: wrap;
+  padding: 8px 9px;
+  border-color: var(--sv-border-soft);
+  margin: 4px 0;
+  font-size: 14px;
+  color: var(--sv-text-strong);
+
+  .start-d3__meta {
+    flex: 1 1 100%;
+    font-size: 11.5px;
+  }
+}
+
+.start-d3__row--project {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+}
+
+.start-d3__row--recent,
+.start-d3__row--change,
+.start-d3__row--file {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+// The status letter / id / kind word — a fixed gutter, so every label in a column starts on the
+// same line and the column reads as a list rather than a ragged pile.
+.start-d3__lead {
+  flex: 0 0 auto;
+  min-width: 11px;
+  font-size: 10.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--sv-text-faint);
+
+  // The document's id in its kind's colour. No local token: a second name for one of these four is
+  // how a legend and the chips it labels came to disagree once already.
+  &--rfc { color: var(--sv-kind-rfc); }
+  &--arc { color: var(--sv-kind-arc); }
+  &--gap { color: var(--sv-kind-gap); }
+  &--report { color: var(--sv-kind-report); }
+  // The board is not a document kind and is deliberately not given a fifth colour — it is the one
+  // row whose address is a surface rather than a document.
+  &--board { color: var(--sv-text-muted); }
+}
+
+.start-d3__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.start-d3__meta {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--sv-text-muted);
+}
+
+// ─── THE PRESS LINE ────────────────────────────────────────────────────────────────────────────
+// What the next keystroke does, always on screen. This is the page's answer to "the next action is
+// always obvious" — on a board with a cursor in it, obvious has to be a sentence.
+.start-d3__foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 7px 22px 9px;
+  border-top: 1px solid var(--sv-border-soft);
+  background: var(--sv-inset);
+  font-size: 12px;
+}
+
+.start-d3__press {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sv-text-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+// THE LEGEND IS LOAD-BEARING ON A KEYBOARD PAGE, so it is not muted into decoration: `--sv-text` on
+// `--sv-inset` measures 7.1:1 default light and 8.38:1 default dark, where muted would be 2.9:1.
+.start-d3__keys {
+  flex: 0 0 auto;
+  color: var(--sv-text);
+}
