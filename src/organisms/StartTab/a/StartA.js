@@ -73,6 +73,22 @@ const lineText = (t) => {
 // question a name search asks is about the BASENAME — typing `browse` means the file called that,
 // not the thirty files whose path happens to contain the word — so an exact basename wins, then a
 // basename that starts with it, then one that contains it, and a path-only match comes last.
+// WHAT THE EMPTY ANSWER WAS EMPTY *OF* — the scope, in words, so "nothing" is readable.
+//
+// The page used to name the surface's own project here, which stopped being true the moment the
+// search spanned every repo: it reported "nothing in systemview" having asked twelve. A count is
+// the honest form, because the alternative — listing every project — is a paragraph nobody reads
+// in an empty state, and the one thing the reader needs is how wide the question was.
+//
+// ZERO READ IS NOT ONE PROJECT. If the fan-out came back having searched nothing at all, the
+// sentence says so rather than inventing a scope; the caller's own failure lines carry the reason.
+export const scopeSaid = (hits) => {
+  const n = Number(hits && hits.searched) || 0;
+  if (n === 0) return "in any project that could be read";
+  if (n === 1) return "in the one project on this machine";
+  return `in any of the ${n} projects on this machine`;
+};
+
 export const rankNames = (rows, q) => {
   const ql = String(q || "").toLowerCase();
   return (rows || [])
@@ -169,6 +185,10 @@ export default function StartA({ projectCode, door }) {
         // THE PROJECTS THAT COULD NOT BE READ, NAMED. Silence here would turn a repo whose folder
         // is gone into a repo with nothing in it, which is the one thing a search may not say.
         blocked: [...new Set(blocked)],
+        // AND WHAT IT DID READ, COUNTED — because the answer's SCOPE is the part a single box
+        // cannot show by its shape, and an empty result is only readable beside the question it
+        // came back empty for.
+        searched: [...new Set([...(names.searched || []), ...(text.searched || [])])].length,
       });
       setState("done");
     }, DEBOUNCE);
@@ -328,7 +348,8 @@ export default function StartA({ projectCode, door }) {
     );
   };
 
-  const nothing = searchable && state === "done" && hits && hits.q === query && !rows.length;
+  const unread = !!(hits && hits.blocked && hits.blocked.length);
+  const nothing = searchable && state === "done" && hits && hits.q === query && !rows.length && !unread;
 
   return (
     <div className="start-a">
@@ -337,7 +358,10 @@ export default function StartA({ projectCode, door }) {
           ref={input}
           className="start-a__input"
           value={typed}
-          placeholder={projectCode ? `Search ${projectCode} — names and contents` : "Type a path — any path on this machine (~ works)"}
+          // THE PLACEHOLDER IS A PROMISE ABOUT SCOPE. It named the surface's own project while the
+          // search behind it spanned every repo the hub knows — his correction landed in the query
+          // and not in the sentence over it.
+          placeholder="Search every project — names and contents · or type a path (~ works)"
           aria-label="Search file names and file contents, or type a path"
           onChange={(e) => type(e.target.value)}
           onKeyDown={onKey}
@@ -346,9 +370,12 @@ export default function StartA({ projectCode, door }) {
           {/* THE STATUS LINE SAYS WHICH QUESTION IS BEING ANSWERED, because that is the one thing a
               single box cannot show by its shape. It is also where honesty about a capped answer
               lives: "the first 60" and "that is all of them" are different sentences. */}
-          {!projectCode ? (
-            <span>No project on this tab — the navigator still opens any path on this machine.</span>
-          ) : state === "searching" ? (
+          {/* WHAT THE SEARCH IS DOING WINS, WITH OR WITHOUT A PROJECT. This branch used to open on
+              `!projectCode`, which short-circuited every other reading — so the FLOOR tab, the one
+              carrying no project on purpose, showed "no project" forever while the search behind it
+              answered across twelve repos. The project-less case is now what an IDLE box says, not
+              a verdict on whether this page can answer. */}
+          {state === "searching" ? (
             <span>Searching names and contents…</span>
           ) : hits && hits.q === query ? (
             <>
@@ -358,9 +385,18 @@ export default function StartA({ projectCode, door }) {
               </span>
               {hits.namesErr ? <span className="start-a__bad">names: {hits.namesErr}</span> : null}
               {hits.filesErr ? <span className="start-a__bad">contents: {hits.filesErr}</span> : null}
+              {/* A PROJECT WHOSE READ DIED HAS NOT BEEN SEARCHED, and the count above does not
+                  cover it. It was computed into state under a comment saying it was named, and
+                  then drawn nowhere — which is worse than not computing it, because the next
+                  reader greps the name and believes the case is handled. */}
+              {hits.blocked && hits.blocked.length ? (
+                <span className="start-a__bad">could not read {hits.blocked.join(", ")}</span>
+              ) : null}
             </>
           ) : typed ? (
             <span>{machine ? "Navigating this machine" : "Keep typing — two characters starts the search"}</span>
+          ) : !projectCode ? (
+            <span>No project on this tab — the search still spans every project, and the navigator opens any path on this machine.</span>
           ) : (
             <span>Type to search names and contents at once · a slash or ~ navigates · ↑↓ move · ⏎ open · ⇥ complete</span>
           )}
@@ -374,9 +410,13 @@ export default function StartA({ projectCode, door }) {
         {list("text", "Files containing it", hits && hits.q === query && hits.total > FILES_SHOWN ? `${FILES_SHOWN} of ${hits.total}` : "")}
         {list("browse", "Project root")}
         {list("recent", "Opened before")}
+        {/* AN EMPTY RESULT IS ONLY READABLE BESIDE THE QUESTION IT ANSWERED. This said "nothing in
+            <project>" after asking every project the hub knows — the surface describing what it got
+            instead of what it asked. And it must not say "nothing" at all while a repo went unread:
+            nine clean answers and three silences is not an answer of none. */}
         {nothing ? (
           <div className="start-a__empty">
-            Nothing in {projectCode} is called <strong>{query}</strong> or contains it.
+            Nothing {scopeSaid(hits)} is called <strong>{query}</strong> or contains it.
           </div>
         ) : null}
       </div>

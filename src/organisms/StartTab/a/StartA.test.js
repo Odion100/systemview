@@ -12,7 +12,7 @@
 //   6. The keyboard walks the sections as ONE list, because that is the whole speed claim.
 import React, { useState } from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import StartA, { rankNames } from "./StartA";
+import StartA, { rankNames, scopeSaid } from "./StartA";
 import { browseSplit, browseMatch, browseJoin } from "../../CenterTabs/browse";
 
 // THE SEARCH IS THE HUB'S, so it is the one thing stubbed. `mock`-prefixed because
@@ -248,5 +248,71 @@ describe("ranking the name hits", () => {
     const rows = [{ path: "b/x.js" }, { path: "a/x.js" }];
     expect(rankNames(rows, "x").map((r) => r.path)).toEqual(["a/x.js", "b/x.js"]);
     expect(rankNames([...rows].reverse(), "x").map((r) => r.path)).toEqual(["a/x.js", "b/x.js"]);
+  });
+});
+
+// A SEARCH THAT SPANS EVERY PROJECT MUST NOT SPEAK AS IF IT ASKED ONE — four sentences left behind
+// by the project-less correction, and the store already names the class (note 3j9j, five measured
+// instances): the surface describes WHAT IT GOT instead of WHAT IT ASKED.
+describe("the page says what it actually searched", () => {
+  afterEach(() => {
+    mockNames = async () => ({ hits: [], truncated: false, failed: [] });
+    mockText = async () => ({ hits: [], truncated: false, total: 0, failed: [] });
+  });
+
+  // THE WORST OF THE FOUR, AND IT IS NOT COSMETIC. The floor tab carries no project, which is the
+  // whole point of it — and the status line short-circuited on that, so the one tab his correction
+  // was about never showed a count, an error, or a project it could not read, while the search
+  // behind it ran across every repo.
+  it("ANSWERS on a project-less tab — the counts reach the status line with no project resolved", async () => {
+    mockNames = async () => ({ hits: [{ path: "src/App.js", projectCode: "alpha" }], truncated: false, failed: [] });
+    mockText = async () => ({
+      hits: [{ path: "src/App.js", line: 4, text: "const nav = 1", projectCode: "alpha" }],
+      truncated: false,
+      total: 1,
+      failed: [],
+    });
+    render(<Harness projectCode="" />);
+    fireEvent.change(screen.getByLabelText(/Search file names/i), { target: { value: "nav" } });
+    await waitFor(() => expect(screen.getByText(/1 by name/)).toBeInTheDocument());
+  });
+
+  // A PROJECT WHOSE READ DIED HAS NOT BEEN SEARCHED. `searchEverywhere` hands it back by name and
+  // the page wrote it into state under a comment saying it was named. Nothing drew it.
+  it("NAMES a project it could not read, rather than folding it into the count", async () => {
+    mockText = async () => ({ hits: [], truncated: false, total: 0, failed: [{ code: "beta", error: "no folder" }] });
+    render(<Harness projectCode="alpha" />);
+    fireEvent.change(screen.getByLabelText(/Search file names/i), { target: { value: "nav" } });
+    await waitFor(() => expect(screen.getByText(/beta/)).toBeInTheDocument());
+  });
+
+  // AND IT MUST NOT SAY "NOTHING" OVER ONE. Nine clean repos with no match plus three unread ones
+  // is not an answer of nothing — it is nine answers and three silences.
+  it("never reports a clean nothing while a project went unread", async () => {
+    mockText = async () => ({ hits: [], truncated: false, total: 0, failed: [{ code: "beta", error: "no folder" }] });
+    render(<Harness projectCode="alpha" />);
+    fireEvent.change(screen.getByLabelText(/Search file names/i), { target: { value: "zzz" } });
+    await waitFor(() => expect(screen.getByText(/beta/)).toBeInTheDocument());
+    expect(screen.queryByText(/^Nothing in/)).not.toBeInTheDocument();
+  });
+
+  // THE PLACEHOLDER IS A PROMISE ABOUT SCOPE, and it promised one repo.
+  it("does not promise one project in the box it types into", () => {
+    render(<Harness projectCode="alpha" />);
+    expect(screen.getByLabelText(/Search file names/i).placeholder).not.toMatch(/alpha/);
+  });
+});
+
+// THE SENTENCE AN EMPTY ANSWER IS WRAPPED IN — pure, so it can be read without mounting a page.
+describe("scopeSaid — what the empty answer was empty OF", () => {
+  it("counts the projects it actually read, rather than naming the surface's own", () => {
+    expect(scopeSaid({ searched: 12 })).toMatch(/12 projects/);
+  });
+  it("does not invent a scope when the fan-out read nothing at all", () => {
+    expect(scopeSaid({ searched: 0 })).toBe("in any project that could be read");
+    expect(scopeSaid(null)).toBe("in any project that could be read");
+  });
+  it("says one project as one, not as '1 projects'", () => {
+    expect(scopeSaid({ searched: 1 })).not.toMatch(/1 projects/);
   });
 });

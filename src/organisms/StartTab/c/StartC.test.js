@@ -234,7 +234,7 @@ describe("typing — the document resolving into what is being looked for", () =
   it("says nothing matched rather than leaving the section blank", async () => {
     mockHost.searchText = async () => ({ results: [], truncated: false, total: 0 });
     mount(makeDoor({ path: "zzzqqq" }));
-    await waitFor(() => expect(screen.getByText(/no file in this project contains that/)).toBeVisible());
+    await waitFor(() => expect(screen.getByText(/no file in any project contains that/)).toBeVisible());
   });
 
   it("reports a search that FAILED as a failure, never as nothing found", async () => {
@@ -304,6 +304,28 @@ describe("the baseline's keyboard, carried over rather than reinvented", () => {
     mount(bare);
     fireEvent.keyDown(screen.getAllByPlaceholderText(/Open, navigate or search/)[1], { key: "Enter" });
     expect(bare.submit).toHaveBeenCalledWith("/etc/hosts");
+    await settle();
+  });
+});
+
+// THE TEXT HALF SPANS EVERY PROJECT, AND THE SENTENCES AROUND IT STILL SAID "THIS PROJECT" — the
+// front page above is legitimately about the repo he is standing in; the search below it is not.
+describe("the text half says what it actually searched", () => {
+  it("NAMES a project it could not read, instead of folding it into 'nothing matched'", async () => {
+    mockHost.searchText = async () => ({ results: [], truncated: false, total: 0, failed: [{ code: "beta", error: "no folder" }] });
+    mount(makeDoor({ path: "zzzqqq" }));
+    await waitFor(() => expect(screen.getByText(/could not read beta/)).toBeVisible());
+  });
+
+  it("does not claim the emptiness belongs to this project when it asked every one", async () => {
+    mockHost.searchText = async () => ({ results: [], truncated: false, total: 0, failed: [] });
+    mount(makeDoor({ path: "zzzqqq" }));
+    await waitFor(() => expect(screen.getByText(/no file in any project contains that/)).toBeVisible());
+  });
+
+  it("does not promise one project in the box it types into", async () => {
+    mount(makeDoor());
+    expect(screen.getByPlaceholderText(/Open, navigate or search/).placeholder).not.toMatch(/this project/);
     await settle();
   });
 });

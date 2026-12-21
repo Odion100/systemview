@@ -254,7 +254,7 @@ export default function StartC({ projectCode, door }) {
         ref={input}
         className="start-c__input"
         value={path}
-        placeholder="Open, navigate or search — a path anywhere on this machine, or text in this project"
+        placeholder="Open, navigate or search — a path anywhere on this machine, or text in any project"
         onChange={(e) => setPath(e.target.value)}
         onKeyDown={onKey}
       />
@@ -282,16 +282,26 @@ export default function StartC({ projectCode, door }) {
 
           <section>
             <Head count={hits && hits.files && hits.files.length ? `${hits.total || hits.files.length}` : ""}>In the text</Head>
+            {/* A PROJECT WHOSE READ DIED HAS NOT BEEN SEARCHED, and the count on the heading does
+                not cover it. `blocked` was computed into state under a comment saying it was named
+                and then drawn nowhere — so a repo with a missing folder read as a repo with nothing
+                in it, which is the one thing a search may not say. */}
+            {hits && hits.blocked && hits.blocked.length ? (
+              <div className="start-c__err">could not read {hits.blocked.join(", ")}</div>
+            ) : null}
             {!hits ? (
               <div className="start-c__quiet">
                 {String(path).startsWith("/") || String(path).startsWith("~")
                   ? "a machine address — the list above is the navigation for it"
-                  : "three characters and the project's text is searched"}
+                  : "three characters and every project's text is searched"}
               </div>
             ) : hits.error ? (
               <div className="start-c__err">{hits.error}</div>
             ) : hits.files.length === 0 ? (
-              <div className="start-c__quiet">no file in this project contains that</div>
+              /* THE EMPTINESS BELONGS TO THE SCOPE THAT WAS ASKED. The front page above is about
+                 the repo he is standing in; this half asks every project the hub knows, so naming
+                 one here is the surface describing what it got instead of what it asked. */
+              <div className="start-c__quiet">no file in any project contains that</div>
             ) : (
               <ul className="start-c__list">
                 {hits.files.map((f) => (
