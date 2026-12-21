@@ -2,6 +2,7 @@ import React from "react";
 import { searchEverywhere } from "../../utils/searchEverywhere";
 import { markTerm } from "../../utils/markTerm";
 import { iconFor } from "../../utils/fileIcons";
+import { kindOfLine } from "../../atoms/CodeView/codeNav";
 import "./searchAnswer.scss";
 
 // THE SEARCH ANSWER — the inner part of the search page, taken out so another page can hold it.
@@ -94,15 +95,35 @@ export const rankNames = (rows, q) => {
  * about his repos. The cross-project reach keeps that property per PROJECT too: a repo that could
  * not be read comes back in `blocked` instead of being counted as having no matches.
  */
+// THE FILE THAT DECLARES IT COMES FIRST — carried here from the file pane's own project search when
+// that search was retired into this one.
+//
+// IT IS THE REASON THE OLD SEARCH WAS WORTH ANYTHING. `git grep` returns lines in walk order, which
+// answers "where does this string appear" when the question is almost always "where does this thing
+// COME FROM". Ranking the declaration above the importers above the plain users is the difference,
+// and deleting a third search must not delete the one capability it had that the others did not.
+const rankFiles = (files, q) =>
+  (files || [])
+    .map((f) => {
+      const kinds = (f.lines || []).map((l) => kindOfLine(q, l.text));
+      return { ...f, defs: kinds.filter((k) => k === "decl").length, rank: kinds.includes("decl") ? 2 : kinds.includes("import") ? 1 : 0 };
+    })
+    .sort((a, b) => b.rank - a.rank || b.defs - a.defs || String(a.path).localeCompare(String(b.path)));
+
 /** `projectCode` NARROWS IT. Both halves take the same scope or the counts line would describe two
- *  different questions — "0 by name" across one repo beside "441 containing it" across twelve. */
-export const askEverywhere = async (query, projectCode = "") => {
+ *  different questions — "0 by name" across one repo beside "441 containing it" across twelve.
+ *
+ *  `flags` are the three query MODES the side panel offers and the file pane needs — they go to the
+ *  SERVER, where they are what git grep is actually told. A client-side filter over a server-side
+ *  match is two rules disagreeing by construction the moment either is a regex. */
+export const askEverywhere = async (query, projectCode = "", flags = {}) => {
+  const { matchCase, regex, wholeWord } = flags;
   const [names, text] = await Promise.all([
-    searchEverywhere({ query, max: NAME_MAX, names: true, project: projectCode }).then(
+    searchEverywhere({ query, max: NAME_MAX, names: true, project: projectCode, matchCase, regex, wholeWord }).then(
       (r) => r,
       (e) => ({ error: String((e && e.message) || e) }),
     ),
-    searchEverywhere({ query, max: TEXT_MAX, byFile: true, project: projectCode }).then(
+    searchEverywhere({ query, max: TEXT_MAX, byFile: true, project: projectCode, matchCase, regex, wholeWord }).then(
       (r) => r,
       (e) => ({ error: String((e && e.message) || e) }),
     ),
@@ -113,7 +134,7 @@ export const askEverywhere = async (query, projectCode = "") => {
     names: names.error ? [] : rankNames(names.hits || [], query),
     namesCut: !names.error && !!names.truncated,
     namesErr: names.error || "",
-    files: text.error ? [] : text.hits || [],
+    files: text.error ? [] : rankFiles(text.hits || [], query),
     filesCut: !text.error && !!text.truncated,
     total: (!text.error && text.total) || 0,
     filesErr: text.error || "",

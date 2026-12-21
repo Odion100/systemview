@@ -6,6 +6,8 @@ import CodeEditor from "../../atoms/CodeView/CodeEditor";
 import { changeMarksOf, hunksOf, stagedContentFor } from "../../atoms/CodeView/gitLines";
 import { useCodeComments } from "../../atoms/CodeView/codeComments";
 import { importBlocks, kindOfLine, originalName } from "../../atoms/CodeView/codeNav";
+import { openTab, getTabs } from "../../pages/SystemView/tabsStore";
+import { nextStartKey } from "../../pages/SystemView/tabRoutes";
 import RowMenu from "../../atoms/RowMenu/RowMenu";
 import OwnerCrumb from "../../atoms/OwnerCrumb/OwnerCrumb";
 import DiffView from "../../atoms/DiffView/DiffView";
@@ -18,7 +20,6 @@ import { MarkdownCapabilitiesProvider } from "../../atoms/Markdown/capabilities"
 import { systemviewCapabilities } from "../../markdownCapabilities";
 import { renderChatMessage } from "../AgentChat/AgentChat";
 import "./styles.scss";
-import { markTerm } from "../../utils/markTerm";
 
 // the CODE center. EDIT-FIRST: every file opens straight into the CM6 editor (the inversion
 // of the read-first namespace lens). `.md` gets a Preview toggle in the header (edit ⇄ rendered,
@@ -614,7 +615,6 @@ const CodePane = ({ file, onClose }) => {
   // THE GLOBAL HALF. Never automatic: a search across every file on every keystroke is a service
   // call per letter. One press, and what comes back is grouped by file with the definition-looking
   // lines on top — the same heuristic the in-file marks use, so the two halves agree.
-  const [wide, setWide] = useState(null); // null = never asked · "loading" · { groups, truncated }
   // THE SAME THREE FLAGS THE SIDE PANEL HAS, AND REMEMBERED THE SAME WAY — per project, because
   // how you hunt in a repo you are reading is not how you hunt in one you are building.
   //
@@ -645,45 +645,9 @@ const CodePane = ({ file, onClose }) => {
       }),
     [flagKey],
   );
-  // Across the project a line is judged on its own (search returns lines, not files), so the shared
-  // line rule is the right one here — the multi-line import case is what the OPEN file is for.
-  const KIND = (t, text) => kindOfLine(t, text);
-  const searchProject = useCallback(async () => {
-    if (!Plugin || !Plugin.search || !term) return;
-    setWide("loading");
-    try {
-      // THE SAME SEARCH THE SIDE PANEL RUNS — his ask, 2026-12-21: *"I need that to be the same
-      // search, the same search as the side panel."* It already was the same DOOR; what differed
-      // is that the flags stopped at the seam, so this button sent none and then applied a
-      // hard-coded whole-word filter to whatever came back. That made the one rule you most want
-      // to relax the one rule you could not reach: `set` would never show you `setFilter`, and
-      // case sensitivity and regex were unavailable from inside a file at all. The flags go to
-      // the server now, where they are what git grep is actually told, and the client filters
-      // nothing — a client-side filter over a server-side match is two rules disagreeing by
-      // construction the moment either is a regex.
-      const res = await Plugin.search({ query: term, max: 400, matchCase, regex: rxMode, wholeWord });
-      const byFile = new Map();
-      (res.hits || []).forEach((h) => {
-        if (!byFile.has(h.path)) byFile.set(h.path, []);
-        const kind = KIND(term, h.text);
-        byFile.get(h.path).push({ ...h, kind, def: kind === "decl" });
-      });
-      const score = (rows) => (rows.some((r) => r.kind === "decl") ? 2 : rows.some((r) => r.kind === "import") ? 1 : 0);
-      const groups = [...byFile.entries()]
-        .map(([path, rows]) => ({
-          path,
-          // Inside a file too: the declaration is the line you were looking for.
-          rows: rows.slice().sort((a, b) => (b.def ? 1 : 0) - (a.def ? 1 : 0) || a.line - b.line),
-          defs: rows.filter((r) => r.def).length,
-          rank: score(rows),
-        }))
-        // The file that DECLARES it first, then the ones that merely import it, then plain users.
-        .sort((a, b) => b.rank - a.rank || b.defs - a.defs || a.path.localeCompare(b.path));
-      setWide({ groups, truncated: !!res.truncated });
-    } catch (e) {
-      setWide({ groups: [], error: (e && e.message) || "search failed" });
-    }
-  }, [Plugin, term, matchCase, rxMode, wholeWord]);
+  // THE PROJECT SEARCH THAT USED TO LIVE HERE IS GONE — the button opens the new tab's Project
+  // Search instead. What it did in place was a third implementation of one question; what it knew
+  // that the others did not (declaration-first ranking) now lives in the shared answer.
   // THE TRACE HOP. When the name is bound HERE by an import, the box can carry you into the file it
   // came from — the chain his design is built on: click the name, see it here, keep going. It reads
   // the import line for the specifier, and the ALIAS matters: `import { a as b }` means the other
@@ -710,10 +674,6 @@ const CodePane = ({ file, onClose }) => {
     return null;
   }, [term, content]);
 
-  // A new term retires the old results rather than leaving last question's answer on screen.
-  useEffect(() => {
-    setWide(null);
-  }, [term]);
   const setSearchTerm = useCallback(
     (t) => {
       setTerm(t);
@@ -840,7 +800,7 @@ const CodePane = ({ file, onClose }) => {
             for (let i = 0; i < rows.length; i += 1) {
               if (!word.test(rows[i])) continue;
               if (firstHit < 0) firstHit = i + 1;
-              if (KIND(focusName, rows[i]) === "decl") {
+              if (kindOfLine(focusName, rows[i]) === "decl") {
                 lines = [i + 1, i + 1];
                 break;
               }
@@ -1379,14 +1339,35 @@ const CodePane = ({ file, onClose }) => {
             <button
               type="button"
               className={`${CLASSNAME}__find-wide`}
-              title={`Search every file in ${file.projectCode}`}
-              disabled={wide === "loading"}
+              title={`Project search for “${term}” in ${file.projectCode} — opens a new tab`}
               onClick={() => {
                 rememberTerm(term);
-                searchProject();
+                // THE BUTTON OPENS PROJECT SEARCH, IN A NEW TAB. His instruction, 2026-12-21, after
+                // clicking it one too many times: *"the button opens up Project Search. It opens up
+                // a new tab."* And the reason it had to stop answering in place: *"I'm tired of
+                // clicking this project button and it keeps doing the same thing that it's always
+                // been doing. Some search that's obsolete and gots to go away."*
+                //
+                // IT WAS A THIRD SEARCH. This pane had its own `Plugin.search` call, its own
+                // grouping, its own ranking and its own result list, beside the side panel's and the
+                // new tab's — three answers to one question, which is how two of them drift. The one
+                // thing it had that the others did not was ranking the file that DECLARES the name
+                // above the ones that merely import it, and that moved into the shared answer rather
+                // than dying with this (see `searchAnswer.rankFiles`).
+                //
+                // A NEW TAB EVERY PRESS, the same rule the + follows: `openTab` focuses a key that
+                // is already standing, so a fixed key would make the second press a no-op.
+                const store = getTabs(file.projectCode) || { panes: [] };
+                const standing = (store.panes || []).flatMap((pn) => (pn && pn.tabs) || []);
+                openTab(file.projectCode, {
+                  key: nextStartKey(standing),
+                  kind: "start",
+                  seedProject: file.projectCode,
+                  seedQuery: term,
+                });
               }}
             >
-              {wide === "loading" ? "searching…" : "project"}
+              project
             </button>
           )}
           {term && (
@@ -1398,59 +1379,6 @@ const CodePane = ({ file, onClose }) => {
             >
               ×
             </button>
-          )}
-        </div>
-      )}
-      {/* THE PROJECT RESULTS. Files that DEFINE the name first, then the rest — and every row is the
-          line itself, so you can usually answer the question without opening anything. */}
-      {editorShowing && wide && wide !== "loading" && (
-        <div className={`${CLASSNAME}__wide`}>
-          {wide.error ? (
-            <div className={`${CLASSNAME}__wide-note`}>{wide.error}</div>
-          ) : !wide.groups.length ? (
-            <div className={`${CLASSNAME}__wide-note`}>
-              {`no other file in ${file.projectCode} has “${term}”`}
-            </div>
-          ) : (
-            <>
-              <div className={`${CLASSNAME}__wide-note`}>
-                {`${wide.groups.reduce((n, g) => n + g.rows.length, 0)} in ${wide.groups.length} file${wide.groups.length === 1 ? "" : "s"}`}
-                {wide.truncated ? " · capped" : ""}
-              </div>
-              {wide.groups.map((g) => (
-                <div key={g.path} className={`${CLASSNAME}__wide-group`}>
-                  <div className={`${CLASSNAME}__wide-file`}>
-                    {g.path}
-                    <span className={`${CLASSNAME}__wide-n`}>{g.rows.length}</span>
-                    {g.defs > 0 && <span className={`${CLASSNAME}__find-def`}>{`${g.defs} def`}</span>}
-                  </div>
-                  {g.rows.map((r) => (
-                    <button
-                      key={`${r.path}:${r.line}`}
-                      type="button"
-                      className={`${CLASSNAME}__wide-row${r.def ? ` ${CLASSNAME}__wide-row--def` : ""}`}
-                      title={`${r.path}:${r.line}`}
-                      onClick={() =>
-                        window.dispatchEvent(
-                          new CustomEvent("sv:openFileInNav", {
-                            detail: {
-                              projectCode: file.projectCode,
-                              serviceId: file.serviceId,
-                              path: r.path,
-                              language: langFor(r.path),
-                              lines: [r.line, r.line],
-                            },
-                          }),
-                        )
-                      }
-                    >
-                      <span className={`${CLASSNAME}__wide-line`}>{r.line}</span>
-                      <span className={`${CLASSNAME}__wide-text`}>{markTerm(r.text, term, `${CLASSNAME}__hitmark`)}</span>
-                    </button>
-                  ))}
-                </div>
-              ))}
-            </>
           )}
         </div>
       )}

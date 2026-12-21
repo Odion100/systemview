@@ -631,3 +631,44 @@ describe("paths when no project has been chosen", () => {
     expect(screen.queryByText("src/nope.js")).toBeNull();
   });
 });
+
+// ═══ OPENED WITH A QUESTION ALREADY IN IT ══════════════════════════════════════════════════════
+//
+// The file pane's project button opens a NEW TAB onto project search, carrying the term you were
+// hunting inside the file: *"don't forget whatever is already in the file search, so you switch
+// easily from a file search to a codebase search."* Retyping it is the whole friction.
+describe("a tab seeded by the file pane", () => {
+  it("types the term in for you, once", async () => {
+    const door = makeDoor();
+    mount({ projectCode: "systemview", door, seedQuery: "useEffect" });
+    await waitFor(() => expect(door.setPath).toHaveBeenCalledWith("useEffect"));
+    expect(door.setPath.mock.calls.filter((c) => c[0] === "useEffect")).toHaveLength(1);
+  });
+
+  // AN INITIAL VALUE, NOT A BINDING. Once the tab is open the box is yours — a seed re-applied on
+  // render would make it impossible to clear.
+  it("does not re-type it when the box is cleared", async () => {
+    const door = makeDoor();
+    const { rerender } = render(
+      <ServiceContext.Provider value={{ SystemViewService: {} }}>
+        <StartPage projectCode="systemview" door={door} seedQuery="useEffect" />
+      </ServiceContext.Provider>,
+    );
+    await waitFor(() => expect(door.setPath).toHaveBeenCalledWith("useEffect"));
+    door.setPath.mockClear();
+    rerender(
+      <ServiceContext.Provider value={{ SystemViewService: {} }}>
+        <StartPage projectCode="systemview" door={{ ...door, path: "" }} seedQuery="useEffect" />
+      </ServiceContext.Provider>,
+    );
+    await settle();
+    expect(door.setPath).not.toHaveBeenCalled();
+  });
+
+  it("opens with nothing typed when nothing seeded it", async () => {
+    const door = makeDoor();
+    mount({ door });
+    await settle();
+    expect(door.setPath).not.toHaveBeenCalled();
+  });
+});

@@ -703,7 +703,10 @@ export default function Documentation({
                 key={t.key}
                 className={`documentation-view__data-table${showsKey(pn, i, t.key, tab === "start" && t.key === startKey(urlStart)) ? "" : " doc-kept-away"}`}
               >
-                <StartSwitch projectCode={tabsPc} />
+                {/* THE SEED IS THE TAB'S OWN, which is the whole reason it is read HERE and not in
+                    the shell: the file pane opens a start tab carrying a project and a term, and a
+                    seed read per PANE would put one tab's search into another's. */}
+                <StartSwitch projectCode={tabsPc} seedProject={t.seedProject} seedQuery={t.seedQuery} />
               </div>
             ))}
         {!hidden && holdsKey(pn, `board:${tabsPc}`) && (

@@ -35,13 +35,21 @@ import "./styles.scss";
 // you shouldn't."* It is only what the door resolves a RELATIVE path against; the page is about
 // whatever has been chosen in it, which on a fresh tab is nothing.
 
-export default function StartSwitch({ projectCode, onClose }) {
+export default function StartSwitch({ projectCode, onClose, seedProject = "", seedQuery = "" }) {
   // WHERE THIS TAB HAS GOT TO — the page, or one of the two surfaces that open out of it. It begins
   // on the page with nothing chosen, on every tab, with no memory: remembering it would re-create
   // the two-tabs-are-one-page defect from the other side, with two tabs opening onto the same
   // remembered place.
   const [at, setAt] = useState("page");
-  const [chosen, setChosen] = useState("");
+  // SEEDED, WHEN SOMETHING OPENED THIS TAB WITH A QUESTION ALREADY IN IT. The file pane's project
+  // button does exactly that — *"don't forget whatever is already in the file search, so you switch
+  // easily from a file search to a codebase search."* The term you were hunting inside one file is
+  // the term you want across the project, and retyping it is the whole friction.
+  //
+  // IT IS AN INITIAL VALUE, NOT A BINDING. Once the tab is open it is yours: clearing the box or
+  // pressing back must not snap it to what opened it, which is what a prop read every render would
+  // do.
+  const [chosen, setChosen] = useState(seedProject || "");
 
   const door = useOpenByPath(chosen || projectCode);
 
@@ -78,6 +86,7 @@ export default function StartSwitch({ projectCode, onClose }) {
             onClose={onClose}
             onNavigate={navigate}
             onPickProject={pickProject}
+            seedQuery={seedQuery}
             /* THE CARET ONLY WHEN THERE IS SOMEWHERE TO GO. With no project chosen this page IS the
                top, and a caret that leads nowhere is a control that lies. */
             onBack={chosen ? top : undefined}

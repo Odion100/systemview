@@ -207,7 +207,7 @@ function useTextHits(query, projectCode) {
   return hits;
 }
 
-export default function StartPage({ projectCode = "", door, onBack, onPickProject = () => {}, onNavigate = () => {} }) {
+export default function StartPage({ projectCode = "", door, onBack, onPickProject = () => {}, onNavigate = () => {}, seedQuery = "" }) {
   const { path, setPath, err, recents, submit, found, sel, setSel, pick, setOpen } = door;
   const input = useRef(null);
   const page = useProjectPage(projectCode);
@@ -236,6 +236,15 @@ export default function StartPage({ projectCode = "", door, onBack, onPickProjec
   useEffect(() => {
     if (input.current) input.current.focus();
   }, []);
+
+  // THE QUESTION THIS TAB WAS OPENED WITH, typed in for you. ONCE, on mount — the door's path is the
+  // bar's value, so writing the seed on every render would make the box impossible to clear.
+  const seeded = useRef(false);
+  useEffect(() => {
+    if (seeded.current || !seedQuery) return;
+    seeded.current = true;
+    setPath(seedQuery);
+  }, [seedQuery, setPath]);
 
   // THE PROJECT LIST IS ONLY FOR THE CARD. Read once, so the elongated card can be a selector.
   useEffect(() => {
