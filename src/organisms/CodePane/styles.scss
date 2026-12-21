@@ -787,3 +787,13 @@
   color: var(--sv-text);
   border-color: var(--sv-blue);
 }
+
+// THE MATCHED RUN in a project-search row. The side panel has always marked it and this pane did
+// not, so the same query read well on one surface and flat on the other. Same shape as the
+// panel's: no fill behind the word — a fill token under text is the pairing that fails a canvas
+// (G-81) — just the window's own accent on the characters that matched.
+.code-pane__hitmark {
+  background: transparent;
+  color: var(--sv-blue);
+  font-weight: 600;
+}

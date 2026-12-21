@@ -16,6 +16,7 @@ import TerminalSection from "./TerminalSection";
 import { iconFor } from "../../utils/fileIcons";
 import "./styles.scss";
 import { typeTally, keepsType, folderTally, keepsFolder, SCOPES, keepsScopes, isTest, isGenerated } from "./fileTypes";
+import { markTerm as sharedMarkTerm } from "../../utils/markTerm";
 
 // the CODEBASE navigation (the "Codebase" nav tab). Designed fresh for files, NOT a copy of
 // the service nav: monospace tree, chevrons, indent guides, a filter that flips to flat search results,
@@ -85,29 +86,10 @@ const CLASSNAME = "codebase-nav";
 // SPLIT, NEVER innerHTML. The text is a line of somebody's source — it will contain `<`, `&` and
 // quotes, and the one way to render it that cannot execute any of them is to hand React an array
 // of strings and elements and let it escape every one.
-const markTerm = (text, term) => {
-  const t = String(text == null ? "" : text);
-  const q = String(term || "").trim();
-  if (!q) return t;
-  const out = [];
-  const hay = t.toLowerCase();
-  const needle = q.toLowerCase();
-  let at = 0;
-  for (;;) {
-    const i = hay.indexOf(needle, at);
-    if (i < 0) break;
-    if (i > at) out.push(t.slice(at, i));
-    out.push(
-      <mark key={`${i}`} className={`${CLASSNAME}__hitmark`}>
-        {t.slice(i, i + q.length)}
-      </mark>,
-    );
-    at = i + q.length;
-  }
-  if (!out.length) return t;
-  if (at < t.length) out.push(t.slice(at));
-  return out;
-};
+// MOVED TO `src/utils/markTerm.js` so the file pane's project search can show the same marked
+// line this panel does — the two surfaces run the same search and were rendering its answer two
+// different ways. The class stays this panel's, because the look is still its own.
+const markTerm = (text, term) => sharedMarkTerm(text, term, `${CLASSNAME}__hitmark`);
 // A private type, so only this tree answers a file drag (the test panel's section drag uses the
 // same trick for the same reason).
 const FILE_MIME = "application/x-systemview-file";

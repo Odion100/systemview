@@ -18,6 +18,7 @@ import { MarkdownCapabilitiesProvider } from "../../atoms/Markdown/capabilities"
 import { systemviewCapabilities } from "../../markdownCapabilities";
 import { renderChatMessage } from "../AgentChat/AgentChat";
 import "./styles.scss";
+import { markTerm } from "../../utils/markTerm";
 
 // the CODE center. EDIT-FIRST: every file opens straight into the CM6 editor (the inversion
 // of the read-first namespace lens). `.md` gets a Preview toggle in the header (edit ⇄ rendered,
@@ -617,19 +618,20 @@ const CodePane = ({ file, onClose }) => {
   // THE SAME THREE FLAGS THE SIDE PANEL HAS, AND REMEMBERED THE SAME WAY — per project, because
   // how you hunt in a repo you are reading is not how you hunt in one you are building.
   //
-  // WHOLE WORD STARTS ON, and that is a deliberate difference from the panel's all-off default
-  // rather than an oversight. This pane's search is for chasing a SYMBOL — its whole ranking is
-  // declaration-first, importers next — and whole-word was already in force here, hard-coded with
-  // no way out. Starting it off would silently change the meaning of every search he has run from
-  // a file pane. Starting it on keeps today's answers and makes the rule reachable, which was the
-  // actual complaint.
+  // ALL THREE START OFF, EXACTLY AS THE PANEL DOES. The first cut started whole-word ON, reasoning
+  // that it was already hard-coded on here and that flipping it would change the meaning of every
+  // search he had run from a file pane. That reasoning cost the change its whole point: with the
+  // default unchanged the results were identical, so there was nothing to see, and his read was
+  // *"I know you didn't update it still… this ain't resolving yet nicely."* He asked for the same
+  // search as the side panel; the panel starts all three off, and preserving an old default is not
+  // a thing he asked to preserve.
   const flagKey = `sv.codeSearch.flags.${file.projectCode}`;
   const [flags, setFlags] = useState(() => {
     try {
       const raw = JSON.parse(localStorage.getItem(flagKey) || "null");
       if (raw && typeof raw === "object") return { matchCase: !!raw.matchCase, rxMode: !!raw.rxMode, wholeWord: !!raw.wholeWord };
     } catch {}
-    return { matchCase: false, rxMode: false, wholeWord: true };
+    return { matchCase: false, rxMode: false, wholeWord: false };
   });
   const { matchCase, rxMode, wholeWord } = flags;
   const toggleFlag = useCallback(
@@ -1443,7 +1445,7 @@ const CodePane = ({ file, onClose }) => {
                       }
                     >
                       <span className={`${CLASSNAME}__wide-line`}>{r.line}</span>
-                      <span className={`${CLASSNAME}__wide-text`}>{r.text}</span>
+                      <span className={`${CLASSNAME}__wide-text`}>{markTerm(r.text, term, `${CLASSNAME}__hitmark`)}</span>
                     </button>
                   ))}
                 </div>
