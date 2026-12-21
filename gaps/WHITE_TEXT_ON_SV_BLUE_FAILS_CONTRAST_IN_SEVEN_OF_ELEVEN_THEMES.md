@@ -28,6 +28,28 @@ White (`#ffffff`) against every `--sv-blue` the theme files define, WCAG AA for 
 Seven of eleven fail. The worst three are under 2:1, which is not "slightly low" — it is pale text
 on a pale fill, and the row that is SELECTED is the one that becomes hardest to read.
 
+## The same shape, a second token — `--sv-red` carried as WORDS
+
+Measured 2026-12-21 while adding a failure line to the new tab's search (`.start-a__bad`, which
+already used it). `--sv-red: #e5534b` is defined ONCE, in `src/sass/theme.scss:49`, so it is not
+per-theme and every theme inherits whatever it is:
+
+```
+  FAIL  3.70:1   on --sv-surface, default light   (#ffffff)
+  FAIL  3.40:1   on --sv-bg,      default light   (#f5f5f5)
+  FAIL  3.78:1   on --sv-surface, default dark    (#282c34)
+  FAIL  4.36:1   on --sv-bg,      default dark    (#1e2127)
+```
+
+Four canvases, four failures. Its own comment says what it is — *"a FAILURE that happened — an
+error row, a refused call"* — which is a FILL's job description, and it is being used for the
+sentence that tells somebody their search could not read a repo. The one line that must be legible
+is the least legible one on the surface.
+
+This is recorded here rather than fixed in place deliberately: the fix is the same fix, and doing
+it per-site is how this comes back. A `--sv-red-text` beside the existing `--sv-amber-text` is the
+shape the codebase already reaches for when a fill has to carry words.
+
 ## Why it survived
 
 `themeTokens.test.js` polices the thing that was previously the problem — restating a token's hex
@@ -49,7 +71,8 @@ Not prescribed here — this names the problem, and the repo that owns it owns t
   this comes back.
 - A token meaning "text that sits on `--sv-blue`" is the obvious shape (`--sv-on-blue`), defined per
   theme beside the blue it answers to, so a theme that picks a pale blue is forced to pick a dark
-  foreground in the same breath.
+  foreground in the same breath. The `--sv-red` half wants the mirror of it — a `--sv-red-text` for
+  the cases where the fill is carrying a sentence, the way `--sv-amber-text` already exists.
 - The alternative is to stop filling with `--sv-blue` for selection and carry it as a border plus
   `--sv-text`, which is the move that has worked every other time this came up.
 - Whichever lands, a test that checks the PAIR is what stops it recurring — the existing token test
