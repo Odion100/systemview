@@ -6807,6 +6807,25 @@
     border-color: #c6cadb;
   }
 }
+// AND THE SAME WORD SPACING FOR THE FOUR LIVE CHIPS, because the hole is a property of sitting in
+// a sentence rather than of being generic. `.md-chip--block` fixed it for itself and left `:ns`,
+// `:file`, `:ui` and `:help` on the base 8px — which are the four written mid-prose most often, so
+// the defect the comment above describes ("…the grammar  , and a…") survived on the common case and
+// was fixed on the rare one. Measured 2026-12-21 on the inline sampler: a visible gap before the
+// period after a `:help` chip, in both canvases.
+//
+// The 8px it replaces was earned (*"three in a row read as one run-on control"*) and is not thrown
+// away — the sibling rule gives two adjacent chips their air back, exactly as the generic chip does.
+.md-chip--ns,
+.md-chip--file,
+.md-chip--ui,
+.md-chip--help {
+  margin: 2px 1px;
+  & + & {
+    margin-left: 5px;
+  }
+}
+
 .markdown--dark .md-chip--block {
   color: #a3abc4;
   background: #2a2e36;
