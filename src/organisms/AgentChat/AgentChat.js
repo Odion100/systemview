@@ -18,6 +18,7 @@ import { MarkdownWriteProvider, MarkdownScopeProvider } from "../../atoms/Markdo
 import ReportLink from "../../atoms/Markdown/blocks/ReportLink";
 import InlineChip from "../../atoms/Markdown/blocks/InlineChip";
 import { pressSubject } from "./pressReceipt";
+import { shouldHold, shouldFlush } from "./queueGate";
 import useWallPanel from "../WallPanel/useWallPanel";
 // RFC-080: a floating chat opens a clicked file in a HOVERING viewer of its own, so the surface no
 // longer needs the window's centre pane to show a file — it travels to any host. CodePane is the
@@ -3586,6 +3587,26 @@ export function BotBubble({ projectCode, index, embedded: embeddedProp, seedPos,
     if (sendQueueRef.current.some((q) => q.kind === "message")) sendQueueNow();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attached]);
+  // …AND THE TURN ENDING IS THE OTHER MOMENT THE AGENT CAN TAKE ONE. A message held because a turn
+  // was in flight rides the moment that turn finishes — which is what "rides the next turn" has
+  // always meant, and without it a queue filled by the in-flight rule above would sit there until
+  // he pressed something, turning a hold into a trap.
+  //
+  // ANSWERS STILL STAY PUT, the same rule as above: a press is not a turn, and nothing but his send
+  // or his *send now* turns answers into one. Only a queued MESSAGE flushes here.
+  const wasWorking = useRef("");
+  useEffect(() => {
+    if (!attached) return;
+    // "compacting" while the hold is on, anything else otherwise — one word, so the release below
+    // can only fire for the state that actually held something.
+    const now = shouldHold({ attached, sessionState: work.state && work.state.state, doing: work.state && work.state.doing })
+      ? "compacting"
+      : "";
+    const go = shouldFlush({ attached, was: wasWorking.current, now, queue: sendQueueRef.current });
+    wasWorking.current = now;
+    if (go) sendQueueNow();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attached, work.state && work.state.state, work.state && work.state.doing]);
 
   // ARRIVING IS ALWAYS THE BOTTOM. Opening the panel, switching chats, attaching a session — every
   // one of those is an arrival, and nobody arrives at a conversation to read the top of it.
@@ -4330,6 +4351,31 @@ const countdown = (str, now = Date.now()) => {
       // error line as the only trace. The words return to the input box, selected territory, his.
       // RFC-073 §3.2 — whatever is queued RIDES THIS MESSAGE: one turn, every pressed answer with
       // the sentence that has their context, in the order they happened (c23).
+      // A TURN IN FLIGHT: HOLD IT, AND SHOW HIM IT IS NOT GETTING THROUGH.
+      //
+      // His instruction, and the thing the queue is actually FOR: *"I didn't say I want the
+      // messages to get to you right away. I want to SEE that they're not getting to you. And I
+      // then want the option to send it right away. If you're in the mid process, how the fuck can
+      // they get to you?"*
+      //
+      // THE QUEUE EXISTED AND NOTHING EVER ENTERED IT. The only door was `send()` returning false,
+      // and `useAgentSession.send` returns false for exactly two reasons — no transport, or nothing
+      // to send. It does not refuse while the agent is working, so a message typed mid-turn went
+      // straight through as an interrupt and the queued row he built this for was never drawn:
+      // *"the queue doesn't work in any other scenario but this"* — this being a block answer,
+      // which queues on a different path. The surface was complete; the condition that fills it was
+      // missing.
+      //
+      // QUEUEING IS NOT LOSING THE INTERRUPT. Interrupting is its own gesture and still reaches
+      // mid-turn — he keeps that — and *send now* on the queue bar forces whatever is held. What
+      // changes is only the DEFAULT while a turn is in flight: held and visible rather than shoved
+      // into the middle of a process that cannot read it yet.
+      const live = (workRef.current && workRef.current.state) || {};
+      if (shouldHold({ attached, sessionState: live.state, doing: live.doing })) {
+        enqueue({ kind: "message", text, pics });
+        setSendErr("");
+        return;
+      }
       const riding = sendQueueRef.current.map((q) => q.text);
       const ridingPics = sendQueueRef.current.flatMap((q) => q.pics || []);
       const full = riding.length ? `${riding.join("\n")}\n\n${text}` : text;
@@ -7844,7 +7890,7 @@ const countdown = (str, now = Date.now()) => {
                 ordinary sent row. */}
             {queue.map((q) => (
               <div key={q.k} className={`${CLASSNAME}__msg ${CLASSNAME}__msg--you ${CLASSNAME}__msg--queued`}>
-                <span className={`${CLASSNAME}__queued-tag`}>{q.kind === "answer" ? "queued answer" : "queued — rides the next turn"}</span>
+                <span className={`${CLASSNAME}__queued-tag`}>{q.kind === "answer" ? "queued answer" : "held while compacting — not delivered yet"}</span>
                 <span className={`${CLASSNAME}__queued-text`}>{q.text}</span>
                 <button
                   type="button"
