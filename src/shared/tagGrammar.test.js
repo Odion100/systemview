@@ -359,6 +359,43 @@ describe("a closing tag at the end of a prose line", () => {
 // THE FILE MUST STAY TEXT. One NUL byte written into it made `file` report "data" and made the
 // shimmed `grep` (ugrep -I, skip-binary) return exit 1 with no output for every search against it —
 // silently, so the file read as having no matches rather than as unsearchable.
+// A SELF-CLOSING TAG IS NEVER A CONTAINER. One that STARTS a line and carries prose after it
+// missed the leaf branch (which wants the line to itself), found no closer, and fell through to
+// the container arm — pushed onto the open-tag stack to wait for a `</commit>` that cannot exist,
+// so the line was never translated and the raw source reached the page. Measured in buAPI's chat.
+//
+// His rule: *"any block that doesn't take content in the middle should be able to work as a
+// self-closing [tag]"* — the slash says there is no body, so only POSITION is left to decide.
+describe("a self-closing tag with prose after it", () => {
+  it("is the chip, not an unclosed container", () => {
+    expect(tagsToFences('<commit sha="b53e924" /> — the two seam claims now point at the walk.')).toBe(
+      ":commit{sha=b53e924} — the two seam claims now point at the walk."
+    );
+  });
+
+  it("does not care whether there is a space before the slash", () => {
+    expect(tagsToFences('<commit sha="b53e924"/> — trailing text here.')).toBe(
+      ":commit{sha=b53e924} — trailing text here."
+    );
+  });
+
+  // The two positions that already worked, kept here so the fix cannot be made by breaking them.
+  it("alone on its line it is still the leaf", () => {
+    expect(tagsToFences('<commit sha="b53e924" />')).toBe("::commit{sha=b53e924}");
+  });
+
+  it("mid-sentence it is still the chip", () => {
+    expect(tagsToFences('The fix is <commit sha="b53e924" /> and it holds.')).toBe(
+      "The fix is :commit{sha=b53e924} and it holds."
+    );
+  });
+
+  // A real container must keep working — the fix must not make every opener inline.
+  it("a genuine opener with a label still opens a container", () => {
+    expect(tagsToFences('<callout>a caveat</callout>')).toBe("::callout[a caveat]");
+  });
+});
+
 describe("the source file itself", () => {
   it("holds no NUL byte", () => {
     const raw = fs.readFileSync(path.join(__dirname, "tagGrammar.js"));
