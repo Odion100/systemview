@@ -281,17 +281,13 @@ const Cap = ({ k }) => (
   </span>
 );
 
-/**
- * THE FOUR DOORS THAT ARE NOT A PROJECT. Said in their own words rather than labelled: what the
- * Dashboard spans, what walking the files saves you from having to remember. Four of the five
- * decisions this page offers, and the fifth is the timeline underneath.
- */
-const WAYS = [
-  ["search", "/", "Search every project", "file names and contents, across all of them at once"],
-  ["files", "f", "Walk the files", "a folder at a time — nothing to remember, nothing to type"],
-  ["dash", "d", "Dashboard", "every arc, RFC, gap and report, in every project"],
-  ["how", "h", "How we work", "the one handbook: conventions, document kinds, lifecycle"],
-];
+// THE DOORS ARE NOT HERE ANY MORE. His instruction, 2026-12-21: *"in the timeline panel, I don't
+// want those cards to search every project. Dashboard, no, we just want timeline. The new tab's
+// first page is the page that's there for that."*
+//
+// THIS PAGE IS A DESTINATION, NOT A SECOND FRONT DOOR. It is reached BY pressing a card on the new
+// tab's first page, and it was offering four cards back — three of them the same cards you had just
+// come through. Navigation has one home now, and a surface you arrive at by navigating is not it.
 
 /** A row under the open project — a changed file, an unfinished document, the board. Each one opens
  *  its own address IN ITS OWN PROJECT, never in whatever project the window happens to be showing. */
@@ -306,11 +302,9 @@ const Open = ({ onOpen, mark, label, note, title }) => (
 );
 
 /**
- * `{ onNavigate, onPickProject }` — both optional, so the page renders standalone and the wiring is
+ * `{ onPickProject }` — optional, so the page renders standalone and the wiring is
  * somebody else's.
  *
- * - `onNavigate(where)` asks for one of the four surfaces that is not a project: `"search"`,
- *   `"files"`, `"dash"`, `"how"`.
  * - `onPickProject(code)` says the tab is about that project from here on.
  *
  * This page renders NONE of what follows either one. It is the decision, not the destination: no
@@ -318,7 +312,7 @@ const Open = ({ onOpen, mark, label, note, title }) => (
  * shared `openAddress`, because "the thing I was editing" is what a resumption screen exists to say
  * and sending him to a project page to find it again would be a step this page was built to delete.
  */
-export default function StartE3({ onNavigate = () => {}, onPickProject = () => {}, onBack }) {
+export default function StartE3({ onPickProject = () => {}, onBack }) {
   const machine = useMachine();
   const standings = useStandings(machine.codes);
 
@@ -349,12 +343,6 @@ export default function StartE3({ onNavigate = () => {}, onPickProject = () => {
       const el = e.target;
       const tag = el && el.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (el && el.isContentEditable)) return;
-      const way = WAYS.find(([, k]) => k === e.key);
-      if (way) {
-        e.preventDefault();
-        onNavigate(way[0]);
-        return;
-      }
       if (/^[1-9]$/.test(e.key)) {
         const code = keyed[Number(e.key) - 1];
         if (!code) return;
@@ -364,7 +352,7 @@ export default function StartE3({ onNavigate = () => {}, onPickProject = () => {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [keyed, onNavigate, onPickProject]);
+  }, [keyed, onPickProject]);
 
   // THE PAGE'S OPENING SENTENCE, DERIVED. It says the one thing he came for before he has read
   // anything else, in git's own phrasing — and when a read has not landed or has died it says THAT
@@ -403,22 +391,6 @@ export default function StartE3({ onNavigate = () => {}, onPickProject = () => {
         </p>
       </header>
 
-      {/* ── THE FOUR DOORS ───────────────────────────────────────────────────────────────────── */}
-      <nav className="start-e3__ways" aria-label="Ways in">
-        {WAYS.map(([where, key, name, says]) => (
-          <button
-            key={where}
-            type="button"
-            className="start-e3__way"
-            aria-keyshortcuts={key}
-            onClick={() => onNavigate(where)}
-          >
-            <Cap k={key} />
-            <span className="start-e3__wayName">{name}</span>
-            <span className="start-e3__waySays">{says}</span>
-          </button>
-        ))}
-      </nav>
 
       {/* ── THE TIMELINE ─────────────────────────────────────────────────────────────────────── */}
       <section className="start-e3__trail" aria-label="Projects, by when you last touched them">
@@ -431,7 +403,7 @@ export default function StartE3({ onNavigate = () => {}, onPickProject = () => {
 
         {machine.codes && !machine.codes.length ? (
           <p className="start-e3__said">
-            The hub answered and knows no projects yet. Search and the file walk above still reach this machine.
+            The hub answered and knows no projects yet. The new tab still searches and still walks this machine.
           </p>
         ) : null}
 

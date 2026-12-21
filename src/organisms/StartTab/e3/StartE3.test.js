@@ -38,7 +38,11 @@ jest.mock("../../../atoms/Markdown/openRef", () => ({
 }));
 
 const BOARD = ".systemview/boards/board.md";
-const WAYS_NAMES = ["Search every project", "Walk the files", "Dashboard", "How we work"];
+// THE DOORS ARE GONE FROM THIS PAGE, by his instruction — *"in the timeline panel, I don't want
+// those cards to search every project. Dashboard, no, we just want timeline. The new tab's first
+// page is the page that's there for that."* So what is asserted here is their ABSENCE: a
+// destination you arrive at by pressing a card must not offer the same cards back.
+const GONE = ["Search every project", "Walk the files", "Dashboard", "How we work"];
 
 const mount = (props = {}, service = {}) =>
   render(
@@ -217,19 +221,15 @@ describe("the page the + opens", () => {
     ]);
   });
 
-  it("offers all five decisions and renders none of what follows them", async () => {
+  it("is the timeline and nothing else — no cards back to where you came from", async () => {
     mockHost.gitState = standings();
-    const onNavigate = jest.fn();
     const onPickProject = jest.fn();
-    mount({ onNavigate, onPickProject }, service());
+    mount({ onPickProject }, service());
     await settle();
 
-    fireEvent.click(screen.getByRole("button", { name: /Search every project/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Walk the files/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Dashboard/ }));
-    fireEvent.click(screen.getByRole("button", { name: /How we work/ }));
-    expect(onNavigate.mock.calls.map(([w]) => w)).toEqual(["search", "files", "dash", "how"]);
+    GONE.forEach((name) => expect(screen.queryByRole("button", { name: new RegExp(name) })).toBeNull());
 
+    // THE ONE DECISION IT STILL OFFERS is a project, which is what a timeline of projects is for.
     await waitFor(() => expect(screen.getByText("autobot")).toBeVisible());
     fireEvent.click(screen.getByText("autobot"));
     expect(onPickProject).toHaveBeenCalledWith("autobot");
@@ -239,24 +239,23 @@ describe("the page the + opens", () => {
   // it, so nothing here is a shortcut you had to already know.
   it("answers the single key printed on every row", async () => {
     mockHost.gitState = standings();
-    const onNavigate = jest.fn();
     const onPickProject = jest.fn();
-    mount({ onNavigate, onPickProject }, service());
+    mount({ onPickProject }, service());
     await waitFor(() => expect(screen.getByText("beta")).toBeVisible());
-
-    ["/", "f", "d", "h"].forEach((key) => fireEvent.keyDown(window, { key }));
-    expect(onNavigate.mock.calls.map(([w]) => w)).toEqual(["search", "files", "dash", "how"]);
 
     // 1, 2, 3 walk DOWN THE TIMELINE — not down the project list
     fireEvent.keyDown(window, { key: "1" });
     fireEvent.keyDown(window, { key: "3" });
     expect(onPickProject.mock.calls.map(([c]) => c)).toEqual(["systemview", "beta"]);
 
+    // THE DOORS' KEYS WENT WITH THE DOORS. A shortcut whose control is gone is a key that does
+    // something invisible, which is worse than a key that does nothing.
+    ["/", "f", "d", "h"].forEach((key) => fireEvent.keyDown(window, { key }));
+
     // nothing past the last row, and nothing with a modifier held — that is the shell's territory
     fireEvent.keyDown(window, { key: "9" });
-    fireEvent.keyDown(window, { key: "d", metaKey: true });
+    fireEvent.keyDown(window, { key: "1", metaKey: true });
     expect(onPickProject).toHaveBeenCalledTimes(2);
-    expect(onNavigate).toHaveBeenCalledTimes(4);
   });
 
   it("draws the key beside what it presses", async () => {
@@ -264,7 +263,6 @@ describe("the page the + opens", () => {
     mount({}, service());
     await waitFor(() => expect(screen.getByText("systemview")).toBeVisible());
 
-    expect(screen.getByRole("button", { name: /Dashboard/ })).toHaveAttribute("aria-keyshortcuts", "d");
     // the cap is aria-hidden, so the row's own name is the code, the stamp and his commit subject
     expect(screen.getByRole("button", { name: /^systemview 14 minutes ago/ })).toHaveAttribute("aria-keyshortcuts", "1");
   });
@@ -345,7 +343,7 @@ describe("nothing here draws an absence it never measured", () => {
     expect(heads).toEqual(["Within the hour", "This week", "Did not answer"]);
   });
 
-  it("says the project list did not come back, and keeps the four ways in", async () => {
+  it("says the project list did not come back", async () => {
     mockHost.gitState = standings();
     mount(
       {},
@@ -361,7 +359,6 @@ describe("nothing here draws an absence it never measured", () => {
     await waitFor(() => expect(screen.getByText(/the hub is not connected yet/)).toBeVisible());
     expect(screen.getByText("The project list did not come back.")).toBeVisible();
     expect(screen.getByText(/That is the hub not answering, not a machine with no projects on it/)).toBeVisible();
-    expect(screen.getByRole("button", { name: /Dashboard/ })).toBeVisible();
   });
 
   it("says the registry did not answer, instead of a project with nothing unfinished", async () => {
@@ -386,17 +383,17 @@ describe("nothing here draws an absence it never measured", () => {
     mount({}, service({ SystemView: { projectRoots: async () => ({}) } }));
 
     await waitFor(() => expect(screen.getByText("The hub knows no projects on this machine yet.")).toBeVisible());
-    expect(screen.getByText(/Search and the file walk above still reach this machine/)).toBeVisible();
+    expect(screen.getByText(/The new tab still searches and still walks this machine/)).toBeVisible();
   });
 
-  // A WINDOW WITH NO HUB AT ALL still has to be a page, and the four ways in are the part of it that
-  // never depended on a read.
+  // A WINDOW WITH NO HUB AT ALL still has to be a page — it says what it could not read and it still
+  // names itself, which is now the whole of what does not depend on a read.
   it("is still the page with no hub behind it", async () => {
     mount({}, {});
 
     await waitFor(() => expect(screen.getByText(/this window has no hub to ask for the project list/)).toBeVisible());
     expect(screen.getByText("Timeline")).toBeVisible();
-    WAYS_NAMES.forEach((name) => expect(screen.getByRole("button", { name: new RegExp(name) })).toBeVisible());
+    GONE.forEach((name) => expect(screen.queryByRole("button", { name: new RegExp(name) })).toBeNull());
   });
 });
 

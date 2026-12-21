@@ -54,11 +54,9 @@ export default function StartSwitch({ projectCode, onClose, seedProject = "", se
   const door = useOpenByPath(chosen || projectCode);
 
   const navigate = useCallback((where) => {
-    // `search` IS THIS PAGE. The timeline still offers "Search every project" as a way in, and it
-    // pointed at a separate search page that no longer exists — so the control did nothing at all.
-    // There was never a search page: *"There's the project page where you got searching, then they
-    // got the navigation through files."* So it comes back here, which is where searching happens.
-    if (where === "search") return setAt("page");
+    // There is no `search` route, because there is no search PAGE — searching is what this page
+    // does. The timeline used to offer one as a card and it pointed at nothing; its cards are gone
+    // now, so nothing can ask for it.
     if (where === "files") return setAt("files");
     if (where === "timeline") return setAt("timeline");
     if (where === "dash" || where === "how") return openTab("", { key: where, kind: where });
@@ -99,7 +97,6 @@ export default function StartSwitch({ projectCode, onClose, seedProject = "", se
             project-search card makes. */}
         {at === "timeline" ? (
           <StartE3
-            onNavigate={navigate}
             onPickProject={(code) => {
               if (!code) return;
               setChosen(code);
