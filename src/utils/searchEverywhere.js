@@ -1,4 +1,5 @@
 import { getHub } from "./hub";
+import { hostFiles } from "./hostFiles";
 
 // Same accessor shape the file layer uses — a utility module cannot read React context, so the
 // boot parks the service here and every plain module asks for it the same way.
@@ -115,6 +116,83 @@ export const searchEverywhere = async ({ query, max = 200, names = false, byFile
     total: ok.reduce((n, a) => n + (a.total || 0), 0),
     truncated: all.length > hits.length || ok.some((a) => a.truncated),
   };
+};
+
+/**
+ * `walkEverywhere({ path })` — THE PATHS HALF, when no project has been named.
+ *
+ * HIS QUESTION, 2026-12-21: *"why doesn't all the searches return paths as well? You got file by
+ * name, file by container. When you see path, come up. I only see paths come up sometimes when I was
+ * in a project."*
+ *
+ * AND THE CAUSE WAS REAL. The Paths section is the shared door's DIRECTORY LISTING, and the door is
+ * built on one project root (`useOpenByPath(code)`) — so a relative path had nothing to resolve
+ * against until a project was chosen, and the section was simply empty. Both search halves already
+ * spanned every repo; navigation never did, and the page said nothing about why.
+ *
+ * So this is `listFiles` fanned over every project the same way `searchEverywhere` fans `searchFiles`
+ * — same lane bound, same honesty about what could not be read. A folder that is gone comes back in
+ * `failed` rather than being counted as a folder with nothing in it.
+ *
+ * WHAT A ROW DOES IS DECIDED HERE AND IT IS A DECISION, not something anybody asked for: a FILE row
+ * opens in its own project, and a DIRECTORY row RESOLVES THE TAB to that project and walks into it.
+ * The alternative was to leave folders unpressable across projects, which would make half the rows
+ * dead. Resolving-and-descending is the same move the project-search card makes, so the page has one
+ * answer about what naming a project means rather than two.
+ */
+export const walkEverywhere = async ({ path, max = 24 } = {}) => {
+  const raw = String(path || "");
+  // AN ADDRESS IS THE DOOR'S JOB, not this one. `/` and `~` are already absolute — the door resolves
+  // and lists them without needing a project, which is exactly why they were the only paths that ever
+  // worked on a project-less page.
+  if (!raw.trim() || raw.startsWith("/") || raw.startsWith("~")) return { rows: [], searched: [], failed: [], truncated: false };
+
+  const cut = raw.lastIndexOf("/");
+  const at = cut < 0 ? "." : raw.slice(0, cut) || ".";
+  const frag = (cut < 0 ? raw : raw.slice(cut + 1)).toLowerCase();
+
+  let roots = {};
+  try {
+    roots = (await hub().projectRoots()) || {};
+  } catch (e) {
+    return { rows: [], searched: [], failed: [], truncated: false, error: String((e && e.message) || e) };
+  }
+  const codes = Object.keys(roots).filter(Boolean).sort();
+  if (!codes.length) return { rows: [], searched: [], failed: [], truncated: false };
+
+  const answers = await inLanes(codes, LANES, async (code) => {
+    try {
+      const res = await hostFiles(code).listFiles({ dir: at, shallow: true });
+      const entries = (res && res.entries) || [];
+      return {
+        code,
+        rows: entries
+          .filter((e) => e && e.name && (!frag || String(e.name).toLowerCase().includes(frag)))
+          .map((e) => ({
+            projectCode: code,
+            name: e.name,
+            isDir: !!e.dir,
+            at,
+            path: at === "." ? e.name : `${at}/${e.name}`,
+          })),
+      };
+    } catch (e) {
+      // A DIRECTORY THAT IS NOT THERE IS NOT A FAILURE WORTH REPORTING — `src/` existing in one repo
+      // and not another is the normal case across twelve projects, and listing eleven refusals for it
+      // would bury the one answer. A refusal is only worth naming when the project could not be read
+      // AT ALL, which is what an empty `dir` tells us.
+      return { code, error: String((e && e.message) || e), soft: at !== "." };
+    }
+  });
+
+  const failed = answers.filter((a) => a && a.error && !a.soft).map(({ code, error }) => ({ code, error }));
+  const ok = answers.filter((a) => a && !a.error);
+  const all = ok.flatMap((a) => a.rows);
+  // FOLDERS BEFORE FILES, then by name — the same order the door's own listing uses, so a row does
+  // not move when a project is named and the listing becomes one repo's.
+  all.sort((x, y) => (x.isDir === y.isDir ? 0 : x.isDir ? -1 : 1) || x.name.localeCompare(y.name) || x.projectCode.localeCompare(y.projectCode));
+  const rows = all.slice(0, max);
+  return { rows, searched: ok.map((a) => a.code), failed, dropped: Math.max(0, all.length - rows.length), truncated: all.length > rows.length };
 };
 
 export default searchEverywhere;

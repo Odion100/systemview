@@ -27,9 +27,14 @@ jest.mock("../../../utils/hostFiles", () => ({
 var mockCodes = async () => ["systemview", "autobot", "buapi"];
 var mockNames = async () => ({ hits: [], failed: [], searched: [], truncated: false });
 var mockText = async () => ({ hits: [], failed: [], searched: [], truncated: false, total: 0 });
+// THE CROSS-PROJECT PATH WALK. It must be in this mock or it is UNDEFINED — `jest.mock` replaces the
+// whole module, so a verb added to the real one and not to the stub is a TypeError at the call site,
+// which is how nine tests in this file went red at once.
+var mockWalk = async () => ({ rows: [], searched: ["systemview", "autobot"], failed: [], truncated: false });
 jest.mock("../../../utils/searchEverywhere", () => ({
   projectCodes: () => mockCodes(),
   searchEverywhere: (a) => (a && a.names ? mockNames(a) : mockText(a)),
+  walkEverywhere: (a) => mockWalk(a),
 }));
 
 var mockOpened = [];
@@ -68,6 +73,7 @@ beforeEach(() => {
   mockCodes = async () => ["systemview", "autobot", "buapi"];
   mockNames = async () => ({ hits: [], failed: [], searched: [], truncated: false });
   mockText = async () => ({ hits: [], failed: [], searched: [], truncated: false, total: 0 });
+  mockWalk = async () => ({ rows: [], searched: ["systemview", "autobot"], failed: [], truncated: false });
 });
 
 // ═══ THE BAND — why picking a project is not a navigation ══════════════════════════════════════
@@ -407,8 +413,10 @@ describe("typing", () => {
     expect(screen.queryByText("the project, in a sentence")).toBeNull();
   });
 
+  // THE DOOR KEEPS THE SECTION WHENEVER IT RESOLVED SOMETHING — with a project, or on an absolute
+  // address with none. Only the gap it cannot answer falls through to the cross-project walk.
   it("draws the door's own path matches, and pressing one picks it", async () => {
-    const door = makeDoor({ path: "src/", found: [{ name: "organisms", dir: true }, { name: "App.js" }] });
+    const door = makeDoor({ path: "/Users/odion/x/", found: [{ name: "organisms", dir: true }, { name: "App.js" }] });
     mount({ door });
     await waitFor(() => expect(screen.getByText("organisms/")).toBeVisible());
     fireEvent.click(screen.getByText("App.js"));
@@ -525,5 +533,74 @@ describe("the keyboard", () => {
     fireEvent.keyDown(screen.getAllByPlaceholderText(BAR)[1], { key: "Enter" });
     expect(bare.submit).toHaveBeenCalledWith("/etc/hosts");
     await settle();
+  });
+});
+
+// ═══ PATHS, WITH NO PROJECT NAMED ══════════════════════════════════════════════════════════════
+//
+// His question: *"why doesn't all the searches return paths as well? You got file by name, file by
+// container. I only see paths come up sometimes when I was in a project."* The Paths section was the
+// door's listing, and the door resolves against ONE root — so with no project it was silently empty.
+describe("paths when no project has been chosen", () => {
+  it("lists paths from every project, each saying which repo it is in", async () => {
+    mockWalk = async () => ({
+      rows: [
+        { projectCode: "autobot", name: "organisms", isDir: true, at: "src", path: "src/organisms" },
+        { projectCode: "systemview", name: "App.js", isDir: false, at: "src", path: "src/App.js" },
+      ],
+      searched: ["systemview", "autobot"],
+      failed: [],
+      truncated: false,
+    });
+    mount({ door: makeDoor({ path: "src/" }) });
+    await waitFor(() => expect(screen.getByText("src/organisms/")).toBeVisible());
+    expect(screen.getByText("autobot")).toBeVisible();
+    expect(screen.getByText("systemview")).toBeVisible();
+  });
+
+  // A FOLDER FROM ANOTHER REPO RESOLVES THE TAB TO IT and walks in — the decision recorded in
+  // `walkEverywhere`, and the same move the project-search card makes, so the page has ONE answer
+  // about what naming a project means.
+  it("resolves the tab to a folder's own project and walks into it", async () => {
+    mockWalk = async () => ({
+      rows: [{ projectCode: "autobot", name: "organisms", isDir: true, at: "src", path: "src/organisms" }],
+      searched: ["autobot"],
+      failed: [],
+      truncated: false,
+    });
+    const onPickProject = jest.fn();
+    const door = makeDoor({ path: "src/" });
+    mount({ door, onPickProject });
+    await waitFor(() => expect(screen.getByText("src/organisms/")).toBeVisible());
+    fireEvent.click(screen.getByText("src/organisms/"));
+    expect(onPickProject).toHaveBeenCalledWith("autobot");
+    expect(door.setPath).toHaveBeenCalledWith("src/organisms/");
+  });
+
+  it("opens a file row in its own project rather than against this tab", async () => {
+    mockWalk = async () => ({
+      rows: [{ projectCode: "autobot", name: "App.js", isDir: false, at: "src", path: "src/App.js" }],
+      searched: ["autobot"],
+      failed: [],
+      truncated: false,
+    });
+    mount({ door: makeDoor({ path: "src/App" }) });
+    await waitFor(() => expect(screen.getByText("src/App.js")).toBeVisible());
+    fireEvent.click(screen.getByText("src/App.js"));
+    expect(mockOpened[0]).toEqual({ projectCode: "autobot", path: "src/App.js" });
+  });
+
+  // ONCE A PROJECT IS NAMED the door is the authority again — two listings of one folder would be
+  // two answers about what is in it.
+  it("hands the section back to the door once a project is named", async () => {
+    mockWalk = async () => ({
+      rows: [{ projectCode: "autobot", name: "nope.js", isDir: false, at: "src", path: "src/nope.js" }],
+      searched: ["autobot"],
+      failed: [],
+      truncated: false,
+    });
+    mount({ projectCode: "systemview", door: makeDoor({ path: "src/", found: [{ name: "App.js" }] }) });
+    await waitFor(() => expect(screen.getByText("App.js")).toBeVisible());
+    expect(screen.queryByText("src/nope.js")).toBeNull();
   });
 });

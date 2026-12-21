@@ -1,0 +1,103 @@
+@import "../../../sass/file-icons";
+
+// THE PREVIEW HALF OF THE NAVIGATOR. It takes the room it can and gives it back first: the columns
+// are what the page is FOR, so on a narrow pane the preview shrinks before they do.
+.start-b__preview {
+  flex: 0 1 460px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--sv-border-soft);
+  background: var(--sv-inset);
+}
+
+.start-b__pvhead {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--sv-border-soft);
+}
+
+.start-b__pvicon {
+  flex: none;
+  width: 14px;
+  text-align: center;
+  font-size: 10px;
+  line-height: 0.9;
+  font-weight: 700;
+  opacity: 0.85;
+  @include file-icon-kinds(10px);
+}
+
+.start-b__pvname {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sv-text-strong);
+}
+
+// WHICH REPO IT CAME OUT OF. The navigator walks the machine as well as one project, so a bare file
+// name is ambiguous across twelve of them.
+.start-b__pvwhere {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 11px;
+  // Not a muted token — G-81. Size carries the quiet tier.
+  color: var(--sv-text);
+  opacity: 0.6;
+}
+
+.start-b__pvbody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 8px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--sv-text);
+  // A PREVIEW DOES NOT REFLOW SOMEBODY'S SOURCE. Wrapped code reads as different code — indentation
+  // is structure here — so long lines scroll rather than fold.
+  white-space: pre;
+  tab-size: 2;
+}
+
+.start-b__pvquiet {
+  padding: 14px 12px;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--sv-text);
+  opacity: 0.7;
+}
+
+.start-b__pverr {
+  padding: 14px 12px;
+  font-size: 12px;
+  color: var(--sv-red);
+}
+
+.start-b__pvaddr {
+  margin-top: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--sv-text);
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+}
+
+// THE SPLIT — columns on the left, the selection on the right.
+.start-b__split {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+}

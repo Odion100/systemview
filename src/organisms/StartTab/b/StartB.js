@@ -3,6 +3,7 @@ import { hostFiles, machineFiles } from "../../../utils/hostFiles";
 import { projectCodes } from "../../../utils/searchEverywhere";
 import { browseMatch } from "../../CenterTabs/browse";
 import BackHeader from "../BackHeader";
+import Preview from "./Preview";
 import { COLUMN_CAP, descend, focusAt, joinAt, level, levelLabel, placeRows, stepSel, visible } from "./columns";
 import "./styles.scss";
 
@@ -290,44 +291,54 @@ export default function StartB({ projectCode, door, onBack }) {
         />
       </div>
 
-      <div className="start-b__cols" ref={strip}>
-        {trail.map((lvl, i) => {
-          const list = visible(lvl, i === focus ? filter : "");
-          const pickIn = Math.min(lvl.sel, Math.max(list.length - 1, 0));
-          return (
-            <div
-              key={`${lvl.places ? "places" : `${lvl.machine ? "m" : "p"}:${lvl.dir}`}`}
-              className={`start-b__col${i === focus ? " is-on" : ""}`}
-            >
-              <div className="start-b__colhead">{levelLabel(lvl, projectCode)}</div>
-              {lvl.err ? <div className="start-b__err">{lvl.err}</div> : null}
-              {!lvl.places && lvl.entries == null && !lvl.err ? <div className="start-b__quiet">listing…</div> : null}
-              {lvl.entries != null && list.length === 0 && !lvl.err ? (
-                <div className="start-b__quiet">{lvl.entries.length ? "nothing matches that" : "empty folder"}</div>
-              ) : null}
-              <ul className="start-b__list" role="listbox" aria-label={levelLabel(lvl, projectCode)}>
-                {list.map((entry, idx) => {
-                  const on = i === focus && idx === pickIn;
-                  return (
-                    <li
-                      key={entry.name}
-                      id={`start-b-row-${i}-${entry.name}`}
-                      ref={on ? selRow : null}
-                      role="option"
-                      aria-selected={on}
-                      className={`start-b__row${on ? " is-on" : ""}${entry.dir ? " is-dir" : ""}${idx === pickIn && i !== focus ? " is-trail" : ""}`}
-                      onClick={() => clickRow(i, idx, entry)}
-                      onDoubleClick={() => act(i, entry)}
-                    >
-                      <span className="start-b__name">{entry.name}</span>
-                      {entry.dir ? <span className="start-b__in">›</span> : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          );
-        })}
+      {/* COLUMNS ON THE LEFT, WHAT IS SELECTED ON THE RIGHT. *"You can have a preview when you
+          select on the file… can we get a file preview on the right?"* Selecting was already its own
+          state here — a folder is walked on one press, a file is only selected — and it was a state
+          that showed nothing, so finding out whether this was the file you meant cost a tab. */}
+      <div className="start-b__split">
+        <div className="start-b__cols" ref={strip}>
+          {trail.map((lvl, i) => {
+            const list = visible(lvl, i === focus ? filter : "");
+            const pickIn = Math.min(lvl.sel, Math.max(list.length - 1, 0));
+            return (
+              <div
+                key={`${lvl.places ? "places" : `${lvl.machine ? "m" : "p"}:${lvl.dir}`}`}
+                className={`start-b__col${i === focus ? " is-on" : ""}`}
+              >
+                <div className="start-b__colhead">{levelLabel(lvl, projectCode)}</div>
+                {lvl.err ? <div className="start-b__err">{lvl.err}</div> : null}
+                {!lvl.places && lvl.entries == null && !lvl.err ? <div className="start-b__quiet">listing…</div> : null}
+                {lvl.entries != null && list.length === 0 && !lvl.err ? (
+                  <div className="start-b__quiet">{lvl.entries.length ? "nothing matches that" : "empty folder"}</div>
+                ) : null}
+                <ul className="start-b__list" role="listbox" aria-label={levelLabel(lvl, projectCode)}>
+                  {list.map((entry, idx) => {
+                    const on = i === focus && idx === pickIn;
+                    return (
+                      <li
+                        key={entry.name}
+                        id={`start-b-row-${i}-${entry.name}`}
+                        ref={on ? selRow : null}
+                        role="option"
+                        aria-selected={on}
+                        className={`start-b__row${on ? " is-on" : ""}${entry.dir ? " is-dir" : ""}${idx === pickIn && i !== focus ? " is-trail" : ""}`}
+                        onClick={() => clickRow(i, idx, entry)}
+                        onDoubleClick={() => act(i, entry)}
+                      >
+                        <span className="start-b__name">{entry.name}</span>
+                        {entry.dir ? <span className="start-b__in">›</span> : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+        {/* THE HINT IS THE COLUMN'S OWN PROJECT, not the page's. This strip walks the machine as well
+            as one repo, so the level standing under the selection is the only honest hint about which
+            project a relative address belongs to. */}
+        <Preview address={address} hint={here.projectCode || projectCode || ""} openable={openable} />
       </div>
 
       <div className="start-b__foot">

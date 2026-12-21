@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import ServiceContext from "../../../ServiceContext";
 import { hostFiles } from "../../../utils/hostFiles";
-import { projectCodes } from "../../../utils/searchEverywhere";
+import { projectCodes, walkEverywhere } from "../../../utils/searchEverywhere";
 import { openAddress } from "../../../atoms/Markdown/openRef";
 import { askEverywhere, answerRows, AnswerSection, AnswerStatus, scopeSaid } from "../searchAnswer";
 import { browseSplit, browseJoin } from "../../CenterTabs/browse";
@@ -272,6 +272,61 @@ export default function StartPage({ projectCode = "", door, onBack, onPickProjec
   };
 
   const typed = String(path || "").trim().length > 0;
+
+  // PATHS WITH NO PROJECT NAMED. His question: *"why doesn't all the searches return paths as well?
+  // I only see paths come up sometimes when I was in a project."* The door resolves against ONE root,
+  // so with no project chosen it had nothing to list and the section was silently empty. This asks
+  // every project the same question the door asks one — see `walkEverywhere`.
+  const [walk, setWalk] = useState(null);
+  useEffect(() => {
+    if (projectCode || !typed) {
+      setWalk(null);
+      return undefined;
+    }
+    let live = true;
+    const t = setTimeout(async () => {
+      const got = await walkEverywhere({ path }).catch((e) => ({ rows: [], searched: [], failed: [], error: String((e && e.message) || e) }));
+      if (live) setWalk(got);
+    }, 180);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [projectCode, path, typed]);
+
+  // ONE SHAPE FOR THE PATHS SECTION whichever side filled it, so the rows read as one list rather
+  // than as "the door's answer" and "the other answer".
+  const pathRows = useMemo(() => {
+    // THE DOOR FIRST, WHENEVER IT RESOLVED ANYTHING. It answers for a project-relative path once a
+    // project is named AND for an absolute or `~` address either way — and that absolute case is the
+    // one kind of path that always worked on a project-less page. Taking the section off the door
+    // whenever no project was chosen would have broken it to fix the gap beside it.
+    if (projectCode || found.length) {
+      return found.map((entry, i) => ({
+        key: entry.name,
+        on: i === sel,
+        hover: () => setSel(i),
+        lead: entry.dir ? "/" : "",
+        label: entry.dir ? `${entry.name}/` : entry.name,
+        meta: "",
+        open: () => pick(entry),
+      }));
+    }
+    return ((walk && walk.rows) || []).map((r) => ({
+      key: `${r.projectCode}:${r.path}`,
+      on: false,
+      hover: undefined,
+      lead: r.isDir ? "/" : "",
+      label: r.isDir ? `${r.path}/` : r.path,
+      // WHICH REPO IT IS IN — the one thing a cross-project row cannot leave out, since the same
+      // relative path exists in several of them.
+      meta: r.projectCode,
+      open: () =>
+        r.isDir
+          ? (onPickProject(r.projectCode), setPath(`${r.path}/`))
+          : openAddress({ projectCode: r.projectCode, path: r.path }),
+    }));
+  }, [projectCode, found, sel, setSel, pick, walk, onPickProject, setPath]);
   const changed = useMemo(() => changedRows(page.git), [page.git]);
   const waiting = useMemo(() => waitingDocs(page.docs), [page.docs]);
   const chips = useMemo(() => rootChips(page.entries), [page.entries]);
@@ -369,19 +424,12 @@ export default function StartPage({ projectCode = "", door, onBack, onPickProjec
 
         {typed ? (
           <div className="start-c__results">
-            {found.length > 0 ? (
+            {pathRows.length > 0 ? (
               <section>
-                <Head count={`${found.length}`}>Paths</Head>
+                <Head count={`${pathRows.length}`}>Paths</Head>
                 <ul className="start-c__list">
-                  {found.map((entry, i) => (
-                    <Row
-                      key={entry.name}
-                      on={i === sel}
-                      onHover={() => setSel(i)}
-                      onOpen={() => pick(entry)}
-                      lead={entry.dir ? "/" : ""}
-                      label={entry.dir ? `${entry.name}/` : entry.name}
-                    />
+                  {pathRows.map((r) => (
+                    <Row key={r.key} on={r.on} onHover={r.hover} onOpen={r.open} lead={r.lead} label={r.label} meta={r.meta} />
                   ))}
                 </ul>
               </section>
