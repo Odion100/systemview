@@ -17,6 +17,7 @@ import { laneVerdict, laneChip, laneReceipt, laneConfirm } from "./laneVerdict";
 import { MarkdownWriteProvider, MarkdownScopeProvider } from "../../atoms/Markdown/context";
 import ReportLink from "../../atoms/Markdown/blocks/ReportLink";
 import InlineChip from "../../atoms/Markdown/blocks/InlineChip";
+import { pressSubject } from "./pressReceipt";
 import useWallPanel from "../WallPanel/useWallPanel";
 // RFC-080: a floating chat opens a clicked file in a HOVERING viewer of its own, so the surface no
 // longer needs the window's centre pane to show a file — it travels to any host. CodePane is the
@@ -3480,8 +3481,16 @@ export function BotBubble({ projectCode, index, embedded: embeddedProp, seedPos,
         if (!attached) return;
         work.send(formatReceipt(outcome), "cmd");
       },
-      setAttr: (line, key, value) => {
+      setAttr: (line, keyOrBag, rawValue) => {
         if (!attached) return;
+        // TWO FORMS OF setAttr, AND THIS PATH ONLY KNEW ONE. A block landing several attributes in
+        // one write passes a BAG — `{ answer: "yes", told: null }` — and the bag arrived here as
+        // `key` with `value` undefined, so the receipt read the press as a CLEAR and printed the
+        // object: *"cleared the [object Object]"*, measured on a `::question` he answered in the
+        // chat. `Markdown.js` has normalised both forms since the bag was added; this did not.
+        // Six blocks write that way (question/input, decision, tasks, claim, claims, thread), so
+        // all six were reporting the same lie.
+        const { key, value } = pressSubject(keyOrBag, rawValue);
         // NAME WHAT WAS ANSWERED. `answered "157"` arrived on its own and meant nothing to either of
         // us — a value with no question attached is a receipt for a purchase you can't identify. The
         // block only hands back (line, key, value), so the question is found by looking for the
