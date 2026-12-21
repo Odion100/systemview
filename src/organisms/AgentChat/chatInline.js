@@ -3,6 +3,7 @@ import { useHistory } from "react-router-dom";
 import { LINKISH, refParts, shortUrl, pathHref } from "./chatLinks";
 import { colorParts } from "../../atoms/Markdown/colorLens";
 import InlineChip from "../../atoms/Markdown/blocks/InlineChip";
+import { canOpen } from "../../atoms/Markdown/inlineBlock";
 import FileLink from "../../atoms/Markdown/blocks/FileLink";
 
 // THE INLINE CHAT RENDERER, PULLED OUT SO IT CAN BE TESTED.
@@ -118,7 +119,7 @@ export function createChatInline({ REF_BLOCKS = {}, ColorSwatch, blockFor = null
         // ONLY THE GENERIC CHIP TAKES A BLOCK. A `REF_BLOCKS` override is already the whole
         // behaviour for its name — handing it a prop it does not read would be noise, and handing
         // one to `file`/`ns` would contradict his ruling that the link chips need nothing added.
-        const Block = Ref === InlineChip && blockFor ? blockFor(m[1]) : undefined;
+        const Block = Ref === InlineChip && blockFor && canOpen(m[1]) ? blockFor(m[1]) : undefined;
         out.push(<Ref key={`${kp}${k++}`} name={m[1]} label={label} attrs={attrs} Block={Block} />);
       } else if (m[3] !== undefined) {
         // A markdown link whose target is a PATH draws the file chip — the same component `:file[...]`

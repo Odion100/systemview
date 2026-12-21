@@ -122,6 +122,24 @@ describe("the chip opens the real block", () => {
     expect(document.body.querySelector(".md-chip-pop__panel")).toBeInTheDocument();
   });
 
+  // ONE AT A TIME, ACROSS THE WHOLE PAGE. Each chip only knew its own state, so opening a second
+  // left the first standing — *"you just created random pop-ups?"*
+  test("opening one closes any other that is open", () => {
+    const { container } = render(
+      <div>
+        <InlineChip name="commit" attrs={{ sha: "aaa" }} Block={Block} />
+        <InlineChip name="cmd" attrs={{ id: "bbb" }} Block={Block} />
+      </div>
+    );
+    const [one, two] = container.querySelectorAll("button.md-chip--opens");
+    fireEvent.click(one);
+    expect(document.body.querySelectorAll(".md-chip-pop__panel").length).toBe(1);
+    fireEvent.click(two);
+    expect(document.body.querySelectorAll(".md-chip-pop__panel").length).toBe(1);
+    expect(one.getAttribute("aria-expanded")).toBe("false");
+    expect(two.getAttribute("aria-expanded")).toBe("true");
+  });
+
   // ONE BAD BLOCK IS NOT A BAD DOCUMENT — the same containment the document renderer gives a block
   // on its own line. A directive renders arbitrary component code against attributes a human typed.
   test("a block that throws is contained, and the prose around the chip survives", () => {

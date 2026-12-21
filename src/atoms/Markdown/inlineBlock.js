@@ -27,6 +27,26 @@
 // failure this file exists to end.
 export const INLINE_OWN = new Set(["ns", "ui", "file", "help"]);
 
+// NAMES WHOSE CHIP MUST STAY INERT — it draws, it never opens.
+//
+// These four are REGISTRATION LEAVES: `::gap{id=G-12}`, `::rfc{id=RFC-073}`, `::arc{id=ARC-004}`,
+// `::report{id=… as=…}` sit at the TOP of a document and declare what that document IS. They are
+// not pointers to one. Opened from a chip somewhere else there is no document under them, so the
+// panel draws an identity for nothing — measured: `<gap id="G-80"/>` opened a lifecycle reading
+// "G-80 · filed by ? · open ◦ rejected ◦ accepted ◦ resolved ◦ retired", none of it true of G-80,
+// all of it looking authoritative. His words on seeing it: *"naming a… what?"*
+//
+// That is the surface testifying to something that is not there, which is the one thing a chip may
+// never do — and it is the same reason the chip was inert in the first place. Opening earned its
+// place for blocks that CARRY their subject (a commit has its sha, a cmd its command); it does not
+// extend to blocks whose subject is the file they live in.
+//
+// To POINT at one of these documents, the pointer is the file: `<file src="gaps/G-80-….md">G-80</file>`.
+export const NEVER_OPENS = new Set(["arc", "rfc", "gap", "report"]);
+
+/** Can this chip open its block? Needs a component AND a name whose block means something alone. */
+export const canOpen = (name) => !NEVER_OPENS.has(name);
+
 // The attributes an arbitrary block identifies itself BY, most identifying first. A chip with no
 // label falls back down this list — `<commit sha="93b970e0"/>` mid-sentence has no label to carry,
 // and "commit 93b970e0" is the honest short form of it.

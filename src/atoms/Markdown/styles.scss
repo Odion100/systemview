@@ -6841,7 +6841,11 @@
 // to relax, because a chip can be written inside any container the window has.
 .md-chip-pop__panel {
   position: fixed;
-  z-index: 240;
+  // ABOVE THE FLOATING CHAT. 240 put it UNDER the chat (8500, and its own panel at 8600) — he was
+  // reading in the floating chat and saw a sliver of the panel behind it. A popover that opens
+  // behind the thing you are looking at is worse than one that does not open. Below the markdown
+  // lightbox (9500) and the document menu (9999), which must still cover this.
+  z-index: 9400;
   display: block;
   // A READING WIDTH THAT CANNOT EXCEED THE WINDOW, and a height it cannot grow past — some of these
   // blocks are documents (a `::file` embed is a whole file), so the panel scrolls itself rather than

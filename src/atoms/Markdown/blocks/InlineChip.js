@@ -51,6 +51,13 @@ import { identOf } from "../inlineBlock";
 // and would be a second copy of the resolution rule besides. WITHOUT a `Block` the chip is exactly
 // what it was: inert, and saying so in its title. That is the honest degradation — a caller that
 // cannot resolve the name must not grow a press that opens nothing.
+// ONE PANEL AT A TIME, ACROSS EVERY CHIP ON THE PAGE. Without this each chip only knew its own
+// state, so opening a second left the first standing — and a document can hold dozens of them. His
+// words for what that looked like: *"you just created random pop-ups?"* A module-level token and a
+// window event is the whole mechanism: whoever opens last broadcasts, and everyone else closes.
+const POP_EVENT = "sv:chipPopOpened";
+let popToken = 0;
+
 const InlineChip = ({ name, label, attrs = {}, Block = null, children = null }) => {
   const ident = identOf({ label, attrs });
   const extras = Object.keys(attrs || {}).filter((k) => k !== "render" && attrs[k] != null);
@@ -111,6 +118,18 @@ const InlineChip = ({ name, label, attrs = {}, Block = null, children = null }) 
   // and binding a window listener per chip up front is a cost every reader pays for a panel nobody
   // opened. `mousedown` rather than `click` so a press that begins outside closes before the thing
   // under it reacts.
+  // Announce on open, and stand down when somebody else announces.
+  useEffect(() => {
+    if (!open) return undefined;
+    const mine = ++popToken;
+    window.dispatchEvent(new CustomEvent(POP_EVENT, { detail: { token: mine } }));
+    const yield_ = (e) => {
+      if (!e || !e.detail || e.detail.token !== mine) setOpen(false);
+    };
+    window.addEventListener(POP_EVENT, yield_);
+    return () => window.removeEventListener(POP_EVENT, yield_);
+  }, [open]);
+
   useEffect(() => {
     if (!open) return undefined;
     // THE PANEL IS NOT INSIDE THE CHIP ANY MORE, so "outside" has to mean outside BOTH of them.

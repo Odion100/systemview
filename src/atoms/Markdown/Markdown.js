@@ -47,7 +47,7 @@ import { subscribe as subscribeSpeech, view as speechView } from "../../molecule
 import ServiceContext from "../../ServiceContext";
 import BLOCKS from "./registry";
 import InlineChip from "./blocks/InlineChip";
-import { asChip, renderAs } from "./inlineBlock";
+import { asChip, canOpen, renderAs } from "./inlineBlock";
 import TaskItem from "./blocks/TaskItem";
 import { findTaskBox, stripTaskBox } from "./taskBox";
 import { colorParts, recolorAt, rehypeColorLens } from "./colorLens";
@@ -140,7 +140,7 @@ const SvBlock = ({ dname, dtype, dattrs, dlabel, dline, dend, dsrc, children }) 
   // still have all the same functionality as the ones that don't."*
   if (asChip({ name: dname, kind, attrs }))
     return (
-      <InlineChip name={dname} label={dlabel} attrs={attrs} Block={Component}>
+      <InlineChip name={dname} label={dlabel} attrs={attrs} Block={canOpen(dname) ? Component : null}>
         {children}
       </InlineChip>
     );

@@ -1,4 +1,4 @@
-import { INLINE_OWN, identOf, renderAs, asChip } from "./inlineBlock";
+import { INLINE_OWN, identOf, renderAs, asChip, canOpen } from "./inlineBlock";
 
 // EVERY REGISTERED BLOCK HAS AN INLINE RENDERING — his ask, twice: *"there should be an inline. for.
 // All interactive markdowns … that's how a lot of them just break too."* This is the seam that
@@ -81,5 +81,23 @@ describe("the shape neither half treats as a block", () => {
     // asChip answers the weight; the renderer's `bare` guard is what returns it to prose. Both are
     // needed, and this pins the half that lives here: there is nothing for identOf to say.
     expect(identOf({ label: "", attrs: {} })).toBe("");
+  });
+});
+
+// ─── THE LEAVES NEVER OPEN ──────────────────────────────────────────────────────────────────────
+//
+// `arc`, `rfc`, `gap` and `report` declare what a DOCUMENT is, from the top of that document. There
+// is no document under a chip written somewhere else, so the panel would draw an identity for
+// nothing — measured: `<gap id="G-80"/>` opened "G-80 · filed by ? · open ◦ rejected ◦ accepted",
+// none of it true of G-80 and all of it looking authoritative.
+describe("which chips may open their block", () => {
+  test("the four registration leaves never open", () => {
+    ["arc", "rfc", "gap", "report"].forEach((n) => expect(canOpen(n)).toBe(false));
+  });
+
+  test("a block that carries its own subject does open", () => {
+    ["commit", "cmd", "test", "claim", "chart", "branch", "diff"].forEach((n) =>
+      expect(canOpen(n)).toBe(true)
+    );
   });
 });
