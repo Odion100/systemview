@@ -132,7 +132,7 @@ describe("the no-project state", () => {
   it("is a display, not an absence — it names the place and counts the machine", async () => {
     mockRoots = { autobot: "/a", systemview: "/s" };
     mount();
-    expect(screen.getByRole("heading", { name: "No project" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "New tab" })).toBeVisible();
     await waitFor(() => expect(screen.getByText("2 projects on this machine")).toBeVisible());
   });
 
@@ -196,7 +196,7 @@ describe("the no-project state", () => {
         <StartD2 />
       </ServiceContext.Provider>,
     );
-    expect(screen.getByRole("heading", { name: "No project" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "New tab" })).toBeVisible();
     await waitFor(() => expect(screen.getByText(/the hub is not connected to this window/)).toBeVisible());
   });
 });
@@ -293,7 +293,7 @@ describe("opening a project", () => {
     mount({ projectCode: "systemview" });
     await waitFor(() => expect(screen.getByText(/The IDE he works in/)).toBeVisible());
     fireEvent.click(screen.getByText(/all projects/));
-    expect(screen.getByRole("heading", { name: "No project" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "New tab" })).toBeVisible();
     await waitFor(() => expect(screen.queryByText(/The IDE he works in/)).toBeNull());
   });
 
@@ -374,7 +374,7 @@ describe("the keyboard", () => {
     fireEvent.keyDown(box, { key: "Enter" });
     await waitFor(() => expect(screen.getByRole("heading", { name: "autobot" })).toBeVisible());
     fireEvent.keyDown(box, { key: "Escape" });
-    expect(screen.getByRole("heading", { name: "No project" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "New tab" })).toBeVisible();
     await settle();
   });
 });

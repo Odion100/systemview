@@ -350,9 +350,9 @@ export default function StartD3({ projectCode = "", door = NO_DOOR, onSearch = N
       {/* ─── THE BAND — the sentences. Everything under it is a press. ─── */}
       <header className={`start-d3__band${code ? "" : " is-fork"}`}>
         <div className="start-d3__who">
-          <h1 className="start-d3__title">{code || "No project"}</h1>
+          <h1 className="start-d3__title">{code || "New tab"}</h1>
           <span className="start-d3__where">
-            {code ? (page.reading ? "reading…" : whereLine(page.git)) : "nothing has been chosen on this tab yet"}
+            {code ? (page.reading ? "reading…" : whereLine(page.git)) : "four ways in, and every project on this machine"}
           </span>
         </div>
 
@@ -387,7 +387,7 @@ export default function StartD3({ projectCode = "", door = NO_DOOR, onSearch = N
         ref={board}
         tabIndex={0}
         role="listbox"
-        aria-label={code ? `${code} — front page` : "No project — the four doors"}
+        aria-label={code ? `${code} — front page` : "New tab — the four doors"}
         aria-activedescendant={activeId}
         onKeyDown={onKey}
       >

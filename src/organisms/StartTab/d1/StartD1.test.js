@@ -28,7 +28,7 @@ jest.mock("../../../utils/hostFiles", () => ({
 
 const BOARD = ".systemview/boards/board.md";
 
-const makeDoor = (over = {}) => ({ err: "", recents: [], submit: jest.fn(), ...over });
+const makeDoor = (over = {}) => ({ err: "", recents: [], submit: jest.fn(), setPath: jest.fn(), ...over });
 
 const mount = (props = {}, service = {}) =>
   render(
@@ -73,7 +73,7 @@ describe("NO PROJECT — the state the + actually opens in", () => {
     });
     mount({ door: makeDoor() }, service());
 
-    expect(screen.getByText("No project")).toBeVisible();
+    expect(screen.getByText("New tab")).toBeVisible();
     await waitFor(() => expect(screen.getByText("systemview")).toBeVisible());
     expect(screen.getByText("beta")).toBeVisible();
     // the standing line, per project, and the registry's count of what is open in each
@@ -91,14 +91,14 @@ describe("NO PROJECT — the state the + actually opens in", () => {
     fireEvent.click(screen.getByText("beta"));
     // the masthead is now the project's, and the gap registered against IT is on the page
     await waitFor(() => expect(screen.getByText("G-12")).toBeVisible());
-    expect(screen.queryByText("No project")).toBeNull();
+    expect(screen.queryByText("New tab")).toBeNull();
 
     fireEvent.click(screen.getByText("‹ every project"));
-    await waitFor(() => expect(screen.getByText("No project")).toBeVisible());
+    await waitFor(() => expect(screen.getByText("New tab")).toBeVisible());
     await settle();
   });
 
-  it("carries the two project-less surfaces as rows, and the navigator as a press", async () => {
+  it("carries the two project-less surfaces as rows", async () => {
     const onNavigate = jest.fn();
     mount({ door: makeDoor(), onNavigate }, service());
     await settle();
@@ -108,8 +108,6 @@ describe("NO PROJECT — the state the + actually opens in", () => {
     expect(onNavigate).toHaveBeenCalledWith("dash");
     fireEvent.click(screen.getByText("How we work"));
     expect(onNavigate).toHaveBeenCalledWith("how");
-    fireEvent.click(screen.getByText("walk the files"));
-    expect(onNavigate).toHaveBeenCalledWith("files");
   });
 
   it("hands typing straight over, and opens the results page empty on ⏎", async () => {
@@ -193,13 +191,19 @@ describe("WITH A PROJECT — the front page, zoomed in", () => {
     expect(door.submit).toHaveBeenCalledWith("src/sass/themes.scss");
   });
 
-  it("offers the root as something to walk — a folder hands to the navigator, a file opens", async () => {
+  // A FOLDER IS WALKED *HERE*, NOT SOMEWHERE ELSE. This asserted the press handed off to the
+  // separate file-navigation page — and it passed an address that page never received, so the old
+  // behaviour threw you onto another surface AND dropped the path. His ruling: *"I didn't say that
+  // that one routed to that one."* This page has its own search and navigation; a folder goes in
+  // its own box, which is what `./` already meant here.
+  it("offers the root as something to walk — a folder goes in THIS page's box, a file opens", async () => {
     const door = makeDoor();
     const onNavigate = jest.fn();
     mount({ projectCode: "systemview", door, onNavigate }, service());
     await waitFor(() => expect(screen.getByText("src/")).toBeVisible());
     fireEvent.click(screen.getByText("src/"));
-    expect(onNavigate).toHaveBeenCalledWith("files", "src/");
+    expect(door.setPath).toHaveBeenCalledWith("src/");
+    expect(onNavigate).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText("package.json"));
     expect(door.submit).toHaveBeenCalledWith("package.json");
   });
@@ -272,12 +276,11 @@ describe("WITH A PROJECT — the front page, zoomed in", () => {
 describe("standalone — no props at all", () => {
   it("renders the no-project state and refuses quietly instead of throwing", async () => {
     render(<StartD1 />);
-    expect(screen.getByText("No project")).toBeVisible();
+    expect(screen.getByText("New tab")).toBeVisible();
     await waitFor(() => expect(screen.getByText(/has no hub to ask for the project list/)).toBeVisible());
     // pressing a door with no handler wired must not take the page down
     fireEvent.click(screen.getByText("Dashboard"));
-    fireEvent.click(screen.getByText("walk the files"));
-    expect(screen.getByText("No project")).toBeVisible();
+    expect(screen.getByText("New tab")).toBeVisible();
     await settle();
   });
 });

@@ -165,7 +165,10 @@ const doorsFor = (code) => [
   goRow("dash"),
   goRow("how"),
   ...(code
-    ? [{ key: "door:none", kind: "door", label: "No project", meta: "back to the four doors · ⌫", act: { do: "project", code: "" } }]
+    // THE WAY BACK IS AN ACTION, SO IT IS NAMED AS ONE. It read "No project", which is the page's
+    // old title wearing a row's clothes — and the title was struck for announcing the absence of
+    // one of the five things the page offers. Letting go of a project is a thing you DO.
+    ? [{ key: "door:none", kind: "door", label: "Let go of the project", meta: "back to the four doors · ⌫", act: { do: "project", code: "" } }]
     : []),
 ];
 

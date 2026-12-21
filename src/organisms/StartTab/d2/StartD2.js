@@ -587,7 +587,7 @@ export default function StartD2({ projectCode = "", door, onSearch = NOOP, onNav
         {/* THE MASTHEAD IS THE SAME MASTHEAD IN BOTH STATES — it names where you are, and with
             nothing chosen where you are is the machine. "No project" is a PLACE here, not the
             absence of one, which is the whole correction his ruling asked for. */}
-        <h1 className="start-d2__title">{chosen || "No project"}</h1>
+        <h1 className="start-d2__title">{chosen || "New tab"}</h1>
         {chosen ? (
           <>
             <div className="start-d2__root">{roots[chosen] || "the hub did not say where this project lives"}</div>
@@ -678,7 +678,7 @@ export default function StartD2({ projectCode = "", door, onSearch = NOOP, onNav
       ) : !rows.length ? (
         <Said>
           {codes.length
-            ? `No project on this machine is called anything like “${filter}”.`
+            ? `Nothing on this machine is called anything like “${filter}”.`
             : "The hub answered, and it knows no projects on this machine. The box above still searches, and file navigation still opens any path."}
         </Said>
       ) : null}

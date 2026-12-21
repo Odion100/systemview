@@ -273,7 +273,10 @@ export default function StartA({ projectCode, door }) {
           ) : typed ? (
             <span>{machine ? "Navigating this machine" : "Keep typing — two characters starts the search"}</span>
           ) : !projectCode ? (
-            <span>No project on this tab — the search still spans every project, and the navigator opens any path on this machine.</span>
+            // THIS SENTENCE USED TO OPEN "No project on this tab", which announces the absence of
+            // one of the things the page offers while saying nothing about what it can do. What a
+            // reader needs here is the REACH, which is wider than a project either way.
+            <span>Searching every project on this machine — and the same box opens any path on it.</span>
           ) : (
             <span>Type to search names and contents at once · a slash or ~ navigates · ↑↓ move · ⏎ open · ⇥ complete</span>
           )}

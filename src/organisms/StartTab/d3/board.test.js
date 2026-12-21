@@ -154,14 +154,14 @@ describe("state two — a project is chosen", () => {
   };
   const cols = projectBoard({ code: "systemview", page, recents: ["~/x.md"] });
 
-  it("keeps the doors in column one and adds the way BACK to having no project", () => {
+  it("keeps the doors in column one and adds the way back OUT of the project", () => {
     expect(cols[0].head).toBe("Doors");
     expect(cols[0].rows.map((r) => r.label)).toEqual([
       "Project search",
       "File navigation",
       "Dashboard",
       "How we work",
-      "No project",
+      "Let go of the project",
     ]);
     expect(cols[0].rows[4].act).toEqual({ do: "project", code: "" });
   });

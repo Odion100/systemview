@@ -86,7 +86,7 @@ beforeEach(() => {
 describe("the state he said was missing — the tab opens having chosen nothing", () => {
   it("opens on the four doors, the dashboard and the handbook among them", async () => {
     mount();
-    expect(screen.getByText("No project")).toBeVisible();
+    expect(screen.getAllByText(/New tab|Let go of the project/).length).toBeGreaterThan(0);
     expect(screen.getByText("Four doors")).toBeVisible();
     ["Project search", "File navigation", "Dashboard", "How we work"].forEach((d) =>
       expect(screen.getByText(d)).toBeVisible(),
@@ -142,13 +142,13 @@ describe("coming in with a project, and getting back out", () => {
     fireEvent.click(screen.getByText("beta"));
     await waitFor(() => expect(screen.getByRole("heading", { name: "beta" })).toBeVisible());
     expect(screen.getByText("Doors")).toBeVisible();
-    expect(screen.getByText("No project")).toBeVisible();
+    expect(screen.getAllByText(/New tab|Let go of the project/).length).toBeGreaterThan(0);
   });
 
   it("comes back to the four doors — by the row and by ⌫", async () => {
     mount({ projectCode: "systemview" });
-    await waitFor(() => expect(screen.getByText("No project")).toBeVisible());
-    fireEvent.click(screen.getByText("No project"));
+    await waitFor(() => expect(screen.getByText("Let go of the project")).toBeVisible());
+    fireEvent.click(screen.getByText("Let go of the project"));
     await waitFor(() => expect(screen.getByText("Four doors")).toBeVisible());
 
     fireEvent.click(screen.getByText("systemview"));

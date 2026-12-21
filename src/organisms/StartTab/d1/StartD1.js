@@ -69,7 +69,7 @@ const LANES = 3;
 
 // A PAGE THAT RENDERS STANDALONE NEEDS A DOOR THAT REFUSES QUIETLY, not one that throws. Module
 // level so the identity is stable: a fresh object per render would re-run every effect keyed to it.
-const NO_DOOR = { err: "", recents: [], submit: () => {} };
+const NO_DOOR = { err: "", recents: [], submit: () => {}, setPath: () => {} };
 
 /**
  * WHAT THE MACHINE KNOWS — the two reads that are about every project rather than about one.
@@ -382,12 +382,8 @@ export default function StartD1({ projectCode = "", door = NO_DOOR, onSearch = (
           it" and "go and look" are two answers to the same question and a panel of its own would
           make them look like two unrelated features. */}
       <p className="start-d1__under">
-        Names and contents, across every project — type and the results page takes over, or press ⏎ to open it empty. If
-        you would rather look than type,{" "}
-        <button type="button" className="start-d1__inline" onClick={() => onNavigate("files")}>
-          walk the files
-        </button>{" "}
-        instead: a folder at a time, with no address to remember.
+        Names and contents, across every project. A slash or a <code>~</code> turns the same box into the navigator, so you
+        can look instead of type without leaving the page — a folder at a time, with no address to remember.
       </p>
       {door.err ? <div className="start-d1__bad">{door.err}</div> : null}
     </div>
@@ -414,8 +410,12 @@ export default function StartD1({ projectCode = "", door = NO_DOOR, onSearch = (
     return (
       <div className="start-d1">
         <header className="start-d1__mast">
-          <div className="start-d1__eyebrow">A tab that has not been told where it is</div>
-          <h1 className="start-d1__title">No project</h1>
+          <div className="start-d1__eyebrow">Every project on this machine</div>
+          {/* THE PAGE'S OWN NAME. It read "No project", which announces the absence of exactly
+              one of the five things it offers — his argument: *"Does it say no search too? Does it
+              say no dashboard? Does it say no how we work?"* Nothing is missing here; nothing has
+              been chosen, which is what a tab opened a second ago is, and it needs no announcing. */}
+          <h1 className="start-d1__title">New tab</h1>
           <p className="start-d1__stand">
             Nothing has been chosen, and nothing has to be. Two of this window's surfaces belong to no project either —
             they are below. Or stand in one of these projects: each says what it left unfinished.
@@ -512,8 +512,13 @@ export default function StartD1({ projectCode = "", door = NO_DOOR, onSearch = (
           <button
             type="button"
             className="start-d1__root"
-            onClick={() => onNavigate("files", `${root}/`)}
-            title="open this folder in the navigator"
+            // A FOLDER IS WALKED HERE, NOT SOMEWHERE ELSE. This used to ask the shell for the
+            // separate file-navigation page, and it passed a path that page never received — so
+            // pressing a folder threw you onto another surface AND lost the address. His ruling:
+            // *"I didn't say that that one routed to that one."* This page has its own search and
+            // navigation; the box is where a folder goes.
+            onClick={() => door.setPath(`${root}/`)}
+            title="walk this folder here"
           >
             {root}
           </button>
@@ -623,7 +628,8 @@ export default function StartD1({ projectCode = "", door = NO_DOOR, onSearch = (
                     key={e.name}
                     type="button"
                     className={`start-d1__chip${e.dir ? " is-dir" : ""}`}
-                    onClick={() => (e.dir ? onNavigate("files", `${e.name}/`) : openIn(e.name))}
+                    // Same rule one level down: a directory descends IN THIS PAGE, a file opens.
+                    onClick={() => (e.dir ? door.setPath(`${e.name}/`) : openIn(e.name))}
                   >
                     {e.dir ? `${e.name}/` : e.name}
                   </button>
