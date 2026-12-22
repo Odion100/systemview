@@ -476,7 +476,7 @@ export default function Documentation({
                       document and only one of them is the selection. `DocProofs` reads this and
                       loads that document's specs; everything else inside the markdown ignores it. */}
                   <ShownProvider value={showing && i === focus}>
-                    {/* The pane's × closes ITS OWN tab — the strip picks the neighbor you land on. */}
+                    {/* The pane's × closes ITS OWN tab — the strip lands you on the tab to its LEFT. */}
                     <CodePane
                       file={t.file}
                       onClose={() => {

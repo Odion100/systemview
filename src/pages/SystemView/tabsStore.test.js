@@ -41,13 +41,45 @@ describe("the open set", () => {
     expect(activeTab(PC).file.lines).toEqual([4, 9]);
   });
 
-  it("closing the active tab focuses the neighbor that takes its place", () => {
+  // HIS RULE, AND THIS TEST USED TO ASSERT ITS OPPOSITE: *"when you close a tab, it goes to the
+  // document to its left, or it returns to the previous document that it was in. Never to what's
+  // right."* It was named "the neighbor that takes its place" and expected `c.js` — the tab to the
+  // RIGHT — so the suite was green and the rule had never been built.
+  it("closing the active tab goes LEFT, never right", () => {
     openTab(PC, file("a.js"));
     openTab(PC, file("b.js"));
     openTab(PC, file("c.js"));
     focusTab(PC, fileKey({ projectCode: PC, path: "b.js" }));
     closeTab(PC, fileKey({ projectCode: PC, path: "b.js" }));
-    expect(activeTab(PC).file.path).toBe("c.js");
+    expect(activeTab(PC).file.path).toBe("a.js");
+  });
+
+  // Left IS the document he came from: a navigated file lands to the right of where you are, so
+  // closing it puts him back where he was without the store keeping any visit history.
+  it("closing the one you just opened puts you back on the one you opened it from", () => {
+    openTab(PC, file("a.js"));
+    openTab(PC, file("b.js")); // lands right of a.js, and active
+    closeTab(PC, fileKey({ projectCode: PC, path: "b.js" }));
+    expect(activeTab(PC).file.path).toBe("a.js");
+  });
+
+  // The only case that cannot go left, because there is nothing to the left of the first tab.
+  it("closing the LEFTMOST tab takes the strip's new first tab", () => {
+    openTab(PC, file("a.js"));
+    openTab(PC, file("b.js"));
+    openTab(PC, file("c.js"));
+    focusTab(PC, fileKey({ projectCode: PC, path: "a.js" }));
+    closeTab(PC, fileKey({ projectCode: PC, path: "a.js" }));
+    expect(activeTab(PC).file.path).toBe("b.js");
+  });
+
+  // Closing the last tab in the strip is a left-ward move like any other.
+  it("closing the RIGHTMOST tab lands on the one before it", () => {
+    openTab(PC, file("a.js"));
+    openTab(PC, file("b.js"));
+    openTab(PC, file("c.js")); // active
+    closeTab(PC, fileKey({ projectCode: PC, path: "c.js" }));
+    expect(activeTab(PC).file.path).toBe("b.js");
   });
 
   it("closing a background tab never steals focus", () => {

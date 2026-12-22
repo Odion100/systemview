@@ -640,9 +640,25 @@ export function moveTabToPane(pc, key, to, beforeKey) {
   write(pc, { ...s, panes, focus: to });
 }
 
-// Closing the active tab focuses its NEIGHBOR (the one that took its place, else the last one) —
-// the strip never leaves you nowhere. An empty strip is legal: the center shows the project's own
-// doc, the honest "nothing open". With two panes, emptying one collapses the split (`normalize`).
+// CLOSING THE ACTIVE TAB GOES LEFT. NEVER RIGHT. His rule, given long before this and never
+// implemented: *"when you close a tab, it goes to the document to its left, or it returns to the
+// previous document that it was in. Never to what's right. That doesn't make any sense."*
+//
+// It had been going RIGHT since the strip was built — `tabs[Math.min(idx, …)]` indexes the array
+// AFTER the removal, so index `idx` is the tab that was to the right of the one you closed. The
+// comment here said "the one that took its place", which is a true description of the arithmetic
+// and a wrong description of the rule; a name is not a mechanism.
+//
+// LEFT ALSO *IS* "the previous document you were in", in the case that matters, and that is why
+// one rule serves both halves of what he said: a navigated file lands to the RIGHT of where you
+// are (`e5677bf8`), so the document you came from is the one on your left. No visit history is
+// needed to honour it.
+//
+// The one case that cannot go left is closing the LEFTMOST tab — there is nothing to its left, so
+// the strip's new first tab takes it. The strip never leaves you nowhere.
+//
+// An empty strip is legal: the center shows the project's own doc, the honest "nothing open". With
+// two panes, emptying one collapses the split (`normalize`).
 export function closeTab(pc, key) {
   const at = paneOf(pc, key);
   if (at === -1) return null;
@@ -651,7 +667,7 @@ export function closeTab(pc, key) {
   const idx = pane.tabs.findIndex((t) => t.key === key);
   const tabs = pane.tabs.filter((t) => t.key !== key);
   let active = pane.active;
-  if (pane.active === key) active = tabs.length ? tabs[Math.min(idx, tabs.length - 1)].key : null;
+  if (pane.active === key) active = tabs.length ? tabs[Math.max(0, idx - 1)].key : null;
   onPane(pc, at, () => ({ tabs, active }), at);
   return focusedPane(pc).active;
 }
