@@ -381,7 +381,7 @@ const RunBlock = ({ kind, label, attrs = {}, src, storyRef }) => {
   // Build the SAME shape a saved test has: inline steps become Main, and every `use:` becomes a NAMED
   // SECTION holding a `{ use }` reference — so a shared action renders and behaves exactly as it does
   // in the Scratch Pad (its own titled section), instead of being flattened into anonymous steps.
-  const { main, sections, order, problems, stepCount } = useMemo(() => {
+  const { main, sections, order, problems, stepCount, reaches } = useMemo(() => {
     const mainSteps = [];
     const sectionMap = {};
     const pre = [];
@@ -421,7 +421,14 @@ const RunBlock = ({ kind, label, attrs = {}, src, storyRef }) => {
         const act = (actions || []).find((a) => a.name === v.use);
         return n + ((act && act.steps && act.steps.length) || 0);
       }, 0);
-    return { main: mainSteps, sections: sectionMap, order: ord, problems: bad, stepCount: count };
+    // WHICH SERVICES THIS RUN ACTUALLY REACHES. A test chip says `Profiles.Devices.register`, so
+    // the service is read off the namespace; a run has no namespace of its own and its steps each
+    // carry their own, so the block never said where it was pointed. His catch, 2026-12-22: *"the
+    // run blocks probably should show which project they're connected to, which service they're
+    // connected to, because it's not implicit like it is on a test."* Distinct, in the order the
+    // steps name them, because a run that crosses two services is the case worth seeing.
+    const reaches = [...new Set(mainSteps.map((st) => st.namespace && st.namespace.serviceId).filter(Boolean))];
+    return { main: mainSteps, sections: sectionMap, order: ord, problems: bad, stepCount: count, reaches };
     // `services` is in the deps by identity string — steps can't resolve until connections land, so a
     // block rendered before they do has to rebuild when they arrive.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -538,7 +545,7 @@ const RunBlock = ({ kind, label, attrs = {}, src, storyRef }) => {
           // card to draw that row at all.
           nsLabel={
             inline
-              ? `written here · ${stepCount} step${stepCount === 1 ? "" : "s"}${
+              ? `${projectCode}${reaches.length ? ` · ${reaches.join(" + ")}` : ""} · ${stepCount} step${stepCount === 1 ? "" : "s"}${
                   Object.keys(sections).length
                     ? ` · ${Object.keys(sections).length} shared action${Object.keys(sections).length === 1 ? "" : "s"}`
                     : ""
