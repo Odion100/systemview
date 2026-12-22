@@ -489,19 +489,29 @@ const RunBlock = ({ kind, label, attrs = {}, src, storyRef }) => {
 
   return (
     <div className={`md-embed md-embed--run${inline ? " md-embed--run-adhoc" : ""}`}>
-      <div className="md-embed__head">
-        {/* OUTER = the block in the document: a RUN. The card inside it is badged ACTIONS — the two
-            must never say the same word, which is what "test inside test" was doing. */}
-        <span className="md-embed__kind">{inline ? "run" : "saved action"}</span>
-        {/* THE NAME LIVES NEXT TO THE ACTIONS BADGE, not here — his call: the outer `run` badge
-            reads better with nothing beside it, and the name belongs on the card's own row where
-            the badge would otherwise sit blank. Passed down as the card's title (showTitle). */}
-        {recorded && <span className="md-embed__ran">recorded run</span>}
-        <span className="md-embed__scope">
-          {inline ? "written here" : "from specs/actions"} · {stepCount} step{stepCount === 1 ? "" : "s"}
-          {Object.keys(sections).length ? ` · ${Object.keys(sections).length} shared action${Object.keys(sections).length === 1 ? "" : "s"}` : ""}
-        </span>
-      </div>
+      {/* AN AD-HOC RUN IS ONE CARD, NOT A CARD INSIDE A BAND.
+          His instruction, 2026-12-22: *"the run blocks don't need to be wrapped, they have an extra
+          wrapper that's unnecessary. The test blocks have that extra wrapper because you can have
+          multiple tests in one block. But each run block has one [runnable] in it."* Measured
+          before: a closed run was 96px — an 18px RUN band stacked above a 38px card — against a
+          test block's single card.
+          AND THE SENTENCE GETS ITS OWN LINE, which is the other half of "display it like a test
+          block". The row read `▸ ACTIONS 2a — send one real message to an inbox a person can open
+          ▶ Run`: badge, whole sentence and the Run button competing for one line, with nowhere to
+          wrap. A test puts its namespace on that row and its sentence below, and that is the shape
+          he is pointing at.
+          THIS REVERSES AN EARLIER CALL OF HIS and the old comment is gone rather than annotated:
+          the name used to sit beside the badge on purpose. He has looked at it since. */}
+      {inline ? null : (
+        <div className="md-embed__head">
+          <span className="md-embed__kind">saved action</span>
+          {recorded && <span className="md-embed__ran">recorded run</span>}
+          <span className="md-embed__scope">
+            from specs/actions · {stepCount} step{stepCount === 1 ? "" : "s"}
+            {Object.keys(sections).length ? ` · ${Object.keys(sections).length} shared action${Object.keys(sections).length === 1 ? "" : "s"}` : ""}
+          </span>
+        </div>
+      )}
       {prose ? <div className="md-embed__explain">{renderRunProse(prose)}</div> : null}
       {!ready ? (
         <div className="report-chart-empty">loading…</div>
@@ -516,10 +526,26 @@ const RunBlock = ({ kind, label, attrs = {}, src, storyRef }) => {
           // The card inside the block — the slot where a saved test says "test". It holds the
           // sections (`steps`, plus any shared action by name), so it's badged ACTIONS, in its own
           // colour, and carries NO namespace: a run is filed nowhere.
-          kindLabel={inline ? "actions" : "action"}
+          // ONE BADGE NOW. "actions" existed only so the inner card would not repeat the outer
+          // band's word; with the band gone for an ad-hoc run there is nothing to disagree with,
+          // and the block in the document is a RUN.
+          kindLabel={inline ? "run" : "action"}
           kindTone={inline ? "run" : "action"}
-          nsLabel={inline ? null : savedName}
-          showTitle={inline}
+          // THE SCOPE TAKES THE NAMESPACE'S SLOT. A run is filed nowhere, so that slot sat empty and
+          // the title was pushed into it. What actually belongs there is the same identifying line
+          // the band used to carry — "written here · 2 steps" — which frees the sentence to drop to
+          // its own row exactly as a saved test's does. `nsLabel` non-null is also what tells the
+          // card to draw that row at all.
+          nsLabel={
+            inline
+              ? `written here · ${stepCount} step${stepCount === 1 ? "" : "s"}${
+                  Object.keys(sections).length
+                    ? ` · ${Object.keys(sections).length} shared action${Object.keys(sections).length === 1 ? "" : "s"}`
+                    : ""
+                }`
+              : savedName
+          }
+          showTitle
           status={status}
           onResult={(_i, st) => {
             const next = st === undefined ? _i : st;

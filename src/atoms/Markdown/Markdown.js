@@ -1,4 +1,5 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { linkProps } from "../../shared/linkTarget";
 import ErrorBoundary from "../ErrorBoundary/ErrorBoundary";
 import ReactMarkdown from "react-markdown";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
@@ -810,6 +811,26 @@ const Markdown = ({ children, dark = false, scope = null, onSourceChange = null,
   const components = useMemo(
     () => ({
       svblock: SvBlock,
+      // A PLAIN LINK TO A PLAIN WEBSITE OPENS AWAY, AND UNTIL NOW IT DID NOT.
+      //
+      // There was no `a` override here at all, so a markdown link in a report rendered as a bare
+      // `<a href>` — and clicking an external one navigated THE WHOLE WINDOW off SystemView. His
+      // tabs, his open panes, his running conversation: gone, and landed on somebody else's page.
+      // That is the reload catastrophe arriving through a different door, and the chat has guarded
+      // against it for as long as `ChatLink` has existed. The documents never did.
+      //
+      // His question, 2026-12-22: *"all links are supposed to pop up in another window by default,
+      // right?"* — *"there's a regular link in my document, or a regular website. So what about
+      // that?"* That link is this line.
+      //
+      // OURS ARE LEFT ALONE, deliberately: a relative href is handled by whatever is rendering the
+      // document, and `rel="noopener"` on an external one also stops the page it opens from
+      // reaching back through `window.opener`.
+      a: ({ node, href, children, ...rest }) => (
+        <a href={href} {...linkProps(href)} {...rest}>
+          {children}
+        </a>
+      ),
       // Every top-level block gets the start-a-thread affordance in its margin.
       p: (p) => <Commentable tag="p" {...p} />,
       h1: (p) => <Commentable tag="h1" {...p} />,

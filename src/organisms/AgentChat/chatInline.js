@@ -1,4 +1,5 @@
 import React from "react";
+import { sameOrigin, routerPath } from "../../shared/linkTarget";
 import { useHistory } from "react-router-dom";
 import { LINKISH, refParts, shortUrl, pathHref } from "./chatLinks";
 import { colorParts } from "../../atoms/Markdown/colorLens";
@@ -15,26 +16,8 @@ import FileLink from "../../atoms/Markdown/blocks/FileLink";
 // Markdown registry, a big aggregator). Both are INJECTED here, so this module imports nothing heavy
 // and a test wires stubs. Same move `resolveSpeaker` got out of the hub.
 
-// anything cross-origin opens away in a new tab. A malformed href falls through to external rather
-// than throwing inside a render.
-const sameOrigin = (href) => {
-  if (!/^https?:\/\//i.test(href)) return true; // a bare path is ours by definition
-  try {
-    return new URL(href, window.location.origin).origin === window.location.origin;
-  } catch {
-    return false;
-  }
-};
-// What the router should be handed: our own links carry only path + query + hash, never the origin
-// (history.push with a full URL pushes a literal, unmatched route and lands on a blank page).
-const routerPath = (href) => {
-  try {
-    const u = new URL(href, window.location.origin);
-    return `${u.pathname}${u.search}${u.hash}`;
-  } catch {
-    return href;
-  }
-};
+// WHERE A LINK GOES lives in `shared/linkTarget.js` now — the document renderer needs the same rule
+// and two copies of "is this ours" drift, with the drifting half always the one nobody is watching.
 
 export function ChatLink({ href, children }) {
   const history = useHistory();

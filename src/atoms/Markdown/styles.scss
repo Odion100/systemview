@@ -1515,8 +1515,35 @@
 // name — you should never have to guess whether a block is something I wrote here for you to run, or
 // something already living in specs/actions.
 .markdown {
+  // AN AD-HOC RUN IS ONE CARD, SO IT IS NOT ALSO A BOX.
+  //
+  // His instruction, 2026-12-22: *"the run blocks don't need to be wrapped, they have an extra
+  // wrapper that's unnecessary. The test blocks have that extra wrapper because you can have
+  // multiple tests in one block. But each run block has one [runnable] in it."*
+  //
+  // `.md-embed` brings padding, a border, a radius and a background — correct for a chart or a log
+  // table, and for a SAVED action, which keeps its band. An ad-hoc run holds a single
+  // `test-saved-section__item` that is already a card, so all of that drew a box around a box. The
+  // markup half of this (dropping the stacked RUN band) is in RunBlock.js; without this half the
+  // frame survives the band and the picture still shows two.
+  //
+  // The run's colour MOVES to the card rather than being dropped: it is the one thing the outer
+  // frame was carrying that the surface actually needs, and on the card it marks the thing itself.
   .md-embed--run-adhoc {
-    border-left: 3px solid #7a5bb5;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+    .test-saved-section__item {
+      border-left: 3px solid #7a5bb5;
+    }
+    // The prose above the card and the problems below it were indented by the frame's padding.
+    // They keep it, so losing the frame does not shove them out to the document's margin.
+    .md-embed__explain,
+    .md-embed__problems {
+      padding-left: 11px;
+    }
     .md-embed__kind {
       background: #7a5bb5;
     }
