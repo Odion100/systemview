@@ -29,6 +29,37 @@
   color: var(--sv-red);
 }
 
+// THE QUERY MODES — the side panel's three, on the page, wearing the page's own tokens rather than
+// the panel's hardcoded greys. No FILL for the on state: weight and a coloured border read on all
+// four canvases (theme x mode), where a fill tuned for one of them fails the others.
+.start-a__modes {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.start-a__mode {
+  flex: none;
+  border: 1px solid var(--sv-border);
+  border-radius: 100px;
+  background: transparent;
+  color: var(--sv-text-muted);
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 0 6px;
+  cursor: pointer;
+  &:hover {
+    color: var(--sv-text);
+  }
+  &--on {
+    border-color: var(--sv-blue);
+    color: var(--sv-indigo);
+    font-weight: 700;
+  }
+}
+
 .start-a__sec {
   margin-top: 14px;
 }

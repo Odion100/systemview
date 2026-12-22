@@ -672,3 +672,58 @@ describe("a tab seeded by the file pane", () => {
     expect(door.setPath).not.toHaveBeenCalled();
   });
 });
+
+// ═══ THE QUERY MODES — his *"why should they diverge from each other?"* ═══════════════════════
+//
+// 2026-12-22: *"that section is missing advanced search filters. Once you start typing and
+// searching, while you don't have options for matching, for case sensitivity, does the side panel
+// have all that stuff too? Why should they diverge from each other?"*
+//
+// `askEverywhere` has taken these three flags since it was written and sends them to the SERVER,
+// where they are what `git grep` is told — only the controls were missing. So what these assert is
+// the whole of the gap: that the controls exist, and that pressing one reaches the search rather
+// than filtering what came back.
+describe("the query modes the side panel has", () => {
+  const modes = () => screen.queryAllByRole("button").filter((b) => ["Aa", ".*", "word"].includes(b.textContent));
+
+  it("are not offered before anything has been searched — a control that cannot act is one that lies", async () => {
+    mount({ projectCode: "systemview", door: makeDoor({ path: "" }) });
+    await settle();
+    expect(modes()).toHaveLength(0);
+  });
+
+  it("are all three, once an answer is on screen", async () => {
+    mockText = async () => ({ hits: [{ path: "a.js", projectCode: "systemview", matches: 2 }], failed: [], searched: ["systemview"], total: 2 });
+    mount({ projectCode: "systemview", door: makeDoor({ path: "closeTab" }) });
+    await settle();
+    await waitFor(() => expect(modes().map((b) => b.textContent)).toEqual(["Aa", ".*", "word"]));
+  });
+
+  it("a press reaches the SEARCH — the flag goes to the door, not to a filter over the answer", async () => {
+    const seen = [];
+    mockText = async (a) => {
+      seen.push(a);
+      return { hits: [{ path: "a.js", projectCode: "systemview", matches: 2 }], failed: [], searched: ["systemview"], total: 2 };
+    };
+    mount({ projectCode: "systemview", door: makeDoor({ path: "closeTab" }) });
+    await settle();
+    await waitFor(() => expect(modes()).toHaveLength(3));
+    seen.length = 0;
+    await act(async () => {
+      fireEvent.click(modes()[0]); // Aa — match case
+    });
+    await waitFor(() => expect(seen.some((a) => a && a.matchCase === true)).toBe(true));
+  });
+
+  it("each one is its own switch, and the press shows on the control", async () => {
+    mockText = async () => ({ hits: [{ path: "a.js", projectCode: "systemview", matches: 2 }], failed: [], searched: ["systemview"], total: 2 });
+    mount({ projectCode: "systemview", door: makeDoor({ path: "closeTab" }) });
+    await settle();
+    await waitFor(() => expect(modes()).toHaveLength(3));
+    await act(async () => {
+      fireEvent.click(modes()[2]); // word
+    });
+    await waitFor(() => expect(modes()[2].getAttribute("aria-pressed")).toBe("true"));
+    expect(modes()[0].getAttribute("aria-pressed")).toBe("false");
+  });
+});

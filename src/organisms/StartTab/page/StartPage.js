@@ -7,7 +7,7 @@ import { askEverywhere, answerRows, AnswerSection, AnswerStatus, scopeSaid } fro
 import { browseSplit, browseJoin } from "../../CenterTabs/browse";
 import BackHeader from "../BackHeader";
 import { parseBoard, DONE } from "../../Board/boardFormat";
-import { ORIENT_FILES, BOARD_PATH, introLede, whereLine, changedRows, waitingDocs, boardOpen, rootChips } from "../project/intro";
+import { ORIENT_FILES, BOARD_PATH, introLede, whereLine, changedRows, waitingDocs, boardOpen, rootChips, rootChipsCut } from "../project/intro";
 import "./styles.scss";
 import "../project/projectSide.scss";
 
@@ -182,9 +182,12 @@ function useProjectPage(projectCode) {
  * absolute or `~` address is skipped outright: that is somebody naming a place, and the door is what
  * opens one — grepping twelve repositories for `/usr/lib` answers a question nobody asked.
  */
-function useTextHits(query, projectCode) {
+function useTextHits(query, projectCode, modes = {}) {
   const [hits, setHits] = useState(null);
   const ticket = useRef(0);
+  // SPREAD INTO PRIMITIVES for the dependency list — an object literal rebuilt each render would
+  // re-run this effect on every keystroke of an unrelated field and re-grep twelve repositories.
+  const { matchCase = false, regex = false, wholeWord = false } = modes;
 
   useEffect(() => {
     const q = String(query || "").trim();
@@ -195,23 +198,40 @@ function useTextHits(query, projectCode) {
     }
     const timer = setTimeout(async () => {
       try {
-        const got = await askEverywhere(q, projectCode);
+        const got = await askEverywhere(q, projectCode, { matchCase, regex, wholeWord });
         if (ticket.current === t) setHits(got);
       } catch (e) {
         if (ticket.current === t) setHits({ q, names: [], files: [], error: String((e && e.message) || e) });
       }
     }, 220);
     return () => clearTimeout(timer);
-  }, [query, projectCode]);
+  }, [query, projectCode, matchCase, regex, wholeWord]);
 
   return hits;
 }
+
+/** THE QUERY MODES, AND THEY ARE THE SIDE PANEL'S OWN — same three, same labels, same sentences.
+ *
+ *  His question, 2026-12-22: *"that section is missing advanced search filters… does the side panel
+ *  have all that stuff too? Why should they diverge from each other?"* It had nothing behind it
+ *  except an absence: `askEverywhere` has taken these flags since the day it was written and sends
+ *  them to the SERVER, where they are what `git grep` is actually told — the page simply never
+ *  offered them, so the two searches answered differently-worded questions through one door.
+ *
+ *  THE WORDING IS COPIED ON PURPOSE. Two surfaces explaining the same switch in their own words is
+ *  how one of them ends up describing a behaviour it does not have. */
+export const QUERY_MODES = [
+  ["Aa", "matchCase", "Match case — off, 'usestate' finds the 131 files that say useState"],
+  [".*", "regex", "Regular expression — off, every character is literal, so a typed [ is just a ["],
+  ["word", "wholeWord", "Whole word only — 'set' stops matching setFilter and setAdvanced"],
+];
 
 export default function StartPage({ projectCode = "", door, onBack, onPickProject = () => {}, onNavigate = () => {}, seedQuery = "" }) {
   const { path, setPath, err, recents, submit, found, sel, setSel, pick, setOpen } = door;
   const input = useRef(null);
   const page = useProjectPage(projectCode);
-  const hits = useTextHits(path, projectCode);
+  const [modes, setModes] = useState({ matchCase: false, regex: false, wholeWord: false });
+  const hits = useTextHits(path, projectCode, modes);
   const [codes, setCodes] = useState(null);
   const [filter, setFilter] = useState("");
 
@@ -338,7 +358,49 @@ export default function StartPage({ projectCode = "", door, onBack, onPickProjec
   }, [projectCode, found, sel, setSel, pick, walk, onPickProject, setPath]);
   const changed = useMemo(() => changedRows(page.git), [page.git]);
   const waiting = useMemo(() => waitingDocs(page.docs), [page.docs]);
-  const chips = useMemo(() => rootChips(page.entries), [page.entries]);
+  // THE CHIPS FOLLOW THE FOLDER HE IS IN. His ask, 2026-12-22: *"they have the root at the bottom,
+  // which by the way should be whatever path you're on. Right? Because you can choose paths."* They
+  // were locked to `dir: "."` — so descending into `src/` left the flat listing he likes showing the
+  // root, which is the one place he has already left.
+  //
+  // NO SECOND FETCH. The door is ALREADY listing the folder the typed path names (`found`, see
+  // `useOpenByPath`), so the chips read that and fall back to the page's own root listing when
+  // nothing is typed. Two listings of one folder would be two things to keep in step, and the stale
+  // one would be the one on screen.
+  const hereDir = useMemo(() => {
+    const raw = String(path || "").trim();
+    if (!raw || raw.startsWith("/") || raw.startsWith("~")) return "";
+    const cut = raw.lastIndexOf("/");
+    return cut < 0 ? "" : raw.slice(0, cut);
+  }, [path]);
+  const chipSource = hereDir ? found : page.entries;
+  const chips = useMemo(() => rootChips(chipSource), [chipSource]);
+  const chipsCut = useMemo(() => rootChipsCut(chipSource), [chipSource]);
+  // THE FLAT LISTING, ONE DEFINITION, RENDERED IN BOTH STATES. It used to live only in the project's
+  // intro — the branch that is REPLACED the moment anything is typed — so sourcing it from the
+  // current folder was a change with nowhere to show. Measured 2026-12-22: descending into
+  // `electron/` left 0 chips on screen and only the Paths list, while the jest tests passed.
+  const chipSection =
+    chips.length > 0 ? (
+      <section>
+        {/* NAVIGATION WITHOUT TYPING. The children of wherever he is, each one a descent. */}
+        <Head count={chipsCut ? `+${chipsCut} more` : ""}>{hereDir ? `${hereDir}/` : "The root"}</Head>
+        <div className="start-c__chips">
+          {chips.map((e) => (
+            <button
+              key={e.name}
+              type="button"
+              className={`start-c__chip${e.dir ? " is-dir" : ""}`}
+              onClick={() =>
+                e.dir ? setPath(hereDir ? `${hereDir}/${e.name}/` : `${e.name}/`) : submit(hereDir ? `${hereDir}/${e.name}` : e.name)
+              }
+            >
+              {e.dir ? `${e.name}/` : e.name}
+            </button>
+          ))}
+        </div>
+      </section>
+    ) : null;
   const openCards = boardOpen(page.cards, DONE);
   const shown = useMemo(() => {
     const all = codes || [];
@@ -437,11 +499,38 @@ export default function StartPage({ projectCode = "", door, onBack, onPickProjec
             </span>
           ) : null}
           {hits && hits.error ? <span className="start-a__bad">{hits.error}</span> : null}
+          {/* DRAWN ONLY WHILE A CONTENT SEARCH IS RUNNING — the same rule the panel keeps, and for
+              the same reason it gives: a control that cannot affect anything is a control that lies
+              about what it does. */}
+          {hits ? (
+            <span className="start-a__modes">
+              {QUERY_MODES.map(([label, key, why]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`start-a__mode${modes[key] ? " start-a__mode--on" : ""}`}
+                  title={why}
+                  aria-pressed={modes[key]}
+                  onClick={() => setModes((m) => ({ ...m, [key]: !m[key] }))}
+                >
+                  {label}
+                </button>
+              ))}
+            </span>
+          ) : null}
         </div>
 
         {typed ? (
           <div className="start-c__results">
-            {pathRows.length > 0 ? (
+            {/* INSIDE A PROJECT THE FLAT CHIPS *ARE* THE PATH LISTING — his *"the root at the bottom
+                should be whatever path you're on"*, and *"I do like that they show all the items on
+                the root without it being like a directory of folders."* So descending keeps the form
+                he likes instead of handing him a second, differently-shaped list of the same folder.
+                WITHOUT a project it stays a list, because those rows span repos and each one has to
+                say which — a chip has nowhere to put that. */}
+            {projectCode && hereDir ? (
+              chipSection
+            ) : pathRows.length > 0 ? (
               <section>
                 <Head count={`${pathRows.length}`}>Paths</Head>
                 <ul className="start-c__list">
@@ -540,24 +629,7 @@ export default function StartPage({ projectCode = "", door, onBack, onPickProjec
               </section>
             ) : null}
 
-            {chips.length > 0 ? (
-              <section>
-                {/* NAVIGATION WITHOUT TYPING. The root's own children, each one a descent. */}
-                <Head>The root</Head>
-                <div className="start-c__chips">
-                  {chips.map((e) => (
-                    <button
-                      key={e.name}
-                      type="button"
-                      className={`start-c__chip${e.dir ? " is-dir" : ""}`}
-                      onClick={() => (e.dir ? setPath(`${e.name}/`) : submit(e.name))}
-                    >
-                      {e.dir ? `${e.name}/` : e.name}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ) : null}
+            {chipSection}
           </div>
         ) : (
           /* NO PROJECT, NOTHING TYPED — the cards. They are NAVIGATORS, not readouts, which is the

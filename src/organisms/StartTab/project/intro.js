@@ -159,17 +159,46 @@ export const BOARD_PATH = ".systemview/boards/board.md";
 export const boardOpen = (cards, done = ["resolved"]) =>
   (Array.isArray(cards) ? cards : []).filter((c) => !(c && c.status && done.includes(c.status.state))).length;
 
-// DIRS FIRST, DOTFILES LAST, AND A CAP — the project root as something to walk, not as a file
-// manager. Dotfiles stay in the list (`.systemview` and `.claude` are real destinations here) but
-// sort behind everything a reader is looking for.
-export const rootChips = (entries, cap = 18) =>
+// THE ROOT, SHOWN WHOLE — and the old version of this hid the one thing he came looking for.
+//
+// His report, 2026-12-22: *"it doesn't show the files. They only show a few files and it shows all
+// the folders on the root… I'm looking for my ENV file and I had to search for it… I really expected
+// it to be something I found easily on the root. And it was in there."*
+//
+// MEASURED AGAINST HIS OWN REPOS before changing anything, because three rules were stacked here and
+// only the arithmetic says which one did it: folders first, then dotted names demoted behind every
+// file, then a cap of 18. In systemview-test, 38 root entries and **all 18 shown were folders —
+// zero files**. In autobot `.env` sorted to index 28, in buAPI to 48, in BUApp to 50, each against a
+// cap of 18. A dotfile was demoted twice (behind the folders and behind the files) and then cut.
+//
+// SO THE DEMOTION IS GONE FOR FILES. The old comment justified it as sorting dotted names "behind
+// everything a reader is looking for" — which was exactly backwards for the case he hit: a root
+// `.env` IS what a reader is looking for, and `.gitignore` and `.eslintrc` beside it are the
+// project's configuration rather than its machine state. Dotted FOLDERS still go last within the
+// folders, because `.systemview` and `.claude` are places you occasionally visit, not things you
+// scan a root for — and leading the whole listing with `.systemview` would be the same mistake with
+// the sign flipped.
+//
+// AND THE CAP STOPS BITING AT A REAL ROOT. His *"I do like that they show all the items on the root
+// without it being like a directory of folders"* is only true if they are all there; 120 clears the
+// widest root on his machine (53) with room, and `rootChipsCut` says how many are missing in the one
+// case it still bites, because a list that just stops reads as a list that is complete.
+export const ROOT_CHIP_CAP = 120;
+
+const rootChipOrder = (a, b) => {
+  const dotDir = (x) => (x.dir && String(x.name).startsWith(".") ? 1 : 0);
+  if (!!a.dir !== !!b.dir) return a.dir ? -1 : 1;
+  if (dotDir(a) !== dotDir(b)) return dotDir(a) - dotDir(b);
+  return String(a.name).localeCompare(String(b.name));
+};
+
+export const rootChips = (entries, cap = ROOT_CHIP_CAP) =>
   (Array.isArray(entries) ? entries : [])
     .filter((e) => e && e.name)
     .slice()
-    .sort((a, b) => {
-      const dot = (x) => (String(x.name).startsWith(".") ? 1 : 0);
-      if (dot(a) !== dot(b)) return dot(a) - dot(b);
-      if (!!a.dir !== !!b.dir) return a.dir ? -1 : 1;
-      return String(a.name).localeCompare(String(b.name));
-    })
+    .sort(rootChipOrder)
     .slice(0, cap);
+
+/** How many the cap left out — 0 when the whole root is on screen, which is the normal case. */
+export const rootChipsCut = (entries, cap = ROOT_CHIP_CAP) =>
+  Math.max(0, (Array.isArray(entries) ? entries : []).filter((e) => e && e.name).length - cap);

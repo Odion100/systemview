@@ -1,4 +1,4 @@
-import { introLede, whereLine, changedRows, docTitle, docNote, waitingDocs, boardOpen, rootChips } from "./intro";
+import { introLede, whereLine, changedRows, docTitle, docNote, waitingDocs, boardOpen, rootChips, rootChipsCut } from "./intro";
 
 // THE SENTENCES ARE THE PRODUCT. A render test can say a section drew; only these can say the lede
 // stopped at a word, that a failed git answer did not read as a clean tree, and that a retired
@@ -184,12 +184,40 @@ describe("the root, as something to walk", () => {
     { name: "api", dir: true },
   ];
 
-  it("puts folders first, dotted names last, and sorts inside each group", () => {
-    expect(rootChips(entries).map((e) => e.name)).toEqual(["api", "src", "README.md", "zebra.js", ".systemview"]);
+  // HIS REPORT, 2026-12-22: *"it doesn't show the files. They only show a few files and it shows all
+  // the folders on the root… I'm looking for my ENV file and I had to search for it… I really
+  // expected it to be something I found easily on the root."* The old rule demoted every dotted name
+  // behind every file; measured against his own repos, `.env` sat at index 28 in autobot, 48 in
+  // buAPI and 50 in BUApp, against a cap of 18 — and systemview-test showed 18 folders and no files
+  // at all. These three tests are that report.
+  it("puts folders first and sorts inside each group, dotted FILES in their natural place", () => {
+    expect(rootChips(entries).map((e) => e.name)).toEqual(["api", "src", ".systemview", "README.md", "zebra.js"]);
   });
 
-  it("caps, so a wide repo does not fill the page it is meant to introduce", () => {
+  it("a root .env is near the top of the files, not behind every one of them", () => {
+    const withEnv = [...entries, { name: ".env" }, { name: ".gitignore" }];
+    const names = rootChips(withEnv).map((e) => e.name);
+    expect(names.indexOf(".env")).toBeLessThan(names.indexOf("README.md"));
+    // and still after the folders — it is a file, and the folders are the walk
+    expect(names.indexOf(".env")).toBeGreaterThan(names.indexOf("src"));
+  });
+
+  it("a dotted FOLDER still goes last among the folders — machine state is not what you scan a root for", () => {
+    const names = rootChips(entries).map((e) => e.name);
+    expect(names.indexOf(".systemview")).toBeGreaterThan(names.indexOf("src"));
+    expect(names.indexOf(".systemview")).toBeLessThan(names.indexOf("README.md"));
+  });
+
+  it("caps high enough that a real root fits whole — the widest on his machine is 53", () => {
+    expect(rootChips(Array.from({ length: 53 }, (_, i) => ({ name: `f${i}` })))).toHaveLength(53);
     expect(rootChips(Array.from({ length: 40 }, (_, i) => ({ name: `f${i}` })), 6)).toHaveLength(6);
+  });
+
+  // A LIST THAT JUST STOPS READS AS A LIST THAT IS COMPLETE.
+  it("says how many the cap left out, and says none when it did not bite", () => {
+    expect(rootChipsCut(Array.from({ length: 40 }, (_, i) => ({ name: `f${i}` })), 6)).toBe(34);
+    expect(rootChipsCut(entries)).toBe(0);
+    expect(rootChipsCut(null)).toBe(0);
   });
 
   it("answers empty for a listing that never arrived", () => {
