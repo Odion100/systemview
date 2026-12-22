@@ -1,5 +1,5 @@
 // THE PROOFS TAB'S SHAPING — held to its answers without mounting the panel.
-import { listRows, resultRows, summaryOf, scopeLabel, addressOf } from "./proofRows";
+import { listRows, resultRows, summaryOf, scopeLabel, addressOf, matchSavedTests, buildProofCards } from "./proofRows";
 
 const LISTED = {
   projectCode: "sv",
@@ -409,5 +409,81 @@ describe("three results on one spec never collapse to the last one", () => {
   it("passes only when every card did", () => {
     expect(rollupOf(["a", "b"], { a: "pass", b: "pass" })).toBe("pass");
     expect(rollupOf(["a", "b"], { a: "pass" })).toBe("");
+  });
+});
+
+// ═══ "NAME ONE" HAD NO WAY TO NAME ONE ═══════════════════════════════════════════════════════
+//
+// 2026-12-22, his screenshot: RFC-045's Proofs panel refused eleven times over, each refusal
+// reading `"Profiles.Users.signUp" matches 11 saved tests (Profiles.Users.signUp,
+// Profiles.Users.signUp, …) — name one, nothing was run`. Measured on his own data: that namespace
+// really does hold eleven saved tests, each with a distinct title, several naming the very claim
+// they defend. The refusal printed the ONE field all eleven share and asked him to pick, and the
+// matcher was namespace-only, so no label he could write would have resolved it.
+const T = (serviceId, moduleName, methodName, title) => ({ namespace: { projectCode: "buAPI", serviceId, moduleName, methodName }, title });
+const ELEVEN = [
+  T("Profiles", "Users", "signUp", "Should signUp a new user"),
+  T("Profiles", "Users", "signUp", "`c-dead-domain-never-sent` — a dead-domain signup is CREATED"),
+  T("Profiles", "Users", "signUp", "`c-gate-failure-costs-nothing` — a check that cannot answer never costs a user"),
+  T("Profiles", "Users", "verifyEmail", "`c-the-real-link-verifies` — the link out of a real inbox"),
+];
+
+describe("naming one saved test out of several on one namespace", () => {
+  it("still refuses the bare namespace — three tests are not a group to run", () => {
+    const { chosen, candidates } = matchSavedTests(ELEVEN, "Profiles.Users.signUp");
+    expect(chosen).toBe(null);
+    expect(candidates).toHaveLength(3);
+  });
+
+  it("resolves the explicit Namespace::Title address", () => {
+    const { chosen } = matchSavedTests(ELEVEN, "Profiles.Users.signUp::`c-dead-domain-never-sent` — a dead-domain signup is CREATED");
+    expect(chosen.title).toMatch(/dead-domain/);
+  });
+
+  it("resolves a DISTINCTIVE part of the title after the ::, so he need not paste a paragraph", () => {
+    const { chosen } = matchSavedTests(ELEVEN, "Profiles.Users.signUp::`c-gate-failure-costs-nothing`");
+    expect(chosen.title).toMatch(/gate-failure/);
+  });
+
+  // The titles in play carry the claim id they defend, which makes this the natural thing to write.
+  it("resolves the title ALONE when it picks out exactly one test anywhere", () => {
+    const { chosen } = matchSavedTests(ELEVEN, "c-dead-domain-never-sent");
+    expect(chosen.namespace.methodName).toBe("signUp");
+  });
+
+  it("a title fragment fitting SEVERAL is still an ambiguity, never a group", () => {
+    const { chosen, candidates } = matchSavedTests(ELEVEN, "c-");
+    expect(chosen).toBe(null);
+    expect(candidates.length).toBeGreaterThan(1);
+  });
+
+  it("the exact-namespace single match is untouched", () => {
+    const { chosen } = matchSavedTests(ELEVEN, "Profiles.Users.verifyEmail");
+    expect(chosen.title).toMatch(/real-link/);
+  });
+});
+
+describe("the refusal says what tells them apart", () => {
+  const rows = [{ specKind: "test", label: "Profiles.Users.signUp", document: "RFC-045", line: 113, at: "a" }];
+
+  it("lists TITLES, not the namespace repeated — the namespace is identical by definition here", () => {
+    const { issues } = buildProofCards(rows, { projectCode: "buAPI", savedTests: ELEVEN });
+    const said = issues.join("\n");
+    expect(said).toMatch(/c-dead-domain-never-sent/);
+    expect(said).toMatch(/c-gate-failure-costs-nothing/);
+    // the old message printed the namespace once per candidate; three identical copies is the bug
+    expect(said.match(/Profiles\.Users\.signUp::/g)).toHaveLength(3);
+  });
+
+  it("hands each one over in the form that RESOLVES it, so the fix is a copy away", () => {
+    const { issues } = buildProofCards(rows, { projectCode: "buAPI", savedTests: ELEVEN });
+    const line = issues.join("\n").split("\n").find((l) => /dead-domain/.test(l)).trim();
+    expect(matchSavedTests(ELEVEN, line).chosen.title).toMatch(/dead-domain/);
+  });
+
+  it("says plainly when a candidate cannot be addressed at all, rather than offering an empty name", () => {
+    const untitled = [T("Profiles", "Users", "signUp", ""), T("Profiles", "Users", "signUp", "")];
+    const { issues } = buildProofCards(rows, { projectCode: "buAPI", savedTests: untitled });
+    expect(issues.join("\n")).toMatch(/cannot be addressed until it is given a title/);
   });
 });

@@ -158,14 +158,59 @@ export function scopeLabel(scope) {
  *
  * and if more than one survives, NOTHING RUNS. An ambiguous chip is a question for the author, not
  * a licence to run everything that could have been meant — the panel names the candidates instead.
+ *
+ * AND "NAME ONE" HAD NO WAY TO NAME ONE, which is this function's own half of a defect he hit on
+ * 2026-12-22: RFC-045's proofs refused eleven times over, each refusal printing
+ * `Profiles.Users.signUp` ELEVEN TIMES — the one field all eleven share. Several of those saved
+ * tests name the very claim they defend (`c-dead-domain-never-sent`, `c-gate-failure-costs-nothing`)
+ * and none of that reached the screen, because matching was namespace-only: a namespace holding
+ * eleven tests could be refused and never resolved, by any label an author could write.
+ *
+ * SO A LABEL MAY NAME THE TEST ITSELF — `Namespace::Title`, or the title alone when it picks out
+ * one. It is not a new idea: `buildProofCards` already identifies a card as `${namespace}::${title}`
+ * one screen below, so this exposes the identity the code was already keeping to itself.
+ *
+ * TITLE MATCHING STAYS STRICT about the thing his 2026-12-18 instruction was about — *"this makes
+ * no sense for these tests to be running in groups"* — so a title that fits several tests is still
+ * an ambiguity, never a group. One survivor runs; two refuse.
  */
+const titleOf = (t) => String((t && t.title) || "").trim();
+const foldCase = (x) => String(x || "").trim().toLowerCase();
+
 export const matchSavedTests = (savedTests, label) => {
   const want = String(label || "").trim();
   if (!want) return { chosen: null, candidates: [] };
   const all = savedTests || [];
+
+  // `Namespace::Title` — the explicit address, and the one the refusal hands him to paste back.
+  const at = want.indexOf("::");
+  if (at > 0) {
+    const ns = want.slice(0, at).trim();
+    const title = want.slice(at + 2).trim();
+    const pool = all.filter((t) => nsOf(t) === ns || nsOf(t).endsWith(`.${ns}`));
+    const hit = pool.filter((t) => foldCase(titleOf(t)) === foldCase(title));
+    if (hit.length === 1) return { chosen: hit[0], candidates: hit };
+    const starts = pool.filter((t) => foldCase(titleOf(t)).startsWith(foldCase(title)));
+    if (starts.length === 1) return { chosen: starts[0], candidates: starts };
+    const has = pool.filter((t) => foldCase(titleOf(t)).includes(foldCase(title)));
+    return { chosen: has.length === 1 ? has[0] : null, candidates: has.length ? has : pool };
+  }
+
   const exact = all.filter((t) => nsOf(t) === want);
   if (exact.length === 1) return { chosen: exact[0], candidates: exact };
-  if (exact.length > 1) return { chosen: null, candidates: exact };
+  // A NAMESPACE HOLDING SEVERAL IS NOT A DEAD END ANY MORE — the title can still pick one out, and
+  // the candidates travel either way so the refusal can print what distinguishes them.
+  if (exact.length > 1) {
+    const byTitle = all.filter((t) => titleOf(t) && foldCase(titleOf(t)).includes(foldCase(want)));
+    if (byTitle.length === 1) return { chosen: byTitle[0], candidates: byTitle };
+    return { chosen: null, candidates: exact };
+  }
+
+  // THE TITLE ALONE, when it picks out exactly one test anywhere. The titles in play carry the claim
+  // id they defend, so `::test[c-dead-domain-never-sent]` is the natural thing to write and was the
+  // thing that could not be written.
+  const titled = all.filter((t) => titleOf(t) && foldCase(titleOf(t)).includes(foldCase(want)));
+  if (titled.length === 1) return { chosen: titled[0], candidates: titled };
   // on a dot boundary only — `Api.chat` no longer reaches `Api.chatOutboxFlush`
   const seg = all.filter((t) => {
     const ns = nsOf(t);
@@ -175,7 +220,11 @@ export const matchSavedTests = (savedTests, label) => {
     return ns.endsWith(`.${want}`) || ns.startsWith(`${want}.`) || ns.includes(`.${want}.`);
   });
   if (seg.length === 1) return { chosen: seg[0], candidates: seg };
-  return { chosen: null, candidates: seg };
+  // CANDIDATES TRAVEL EVEN WHEN NOTHING RESOLVED, because the refusal is built out of them — a
+  // title fragment fitting several used to fall through to the (empty) segment list, so the panel
+  // said "matches 0" about a label that matched three things it could name.
+  if (seg.length) return { chosen: null, candidates: seg };
+  return { chosen: null, candidates: titled };
 };
 
 // A saved test's namespace as the dotted string a `::test[…]` label is matched against.
@@ -211,8 +260,16 @@ export function buildProofCards(rows, { projectCode, services = [], allServices 
     if (r.specKind === "test") {
       const { chosen, candidates } = matchSavedTests(savedTests, r.label);
       if (!chosen && candidates.length > 1)
+        // PRINT WHAT TELLS THEM APART, NOT WHAT THEY SHARE. This listed `candidates.map(nsOf)` — the
+        // namespace, which on an ambiguity is BY DEFINITION the same string for every candidate, so
+        // the refusal said `Profiles.Users.signUp` eleven times and then asked him to name one. The
+        // title is the distinguishing field and it is also the addressable one; each line is handed
+        // over in the form that resolves it, so the fix for the refusal is a copy away.
         issues.push(
-          `${r.document}#L${r.line} — "${r.label}" matches ${candidates.length} saved tests (${candidates.map(nsOf).join(", ")}) — name one, nothing was run`,
+          `${r.document}#L${r.line} — "${r.label}" matches ${candidates.length} saved tests, nothing was run. Name one with ::test[…] using its title:\n` +
+            candidates
+              .map((t) => `    ${nsOf(t)}::${String(t.title || "").trim() || "(untitled — this one cannot be addressed until it is given a title)"}`)
+              .join("\n"),
         );
       if (!chosen && !candidates.length)
         issues.push(`${r.document}#L${r.line} — no saved test matches "${r.label}"`);
