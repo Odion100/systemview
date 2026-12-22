@@ -262,10 +262,19 @@ const Claim = ({ attrs = {}, kind, label, line, children }) => {
       <div className="md-claim__row">
         {/* The rendered label when there is one — inline code keeps its look — else the flat text.
             A CONTAINER's children are its proof, never its statement: the flat label is the row. */}
-        <span className="md-claim__statement">
+        <span className={`md-claim__statement${!statement && !(!hasProof && React.Children.count(children)) ? " is-missing" : ""}`}>
+          {/* A CLAIM WITH NO STATEMENT HAS TO READ AS AN ABSENCE, not as a quiet sentence in the
+              place a statement goes. Measured 2026-12-22: three claims in buAPI RFC-045 lost their
+              statements when a mark turned each one-line claim into a container to hold its walk,
+              and the old placeholder — italic prose, exactly where the contract belongs — read like
+              the claim. His report was *"claim at once unreachable"* and *"I looked at the markdown
+              and didn't look like there was anything wrong"*, which is the whole problem: the
+              opener is a 1,500-character note and the missing sentence is at the far end of it. A
+              claim is the one thing in the document somebody walks later; losing it silently is the
+              worst case this block has. */}
           {!hasProof && React.Children.count(children)
             ? children
-            : statement || <em>an empty claim — the statement goes in the brackets</em>}
+            : statement || <strong>NO STATEMENT — this claim says nothing to check. Its sentence was lost or never written.</strong>}
         </span>
         <span className="md-claim__actions">
           <button

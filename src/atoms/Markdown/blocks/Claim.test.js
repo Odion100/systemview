@@ -806,3 +806,38 @@ describe("a mark on a document whose contract is still moving", () => {
     expect(document.querySelector(".md-claim__provisional")).toBeNull();
   });
 });
+
+// HIS REPORT, 2026-12-22, on buAPI RFC-045: *"claim at once unreachable… I looked at the markdown
+// and didn't look like there was anything wrong."* Three claims had lost their statements to a
+// mark that turned each one-line claim into a container, and the placeholder — italic prose, in
+// the place a statement goes — read like the claim rather than like its absence.
+describe("a claim with no statement says so loudly", () => {
+  const bare = (attrs = {}, children = null) => {
+    render(
+      <MarkdownWriteProvider value={{ editable: true, setAttr: jest.fn() }}>
+        <Claim attrs={{ id: "c1", ...attrs }} label="" line={3}>
+          {children}
+        </Claim>
+      </MarkdownWriteProvider>,
+    );
+    return document.querySelector(".md-claim__statement");
+  };
+
+  it("names the absence rather than filling the space with prose", () => {
+    const el = bare();
+    expect(el.textContent).toMatch(/NO STATEMENT/);
+    expect(el.textContent).toMatch(/says nothing to check/);
+    expect(el.className).toContain("is-missing");
+  });
+
+  it("a claim WITH a statement is untouched", () => {
+    render(
+      <MarkdownWriteProvider value={{ editable: true, setAttr: jest.fn() }}>
+        <Claim attrs={{ id: "c1" }} label="When a user asks, they are told" line={3} />
+      </MarkdownWriteProvider>,
+    );
+    const el = document.querySelector(".md-claim__statement");
+    expect(el.textContent).toBe("When a user asks, they are told");
+    expect(el.className).not.toContain("is-missing");
+  });
+});

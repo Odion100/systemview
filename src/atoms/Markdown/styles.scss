@@ -4703,7 +4703,24 @@
     color: var(--sv-text-muted);
     text-align: right;
   }
-  &__statement { flex: 1 1 auto; min-width: 0; color: var(--sv-text); }
+  &__statement {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--sv-text);
+
+    // NO STATEMENT IS A FAULT IN THE DOCUMENT, so it is drawn as one — the red the block already
+    // uses for a failed state, on a dashed outline, so it cannot be read as the claim's sentence.
+    // A FILL is deliberately not used: --sv-dead as a background puts text on a ground that fails
+    // contrast on two of the four canvases, and the border plus the weight carry it on all four.
+    &.is-missing {
+      padding: 2px 8px;
+      border: 1px dashed var(--sv-dead);
+      border-radius: 6px;
+      color: var(--sv-dead);
+      font-size: 11.5px;
+      letter-spacing: 0.01em;
+    }
+  }
   &__state {
     flex: none;
     font-size: 10px;
