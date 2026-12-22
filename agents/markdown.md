@@ -475,11 +475,43 @@ the colon column needs `::::` to close the step first.
 
 ## `<walkthrough>` — a guided WALK of places to GO (the human sibling of `<instructions>`)
 
-Where `:::instructions` is a procedure of things to RUN, `:::walkthrough` is a procedure of places to
-GO: the agent did the research and knows exactly where the human needs to be and what to do there.
-It is a **single block** whose body is one step per line — so there are no nested directives, and it
-**renders in the chat** as well as in a document. The human walks it, clicking a step's number to
-tick it off (it turns to ✓ and dims); a tally counts `2 of 4 done`. Nothing runs — no commands.
+Where `:::instructions` is a procedure of things to RUN, `:::walkthrough` is a procedure the HUMAN
+walks: the agent did the research and knows exactly where the human needs to be and what to do
+there. The human walks it, clicking a step's number to tick it off (it turns to ✓ and dims); a
+tally counts `2 of 4 done`. It renders in the chat as well as in a document, and **it has TWO
+forms — an entry that teaches only the first has misled an agent into arguing a walkthrough
+"can't hold commands" at the person whose own document holds one:**
+
+- **TERSE** — a single block, one step per line, no nested directives. The right weight for a pure
+  link-walk.
+- **NESTED** — the body holds `<walkstep>` blocks, each carrying a destination (`to=` / `cta=`)
+  AND arbitrary nested markdown: a `<cmd>`, a `<callout>`, a `<file>` chip, several paragraphs.
+  **A `<cmd>` inside a `<walkstep>` is normal** — the live worked example is BUApp's
+  `docs/infrastructure-setup.md` ("Cloudflare R2, from zero" / "Resend, from zero"), where DNS-check
+  commands sit inside the steps that need them.
+
+```markdown
+<walkthrough title="Launch day" sub="Everything to do, in order">
+<walkstep label="Point the domain" to="https://dash.cloudflare.com" cta="Open Cloudflare">
+Add an A record for `@` and a CNAME for `www`.
+<cmd>
+dig +short A example.com
+</cmd>
+</walkstep>
+</walkthrough>
+
+:::::walkthrough{title="Launch day" sub="Everything to do, in order"}
+::::walkstep[Point the domain]{to=https://dash.cloudflare.com cta="Open Cloudflare"}
+Add an A record for `@` and a CNAME for `www`.
+:::cmd
+dig +short A example.com
+:::
+::::
+:::::
+```
+
+A `walkstep` takes one more colon than what it holds (`::::walkstep` wrapping `:::cmd`); in the tag
+form the named closers make the depth derived, as everywhere. The TERSE form is below.
 
 ```markdown
 <walkthrough title="Launch day" sub="Everything to do, in order">
@@ -505,9 +537,11 @@ Call the bank to confirm the first payout cleared.
 - The destination opens in a **new tab**, so the chat it was handed from stays put. Beside each one,
   a **copy-link icon** copies the url to the clipboard instead of navigating — automatic, nothing to
   author — for when the human would rather paste it than open it.
-- **Not `:::instructions`.** `instructions` RUNS things (holds `:::cmd`s, document-only, 4–5-colon
-  nesting); `walkthrough` SENDS the human somewhere (links, renders in the chat, one 3-colon block).
-  Pick by whether the reader RUNS or GOES.
+- **Against `:::instructions`, the split is WHO drives, not whether a command appears.**
+  `instructions` is a numbered procedure (document-only, no tick-off); `walkthrough` is the human's
+  walk — tick-off, tally, link buttons — and its NESTED form holds `:::cmd`s exactly as
+  `instructions` does. A procedure a person walks stop by stop is a walkthrough even when some
+  stops run something.
 
 ## `- [ ]` — checklists that edit the document
 
@@ -1231,9 +1265,14 @@ Same band as `::ask`, one weight down: **`::ask` is what you need FROM them, a c
 need to KNOW.** Both exist so a sentence that changes what someone does cannot be scrolled past
 inside a paragraph.
 
-**No types.** It had four — info, warn, danger, success — and nobody ever chose between them, so
-the choice was only ever a chance to pick wrong. `type=` is still accepted and ignored, so older
-documents keep rendering.
+**Types came back, quietly — `type="info|note|warn|danger|success"`.** The four were removed once
+("a block of design with no purpose"), and for a while `type=` was documented here while the
+component read nothing — thirty writes, zero reads, found by the attribute diff 2026-12-20 and
+wired that day. Today a type renders as the left rule plus a GLYPH — `i` / `!` / `✓` — and no
+colored fill, deliberately, so the tone survives the chat's dark bubble and the document's light
+pane alike, and survives a reader who cannot separate the colours. Untyped stays the neutral note.
+Use `warn` or `danger` when the sentence is a hazard rather than a fact — that is exactly the
+"different kind of callout that actually gets attention" the neutral band fails to be.
 
 Reach for it when a caveat would change what the reader does next. Not for emphasis, and not for
 every paragraph you think is important — a page of bands is a page with no bands.
