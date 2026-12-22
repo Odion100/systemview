@@ -297,6 +297,54 @@ export function toStep(parsed, scope, services) {
   return { title: parsed.title || `${parsed.ns}${shown}`, namespace, args, savedEvaluations, dropped };
 }
 
+// `main` IS WHAT AN AUTHOR WRITES, SO `main` HAS TO RESOLVE — the reference root is re-pointed at
+// the run's own section.
+//
+// buapi-a9 measured a divergence 2026-12-22 and it was read twice as something it was not (a tv
+// object-property bug, then a stale compiled block). Reproduced side by side in ONE document, one
+// press, one bundle: `tv(main[0].results.verifyToken)` → `undefined`, `tv(steps[0].…)` → the token.
+// The cause is the ROOT. Headless `runProofs` runs the spec as a SAVED test, whose section really is
+// `main`; the window runs the same markdown as an AD-HOC run, whose section is named `steps`. One
+// document, two shapes, the root valid in only one of them — and the engine answered `undefined`
+// without a word, on the proof for a claim he was walking.
+//
+// AND THE AD-HOC NAME IS INTERNAL, which is why the document must not have to know it: `ownKey` is
+// `steps` normally and silently becomes `written-here` the moment the author defines a `steps`
+// section of their own, so a reference would change meaning on an edit that never touched it.
+//
+// ALIASING THE SECTION CANNOT WORK, and this is worth recording because it is the obvious first fix:
+// `initializeSavedTests` builds each section through `initSteps`, which CLONES every step into a new
+// Test — so the same array under two keys becomes two independent sets of steps, the run fills one
+// and references read the other. Measured: the alias changed nothing. The reference is what moves.
+//
+// BOTH HALVES MOVE OR NEITHER DOES. `liftRefs` leaves the bare namespace in the input AND records it
+// in `targetValues`, and `Argument.value()` only substitutes when the two still agree
+// (`value.indexOf(nsp) === source_index`, its guard against a reference clobbering a typed-over
+// value). Rewriting one and not the other turns the reference into a literal string instead.
+const REF_ROOT = /^test\.main(?=[.[])/;
+const reroot = (v, to) => (typeof v === "string" ? v.replace(REF_ROOT, `test.${to}`) : v);
+const rerootValue = (v, to) =>
+  Array.isArray(v)
+    ? v.map((x) => rerootValue(x, to))
+    : v && typeof v === "object"
+    ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, rerootValue(x, to)]))
+    : reroot(v, to);
+
+export function rerootRefs(steps, to) {
+  if (!to || to === "main") return steps;
+  return (steps || []).map((st) => {
+    if (!st || !st.args || !st.args.some((a) => (a.targetValues || []).some((t) => REF_ROOT.test(t.target_namespace || "")))) return st;
+    return {
+      ...st,
+      args: st.args.map((a) => ({
+        ...a,
+        input: rerootValue(a.input, to),
+        targetValues: (a.targetValues || []).map((t) => ({ ...t, target_namespace: reroot(t.target_namespace, to) })),
+      })),
+    };
+  });
+}
+
 // `storyRef` — THE HANDLE OUT. The block already holds one internally so `act` can press its play
 // remotely; forwarding it lets a LIST of run blocks be driven the way the saved-test area drives its
 // rows (run all in sequence, clear all). Without it the Proofs panel would have had to grow its own
@@ -470,7 +518,7 @@ const RunBlock = ({ kind, label, attrs = {}, src, storyRef }) => {
   // any section, its name is the reference root: `tv(steps[0].results.sum)`, beside `tv(seedSum[0]…)`
   // for a shared action pulled in by name. Nothing about the engine's reference logic changed here.
   const ownKey = sections.steps ? "written-here" : "steps";
-  if (inline && main.length) resolvedSections[ownKey] = main;
+  if (inline && main.length) resolvedSections[ownKey] = rerootRefs(main, ownKey);
   const runOrder = inline ? order.map((n) => (n === "main" ? ownKey : n)) : order;
   const test = {
     title,
