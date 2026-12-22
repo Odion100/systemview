@@ -62,13 +62,20 @@ const labelParts = (label) =>
     </React.Fragment>
   ));
 
-export const Callout = ({ label, attrs = {}, children }) => {
+export const Callout = ({ label, kind = "container", attrs = {}, children }) => {
   const tone = TONES[String(attrs.type || "").trim().toLowerCase()] || "";
   // A LABEL AND A BODY ARE NOT ALTERNATIVES. `<callout>the lead sentence` folds that sentence into
   // the label and leaves the rest as children, so reading one OR the other dropped the author's
   // opening line with nothing on the page to show it had gone. Measured 2026-12-20: two documents
   // on disk, and every callout written with its lead on the opener from here on.
-  const body = React.Children.count(children);
+  //
+  // EXCEPT ON A LEAF, WHERE THEY ARE THE SAME TEXT. `::callout[x]` has no body — remark-directive
+  // parses the bracket content into the node's CHILDREN, and `label` is that same content
+  // flattened, so drawing both drew it twice: a bold lead above an identical paragraph. Measured
+  // 2026-12-22 by photographing the real render path, on `ask`, `callout` and `instructions` at
+  // once; jest could not have seen any of them, because mounting the component directly and
+  // passing a label with no children IS the container shape.
+  const body = kind === "container" && React.Children.count(children);
   const hasLabel = String(label || "").trim().length > 0;
   return (
   <div className={`md-ask md-ask--note${tone ? ` md-ask--tone-${tone}` : ""}`} role="note">

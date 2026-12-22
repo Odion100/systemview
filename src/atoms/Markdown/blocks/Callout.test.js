@@ -102,3 +102,31 @@ describe("a callout says what it was given", () => {
     expect(container.querySelector(".md-ask--tone-warn")).not.toBeNull();
   });
 });
+
+// THE LEAF FORM, WHICH IS WHERE THIS WENT WRONG AGAIN. `::callout[x]` hands the component BOTH a
+// flattened `label` and the parsed label nodes as `children` — so the lead-plus-body rule above,
+// correct for a container, drew the same sentence twice. Measured 2026-12-22 by photographing the
+// real render path; nothing in jest could see it, because mounting with a label and no children is
+// the container shape. These mount the leaf shape on purpose.
+describe("a one-line block draws its text ONCE", () => {
+  const twice = (el, needle) => el.textContent.split(needle).length - 1;
+
+  it("a leaf callout does not draw its label and its children", () => {
+    const { container } = render(
+      <Callout kind="leaf" label="CALLOUTZZ">
+        CALLOUTZZ
+      </Callout>,
+    );
+    expect(twice(container, "CALLOUTZZ")).toBe(1);
+  });
+
+  it("a CONTAINER callout still draws both — the lead his 2026-12-20 fix protects", () => {
+    const { container } = render(
+      <Callout kind="container" label="the lead sentence">
+        <p>the body</p>
+      </Callout>,
+    );
+    expect(container.textContent).toContain("the lead sentence");
+    expect(container.textContent).toContain("the body");
+  });
+});

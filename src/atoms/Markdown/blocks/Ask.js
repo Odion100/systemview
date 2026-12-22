@@ -24,7 +24,7 @@ import React from "react";
 //
 // `why=` is the one-line reason it is being asked — what the answer changes. Optional, because
 // most questions carry their own context, and a forced field just gets filled with noise.
-export default function Ask({ attrs = {}, label, children }) {
+export default function Ask({ attrs = {}, kind = "container", label, children }) {
   const question = String(label || "").trim();
   const why = attrs.why ? String(attrs.why).trim() : "";
   // THE MARK IS INFERRED, so there is no attribute to remember and no way to get it wrong: a
@@ -55,7 +55,11 @@ export default function Ask({ attrs = {}, label, children }) {
       <div className="md-ask__body">
         <div className="md-ask__q">{question || children}</div>
         {why ? <div className="md-ask__why">{why}</div> : null}
-        {question && children ? <div className="md-ask__more">{children}</div> : null}
+        {/* A LEAF'S CHILDREN *ARE* ITS LABEL — `::ask[x]` parses the bracket content into the
+            node's children and `label` is that same content flattened, so asking both for the
+            question and for "anything more" drew the ask twice. Measured 2026-12-22 on the real
+            render path, alongside `callout` and `instructions`. */}
+        {question && children && kind === "container" ? <div className="md-ask__more">{children}</div> : null}
       </div>
     </div>
   );

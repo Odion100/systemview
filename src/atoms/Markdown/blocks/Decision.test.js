@@ -421,3 +421,33 @@ describe("a decision says who made it, and anyone can co-sign", () => {
     expect(screen.queryByText("co-sign")).not.toBeInTheDocument();
   });
 });
+
+// THE LEAF FORM. `::decision[the fork]` hands the component a flattened `label` AND the parsed
+// label nodes as `children`, so drawing the question and then the body drew the question twice —
+// on every one-line decision in every document. Measured 2026-12-22 by photographing the real
+// render path. The suite above could not see it: it mounts with a label and no children, which is
+// the container shape.
+describe("a one-line decision draws its question ONCE", () => {
+  it("a leaf decision does not draw its label and then its children", () => {
+    const { container } = render(
+      <MarkdownWriteProvider value={{ editable: true, setAttr: jest.fn() }}>
+        <Decision kind="leaf" attrs={{ id: "d1", state: "decided", by: "you" }} label="QZZ" line={12}>
+          QZZ
+        </Decision>
+      </MarkdownWriteProvider>,
+    );
+    expect(container.textContent.split("QZZ").length - 1).toBe(1);
+  });
+
+  it("a container decision still renders its argument under the question", () => {
+    const { container } = render(
+      <MarkdownWriteProvider value={{ editable: true, setAttr: jest.fn() }}>
+        <Decision kind="container" attrs={{ id: "d1", state: "decided", by: "you" }} label="QZZ" line={12}>
+          <p>the argument</p>
+        </Decision>
+      </MarkdownWriteProvider>,
+    );
+    expect(container.textContent).toContain("QZZ");
+    expect(container.textContent).toContain("the argument");
+  });
+});

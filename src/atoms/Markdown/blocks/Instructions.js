@@ -36,12 +36,15 @@ import React from "react";
 //   :::
 //   ::::
 //   :::::
-export const Instructions = ({ attrs = {}, label, children }) => {
+// A LEAF HAS NO STEPS — ITS CHILDREN *ARE* ITS TITLE. `::instructions[x]` parses the bracket
+// content into the node's children while `label` is that same content flattened, so drawing both
+// drew the title and then an identical step under it. Measured 2026-12-22 on the real render path.
+export const Instructions = ({ attrs = {}, kind = "container", label, children }) => {
   const title = label || attrs.title || "";
   return (
     <div className="md-steps">
       {title ? <div className="md-steps__title">{title}</div> : null}
-      <div className="md-steps__list">{children}</div>
+      {kind === "container" ? <div className="md-steps__list">{children}</div> : null}
     </div>
   );
 };
@@ -50,14 +53,14 @@ export const Instructions = ({ attrs = {}, label, children }) => {
 // element wherever it sits, and a lone `::::step` outside an `instructions` wrapper still renders
 // its content (it just has no counter to draw a number from). The optional label/title is the
 // step's heading; the body is whatever markdown was nested under it.
-export const Step = ({ attrs = {}, label, children }) => {
+export const Step = ({ attrs = {}, kind = "container", label, children }) => {
   const title = label || attrs.title || "";
   return (
     <div className="md-steps__step">
       <span className="md-steps__num" aria-hidden="true" />
       <div className="md-steps__body">
         {title ? <div className="md-steps__head">{title}</div> : null}
-        <div className="md-steps__content">{children}</div>
+        {kind === "container" ? <div className="md-steps__content">{children}</div> : null}
       </div>
     </div>
   );

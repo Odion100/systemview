@@ -30,7 +30,7 @@ import { pressState, pressCosign, signersOf, deciderOf, cosignersOf } from "../d
 // options picker. He speaks his decisions and they get written down — a widget for choosing would
 // be modelling a ceremony that does not happen, and a decision recorded with nothing chosen says so
 // out loud rather than pretending the fork closed cleanly.
-const Decision = ({ attrs = {}, label = "", line, children }) => {
+const Decision = ({ attrs = {}, kind = "container", label = "", line, children }) => {
   // `title=` IS A REAL SPELLING IN REAL DOCUMENTS, and it rendered nothing. Ten decision blocks
   // across five documents — two buAPI RFCs, a planning report, and one of this repo's own RFCs —
   // carry `title=` with no `label=`, and this block only ever read the lifted `label`. So the
@@ -216,7 +216,14 @@ const Decision = ({ attrs = {}, label = "", line, children }) => {
       {ratify.length && !awaiting && state === "decided" ? (
         <div className="md-decision__ratified">Ratified by {approved.join(" · ")}</div>
       ) : null}
-      <div className="md-decision__body">{children}</div>
+      {/* A LEAF HAS NO BODY — ITS CHILDREN *ARE* ITS LABEL. remark-directive parses the bracket
+          content of `::decision[the fork]` into the node's children, and `dlabel` is that same
+          content flattened, so a block that draws both draws the question TWICE. Measured
+          2026-12-22 by photographing the real render path: every one-line `<decision>` on screen
+          said its question, then said it again under the outcome. Nothing in jest saw it — the
+          block tests mount the component directly and pass a label with no children, which is the
+          container shape, so they could not reproduce the leaf at all. */}
+      {kind === "container" ? <div className="md-decision__body">{children}</div> : null}
     </div>
   );
 };
