@@ -557,9 +557,16 @@ const RunBlock = ({ kind, label, attrs = {}, src, storyRef }) => {
           }}
           connectedServices={connectedServices}
           recorded={recorded}
-          // OPEN, not folded: a run of one step, or one that arrives already ran, has nothing to
-          // hide behind a header (his catch: "there's only one section — it shouldn't be minimized").
-          autoExpand={!!recorded || stepCount === 1}
+          // CLOSED, ALWAYS. His instruction, 2026-12-22: *"they look neat when they're closed now.
+          // They're supposed to start off closed. You expand them when you need. That's the point."*
+          //
+          // THIS REVERSES AN EARLIER CALL OF HIS, and it reverses it because the PREMISE changed
+          // rather than the logic. `!!recorded || stepCount === 1` came from *"there's only one
+          // section — it shouldn't be minimized"*, which was true when a collapsed run was a band
+          // over a card and showed nothing worth reading. The closed card now carries `RUN ·
+          // written here · N steps` and the run's own sentence on its own row, so closing it hides
+          // the steps and nothing else — which is what a fold is for.
+          autoExpand={false}
         />
       ) : (
         <div className="report-chart-empty">{problems[0] || "no steps"}</div>
