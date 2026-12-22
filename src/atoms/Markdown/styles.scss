@@ -6967,6 +6967,48 @@
   }
 }
 
+// THE GREY WAS HONEST AND IS NOT ANY MORE.
+//
+// His question, 2026-12-22: *"why are those inline markdown chips so greyed out? Just because
+// they're inline, why do they have to have this grayed out look? I don't get that."*
+//
+// The answer is that it was a TRUE statement about a chip that pressed nothing. `.md-chip--block`
+// deliberately strips the live chip's indigo and its pointer and takes `cursor: help`, because
+// until 2026-12-21 the generic chip named a block and did nothing with it — it was informational,
+// and looking informational was the point.
+//
+// IT OPENS THE REAL BLOCK NOW, so the grey has stopped describing it and started lying about it: a
+// control that works, dressed as one that does not. The look follows the behaviour back.
+//
+// THE INERT ONE STAYS GREY, and that is the honest half: a chip whose caller could not resolve the
+// name is still a span, still presses nothing, and should still look like it. One class, one fact —
+// `--opens` is exactly "this one does something".
+.md-chip--block.md-chip--opens {
+  color: #3f51b5;
+  background: var(--sv-bg);
+  border-color: var(--sv-border);
+  .md-chip__kind {
+    background: #7079a8;
+  }
+  &:hover {
+    background: #e9edfa;
+    border-color: #b9c2e8;
+  }
+}
+
+.markdown--dark .md-chip--block.md-chip--opens {
+  color: #8f97e8;
+  background: #2c313a;
+  border-color: #3a3f4b;
+  .md-chip__kind {
+    background: #5b63a0;
+  }
+  &:hover {
+    background: #343a45;
+    border-color: #4a5160;
+  }
+}
+
 // A CALLOUT'S LEAD — the sentence that trailed the opener, when the block also has a body. It is
 // the author's opening line, not a heading, so it takes weight and spacing and no colour of its own.
 .md-ask__lead {
