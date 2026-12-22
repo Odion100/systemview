@@ -2465,19 +2465,30 @@
     position: relative;
     margin: 15px 0;
     padding: 2px 34px 2px 12px;
-    border-left: 2px solid transparent;
     border-radius: 4px;
+    // A WRAPPED BLOCK LOOKS WRAPPED WHEN IT IS CLOSED.
+    //
+    // His ask, 2026-12-22: *"when you close it, it doesn't have that see-through background around
+    // it — and I want that for when it's wrapped, the way it shows when it's hovered."* The band
+    // and the rule were both on `:hover` only, so a paragraph carrying a thread was INDISTINGUISH-
+    // ABLE from one that is not until the pointer happened to cross it. A surface that only admits
+    // something when you touch it is the same fault as a row that only tells the truth on request.
+    //
+    // THREE STEPS, each one louder than the last, so the states stay tellable apart: wrapped →
+    // hovered → open. Before this there were effectively two, and the first was invisible.
+    border-left: 2px solid #e6e9f0;
+    background: rgba(63, 81, 181, 0.024);
 
     &:hover {
       border-left-color: var(--sv-border);
-      background: rgba(63, 81, 181, 0.02);
+      background: rgba(63, 81, 181, 0.05);
     }
     &--has {
       border-left-color: #b9c2e8;
     }
     &--open {
       border-left-color: #3f51b5;
-      background: rgba(63, 81, 181, 0.03);
+      background: rgba(63, 81, 181, 0.07);
     }
 
     &__body > *:first-child {
@@ -2536,9 +2547,25 @@
       align-items: flex-start;
       gap: 6px;
       padding: 2px 0 2px 8px;
-      border-left: 3px solid #e0b64e;
+      // HIS REPLY IS THE DOCUMENT'S OWN VOICE, so it takes the document's own colour.
+      //
+      // *"The replies, the coloring has always been wack."* It was amber — a 3px #e0b64e rule with
+      // #5a4a2a text, and #d8c79a on #b98f2f in the dark twin. Amber appears nowhere else in this
+      // vocabulary; it was carrying one job, telling HIS reply apart from an AGENT's, and a whole
+      // hue is an expensive way to say that when the badge beside it already names the speaker.
+      //
+      // DROPPING THE COLOUR IS THE FIX: his reply reads as text with a neutral rule, the agent's
+      // keeps the indigo, and the difference is still immediate without a second palette.
+      //
+      // EXPLICIT HEX, NOT `--sv-text`, AND THAT IS NOT AN OVERSIGHT. `.markdown` and
+      // `.markdown--dark` are their OWN canvas pair, independent of the app theme — the file pane
+      // renders dark markdown inside a light app, and the app's tokens are tuned to the APP's page.
+      // Reaching for `--sv-text` here measured 2.62:1 on nebula-light and a 2.9:1 badge, because
+      // nebula's text colour is for nebula's dark page and this ground is white. That is the whole
+      // reason every chip in this file carries hex with a dark twin.
+      border-left: 3px solid #c7cdda;
       font-size: 12.5px;
-      color: #5a4a2a;
+      color: #3b4252;
       &--agent {
         color: #35406a;
         border-left-color: #6a74c4;
@@ -2555,8 +2582,11 @@
       font-size: 9px;
       letter-spacing: 0.5px;
       text-transform: uppercase;
+      // The badge follows the rule beside it off the amber — a muted slate rather than a hue. A
+      // filled accent carrying WORDS is the thing most likely to fail a canvas, so it is measured
+      // rather than chosen: #fff on #5a6275 is 5.7:1.
       color: #fff;
-      background: #d19a2e;
+      background: #5a6275;
       padding: 1px 5px;
       border-radius: 3px;
       margin-top: 1px;
@@ -2776,16 +2806,20 @@
       }
     }
     .md-thread {
+      // The same three steps as the light half: wrapped, hovered, open — the first of which did
+      // not exist before and is what made a wrapped paragraph look like any other.
+      border-left-color: #343944;
+      background: rgba(143, 151, 232, 0.035);
       &:hover {
         border-left-color: #4a5160;
-        background: rgba(143, 151, 232, 0.05);
+        background: rgba(143, 151, 232, 0.08);
       }
       &--has {
         border-left-color: #4a5160;
       }
       &--open {
         border-left-color: #8f97e8;
-        background: rgba(143, 151, 232, 0.07);
+        background: rgba(143, 151, 232, 0.11);
       }
       &__toggle:hover {
         background: rgba(143, 151, 232, 0.14);
@@ -2793,10 +2827,12 @@
       &__count {
         color: #8f97e8;
       }
-      // Dark keeps the SAME amber/indigo split, lifted for a dark ground.
+      // THE AMBER IS GONE IN BOTH HALVES. It used to be re-asserted here, lifted for a dark
+      // ground, which is how a colour survives being removed from the light rule — two statements
+      // of one decision, and the dark half outliving it.
       &__reply {
-        color: #d8c79a;
-        border-left-color: #b98f2f;
+        color: #c9cfdd;
+        border-left-color: #3a3f4b;
         &--agent {
           color: #b9c0ea;
           border-left-color: #6a74c4;
@@ -2807,7 +2843,7 @@
         }
       }
       &__badge {
-        background: #b98f2f;
+        background: #8a93a8;
         color: #17191d;
       }
       &__input {
