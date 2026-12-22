@@ -120,8 +120,43 @@ const normalizeKind = (raw) => byAlias.get(String(raw || "").trim().toLowerCase(
 /** The kind record — its sentence, what it accepts, whether the change loop defends it. */
 const kindOf = (raw) => byName.get(normalizeKind(raw));
 
-/** A line-level matcher for a set of block names, for callers reading raw markdown lines. */
-const blockRe = (names) => new RegExp(`^\\s*:{2,}(${names.join("|")})\\b`);
+/**
+ * A line-level matcher for a set of block names, for callers reading raw markdown lines.
+ *
+ * BOTH FORMS, AND INLINE AS WELL AS ALONE — because the HOST does not read lines at all. It asks
+ * the parser which blocks sit inside the claim, and the parser reads the tag form and the colon
+ * form equally and does not care where on the line a block starts. A line regex that only knew
+ * `^::name` therefore disagreed with the parser about the same document, which is the one thing
+ * this module exists to prevent.
+ *
+ * MEASURED 2026-12-22, and it is why this changed. buAPI RFC-045 `c-sendemail-is-the-one-door` is
+ * an experiential claim he pressed, carrying its shown evidence as
+ * `… read and pressed in <file>reports/MAIL-REAL-PROVIDER-WALK.md</file> Walk 2`. The host said
+ * `proved: true`; the window said no proof, and told him so on screen — his report: *"says there's
+ * no proof… and I checked it off."*
+ *
+ * AND THE DECIDING DETAIL IS THE COLON COUNT, which no amount of reading the kinds would have
+ * found. A tag written MID-SENTENCE translates to an inline CHIP — `:file[…]`, ONE colon — because
+ * position is what separates an embed from a link in this grammar. This regex asked for `:{2,}`.
+ * So the rule was not "which blocks count"; it was that a whole FORM of the same block was
+ * invisible to the line reader while the parser the host uses counted it without blinking.
+ *
+ * An inline reference counts, and that is the doctrine rather than a loosening: an experiential
+ * claim owes "anything shown", and a document naming the walk that holds the evidence has shown
+ * it. The parser already counted it; this is the line reader catching up.
+ */
+const blockRe = (names) => {
+  const n = names.join("|");
+  return new RegExp(
+    // a BLOCK — two or more colons, at the start of its line, the form a leaf or container opens in
+    `(?:^\\s*:{2,}(?:${n})\\b)` +
+      // an INLINE CHIP — one colon and a bracket, which is what the translation makes of a tag
+      // written mid-sentence, and what the host's parser counts as a block inside the claim
+      `|(?::(?:${n})\\[)` +
+      // the TAG form, for a caller reading lines that have not been translated
+      `|(?:<(?:${n})(?=[\\s>/]))`,
+  );
+};
 
 /** Does a block name satisfy this kind? For callers holding PARSED blocks (the host). */
 const satisfies = (raw, blockName) => kindOf(raw).proof.includes(blockName);
