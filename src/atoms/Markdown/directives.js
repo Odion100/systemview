@@ -1,4 +1,5 @@
 import { visit } from "unist-util-visit";
+import { rawLabelAt } from "./rawLabel";
 
 // the ONE parsing hook that makes markdown interactive everywhere.
 //
@@ -82,6 +83,9 @@ export default function remarkSvBlocks() {
         dend: (node.position && node.position.end && node.position.end.line) || 0,
         // Raw inner source of a container, minus its own `:::` fence lines.
         dsrc: dtype === "container" ? innerSource(source, node) : "",
+        // The same label as `dlabel`, unflattened. Only a block whose label IS content reads it —
+        // `dlabel` stays the one every other block uses, so nothing that works today changes.
+        dlabelraw: dtype === "container" ? "" : rawLabelAt(source, node),
       };
     });
   };

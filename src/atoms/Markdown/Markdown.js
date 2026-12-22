@@ -89,7 +89,7 @@ const { tagsToFences, fencesToTags } = tagGrammar;
 ].forEach(([name, grammar]) => SyntaxHighlighter.registerLanguage(name, grammar));
 
 // Every directive lands here as one element; the registry decides what it becomes.
-const SvBlock = ({ dname, dtype, dattrs, dlabel, dline, dend, dsrc, children }) => {
+const SvBlock = ({ dname, dtype, dattrs, dlabel, dlabelraw, dline, dend, dsrc, children }) => {
   const attrs = useMemo(() => {
     try {
       return JSON.parse(dattrs || "{}") || {};
@@ -152,7 +152,7 @@ const SvBlock = ({ dname, dtype, dattrs, dlabel, dline, dend, dsrc, children }) 
   // reading. `quiet` because a document is not the place for a panel-sized notice.
   const block = (
     <ErrorBoundary label={`The ${dname} block`} quiet>
-      <Component name={dname} kind={kind} attrs={attrs} label={dlabel} line={dline} src={dsrc}>
+      <Component name={dname} kind={kind} attrs={attrs} label={dlabel} rawLabel={dlabelraw} line={dline} src={dsrc}>
         {children}
       </Component>
     </ErrorBoundary>

@@ -160,6 +160,31 @@ describe("a :::cmd block runs one command through the shell capability", () => {
     render(<CmdBlock src={"# just a note"} attrs={{}} />);
     expect(screen.getByText(/no command in this block/)).toBeInTheDocument();
   });
+
+  // HIS SCREEN, 2026-12-22: ":::cmd — no command in this block", for a command that was right
+  // there. `<cmd>x</cmd>` written on ONE line becomes `::cmd[x]` — the LABEL form — because the
+  // translator is line-preserving and cannot move the body onto a line of its own. This block read
+  // only its body, so the one-line spelling was always empty. Nothing to do with the `<ask>` it
+  // sat inside: it is equally empty at top level.
+  it("runs the LABEL when there is no body — the one-line `<cmd>x</cmd>` form", () => {
+    const { container } = render(<CmdBlock rawLabel="npm publish --otp=" attrs={{}} />);
+    expect(container.querySelector(".md-cmd__command").textContent).toBe("npm publish --otp=");
+    expect(screen.queryByText(/no command in this block/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("run"));
+    expect(rig.calls[0].command).toBe("npm publish --otp=");
+  });
+
+  // The label is sliced from the source, never flattened out of the parsed children, so a glob
+  // still has its asterisks when it reaches the shell.
+  it("keeps a label command verbatim", () => {
+    const { container } = render(<CmdBlock rawLabel={'grep -rn "x" src/**/*.js'} attrs={{}} />);
+    expect(container.querySelector(".md-cmd__command").textContent).toBe('grep -rn "x" src/**/*.js');
+  });
+
+  it("prefers the body when it has both — a label beside a body is the title's job, not the command's", () => {
+    const { container } = render(<CmdBlock src={"yarn verify"} rawLabel="npm publish" attrs={{}} />);
+    expect(container.querySelector(".md-cmd__command").textContent).toBe("yarn verify");
+  });
 });
 
 describe("the three absences read as three different sentences", () => {

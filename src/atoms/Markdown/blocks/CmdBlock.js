@@ -51,7 +51,7 @@ const fmt = (ms) => {
 const receiptLine = (title, result = {}) =>
   `${title} — ${result.cancelled ? "cancelled" : result.error ? `failed: ${result.error}` : `exit ${result.code === undefined ? "?" : result.code}`}`;
 
-const CmdBlock = ({ src, attrs = {} }) => {
+const CmdBlock = ({ src, rawLabel = "", attrs = {} }) => {
   const scope = useMarkdownScope();
   const { docPath = "" } = useDocMembers() || {};
   const projectCode = attrs.project || scope.projectCode || "";
@@ -66,7 +66,12 @@ const CmdBlock = ({ src, attrs = {} }) => {
   // in a reply reports to the agent that offered it, and a press while reading pings nobody.
   const { tellRun } = useMarkdownWrite() || {};
 
-  const command = parseCommand(src);
+  // THE BODY, OR THE LABEL WHEN THERE IS NO BODY. `::cmd[npm test]` is a real spelling — a person
+  // can type it, and the tag translator makes exactly that of a one-line `<cmd>npm test</cmd>`,
+  // because it is line-preserving and cannot move the body onto a line of its own. `rawLabel` is
+  // the label sliced from the source rather than flattened out of the parsed children, so the
+  // command still arrives character for character, which is this block's whole contract.
+  const command = parseCommand(src || rawLabel);
   const title = attrs.title || summarize(command);
 
   // `null` until it has been pressed — and that is a state the block RENDERS, because "never ran"
