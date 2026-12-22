@@ -1,6 +1,7 @@
 import React from "react";
 import { useMarkdownWrite, useDocMembers } from "../context";
 import { normalizeState, nextState, names, parseDecisions } from "../decisions";
+import { pressState, pressCosign, signersOf, deciderOf, cosignersOf } from "../decisionPress";
 
 // `::decision[the fork]{id=d3 state=decided chose="…" over="…" owner=you by=… at=… ratify=…}`
 //
@@ -70,10 +71,25 @@ const Decision = ({ attrs = {}, label = "", line, children }) => {
   const press = () => {
     if (!editable || !line || derivedNow) return;
     const to = nextState(state);
-    // THE CLOCK IS STAMPED WITH THE STATE, in one write — `setAttr` takes an object for exactly
-    // this reason. A record whose WHEN is missing is the half of a record that ages badly: "we
-    // decided this" is worth little without "and we decided it before X happened".
-    setAttr(line, to === "decided" ? { state: to, at: String(Date.now()) } : { state: to });
+    // THE CLOCK AND THE SIGNATURE ARE STAMPED WITH THE STATE, in one write — `setAttr` takes an
+    // object for exactly this reason. A record whose WHEN is missing is the half of a record that
+    // ages badly: "we decided this" is worth little without "and we decided it before X happened".
+    //
+    // AND WHO is the other half, missing until 2026-12-22. His report: *"I see some decision
+    // blocks, doesn't say by who."* The press wrote `state` and `at` and never `by`, so every
+    // decision made by pressing this button was made by nobody. The rule is in `decisionPress`,
+    // beside the claims' one, because a second copy of it would be right for about a week.
+    setAttr(line, pressState({ state: to, by: attrs.by, who: "you" }));
+  };
+
+  // CO-SIGNING IS ITS OWN BUTTON, because this block's main press is a CYCLE. A claim toggles
+  // between two states, so countersigning rides the same control; pressing "decided" here means
+  // REVERSE, so agreeing with somebody else's decision had nowhere to go. His: *"I can come by,
+  // see it, and I can co-sign it. Maybe that means there's always another button."*
+  const signed = signersOf(attrs.by).includes("you");
+  const cosign = () => {
+    if (!editable || !line) return;
+    setAttr(line, pressCosign({ by: attrs.by, who: "you" }));
   };
 
   const when = at
@@ -115,7 +131,30 @@ const Decision = ({ attrs = {}, label = "", line, children }) => {
         {state === "open" && owner.length ? (
           <span className="md-decision__owner">{owner.join(" · ")} to decide</span>
         ) : null}
-        {state !== "open" && by.length ? <span className="md-decision__by">by {by.join(" · ")}</span> : null}
+        {/* THE FIRST NAME DECIDED IT; THE REST CO-SIGNED — his rule, *"the first person to decide
+            [is] who the decision is by"*. Folding them into one list would lose which act each
+            name performed, the same distinction `owner` vs `by` is keeping one line up. */}
+        {state !== "open" && by.length ? <span className="md-decision__by">by {deciderOf(attrs.by)}</span> : null}
+        {state !== "open" && cosignersOf(attrs.by).length ? (
+          <span className="md-decision__cosigned">co-signed by {cosignersOf(attrs.by).join(" · ")}</span>
+        ) : null}
+        {/* DECIDED AND UNSIGNED IS A REAL STATE and it is most of his documents today, so it says
+            so rather than rendering a blank space where a name should be. */}
+        {state === "decided" && !by.length ? <span className="md-decision__by is-unsaid">by nobody written down</span> : null}
+        {editable && state === "decided" ? (
+          <button
+            type="button"
+            className={`md-decision__cosign${signed ? " is-on" : ""}`}
+            onClick={cosign}
+            title={
+              signed
+                ? "take your name off — the decision stands while anyone else holds it, and undeciding is the state button"
+                : "co-sign — you agree with this decision somebody else made"
+            }
+          >
+            {signed ? "signed" : "co-sign"}
+          </button>
+        ) : null}
       </div>
       {/* THE QUESTION, AND IT STAYS. A record that overwrote its own fork with the answer would
           lose the thing worth keeping — the reader a year out is asking what the choice WAS. */}

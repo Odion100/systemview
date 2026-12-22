@@ -352,3 +352,72 @@ describe("the ::decisions roll-up", () => {
   });
 
 });
+
+// HIS REPORT, 2026-12-22: *"I see some decision blocks, doesn't say by who."* The state button
+// wrote `state` and `at` and never `by`, so a decision made by pressing it was made by nobody —
+// and there was no way to agree with one somebody else had made.
+describe("a decision says who made it, and anyone can co-sign", () => {
+  const head = () => document.querySelector(".md-decision__head");
+
+  it("the press that decides it SIGNS it", () => {
+    const { setAttr } = one({ attrs: { id: "d1" } });
+    fireEvent.click(screen.getByText("open"));
+    expect(setAttr).toHaveBeenCalledTimes(1);
+    expect(setAttr.mock.calls[0][0]).toBe(12);
+    expect(setAttr.mock.calls[0][1]).toMatchObject({ state: "decided", by: "you" });
+    expect(setAttr.mock.calls[0][1].at).toBeTruthy();
+  });
+
+  // The cycle is open → decided → reversed → OPEN, and open is the empty state: nobody has decided
+  // it. A signer list on an undecided decision is a contradiction the roll-up would have to explain.
+  it("reopening a reversed decision clears the signatures", () => {
+    const { setAttr } = one({ attrs: { id: "d1", state: "reversed", by: "systemview-test" } });
+    fireEvent.click(screen.getByText("reversed"));
+    expect(setAttr.mock.calls[0][1]).toEqual({ state: "open", by: null, at: null });
+  });
+
+  // "This is what WAS decided" is a sentence about somebody — a reversal nobody can attribute is
+  // half a record.
+  it("reversing a decision KEEPS the names of whoever made it", () => {
+    const { setAttr } = one({ attrs: { id: "d1", state: "decided", by: "systemview-test|you" } });
+    fireEvent.click(screen.getByText("decided"));
+    expect(setAttr.mock.calls[0][1]).toEqual({ state: "reversed" });
+  });
+
+  it("names the decider and the co-signers as two different facts", () => {
+    one({ attrs: { id: "d1", state: "decided", by: "systemview-test|you" } });
+    expect(head().textContent).toContain("by systemview-test");
+    expect(head().textContent).toContain("co-signed by you");
+  });
+
+  // Most of his documents are in exactly this state, so it has to read as an absence rather than
+  // as a blank where a name should be.
+  it("says so when a decision is decided and nobody is written down", () => {
+    one({ attrs: { id: "d1", state: "decided" } });
+    expect(head().textContent).toContain("by nobody written down");
+  });
+
+  it("offers co-sign on a decision somebody else made, and writes your name onto it", () => {
+    const { setAttr } = one({ attrs: { id: "d1", state: "decided", by: "systemview-test" } });
+    fireEvent.click(screen.getByText("co-sign"));
+    expect(setAttr.mock.calls[0][1]).toEqual({ by: "systemview-test|you" });
+  });
+
+  it("reads SIGNED once you have, and pressing it again takes your name back off", () => {
+    const { setAttr } = one({ attrs: { id: "d1", state: "decided", by: "systemview-test|you" } });
+    fireEvent.click(screen.getByText("signed"));
+    expect(setAttr.mock.calls[0][1]).toEqual({ by: "systemview-test" });
+  });
+
+  // Co-signing is agreement with a decision that has been MADE. An open fork has nothing to agree
+  // with, and a reversed one is a decision that no longer stands.
+  it("offers nothing to co-sign on an open decision", () => {
+    one({ attrs: { id: "d1" } });
+    expect(screen.queryByText("co-sign")).not.toBeInTheDocument();
+  });
+
+  it("offers nothing to press at all when the document is not editable", () => {
+    one({ attrs: { id: "d1", state: "decided", by: "systemview-test" }, editable: false });
+    expect(screen.queryByText("co-sign")).not.toBeInTheDocument();
+  });
+});

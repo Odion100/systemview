@@ -5485,6 +5485,46 @@
   &__owner { margin-left: auto; }
   &__by { margin-left: auto; }
 
+  // WHO DECIDED IT, AND WHO AGREED — two facts, never folded into one list. `__by` already took the
+  // right edge, so these sit after it in reading order: decider, then co-signers, then the control.
+  &__cosigned {
+    color: var(--sv-text-faint);
+    font-size: 10.5px;
+  }
+
+  // DECIDED AND UNSIGNED IS A REAL STATE and most of his documents are in it, so it SAYS so. Italic
+  // and faint rather than coloured: it is an absence being reported, not a warning being raised.
+  &__by.is-unsaid {
+    font-style: italic;
+    color: var(--sv-text-faint);
+  }
+
+  // CO-SIGN IS ITS OWN CONTROL because the state button is a cycle. Outlined, never filled — a fill
+  // here reads as a state the card is in, and this is a thing you can do to it.
+  &__cosign {
+    padding: 0 7px;
+    border: 1px dashed var(--sv-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sv-text-muted);
+    font: inherit;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+
+    &:hover { border-color: var(--sv-blue); color: var(--sv-blue); }
+
+    // SIGNED IS SOLID-EDGED, not filled — the dashes said "you could"; signed says "you did", and
+    // the weight carries it on every one of the four canvases without a background to go wrong.
+    &.is-on {
+      border-style: solid;
+      border-color: var(--sv-text-faint);
+      color: var(--sv-text);
+      font-weight: 600;
+    }
+  }
+
   // THE QUESTION, AND IT STAYS THE QUESTION. Full reading size: this is the sentence somebody is
   // actually here for, and the last design pass learned the hard way that shrinking the prose to
   // make the labels tidy makes the block unreadable — *"you got the labels okay, but the prose
