@@ -57,17 +57,13 @@ try {
   if (!seen.runs) throw new Error("no run block rendered");
 
   // Run blocks start CLOSED now — open it first, then press Run.
+  // DO NOT PRE-OPEN. His rule, 2026-12-22: *"running the block is equivalent to clicking that
+  // expand button on that same row."* So the press is the whole gesture, and a collapsed card after
+  // one is the defect — this harness used to open the card itself, which HID that from me.
   const opened = await evalIn(`
-    (() => {
-      let n = 0;
-      document.querySelectorAll("[data-md-name='run']").forEach((blk) => {
-        const f = blk.querySelector(".test-saved-section__fold");
-        if (f && /▸/.test((blk.innerText || "").slice(0, 3))) { f.click(); n++; }
-      });
-      return "opened " + n + " block(s)";
-    })()
+    (() => [...document.querySelectorAll("[data-md-name='run']")].map(b => (b.innerText||"").slice(0,1)).join(" "))()
   `);
-  console.log("OPEN:", opened);
+  console.log("CARETS BEFORE THE PRESS (▸ = closed):", opened);
   await sleep(1200);
 
   // THE FOLD'S OWN LABEL CONTAINS THE WORD "RUN", so a /run/i match finds the fold and not the
@@ -96,13 +92,9 @@ try {
   }
   // OPEN EVERYTHING BEFORE READING — a closed block's innerText has no results in it, and reading a
   // collapsed card is how a measurement reports "(not shown)" about a run that worked.
-  // OPEN ONLY WHAT IS CLOSED — a blanket click toggles the open ones shut.
-  for (const pass of [1, 2]) {
-    await evalIn(`
-      (() => { let n=0; document.querySelectorAll("[data-md-name='run']").forEach(box=>{ if (/▸/.test((box.innerText||"").slice(0,3))) { const f = box.querySelector(".test-saved-section__fold"); if (f) { f.click(); n++; } } }); return n; })()
-    `);
-    await sleep(900);
-  }
+  console.log("CARETS AFTER THE PRESS  (▾ = open):", await evalIn(`
+    (() => [...document.querySelectorAll("[data-md-name='run']")].map(b => (b.innerText||"").slice(0,1)).join(" "))()
+  `));
   // EVERY STEP OPEN — the argument the service received is inside the step's own fold.
   await evalIn(`
     (() => { let n=0; document.querySelectorAll("[data-md-name='run'] .test-action__head").forEach(h=>{ if (/▸/.test((h.innerText||"").slice(0,3))) { h.click(); n++; } }); return n; })()

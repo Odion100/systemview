@@ -446,6 +446,32 @@ export function SavedTestItem({ test, index, status, hidden, connectedServices, 
     if (r) (next ? r.expand : r.collapse)();
   };
 
+  // RUNNING A ROW IS EXPANDING IT. His rule, 2026-12-22: *"a run block like a test block has
+  // multiple expansions. When you run the test, it's supposed to do that top level expansion…
+  // running the block is equivalent to clicking that expand button on that same row."*
+  //
+  // The press used to run and leave the card exactly as it found it, so pressing Run on a closed
+  // block gave a `failed` badge over a shut card and you had to click the caret yourself to find
+  // out what happened — a result the surface had and would not show. Closed is the right resting
+  // state (that is why the block starts closed); it stops being the right state the moment you ask
+  // it a question.
+  //
+  // IT IS THE SINGLE-ROW PRESS ONLY. `runAllSeq` drives `storyRefs` directly and never comes
+  // through here, so Run-all does not throw twenty cards open — the expansion follows the gesture
+  // that asked about THIS one.
+  //
+  // ONLY THE TOP LEVEL. The steps open themselves and he said so in the same breath — *"the second
+  // level expansion is already happening on its own, so I'm not telling you to change that."*
+  const runHere = () => {
+    const r = localRef.current;
+    if (!r) return;
+    if (!expanded) {
+      setExpanded(true);
+      if (r.expand) r.expand();
+    }
+    r.run();
+  };
+
   return (
     <div
       ref={nodeRef}
@@ -486,7 +512,7 @@ export function SavedTestItem({ test, index, status, hidden, connectedServices, 
               Clear
             </button>
           )}
-          <button type="button" className="test-saved-section__hrun" onClick={() => localRef.current && localRef.current.run()} disabled={running}>
+          <button type="button" className="test-saved-section__hrun" onClick={runHere} disabled={running}>
             {running ? "…" : "▶ Run"}
           </button>
         </span>
