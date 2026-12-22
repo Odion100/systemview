@@ -1,5 +1,6 @@
 import { hostFiles } from "../../utils/hostFiles";
 import { isSystemModule } from "../../systemModules";
+import { searchEverywhere } from "../../utils/searchEverywhere";
 
 // What the document menu's DRAWERS offer. Inserting `::logs` and getting every log in the project,
 // or `:::run` with a `Module.method` that doesn't exist, is not inserting — it's leaving you a
@@ -70,6 +71,59 @@ export async function fileOptions(services, { changed = false } = {}) {
   }
 }
 
+// SEARCHING FOR A FILE INSTEAD OF SCROLLING TO ONE. His ask: the code search we just put on the
+// side panel and on the new tab's page, reachable from the right-click menu in a document —
+// *"a file search option to click… similar in size to the right click menu. I can interact with it
+// and choose a file."*
+//
+// IT ASKS THE SAME DOOR THE SEARCH PAGE ASKS, which is the whole reason this is five lines: one
+// search verb fanned over every project (`searchEverywhere`), so the menu cannot drift from the
+// page or answer a narrower question than the one the page answers.
+//
+// CONTENT, FOLDED BY FILE — and that is the division of labour with the drawer next to it. The
+// existing "File" drawer lists what a file is CALLED (one project, `listFiles`, capped at 300 and
+// filtered as you type); this one asks what a file CONTAINS, across every project on the machine.
+// Two drawers that both searched names would be one drawer with two doors.
+//
+// EVERY ROW NAMES ITS PROJECT, because the answer spans projects and a bare path is ambiguous the
+// moment two repos hold a `src/index.js`. The value carries the project with it (`code|path`) so
+// the write cannot lose it between the press and the block.
+//
+// A PROJECT THAT COULD NOT BE SEARCHED IS SAID OUT LOUD, never folded into "no matches" — the
+// search layer already separates `failed` from empty for exactly this reason, and a drawer that
+// swallowed it would be the one surface in the chain telling a clean-looking lie.
+export async function searchOptions(query, { max = 60, prefer = "" } = {}) {
+  const q = String(query || "").trim();
+  if (!q) return { options: [], failed: [] };
+  try {
+    const res = await searchEverywhere({ query: q, max, byFile: true });
+    const options = (res.hits || []).map((h) => {
+      const path = h.path || h.file || "";
+      const code = h.projectCode || "";
+      const n = Number(h.matches || h.count || 0); // `matches` is what groupByFile names it
+      // THE FILENAME IS WHAT HE IS CHOOSING BY, so the row is split: the directory is context and
+      // gets muted and truncated, the basename stays whole and bright. A 60-character path set as
+      // one string in a menu this wide either wraps to three lines or ellipsises away the only part
+      // that identifies the file.
+      const cut = path.lastIndexOf("/");
+      return {
+        label: path,
+        dir: cut < 0 ? "" : path.slice(0, cut + 1),
+        base: cut < 0 ? path : path.slice(cut + 1),
+        value: `${code}|${path}`,
+        kind: n > 1 ? `${code} · ${n}` : code,
+      };
+    });
+    // THE DOCUMENT'S OWN PROJECT LEADS, and nothing is dropped — a stable partition, not a sort, so
+    // the order inside each half is still the search's own.
+    const lead = prefer ? options.filter((o) => o.value.startsWith(`${prefer}|`)) : [];
+    const rest = prefer ? options.filter((o) => !o.value.startsWith(`${prefer}|`)) : options;
+    return { options: [...lead, ...rest], failed: res.failed || [] };
+  } catch (e) {
+    return { options: [], failed: [{ code: "search", error: String((e && e.message) || e) }] };
+  }
+}
+
 // A picked value → the block that gets written. Kept beside the option lists so a new drawer is one
 // entry, not a change in three files.
 export const TEMPLATES = {
@@ -78,6 +132,17 @@ export const TEMPLATES = {
   test: (v) => `::test[${v}]`,
   chart: (v) => `::chart{report=${v} range=1h}`,
   file: (v) => `::file[${v}]`,
+  // THE PROJECT IS WRITTEN EVERY TIME, not only when it differs from the document's. `::file` reads
+  // `attrs.project || scope.projectCode`, so an explicit one is always honoured — and a search that
+  // spans every repo cannot be allowed to hand back a path whose project was inferred from whatever
+  // document happened to be open. Explicit costs one attribute; inferred costs a chip pointing at
+  // the wrong repo, which renders as "not found" and reads as a broken file.
+  search: (v) => {
+    const at = String(v || "").indexOf("|");
+    const code = at < 0 ? "" : String(v).slice(0, at);
+    const path = at < 0 ? String(v || "") : String(v).slice(at + 1);
+    return code ? `::file[${path}]{project=${code}}` : `::file[${path}]`;
+  },
   diff: (v) => `::diff[${v}]`,
   // A run block written against a REAL method, with the argument left for you to fill in. NO
   // placeholder assertion: a made-up `results.ok = true` would fail on the first run and teach you

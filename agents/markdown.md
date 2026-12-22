@@ -1459,9 +1459,22 @@ Writing one is `report-authoring`'s step 1; it is not optional there.
   not scroll the page or walk a bot over. These are the only items here that write nothing.
 - **Start a thread here** — wraps the block you aimed at.
 - **Wrap this in** → approval · callout · fold.
-- **Insert below** → question · checklist · runnable steps · saved test · logs · chart · file · diff.
-  The ones with a `›` open a drawer that picks a real target from the live tree, so an inserted block
-  works on the first render.
+- **Insert below** → question · checklist · runnable steps · saved test · logs · chart · file · diff ·
+  **search the codebase**. The ones with a `›` open a drawer that picks a real target from the live
+  tree, so an inserted block works on the first render.
+- **Search the codebase** — the last insert, and the only drawer that asks the WHOLE MACHINE rather
+  than the project you are in. It runs the same content search the new tab's page runs, folded one
+  row per file, across every project the hub knows a folder for; each row names its project and how
+  many lines matched, and a project whose folder could not be read is named under the list instead of
+  being folded into "nothing contains that". Picking one writes `::file[path]{project=code}` — the
+  project is written every time, because a path picked out of another repo and inserted bare would
+  resolve against the document's own project and render as a file that is not there.
+  - **It seeds from a selection and never needs one.** Whatever was highlighted when the menu opened
+    arrives in the box and the first search has already run; a selection longer than 60 characters is
+    not a query, so it seeds nothing and the box opens empty — which is the ordinary way to use it.
+  - **"File" is still the drawer for a file you can NAME.** That one lists what the project's files
+    are called; this one asks what they contain. Two drawers that both searched names would be one
+    drawer with two doors.
 - **Remove** — a container unwraps (content survives); a leaf block asks first, then deletes.
 
 ## Rendering rules worth knowing before you write a document

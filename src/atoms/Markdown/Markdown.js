@@ -40,7 +40,7 @@ import {
 } from "./context";
 import { useComments } from "./comments";
 import { expectThread } from "./threadFocus";
-import { namespaceOptions, testOptions, fileOptions, menuOffers, TEMPLATES } from "./menuOptions";
+import { namespaceOptions, testOptions, fileOptions, searchOptions, menuOffers, TEMPLATES } from "./menuOptions";
 import { spokenForm } from "../../utils/spokenForm";
 import { listeningScope, openChats } from "../../utils/listeningScope";
 import { readLastChat } from "../../utils/lastChat";
@@ -251,6 +251,11 @@ const INSERTS = [
   { label: "Chart", drawer: "chart" },
   { label: "File", drawer: "file" },
   { label: "Diff", drawer: "diff" },
+  // HIS ASK — the code search we just shipped, reachable from here: *"I want it on the right click
+  // menu… a file search option to click… similar in size to the right click menu. I can interact
+  // with it and choose a file."* It is the last offer because it is the widest: every other drawer
+  // asks about the project you are in, and this one asks the whole machine.
+  { label: "Search the codebase", drawer: "search" },
 ];
 
 const DRAWER_TITLE = {
@@ -265,13 +270,38 @@ const DRAWER_TITLE = {
   members: "Who should hear about this document?",
   "thread-members": "Who is in this thread?",
   register: "What is this document?",
+  search: "Search every project for…",
 };
 
 // One drawer: the options for a block that needs a target, filtered as you type. It lives inside the
 // menu rather than replacing it, so picking is one gesture and Back is always there.
-const Drawer = ({ name, options, loading, onPick, onBack }) => {
-  const [q, setQ] = useState("");
-  const shown = options.filter((o) => !q || o.label.toLowerCase().includes(q.toLowerCase())).slice(0, 60);
+// A LIVE DRAWER ASKS THE WORLD; EVERY OTHER ONE FILTERS A LIST IT ALREADY HAS. The difference is
+// one prop (`onQuery`) because the rest of the drawer — its size, its Back, the way a row is picked
+// — is the same gesture either way, which is exactly what he asked for: the search arrives AS the
+// menu, not as a second window with its own chrome.
+//
+// DEBOUNCED, BECAUSE EACH KEYSTROKE IS A `git grep` IN EVERY REPO. Unbounded typing against that
+// door is the shape that took his machine down in December; the search layer bounds the fan-out to
+// four lanes and this bounds how often the fan-out starts.
+//
+// AND `seed` IS A STARTING QUERY, NOT A REQUIREMENT. He said the selection half twice and said it
+// was optional both times — *"it doesn't matter if I click on something at all. Or highlight
+// something."* So a seed runs one search on open and is otherwise indistinguishable from typing it.
+const Drawer = ({ name, options, loading, onPick, onBack, onQuery, seed = "", note }) => {
+  const [q, setQ] = useState(seed);
+  const live = !!onQuery;
+  const fired = useRef(null);
+  useEffect(() => {
+    if (!live) return;
+    if (fired.current === q) return;
+    const t = setTimeout(() => {
+      fired.current = q;
+      onQuery(q);
+    }, q === seed ? 0 : 220);
+    return () => clearTimeout(t);
+  }, [q, live, onQuery, seed]);
+  // A live drawer shows what came back; a list drawer narrows what it was handed.
+  const shown = live ? options.slice(0, 60) : options.filter((o) => !q || o.label.toLowerCase().includes(q.toLowerCase())).slice(0, 60);
   return (
     <>
       <button type="button" className="md-menu__back" onClick={onBack}>
@@ -281,7 +311,7 @@ const Drawer = ({ name, options, loading, onPick, onBack }) => {
       <input
         className="md-menu__filter"
         autoFocus
-        placeholder="filter…"
+        placeholder={live ? "search…" : "filter…"}
         value={q}
         onChange={(e) => setQ(e.target.value)}
         onClick={(e) => e.stopPropagation()}
@@ -290,16 +320,35 @@ const Drawer = ({ name, options, loading, onPick, onBack }) => {
         {loading ? (
           <div className="md-menu__note">loading…</div>
         ) : !shown.length ? (
-          <div className="md-menu__note">{options.length ? "nothing matches" : "nothing to pick — is a service connected?"}</div>
+          <div className="md-menu__note">
+            {live
+              ? q.trim()
+                ? "nothing contains that"
+                : "type to search every project"
+              : options.length
+              ? "nothing matches"
+              : "nothing to pick — is a service connected?"}
+          </div>
         ) : (
           shown.map((o) => (
-            <button key={o.value} type="button" className="md-menu__item" onClick={() => onPick(o.value)}>
-              {o.label}
-              {o.kind ? <span className="md-menu__tag">{o.kind}</span> : null}
+            <button key={o.value} type="button" className="md-menu__item" onClick={() => onPick(o.value)} title={o.label}>
+              {o.kind ? <span className={`md-menu__tag${o.base ? " md-menu__tag--name" : ""}`}>{o.kind}</span> : null}
+              {o.base ? (
+                <span className="md-menu__path">
+                  <span className="md-menu__dir">{o.dir}</span>
+                  {o.base}
+                </span>
+              ) : (
+                o.label
+              )}
             </button>
           ))
         )}
       </div>
+      {/* WHAT COULD NOT BE SEARCHED, SAID HERE. A project whose folder is gone has not been
+          searched, and letting it fall into "nothing contains that" is the drawer telling the one
+          lie a search must never tell. */}
+      {note ? <div className="md-menu__note md-menu__note--warn">{note}</div> : null}
     </>
   );
 };
@@ -356,6 +405,9 @@ const DocMenu = ({ at, onPick, onClose, canThread, canAddMember, canRegister, th
           name={drawer.name}
           options={drawer.options}
           loading={drawer.loading}
+          onQuery={drawer.onQuery}
+          seed={drawer.seed}
+          note={drawer.note}
           onBack={() => openDrawer(null)}
           onPick={(value) => onPick({ kind: "insert-from", drawer: drawer.name, value })}
         />
@@ -991,7 +1043,22 @@ const Markdown = ({ children, dark = false, scope = null, onSourceChange = null,
     const label = host
       ? (host.innerText || "").trim().split("\n")[0].slice(0, 34) || `line ${start}`
       : "document";
-    setMenu({ x: e.clientX, y: e.clientY, start, end, label, thread, block });
+    // WHAT HE HAD SELECTED, CARRIED ALONG AS A STARTING QUERY — his *"it would be nice to click on
+    // something and search it"*, with the condition he put on it himself in the same breath: *"it
+    // doesn't matter if I click on something at all. Or highlight something. It doesn't really
+    // matter."* So it is a SEED and never a requirement — captured here because a right-click
+    // inside the document can collapse the selection by the time a drawer opens, and read as one
+    // line because a query is one line.
+    // AND A SEED IS A QUERY, NOT A PARAGRAPH. Measured 2026-12-22 the first time I looked at this:
+    // right-clicking inside prose selects the sentence, and 120 characters of it went into the box
+    // and fired a `git grep` for a whole paragraph across every repo — a search that cannot match
+    // anything, started without being asked. A selection longer than a query is therefore no seed at
+    // all, which is the state he already said was fine: *"it doesn't matter if I highlight
+    // something."*
+    const sel = typeof window !== "undefined" && window.getSelection ? String(window.getSelection()) : "";
+    const one = sel.trim().split("\n")[0].trim();
+    const selection = one.length <= 60 ? one : "";
+    setMenu({ x: e.clientX, y: e.clientY, start, end, label, thread, block, selection });
   };
 
   // WHAT IS BEING READ WEARS A MARK, AND THE MARK CLEARS ITSELF.
@@ -1184,6 +1251,36 @@ const Markdown = ({ children, dark = false, scope = null, onSourceChange = null,
     setDrawer(null);
   };
 
+  // THE LIVE SEARCH'S ANSWER, written back into the open drawer. Guarded on the drawer still being
+  // the search one: a slow query must not land in a drawer he has already gone Back out of and
+  // replaced — the stale answer would look like a working search for the wrong question.
+  // WHICH PROJECT'S HITS LEAD. The search spans every repo on the machine, and `searchEverywhere`
+  // returns them project by project — so the document's own repo could sit below the fold while
+  // another one's matches fill the drawer. Measured: right-clicking a systemview document and
+  // searching `closeTab` put four autobot files above the first systemview one. The document's
+  // project is the likeliest answer, so it leads; nothing is hidden, the order just stops being an
+  // accident of which repo got lane 1.
+  const preferProject = (scope && scope.projectCode) || "";
+  const runSearch = useCallback((q) => {
+    if (!String(q || "").trim()) {
+      setDrawer((d) => (d && d.name === "search" ? { ...d, options: [], loading: false, note: "" } : d));
+      return;
+    }
+    setDrawer((d) => (d && d.name === "search" ? { ...d, loading: true } : d));
+    searchOptions(q, { prefer: preferProject }).then(({ options, failed }) =>
+      setDrawer((d) =>
+        d && d.name === "search"
+          ? {
+              ...d,
+              options,
+              loading: false,
+              note: failed.length ? `could not search: ${failed.map((f) => f.code).join(", ")}` : "",
+            }
+          : d
+      )
+    );
+  }, [preferProject]);
+
   // A drawer's options are read live when it opens — namespaces off the connection tree, files from
   // the project's plugin. Opening the menu shouldn't cost a round trip; opening a drawer can.
   const openDrawer = (name) => {
@@ -1218,6 +1315,14 @@ const Markdown = ({ children, dark = false, scope = null, onSourceChange = null,
         name,
         options: ["throughput", "errors", "latency"].map((v) => ({ label: v, value: v })),
       });
+      return;
+    }
+    // THE SEARCH DRAWER NEEDS NO PROJECT AND NEEDS NO CONNECTED SERVICE — it asks the hub for every
+    // project folder on the machine, which is a wider list than the connection tree and the reason
+    // this branch sits above the one below. A document in a project with nothing running can still
+    // search. The seed is whatever he had selected when he right-clicked, or nothing.
+    if (name === "search") {
+      setDrawer({ name, options: [], loading: false, seed: (menu && menu.selection) || "", onQuery: runSearch, note: "" });
       return;
     }
     // Options come from the document's own project when it has one; a document that doesn't (the hub,
