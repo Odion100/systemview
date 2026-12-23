@@ -63,9 +63,9 @@ distributes its own software.
 
 ## The finding — VISITING IS TWO CHANNELS, and conflating them is what made G2 feel unresolved
 
-:::callout[His question — *"is it tool calls, or do I literally end up in a shell?"* — has no single]
-answer because **acting** and **talking** are two different problems wearing one word. Both already
-have machinery here. Neither of them is a shell.
+:::callout[His question — *"is it tool calls, or do I literally end up in a shell?"* — has no single answer, because it is two questions.]
+**Acting** is answered **yes, a shell** — and he had to point out that the agent was running one
+while arguing otherwise. **Talking** is answered **a chat with a person**. Both already exist here.
 :::
 ### Acting on another node — TOOL CALLS, and the seam is already open
 
@@ -84,22 +84,33 @@ And the seam was left open on purpose. `sessions.cjs`, on an agent definition's 
 `command/args` over stdio is literally `ssh host command`. **A remote node's tools can reach an
 agent today with no harness change** — it is an entry in a definition.
 
-**And "ending up in a shell" is the wrong mental model.** A shell is a thing reached THROUGH a
-tool, not a place an agent arrives in. An agent no more ends up in a shell than it ends up inside
-`Bash`.
+**AND IT IS A SHELL — his point, argued against while sitting in one.** 2026-12-23: *"I think
+you're running a shell right now."* He is right. `Bash` is a persistent shell session, the working
+directory carries between calls, and this agent runs commands in it continuously. So a shell on
+another node is not an exotic model needing a nicer one; **it is the tool already in hand, with a
+different host.** That is the simplification he has been pointing at since SSH came up, and the
+first version of this section talked its way around it.
 
-### Talking to a person on another node — A SESSION, and SSH is the wrong instrument
+### Talking — WITH A HUMAN, and the precedent is this chat
 
-A shell is a COMMAND channel. A conversation needs turn-taking at human pace: it waits hours,
-resumes later, and there are several at once with different people. Down a terminal that is
-exactly as awkward as he suspects.
+**His correction, and it moved the answer:** *"I think you misunderstand when I say conversation.
+It's with other humans. It's like you talking to me now. And I say, 'Yo, go get approval from my
+managers.' And then you go and you… You don't just send them a message. You go, you work with
+them. You might show them something."*
 
-**The harness already does this, across sessions, by name.** Measured 2026-12-23 from this
-session: ten live peers, each addressable — `buapi-a9`, `autobot-68`, `work-manager-e7` and seven
-more — and a message to one is answered by an agent with its own context, its own project, no
-shared memory and no migration. **Visiting is that, with the session on another machine**, and the
-SDK's own addressing already contemplates it: its agent list includes *"Remote Control sessions on
-other machines."*
+The first version of this section answered with agent-to-agent messaging — ten live peers,
+addressable by name. Real, and **the wrong instrument**: a peer agent holds context about the
+system, answers in seconds, and needs nothing shown to it. A manager holds none of that, takes a
+day, and is the party being persuaded.
+
+**The precedent is this conversation.** An agent in a chat band with a human who is not holding
+its context, SHOWING things — a document, a diff, a commit record, an ask with controls — in
+interactive markdown. That is the richest surface this system has, and it is exactly what *"you
+work with them, you might show them something"* needs. A visitor conversation is this, in somebody
+else's window, with their person.
+
+And a shell cannot be it, for the same reason it is right for acting: it is a command channel. It
+does not wait a day, it does not show a document, and it has no second party.
 
 ### Why "they'd have to have the same thing over there" is the CHEAP half
 
@@ -108,15 +119,23 @@ has sessions, a chat band and a window. A visitor needs node B to **render a con
 to **run a model** — no API key there, no second agent, no context copied. The model stays where
 the agent lives, which is also what keeps billing and context simple.
 
-<decision label="Visiting is two channels — tools to act, sessions to talk — and neither is a shell" id="n1" owner="you" state="decided" by="you" chose="MCP-over-ssh for acting, a remote-participant session for talking" over="one SSH channel carrying both">
+<decision label="Visiting is two channels — a SHELL to act, a CHAT to talk" id="n1" owner="you" state="decided" by="you" chose="the shell and tool channel for acting, a human chat surface for talking" over="one SSH channel carrying both">
 **His question is what produced this, and the answer is that the question had two halves.** The
 meeting notes describe the tool half in §4 (*"the agent processes those observations in its
 existing context"*) and the conversation half in §5, and never say they are different machinery —
 which is why it reads as unresolved.
 
-**Acting** rides `mcpServers` with a stdio transport, a seam `sessions.cjs` deliberately refuses
-to interpret so a new transport needs no change there. **Talking** rides a session with a remote
-participant, the mechanism ten peers already use on this machine today.
+**Acting is a shell, and the agent is already in one** — `Bash` is a persistent session and SSH
+is that tool with a different host. It rides `mcpServers` with a stdio transport, a seam
+`sessions.cjs` deliberately refuses to interpret, so a new transport needs no change there.
+
+**Talking is with a HUMAN**, and the precedent is this chat — an agent in a band with somebody who
+does not hold its context, showing them documents and diffs and asks. Not agent-to-agent
+messaging; that was the first answer here and it was the wrong instrument.
+
+**Two corrections of his are baked into this block, and both were mine to get wrong:** I argued
+that acting was not a shell while running one, and I answered "conversation" with peer messaging
+when he meant people.
 
 **What this buys:** the awkwardness he named disappears, because the conversation is a
 conversation and not a command line. **What it costs:** two things to build rather than one, and
