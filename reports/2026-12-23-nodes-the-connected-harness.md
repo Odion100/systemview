@@ -611,15 +611,18 @@ His words: *"Headless nodes imply that there is some sort of script or process t
 we can run elsewhere, that's separate from the electron shell, right? Capabilities, except for
 what would come with the actual harness, right?"*
 
-**Yes, and the cost is far lower than it reads, because the capabilities are already
-electron-free.** Measured 2026-12-23 across `electron/apps/`: 25 modules, 8 of which require
-electron — and **7 of those 8 are `-host.cjs`, the preload, or the launcher.** That is the IPC
-door, not the capability. The pattern was built this way on purpose: `apps/<thing>.cjs` is pure
-node *"so it is testable without electron"*, and `apps/<thing>-host.cjs` is `ipcMain.handle` only.
+**Yes — a door, not a second implementation.** A capability and the transport that exposes it are
+different things, so a headless node opens another door onto the same functionality rather than
+rewriting it for servers. That is what makes `n12` mean anything in practice: one build, and the
+role is which doors you open.
 
-So a headless node is **a second door over the same modules**, not a second implementation of
-them — which is also what makes `n12` true in practice rather than in principle. One build, and
-the role is which door you open.
+**The current layout is a STARTING INVENTORY and nothing more — see `n15`.** Measured 2026-12-23
+across `electron/apps/`: 25 modules, 8 requiring electron, 7 of those 8 being `-host.cjs`, the
+preload or the launcher. That is a useful picture of where the code sits today and it is not a
+verdict on where anything belongs — `dictation.cjs` requiring electron is a fact about how
+dictation was written, not evidence that a microphone belongs to the GUI. Which modules are
+genuinely door-and-capability versus wrongly fused is the catalogue's answer, not this
+measurement's.
 
 **What a node carries is decided by WHAT THE MACHINE IS, never by a fixed exclusion list.**
 `context`, `files`, `jobs`, `vectors`, `terminal`, `projects`, `auth`, `agents` and `systemlynx`
@@ -664,13 +667,45 @@ the destination — says who may USE it. One is the door's existence, the other 
 the same primitive `n5` already named, arriving from a third direction.
 </decision>
 
+<decision label="FIRST you catalogue the functionality and put it where it belongs — today's layout is an artifact, not a design" id="n15" owner="you" state="decided" chose="a catalogue of every application and every piece of functionality, deciding where each one BELONGS and what is genuinely part of what, resolved before anything is bundled — so that when the parts are bundled, the parts that go together go together" over="reading today's separation as the design and building the bundles around it" by="you">
+**His correction, and it lands on the method rather than on any one answer:** *"One of the first
+things you do is you look at all the applications and look at all the functionality and you see
+which ones are supposed to be bundled where, which are supposed to be actually really part of the
+application. The first thing you do is you get the functionality in the right place, so that when
+you do bundle the different parts, the parts that's supposed to go, go with it. You don't look at
+it and assume that — oh, this is how we work today, because this is separate from this and that is
+separate from that. Well, that's something we would have to catalogue and resolve in this
+process."*
+
+**What it corrects, concretely, is reasoning that appears above in this very room.** `n13` measured
+`electron/apps/` and found 8 of 25 modules requiring electron, 7 of them `-host` doors — and then
+used that as the shape of the thing. But that split is **where the code happened to land**, not a
+value decision anybody made. `dictation.cjs` requiring electron is a fact about how dictation was
+written; it is not evidence that a microphone capability belongs to the GUI. Same for the agent
+session living in the electron main process: that is a placement to resolve, not a constraint to
+design around.
+
+**The measurement still stands as a measurement — it is the INFERENCE that was wrong.** 8 of 25 is
+the current state and useful as a starting inventory. What it cannot tell you is where anything
+SHOULD be, and reading it that way quietly makes today's accidents into tomorrow's architecture.
+
+**So the catalogue is a real piece of work and it comes before the bundling.** For every
+application and every capability: what is it, what does it genuinely belong to, which bundle does
+it ship in, and what has to move. The output is the thing `n11`, `n12` and `n13` all assume and
+none of them has — a defensible answer to what is in the download, what is in a headless node, and
+what is an application on top.
+
+**And it is the natural first objective when this room is cut into an arc**, because every other
+objective inherits its answer.
+</decision>
+
 ## What is still open
 
-- **Where an agent SESSION lives.** Not "what does reached mean" — `n14` answered that, and it is
-  one question rather than three. What is genuinely unsettled is narrower and mechanical: the SDK
-  `query()` runs in the electron main process, so a session dies with the window while the hub
-  survives it. If a node configured to be reachable is meant to still carry a conversation, the
-  session has to move to the same side of the line as the hub.
+- **Where an agent SESSION belongs** — one entry on `n15`'s catalogue, named here because it is the
+  sharpest. The SDK `query()` sits in the electron main process today, so a session dies with the
+  window while the hub outlives it. That is a placement nobody chose, and the question is not how
+  to work around it but where a session SHOULD live given that a node may be reachable with no
+  window at all.
 - **What MARKS a commit as a platform release.** `n11` promotes what already ran; nothing yet says
   which commit that is. A tag, a pressed decision in a document, a green gate — unargued.
 - **Write contention across nodes, which is all that survives of the split worry.** Not context —
