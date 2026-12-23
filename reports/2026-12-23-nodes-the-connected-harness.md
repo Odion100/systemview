@@ -699,6 +699,39 @@ what is an application on top.
 objective inherits its answer.
 </decision>
 
+<decision label="Headless is MEMBERSHIP without an agent — and plain SSH is access, not membership" id="n16" owner="you" state="decided" chose="a headless node is a computer that is part of the system without running an agent: it runs the small thing of ours that carries a node identity and follows the connection procedure, abstracted away — so membership comes from our key and the organization behind it, never from whoever holds an SSH credential" over="headless as an agent host with no window|plain SSH as the membership mechanism" by="you">
+**His definition, arrived at in the conversation:** *"What headless really is, in our case, is a
+computer that doesn't run an agent but is connected to our node. But it would probably have to run
+some sort of something from us to follow our procedures for connecting, which should be abstracted
+away."*
+
+**And the argument that makes it precise — SSH is access, not membership:** *"Yeah, I can SSH, I
+can get into a computer, and then I can sit there and tell the agents here connect to SSH. But
+that's just you connecting to SSH. That's not a room with a key. I mean, it does have a key, but
+the key's not tied to our system and what organization you're a part of."*
+
+**That is the whole distinction, and `n1` is where it bites.** `n1` settled that acting on another
+node is a shell, and that `ssh host command` already rides the open `mcpServers` seam with no
+harness change. True, and it makes a box REACHABLE. It does not make it a MEMBER: nothing in that
+path says which node this is, which organization it belongs to, or what position decides its
+permissions. The SSH key authorises the connection and carries none of the things `n5` says the
+harness exists to hold.
+
+**So a headless node is smaller than an agent host, and that was my misreading.** I had answered
+the previous question assuming headless meant running agents without a window, which led to
+extracting a whole capability host. A TV or an object-storage box runs no agent at all. What it
+runs is the minimum that makes it one of ours — a node identity, and the connection procedure —
+and that is a far smaller object than SystemView, which is exactly what `G4` said from the start.
+
+**It also separates two things `n12` had treated as one dial.** Running an agent and being a member
+are different configurations, not degrees of the same one: every node is a member, and only some
+host agents. The TV is a member that hosts nothing.
+
+**And "abstracted away" is a requirement, not a nicety.** If joining means hand-rolling SSH
+credentials, the key is the operator's and membership is whatever the filesystem happens to allow —
+which is the opposite of permission deriving from organizational position (`G6`).
+</decision>
+
 ## What is still open
 
 - **Where an agent SESSION belongs** — one entry on `n15`'s catalogue, named here because it is the
