@@ -193,7 +193,81 @@ block is visible to me every turn; the benefit is invisible, because I cannot se
 never thought to run. That bias points one way — toward *"I am fine, add nothing"* — so it should
 be read as pressure against everything above, including the parts I argued for.
 
-## The forks — nothing is landed
+## What has converged
+
+<decision label="Loop context is a SLOT several modules register a face with — not one payload" id="d9" state="decided" owner="you" by="you" chose="a multi-module interface" over="one block with one payload">
+**His correction, and he was right.** I argued the payload — is the content a table of contents,
+or is it position — and he was describing the **slot**: *"there's an interface that multiple tools
+can use… You got context and you can build a context interface… I feel like the worklist can have
+a face too. We can always see how many runs you have opened?"*
+
+**The tell that he was right is that my own proposal was already three faces wearing one coat:**
+the run and its brief is the WORKLIST's face, what-I-read-and-missed is the CONTEXT MCP's face,
+branch-and-uncommitted is a TREE face. I was using his structure without naming it.
+
+**And the code is already shaped for it.** `loopContextKey()` parses `loopContext: a,b,c` into a
+LIST of types — and `renderBlock()` takes that list and uses it only as a label string before
+rendering domain. The declaration half is built; the renderer is a one-module stub. This is one
+function short, not a new subsystem.
+
+**His worklist example is better than any of mine, and it settles the test I had been failing it
+against.** *"How many runs you have opened? I don't know."* An agent genuinely does not know,
+genuinely will not think to ask, and the cost of not knowing is measured — the worklist's own
+documentation records a run sitting four-of-thirteen and un-nudged for eleven days. That is the
+hook argument running FORWARD. I had generalised from the one example (store navigation) that
+fails it.
+</decision>
+
+<decision label="A face carries POSITION, never INVENTORY — and this was settled by measurement, not opinion" id="d10" state="decided" owner="systemview-test" by="systemview-test" chose="chrome and position" over="enumerated contents">
+Not a judgment call: `loopContext.cjs` already carries the scar. 2026-12-06, the first time domain
+context was switched on against amazon.com, enumerating the page's elements injected **50KB** of
+product titles. The rule written into the file that day: *"Standing context must be SMALL and
+DURABLE: the chrome an agent steers by (nav, search, filters), not the content it reads live."*
+It caps containers at 6, affordances at 12, clips every entry to 64 characters, and states the
+honest ratio of what it left out.
+
+So a worklist face says *"3 runs open, oldest 11 days, one idle"* and never lists the items; a
+context face says *"4 corpora read this session, 2 searches returned nothing"* and never prints
+the index. Any new face inherits the caps-and-honest-ratio shape, because the alternative has
+already been paid for once.
+</decision>
+
+<decision label="The attention objection is withdrawn. The cache objection stands" id="d11" state="decided" owner="you" by="you" chose="being ignored most turns is how an affordance works" over="a standing block gets skimmed into invisibility">
+**I argued this one and lost it.** My objection was that a standing surface gets skimmed into
+invisibility, borrowed from the presence rule that *"the cost of a loaded sentence is attention —
+a doc that says everything aims nothing."*
+
+**His counter:** *"you say loop context eventually gets ignored by the agent, but that's actually
+very okay when it's just an interface that you can manipulate when you want to… you still reach
+for tools even though they're always in your context, right?"*
+
+That is correct and the error is mine. The presence rule is about **loaded instructions** — prose
+competing to be FOLLOWED, where every sentence is a candidate directive and a hundred of them aim
+nothing. A surface is not competing to be followed; it is competing to be **noticed when
+relevant**. Tool schemas sit in context every turn, are ignored every turn, and nobody calls that
+a cost. Being ignored most turns is the normal state of an affordance.
+
+**What survives, and his own analogy is why:** tool schemas are STABLE, which is exactly why they
+are cached. A face is valuable BECAUSE it changes, and pays for exactly that. So the objection is
+not "it will be ignored" — it is "what does one mutating block per turn cost in cache," which is a
+number nobody has taken, not an argument.
+</decision>
+
+<decision label="No second way to do a thing that already has a way — but new navigation verbs are additive" id="d12" state="decided" owner="you" by="you" chose="faces reuse existing verbs; new verbs only where none exists" over="read-only faces" over="a full navigate/describe/invoke gateway">
+I proposed read-only faces to avoid two dispatchers for one state. He refined it: *"It can work
+with existing tool calls or whatever, or you can add more tool calls, because that will make the
+navigation better."*
+
+He is right and read-only was too blunt. The defect to avoid is **the same rule with two
+readers** — a face offering `set()` beside `worklist.set` is that defect, and this system has paid
+for it five times in two days. But `open(path)` on the context MCP duplicates nothing that exists
+today, so it is additive, and navigation genuinely does get better with verbs built for it.
+
+The rule, then: a face reuses a module's existing verbs wherever one exists, and may add verbs
+only where there is no existing way to do the thing.
+</decision>
+
+## The forks — nothing is landed about BUILDING it
 
 <decision label="Loop context is a SURFACE the agent writes to, not a readout the world composes" id="d1" state="decided" owner="you" by="you" chose="a surface the agent writes to" over="a readout the world composes">
 **The question I asked him was whether the agent DRIVES it or whether it re-composes from what the
