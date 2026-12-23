@@ -12,6 +12,10 @@ distributes its own software.
 
 <decisions/>
 
+**Outcome: an ARC, with RFCs under it.** His call, 2026-12-23: *"you know this is going to go into
+an arc and RFC, right?"* So this room converges the argument and hands off — the objectives come
+out of the decisions below, and the mechanisms get designed in RFCs, not here.
+
 ## Where this came from, and which half is his
 
 - **The chat with me** — his words verbatim, quoted as quotes.
@@ -571,16 +575,46 @@ state is mid-sentence most of the time. A release needs a MARK saying *this comm
 or it means shipping whatever was on disk at four in the morning.
 </decision>
 
+## One build, many roles
+
+<decision label="A node is ONE build and its role is CONFIGURATION — every node carries every capability" id="n12" owner="you" state="decided" chose="one install carrying all the capabilities, with configuration deciding which a given node performs — validator, distributor, headless, authoring or consuming are flags, not editions" over="a separate headless build|a distinct server build for the central node|per-role packages" by="you">
+His words: *"Configurable — think about that, it would make sense even if you look at our
+document… it's not like any node could eventually be like any other node. Most likely it wouldn't
+happen, but the capabilities did."*
+
+**And the proof he points at is `n4`, which already needs this to work.** *"If you got a central
+node for distributing updates after they've been verified… everyone has that central area they
+can download from. Well, that central node can easily switch to another node. And it should be
+simple, because everyone is mostly up to date at most times, right?"*
+
+That switch is only trivial if the central node was never special software. One build means any
+node can take the role tomorrow, and the reason it is cheap is his: everyone is mostly current, so
+a node already holds the bytes the role needs.
+
+**It hardens `n4` rather than restating it.** That decision argued the distribution node has no
+POWER, because nothing is ever submitted to it. This adds that it has no special BUILD either — so
+it cannot become an authority by being the only thing that can do the job. Two independent
+reasons, which is what makes "a mandatory central server is not part of the concept" hold under
+pressure.
+
+**Reachable-while-the-application-is-closed is one of these flags.** That is the question this
+answers: not a separate product and not a mandatory daemon — a capability every node carries and
+each one turns on or leaves off.
+
+**And it is already how this system is built, which is the strongest argument for it.** Agents are
+slots and definitions over one harness; apps are registry rows with a capability list; a windowless
+shell is a flag the smokes already use. Nothing here has ever shipped as an edition.
+</decision>
+
 ## What is still open
 
-- **DOES THE PLATFORM HAVE TO REMAIN OPEN — and this is the sharpest question in his message,
-  because it reaches past distribution.** A node is only visitable while something on it is
-  answering. `n3` says an agent is an identity rather than a process, but an identity still has to
-  be ANSWERED by something running. Three roads worth arguing and none chosen: the shell simply
-  stays up (simplest, and what he does today); a small always-on service underneath answers when
-  the shell is closed; or the node is plainly offline and the node view says so, which `n8`
-  already requires the ability to paint. This decides what "connected" means on a laptop that
-  sleeps.
+- **WHAT "REACHED" MEANS when a node is reachable with its application closed.** `n12` settles that
+  the capability is configurable and every node carries it. What it does not settle is what is
+  being reached, and the three are not one answer: reaching an AGENT to talk to (dies with the
+  window today — the SDK query runs in the GUI process), reaching the node to PULL an update (the
+  hub already outlives the shell, his own call on RFC-001 q2, so this one is done), and reaching it
+  to VISIT — the chat, its codebase, its documents, which waits on the transport below. The middle
+  one is the precedent worth copying: spawned to be the thing, not owned, outliving the window.
 - **What MARKS a commit as a platform release.** `n11` promotes what already ran; nothing yet says
   which commit that is. A tag, a pressed decision in a document, a green gate — unargued.
 - **Write contention across nodes, which is all that survives of the split worry.** Not context —
