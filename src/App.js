@@ -4,7 +4,6 @@ import AgentChat from "./organisms/AgentChat/AgentChat";
 import SystemView from "./pages/SystemView/SystemView";
 import Reports from "./pages/Reports/Reports";
 import Context from "./pages/Context/Context";
-import Documents from "./pages/Documents/Documents";
 import ServiceContext from "./ServiceContext";
 import { MarkdownCapabilitiesProvider } from "./atoms/Markdown/capabilities";
 import { systemviewCapabilities } from "./markdownCapabilities";
@@ -126,21 +125,6 @@ function useSelfUpdate() {
   }, []);
 }
 
-// THE CHAT'S SLOT. The chat is one instance above the Switch so a route change never rebuilds it
-// (see the comment at its mount). This wrapper is the one exception, and it is a VISIBILITY
-// exception rather than a lifecycle one: on the documents page the chat is not drawn, and it is
-// still mounted, still holding whatever was half-typed into it.
-function ChatSlot() {
-  const onDocuments = useLocation().pathname.startsWith("/documents");
-  return (
-    <div style={onDocuments ? { display: "none" } : undefined}>
-      <ErrorBoundary label="The agent chat">
-        <AgentChat />
-      </ErrorBoundary>
-    </div>
-  );
-}
-
 function App({ SystemViewService }) {
   const [connectedServices, setConnectedServices] = useState([]);
   useSelfUpdate();
@@ -169,12 +153,9 @@ function App({ SystemViewService }) {
               route change. Inside <Router> because it links and reads the location; it takes its
               project from the PATH rather than from a Route match it is no longer inside. Its root
               is position:fixed, so it occupies no page's layout and no page makes room for it. */}
-          {/* …AND IT IS HIDDEN, NEVER UNMOUNTED, ON THE DOCUMENTS PAGE. That page exists to be the
-              document interface with nothing else on it, but taking the chat out of the tree to
-              achieve that would cost exactly what the comment above is about — a half-typed
-              message, gone on navigating to it. `display:none` on an ancestor removes it from the
-              page without removing it from the app. */}
-          <ChatSlot />
+          <ErrorBoundary label="The agent chat">
+            <AgentChat />
+          </ErrorBoundary>
           <Switch>
             <Route path="/reports/:projectCode?" exact>
               <ErrorBoundary label="The reports page">
@@ -201,13 +182,6 @@ function App({ SystemViewService }) {
                 codebase card, the attached agent), so the "build it beside, swap when ready" page
                 was superseded by never needing the swap. It preached the retired model ("a project
                 here is a folder you picked and named") and nothing linked to it. */}
-            {/* THE DOCUMENT INTERFACE ON ITS OWN PAGE (his ask, 2026-12-23) — searching and
-                navigating, no chat and no tests, meant to be opened as its own window. */}
-            <Route path="/documents/:projectCode?" exact>
-              <ErrorBoundary label="The documents page">
-                <Documents />
-              </ErrorBoundary>
-            </Route>
             <Route path="/specs/:projectCode?/:serviceId?/:moduleName?/:methodName?">
               <ErrorBoundary label="The code page">
                 <SystemView />
