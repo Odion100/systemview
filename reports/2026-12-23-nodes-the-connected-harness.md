@@ -143,11 +143,57 @@ they fail differently — a dead tool transport is an error on a call, a dead pr
 waiting for a reply that is not coming. The second needs a story the first does not.
 </decision>
 
+## What crosses a node boundary — and it is not "data"
+
+<decision label="The platform does not solve data storage — each application owns its own, and what CROSSES is a change" id="n2" owner="you" state="decided" by="you" chose="each app owns its data; the three scopes carry what crosses" over="git as the carrier for all organisational data" over="a platform storage or sync layer">
+**He thought this one out loud and landed it himself:** *"I don't know where the accounting data
+and all this data is supposed to really stay… the data's not git shaped, they live in databases…
+as an organization people need access to the same data, like documents and shit. **But I guess
+that's just really up to each application at the end of the day. And maybe not something we need
+to solve.** Just rely on the common sense part of git. Maybe just an each-application thing. Maybe
+some applications will run completely on git… So I guess when I say data, maybe it's really about
+the three organizational levels we already laid down."*
+
+**It is also already true here, which is the strongest argument for it.** No app in this system
+has ever asked the harness to hold its data: SystemView's hub keeps `api/connections.json`, the
+worklist keeps a JSON record per owner, the context store keeps notes and vectors, buAPI keeps its
+own database. The harness has never been a storage layer and nothing has wanted it to be.
+
+**And the alternative is a trap with a known shape.** A platform that solves data storage becomes
+a database vendor: it must invent a sync protocol, a conflict model and a schema registry, and
+then every application has to be rewritten onto it. That is the direct opposite of *"it needs to
+be easy to just boom up"* and of applications being independently registered.
+
+**THE DISTINCTION THAT MAKES IT CLEAN: what an organization SHARES is not what it STORES.**
+Sharing is a change crossing a boundary — a document, a skill, a procedure, a release. Storage is
+an application's internal problem. The three scopes are exactly the taxonomy of changes that
+cross, which is why his collapse is right: when he says *"data has to be transferable"*, the thing
+that transfers is a **change**, and the three scopes already name all three kinds of one.
+
+**So the question has three answers and none of them needs new platform machinery:**
+
+| what | how it crosses |
+|---|---|
+| **changes** — platform, application, organizational | git, in the three scopes |
+| **documents** — plans, decisions, skills, procedures | also git; they are already documents, and they are the organizational scope |
+| **live application data** — a ledger, a record, a queue | the application's own service, called from the other node |
+
+**That last row is already how this system works.** buAPI exposes Profiles over SystemLynx and
+SystemView's hub calls it. Cross-node application data is not a new transport — it is the same
+RPC with a different host, which is the same answer as `n1`'s acting channel arriving a second
+time. A design that keeps producing the same answer from different directions is usually right.
+
+**What this closes:** the question of whether git carries everything, which was mine and was a
+false pair. **What it leaves:** nothing urgent. The case he actually named — *"people need access
+to the same data, like documents"* — is documents, and documents are already covered.
+</decision>
+
 ## What is still open
 
-- **G3, the organizational half, is barely touched and it is the larger half.** Collaboration and
-  transferable data, continuous development, the three scopes of change, and the validator →
-  distribution-node procedure from §9.1 of the notes. None of it is argued here yet.
+- **G3's remainder.** `n2` answered the data half — each application owns its storage, and what
+  crosses is a change in one of the three scopes. Still unargued: continuous development, and the
+  validator → distribution-node procedure from §9.1 of the notes, which is the only piece of the
+  organizational half that proposes real machinery.
 - **G4 — what the droppable headless node actually IS.** He is explicit that it may not be
   SystemView and may not even need a CLI. Nothing is decided; the requirement is that standing one
   up is trivial, and that requirement has killed architectures before (it is part of what killed
