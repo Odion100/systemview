@@ -183,9 +183,9 @@ move. G1 and G2, small, and provable.
   and does NOT survive as an argument against the mechanism. What still earns a standing slot in
   the context module is the **breadcrumb** — that you are inside something, and where you have
   been — because an index can be fetched on demand and a position cannot.
-- **Favourites (G4), at least early.** An agent curating its own tool list optimises for what it
-  already does. The tool it needs is the one it has never used. This makes an agent better at its
-  habits and worse at the gap it cannot see.
+- **Favourites (G4), at least early** — *retired by `d14`; the objection assumed favouriting hides
+  the rest, and it ranks them instead.* Left here because the reasoning is still half right: an
+  agent that never revisits its favourites ossifies, which is an argument for re-evaluation.
 - **Retiring direct tool exposure (G3's second half).** He said *consider*, and the gateway it
   would ride is already working. Low marginal gain, real risk.
 
@@ -275,6 +275,55 @@ today, so it is additive, and navigation genuinely does get better with verbs bu
 
 The rule, then: a face reuses a module's existing verbs wherever one exists, and may add verbs
 only where there is no existing way to do the thing.
+</decision>
+
+<decision label="Moving tool schemas behind the system loses nothing — the NAME is the discovery surface, not the schema" id="d13" owner="you" state="decided" by="you" chose="schemas behind a gateway, names in a guided index" over="every schema resident every turn">
+**His argument:** *"You would lose nothing from what you have… in the sense of tools and the
+schema context that you have. If we were able to get rid of that context and put it behind the
+system, it might be better… you've got tools in your running context now. What's the difference,
+except for more control?"*
+
+**Nearly right, and the correction is the useful part: the schema is bulk, the NAME is the
+discovery surface.** A deferred tool still lists its name today, which is the only reason
+`mcp__systemview__documents` and `shot` were findable at all this session. So the cut the harness
+already makes is the right one, and the live question is whether the NAMES can move into an index
+too — which is safe only if the grouping guides better than a flat list. At the current count it
+probably does.
+
+**The measurement, taken 2026-12-22 against the code rather than argued:** `context.cjs` registers
+20 tools, **17 resident**. `systemview.cjs` registers 23, **0 resident** — all deferred. This
+session used **2** of those 23 and **4** of the 20. The residency ratio is already poor and
+nothing tracks it.
+
+**And it is a TRADE, not a free move.** Resident schemas sit in the cached prefix: paid once, zero
+marginal cost per turn. Deferring converts that into ROUND TRIPS, and each one is a model turn —
+latency, output tokens, and a chance to guess the search wrong. Whether it wins is purely
+tools-used over tools-held. At 2-of-23 it is obvious; at 9-of-12 it is obviously the other way.
+
+**Recorded as landed because the evidence is his way and against mine** — see `d14`, which is the
+same session's cost of NOT having it.
+</decision>
+
+<decision label="Control is only worth giving if the surface guides the choice" id="d14" owner="you" state="decided" by="you" chose="a face that reports residency and use" over="a preferences list the agent curates blind">
+**His own adversarial clause, and it is the design principle for the whole thing:** *"it's not
+necessary that more control is better for the agents… unless the context guides them, then it
+does."*
+
+**Measured against me, in the session that argued about it.** This agent called
+`ToolSearch select:mcp__context__remember` and paid a round trip for a tool that was **already
+resident in its prompt, fully schema'd, the whole time**. Not a reasoning failure: there was no
+way to tell what was held from what had to be fetched, so it fetched what it held.
+
+That is the cost of control without guidance, paid in the same hour the agent was arguing that
+control might not help. A favourites list with no guidance is a worse flat list — a preferences
+screen. A face that says *"you have used these 4 this session; these 19 are one search away"* is
+an interface, and that one line prevents exactly the round trip above.
+
+**This also retires the objection logged earlier against favourites (G4).** That objection assumed
+favouriting HIDES the rest; it does not, it RANKS them, and the non-favourites stay exactly as
+reachable as every deferred tool already is. What survives is far weaker — an agent that never
+revisits its favourites ossifies — which argues for periodic re-evaluation, not against the
+feature.
 </decision>
 
 ## The forks — nothing is landed about BUILDING it
