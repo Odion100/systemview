@@ -188,8 +188,71 @@ false pair. **What it leaves:** nothing urgent. The case he actually named — *
 to the same data, like documents"* — is documents, and documents are already covered.
 </decision>
 
+## The agent is not on a computer — placement, and what "the ether" costs
+
+**His addition, and it is bigger than visiting:**
+
+> *"it's not just SSH into another computer… we've seen it in sci-fi movies where I can talk to any
+> screen in my house, any computer in my house, and speak to the agent… you wanted the agents to
+> live in the ether, basically. Like, yeah, right now you're on my computer, but I could go to
+> another one of my computers and you can connect. But if I want, I can say now, run from this
+> computer mainly. Or split, and you have two running from — you know what I mean? Everyone has
+> access, but also everyone can be coming from any source, or be moved."*
+
+**There are three things in that and they cost wildly different amounts.** Designing them as one
+is how this gets expensive.
+
+| | what it is | what it costs |
+|---|---|---|
+| **reach** — talk to the same agent from any screen | the conversation rendered on another window | **nearly free.** It is `n1`'s talking channel pointed at his own nodes. Nothing moves |
+| **placement** — *"run from this computer mainly"* | the session actually runs elsewhere | a real move, and it is a HANDOFF, not a teleport — see below |
+| **split** — two running at once | two sessions, one identity | the hard one, and this system has already measured what goes wrong |
+
+<decision label="An agent is an IDENTITY, not a process — context belongs to a session, never to the agent" id="n3" owner="systemview-test" state="decided" by="systemview-test" chose="identity in the definition, context in the session, continuity through durable state" over="a movable agent process that carries its context between nodes">
+Mine to call, recorded so it can be walked back — and it is what makes *"living in the ether"*
+literal rather than mystical.
+
+**The system already works this way and he has already seen it work.** An agent SLOT has a
+definition — portable, a file. A SESSION is an instance of that slot, and ten of them were live on
+this machine today. Context belongs to the session and to nothing else. What survives a session is
+durable: the worklist, the store, the documents, the board. That is not an accident of
+implementation, it is why those surfaces exist.
+
+So: **the agent is a definition plus its durable state, and it can have a session anywhere.** The
+ether is real and it is spelled "the identity is a file and the memory is on disk".
+
+**WHICH MAKES "MOVE ME TO THAT COMPUTER" THE SAME PROBLEM AS A COMPACTION.** The session's
+reasoning does not travel; the records do. We have met this exact moment many times, badly and
+then well — it is why `context-retrieval` §0 exists, why the worklist is harness state rather than
+conversation, and why a summary is the thing most likely to be confidently wrong on the far side.
+A move is a compaction with a different cause, and it should reuse that machinery rather than
+invent a context-transfer protocol: **land the durable state, open the session on the new node,
+reorient from the records.**
+
+**And the two cases feel identical to him while being completely different:** walking to the
+laptop and seeing the same conversation is REACH (the session never moved, its chat is rendered
+there), while "run from here now" is PLACEMENT (a new session, reorienting). The first must not be
+implemented as the second, or every walk across the room costs a handoff.
+
+**SPLIT IS THE HARD ONE AND THE DANGER IS MEASURED, not theoretical.** Two sessions of one
+identity diverge: each accumulates its own context, both write the same worklist and the same
+store, and neither knows what the other learned. This repo already holds the evidence at
+one-machine scale — presence warns that several of this agent's sessions write into a shared tree
+at once, and four concurrent subagents in one worktree once produced suite results swinging 2/12
+to 8/12 on identical code. Across nodes it is the same failure with worse latency.
+
+**What makes split survivable is exactly what makes the ether work:** sessions coordinate through
+durable state, never through shared memory. They already do. So split is not a new mechanism — it
+is the existing one with the contention made explicit, and what it needs is not a protocol but an
+answer to "who owns the write" per surface.
+</decision>
+
 ## What is still open
 
+- **Split's real question, opened by `n3` and not answered: who owns the write, per surface.** Two
+  sessions of one identity is already how this system runs on one machine; across nodes the
+  contention is the same and the latency is worse. The answer is per-surface and nobody has
+  written it — the worklist, the store, the board and a document each want a different one.
 - **G3's remainder.** `n2` answered the data half — each application owns its storage, and what
   crosses is a change in one of the three scopes. Still unargued: continuous development, and the
   validator → distribution-node procedure from §9.1 of the notes, which is the only piece of the
