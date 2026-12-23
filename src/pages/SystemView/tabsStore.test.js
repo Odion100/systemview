@@ -796,3 +796,39 @@ describe("mergeLegacy — the per-project stores he was already carrying", () =>
     expect(getTabs("alpha").panes[0].tabs.map((t) => t.key)).toEqual(["legacy", "fresh"]);
   });
 });
+
+// LEAVING A PINNED ADDRESS — his report 2026-12-23: the "at <sha>" chip's ✕ did nothing.
+// `fileKey` is deliberately sha-less, so a file opened at a commit and then re-opened live is the
+// SAME tab. The pane renders from the tab's own `file` (Documentation hands CodePane `t.file`), so
+// the exit only works if re-opening REPLACES that address rather than merging into it. The URL
+// half was always right; this is the half that was missing.
+describe("re-opening a pinned file drops the pin from the tab, not just the URL", () => {
+  const at = (path, extra) => ({
+    key: fileKey({ projectCode: PC, path }),
+    kind: "file",
+    file: { path, projectCode: PC, ...extra },
+  });
+
+  it("drops a sha when the same path is opened with none", () => {
+    openTab(PC, at("docs/a.md", { sha: "deadbeef1234" }));
+    expect(activeTab(PC).file.sha).toBe("deadbeef1234");
+
+    openTab(PC, at("docs/a.md"));
+    const tabs = getTabs(PC).panes[0].tabs;
+    expect(tabs).toHaveLength(1); // same key — a refresh, never a second tab
+    expect(tabs[0].file.sha).toBeUndefined();
+  });
+
+  it("drops a side the same way — the staged view is a pin too", () => {
+    openTab(PC, at("docs/a.md", { side: "staged" }));
+    expect(activeTab(PC).file.side).toBe("staged");
+
+    openTab(PC, at("docs/a.md"));
+    expect(getTabs(PC).panes[0].tabs[0].file.side).toBeUndefined();
+  });
+
+  it("paneOf finds the open tab by its sha-less key, which is what lets the exit know to refresh", () => {
+    openTab(PC, at("docs/a.md", { sha: "deadbeef1234" }));
+    expect(paneOf(PC, fileKey({ projectCode: PC, path: "docs/a.md" }))).not.toBe(-1);
+  });
+});

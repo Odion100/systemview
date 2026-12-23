@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import useEffectiveProject from "../../utils/effectiveProject";
 import ErrorBoundary from "../../atoms/ErrorBoundary/ErrorBoundary";
 import { useParams, useHistory, useLocation } from "react-router-dom";
-import { getTabs, openTab, fileKey } from "./tabsStore";
+import { getTabs, openTab, fileKey, paneOf } from "./tabsStore";
 import SystemNavigator from "../../organisms/SystemNavigator/SystemNavigator";
 import Documentation from "../../organisms/Documentation/Documentation";
 import TestPanel from "../../organisms/TestPanel/TestPanel";
@@ -253,7 +253,6 @@ const SystemViewPage = ({ params = null }) => {
       // yields to exactly as off-page panels already do.
       if (d.handled) return;
       const pane = (getTabs(projectCode).panes || [])[0] || { tabs: [], active: "" };
-      if (d.navigate || !d.beside || !pane.tabs.length) return openFile(d);
       const file = {
         projectCode: d.machine ? "" : d.projectCode || "",
         path: d.path,
@@ -264,6 +263,25 @@ const SystemViewPage = ({ params = null }) => {
         ...(d.side ? { side: d.side } : {}),
         ...(d.sha ? { sha: d.sha } : {}),
       };
+      // THE URL IS NOT THE PANE, and this path used to write only the URL. A file tab renders from
+      // the TAB's stored address — Documentation hands `CodePane file={t.file}` — so an
+      // already-open tab goes on rendering the OLD address however clean the URL gets.
+      //
+      // HIS REPORT, 2026-12-23: the "at <sha>" chip's ✕ did nothing. Everything up to the pane was
+      // correct — the chip dispatched with no sha, `openFile` deleted `fsha` (it has the
+      // always-set-or-always-clear rule) — and the tab kept its `sha`, so `atCommit` stayed true
+      // and the exit was invisible. The same hole drops a line range or a side.
+      //
+      // `fileKey` is deliberately sha-less (`file:<project>:<path>`), which is why this is a
+      // refresh and not a second tab. tabsStore's openTab already owns the rule — "the tab updates
+      // in place rather than pretending the old address is still what you asked for" — it simply
+      // never ran, because this branch returns before reaching it.
+      if (d.navigate || !d.beside || !pane.tabs.length) {
+        if (file.path && paneOf(projectCode, fileKey(file)) !== -1) {
+          openTab(projectCode, { key: fileKey(file), kind: "file", file });
+        }
+        return openFile(d);
+      }
       if (!file.path) return undefined;
       return openTab(projectCode, { key: fileKey(file), kind: "file", file }, { beside: pane.active, focus: false });
     };
