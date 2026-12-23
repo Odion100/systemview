@@ -4,190 +4,328 @@
 # Loop context as a running interface — planning
 
 The room where we work out his concept: the block injected on every loop stops being static text
-and becomes **something that runs** — an interface the agent reads and steers, rather than a page
-it re-reads. His first use is the context MCP: a standing map of what exists, instead of a vector
-search fired blind every time.
+and becomes **something the agent operates** — a surface it reads, steers, and then lives inside —
+with the context MCP as the first module and, behind it, a capability gateway and a view he can
+watch.
 
 > **Absolute path:** `/Users/odionedwards/Systemly/systemview/reports/2026-12-22-loop-context-as-a-running-interface.md`
 
 <decisions/>
 
-## Outcome — not declared yet
+## Where the material came from, and which half is his
 
-He opened this by asking what I think and *"if that would add anything or if that's just actually
-helpful"*. That is a conversation, not a brief, so the three-way fork — an arc, an RFC, or a plan
-we execute off directly — stays undeclared until the shape is clear. My read on which it will
-become is in **What is still open**; it is a prediction, not a declaration.
+Two sources, and they are not equal:
 
-## His concept, in his words
+- **The chat with me** — his words verbatim, quoted below as quotes.
+- **`meetings/2026-12-22-loop-context-interface.md`** — a session with an agent that had **no
+  context of this system**. It says so itself: *"The existing harness implementation, MCP schemas,
+  storage model, and token budgets were not inspected during this discussion."* Its record of
+  **his directions** is the valuable half, and even those are the note-taker's phrasing, not his
+  words — so they are marked as directions, never quoted as him. Its own designs, schemas,
+  question list and MVP are **not** carried over; where they rest on wrong assumptions about this
+  harness, §"What it got wrong" says so and answers from the code.
 
-> **"You know how big God Loop context. instead of loop context being static text. What if we
-> returned loop context? Like it's always there on every loop, right? Well, I got a thing called
-> loop context or running context. And it's simply context that's injected in every loop. And I
-> have a context MCP. And I was just thinking like, yo, what if you turn that loop context into a
-> sort of software that runs in context? So instead of the context just being strings, it's an
-> interface for that AI. So you could use it for many things. So if I use it for my context MCP, it
-> would like allow the agent to constantly see instead of like, you know, doing vector search, it
-> can just always have, you know, access to table of context or just navigate, you know, like. And
-> as they call certain things, the context, the loop context is changing. I just wonder if that
-> would add anything or if that's just actually helpful"**
+His instruction on that document, verbatim: **"I'm pretty sure it made a lot of wrong assumptions
+so don't go off what it said. Based off reality, some of his questions are stupid."**
 
-Three things are being proposed and they are separable — most of the argument below is about
-which of them is the real one:
+## His directions
 
-1. **Loop context returns a value rather than holding a string** — it is composed by software.
-2. **It is an INTERFACE** — something with a surface the agent reads *as a thing it can operate*,
-   not as a paragraph.
-3. **Calling things CHANGES it** — *"as they call certain things, the loop context is changing."*
+**G1 — the concept, in his words.**
 
-## The landscape — half of this is already built, which changes the question
+> **"instead of loop context being static text… what if you turn that loop context into a sort of
+> software that runs in context? So instead of the context just being strings, it's an interface
+> for that AI… if I use it for my context MCP, it would like allow the agent to constantly see
+> instead of doing vector search, it can just always have access to table of context or just
+> navigate… And as they call certain things, the loop context is changing."**
 
-<callout label="**Loop context already is software.** `autobot electron/agents/loopContext.cjs` — RFC-084">
-slice 9, shipped. It is not a string anybody types.
-</callout>
-What exists today, read off the module:
+**G2 — the human half sits where the whiteboard sits.** *(direction, §12)* The live interface takes
+the whiteboard's place in the window so he can **watch the agent navigate**. This resolves
+something he already told me in his own words — *"I don't look at the whiteboard, it's never for
+me — I have access, but it's not something I use, something you use."* The real estate is
+currently spent on a surface he does not read.
 
-- **It is composed by a live service call.** `fetchDomainContext()` dials the Automation
-  SystemLynx service and asks `Automation.domainContext({})`. The engine owns the content; the
-  module owns only the standing delivery.
-- **It is declared by the PROCEDURE, not globally.** A session carries the block only while it
-  holds an open run whose skill or job front matter says `loopContext: domain`. A long automation
-  skill carries its page context; a chat session carries nothing.
-- **It is cached and eventually consistent.** 15-second TTL, 1.5s fetch timeout, and the hot path
-  (`sendContent`, every user turn) is synchronous and never waits on a browser. A page reached
-  this turn rides the next one. That is deliberate: standing context describes *where the run is*,
-  not what this instant's keystroke did.
-- **The mode always speaks.** His own rule, 2026-12-06: *"the loop should let them know even if
-  there's no information … so they know it's on and know it's off."* The block renders even with
-  no page data; absence of the whole block is the only "off".
+**G3 — the context MCP becomes a capability gateway.** *(direction, §13)* Route tool
+discoverability and invocation through it; once that works, **consider** turning off directly
+exposed tools. The objective he gave is specific: *reduce tool-definition bloat — organise tools
+within context instead of presenting every definition on every inference.*
 
-So **(1) is done**. The concept's live edge is (2) and (3), and the difference between them and
-what exists is one word.
+**G4 — agents get favourites.** *(direction, §15)* The agent checks off its preferred tools, they
+sit in a quick-access band of its own loop context, and the agent shapes that itself instead of
+the harness owner hand-picking a tool list per agent.
 
-### The word is WHO CHANGES IT
+**G5 — how is the running state saved?** *(his open question, §14)* JSON and graphs were raised.
+This is a question, so it lives in the footer, not in a decision.
 
-Domain context is a **readout**: the world moves, the block re-describes it, the agent reads. What
-he is describing is a **surface**: the agent moves, and the block re-describes *the agent's own
-position*. That is a different thing with a different cost and a different failure mode, and it is
-the fork the rest of this document turns on.
+## The landscape — three things are already built, and that is most of the MVP
 
-### Where it would sit in the stack
+:::callout[The meeting's step 1 was *"inspect the current harness."* Done, below. Three of the]
+mechanisms the document proposes building **already exist and are shipped.**
+:::
+### 1 · Loop context is already composed software
 
-The handbook names four context layers by **who pulls the trigger** — loaded (session open),
-retrieved (the agent asks), hooked (an event fires), subscribed (a moment the reader chose). Loop
-context is already a fifth the table does not list: **standing** — recomposed every turn by the
-system, triggered by nobody.
+`autobot electron/agents/loopContext.cjs` — RFC-084 slice 9.
 
-His proposal adds a property no layer has: **the agent writes to it.** A context you steer and
-then live inside. If this is built, that is the honest way to describe it, and it is worth saying
-out loud because every existing layer is something that happens *to* the agent.
+- Composed by a **live service call**: `fetchDomainContext()` dials the Automation SystemLynx
+  service for `Automation.domainContext({})`. The engine owns the content; the module owns the
+  standing delivery.
+- **Declared by the procedure, not globally.** A session carries the block only while it holds an
+  open run whose skill or job front matter says `loopContext: <type>`. A chat session carries
+  nothing.
+- **Cached, eventually consistent, never blocking.** 15s TTL, 1.5s fetch timeout; the hot path
+  (`sendContent`, every user turn) is synchronous and must never wait.
+- **The mode always speaks** — his rule, 2026-12-06: *"the loop should let them know even if
+  there's no information … so they know it's on and know it's off."*
 
-## Does it add anything — my read
+So *"make it software"* is finished. The live edge is one word: **who changes it.**
 
-Asked directly, so answered directly: **yes, and for a reason narrower than the pitch.**
+### 2 · The capability gateway already exists
 
-### What it genuinely adds
+G3's mechanism is shipped and this session is running inside it. Tools carry an `alwaysLoad` flag
+(`electron/agents/context.cjs`, `discovery.cjs`); **without it a tool is deferred** — its name is
+listed, its schema is not, and it is fetched on demand through `ToolSearch("select:<name>")`.
+`worklist.cjs` says so in its own comment at line 1421.
 
-**It fixes the one failure of search that search cannot fix: you do not know what you do not
-know.** Our own doctrine already names it — *"an empty answer means nothing matched THAT PHRASING,
-so ask again from another angle before concluding it is unrecorded."* That instruction exists
-because a vector search is **amnesiac and blind**: each query is independent, you get five chunks,
-and nothing tells you the shape of what you did not match. A standing map is orientation rather
-than retrieval, and orientation is the half we have never had. That alone would be worth building.
+That is G3's *"compact module index by default, detailed contracts on demand"*, already running.
+The meeting's proposed `navigate / describe / invoke / search` surface is a re-invention of it.
+**What is genuinely missing** is the other three quarters of G3: the index is not rendered into
+loop context, it is not routed through the context MCP, and it is not shaped by the agent (G4).
 
-**It closes a feedback loop nobody has ever had data for.** If navigation is standing, the system
-can see what agents actually read, what they went looking for and did not find, and which corpora
-never get opened. `context-maintenance` currently decides what to prune from read-counts and a
-human's judgment; this would give it demand signal it has never had.
+### 3 · The whiteboard already has a live channel and a home
 
-**State without a round trip.** "Where am I in the corpus" survives the turn instead of being
-re-established by asking.
+G2 needs no new transport. `worklist.cjs` holds `whiteboard` on the owner record and
+`mcp__worklist__whiteboard` writes it; `src/organisms/AgentChat/bandTabs.js` renders it as a band
+beside the chat. A runtime view rendered from authoritative state can take that slot.
 
-### What I would push back on
+### What this collapses
 
-**The prompt cache is the real bill, and it is not small.** Anything injected into the turn sits
-ahead of the conversation; a block that mutates *every* loop invalidates the cache for everything
-after it. Domain context gets away with it because an automation run is short and the TTL means it
-mostly does not change. A context navigator that moves whenever the agent touches it would make
-every long session pay full price on every turn. **This is a measurement, not a worry** — it can be
-taken before anything is designed, and it should be.
+The meeting's six-step MVP opens with inspect-the-harness, define-a-contract,
+build-a-renderer, add-navigation-operations, wire-the-feedback-loop. Steps 1, 3 and most of 5 are
+**already built for one module** — domain context proves the whole pipeline end to end. The work
+is not a new runtime; it is **a second type behind the same declaration, and the flip from readout
+to surface.**
 
-**Attention is the other bill, and it is the one that actually kills things.** The presence doc's
-rule: *"the cost of a loaded sentence is attention, not tokens — a doc that says everything aims
-nothing."* A table of contents of every corpus, every turn, is exactly the shape that gets skimmed
-into invisibility. If this is built, the surface has to be about **where you are**, not about
-everything that exists.
+## What it got wrong, and the answers from the code
 
-**And a menu is not a tool.** If the agent must still call something to move, the loop has added
-only persistence of state, not a new capability — and persistence of state could be had far more
-cheaply. The one thing the standing form buys that a tool call cannot is **unprompted awareness**:
-the agent does not have to think to ask. That is the same argument hooks are built on, and it is
-the argument this concept has to win on. If the answer to *"why not just a tool?"* is anything
-other than *"because the agent would not think to call it"*, the loop is the wrong layer.
+| its assumption | reality |
+|---|---|
+| Loop context is a global layer *"injected into every inference loop"* (§3, §4) | It is **run-scoped**: present only while an open run's skill or job declares `loopContext:`. The *"always there on every loop"* premise is conditional today, and whether that changes is a real fork — see `d4` |
+| Needs a *"revision or equivalent freshness mechanism"* (§7) | There is one: a 15s TTL and declared eventual consistency, plus the rule that the mode speaks even with no data |
+| Needs a *"versioned structured JSON snapshot per session"* (§14) | `worklist.cjs` already keeps exactly that shape per owner — a patched JSON record — alongside run journals. The question is which existing store owns view state, not which store to build |
+| *"How does the existing whiteboard UI receive updates, and can that channel serve the new dashboard?"* (§14) | Yes — `worklist.cjs` → `bandTabs.js`, live today |
+| *"What does the current loop context injection pipeline look like, and where should rendering be attached?"* (§9) | `sendContent`, every user turn, synchronous, from a cache. `renderBlock()` is where a type renders |
+| A gateway must be designed from scratch (§13) | Deferred tools + `ToolSearch` + `alwaysLoad` is that gateway, shipped |
+| Tool calls are the only interaction mechanism (§3) | True here too — and it is the thing the concept has to justify against. See `d5` |
 
-### The sharpest version of the idea
+**What it got right and I am keeping:** navigation does **not** replace semantic search, they
+answer different questions (§5); resource contents are **data, not instructions**, which matters
+more here than it did there because our corpora are agent-written (§7); and the runtime, never the
+model's generated text, is the source of truth (§7).
 
-The pitch that survives all three objections is not *navigate the store from the loop*. It is:
+**What neither of us had, and I am adding:** the bill is not the token budget they costed — it is
+**prompt-cache invalidation**. A block that mutates every loop invalidates the cache for every
+token after it. Domain context escapes this because automation runs are short and the TTL means it
+mostly does not move. A navigator that changes whenever the agent touches it makes every long
+session pay full price on every turn. That is a measurement, and it gates the design.
 
-> **The loop carries where you ARE, not what there IS.** A handful of lines naming the corpora
-> relevant to the run in flight, what you have already read this session, and what you looked for
-> and did not find — and it changes only when one of those changes.
+## My answer, since he asked for it — and it is a yes to the mechanism
 
-That is small, it is about position, it earns its cache invalidation by changing rarely, and it is
-the thing a vector search structurally cannot give you.
+He asked directly: *"I want your opinion"*, and *"it's a tool for you guys, so if you don't think
+it's valuable…"*. So, as the agent who would live in it.
+
+**The mechanism is worth building. The content he reached for is not.** Those are separable and
+conflating them is what made my first answer read as a no.
+
+### Only one of the four benefits actually needs the loop
+
+| benefit | needs standing injection? |
+|---|---|
+| Discoverability — see what exists without guessing the query | **No.** A `contents()` verb on the context MCP. One call, when wanted |
+| Demand signal — the system sees what agents read and miss | **No.** Instrument the MCP. Pure backend |
+| Less tool bloat | **Mostly already banked** — deferred tools + `ToolSearch` + `alwaysLoad`, shipped |
+| **Orientation that survives the model's own amnesia** | **Yes. Nothing else can do this.** |
+
+### The one that needs it is the strongest thing in the whole concept
+
+**A compaction replaces an agent's reasoning with a summary written by a model, and the summary is
+wrong in ways the agent cannot see.** Measured in this very session, 2026-12-22: three
+compactions, and coming out of the third the summary asserted four things that were false —
+including instructing the next turn to merge three branches that **exist in no ref at all**. The
+whole `context-retrieval` §0 procedure — declare what you believe, then check it against reality —
+exists because of this, and it is a procedure, which means it only runs when an agent remembers to
+run it.
+
+A loop-context block composed from **runtime state** cannot be corrupted that way, because no
+model wrote it. That is the thing only this mechanism can do.
+
+### What it would carry — position, not contents
+
+A handful of lines, re-composed each turn from state the harness already holds:
+
+- the open run, its `brief`, and where the list stands
+- what this session has already READ — corpora, notes, documents
+- what it searched for and got **nothing** back for (the invisible failure, named)
+- the tree: branch, what is uncommitted, what is unpushed
+
+Every one of those is already in the system — `worklist.cjs` holds the run and the brief, the
+context MCP knows what it answered, git knows the tree. Nothing new is stored; it is **projected**.
+
+And it is his concept, not a reduction of it: the agent's own calls change it, the next loop
+reflects the change, and the same projection renders into the whiteboard slot so he watches it
+move. G1 and G2, small, and provable.
+
+### What I would leave out, and why
+
+- **Navigating the store as the standing content.** The hooks argument runs backwards on it: hooks
+  exist for what is needed *rarely, urgently, and that you will not think to ask for*. Store
+  lookup is needed regularly and agents DO think to ask — four unprompted `context()` calls in
+  this session. Paying on every turn to improve an occasional lookup is the wrong trade, and the
+  payment is cache, not tokens.
+- **Favourites (G4), at least early.** An agent curating its own tool list optimises for what it
+  already does. The tool it needs is the one it has never used. This makes an agent better at its
+  habits and worse at the gap it cannot see.
+- **Retiring direct tool exposure (G3's second half).** He said *consider*, and the gateway it
+  would ride is already working. Low marginal gain, real risk.
+
+### The caveat on my own answer
+
+**I am the agent arguing about my own context, which is a biased witness.** The cost of a standing
+block is visible to me every turn; the benefit is invisible, because I cannot see the searches I
+never thought to run. That bias points one way — toward *"I am fine, add nothing"* — so it should
+be read as pressure against everything above, including the parts I argued for.
+
+## The forks — nothing is landed
+
+<decision label="Loop context is a SURFACE the agent writes to, not a readout the world composes" id="d1" state="decided" owner="you" by="you" chose="a surface the agent writes to" over="a readout the world composes">
+**The question I asked him was whether the agent DRIVES it or whether it re-composes from what the
+agent happens to be doing.** The meeting record answers it: *"Tool interactions change runtime
+state; the next loop reflects that state in context"* (§11), and G3 and G4 only mean anything if
+the agent is the one moving.
+
+**What this is a change FROM.** Domain context is a readout: the world moves, the block
+re-describes it, and the agent reaches it only through the world. Every context layer we have —
+loaded, retrieved, hooked, subscribed, and standing — is something that happens **to** an agent.
+A context the agent writes to and then lives inside is a property none of them has.
+
+**What it costs, and this is the part to carry into the design:** the current module is
+synchronous, cached and eventually consistent *because nothing the agent does has to land in it
+immediately*. On a readout, one turn late is still correct — it describes a world that is also
+moving. On a surface, one turn late means **showing the agent where it was before it navigated**,
+which reads as a bug. The never-wait rule and the TTL both have to be re-examined for a
+driven type; they are not wrong, they are answers to a different question.
+
+I do not contest the direction, so it is recorded as landed rather than left open.
+</decision>
+
+<decision label="The human view takes the whiteboard's place" id="d2" state="decided" owner="you" by="you" chose="the whiteboard slot renders the same runtime state" over="a new surface elsewhere in the window">
+His direction (§12), and it settles a tension already on record. He told me plainly: *"I don't look
+at the whiteboard, it's never for me — I have access, but it's not something I use, something you
+use."* So the slot is real estate spent on something he does not read, and he wants to spend it on
+something he would: **watching the interface change as the agent navigates.**
+
+**The mechanism is already there** — `worklist.cjs` holds the board, `bandTabs.js` renders it — so
+this is a second renderer over the same authoritative state, not a new channel.
+
+**The one thing the design must not do** is make the view a report the agent writes. It renders
+from runtime state, driven by actual operations; otherwise it becomes another thing an agent can
+be wrong about, which is the failure this whole system is built against. Read-only first.
+</decision>
+
+<decision label="This is an ARC, not a single RFC" id="d3" state="decided" owner="systemview-test" by="systemview-test" chose="an arc of objectives" over="one RFC" over="plan and execute off this document">
+Mine to call, and my current answer is **not an arc** — see the verdict below. Recorded here with
+the case for one, because if the measurement in `d5` comes back strongly positive the arc is what
+it becomes.
+
+The case for an arc: it crosses **three surfaces with different owners** — the loop-context machinery and the gateway
+are autobot's, the context MCP is the harness's, the watchable view is mine — and it has a
+sequence with **measurement gates between the phases** rather than one mechanism to argue out.
+G1 can ship and prove itself while G3 is still a question; G4 depends on G3; G2 can land beside
+any of them. That is objectives, not slices of one design.
+
+**Against:** an arc is heavier, and if the first measurement says the cache cost sinks it, the arc
+was ceremony around a no. **Why it still wins:** the first objective IS the measurement, so a no
+retires one objective rather than a whole approved design.
+</decision>
+
+<decision label="The gateway is built on the deferred-tool mechanism that already exists" id="d4" state="decided" owner="systemview-test" by="systemview-test" chose="extend deferred tools + ToolSearch" over="a new navigate/describe/invoke gateway">
+Mine, and it is close to forced once you look. The harness already defers a tool's schema and
+fetches it on demand by name; `alwaysLoad` is the per-tool switch. G3's objective — *organise
+tools within context instead of presenting every definition on every inference* — is what that
+mechanism is for.
+
+So the work is to render its index into loop context, route it through the context MCP, and let
+the agent shape it (G4) — not to design a second dispatcher beside it. A `navigate / describe /
+invoke` surface built next to `ToolSearch` would be the same rule typed twice, which is the defect
+this system keeps paying for.
+</decision>
 
 ## The forks
 
-<decision label="Is loop context a READOUT the world composes, or a SURFACE the agent writes to?" id="d1" state="open" owner="you">
-**This is the whole concept, and the rest follows from it.** Today's domain context is a readout:
-the Automation engine composes it, the agent cannot touch it, and the agent's own actions reach it
-only through the world (drive the browser, the page changes, the block re-describes the page).
+<decision label="Does a standing surface beat a tool the agent calls — and what settles it?" id="d5" state="open" owner="systemview-test">
+If the agent must still call something to move, the loop adds **persistence of state**, not a new
+capability — and persistence could be had far more cheaply. The one thing the standing form buys
+that a tool call cannot is **unprompted awareness**: the agent does not have to think to ask. That
+is the argument hooks are built on, and it is the argument this has to win.
 
-**The case for keeping it a readout** and getting the navigator some other way: everything built
-so far assumes it. The hot path is synchronous and cached because nothing the agent does has to
-land in it immediately. A readout can be eventually consistent without ever being wrong, because
-it describes a world that is also moving. Make it writable and "eventually consistent" becomes
-"shows you where you were one turn ago", which on a navigator reads as a bug.
+**Two measurements settle it, both mine, neither taken:**
 
-**The case for a writable surface:** it is the only version that does what he described —
-*"as they call certain things, the loop context is changing."* Without it, this is a dashboard,
-and a dashboard is just retrieval with worse timing.
+1. **Would they have asked?** How often does a session end having never called `context()` on a
+   subject the store could have answered? High, and the standing form is justified; low, and this
+   is a tool nobody needed in the loop.
+2. **What does one mutable block per turn cost?** Cache invalidation across a long session,
+   measured rather than argued.
 
-**What it costs if we take the surface road:** the TTL cache and the never-wait rule have to be
-re-examined, because an agent-driven surface has to answer on the turn it was driven.
+Nothing should be designed before both exist.
 </decision>
 
-<decision label="Does a standing navigator beat a tool the agent calls — and what is the measurement?" id="d2" state="open" owner="systemview-test">
-The honest test is *"would the agent have thought to ask?"* — the hook argument. That is
-answerable with evidence we already have rather than by opinion: how often does a session end
-having never called `context()` on a subject the store could have answered? If that number is
-high, the standing form is justified; if it is low, this is a tool nobody needed in the loop.
+<decision label="Does loop context stay run-scoped, or become always-on for this type?" id="d6" state="open" owner="you">
+The meeting assumed always-on and was wrong about today. The block is carried only while an open
+run's skill or job declares it, which is deliberate: *"a long automation skill carries its page
+context and a chat session carries nothing."*
 
-**Also measurable before any design:** what one mutable block per turn costs in cache
-invalidation across a long session. Both numbers are cheap to take and both are mine to take.
+**Run-scoped:** the cost is paid only by the procedures that need it, and the declaration is a
+property of the work. **Always-on for the context type:** matches *"it's always there on every
+loop"*, but every session pays, including ones that never touch the store.
+
+A third road: **always-on but tiny** — three lines of orientation by default, the navigator only
+while a run declares it. That is probably the right answer and it is his call, not mine.
 </decision>
 
-<decision label="Is the first use the context MCP, or is the first use the one that proves the mechanism?" id="d3" state="open" owner="you">
-He named the context MCP as the use. It is the most *valuable* one and it may not be the best
-first one: it is also the one with the largest surface (every corpus, every note) and therefore
-the one most likely to drown in its own table of contents.
+<decision label="How much of the context MCP's surface belongs in the view?" id="d7" state="open" owner="you">
+The context MCP is the most valuable first module and the most likely to drown in its own index:
+every corpus, every note, every scope. The presence doctrine is the constraint — *"the cost of a
+loaded sentence is attention, not tokens; a doc that says everything aims nothing."*
 
-**The alternative:** take a second small type first — one already-structured, already-small thing
-whose shape is obvious — and let the pluggable mechanism prove itself before the hard content
-question is also on the table. Worth a sentence from him either way, because *"so you could use it
-for many things"* says the mechanism is the point and the context MCP is the example.
+**The version I would defend:** the loop carries **where you ARE, not what there IS** — the
+corpora relevant to the run in flight, what you have already read this session, and what you
+looked for and did not find. Small, about position, changes rarely, and it is exactly what a
+vector search structurally cannot give you.
+
+**The sleeper argument for building it at all:** if navigation is standing, the system finally
+sees what agents read, what they went looking for and missed, and which corpora nobody opens —
+demand signal `context-maintenance` has never had.
+</decision>
+
+<decision label="When do directly exposed tools get retired?" id="d8" state="open" owner="you">
+He said **consider** turning them off, which is an idea with an open end, so nothing is landed
+here. The honest sequencing is incremental and measured: pilot one module through the gateway,
+measure total task cost rather than schema size, and keep a restricted fallback for when the
+gateway is unavailable. Some tools are control-plane and recovery capabilities and should probably
+never be deferred.
 </decision>
 
 ## What is still open
 
-- **The three parts of the concept have not been separated by him yet** — composed-by-software is
-  shipped, so is the live edge (2) the interface, or (3) the agent writing to it, or both? My read
-  is that (3) is the concept and (2) is how it is presented, but that is my read.
-- **No measurement has been taken.** The two in `d2` — cache cost and the would-they-have-asked
-  number — are mine, and I have not started them. Nothing here should be designed until they exist.
-- **Outcome undeclared.** My prediction: this becomes an **RFC** in autobot (the loop-context
-  machinery is there) with a systemview half for whatever the context MCP has to expose, and it is
-  one RFC rather than an arc because it is one mechanism and one first consumer. That is a guess
-  and the document does not act on it.
-- **Who owns which half.** Loop context lives in autobot, the context MCP and the store are mine.
-  This report has both of us as members for that reason; nothing has been handed over.
+- **The two measurements in `d5` have not been taken**, and they gate everything. They are mine.
+- **`d6` and `d7` are his** — how always-on it is, and how much of the store's surface belongs on
+  screen every turn.
+- **G5, his question: how is the running state saved?** The answer is probably *not a new store*:
+  `worklist.cjs` already keeps a per-owner JSON record that survives compaction, and runs already
+  carry journals. Whether view state is a field on that record or its own thing is a real choice
+  and I have not made it. Graphs look premature — typed edges matter when relationships between
+  resources, tools and decisions start being queried, and nothing queries them yet.
+- **Trust separation is unexamined and it is sharper here than in the meeting.** Our corpora are
+  **agent-written**, so a resource title rendered into every loop is agent-authored text arriving
+  in a privileged position. The runtime enforces authority, never the rendered view — but nobody
+  has looked at what our renderer would do with a hostile heading.
+- **Nothing has been handed to autobot.** The machinery for G1, G3 and G4 is theirs; this report
+  has them as a member and that is all so far.
