@@ -732,6 +732,34 @@ credentials, the key is the operator's and membership is whatever the filesystem
 which is the opposite of permission deriving from organizational position (`G6`).
 </decision>
 
+<decision label="Going THROUGH the system is what controls which rooms — the unit of access is a door, not a machine" id="n17" owner="you" state="decided" chose="access is facilitated by the thing a node runs, so every reach is a grant check the destination makes per door; getting into the building and getting into a room are separate decisions" over="an SSH connection plus OS-level restriction (a confined user, a chroot)" by="you">
+**His words, completing `n16`:** *"It facilitates the access, identity, join procedure. And when
+you say facilitate the access — yes, that's why you're not just SSHing normally, you're going
+through the system. The plan already spoke about it, but that's how you control, once you do get
+into that building, what rooms you can get into."*
+
+**THE UNIT IS THE WHOLE ARGUMENT.** SSH's unit of access is the MACHINE: you are in or you are not,
+and everything after that is the operating system's opinion. The unit here is the DOOR. Because
+the reach is facilitated by something of ours, every access is a pair the destination evaluates —
+*this identity, that door* — which is `n5`'s primitive, not a new mechanism. Getting into the
+building and getting into a room become separate decisions, which is precisely what a raw shell
+cannot express.
+
+**This answers the half of `G6` that was open.** His rule was always that permission derives from
+organizational position and is applied by the DESTINATION; what was unsettled was how a node
+enforces it. The outside notes recommended a restricted OS user. That is the wrong layer: a
+confined user still hands out machine-shaped access and knows nothing about organizations, so the
+destination would be enforcing with a tool that cannot see what it is enforcing. The facilitator
+can, because it is the thing that knows the identity.
+
+**A CONSEQUENCE, and it is mine rather than his — recorded here to be walked back.** If a raw SSH
+key still opens the same box directly, the facilitator is decorative: the room control only holds
+on the path that goes through it. So either membership is the only way in for nodes the
+organization vouches for, or the system's guarantee has to be stated narrowly — *these doors are
+controlled, the machine itself is whoever holds a credential.* I think the first is what he means
+by a room with a key tied to the system, but he has not said it and it has real operational cost.
+</decision>
+
 ## What is still open
 
 - **Where an agent SESSION belongs** — one entry on `n15`'s catalogue, named here because it is the
@@ -759,9 +787,8 @@ which is the opposite of permission deriving from organizational position (`G6`)
   companions, rendering another node's codebase and documents — so the transport has a concrete
   consumer instead of a hypothetical one. What is still unargued is the transport itself, and it
   is this room's to design because both the chat and its companions ride it.
-- **G6 decides the POLICY SOURCE and leaves the ENFORCEMENT open.** Permission deriving from
-  organizational position, applied by the destination, is settled by him. HOW a node enforces it
-  is not: the notes' §10 recommends a restricted OS user, and this harness already has capability
-  grants — three tables, absence proved by construction — which I think is the better primitive
-  here. I raised that and he has not answered it, so it stays open rather than being read as
-  agreed.
+- **G6's enforcement has its LAYER but not its table.** `n17` settles that enforcement rides the
+  facilitator rather than a confined OS user, so the unit is a door and the destination does the
+  checking. What is still missing is the thing every one of these decisions now waits on: a grant
+  that answers *"may this IDENTITY use this door"* rather than *"may this APPLICATION use this
+  namespace"*. Five decisions in this room assume it exists.
