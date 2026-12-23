@@ -206,7 +206,7 @@ is how this gets expensive.
 |---|---|---|
 | **reach** — talk to the same agent from any screen | the conversation rendered on another window | **nearly free.** It is `n1`'s talking channel pointed at his own nodes. Nothing moves |
 | **placement** — *"run from this computer mainly"* | the session actually runs elsewhere | a real move, and it is a HANDOFF, not a teleport — see below |
-| **split** — two running at once | two sessions, one identity | the hard one, and this system has already measured what goes wrong |
+| **split** — two running at once | a subagent with an address | **not the hard one.** Nothing merges — see `n3` |
 
 <decision label="An agent is an IDENTITY, not a process — context belongs to a session, never to the agent" id="n3" owner="systemview-test" state="decided" by="systemview-test" chose="identity in the definition, context in the session, continuity through durable state" over="a movable agent process that carries its context between nodes">
 Mine to call, recorded so it can be walked back — and it is what makes *"living in the ether"*
@@ -234,17 +234,33 @@ laptop and seeing the same conversation is REACH (the session never moved, its c
 there), while "run from here now" is PLACEMENT (a new session, reorienting). The first must not be
 implemented as the second, or every walk across the room costs a handoff.
 
-**SPLIT IS THE HARD ONE AND THE DANGER IS MEASURED, not theoretical.** Two sessions of one
-identity diverge: each accumulates its own context, both write the same worklist and the same
-store, and neither knows what the other learned. This repo already holds the evidence at
-one-machine scale — presence warns that several of this agent's sessions write into a shared tree
-at once, and four concurrent subagents in one worktree once produced suite results swinging 2/12
-to 8/12 on identical code. Across nodes it is the same failure with worse latency.
+**SPLIT IS NOT A MERGE PROBLEM — HE SAID SO AND HE IS RIGHT, AND THE HARD VERSION WAS MINE.** His
+correction, 2026-12-23: *"there's no danger in this context thing because I don't expect you to
+merge back with your clone literally. If you create a clone of yourself on another machine, it's
+just another agent. At the end of the day, it may decide to hand off back all the information it
+got back to you and shut down."*
 
-**What makes split survivable is exactly what makes the ether work:** sessions coordinate through
-durable state, never through shared memory. They already do. So split is not a new mechanism — it
-is the existing one with the contention made explicit, and what it needs is not a protocol but an
-answer to "who owns the write" per surface.
+The first version of this block argued that two sessions of one identity DIVERGE and have to be
+reconciled. Nobody asked for reconciliation. **A clone is a subagent with an address** — its own
+context, its own work, a report, an end. This system already does exactly that dozens of times a
+day; the only new thing is the machine it runs on.
+
+**Which collapses three features into one mechanism.** Reach is a conversation rendered
+elsewhere. Placement is where you start a session. Split is a subagent. There is no fourth thing
+and no merge anywhere, and the absence of the merge is what makes the whole picture cheap.
+
+**WHAT SURVIVES OF THE WARNING, because it was never about context:** two processes WRITING THE
+SAME FILES still contend. The measurement stands on its own terms — four concurrent subagents in
+one worktree once swung suite results from 2/12 to 8/12 on identical code — but that is the
+ordinary delegation hazard, and the answer is the one already in use: disjoint files, or a
+worktree each. Nothing about nodes changes it and nothing about it argues against split.
+
+**AND THE HAND-OFF HAS A KNOWN COST.** *"It may decide to hand off back all the information it
+got"* — that hand-off is **testimony**, and an agent's testimony is the weakest evidence this
+system recognises. What a remote clone actually leaves behind is stronger than what it says about
+itself: commits, documents, board cards, a closed run. So a returning clone should be read the
+way any finished lane is read — by what is on disk, not by its account of itself. That is not a
+new rule for nodes; it is the existing one meeting a new distance.
 </decision>
 
 ## How a change travels — the protocol he described, and it is per scope
@@ -301,10 +317,10 @@ says it is.
 
 ## What is still open
 
-- **Split's real question, opened by `n3` and not answered: who owns the write, per surface.** Two
-  sessions of one identity is already how this system runs on one machine; across nodes the
-  contention is the same and the latency is worse. The answer is per-surface and nobody has
-  written it — the worklist, the store, the board and a document each want a different one.
+- **Write contention across nodes, which is all that survives of the split worry.** Not context —
+  `n3` closed that. Two agents writing the same files is the ordinary delegation hazard, and the
+  existing answer (disjoint files, or a worktree each) has never been tried across a node
+  boundary. Worth one measurement before it is assumed to carry.
 - **G3's remainder.** `n2` answered the data half — each application owns its storage, and what
   crosses is a change in one of the three scopes, and `n4` captured the procedure that carries it.
   Still unargued: continuous development, and what an ORGANIZATIONAL change's protocol is — `n4`
