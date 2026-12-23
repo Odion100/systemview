@@ -315,6 +315,88 @@ distribution node serves bytes and vouches for nothing, which is exactly what th
 says it is.
 </decision>
 
+## What the harness IS — his definition, and the inventory against it
+
+**He asked it rhetorically and then answered it, and the answer is the spine of this whole room:**
+
+> *"The platform — anything that's built into the platform is a part of the platform. Applications
+> run locally and connect. Those applications can go in any direction, but they can share. So
+> organizations might have their own applications… And the funny thing is, I've been designing
+> SystemView, I've been designing all these other applications. Meanwhile — **what is the
+> harness?** Well, that's the main thing about the harness. It's all about those connections,
+> organizations. So that's what it manages. When you log in, it holds the identity, the
+> credentials. **It also identifies everything, not just people.** Because not only does it
+> control how the update policy goes, but it also controls **who can access which doors.**"*
+
+<decision label="The harness is identity, connections and policy — the applications are everything else" id="n5" owner="you" state="decided" by="you" chose="a harness that manages identity, connections and access; apps run locally and connect" over="a harness that is the sum of its built-in applications">
+**This is the definition the rest of the design was missing**, and it reframes what SystemView is:
+not the platform, an application ON it. The same for the Workforce, the business apps, and
+whatever an organization builds for itself. The harness is the thing none of them can be — who
+you are, who else there is, and what you are allowed to touch.
+
+**"It identifies everything, not just people" is the load-bearing clause.** Identity has to cover
+a PERSON, an AGENT, a NODE, an APPLICATION and an ORGANIZATION, because every access question is
+a pair — *this identity, that door* — and three of those five are not people.
+
+**AND THAT MAKES THE UPDATE POLICY AND THE DOORS ONE MECHANISM, not two features.** He named them
+in one breath and they are the same question asked about different objects:
+
+| the question | the pair |
+|---|---|
+| may this app use the microphone? | app · capability |
+| may this visitor read that folder? | agent · path |
+| is this node eligible to validate? | node · role |
+| may this node pull the release? | node · channel |
+| may this member change the approval rule? | person · policy |
+
+One primitive answers all five, and **this harness already has it for the first row.**
+</decision>
+
+### The inventory — what exists, and what the blanks actually are
+
+Measured against `electron/` on 2026-12-23, not recalled:
+
+| piece | state |
+|---|---|
+| **Doors** — `GRANTS`, capability → namespace, per app | **BUILT, and better than remembered.** Eighteen, already split by power: `context:read` / `context:write`, `files:read` / `files:write`, `jobs:read` / `jobs:write`, `terminal`, `auth`, `agents`, `systemlynx`. Absence is proved by construction — strip the word and `build()` does not hand the namespace over — and `tests/app-contract.js` guards all three tables |
+| **Agent identity** | **BUILT** — a slot, a definition, a portable file |
+| **Application identity** | **BUILT** — the registry, `BUILTINS`, a capability list per app |
+| **Person identity** | **BLANK.** No login, no user, no "who is at this window" |
+| **Node identity** | **BLANK.** Nothing names this machine to another |
+| **Organization** | **BLANK — zero occurrences in `electron/`.** Not thin: absent |
+| **Credentials / vault** | **BLANK.** No secret store; nothing to hold the keys the SSH model assumes |
+| **Update policy** | **BLANK** |
+
+**So the generalization is precise, and it is one change rather than four features: today a grant
+answers *"may this APPLICATION use this namespace?"*. The harness he is describing needs it to
+answer *"may this IDENTITY use this door?"* — same table, same proof-by-absence, wider subject.**
+
+That is the single highest-leverage blank on the list, because the other four hang off it:
+organizations are a set of identities, node access is an identity pair, the update policy is a
+door, and the vault is what an identity unlocks.
+
+<decision label="A change's protocol is picked by what can CHECK it, not by which scope it is in" id="n6" owner="systemview-test" state="decided" by="systemview-test" chose="checkability picks the protocol" over="documents get pressed, code gets validated">
+**His correction killed my guess:** *"it's not like organizational changes are only documents."*
+I had proposed that organizational changes travel as documents and get pressed. They do not —
+an organization has **its own applications**, so an organizational change is frequently code.
+
+**The scope names WHO it affects and WHO decides. It does not name how the change is verified.**
+Those are different axes and conflating them is what produced the wrong guess:
+
+| | platform | application | organizational |
+|---|---|---|---|
+| **who decides** | the platform's validators | the app's owners | the organization |
+| **how it is checked** | whatever can check it — and that is the same question at every scope |
+
+So the protocol follows the ARTIFACT: code gets machine validators running its suite; a procedure
+or a policy gets a person's press, because nothing can run it; a change that is both gets both,
+in that order. An organization's own application is code and takes the code path **while still
+being an organizational change**, which is exactly the case my guess could not express.
+
+Mine to call, recorded so it can be reversed. It also means `n4`'s procedure is not the
+platform's alone — any scope whose artifact is code can use it.
+</decision>
+
 ## What is still open
 
 - **Write contention across nodes, which is all that survives of the split worry.** Not context —
@@ -322,9 +404,8 @@ says it is.
   existing answer (disjoint files, or a worktree each) has never been tried across a node
   boundary. Worth one measurement before it is assumed to carry.
 - **G3's remainder.** `n2` answered the data half — each application owns its storage, and what
-  crosses is a change in one of the three scopes, and `n4` captured the procedure that carries it.
-  Still unargued: continuous development, and what an ORGANIZATIONAL change's protocol is — `n4`
-  settles the machine-validated one for platform and application changes and leaves that open.
+  crosses is a change in one of the three scopes, `n4` captured the procedure that carries it, and
+  `n6` answers which protocol a change takes. Still unargued: continuous development.
 - **G4 — what the droppable headless node actually IS.** He is explicit that it may not be
   SystemView and may not even need a CLI. Nothing is decided; the requirement is that standing one
   up is trivial, and that requirement has killed architectures before (it is part of what killed
