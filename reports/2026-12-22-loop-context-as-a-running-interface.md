@@ -12,6 +12,33 @@ watch.
 
 <decisions/>
 
+## Outcome — PLAN AND EXECUTE for the first slice; the rest stays a conversation
+
+**Declared, and mine to declare.** He set one condition — *"I don't want to do it if it doesn't
+seem like something that you think will be really useful"* — and `d13` and `d14` met it with
+evidence rather than opinion, including evidence against my own position. So the smallest honest
+version is WORK and this document is its guide.
+
+**Not declared: the arc.** Faces for every module, the capability gateway, favourites, and
+retiring direct tool exposure all stay in the forks until the first slice is on his screen and the
+cache number exists.
+
+<tasks label="The work">
+<group label="Slice 1 — he can see the block">
+<task at="1797974400000" from="d2">autobot: emit the composed loopBlock at turn-send, beside the existing context.injected emit</task>
+<task at="1797974400000" from="d2">systemview: collapse the whiteboard band to an icon and give the space to the loop-context face</task>
+<task at="1797974400000" from="d2">Render the LITERAL block — no second rendering, no translation</task>
+</group>
+<group label="Slice 2 — the first face that is not domain">
+<task at="1797974400000" from="d9">autobot: renderBlock dispatches per declared type instead of using the types list as a label</task>
+<task at="1797974400000" from="d14">A residency face — what you hold, what you have used this session, what is one search away</task>
+<task at="1797974400000" from="d10">Caps and an honest ratio on every face, the shape domain context already paid for</task>
+</group>
+<group label="Slice 3 — the number">
+<task at="1797974400000" from="d11">Measure one mutating block per turn against a stable block of the same size, over a long session</task>
+</group>
+</tasks>
+
 ## Where the material came from, and which half is his
 
 Two sources, and they are not equal:
@@ -326,7 +353,7 @@ revisits its favourites ossifies — which argues for periodic re-evaluation, no
 feature.
 </decision>
 
-## The forks — nothing is landed about BUILDING it
+## Still open — the shape of it
 
 <decision label="Loop context is a SURFACE the agent writes to, not a readout the world composes" id="d1" owner="you" state="open">
 **The question I asked him was whether the agent DRIVES it or whether it re-composes from what the
@@ -357,18 +384,27 @@ land immediately*. One turn late on a readout is still correct. One turn late on
 the agent where it was before it navigated.
 </decision>
 
-<decision label="The human view takes the whiteboard's place" id="d2" owner="you" state="open">
-His direction (§12), and it settles a tension already on record. He told me plainly: *"I don't look
-at the whiteboard, it's never for me — I have access, but it's not something I use, something you
-use."* So the slot is real estate spent on something he does not read, and he wants to spend it on
-something he would: **watching the interface change as the agent navigates.**
+<decision label="He watches the LITERAL block — not a dashboard rendered beside it" id="d2" owner="you" state="decided" by="you" chose="the composed loop-context block itself, on screen" over="a separate human dashboard over shared runtime state">
+**His clarification, and it corrects the meeting document rather than agreeing with it:** *"we have
+a whiteboard. I don't really look at that whiteboard. You guys use that as a part of the worklist.
+What I'm saying is I could take that and put it as a small icon. I can use that space to put the
+loop context so that I can see the interface as you use it… seeing you use the software."*
 
-**The mechanism is already there** — `worklist.cjs` holds the board, `bandTabs.js` renders it — so
-this is a second renderer over the same authoritative state, not a new channel.
+**Three corrections to what this block said before.** The whiteboard is not removed — it COLLAPSES
+to an icon, because it is still ours and still part of the worklist. The space carries the loop
+context itself. And it is *seeing you use the software*, not a report about an agent's activity.
 
-**The one thing the design must not do** is make the view a report the agent writes. It renders
-from runtime state, driven by actual operations; otherwise it becomes another thing an agent can
-be wrong about, which is the failure this whole system is built against. Read-only first.
+**The meeting document proposed the opposite, and he called its depiction wrong.** It wanted *"the
+agent's loop context and the human's visual dashboard [as] separate renderings of the same
+authoritative runtime state"*, showing navigation events and operation status. That is **two
+readers of one rule** — the defect this system pays for repeatedly — and a second rendering can
+drift from what the agent was actually handed, invisibly, because both look right. The literal
+composed block cannot lie about what was received: it is not testimony, it is the thing itself.
+
+**And it is one emit and one band.** `sessions.cjs` composes `loopBlock` at turn-send and hands it
+to `sendContent` — and never emits it, while the `every-turn` injection two lines below DOES emit
+its own text (`kind: "context.injected"`, carrying the string). The transport exists; the loop
+block was simply never put on it.
 </decision>
 
 <decision label="What shape does this take — if it is built at all?" id="d3" owner="systemview-test" state="open">
@@ -399,7 +435,7 @@ invoke` surface built next to `ToolSearch` would be the same rule typed twice, w
 this system keeps paying for.
 </decision>
 
-## The forks
+## Still open — whether the rest of it is worth building
 
 <decision label="Does a standing surface beat a tool the agent calls — and what settles it?" id="d5" state="open" owner="systemview-test">
 If the agent must still call something to move, the loop adds **persistence of state**, not a new
