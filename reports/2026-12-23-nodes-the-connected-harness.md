@@ -247,6 +247,58 @@ is the existing one with the contention made explicit, and what it needs is not 
 answer to "who owns the write" per surface.
 </decision>
 
+## How a change travels — the protocol he described, and it is per scope
+
+**His words, and this was NOT captured when he first described it — it sat in the open list as a
+pointer to somebody else's notes, which is not a capture:**
+
+> *"Everyone can push changes onto different levels. Everyone have different protocols, but one of
+> the protocols we could do for platform and for application changes is — you push to a few nodes.
+> And if those nodes validate, then it goes to a central node that's only there for people to pull
+> in updates. You go directly to the nodes."*
+
+```text
+         the candidate goes DIRECT — the central node is not in this path
+    ┌──────────────────────────────────────────────────────┐
+    │                                                      │
+originating ──push──▶ validator A ─┐
+   node     ──push──▶ validator B ─┼── all pass ──▶ distribution node ──pull──▶ everyone else
+            ──push──▶ validator C ─┘                 (serves; never judges)
+```
+
+<decision label="The distribution node SERVES and never judges — the candidate goes direct to validators" id="n4" owner="you" state="decided" by="you" chose="direct candidate push to validators, promotion to a pull-only distribution node" over="submission through a central node" over="a hosted platform's pull-request workflow">
+**The load-bearing detail is the one easiest to lose: *"you go directly to the nodes."*** The
+candidate never touches the central node. It is pushed peer to peer to the validators, and the
+central node only ever receives something that has ALREADY passed.
+
+**That is what stops it being an authority, and it is a stronger guarantee than it looks.** It
+cannot reject anything, because nothing is ever submitted to it. It cannot block anything, because
+if it is down you push to nodes directly and they pull from each other. It is a **convenience** —
+one well-known place to pull from — and convenience is the only power it has. This is how *"a
+mandatory central server is not part of the concept"* survives while still getting the one thing
+a central server is actually good for.
+
+**It is also per SCOPE, not one procedure.** *"Everyone have different protocols, but one of the
+protocols we could do for platform and for application changes is…"* — so this is the protocol for
+code, and organizational changes get their own. That answers half of the question I had asked:
+for platform and application changes a **validator is a machine running checks**, not a person
+approving. Whether an organizational change's protocol is person-approval is his to say and he has
+not said it, so it stays open.
+
+**And "validate" is not abstract here — we already have it.** A validator is an install that holds
+the repo and can run `yarn verify`: 249 suites, the hub, the CLI, and a production build. Every
+development node in this system already is one. The role needs no new software, only a procedure
+that says which nodes count and how many must pass.
+
+**WHERE I WOULD HARDEN IT, and it is cheap.** Pull-only is good and still leaves the distribution
+node as a single point of *trust* — a compromised one could serve something never validated,
+because a puller has no way to tell. The fix is already implied by the notes' own advice to
+*"promote the exact Git commit that passed validation"*: let the VALIDATORS attest to that commit,
+and let a puller check those attestations rather than trusting the host it pulled from. Then the
+distribution node serves bytes and vouches for nothing, which is exactly what the design already
+says it is.
+</decision>
+
 ## What is still open
 
 - **Split's real question, opened by `n3` and not answered: who owns the write, per surface.** Two
@@ -254,9 +306,9 @@ answer to "who owns the write" per surface.
   contention is the same and the latency is worse. The answer is per-surface and nobody has
   written it — the worklist, the store, the board and a document each want a different one.
 - **G3's remainder.** `n2` answered the data half — each application owns its storage, and what
-  crosses is a change in one of the three scopes. Still unargued: continuous development, and the
-  validator → distribution-node procedure from §9.1 of the notes, which is the only piece of the
-  organizational half that proposes real machinery.
+  crosses is a change in one of the three scopes, and `n4` captured the procedure that carries it.
+  Still unargued: continuous development, and what an ORGANIZATIONAL change's protocol is — `n4`
+  settles the machine-validated one for platform and application changes and leaves that open.
 - **G4 — what the droppable headless node actually IS.** He is explicit that it may not be
   SystemView and may not even need a CLI. Nothing is decided; the requirement is that standing one
   up is trivial, and that requirement has killed architectures before (it is part of what killed
