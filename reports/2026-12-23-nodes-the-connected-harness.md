@@ -760,6 +760,52 @@ controlled, the machine itself is whoever holds a credential.* I think the first
 by a room with a key tied to the system, but he has not said it and it has real operational cost.
 </decision>
 
+## SystemView graduates into its own name
+
+<decision label="SystemView is the VIEW of the system, not the IDE — two mundane pages, one interface shape, nodes and documents as its two subjects" id="n18" owner="you" state="decided" chose="the document interface gets its own browser-level page, as mundane as the new tab page — searching and navigating, no chat and no tests — so SystemView names the viewing layer and the IDE becomes one door off it; and the new-tab variants collapse to the one that becomes the node view" over="the document interface staying a tab inside the IDE|a launcher page whose controls mostly throw you into the full IDE" by="you">
+**His words:** *"Now SystemView can graduate further into what its namesake says it is. What if we
+took the documents page and gave it its own page? So yes, it's here, but there's a page that only
+has it — without the chat and the tests and stuff. Because look at that: document interface,
+searching, navigating… So now SystemView really serves the entire application. It becomes as
+mundane as a page as the new tab page for the browser."*
+
+**And the line that makes it architecture rather than a page split:** *"When you think about it
+with the whole connection vision across organizations, it becomes a similar interface. I could be
+looking at this new tab page accessing other machines. That search page could be on a different
+machine. I could navigate the machines — becomes a similar interface. SystemView. For its
+namesake."*
+
+**TWO PAGES, ONE INTERFACE, TWO ENUMERATIONS.** The new-tab page enumerates NODES (`n8`); this one
+enumerates DOCUMENTS AND FILES. Both answer a single question — what is out there, and can I get
+at it — and both carry the same access gradient: visible · visible and refused · open. That is
+`n8`'s locked node and `n9`'s three rungs turning out to be one shape with the subject swapped,
+which is why it reads as "a similar interface" rather than as an analogy.
+
+**It takes `n5` one step further.** `n5` settled that SystemView is an application ON the platform.
+This settles what the application is FOR: viewing the system. The editor, the tests, the chat are
+doors off a view, not the thing itself — which is the sense in which the name was always ahead of
+the product.
+
+**The new-tab variants collapse.** Measured: `home-a`, `home-b` and `home-c` all exist and
+`main.cjs:2526` rolls randomly between them. His call — *"those other variations are going to go
+away"* — leaves `home-c`, the centre spark with its satellites, as the one page, which is then what
+grows the orbiting nodes of `n8`. The depiction is not decoration and he has now said what it
+depicts twice: *"how Stellar is connected to all of these applications that run your business."*
+
+**WHAT MUNDANE COSTS, and it is a constraint rather than a preference — mine, recorded to be
+walked back.** A new tab has to paint instantly, so a page at that grade cannot boot the IDE to
+list anything. Today these surfaces read the hub's document registry and the window's own state;
+if the document page needs the hub awake it is not mundane, it is the IDE with a narrow door. That
+is `n9`'s unresolved transport arriving with a harder deadline, and it is the thing most likely to
+decide whether this page is real.
+
+**A door he offered and I would keep narrow.** *"If dashboard and stuff is there, it just navigates
+the page into SystemView. How we work is there, it navigates the page into SystemView, but it
+could optionally not show depending on the state of the system."* Conditional visibility is right
+and is the honesty rule again. The risk is only that doors accumulate: a mundane page that is
+mostly launcher has stopped being a view. His call, left as he said it.
+</decision>
+
 ## What is still open
 
 - **Where an agent SESSION belongs** — one entry on `n15`'s catalogue, named here because it is the
