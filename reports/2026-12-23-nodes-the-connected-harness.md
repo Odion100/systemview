@@ -119,7 +119,7 @@ has sessions, a chat band and a window. A visitor needs node B to **render a con
 to **run a model** — no API key there, no second agent, no context copied. The model stays where
 the agent lives, which is also what keeps billing and context simple.
 
-<decision label="Visiting is two channels — a SHELL to act, a CHAT to talk" id="n1" owner="you" state="decided" by="you" chose="the shell and tool channel for acting, a human chat surface for talking" over="one SSH channel carrying both">
+<decision label="Visiting is two channels — a SHELL to act, a CHAT to talk — and the chat carries what you LOOK at" id="n1" owner="you" state="decided" by="you" chose="the shell and tool channel for acting, a human chat surface for talking" over="one SSH channel carrying both">
 **His question is what produced this, and the answer is that the question had two halves.** The
 meeting notes describe the tool half in §4 (*"the agent processes those observations in its
 existing context"*) and the conversation half in §5, and never say they are different machinery —
@@ -141,6 +141,27 @@ when he meant people.
 conversation and not a command line. **What it costs:** two things to build rather than one, and
 they fail differently — a dead tool transport is an error on a call, a dead presence is a person
 waiting for a reply that is not coming. The second needs a story the first does not.
+
+**AND THE CHAT HALF IS NOT THIN — it is how a person SEES a node, not only how they talk to it.**
+His words, 2026-12-23: *"It has its codebase with it. It has to show documents, everything. I
+might be on one computer and that agent, when I look at his codebase in the floating chat, I'm
+looking at another computer. I can look through the files. I can not have access to them."* And
+the form: *"floating above whatever you're on is another computer, is a folder in another
+computer."*
+
+So the split still holds — the shell is how you ACT and the chat is how you TALK — but the chat
+surface carries its companions with it (codebase, documents, board, commands), which makes it the
+LOOKING channel too, and the only one a person uses without a terminal. **The mechanism is
+decided in the Stellar room, not here** (`d-chat-carries-its-world`, which reversed that room's
+one deferral on his own word) — and the thing it needs from THIS room is the transport: the
+companions' data comes from a hub service, so carrying them across a node boundary and carrying
+the chat across one are the same problem, to be designed here once rather than twice.
+
+**It also adds a rung to what a grant has to answer.** Looking at a node's tree has three states,
+not two: talk to the agent and see no tree at all, see the tree with its contents refused, or
+have real access. Whatever answers *"may this identity use this door"* has to be able to say the
+middle one, because a refusal that renders as emptiness is the dishonesty this system refuses
+everywhere else.
 </decision>
 
 ## What crosses a node boundary — and it is not "data"
@@ -410,11 +431,13 @@ platform's alone — any scope whose artifact is code can use it.
   SystemView and may not even need a CLI. Nothing is decided; the requirement is that standing one
   up is trivial, and that requirement has killed architectures before (it is part of what killed
   the mesh).
-- **G5's second clause has a design constraint already written for it.** *"See the application
-  open in multiple windows, or one driving one without the application"* is not tools and not
-  chat — it is a surface rendered from another node's state, and RFC-080 already says *"whatever
-  channel connect settles on must be able to carry a transport the components sit on."* Worth
-  reading before this is designed twice.
+- **G5's second clause, and it is now HALF answered.** *"See the application open in multiple
+  windows, or one driving one without the application"* is a surface rendered from another node's
+  state, and RFC-080 already says *"whatever channel connect settles on must be able to carry a
+  transport the components sit on."* `n1` now names the first real instance — the chat's
+  companions, rendering another node's codebase and documents — so the transport has a concrete
+  consumer instead of a hypothetical one. What is still unargued is the transport itself, and it
+  is this room's to design because both the chat and its companions ride it.
 - **G6 decides the POLICY SOURCE and leaves the ENFORCEMENT open.** Permission deriving from
   organizational position, applied by the destination, is settled by him. HOW a node enforces it
   is not: the notes' §10 recommends a restricted OS user, and this harness already has capability
