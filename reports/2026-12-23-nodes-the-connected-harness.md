@@ -384,7 +384,7 @@ Measured against `electron/` on 2026-12-23, not recalled:
 | **Application identity** | **BUILT** — the registry, `BUILTINS`, a capability list per app |
 | **Person identity** | **BLANK.** No login, no user, no "who is at this window" |
 | **Node identity** | **BLANK.** Nothing names this machine to another |
-| **Organization** | **BLANK — zero occurrences in `electron/`.** Not thin: absent |
+| **Organization** | **BLANK — nothing in harness source.** Not thin: absent. (A bare grep is not zero — it finds the word in `ui/vendor/` and in built `ui/dist/` assets, never in code we write) |
 | **Credentials / vault** | **BLANK.** No secret store; nothing to hold the keys the SSH model assumes |
 | **Update policy** | **BLANK** |
 
@@ -533,58 +533,42 @@ package.
 
 ## How the thing is built and distributed
 
-<decision label="Two channels, and the company is the SOURCE of one — the harness is the only download, everything else is content it loads" id="n11" owner="you" state="decided" chose="the platform ships as a built, notarized, downloaded application updating rarely and restarting to do it; everything it RUNS — apps, agents, skills, projects, documents, SystemView itself — travels by git and the distribution node, continuously, with no restart; and the company runs from git as the heaviest user, so a platform release is a PROMOTION of what already ran rather than a speculative build" over="one channel — everything by git, no download, every user a developer|one channel — everything by release, apps shipped only inside a platform version|an app-store distribution" by="you">
-His question, and it is the one this room had not asked: *"How is the application built and
-distributed? Is the application built and downloaded off the app store, like the Electron harness?
-Or does it need to remain open? So maybe that distinguishes between platform updates and stuff.
-Can it also do both?"*
+`n4` already says how a CHANGE travels. This is the other half he asked about: what is actually
+installed on a node in the first place.
 
-**And his own answer, which is a whole pipeline:** *"I can see platform updates being something
-that has to come through the distributed system, or the rest which is built by the application
-goes through git — where you still get your ever-evolving software system. And then some people on
-the inside, in the company itself, will be using the application, and on the project level those
-updates would come through git. Then as a company we'd be using it more than anyone, so then we
-would push out the changes that get pulled into a platform, the actual platform as an
-application."*
+<decision label="The harness is the only download — everything it runs is content that arrives by git" id="n11" owner="you" state="decided" chose="a notarized direct download for the shell, updating rarely and restarting to do it; everything it RUNS — apps, agents, skills, projects, documents, SystemView itself — arriving by git and n4's distribution node, continuously, with no restart" over="everything by git, no download, every user a developer|apps shipped only inside a platform version|an app-store distribution" by="you">
+His question: *"Is the application built and downloaded off the app store, like the Electron
+harness? Or does it need to remain open? … Can it also do both?"* And his own answer: *"platform
+updates coming through the distributed system, the rest which is built by the application goes
+through git — where you still get your ever-evolving software system… then as a company we'd be
+using it more than anyone, so we would push out the changes that get pulled into a platform."*
 
-**THE SPLIT IS NOT PLATFORM-VERSUS-APPLICATION — it is the thing that RUNS versus the things it
-RUNS.** That is the sharpening, and it decides what has to be in a download. The harness is the
-only thing that must be installed; apps, agents, skills, projects and documents are content it
-loads at runtime. `n5` already settled that SystemView is an app ON the platform, and the
-consequence had never been drawn: **a SystemView update is not a platform release.** Most of this
-system's surface area therefore never touches the download channel at all, which is what makes one
-rare channel and one continuous channel affordable instead of a contradiction.
+**The line is the thing that RUNS versus the things it RUNS.** `n5` already made SystemView an
+application ON the platform; the consequence had not been drawn: **a SystemView update is not a
+platform release.** Most of this system is content the harness loads, so it never touches the
+download channel at all — which is what makes one rare channel and one continuous channel
+affordable rather than contradictory.
 
-**IT ALREADY DOES BOTH, AND THE SEAM IS ALREADY DRAWN IN CODE.** `electron/` changes need a shell
-restart because node has the old file cached; the window does not, because it polls the served
-bundle and swaps itself the moment a new build lands — held until the tab is hidden or ninety
-seconds of no interaction, so the swap never costs him his place. So the answer to *"can it also
-do both"* is not a design to invent: it is **a downloaded shell that updates rarely and restarts,
-hosting content that updates continuously and never restarts**, and half of it is shipping today.
+**It already does both, and the seam is drawn in code.** `electron/` needs a shell restart because
+node caches the file; the window does not — it polls the served bundle and swaps itself, held
+until the tab is hidden or ninety seconds idle. So "can it do both" is not a design to invent: a
+downloaded shell that restarts rarely, hosting content that never has to.
 
-**THE APP STORE IS NOT A DOOR, and closing it now saves designing around it.** An Electron
-application that spawns agent sessions, opens shells, reads the whole filesystem and hosts
-arbitrary local apps cannot be sandboxed to Mac App Store rules. Notarized direct download is the
-ordinary road for developer tooling and costs nothing this system needs. There is also nothing to
-undo: measured 2026-12-23, the harness has no packaging whatsoever — no builder, no updater, no
-notarize config, `npm start` is `node electron/launch.js` against a git checkout — so the platform
-today is distributed only as "clone it and run it", and this decision is free.
+**The app store is not a door.** A process that spawns agent sessions, opens shells and reads the
+whole filesystem cannot be sandboxed to its rules. Notarized direct download is the ordinary road
+and costs nothing here. Nothing to undo either: measured 2026-12-23, the harness has no packaging
+at all — no builder, no updater, no notarize config, `npm start` is `node electron/launch.js`
+against a git checkout.
 
-**AUDIENCE IS THE WRONG AXIS, which answers his other question.** He asked *"is this something
-that I'm building mostly for me, users I work with, other companies that might work with — or is
-it something that's built for everybody?"* The distinction that actually changes the build is not
-who they are, it is **whether a node AUTHORS or CONSUMES**. The company authors: runs from git,
-evolves continuously, and is the source. A customer consumes: runs a built download and receives.
-Same platform, same code, different grant — so he does not need a second architecture for
-distribution, he needs the identity-and-grant answer this room already owes, and distribution
-falls out of it. *"May this identity push to this channel"* is the same table as *"may this
-identity use this door."*
+**Who it is for does not change the build — `n5` already answered it.** He asked whether this is
+for him, the people he works with, or everybody. The axis that matters is whether a node AUTHORS
+or CONSUMES, and that is `n5`'s table, not a new mechanism: *"may this node pull the release"* is
+one row of it. The company authors and is the release source; a customer consumes. Same code,
+different grant.
 
-**WHAT IS PUSHED BACK ON, and it is small but load-bearing:** promoting what the company is running
-cannot mean a snapshot of its git state, because that state is mid-sentence most of the time. A
-release needs a MARK — a tag, a pressed decision, something that says *this commit is a platform*
-— or "ship what we are running" means "ship whatever was on disk at four in the morning." What
-makes that mark is not settled here.
+**One push-back.** Promoting what the company runs cannot mean a snapshot of its git state — that
+state is mid-sentence most of the time. A release needs a MARK saying *this commit is a platform*,
+or it means shipping whatever was on disk at four in the morning.
 </decision>
 
 ## What is still open
@@ -599,10 +583,6 @@ makes that mark is not settled here.
   sleeps.
 - **What MARKS a commit as a platform release.** `n11` promotes what already ran; nothing yet says
   which commit that is. A tag, a pressed decision in a document, a green gate — unargued.
-- **Whether the authoring/consuming grant is the same table as the door grant.** `n11` claims it
-  is, which would mean update policy needs no machinery of its own. That rides on the blank this
-  room still owes.
-
 - **Write contention across nodes, which is all that survives of the split worry.** Not context —
   `n3` closed that. Two agents writing the same files is the ordinary delegation hazard, and the
   existing answer (disjoint files, or a worktree each) has never been tried across a node
