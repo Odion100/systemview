@@ -771,7 +771,22 @@ peer-to-peer bulk. It still needs signalling (see above) and a TURN relay for th
 networks where hole-punching fails — which means "pure p2p with nothing in the middle" is not
 achievable in the real world, and pretending otherwise would cost us a redesign later.
 
-<decision label="What does the mesh really look like?" id="d-mesh" owner="you" state="decided" chose="a real peer-to-peer mesh — no central discovery (humans come talk: you send your friend the token and the address), and no dedicated central server: any node can play the meeting point" over="a directory or rendezvous service somebody runs|a permanent central node per org|a roaming elected coordinator" by="odion" at="1794681800136">
+<decision label="What does the mesh really look like?" id="d-mesh" owner="you" state="reversed" chose="a real peer-to-peer mesh — no central discovery (humans come talk: you send your friend the token and the address), and no dedicated central server: any node can play the meeting point" over="a directory or rendezvous service somebody runs|a permanent central node per org|a roaming elected coordinator" by="odion" at="1794681800136">
+**REVERSED 2026-12-22 — the mesh was the answer to a question SSH answers more cheaply.** His
+words: *"I've been thinking lately that I want to go for a completely different design. That the
+whole mesh thing is probably more for computation. And actually, I just been using SSH lately, and
+it's just been hitting me. That damn, this could be actually simpler, much simpler."*
+
+Everything below stands as **what was decided and why**, which is the point of leaving it: the
+mesh was designed to solve reachability and replication for a system that had to move an agent's
+work to another machine. The new direction does not move the work — the agent stays put and
+observes another node through a connection — so reachability stops being the hard problem and
+NAT traversal, gossip replication and elected introducers stop being prerequisites. A mesh may
+still earn its place for COMPUTATION, which is his own framing, and that is a different question
+from how two nodes talk.
+
+Superseded by `meetings/2026-12-22-connected-harness-architecture.md` and the room that follows it.
+
 **Discovery is manual, and that is the point of peer-to-peer, not a hole in it** — no directory,
 no rendezvous service, nothing known-in-common that anybody runs. A human sends a friend the token
 and the address; from there the nodes know each other. The only piece that stays infrastructural is
