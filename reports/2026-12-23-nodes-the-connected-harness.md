@@ -606,6 +606,32 @@ slots and definitions over one harness; apps are registry rows with a capability
 shell is a flag the smokes already use. Nothing here has ever shipped as an edition.
 </decision>
 
+<decision label="The headless node is a separate process we write — a second door over the same capability modules, not a second implementation" id="n13" owner="you" state="decided" chose="a script or process of our own, runnable anywhere, outside the electron shell, carrying the harness capabilities except the ones that need a human at a machine" over="a cut-down electron build running windowless|a reimplementation of the capabilities for servers" by="you">
+His words: *"Headless nodes imply that there is some sort of script or process that we create that
+we can run elsewhere, that's separate from the electron shell, right? Capabilities, except for
+what would come with the actual harness, right?"*
+
+**Yes, and the cost is far lower than it reads, because the capabilities are already
+electron-free.** Measured 2026-12-23 across `electron/apps/`: 25 modules, 8 of which require
+electron — and **7 of those 8 are `-host.cjs`, the preload, or the launcher.** That is the IPC
+door, not the capability. The pattern was built this way on purpose: `apps/<thing>.cjs` is pure
+node *"so it is testable without electron"*, and `apps/<thing>-host.cjs` is `ipcMain.handle` only.
+
+So a headless node is **a second door over the same modules**, not a second implementation of
+them — which is also what makes `n12` true in practice rather than in principle. One build, and
+the role is which door you open.
+
+**The line he is pointing at falls where it should: the only things that cannot travel are the
+ones that need a human at a machine.** `dictation` is the single capability that is itself
+electron-bound (a microphone); `voice`'s output needs an audio device; `launcher` has no windows
+to open; component hosting has no page to host on. `context`, `files`, `jobs`, `vectors`,
+`terminal`, `projects`, `auth`, `agents` and `systemlynx` all travel untouched.
+
+**And the hub is the precedent for the shape** — spawned to be the thing, not owned, outliving the
+window (his call on RFC-001 q2). A headless node is that pattern applied to the whole capability
+set instead of one service.
+</decision>
+
 ## What is still open
 
 - **WHAT "REACHED" MEANS when a node is reachable with its application closed.** `n12` settles that
