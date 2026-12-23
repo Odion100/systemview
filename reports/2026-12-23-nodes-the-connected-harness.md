@@ -621,26 +621,56 @@ So a headless node is **a second door over the same modules**, not a second impl
 them — which is also what makes `n12` true in practice rather than in principle. One build, and
 the role is which door you open.
 
-**The line he is pointing at falls where it should: the only things that cannot travel are the
-ones that need a human at a machine.** `dictation` is the single capability that is itself
-electron-bound (a microphone); `voice`'s output needs an audio device; `launcher` has no windows
-to open; component hosting has no page to host on. `context`, `files`, `jobs`, `vectors`,
-`terminal`, `projects`, `auth`, `agents` and `systemlynx` all travel untouched.
+**What a node carries is decided by WHAT THE MACHINE IS, never by a fixed exclusion list.**
+`context`, `files`, `jobs`, `vectors`, `terminal`, `projects`, `auth`, `agents` and `systemlynx`
+travel untouched to anything. The rest are not platform-versus-headless — they are
+has-a-screen-and-a-microphone: `launcher` is exactly what opens a page on a computer with a
+display, `voice` needs speakers, `dictation` needs a mic, component hosting needs a page. A
+machine with those carries them; a server does not. **So "headless" is not a tier — it is a
+machine with no screen**, and the same build asks the machine what it has.
 
 **And the hub is the precedent for the shape** — spawned to be the thing, not owned, outliving the
 window (his call on RFC-001 q2). A headless node is that pattern applied to the whole capability
 set instead of one service.
 </decision>
 
+<decision label="Configurable is the REQUIREMENT, not a convenience — one house and one business are the same mechanism" id="n14" owner="you" state="decided" chose="configuration is the architecture: the same build serves a multi-organization business and one person with five computers at home, because what a node offers is configured per node rather than designed per deployment" over="a business product with a personal mode bolted on|separate editions per deployment shape" by="you">
+His words: *"This is not just connected nodes in an organization. It could be me by myself with my
+five computers at home. If I say, yo, go put on the basketball game on computer five, go to that
+website on computer four — it's the same fucking shit… it's all configurable, and it has to be
+configurable, because these are different rooms and different organizations, or your personal
+home."*
+
+**This is why `n12` is load-bearing rather than tidy.** Configuration is not there to save
+packaging effort; it is there because the deployments are genuinely unalike and the mechanism is
+not. A company with rooms, a single room, and a house with five machines want different things
+turned on and the same software underneath.
+
+**AND THE HOME CASE IS A DIFFERENT KIND OF NODE THAN THIS ROOM HAD BEEN IMAGINING.** Every node
+pictured here so far was a development machine — it holds a repo, it can run `yarn verify`, it
+validates. Computer five holds nothing and validates nothing; it has a screen and speakers, and
+what you reach it FOR is to put something on it. That is `G5`'s second clause arriving as an
+ordinary case rather than an advanced one, and it is also the reason the capability set has to be
+asked of the machine (`n13`) instead of declared by a tier.
+
+**It also dissolves a split I had made.** I had the open question as three things — reach an agent,
+reach for an update, reach to visit — and his answer is that it is one: *"who gives a fuck about
+talking to an agent… yeah, all those things matter, but again, that's all configurable."* What a
+node can be reached FOR is whatever it has turned on. Not three features; one grant question.
+
+**Which puts configuration and permission on the same table from two sides.** Configuration says
+what this node OFFERS; `G6`'s rule — permission deriving from organizational position, applied by
+the destination — says who may USE it. One is the door's existence, the other is the key. That is
+the same primitive `n5` already named, arriving from a third direction.
+</decision>
+
 ## What is still open
 
-- **WHAT "REACHED" MEANS when a node is reachable with its application closed.** `n12` settles that
-  the capability is configurable and every node carries it. What it does not settle is what is
-  being reached, and the three are not one answer: reaching an AGENT to talk to (dies with the
-  window today — the SDK query runs in the GUI process), reaching the node to PULL an update (the
-  hub already outlives the shell, his own call on RFC-001 q2, so this one is done), and reaching it
-  to VISIT — the chat, its codebase, its documents, which waits on the transport below. The middle
-  one is the precedent worth copying: spawned to be the thing, not owned, outliving the window.
+- **Where an agent SESSION lives.** Not "what does reached mean" — `n14` answered that, and it is
+  one question rather than three. What is genuinely unsettled is narrower and mechanical: the SDK
+  `query()` runs in the electron main process, so a session dies with the window while the hub
+  survives it. If a node configured to be reachable is meant to still carry a conversation, the
+  session has to move to the same side of the line as the hub.
 - **What MARKS a commit as a platform release.** `n11` promotes what already ran; nothing yet says
   which commit that is. A tag, a pressed decision in a document, a green gate — unargued.
 - **Write contention across nodes, which is all that survives of the split worry.** Not context —
