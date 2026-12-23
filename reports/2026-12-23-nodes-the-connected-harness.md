@@ -418,6 +418,119 @@ Mine to call, recorded so it can be reversed. It also means `n4`'s procedure is 
 platform's alone — any scope whose artifact is code can use it.
 </decision>
 
+## The product has a name, and the new page is how you SEE the nodes
+
+Three landings of his from 2026-12-23, and they belong here rather than in the browser-agent plan
+they arrived next to: that document was a finished piece of work and is retired. What it held
+that still matters is carried into the blocks below rather than pointed at.
+
+<decision label="The application is STELLAR — the name is the product's, not just the agent's" id="n7" owner="you" state="decided" chose="Stellar names the application — the browser, the harness, the whole platform — and the agent and the project keep the name as their mark, not as owners of it" over="Stellar as the browser-level agent only, the product unnamed|a separate product name with Stellar kept for the agent" by="you">
+His words: *"I realized that this application is stellar. There's a name that I've always had,
+you know, like related to the stars. And I've been playing around with it, going back and forth,
+but it's stellar."*
+
+**It was never an arbitrary name, which is why it lands in THIS room.** *"Related to the stars"*
+is the same figure the architecture arrived at independently — a centre with things in orbit — so
+the logo he already uses is a picture of what this room is designing. An earlier decision had
+made Stellar a real project with a real agent and made the centre icon its mark; neither said
+what the PRODUCT was called, and this room has been writing "the harness", "the shell",
+"autobot" for a thing with no name.
+
+**And the mark has to be visible, which it measurably is not.** His words: *"that stellar icon
+needs to replace the icon on the top of the browser that opens up the chat. It needs to be
+stellar. And it also doesn't need to be covered by the fucking number of chats — like that shit
+is being covered up. Stellar needs to be seen. We're still showing how many chats. Even though
+that number doesn't mean anything at the moment for me. But it will."*
+
+Measured in the shell: the chrome button renders a generic agents glyph, and the unread count is
+positioned absolutely over it with a solid fill. The count is not deleted — he is explicit it
+will mean something — it stops being painted across the identity it is attached to.
+</decision>
+
+<decision label="The new-tab page is the NODE VIEW — the orbiting stars are real nodes, pressable, and they say whether you have access" id="n8" owner="you" state="decided" chose="the new-tab page becomes a navigable depiction of the business: Stellar at centre, its applications around it, other NODES orbiting in the distance — each pressable into its applications, each showing whether you have access before you ask" over="the orbiting nodes as background art only|a separate nodes screen elsewhere in the shell" by="you">
+His words: *"look at the new tab page on the browser that I use. Stellar's like a star, two other
+stars around it. And look how we have these connected nodes of these different applications
+around stellar. And you hover around it and it shows the light. That represents a node. That's
+why I want this new tab page to actually have other orbiting nodes in the distance in the
+background as a part of the design."*
+
+**And then the line that makes it a surface rather than wallpaper:** *"But it's not a part of the
+design. You'll literally be able to click on the other nodes and see applications and stuff and
+click into it — or if you have access, or see if you have access. That page will become like a
+sliding, just like a three-dimensional depiction of the business with different nodes."*
+
+**The visual exists; what it has never had is meaning.** The centre spark with its satellites is
+the page he uses every day. This makes each satellite an address, the distance ring a node, and
+pressing one a navigation into that node's applications.
+
+**The access gradient is the load-bearing half — honesty over comfort, applied to a picture.** A
+node you cannot reach still APPEARS and says so. Hiding what you cannot reach makes an absence
+indistinguishable from a node that simply is not there, which is the dishonesty this system
+refuses everywhere else; a surface showing a locked door is telling the truth.
+
+**This page is `n5` rendered** — the harness as identity, connections and policy, seen as a shape
+instead of read about. Which means it is a CONSUMER of this room's unfinished answer: it cannot
+be drawn before a node's identity, and what a grant says about one, are settled here.
+</decision>
+
+<decision label="The chat carries its own world — codebase, documents, everything — and that world may be on another NODE" id="n9" owner="you" state="decided" chose="the hovering chat carries its companions — codebase, documents, board, commands — over any page AND across a node boundary, so a chat floating above what you are doing is a window onto another machine's folder; the transport this needs is this room's to design" over="the companions stay in SystemView's own window|companions locally only, never across a node" by="you">
+His words: *"Imagine I'm at one of my computers. I go to another computer. When I'm seeing
+SystemView chat, or whatever the agent might be — it's the floating chat. It has its codebase
+with it. It has to show documents, everything. I might be on one computer and that agent, when I
+look at his codebase in the floating chat, I'm looking at another computer. I can look through
+the files. I can not have access to them."*
+
+**And the form of it, plainly:** *"I could go on any computer — imagine talking with a floating
+chat, or opening up a floating chat, looking at the chat, looking at the codebase and all the
+documents, floating above whatever you're on is another computer, is a folder in another
+computer. Come on now, let's fire."*
+
+**Three rungs of access, not two.** *"I might pop up to somebody else's computer and they open
+that codebase and it's like — it's only the agent, it's only the chat, and you can talk,
+whatever. But imagine you do have access to it."* So: talk to the agent and see no tree at all ·
+see the tree with its contents refused · real access. The same shape as `n8`'s locked node and
+the same shape a grant will have to answer.
+
+**What this does to `n1`.** The chat channel is not thin — it is how a person SEES a node, not
+only how they talk to it. The shell is still how you ACT; the chat is now also how you LOOK, and
+it is the only channel a person uses without a terminal.
+
+**Why it is reachable now when it was not before.** The companions were previously parked because
+they rendered inside a frame while their data came from a hub service only SystemView's own window
+hands in. **That frame is gone** — the hovering chat was rebuilt as a transparent, frameless,
+pass-through, tab-bound overlay window that hosts the component unchanged above any page, and the
+chat itself is a library component that summons into any host with its full behaviour. So what
+remains is purely the transport — and a transport that must cross a node boundary for this room
+is the same transport, reached twice.
+
+**Also his, and it is the side panel too:** *"codebases and all that should be able to pop up in
+the side panel and in the floating chat."*
+</decision>
+
+<decision label="One direction between the shell and SystemView — autobot CONSUMES, SystemView PUBLISHES" id="n10" owner="systemview-test" state="decided" chose="autobot depends on SystemView and never the reverse: the chat, the codebase panel, the documents and every companion are SystemView library components that autobot hosts — one package, one direction, nothing defined in the shell and borrowed back" over="SystemView gets the chat from autobot because the shell is where it is mounted|both directions as today, each repo holding half a component" by="systemview-test">
+He named the requirement and left the direction open: *"either autobot needs to use SystemView
+directly because it's built in, or SystemView is supposed to get it from autobot — because, I
+mean, it needs to be one direction. We need to stop doing this."*
+
+**Made while building, recorded here so it can be walked back.** The answer comes from his own
+requirement one sentence earlier: he wants the agent chat to show up in ANY window. A component
+the window must ask the shell for can only exist where the shell is — so sourcing it from autobot
+forecloses the thing the component library exists for. Published the other way round, the chat is
+an artifact: SystemView builds it, the package carries it, and autobot is one host among the
+component library, the Stellar page, the side panel, the overlay, and whatever node renders it
+next.
+
+**It matches what is already true, which makes this a discipline problem rather than a
+migration.** The published package exists, the components grant exists, and the chat is already a
+library component by design. What has not held is the discipline — pieces of the chat's chrome
+have been defined shell-side and consumed back, which is the bidirectional habit he is calling
+out.
+
+**And it reduces to a rule that can be checked:** nothing in autobot's `electron/` defines a
+component SystemView renders. A component used by both lives in SystemView and travels by the
+package.
+</decision>
+
 ## What is still open
 
 - **Write contention across nodes, which is all that survives of the split worry.** Not context —

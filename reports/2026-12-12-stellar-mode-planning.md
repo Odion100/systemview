@@ -1,4 +1,4 @@
-<report id="Stellar Mode — the browser's own agent, and the automation it stands on" as="planning" retain="30d"/>
+<report id="Stellar Mode — the browser's own agent, and the automation it stands on" as="planning" retain="30d" retired="2026-12-23" retiredAs="out-of-service"/>
 
 # Stellar Mode — the browser's own agent, and the automation it stands on
 
@@ -45,17 +45,6 @@ read.
 <task at="1797084028741" from="d-page-rag" state="done" by="you" became="autobot d4ac015">the picture-taking step rebuilt as box → describe: the catalog's candidates boxed in the shot, vision describes what each does, the match falls out of the descriptions and the save is fed by the same act</task>
 <task at="1797084029291" from="d-stellar-chat" state="done" by="you" became="autobot 512c8c5, corrected by autobot 07d0c59 + systemview be4fdfb6">the agent-level chat page: a shell page hosting the chat component over home-c's background — Stellar's alone. First shipped embedded with glass tokens, which was the wrong read twice; now the hovering agent over the sky, the panel itself painting the stars</task>
 <task at="1797084029932" from="d-overlay" state="done" by="you" became="autobot d12fc19">the shell-level overlay: any agent's chat above ANY page — icon, panel, side dock — a view the shell owns, never injected</task>
-</group>
-<group label="Stellar, the nodes it looks onto, and the one direction">
-<task at="1798022209379" from="d-chat-carries-its-world">UNPARK the overlay and make it actually work — it exists (1797102000009: transparent frameless window, pass-through clicks, tab-bound) and 30c4b50 guarded it off on his call. Find why it was not working, fix THAT, and restore the two doors it was taken from: the pull-out arrow and the summon menu entry, which today still opens the side panel</task>
-<task at="1798022209380" from="d-chat-carries-its-world">the companions travel with the chat — codebase, documents, board, commands — over any page and in the side panel. The frame excuse is gone; what is owed is the hub transport, and it is the same one room 2 needs to cross a node, so design it there once</task>
-<task at="1798022209381" from="d-chat-carries-its-world">the three access rungs render: talk-only with no tree at all, the tree visible with contents refused, and real access. An absent rung must never look like an empty one — the same proof-by-absence the capability gate already has</task>
-<task at="1798022209382" from="d-stellar-is-the-product">Stellar spark replaces the generic AgentsIcon on the chrome button (App.jsx:897) — the same mark as the page centre and the mode button, one glyph for the identity</task>
-<task at="1798022209383" from="d-stellar-is-the-product">the unread count stops covering the mark: agents-count is position absolute, top 1px right 0, solid #4caf50, painted straight over the glyph (app.css:317). The count stays — he is explicit it will mean something — it moves off the icon</task>
-<task at="1798022209384">the TV report button goes away. Reports graduated, and a file click opens the document now, so the TV own report list and the legacy Reports page are a second stale door onto a surface that has a real one. Remove the button, keep whatever the TV is still genuinely for</task>
-<task at="1798022209385">the background tabs stop opening the floating chat in place — his report is that the tabs in the background still open it sometimes in place and it is literally not its own context. A chat opening into the wrong tab context is the tab-bound lifecycle leaking</task>
-<task at="1798022209386" from="d-one-direction">one direction, enforced: nothing in autobot electron/ defines a component SystemView renders. Sweep what is defined shell-side and consumed back, move it into the library, and leave a check behind so the bidirectional habit cannot return quietly</task>
-<task at="1798022209387" from="d-node-view">the new-tab page becomes the node view — orbiting nodes in the distance, each pressable into its applications, each showing whether you have access before you ask. BLOCKED on room 2 naming what a node identity is; this page consumes that answer</task>
 </group>
 </tasks>
 
@@ -538,142 +527,12 @@ the worklist wiring already is. The harness docs' worklist chapters and the how-
 carry the same concepts.
 </decision>
 
-## The application is Stellar — and the new page is the window onto the nodes
-
-Six weeks of this room called Stellar the agent and the project. He has now named the whole
-thing, and in the same breath turned the new-tab page from a backdrop into the surface the
-connected harness is actually seen through. Both halves below are his.
-
-<decision label="The application is STELLAR — the name is the product's, not just the agent's" id="d-stellar-is-the-product" owner="you" state="decided" chose="Stellar names the application — the browser, the harness, the whole platform — and the agent and the project keep the name as their own because they are its mark, not its owners" over="Stellar as the browser-level agent only, the product unnamed|a separate product name with Stellar kept for the agent" by="odion">
-His words: *"I realized that this application is stellar. There's a name that I've always had,
-you know, like related to the stars. And I've been playing around with it, going back and forth,
-but it's stellar."*
-
-**This is a widening, not a correction.** `d-stellar-level` made Stellar a real project with a
-real agent, and `d-stellar-chat` made the centre icon its mark. Neither said what the PRODUCT
-was called — the room has been writing "the browser", "the shell", "autobot" for a surface with
-no name. It has one now, and it was never an arbitrary one: *"related to the stars"* is the same
-figure the architecture arrived at independently, which is why the logo already fits the thing
-room 2 is designing.
-
-**And the mark has to actually be visible, which it currently is not.** His words: *"that stellar
-icon needs to replace the icon on the top of the browser that opens up the chat. It needs to be
-stellar. And it also doesn't need to be covered by the fucking number of chats — like that shit
-is being covered up. Stellar needs to be seen. We're still showing how many chats. Even though
-that number doesn't mean anything at the moment for me. But it will."*
-
-Two things in that, and the second is the subtler: the generic chat icon is replaced by Stellar's
-spark, **and the unread count stops occluding it**. The count is not deleted — he is explicit
-that it will mean something later — it stops being painted over the mark. A badge that hides the
-identity it is attached to is a badge in the wrong place.
-</decision>
-
-<decision label="The new-tab page is the NODE VIEW — the orbiting stars are real nodes, pressable, and they show whether you have access" id="d-node-view" owner="you" state="decided" chose="the new-tab page becomes a navigable depiction of the business: Stellar at centre, the applications around it, other NODES orbiting in the distance — each one pressable into its applications, each one showing whether you have access before you ask" over="the orbiting nodes as background art only|a separate nodes screen somewhere else in the shell" by="odion">
-His words: *"look at the new tab page on the browser that I use. Stellar's like a star, two other
-stars around it. And look how we have these connected nodes of these different applications
-around stellar. And you hover around it and it shows the light. That represents a node. That's
-why I want this new tab page to actually have other orbiting nodes in the distance in the
-background as a part of the design."*
-
-**And then the line that makes it a surface rather than a wallpaper:** *"But it's not a part of
-the design. You'll literally be able to click on the other nodes and see applications and stuff
-and click into it — or if you have access, or see if you have access. That page will become like
-a sliding, just like a three-dimensional depiction of the business with different nodes."*
-
-**What is already true and what this adds.** The visual exists — the centre spark with its
-satellites is the page he uses every day, and `d-stellar-chat` already made that sky the chat's
-own surface. What it has never had is MEANING: the satellites are decoration. This makes each one
-an address, the distance ring a node, and pressing one a navigation into that node's
-applications.
-
-**The access gradient is the load-bearing half, and it is honesty-over-comfort applied to a
-picture.** *"click into it or if you have access or see if you have access"* — a node you cannot
-reach still APPEARS, and says so. The alternative (hide what you cannot reach) makes an absence
-indistinguishable from a node that is simply not there, which is the same failure the capability
-gate has by construction and the same one this system refuses everywhere else. A surface that
-shows a locked door is telling the truth; one that shows nothing is lying by omission.
-
-**This is where this room meets room 2.** `n5` in the nodes room says the harness IS identity,
-connections and policy. This page is that sentence rendered — the only place a person sees the
-organization as a shape rather than reading about it. Which also means it cannot be built before
-room 2 answers what a node's identity is; the page is the consumer of that answer, not a
-substitute for it.
-</decision>
-
-<decision label="The floating chat carries its own world — codebase, documents, everything — and that world may be on ANOTHER NODE" id="d-chat-carries-its-world" owner="you" state="decided" chose="the hovering chat carries the companions it has in SystemView's window — codebase, documents, board, commands — over any page AND across a node boundary, so a chat floating above what you are doing is a window onto another machine's folder; the hub transport this needs is now required work, not deferred" over="the companions stay in SystemView's window only (the previous deferral)|companions only on the local machine, never across nodes" by="odion">
-**This REVERSES this room's one deferred item, and he reversed it himself.** The footer used to
-say the companions were real future work, parked on his lean — *"if it's difficult, we probably
-should just leave it for now in SystemView."* That lean is withdrawn, because the companions turn
-out not to be a convenience on the chat; they are the mechanism the whole connected-harness
-direction runs on.
-
-His words: *"Imagine I'm at one of my computers. I go to another computer. When I'm seeing
-SystemView chat, or whatever the agent might be — it's the floating chat. It has its codebase
-with it. It has to show documents, everything. I might be on one computer and that agent, when I
-look at his codebase in the floating chat, I'm looking at another computer. I can look through
-the files. I can not have access to them."*
-
-**And the form of it, said plainly:** *"I could go on any computer — imagine talking with a
-floating chat, or opening up a floating chat, looking at the chat, looking at the codebase and
-all the documents, floating above whatever you're on is another computer, is a folder in another
-computer. Come on now, let's fire."*
-
-**The access gradient again, and here it has three rungs, not two.** *"I might pop up to somebody
-else's computer and they open that codebase and it's like — it's only the agent, it's only the
-chat, and you can talk, whatever. But imagine you do have access to it."* So: talk to the agent
-and see nothing of its tree · see the tree and not its contents · have real access. Three states
-a surface must be able to paint, which is the same shape as the node view's lock above and the
-same shape as a capability grant below.
-
-**What this answers in room 2.** `n1` split visiting into a shell to act and a chat to talk. This
-says the CHAT half is not thin: it carries its codebase and its documents with it, so the talking
-channel is also a looking channel — and that is what makes a node visitable by a person rather
-than only by an agent. The shell is still how you ACT; the chat is now how you SEE.
-
-**Why this is now cheap where it was expensive.** The deferral's reason was that the companions
-render in a frame while their data comes from a hub service only SystemView's own window hands
-in. The frame is gone — `d-overlay` and task 1797102000009 replaced it with a shell-owned
-transparent overlay hosting the component unchanged. So the remaining work is the transport, not
-the frame problem that made it look hard; and a transport that already has to cross a node
-boundary for room 2 is the same transport, reached twice.
-
-**Also his, and it is the side panel too, not only the float:** *"codebases and all that should
-be able to pop up in the side panel and in the floating chat."*
-</decision>
-
-<decision label="One direction between the shell and SystemView — autobot CONSUMES, SystemView PUBLISHES" id="d-one-direction" owner="systemview-test" state="decided" chose="autobot depends on SystemView and never the reverse: the chat, the codebase panel, the documents and every companion are SystemView library components that autobot hosts — one package, one direction, no component defined in the shell and borrowed back" over="SystemView gets the chat from autobot because the shell is where it is mounted|both directions as today, each repo holding half a component" by="systemview-test">
-He named the requirement and left the direction open: *"either autobot needs to use SystemView
-directly because it's built in, or SystemView is supposed to get it from autobot — because, I
-mean, it needs to be one direction. We need to stop doing this."*
-
-**Made while building, recorded here so it can be walked back.** My answer, and the reason is his
-own requirement one sentence earlier: he wants the agent chat to show up in ANY window. A
-component that the window has to ask the shell for can only exist where the shell is — so
-sourcing it from autobot forecloses the thing the component library is FOR. Published the other
-way round, the chat is an artifact: SystemView builds it, the package carries it, and autobot is
-simply one host among the component library, the Stellar page, the side panel, the overlay, and
-whatever node renders it next.
-
-**It also matches what is already true, which is why this is a cleanup and not a migration.**
-`systemview-plugin` is already the published package, the `components` capability is already the
-grant for reading the catalogue, and `d-stellar-chat` already recorded the chat as *"a library
-component that summons into any host with its full behaviour."* What has not held is the
-DISCIPLINE — pieces of the chat's chrome have been defined on the shell side and consumed back,
-which is the bidirectional habit he is calling out.
-
-**The rule this reduces to, and it is checkable:** nothing in `electron/` defines a component
-SystemView renders. A component used by both lives in SystemView and travels by the package.
-</decision>
-
 ## What is still open
 
-- **What a node's identity IS — and this page cannot be built before room 2 answers it.**
-  `d-node-view` makes each orbiting star an address and makes access visible on it. Neither is
-  renderable until the nodes room says what a node is in the data and what a grant answers about
-  an identity rather than an application. The page is the CONSUMER of that answer.
-- **How the companions reach across a node boundary.** `d-chat-carries-its-world` settles THAT
-  they travel and that the frame problem is gone; the transport itself is unargued. It is the
-  same transport room 2 needs for visiting, so it should be designed once, there, not twice.
-- **Whether this room should be renamed.** It is titled for the MODE and now carries the product's
-  name, the node view and the one-direction rule. Renaming a registered document changes its
-  address, so it is left alone until he says.
+- **The floating chat's companions over any page** — TV, links, board, codebase, commands. They
+  render in a frame but their data is the hub service only SystemView's window hands in; carrying
+  them anywhere means handing summoned frames a hub transport. Deferred on his lean (*"if it's
+  difficult, we probably should just leave it for now in SystemView"*) — real future work, not a
+  loose end of this build.
+
+Everything else landed — the work runs from the tasks.
