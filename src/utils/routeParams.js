@@ -16,6 +16,7 @@ export const ROUTE_PATTERNS = [
   "/reports/:projectCode?",
   "/context/:projectCode?",
   "/agents/:projectCode?",
+  "/documents/:projectCode?",
 ];
 
 const EMPTY = { projectCode: undefined, serviceId: undefined, moduleName: undefined, methodName: undefined };
