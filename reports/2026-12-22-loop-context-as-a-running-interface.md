@@ -175,16 +175,26 @@ move. G1 and G2, small, and provable.
 
 ### What I would leave out, and why
 
-- **Navigating the store as the standing content.** The hooks argument runs backwards on it: hooks
-  exist for what is needed *rarely, urgently, and that you will not think to ask for*. Store
-  lookup is needed regularly and agents DO think to ask — four unprompted `context()` calls in
-  this session. Paying on every turn to improve an occasional lookup is the wrong trade, and the
-  payment is cache, not tokens.
+- **Navigating the store as the standing content** — *half-overturned since, by `d9`; read it with
+  that.* The hooks argument runs backwards on store lookup specifically: it is needed regularly
+  and agents DO think to ask (four unprompted `context()` calls in this session). What `d9` showed
+  is that this is true of the store's INDEX and false of other modules' faces — nobody thinks to
+  ask how many runs they have open. So the objection survives against shipping a table of contents
+  and does NOT survive as an argument against the mechanism. What still earns a standing slot in
+  the context module is the **breadcrumb** — that you are inside something, and where you have
+  been — because an index can be fetched on demand and a position cannot.
 - **Favourites (G4), at least early.** An agent curating its own tool list optimises for what it
   already does. The tool it needs is the one it has never used. This makes an agent better at its
   habits and worse at the gap it cannot see.
 - **Retiring direct tool exposure (G3's second half).** He said *consider*, and the gateway it
   would ride is already working. Low marginal gain, real risk.
+
+### Where this answer has since moved
+
+Three objections were argued. **One is withdrawn** — `d11`, attention, and his counter was right.
+**One is half-overturned** — store navigation, above. **One stands, and is now the only one**: the
+prompt-cache cost of a block that mutates every turn. That is a number nobody has taken, not an
+argument.
 
 ### The caveat on my own answer
 
@@ -269,7 +279,7 @@ only where there is no existing way to do the thing.
 
 ## The forks — nothing is landed about BUILDING it
 
-<decision label="Loop context is a SURFACE the agent writes to, not a readout the world composes" id="d1" state="decided" owner="you" by="you" chose="a surface the agent writes to" over="a readout the world composes">
+<decision label="Loop context is a SURFACE the agent writes to, not a readout the world composes" id="d1" owner="you" state="open">
 **The question I asked him was whether the agent DRIVES it or whether it re-composes from what the
 agent happens to be doing.** The meeting record answers it: *"Tool interactions change runtime
 state; the next loop reflects that state in context"* (§11), and G3 and G4 only mean anything if
@@ -287,10 +297,18 @@ moving. On a surface, one turn late means **showing the agent where it was befor
 which reads as a bug. The never-wait rule and the TTL both have to be re-examined for a
 driven type; they are not wrong, they are answers to a different question.
 
-I do not contest the direction, so it is recorded as landed rather than left open.
+**This was recorded as decided and that was wrong — twice.** His words: *"Again, this isn't a
+directive… I don't want to do it if it doesn't seem like something that you think will be really
+useful."* A meeting document records what he is DESCRIBING, not what he is ordering.
+
+**Still open, but narrowing.** `d9` and `d12` have since landed the shape around it, and both only
+mean anything if the agent is what moves. What is left open is the consequence nobody has faced:
+the module is synchronous, cached and eventually consistent *because nothing the agent does has to
+land immediately*. One turn late on a readout is still correct. One turn late on a surface shows
+the agent where it was before it navigated.
 </decision>
 
-<decision label="The human view takes the whiteboard's place" id="d2" state="decided" owner="you" by="you" chose="the whiteboard slot renders the same runtime state" over="a new surface elsewhere in the window">
+<decision label="The human view takes the whiteboard's place" id="d2" owner="you" state="open">
 His direction (§12), and it settles a tension already on record. He told me plainly: *"I don't look
 at the whiteboard, it's never for me — I have access, but it's not something I use, something you
 use."* So the slot is real estate spent on something he does not read, and he wants to spend it on
@@ -304,7 +322,7 @@ from runtime state, driven by actual operations; otherwise it becomes another th
 be wrong about, which is the failure this whole system is built against. Read-only first.
 </decision>
 
-<decision label="This is an ARC, not a single RFC" id="d3" state="decided" owner="systemview-test" by="systemview-test" chose="an arc of objectives" over="one RFC" over="plan and execute off this document">
+<decision label="What shape does this take — if it is built at all?" id="d3" owner="systemview-test" state="open">
 Mine to call, and my current answer is **not an arc** — see the verdict below. Recorded here with
 the case for one, because if the measurement in `d5` comes back strongly positive the arc is what
 it becomes.
@@ -320,7 +338,7 @@ was ceremony around a no. **Why it still wins:** the first objective IS the meas
 retires one objective rather than a whole approved design.
 </decision>
 
-<decision label="The gateway is built on the deferred-tool mechanism that already exists" id="d4" state="decided" owner="systemview-test" by="systemview-test" chose="extend deferred tools + ToolSearch" over="a new navigate/describe/invoke gateway">
+<decision label="If a gateway is built, it extends the deferred-tool mechanism that already exists" id="d4" owner="systemview-test" state="open">
 Mine, and it is close to forced once you look. The harness already defers a tool's schema and
 fetches it on demand by name; `alwaysLoad` is the per-tool switch. G3's objective — *organise
 tools within context instead of presenting every definition on every inference* — is what that
