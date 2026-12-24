@@ -30,4 +30,44 @@ Four repos now carry the workaround (bodies hoisted into repo scripts the block 
 `scripts/rfc047-*.sh` et al., 2cdfbe6), which works but means the proof a reader sees in the claim is
 `bash scripts/x.sh` instead of the check itself.
 
-<claim id="c-a-long-command-runs-or-refuses-loudly">A command written in a cmd block runs when pressed whatever its body's length — or, if some real ceiling exists, the press refuses immediately and says so on the block's own face, never a silent never-ran that reads as a hang</claim>
+**ACCEPTED (systemview-test, 2026-12-24)** — the problem is real, twice-measured, and it is this
+repo's: the runner is `src/utils/hostCommand.js`, and the failure breaks this repo's own promise
+that a command which never reached a shell says so on the block's third face. Nothing standing
+designs it (the registry answers with proof SEMANTICS — RFC-075 — never the runner; store note
+`x3lm` is this gap's own first measurement, recorded and never filed, which is exactly the
+difference between a note and a gap). The four repos' hoisted-script workaround is the cost of
+leaving it: the proof a reader sees is `bash scripts/x.sh` instead of the check itself.
+
+## Design
+
+**The body stops riding the typed line.** Today `runCommand` writes `scriptFor(command)` — one
+line carrying the whole base64 payload — into the pty, where zsh's ZLE is reading it as keyboard
+input and aborts past its buffer. The fix is to make the typed line CONSTANT-LENGTH and stream the
+payload as STDIN to a running reader, which ZLE never sees:
+
+1. `scriptFor` splits into a fixed wrapper and a payload. The wrapper types as one short line —
+   same markers, same subshell, same exit discipline:
+   `stty -echo; printf '\n__sv_cmd''_begin__\n'; ( eval "$(head -c <LEN> | base64 -d)" ); __svx=$?; printf '\n__sv_cmd''_exit:%s__\n' "$__svx"; exit $__svx`
+   where `<LEN>` is the payload's exact byte count — the only part that varies, by digits.
+2. `runCommand` writes the wrapper line, then writes the base64 payload as a second
+   `transport.write` (chunked if large). By then the shell is EXECUTING `head -c`, so the bytes go
+   to the command's stdin off the pty input queue — no line editor, no ceiling. `head -c` reading
+   an exact count is what makes the handoff deterministic: the payload needs no terminator and
+   nothing after it is consumed.
+3. The second arm of the filer's claim becomes the FALLBACK face, not the common case: with the
+   stdin ride there is no known ceiling left, but if a payload write itself fails, `runCommand`
+   already finishes `{started:false, error}` — the block's third face ("didn't run") — and that
+   path gains the length in its sentence so the face says what was refused.
+4. Tests beside the mechanism: `scriptFor`'s split form unit-tested (wrapper constant-length for a
+   10-char and a 10KB body; LEN exact); and the real-shell check — a pty running zsh, a body well
+   past the measured 408-char failure, the transcript showing `__sv_cmd_begin__`, the output, and
+   `exit:0` — which is the filer's own failing case replayed as the regression.
+5. The four repos' hoisted scripts (buAPI `scripts/rfc047-*.sh` et al.) can come back inline once
+   this lands — their claim folds show the check itself again. That un-hoisting is the owners' and
+   is not this design's to schedule.
+
+Files: `src/utils/hostCommand.js` (`scriptFor`, `runCommand`), `src/utils/hostCommand.test.js`.
+Nothing changes at the transport, the markers, the trimming, or the resume path — the block face
+machinery reads the same transcript it always read.
+
+<claim id="c-a-long-command-runs-or-refuses-loudly" kind="behavioural">A command written in a cmd block runs when pressed whatever its body's length — or, if some real ceiling exists, the press refuses immediately and says so on the block's own face, never a silent never-ran that reads as a hang</claim>
