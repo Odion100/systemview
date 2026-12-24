@@ -85,7 +85,8 @@ untyped, and in a saved body the bare mention. Relations are self-closing leaves
 (`is-a` up, `has-part` down, `loaded-by`/`applies-to` sideways), kind-prefixed targets, the
 substance in `relationship=`. `docs=` is a field on the concept, never an edge, and it is the provenance. A
 concept carries its LEVEL on the store's own scope ladder (`o15`), references flowing up, never
-down. And the window renders all three tags as structured surfaces — an ontology must read as a
+down — and sideways between sibling projects where the dependency is real (RFC-085's d-sibling-hop:
+the consumer references its provider scope-qualified, never promotes it). And the window renders all three tags as structured surfaces — an ontology must read as a
 document, not as tag source, because agents and the user meet it in the window.
 
 **requirements** —
