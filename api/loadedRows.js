@@ -279,7 +279,19 @@ function readCompactions({ agent }) {
       }
       if (!o || o.kind !== "compaction") continue;
       if (agent && String(o.agent || "") !== agent) continue;
-      marks.push({ at: Number(o.ts) || 0, agent: o.agent || null, project: o.project || null, session: o.session || null });
+      marks.push({
+        at: Number(o.ts) || 0,
+        agent: o.agent || null,
+        project: o.project || null,
+        session: o.session || null,
+        // G-119 RESOLVED — autobot now spreads these CONDITIONALLY, so their absence on a row is
+        // meaningful rather than a gap: a row written before the fix has no keys at all, and a
+        // compaction whose event carried nothing writes no nulls. Reading them with `in` rather
+        // than a truthiness check keeps a genuine 0 from reading as "not recorded".
+        trigger: o.trigger || null,
+        preTokens: "preTokens" in o ? Number(o.preTokens) : null,
+        postTokens: "postTokens" in o ? Number(o.postTokens) : null,
+      });
     }
   }
   marks.sort((a, b) => a.at - b.at);
@@ -310,8 +322,27 @@ function cliffOf({ agent, now }) {
       count: marks.length,
       // The retained window, so "none" is readable as "none SINCE this date" rather than "never".
       trackedSince,
-      cost: null,
-      costAbsent: "the durable compaction row carries no token position — autobot G-119",
+      // WHAT THE COMPACTION COST, now that the record can say it. autobot G-119 was filed from this
+      // very surface and resolved the same day, so the row carries `trigger`, `preTokens` and
+      // `postTokens` — and the cliff stops being a moment with an unanswerable price.
+      //
+      // `freed` IS ARITHMETIC AND IS LABELLED AS SUCH by living beside its two inputs rather than
+      // replacing them: a reader who distrusts the subtraction can do it themselves, which is the
+      // same bargain `heldForMs` makes beside `heldAt`.
+      cost:
+        last && Number.isFinite(last.preTokens) && Number.isFinite(last.postTokens)
+          ? { preTokens: last.preTokens, postTokens: last.postTokens, freed: last.preTokens - last.postTokens, trigger: last.trigger }
+          : null,
+      // AND THE ABSENCE IS NOW A DIFFERENT ABSENCE, which is why this string changed rather than
+      // being deleted. It no longer means "the record cannot carry this"; it means THIS row does
+      // not, and there are two honest reasons — the row predates G-119's fix (autobot's electron/
+      // is cached in the running shell, so rows only gain the fields after a restart), or the event
+      // genuinely arrived without them. A surface saying "unavailable" where the real answer is
+      // "not yet, on this row" would be stale rather than wrong, which is worse.
+      costAbsent:
+        last && !Number.isFinite(last.postTokens)
+          ? "this compaction row carries no token counts — it predates autobot G-119's fix, or its event arrived without them"
+          : null,
     },
     reachable,
     absent,

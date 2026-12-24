@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getAgent } from "../../utils/hub";
 import { pctStyle } from "../../atoms/meterWidth";
-import { buildLifelines, buildScale, cliffState, clock, dur, sourceState, sourcePath } from "./lifelines";
+import { buildLifelines, buildScale, cliffCost, cliffState, clock, dur, sourceState, sourcePath, tokens } from "./lifelines";
 import "./styles.scss";
 
 // THE LOADED LIFELINES — RFC-097 slice 2, variation L.
@@ -69,7 +69,15 @@ const signature = (r) =>
     : [
         r.agent,
         JSON.stringify(r.sources || {}),
-        r.cliff ? `cliff:${r.cliff.at}/${r.cliff.count}/${r.cliff.trackedSince}` : "cliff:none",
+        // AND THE COST IS IN IT TOO. A row can GAIN its token counts without its moment moving — a
+        // door upgraded under a running window, an event whose counts arrived late — and a
+        // signature built from `at` alone would hold "not recorded" on screen in front of a record
+        // that now records it.
+        r.cliff
+          ? `cliff:${r.cliff.at}/${r.cliff.count}/${r.cliff.trackedSince}/${
+              r.cliff.cost ? JSON.stringify(r.cliff.cost) : r.cliff.costAbsent || "nocost"
+            }`
+          : "cliff:none",
         (r.held || []).map((x) => `${x.address}@${x.heldAt}#${x.run}`).join(","),
         (r.touched || []).map((x) => `${x.address}@${x.at}x${x.dials}!${x.lost}`).join(","),
         (r.skills || []).map((x) => `${x.run}@${x.updatedAt}:${x.done}/${x.total}:${x.open}!${x.lost}`).join(","),
@@ -300,10 +308,15 @@ function Band({ id, title, nature, rows, scale, now, cut, src, emptyNote, openKe
 //      agent that last compacted three weeks ago reads exactly like one that never has.
 //      `trackedSince` is the only thing separating them, so it goes in the sentence itself — "none
 //      since 2026-12-10" — and not into a tooltip a reader would have to suspect exists.
-//   2. THE COST IS NULL WITH A REASON. The compaction event declares `preTokens`/`postTokens`,
-//      autobot's live feed reads them, and the durable row discards them — autobot G-119. So the
-//      bar states the absence in the door's own words and names where it is filed. A number put in
-//      that space to fill it would be the most believable lie this surface could tell.
+//   2. THE COST IS THREE NUMBERS OR AN ABSENCE WITH A REASON, and which one is now a property of
+//      the ROW rather than of the record. Autobot G-119 was filed from here and shipped: the
+//      durable compaction row keeps the event's `preTokens`/`postTokens`/`freed` and its `trigger`.
+//      So the bar prints them when they are there — all three, because `freed` is given beside its
+//      two inputs precisely so the subtraction can be redone, and showing only the difference would
+//      throw away the thing that makes it checkable — and prints `costAbsent` verbatim when they
+//      are not, since that sentence names two causes the row itself cannot tell apart. A number put
+//      in that space to fill it would be the most believable lie this surface could tell, and so
+//      would the sentence "not recorded" standing over a number that is.
 //   3. ONE AGENT CAN RUN TWO SESSIONS. The dial log carries no session, so a row can in principle
 //      be greyed by the other conversation's compaction. The mark's own session is printed for that
 //      reason alone: a reader who knows which conversation cut can discount the line if it was not
@@ -312,6 +325,9 @@ function Cliff({ cliff, state, lost, src }) {
   const c = cliff || {};
   const path = sourcePath(src);
   const counted = Number.isFinite(Number(lost)) ? Number(lost) : null;
+  // Read once, by the door's own rule — `in` rather than truthiness — so a compaction that genuinely
+  // freed nothing arrives here as three zeroes and not as an absence.
+  const cost = cliffCost(cliff);
 
   return (
     <div className={`ll-cliff ll-cliff--${state.state}`}>
@@ -352,7 +368,59 @@ function Cliff({ cliff, state, lost, src }) {
                 {c.count ?? "—"} mark{c.count === 1 ? "" : "s"} retained
                 {c.trackedSince ? <> since {c.trackedSince}</> : null}
               </span>
-              <span className="ll-cliff__absent">what it cost in tokens is not recorded — {c.costAbsent || "the door gave no reason"}</span>
+              {/* WHAT IT COST, AND ONLY WHEN THE ROW SAYS SO. Both branches land in the same place on
+                  the same line, so a reader never has to learn a second place to look depending on
+                  whether the number exists. */}
+              {cost.state === "recorded" ? (
+                <>
+                  <span
+                    className="ll-cliff__cost"
+                    title="the compaction event's own token positions, as the durable row now keeps them — all three, so the subtraction can be redone against the record"
+                  >
+                    <b>{tokens(cost.pre)}</b> tokens before, <b>{tokens(cost.post)}</b> after —{" "}
+                    <b>{tokens(cost.freed)}</b> freed
+                  </span>
+                  {/* THE ROW DISAGREEING WITH ITS OWN ARITHMETIC IS ONE MORE FACT, not an error of
+                      this surface's to correct: `freed` is the door's number and so are its two
+                      inputs, and quietly printing the subtraction instead would be a second opinion
+                      on a door's answer — the one move this folder refuses everywhere else. */}
+                  {cost.adds === false ? (
+                    <span className="ll-cliff__disagree">
+                      its freed is not its own subtraction — {tokens(cost.pre)} − {tokens(cost.post)} ={" "}
+                      {tokens(cost.pre - cost.post)}; all three are printed as the row has them
+                    </span>
+                  ) : null}
+                  {/* THE TRIGGER IS NOT A LABEL ON THE NUMBERS. The same tokens freed because he
+                      asked and because the valve forced it are two different events. */}
+                  <span
+                    className="ll-cliff__trigger"
+                    title="whether this compaction was asked for or forced by the context valve — the same tokens either way, and not the same event"
+                  >
+                    {cost.trigger === "manual" ? (
+                      <>
+                        <b>manual</b> — this compaction was asked for
+                      </>
+                    ) : cost.trigger === "auto" ? (
+                      <>
+                        <b>auto</b> — the valve forced this compaction
+                      </>
+                    ) : cost.trigger ? (
+                      <>
+                        trigger <code>{cost.trigger}</code> — a word this surface does not know, printed as the row has it
+                      </>
+                    ) : (
+                      <>the row carries the counts and no trigger, so whether it was asked for or forced is not stated</>
+                    )}
+                  </span>
+                </>
+              ) : (
+                <span className="ll-cliff__absent">
+                  what it cost in tokens is not recorded —{" "}
+                  {cost.state === "absent"
+                    ? cost.reason
+                    : "and this answer says nothing about why: it carried neither the counts nor a word about their absence, which means the door is older than the fields"}
+                </span>
+              )}
             </p>
           </>
         ) : null}

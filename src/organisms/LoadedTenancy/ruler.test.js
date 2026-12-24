@@ -158,7 +158,7 @@ describe("the cliff is normalised without either absence being flattened", () =>
       count: 34,
       trackedSince: "2026-12-10",
       cost: null,
-      costAbsent: "the durable compaction row carries no token position — autobot G-119",
+      costAbsent: "this compaction row carries no token counts — it predates autobot G-119's fix",
     });
     expect(m).toMatchObject({
       told: true,
@@ -197,6 +197,43 @@ describe("the cliff is normalised without either absence being flattened", () =>
   it("and an answer that carried no cliff at all is a third thing again", () => {
     expect(cliffMark(null)).toMatchObject({ told: false, at: null, agoMs: null, count: 0, state: "unknown" });
     expect(cliffMark({ now: NOW })).toMatchObject({ told: false, at: null, state: "unknown" });
+  });
+
+  // THE COST IS AN OBJECT NOW (autobot G-119) AND IT IS COPIED, NOT COMPUTED. `freed` is the door's
+  // own figure; this layer never recalculates `pre − post`, for the same reason it never recomputes
+  // `lost` — a number derived here would hide a record that disagrees with itself.
+  it("carries the whole cost object through, field by field, and recomputes nothing", () => {
+    const m = withCliff({
+      at: NOW - MINUTE,
+      agoMs: MINUTE,
+      cost: { preTokens: 164231, postTokens: 18044, freed: 146187, trigger: "manual" },
+      costAbsent: null,
+    });
+    expect(m.cost).toEqual({ preTokens: 164231, postTokens: 18044, freed: 146187, trigger: "manual" });
+    expect(m.costAbsent).toBeNull();
+    // the door's `freed` stands even when it does not match the subtraction — the disagreement is
+    // the record's and a reader is entitled to see it, not to have it quietly corrected here.
+    expect(withCliff({ at: NOW - MINUTE, cost: { preTokens: 100, postTokens: 10, freed: 7 } }).cost.freed).toBe(7);
+  });
+
+  // A GENUINE ZERO IS A NUMBER AND A FIELD THE DOOR OMITTED IS NOT ZERO. `Number(null)` is 0, so
+  // the two have to be told apart by name or a missing count reads as a compaction that cost nothing.
+  it("keeps a genuine zero and returns null for a field the door never shipped", () => {
+    const zeros = withCliff({ at: NOW - MINUTE, cost: { preTokens: 0, postTokens: 0, freed: 0, trigger: "auto" } });
+    expect(zeros.cost).toEqual({ preTokens: 0, postTokens: 0, freed: 0, trigger: "auto" });
+
+    const partial = withCliff({ at: NOW - MINUTE, cost: { preTokens: 500, postTokens: null } });
+    expect(partial.cost).toEqual({ preTokens: 500, postTokens: null, freed: null, trigger: null });
+    // an unrecognised trigger is dropped rather than printed as one of the two real answers
+    expect(withCliff({ at: NOW - MINUTE, cost: { trigger: "whatever" } }).cost.trigger).toBeNull();
+  });
+
+  it("and a row with no cost at all is null, with the door's reason kept beside it", () => {
+    const m = withCliff({ at: NOW - MINUTE, cost: null, costAbsent: "its event arrived without them" });
+    expect(m.cost).toBeNull();
+    expect(m.costAbsent).toBe("its event arrived without them");
+    // a door that shipped no `cost` key at all is the same null, not an object of nulls
+    expect(withCliff({ at: NOW - MINUTE }).cost).toBeNull();
   });
 
   it("a mark beside a flag that says the record is empty is still a mark", () => {

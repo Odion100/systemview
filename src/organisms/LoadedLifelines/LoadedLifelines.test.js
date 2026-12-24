@@ -15,8 +15,9 @@ import LoadedLifelines from "./LoadedLifelines";
 // places the bars, carried down through every dated lane, with the rows behind it greyed. What is
 // checked for it is the PICTURE (the line exists, it is positioned, the grey rows are behind it, a
 // held span runs through it) and the three facts the door refuses to flatten (no-cut-in-window is
-// not never-compacted; the token cost is absent WITH a reason; an unreadable ledger is a fourth
-// thing again).
+// not never-compacted; the token cost is three numbers and a trigger when the row has them and an
+// absence WITH the door's own reason when it does not; an unreadable ledger is a fourth thing
+// again).
 
 let mockAgent;
 jest.mock("../../utils/hub", () => ({ getAgent: () => mockAgent }));
@@ -32,8 +33,15 @@ const SOURCES = {
   compactions: { dir: "/home/.autobot/logs", reachable: true, absent: false },
 };
 
-// The cliff as the door ships it — `cost` always null, `costAbsent` always carrying its reason, and
-// `trackedSince` always there so "no cut" can be read as "none since" rather than "never".
+// The cliff as the door ships it. `trackedSince` is always there so "no cut" can be read as "none
+// since" rather than "never". THE COST IS NOW EITHER-OR: since autobot G-119 the durable compaction
+// row keeps the event's token positions, so `cost` is an object when this row has them and null
+// with `costAbsent` carrying the reason when it does not. The baseline here is the absent row —
+// `COST` below is the other half, and the fixture that was missing while the surface asserted,
+// unconditionally and falsely, that no row could have one.
+const COST = { preTokens: 164231, postTokens: 18044, freed: 146187, trigger: "manual" };
+const costly = (cost = COST) => ({ ...PAYLOAD, cliff: { ...CLIFF, cost, costAbsent: null } });
+
 const CLIFF = {
   at: NOW - 14 * MIN,
   session: "7225a2d7-91b4-4f7e-9f02-aa1d55c0d311",
@@ -42,7 +50,7 @@ const CLIFF = {
   count: 34,
   trackedSince: "2026-12-10",
   cost: null,
-  costAbsent: "the durable compaction row carries no token position — autobot G-119",
+  costAbsent: "this compaction row carries no token counts — it predates autobot G-119's fix, or its event arrived without them",
 };
 
 const PAYLOAD = {
@@ -344,12 +352,81 @@ describe("the cut", () => {
     expect(cliff).toContain("34 marks");
   });
 
-  it("STATES THE TOKEN COST AS ABSENT, WITH ITS REASON — a number invented there would be the most believable lie here", async () => {
+  it("STATES THE TOKEN COST AS ABSENT, IN THE DOOR'S OWN WORDS — the absence names two causes the row cannot tell apart", async () => {
+    // The absence is no longer "the record cannot carry this". It is "THIS row does not", for one of
+    // two reasons, and `costAbsent` says both — so it is printed rather than paraphrased, because a
+    // paraphrase would have to pick one of them.
     const { container } = await mount();
     const cliff = container.querySelector(".ll-cliff").textContent;
     expect(cliff).toContain("not recorded");
-    expect(cliff).toContain("the durable compaction row carries no token position");
-    expect(cliff).toContain("G-119");
+    expect(cliff).toContain("it predates autobot G-119's fix, or its event arrived without them");
+    expect(container.querySelector(".ll-cliff__absent")).toBeTruthy();
+    expect(container.querySelector(".ll-cliff__cost")).toBeNull();
+  });
+
+  it("PRINTS THE THREE COUNTS WHEN THE ROW HAS THEM, freed beside its own two inputs so the subtraction can be redone", async () => {
+    // The defect this replaces: there was no cost-present branch at all, so a row that DID carry the
+    // counts was rendered under the sentence "what it cost in tokens is not recorded" — the surface
+    // testifying against its own record, in the one place this slice exists to prevent it.
+    const { container } = await mount(costly());
+    const cliff = container.querySelector(".ll-cliff").textContent;
+    expect(container.querySelector(".ll-cliff__cost")).toBeTruthy();
+    // all three, because `freed` replacing its inputs would throw away the only thing that makes it
+    // checkable against the record
+    expect(cliff).toContain("164,231");
+    expect(cliff).toContain("18,044");
+    expect(cliff).toContain("146,187");
+    // and the false sentence is gone from the bar entirely
+    expect(cliff).not.toContain("not recorded");
+    expect(container.querySelector(".ll-cliff__absent")).toBeNull();
+  });
+
+  it("prints a row that DISAGREES WITH ITS OWN SUBTRACTION as both facts, correcting neither", async () => {
+    // `freed` is the door's number and so are its two inputs. Printing the subtraction in its place
+    // would be a second opinion on a door's answer — the move this folder refuses everywhere else —
+    // and the disagreement is exactly what a reader redoing the arithmetic is there to find.
+    const { container } = await mount(costly({ ...COST, freed: 999 }));
+    expect(container.querySelector(".ll-cliff__cost").textContent).toContain("999 freed");
+    const said = container.querySelector(".ll-cliff__disagree").textContent;
+    expect(said).toContain("146,187");
+    expect(said).toContain("as the row has them");
+    // and it is not dressed as a failure of this surface's — no red, no verdict
+    expect(container.querySelector(".ll-cliff--unreadable")).toBeNull();
+  });
+
+  it("KEEPS THE TRIGGER as its own fact — asked for and forced cost the same tokens and are not the same event", async () => {
+    const manual = await mount(costly());
+    expect(manual.container.querySelector(".ll-cliff__trigger").textContent).toContain("manual");
+    expect(manual.container.querySelector(".ll-cliff__trigger").textContent).toMatch(/asked for/);
+
+    const auto = await mount(costly({ ...COST, trigger: "auto" }));
+    expect(auto.container.querySelector(".ll-cliff__trigger").textContent).toContain("auto");
+    expect(auto.container.querySelector(".ll-cliff__trigger").textContent).toMatch(/valve/);
+    // the numbers are identical in both and the fact above them is not
+    expect(auto.container.querySelector(".ll-cliff__cost").textContent).toBe(
+      manual.container.querySelector(".ll-cliff__cost").textContent,
+    );
+  });
+
+  it("A GENUINE ZERO RENDERS AS A NUMBER — a compaction that freed nothing is an answer, not an absence", async () => {
+    const { container } = await mount(costly({ preTokens: 0, postTokens: 0, freed: 0, trigger: "auto" }));
+    const cliff = container.querySelector(".ll-cliff").textContent;
+    expect(container.querySelector(".ll-cliff__cost")).toBeTruthy();
+    expect(container.querySelector(".ll-cliff__cost").textContent).toMatch(/0 tokens before, 0 after/);
+    expect(cliff).toContain("0 freed");
+    // the thing a truthiness test anywhere on this path would have done instead
+    expect(cliff).not.toContain("not recorded");
+    expect(container.querySelector(".ll-cliff__absent")).toBeNull();
+    // and the trigger survives a zero-cost row, because it is a different fact about the same event
+    expect(container.querySelector(".ll-cliff__trigger").textContent).toContain("auto");
+  });
+
+  it("falls back only for a door that sends NEITHER field, and says that is what happened", async () => {
+    const { container } = await mount({ ...PAYLOAD, cliff: { ...CLIFF, cost: null, costAbsent: null } });
+    const cliff = container.querySelector(".ll-cliff").textContent;
+    expect(cliff).toContain("not recorded");
+    expect(cliff).toContain("says nothing about why");
+    expect(cliff).toContain("older than the fields");
   });
 
   it("re-reads the cliff, so a compaction LANDING BETWEEN POLLS moves the line and greys the rows", async () => {

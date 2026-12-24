@@ -75,6 +75,15 @@ export function clock(ms) {
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
+// A TOKEN COUNT, PRINTED AS ITSELF — grouped so six digits can be read at a glance, and never
+// rounded to "164k", because the whole point of printing all three of them is that a reader can
+// redo the subtraction and get the same answer the door did. ZERO IS A NUMBER HERE: `0` prints as
+// "0" and only a genuinely missing field prints as "—", which is the same rule `Raw` follows.
+export function tokens(n) {
+  if (n === null || n === undefined || !Number.isFinite(Number(n))) return "—";
+  return String(Math.trunc(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
 // ── the axis ───────────────────────────────────────────────────────────────────────────────────
 // `pos(age)` returns 0..1 along the lane, where 1 is NOW (the right edge) and 0 is the oldest tick.
 export function buildScale(ages, { mode = "log", floor = FLOOR_MS } = {}) {
@@ -388,4 +397,64 @@ export function cliffState(cliff, src) {
     word: "none since",
     note: "no compaction inside the retained window — which is not the same statement as never.",
   };
+}
+
+
+// ── what the compaction cost ───────────────────────────────────────────────────────────────────
+// THREE ANSWERS, AND THE MIDDLE ONE IS NEW. Until autobot G-119 landed there were only two states
+// worth having — no cost, and a reason why — and the surface said so unconditionally. The durable
+// compaction row now keeps the event's own token positions, so "not recorded" is no longer a
+// property of the RECORD; it is a property of THIS ROW, and the three cases are:
+//
+//   recorded — the row carries the positions. Three numbers travel, never one: `freed` is given
+//              BESIDE `pre` and `post` rather than instead of them, so the subtraction is on screen
+//              and a reader can redo it. If the row's own `freed` disagrees with `pre - post`, both
+//              facts are printed and neither is corrected here — arithmetic done over a door's
+//              answer is a second opinion, and this file is not allowed one.
+//   absent   — the row carries no positions and SAYS WHY, in `costAbsent`. That sentence is the
+//              door's and is printed verbatim: it names two causes this row cannot tell apart (it
+//              predates the fix, or its event arrived without them) and a paraphrase would quietly
+//              pick one.
+//   silent   — neither field came. The door that answered is older than the fields themselves, so
+//              there is nothing to print but the fact that nothing was said.
+//
+// EVERY FIELD IS READ WITH `in`, exactly as the door reads them. `{preTokens: 0, postTokens: 0,
+// freed: 0}` is a real answer about a compaction that freed nothing, and a truthiness test anywhere
+// on this path would render that answer as an absence — the one failure this whole bar exists to
+// prevent.
+export function cliffCost(cliff) {
+  const c = cliff || {};
+  const cost = c.cost;
+  const reason = typeof c.costAbsent === "string" && c.costAbsent.trim() ? c.costAbsent.trim() : null;
+
+  if (cost && typeof cost === "object") {
+    const num = (k) => (k in cost && Number.isFinite(Number(cost[k])) ? Number(cost[k]) : null);
+    const pre = num("preTokens");
+    const post = num("postTokens");
+    const freed = num("freed");
+    if (pre !== null || post !== null || freed !== null) {
+      // THE TRIGGER IS A SECOND FACT ABOUT THE SAME EVENT and not a decoration on the numbers: a
+      // compaction he asked for and one the valve forced cost the same tokens and mean opposite
+      // things. "manual" and "auto" are the door's two words and get said in full; anything else it
+      // ships is carried through verbatim rather than dropped, because a word this file does not
+      // recognise is still a word the record holds.
+      const word = typeof cost.trigger === "string" && cost.trigger.trim() ? cost.trigger.trim() : null;
+      const trigger = "trigger" in cost ? word : null;
+      return {
+        state: "recorded",
+        pre,
+        post,
+        freed,
+        trigger,
+        triggerKnown: trigger === "manual" || trigger === "auto",
+        // null = not checkable (a field is missing), true/false = the row's own arithmetic agreeing
+        // or not. Reported, never applied.
+        adds: pre !== null && post !== null && freed !== null ? pre - post === freed : null,
+        reason,
+      };
+    }
+  }
+
+  const empty = { pre: null, post: null, freed: null, trigger: null, triggerKnown: false, adds: null };
+  return reason ? { state: "absent", ...empty, reason } : { state: "silent", ...empty, reason: null };
 }

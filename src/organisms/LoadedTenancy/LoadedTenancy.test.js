@@ -67,9 +67,10 @@ const skill = (name, openedAgoMs, over = {}) => ({
 });
 
 // THE CLIFF AS THE DOOR SHIPS IT, verified against the live answer 2026-12-24: a mark with its
-// session, a count over the retained window, the oldest ledger day still on disk, and `cost: null`
-// WITH the reason — the token position is declared by the event and discarded by the durable row
-// (autobot G-119), so the number does not exist to be printed.
+// session, a count over the retained window, and the oldest ledger day still on disk. The DEFAULT
+// here is the cost-absent row — autobot G-119 made the durable row keep the counts its event
+// declared, so a row with none either predates that fix or had an event that arrived without them,
+// and the row cannot tell which. `COST` below is the present case, which is now the ordinary one.
 const cliffAt = (agoMs, over = {}) => ({
   at: NOW - agoMs,
   session: "7225a2d7-6b0c-4a1e-9d2f-1c3b5a7e9f04",
@@ -78,9 +79,14 @@ const cliffAt = (agoMs, over = {}) => ({
   count: 34,
   trackedSince: "2026-12-10",
   cost: null,
-  costAbsent: "the durable compaction row carries no token position — autobot G-119",
+  costAbsent: "this compaction row carries no token counts — it predates autobot G-119's fix, or its event arrived without them",
   ...over,
 });
+
+// THE COST AS G-119 SHIPS IT — three real numbers and a trigger, where `freed` is `pre − post` and
+// is given BESIDE its inputs rather than instead of them. `costAbsent` is null whenever this is set:
+// exactly one of the two is ever true of a row.
+const COST = { preTokens: 164231, postTokens: 18044, freed: 146187, trigger: "manual" };
 
 const answer = (over = {}) => ({
   agent: "systemview-test",
@@ -365,15 +371,76 @@ describe("the cliff is a rule across the ledger, and the grey is what it cost", 
     expect(laneNamed(container, "recent").className).toContain("lt-lane--lost");
   });
 
-  // FACT 2 — THE COST IS NULL WITH A REASON. The door's own words are printed rather than
-  // paraphrased, and no number is invented to stand where the record has none.
-  it("states the absent cost in the record's own words, and prints no number for it", async () => {
+  // FACT 2a — THE COST IS ABSENT FROM THE ROW, NOT FROM THE RECORD, and that is a different
+  // sentence from the one this used to say. Since autobot G-119 the record keeps the counts, so a
+  // row with none has none for one of two reasons it cannot tell apart — the door's own words carry
+  // that, printed rather than paraphrased, and no number is invented to stand in for them.
+  it("says the absence is this ROW's and not the record's, in the door's own words", async () => {
     const { container } = await mount(COMPACTED);
     const cost = container.querySelector(".lt-cliff__cost");
-    expect(cost.textContent).toContain("not here, because it is not in the record");
-    expect(cost.textContent).toContain("carries no token position");
-    expect(cost.textContent).toContain("G-119");
-    expect(cost.textContent).not.toMatch(/\d+\s*tokens/);
+    expect(cost.textContent).toContain("not on this row");
+    expect(cost.textContent).toContain("The record CAN carry it");
+    // the two reasons, neither picked
+    expect(cost.textContent).toContain("predates autobot G-119's fix, or its event arrived without them");
+    expect(cost.textContent).not.toMatch(/\d[\d,]*\s*(tokens|freed|before|after)/);
+    // and nothing in the census claims a figure the row did not carry
+    expect(container.querySelector(".lt-census--freed")).toBeFalsy();
+  });
+
+  // FACT 2b — THE COST IS PRESENT. This is the fixture that did not exist, and its absence is why a
+  // green suite hid `<b>{String(cliff.cost)}</b>` rendering `[object Object]` on his screen.
+  it("renders the three real numbers, keeps `freed` beside its two inputs, and names the trigger", async () => {
+    const { container } = await mount(withCounts({ ...COMPACTED, cliff: cliffAt(30 * MIN, { cost: COST, costAbsent: null }) }));
+    const cost = container.querySelector(".lt-cliff__cost").textContent;
+    expect(cost).not.toContain("[object Object]");
+    // all three, so the subtraction can be redone — the difference alone would not be checkable
+    expect(cost).toContain("164,231");
+    expect(cost).toContain("18,044");
+    expect(cost).toContain("146,187");
+    expect(cost).toContain("before it");
+    expect(cost).toContain("after it");
+    expect(cost).toContain("freed");
+    // the trigger is a different fact about the same event and is not dropped
+    expect(cost).toContain("manual");
+    expect(cost).toContain("asked for, not forced");
+    expect(cost).not.toContain("not on this row");
+  });
+
+  // WHERE IT GOES, WHICH IS A DECISION AND NOT AN ACCIDENT. A cost is a magnitude, the axis carries
+  // positions; so the headline figure stands in the census beside the row count — the same cost in
+  // its other unit — and nothing is hung off the rule.
+  it("puts the headline figure in the census beside `lost at the cliff`, and nothing new on the axis", async () => {
+    const { container } = await mount(withCounts({ ...COMPACTED, cliff: cliffAt(30 * MIN, { cost: COST, costAbsent: null }) }));
+    const freed = container.querySelector(".lt-head__census .lt-census--freed");
+    expect(freed).toBeTruthy();
+    expect(freed.textContent).toContain("146,187");
+    expect(freed.textContent).toContain("tokens freed");
+    // the axis strip is still only the moment: one marker, one rule per band, no token count on it
+    expect(container.querySelector(".lt-cliff__track").textContent).toBe("30m ago");
+    expect(container.querySelectorAll(".lt-cliff__track .lt-census--freed")).toHaveLength(0);
+  });
+
+  // A GENUINE ZERO IS A NUMBER. A compaction that freed nothing is a real answer and must not read
+  // as a row that carried no counts — `cost.freed && …` anywhere in this view would do exactly that.
+  it("renders an all-zero cost as zero and never as absent", async () => {
+    const { container } = await mount(
+      withCounts({
+        ...COMPACTED,
+        cliff: cliffAt(30 * MIN, { cost: { preTokens: 0, postTokens: 0, freed: 0, trigger: "auto" }, costAbsent: null }),
+      }),
+    );
+    const cost = container.querySelector(".lt-cliff__cost").textContent;
+    expect(cost).toContain("0 before it");
+    expect(cost).toContain("0 after it");
+    expect(cost).toContain("0 freed");
+    expect(cost).not.toContain("not on this row");
+    // and no em-dash standing where a figure belongs — that is what an unsaid field looks like
+    expect(cost).not.toMatch(/—\s*(before it|after it|freed)/);
+    // the census says zero out loud too, rather than vanishing
+    expect(container.querySelector(".lt-census--freed").textContent).toContain("0 tokens freed");
+    // and the other trigger reads as the other fact
+    expect(cost).toContain("auto");
+    expect(cost).toContain("the valve compacted when the window filled");
   });
 
   it("says when and in which session, because the mark is attributable", async () => {

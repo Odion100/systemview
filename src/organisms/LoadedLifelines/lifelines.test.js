@@ -1,4 +1,4 @@
-import { buildLifelines, buildScale, cliffState, dur, sourceState, FLOOR_MS } from "./lifelines";
+import { buildLifelines, buildScale, cliffCost, cliffState, dur, sourceState, tokens, FLOOR_MS } from "./lifelines";
 
 // THE ARITHMETIC THIS SURFACE ADDS, AND NOTHING THE DOOR ALREADY GUARANTEES. `api/loadedRows.test.js`
 // has already pinned the record reading — one group per concept, the refresh, the torn count, the
@@ -29,6 +29,10 @@ const payload = (over = {}) => ({
   ...over,
 });
 
+// A compaction row as autobot G-119 now ships it: the event's two positions, their difference, and
+// which side asked for the compaction.
+const costed = (over = {}) => ({ preTokens: 164231, postTokens: 18044, freed: 146187, trigger: "manual", ...over });
+
 const cliffAt = (at, over = {}) => ({
   at,
   session: "7225a2d7-0000",
@@ -36,8 +40,10 @@ const cliffAt = (at, over = {}) => ({
   agoMs: at === null ? null : NOW - at,
   count: at === null ? 0 : 34,
   trackedSince: "2026-12-10",
+  // The default row here is the ABSENT one — a compaction whose counts did not come, carrying the
+  // door's own sentence about why. `cost: costed()` is the other half and is passed per test.
   cost: null,
-  costAbsent: "the durable compaction row carries no token position — autobot G-119",
+  costAbsent: "this compaction row carries no token counts — it predates autobot G-119's fix, or its event arrived without them",
   ...over,
 });
 
@@ -322,6 +328,99 @@ describe("the cliff's own five answers", () => {
     expect(s.note).toMatch(/not the same statement as never/i);
     // and with no day on disk at all it is not even that — there is no window to have compacted in
     expect(cliffState(cliffAt(null, { trackedSince: null }), { reachable: true }).state).toBe("untracked");
+  });
+});
+
+
+// ── WHAT THE COMPACTION COST ───────────────────────────────────────────────────────────────────
+// The door used to ship `cost: null` always and the surface said so unconditionally, which is how a
+// green suite hid a false sentence: no fixture here HAD a cost, so nothing could notice there was no
+// branch for one. Autobot G-119 shipped the counts; these fixtures are the ones that were missing.
+describe("what the compaction cost", () => {
+  it("reads the three counts and the trigger as RECORDED, keeping freed beside its own two inputs", () => {
+    const k = cliffCost(cliffAt(NOW - MIN, { cost: costed(), costAbsent: null }));
+    expect(k.state).toBe("recorded");
+    expect(k.pre).toBe(164231);
+    expect(k.post).toBe(18044);
+    expect(k.freed).toBe(146187);
+    // the subtraction is checkable because all three travel — this is the property the view keeps
+    expect(k.pre - k.post).toBe(k.freed);
+    expect(k.adds).toBe(true);
+    expect(k.trigger).toBe("manual");
+    expect(k.triggerKnown).toBe(true);
+  });
+
+  it("A GENUINE ZERO IS A NUMBER — a compaction that freed nothing is an answer, never an absence", () => {
+    // The door reads these fields with `in` for exactly this reason. Anything on this path testing
+    // truthiness would turn the real answer "0" into the false sentence "not recorded".
+    const k = cliffCost(cliffAt(NOW - MIN, { cost: { preTokens: 0, postTokens: 0, freed: 0, trigger: "auto" }, costAbsent: null }));
+    expect(k.state).toBe("recorded");
+    expect(k.pre).toBe(0);
+    expect(k.post).toBe(0);
+    expect(k.freed).toBe(0);
+    expect(k.trigger).toBe("auto");
+    expect(tokens(k.freed)).toBe("0");
+  });
+
+  it("keeps the TRIGGER as its own fact, and carries a word it does not recognise through rather than dropping it", () => {
+    expect(cliffCost(cliffAt(NOW, { cost: costed({ trigger: "auto" }) })).trigger).toBe("auto");
+    const odd = cliffCost(cliffAt(NOW, { cost: costed({ trigger: "forced-by-hook" }) }));
+    expect(odd.trigger).toBe("forced-by-hook");
+    expect(odd.triggerKnown).toBe(false);
+    // and a row with the counts and no trigger is recorded WITHOUT inventing one
+    const none = cliffCost(cliffAt(NOW, { cost: { preTokens: 10, postTokens: 4, freed: 6 } }));
+    expect(none.state).toBe("recorded");
+    expect(none.trigger).toBeNull();
+  });
+
+  it("reports a row that disagrees with its OWN subtraction instead of correcting it", () => {
+    const k = cliffCost(cliffAt(NOW, { cost: costed({ freed: 999 }) }));
+    expect(k.state).toBe("recorded");
+    expect(k.freed).toBe(999);
+    expect(k.adds).toBe(false);
+    // the inputs are untouched — this file does not hold a second opinion on a door's answer
+    expect(k.pre).toBe(164231);
+    expect(k.post).toBe(18044);
+    // and with a field missing there is nothing to check, which is not the same as checking false
+    expect(cliffCost(cliffAt(NOW, { cost: { preTokens: 10, postTokens: 4 } })).adds).toBeNull();
+  });
+
+  it("states ABSENT WITH THE DOOR'S OWN REASON — the absence is now a property of the row, not of the record", () => {
+    const k = cliffCost(cliffAt(NOW - MIN));
+    expect(k.state).toBe("absent");
+    expect(k.reason).toContain("predates autobot G-119's fix");
+    expect(k.reason).toContain("arrived without them");
+    expect(k.pre).toBeNull();
+    expect(k.freed).toBeNull();
+  });
+
+  it("separates SILENT from absent — a door that sends neither field said nothing, and did not say why", () => {
+    const k = cliffCost(cliffAt(NOW - MIN, { cost: null, costAbsent: null }));
+    expect(k.state).toBe("silent");
+    expect(k.reason).toBeNull();
+    // ...and a cliff that never came at all reads the same way rather than throwing
+    expect(cliffCost(null).state).toBe("silent");
+    expect(cliffCost(undefined).state).toBe("silent");
+  });
+
+  it("is a question the five cliff STATES do not answer — the cost travels beside the state, not inside it", () => {
+    // `cliffState` says whether a cut is drawn; it has never read the cost and must not start.
+    expect(cliffState(cliffAt(NOW - MIN, { cost: costed() }), { reachable: true }).state).toBe("cut");
+    expect(cliffState(cliffAt(NOW - MIN, { cost: null }), { reachable: true }).state).toBe("cut");
+  });
+});
+
+describe("token counts print as themselves", () => {
+  it("groups the digits, keeps a genuine zero, and prints a missing field as the same dash the rows use", () => {
+    expect(tokens(164231)).toBe("164,231");
+    expect(tokens(18044)).toBe("18,044");
+    expect(tokens(0)).toBe("0");
+    expect(tokens(999)).toBe("999");
+    expect(tokens(1000)).toBe("1,000");
+    expect(tokens(null)).toBe("—");
+    expect(tokens(undefined)).toBe("—");
+    // never rounded into a word — the whole point of the three numbers is that they add up
+    expect(tokens(146187)).not.toMatch(/k/i);
   });
 });
 

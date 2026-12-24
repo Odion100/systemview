@@ -64,6 +64,26 @@ export function fmtFor(ms) {
   return `${d}d ${h % 24}h`;
 }
 
+// ── a token count, grouped ─────────────────────────────────────────────────────────────────────
+// A FORMATTER, like `fmtFor` above: it groups digits and says nothing about whether the number is
+// big. Two decisions worth stating:
+//
+//   A GENUINE ZERO IS A NUMBER. A compaction that freed nothing is a real answer, so the only thing
+//   that produces `null` here is a field the record does not have — never a field whose value is 0.
+//   `Number(null)` is 0, which is why the absence is tested before the conversion and never after.
+//
+//   THE GROUPING IS DONE BY HAND, not by the host locale. These three counts are printed beside one
+//   another to be compared and re-subtracted, so the separator has to be the same one every time
+//   and the same one the test read.
+export function fmtTokens(n) {
+  if (n === null || n === undefined || n === "") return null;
+  const v = Number(n);
+  if (!Number.isFinite(v)) return null;
+  const [int, frac] = Math.abs(v).toString().split(".");
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return `${v < 0 ? "-" : ""}${grouped}${frac ? `.${frac}` : ""}`;
+}
+
 export function fmtStamp(ms) {
   const n = Number(ms);
   if (!Number.isFinite(n) || n <= 0) return null;
@@ -156,6 +176,27 @@ export function cliffState(payload) {
   if (!cliff || recordState(src) === UNREADABLE) return CLIFF_UNKNOWN;
   if (cliff.at) return CLIFF_MARKED;
   return cliff.trackedSince ? CLIFF_NONE_SINCE : CLIFF_UNTRACKED;
+}
+
+// WHAT THE COMPACTION COST, WHICH THE ROW NOW CARRIES. Until autobot G-119 the durable compaction
+// row threw its token counts away and the cliff's `cost` was an absence with a filing. It is now an
+// OBJECT — `{ preTokens, postTokens, freed, trigger }` — and `costAbsent` is null whenever it is
+// there. So the absence is a different absence: it no longer means "the record cannot carry this",
+// it means THIS ROW does not, for one of two reasons the row itself cannot tell apart (it predates
+// the fix, or its event arrived without the counts). The door says which in its own words when it
+// can, and THREE READINGS fall out of that — the third being a door that sends neither field, which
+// is the only case left with nothing to print but our own sentence.
+export const COST_PRESENT = "present";
+export const COST_FILED = "filed";
+export const COST_UNEXPLAINED = "unexplained";
+
+// PRESENCE IS THE OBJECT'S, NEVER A FIELD'S VALUE. `cost.freed && …` would read a compaction that
+// freed nothing as a compaction that reported nothing, which is the one mistake the door went to
+// the trouble of avoiding by reading its own fields with `in`.
+export function cliffCostState(cliff) {
+  const cost = cliff && cliff.cost;
+  if (cost && typeof cost === "object") return COST_PRESENT;
+  return cliff && cliff.costAbsent ? COST_FILED : COST_UNEXPLAINED;
 }
 
 // WHERE THE RULE FALLS IN THE MORTAL STREAM. The stream is ordered by when each row ENTERED, so the

@@ -200,12 +200,45 @@ export function cliffMark(res) {
     by: (c && c.agent) || null,
     count: c && Number.isFinite(Number(c.count)) ? Number(c.count) : 0,
     trackedSince: (c && c.trackedSince) || null,
-    // `cost` is null WITH A REASON and the reason is the door's own words, printed rather than
-    // paraphrased. If the record ever starts carrying a number, this passes it through untouched.
-    cost: c && c.cost !== undefined ? c.cost : null,
+    // THE TOKEN COST, NORMALISED THE SAME WAY ITS ABSENCE ALREADY WAS. Since autobot G-119 the
+    // durable compaction row keeps the counts the event declared, so `cost` is an OBJECT — three
+    // token figures and a trigger — and `costAbsent` is the door's own words for why a row that has
+    // none has none. Exactly one of the two is ever set.
+    cost: costOf(c),
     costAbsent: (c && c.costAbsent) || null,
     // A mark present IS the record speaking, whatever the flags say — the same precedence the three
     // bands use, for the same reason: the mark is the checkable half.
     state: recordState(source, at ? 1 : 0),
+  };
+}
+
+/**
+ * THE COST, COPIED AND NOT COMPUTED — the same discipline `lost` is held to in this file, for the
+ * same reason. `freed` is `preTokens − postTokens` and this deliberately does NOT recompute it: the
+ * door ships the number the record stands behind, and a difference recalculated here would paper
+ * over a record that disagrees with itself instead of letting a reader see it.
+ *
+ * EVERY FIELD IS READ BY NAME AND A GENUINE ZERO SURVIVES. `{preTokens: 0, postTokens: 0, freed: 0}`
+ * is a real answer — a compaction that freed nothing — so the test is "did the door say this field"
+ * and never "is it truthy". A field the door did not ship comes back null, which is a different
+ * thing from zero and reads as one.
+ */
+function costOf(c) {
+  const cost = c && c.cost;
+  if (!cost || typeof cost !== "object") return null;
+  const num = (k) => {
+    // `Number(null)` IS ZERO, so null and undefined are excluded by name before the number is
+    // taken — otherwise a field the door omitted reads as a compaction that cost nothing.
+    if (!(k in cost) || cost[k] === null || cost[k] === undefined) return null;
+    const n = Number(cost[k]);
+    return Number.isFinite(n) ? n : null;
+  };
+  return {
+    preTokens: num("preTokens"),
+    postTokens: num("postTokens"),
+    freed: num("freed"),
+    // "manual" and "auto" are a genuinely different fact about the same event — one he asked for,
+    // one the valve forced — so an unrecognised word is dropped rather than rendered as either.
+    trigger: cost.trigger === "manual" || cost.trigger === "auto" ? cost.trigger : null,
   };
 }

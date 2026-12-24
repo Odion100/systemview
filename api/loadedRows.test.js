@@ -396,3 +396,66 @@ test("THE DOOR STAYS A READER — adding a fourth record added no write, and the
     }
   );
 });
+
+// ── G-119 RESOLVED · the cliff can price itself ────────────────────────────────────────────────
+// Filed from this surface and fixed the same day, so the compaction row now carries `trigger`,
+// `preTokens` and `postTokens` — spread CONDITIONALLY, which is the part that needs guarding: the
+// absence of the keys is meaningful, so a reader must not turn it into zeros and must not turn a
+// genuine zero into an absence.
+
+const pricedRow = (ts, agent, pre, post, trigger = "manual") =>
+  JSON.stringify({ ts, agent, project: agent, session: "s1", kind: "compaction", name: "after", ok: true, trigger, preTokens: pre, postTokens: post });
+
+test("THE CLIFF REPORTS WHAT THE COMPACTION COST, and `freed` sits BESIDE its two inputs rather than replacing them so a reader can redo the subtraction", () => {
+  withWorld(
+    { holds: HOLDS, dials: DIALS, runs: RUNS, ledger: { "calls-2026-12-24.jsonl": dayFile([pricedRow(NOW - 3 * MIN, "systemview-test", 164231, 18044)]) } },
+    (m) => {
+      const r = m.loadedRows({ agent: "systemview-test", now: NOW });
+      assert.deepEqual(r.cliff.cost, { preTokens: 164231, postTokens: 18044, freed: 146187, trigger: "manual" });
+      assert.equal(r.cliff.costAbsent, null, "nothing is absent, so nothing claims to be");
+    }
+  );
+});
+
+test("A ROW THAT PREDATES THE FIX SAYS SO SPECIFICALLY — 'this row does not carry it' is a different and more useful fact than 'the record cannot'", () => {
+  withWorld(
+    { holds: HOLDS, dials: DIALS, runs: RUNS, ledger: { "calls-2026-12-24.jsonl": dayFile([ledgerRow(NOW - 3 * MIN, "systemview-test")]) } },
+    (m) => {
+      const r = m.loadedRows({ agent: "systemview-test", now: NOW });
+      assert.equal(r.cliff.cost, null);
+      assert.match(r.cliff.costAbsent, /predates autobot G-119's fix/);
+      assert.match(r.cliff.costAbsent, /or its event arrived without them/, "both honest reasons, because the row cannot distinguish them");
+    }
+  );
+});
+
+test("A GENUINE ZERO IS A NUMBER, NOT AN ABSENCE — read with `in` rather than truthiness, or a compaction that freed nothing reads as unrecorded", () => {
+  withWorld(
+    { holds: HOLDS, dials: DIALS, runs: RUNS, ledger: { "calls-2026-12-24.jsonl": dayFile([pricedRow(NOW - 3 * MIN, "systemview-test", 0, 0, "auto")]) } },
+    (m) => {
+      const r = m.loadedRows({ agent: "systemview-test", now: NOW });
+      assert.deepEqual(r.cliff.cost, { preTokens: 0, postTokens: 0, freed: 0, trigger: "auto" });
+      assert.equal(r.cliff.costAbsent, null);
+    }
+  );
+});
+
+test("THE NEWEST MARK'S PRICE IS THE ONE REPORTED, even when an older priced row sits behind an unpriced newer one — the cliff is a moment, and its cost is that moment's", () => {
+  withWorld(
+    {
+      holds: HOLDS,
+      dials: DIALS,
+      runs: RUNS,
+      ledger: {
+        "calls-2026-12-23.jsonl": dayFile([pricedRow(NOW - 50 * MIN, "systemview-test", 900000, 9000)]),
+        "calls-2026-12-24.jsonl": dayFile([ledgerRow(NOW - 3 * MIN, "systemview-test")]),
+      },
+    },
+    (m) => {
+      const r = m.loadedRows({ agent: "systemview-test", now: NOW });
+      assert.equal(r.cliff.at, NOW - 3 * MIN);
+      assert.equal(r.cliff.cost, null, "the newest cliff is unpriced, so the cliff is unpriced");
+      assert.ok(r.cliff.costAbsent, "and it says why rather than borrowing the older row's number");
+    }
+  );
+});

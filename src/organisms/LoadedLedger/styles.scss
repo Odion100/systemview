@@ -557,18 +557,34 @@
     flex-wrap: wrap;
     gap: 2px 14px;
   }
+  // THE COST LINE CARRIES TWO DIFFERENT THINGS AND IS DRAWN AS ONE ROW FOR BOTH: three token counts
+  // and a trigger when the row has them (autobot G-119), a dash and the row's own reason when it
+  // does not. It WRAPS rather than scrolling — `freed` losing its two inputs off the right edge
+  // would take the subtraction off screen, which is the one property the three figures are printed
+  // together to keep.
   &__cost {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px;
+    gap: 2px 12px;
     font-size: 11px;
     color: var(--sv-text-faint);
 
-    b {
+    // Only the LABEL is faint — the figures are facts and wear `.ldgr-fact`'s own colour, which is
+    // why this is a child selector and not a descendant one.
+    > b {
       font-weight: 500;
       color: var(--sv-text-faint);
       text-transform: lowercase;
     }
+  }
+  // The three counts stay together as one group when the line wraps, because they are read against
+  // each other.
+  &__sum {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
   }
   &__dash {
     color: var(--sv-dead);

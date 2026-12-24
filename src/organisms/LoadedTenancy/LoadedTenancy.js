@@ -39,6 +39,15 @@
 // The grey comes off the door's `lost` boolean and NOTHING here recomputes it from an age — see the
 // note on tone below, which this is the third leg of.
 //
+// WHAT IT COST IN TOKENS IS NOT ON THE AXIS (autobot G-119). The compaction row now carries
+// `preTokens`, `postTokens`, `freed` and a trigger, and not one of those is a POSITION. This axis
+// answers WHEN and every mark on it is a moment; a magnitude hung off the rule would make the rule
+// say two kinds of thing at once, and the reader who had just learned to read it as a time would
+// have to unlearn that. So the figure goes where this surface already keeps the cliff's cost as a
+// magnitude — the CENSUS, beside `N lost at the cliff`, which is the same fact counted in rows
+// instead of tokens — and the arithmetic goes in the prose BELOW the axis, where `freed` can be
+// shown beside the two numbers it came from and the subtraction can be redone rather than trusted.
+//
 // ── NO DERIVED STALENESS SCORE (`d1`, `c-no-score-before-data`) ───────────────────────────────────
 //
 // Nothing on this surface changes with age except POSITION, which is the timestamp rendered — the
@@ -134,6 +143,20 @@ const LOST_SAYS = {
   concept: "lost at the cliff — a re-dial reloads it",
   skill: "lost at the cliff — the run resumes, its prose does not",
 };
+
+// WHY IT COMPACTED, WHICH THE NUMBERS CANNOT SAY. A compaction he asked for and one the valve
+// forced are the same event shape and two different facts about his session, so the word is printed
+// in its own terms rather than left as a raw token nobody outside autobot can expand.
+const TRIGGER_SAYS = {
+  manual: "asked for, not forced — this one was deliberate",
+  auto: "forced — the valve compacted when the window filled",
+};
+
+// A TOKEN COUNT, GROUPED. The locale is pinned rather than left to the host so the surface, his
+// screenshot and the suite all read the same number. `null` is the door not having said, and it
+// prints as the same em-dash every unsaid field on this surface uses — a genuine 0 is a number and
+// takes this path, which is the whole reason the test is `typeof` and not truthiness.
+const tokens = (n) => (typeof n === "number" && Number.isFinite(n) ? n.toLocaleString("en-US") : "—");
 
 const valueOf = (key, v, now) => {
   if (v === null || v === undefined || v === "") return "—";
@@ -400,6 +423,16 @@ export default function LoadedTenancy({ agent }) {
               <b>{counts.lost || 0}</b> lost at the cliff
             </span>
           )}
+          {/* AND THE SAME COST IN ITS OTHER UNIT. The census is where this surface states what the
+              cliff cost as a MAGNITUDE — `N lost at the cliff` is exactly that — so the token figure
+              belongs beside it and not on the axis above, where every mark is a moment and a count
+              of tokens would be the one mark that is not. `freed !== null` and not `freed &&`: a
+              compaction that freed nothing freed zero, and zero is an answer. */}
+          {cliff.at !== null && cliff.cost && cliff.cost.freed !== null ? (
+            <span className="lt-census lt-census--freed" title="tokens the compaction freed — the door's own figure, not one recomputed here">
+              <b>{tokens(cliff.cost.freed)}</b> tokens freed
+            </span>
+          ) : null}
           {counts.alsoHeld ? (
             <span className="lt-census lt-census--absorbed" title="a concept sits in one group, never both">
               <b>{counts.alsoHeld}</b> absorbed by the held set
@@ -551,17 +584,35 @@ export default function LoadedTenancy({ agent }) {
           </p>
         ) : null}
 
+        {/* THE ARITHMETIC, BELOW THE AXIS. The census carries the headline figure; this is where
+            there is room for the two numbers it came out of, which is the part that makes it
+            checkable. Every field is read with `!== null` rather than for truthiness — the door
+            reads them with `in` for exactly this reason, and a view that undid that would delete a
+            compaction that genuinely freed nothing. */}
         {cliff.at !== null ? (
           <p className="lt-cliff__cost">
             What it cost in tokens:{" "}
             {cliff.cost === null ? (
               <>
-                not here, because it is not in the record — <i>{cliff.costAbsent || "the record carries no token position"}</i>
-                . Stated rather than guessed: a number invented at this spot would be the one thing on this surface that
-                nothing stands behind.
+                not on this row. The record CAN carry it — the compaction row has kept the counts its event declared since
+                autobot G-119 — and this row has none, for one of two reasons the row itself cannot tell apart:{" "}
+                <i>{cliff.costAbsent || "the row carries no counts and gives no reason for having none"}</i>. Stated rather
+                than guessed: a number invented at this spot would be the one thing on this surface that nothing stands
+                behind.
               </>
             ) : (
-              <b>{String(cliff.cost)}</b>
+              <>
+                <b>{tokens(cliff.cost.preTokens)}</b> before it, <b>{tokens(cliff.cost.postTokens)}</b> after it, and{" "}
+                <b>{tokens(cliff.cost.freed)}</b> freed. The difference is given BESIDE the two numbers it came from and
+                never instead of them, so the subtraction can be redone against the record rather than taken on trust.{" "}
+                {cliff.cost.trigger ? (
+                  <>
+                    It was <b>{cliff.cost.trigger}</b> — {TRIGGER_SAYS[cliff.cost.trigger]}.
+                  </>
+                ) : (
+                  <>The row named no trigger, so whether it was asked for or forced is not something this says.</>
+                )}
+              </>
             )}
           </p>
         ) : null}

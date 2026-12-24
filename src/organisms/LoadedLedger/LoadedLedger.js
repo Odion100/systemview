@@ -9,7 +9,10 @@ import {
   CLIFF_NONE_SINCE,
   CLIFF_UNTRACKED,
   CLIFF_UNKNOWN,
+  COST_PRESENT,
+  COST_FILED,
   cliffState,
+  cliffCostState,
   cliffCut,
   enteredAt,
   lastWriteAt,
@@ -17,6 +20,7 @@ import {
   touchedStream,
   fmtFor,
   fmtStamp,
+  fmtTokens,
   recordState,
   fields,
 } from "./ledger";
@@ -85,10 +89,13 @@ const TICK_MS = 1000;
 const cx = (...xs) => xs.filter(Boolean).join(" ");
 
 // ── one labelled raw fact ───────────────────────────────────────────────────────────────────────
-function Fact({ name, children, title }) {
+// A FALSY VALUE IS NOT A MISSING ONE: the guard names the three things that mean "no such fact" and
+// leaves `0` and `""`-after-formatting alone, because a count of zero is an answer this surface is
+// asked to print rather than swallow.
+function Fact({ name, children, title, mark }) {
   if (children === null || children === undefined || children === false) return null;
   return (
-    <span className="ldgr-fact" title={title || undefined}>
+    <span className="ldgr-fact" data-fact={mark || undefined} title={title || undefined}>
       <b>{name}</b>
       <span>{children}</span>
     </span>
@@ -333,6 +340,8 @@ function Cliff({ state, cliff, counts, src, agent, now, openSkillLost, below }) 
     );
 
   const ago = cliff.at ? Math.max(0, now - cliff.at) : null;
+  const costState = cliffCostState(cliff);
+  const cost = cliff.cost || {};
   return (
     <div className="ldgr-cliff ldgr-cliff--marked" data-cliff="marked">
       <div className="ldgr-cliff__head">
@@ -369,23 +378,80 @@ function Cliff({ state, cliff, counts, src, agent, now, openSkillLost, below }) 
         </Fact>
         <Fact name="below the rule">{String(below)}</Fact>
       </div>
-      {/* THE ONE FACT THE CLIFF IS ASKED FOR AND CANNOT GIVE, printed in the record's own words
-          rather than paraphrased — an absence with a reason and a filing is worth more than a
-          number the window would have had to invent. */}
-      <p className="ldgr-cliff__cost" data-cliff-cost={cliff.cost === null || cliff.cost === undefined ? "absent" : "present"}>
+      {/* WHAT THE COMPACTION COST IN TOKENS — the fact this band used to have to file as an absence,
+          and which the durable row has carried since autobot G-119. THREE NUMBERS, NOT ONE: `freed`
+          is `preTokens − postTokens` and it is printed BESIDE both its inputs rather than in place of
+          them, so a reader can redo the subtraction instead of taking it. And a GENUINE ZERO IS A
+          NUMBER — a compaction that freed nothing is a real answer, so nothing below tests these
+          fields for truthiness; whether the cost is there is decided by the OBJECT's presence, and
+          each figure is missing only when the record has no such field.
+          WHEN IT IS ABSENT THAT IS NOW A DIFFERENT ABSENCE: not "the record cannot carry this" but
+          "this row does not", for one of two reasons the row cannot tell apart — and the door says
+          so in its own words, which is printed rather than paraphrased. Our own sentence is left for
+          the one case with nothing to print: a door that sends neither field. */}
+      <p className="ldgr-cliff__cost" data-cliff-cost={costState === COST_PRESENT ? "present" : "absent"} data-cost-why={costState === COST_PRESENT ? undefined : costState}>
         <b>cost</b>
-        {cliff.cost === null || cliff.cost === undefined ? (
+        {costState === COST_PRESENT ? (
           <>
-            <span className="ldgr-cliff__dash">—</span>
-            <span>{cliff.costAbsent || "the record does not carry one, and no reason was given for that either."}</span>
+            <span
+              className="ldgr-cliff__sum"
+              title="the loop's size on either side of the mark, with the difference beside them rather than instead of them — freed is preTokens − postTokens and the subtraction can be redone here"
+            >
+              <Fact name="before" mark="pre" title="preTokens — what the composed loop carried going into the compaction">
+                {fmtTokens(cost.preTokens) || "—"}
+              </Fact>
+              <Fact name="after" mark="post" title="postTokens — what the summary that replaced it carries">
+                {fmtTokens(cost.postTokens) || "—"}
+              </Fact>
+              <Fact name="freed" mark="freed" title="freed — the record's own difference, printed beside both the numbers it came from">
+                {fmtTokens(cost.freed) || "—"}
+              </Fact>
+            </span>
+            {/* THE TRIGGER IS A DIFFERENT FACT ABOUT THE SAME MOMENT, not a decoration on the
+                numbers: a compaction he asked for and one the valve forced cost the same tokens and
+                mean entirely different things about the session that lost them. */}
+            <Fact
+              name="trigger"
+              mark="trigger"
+              title={
+                cost.trigger === "manual"
+                  ? "manual — he asked for this compaction; the moment was chosen"
+                  : cost.trigger === "auto"
+                    ? "auto — the valve forced it; the loop reached its limit and the summary was taken"
+                    : "the record's own word for what caused the compaction"
+              }
+            >
+              {cost.trigger === "manual"
+                ? "manual · he asked for it"
+                : cost.trigger === "auto"
+                  ? "auto · the valve forced it"
+                  : cost.trigger
+                    ? String(cost.trigger)
+                    : "—"}
+            </Fact>
           </>
         ) : (
-          <span>{String(cliff.cost)}</span>
+          <>
+            <span className="ldgr-cliff__dash">—</span>
+            <span>
+              {costState === COST_FILED
+                ? cliff.costAbsent
+                : "the record does not carry one, and no reason was given for that either."}
+            </span>
+          </>
         )}
       </p>
       <p className="ldgr-cliff__limit">
-        The count above is rows, never tokens; nothing on this surface stands in for the token position the durable row
-        discarded.{" "}
+        The count above is rows, never tokens
+        {costState === COST_PRESENT ? (
+          <>
+            {" "}
+            — the figures beside <code>cost</code> are the mark&apos;s own and neither count is derived from the other: a row
+            can grey without the loop shrinking much, and a large figure can cost no row in this window at all.
+          </>
+        ) : (
+          <>; this row carries no token counts, and nothing on this surface stands in for the ones it does not have.</>
+        )}{" "}
         {agent ? (
           <>
             The dial log carries no session, so the grey is this agent&apos;s <b>last</b> mark applied to all of its rows — an
@@ -701,11 +767,16 @@ export default function LoadedLedger({ agent }) {
             can be read perfectly while the thing that greys it is unreadable, and that combination
             is the one a reader would never guess from the rows. */}
         <SourceLine label="compactions" src={sources.compactions} where={sources.compactions && sources.compactions.dir} />
-        {/* THE ONE FACT THE CLAIM ASKS FOR THAT THE RECORD DOES NOT CARRY. Saying so is honest;
-            computing it from something else would be the window inventing a measurement. */}
+        {/* WHAT THE RECORDS DO AND DO NOT CARRY, kept accurate as they change. Tokens-since is still
+            nobody's field; the compaction row's own counts stopped being missing when autobot G-119
+            landed, and a note that still said they were would make this footer the stalest thing on
+            the surface. Saying what is there is honest; computing it from something else would be the
+            window inventing a measurement. */}
         <p className="ldgr__gap">
-          Tokens-since is not in any of the four records, so no row shows one — and the compaction row carries no token
-          position either, which is why the cliff&apos;s cost is an absence with a filing rather than a figure. Ages are the
+          Tokens-since is not in any of the four records, so no row shows one — a row&apos;s age is in time, never in tokens.
+          The compaction mark is the one place a token figure exists: since autobot G-119 its row carries the loop&apos;s size
+          before and after, and the cliff prints those two beside the difference where the row has them. A row that predates
+          that fix, or whose event arrived without the counts, says which it is instead of showing a figure. Ages are the
           durations the timestamps give, and nothing here grades them.
         </p>
       </footer>

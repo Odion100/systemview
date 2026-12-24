@@ -4,11 +4,16 @@ import {
   touchedStream,
   fmtFor,
   fmtStamp,
+  fmtTokens,
   recordState,
   fields,
   rowKey,
   cliffState,
+  cliffCostState,
   cliffCut,
+  COST_PRESENT,
+  COST_FILED,
+  COST_UNEXPLAINED,
   PRESENT,
   ABSENT,
   UNREADABLE,
@@ -90,6 +95,51 @@ describe("durations are formatted and never graded", () => {
     [0, 1000, 60_000, 3600_000, 86_400_000, 30 * 86_400_000].forEach((ms) => {
       expect(fmtFor(ms)).toMatch(/^[0-9]+[smhd]( [0-9]+[smhd])?$/);
     });
+  });
+});
+
+describe("token counts are formatted and never graded either", () => {
+  it("groups the digits, with the same separator every time so three counts printed together can be compared", () => {
+    expect(fmtTokens(164231)).toBe("164,231");
+    expect(fmtTokens(18044)).toBe("18,044");
+    expect(fmtTokens(146187)).toBe("146,187");
+    expect(fmtTokens(999)).toBe("999");
+    expect(fmtTokens(1000000)).toBe("1,000,000");
+  });
+
+  it("A GENUINE ZERO IS A NUMBER — a compaction that freed nothing is an answer, not a missing field", () => {
+    expect(fmtTokens(0)).toBe("0");
+    expect(fmtTokens("0")).toBe("0");
+  });
+
+  it("returns null only for a field the record does not have, never for one whose value is falsy", () => {
+    // `Number(null)` is 0, which is exactly why the absence is tested before the conversion: a
+    // missing count printed as "0" would be the surface inventing a measurement of nothing.
+    expect(fmtTokens(null)).toBeNull();
+    expect(fmtTokens(undefined)).toBeNull();
+    expect(fmtTokens("")).toBeNull();
+    expect(fmtTokens("not a number")).toBeNull();
+    expect(fmtTokens(Infinity)).toBeNull();
+  });
+
+  it("never returns a word for a count — the formatter has no vocabulary to grade one with", () => {
+    [0, 1, 999, 164231, 9_000_000].forEach((n) => expect(fmtTokens(n)).toMatch(/^[0-9][0-9,]*$/));
+  });
+});
+
+describe("the cost's three readings", () => {
+  it("reads the object autobot G-119 ships as present, including one whose every count is zero", () => {
+    expect(cliffCostState({ cost: { preTokens: 164231, postTokens: 18044, freed: 146187, trigger: "manual" } })).toBe(COST_PRESENT);
+    // PRESENCE IS THE OBJECT'S, NEVER A FIELD'S VALUE — `cost.freed && …` would read this one as an
+    // absence, which is the mistake the door avoided by reading its fields with `in`.
+    expect(cliffCostState({ cost: { preTokens: 0, postTokens: 0, freed: 0, trigger: "auto" } })).toBe(COST_PRESENT);
+  });
+
+  it("separates a row that says WHY it has no counts from one that says nothing at all — the second is the only one left with our own sentence to print", () => {
+    expect(cliffCostState({ cost: null, costAbsent: "it predates autobot G-119's fix" })).toBe(COST_FILED);
+    expect(cliffCostState({ cost: null, costAbsent: null })).toBe(COST_UNEXPLAINED);
+    expect(cliffCostState({})).toBe(COST_UNEXPLAINED);
+    expect(cliffCostState(null)).toBe(COST_UNEXPLAINED);
   });
 });
 

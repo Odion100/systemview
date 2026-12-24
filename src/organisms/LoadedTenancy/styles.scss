@@ -627,11 +627,16 @@
     i { color: var(--sv-text); font-style: italic; }
   }
 
-  // THE ABSENT COST — said in the record's own words, and quiet, because it is a statement about
-  // what is not there rather than a problem with what is.
+  // THE COST — quiet prose with the numbers carried by the `b`s inside it, which is the same
+  // division the rest of this surface uses: the sentence is context, the figures are the record.
+  // Tabular numerals because `164,231 → 18,044` is a subtraction a reader is invited to redo, and
+  // digits that do not line up are a subtraction nobody redoes. When the row has no counts the same
+  // paragraph says so in the door's own words, and stays quiet: it is a statement about what is not
+  // there rather than a problem with what is.
   &__cost {
     color: var(--sv-text-faint);
     i { color: var(--sv-text-muted); }
+    b { font-variant-numeric: tabular-nums; }
   }
 
   &__floor {
@@ -662,6 +667,13 @@
 }
 
 .lt-census--lost b { color: var(--sv-dead); }
+
+// THE COST IN TOKENS, BESIDE THE COST IN ROWS — same `--sv-dead`, because it is the same event
+// being counted in a second unit, and a different colour would imply a different fact.
+.lt-census--freed b {
+  color: var(--sv-dead);
+  font-variant-numeric: tabular-nums;
+}
 
 // ── A LOST ROW ────────────────────────────────────────────────────────────────────────────────
 // Greyed, out of the door's `lost` boolean and nothing else. The span keeps its SHAPE — a point

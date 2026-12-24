@@ -279,8 +279,8 @@
   }
 
   // THE CAVEATS ARE ON THE BAR, NOT IN A TOOLTIP. Which session cut, how much window is retained,
-  // and the token cost that is not recorded — a reader who has to hover for those is a reader who
-  // has to already suspect they exist.
+  // and what the compaction cost in tokens — whether that is three numbers or an absence with its
+  // reason — a reader who has to hover for those is a reader who has to already suspect they exist.
   &__caveats {
     display: flex;
     flex-wrap: wrap;
@@ -293,6 +293,28 @@
   }
 
   &__absent { font-style: italic; }
+
+  // THE COST SITS EXACTLY WHERE THE ABSENCE SAT — same line, same rank, same ink — because which of
+  // the two is on screen is a property of the row and not a change of subject, and a reader must not
+  // have to look somewhere else to find out that the number exists. Tabular figures so the three
+  // counts line up as digits rather than as words: the subtraction is meant to be redone by eye.
+  &__cost {
+    b {
+      color: var(--sv-text);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // A row whose `freed` is not its own subtraction is one more fact, in the caveats' own ink. It is
+  // NOT drawn as a failure: nothing here is broken on this surface's side, and colouring it red
+  // would be this folder's one forbidden move — a verdict dressed as a reading.
+  &__disagree { font-style: italic; }
+
+  &__trigger {
+    b { color: var(--sv-text); font-weight: 600; }
+    code { font-family: monospace; color: var(--sv-text-muted); }
+  }
 
   &__path {
     display: block;

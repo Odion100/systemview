@@ -20,7 +20,9 @@ import LoadedLedger from "./LoadedLedger";
 //   · "no mark in the retained window" rendered as "never compacted" — 14-day retention makes those
 //     two the same silence unless `trackedSince` is printed
 //   · an unreadable ledger rendered as a calm one, which it is, because every row's `lost` is false
-//   · the cost invented, or the absence left out, instead of stated with its filing
+//   · the cost mis-rendered — the counts the row carries since autobot G-119 printed as an object,
+//     a genuine zero among them read as an absence, the trigger dropped, or the absence left
+//     unexplained when the row says which absence it is
 //   · the grey spreading to a held row, or a held row growing a `lost` field it must not have
 
 let mockAgent;
@@ -96,9 +98,17 @@ const CLIFF = (over = {}) => ({
   count: 3,
   trackedSince: "2026-12-10",
   cost: null,
-  costAbsent: "the durable compaction row carries no token position — autobot G-119",
+  costAbsent:
+    "this compaction row carries no token counts — it predates autobot G-119's fix, or its event arrived without them",
   ...over,
 });
+
+// WHAT THE ROW CARRIES SINCE autobot G-119 — the shape that was missing from every fixture here, and
+// the reason a green suite sat on top of a `[object Object]`. `cost` is an OBJECT, and `costAbsent`
+// is null whenever it is present: the two are the two halves of one answer, never both at once.
+const COST = (over = {}) => ({ preTokens: 164231, postTokens: 18044, freed: 146187, trigger: "manual", ...over });
+
+const costly = (over = {}) => CLIFF({ cost: COST(over), costAbsent: null });
 
 const answer = (over = {}) => ({
   agent: "systemview-test",
@@ -445,17 +455,93 @@ describe("the loaded ledger", () => {
       expect(lost[0].querySelector(".ldgr-row__lost").textContent).toBe("lost");
     });
 
-    it("counts what the compaction cost in rows and says the cost in tokens is an absence with a filing, never a figure", async () => {
+    it("counts what the compaction cost in rows, and a row with no token counts says WHICH absence that is in the record's own words", async () => {
       const { container } = await mount();
       // The headline count is the door's own, not a recount.
       expect(container.querySelector('[data-count="lost"]').textContent).toContain("1");
       expect(band(container).textContent).toContain("what the compaction cost");
-      // `cost` is null WITH a reason, and the reason is printed in the record's own words.
+      // `cost` is null WITH a reason — and the reason is no longer "the record cannot carry this",
+      // it is "this row does not", for one of two causes the row cannot tell apart. Printed, not
+      // paraphrased.
       const cost = container.querySelector("[data-cliff-cost]");
       expect(cost.getAttribute("data-cliff-cost")).toBe("absent");
-      expect(cost.textContent).toContain("the durable compaction row carries no token position — autobot G-119");
-      // Nothing anywhere invents a token number to stand in for it.
+      expect(cost.getAttribute("data-cost-why")).toBe("filed");
+      expect(cost.textContent).toContain(
+        "this compaction row carries no token counts — it predates autobot G-119's fix, or its event arrived without them",
+      );
+      // And with none to print, nothing anywhere invents a token number to stand in for them.
       expect(container.textContent).not.toMatch(/\d[\d,]*\s*tokens/i);
+      expect(cost.querySelector("[data-fact]")).toBeNull();
+    });
+
+    it("prints the cost the row now carries as three real numbers and a trigger — never as the object it is", async () => {
+      // THE DEFECT THIS FIXTURE EXISTS TO CATCH: `cost` became an object when autobot G-119 landed,
+      // and a surface that strings it renders `[object Object]` on his screen.
+      const { container } = await mount(answer({ cliff: costly() }));
+      const cost = container.querySelector("[data-cliff-cost]");
+      expect(cost.getAttribute("data-cliff-cost")).toBe("present");
+      expect(cost.getAttribute("data-cost-why")).toBeNull();
+      expect(container.textContent).not.toContain("[object Object]");
+
+      // THE SUBTRACTION STAYS ON SCREEN: `freed` is given BESIDE both the numbers it came from, so a
+      // reader can redo 164,231 − 18,044 instead of trusting the difference. Showing only the
+      // difference would be the thing this assertion forbids.
+      const num = (mark) => cost.querySelector(`[data-fact="${mark}"]`).textContent;
+      expect(num("pre")).toContain("164,231");
+      expect(num("pre")).toContain("before");
+      expect(num("post")).toContain("18,044");
+      expect(num("post")).toContain("after");
+      expect(num("freed")).toContain("146,187");
+      expect(num("freed")).toContain("freed");
+
+      // The trigger is a different fact about the same moment and is not dropped: a compaction he
+      // asked for is not a compaction the valve forced, at identical cost.
+      expect(num("trigger")).toContain("manual");
+      expect(num("trigger")).toContain("he asked for it");
+
+      // The absence copy belongs to the absence, and must not trail a row that has the counts.
+      expect(cost.textContent).not.toContain("no token counts");
+      expect(cost.textContent).not.toContain("no reason was given");
+    });
+
+    it("says `auto` for a compaction the valve forced, because that is a different fact about the same tokens", async () => {
+      const { container } = await mount(answer({ cliff: costly({ trigger: "auto" }) }));
+      const trigger = container.querySelector('[data-cliff-cost] [data-fact="trigger"]');
+      expect(trigger.textContent).toContain("auto");
+      expect(trigger.textContent).toContain("the valve forced it");
+      expect(trigger.textContent).not.toContain("he asked for it");
+      // ...and the band no longer claims the surface has no token figure to show.
+      expect(band(container).textContent).not.toContain("nothing on this surface stands in for");
+      expect(band(container).textContent).toContain("neither count is derived from the other");
+    });
+
+    it("A GENUINE ZERO IS A NUMBER — a compaction that freed nothing reads as 0 and never as an absence", async () => {
+      // `{preTokens: 0, postTokens: 0, freed: 0}` is a real answer the door reports with `in` rather
+      // than truthiness, and the view must not undo that with `cost.freed && …`.
+      const { container } = await mount(
+        answer({ cliff: costly({ preTokens: 0, postTokens: 0, freed: 0 }) }),
+      );
+      const cost = container.querySelector("[data-cliff-cost]");
+      expect(cost.getAttribute("data-cliff-cost")).toBe("present");
+      expect(cost.getAttribute("data-cost-why")).toBeNull();
+      ["pre", "post", "freed"].forEach((mark) => {
+        const f = cost.querySelector(`[data-fact="${mark}"]`);
+        expect(f).toBeTruthy();
+        expect(f.textContent).toContain("0");
+        expect(f.textContent).not.toContain("—");
+      });
+      // And none of the three absences is printed over the top of a real zero.
+      expect(cost.querySelector(".ldgr-cliff__dash")).toBeNull();
+      expect(cost.textContent).not.toContain("no token counts");
+      expect(cost.textContent).not.toContain("no reason was given");
+    });
+
+    it("a door that sends neither field still gets our own sentence — the one case the row leaves with nothing to print", async () => {
+      const { container } = await mount(answer({ cliff: CLIFF({ cost: null, costAbsent: null }) }));
+      const cost = container.querySelector("[data-cliff-cost]");
+      expect(cost.getAttribute("data-cliff-cost")).toBe("absent");
+      expect(cost.getAttribute("data-cost-why")).toBe("unexplained");
+      expect(cost.textContent).toContain("the record does not carry one, and no reason was given for that either");
     });
 
     it("shows which conversation compacted and how far back the ledger can even see", async () => {
