@@ -88,9 +88,43 @@ named, and naming is telling: a declared reviewer joins the claim's audience.
   Editing the claim's sentence afterwards re-opens no mark, so a name can stand behind wording it
   never read, and no surface says so.
 
+## A signature is a substring of the claim's line, so it dies three ways
+
+**It is not data the system holds ABOUT a claim.** That one fact decides everything else about how a
+signature survives, and it means a signature dies three ways rather than one:
+
+| | |
+|---|---|
+| the claim is **deleted** | the signature goes with it. No notice to the reviewer, no trace anywhere, and the reviewer cannot show what it checked |
+| the line **fails to parse** | the block is not there, so neither is the name — and a vanished block shrinks the denominator with the numerator, so the bar still reads clean |
+| the sentence is **rewritten** | the name stands on wording it never read (above) |
+
+**In all three the record reads as *fewer people checked*, or as *nobody checked* — never as an
+error.** That is the expensive direction: an absence is indistinguishable from a signature nobody
+gave, so nothing anywhere reports it and no reader can tell the two apart. Measured on one document
+that carried sixty-two claims and nine countersignatures: a later edit cut it to fourteen claims and
+every one of those nine went with the claims it was written onto, given and destroyed the same day,
+and found twenty-seven days later by accident.
+
 **And a signature at the author's own rung adds nothing.** If the reviewer checked the same evidence
 the author checked — the same suite, the same assertion — there is one position wearing two names.
 A sentence about what a door answers is not established by an assertion on the verb behind it.
+
+## An account that asserts a signature cites the COMMIT, never the claim
+
+A report saying *"I countersigned `c49` on RFC-078"* can be true the day it is written and
+unverifiable a month later, with its claim id resolving to nothing. **A document is mutable and a
+commit is not** — so the address an account gives for a review is the sha that holds it, and a reader
+who doubts the account reads the line as it stood rather than as it stands.
+
+This is not a stylistic preference about citations. It falls out of the section above: because the
+signature lives only in the claim's line, the account is the ONLY copy that can outlive an edit, and
+an account pointing at a mutable address is a copy that expires with the thing it was describing.
+The same applies to any claim mark an account asserts, not only to a countersignature.
+
+**So: `<commit sha="…" />`, with `project=` when it is another repo's.** Naming the document as well
+is useful for a human reading today; naming it INSTEAD is what leaves an investigator with a claim id
+that no longer exists and no way to tell a deleted claim from a review that never happened.
 
 ## The reviewer may be wrong, and is expected to say so
 
