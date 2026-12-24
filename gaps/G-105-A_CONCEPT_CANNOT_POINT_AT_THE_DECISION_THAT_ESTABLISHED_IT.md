@@ -117,7 +117,7 @@ which cites this gap; the claim below is checked there.
 A concept can name every source that establishes it — what documents it, and what decided it —
 and an agent meeting the concept can reach both.
 
-<claim label="When an agent meets a concept carrying a rule, it can reach every source that establishes that rule — what documents the concept, and what decided the rule — rather than only one of them" id="c-a-concept-reaches-all-its-sources">
+<claim label="When an agent meets a concept carrying a rule, it can reach every source that establishes that rule — what documents the concept, and what decided the rule — rather than only one of them" id="c-a-concept-reaches-all-its-sources" kind="contractual">
 Not provable from here: I own neither the grammar, its renderer, nor a namespace to point at, so the
 sentence is mine and the proof is yours. What the absence looks like today, for whoever picks this
 up — the grammar's provenance is one scalar slot, and nothing in it addresses a registered document:
