@@ -199,6 +199,12 @@ objective's.
 - embedding runs on the concept BODY, never the name
 - a concept carries ALIASES — several names, one home — and a merge mints one: the retired
   concept's name lands on the survivor's alias list rather than dying
+- ALIASES REACH THE SEARCH, NOT ONLY THE LOOKUP — his instruction, not to be glossed over: *"sometimes
+  you search something and you don't get the right thing back — adding aliases into the search."* A
+  query phrased in an alias's vocabulary finds the concept even when the body never uses that
+  wording — while the instrument's geometry stays body-only, so alias matching never pollutes
+  convergence readings (the mechanism is the store's to choose; alias entry-vectors mapped to the
+  concept id and excluded from pairwise readings is one shape that satisfies both)
 - a cross-scope edge (project concept → system concept) is stored once and traversable from both
   ends
 - every dial is LOGGED — which concept, by which session, when — so touch-history exists as raw
