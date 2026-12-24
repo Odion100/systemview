@@ -71,6 +71,11 @@ one door, which is what the claim's own reasoning asked for.
 legacy note, so `count: 0` could not tell *the legacy shelf was held back* from *nothing answered at
 all* — and the first of those is the claim while the second is a fixture with nothing in it.
 
+<details summary="what built the sunset">
+<commit sha="f4d78db" project="autobot"/> the switch, the seam, the scratch pin and both spec files
+<commit sha="5e3eb484"/> this document — the folds, the marks and STATUS
+</details>
+
 **Seen to fail.** Un-wiring the single line that drops the legacy shelf turned the silence half red
 with the exact diagnosis — `results.count → expected 0, got 1` — and moved nothing else. The
 over-eager implementation this claim exists to catch (a press that kills the store rather than
@@ -190,6 +195,11 @@ the vectors of both shelves and leaves its `.md` file on disk — unsearchable, 
 readable by id. For a harvested LEGACY note that is correct: it dies with the store at the drop. For
 an observation superseding an observation it is a ghost, and that is RFC-092's territory, so it is
 filed as a gap rather than fixed under this plan.
+
+<details summary="what built the harvest's proof, and what it surfaced">
+<commit sha="f4d78db" project="autobot"/> the refusal and echo steps, and the doors they call
+<commit sha="5e41352" project="autobot"/> G-115, filed out of this walk
+</details>
 </claim>
 
 **Do these claims add up to the intent?** The harvest's whole definition is that it is NOT a second

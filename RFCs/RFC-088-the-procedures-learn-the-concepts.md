@@ -117,6 +117,12 @@ first walked, which is why context-retrieval declares it now.
 
 <cmd title="three concepts at the foot, and the deliberate absence of a standing block">cd ~/.claude/skills&&grep -c '^.concept id=' concept-building/SKILL.md;grep -rc '## Loop context' */SKILL.md|grep -v ':0'||echo "no standing block anywhere"</cmd>
 
+<details summary="the repair — this proof was rendering as nothing until 2026-12-24">
+<commit sha="d4731081"/> a `<` in a tag block's BODY stops the whole block translating, so the cmd
+above rendered as visible text and `runProofs` collected it never. Found by autobot's
+`blocks-testify`, not by this document. Same command, written without an angle bracket.
+</details>
+
 Three concepts (`concept-building`, `held-set`, `working-context`) with their relations, registered
 live and dialable — `context("concept:agent:systemview-test:held-set")` returns the authored block
 verbatim. The absence is real at the mechanism, not merely asserted: no `## Loop context` section
