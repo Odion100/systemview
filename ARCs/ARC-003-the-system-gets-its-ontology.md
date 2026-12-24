@@ -81,7 +81,10 @@ document, not as tag source, because agents and the user meet it in the window.
 - the meta-ontology states how CLASS and INSTANCE stay sensible: classes are authored, instances
   are mostly PROJECTED (`o7` — the census is recomputed, never maintained), and an authored
   instance buys its seat by the grain test; a second up-verb (`kind-of` beside `is-a`) is added
-  only when a real confusion arrives, never pre-built
+  only when a real confusion arrives, never pre-built — and MULTIPLE `is-a` EDGES ARE LEGAL
+  (his check on review: a basketball is a kind of ball and a kind of sphere): home is singular
+  (`o16`), kinship is plural, and with no reasoner nothing inherits, so the diamond problem
+  cannot exist here
 </objective>
 
 <objective id="O-dynamic-projection" owner="systemview-test" state="open" needs="O-concept-grammar">
