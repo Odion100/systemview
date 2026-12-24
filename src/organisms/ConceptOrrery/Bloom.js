@@ -22,17 +22,19 @@ const chipKinds = [
   { key: "observations", label: "observations", lead: "notes filed against it" },
 ];
 
-export default function Bloom({ node, radius, tape, onWalk, onClose, onPeek }) {
+export default function Bloom({ node, width, height, tape, onWalk, onClose, onPeek }) {
   const [open, setOpen] = useState(null);
   if (!node) return null;
-  // The square that fits inside the disc — content is clipped by a circle, so it has to live in the
-  // inscribed square or its corners are eaten.
-  const side = Math.round(radius * 1.33);
+  // IT IS A BALLOON, NOT A DISC, AND THAT IS WHY IT IS READABLE. It used to be a circle, so the
+  // content had to live in the INSCRIBED SQUARE or the corners ate it — 277×277 inside a 416×416
+  // footprint, 44% of the space readable and the rest round corner. His words looking at it:
+  // *"the circle in the middle … so small … maybe you just have space to grow … or a balloon."*
+  // A balloon spends its whole box, so the inset is now a margin rather than a geometric tax.
   const stubs = node.stubs || [];
 
   return (
-    <div className="orrery-bloom" style={{ width: radius * 2, height: radius * 2 }} data-key={node.key}>
-      <div className="orrery-bloom__inner" style={{ width: side, height: side }}>
+    <div className="orrery-bloom" style={{ width, height }} data-key={node.key}>
+      <div className="orrery-bloom__inner">
         <div className="orrery-bloom__head">
           <div className="orrery-bloom__label">{node.label || node.id}</div>
           <button type="button" className="orrery-bloom__close" onClick={onClose} title="back to the whole dial">

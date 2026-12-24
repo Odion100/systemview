@@ -394,24 +394,50 @@
   }
 }
 
-// THE BLOOM — a disc, not a card. It is clipped to a circle on purpose: the thing you pressed is
-// the middle of the dial now, and a rectangle sitting in the middle of a dial is just a card that
-// got lost.
+// THE BLOOM — A BALLOON, AND IT USED TO BE A DISC. The disc was deliberate and the reasoning was
+// wrong in one specific way: clipping to a circle meant the content had to live in the inscribed
+// square, 277×277 inside a 416×416 footprint, so 44% of the space was readable and the rest was
+// round corner. His catch, 2026-12-24, having read the element's own size off his window:
+// *"the circle in the middle … so small … I know it's only a little bit of space. Maybe you just
+// have space to grow. It's currently 416 by 416 … or a balloon."*
+//
+// WHAT THE OLD COMMENT GOT RIGHT IS KEPT: a rectangle sitting in the middle of a dial is a card
+// that got lost. A balloon is not that — it is anchored, it has a tail pointing at the empty seat
+// the concept left, and its edges still re-anchor to the rim radius the geometry never stopped
+// using. So it reads as *this node, opened*, and not as a panel that happens to overlap a graph.
 .orrery-bloom {
   position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
+  align-items: stretch;
+  justify-content: stretch;
+  border-radius: 26px;
   background: var(--sv-surface);
-  box-shadow: 0 0 0 1px var(--sv-border-soft), 0 10px 34px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 0 0 1px var(--sv-border-soft), 0 14px 44px rgba(0, 0, 0, 0.26);
   overflow: hidden;
   animation: orrery-bloom-in 240ms ease-out;
+
+  // THE TAIL. A balloon without one is a dialog. It points down-left at the dial beneath, so the
+  // panel reads as something the graph produced rather than something laid on top of it; the real
+  // tether to the vacated seat is drawn in SVG underneath and is the authoritative pointer.
+  &::after {
+    content: "";
+    position: absolute;
+    left: 42px;
+    bottom: -9px;
+    width: 18px;
+    height: 18px;
+    background: var(--sv-surface);
+    border-right: 1px solid var(--sv-border-soft);
+    border-bottom: 1px solid var(--sv-border-soft);
+    transform: rotate(45deg);
+  }
 
   &__inner {
     display: flex;
     flex-direction: column;
     min-height: 0;
+    flex: 1 1 auto;
+    padding: 16px 20px;
   }
   &__head {
     display: flex;

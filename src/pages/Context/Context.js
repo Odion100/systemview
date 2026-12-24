@@ -25,7 +25,7 @@ import Board from "../../organisms/Board/Board";
 import HowWeWork from "../../organisms/HowWeWork/HowWeWork";
 import DashboardSwitch from "../../organisms/DashboardSwitch/DashboardSwitch";
 import WorklistPanel from "../../organisms/WorklistPanel/WorklistPanel";
-import ConceptGraphSwitch from "../../organisms/ConceptGraphSwitch/ConceptGraphSwitch";
+import ConceptViewSwitch from "../../organisms/ConceptViewSwitch/ConceptViewSwitch";
 import useWallPanel from "../../organisms/WallPanel/useWallPanel";
 import WallTab from "../../organisms/WallPanel/WallTab";
 import "./styles.scss";
@@ -383,10 +383,11 @@ const Context = ({ params = null }) => {
                 (its d2: the browser is not per-agent). Conditional like stats and the worklist: it
                 keeps no url-seeded state a remount would replay, and it reads one door.
 
-                TWO VARIATIONS ARE MOUNTED HERE, behind a switch, because the browser is a UI surface
-                and §2.5 converges those by eye rather than by description. The switch goes with the
-                loser the moment he picks; this line then names the winner directly. */}
-            {view === "concepts" && <ConceptGraphSwitch />}
+                TWO READINGS ARE MOUNTED HERE behind a toggle, and the toggle is PERMANENT — his
+                ruling after looking: the orrery stays, the constellation went, and a plain table
+                joined it, because "it's not enough to see the graph. You've got to also see a
+                regular table." They answer different questions over one set. */}
+            {view === "concepts" && <ConceptViewSwitch />}
 
             {/* AGENTS — the DEFINITION surface, standing on its own (RFC: definition vs context
                 split). Hidden-not-unmounted like the profile below, so a tab switch keeps the open

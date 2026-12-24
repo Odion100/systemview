@@ -1,0 +1,305 @@
+/* THE CONCEPT TABLE — a regular table, which is the whole point of it existing beside the graph.
+   Columns mean the same thing all the way down, the expander opens underneath the row it belongs
+   to, and nothing here is a card. Every colour is a theme token; a hard-coded hex would read wrong
+   in seven of eleven themes. */
+
+.ctbl {
+  color: var(--sv-text);
+  font-size: 13px;
+
+  &--msg {
+    padding: 28px 24px;
+    border: 1px solid var(--sv-border);
+    border-radius: 8px;
+    background: var(--sv-surface);
+    max-width: 640px;
+
+    strong { display: block; margin-bottom: 6px; color: var(--sv-text-strong); }
+    p { margin: 0; color: var(--sv-text-muted); line-height: 1.5; }
+    code { color: var(--sv-text); }
+  }
+
+  &--bad {
+    border-color: var(--sv-red);
+    strong { color: var(--sv-red); }
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0 12px;
+  }
+
+  &__counts {
+    color: var(--sv-text-muted);
+    strong { color: var(--sv-text-strong); }
+  }
+
+  &__search {
+    flex: 1 1 220px;
+    min-width: 160px;
+    padding: 5px 9px;
+    border: 1px solid var(--sv-border);
+    border-radius: 6px;
+    background: var(--sv-inset);
+    color: var(--sv-text);
+    font: inherit;
+  }
+
+  &__scopes { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  &__scope {
+    padding: 4px 9px;
+    border: 1px solid var(--sv-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sv-text);
+    font: inherit;
+    cursor: pointer;
+
+    &--system { border-color: var(--sv-kind-arc); }
+    &--project { border-color: var(--sv-kind-rfc); }
+    &--agent { border-color: var(--sv-kind-report); }
+
+    /* OFF is a state a reader can SEE, not an absence — a hidden scope that merely vanished from
+       the chips would look like a scope that does not exist. */
+    &--off {
+      opacity: 0.4;
+      text-decoration: line-through;
+    }
+  }
+
+  &__bulk {
+    display: flex;
+    gap: 6px;
+
+    button {
+      padding: 4px 9px;
+      border: 1px solid var(--sv-border-soft);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--sv-text-muted);
+      font: inherit;
+      cursor: pointer;
+
+      &:hover { color: var(--sv-text); border-color: var(--sv-border); }
+    }
+  }
+
+  &__dim { color: var(--sv-text-faint); }
+
+  &__empty {
+    color: var(--sv-text-faint);
+    font-style: italic;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--sv-text-muted);
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--sv-border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--sv-border-soft);
+      vertical-align: top;
+    }
+  }
+
+  &__th-x { width: 26px; }
+  &__num { text-align: right; width: 56px; font-variant-numeric: tabular-nums; }
+  &__x { width: 26px; }
+
+  &__row {
+    &:hover { background: var(--sv-inset); }
+    &--open { background: var(--sv-inset); }
+
+    /* A concept nothing points at and that points at nothing is a REAL property of the ontology,
+       so the table says it rather than letting it hide among its neighbours. The graphs draw the
+       same fact as a dotted arc; a table has rows, so a row is where it goes. */
+    &--unmoored .ctbl__label { color: var(--sv-text-muted); }
+    &--unmoored .ctbl__id { border-style: dashed; }
+  }
+
+  &__name-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__label { color: var(--sv-text-strong); font-weight: 600; }
+
+  &__id {
+    color: var(--sv-text-faint);
+    font-size: 11px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+
+  &__expander {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sv-text-muted);
+    cursor: pointer;
+    font: inherit;
+    line-height: 1;
+
+    &:hover { color: var(--sv-accent); }
+  }
+
+  &__scope-cell {
+    white-space: nowrap;
+    &--system { color: var(--sv-kind-arc); }
+    &--project { color: var(--sv-kind-rfc); }
+    &--agent { color: var(--sv-kind-report); }
+  }
+
+  &__pip {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-left: 5px;
+    vertical-align: middle;
+
+    &--refused { background: var(--sv-red); }
+    &--unresolved { background: var(--sv-amber); }
+  }
+
+  &__alias {
+    display: inline-block;
+    margin: 0 4px 2px 0;
+    padding: 1px 5px;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 999px;
+    font-size: 11px;
+    color: var(--sv-text-muted);
+  }
+
+  &__at { color: var(--sv-text-muted); white-space: nowrap; }
+
+  &__nohits {
+    padding: 18px 10px;
+    color: var(--sv-text-muted);
+  }
+
+  &__detail-row > td {
+    background: var(--sv-surface);
+    padding: 14px 10px 18px 36px;
+    border-bottom: 1px solid var(--sv-border);
+  }
+
+  &__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px 22px;
+    margin-bottom: 16px;
+  }
+
+  &__field {
+    /* A field that EXISTS and is empty is drawn, faint — never omitted. "This concept has no
+       aliases" and "this surface does not show aliases" are different facts and the whole reason
+       this expansion prints the door's field list rather than a chosen subset. */
+    &--empty { opacity: 0.72; }
+  }
+
+  &__field-name {
+    color: var(--sv-text-faint);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  &__field-value {
+    code { color: var(--sv-text); word-break: break-word; }
+  }
+
+  &__prose {
+    margin: 0;
+    line-height: 1.55;
+    color: var(--sv-text);
+  }
+
+  &__list {
+    margin: 0;
+    padding-left: 16px;
+    li { margin: 1px 0; }
+  }
+
+  &__rels-head {
+    color: var(--sv-text-muted);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  &__rel-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th {
+      text-align: left;
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--sv-text-faint);
+      padding: 2px 8px 4px 0;
+      border-bottom: 1px solid var(--sv-border-soft);
+    }
+
+    td {
+      padding: 4px 8px 4px 0;
+      border-bottom: 1px solid var(--sv-border-soft);
+      vertical-align: top;
+      color: var(--sv-text-muted);
+    }
+  }
+
+  &__rel--refused td { color: var(--sv-red); }
+
+  &__bad { color: var(--sv-red); }
+
+  &__flag {
+    display: block;
+    font-size: 11px;
+    margin-top: 2px;
+
+    &--refused { color: var(--sv-red); }
+    &--unresolved { color: var(--sv-amber-text); }
+  }
+
+  &__walk {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sv-accent);
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+
+    &:hover { text-decoration: underline; }
+  }
+}

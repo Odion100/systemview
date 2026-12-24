@@ -1,0 +1,223 @@
+import React from "react";
+import { render, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import ConceptTable from "./ConceptTable";
+
+// HIS ASK, VERBATIM: *"a table of objects. That looks like rows that can be expanded. So they just
+// say a concept and then you could expand them and see more… it's not enough to see the graph.
+// You've got to also see a regular table."*
+//
+// So the assertions are about the two things only a TABLE can be wrong about — that a row collapses
+// to the concept and expands to the whole record, and that the columns mean the same thing all the
+// way down — plus the honesty rules this surface shares with the graph: a field that exists and is
+// EMPTY still prints, a broken edge stays broken on screen, and the four unhappy answers the door
+// can give never render as each other.
+
+let mockAgent;
+jest.mock("../../utils/hub", () => ({ getAgent: () => mockAgent }));
+
+const concept = (scope, id, relations = [], over = {}) => ({
+  id,
+  scope,
+  label: id,
+  body: `the body of ${id}`,
+  why: `why ${id} exists`,
+  docs: [],
+  from: [],
+  uses: [],
+  aliases: [],
+  observations: [],
+  at: 1798130539687,
+  home: "system.md",
+  relations,
+  ...over,
+});
+
+const FIELDS = ["id", "scope", "label", "body", "why", "docs", "from", "uses", "aliases", "relations", "observations", "at", "home"];
+
+const edge = (verb, to, over = {}) => ({
+  verb,
+  to,
+  relationship: `${verb} reads as a sentence`,
+  why: "",
+  target: null,
+  refused: false,
+  ...over,
+});
+
+const ARC = concept("system", "arc", [
+  edge("has-part", "concept:objective", { target: { scope: "system", id: "objective" } }),
+  edge("documents", "docs/API.md", { target: null, refused: true, relationship: "not an edge at all" }),
+  edge("mirrors", "concept:ghost", { target: { scope: "system", id: "ghost" } }),
+], { aliases: ["an arc", "objective set"], docs: ["corpus:how-we-work:arcs.md#What an arc is"] });
+
+const OBJECTIVE = concept("system", "objective", []);
+const CLIENT = concept("project:systemlynx", "client", [], { why: "", at: null });
+
+const ANSWER = {
+  reachable: true,
+  total: 3,
+  returned: 3,
+  file: "/Users/x/.autobot/context/concepts.json",
+  fields: FIELDS,
+  scopes: [
+    { name: "system", concepts: 2 },
+    { name: "project:systemlynx", concepts: 1 },
+  ],
+  concepts: [ARC, OBJECTIVE, CLIENT],
+};
+
+const serve = (answer) => {
+  mockAgent = { concepts: jest.fn().mockResolvedValue(answer) };
+};
+
+beforeEach(() => {
+  serve(ANSWER);
+});
+
+const ready = async () => {
+  render(<ConceptTable />);
+  await waitFor(() => expect(screen.getByRole("table")).toBeInTheDocument());
+};
+
+test("IT IS A REGULAR TABLE — a header whose columns mean the same thing all the way down, one row per concept", async () => {
+  await ready();
+  const heads = screen.getAllByRole("columnheader").map((h) => h.textContent.trim());
+  expect(heads).toEqual(["", "concept", "scope", "out", "in", "aliases", "last shaped"]);
+  // three concepts, three rows — the header row is not one of them
+  expect(screen.getAllByRole("row").filter((r) => r.classList.contains("ctbl__row"))).toHaveLength(3);
+});
+
+test("A ROW SAYS THE CONCEPT AND NOTHING MORE until it is expanded — the body is not in the collapsed row", async () => {
+  await ready();
+  expect(screen.queryByText("the body of arc")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /Expand arc/ }));
+  expect(screen.getByText("the body of arc")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Collapse arc/ }));
+  expect(screen.queryByText("the body of arc")).toBeNull();
+});
+
+test("EXPANDING PRINTS EVERY FIELD THE DOOR SHIPS, under the door's own names — including the ones that exist and are EMPTY, which is the distinction the cards were missing", async () => {
+  await ready();
+  fireEvent.click(screen.getByRole("button", { name: /Expand arc/ }));
+  // every field except `relations`, which gets its own table below
+  for (const f of FIELDS.filter((x) => x !== "relations")) {
+    expect(document.querySelector(`[data-field="${f}"]`)).toBeTruthy();
+  }
+  // an empty list is drawn AS an empty list, never omitted and never confused with an unset scalar
+  const uses = document.querySelector('[data-field="uses"]');
+  expect(uses.className).toContain("ctbl__field--empty");
+  expect(within(uses).getByText("declared, empty list")).toBeInTheDocument();
+});
+
+test("an unset SCALAR and an empty LIST say different things — one author wrote no value, the other wrote no entries", async () => {
+  await ready();
+  fireEvent.click(screen.getByRole("button", { name: /Expand client/ }));
+  expect(within(document.querySelector('[data-field="why"]')).getByText("declared, no value")).toBeInTheDocument();
+  expect(within(document.querySelector('[data-field="docs"]')).getByText("declared, empty list")).toBeInTheDocument();
+});
+
+test("A RELATION SHOWS ALL FOUR OF ITS ATTRIBUTES — including the `why` that nothing had ever rendered, which is why no live relation has one", async () => {
+  await ready();
+  fireEvent.click(screen.getByRole("button", { name: /Expand arc/ }));
+  const relTable = document.querySelector(".ctbl__rel-table");
+  const heads = within(relTable).getAllByRole("columnheader").map((h) => h.textContent.trim());
+  expect(heads).toEqual(["verb", "to", "relationship", "why"]);
+  // the empty why is PRESENT and faint, not absent
+  expect(within(relTable).getAllByText("declared, no value").length).toBeGreaterThan(0);
+});
+
+test("THE THREE SHAPES OF BROKEN EDGE STAY THREE DIFFERENT THINGS — walkable, refused, and a well-formed address naming nothing", async () => {
+  await ready();
+  fireEvent.click(screen.getByRole("button", { name: /Expand arc/ }));
+  // walkable: a button, because pressing it goes somewhere
+  expect(screen.getByRole("button", { name: "concept:objective" })).toBeInTheDocument();
+  // refused: the offending value survives on screen so he can see WHAT was refused
+  expect(screen.getByText("docs/API.md")).toBeInTheDocument();
+  expect(screen.getByText(/refused — not a concept address/)).toBeInTheDocument();
+  // unresolved: a legal address for a concept that is not registered — not the same failure
+  expect(screen.getByText(/naming no registered concept/)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "concept:ghost" })).toBeNull();
+});
+
+test("WALKING AN EDGE OPENS THE TARGET WHERE IT SITS rather than navigating away — the row he came from stays on screen", async () => {
+  await ready();
+  fireEvent.click(screen.getByRole("button", { name: /Expand arc/ }));
+  fireEvent.click(screen.getByRole("button", { name: "concept:objective" }));
+  await waitFor(() => expect(screen.getByText("the body of objective")).toBeInTheDocument());
+  // and the concept we walked FROM is still expanded — a trail, not a replacement
+  expect(screen.getByText("the body of arc")).toBeInTheDocument();
+});
+
+test("IN-DEGREE IS COUNTED ACROSS THE WHOLE SET, because 'what points at me' does not exist in one concept's own record", async () => {
+  await ready();
+  const rows = screen.getAllByRole("row").filter((r) => r.classList.contains("ctbl__row"));
+  const cells = (row) => within(row).getAllByRole("cell").map((c) => c.textContent.trim());
+  const arcRow = rows.find((r) => r.dataset.key === "system/arc");
+  const objRow = rows.find((r) => r.dataset.key === "system/objective");
+  expect(cells(arcRow)[3]).toBe("3"); // out — every declared relation, broken ones included
+  expect(cells(arcRow)[4]).toBe("0"); // in — nothing points at arc
+  expect(cells(objRow)[4]).toBe("1"); // in — arc's has-part
+});
+
+test("a concept nothing points at and that points at nothing is MARKED as a row rather than hiding among its neighbours", async () => {
+  await ready();
+  const rows = screen.getAllByRole("row").filter((r) => r.classList.contains("ctbl__row"));
+  const client = rows.find((r) => r.dataset.key === "project:systemlynx/client");
+  expect(client.className).toContain("ctbl__row--unmoored");
+  const arc = rows.find((r) => r.dataset.key === "system/arc");
+  expect(arc.className).not.toContain("ctbl__row--unmoored");
+});
+
+test("the filter narrows rows and SAYS SO, and an empty result blames the filter rather than reading as an empty registry", async () => {
+  await ready();
+  fireEvent.change(screen.getByLabelText("Filter concepts"), { target: { value: "objective set" } });
+  // matched on an ALIAS, not only on the name
+  expect(screen.getAllByRole("row").filter((r) => r.classList.contains("ctbl__row"))).toHaveLength(1);
+
+  fireEvent.change(screen.getByLabelText("Filter concepts"), { target: { value: "zzz-nothing" } });
+  expect(screen.getByText(/the registry is fine, the filter is narrow/)).toBeInTheDocument();
+});
+
+test("hiding a scope is a state he can SEE — a hidden scope must not look like a scope that does not exist", async () => {
+  await ready();
+  const chip = screen.getByRole("button", { name: /^systemlynx/ });
+  expect(chip).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(chip);
+  expect(screen.getByRole("button", { name: /^systemlynx/ })).toHaveAttribute("aria-pressed", "false");
+  expect(screen.getAllByRole("row").filter((r) => r.classList.contains("ctbl__row"))).toHaveLength(2);
+});
+
+test("NO DOOR ON THIS HUB is its own screen — not an empty table", async () => {
+  mockAgent = {};
+  render(<ConceptTable />);
+  await waitFor(() => expect(screen.getByText(/No concepts door on this hub/)).toBeInTheDocument());
+  expect(screen.queryByRole("table")).toBeNull();
+});
+
+test("A CALL THAT FAILED is its own screen — something answered, and it answered with an error", async () => {
+  mockAgent = { concepts: jest.fn().mockRejectedValue(new Error("boom")) };
+  render(<ConceptTable />);
+  await waitFor(() => expect(screen.getByText(/the call failed/)).toBeInTheDocument());
+});
+
+test("AN UNREADABLE REGISTRY AND AN EMPTY ONE ARE DIFFERENT SCREENS — a surface that renders them identically is lying about one of them", async () => {
+  serve({ ...ANSWER, reachable: false, total: 0, concepts: [], scopes: [] });
+  render(<ConceptTable />);
+  await waitFor(() => expect(screen.getByText(/could not be read/)).toBeInTheDocument());
+  expect(screen.getByText(/knows nothing rather than knowing there is nothing/)).toBeInTheDocument();
+
+  serve({ ...ANSWER, reachable: true, total: 0, concepts: [], scopes: [] });
+  render(<ConceptTable />);
+  await waitFor(() => expect(screen.getByText(/readable, and empty/)).toBeInTheDocument());
+});
+
+test("THE SURFACE IS A READER — it calls the one door and nothing else, however much of it is pressed", async () => {
+  await ready();
+  fireEvent.click(screen.getByRole("button", { name: /Expand arc/ }));
+  fireEvent.click(screen.getByRole("button", { name: "expand all" }));
+  fireEvent.click(screen.getByRole("button", { name: "collapse" }));
+  fireEvent.click(screen.getByRole("button", { name: /^systemlynx/ }));
+  fireEvent.change(screen.getByLabelText("Filter concepts"), { target: { value: "arc" } });
+  expect(Object.keys(mockAgent)).toEqual(["concepts"]);
+  for (const call of mockAgent.concepts.mock.calls) expect(call[0]).toEqual({});
+});

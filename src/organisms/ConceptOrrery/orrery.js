@@ -31,7 +31,20 @@ export const GEOM = {
   gap: 118,
   minArc: 58, // arc-length per node a ring must afford before it is pushed outward
   gapAngle: 0.13, // the break between a ring's bound span and its unmoored span
-  bloom: 208, // radius of the centre disc a focused concept opens into
+  bloom: 208, // the RIM — where a focused concept's edges re-anchor. Geometry, not a panel size.
+  // THE BALLOON — the readable panel, and it is deliberately BIGGER THAN THE RIM. His catch,
+  // 2026-12-24, reading the element off his own window: *"The only thing wrong with the orrery
+  // graph is the circle. The thing in the middle that shows the data when you click on the node.
+  // So small… maybe you just have space to grow. It's currently 416 by 416 … or a balloon."*
+  //
+  // THE MEASUREMENT BEHIND THE FIX: a disc of radius 208 is 416×416, but text clipped by a circle
+  // has to live in the INSCRIBED SQUARE — 277×277 — so 44% of the footprint was readable and the
+  // rest was round corner. A balloon spends its whole box. 660×470 is 310,200 usable against
+  // 76,729, which is why the change is a shape change first and a size change second.
+  //
+  // The rim stays 208 so every edge still reaches exactly where it reached before: the balloon
+  // OVERLAYS the dial it came from, tethered to its empty seat, which is what a balloon is.
+  balloon: { w: 660, h: 470 },
 };
 
 export const ADDRESS = /^concept:(?:(system|project:[A-Za-z0-9._-]+|agent:[A-Za-z0-9._-]+):)?([a-z0-9][\w-]*)$/;

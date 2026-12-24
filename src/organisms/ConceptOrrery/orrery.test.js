@@ -1,4 +1,4 @@
-import { buildGraph, layout, edgePath, arcPath, delta, neighbourhood, matches, nodeRadius, scopeRank } from "./orrery";
+import { buildGraph, layout, edgePath, arcPath, delta, neighbourhood, matches, nodeRadius, scopeRank, GEOM } from "./orrery";
 
 // THE MATHS SUITE. The dial is only honest if the geometry is, and the geometry is where a graph
 // surface lies most quietly: an edge that silently vanishes, a broken target that renders as
@@ -178,4 +178,28 @@ it("an unreadable registry is not an empty one", () => {
   expect(g.reachable).toBe(false);
   expect(g.nodes).toHaveLength(0);
   expect(buildGraph(answer([])).reachable).toBe(true);
+});
+
+// ── the balloon, and the one number that made it necessary ────────────────────────────────────
+// His catch: the centre was "so small", read off the element's own 416×416. The cause was the
+// circle, not the size — content clipped to a disc has to live in the inscribed square, so most of
+// the footprint was round corner. These pin both halves of the fix, because the tempting
+// regression is to "tidy" the balloon back into a disc for symmetry with the rings.
+describe("the balloon is bigger than the disc it replaced, and the RIM is untouched", () => {
+  test("the readable area grew by more than 3x — a disc's usable area is its INSCRIBED SQUARE, not its box", () => {
+    const discInscribed = Math.round(GEOM.bloom * 1.33) ** 2; // 277² — what the old bloom could use
+    const balloon = GEOM.balloon.w * GEOM.balloon.h; // a balloon spends its whole box
+    expect(balloon).toBeGreaterThan(discInscribed * 3);
+    // and state the two numbers, so a future edit that shrinks it fails with the reason attached
+    expect(discInscribed).toBe(76729);
+    expect(balloon).toBe(310200);
+  });
+
+  test("THE RIM DID NOT MOVE — every edge still re-anchors exactly where it did, so growing the panel disturbed no geometry", () => {
+    expect(GEOM.bloom).toBe(208);
+    expect(GEOM.hole).toBe(224);
+    // the balloon deliberately OVERLAYS the dial rather than fitting inside the hole; a balloon
+    // constrained to the hole is the disc again under a different name
+    expect(GEOM.balloon.w).toBeGreaterThan(GEOM.hole * 2);
+  });
 });

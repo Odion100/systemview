@@ -572,15 +572,16 @@ export default function ConceptOrrery() {
 
             {focusNode ? (
               <foreignObject
-                x={-GEOM.bloom}
-                y={-GEOM.bloom}
-                width={GEOM.bloom * 2}
-                height={GEOM.bloom * 2}
+                x={-GEOM.balloon.w / 2}
+                y={-GEOM.balloon.h / 2}
+                width={GEOM.balloon.w}
+                height={GEOM.balloon.h}
                 className="orrery__bloom-host"
               >
                 <Bloom
                   node={focusNode}
-                  radius={GEOM.bloom}
+                  width={GEOM.balloon.w}
+                  height={GEOM.balloon.h}
                   tape={tape}
                   onWalk={walk}
                   onClose={clear}
