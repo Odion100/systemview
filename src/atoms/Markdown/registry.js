@@ -40,6 +40,13 @@ import { Instructions, Step } from "./blocks/Instructions";
 import { Walkthrough, WalkStep } from "./blocks/Walkthrough";
 import Ontology from "./blocks/Ontology";
 import Concept from "./blocks/Concept";
+// the three concept-card variations — side-effect imports: each calls registerConceptVariant on
+// load (safe here: Concept's module has fully evaluated by this line, so no TDZ). TEMPORARY, like
+// the switch itself: when he converges, the winner is inlined into Concept.js and these three
+// lines go with the losers (rfc-execution §2.5).
+import "./blocks/conceptVariantA";
+import "./blocks/conceptVariantB";
+import "./blocks/conceptVariantC";
 import Relation from "./blocks/Relation";
 import Uses from "./blocks/Uses";
 import ComponentBlock from "./blocks/ComponentBlock";

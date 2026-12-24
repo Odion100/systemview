@@ -6,7 +6,7 @@
 .md-cvb {
   margin: 10px 0;
   border: 1px solid var(--sv-block-border, var(--sv-border-soft, #e6e9f0));
-  border-left: 3px solid var(--sv-accent, #6a74c4);
+  border-left: 3px solid var(--sv-accent);
   border-radius: 8px;
   background: var(--sv-surface, #fff);
   overflow: hidden;
@@ -29,7 +29,7 @@
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--sv-accent, #6a74c4);
+  color: var(--sv-accent);
 }
 
 .md-cvb-label {
@@ -106,7 +106,7 @@
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: var(--sv-accent, #6a74c4);
+    color: var(--sv-accent);
   }
 
   .md-relation__arrow { color: var(--sv-text-muted, #8b93a7); }
@@ -227,9 +227,9 @@
   // reader about to trust it has to know.
   .md-ontology__derived {
     padding: 1px 7px;
-    border: 1px dashed var(--sv-amber, #c88a2e);
+    border: 1px dashed var(--sv-amber);
     border-radius: 5px;
-    background: color-mix(in srgb, var(--sv-amber, #c88a2e) 8%, transparent);
+    background: color-mix(in srgb, var(--sv-amber) 8%, transparent);
     font-size: 11px;
     color: var(--sv-amber-text, #976314);
     code { font-family: Monaco, Consolas, monospace; font-size: 10.5px; }
@@ -283,9 +283,9 @@
 
   .md-cvb-ont-derived {
     padding: 1px 7px;
-    border: 1px dashed var(--sv-amber, #c88a2e);
+    border: 1px dashed var(--sv-amber);
     border-radius: 5px;
-    background: color-mix(in srgb, var(--sv-amber, #c88a2e) 8%, transparent);
+    background: color-mix(in srgb, var(--sv-amber) 8%, transparent);
     font-size: 11px;
     color: var(--sv-amber-text, #976314);
     code { font-family: Monaco, Consolas, monospace; font-size: 10.5px; }

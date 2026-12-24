@@ -8,7 +8,7 @@
   border: 1px solid var(--sv-border-soft, #e6e9f0);
   // THE ACCENT RAIL SAYS "FORMAL STATEMENT" the way a decision's rail says its state — a property
   // of the whole card, read before a single word is.
-  border-left: 3px solid var(--sv-accent, #6a74c4);
+  border-left: 3px solid var(--sv-accent);
   border-radius: 8px;
   background: var(--sv-surface, #fff);
   overflow: hidden;
@@ -70,14 +70,14 @@
   .md-cva-why {
     margin: 10px 0 8px;
     padding: 8px 12px;
-    border-left: 3px solid var(--sv-accent, #6a74c4);
+    border-left: 3px solid var(--sv-accent);
     border-radius: 0 6px 6px 0;
-    background: color-mix(in srgb, var(--sv-accent, #6a74c4) 7%, transparent);
+    background: color-mix(in srgb, var(--sv-accent) 7%, transparent);
 
     .md-cva-why__lead {
       display: block;
       margin-bottom: 2px;
-      color: var(--sv-accent, #6a74c4);
+      color: var(--sv-accent);
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.09em;
@@ -130,8 +130,8 @@
   // discipline exists to kill, and a quiet row would teach it.
   .md-relation--refused,
   .md-uses--refused {
-    background: color-mix(in srgb, var(--sv-dead, #a2503f) 7%, transparent);
-    border-left: 3px solid var(--sv-dead, #a2503f);
+    background: color-mix(in srgb, var(--sv-dead, var(--sv-dead)) 7%, transparent);
+    border-left: 3px solid var(--sv-dead, var(--sv-dead));
     border-radius: 0 6px 6px 0;
   }
 
@@ -140,7 +140,7 @@
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: var(--sv-dead, #a2503f);
+    color: var(--sv-dead, var(--sv-dead));
   }
 
   .md-relation__reason {
@@ -220,7 +220,7 @@
 .md-cva-ont {
   margin: 12px 0;
   padding: 0 0 2px;
-  border-top: 2px solid var(--sv-accent, #6a74c4);
+  border-top: 2px solid var(--sv-accent);
 
   &__head {
     display: flex;
