@@ -201,7 +201,12 @@ concept step.
 **what we are building** — delivery becomes concept-complete (`o13`): where a document carries a
 stanza, `docsIndex` cuts it by the concepts' spans — the stanza defines the cuts — and retrieval
 through a concept delivers the whole span, never a mid-subject slice; heading-based chunking stays
-for documents with no stanza. `docs=` pointers are heading addresses, so prose edited under a
+for documents with no stanza — OPTIONAL-AS-GATE, REQUIRED-AS-FACT (his observation on review:
+*"we're creating a world where the ontology is required to embed documents"*): no pipeline ever
+refuses an unstanza'd document, and the world converges anyway — new documents born stanza'd by
+the authoring skills, old ones converged by touch and by the campaign, the quality gradient the
+only enforcement needed. The leaf precedent exactly: nothing requires one, a document without one
+just answers worse, so everyone writes them. `docs=` pointers are heading addresses, so prose edited under a
 heading does not rot them. AND INDEXING IS THE COLLECTION EVENT — his call on review: the index
 pass parses the stanza and writes its concepts to the concept store in the same motion that cuts
 the chunks, so the stanza is to the concept store what the leaf is to the registry — SAVING IS
