@@ -697,6 +697,58 @@ hit rate into near-certain discovery within a session. One discipline keeps it h
 advertises into every concept and the pointer dies the way a doc that says everything aims
 nothing.
 
+## The reach — a preliminary look at what this updates
+
+Why this is an arc, in his words: *"there's going to be a bunch of changes… there's a lot of
+implications of things we said that imply that."* And the campaign that comes with it: *"if all the
+concepts are tied to ontologies, we're going to be cleaning up this fucking vector store… when the
+concepts are defined and the concepts have rules around them, certain things start getting cleaned
+up. The context could just start getting really nice. There's a lot of stuff unused."* The
+migration is not seed-and-continue — the EXISTING store gets read against the concept set, and
+every note either folds into a concept, becomes an edge, or dies unclaimed. Preliminary, for
+arc-cutting — the arc owns the real decomposition:
+
+**REWRITTEN — the write and read path itself:**
+
+- **`context-maintenance`** — the biggest. Its two passes (§2) gain the instrument: the stale walk
+  stays, and the dedup reading becomes `o14`'s convergence check, run on the concept store first
+  and the chunk layer second. Its write rules (§3) largely MOVE — out of the skill and into the
+  gate (`o11`/`o12`), where they fire at write time instead of on a rhythm. The fold now produces
+  concepts and edges, not only corpus chapters. And it runs the first campaign: the retroactive
+  clean of the existing store against the concept set.
+- **`context-retrieval`** — the two doors become three: a subject now goes concept-first (exact
+  lookup, then descend the ladder), vector over chunks becomes the fallback, `list` stays the
+  no-subject door. The post-compaction §0 gains the ladder: the run names the subjects, the
+  concepts come to you.
+- **`doc-maintenance`** — `o13` changes its §5 entirely: partition-and-prove via `docsPlan` gives
+  way to chunk-by-concept, where the stanza defines the cuts. Every doc pass now maintains the
+  document's ontology beside its prose; indexing embeds the concepts.
+
+**TOUCHED — every procedure that writes a document:**
+
+- **`planning`** — rooms coin concepts as they converge; the stanza lands at the foot (`o8`).
+- **`rfc-authoring`, `report-authoring`, `gap-authoring`, `arc-authoring`** — each document kind
+  carries its stanza; coinage at write time passes the same gate as a note.
+- **`skill-authoring`** — skills register their ontology at the bottom, and the run-surface section
+  gains it: what a skill's concepts arm when its run opens.
+- **`study`** — its product line extends: a study that today ends in a corpus now also ends in the
+  concepts that address it.
+
+**LOADERS — procedures that consume concepts at run time:**
+
+- **`assignment`** — his words directly: the open skill pulls the relevant ontologies at open,
+  the generic procedure as a loader for the long tail.
+- **`skill-maintenance`** — audits the `governed-by` edges; a skill that never fires gains a second
+  chance of being found, by subject instead of by description.
+- **`arc-dispatch` / `delegation`** — briefs point at concepts instead of restating context; the
+  why travels as an address.
+
+**AND THE NON-SKILL SURFACES, which are the deepest cuts:** `remember()` and `context()` themselves
+— the gate lives in the MCP verbs, not in any skill (`o11`'s whole point: they run on the fly);
+loop context (room 1's slot composes from pulled concepts); the hooks that spring the behavioural
+trap; and the chunking/indexing machinery under `docsIndex`/`docsPlan`, where chunk-by-concept
+actually gets built.
+
 ## What is still open
 
 - **Is an anchor on a note ONE concept or a SET?** Single keeps retrieval sharp and forces a filing
