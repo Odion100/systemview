@@ -45,6 +45,8 @@ All in `~/.claude/skills/`, each a named section so the diff is the spec:
    run, so the returning agent comes back with the room's concepts standing — explorable, followed
    outward into their neighbours — instead of holding a paraphrase of an argument it can no longer
    walk. The room closing drops the frame on its own (a hold rides a run, RFC-095).
+
+<claim id="c-a-room-holds-its-frame" owner="systemview-test">When a planning room coins or references a concept, the agent holds it on the room's run — a compaction mid-room returns with the room's frame still standing in loop context, and the room closing drops it on its own</claim>
 2. **`skill-authoring`'s template gains the three-part foot**: local concepts (rare) ·
    `<uses>` references to concepts defined elsewhere (common) · an instructed CONCEPT-BUILDING
    step — the agent builds its CONTEXT, driven by the concepts: walks the references, holds what
