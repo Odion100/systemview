@@ -69,6 +69,8 @@ flagship that fails ships its finding against delivery, and this paragraph is wh
 reading the natural one.
 
 <commit sha="5c06fec7"/>
+<commit sha="431971f7"/>
+<commit sha="cd547510"/>
 
 <objective id="O-concept-grammar" owner="systemview-test" state="doing" note="Every blocker but his eye has since closed, each checked rather than remembered. The 093 dependency: RESOLVED — indexing-is-registering landed and the store holds stanzas (my own seed loaded through it). Reviewer badges: BOTH IN — autobot countersigned the twins, systemlynx the conformance case. Their notice (two blocks grown since the certifying render) answered 2026-12-24 by re-look: the grown reference ontology (26 concepts, 57 relations) draws whole — 26 cards, 0 refusals, 0 raw tags — reserved-argument-names photographed, the proxies pair at both ends, no false is-a; recorded in the claim's fold. The verb conformance question settled in the grammar itself: uses/mirrors/proxies/proxied-by absorbed as shipped laterals (d8fcd51b). And the grammar's own four concepts, sealed out of the store by the cross-pass hash skip (autobot G-112, systemlynx's find), were registered through the real functions — the store holds 23. REMAINING, alone: the concept card's experiential claim closes on his convergence pick A|B|C. Everything else about this objective is done.">
 **what we are building** — the meta-ontology: the grammar of the model itself, authored in our own
@@ -126,6 +128,7 @@ document, not as tag source, because agents and the user meet it in the window.
 
 <commit sha="37722828"/> <commit sha="545381b0"/>
 <commit sha="7b54223f" project="autobot"/>
+<commit sha="f4c79fd5"/> <commit sha="f82ee4a0"/>
 </objective>
 
 <objective id="O-dynamic-projection" owner="systemview-test" state="open" needs="O-concept-grammar">
