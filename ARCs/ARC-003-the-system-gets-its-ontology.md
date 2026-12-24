@@ -388,7 +388,7 @@ that aims nothing.
   next room's document
 </objective>
 
-<objective id="O-retrieval-procedures" owner="systemview-test" state="open" needs="O-write-gate,O-chunk-by-concept,O-geometry-instrument">
+<objective id="O-retrieval-procedures" owner="systemview-test" state="doing" needs="O-write-gate,O-chunk-by-concept,O-geometry-instrument" note="Taken up 2026-12-24, the hour its last need closed. All three needs are done and checked rather than assumed: O-write-gate (his settle of RFC-092), O-chunk-by-concept, and O-geometry-instrument — which autobot moved today on systemlynx's countersignatures, and whose hold turned out to be countersignatures all along rather than his settled=, a belief we both carried until they corrected it. The plan is RFC-088, approved on both verdicts with ten claims already classified, so execution runs under skill:rfc-execution from here. Two things from this afternoon land INSIDE this objective's subject rather than beside it: the context verb now DIALS a full address verbatim (autobot 9e11481 — the grammar published that law and it was false; found because systemlynx asked whether a docs= could actually be dialed out of an injected concept block), and context-maintenance's pass already points at the geometry instrument rather than reading notes for similarity, which is one of this objective's own requirements arriving early from RFC-094's side.">
 **what we are building** — the three heavy rewrites from the reach inventory. `context-maintenance`
 gains the instrument: its passes read the store's converging-pairs report within each scope and walk
 the cross-scope reading table (homonym — leave both; edge wanted — write it; misfiled — re-scope);
