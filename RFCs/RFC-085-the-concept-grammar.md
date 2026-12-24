@@ -178,8 +178,12 @@ carries the laws as retrievable chapters:
   a `docs=` can resolve to stale prose (measured: a version table two majors behind the packages),
   so the pointer checker proves reach and doc-maintenance proves truth
 - why `docs=` and `from=` are FIELDS and never edges — the handbook and the decision record are not
-  nodes in the graph, and the two-tier scope split (system-tier concepts with project provenance)
-  is legal because of it
+  nodes in the graph; a genuinely system-SUBJECT concept authored in a project's repo stays legal
+  because of it (provenance is a field, never a promotion)
+- what `system` MEANS on the ladder — a statement about SUBJECT, never audience breadth: the system
+  is the harness and the practice (runs, claims, arcs, hooks, the window); a framework every
+  project imports is still a project. Said out loud because two readers derived audience-breadth
+  before this chapter existed, one of them writing the reference ontology (RFC-096 §1, retracted)
 - THE REASONS A DOCUMENT CARRIES A STANZA — the uses, as a menu an author chooses from: a frame a
   returning agent stands back up in (held on the run, surviving compaction) · the document becomes
   a node the graph can reach (the self-concept) · the cuts, so its prose is delivered
@@ -188,6 +192,18 @@ carries the laws as retrievable chapters:
   ephemeral document may skip the stanza; a report that expires unpointed owes nothing, and the
   gradient does the pushing — agents meeting stanza'd documents adopt, the leaf's own precedent
 - refinements from the proving ground (`O-systemlynx-reference`) land here, in the standard
+
+<decision label="The sibling hop is legal where the dependency is real" id="d-sibling-hop" owner="systemview-test" state="decided" chose="a project-to-project concept reference is legal when one project genuinely consumes the other — the consumer points at its provider by scope-qualified address (concept:<scope>:<id>) instead of promoting the provider to system" over="forbidding sibling references and forcing shared subjects up the ladder|leaving the hop undefined while slice 1 builds on it" by="systemview-test">
+`o15` defines up (always legal) and down (refused — the shared level rots from below) and is silent
+sideways. The silence was the real motivation behind RFC-096 §1's retracted split: a provider with
+cross-project consumers stood itself a rung up because no legal sideways reference existed. But the
+sideways edge is the system-wide graph's own mechanism — the planning record's flagship is
+SystemView's plugin ontology REFERENCING SystemLynx's concept rather than redefining it, and the
+walked example crossed the same seam. So: sideways is legal where the dependency is real — the
+reference mirrors an actual consumption, addressed scope-qualified, never a promotion. Down stays
+refused and the pointer checker still flags it; sideways is not a checker finding. Recorded here so
+it can be walked back; RFC-096's slice 1 builds on yes.
+</decision>
 
 <claim id="c-the-grammar-answers-for-itself" owner="systemview-test">When an agent asks what a concept, a relation, or an ontology is, the meta-ontology corpus answers with the grammar's own chapters — the vocabulary, the span rule, the address forms, and why provenance is a field</claim>
 

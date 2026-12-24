@@ -414,7 +414,7 @@ done-when.
   it fires
 </objective>
 
-<objective id="O-loop-context-concepts" owner="autobot" state="open" needs="O-concept-grammar">
+<objective id="O-loop-context-concepts" owner="autobot" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — the concepts an agent BUILT live in loop context, on machinery that
 already exists: skills already emit loop context while their run is open, and the worklist is the
 precedent for the channel — *"if you register ontologies, then they could become a part of the loop
