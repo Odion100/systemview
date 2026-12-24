@@ -47,7 +47,10 @@ No marks came off — none were lying at their own grain.
 - **Four claims share one pressable door and one title** (`conceptsAsk` serves the alias-reaches,
   body-over-name, scope-constrains and ladder claims): a press-level red is four-way ambiguous
   until somebody opens the suite. A title-per-claim or per-claim steps is autobot's correction to
-  take or reshape.
+  take or reshape. *Corrected by the owner, 2026-12-24: the count was an undercount — this audit
+  missed `conceptsConverging` carrying the same shape for two more claims, so the true state was
+  six claims behind two doors. Both split one-suite-per-claim, claim id leading each title
+  (autobot `1fda4fb`); the finding is closed and this audit's omission is named per its own rule.*
 - **`c-found-by-the-body-not-the-name` has a stalled rung**: `reviewers=systemlynx`, `by=autobot`
   alone — systemlynx is owed a signature and the document cannot settle without it.
 
@@ -55,6 +58,8 @@ No marks came off — none were lying at their own grain.
 
 **RFC-091 is two presses and one signature from settled:** the claims-completeness press (his, per
 his kick-off sequence), the systemlynx countersignature, and — non-blocking — the G-109 migration,
-which changes what the greens buy without changing whether they hold.
+which changes what the greens buy without changing whether they hold. *Since filing: both landed —
+the completeness press (`9a39412`) and the signature (`5ffec58`); the distance is now the G-109
+migration alone, and it never blocked settling.*
 
 Not covered: the arc's other twelve documents; the 60 suite checks were run, not line-audited.
