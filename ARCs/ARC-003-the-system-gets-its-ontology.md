@@ -43,8 +43,10 @@ referencing — a `docs=` field as its provenance, and a scope on the ladder —
 A relation is a self-closing leaf pointing concept-to-concept ONLY — plain verb for direction
 (`is-a` up, `has-part` down, `loaded-by`/`applies-to` sideways), kind-prefixed target, the
 substance in `how=` — and an OPTIONAL `why=` for the edge that encodes a ruling, carrying the
-history that explains the rule. Its one discipline: `why=` only when the reason lives at NEITHER
-endpoint — a why already in a concept's body stays there, because two copies
+history that explains the rule. A relation's `how=` and `why=` are about the RELATING only — how
+it relates, why it relates — never the concept's own how or why, which live in the concept's
+body; the two scopes are never confused. And the edge discipline: `why=` only when the reason
+lives at NEITHER endpoint — a why already in a concept's body stays there, because two copies
 drift; the tell is a `how=` growing a trailing "— because…" clause. One home for everything, pointers for everything else: a concept lives in one
 scope's ontology, an observation files against one concept, and every other concept named in a
 body is an edge. No OWL reasoner, ever-until-a-customer (`o19`): the agent IS the reasoner, and
