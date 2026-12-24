@@ -206,6 +206,12 @@ state its expertise so dispatch stops being a guess.
 **And it is already the shape of the place it would go:** registration is by leaf, every block
 carries attributes, every document already has an identity anything can point at. A stanza at the
 end of an RFC needs no new mechanism — it needs a registered block name.
+
+**And granularity never becomes a decision, which he closed on the footer walk:** *"granularity
+becomes arbitrary when it's simply all markdown. Whether the ontology sits alone to define the
+chapter, or sits on the pages… since it's flexible, I'll be able to move — who knows as we go."*
+The grammar makes moving between page, chapter and corpus free, so the right level is discovered
+in use, not chosen in advance.
 </decision>
 
 <decision label="We RUN off ontologies the way we run off runs — a practice first, machinery later or never" id="o9" owner="you" state="decided" chose="adopt it as a default posture carried by the skills, so the habit holds before any engine exists and a missing ontology is noticed the way a missing run is" over="integrating ontologies programmatically everywhere before they are used|a tooling project that must ship before the habit starts" by="you">
@@ -277,12 +283,12 @@ nothing and fires exactly once, on the write that needed it.
 
 **And the trap is deliberate rather than prohibitive.** Behavioural material is not banned by this —
 `o10` gives it a home — it is made to pass through the place where its own strict rule is waiting.
-His later pass sharpened what waits there: *"that helps prevent you from remembering stupid shit…
-the moment you try to remember something behavioural, our hooks can catch that and have you really
-run a certain scale on it to see if it's worth saving."* So the catch is not only an injection — it
-can be an EVALUATION, run at the one moment it is certainly relevant. And the machinery exists
-today: a `remember()` that names its classification is a matchable `tool.call` event, which is
-`o6`'s cheapness made concrete — the trap half needs nothing invented.
+And the trap is THE SMALLEST THING, on his ruling when the run surface got walked: *"It doesn't
+have to be a fucking scale. It's the smallest thing — 'behavioural notes need to be reviewed by
+these standards.' Boom, that's it."* One hook, one injected line at the classification moment; the
+agent judges itself holding the standard. The machinery exists today: a `remember()` that names its
+classification is a matchable `tool.call` event — `o6`'s cheapness made concrete, nothing
+invented.
 </decision>
 
 <decision label="Saving REQUIRES naming a concept, so the search stops being advice — and the store starts converging instead of growing" id="o12" owner="you" state="decided" chose="documentation and context are stored in ontology shape against a concept set the system knows, so writing anything begins by finding whether the concept exists and UPDATING it rather than adding beside it" over="remember() advising a search and a supersedes that nobody performs at write time" by="you">
@@ -596,11 +602,18 @@ worse and a graph merely bigger. The condition prices the relation verbs: a vast
 thin edges is a second flat store wearing a graph's name, so the edges are where the discipline
 lives.
 
-**What comes back, comes back in the shape it is stored in.** *"When they come back, they need to
-come back as their own concepts… they're stored in a concept tag, the age as we see them — they
-just say what they are."* The honesty rule applied to retrieval: the tag itself, carrying its own
-age, instead of a paraphrase-shaped excerpt. (Reading the document directly stays a door — *"unless
-they read the document directly, but that's fine."*)
+**What comes back, comes back in the shape it is stored in — the authored blocks themselves.**
+*"When they come back, they need to come back as their own concepts… they're stored in a concept
+tag, the age as we see them — they just say what they are."* Confirmed plainly on the footer walk:
+*"the agent might see the actual blocks we're defining."* The honesty rule applied to retrieval:
+the tag itself, carrying its own age, instead of a paraphrase-shaped excerpt. (Reading the document
+directly stays a door — *"unless they read the document directly, but that's fine."*)
+
+**And the retrieval order follows from the architecture — it was never a second question.** His
+description, which was always the order: *"sometimes context search could be enough — oh, I got the
+concept. Let me pull on these particular ontologies or concepts to get it."* Concepts first, the
+pointers deliver, and while coverage is partial the chunk search stands behind it as the fallback —
+the legacy store does not go anywhere during the campaign that cleans it.
 
 **The pointers are REAL — into documentation and into code — and checkable by two rings.** His
 words: *"ontologies have to have real pointers to documentation… and I could see it pointing into
@@ -755,12 +768,31 @@ understand — the prevents-line discipline, applied to edges.
 ontology gets its own fucking corpus."* The meta-ontology — what a concept owes, what each verb
 means, which direction it points — documentation like everything else it governs.
 
+**And `docs=` is the provenance.** A concept's claims point at the documentation that backs them —
+that field is where a claim's source lives, and two sources disagreeing is a maintenance finding
+like any two disagreeing notes today, surfaced by the same instrument (`o14`).
+
 **SystemLynx is the reference ontology — the proving ground.** *"I know SystemLynx so well — I
 built it, and it literally has its own world of concepts."* Carrying the flagship case, a measured
 failure with a body: *"this could really prevent the fucking agents from hand-rolling clients like
 they used to — SystemLynx and its definition should point to its Client as a relationship."* One
 edge with a how, met by any agent whose work touches SystemLynx, standing where the hand-rolled
 clients used to get written.
+</decision>
+
+<decision label="No OWL reasoner — the agent IS the reasoner; traversal plus how= is the whole engine" id="o19" owner="you" state="decided" chose="direct graph traversal by agents reading plain verbs and how= captions; no reasoner dependency, no formal axioms — if a customer for readerless inference ever appears, that is new machinery argued on its own day" over="OWL inference machinery derived from the meeting's recommendation" by="you">
+Delegated on the footer walk: *"whether OWL inference is ever needed — that's something you can
+help me resolve… do we need OWL to help the traversal under the system? Think about it."*
+
+**Resolved: no, and it is a real no rather than a deferral.** A reasoner earns its keep deriving
+facts with no reader in the loop — chaining axioms mechanically at scales no reader holds. This
+graph is read by agents, and an agent already chains `is-a` natively, in context, holding the
+`how=` captions while it does. The decisive part: a reasoner cannot read prose — feeding one would
+force every `how=` into a formal axiom and every plain verb into a strict property, which is the
+exact rigidity `constrains` died of (`o18`), reintroduced through the machinery door. The one duty
+a reasoner could claim, consistency checking, is already `o14`'s instrument. OWL's contribution
+stays what `o4` took: the VOCABULARY — up, down, sideways — written in our tags, read by our
+readers.
 </decision>
 
 ## Running off them — loop context pulls concepts
@@ -848,6 +880,13 @@ arc-cutting — the arc owns the real decomposition:
 - **`arc-dispatch` / `delegation`** — briefs point at concepts instead of restating context; the
   why travels as an address.
 
+**At RUN TIME, almost nothing new runs.** Walked to the bottom with him: the gate lives inside
+`remember()` (a tool refusing needs no hook and no clock), the readings ride context-maintenance's
+existing pass, the stanza rides the authoring skills' existing runs, loop context rides room 1's
+slot, and the cleanup campaign is ordinary work under an ordinary run. The ONE new arm is a single
+context hook — a save classified behavioural gets one line injected: *"behavioural notes need to be
+reviewed by these standards."* His sizing: *"Boom, that's it… you overthinking that bitch."*
+
 **AND THE NON-SKILL SURFACES, which are the deepest cuts:** `remember()` and `context()` themselves
 — the gate lives in the MCP verbs, not in any skill (`o11`'s whole point: they run on the fly);
 loop context (room 1's slot composes from pulled concepts); the hooks that spring the behavioural
@@ -856,20 +895,7 @@ actually gets built.
 
 ## What is still open
 
-- **What the procedures this commissions CARRY at run time.** `o9` runs off ontologies the way we
-  run off runs, and `o11`/`o12` put a gate inside `remember()` — so this room is commissioning
-  procedures, and a plan that commissions procedures owes their run surface: which hooks arm, what
-  loop context a skill holds while its run is open, what is subscribed, what clock chases it.
-  `o6` is the decision most exposed by leaving this blank — "maintenance is cheap because it rides
-  what already runs" is only true if riding means a HOOK on a moment, never an item somebody
-  remembers to do.
-- **Retrieval ORDER.** What embeds is decided (`o13` — the concept set, documentation behind
-  pointers); what stays open is the order an agent actually experiences: concept-first with vector
-  fallback, hybrid, or something the arc discovers. Includes the migration period, when coverage is
-  partial and both layers must answer.
-- **Granularity** — corpus, chapter, or page level, and whether it is optional at each.
-- **What an agent actually SEES** — graph statements, prose summaries, or both; whether it navigates
-  relationships itself or the runtime expands context for it. His lean, offered while babbling and
-  not pressed: the concept tag itself, carrying its own age — *"they just say what they are."*
-- **Provenance and conflict** — how a claim's source is kept and what happens when two disagree.
-- **Whether OWL inference is ever needed**, versus direct graph traversal.
+Nothing. Every question this room opened has landed in a decision — the last six fell on his walk
+to the bottom (the trap's size into `o11`, retrieval order and what-an-agent-sees into `o13`,
+granularity into `o8`, provenance into `o18`, OWL as `o19`). The outcome stands declared at the
+top: an ARC, ready for `arc-authoring`.
