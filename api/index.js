@@ -3593,6 +3593,16 @@ module.exports = function launchSystemView(port = 3000) {
       // derived staleness score reaches the window (`d1` — the inputs render as themselves until
       // there is data to calibrate a curve).
       loadedRows: async ({ agent, since } = {}) => require("./loadedRows").loadedRows({ agent, since }),
+      // RFC-097 slice 4 — THE COMPOSED LOOP-CONTEXT BLOCK, VERBATIM. `d2` is explicit that he
+      // watches the LITERAL block rather than a dashboard rendered beside it, so this answers with
+      // the exact characters the agent received and never a recomposition: three of the four parts
+      // could be rebuilt from files this hub already reads, and the fourth is a 15s in-process
+      // cache, so a fresh composition would answer "what it would say now" instead of "what was
+      // delivered". The characters survive only in the CLI transcript — autobot composes the block
+      // into the user message and emits it nowhere (G-120), and its own transcript reader drops it
+      // because the reader skips any text block starting with `<`. Five states, never one empty
+      // box: found · none · none-in-tail · no-transcript · no-session, plus unreadable.
+      loopBlock: async ({ agent } = {}) => require("./loopBlock").loopBlock({ agent }),
       // RFC-085 slice 4 — the docs= resolver behind a provenance chip's press: a corpus address in,
       // the absolute file and its heading's 1-based line out, or a refusal a human can read. The
       // compare is the engine's — literal heading text, fence-aware — defined once in

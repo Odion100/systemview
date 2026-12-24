@@ -151,6 +151,74 @@ Two things in it, neither new machinery:
   one implementation in two places, so absorbed-and-stale is visible where he is working, not only
   on the agents page.
 
+<decision label="the drawer is its own summoned surface, not a band tab — and what it adds is the STANDING block, not the block" id="d4" owner="systemview-test" state="decided" chose="a summoned surface of its own, showing the CURRENT composition on demand" over="a sixth tab on the work band, or treating the literal block as unbuilt" by="systemview-test">
+Two things turned up on reading the code that this section was written without, and both narrow the
+slice rather than widening it.
+
+**~~THE LITERAL BLOCK IS ALREADY ON SCREEN — as a receipt.~~ CORRECTED, SAME DAY, AND THE ERROR IS
+LEFT WRITTEN DOWN BECAUSE IT IS INSTRUCTIVE.** I first wrote that `sessions.cjs:4138` emits the
+composed loop-context block with its full text. **It does not.** Reading `sendContent`
+(`sessions.cjs:4087-4107`) rather than trusting the name shows TWO standing blocks sent in one user
+message, and only one of them is emitted:
+
+| | what it is | emitted? |
+|---|---|---|
+| `turnShelf` | `context.injectedFor(identity, "every-turn", …)` — the **subscribed notes**; its text opens with the literal `<injected-context moment="every-turn"` wrapper | **yes** — `context.injected`, already drawn openable by `Feed.js`'s `InjectedRow` |
+| `ctx.loopBlock` | `loopContext.cjs:current()` — held concepts, skill notes, the objective reminder, domain context | **no** — sent to the model, emitted nowhere, recorded nowhere |
+
+So the receipt on screen is the **shelf**, not the loop context. It was a NAME MATCH read as an
+IDENTITY MATCH: both are standing, both are every-turn, and they are different layers. The same
+error shape as reading `compaction.json` as the compaction record earlier in this execution.
+
+**AND THEN I WAS WRONG A SECOND TIME, IN THE SAME DIRECTION.** I next wrote that
+`c-the-drawer-is-the-literal-block` CANNOT be met today. A blind pass refuted that too: **the block
+survives verbatim in the CLI's own transcript**, as a `text` content block opening
+`<loop-context type="…" source="…">`. Measured on a live session: **252 of them**. The join key is
+already in `~/.autobot/sessions.json` (`cwd` + `sdkSessionId`), which this hub reads for other
+doors.
+
+So the claim IS meetable, and `api/loopBlock.js` is the door — the exact characters, five states
+(`found` · `none` · `none-in-tail` · `no-transcript` · `no-session`, plus `unreadable`), read
+through `Agent.loopBlock({agent})`.
+
+**TWICE IN ONE EXECUTION, THE SAME FILE HELD THE THING I CALLED UNREACHABLE** — G-119's token counts
+and now this. The transcript is the record of last resort: everything sent to the model is in it by
+construction, so *"no record carries this"* is a claim that cannot be made until it has been read.
+
+**RECOMPOSITION IS STILL REFUSED, and not for difficulty.** Three of `current()`'s four parts are
+reproducible from files this hub already opens; the fourth is a 15-second in-process cache, so a
+fresh composition answers *what the block would say if this turn happened now* rather than *what the
+agent received*. For a surface whose contract is the exact characters, that is ruled out by the
+requirement.
+
+**What remains autobot's, and is filed as G-120:** the block is announced to nobody — no event, no
+durable record — and autobot's own transcript reader strips it (`sessions.cjs:4515` drops any text
+block starting with `<`, which this one does by construction). The fix shape is one line beside an
+existing one. Until it lands, this window reads the characters where they really are and SAYS SO on
+the surface, so the provenance is not taken on the window's word.
+
+**AND THE TAIL IS A BOUND THAT MUST BE STATED.** The door reads a 4MB tail; a live transcript
+measured during this slice is **2.85 GB**, of which that is 0.14%. So `none` and `none-in-tail` are
+separate states: only a whole read can say a conversation carries no block, and reporting the second
+as the first would be the surface testifying about 99.86% of a file it never opened.
+
+**And the STANDING-vs-RECEIPT distinction survives the correction intact.** The receipt sits in
+chronological position, N turns up: *what was delivered then*. The drawer answers *what is standing
+now*. That is a real question with no surface, and it is what this slice builds.
+
+**AND IT IS NOT A BAND TAB, because his two standing rulings about the band make that impossible.**
+`bandTabs.js` carries both: *"THE BAND IS WORK IN FLIGHT, AND NOTHING ELSE"* (2026-11-06) and *"none
+of the three comes and goes… the list should exist down there empty instead of disappearing"*
+(2026-11-07), which is why every `BAND_KINDS` entry is `always: true`. This section asks for a
+surface that is SUMMONED. A tab that is always present cannot be summoned, and a tab that appears
+and vanishes is the thing he ruled against by name. The two are not reconcilable, so the drawer is
+its own surface beside the band and the band is left exactly as he ruled it.
+
+The reason behind his band ruling — *"a drawer that repeats the dashboard is two surfaces owning one
+answer"* — is honoured either way: the composed loop-context block is on no dashboard, so nothing is
+repeated.
+</decision>
+
 The drawer is SUMMONED, not always-on — room 1's open questions about an always-on surface (`d6`,
 `d7`) stay his; a drawer he opens answers neither and pre-empts neither.
 
