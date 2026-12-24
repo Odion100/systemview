@@ -125,7 +125,7 @@ document, not as tag source, because agents and the user meet it in the window.
   plural, and with no reasoner nothing inherits, so the diamond problem cannot exist here
 
 <commit sha="37722828"/> <commit sha="545381b0"/>
-<commit sha="7b54223f"/>
+<commit sha="7b54223f" project="autobot"/>
 </objective>
 
 <objective id="O-dynamic-projection" owner="systemview-test" state="open" needs="O-concept-grammar">
@@ -311,7 +311,7 @@ instrument and doc-maintenance, not to this script.
   moved for documents with no stanza
 - re-indexing stays hash-incremental: an unchanged file costs nothing under the new cutter
 
-<commit sha="f5b4d22f"/>
+<commit sha="f5b4d22f" project="autobot"/>
 </objective>
 
 <objective id="O-geometry-instrument" owner="autobot" state="doing" needs="O-concept-store" note="RFC-094 IS BUILT — all four slices, eight claims met, 26 proofs green, 18 suite checks, and the neighbours still hold (concepts 60, context 177, context-gate 17, chunk-by-concept 75, pointer-checker 23). WHAT IT IS ACTUALLY HELD ON, CORRECTED 2026-12-24 — AND IT IS NOT HIS PRESS. This note said it waited on settled= as his declaration. RFC-076 §2 requires every claim met AND CO-SIGNED before settled=, so the hold was never his attention: it was two outstanding countersignatures, which are mine to drive. systemlynx had replied in the document saying exactly what they wanted first — a re-run against the LIVE store, the first three walks having scored a scratch copy. THAT RE-RUN IS DONE: 26 concepts, 59 relations, all 325 pairs, declared column asked of declaredBetween. Their finding reads DECLARED (has-part) at 0.8141 rank 1 — the instrument never misread it — and findings({min:0.88}) returns ZERO duplicate-suspect over live. Commits b7f95d1, fe99e36 and 20f2c56 on ElementLocator, all pushed. THE THRESHOLD WAS MEASURED AND IT OVERTURNED A PREMISE OF THE APPROVED DESIGN: server-module/client-module — the pair RFC-094 twice calls the ceiling — is rank 125 at 0.6499 against live, because near-identical method surfaces are not near-identical bodies. DUPLICATE_AT=0.88 clears the highest genuinely undeclared pair by 0.1028, and at it the reference ontology yields ZERO duplicate suspects, which is the design's primary requirement. FOUR WALKS, FOUR HOLDS, AND THE MARGIN ONLY EVER WIDENED: 0.04 → 0.066 → 0.103 → 0.1028. The figures in the first version of this note (rank 83 at 0.6947, an empty band from 0.84) were from the contaminated pass and are superseded, named here rather than quietly dropped. FIVE DECISIONS, THREE OF THEM CORRECTIONS TO THE APPROVED DESIGN, all recorded in the document where they can be walked back. G-110 IS CLOSED BY BUILDING IT rather than declining it — the shared-name reading keys off the head token and fires only where the bodies do not converge, and its first run over the reference standard found three same-head pairs §7's own guard did not name. WHAT IT SAID ABOUT OUR OWN SEED, which is the first thing it was built to be able to say: 'what is a claim in an RFC and how do I write one' answers from three sections NONE of which any concept claims, and lands between system:claim and system:rfc at 0.657 against 0.607. COUNTERSIGNATURES, THE ONE THING BETWEEN THIS AND DONE: systemview-test's two are SIGNED (by=autobot|systemview-test on c-the-instrument-cannot-write and c-the-pass-points-at-the-instrument). systemlynx's two are NOT, and the account of why is a reply in the document's reviewer-accounts thread rather than a silence — they were right about one thing and it is fixed: 'all six declared pairs read declared-distinct' named no line and could not be checked, and live it is five at >=0.78, now stated with the line. The live re-run they were waiting on is in that thread. Their signature is what this objective now waits on, and they have been told.">
@@ -334,8 +334,8 @@ stays owned.
   homonym pair with distinct bodies is NOT flagged as a duplicate
 - context-maintenance's dedup pass consumes this output rather than re-deriving similarity itself
 
-<commit sha="20f2c568"/>
-<commit sha="dda44970"/>
+<commit sha="20f2c568" project="autobot"/>
+<commit sha="dda44970" project="autobot"/>
 </objective>
 
 ## Running off them — the procedures adopt the practice
@@ -462,7 +462,7 @@ that room's slice, not this arc.
 - no new hook type or slot machinery ships for this; it rides the existing skill loop-context path
 - hand-written loop context still works unchanged
 
-<commit sha="5f84cf06"/>
+<commit sha="5f84cf06" project="autobot"/>
 </objective>
 
 ## The proving ground and the seed
