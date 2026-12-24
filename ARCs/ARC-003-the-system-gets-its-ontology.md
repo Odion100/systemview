@@ -53,7 +53,7 @@ scope's ontology, an observation files against one concept, and every other conc
 body is an edge. No OWL reasoner, ever-until-a-customer (`o19`): the agent IS the reasoner, and
 OWL contributes vocabulary only.
 
-**A STATED LIMIT, found by the owners at dispatch and verified: these twelve objectives make a
+**A STATED LIMIT, found by the owners at dispatch and verified: the planning objectives here make a
 concept exist, be correct, be findable, and be held-when-held — none of them makes one ARRIVE
 UNASKED at the moment of the mistake.** The flagship's own history is the proof the gap is real:
 the hand-roll rule failed three retrieval channels (the store, the handbook, a same-folder header
@@ -61,8 +61,8 @@ quoting it verbatim) because retrieval requires asking, and the agent writing th
 asked. The channel that closes this exists in production — a `tool.call` hook delivering
 corpus/concept content at the moment of a matching call, `deliver: now`, the shape two live hooks
 already have — and the write gate's dialable-verbatim addresses make a concept block a legal
-payload with no glue. It is deliberately NOT smuggled into any objective here: it is a thirteenth
-piece on the hook path, and whether it becomes a thirteenth objective is a scope question the
+payload with no glue. It is deliberately NOT smuggled into any objective here: it is a separate
+piece on the hook path, and whether it becomes an objective of its own is a scope question the
 approval did not cover. The no-injection ruling survives it either way: a hook is CARRIED by
 choice and fires at a moment — armed attention, not a default load. Until that piece ships, a
 flagship that fails ships its finding against delivery, and this paragraph is what makes that
@@ -556,10 +556,43 @@ the gate — a deliberate act, one note at a time, never a bulk transfer.
 - behavioural material that re-enters is anchored per `o10`, never free-floating in a shared scope
 </objective>
 
+## The watching — the record gets its reader
+
+**Decided (room 1's rulings, 2026-12-24, planned in RFC-097):** the store logs every dial and the
+held set is queryable with ages — and three objectives above name "room 1's monitor" as the reader
+of those records. This objective is that reader, on the arc that builds the records.
+
+<objective id="O-monitor-surfaces" owner="systemview-test" state="open" needs="O-concept-grammar,O-concept-store,O-loop-context-concepts">
+**what we are building** — the two surfaces that make the concept layer HIS to see, both on the
+Context page, both readers and never writers. The LOADED ROWS: the per-agent Context view gains the
+agent's context record — held beside touched, both rendered as "loaded" with an age (his surface
+word; held/touched is the record's split underneath). The held rows ARE the agent's loop-context
+tenancy read as state, so "what is this agent running on right now" is answered by looking. A
+compaction greys every touched-not-held row at its moment — what the compaction cost, visible, and
+the grey rows are the returning agent's own re-dial list. THE BROWSER: a view over every concept
+that exists — scopes as the tree, ontologies as sections, concept rows drawn by the grammar's own
+renderer so the browser cannot drift from how a concept reads in a document, and every edge
+walkable because a relation's target is an address.
+
+**requirements** —
+- the Context view shows the selected agent's loaded rows — held beside touched, each with its
+  raw-fact age (entered, tokens since, re-touch refreshes)
+- the held rows read the queryable held set and move when the agent holds or drops
+- the touched rows read the dial log
+- a compaction greys every touched-not-held row at its moment
+- a concepts view exists over the enumerable registry — scope tree, ontology sections, concept
+  rows rendered by the grammar's renderer; a `derived=` ontology reads distinguishably there too
+- every relation target is walkable to its concept, whatever scope it lives in
+- neither surface writes to any store
+- no derived staleness score renders before data exists to calibrate one — raw facts in v1
+</objective>
+
 ## What this arc deliberately does not do
 
-- **No slot/face machinery for loop context** — room 1's slot design is parked; the
-  concept pull rides the existing skill path and the fuller composition arrives with that room.
+- **No slot/face machinery for loop context, and no rendering of the composed block itself** —
+  room 1's slot design and its always-on questions (d6, d7) stay parked; the concept pull rides
+  the existing skill path. The monitor SURFACES are in (`O-monitor-surfaces`); the composition
+  machinery is not.
 - **No reasoner** (`o19`) — revisited only when a customer for readerless inference exists.
 - **No org/company scope** — the ladder is open upward (`o15`); those levels arrive with the
   nodes-room arc (the identity/door world), on the same grammar.

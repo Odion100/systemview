@@ -1,6 +1,6 @@
 # RFC-097 — the concepts are his to see: loaded rows per agent, and a browser over everything
 
-<rfc id="RFC-097"/>
+<rfc id="RFC-097" arc="ARC-003-O-monitor-surfaces"/>
 
 <claims/>
 
