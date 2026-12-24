@@ -467,9 +467,12 @@ the meta-ontology absorbs what proves better. The reference ontology is the stan
 the first customer. AND THE FLAGSHIP'S TEST IS DELIVERY, NOT PROSE: the hand-roll rule already
 failed three retrieval channels — recorded in the store, written in the handbook, and quoted
 verbatim in a file in the same folder where the raw POST got written anyway — so this ontology's
-job is to make the concept exist, correct and findable, while the ARRIVING is `O-write-gate`'s
-echo and `O-loop-context-concepts`' built set. If hand-rolling continues after this ships, the
-finding reads against delivery, not against the ontology.
+job is to make the concept exist, correct and findable. THE ARRIVING IS A FOURTH CHANNEL AND IS
+NOT SHIPPED HERE: `O-write-gate`'s echo reaches the write path and `O-loop-context-concepts`
+reaches what an agent already holds — neither reaches a cold agent mid-edit. That is hooks
+(moment), with a named `when` on `tool.call` — the stated limit at the top of this arc. If
+hand-rolling continues after this ships, the finding reads against that unshipped channel — not
+against the ontology, and not against two objectives that were never pointed at it.
 
 **requirements** —
 - the ontology lives in the SystemLynx repo, registered, carrying at least Service, Module, Client,
