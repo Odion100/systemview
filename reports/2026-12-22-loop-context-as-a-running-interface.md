@@ -521,6 +521,21 @@ read the whiteboard — it is the agent's scratch prose, never for him. The load
 in kind: structured, about what the agent is HOLDING, rendered for exactly one reader. The icon
 collapse this room already decided now has its payoff named.
 
+**And the loading has a PROCEDURAL HOME — a context-building step at the bottom of the skill.**
+His words, 2026-12-24: *"most documents are going to have ontologies at the bottom… skills will
+also REFERENCE the ontologies they're referencing in their concepts, with markdown — and at the
+bottom, the agent would be instructed with a procedure to build the context that they need — they
+THINK they need. It becomes a step of context building."* So a skill's foot carries three things:
+its local concepts (rare — *"we're not afraid to create new ontologies… that may only exist in
+these particular areas"*), its `<uses>` references to concepts defined elsewhere (common), and an
+instructed step where the agent walks those references and HOLDS what its own judgment selects.
+Which quietly answers `d1`'s unfaced cost: the set changes only at discrete, agent-made moments —
+build at run-open, hold/drop after — so nothing recomposes from a moving world and nothing can be
+a turn late. The surface is agent-written by construction. The parallel that proves the shape: a
+skill opens a run (the plan made state); now it opens a working set (attention made state). The
+named cost: a step an agent can skip — the monitor is the chase for now, a run with an empty held
+set being visible at a glance; enforcement only if practice measurably leaks (`o9`).
+
 **The traversal detail that completes it:** relations point back to their home ontologies, so the
 graph walks without opening documents — see an edge, dial its target concept, choose to hold it.
 Two verbs, kept distinct on purpose: the dialable address (stateless — a question answered, landed

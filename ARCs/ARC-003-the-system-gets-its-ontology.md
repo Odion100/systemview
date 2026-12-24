@@ -249,8 +249,11 @@ that aims nothing.
 **requirements** —
 - each named skill file carries the stanza instruction and the lookup-first coinage rule
 - `assignment`'s procedure pulls the concepts for the subjects it opens on
-- `skill-authoring`'s template carries the bottom-of-skill ontology section and what a skill's
-  concepts arm when its run opens
+- `skill-authoring`'s template carries the bottom-of-skill section in his three-part shape: local
+  concepts where genuinely new, `<uses>` references to concepts defined elsewhere, and an
+  instructed CONTEXT-BUILDING step — the agent walks the references and holds what it judges it
+  needs ("they THINK they need" — the judgment is the agent's, or the monitor shows the author's
+  guess instead of the agent's attention)
 - `study`'s deliverables extend: a study that ends in a corpus also ends in the concepts that
   address it — a corpus with no concepts is checkable as incomplete
 - `skill-maintenance` audits `governed-by` both ways: a skill no concept owns, and a concept whose
