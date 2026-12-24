@@ -130,7 +130,7 @@ above). No writes to any store — both surfaces are readers. No new autobot mac
 RFC-091 and RFC-095 already promise. No concept editing — the documents stay where concepts are
 authored and pressed.
 
-<approval ask="Approve RFC-097 — the loaded rows per agent, and the concepts browser as a fifth view?">
+<approval ask="Approve RFC-097 — the loaded rows per agent, and the concepts browser as a fifth view?" verdict="approved">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is the SPLIT ITSELF — loaded rows in the per-agent Context view,
