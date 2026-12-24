@@ -1,0 +1,407 @@
+# ARC-003 — The system gets its ontology
+
+<arc id="ARC-003" owner="systemview-test" title="The system gets its ontology"/>
+
+<members who="systemview-test|autobot|systemlynx" auto="systemview-test|autobot|systemlynx" project="systemview-test"/>
+
+Decided in <file>reports/2026-12-23-ontologies-in-the-system.md</file> — nineteen decisions
+(o1–o19), footer empty. His outcome call: *"this is going to update a lot of things in the system,
+so of course do an arc, of course."*
+
+<objectives/>
+
+**What this arc builds, in one breath:** a formal concept model — concepts with prevents-lines,
+relations with `how=`, scopes on the store's own ladder — authored in our own tagged markdown,
+embedded in its own vector space, gating every write, measured by its own geometry, and adopted by
+the procedures that already run. The WHY is attention, not retrieval (`o5`): knowing a concept
+exists is what prevents the mistake — the flagship being agents who hand-rolled HTTP clients
+against SystemLynx services while `Client.loadService` existed the whole time.
+
+**Sequencing honors `o9` — practice first, machinery as the floor it runs on.** The grammar, the
+seed, the SystemLynx reference and the stanza-practice are AUTHORED work, usable the day they are
+written, no machinery required. The store, the gate, the cutter and the instrument are the minimal
+machinery that practice runs on. Nothing waits on everything: the `needs` lines carry the real
+order.
+
+## The grammar — the model in our own markdown
+
+**The ground.** The tagged-markdown grammar already renders, presses, registers and is guarded:
+58 block names in `src/atoms/Markdown/registry.js` (name → component), attributes and nesting in
+autobot's `electron/markdown/tagGrammar.cjs` — hand-duplicated, held in sync by a parity test at
+`src/shared/tagGrammar.test.js:232`. The ontology tags exist nowhere in that vocabulary yet: the
+only files carrying them are the planning artifacts. The corpus machinery already supports
+registry-fed corpora and heading addresses (`corpus:<name>:<source>#<heading>`,
+`electron/agents/context.cjs:221`).
+
+**Decided (`o2` `o4` `o5` `o15` `o16` `o18`):** an ontology is SUBSTANTIVE documentation, never a
+manifest. A concept carries a body, a **Prevents:** line (the grain test — a concept earns
+existence by naming the mistake it prevents), a `docs=` field as its provenance, and a scope on
+the ladder — system, project, agent, open upward to organizations; references flow up, never down.
+A relation is a self-closing leaf pointing concept-to-concept ONLY — plain verb for direction
+(`is-a` up, `has-part` down, `loaded-by`/`applies-to` sideways), kind-prefixed target, the
+substance in `how=`. One home for everything, pointers for everything else: a concept lives in one
+scope's ontology, an observation files against one concept, and every other concept named in a
+body is an edge. No OWL reasoner, ever-until-a-customer (`o19`): the agent IS the reasoner, and
+OWL contributes vocabulary only.
+
+<objective id="O-concept-grammar" owner="systemview-test" state="open">
+**what we are building** — the meta-ontology: the grammar of the model itself, authored in our own
+tagged markdown (`o4`) and defined in its own corpus (`o18`), because the model is documentation and
+obeys its own rules. An `<ontology scope= label= at=>` container holds `<concept id= label= docs=>`
+blocks whose body is substantive prose carrying a **Prevents:** line (the grain test, `o5`: a
+concept earns existence by naming the mistake it prevents). Relations are self-closing leaves —
+`<relation verb= to= how= />` — pointing concept-to-concept ONLY (`o18`): plain verbs for direction
+(`is-a` up, `has-part` down, `loaded-by`/`applies-to` sideways), kind-prefixed targets, the
+substance in `how=`. `docs=` is a field on the concept, never an edge, and it is the provenance. A
+concept carries its LEVEL on the store's own scope ladder (`o15`), references flowing up, never
+down. And the window renders all three tags as structured surfaces — an ontology must read as a
+document, not as tag source, because agents and the user meet it in the window.
+
+**requirements** —
+- the grammar document exists, registered and indexed as its own corpus, defining concept, relation,
+  ontology, the verb set with its three directions, `how=`, `docs=`, the prevents-line and the
+  scope ladder — and it carries its own stanza, eating its own food
+- `<ontology>`, `<concept>` and `<relation>` render in the window as structured blocks — never raw
+  tag source
+- a relation whose `to=` is not a concept address renders a visible refusal — documentation dressed
+  as an edge is refusable, not absorbed
+- the SystemLynx example in this report renders correctly as the conformance case
+- a concept with no prevents-line is visibly incomplete on the rendered surface
+- `<uses>` is registered alongside the three; `derived=` renders distinguishably, so a reader can
+  tell a projected ontology from an authored one
+- the existing guards (fence-check, lostBlocks, leaf registration) pass on documents carrying
+  stanzas, with a test against the new container blocks
+- the grammar corpus defines every verb shipped in any stanza, and documents the no-reasoner
+  posture (`o19`) with its revisit condition
+</objective>
+
+<objective id="O-dynamic-projection" owner="systemview-test" state="open" needs="O-concept-grammar">
+**what we are building** — `o7`'s dynamic half, given its shape: a PROJECTOR that reads what the
+code already knows and emits `<ontology derived="<source>">` blocks in the grammar — never
+authored, never maintained, regenerated from the thing they describe so they cannot drift. First
+target: the block vocabulary — `src/atoms/Markdown/registry.js` maps the 58 names to components,
+and the attributes and nesting live in autobot's `electron/markdown/tagGrammar.cjs`, where the
+names are hand-duplicated today and held in sync only by a parity test
+(`src/shared/tagGrammar.test.js:232`). The projector reads both — every registered block becomes a
+concept — and can RETIRE the hand-duplication: the projection becomes the sync the parity test now
+polices. Same mechanism extends to document kinds and states, and the capability tables
+`tests/app-contract.js` guards. `derived=` names the real source file, and a renamed source breaks
+the projection loudly.
+
+**requirements** —
+- a projection exists for the block registry: a name added to the registry appears in the
+  projection on regeneration with no hand edit
+- `derived=` names the real source file, and a missing or unparseable source fails the projection
+  loudly, never silently
+- hand-editing a projected block is detectable — a diff against regeneration fails a check
+- projected concepts are addressable and retrievable exactly like authored ones — one grammar, one
+  store
+</objective>
+
+## The store, inverted — concepts embed, documentation is delivered through them
+
+**The ground.** The store lives in autobot: `electron/agents/context.cjs` (the whole
+`mcp__context__` surface), the corpus engine in `electron/agents/docs.cjs` (hash-incremental:
+an unchanged file costs zero embedding calls, docs.cjs:489), the vectors in `vectorStore/`.
+Chunking is by heading, the cuts are invisible, and `docsPlan` exists only to make their rot
+visible. `remember()` already runs a near-dup check in its write motion (context.cjs:737) — an
+advisory embryo of the gate. The measured failures this section retires: `owb8`/`3lal` holding one
+rule in two notes for forty days; fifteen of twenty-six notes in one scope being one situational
+conclusion wearing different words; empty answers reading as "unrecorded."
+
+**Decided (`o3` `o11` `o12` `o13` `o14` `o16` `o17`):** concepts are what EMBEDS — their own
+vector space, never shared with the chunk index — and existence is a LOOKUP against an enumerable
+set, not a ranked guess. Documentation is DELIVERED through concepts, concept-complete: the stanza
+defines the cuts, the chunk is transport. Saving REQUIRES naming a concept — the forced search
+makes the store converge instead of grow — and classifying is where the rule meets you: one
+behavioural trap hook, one injected line, nothing more. Vector search IS ontology maintenance:
+the geometry is the instrument, read within scope. Nothing is thrown away: every corpus, file and
+chunk stays; what the index holds changes. Coverage is use-driven (`o17`) — nobody sits down to
+write a model; holes get plugged where work touches them.
+
+<objective id="O-concept-store" owner="autobot" state="open" needs="O-concept-grammar">
+**what we are building** — the concept store (`o13`, `o14`, `o15`): concepts get their OWN vector
+space, holding concept bodies only — never shared with the chunk index, because `o14`'s instrument
+only reads true where concepts are measured against concepts. Beside it, an enumerable registry of
+the concept set: existence is an exact LOOKUP by id and scope, never a ranked guess. Each concept
+carries its scope, its `docs=` field and its edges. Search is scope-filterable, because the
+geometry's verdicts are only sharp within a scope (`o14`): same-scope convergence is a duplicate
+suspect; cross-scope convergence is a finding to read — homonym, edge wanted, or misfiled. The
+store reports converging pairs within a scope as a standing instrument reading. The legacy chunk
+index stays untouched behind it; its end state is the cleanup campaign's outcome, not this
+objective's.
+
+**requirements** —
+- a concept is writable, updatable, and exactly retrievable by id and scope — existence answered by
+  lookup, not similarity
+- semantic search over the concept space returns authored concept blocks carrying their age — never
+  chunk excerpts
+- the concept space contains no chunk embeddings
+- the same query, scope-narrowed, returns an honestly different result set
+- embedding runs on the concept BODY, never the name
+- a cross-scope edge (project concept → system concept) is stored once and traversable from both
+  ends
+</objective>
+
+<objective id="O-write-gate" owner="autobot" state="open" needs="O-concept-store">
+**what we are building** — the gate inside the MCP verbs (`o11`, `o12`, `o16`): `remember()`
+requires a concept. The save begins with an exact existence check and a semantic near-check against
+the concept set — found means UPDATE that concept's observations rather than adding beside it; a
+near-miss shows the neighbors before a new concept can be coined; genuinely new coins a concept
+through the grammar. Mentions of other concepts in the body become edges with no second parameter
+(`o16`). One behavioural trap: a save classified under a behavioural concept gets one injected
+line — "behavioural notes are reviewed by these standards", with the pointer — his sizing: *"Boom,
+that's it."* And `context()` goes concept-first: a subject hits the concept set, a hit returns the
+authored block with its age, no hit falls back to chunk search (`o13`). The gate must cost what
+`remember()` costs today — a heavy gate gets routed around (`o12`'s own constraint). And it is an
+UPGRADE, not an invention: `remember()` already runs a near-dup check in its write motion
+(`electron/agents/context.cjs:737`) — the gate turns that advisory check into the required
+concept step.
+
+**requirements** —
+- a `remember()` naming no concept is refused, with the nearest existing concepts offered in the
+  refusal — never silently accepted
+- saving onto an existing concept UPDATES it: the fourth observation lands on the concept, not
+  beside it as a fourth note
+- concept names in a saved body resolve to edges readable from the concept with no extra parameter
+- the behavioural hook fires at the classification moment and injects the standard, once per save
+- `context()` with a subject answers from the concept set first and returns the authored block; a
+  miss falls back to chunk search and says which layer answered
+- the refusal points at the meta-ontology's doctrine, not only at a missing parameter
+- a typo'd concept name does not silently coin a new drawer — coining is its own visible path
+- no list-valued concept parameter exists; the one-home rule is structural, not advisory
+</objective>
+
+<objective id="O-chunk-by-concept" owner="autobot" state="open" needs="O-concept-store">
+**what we are building** — delivery becomes concept-complete (`o13`): where a document carries a
+stanza, `docsIndex` cuts it by the concepts' spans — the stanza defines the cuts — and retrieval
+through a concept delivers the whole span, never a mid-subject slice; heading-based chunking stays
+for documents with no stanza. `docs=` pointers are heading addresses, so prose edited under a
+heading does not rot them. And the outer ring: a pointer checker — a script, zero intelligence —
+that walks a corpus and reports every `docs=` and every relation target that fails to resolve
+(file, heading, symbol). The inner ring (prose drifting under a resolving pointer) belongs to the
+instrument and doc-maintenance, not to this script.
+
+**requirements** —
+- a document carrying a stanza chunks by concept spans; removing the stanza reverts it to heading
+  cuts
+- retrieval through a concept delivers the concept-complete span
+- editing prose under a pointed heading leaves the pointer resolving
+- the pointer checker runs over a corpus and names every unresolvable `docs=` and edge target, and
+  is runnable by hand and by maintenance — down-ladder references (`o15`) are among what it flags
+- an unstanza'd corpus shows identical cuts before and after — a regression suite proves nothing
+  moved for documents with no stanza
+- re-indexing stays hash-incremental: an unchanged file costs nothing under the new cutter
+</objective>
+
+<objective id="O-geometry-instrument" owner="autobot" state="open" needs="O-concept-store">
+**what we are building** — `o14` as a consumable instrument, not a phrase: the embedded concept
+space read as the graph's measurement, emitted as STRUCTURED FINDINGS something can act on —
+duplicate-suspect pairs (near-identical returns within a scope), converging boundaries (a query
+landing between concepts with closing scores), and coverage misses. Every finding is scope-tagged,
+because the reading table is scope-relative (`o14`): same-scope convergence is the sharp diagnosis;
+cross-scope convergence carries its three readings — homonym, edge wanted, misfiled — never a merge
+instruction. The instrument has NO write path to the concept set: finding becomes free, deciding
+stays owned.
+
+**requirements** —
+- a search over the concept store can emit findings as structured output, not only ranked hits
+- findings are scope-tagged, and a cross-scope convergence carries the three readings rather than a
+  merge verdict
+- the instrument cannot write to the concept set
+- a planted same-scope duplicate pair is surfaced by an ordinary search; a planted cross-scope
+  homonym pair with distinct prevents-lines is NOT flagged as a duplicate
+- context-maintenance's dedup pass consumes this output rather than re-deriving similarity itself
+</objective>
+
+## Running off them — the procedures adopt the practice
+
+**The ground.** All fourteen named skills exist at `~/.claude/skills/`. The loop-context machinery
+is real and running — `electron/agents/loopContext.cjs` (RFC-084): a skill with a `## Loop
+context` section holds standing context every turn its run is open; the planning skill carried one
+through this very room. `assignment` is the open skill that runs everything and carries no subject
+knowledge of its own.
+
+**Decided (`o6` `o8` `o9` and the loop-context landscape):** maintenance is cheap because it rides
+what already runs — the stanza rides the authoring skills, the readings ride context-maintenance,
+the gate rides the verb itself. We run off ontologies the way we run off runs: the practice is
+carried by the procedures, and a missing stanza gets noticed the way a missing run does.
+`governed-by` routes by SUBJECT — the third delivery channel beside hooks (moment) and
+descriptions (task-shape): touch the material and the material names its procedure.
+
+<objective id="O-stanza-practice" owner="systemview-test" state="open" needs="O-concept-grammar">
+**what we are building** — the practice half, buildable the day the grammar exists (`o9`: practice
+first, machinery later): every document-writing procedure adopts the stanza. `planning`,
+`rfc-authoring`, `report-authoring`, `gap-authoring` and `arc-authoring` each instruct the stanza at
+the document's foot and the lookup-first rule at coinage — reference an existing concept, never
+redefine it (`o13`'s cross-document edge; `o12` doing double duty at the document level).
+`assignment` — the open skill that runs everything — pulls the relevant ontologies at open: the
+generic procedure as a loader for the long tail. And the `governed-by` discipline goes into the
+meta-ontology: one or two skills OWN a subject; a concept every skill advertises into is a pointer
+that aims nothing.
+
+**requirements** —
+- each named skill file carries the stanza instruction and the lookup-first coinage rule
+- `assignment`'s procedure pulls the concepts for the subjects it opens on
+- `skill-authoring`'s template carries the bottom-of-skill ontology section and what a skill's
+  concepts arm when its run opens
+- `study`'s deliverables extend: a study that ends in a corpus also ends in the concepts that
+  address it — a corpus with no concepts is checkable as incomplete
+- `skill-maintenance` audits `governed-by` both ways: a skill no concept owns, and a concept whose
+  governed-by fan-out exceeds the one-or-two bound, are findings
+- `arc-dispatch` and `delegation` briefs point at concept addresses for shared context rather than
+  restating it
+- the meta-ontology defines `governed-by` with its one-or-two bound
+- a planning room opened after this lands coins its concepts through lookup-first — checkable on the
+  next room's document
+</objective>
+
+<objective id="O-retrieval-procedures" owner="systemview-test" state="open" needs="O-write-gate,O-chunk-by-concept,O-geometry-instrument">
+**what we are building** — the three heavy rewrites from the reach inventory. `context-maintenance`
+gains the instrument: its passes read the store's converging-pairs report within each scope and walk
+the cross-scope reading table (homonym — leave both; edge wanted — write it; misfiled — re-scope);
+its write-rules section MOVES to the gate — the skill points at where the rules now fire instead of
+restating them on a rhythm nobody reads at write time (`o11`'s whole argument). `context-retrieval`
+goes concept-first: the two doors become three, and the post-compaction walk gains the ladder — the
+run names the subjects, the concepts come to you. `doc-maintenance` maintains the stanza beside the
+prose: a pass that touches a chapter touches its concepts, and the pointer checker joins its
+done-when.
+
+**requirements** —
+- context-maintenance's procedure walks the convergence report per scope, and its §3 points at the
+  gate rather than carrying the write rules
+- context-retrieval's §0 pulls the open run's subjects' concepts before anything else, and its doors
+  section names concept-lookup as the first door
+- doc-maintenance's pass updates the stanza whenever it updates the prose, and runs the pointer
+  checker before calling a topic done
+- none of the three skills still instructs a behaviour the gate now enforces — no doubled rule
+- no step in any of the three suggests a bare similarity search as the first move on a known subject
+- each rewritten skill's description still triggers on its existing phrases — no regression in when
+  it fires
+</objective>
+
+<objective id="O-loop-context-concepts" owner="autobot" state="open" needs="O-concept-grammar">
+**what we are building** — skill-carried concepts join loop context, on machinery that already
+exists: skills already emit loop context while their run is open (this very room ran under one), so
+a skill carrying its ontology at the bottom has those concepts armed when its run opens — *"if you
+register ontologies, then they could become a part of the loop context… just like the worklist is
+implemented during the skill."* Concepts are the densest tenant for the highest-rent surface:
+definitions, not discussion, billed every turn. Manual loop-context strings stay — the concept pull
+is additive. The fuller slot design (a face composing from position) is room 1's and arrives with
+that room's slice, not this arc.
+
+**requirements** —
+- a skill carrying a bottom-of-file ontology has those concepts present in its loop context while
+  its run is open — observable in the composed context
+- what is pulled is concept BLOCKS, dense, under a size budget — the highest-rent surface is not
+  flooded
+- no new hook type or slot machinery ships for this; it rides the existing skill loop-context path
+- hand-written loop context still works unchanged
+</objective>
+
+## The proving ground and the seed
+
+**The ground.** SystemLynx's README carries the reference material verbatim: `Service.module`
+(line 40), `Client.loadService` (line 113), and the version-compatibility section whose
+silent-pairing gotcha — *"will connect successfully but silently deliver no events"* — is the
+measured failure class a prevents-line exists for. No ontology document exists in that repo yet.
+The seeding source is real: fifteen how-we-work chapters in `docs/how-we-work/`, already
+concept-shaped.
+
+**Decided (`o5` `o10` `o18`):** SystemLynx is the reference ontology, written by the owner who
+built it — the standard for what a good ontology is, carrying the hand-rolled-client edge as the
+flagship. The system scope seeds THIN from the handbooks — attributes arrive by collision, the way
+`scope` arrived on `skill` in the room itself. And the agent layer is where behavioural material
+lives: anchored to concepts, arriving when the concept is touched, never free-floating law.
+
+<objective id="O-systemlynx-reference" owner="systemlynx" state="open" needs="O-concept-grammar">
+**what we are building** — the reference ontology, written by the owner who built the framework
+(`o18`: *"I know SystemLynx so well — I built it, and it literally has its own world of concepts"*).
+SystemLynx's world in the grammar, as the standard for what a good ontology is — and the flagship
+edge this system has a measured failure to hang on it: `loaded-by → concept:client`, how = never
+hand-roll an HTTP client against a service; Client.loadService hands you every module — standing
+where the hand-rolled clients used to get written. The version-coupling concept carries the silent
+pairing (a v1 client on a v2 service connects and delivers no events). The ladder example in this
+report is the sketch; the real thing is the owner's, in the SystemLynx repo, against the real
+README and API docs.
+
+**requirements** —
+- the ontology lives in the SystemLynx repo, registered, carrying at least Service, Module, Client,
+  the namespace addressing and the wire-protocol coupling
+- every relation carries `how=`; every concept carries a prevents-line and a `docs=` that resolves
+  into the real documentation
+- the hand-roll edge exists and says never: an agent reading the systemlynx concept meets the
+  Client before writing any code against a service
+- the document passes the pointer checker clean when that lands
+</objective>
+
+<objective id="O-seed-system" owner="systemview-test" state="open" needs="O-concept-grammar">
+**what we are building** — the system scope seeded THIN from the handbooks. The how-we-work chapters
+are already concept-shaped — each becomes a concept: a name, a short body, a prevents-line, `docs=`
+at the chapter. No attribute design up front: attributes arrive by collision, the way `scope`
+arrived on `skill` in this very room — seeded thin, thickened by use. The seed is authored
+documents first (`o9`): stanzas usable the day they are written, embedded into the store when the
+store lands. Day one of the gate needs concepts to reference or every write wants a new one — the
+seed is what the first collisions happen against.
+
+And the AGENT layer seeds with it (`o10`): an agent keeps its OWN ontology — behavioural material
+anchored to concepts so it arrives when the concept is touched, never free-floating law. The first
+one is this slot's own, as the proof.
+
+**requirements** —
+- the system-scope ontology exists as a registered document carrying the seeded concepts
+- every seeded concept carries a prevents-line and a `docs=` resolving to its chapter
+- no seeded concept is a bare word — each names the mistake it prevents, or it is not seeded
+- at least one agent-scope ontology exists, authored by the slot that owns it, with behavioural
+  material present only as observations anchored to concepts — and it renders in the window, where
+  he can open and press it
+- the seed loads into the concept store without rework when O-concept-store lands
+</objective>
+
+## The campaign — the store gets clean
+
+**Decided (`o12` `o14` `o17`, and his words):** *"we're going to be cleaning up this fucking
+vector store… the context could just start getting really nice. There's a lot of stuff unused."*
+Not seed-and-continue: the existing store is read against the concept set and every note folds,
+becomes an edge, or retires unclaimed. The chunk index's end state is this campaign's OUTCOME —
+decided by what remains claimed, not by this arc in advance.
+
+<objective id="O-cleanup-campaign" owner="systemview-test" state="open" needs="O-write-gate,O-seed-system">
+**what we are doing** — the retroactive clean, his campaign: *"we're going to be cleaning up this
+fucking vector store… when the concepts are defined, certain things start getting cleaned up. The
+context could just start getting really nice. There's a lot of stuff unused."* Every existing note
+read against the concept set and dispositioned: FOLD into a concept it is an observation of, become
+an EDGE where it only connected things, or RETIRE unclaimed — a note nothing anchors is the orphan
+the graph exhibits. Corpora gain stanzas progressively as doc-maintenance touches them. Runs as
+ordinary work under runs, scope by scope — system first, then each project and agent scope by its
+owner, conducted and checked from here.
+
+**requirements** —
+- every system-scope note is dispositioned — folded, edged, or retired — with the count before and
+  after on the record
+- each project and agent scope is dispositioned by its owner, tracked per scope from this arc
+- nothing retired still answers a search afterwards — the vector entry dies with the note
+- the store's note count falls, and what remains all anchors to a concept
+- the campaign runs as a sourced, chased run with a brief, and its account carries the counts —
+  folded, edged, retired
+- surviving behavioural notes are anchored per `o10`, never left free-floating in a shared scope
+</objective>
+
+## What this arc deliberately does not do
+
+- **No slot/face machinery for loop context** — room 1's design is parked on his word; the
+  concept pull rides the existing skill path and the fuller composition arrives with that room.
+- **No reasoner** (`o19`) — revisited only when a customer for readerless inference exists.
+- **No org/company scope** — the ladder is open upward (`o15`); those levels arrive with the
+  nodes-room arc (the identity/door world), on the same grammar.
+
+<approval ask="Approve this arc?">
+Approving commits the system to the concept model as its context backbone: the grammar and its
+rendering (systemview-test), the concept store, write gate, concept-cut indexing and geometry
+instrument inside autobot's context machinery (autobot), the procedures adopting the practice, the
+SystemLynx reference ontology (systemlynx), the thin seed, and the retroactive cleanup of the
+existing store. Twelve objectives, `needs`-ordered, practice before machinery per `o9`. The piece
+most worth rejecting if any: the write gate's REQUIRED concept on every `remember()` — it touches
+the cheapest, most frequent act in the system; everything else degrades gracefully, that one
+changes a habit.
+</approval>
