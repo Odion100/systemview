@@ -1,4 +1,4 @@
-# RFC-090 — the cleanup campaign: every note dispositioned against the concept set
+# RFC-090 — the cleanup campaign: the legacy store sunsets, and the harvest runs its notes through the gate
 
 <rfc id="RFC-090" arc="ARC-003-O-cleanup-campaign"/>
 
@@ -6,15 +6,15 @@
 
 **Terms**
 
-- **`disposition`** — one of three verdicts per note: FOLD (an observation onto its concept), EDGE (it only connected things), RETIRE (nothing anchors it)
-- **`orphan`** — a note no concept anchors — the thing the graph makes visible
-- **`scope pass`** — one scope's notes dispositioned end to end, by that scope's owner, as one sourced run
+- **`sunset`** — the legacy note store's three-step death: read-only → silent → dropped
+- **`harvest`** — the deliberate pass inside the sunset window: legacy notes run through the gate (RFC-092), one at a time, by their scope's owner
+- **`gauntlet`** — what the gate is to a harvested note: the forced concept and the echo decide whether it lands as an observation or drops with the store
 
 ## The objective
 
-From `ARC-003-O-cleanup-campaign`: the retroactive clean — every existing note read against the
-concept set and dispositioned, the store's note count falling, what remains all anchored. Conducted
-and checked from this repo; each scope cleaned by its owner.
+From `ARC-003-O-cleanup-campaign`: the fresh start — the observation store opens empty, nothing
+migrates wholesale, the legacy note store dies in three stated steps, and nothing dead still
+answers afterwards. Conducted and checked from this repo; each scope's re-entry is its owner's.
 
 ## The problem, as what it costs now
 
@@ -42,6 +42,15 @@ in three stated steps —
 re-saves it through the gate — one note, one act, arriving as an observation on its concept. There
 is no bulk transfer and no script that does this; "they'll build back up" is the design, not a risk.
 
+**And the window has a named step — the HARVEST.** His ruling: *"there will be a step when we
+harvest notes and run them through a gauntlet to see if we end up building up observations, [or]
+dropping them."* Between the sunset press and the drop, each scope's owner harvests their own
+notes: read one, and either re-save it through the gate — where the forced concept and the echo
+ARE the gauntlet, landing it as an observation or exposing the duplicate to undo — or let it die
+with the store. Still one note, one act, never a script: the harvest is the re-entry clause
+performed as a pass rather than waited on, so the drop closes on a remainder somebody LOOKED AT
+instead of one that merely timed out.
+
 **Counts are the account.** The campaign's record carries the legacy count at each step and the
 observation count beside it — the rebuild visible as a number.
 
@@ -51,8 +60,10 @@ observation count beside it — the rebuild visible as a number.
    guarantee.
 2. **The sunset press** — silencing the legacy store from unscoped search is HIS press, on this
    document; the mechanics ship ready before it.
-3. **The drop** — files and vectors together, after the sunset has held long enough that nothing
-   missed re-enters weekly.
+3. **The harvest** — inside the sunset-to-drop window, each scope's owner runs their notes through
+   the gauntlet; the campaign's account carries the counts — harvested, landed as observations,
+   dropped.
+4. **The drop** — files and vectors together, after the harvest has closed each scope.
 
 ## What this does NOT add
 
@@ -63,11 +74,11 @@ corpus stanza sweep (doc-maintenance's rhythm). No seed authoring (`O-seed-syste
 <approval ask="Approve RFC-090 — every note dispositioned, scope by scope, counts on the record?">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
-The piece most worth rejecting is THE SUNSET'S FINALITY: the legacy store dies mostly unread, on
-the bet that anything that matters re-enters through use. If that bet is wrong for one scope — a
-store whose notes are denser than its owner's habits — the fix is that owner re-saving deliberately
-before the drop, and the window between sunset and drop is the only safety. Reject here if the
-window should instead be a graveyard that stays searchable by name.
+The piece most worth rejecting is THE SUNSET'S FINALITY: the legacy store dies on the bet that
+what matters re-enters through use or is caught by the harvest — and the harvest is manual, one
+owner reading one note at a time, so a scope whose notes are denser than its owner's patience
+still loses quietly. Reject here if the window should instead be a graveyard that stays searchable
+by name.
 </approval>
 
 ## Claims
