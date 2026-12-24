@@ -17,13 +17,11 @@ not before.
 ## Where this came from
 
 - **The chat with him** — his words, quoted as quotes.
-- **A meeting with an agent outside this system**, which holds none of our context. He has notes
-  for it and asked for them to be filed here. **Not yet on disk** — searched `~/Downloads`, the
-  iCloud Downloads folder, and everything under home by name and by mtime; nothing. So nothing in
-  this room comes from those notes yet, and when they arrive their record of HIS direction is the
-  valuable half — the outside agent's recommendations get weighed against the code, not adopted.
-  That is the standing lesson from the last two of these: *"I'm pretty sure it made a lot of wrong
-  assumptions, so don't go off what it said."*
+- **A meeting with an agent outside this system**, which holds none of our context. His notes from
+  it are filed at `meetings/2026-12-23-ontology-design.md` — he copied them in himself. Their record
+  of HIS direction is the valuable half; the outside agent's recommendations get weighed against the
+  code, not adopted. That is the standing lesson from the last two of these: *"I'm pretty sure it
+  made a lot of wrong assumptions, so don't go off what it said."*
 
 ## What a formal model would let us DO
 
@@ -324,6 +322,13 @@ has to be as cheap as `remember` is today, or it will not hold.
   of the WORLD (identities, nodes, organizations, grants — genuinely absent, and the nodes room's
   `n5` is waiting on it with six decisions leaning on the answer). Conflating them is how this
   becomes a year-long schema project.
+- **What the procedures this commissions CARRY at run time.** `o9` runs off ontologies the way we
+  run off runs, and `o11`/`o12` put a gate inside `remember()` — so this room is commissioning
+  procedures, and a plan that commissions procedures owes their run surface: which hooks arm, what
+  loop context a skill holds while its run is open, what is subscribed, what clock chases it.
+  `o6` is the decision most exposed by leaving this blank — "maintenance is cheap because it rides
+  what already runs" is only true if riding means a HOOK on a moment, never an item somebody
+  remembers to do.
 - **Retrieval order** — ontology-first, vector-first, or hybrid. Explicitly unchosen in the meeting.
 - **Scope boundaries** — system, project, agent, and now skill. The first three are already the
   note store's own scopes, which is either a gift or a coincidence worth checking.
