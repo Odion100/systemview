@@ -372,7 +372,7 @@ that aims nothing.
   next room's document
 </objective>
 
-<objective id="O-retrieval-procedures" owner="systemview-test" state="open" needs="O-write-gate,O-chunk-by-concept,O-geometry-instrument">
+<objective id="O-retrieval-procedures" owner="systemview-test" state="open" needs="O-write-gate,O-chunk-by-concept,O-geometry-instrument" reviewed="2026-12-24">
 **what we are building** — the three heavy rewrites from the reach inventory. `context-maintenance`
 gains the instrument: its passes read the store's converging-pairs report within each scope and walk
 the cross-scope reading table (homonym — leave both; edge wanted — write it; misfiled — re-scope);
@@ -439,8 +439,9 @@ that room's slice, not this arc.
   never what the run starts holding; the loaded set being readable state is what room 1's monitor
   surface renders
 - what is pulled is concept BLOCKS, dense, under a DECLARED budget in the shape loop context
-  already uses: at most N held concepts rendered in full (N a named constant beside
-  `MAX_CONTAINERS`), each body truncated per-entry so no single concept can blow it, and an
+  already uses: at most N held concepts rendered in full PER OPEN RUN (N a named constant beside
+  `MAX_CONTAINERS`; runs stack and no cross-run arbitration exists — the agent that loads them is
+  the arbiter), each body truncated per-entry so no single concept can blow it, and an
   overflow line naming how many more are held — proven by holding N+3 and reading the block; the
   full body stays one dial away (the dialable-verbatim rule already guarantees it)
 - the held set is queryable with per-concept hold age — what room 1's monitor renders; HELD
