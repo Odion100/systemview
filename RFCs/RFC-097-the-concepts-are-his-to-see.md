@@ -52,8 +52,14 @@ contains, two groups under one surface word —
   the agent's loop-context tenancy read as state: a held concept is present in the composed loop
   context while its run is open, so "what is it running on" is answered here without any new
   channel.
-- **touched** — from RFC-091's dial log joined with the session record: concept or chunk, when,
-  decaying with age.
+- **touched** — concepts and chunks from RFC-091's dial log joined with the session record; **and
+  SKILLS from the session record itself** — a skill invocation, or a run opened under
+  `skill:<name>`, is a skill absorbed, and it rows beside the concepts with the same raw facts.
+  His double-check, 2026-12-24: the Terms here always said touched includes *"a skill absorbed"*,
+  but the only record the rows named was the dial log, which carries concept dials alone — the
+  term promised skills and no instrument stood behind it. The session record is the instrument:
+  the harness already knows every skill taken up, because taking one up opens a run or lands as a
+  tool call. Each entry: when, decaying with age.
 
 **The staleness of a row is shown as its raw facts in v1** — when it entered, tokens accumulated
 since, whether a re-dial refreshed it — and the one derived mark is the cliff:
@@ -71,6 +77,8 @@ rows are what the compaction COST — and they are the returning agent's own re-
 <claim id="c-the-rows-show-both-layers" owner="systemview-test">When he selects an agent on the Context view, its loaded rows show held beside touched, each reading as loaded with its raw-fact age — when it entered, tokens since, whether a re-dial refreshed it</claim>
 
 <claim id="c-held-rows-move" owner="systemview-test">When the agent holds or drops a concept, its row appears in or leaves the held group with no other write</claim>
+
+<claim id="c-a-loaded-skill-rows-beside-the-concepts" kind="contractual" owner="systemview-test">When an agent takes up a skill, a touched row for that skill stands beside its concepts with the same raw-fact age — what it absorbed as procedure is as visible as what it dialed as concept</claim>
 
 <claim id="c-the-cliff-greys-the-cost" owner="systemview-test">When an agent's session compacts, every touched-not-held row greys at that moment — what the compaction cost, visible, and the grey rows read as the re-dial list</claim>
 
@@ -98,7 +106,8 @@ distinguishably, exactly as it does in a document.
 The hub (`api/`) gains read-only endpoints over records autobot's objectives already promise:
 the concept registry and dial log (RFC-091 — "every dial is LOGGED… without the store knowing
 anything about rendering"), the held set with ages (RFC-095 slice 1), and the session record's
-compaction marks. The window renders records; if a record turns out to lack a field this needs,
+compaction marks **and skill loads** — the runs' `skill:` sources and skill invocations, which is
+what makes the touched group's "a skill absorbed" a record rather than a promise. The window renders records; if a record turns out to lack a field this needs,
 that is a gap filed into autobot at build time, never a workaround in the window.
 
 <claim id="c-every-concept-is-reachable" owner="systemview-test">When he opens the Concepts view, every concept the registry knows is reachable — scopes as the tree, ontologies as sections — and pressing a relation's target lands on that concept, whatever scope it lives in</claim>

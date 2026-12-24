@@ -582,7 +582,9 @@ walkable because a relation's target is an address.
 - the Context view shows the selected agent's loaded rows — held beside touched, each with its
   raw-fact age (entered, tokens since, re-touch refreshes)
 - the held rows read the queryable held set and move when the agent holds or drops
-- the touched rows read the dial log
+- the touched rows read the dial log — and SKILL loads read off the session record (a skill
+  invocation, or a run opened under `skill:<name>`), so a skill an agent absorbed rows beside the
+  concepts it dialed; touched always meant both, and the record each half reads is now named
 - a compaction greys every touched-not-held row at its moment
 - a concepts view exists over the enumerable registry — scope tree, ontology sections, concept
   rows rendered by the grammar's renderer; a `derived=` ontology reads distinguishably there too
