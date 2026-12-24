@@ -345,8 +345,7 @@ cold.
 
 **What the examples demonstrate:** every relation reads aloud as a sentence — concept, verb,
 concept; the optional **Why:** carries operational intent; every stanza opens with its
-SELF-CONCEPT; `uses` hangs off a concept, never loose in the container — the `<ontology>` tag is
-a holder of concepts and nothing more.
+SELF-CONCEPT, with references hanging where a reader meets them.
 
 ### A system-level ontology — a few concepts from how we work
 
@@ -408,9 +407,8 @@ points at it, or is delivered through it.
 
 ### A per-document stanza — `o8`'s unlock, at the bottom of this very report
 
-The stanza OPENS WITH ITS SELF-CONCEPT — the concept of the thing this document is — and the
-references hang off that concept, because the `<ontology>` container holds concepts and asserts
-nothing itself:
+The stanza OPENS WITH ITS SELF-CONCEPT — the concept of the thing this document is — with the
+references hanging off it:
 
 ```
 <ontology scope="document" label="Ontologies in the system">
@@ -479,6 +477,10 @@ README, including a gotcha that actually bit:
 
         <relation verb="has-part"  to="concept:service"
                   relationship="services are the deployable unit — they host the modules" />
+        <relation verb="has-part"  to="concept:app"
+                  relationship="the modular interface for creating and loading services" />
+        <relation verb="has-part"  to="concept:load-balancer"
+                  relationship="spreads a service across clones" />
         <relation verb="loaded-by" to="concept:client"
                   relationship="NEVER hand-roll an HTTP client against a service — Client.loadService hands you every module, methods and events included; agents used to hand-roll these" />
     </concept>
