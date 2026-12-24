@@ -62,23 +62,26 @@ card claim exercises (an unregistered block cannot draw as a card).
 ```markdown
 <ontology scope="project:systemlynx" label="SystemLynx" at="1798080000000">
 
-    <concept id="client" label="Client"
-             docs="corpus:systemlynx:README#quick-start"
-             from="RFC-078|buapi:G-91">
-        Loads a Service by name and hands back every Module, methods and events
-        included. Two doors look alike: `createClient()` returns a NEW independent
-        Client (its own cache, its own session); `forceReload` refreshes a STALE
-        surface on the Client you already have.
+<concept id="client" label="Client" docs="corpus:systemlynx:README#quick-start" from="RFC-078|buapi:G-91">
+Loads a Service by name and hands back every Module, methods and events included. Two doors look
+alike: `createClient()` returns a NEW independent Client (its own cache, its own session);
+`forceReload` refreshes a STALE surface on the Client you already have.
 
-        **Why:** so client-to-service communication is the framework's job — never
-        hand-rolled per caller.
+**Why:** so client-to-service communication is the framework's job — never hand-rolled per caller.
 
-        <relation verb="loaded-by" to="concept:service"
-                  relationship="Client.loadService is the one door onto a Service's Modules" />
-    </concept>
+<relation verb="loaded-by" to="concept:service" relationship="Client.loadService is the one door onto a Service's Modules" />
+</concept>
 
 </ontology>
 ```
+
+**AN OPENER IS ONE LINE — the law the first draft of this example broke.** The translator reads
+line by line and a press writes back BY LINE NUMBER, so a pretty-printed opener split across lines
+is not style, it is an unparseable block: the tag never matches, the body never folds, and the
+lost-blocks guard names it (measured 2026-12-24, the reference ontology's first draft — every
+concept in it wrote the split form this example used to teach). A long attribute line is the
+accepted cost, and every other block in the system already pays it. Indentation inside a container
+is also spent carefully: four spaces is markdown's code-block trigger, so blocks sit flush-left.
 
 ### `<ontology>` — the container
 

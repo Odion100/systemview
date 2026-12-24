@@ -38,6 +38,10 @@ import Decisions from "./blocks/Decisions";
 import CmdBlock from "./blocks/CmdBlock";
 import { Instructions, Step } from "./blocks/Instructions";
 import { Walkthrough, WalkStep } from "./blocks/Walkthrough";
+import Ontology from "./blocks/Ontology";
+import Concept from "./blocks/Concept";
+import Relation from "./blocks/Relation";
+import Uses from "./blocks/Uses";
 import ComponentBlock from "./blocks/ComponentBlock";
 import Credentials from "./blocks/Credentials";
 import Tasks, { TaskFallback } from "./blocks/Tasks";
@@ -240,6 +244,17 @@ export const BLOCKS = {
   tab: { Component: Tab },
   carousel: { Component: Carousel },
   slide: { Component: Slide },
+  // RFC-085 — the concept grammar. An `ontology` is the scoped container (system · project:<code> ·
+  // agent:<slot> · document); a `concept` is the unit, drawn as a structured card — body, Why
+  // prominent, `docs=`/`from=` provenance chips, relations as sentences; `relation` is the
+  // self-closing edge leaf whose `to=` must be a concept address (anything else draws a VISIBLE
+  // refusal — documentation dressed as an edge is the failure o18 kills); `uses` is the untyped
+  // reference. The grammar's own definition lives in docs/ontology/ (the meta-ontology corpus) —
+  // these four render it; autobot's store, cutter and gate build against the same names.
+  ontology: { Component: Ontology },
+  concept: { Component: Concept },
+  relation: { Component: Relation },
+  uses: { Component: Uses },
 };
 
 export default BLOCKS;
