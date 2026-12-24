@@ -25,7 +25,7 @@ import Board from "../../organisms/Board/Board";
 import HowWeWork from "../../organisms/HowWeWork/HowWeWork";
 import DashboardSwitch from "../../organisms/DashboardSwitch/DashboardSwitch";
 import WorklistPanel from "../../organisms/WorklistPanel/WorklistPanel";
-import ConceptOrrery from "../../organisms/ConceptOrrery/ConceptOrrery";
+import ConceptGraphSwitch from "../../organisms/ConceptGraphSwitch/ConceptGraphSwitch";
 import useWallPanel from "../../organisms/WallPanel/useWallPanel";
 import WallTab from "../../organisms/WallPanel/WallTab";
 import "./styles.scss";
@@ -361,6 +361,10 @@ const Context = ({ params = null }) => {
 
             {view === "stats" && <CallStats projectCode={projectCode} agentId={agentId} />}
 
+            {/* CONCEPTS — the whole concept set as the graph it is (RFC-097 d2: its own view, not a
+                section of the per-agent profile, because the browser is not per-agent). Conditional
+                like stats: it keeps no url-seeded state a remount would replay, and it reads the
+                registry fresh when he opens it. */}
             {/* THE WORKLIST VIEW — RFC-084's spine, the COMPLETE interface. The chat band's cog
                 stays the convenient one; both write through the same doors, so the overlap is a
                 feature. Rows here open documents through the SAME openAgentDoc the profile uses —
@@ -377,8 +381,12 @@ const Context = ({ params = null }) => {
 
             {/* CONCEPTS — RFC-097's browser, over the WHOLE set rather than the selected agent's
                 (its d2: the browser is not per-agent). Conditional like stats and the worklist: it
-                keeps no url-seeded state a remount would replay, and it reads one door. */}
-            {view === "concepts" && <ConceptOrrery />}
+                keeps no url-seeded state a remount would replay, and it reads one door.
+
+                TWO VARIATIONS ARE MOUNTED HERE, behind a switch, because the browser is a UI surface
+                and §2.5 converges those by eye rather than by description. The switch goes with the
+                loser the moment he picks; this line then names the winner directly. */}
+            {view === "concepts" && <ConceptGraphSwitch />}
 
             {/* AGENTS — the DEFINITION surface, standing on its own (RFC: definition vs context
                 split). Hidden-not-unmounted like the profile below, so a tab switch keeps the open
