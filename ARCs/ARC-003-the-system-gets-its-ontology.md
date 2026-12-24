@@ -39,7 +39,10 @@ existence by naming the mistake it prevents), a `docs=` field as its provenance,
 the ladder — system, project, agent, open upward to organizations; references flow up, never down.
 A relation is a self-closing leaf pointing concept-to-concept ONLY — plain verb for direction
 (`is-a` up, `has-part` down, `loaded-by`/`applies-to` sideways), kind-prefixed target, the
-substance in `how=`. One home for everything, pointers for everything else: a concept lives in one
+substance in `how=` — and an OPTIONAL `why=` for the edge that encodes a ruling, carrying the
+history that explains the rule (his addition on review, with its discipline: `why=` only when the
+reason lives at NEITHER endpoint — a why already in a concept's prevents-line or body stays
+there, because two copies drift; the tell is a `how=` growing a trailing "— because…" clause). One home for everything, pointers for everything else: a concept lives in one
 scope's ontology, an observation files against one concept, and every other concept named in a
 body is an edge. No OWL reasoner, ever-until-a-customer (`o19`): the agent IS the reasoner, and
 OWL contributes vocabulary only.
@@ -62,7 +65,9 @@ document, not as tag source, because agents and the user meet it in the window.
   ontology, the verb set with its three directions, `how=`, `docs=`, the prevents-line and the
   scope ladder — and it carries its own stanza, eating its own food
 - `<ontology>`, `<concept>` and `<relation>` render in the window as structured blocks — never raw
-  tag source
+  tag source; a relation's optional `why=` renders when present
+- the meta-ontology defines `why=` as optional with its one rule: only for the edge whose reason
+  lives at neither endpoint
 - a relation whose `to=` is not a concept address renders a visible refusal — documentation dressed
   as an edge is refusable, not absorbed
 - the SystemLynx example in this report renders correctly as the conformance case
