@@ -3585,6 +3585,14 @@ module.exports = function launchSystemView(port = 3000) {
       // scope+id so "every edge is walkable" is honoured once here instead of re-derived by every
       // consumer. `reachable:false` distinguishes an unreadable registry from an empty one.
       concepts: async ({ scope, id } = {}) => require("./conceptRegistry").conceptRegistry({ scope, id }),
+      // RFC-097 slice 2 — THE LOADED ROWS, the per-agent context record. Read-only, uncached, over
+      // THREE records that fail independently: the held set, the dial log, and the runs — whose
+      // `skill:` source is the instrument behind the touched group's "a skill absorbed", a term the
+      // document promised while the only record it named carried concept dials alone. Each source
+      // reports its own reachability, a held concept rows in ONE group rather than both, and no
+      // derived staleness score reaches the window (`d1` — the inputs render as themselves until
+      // there is data to calibrate a curve).
+      loadedRows: async ({ agent, since } = {}) => require("./loadedRows").loadedRows({ agent, since }),
       // RFC-085 slice 4 — the docs= resolver behind a provenance chip's press: a corpus address in,
       // the absolute file and its heading's 1-based line out, or a refusal a human can read. The
       // compare is the engine's — literal heading text, fence-aware — defined once in
