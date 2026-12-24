@@ -33,8 +33,29 @@
 // AND THE SHELL'S OWN READER OF THIS FILE THROWS THE BLOCK AWAY. `transcriptMessages`
 // (`sessions.cjs:4515`) drops any text block starting with `<`, which the loop block does by
 // construction — so `agent:transcript` cannot be used for this and a door of our own is the honest
-// answer rather than a workaround. Filed as autobot G-120 so the first-class path can exist; until
-// it does, this reads the characters where they really are.
+// answer rather than a workaround. Filed as autobot G-120 so the first-class path can exist.
+//
+// ── G-120 CAME BACK RESOLVED, AND THIS DOOR IS NOW THE FALLBACK ──────────────────────────────────
+//
+// autobot announces it: `sessions.cjs:4176` emits `{kind: "context.injected", moment:
+// "loop-context", chars, text}` carrying the exact characters handed over, readable off the live
+// stream AND out of `history()`. That is the first-class path this header asked for, and the seam
+// above (`src/organisms/AgentChat/contextDrawer.js`) reads it FIRST. What stays here is the half an
+// event cannot answer: a session whose turns happened BEFORE the fix armed, which is every session
+// recorded until the shell next restarts.
+//
+// THE EVENT IS ALSO THE STRONGER READ, measured rather than assumed. This session's own transcript
+// is 3,001,197,756 bytes — a 4MB tail is 0.14% of it, and the door honestly answers `none-in-tail`
+// on a conversation that certainly had blocks. An announced event has no tail.
+//
+// AND A PREFIX PROBE WAS WRONG HERE, which autobot caught by reading their own composer rather than
+// my claim. `current()` returns `[entry.block, notes, held, reminder].filter(Boolean).join("\n")`
+// (`loopContext.cjs:388`) — three of those four open `<loop-context`, and `reminder` opens
+// `<run-objective` and sits LAST. So on a turn where a run reminds and nothing else contributes,
+// the composed block does not start with `<loop-context` at all and a single-opener probe reports a
+// FALSE ABSENCE. Both openers are matched below. The lesson is the same one this file already
+// carried, turned on itself: an absence declared from one shape is an absence declared from one
+// place.
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
@@ -46,10 +67,13 @@ const SESSIONS = () =>
 const PROJECTS_DIR = () =>
   process.env.CLAUDE_PROJECTS_DIR || path.join(os.homedir(), ".claude", "projects");
 
-// The opener autobot's composer writes. Matched as a PREFIX on the content block's own text rather
-// than by a regex over the whole transcript: the same characters appear inside quoted prose all over
-// a conversation, and a block is identified by what it IS, not by what mentions it.
-const LOOP_OPEN = "<loop-context";
+// THE OPENERS autobot's composer writes — BOTH of them, and the second is why this is a list.
+// `loopContext.cjs:388` joins four parts and the LAST one (`reminder`) opens `<run-objective`, so a
+// turn where only a run reminds composes a standing block that never says `loop-context` anywhere.
+// Matched as a PREFIX on the content block's own text rather than by a regex over the whole
+// transcript: these characters appear inside quoted prose all over a conversation, and a block is
+// identified by what it IS, not by what mentions it.
+const LOOP_OPENERS = ["<loop-context", "<run-objective"];
 
 // TAIL-READ, because these files reach gigabytes. 4MB is what autobot's own transcript reader uses
 // and it holds far more turns than any drawer shows. A block older than the tail is reported as
@@ -128,7 +152,7 @@ function newestLoopBlock(file) {
     if (!t) continue;
     // Cheap prefilter before the parse: a transcript line is large and most of them are assistant
     // text or tool results, so parsing every one to find the few user messages is real cost.
-    if (t.indexOf(LOOP_OPEN) === -1) continue;
+    if (!LOOP_OPENERS.some((o) => t.indexOf(o) !== -1)) continue;
     let rec;
     try {
       rec = JSON.parse(t);
@@ -144,7 +168,7 @@ function newestLoopBlock(file) {
     if (!Array.isArray(content)) continue;
     for (const b of content) {
       if (!b || b.type !== "text" || typeof b.text !== "string") continue;
-      if (!b.text.startsWith(LOOP_OPEN)) continue;
+      if (!LOOP_OPENERS.some((o) => b.text.startsWith(o))) continue;
       const open = b.text.slice(0, b.text.indexOf(">") + 1);
       const attr = (name) => {
         const m = new RegExp(`${name}="([^"]*)"`).exec(open);
@@ -244,4 +268,4 @@ function loopBlock({ agent, session } = {}) {
   };
 }
 
-module.exports = { loopBlock, newestLoopBlock, sessionFor, transcriptPath, LOOP_OPEN, TAIL_BYTES };
+module.exports = { loopBlock, newestLoopBlock, sessionFor, transcriptPath, LOOP_OPENERS, TAIL_BYTES };

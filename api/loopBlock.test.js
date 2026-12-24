@@ -100,6 +100,45 @@ function LOOP_OPENER_TEXT() {
   return '<loop-context type="skill" source="skill:x">';
 }
 
+// ── THE OPENER IS NOT ONE OPENER, AND A PREFIX PROBE REPORTED A FALSE ABSENCE ────────────────────
+//
+// `loopContext.cjs:388` composes `[entry.block, notes, held, reminder].filter(Boolean).join("\n")`.
+// Three of those open `<loop-context`; `reminder` opens `<run-objective` and sits LAST. So a turn
+// where a run reminds and nothing else contributes hands the agent a standing block that never says
+// `loop-context` anywhere — and the first version of this door answered `none` for it, which is
+// this very file's own lesson (an absence declared from one place) committed in code.
+//
+// Caught by autobot reading their own composer, not by me. The regression it guards is specific: a
+// future simplification back to a single opener goes red here rather than going quiet in production.
+const OBJECTIVE_ONLY =
+  '<run-objective source="skill:rfc-execution" progress="16/24">\nYou are on: walk the claims\n</run-objective>';
+
+test("A RUN-REMINDER-ONLY TURN IS STILL A STANDING BLOCK — the composer puts `<run-objective>` last and a one-opener probe called that an absence", () => {
+  withWorld({ sessions: SESSIONS, lines: userWithLoop(OBJECTIVE_ONLY) + "\n" }, (m) => {
+    const r = m.loopBlock({ agent: "mine" });
+    assert.equal(r.state, "found", "a block the agent really received is not an absence");
+    assert.equal(r.block.text, OBJECTIVE_ONLY, "verbatim, opener and all");
+    assert.equal(r.block.source, "skill:rfc-execution", "`source=` is on this tag too, so it still reads");
+    assert.equal(r.block.type, null, "`<run-objective>` carries NO type= — read as absent, never invented");
+  });
+});
+
+test("THE NEWEST WINS ACROSS BOTH OPENERS — a run reminder arriving after a held-concepts block is the newer composition, not a different kind of thing to be ranked below it", () => {
+  const lines = [userWithLoop(LOOP_A), userWithLoop(OBJECTIVE_ONLY)].join("\n") + "\n";
+  withWorld({ sessions: SESSIONS, lines }, (m) => {
+    assert.equal(m.loopBlock({ agent: "mine" }).block.text, OBJECTIVE_ONLY);
+  });
+});
+
+test("`<run-objective>` MENTIONED IN PROSE IS STILL NOT A BLOCK — widening the openers must not widen what counts as delivery", () => {
+  const lines = [
+    JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text: `I will grep for ${OBJECTIVE_ONLY}` }] } }),
+  ].join("\n") + "\n";
+  withWorld({ sessions: SESSIONS, lines }, (m) => {
+    assert.equal(m.loopBlock({ agent: "mine" }).state, "none");
+  });
+});
+
 test("THE FOUR ABSENCES ARE FOUR ANSWERS — no session, no transcript, none, and unreadable are different facts and a surface that renders them identically lies about at least one", () => {
   // no session record for this slot at all
   withWorld({ sessions: SESSIONS, lines: userWithLoop(LOOP_B) }, (m) => {

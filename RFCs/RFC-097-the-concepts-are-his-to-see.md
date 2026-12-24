@@ -222,6 +222,37 @@ repeated.
 The drawer is SUMMONED, not always-on — room 1's open questions about an always-on surface (`d6`,
 `d7`) stay his; a drawer he opens answers neither and pre-empts neither.
 
+<decision label="the announced event is the primary road to the literal block, and the transcript door becomes the fallback" id="d5" owner="systemview-test" state="decided" chose="reading autobot's loop-context moment off the feed the drawer already holds, keeping api/loopBlock.js for turns recorded before that announcement armed" over="keeping the 4MB transcript tail-read as the only road" by="systemview-test">
+Slice 4 shipped reading the CLI transcript, because at build time the composed block was emitted
+nowhere — that absence was filed as autobot G-120, exactly as the data-doors section says to do when
+a record lacks what a surface needs. **G-120 came back resolved.** `sessions.cjs:4176` now emits
+`{kind: "context.injected", moment: "loop-context", chars, text}` carrying the exact characters the
+agent was handed, readable off the live stream and out of `history()`.
+
+Consuming it is the completion of that loop rather than new scope: the claim's words are *the
+composed loop-context block the agent actually receives*, and an announcement carrying the verbatim
+text is a stricter satisfaction of those words than a tail-read, not a looser one.
+
+**The measurement that makes it more than tidiness.** This session's own transcript is
+3,001,197,756 bytes. The door's 4MB tail is 0.14% of it, and the live door answers `none-in-tail` —
+honestly, and uselessly — on a conversation that certainly carried blocks. An announced event has no
+tail to fall out of. The door stays for the one thing an event cannot reach: every turn recorded
+before the fix armed, which is every turn until the shell next restarts.
+
+**And the door was WRONG in a second way, caught by autobot reading their own composer rather than
+taking my word.** `loopContext.cjs:388` composes `[entry.block, notes, held, reminder]` and joins
+them; three of those four open `<loop-context`, while `reminder` opens `<run-objective` and sits
+LAST. So a turn where a run reminds and nothing else contributes hands over a standing block that
+never says `loop-context` anywhere — and a single-opener prefix probe reported that as an ABSENCE.
+That is this RFC's own repeated lesson committed in my code, and it is now guarded by three tests
+rather than by a comment.
+
+Two bounds move with this and are recorded here so a reader is not left with the old ones:
+`d3`'s *the dial log carries no session* is also expiring — autobot G-121 is resolved and a dial now
+names its conversation — and like this one it is **armed but not live**, because both fixes are in
+`electron/` and a shell restart is his press, never an agent's.
+</decision>
+
 <claim id="c-the-drawer-is-the-literal-block" owner="systemview-test" reviewers="autobot">When he opens the chat's drawer, he sees the composed loop-context block the agent actually receives — same composition, no translation — with the same loaded rows beside it</claim>
 
 <claim id="c-the-surfaces-never-write" owner="systemview-test">While he uses any of the three surfaces, no store changes — they are readers, and a write path from them does not exist</claim>

@@ -1,4 +1,4 @@
-import { standingBlock, standingCount, priorStandingBlock, STANDING_MOMENT } from "./contextDrawer";
+import { standingBlock, standingCount, priorStandingBlock, STANDING_MOMENT, LOOP_MOMENT, loopBlockFromEvents } from "./contextDrawer";
 
 // RFC-097 slice 4's seam. The drawer shows the block the agent is running on NOW, and the only way
 // that can be wrong while still rendering is by picking the wrong injection: a moment that arrived
@@ -81,4 +81,55 @@ test("the count skips non-standing moments and torn rows, so a variation reading
   expect(standingCount(events)).toBe(2);
   expect(standingCount([])).toBe(0);
   expect(standingCount(null)).toBe(0);
+});
+
+// ── THE SECOND LAYER, ANNOUNCED AT LAST (autobot G-120 resolved) ─────────────────────────────────
+//
+// The two standing layers share one event KIND and are told apart only by `moment`. That is the
+// whole reason this file exists — its header records me reading a name match as an identity match —
+// so the checks here are about the two never being mistaken for each other, in either direction.
+
+const LOOP_TEXT = '<loop-context type="skill" source="skill:planning">\nhold the claim\n</loop-context>';
+
+test("THE ANNOUNCED LOOP BLOCK IS SELECTED BY MOMENT, NOT BY SHAPE — and the shelf sitting beside it in the same feed is not a candidate", () => {
+  const events = [inj("every-turn", "the shelf"), inj(LOOP_MOMENT, LOOP_TEXT)];
+  expect(loopBlockFromEvents(events).block.text).toBe(LOOP_TEXT);
+  expect(standingBlock(events).text).toBe("the shelf");
+});
+
+test("NEITHER SELECTOR EVER ANSWERS WITH THE OTHER'S LAYER — the failure this file was written to record, now a guard in both directions", () => {
+  expect(loopBlockFromEvents([inj("every-turn", "the shelf")])).toBeNull();
+  expect(standingBlock([inj(LOOP_MOMENT, LOOP_TEXT)])).toBeNull();
+  expect(LOOP_MOMENT).not.toBe(STANDING_MOMENT);
+});
+
+test("`type=` AND `source=` ARE READ OFF THE BLOCK'S OWN OPENING TAG, so the event road and the transcript road cannot disagree about what a block says about itself", () => {
+  const r = loopBlockFromEvents([inj(LOOP_MOMENT, LOOP_TEXT)]);
+  expect(r.block.type).toBe("skill");
+  expect(r.block.source).toBe("skill:planning");
+  expect(r.state).toBe("found");
+});
+
+test("`<run-objective>` CARRIES A source AND NO type, AND THE ASYMMETRY IS REPORTED RATHER THAN SMOOTHED — inventing `type: \"objective\"` would be the surface testifying", () => {
+  const objective = '<run-objective source="skill:rfc-execution" progress="16/24">\nYou are on: walk the claims\n</run-objective>';
+  const r = loopBlockFromEvents([inj(LOOP_MOMENT, objective)]);
+  expect(r.block.source).toBe("skill:rfc-execution");
+  expect(r.block.type).toBeNull();
+  expect(r.block.text).toBe(objective);
+});
+
+test("NEWEST BY POSITION, NOT BY ts — a replayed transcript ties timestamps to the millisecond, and position is the order the agent actually received them in", () => {
+  const events = [inj(LOOP_MOMENT, "older", { ts: 9 }), inj(LOOP_MOMENT, "newer", { ts: 9 })];
+  expect(loopBlockFromEvents(events).block.text).toBe("newer");
+});
+
+test("NO ANNOUNCEMENT RETURNS null, NEVER an empty found — the caller must be able to fall through to the door, and a `state: none` here would stop it", () => {
+  expect(loopBlockFromEvents([])).toBeNull();
+  expect(loopBlockFromEvents(null)).toBeNull();
+  expect(loopBlockFromEvents([inj(LOOP_MOMENT, "")])).toBeNull();
+});
+
+test("THE EMITTER'S OWN CHAR COUNT IS PREFERRED, so a disagreement with text.length stays visible as the clipping it would be", () => {
+  const r = loopBlockFromEvents([inj(LOOP_MOMENT, LOOP_TEXT, { chars: 99999 })]);
+  expect(r.block.chars).toBe(99999);
 });

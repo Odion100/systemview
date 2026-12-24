@@ -10,11 +10,11 @@
 // thing. Both layers are READ HERE and passed down, rather than each variation fetching — three
 // fetchers would mean three polling cadences and three chances for one of them to be showing a
 // different moment than the others while he is comparing them.
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import ContextDrawerLiteral from "../ContextDrawerLiteral/ContextDrawerLiteral";
 import ContextDrawerComposition from "../ContextDrawerComposition/ContextDrawerComposition";
 import ContextDrawerDiff from "../ContextDrawerDiff/ContextDrawerDiff";
-import { standingBlock } from "../AgentChat/contextDrawer";
+import { standingBlock, loopBlockFromEvents } from "../AgentChat/contextDrawer";
 import { getAgent } from "../../utils/hub";
 
 const KEY = "sv-drawer-variant";
@@ -50,6 +50,16 @@ const POLL_MS = 4000;
 const ContextDrawerSwitch = ({ agent = null, session = null, events = null, open = false, onClose }) => {
   const [pick, setPick] = useState(readPick);
   const [loop, setLoop] = useState(null);
+  // THE ANNOUNCED BLOCK, AND IT IS PREFERRED OVER THE DOOR — autobot G-120 came back resolved, so
+  // the composed block arrives on the feed we are already holding (`moment: "loop-context"`). It
+  // costs nothing: no call, no poll, no 4MB tail-read, and it answers for a session that closed
+  // hours ago. The door stays for the half an event cannot reach — turns recorded BEFORE the fix
+  // armed, which is every turn until the shell next restarts.
+  const announced = useMemo(() => loopBlockFromEvents(events), [events]);
+  // A PRIMITIVE, BECAUSE `announced` IS AN OBJECT AND AN OBJECT IS A NEW DEP EVERY RENDER. Depending
+  // on the object itself would tear down and rebuild the poll interval on every single render —
+  // green in every test (the effect still runs) and a timer churn in his live window.
+  const hasAnnounced = !!announced;
   // A ref, not state: it guards against a late answer from a previous agent landing after the
   // selection moved, which would show one agent's loop context under another's name.
   const want = useRef(null);
@@ -58,6 +68,10 @@ const ContextDrawerSwitch = ({ agent = null, session = null, events = null, open
     // CLOSED MEANS CLOSED — no poll, no door call. A summoned surface that keeps reading while shut
     // is an always-on surface wearing a close button, and `d6`/`d7` are explicitly still his.
     if (!open) return undefined;
+    // AND AN ANNOUNCED BLOCK CLOSES THE DOOR TOO. If the feed already carries the characters the
+    // agent was handed, a transcript read can only agree with it or be older than it — so the call
+    // is not made at all. That is the point of consuming G-120 rather than merely noting it.
+    if (hasAnnounced) return undefined;
     let live = true;
     const key = session || agent;
     want.current = key;
@@ -88,7 +102,7 @@ const ContextDrawerSwitch = ({ agent = null, session = null, events = null, open
       live = false;
       clearInterval(t);
     };
-  }, [agent, session, open]);
+  }, [agent, session, open, hasAnnounced]);
 
   if (!open) return null;
 
@@ -121,7 +135,7 @@ const ContextDrawerSwitch = ({ agent = null, session = null, events = null, open
           ))}
         </div>
       </div>
-      <View agent={agent} block={standingBlock(events)} loop={loop} open onClose={onClose} />
+      <View agent={agent} block={standingBlock(events)} loop={announced || loop} open onClose={onClose} />
     </div>
   );
 };

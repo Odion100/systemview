@@ -36,9 +36,87 @@
 // post-compaction note in the drawer and call it standing context, which is the same class of error
 // as the one this header exists to record.
 
-/** What the loop-context half is missing, by address, so a surface can state the absence. */
+// ── G-120 IS RESOLVED, AND THE PARAGRAPH ABOVE IS NOW HISTORY RATHER THAN STATE ──────────────────
+//
+// It is left standing because the mistake it records (a name match read as an identity match) is
+// still the mistake, and because a reader who only meets the correction cannot see what was wrong.
+// What has CHANGED is the second bullet: autobot now announces the loop-context block as its own
+// moment — `sessions.cjs:4176` emits `{kind: "context.injected", moment: "loop-context", chars,
+// text}`, carrying the exact characters handed over, readable off the live stream and out of
+// `history()` so a closed session answers too.
+//
+// So there are now TWO roads to the literal block and they are not equal:
+//
+//   THE EVENT (`loopBlockFromEvents`, below) — identity, not a prefix; no tail; covers sessions that
+//   closed hours ago. **Primary.**
+//   THE TRANSCRIPT DOOR (`api/loopBlock.js`) — the only road for turns that happened BEFORE the fix
+//   armed, which is every turn recorded until the shell next restarts. **Fallback, and still owed.**
+//
+// WHY THE EVENT IS NOT MERELY TIDIER: this session's own transcript is 3,001,197,756 bytes, of which
+// the door's 4MB tail is 0.14%. It answers `none-in-tail` — honestly, and uselessly — on a
+// conversation that certainly carried blocks. An announced event has no tail to fall out of.
+//
+// AND autobot DELIBERATELY DID NOT REUSE `every-turn` WITH A `source=`, which is the same
+// distinction this header was written to record: both layers stand on every turn, so one moment
+// spanning the two would make them indistinguishable to the only reader that needs them apart.
+
+/** The moment autobot announces the composed loop-context block under. */
+export const LOOP_MOMENT = "loop-context";
+
+/**
+ * Was the loop-context half missing, by address, so a surface can state the absence.
+ *
+ * KEPT AND RE-WORDED rather than deleted: three variations import it to render the absence, and a
+ * session recorded before the fix armed still genuinely has no event. What it must NOT say any more
+ * is that the block is emitted nowhere — that was true when it was written and is false now.
+ */
 export const LOOP_BLOCK_ABSENT =
-  "the composed loop-context block is sent to the model and emitted nowhere — autobot G-120";
+  "this session carries no announced loop-context block — autobot G-120 is resolved, so the moment exists; a conversation whose turns predate the shell restart that armed it has none to announce";
+
+/**
+ * The newest ANNOUNCED loop-context block in the feed, in the door's own answer shape so a surface
+ * cannot tell which road it came by — `{ state, block: {text, chars, at, type, source}, via }`.
+ *
+ * Returns `null` when the feed carries no such event, which the caller must NOT render as
+ * `state: "none"`: the feed not having one is a different fact from the records not having one, and
+ * the fallback door is what distinguishes them.
+ */
+export const loopBlockFromEvents = (events) => {
+  if (!Array.isArray(events)) return null;
+  // NEWEST FIRST BY POSITION, for the same reason the shelf selector uses position: the feed is
+  // append-ordered and a replayed transcript can tie timestamps to the millisecond.
+  for (let i = events.length - 1; i >= 0; i--) {
+    const e = events[i];
+    if (!e || e.kind !== "context.injected") continue;
+    if (String(e.moment || "") !== LOOP_MOMENT) continue;
+    const text = typeof e.text === "string" ? e.text : "";
+    if (!text) continue;
+    // `type=` and `source=` are read off the block's OWN opening tag, exactly as the door reads them,
+    // so the two roads cannot disagree about what a block says about itself. `<run-objective>`
+    // carries a `source=` and no `type=`, and that asymmetry is reported rather than smoothed.
+    const open = text.slice(0, text.indexOf(">") + 1);
+    const attr = (name) => {
+      const m = new RegExp(`${name}="([^"]*)"`).exec(open);
+      return m ? m[1] : null;
+    };
+    return {
+      state: "found",
+      block: {
+        text,
+        // The EMITTER'S count, preferred over `text.length` for the same reason the shelf prefers
+        // it: a disagreement between them means the text was clipped between the agent and here,
+        // and that is a fact worth being able to see.
+        chars: Number(e.chars) || text.length,
+        at: Number(e.ts) || null,
+        type: attr("type"),
+        source: attr("source"),
+      },
+      via: "the session's own announcement",
+      why: null,
+    };
+  }
+  return null;
+};
 
 /** The moment whose injections are standing rather than historical. */
 export const STANDING_MOMENT = "every-turn";

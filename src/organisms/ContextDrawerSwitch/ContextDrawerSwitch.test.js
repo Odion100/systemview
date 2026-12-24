@@ -153,3 +153,45 @@ test("THE SHELF COMES FROM THE EVENTS AND THE LOOP BLOCK FROM THE DOOR — two l
   await waitFor(() => expect(container.querySelector('[data-testid="v-literal"]').dataset.block).toBe("null"));
   expect(container.querySelector('[data-testid="v-literal"]').dataset.loop).toBe("found");
 });
+
+// ── CONSUMING G-120: THE ANNOUNCEMENT BEATS THE DOOR ─────────────────────────────────────────────
+//
+// autobot now emits the composed block as `context.injected` with `moment: "loop-context"`, carrying
+// the exact characters handed over. What is only true HERE is the PREFERENCE and its consequence:
+// when the feed already has it, the transcript door is not called at all — and the door is still
+// called when the feed does not, because a feed with no announcement and records with no block are
+// different facts.
+const ANNOUNCED =
+  '<loop-context type="concepts" run="skill:rfc-execution" held="1">\n- concept:system:claim\n</loop-context>';
+
+const WITH_ANNOUNCEMENT = [
+  { kind: "context.injected", moment: "every-turn", text: "the shelf", chars: 9, ts: 5 },
+  { kind: "context.injected", moment: "loop-context", text: ANNOUNCED, chars: ANNOUNCED.length, ts: 7 },
+];
+
+test("AN ANNOUNCED BLOCK CLOSES THE DOOR — a transcript read can only agree with the feed or be older than it, so the call is not made at all", async () => {
+  render(<ContextDrawerSwitch agent="mine" events={WITH_ANNOUNCEMENT} open onClose={() => {}} />);
+  await waitFor(() => expect(screen.getByTestId("v-literal").dataset.loop).toBe("found"));
+  expect(mockAgent.loopBlock).not.toHaveBeenCalled();
+});
+
+test("THE ANNOUNCEMENT IS WHAT THE VIEWS GET, not the door's answer, when both could speak", async () => {
+  mockAgent = { loopBlock: jest.fn().mockResolvedValue({ state: "none", block: null, why: "the whole transcript was read" }) };
+  const { container } = render(<ContextDrawerSwitch agent="mine" events={WITH_ANNOUNCEMENT} open onClose={() => {}} />);
+  await waitFor(() => expect(container.querySelector('[data-testid="v-literal"]').dataset.loop).toBe("found"));
+  // not `none` — which is exactly what the door was ready to say
+  expect(mockAgent.loopBlock).not.toHaveBeenCalled();
+});
+
+test("NO ANNOUNCEMENT STILL ASKS THE DOOR — a feed with none and records with none are different facts, and the fallback is the only thing that can tell them apart", async () => {
+  render(<ContextDrawerSwitch agent="mine" events={EVENTS} open onClose={() => {}} />);
+  await waitFor(() => expect(mockAgent.loopBlock).toHaveBeenCalledTimes(1));
+  expect(screen.getByTestId("v-literal").dataset.loop).toBe("found");
+});
+
+test("THE SHELF AND THE ANNOUNCEMENT SHARE AN EVENT KIND AND ARE NOT THE SAME LAYER — one moment over both is the error G-120's resolution deliberately avoided, and this is the guard for it", async () => {
+  render(<ContextDrawerSwitch agent="mine" events={WITH_ANNOUNCEMENT} open onClose={() => {}} />);
+  const v = await screen.findByTestId("v-literal");
+  await waitFor(() => expect(v.dataset.loop).toBe("found"));
+  expect(v.dataset.block).toBe("the shelf", "the every-turn shelf, not the loop block, is still the `block` prop");
+});
