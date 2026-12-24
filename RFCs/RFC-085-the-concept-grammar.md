@@ -52,7 +52,12 @@ Four names join the grammar. Registration is three edits that must land together
   translation); the parity test `src/shared/tagGrammar.test.js` reads both files and fails on drift
 - **`src/atoms/Markdown/registry.js`** — one entry per block, pointing at the renderers below
 
-<claim id="c-one-grammar-two-twins" owner="systemview-test" reviewers="autobot">When an author writes any of the four tags in a document, the window and the harness read the same block — a name present in one grammar twin and missing from the other fails the parity suite</claim>
+<claim id="c-one-grammar-two-twins" owner="systemview-test" reviewers="autobot">When an author writes any of the four tags in a document, the window and the harness read the same block — a name present in one grammar twin and missing from the other fails the parity suite
+
+<cmd>
+CI=true npx react-scripts test --testPathPattern=tagGrammar --watchAll=false && cd ~/autobot && node --test tests/markdown-taggrammar.js
+</cmd>
+</claim>
 
 **Do these claims add up to the intent?** Registration's intent is one grammar in two trees, and the
 claim covers it from the failure side — drift between the twins is caught by a suite, not by an
@@ -136,7 +141,12 @@ weaker than a relation, stronger than a bare mention. **One address grammar for 
 (crosses the ladder) — a store key and a pointer checker resolve one shape, not two. Bare mentions of concept names in saved bodies become
 edges on the store side (`O-write-gate`); `<uses>` is the authored form.
 
-<claim id="c-relations-read-aloud" owner="systemview-test">When a reader meets a concept's relations, each reads as a sentence — subject, verb, target, with the relationship as its predicate — and never as attribute soup</claim>
+<claim id="c-relations-read-aloud" owner="systemview-test">When a reader meets a concept's relations, each reads as a sentence — subject, verb, target, with the relationship as its predicate — and never as attribute soup
+
+<cmd>
+CI=true npx react-scripts test --testPathPattern=ConceptGrammar --watchAll=false
+</cmd>
+</claim>
 
 **Do these claims add up to the intent?** The edge's intent is legibility — read aloud, it is a
 sentence. The one-address-grammar rule underneath it is checked where it bites: the store keys on it
@@ -160,9 +170,30 @@ the existing address machinery), relations as readable sentences. Rules:
   that mount `kind="leaf"`)
 
 <claim id="c-concept-reads-as-a-card" owner="systemview-test" kind="experiential">When a reader opens a document carrying an ontology, a concept reads as a structured surface — the body, its Why prominent, provenance chips, relations as sentences — not as prose with tags in it</claim>
-<claim id="c-edge-refusal-is-visible" owner="systemview-test">When a relation's to= names anything but a concept address, the reader sees a refusal saying so — never a quietly drawn edge</claim>
-<claim id="c-derived-wears-its-source" owner="systemview-test">When an ontology carries derived=, a reader can tell at a glance that nobody hand-wrote it, and which file projects it</claim>
-<claim id="c-the-conformance-case" owner="systemview-test" reviewers="systemlynx">When the ontologies room's SystemLynx example renders, every block in it draws correctly — the ladder, the hub root, the version-coupling concept and its relations</claim>
+<claim id="c-edge-refusal-is-visible" owner="systemview-test">When a relation's to= names anything but a concept address, the reader sees a refusal saying so — never a quietly drawn edge
+
+<cmd>
+CI=true npx react-scripts test --testPathPattern=ConceptGrammar --watchAll=false -t "refusal"
+</cmd>
+</claim>
+<claim id="c-derived-wears-its-source" owner="systemview-test">When an ontology carries derived=, a reader can tell at a glance that nobody hand-wrote it, and which file projects it
+
+<cmd>
+CI=true npx react-scripts test --testPathPattern=ConceptGrammar --watchAll=false -t "derived"
+</cmd>
+</claim>
+<claim id="c-the-conformance-case" owner="systemview-test" reviewers="systemlynx">When the reference ontology (systemlynx docs/ONTOLOGY.md) renders, every block in it draws correctly — the ladder, the hub root, the version-coupling concept and its relations
+
+<cmd>
+cd ~/Systemly/SystemLynx && npm run ontology && cd ~/autobot && node tests/lost-blocks.js
+</cmd>
+</claim>
+
+*The claim's aim MOVED with the world, recorded here: it used to point at "the ontologies room's
+SystemLynx example", which sits inside a code fence — an illustration that cannot render as blocks.
+The reference ontology now exists as a live document (19 concepts, 42 relations, zero lost openers),
+so the conformance case is the real thing instead of its sketch. systemlynx stays the reviewer —
+their document, their countersignature.*
 
 **Do these claims add up to the intent?** Rendering's intent is that an ontology reads as a
 structured surface with honest refusals. The four cover the card, the one refusal the grammar owes
