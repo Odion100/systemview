@@ -38,11 +38,77 @@ in three stated steps —
    note's vector entry outranking the fresh chapter 0.84 to 0.77).
 3. **Dropped** — the files and vectors go together.
 
-<claim id="c-every-save-is-an-observation" kind="contractual" owner="systemview-test">Upon the gate landing, an agent's save lands as an observation and never as a legacy note — the legacy store takes no new note from anyone</claim>
+<claim label="Upon the gate landing, an agent's save lands as an observation and never as a legacy note — the legacy store takes no new note from anyone" id="c-every-save-is-an-observation" kind="contractual" owner="systemview-test" state="met" by="systemview-test" at="1798142412397" note="Autobot.Test.gateNoteShelves entry one: one ordinary gated save against the throwaway scope, then BOTH shelves counted — observations 1, legacy 0 — with a measuring read showing it arrived under the concept it was forced to name. CORRECTED after the blind pass, which caught my first note claiming 'no writer left': that is false. saveNote still writes the legacy dir when an id resolves there, reachable from the editNote door and the Electron context:save path, and this plan's own spec exports two primitives to create a legacy note on purpose. What is true is narrower and is now asserted rather than asserted-about: the edit door cannot CREATE one — it refuses by name on a missing id — so 'from anyone' holds across both doors rather than the one I measured first. Still not exercised: the registered MCP remember handler (gateDoorRemember), which RFC-092's own spec covers." told="systemview-test">
 
-<claim id="c-the-sunset-is-silence-not-death" kind="contractual" owner="systemview-test">When an agent searches with no scope after the sunset press, nothing from the legacy store answers — while an owner asking their own scope's notes by name still gets them until the drop</claim>
+<test project="autobot">Autobot.Test.gateNoteShelves</test>
 
-<claim id="c-the-silence-arrives-by-press" kind="contractual" owner="systemview-test">While the sunset press has not landed, the legacy store still answers unscoped searches — the silence arrives by press, never by clock</claim>
+Entry one of that file. One ordinary gated save against the throwaway scope, then BOTH shelves
+counted in the same sitting — observations 1, legacy 0 — and a measuring read showing the
+observation arrived under the concept the gate forced it to name, rather than loose on a new shelf.
+
+**Read-only here is structural and that is the whole point**: there is no flag to flip. The gated
+save composes its write against the observation directory alone.
+
+**Corrected after the blind pass, which caught the first version of this paragraph claiming the
+legacy shelf has "no writer left".** It has two: `saveNote` writes that directory whenever an id
+resolves there, reached from the `editNote` door and from the shell's own `context:save`. The true
+statement is narrower — neither can CREATE one, because both refuse on an id that does not already
+exist — and that refusal is now a step in the fold rather than a sentence here. **The claim is about
+a NEW note; editing one that already exists is the accepted exception**, and it is how his surface
+corrects a legacy note during the harvest window.
+</claim>
+
+<claim label="When an agent searches with no scope after the sunset press, nothing from the legacy store answers — while an owner asking their own scope's notes by name still gets them until the drop" id="c-the-sunset-is-silence-not-death" kind="contractual" owner="systemview-test" state="met" by="systemview-test" at="1798142426314" note="Autobot.Test.gateSearch entry two, strengthened on the blind pass's finding. Its first version planted only a legacy note, so count 0 under the press could not tell 'the legacy shelf was held back' from 'nothing answered at all' — which is half of what silence-not-death means. The fixture now carries BOTH: a legacy note on the dying shelf and an observation on the living one, same subject. Under the press the unscoped search returns exactly one hit and it is the OBSERVATION, with the sunset date reported back; the same press with the scope NAMED returns two. SEEN TO FAIL: un-wiring the one line that drops the legacy shelf turns it red with the exact diagnosis. The over-eager implementation this claim exists to catch — a press that kills the store instead of silencing it — fails the second half by construction." told="systemview-test">
+
+<test project="autobot">Autobot.Test.gateSearch</test>
+
+Entry two. A legacy note on the dying shelf AND an observation on the living one, same subject, then
+the real search twice: unscoped under the press returns exactly one hit and it is the OBSERVATION,
+with the sunset date reported back; the same press with the scope NAMED returns two. Both halves off
+one door, which is what the claim's own reasoning asked for.
+
+**The observation in that fixture is the blind pass's correction.** The first version planted only a
+legacy note, so `count: 0` could not tell *the legacy shelf was held back* from *nothing answered at
+all* — and the first of those is the claim while the second is a fixture with nothing in it.
+
+**Seen to fail.** Un-wiring the single line that drops the legacy shelf turned the silence half red
+with the exact diagnosis — `results.count → expected 0, got 1` — and moved nothing else. The
+over-eager implementation this claim exists to catch (a press that kills the store rather than
+silencing it) fails the second half by construction.
+
+**And the silence says itself.** An unscoped answer after the press carries a line naming the sunset
+date and the way back in — ask a scope by name — because an absence somebody pressed, delivered
+unannounced, reads exactly like nothing having been written. That is the same refusal the dead-store
+guard beside it makes.
+</claim>
+
+<claim label="While the sunset press has not landed, the legacy store still answers unscoped searches — the silence arrives by press, never by clock" id="c-the-silence-arrives-by-press" kind="contractual" owner="systemview-test" state="met" by="systemview-test" at="1798142420243" note="REBUILT after the blind pass, which found the thing that would have made this mark a lie: every spec call handed the press in as an argument, so the production path — search() reading the stamp through sunsetAt() — was covered by nothing, and changing one line to ignore the file entirely would have left every assertion green. There is now a third entry that hands in NOTHING: it writes a real stamp (at a scratch path the module pins for exactly this, so his live store is never silenced), searches with no argument, asserts the silence and the date read off the file, then deletes the stamp and asserts both shelves answer again. SEEN TO FAIL on the defect the blind pass named: removing the stamp read turns two of three entries red. Also hardened on its finding — a stamp is a press only if its first line is a whole YYYY-MM-DD, so a half-written date, junk, or an empty file reads as NOT PRESSED instead of silencing the store on garbage; the comment that claimed a half-written file could not silence it was wrong and now says what is actually guaranteed, including that an unreadable stamp silently reverts a landed press." told="systemview-test">
+
+<test project="autobot">Autobot.Test.gateSearch</test>
+
+Entry one, plus the predicate asserted at all three of its boundaries across both entries: silence
+needs the press AND the absence of a named scope, and no other combination silences anything.
+
+::cmd[cat ~/.autobot/context/SUNSET 2>/dev/null || echo "NOT PRESSED — the legacy store still answers an unscoped search"]{title="has the press landed? (the switch, read)"}
+
+<decision>
+**The switch is a FILE, not a constant — my call while building, recorded so it can be walked back.**
+`~/.autobot/context/SUNSET`, whose first line is the date and whose absence means not pressed. A
+constant in the source would have made his press a rebuild and a shell restart; a file lands the
+instant he presses, is readable by anything, and is undone by deleting it. **What it costs, stated after the blind pass went at it rather than before.** The stamp is now
+SHAPE-CHECKED — a press is a first line matching `YYYY-MM-DD` and nothing else is — so a write that
+landed `2026-12-2` and died, a file holding junk, and an empty file all read as NOT PRESSED instead
+of silencing the store on garbage and reporting *"SUNSET asdf"* to every agent. The earlier version
+of this note claimed a half-written file could not silence it; that was true only of a missing first
+line, and it is true generally now.
+
+**And the one failure that stays**: a stamp that exists but cannot be READ — a permissions error —
+also reads as not pressed, so a press that really landed is silently reverted and nothing logs it.
+That is the honest direction to fail in, because not-pressed means the store ANSWERS and the cost is
+noise rather than a hidden shelf. It is said out loud here because nobody would otherwise find it,
+and it is not claimed — no claim in this set covers a malformed press.
+</decision>
+</claim>
 
 <claim id="c-nothing-dead-answers-after-the-drop" kind="contractual" owner="systemview-test">When the drop closes, a search however phrased returns no legacy note — the files and their vectors died together</claim>
 
@@ -60,7 +126,24 @@ arrives on a timer is the one thing the design says cannot happen.
 re-saves it through the gate — one note, one act, arriving as an observation on its concept. There
 is no bulk transfer and no script that does this; "they'll build back up" is the design, not a risk.
 
-<claim id="c-nothing-migrates" kind="behavioural" owner="systemview-test">The observation store opens empty and no script migrates — a grep for a migration or bulk-transfer path finds nothing, and a legacy note re-enters only by its owner re-saving it through the gate, one note, one act</claim>
+<claim label="The observation store opens empty and no script migrates — a grep for a migration or bulk-transfer path finds nothing, and a legacy note re-enters only by its owner re-saving it through the gate, one note, one act" id="c-nothing-migrates" kind="behavioural" owner="systemview-test" state="met" by="systemview-test" at="1798142432236" note="CORRECTED on the blind pass's count. My first note said the grep's 'one textual hit anywhere' was a comment about subscription rows; run over every module in electron/agents it is NINE hits across six files (docs, definitions, hooks, sessions, worklist) — none of them a note-migration call site, so the conclusion stands and the evidence as I first described it did not. The cmd in the fold greps for a migration-shaped CALL and lists nothing, which is the assertion the claim actually rests on. The re-entry half is not left to a grep: gateNoteShelves entry two walks an owner harvesting one legacy note through the gate, one note, one act. Not checked and unrecoverable: the observation store's emptiness at its own birth — it already holds this evening's spec-gate rows." told="systemview-test">
+
+::cmd[grep -rhoE "(migrat|bulkTransfer|transferNotes)[a-zA-Z]*\(" ~/autobot/electron/agents/*.cjs | sort -u; echo "^ migration call sites — none above = nothing migrates"]{title="the absence, as a grep over every module in the store's own folder"}
+
+Nothing is listed. **And the count in the first version of this paragraph was wrong**: I wrote that
+the one textual hit anywhere was a comment about subscription ROWS, and over every module in that
+folder it is NINE, across `docs`, `definitions`, `hooks`, `sessions` and `worklist`. None is a
+note-migration call site, so the conclusion stands and the evidence as I first described it did not —
+which is exactly the kind of number a reader would have taken on trust.
+
+The re-entry half of this claim is not left to a grep: <test project="autobot">Autobot.Test.gateNoteShelves</test>
+entry two walks an owner harvesting one legacy note through the gate, one note, one act — the only
+path that exists.
+
+**Not checked, and unrecoverable now**: the observation store's emptiness at its own birth. It holds
+this evening's spec-gate rows, so that count cannot be taken any more; the absent script is what this
+claim actually rests on.
+</claim>
 
 **Do these claims add up to the intent?** One sentence because the section is one guarantee stated
 twice: the empty open and the absent script are the same fact — wholesale transfer has no mechanism
@@ -80,7 +163,34 @@ against, so the harvest waits on the coverage the seed and the gate's daily writ
 harvesting into a thin set does not file notes, it coins drawers to save them, which is the
 duplication this campaign exists to end.
 
-<claim id="c-the-harvest-runs-the-gauntlet" kind="contractual" owner="systemview-test">When an owner harvests a legacy note, it goes through the same gate as a fresh save — the forced concept and the echo decide it, landing as an observation on its concept or dying with the store</claim>
+<claim label="When an owner harvests a legacy note, it goes through the same gate as a fresh save — the forced concept and the echo decide it, landing as an observation on its concept or dying with the store" id="c-the-harvest-runs-the-gauntlet" kind="contractual" owner="systemview-test" state="met" by="systemview-test" at="1798142441222" note="MET for what the harvest is, with a correction to the claim's own wording recorded rather than glossed. The walk (gateNoteShelves entry two) is end to end through real doors: a legacy note planted, re-saved by its owner through the SAME gate, the concept forced and coined, landing as an observation under it, and the superseded legacy copy no longer answering even when its scope is named. The blind pass then asked whether the ECHO half was checked at all, and it was not — so it is now: a second legacy note whose body twins the first, harvested under a DIFFERENT concept, comes back naming the one it landed next to above the declared floor. WHAT THAT MEASUREMENT CORRECTS IN THE CLAIM: the echo cannot decide anything. It is computed after the write, the index and the filing have landed, it is silent below its floor, it sits in a catch that swallows a dead concept space, and it deliberately never names the concept the save filed under — so a harvest filed under the obvious concept echoes nothing by design. The forced concept is the decider, through the refusal; the echo informs. The claim says 'the forced concept and the echo decide it' and the second half of that is wrong about the code — the refusal is now asserted as the decider, and the wording is named here and in STATUS rather than quietly left standing." told="systemview-test">
+
+<test project="autobot">Autobot.Test.gateNoteShelves</test>
+
+Entry two, the harvest walked end to end through real doors: a legacy note planted on the dying
+shelf, then re-saved by its owner through the SAME gate every fresh save goes through — the concept
+forced and coined, the note landing as an observation under it, and the superseded legacy copy no
+longer answering even when its own scope is named. No second door was built and none exists: the
+harvest IS `remember` with `supersedes`, which is why the claim is worded so that any path bypassing
+the forced concept or the echo fails it.
+
+**The ECHO half, which the blind pass found was not checked at all, and what checking it corrected.**
+A second legacy note whose body twins the first, harvested under a DIFFERENT concept, comes back
+naming the one it landed next to above the declared floor — the duplicate exposed at the moment of
+the harvest instead of by a pass three weeks later. But the measurement also contradicts this claim's
+own sentence: **the echo cannot decide anything.** It is computed after the write, the index and the
+filing have already landed; it is silent below its floor; it sits in a `catch` that swallows a dead
+concept space; and it never names the concept the save filed under, so a harvest filed under the
+obvious concept echoes nothing by design. The DECIDER is the forced concept, through the refusal —
+now its own step in the fold. The claim's *"the forced concept and the echo decide it"* is wrong in
+its second half, and that is recorded here rather than quietly satisfied by the half that works.
+
+**What the walk surfaced and this claim does NOT cover.** The supersede clears the old record from
+the vectors of both shelves and leaves its `.md` file on disk — unsearchable, still listed, still
+readable by id. For a harvested LEGACY note that is correct: it dies with the store at the drop. For
+an observation superseding an observation it is a ghost, and that is RFC-092's territory, so it is
+filed as a gap rather than fixed under this plan.
+</claim>
 
 **Do these claims add up to the intent?** The harvest's whole definition is that it is NOT a second
 door: the gauntlet IS the gate, and the claim is worded so that any harvest path bypassing the
@@ -154,3 +264,61 @@ Pressing this approves the set of claims as the contract — as agreed now, edit
 when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
 is NOT here.
 </approval>
+
+## STATUS — built 2026-12-24
+
+<claims/>
+
+**Five of seven met, two unchecked by the plan's own ordering.** Slice 1 (read-only) landed with the
+gate and this document owns its guarantee; slice 2 (the sunset mechanics) is built and ships READY,
+waiting on nothing but his press. Slices 3 (the harvest) and 4 (the drop) wait by design — the plan
+says the harvest runs late in the sunset-to-drop window, once concepts have built up, and the drop
+closes after it.
+
+**What is pressable now.** The switch is `~/.autobot/context/SUNSET`: its first line is a date, its
+presence silences the legacy shelf for every UNSCOPED search, and its absence is the state today.
+The cmd folded into `c-the-silence-arrives-by-press` reads it; writing one is the press, and
+`c-the-sunset-is-silence-not-death`'s spec is what says what will happen when it lands. **It arms on
+the shell restart** — the stamp is read by the context MCP inside the shell, which holds the old
+module until it bounces.
+
+**The two unchecked, and why each is honest rather than skipped:**
+
+- `c-nothing-dead-answers-after-the-drop` — the drop is not built. Nothing in either spec deletes a
+  legacy directory or its collections, and it should not until the harvest has closed each scope.
+- `c-the-counts-are-the-account` — the account is written at slices 3 and 4. Worth knowing before
+  then: **no surface derives the number yet.** `stats()` merges both shelves into one `notes` total
+  with no legacy/observation split, while `listNotes` does tag each row with its shelf — so the count
+  is derivable and nobody derives it. That is the first piece of work the harvest slice owes.
+
+**What the blind pass changed — it was handed the statements, the notes and the code, never my
+verdicts, and it found the one thing that would have made a mark a lie.** Every spec call handed the
+press in as an ARGUMENT, so the production path — `search()` reading the stamp — was covered by
+nothing, and one line ignoring the file would have left every assertion green. A third entry now
+hands in nothing at all and walks the real read, and removing that read turns two of three entries
+red. Six more caveats were built rather than argued with: an observation added to the silence fixture
+(so `count: 0` could not pass for silence when the shelf was simply empty), the echo asserted on a
+harvest for the first time, the gate's REFUSAL asserted as the actual decider, the edit door's
+inability to create a legacy note asserted, the stamp shape-checked so junk is not a press, and three
+claim notes corrected where they claimed more than the evidence carried — including a grep count I
+reported as one hit when it was nine.
+
+**One correction to this document's own contract, named rather than satisfied quietly.**
+`c-the-harvest-runs-the-gauntlet` says *"the forced concept and the echo decide it"*. The echo cannot
+decide anything: it is post-hoc, below-floor-silent, swallowed by a catch, and never names the
+concept a save filed under. The forced concept decides, through the refusal. The claim is marked met
+on the gauntlet it does describe, and its wording is left standing with the defect written into its
+fold — editing an approved sentence is a visible change to a pressed contract, and this one is worth
+a reader's eye rather than my pen.
+
+**Filed out of this execution:** `G-115` into autobot — a supersede clears a record from the vectors
+of both shelves and leaves its file on disk, so a superseded observation is unsearchable, still
+listed, and still readable by id. Measured through the real doors while walking the harvest claim.
+For a harvested LEGACY note that behaviour is correct (it dies with the store at the drop); for an
+observation it is a ghost with no owner, which is why it is a gap rather than a line in this plan.
+
+**Also repaired, found by autobot's own `blocks-testify` running over this work:** two `<cmd>` proofs
+I folded into RFC-088 and RFC-089 earlier today were INVISIBLE in the window — a `<` anywhere in a
+tag-form block's body stops the whole block translating, so the proof a claim rested on rendered as
+nothing. Both rewritten without an angle bracket, same commands, same verdicts; 0 dropped blocks
+across 420 documents and 6,099 blocks afterwards.

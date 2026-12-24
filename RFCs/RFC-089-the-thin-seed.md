@@ -110,7 +110,7 @@ he can open and press it; it is the template the other slots copy shape from, no
 
 <claim label="When an agent reads this slot's own ontology, every behavioural item arrives as an observation anchored to a concept — a search for free-floating law in it finds nothing" id="c-the-agent-layer-is-anchored" owner="systemview-test" kind="behavioural" state="met" by="systemview-test|you" at="1798128524824" note="Declared behavioural at authoring; the blind pass agreed. Negative half: the fold's cmd strips every concept block and finds no Observed law outside them — only the template-framing preamble remains. Positive half: the seed-load spec lands all five agent concepts whole, Observed paragraphs inside their bodies, confirmed arriving on live lookup of the-window. Note the structured observations[] field is empty by design — anchoring here means body prose, the store's observation records arrive later through the gate." told="systemview-test">
 
-<cmd title="strip the concept blocks; what remains carries no Observed law">awk '/<concept /,/<\/concept>/{next}1' ~/Systemly/systemview/agents/ontology.md|grep -n Observed||echo "no observation outside a concept"</cmd>
+::cmd[awk '/^.concept /,/^.\/concept>/{next}1' ~/Systemly/systemview/agents/ontology.md|grep -n Observed||echo "no observation outside a concept"]{title="strip the concept blocks; what remains carries no Observed law"}
 
 The positive half rides the seed-load spec above: the five agent concepts arrive whole, each
 carrying its Observed paragraphs inside its own body. The cmd is the negative half — strip every
