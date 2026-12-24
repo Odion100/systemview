@@ -35,6 +35,10 @@ is opened by a skill; a claim lives in an RFC). The bar per concept: something f
 points at it, or is delivered through it — or it is not seeded. No attribute design up front;
 attributes arrive by collision. Expected size: on the order of the chapter count, not the heading
 count — thin is the requirement, not a budget shortfall.
+And the seed is the SOLE AUTHORITY on what `system` holds: the scope is a statement about SUBJECT —
+the harness and the practice — so nothing inherits upward however widely imported; a framework's
+concepts stay at their project and consumers reference them sideways, scope-qualified (RFC-085
+`d-sibling-hop`; RFC-096 §1's retraction is the measured counter-case).
 
 **2 · The first agent ontology — `agents/ontology.md` in this repo**, `<ontology
 scope="agent:systemview-test">`, authored by this slot: the o10 proof. Behavioural material appears
