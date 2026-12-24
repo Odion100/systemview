@@ -488,9 +488,9 @@ README, including a gotcha that actually bit:
         **Why:** hand-rolling what the framework already gives you.
 
         <relation verb="has-part"  to="concept:service"
-                  how="services are the deployable unit — they host the modules" />
+                  relationship="services are the deployable unit — they host the modules" />
         <relation verb="loaded-by" to="concept:client"
-                  how="NEVER hand-roll an HTTP client against a service — Client.loadService hands you every module, methods and events included; agents used to hand-roll these" />
+                  relationship="NEVER hand-roll an HTTP client against a service — Client.loadService hands you every module, methods and events included; agents used to hand-roll these" />
     </concept>
 
     <concept id="service" label="Service"
@@ -499,9 +499,9 @@ README, including a gotcha that actually bit:
         loads — connection data and module catalog come down together.
 
         <relation verb="is-a"     to="concept:systemlynx"
-                  how="the serving half of the SystemLynx world" />
+                  relationship="the serving half of the SystemLynx world" />
         <relation verb="has-part" to="concept:module"
-                  how="a service is its modules; nothing else is addressable" />
+                  relationship="a service is its modules; nothing else is addressable" />
     </concept>
 
     <concept id="module" label="Module"
@@ -513,7 +513,7 @@ README, including a gotcha that actually bit:
         on the wire and in every tool that calls one.
 
         <relation verb="addressed-as" to="concept:namespace"
-                  how="Module.method is the whole address — wire and tooling agree" />
+                  relationship="Module.method is the whole address — wire and tooling agree" />
     </concept>
 
     <concept id="version-coupling" label="v2 wire-protocol coupling"
@@ -526,9 +526,9 @@ README, including a gotcha that actually bit:
         quiet. The whole stack upgrades together.
 
         <relation verb="applies-to" to="concept:client"
-                  how="client major must match the service major — mismatch connects and silently delivers nothing" />
+                  relationship="client major must match the service major — mismatch connects and silently delivers nothing" />
         <relation verb="applies-to" to="concept:systemview-plugin"
-                  how="SystemView's plugin rides the same wire — it upgrades with the stack or goes quiet with it" />
+                  relationship="SystemView's plugin rides the same wire — it upgrades with the stack or goes quiet with it" />
     </concept>
 
 </ontology>
@@ -757,7 +757,7 @@ the documents that exist today, and the world concepts (identity, door, organiza
 the nodes-room arc builds that world.
 </decision>
 
-<decision label="Relations point concept-to-concept ONLY — verb, typed target, and a how= attribute; a concept's documentation is its own field, never an edge" id="o18" owner="you" state="decided" chose="a relation is a LEAF pointing at another concept — a plain verb for direction (is-a up, has-part down, loaded-by/applies-to sideways), a kind-prefixed concept target, and the caption carried as a how= ATTRIBUTE saying specifically how it relates; documentation is never a relation — a concept carries its docs pointer as a field, because the handbook is not a node in the graph; and the verb set itself is defined in the ontology's own corpus" over="documentation pointers dressed as edges|captions as loose body text|verbs like constrains that smuggle meaning no attribute carries" by="you">
+<decision label="Relations point concept-to-concept ONLY — verb, typed target, and a relationship= attribute; a concept's documentation is its own field, never an edge" id="o18" owner="you" state="decided" chose="a relation is a LEAF pointing at another concept — a plain verb for direction (is-a up, has-part down, loaded-by/applies-to sideways), a kind-prefixed concept target, and the caption carried as a relationship= ATTRIBUTE saying specifically how it relates; documentation is never a relation — a concept carries its docs pointer as a field, because the handbook is not a node in the graph; and the verb set itself is defined in the ontology's own corpus" over="documentation pointers dressed as edges|captions as loose body text|verbs like constrains that smuggle meaning no attribute carries" by="you">
 His two corrections, on contact with the example. First: *"why would documented-in be a relation?
 Relations is fucking pointing to different concepts. Documentation — that's just documentation,
 that's all it is."* An edge that lands on a README is a property wearing a relation's clothes — so
@@ -769,13 +769,13 @@ Second: *"probably use an attribute rather than you just putting words in the mi
 attributes help them know what to do. If it's just text in the middle, it's just like, hey,
 whatever text. That caption should actually be specific — it should be HOW it relates to this
 concept."* Which is this system's own grammar doctrine — attributes outside are what agents act
-on — so the caption becomes `how=`, named for exactly what it carries, and a relation is a clean
+on — so the caption becomes `relationship=`, named for exactly what it carries, and a relation is a clean
 self-closing leaf.
 
-**And `constrains` died the moment `how=` existed.** He said twice he did not know what it meant —
-the verb was smuggling meaning a verb cannot carry. With `how=` doing the explaining, the verbs go
+**And `constrains` died the moment `relationship=` existed.** He said twice he did not know what it meant —
+the verb was smuggling meaning a verb cannot carry. With `relationship=` doing the explaining, the verbs go
 PLAIN: `is-a` up, `has-part` down, `loaded-by` / `applies-to` sideways. The verb is the direction;
-the how is the substance. A relation whose how you cannot write is a relation you do not
+the relationship is the substance. A relation whose relationship you cannot write is one you do not
 understand — the same discipline the why line carries, applied to edges.
 
 **The verb set is defined in the ontology's own corpus:** *"ontology needs to be defined, meaning
@@ -794,15 +794,15 @@ edge with a how, met by any agent whose work touches SystemLynx, standing where 
 clients used to get written.
 </decision>
 
-<decision label="No OWL reasoner — the agent IS the reasoner; traversal plus how= is the whole engine" id="o19" owner="you" state="decided" chose="direct graph traversal by agents reading plain verbs and how= captions; no reasoner dependency, no formal axioms — if a customer for readerless inference ever appears, that is new machinery argued on its own day" over="OWL inference machinery derived from the meeting's recommendation" by="you">
+<decision label="No OWL reasoner — the agent IS the reasoner; traversal plus relationship= is the whole engine" id="o19" owner="you" state="decided" chose="direct graph traversal by agents reading plain verbs and relationship= captions; no reasoner dependency, no formal axioms — if a customer for readerless inference ever appears, that is new machinery argued on its own day" over="OWL inference machinery derived from the meeting's recommendation" by="you">
 Delegated on the footer walk: *"whether OWL inference is ever needed — that's something you can
 help me resolve… do we need OWL to help the traversal under the system? Think about it."*
 
 **Resolved: no, and it is a real no rather than a deferral.** A reasoner earns its keep deriving
 facts with no reader in the loop — chaining axioms mechanically at scales no reader holds. This
 graph is read by agents, and an agent already chains `is-a` natively, in context, holding the
-`how=` captions while it does. The decisive part: a reasoner cannot read prose — feeding one would
-force every `how=` into a formal axiom and every plain verb into a strict property, which is the
+`relationship=` captions while it does. The decisive part: a reasoner cannot read prose — feeding one would
+force every `relationship=` into a formal axiom and every plain verb into a strict property, which is the
 exact rigidity `constrains` died of (`o18`), reintroduced through the machinery door. The one duty
 a reasoner could claim, consistency checking, is already `o14`'s instrument. OWL's contribution
 stays what `o4` took: the VOCABULARY — up, down, sideways — written in our tags, read by our

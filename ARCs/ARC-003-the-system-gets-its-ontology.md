@@ -12,7 +12,7 @@ one model underneath.
 <objectives/>
 
 **What this arc builds, in one breath:** a formal concept model — concepts worth referencing,
-relations with `how=`, scopes on the store's own ladder — authored in our own tagged markdown,
+relations with `relationship=`, scopes on the store's own ladder — authored in our own tagged markdown,
 embedded in its own vector space, gating every write, measured by its own geometry, and adopted by
 the procedures that already run. The WHY is attention, not retrieval (`o5`): knowing a concept
 exists is what prevents the mistake — the flagship being agents who hand-rolled HTTP clients
@@ -42,13 +42,13 @@ where a warning acts in one, and structure like `service` or `run` earns its sea
 referencing — a `docs=` field as its provenance, and a scope on the ladder — system, project, agent, open upward to organizations; references flow up, never down.
 A relation is a self-closing leaf pointing concept-to-concept ONLY — plain verb for direction
 (`is-a` up, `has-part` down, `loaded-by`/`applies-to` sideways), kind-prefixed target, the
-substance in `how=` — and an OPTIONAL `why=` for the edge that encodes a ruling, carrying the
-history that explains the rule. A relation's `how=` and `why=` are about the RELATING only — how
-it relates, why it relates. There is no how at the concept level: the body says what a concept
-IS, the Why carries its intent, and how it works is the documentation's job — the thing `docs=`
-points at — so the edge's `how=` is the only how in the grammar. And the edge discipline: `why=` only when the reason
+substance in `relationship=` — and an OPTIONAL `why=` for the edge that encodes a ruling, carrying the
+history that explains the rule. A relation's `relationship=` and `why=` are about the RELATING only — the relationship
+described, and why it holds. The concept's side needs neither: the body says what a concept IS,
+the Why carries its intent, and how it works is the documentation's job — the thing `docs=`
+points at. And the edge discipline: `why=` only when the reason
 lives at NEITHER endpoint — a why already in a concept's body stays there, because two copies
-drift; the tell is a `how=` growing a trailing "— because…" clause. One home for everything, pointers for everything else: a concept lives in one
+drift; the tell is a `relationship=` growing a trailing "— because…" clause. One home for everything, pointers for everything else: a concept lives in one
 scope's ontology, an observation files against one concept, and every other concept named in a
 body is an edge. No OWL reasoner, ever-until-a-customer (`o19`): the agent IS the reasoner, and
 OWL contributes vocabulary only.
@@ -61,16 +61,16 @@ blocks whose body is substantive prose saying what the concept IS, with an optio
 line — operational intent, the superset of prevents: why it exists covers both when to reach for
 it and what goes wrong without it, and one element serves concept and relation alike (`why=`).
 A concept earns its seat by being worth referencing. Relations are self-closing leaves —
-`<relation verb= to= how= />` — pointing concept-to-concept ONLY (`o18`): plain verbs for direction
+`<relation verb= to= relationship= />` — pointing concept-to-concept ONLY (`o18`): plain verbs for direction
 (`is-a` up, `has-part` down, `loaded-by`/`applies-to` sideways), kind-prefixed targets, the
-substance in `how=`. `docs=` is a field on the concept, never an edge, and it is the provenance. A
+substance in `relationship=`. `docs=` is a field on the concept, never an edge, and it is the provenance. A
 concept carries its LEVEL on the store's own scope ladder (`o15`), references flowing up, never
 down. And the window renders all three tags as structured surfaces — an ontology must read as a
 document, not as tag source, because agents and the user meet it in the window.
 
 **requirements** —
 - the grammar document exists, registered and indexed as its own corpus, defining concept, relation,
-  ontology, the verb set with its three directions, `how=`, `docs=`, the why (one element,
+  ontology, the verb set with its three directions, `relationship=`, `docs=`, the why (one element,
   concept and relation alike) and the scope ladder — and it carries its own stanza, eating its own food
 - `<ontology>`, `<concept>` and `<relation>` render in the window as structured blocks — never raw
   tag source; a relation's optional `why=` renders when present
@@ -407,7 +407,7 @@ README and API docs.
 **requirements** —
 - the ontology lives in the SystemLynx repo, registered, carrying at least Service, Module, Client,
   the namespace addressing and the wire-protocol coupling
-- every relation carries `how=`; every concept carries a body and a `docs=` that resolves into
+- every relation carries `relationship=`; every concept carries a body and a `docs=` that resolves into
   the real documentation, with a why where the intent or the gotcha is real (the
   version-coupling)
 - the hand-roll edge exists and says never: an agent reading the systemlynx concept meets the
