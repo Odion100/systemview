@@ -65,7 +65,9 @@ document IS (a skill's stanza opens with that skill, `is-a → concept:skill`, t
 once in its scope) — which is what makes every stanza'd document a node in the graph and gives
 the ladder a place to land. Three strengths of connection, each with its element: the typed
 relation when the relationship is sayable, `<uses ref= />` when the connection is real but
-untyped, and in a saved body the bare mention. Relations are self-closing leaves —
+untyped, and in a saved body the bare mention — and every one of them hangs off a CONCEPT: the
+`<ontology>` container is a holder of concepts and asserts nothing itself, so a `uses` floating
+loose in it says nothing a reader can act on. Relations are self-closing leaves —
 `<relation verb= to= relationship= />` — pointing concept-to-concept ONLY (`o18`): plain verbs for direction
 (`is-a` up, `has-part` down, `loaded-by`/`applies-to` sideways), kind-prefixed targets, the
 substance in `relationship=`. `docs=` is a field on the concept, never an edge, and it is the provenance. A
