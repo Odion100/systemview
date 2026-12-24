@@ -213,7 +213,7 @@ objective's.
   compaction cliff) without the store knowing anything about rendering
 </objective>
 
-<objective id="O-write-gate" owner="systemview-test" state="open" needs="O-concept-store">
+<objective id="O-write-gate" owner="systemview-test" state="doing" needs="O-concept-store" note="Taken up 2026-12-24 with needs=O-concept-store DONE IN FACT and unmoved in the document: RFC-091 carries both presses, its 16 specs ran green under this executor's own hand, and the spec-maintenance audit stands — the block's move is its owner's pen and is requested (message sent); recording the call here is the walk-back if that read was wrong. RFC-092 executes now.">
 **what we are building** — the gate inside the MCP verbs (`o11`, `o12`, `o16`): `remember()`
 requires a concept. The save begins with an exact existence check — the same name IS the same
 home, so a hit UPDATES that concept's observations rather than adding beside it; genuinely new
