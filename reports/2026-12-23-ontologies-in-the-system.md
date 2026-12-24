@@ -603,6 +603,29 @@ carries POSITION, not inventory, is precisely a face that pulls the concepts for
 to a file that was always a document. The worklist ontology it would work with is the system-level
 example above: `run`, its `source`, what chases it, how it ends.
 
+**He extended it three ways in one pass.** Registered ontologies join loop context — *"if you
+register ontologies, then they could become a part of the loop context, and the skill could just
+have the worklist do that, just like the worklist is implemented during the skill."* Most skills
+already name their concepts — *"most skills already will tell you what the ontologies are."* And
+`assignment` — *"which runs a lot, which is like an open skill just to run any assignment"* — gets
+told to pull the relevant ontologies itself: the generic procedure becomes a LOADER for
+subject-specific knowledge it does not carry, which is the answer to the long tail no skill can be
+written for.
+
+**AND THE ROUTING IDEA — concepts as a third path to procedures.** *"Sometimes agents don't run
+skills or they run the wrong skill… they're like, the ontologies — then they'll find the right
+skill, they'll find the right thing. It may make mistakes, but if it becomes a part of a lot of
+the procedures, they'll probably bump into the right concepts at the right moments."* Today a
+procedure reaches an agent by MOMENT (a hook on a predicted event) or by MATCH (a skill
+description against a recognized task), and both need the situation recognized. A concept with
+`governed-by → skill:planning` is indexed by SUBJECT: the agent only has to touch the material,
+and the material names its procedure. The per-encounter unreliability he conceded is priced in —
+the channel rides every write, retrieval and loop-context pull, so frequency compounds a modest
+hit rate into near-certain discovery within a session. One discipline keeps it honest: the edge is
+`governed-by` — one or two skills that OWN a subject — never `related-to`, or every skill
+advertises into every concept and the pointer dies the way a doc that says everything aims
+nothing.
+
 ## What is still open
 
 - **Is an anchor on a note ONE concept or a SET?** Single keeps retrieval sharp and forces a filing
