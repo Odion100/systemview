@@ -339,7 +339,7 @@ carried by the procedures, and a missing stanza gets noticed the way a missing r
 `governed-by` routes by SUBJECT — the third delivery channel beside hooks (moment) and
 descriptions (task-shape): touch the material and the material names its procedure.
 
-<objective id="O-stanza-practice" owner="systemview-test" state="open" needs="O-concept-grammar">
+<objective id="O-stanza-practice" owner="systemview-test" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — the authored half, independent of the machinery (it needs only the
 grammar to exist): every document-writing procedure adopts the stanza. `planning`,
 `rfc-authoring`, `report-authoring`, `gap-authoring` and `arc-authoring` each instruct the stanza at
@@ -432,6 +432,8 @@ that room's slice, not this arc.
 **requirements** —
 - a concept the agent HOLDS during a run is present in the composed loop context while the run is
   open — observable there, and gone when dropped
+- a hold rides an open run and is refused without one — retrieval outside a worklist builds no loop
+  context; a run closing drops its held set on its own, the entries surviving only as touch history
 - nothing loads itself: the held set is built by the agent in the concept-building step and
   adjusted by hold/drop from then on — the skill's bottom-of-file ontology is what the step WALKS,
   never what the run starts holding; the loaded set being readable state is what room 1's monitor
