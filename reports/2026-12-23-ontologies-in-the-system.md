@@ -25,22 +25,30 @@ not before.
   That is the standing lesson from the last two of these: *"I'm pretty sure it made a lot of wrong
   assumptions, so don't go off what it said."*
 
-## What is already here — the ontology nobody calls one
+## What a formal model would let us DO
 
-Measured 2026-12-23, before any argument, because the first question about introducing an ontology
-is what the system is already asserting without one.
+Everything with named types has an implicit ontology, so saying we have one is not a finding — the
+only question that justifies the work is what becomes POSSIBLE. Three candidates, and the second
+is the one with evidence behind it.
 
-| what | where | what it already fixes |
-|---|---|---|
-| **58 registered block names**, each with its own attributes and arity | `src/atoms/Markdown/registry.js` | a vocabulary of document OBJECTS — claim, decision, task, approval, objective — with a parser that refuses names it does not know |
-| **Four document kinds**, identified by a leaf | the registration layer | arc · rfc · gap · report, each with states, a lifecycle, and counts anything can read |
-| **Capability grants** — 18, as identity-and-door pairs | `electron/apps/capabilities.cjs` | who may touch what, proved by absence rather than by a check |
-| **Registries** for projects, agents, services, documents | `~/.autobot/*.json` | which things exist, addressed by id |
-| **An identity taxonomy that is DEMANDED and does not exist** | nodes room `n5` | *"it identifies everything, not just people"* — person, agent, node, application, organization |
+**Retrieval that follows relationships instead of similarity.** `context()` is vector search: it
+finds text that reads like the question. It cannot answer *what depends on this decision*, *which
+skills touch the worklist*, *what design did this claim come from* — those are traversals, and
+today they are answered by grepping or by an agent reading until it is confident. Similarity cannot
+express a dependency.
 
-**So the honest starting position is not "we have no ontology."** It is that the system has several
-partial ones, each solving its own corner, with no statement of how they relate — and one of them
-(`n5`'s) has been named as missing and is now load-bearing for six decisions in another room.
+**CHECKS THAT CROSS DOCUMENTS — and this is the one with a measured failure class behind it.** Every
+guard we have is inside one document: `fence-check` on its fences, `lostBlocks` on its block count,
+the claims bar on its own marks. Nothing checks a relationship BETWEEN documents, and that is
+precisely where this week broke twice. A decision in one room pointed at `d-overlay` in a document
+being retired, so the pointer died the moment the retirement landed. A claim promised behaviour the
+implementation had deliberately rejected the day after the claim was written, and a reader walking
+it would have concluded the code was broken. Both are typed-edge questions — *references a document
+that is retired*, *claims behaviour the design reversed* — and both are invisible to every check in
+the system. A graph makes them a query; prose makes them somebody noticing.
+
+**Context that is AIMED rather than searched.** The loop-context room's subject. A graph gives
+"what is relevant right now" a definition other than "semantically near the last thing said."
 
 ## What the meeting landed, and the one thing to re-argue
 
