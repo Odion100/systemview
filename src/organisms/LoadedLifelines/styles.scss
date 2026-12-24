@@ -1,0 +1,537 @@
+// THE LOADED LIFELINES — RFC-097 slice 2, variation L.
+//
+// EVERY COLOUR HERE IS A THEME TOKEN. There is no hex in this file, and that is not only house
+// style: a private colour is the easiest place for a staleness judgment to hide, and `d1` forbids
+// one. So the palette encodes the GROUP (standing vs mortal) and the KIND (concept vs skill) and
+// nothing else — no hue in this stylesheet varies with any duration, and no rule reads an age.
+//
+// The one colour that does carry a verdict is the record LAMP, and the verdict it carries is about
+// whether a file could be PARSED, which is a fact about the reader rather than a judgment about the
+// row: `--sv-red` for unreadable, a hollow dot for readable-and-empty, a filled neutral dot for
+// read. Those three must never collapse into each other.
+
+.ll {
+  // The gutter and the tail are the row's fixed columns; the axis header shares them so the ruler
+  // lines up with the bars under it. Not theme tokens — layout constants, named once here.
+  --ll-gutter: 240px;
+  --ll-age: 104px;
+  --ll-tail: 210px;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  color: var(--sv-text);
+  font-size: 12px;
+
+  &--msg {
+    display: block;
+    padding: 26px 22px;
+    color: var(--sv-text-muted);
+    line-height: 1.55;
+  }
+
+  &--loading { color: var(--sv-text-faint); font-style: italic; }
+  &--failed { border-left: 3px solid var(--sv-red); background: var(--sv-inset); }
+  &--nodoor { border-left: 3px solid var(--sv-amber); background: var(--sv-inset); }
+  &--noagent { border-left: 3px solid var(--sv-border); }
+}
+
+.ll-msg {
+  &__title { display: block; color: var(--sv-text-strong); font-size: 13px; margin-bottom: 6px; }
+  &__body { max-width: 68ch; }
+  &__path,
+  &__err {
+    display: block;
+    margin-top: 8px;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--sv-text-faint);
+    word-break: break-all;
+  }
+  &__err { color: var(--sv-red); }
+}
+
+// ── the strip ──────────────────────────────────────────────────────────────────────────────────
+.ll-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--sv-border);
+  background: var(--sv-surface);
+
+  &__who { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+
+  &__label {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 10px;
+    color: var(--sv-text-faint);
+  }
+
+  &__agent { font-size: 13px; color: var(--sv-text-strong); font-weight: 600; }
+
+  &__counts {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    color: var(--sv-text-muted);
+
+    b { color: var(--sv-text-strong); font-weight: 600; }
+  }
+
+  &__sep { color: var(--sv-border); }
+  &__torn b { color: var(--sv-amber-text); }
+
+  &__lamps {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+  }
+
+  &__read { color: var(--sv-text-faint); font-size: 11px; }
+}
+
+.ll-lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--sv-text-muted);
+
+  em { font-style: normal; color: var(--sv-text-faint); }
+
+  &__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1px solid var(--sv-text-muted);
+    background: var(--sv-text-muted);
+  }
+
+  // READABLE-AND-EMPTY IS HOLLOW, UNREADABLE IS RED, AND THEY ARE NOT THE SAME THING. An absent
+  // holds file is the common case and means nothing is held; an unparseable one means nothing is
+  // known. A single grey dot for both is the exact lie this surface is supposed to stop telling.
+  &--empty &__dot { background: transparent; }
+  &--empty em { color: var(--sv-text-faint); }
+
+  &--unreadable { color: var(--sv-red); }
+  &--unreadable em { color: var(--sv-red); }
+  &--unreadable &__dot { border-color: var(--sv-red); background: var(--sv-red); }
+
+  &--unknown &__dot { border-color: var(--sv-border); background: transparent; }
+
+  &__torn { margin-left: 2px; color: var(--sv-amber-text); font-weight: 600; }
+}
+
+// ── the axis ───────────────────────────────────────────────────────────────────────────────────
+// The ruler both bands are read against. It is the reason the rows can be compared at all, so it
+// sits above them and stays there.
+.ll-axis {
+  display: grid;
+  grid-template-columns: var(--ll-gutter) 1fr var(--ll-age) var(--ll-tail);
+  align-items: end;
+  gap: 0 10px;
+  padding: 10px 12px 0;
+
+  &__gutter {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sv-text-faint);
+  }
+
+  &__mode {
+    padding: 2px 6px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--sv-blue);
+    background: var(--sv-inset);
+    border: 1px solid var(--sv-border);
+    border-radius: 3px;
+    cursor: pointer;
+
+    &:hover { background: var(--sv-hover); }
+  }
+
+  &__lane {
+    position: relative;
+    height: 20px;
+    border-bottom: 1px solid var(--sv-border);
+  }
+
+  &__tick {
+    position: absolute;
+    bottom: 0;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--sv-text-faint);
+    white-space: nowrap;
+
+    i {
+      display: block;
+      width: 1px;
+      height: 5px;
+      margin: 0 auto 1px;
+      background: var(--sv-border);
+    }
+  }
+
+  &__pad { grid-column: span 2; }
+
+  &__now {
+    position: absolute;
+    right: 0;
+    bottom: 7px;
+    font-size: 10px;
+    color: var(--sv-text-muted);
+    background: var(--sv-bg);
+    padding-left: 4px;
+  }
+}
+
+// ── the bands ──────────────────────────────────────────────────────────────────────────────────
+.ll-bands {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 12px 10px;
+}
+
+.ll-band {
+  margin-top: 14px;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding-bottom: 6px;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sv-text-strong);
+    text-transform: lowercase;
+  }
+
+  &__count {
+    margin-left: 4px;
+    padding: 0 5px;
+    border-radius: 8px;
+    background: var(--sv-inset);
+    color: var(--sv-text-muted);
+    font-weight: 600;
+  }
+
+  // THE BAND SAYS ITS NATURE IN WORDS. The whole point of putting held beside touched is that they
+  // are the same context with opposite failure modes, and that cannot be carried by a colour.
+  &__nature {
+    flex: 1 1 40ch;
+    margin: 0;
+    color: var(--sv-text-faint);
+    line-height: 1.45;
+    max-width: 78ch;
+  }
+
+  &__tools { display: flex; gap: 6px; margin-left: auto; }
+
+  &__empty,
+  &__unreadable {
+    padding: 10px 12px;
+    border: 1px dashed var(--sv-border);
+    border-radius: 4px;
+    color: var(--sv-text-muted);
+    line-height: 1.5;
+    max-width: 82ch;
+
+    b { color: var(--sv-text-strong); }
+
+    code {
+      display: block;
+      margin-top: 6px;
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--sv-text-faint);
+      word-break: break-all;
+    }
+  }
+
+  &__unreadable {
+    border-style: solid;
+    border-color: var(--sv-red);
+    background: var(--sv-inset);
+
+    b { color: var(--sv-red); }
+  }
+
+  &--held { --ll-tone: var(--sv-indigo); }
+  &--touched { --ll-tone: var(--sv-blue); }
+}
+
+.ll-kind {
+  padding: 2px 7px;
+  font-size: 10px;
+  color: var(--sv-text-muted);
+  background: var(--sv-surface);
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 3px;
+  cursor: pointer;
+
+  &:hover { background: var(--sv-hover); }
+
+  &--on {
+    color: var(--sv-blue);
+    border-color: var(--sv-blue);
+  }
+}
+
+// ── a row ──────────────────────────────────────────────────────────────────────────────────────
+.ll-row {
+  // FOUR COLUMNS, AND THE FIRST TWO LINE UP WITH THE AXIS ABOVE — the name, the lane the lifeline is
+  // drawn in, the duration as a number, and the row's own raw-fact tags. The age gets a column of
+  // its own rather than sharing one with the tags: the number is the fact and it must never be the
+  // thing that wraps.
+  display: grid;
+  grid-template-columns: var(--ll-gutter) 1fr var(--ll-age) var(--ll-tail);
+  align-items: center;
+  gap: 0 10px;
+  min-height: 26px;
+  border-top: 1px solid var(--sv-border-soft);
+
+  &:hover { background: var(--sv-hover); }
+
+  &--skill { --ll-tone: var(--sv-accent); }
+  &--held { --ll-tone: var(--sv-indigo); }
+
+  &__head {
+    grid-column: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    min-width: 0;
+    padding: 4px 0;
+    text-align: left;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  &__kind {
+    flex: none;
+    width: 52px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ll-tone);
+  }
+
+  &__name {
+    color: var(--sv-text-strong);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__sub {
+    color: var(--sv-text-faint);
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__lane {
+    grid-column: 2;
+    position: relative;
+    height: 100%;
+    min-height: 20px;
+  }
+
+  // The tail carries the age as a NUMBER beside the bar that carries it as a length — the picture
+  // locates a row, the text is the fact, and the fact is never only a shape.
+  &__age {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    white-space: nowrap;
+
+    b { color: var(--sv-text-strong); font-variant-numeric: tabular-nums; }
+  }
+
+  &__since { color: var(--sv-text-faint); font-size: 10px; }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &__detail {
+    grid-column: 1 / -1;
+    padding: 8px 0 12px;
+    border-top: 1px dashed var(--sv-border-soft);
+  }
+
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+  }
+
+  &__rawhead {
+    margin: 10px 0 4px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sv-text-faint);
+  }
+
+  &--open { background: var(--sv-inset); }
+}
+
+.ll-row__age { grid-column: 3; }
+.ll-row__tags { grid-column: 4; }
+
+// ── the lifeline itself ────────────────────────────────────────────────────────────────────────
+.ll-lane {
+  &__span {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 6px;
+    // The floor is NOT here — it arrives inline from `meterWidth`, so there is one definition of
+    // it and this stylesheet cannot drift from it.
+    border-radius: 3px;
+    background: var(--ll-tone);
+    opacity: 0.55;
+  }
+
+  // AN OPEN-ENDED LIFELINE CONTINUES. A held concept is present while its run is open and a skill
+  // whose run is open is still being walked — both run to the frame's edge and are squared off
+  // there, rather than drawn as if they had ended. This encodes `open`, which is a field; it does
+  // not predict a compaction, which is a later slice's and not this one's.
+  &__span--open {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    opacity: 0.8;
+  }
+
+  &__entry {
+    position: absolute;
+    left: 0;
+    top: -3px;
+    width: 2px;
+    height: 12px;
+    border-radius: 1px;
+    background: var(--ll-tone);
+  }
+
+  // THE JOINT IS THE REFRESH. `firstAt` and `at` differ exactly when a re-dial refreshed the row,
+  // so the pip sits where the latest write landed inside the span it has been alive for.
+  &__mark {
+    position: absolute;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    background: var(--sv-bg);
+    border: 2px solid var(--ll-tone);
+  }
+
+  &__undated {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    border-left: 2px dashed var(--sv-border);
+    color: var(--sv-text-faint);
+    font-size: 10px;
+    font-style: italic;
+  }
+}
+
+// ── tags and facts ─────────────────────────────────────────────────────────────────────────────
+.ll-tag {
+  padding: 1px 6px;
+  font-size: 10px;
+  color: var(--sv-text-muted);
+  background: var(--sv-inset);
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 9px;
+  white-space: nowrap;
+
+  &--how { color: var(--sv-text-faint); border-style: dashed; }
+  &--refresh { color: var(--sv-blue); border-color: var(--sv-blue); }
+  &--open { color: var(--sv-accent); border-color: var(--sv-accent); }
+  &--closed { color: var(--sv-text-faint); }
+  &--run { font-family: monospace; color: var(--sv-indigo); }
+}
+
+.ll-fact {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+
+  &__label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sv-text-faint);
+  }
+
+  &__value { color: var(--sv-text); font-variant-numeric: tabular-nums; }
+}
+
+.ll-raw {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2px 18px;
+  margin: 0;
+
+  &__pair {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 11px;
+
+    dt { flex: none; width: 92px; color: var(--sv-text-faint); font-family: monospace; }
+    dd { margin: 0; color: var(--sv-text); word-break: break-word; }
+
+    // A FIELD THAT EXISTS AND IS EMPTY MUST NOT LOOK LIKE A FIELD NOBODY SHOWED. It prints, and it
+    // prints a dash.
+    &--empty dd { color: var(--sv-text-faint); }
+  }
+}
+
+.ll-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--sv-border);
+  color: var(--sv-text-faint);
+  font-size: 11px;
+  line-height: 1.5;
+
+  span { max-width: 86ch; }
+  b { color: var(--sv-text-muted); font-weight: 600; }
+
+  &__ro { margin-left: auto; white-space: nowrap; }
+}
