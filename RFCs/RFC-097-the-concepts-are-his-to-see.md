@@ -68,6 +68,14 @@ testify, which they must never do. The inputs are facts; the score comes when th
 harness announces `compaction.after`) greys every touched-not-held row at that moment. The grey
 rows are what the compaction COST — and they are the returning agent's own re-dial list, rendered.
 
+<claim id="c-the-rows-show-both-layers" owner="systemview-test">When he selects an agent on the Context view, its loaded rows show held beside touched, each reading as loaded with its raw-fact age — when it entered, tokens since, whether a re-dial refreshed it</claim>
+
+<claim id="c-held-rows-move" owner="systemview-test">When the agent holds or drops a concept, its row appears in or leaves the held group with no other write</claim>
+
+<claim id="c-the-cliff-greys-the-cost" owner="systemview-test">When an agent's session compacts, every touched-not-held row greys at that moment — what the compaction cost, visible, and the grey rows read as the re-dial list</claim>
+
+<claim id="c-no-score-before-data" owner="systemview-test">A loaded row never shows a derived staleness score — the raw facts render, until data exists to calibrate a curve</claim>
+
 ### The browser — a fifth view: Concepts
 
 <decision label="the browser is its own view on the Context page, not a section of the per-agent profile" id="d2" owner="systemview-test" state="decided" chose="a fifth view in the page's strip — agents | context | stats | worklist | concepts" over="a section inside AgentProfile" by="systemview-test">
@@ -93,6 +101,10 @@ anything about rendering"), the held set with ages (RFC-095 slice 1), and the se
 compaction marks. The window renders records; if a record turns out to lack a field this needs,
 that is a gap filed into autobot at build time, never a workaround in the window.
 
+<claim id="c-every-concept-is-reachable" owner="systemview-test">When he opens the Concepts view, every concept the registry knows is reachable — scopes as the tree, ontologies as sections — and pressing a relation's target lands on that concept, whatever scope it lives in</claim>
+
+<claim id="c-the-browser-draws-with-the-grammar" owner="systemview-test">A concept in the browser reads exactly as it reads in a document — the grammar's own renderer draws it, and a derived ontology stays distinguishable there too</claim>
+
 ### The drawer — loop context watched literally
 
 His placement: the observation surface rides the CHAT'S DRAWER, for the session he is talking to.
@@ -109,6 +121,10 @@ Two things in it, neither new machinery:
 
 The drawer is SUMMONED, not always-on — room 1's open questions about an always-on surface (`d6`,
 `d7`) stay his; a drawer he opens answers neither and pre-empts neither.
+
+<claim id="c-the-drawer-is-the-literal-block" owner="systemview-test" reviewers="autobot">When he opens the chat's drawer, he sees the composed loop-context block the agent actually receives — same composition, no translation — with the same loaded rows beside it</claim>
+
+<claim id="c-the-surfaces-never-write" owner="systemview-test">While he uses any of the three surfaces, no store changes — they are readers, and a write path from them does not exist</claim>
 
 ## Slices, in order
 
