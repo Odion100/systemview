@@ -113,13 +113,18 @@ connect concepts across tokens… the words that are in front of you could affec
 going up your contexts. Just knowing that these particular concepts exist — if it was running
 context, however we implement it — will make you make way less mistakes."*
 
-**IT IS AN ACCURATE DESCRIPTION OF HOW THIS AGENT ACTUALLY FAILS, which is why it is the strongest
-case in the room.** Three measured failures in one session, none of them a retrieval failure:
-note `owb8` held the leaf-children rule for forty days, was read once, and the same rule was
-rediscovered the hard way because nobody thought to ask; `~/Downloads` reads as empty under macOS
-TCC and an absence was reported as fact; `app.url` was assumed to be in the shell's apps broadcast
-because the registry row carries one. In all three the search was never run, because there was no
-reason to believe there was anything to ask about. A better index answers none of them.
+**IT IS AN ACCURATE DESCRIPTION OF HOW THIS AGENT ACTUALLY FAILS ON THE WORK — and the evidence
+has to be about the work, which took a correction.** The case was first argued with three incidents
+and two of them were padding: an unreadable folder and a missing field on a payload. His ruling:
+*"that doesn't qualify for anything… such an incidental thing. Who cares? It's about the work we
+do."* Right — they were recent and countable, which is not the same as weighing anything.
+
+**The one that weighs:** note `owb8` held the leaf-children rule for forty days, was read once, and
+the rule was rediscovered the hard way across FIVE block defects spanning three dates — `::question`,
+`callout`, `cmd`, and then `decision`/`ask`/`callout`/`instructions` all drawing their text twice.
+A whole defect class, re-derived, with the answer already written down. The search was never run,
+because there was no reason to believe there was anything to ask. **A better index answers none of
+that; knowing the concept exists answers all of it.**
 
 **AND IT RECASTS CONTEXT RETRIEVAL AS BUILDING RATHER THAN QUERYING.** His line: *"it could allow
 you to really build your context without doing a stupid-ass search that just brings back a whole
@@ -198,6 +203,51 @@ state its expertise so dispatch stops being a guess.
 **And it is already the shape of the place it would go:** registration is by leaf, every block
 carries attributes, every document already has an identity anything can point at. A stanza at the
 end of an RFC needs no new mechanism — it needs a registered block name.
+</decision>
+
+<decision label="We RUN off ontologies the way we run off runs — a practice first, machinery later or never" id="o9" owner="you" state="decided" chose="adopt it as a default posture carried by the skills, so the habit holds before any engine exists and a missing ontology is noticed the way a missing run is" over="integrating ontologies programmatically everywhere before they are used|a tooling project that must ship before the habit starts" by="you">
+**His model, and it is the best answer in this room to how any of it becomes real:** *"we live off
+the philosophy that most of the work we're doing is on a run. Sometimes when we slip, I look and
+say, hold on, we're not doing an open run — and that happens very rarely. I wonder if we could live
+off the same concept that we're always running off ontologies as well."*
+
+**The run is the proof that this works, because the run is not enforced by machinery either.** It
+holds because the skills carry it, because the surface draws it, and because its absence is
+noticeable. Nothing refuses to execute when a run is missing. That is exactly the shape available
+here: the skills declare and consult ontologies, the window shows them, and a folder with none is
+visible as a folder with none.
+
+**AND IT MEANS NOTHING HAS TO BE INTEGRATED FIRST.** His point: *"even if ontologies aren't
+integrated all the time into our system — not every ontology has to be taken advantage of
+programmatically. If we adopt the habit of using ontologies by integrating them into our skills, it
+can be used all over. As you traverse folders, be just like an ontology document: OK, this is what
+this is about."* A document that says what a folder is about pays for itself to a reader with zero
+engine behind it, and every programmatic use is additive on top of a habit that already holds.
+</decision>
+
+<decision label="An agent keeps its OWN ontology — and that is where the behavioural things belong, anchored rather than free-floating" id="o10" owner="you" state="decided" chose="an agent-level ontology the agent maintains for itself, carrying what it judges worth remembering including behavioural material, anchored to concepts so it arrives when the concept is touched" over="behavioural knowledge as free-standing notes in the shared store|no agent-scoped layer at all" by="you">
+His placement, offered in the same breath as cutting the padding above: *"that could be your
+personal context, your agent-level context that you maintain. Imagine you maintain your own
+agent-level ontologies, just to help you remember the things you think will be important — even
+when you talk about the behaviour of shit."*
+
+**AND HE SAID WHY HE DISTRUSTS BEHAVIOURAL NOTES, which is a sharper reason than the one the
+maintenance doctrine gives:** *"I don't like behavioural shit for multiple reasons, because they're
+usually recorded bad times that don't define everything."* A behavioural note is a recording of one
+bad moment generalised into a law — measured elsewhere as fifteen of twenty-six notes in one
+agent's scope being situational conclusions hardened into rules, several contradicting each other
+about when to be cautious.
+
+**ANCHORING IS WHAT PARTLY RESCUES THEM, and it is the same mechanism as everything else here.** A
+free-floating behavioural note is a law with no trigger — nobody searches the store for how to
+behave, which is why it is either delivered by subscription or dead. Anchored to a concept it stops
+being a law and becomes something that arrives when that concept is in hand. His own framing:
+*"when you think about context maintenance and building and context retrieval, then the behaviour
+shit may not be ignored all the time."*
+
+**And the whole layer is his to SEE:** *"maybe it becomes a part of our interactive markdown, and
+becomes a context that we control and maintain, that I can see and inspect. Track."* Which is `o4`
+arriving from the other direction — the format is the one he can read and press.
 </decision>
 
 ## What is still open
