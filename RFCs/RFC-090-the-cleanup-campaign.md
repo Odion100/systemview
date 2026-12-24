@@ -38,9 +38,34 @@ in three stated steps —
    note's vector entry outranking the fresh chapter 0.84 to 0.77).
 3. **Dropped** — the files and vectors go together.
 
+<claim id="c-every-save-is-an-observation" kind="contractual" owner="systemview-test">Upon the gate landing, an agent's save lands as an observation and never as a legacy note — the legacy store takes no new note from anyone</claim>
+
+<claim id="c-the-sunset-is-silence-not-death" kind="contractual" owner="systemview-test">When an agent searches with no scope after the sunset press, nothing from the legacy store answers — while an owner asking their own scope's notes by name still gets them until the drop</claim>
+
+<claim id="c-the-silence-arrives-by-press" kind="contractual" owner="systemview-test">While the sunset press has not landed, the legacy store still answers unscoped searches — the silence arrives by press, never by clock</claim>
+
+<claim id="c-nothing-dead-answers-after-the-drop" kind="contractual" owner="systemview-test">When the drop closes, a search however phrased returns no legacy note — the files and their vectors died together</claim>
+
+**Do these claims add up to the intent?** The objective's guarantee is that the store dies in three
+stated steps and nothing dead still answers afterwards — and these are the four looks that is
+observable as: where a save lands, what an unscoped search returns, what triggers the silence, and
+what remains after the drop. The second claim deliberately carries BOTH halves of the sunset —
+silent to unscoped search AND still readable by name until the drop — because the implementation
+worth fearing is the over-eager one: killing the store entirely at the press would pass a
+silence-only claim while making the harvest impossible, and both halves are read off the same door
+in one sitting. The third exists because the press is the campaign's whole safety: a sunset that
+arrives on a timer is the one thing the design says cannot happen.
+
 **Re-entry is deliberate and singular.** An owner who judges a specific legacy note load-bearing
 re-saves it through the gate — one note, one act, arriving as an observation on its concept. There
 is no bulk transfer and no script that does this; "they'll build back up" is the design, not a risk.
+
+<claim id="c-nothing-migrates" kind="behavioural" owner="systemview-test">The observation store opens empty and no script migrates — a grep for a migration or bulk-transfer path finds nothing, and a legacy note re-enters only by its owner re-saving it through the gate, one note, one act</claim>
+
+**Do these claims add up to the intent?** One sentence because the section is one guarantee stated
+twice: the empty open and the absent script are the same fact — wholesale transfer has no mechanism
+to ride — and the re-entry clause names the only path that exists. Behavioural because the absence
+is settled by a grep over the repos, not by a door: there is nothing running to address.
 
 **And the window has a named step — the HARVEST.** His ruling: *"there will be a step when we
 harvest notes and run them through a gauntlet to see if we end up building up observations, [or]
@@ -55,8 +80,23 @@ against, so the harvest waits on the coverage the seed and the gate's daily writ
 harvesting into a thin set does not file notes, it coins drawers to save them, which is the
 duplication this campaign exists to end.
 
+<claim id="c-the-harvest-runs-the-gauntlet" kind="contractual" owner="systemview-test">When an owner harvests a legacy note, it goes through the same gate as a fresh save — the forced concept and the echo decide it, landing as an observation on its concept or dying with the store</claim>
+
+**Do these claims add up to the intent?** The harvest's whole definition is that it is NOT a second
+door: the gauntlet IS the gate, and the claim is worded so that any harvest path bypassing the
+forced concept or the echo fails it. The timing rule — late in the window, once concepts built up —
+is deliberately not claimed: "built up enough" is the owner's judgment at harvest time, and a claim
+on it would pin a number the design left to the person standing there.
+
 **Counts are the account.** The campaign's record carries the legacy count at each step and the
 observation count beside it — the rebuild visible as a number.
+
+<claim id="c-the-counts-are-the-account" kind="behavioural" owner="systemview-test">When anyone reads the campaign's account, the legacy count at each step stands beside the observation count — harvested, landed as observations, dropped, as numbers somebody can re-derive</claim>
+
+**Do these claims add up to the intent?** The campaign is the one piece of this arc that
+SUBTRACTS, and the account is what makes the subtraction honest: a reader who cannot re-derive the
+numbers has been given a mood. Behavioural because the account is a filed document — no door fronts
+it, but a command over the store and the document settles whether the numbers hold.
 
 ## Slices, in order
 
@@ -86,6 +126,28 @@ by name.
 </approval>
 
 ## Claims
+
+**Seven, placed beneath the sections they check:** four on the sunset (where a save lands, the
+silence that stays readable by name, the press that is the only trigger, the drop that takes files
+and vectors together), one on the absence of any migration path, one holding the harvest to the
+gate's own gauntlet, one making the account's counts re-derivable. The granularity rule applied was
+the unit of CHECKING: the sunset's second claim carries two halves because one door answers both in
+one sitting, and the over-eager implementation — a press that kills the store instead of silencing
+it — is exactly what the second half exists to catch.
+
+**The classification came back four contractual, two behavioural, one contractual — a blind pass
+chose every kind, none the author's.** The two behavioural are the two with no door to address: an
+absence settled by grep, and a filed document's arithmetic.
+
+**What is NOT claimed:** the harvest's timing ("once concepts have built up" is the owner's
+judgment at harvest time, not a number to pin), and the value of nothing — no count targets, no
+retention quotas; the account reports what happened rather than promising a yield.
+
+**And the order of this contract is the reverse of the usual one, recorded so nobody misreads the
+press:** he approved the design and PRE-approved the claims by voice on 2026-12-24 — *"you just
+got to get the claims in there"* — so the completeness verdict below stood on the document before
+the sentences above were written. The set was still extracted from the approved design alone, kinds
+by blind pass, and it is as editable in the open as any other living contract.
 
 <approval ask="Is this the complete list of claims for RFC-090?" verdict="approved">
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
