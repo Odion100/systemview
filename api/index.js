@@ -3579,6 +3579,12 @@ module.exports = function launchSystemView(port = 3000) {
       // visible. The read the band's tabs and the drawer's counts move onto as slice 2 lands.
       documentsRegistry: async ({ projectCode, kind, arc, member } = {}) =>
         DocumentsRegistry({ projectCode, kind, arc, member }),
+      // RFC-097 slice 1 — THE CONCEPT REGISTRY, the browser's data door. Read-only, uncached, and
+      // it hands back the WHOLE field set rather than the subset today's card happens to draw:
+      // thirteen concept fields and four per relation, with each edge's target split into
+      // scope+id so "every edge is walkable" is honoured once here instead of re-derived by every
+      // consumer. `reachable:false` distinguishes an unreadable registry from an empty one.
+      concepts: async ({ scope, id } = {}) => require("./conceptRegistry").conceptRegistry({ scope, id }),
       // RFC-085 slice 4 — the docs= resolver behind a provenance chip's press: a corpus address in,
       // the absolute file and its heading's 1-based line out, or a refusal a human can read. The
       // compare is the engine's — literal heading text, fence-aware — defined once in
