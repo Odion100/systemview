@@ -214,6 +214,9 @@ roots and a depth-1 span claims its whole file — autobot measured the corpus c
 source stored in relation-carrying concepts' why text; stored `at=` is the index moment. The first
 ontology this machinery met that its author did not write found two real things in one afternoon.
 
-**Open**: the `reviewers=autobot` countersignature on c-the-seed-loads-without-rework (offered as
-marked, the address correction named in the fold). **Not this document's**: the SHELL RESTART that
-arms the gate and registration over this seeded store — his, and now askable.
+**CLOSED 2026-12-24.** The last thing open on this document — autobot's countersignature on
+c-the-seed-loads-without-rework — landed on the claim's own line rather than in a message, with
+their own three-entry run against their service (3/3, the `system:claim` collision echoing
+cross-scope) in the review child. All five claims now read `met` with his signature; `runProofs`
+re-run on this document the same evening: 7/7. **Not this document's**: the SHELL RESTART that arms
+the gate and registration over this seeded store — his, and now askable.
