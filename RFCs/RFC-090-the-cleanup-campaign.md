@@ -75,7 +75,7 @@ No new verbs — the campaign rides the gate and the store's own sunset switches
 (`needs=O-write-gate`). No per-note disposition walk, no migration script, no bulk transfer. No
 corpus stanza sweep (doc-maintenance's rhythm). No seed authoring (`O-seed-system`, `needs=`).
 
-<approval ask="Approve RFC-090 — every note dispositioned, scope by scope, counts on the record?">
+<approval ask="Approve RFC-090 — every note dispositioned, scope by scope, counts on the record?" verdict="approved">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is THE SUNSET'S FINALITY: the legacy store dies on the bet that
@@ -87,7 +87,7 @@ by name.
 
 ## Claims
 
-<approval ask="Is this the complete list of claims for RFC-090?">
+<approval ask="Is this the complete list of claims for RFC-090?" verdict="approved">
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
 when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
 is NOT here.
