@@ -299,6 +299,10 @@ that room's slice, not this arc.
 **requirements** —
 - a skill carrying a bottom-of-file ontology has those concepts present in its loop context while
   its run is open — observable in the composed context
+- the concepts are CHOSEN, not force-fed: the skill's set is the default load, and the agent can
+  hold and drop concepts from its standing set — the loaded set being readable state is what room
+  1's monitor surface renders (his call, 2026-12-24: *"I want the agents to choose, instead of
+  just injecting — and then I get to monitor it"*)
 - what is pulled is concept BLOCKS, dense, under a size budget — the highest-rent surface is not
   flooded
 - no new hook type or slot machinery ships for this; it rides the existing skill loop-context path

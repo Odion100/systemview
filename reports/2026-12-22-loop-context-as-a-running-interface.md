@@ -490,6 +490,43 @@ gateway is unavailable. Some tools are control-plane and recovery capabilities a
 never be deferred.
 </decision>
 
+## The tenant arrived — the slot holds CHOSEN ontologies, and the freed space is where he watches them
+
+Spoken 2026-12-24, connecting this room to the ontologies room (`ARC-003`), his words rough:
+*"Loop context becomes about storing ontology… but I want the agents to CHOOSE, instead of just
+injecting. And then I get to monitor it — this solves the other plan I was creating… that software
+that runs inside the agent context. If you look at that plan, you will see how I wanted to replace
+the whiteboard and just make the whiteboard a little small icon so I can have the space for
+something to take that space — me being able to see what the loop context is right now. I will be
+able to monitor your current ontology… I'll be seeing what ontologies you have loaded, and I'll
+even be able to see what references you called, and how many times."*
+
+**CHOSEN, not injected — and the choice is the information.** An injected block is rent charged
+every turn whether or not it pays; a chosen load is a declaration of position. The loaded set says
+what the agent currently thinks matters — a readable statement no transcript carries: the
+transcript is actions, the worklist is plan, this surface is ATTENTION. An agent aimed wrong is
+visible in its loaded set before the hour is burned, not after.
+
+**The counts are the concepts' usage log.** Which references were dialed and how often: loaded
+constantly = load-bearing; loaded-never-dialed = decoration; dialed-never-loaded = promotion
+candidate. The ontology arc's geometry instrument measures what is badly DEFINED; these counts
+measure what is actually USED — demand and quality from opposite ends, both free.
+
+**It survives compaction.** The loaded set is harness state beside the worklist, so the
+post-compaction self comes back with its concepts still loaded — the ladder's first rung never
+fell.
+
+**Why this tenant succeeds where the whiteboard failed:** his standing word is that he does not
+read the whiteboard — it is the agent's scratch prose, never for him. The loaded set is different
+in kind: structured, about what the agent is HOLDING, rendered for exactly one reader. The icon
+collapse this room already decided now has its payoff named.
+
+**The traversal detail that completes it:** relations point back to their home ontologies, so the
+graph walks without opening documents — see an edge, dial its target concept, choose to hold it.
+Two verbs, kept distinct on purpose: the dialable address (stateless — a question answered, landed
+on ARC-003's gate) and `hold`/`drop` (stateful — the standing set changes, and the window shows
+it). Conflating them would make every lookup silently bill rent.
+
 ## What is still open
 
 - **The two measurements in `d5` have not been taken**, and they gate everything. They are mine.
