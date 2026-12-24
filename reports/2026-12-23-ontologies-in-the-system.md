@@ -325,34 +325,42 @@ several.
 ```
 <ontology scope="system" label="How we work" at="1798080000000">
 
-<concept id="run" label="Run">
-Work in flight. A worklist written with a `source` — and the source is what opens it.
-**Prevents:** doing work that nothing holds. A task spoken in passing dies with the sentence
-that started it; a run is the only thing that gets chased past that sentence.
-<relation verb="opened-by" to="skill"/>
-<relation verb="opened-by" to="job"/>
-<relation verb="carries" to="report"/>
-<relation verb="ends-as" to="completion|abandonment-with-account"/>
-</concept>
+    <concept id="run" label="Run">
+        Work in flight. A worklist written with a `source` — and the source is what opens it.
 
-<concept id="claim" label="Claim">
-A statement somebody can walk afterwards to find out whether the thing does what was agreed.
-**Prevents:** reading a passing test as a met claim. The count moves on a PRESS; a proof that
-runs green moves nothing.
-<relation verb="lives-in" to="rfc|gap|report"/>
-<relation verb="proved-by" to="spec"/>
-<relation verb="classified-as" to="contractual|behavioural|experiential"/>
-</concept>
+        **Prevents:** doing work that nothing holds. A task spoken in passing dies with
+        the sentence that started it; a run is the only thing chased past that sentence.
 
-<concept id="door" label="Door">
-The unit of access — a named thing an identity may or may not use, which is not a machine and
-not an application.
-**Prevents:** modelling access as "may this APPLICATION use this namespace", which cannot
-express a guest on your node or a headless member with no agent at all.
-<relation verb="granted-to" to="identity"/>
-<relation verb="guarded-by" to="grant"/>
-<note>Six decisions in the nodes room lean on this one and it is not built — `n16`.</note>
-</concept>
+        <relation verb="opened-by" to="skill" />
+        <relation verb="opened-by" to="job" />
+        <relation verb="carries"   to="report" />
+        <relation verb="ends-as"   to="completion | abandonment-with-account" />
+    </concept>
+
+    <concept id="claim" label="Claim">
+        A statement somebody can walk afterwards to find out whether the thing does what
+        was agreed.
+
+        **Prevents:** reading a passing test as a met claim. The count moves on a PRESS;
+        a proof that runs green moves nothing.
+
+        <relation verb="lives-in"       to="rfc | gap | report" />
+        <relation verb="proved-by"      to="spec" />
+        <relation verb="classified-as"  to="contractual | behavioural | experiential" />
+    </concept>
+
+    <concept id="door" label="Door">
+        The unit of access — a named thing an identity may or may not use, which is not a
+        machine and not an application.
+
+        **Prevents:** modelling access as "may this APPLICATION use this namespace", which
+        cannot express a guest on your node, or a headless member with no agent at all.
+
+        <relation verb="granted-to" to="identity" />
+        <relation verb="guarded-by" to="grant" />
+
+        <note>Six decisions in the nodes room lean on this one, and it is not built — `n16`.</note>
+    </concept>
 
 </ontology>
 ```
@@ -376,22 +384,28 @@ not a manifest.
 
 ```
 <ontology scope="document" label="Ontologies in the system">
-<uses ref="system:run"/>
-<uses ref="system:note"/>
 
-<concept id="anchor" label="Anchor">
-The concept a stored piece of context is filed AGAINST — its home, not its subject matter.
-**Prevents:** treating "what it is about" and "what it touches" as one relation, which is how a
-near-duplicate hides.
-<relation verb="attached-to" to="note|chunk|document"/>
-</concept>
+    <uses ref="system:run" />
+    <uses ref="system:note" />
 
-<concept id="concept-set" label="Concept set">
-The enumerable list the system knows. Enumerable is the load-bearing word: it makes "does this
-exist" a LOOKUP rather than a ranked guess.
-**Prevents:** assuming a vector search can answer an existence question. It answers a similarity
-question and returns a score, which is a different thing wearing the same shape.
-</concept>
+    <concept id="anchor" label="Anchor">
+        The concept a stored piece of context is filed AGAINST — its home, not its subject
+        matter.
+
+        **Prevents:** treating "what it is about" and "what it touches" as one relation,
+        which is how a near-duplicate hides.
+
+        <relation verb="attached-to" to="note | chunk | document" />
+    </concept>
+
+    <concept id="concept-set" label="Concept set">
+        The enumerable list the system knows. Enumerable is the load-bearing word: it makes
+        "does this exist" a LOOKUP rather than a ranked guess.
+
+        **Prevents:** assuming a vector search can answer an existence question. It answers
+        a similarity question and returns a score — a different thing wearing the same shape.
+    </concept>
+
 </ontology>
 ```
 
@@ -403,11 +417,13 @@ can retrieve without reading the argument that produced it.
 
 ```
 remember({
-  text: "The window holds a bundle swap until the tab is hidden or 90s idle...",
-  anchor: "system:bundle-swap-hold",
-  touches: ["system:window", "system:build", "system:reload"],
-  scope: "project:systemview-test",
-  subscribe: "no"
+    text:      "The window holds a bundle swap until the tab is hidden or 90s idle...",
+
+    anchor:    "system:bundle-swap-hold",                            // ONE — its home
+    touches:   ["system:window", "system:build", "system:reload"],   // MANY — edges
+
+    scope:     "project:systemview-test",
+    subscribe: "no"
 })
 ```
 
@@ -426,12 +442,17 @@ only mechanism in sight by which the concept set converges rather than just accu
 ### The dynamic half — projected, never authored
 
 ```
-<ontology scope="system" label="Interactive markdown" derived="src/atoms/Markdown/registry.js">
-<concept id="block:decision" label="Decision block" container="true">
-A fork settled between live alternatives, with the argument as its body.
-<relation verb="holds" to="block:question"/>
-<relation verb="appears-in" to="rfc|report|arc"/>
-</concept>
+<ontology scope="system"
+          label="Interactive markdown"
+          derived="src/atoms/Markdown/registry.js">
+
+    <concept id="block:decision" label="Decision block" container="true">
+        A fork settled between live alternatives, with the argument as its body.
+
+        <relation verb="holds"      to="block:question" />
+        <relation verb="appears-in" to="rfc | report | arc" />
+    </concept>
+
 </ontology>
 ```
 
