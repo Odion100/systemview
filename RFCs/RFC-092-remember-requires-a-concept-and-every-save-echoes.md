@@ -91,6 +91,12 @@ naming only a missing parameter teaches the parameter; this one teaches the mode
 list-valued form to pass, so an observation cannot have two homes by construction rather than by
 convention.
 
+<claim id="c-a-nameless-save-is-refused" owner="systemview-test" reviewers="autobot">When an agent saves naming no concept, or naming one that resolves to nothing, they get a refusal carrying the nearest existing concepts with their scopes, the doctrine's address, and the coining path — and no drawer is minted</claim>
+
+<claim id="c-coining-is-declared" owner="systemview-test">When an agent declares a coin, a new concept exists afterwards and their observation is its first — coining and naming are separate acts in the record</claim>
+
+<claim id="c-one-home-is-structural" owner="systemview-test">An agent can never give an observation two homes — the save takes exactly one concept name, and a list-shaped one is refused</claim>
+
 ### The echo
 
 The return gains `concepts`: the nearest concepts to the saved text, by vector, out of `ctx-concepts`
@@ -116,6 +122,8 @@ is the fold signal, fired for free at the moment of writing, with nobody schedul
 **The verb never blocks on similarity.** A near-duplicate is undone by the writer, with `supersedes`
 or `forget` — refusal is for structure the machine can verify, judgement stays with the person who
 can make it.
+
+<claim id="c-every-save-echoes" owner="systemview-test" reviewers="autobot">When an agent's save lands near existing concepts, the return says what it landed next to; a near-duplicate still lands — never blocked, the writer's to undo — and a clean save below the declared floor reads exactly as it reads today</claim>
 
 ### Observations land under the concept — and the note stays the unit
 
@@ -156,12 +164,16 @@ from the legacy note store. The legacy store goes read-only when the gate lands 
 the campaign's clock (RFC-090) — whatever genuinely matters re-enters through the gate the next
 time work touches it, which is the rebuild working as designed rather than a loss.
 
+<claim id="c-the-fourth-observation-lands-under" owner="systemview-test">When an agent saves onto a concept that exists, the observation files under it — grouped there when anyone lists or asks — while keeping its own id, so forgetting and editing still address it</claim>
+
 ### Bare mentions become edges
 
 After the write, the body is scanned for the ids and aliases of concepts in the scopes the session
 can see; each match becomes a relation on the saved concept, stored once on the source (RFC-091). No
 second parameter, and no new authored form — `<uses>` stays the authored way to say it, this is the
 inferred one.
+
+<claim id="c-mentions-read-as-edges" owner="systemview-test" reviewers="autobot">When a saved body names other concepts by their ids or aliases, each is readable afterwards as an edge from the saved concept, with nothing extra passed</claim>
 
 ### `context()` answers concept-first, and says which layer
 
@@ -188,11 +200,19 @@ any document without one.
 The arc asks for three. The fourth is in the code, load-bearing, and keeping it separate is the point
 of its comment.
 
+<claim id="c-concepts-answer-first" owner="systemview-test">When an agent asks about a subject the concept set covers, the authored concept block answers — carrying its age and its onward leads — and every answer names which layer it came from</claim>
+
+<claim id="c-the-empty-answer-says-which" owner="systemview-test">When an agent's question finds nothing, the answer says which nothing it is — prose exists that no concept claims, or a true miss — and an unavailable store throws rather than answering a confident zero</claim>
+
+<claim id="c-a-chunk-arrives-oriented" owner="systemview-test" reviewers="autobot">When the chunk layer answers from a document carrying a stanza, the excerpt arrives under the concept that owns its span, oriented with its why and edges; a document without one answers as it does today</claim>
+
 ### The behavioural line
 
 When the resolved concept is behavioural — itself, or by an `is-a` edge to a behavioural concept —
 the save's return carries one line: that behavioural material is reviewed by these standards, with
 the dialable pointer. Once per save, no scale, no evaluator.
+
+<claim id="c-the-behavioural-line" owner="systemview-test">When a save lands under a behavioural concept, its return carries one line naming the review standards with their pointer — once per save, nothing more</claim>
 
 ### Files
 
