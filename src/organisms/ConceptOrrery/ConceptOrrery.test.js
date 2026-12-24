@@ -239,3 +239,76 @@ it("asks the read-only door and nothing else", async () => {
   await dial();
   expect(calls).toEqual([{}]);
 });
+
+// ── the key moves ─────────────────────────────────────────────────────────────────────────────
+// His ask, verbatim: *"you can move the whole graph around, but why you can't move the key
+// around."* It was pinned bottom-right, which is where a dense outer ring lands on a wide pane —
+// so the key sat on the part of the dial it was explaining, and panning moved the dial out from
+// under it instead of moving it out of the way.
+describe("the legend is draggable, and it can always get home", () => {
+  // JSDOM HAS NO PointerEvent, so react-testing-library falls back to a bare Event and `clientX`
+  // never reaches the handler — a drag test written without this passes zero coordinates and the
+  // component correctly refuses to move. Aliasing it to MouseEvent is the standard fix and is what
+  // makes these assertions about the DRAG rather than about jsdom's event table.
+  let hadPointerEvent;
+  beforeAll(() => {
+    hadPointerEvent = window.PointerEvent;
+    if (!window.PointerEvent) window.PointerEvent = window.MouseEvent;
+  });
+  afterAll(() => {
+    if (hadPointerEvent) window.PointerEvent = hadPointerEvent;
+    else delete window.PointerEvent;
+  });
+
+  beforeEach(() => window.localStorage.removeItem("sv-orrery-legend"));
+
+  const handle = () => document.querySelector(".orrery__legend-head--grab");
+
+  it("the head is a grab handle and the key starts where it always sat", async () => {
+    const { container } = await dial();
+    expect(handle()).toBeTruthy();
+    expect(handle().textContent).toContain("how to read the dial");
+    expect(container.querySelector(".orrery__legend").style.transform).toBe("translate(0px, 0px)");
+  });
+
+  it("DRAGGING MOVES IT, and dragging toward the middle of the dial moves it toward the middle — the key hangs off the bottom-right corner, so both axes are inverted", async () => {
+    const { container } = await dial();
+    const h = handle();
+    fireEvent.pointerDown(h, { clientX: 500, clientY: 400, pointerId: 1 });
+    fireEvent.pointerMove(h, { clientX: 440, clientY: 370, pointerId: 1 });
+    expect(container.querySelector(".orrery__legend").style.transform).toBe("translate(-60px, -30px)");
+    fireEvent.pointerUp(h, { pointerId: 1 });
+    // and it STAYS — a thing he moved that moves back is worse than one that never moved
+    expect(JSON.parse(window.localStorage.getItem("sv-orrery-legend"))).toEqual({ dx: 60, dy: 30 });
+  });
+
+  it("a pointer move with no drag in progress does nothing — a hover over the handle must not nudge the key", async () => {
+    const { container } = await dial();
+    fireEvent.pointerMove(handle(), { clientX: 999, clientY: 999, pointerId: 1 });
+    expect(container.querySelector(".orrery__legend").style.transform).toBe("translate(0px, 0px)");
+  });
+
+  it("DOUBLE-PRESS PUTS IT BACK — a draggable thing with no way home is a thing you can lose, and losing the key behind the dial is the state this change exists to end", async () => {
+    const { container } = await dial();
+    const h = handle();
+    fireEvent.pointerDown(h, { clientX: 500, clientY: 400, pointerId: 1 });
+    fireEvent.pointerMove(h, { clientX: 300, clientY: 200, pointerId: 1 });
+    fireEvent.pointerUp(h, { pointerId: 1 });
+    expect(container.querySelector(".orrery__legend").style.transform).not.toBe("translate(0px, 0px)");
+
+    fireEvent.doubleClick(h);
+    expect(container.querySelector(".orrery__legend").style.transform).toBe("translate(0px, 0px)");
+    expect(window.localStorage.getItem("sv-orrery-legend")).toBeNull();
+  });
+
+  it("a stored position is restored on the next visit, and junk in storage falls back rather than throwing", async () => {
+    window.localStorage.setItem("sv-orrery-legend", JSON.stringify({ dx: 120, dy: 48 }));
+    const first = await dial();
+    expect(first.container.querySelector(".orrery__legend").style.transform).toBe("translate(-120px, -48px)");
+    first.unmount();
+
+    window.localStorage.setItem("sv-orrery-legend", "{not json");
+    const second = await dial();
+    expect(second.container.querySelector(".orrery__legend").style.transform).toBe("translate(0px, 0px)");
+  });
+});

@@ -39,6 +39,24 @@ export default function ConceptOrrery() {
   const [hiddenVerbs, setHiddenVerbs] = useState(() => new Set());
   const [hiddenScopes, setHiddenScopes] = useState(() => new Set());
   const [legend, setLegend] = useState(true);
+  // THE KEY MOVES, because he asked why it did not: *"you can move the whole graph around, but
+  // why you can't move the key around."* It was pinned bottom-right, which is exactly where a
+  // dense outer ring lands on a wide pane — so the one thing explaining the dial was sitting on
+  // the part of the dial it was explaining, and panning the graph moved the dial out from under
+  // it rather than moving it out of the way.
+  //
+  // Offset from its own anchor rather than absolute coordinates: the corner it hangs off stays
+  // the corner it hangs off when the pane resizes, and a stored position can never put it
+  // off-screen in a narrower window. It persists, because a thing he moved and that moves back
+  // is worse than one that never moved.
+  const [legendAt, setLegendAt] = useState(() => {
+    try {
+      const raw = JSON.parse(window.localStorage.getItem("sv-orrery-legend") || "null");
+      if (raw && Number.isFinite(raw.dx) && Number.isFinite(raw.dy)) return raw;
+    } catch { /* storage off — it sits where it always sat */ }
+    return { dx: 0, dy: 0 };
+  });
+  const dragRef = useRef(null);
   const [rotation, setRotation] = useState(0);
   const [rotTarget, setRotTarget] = useState(0);
   const [cam, setCam] = useState({ k: 1, x: 0, y: 0 });
@@ -73,6 +91,39 @@ export default function ConceptOrrery() {
       clearInterval(timer);
     };
   }, []);
+
+  // A POINTER EVENT WITHOUT COORDINATES CANNOT MOVE ANYTHING, and saying so is not defensive
+  // padding — the first version read `e.clientX` straight and put `translate(NaNpx, NaNpx)` on the
+  // key the moment an event arrived without one. Its own suite caught that, which is the argument
+  // for the suite: a NaN in a transform is invisible until the thing silently stops being on
+  // screen at all.
+  const at = (e) => (Number.isFinite(e.clientX) && Number.isFinite(e.clientY) ? { x: e.clientX, y: e.clientY } : null);
+
+  const legendDown = (e) => {
+    const p = at(e);
+    if (!p) return;
+    // Pointer capture so a fast drag that leaves the handle keeps tracking — without it the key
+    // sticks to the cursor and is dropped wherever the pointer happens to re-enter.
+    dragRef.current = { ...p, dx: legendAt.dx, dy: legendAt.dy };
+    if (e.currentTarget.setPointerCapture && e.pointerId !== undefined) {
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not a real pointer */ }
+    }
+  };
+  const legendMove = (e) => {
+    const d = dragRef.current;
+    const p = at(e);
+    if (!d || !p) return;
+    // dx grows LEFT and dy grows UP, because the key hangs off the bottom-right corner — dragging
+    // it toward the middle of the dial has to be a positive move in both.
+    setLegendAt({ dx: d.dx - (p.x - d.x), dy: d.dy - (p.y - d.y) });
+  };
+  const legendUp = () => {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    try {
+      window.localStorage.setItem("sv-orrery-legend", JSON.stringify(legendAt));
+    } catch { /* storage off — the move still holds for this visit */ }
+  };
 
   const graph = useMemo(() => buildGraph(res), [res]);
   const L = useMemo(() => layout(graph), [graph]);
@@ -593,8 +644,23 @@ export default function ConceptOrrery() {
         </svg>
 
         {legend ? (
-          <div className="orrery__legend">
-            <div className="orrery__legend-head">how to read the dial</div>
+          <div className="orrery__legend" style={{ transform: `translate(${-legendAt.dx}px, ${-legendAt.dy}px)` }}>
+            <div
+              className="orrery__legend-head orrery__legend-head--grab"
+              onPointerDown={legendDown}
+              onPointerMove={legendMove}
+              onPointerUp={legendUp}
+              onPointerCancel={legendUp}
+              onDoubleClick={() => {
+                // Double-press puts it back. A draggable thing with no way home is a thing you can
+                // lose, and losing the key behind the dial is the state this change exists to end.
+                setLegendAt({ dx: 0, dy: 0 });
+                try { window.localStorage.removeItem("sv-orrery-legend"); } catch { /* storage off */ }
+              }}
+              title="drag to move the key · double-press to put it back"
+            >
+              how to read the dial
+            </div>
             <ul className="orrery__legend-list">
               <li>
                 <span className="orrery__legend-swatch orrery__legend-swatch--ring" /> a ring is a scope on the ladder —
