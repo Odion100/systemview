@@ -93,6 +93,23 @@ anything about rendering"), the held set with ages (RFC-095 slice 1), and the se
 compaction marks. The window renders records; if a record turns out to lack a field this needs,
 that is a gap filed into autobot at build time, never a workaround in the window.
 
+### The drawer — loop context watched literally
+
+His placement: the observation surface rides the CHAT'S DRAWER, for the session he is talking to.
+Two things in it, neither new machinery:
+
+- **the composed loop-context block itself, rendered LITERAL** — room 1's `d2`: *"he watches the
+  LITERAL block, not a dashboard rendered beside it."* The drawer shows the block the agent actually
+  receives — same composition, no translation — so there is one rule and one rendering of it, and
+  what he reads IS what the agent runs on. The hub reads the session's composed block from the
+  harness; the window draws it as the markdown it already is.
+- **the same loaded rows, beside it** — the Context view's component reused for the session's agent,
+  one implementation in two places, so absorbed-and-stale is visible where he is working, not only
+  on the agents page.
+
+The drawer is SUMMONED, not always-on — room 1's open questions about an always-on surface (`d6`,
+`d7`) stay his; a drawer he opens answers neither and pre-empts neither.
+
 ## Slices, in order
 
 1. **The browser over the registry** — needs only RFC-091's slice 1 (`concepts.json` exists) and
@@ -100,13 +117,15 @@ that is a gap filed into autobot at build time, never a workaround in the window
    seed (RFC-089) a reader the day it is authored.
 2. **The loaded rows, held + touched with raw-fact ages** — needs RFC-095 slice 1 and RFC-091's
    dial log.
-3. **The cliff** — joins the compaction marks; last because it decorates rows slice 2 drew.
+3. **The cliff** — joins the compaction marks; after slice 2 because it decorates rows slice 2 drew.
+4. **The drawer** — the literal block plus the reused rows component; last because both halves are
+   compositions of parts the earlier slices built.
 
 ## What this does NOT add
 
-No slot or face machinery for loop context, and no rendering of the composed loop-context block
-itself — room 1's `d2` ruled he watches the LITERAL block and its always-on questions (`d6`, `d7`)
-are his, still open; this file does not pre-empt them. No derived staleness score (the decision
+No slot or face machinery for loop context, and no ALWAYS-ON surface — the drawer renders the
+literal composed block when he opens it; room 1's always-on questions (`d6`, `d7`) stay his and
+nothing here pre-empts them. No derived staleness score (the decision
 above). No writes to any store — both surfaces are readers. No new autobot machinery beyond what
 RFC-091 and RFC-095 already promise. No concept editing — the documents stay where concepts are
 authored and pressed.

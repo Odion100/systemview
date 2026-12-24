@@ -586,7 +586,10 @@ walkable because a relation's target is an address.
 - a concepts view exists over the enumerable registry — scope tree, ontology sections, concept
   rows rendered by the grammar's renderer; a `derived=` ontology reads distinguishably there too
 - every relation target is walkable to its concept, whatever scope it lives in
-- neither surface writes to any store
+- the chat's drawer shows the session's composed loop-context block LITERALLY — the block the
+  agent receives, no translation — with the same loaded rows beside it, the one rows component in
+  two places
+- no surface here writes to any store
 - no derived staleness score renders before data exists to calibrate one — raw facts in v1
 </objective>
 
