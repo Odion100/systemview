@@ -396,7 +396,11 @@ checks that `tv(…)` carries a value across steps.
 - **Assertions are a nested list** under the step. `- path = value` (typed), `- path ~ text`
   (is-like). `expect`, `assert` or `✓` in front are optional synonyms.
 - `use: <action>` pulls in a shared action as its own named section.
-- The block's own section is `steps`; references read `tv(steps[0]…)`.
+- **References read `tv(main[0]…)` — `main` is the one root that means the same thing
+  everywhere.** The engine's internal section name depends on how the block runs (`main` as a saved
+  test, `steps` in an ad-hoc window run — and that one silently becomes `written-here` if the
+  document defines its own `steps` section), so `main` resolves in both shapes and survives edits
+  that never touched the reference.
 - `::run[seedSum]` replays a **saved** action instead, badged differently.
 - **Never auto-runs.** A document is not permission.
 
@@ -417,7 +421,10 @@ BUILD_PATH=build.next NODE_OPTIONS=--max-old-space-size=4096 ./node_modules/.bin
 ```
 
 - **The body IS the command, verbatim.** No steps, no substitution, no variables — what you read and
-  what runs are the same characters. Multi-line bodies run as written.
+  what runs are the same characters. Multi-line bodies run as written. The one-line form
+  (`<cmd>npm publish</cmd>`) is equally legal: the body folds into the block's label in translation,
+  and the block reads it back character for character — markdown specials included, so a command
+  full of asterisks survives.
 - **`:::cmd` is not `:::run`.** `run` is the SystemLynx test engine — a service method and its
   assertions. This is a process. They share no machinery and never will.
 - **Opt-in only.** A ```` ```bash ```` fence stays inert forever. These documents are full of
@@ -715,13 +722,22 @@ two can disagree in both directions, so they are two blocks.
 |---|---|
 | `id` | the address — pressable from the roll-up, sayable out loud, pointable from an objective |
 | `owner` | who OWES the answer while it is open |
-| `by` | who MADE the call. A different fact from `owner`, on purpose |
+| `by` | who MADE the call — an ordered `\|`-list the PRESS writes: the first name decided, every later name co-signed. A different fact from `owner`, on purpose |
 | `chose` | the answer |
 | `over` | the roads it was taken over, `\|`-separated. The half nothing else keeps: a rewritten section destroys the alternative and git never had it |
 | `state` | absent = **open** · `decided` · `reversed` (keeps an overturned choice visible rather than deleting it) |
 | `ratify` | whose signature this decision still owes. Opt-in, so a decision nobody must sign is not painted as pending |
 | `approved` | who has signed. `ratify` minus `approved` renders *decided, not approved* |
 | `at` | when, stamped by the press |
+
+**Deciding is signing.** The state press stamps `by=` with whoever pressed it — a decision made by
+pressing is never made by nobody. Reversing KEEPS the names (a reversal nobody can attribute is
+half a record); reopening clears them (open means nobody has decided). **Co-sign is its own
+button**: a claim toggles, so countersigning rides the same control — but a decision CYCLES, so
+pressing "decided" on someone else's decision would mean reverse. Press co-sign to agree, press
+again to withdraw; the last signature coming off leaves the decision decided and unsigned, which is
+a representable state on purpose. An agent signs the same way it marks a claim: write the name onto
+the `by=` list.
 
 Open with a `chose=` is a real state — **answered in the room, not yet closed** — and is counted
 apart from plain open. A `decided` with no `chose=` is the wrong half of a record and says so on its
@@ -842,7 +858,11 @@ Nobody named anywhere → no fire, no error. Result blocks (`::commit`, `:::cmd`
 ```
 
 The claim an RFC used to end in as a numbered line, made pressable. The statement goes in the
-brackets — *do this → this should happen* — and `id=` is its address (the number you see is derived
+brackets — *do this → this should happen* — and a claim that LOSES its statement (a container grown
+around a walk, the sentence never carried across) renders a dashed red **NO STATEMENT**: it says
+nothing to check, and the surface refuses to let a placeholder or a long opener read as the claim.
+The roll-up still counts it, so a document can say "22 claims" while three say nothing — check the
+statements, not the count. `id=` is its address (the number you see is derived
 from its place in the document, so never write one into the text). A press marks it **met** or
 **not met** — and on a claim somebody else already marked, the same press **countersigns**: `by=`
 is a `|`-list and his agreement adds `you` to yours. Pressing a state you yourself signed takes
@@ -911,7 +931,12 @@ node -e "…read the registry row…"
 ```
 
 Renders as the same one-line claim with a `proof ▸` fold; the children are ordinary result blocks
-(`:::cmd`, `:::run`, `::test`) run in place. The sequence is **verify → mark → THEN the proof,
+(`:::cmd`, `:::run`, `::test`) run in place. **A proof counts in every spelling** — container, leaf,
+or a chip written mid-sentence (`…read and pressed in <file>…</file> Walk 2` is evidence inside an
+experiential fold): the host's parser never cared about position and the window now agrees with it.
+Counting is not authoring advice, though — a `cmd` proof is still written as a multi-line container
+(`<cmd>` on its own line), because the inline form closes early on a colon-name in its body and
+takes the blocks after it. The sequence is **verify → mark → THEN the proof,
 written for the human**; the mark is mandatory, the proof is earned (load-bearing marks, claims that
 can rot); a proof passing is **evidence, never a mark** — no runner, no automation, two signatures
 stay two. Humans grow one with right-click → *add a proof*; the statement never gets retyped. The
