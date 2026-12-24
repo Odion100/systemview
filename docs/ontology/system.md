@@ -87,7 +87,7 @@ in the finder's notes.
 <relation verb="has-part" to="concept:claim" relationship="the filer's outcome sentence is what the fix is checked against" />
 </concept>
 
-<concept id="run" label="run" docs="corpus:how-we-work:work-in-flight.md#Work in flight — runs, the chase, and what blocked and abandoned really mean">
+<concept id="run" label="run" docs="corpus:how-we-work:work-in-flight.md#A run ends exactly two ways">
 Work in flight: a worklist written with a `source` opens one, and the nudge it earns is the only
 thing that keeps a task alive past the sentence that started it. A run carries its WHY beside its
 steps, and it ends exactly two ways — every item done, or abandoned with an account attached. Work
@@ -108,7 +108,7 @@ as agreement — the run closes with the account saying which.
 <relation verb="opened-by" to="concept:review" relationship="a correction is what a disinterested reading obliges" />
 </concept>
 
-<concept id="review" label="review" docs="corpus:how-we-work:review.md#Review — the disinterested reading, and what a correction obliges">
+<concept id="review" label="review" docs="corpus:how-we-work:review.md#The manager — why a disinterested reading exists at all">
 The disinterested reading: somebody who did not do the work reads it against what was claimed, and
 what they find either corrects the work or countersigns it. A countersignature means an independent
 check happened — it rides `by=` on the claim's own line, so it dies with the line it signs and
@@ -118,7 +118,7 @@ cannot outlive what it certified.
 author's word is worth less than it looks.
 </concept>
 
-<concept id="second-opinion" label="second opinion" docs="corpus:how-we-work:second-opinion.md#A second opinion — blind, or it is worth nothing">
+<concept id="second-opinion" label="second opinion" docs="corpus:how-we-work:second-opinion.md#Blind is the whole mechanism">
 A blind pass: one disinterested agent handed the statements, the design and the code — never the
 asker's verdicts — so its answer is evidence rather than an echo. Owed wherever the asker is the
 party with an interest: classifying claim kinds, second-reading marks, judging "it is theirs not
