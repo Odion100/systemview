@@ -53,6 +53,21 @@ scope's ontology, an observation files against one concept, and every other conc
 body is an edge. No OWL reasoner, ever-until-a-customer (`o19`): the agent IS the reasoner, and
 OWL contributes vocabulary only.
 
+**A STATED LIMIT, found by the owners at dispatch and verified: these twelve objectives make a
+concept exist, be correct, be findable, and be held-when-held — none of them makes one ARRIVE
+UNASKED at the moment of the mistake.** The flagship's own history is the proof the gap is real:
+the hand-roll rule failed three retrieval channels (the store, the handbook, a same-folder header
+quoting it verbatim) because retrieval requires asking, and the agent writing the raw POST never
+asked. The channel that closes this exists in production — a `tool.call` hook delivering
+corpus/concept content at the moment of a matching call, `deliver: now`, the shape two live hooks
+already have — and the write gate's dialable-verbatim addresses make a concept block a legal
+payload with no glue. It is deliberately NOT smuggled into any objective here: it is a thirteenth
+piece on the hook path, and whether it becomes a thirteenth objective is a scope question the
+approval did not cover. The no-injection ruling survives it either way: a hook is CARRIED by
+choice and fires at a moment — armed attention, not a default load. Until that piece ships, a
+flagship that fails ships its finding against delivery, and this paragraph is what makes that
+reading the natural one.
+
 <objective id="O-concept-grammar" owner="systemview-test" state="open" reviewed="2026-12-24">
 **what we are building** — the meta-ontology: the grammar of the model itself, authored in our own
 tagged markdown (`o4`) and defined in its own corpus (`o18`), because the model is documentation and
