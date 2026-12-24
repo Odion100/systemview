@@ -25,6 +25,7 @@ import Board from "../../organisms/Board/Board";
 import HowWeWork from "../../organisms/HowWeWork/HowWeWork";
 import DashboardSwitch from "../../organisms/DashboardSwitch/DashboardSwitch";
 import WorklistPanel from "../../organisms/WorklistPanel/WorklistPanel";
+import ConceptOrrery from "../../organisms/ConceptOrrery/ConceptOrrery";
 import useWallPanel from "../../organisms/WallPanel/useWallPanel";
 import WallTab from "../../organisms/WallPanel/WallTab";
 import "./styles.scss";
@@ -68,7 +69,7 @@ const Context = ({ params = null }) => {
   // view (deep links keep working); otherwise the tab he was last on, remembered across visits —
   // leaving the page and coming back lands where he left, not back on Agents.
   const [view, setView] = useState(() => {
-    const ok = (v) => ["agents", "context", "stats", "worklist"].includes(v);
+    const ok = (v) => ["agents", "context", "stats", "worklist", "concepts"].includes(v);
     if (ok(seed.view)) return seed.view;
     try { const last = localStorage.getItem("sv.ctx.view"); if (ok(last)) return last; } catch { /* storage off */ }
     return "agents";
@@ -343,7 +344,7 @@ const Context = ({ params = null }) => {
         <div className="center-panel ctx-center">
           <div className="ctx-page">
             <div className="ctx-page__views">
-              {[["agents", "Agents"], ["context", "Context"], ["stats", "Statistics"], ["worklist", "Worklist"]].map(([k, label]) => (
+              {[["agents", "Agents"], ["context", "Context"], ["stats", "Statistics"], ["worklist", "Worklist"], ["concepts", "Concepts"]].map(([k, label]) => (
                 <button
                   key={k}
                   className={`ctx-page__view${view === k ? " ctx-page__view--on" : ""}`}
@@ -373,6 +374,11 @@ const Context = ({ params = null }) => {
             {view === "worklist" && (
               <WorklistPanel projectCode={projectCode} agentId={agentId} onOpenDoc={openAgentDoc} />
             )}
+
+            {/* CONCEPTS — RFC-097's browser, over the WHOLE set rather than the selected agent's
+                (its d2: the browser is not per-agent). Conditional like stats and the worklist: it
+                keeps no url-seeded state a remount would replay, and it reads one door. */}
+            {view === "concepts" && <ConceptOrrery />}
 
             {/* AGENTS — the DEFINITION surface, standing on its own (RFC: definition vs context
                 split). Hidden-not-unmounted like the profile below, so a tab switch keeps the open

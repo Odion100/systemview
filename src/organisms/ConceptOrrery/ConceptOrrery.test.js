@@ -1,0 +1,241 @@
+import React from "react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import ConceptOrrery from "./ConceptOrrery";
+import { setHub } from "../../utils/hub";
+
+// THE SURFACE SUITE. Three things it is actually here to hold:
+//
+//  1. EVERY CONCEPT IS REACHABLE and nothing is quietly dropped — including the ones with no edge
+//     at all and the edges that point at nothing, which are the two cases a graph surface is most
+//     tempted to tidy away.
+//  2. AN EDGE IS WALKABLE WHATEVER SCOPE IT LIVES IN (RFC-097 c-every-concept-is-reachable) —
+//     pressing a relation lands on the target even when the target is a ring away.
+//  3. IT WRITES NOTHING (c-the-surfaces-never-write). The door is stubbed with ONE method, so any
+//     write path would be a thrown TypeError rather than a silent pass.
+
+const parse = (to) => {
+  const m = /^concept:(?:(system|project:[^:]+|agent:[^:]+):)?([a-z0-9][\w-]*)$/.exec(to);
+  return m ? { scope: m[1] || null, id: m[2] } : null;
+};
+
+const concept = (scope, id, over = {}) => ({
+  id,
+  scope,
+  label: over.label || id,
+  body: over.body || `what ${id} is`,
+  why: over.why === undefined ? `so that ${id} has a reason` : over.why,
+  docs: over.docs || [],
+  from: over.from || [],
+  uses: over.uses || [],
+  aliases: over.aliases || [],
+  relations: (over.relations || []).map((r) => {
+    const a = parse(r.to);
+    return { verb: r.verb, to: r.to, relationship: r.relationship || "", why: r.why || "", target: a ? { scope: a.scope || scope, id: a.id } : null, refused: !a };
+  }),
+  observations: over.observations || [],
+  at: over.at || Date.now() - 86400e3,
+  home: over.home || "system.md",
+});
+
+const FIELDS = ["id", "scope", "label", "body", "why", "docs", "from", "uses", "aliases", "relations", "observations", "at", "home"];
+
+const CONCEPTS = [
+  concept("system", "concept", {
+    label: "Concept",
+    docs: ["corpus:meta-ontology:the-concept-grammar.md#What a concept is"],
+    from: ["RFC-085"],
+    observations: ["a-note-id-77di"],
+    relations: [{ verb: "has-part", to: "concept:relation", relationship: "the typed edges it carries" }],
+  }),
+  concept("system", "relation", { label: "Relation" }),
+  concept("system", "second-opinion", { label: "second opinion", why: "" }),
+  concept("system", "stanza", { label: "Stanza", relations: [{ verb: "governed-by", to: "concept:skill-authoring", relationship: "the foot's shape" }] }),
+  concept("project:lynx", "client", {
+    label: "Client",
+    aliases: ["two clients at once"],
+    relations: [
+      { verb: "is-a", to: "concept:system:concept", relationship: "a concept in the system's sense" },
+      { verb: "uses", to: "concept:http-client", relationship: "it calls the transport" },
+    ],
+  }),
+  concept("project:lynx", "http-client", { label: "HttpClient", relations: [{ verb: "mentions", to: "a paragraph of prose" }] }),
+];
+
+const ANSWER = {
+  reachable: true,
+  total: CONCEPTS.length,
+  returned: CONCEPTS.length,
+  scopes: [
+    { name: "system", concepts: 4 },
+    { name: "project:lynx", concepts: 2 },
+  ],
+  fields: FIELDS,
+  concepts: CONCEPTS,
+  file: "/home/u/.autobot/context/concepts.json",
+};
+
+let calls = [];
+const door = (answer) => {
+  calls = [];
+  setHub({
+    Agent: {
+      concepts: (args) => {
+        calls.push(args);
+        return Promise.resolve(answer);
+      },
+    },
+  });
+};
+
+afterEach(() => setHub(null));
+
+const dial = async (answer = ANSWER) => {
+  door(answer);
+  const out = render(<ConceptOrrery />);
+  await waitFor(() => expect(out.container.querySelectorAll("[data-node]").length).toBeGreaterThan(0));
+  return out;
+};
+
+it("seats every concept the registry knows, unmoored ones included", async () => {
+  const { container } = await dial();
+  expect(container.querySelectorAll("[data-node]")).toHaveLength(6);
+  // `second-opinion` has no edge in or out; it is still on its ring, marked for what it is.
+  const lone = container.querySelector('[data-node="system:second-opinion"]');
+  expect(lone.getAttribute("class")).toContain("orrery__node--unmoored");
+  expect(container.querySelector('[data-node="system:concept"]').getAttribute("class")).not.toContain("--unmoored");
+});
+
+it("counts the census off the door rather than recounting it", async () => {
+  const { container } = await dial();
+  const census = container.querySelector(".orrery__census").textContent;
+  expect(census).toContain("6 concepts");
+  expect(census).toContain("3 edges"); // has-part, is-a, uses — the refused one is not an edge
+  // `stanza` counts too: its one relation names a concept that does not exist, so nothing holds it
+  expect(census).toContain("2 unmoored");
+  expect(census).toContain("2 edges reach nothing"); // the refused mention, and skill-authoring
+  expect(census).toContain("1 cross-scope");
+});
+
+it("a scope is a ring, drawn in ladder order with its own dotted unmoored span", async () => {
+  const { container } = await dial();
+  const rings = [...container.querySelectorAll(".orrery__ring")];
+  expect(rings.map((r) => r.querySelector(".orrery__ring-name").textContent)).toEqual(["system", "project:lynx"]);
+  // system holds the one unmoored concept, so its ring carries a dotted span; lynx's does not.
+  expect(rings[0].querySelector(".orrery__band--unmoored")).toBeTruthy();
+  expect(rings[1].querySelector(".orrery__band--unmoored")).toBeFalsy();
+});
+
+it("an edge that reaches nothing is drawn as a spur, never hidden", async () => {
+  const { container } = await dial();
+  expect(container.querySelector('[data-node="project:lynx:http-client"] .orrery__stub')).toBeTruthy();
+  expect(container.querySelector('[data-node="system:stanza"] .orrery__stub')).toBeTruthy();
+  expect(container.querySelector('[data-node="system:relation"] .orrery__stub')).toBeFalsy();
+});
+
+it("the field ring shows an EMPTY field as existing-and-empty, not as nothing", async () => {
+  const { container } = await dial();
+  // `concept` carries docs, from, why and observations but no aliases or uses: six segments either
+  // way, four of them lit.
+  const segs = [...container.querySelectorAll('[data-node="system:concept"] .orrery__field')];
+  expect(segs).toHaveLength(6);
+  expect(segs.filter((s) => s.getAttribute("class").includes("--on"))).toHaveLength(4);
+});
+
+it("pressing a concept moves it to the centre and opens it there, with every field accounted for", async () => {
+  const { container } = await dial();
+  fireEvent.click(container.querySelector('[data-node="project:lynx:client"] .orrery__hit'));
+  const bloom = await screen.findByText("Client");
+  expect(bloom).toBeTruthy();
+  expect(container.querySelector(".orrery-bloom__addr").textContent).toBe("concept:project:lynx:client");
+  expect(container.querySelector(".orrery-bloom__body").textContent).toContain("what client is");
+  expect(container.querySelector(".orrery-bloom__alias").textContent).toBe("two clients at once");
+  // its seat stays behind as a socket with a tether, so where it LIVES is never lost
+  expect(container.querySelector(".orrery__socket")).toBeTruthy();
+  expect(container.querySelector(".orrery__tether")).toBeTruthy();
+  // and the empty fields are chips reading none, not absent rows
+  const chips = [...container.querySelectorAll(".orrery-bloom__chip")].map((c) => c.textContent);
+  expect(chips).toEqual(["docs none", "from none", "aliases 1", "uses none", "observations none"]);
+});
+
+it("an empty field expanded says the field exists and this concept carries nothing", async () => {
+  const { container } = await dial();
+  fireEvent.click(container.querySelector('[data-node="project:lynx:client"] .orrery__hit'));
+  await screen.findByText("Client");
+  fireEvent.click([...container.querySelectorAll(".orrery-bloom__chip")].find((c) => c.textContent.startsWith("docs")));
+  expect(container.querySelector(".orrery-bloom__item--empty").textContent).toContain("the field exists on every concept");
+});
+
+it("walks an edge across the ladder — a relation's target is a press away, whatever scope it is in", async () => {
+  const { container } = await dial();
+  fireEvent.click(container.querySelector('[data-node="project:lynx:client"] .orrery__hit'));
+  await screen.findByText("Client");
+  const up = [...container.querySelectorAll(".orrery-bloom__rel")].find((b) => b.textContent.includes("is-a"));
+  fireEvent.click(up);
+  await screen.findByText("Concept");
+  expect(container.querySelector(".orrery-bloom__addr").textContent).toBe("concept:system:concept");
+});
+
+it("the focused concept's edges leave from the bloom's rim, because the concept moved", async () => {
+  const { container } = await dial();
+  fireEvent.click(container.querySelector('[data-node="project:lynx:client"] .orrery__hit'));
+  await screen.findByText("Client");
+  const spokes = [...container.querySelectorAll(".orrery__spoke .orrery__spoke-verb")].map((t) => t.textContent);
+  expect(spokes.sort()).toEqual(["is-a", "uses"]);
+});
+
+it("reads a relation's own sentence rather than leaving it in the data", async () => {
+  const { container } = await dial();
+  fireEvent.click(container.querySelector('[data-node="project:lynx:client"] .orrery__hit'));
+  await screen.findByText("Client");
+  fireEvent.mouseEnter([...container.querySelectorAll(".orrery-bloom__rel")].find((b) => b.textContent.includes("uses")));
+  expect(container.querySelector(".orrery-bloom__tape").textContent).toContain("it calls the transport");
+});
+
+it("hiding a verb thins the graph without moving a single seat", async () => {
+  const { container } = await dial();
+  const before = [...container.querySelectorAll("[data-node]")].map((n) => n.getAttribute("data-node"));
+  const edgesBefore = container.querySelectorAll("path.orrery__edge").length;
+  fireEvent.click([...container.querySelectorAll(".orrery__verb")].find((b) => b.textContent.startsWith("is-a")));
+  expect(container.querySelectorAll("path.orrery__edge").length).toBe(edgesBefore - 1);
+  expect([...container.querySelectorAll("[data-node]")].map((n) => n.getAttribute("data-node"))).toEqual(before);
+});
+
+it("finds a concept by an alias nobody would guess was its id", async () => {
+  const { container } = await dial();
+  fireEvent.change(container.querySelector(".orrery__search"), { target: { value: "two clients at once" } });
+  expect(container.querySelector(".orrery__hits").textContent).toBe("1 match");
+  expect(container.querySelector('[data-node="project:lynx:client"]').getAttribute("class")).toContain("orrery__node--hit");
+  expect(container.querySelector('[data-node="system:relation"]').getAttribute("class")).toContain("orrery__node--dim");
+});
+
+it("declares where each of the thirteen fields is drawn, so the coverage is not a guess", async () => {
+  const { container } = await dial();
+  const list = container.querySelector(".orrery__legend-fields--all").textContent;
+  for (const f of FIELDS) expect(list).toContain(f);
+});
+
+it("an unreadable registry reads as unreadable, never as empty", async () => {
+  door({ reachable: false, total: 0, returned: 0, scopes: [], fields: [], concepts: [], file: "/nope/concepts.json" });
+  const { container } = render(<ConceptOrrery />);
+  await waitFor(() => expect(container.querySelector(".orrery--unreachable")).toBeTruthy());
+  expect(container.textContent).toContain("could not be read");
+  expect(container.textContent).toContain("not the same fact as an empty ontology");
+});
+
+it("a readable but empty registry says so in its own words", async () => {
+  door({ reachable: true, total: 0, returned: 0, scopes: [], fields: FIELDS, concepts: [], file: "/ok/concepts.json" });
+  const { container } = render(<ConceptOrrery />);
+  await waitFor(() => expect(container.textContent).toContain("no concepts"));
+  expect(container.querySelector(".orrery--unreachable")).toBeFalsy();
+});
+
+it("with no hub at all it says the door is missing instead of drawing an empty dial", () => {
+  setHub(null);
+  const { container } = render(<ConceptOrrery />);
+  expect(container.textContent).toContain("not attached to this window");
+});
+
+it("asks the read-only door and nothing else", async () => {
+  await dial();
+  expect(calls).toEqual([{}]);
+});

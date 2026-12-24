@@ -1,0 +1,659 @@
+// THE ORRERY'S SKIN. One token family per job: scope tones come from the document-kind colours the
+// window already wears (so a scope reads like the rest of the app), verb tones are this surface's
+// own because nothing else draws typed edges.
+.orrery {
+  --orr-kin: #8f6fe0;
+  --orr-part: #4f7fd4;
+  --orr-govern: #c08a2a;
+  --orr-call: #1f9b7c;
+  --orr-mirror: #c25fa0;
+  --orr-proxy: #d1703f;
+  --orr-weak: #97a0b8;
+  --orr-lateral: #6f7789;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px 12px 14px;
+  color: var(--sv-text);
+
+  &--msg {
+    padding: 28px 22px;
+    font-size: 13px;
+    color: var(--sv-text-muted);
+    line-height: 1.6;
+
+    code {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--sv-text-faint);
+    }
+  }
+  &--unreachable {
+    border-left: 3px solid var(--sv-red);
+    background: var(--sv-inset);
+  }
+
+  &__strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 7px;
+  }
+  &__census {
+    font-size: 12px;
+    color: var(--sv-text-muted);
+
+    b {
+      color: var(--sv-text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  &__sep {
+    margin: 0 6px;
+    color: var(--sv-border);
+  }
+  &__warnish b {
+    color: var(--sv-amber-text);
+  }
+  &__badish b {
+    color: var(--sv-red);
+  }
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  &__search {
+    font: inherit;
+    font-size: 11px;
+    width: 190px;
+    padding: 3px 8px;
+    border: 1px solid var(--sv-border);
+    border-radius: 5px;
+    background: var(--sv-surface);
+    color: var(--sv-text);
+  }
+  &__hits {
+    font-size: 11px;
+    color: var(--sv-blue);
+  }
+  &__btn {
+    font: inherit;
+    font-size: 11px;
+    padding: 3px 9px;
+    border: 1px solid var(--sv-border);
+    border-radius: 5px;
+    background: var(--sv-surface);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+
+    &--on {
+      border-color: var(--sv-blue);
+      color: var(--sv-blue);
+    }
+  }
+
+  &__filters {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  &__filters-gap {
+    width: 10px;
+  }
+  &__scope,
+  &__verb {
+    font: inherit;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--sv-border-soft);
+    background: var(--sv-surface);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+
+    b {
+      font-variant-numeric: tabular-nums;
+      opacity: 0.75;
+      margin-left: 3px;
+    }
+    &--off {
+      opacity: 0.38;
+      text-decoration: line-through;
+    }
+  }
+  &__scope {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    &--rfc { border-color: var(--sv-kind-rfc); color: var(--sv-kind-rfc); }
+    &--gap { border-color: var(--sv-kind-gap); color: var(--sv-kind-gap); }
+    &--report { border-color: var(--sv-kind-report); color: var(--sv-kind-report); }
+    &--arc { border-color: var(--sv-kind-arc); color: var(--sv-kind-arc); }
+    &--accent { border-color: var(--sv-accent); color: var(--sv-accent); }
+  }
+  &__verb {
+    &--kin { color: var(--orr-kin); }
+    &--part { color: var(--orr-part); }
+    &--govern { color: var(--orr-govern); }
+    &--call { color: var(--orr-call); }
+    &--mirror { color: var(--orr-mirror); }
+    &--proxy { color: var(--orr-proxy); }
+    &--weak { color: var(--orr-weak); }
+    &--lateral { color: var(--orr-lateral); }
+  }
+
+  &__stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    height: clamp(520px, 70vh, 1000px);
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--sv-inset);
+    touch-action: none;
+  }
+  &__canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  &__ground {
+    fill: transparent;
+  }
+
+  // ── the rings ───────────────────────────────────────────────────────────────────────────────
+  &__band {
+    stroke: currentColor;
+    stroke-width: 1.1;
+    opacity: 0.5;
+    &--unmoored {
+      stroke-dasharray: 2 6;
+      opacity: 0.42;
+    }
+  }
+  &__ring {
+    &--rfc { color: var(--sv-kind-rfc); }
+    &--gap { color: var(--sv-kind-gap); }
+    &--report { color: var(--sv-kind-report); }
+    &--arc { color: var(--sv-kind-arc); }
+    &--accent { color: var(--sv-accent); }
+    &--off { opacity: 0.22; }
+  }
+  &__ring-name {
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    fill: currentColor;
+    opacity: 0.8;
+    pointer-events: none;
+  }
+
+  // ── the edges ───────────────────────────────────────────────────────────────────────────────
+  &__edge {
+    stroke-width: 1;
+    opacity: 0.55;
+    cursor: crosshair;
+
+    &--kin { stroke: var(--orr-kin); }
+    &--part { stroke: var(--orr-part); }
+    &--govern { stroke: var(--orr-govern); }
+    &--call { stroke: var(--orr-call); }
+    &--mirror { stroke: var(--orr-mirror); }
+    &--proxy { stroke: var(--orr-proxy); }
+    &--weak { stroke: var(--orr-weak); }
+    &--lateral { stroke: var(--orr-lateral); }
+
+    // direction, as the grammar means it: up is firm, down is a measured dash, lateral sits between
+    &--axis-up { stroke-width: 1.5; }
+    &--axis-down { stroke-dasharray: 7 3; }
+    &--axis-lateral { stroke-dasharray: 3 3; }
+    &--axis-both { stroke-dasharray: none; stroke-width: 1.4; }
+
+    // an untyped `<uses ref>` is the weakest edge there is, and it looks it
+    &--uses { stroke-dasharray: 1.5 4; opacity: 0.4; }
+
+    &--lit { opacity: 1; stroke-width: 2.1; }
+    &--dim { opacity: 0.08; }
+  }
+  &__head {
+    &--kin { fill: var(--orr-kin); }
+    &--part { fill: var(--orr-part); }
+    &--govern { fill: var(--orr-govern); }
+    &--call { fill: var(--orr-call); }
+    &--mirror { fill: var(--orr-mirror); }
+    &--proxy { fill: var(--orr-proxy); }
+    &--weak { fill: var(--orr-weak); }
+    &--lateral { fill: var(--orr-lateral); }
+  }
+
+  &__tether {
+    stroke: var(--sv-blue);
+    stroke-width: 1;
+    stroke-dasharray: 2 5;
+    opacity: 0.8;
+    fill: none;
+  }
+  &__socket {
+    fill: none;
+    stroke: var(--sv-blue);
+    stroke-width: 1.4;
+    stroke-dasharray: 3 3;
+    opacity: 0.9;
+  }
+  &__spoke-verb {
+    font-size: 9.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    fill: var(--sv-text-muted);
+    pointer-events: none;
+  }
+  &__spoke--lit &__spoke-verb {
+    fill: var(--sv-text-strong);
+  }
+
+  // ── the nodes ───────────────────────────────────────────────────────────────────────────────
+  &__node {
+    cursor: pointer;
+
+    &--rfc { color: var(--sv-kind-rfc); }
+    &--gap { color: var(--sv-kind-gap); }
+    &--report { color: var(--sv-kind-report); }
+    &--arc { color: var(--sv-kind-arc); }
+    &--accent { color: var(--sv-accent); }
+
+    &--dim { opacity: 0.16; }
+    &--hit .orrery__dot { stroke: var(--sv-blue); stroke-width: 2.4; }
+    &--focus .orrery__dot { opacity: 0.2; }
+    &--unmoored .orrery__dot {
+      fill: none;
+      stroke-dasharray: 2.5 2.5;
+    }
+  }
+  &__hit {
+    fill: transparent;
+  }
+  &__dot {
+    fill: currentColor;
+    stroke: var(--sv-surface);
+    stroke-width: 1;
+  }
+  &__sink {
+    fill: var(--sv-surface);
+    pointer-events: none;
+  }
+  &__field {
+    stroke: currentColor;
+    stroke-width: 1.6;
+    opacity: 0.16;
+    pointer-events: none;
+    &--on { opacity: 0.85; }
+  }
+  &__stub {
+    path {
+      stroke: var(--sv-red);
+      stroke-width: 1.1;
+      fill: none;
+    }
+  }
+  &__stub-end {
+    fill: none;
+    stroke: var(--sv-red);
+    stroke-width: 1.1;
+  }
+  &__name {
+    font-size: 10.5px;
+    fill: var(--sv-text);
+    paint-order: stroke;
+    stroke: var(--sv-inset);
+    stroke-width: 2.6px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  &__node--focus &__name,
+  &__node--hit &__name {
+    fill: var(--sv-text-strong);
+    font-weight: 600;
+  }
+
+  &__bloom-host {
+    overflow: visible;
+  }
+
+  // ── the key ─────────────────────────────────────────────────────────────────────────────────
+  &__legend {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 272px;
+    max-height: calc(100% - 16px);
+    overflow: auto;
+    padding: 8px 10px 10px;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 7px;
+    background: var(--sv-surface);
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--sv-text-muted);
+  }
+  &__legend-head {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sv-text-faint);
+    margin: 6px 0 3px;
+  }
+  &__legend-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+  }
+  &__legend-swatch {
+    flex: 0 0 18px;
+    height: 12px;
+    margin-top: 2px;
+    border-radius: 2px;
+
+    &--ring { border: 1px solid var(--sv-kind-rfc); border-radius: 50%; }
+    &--dotted { border-top: 2px dotted var(--sv-kind-report); height: 0; margin-top: 7px; }
+    &--size { background: radial-gradient(circle at 70% 50%, var(--sv-kind-gap) 46%, transparent 47%); }
+    &--field { border: 2px dashed var(--sv-accent); border-radius: 50%; }
+    &--stub { border-top: 1px solid var(--sv-red); height: 0; margin-top: 7px; }
+  }
+  &__legend-fields {
+    margin: 0 0 4px;
+    padding-left: 16px;
+
+    b {
+      color: var(--sv-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 500;
+    }
+    &--all {
+      list-style: none;
+      padding-left: 0;
+    }
+  }
+  &__legend-file {
+    margin-top: 6px;
+    font-size: 9.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--sv-text-faint);
+    word-break: break-all;
+  }
+}
+
+// THE BLOOM — a disc, not a card. It is clipped to a circle on purpose: the thing you pressed is
+// the middle of the dial now, and a rectangle sitting in the middle of a dial is just a card that
+// got lost.
+.orrery-bloom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--sv-surface);
+  box-shadow: 0 0 0 1px var(--sv-border-soft), 0 10px 34px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+  animation: orrery-bloom-in 240ms ease-out;
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  &__label {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--sv-text-strong);
+    line-height: 1.2;
+  }
+  &__close {
+    font: inherit;
+    font-size: 11px;
+    border: 0;
+    background: none;
+    color: var(--sv-text-faint);
+    cursor: pointer;
+  }
+  &__addr {
+    font-size: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--sv-blue);
+    word-break: break-all;
+  }
+  &__origin {
+    font-size: 10px;
+    color: var(--sv-text-faint);
+    margin-bottom: 4px;
+  }
+  &__scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding-right: 4px;
+  }
+  &__aliases {
+    margin-bottom: 5px;
+  }
+  &__aliases-lead {
+    display: block;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sv-text-faint);
+  }
+  &__alias {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 5px;
+    margin: 2px 3px 0 0;
+    border-radius: 999px;
+    background: var(--sv-inset);
+    color: var(--sv-text-muted);
+  }
+  &__body {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--sv-text);
+    white-space: pre-wrap;
+  }
+  &__why {
+    margin-top: 6px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--sv-text-muted);
+    border-left: 2px solid var(--sv-amber);
+    padding-left: 6px;
+
+    &--absent {
+      border-left-color: var(--sv-border);
+      color: var(--sv-text-faint);
+      font-style: italic;
+    }
+  }
+  &__why-lead {
+    display: block;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sv-amber-text);
+  }
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 7px;
+  }
+  &__chip {
+    font: inherit;
+    font-size: 9.5px;
+    padding: 2px 6px;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 999px;
+    background: var(--sv-surface);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+
+    b {
+      color: var(--sv-text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+    &--empty {
+      opacity: 0.55;
+      b { color: var(--sv-text-faint); font-weight: 400; }
+    }
+    &--open {
+      border-color: var(--sv-blue);
+      color: var(--sv-blue);
+    }
+  }
+  &__list {
+    list-style: none;
+    margin: 5px 0 0;
+    padding: 0;
+  }
+  &__item {
+    font-size: 9.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--sv-text-muted);
+    padding: 1px 0;
+    word-break: break-all;
+
+    &--empty {
+      font-family: inherit;
+      font-size: 10px;
+      color: var(--sv-text-faint);
+      font-style: italic;
+    }
+  }
+  &__stubs {
+    margin-top: 7px;
+    border-top: 1px dashed var(--sv-red);
+    padding-top: 4px;
+  }
+  &__stubs-lead {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sv-red);
+  }
+  &__stub {
+    font-size: 9.5px;
+    color: var(--sv-text-muted);
+
+    code {
+      color: var(--sv-dead);
+      word-break: break-all;
+    }
+  }
+  &__stub-verb {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    margin-right: 4px;
+    color: var(--sv-text-faint);
+  }
+  &__stub-kind {
+    display: block;
+    color: var(--sv-text-faint);
+    font-style: italic;
+  }
+  &__relations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--sv-border-soft);
+  }
+  &__rel {
+    font: inherit;
+    font-size: 9.5px;
+    padding: 1px 5px;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 4px;
+    background: var(--sv-surface);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+    max-width: 100%;
+    text-align: left;
+
+    &--in { opacity: 0.82; }
+    &--kin { border-left: 2px solid var(--orr-kin); }
+    &--part { border-left: 2px solid var(--orr-part); }
+    &--govern { border-left: 2px solid var(--orr-govern); }
+    &--call { border-left: 2px solid var(--orr-call); }
+    &--mirror { border-left: 2px solid var(--orr-mirror); }
+    &--proxy { border-left: 2px solid var(--orr-proxy); }
+    &--weak { border-left: 2px solid var(--orr-weak); }
+    &--lateral { border-left: 2px solid var(--orr-lateral); }
+  }
+  &__rel-arrow { margin-right: 3px; color: var(--sv-text-faint); }
+  &__rel-verb {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    margin-right: 4px;
+  }
+  &__rel-target { color: var(--sv-text-strong); }
+
+  &__tape {
+    flex: 0 0 auto;
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid var(--sv-border-soft);
+    font-size: 9.5px;
+    line-height: 1.4;
+    color: var(--sv-text-muted);
+    min-height: 34px;
+    max-height: 60px;
+    overflow: hidden;
+  }
+  &__tape-sentence {
+    display: block;
+    color: var(--sv-text);
+    b {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--sv-blue);
+    }
+  }
+  &__tape-rel { display: block; }
+  &__tape-why { display: block; color: var(--sv-amber-text); }
+  &__tape-idle { font-style: italic; color: var(--sv-text-faint); }
+}
+
+@keyframes orrery-bloom-in {
+  from {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+:root.sv-dark .orrery {
+  --orr-kin: #ab8cf0;
+  --orr-part: #7fa6e8;
+  --orr-govern: #d8a53f;
+  --orr-call: #42c2a0;
+  --orr-mirror: #e07fbd;
+  --orr-proxy: #e8905f;
+  --orr-weak: #7b8396;
+  --orr-lateral: #8b93a7;
+}

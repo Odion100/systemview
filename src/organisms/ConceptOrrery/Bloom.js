@@ -1,0 +1,177 @@
+import React, { useState } from "react";
+import { fieldCount, FIELD_HOME, verbOf, age } from "./vocabulary";
+
+// THE BLOOM — what a concept opens into when you press it.
+//
+// It is at the CENTRE of the dial and not off to one side, because the concept itself has moved
+// there: its seat on the ring becomes an empty socket, a tether runs back to it, and its edges are
+// re-anchored to the bloom's rim so they still reach their real neighbours. Nothing is a list with
+// a detail pane — the thing you pressed is the middle of the graph now, and the graph bent to it.
+//
+// EVERY FIELD THE DOOR SHIPS IS IN HERE, including the empty ones. An absent `from=` renders as a
+// struck chip reading "from — none", not as nothing: the door ships `fields` precisely so a surface
+// can tell "this concept has no provenance" apart from "this surface does not show provenance", and
+// collapsing those two is the omission that made the earlier cards feel like they were hiding
+// things. The chips expand in place, so the addresses themselves are one press away.
+
+const chipKinds = [
+  { key: "docs", label: "docs", lead: "what documents it" },
+  { key: "from", label: "from", lead: "what decided it" },
+  { key: "aliases", label: "aliases", lead: "other names, one door" },
+  { key: "uses", label: "uses", lead: "untyped references" },
+  { key: "observations", label: "observations", lead: "notes filed against it" },
+];
+
+export default function Bloom({ node, radius, tape, onWalk, onClose, onPeek }) {
+  const [open, setOpen] = useState(null);
+  if (!node) return null;
+  // The square that fits inside the disc — content is clipped by a circle, so it has to live in the
+  // inscribed square or its corners are eaten.
+  const side = Math.round(radius * 1.33);
+  const stubs = node.stubs || [];
+
+  return (
+    <div className="orrery-bloom" style={{ width: radius * 2, height: radius * 2 }} data-key={node.key}>
+      <div className="orrery-bloom__inner" style={{ width: side, height: side }}>
+        <div className="orrery-bloom__head">
+          <div className="orrery-bloom__label">{node.label || node.id}</div>
+          <button type="button" className="orrery-bloom__close" onClick={onClose} title="back to the whole dial">
+            ✕
+          </button>
+        </div>
+        <div className="orrery-bloom__addr" title="the address, dialable verbatim">
+          concept:{node.scope}:{node.id}
+        </div>
+        <div className="orrery-bloom__origin">
+          <span className="orrery-bloom__home">{node.home || "no home file recorded"}</span>
+          {node.at ? <span className="orrery-bloom__age">· {age(node.at)}</span> : null}
+          <span className="orrery-bloom__deg">
+            · {node.out.length} out / {node.in.length} in
+          </span>
+        </div>
+
+        <div className="orrery-bloom__scroll">
+          {node.aliases && node.aliases.length ? (
+            <div className="orrery-bloom__aliases">
+              <span className="orrery-bloom__aliases-lead">also answers to</span>
+              {node.aliases.map((a) => (
+                <span key={a} className="orrery-bloom__alias">
+                  {a}
+                </span>
+              ))}
+            </div>
+          ) : null}
+
+          <div className="orrery-bloom__body">{node.body || <em>no body — a drawer, not a concept</em>}</div>
+
+          {node.why ? (
+            <div className="orrery-bloom__why">
+              <span className="orrery-bloom__why-lead">Why</span>
+              {node.why}
+            </div>
+          ) : (
+            <div className="orrery-bloom__why orrery-bloom__why--absent">
+              <span className="orrery-bloom__why-lead">Why</span>
+              none recorded
+            </div>
+          )}
+
+          <div className="orrery-bloom__chips">
+            {chipKinds.map(({ key, label, lead }) => {
+              const n = fieldCount(node, key);
+              const on = open === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  title={`${label} — ${lead}`}
+                  className={`orrery-bloom__chip${n ? "" : " orrery-bloom__chip--empty"}${on ? " orrery-bloom__chip--open" : ""}`}
+                  onClick={() => setOpen(on ? null : key)}
+                >
+                  {label} <b>{n || "none"}</b>
+                </button>
+              );
+            })}
+          </div>
+
+          {open ? (
+            <ul className="orrery-bloom__list">
+              {(node[open] || []).length ? (
+                (node[open] || []).map((v) => (
+                  <li key={v} className="orrery-bloom__item">
+                    {v}
+                  </li>
+                ))
+              ) : (
+                <li className="orrery-bloom__item orrery-bloom__item--empty">
+                  the field exists on every concept and this one carries nothing — {FIELD_HOME[open]}
+                </li>
+              )}
+            </ul>
+          ) : null}
+
+          {/* THE EDGES THAT POINT NOWHERE live here and nowhere else, because they have no
+              neighbour seat to aim at. The grammar refuses them VISIBLY on purpose — silence
+              would teach the mistake — so they are named with the address that failed. */}
+          {stubs.length ? (
+            <div className="orrery-bloom__stubs">
+              <div className="orrery-bloom__stubs-lead">edges that reach nothing</div>
+              {stubs.map((s, i) => (
+                <div key={`${s.verb}-${s.to}-${i}`} className={`orrery-bloom__stub orrery-bloom__stub--${s.kind}`}>
+                  <span className="orrery-bloom__stub-verb">{s.verb}</span>
+                  <code>{s.to}</code>
+                  <span className="orrery-bloom__stub-kind">
+                    {s.kind === "refused"
+                      ? "refused — not a concept address"
+                      : s.kind === "self"
+                        ? "points at itself"
+                        : "no concept at that address"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+
+          <div className="orrery-bloom__relations">
+            {[...node.out.map((e) => ({ e, dir: "out" })), ...node.in.map((e) => ({ e, dir: "in" }))].map(({ e, dir }) => {
+              const v = verbOf(e.verb);
+              const otherKey = dir === "out" ? e.to : e.from;
+              return (
+                <button
+                  key={e.key}
+                  type="button"
+                  className={`orrery-bloom__rel orrery-bloom__rel--${dir} orrery-bloom__rel--${v.tone}`}
+                  onMouseEnter={() => onPeek && onPeek(e.key)}
+                  onMouseLeave={() => onPeek && onPeek(null)}
+                  onClick={() => onWalk && onWalk(otherKey)}
+                  title={e.relationship || v.reads}
+                >
+                  <span className="orrery-bloom__rel-arrow">{dir === "out" ? "→" : "←"}</span>
+                  <span className="orrery-bloom__rel-verb">{e.verb}</span>
+                  <span className="orrery-bloom__rel-target">{otherKey.split(":").pop()}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* THE TAPE — the hovered edge's own sentence. `relationship=` carries the substance of the
+            RELATING and `why=` the reason that lives at neither endpoint; zero of the eighty live
+            edges carried a why when this was built, because nothing had ever rendered one. */}
+        <div className={`orrery-bloom__tape${tape ? " orrery-bloom__tape--on" : ""}`}>
+          {tape ? (
+            <>
+              <span className="orrery-bloom__tape-sentence">
+                {tape.fromLabel} <b>{tape.verb}</b> {tape.toLabel}
+              </span>
+              {tape.relationship ? <span className="orrery-bloom__tape-rel">{tape.relationship}</span> : null}
+              {tape.why ? <span className="orrery-bloom__tape-why">why: {tape.why}</span> : null}
+            </>
+          ) : (
+            <span className="orrery-bloom__tape-idle">hover an edge to read what it says</span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
