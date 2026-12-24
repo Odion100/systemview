@@ -11,18 +11,17 @@ one model underneath.
 
 <objectives/>
 
-**What this arc builds, in one breath:** a formal concept model — concepts with prevents-lines,
+**What this arc builds, in one breath:** a formal concept model — concepts worth referencing,
 relations with `how=`, scopes on the store's own ladder — authored in our own tagged markdown,
 embedded in its own vector space, gating every write, measured by its own geometry, and adopted by
 the procedures that already run. The WHY is attention, not retrieval (`o5`): knowing a concept
 exists is what prevents the mistake — the flagship being agents who hand-rolled HTTP clients
 against SystemLynx services while `Client.loadService` existed the whole time.
 
-**Everything goes at once — there is no practice phase.** The sequencing says INDEPENDENCE, not
-order of intent: the grammar, the seed, the SystemLynx reference and the stanza-practice are authored work
-that never waits on the machinery, and the store, the gate, the cutter and the instrument build
-beside them. The `needs` lines carry the only real order. And the shape gets LEARNED where he
-pointed: SystemLynx defining its ontology is the proving ground — the one author who cannot be
+**Everything builds at once.** The grammar, the seed, the SystemLynx reference and the
+stanza-practice are authored work that never waits on the machinery; the store, the gate, the
+cutter and the instrument build beside them. The `needs` lines carry the only order. The shape
+gets LEARNED at SystemLynx: its ontology is the proving ground — the one author who cannot be
 fooled by his own model, feeding the grammar corpus its worked standard while everything else
 ships.
 
@@ -37,9 +36,10 @@ registry-fed corpora and heading addresses (`corpus:<name>:<source>#<heading>`,
 `electron/agents/context.cjs:221`).
 
 **Decided (`o2` `o4` `o5` `o15` `o16` `o18`):** an ontology is SUBSTANTIVE documentation, never a
-manifest. A concept carries a body, a **Prevents:** line (the grain test — a concept earns
-existence by naming the mistake it prevents), a `docs=` field as its provenance, and a scope on
-the ladder — system, project, agent, open upward to organizations; references flow up, never down.
+manifest. A concept carries a body saying what it IS, an optional **Prevents:** line where it
+guards a failure (the sharpest payload a concept can carry — never the price of admission:
+structure like `service` or `run` earns its seat by being worth referencing, not by being
+mistake-shaped), a `docs=` field as its provenance, and a scope on the ladder — system, project, agent, open upward to organizations; references flow up, never down.
 A relation is a self-closing leaf pointing concept-to-concept ONLY — plain verb for direction
 (`is-a` up, `has-part` down, `loaded-by`/`applies-to` sideways), kind-prefixed target, the
 substance in `how=` — and an OPTIONAL `why=` for the edge that encodes a ruling, carrying the
@@ -54,8 +54,10 @@ OWL contributes vocabulary only.
 **what we are building** — the meta-ontology: the grammar of the model itself, authored in our own
 tagged markdown (`o4`) and defined in its own corpus (`o18`), because the model is documentation and
 obeys its own rules. An `<ontology scope= label= at=>` container holds `<concept id= label= docs=>`
-blocks whose body is substantive prose carrying a **Prevents:** line (the grain test, `o5`: a
-concept earns existence by naming the mistake it prevents). Relations are self-closing leaves —
+blocks whose body is substantive prose saying what the concept IS, with an optional
+**Prevents:** line where it guards a failure — the sharpest payload a concept can carry, never
+the price of admission: a concept earns its seat by being worth referencing (`o5`'s attention is
+the why; it was never a requirement that every concept be mistake-shaped). Relations are self-closing leaves —
 `<relation verb= to= how= />` — pointing concept-to-concept ONLY (`o18`): plain verbs for direction
 (`is-a` up, `has-part` down, `loaded-by`/`applies-to` sideways), kind-prefixed targets, the
 substance in `how=`. `docs=` is a field on the concept, never an edge, and it is the provenance. A
@@ -74,7 +76,7 @@ document, not as tag source, because agents and the user meet it in the window.
 - a relation whose `to=` is not a concept address renders a visible refusal — documentation dressed
   as an edge is refusable, not absorbed
 - the SystemLynx example in this report renders correctly as the conformance case
-- a concept with no prevents-line is visibly incomplete on the rendered surface
+- a concept's prevents-line renders prominently when present
 - `<uses>` is registered alongside the three; `derived=` renders distinguishably, so a reader can
   tell a projected ontology from an authored one
 - the existing guards (fence-check, lostBlocks, leaf registration) pass on documents carrying
@@ -83,7 +85,8 @@ document, not as tag source, because agents and the user meet it in the window.
   posture (`o19`) with its revisit condition
 - the meta-ontology states how CLASS and INSTANCE stay sensible: classes are authored, instances
   are mostly PROJECTED (`o7` — the census is recomputed, never maintained), and an authored
-  instance buys its seat by the grain test; a second up-verb (`kind-of` beside `is-a`) is added
+  instance buys its seat by being worth referencing — the projector enumerates, the author
+  curates; a second up-verb (`kind-of` beside `is-a`) is added
   only when a real confusion arrives, never pre-built — and MULTIPLE `is-a` EDGES ARE LEGAL:
   a basketball is a kind of ball and a kind of sphere; home is singular (`o16`), kinship is
   plural, and with no reasoner nothing inherits, so the diamond problem cannot exist here
@@ -261,7 +264,7 @@ stays owned.
   merge verdict
 - the instrument cannot write to the concept set
 - a planted same-scope duplicate pair is surfaced by an ordinary search; a planted cross-scope
-  homonym pair with distinct prevents-lines is NOT flagged as a duplicate
+  homonym pair with distinct bodies is NOT flagged as a duplicate
 - context-maintenance's dedup pass consumes this output rather than re-deriving similarity itself
 </objective>
 
@@ -401,8 +404,8 @@ README and API docs.
 **requirements** —
 - the ontology lives in the SystemLynx repo, registered, carrying at least Service, Module, Client,
   the namespace addressing and the wire-protocol coupling
-- every relation carries `how=`; every concept carries a prevents-line and a `docs=` that resolves
-  into the real documentation
+- every relation carries `how=`; every concept carries a body and a `docs=` that resolves into
+  the real documentation, with prevents-lines where the gotcha is real (the version-coupling)
 - the hand-roll edge exists and says never: an agent reading the systemlynx concept meets the
   Client before writing any code against a service
 - the document passes the pointer checker clean when that lands
@@ -410,8 +413,8 @@ README and API docs.
 
 <objective id="O-seed-system" owner="systemview-test" state="open" needs="O-concept-grammar">
 **what we are building** — the system scope seeded THIN from the handbooks. The how-we-work chapters
-are already concept-shaped — each becomes a concept: a name, a short body, a prevents-line, `docs=`
-at the chapter. No attribute design up front: attributes arrive by collision — seeded thin, thickened by use. The seed is authored
+are already concept-shaped — each becomes a concept: a name, a short body saying what it is, `docs=` at the chapter, and a
+prevents-line where the chapter guards a failure. No attribute design up front: attributes arrive by collision — seeded thin, thickened by use. The seed is authored
 documents first (`o9`): stanzas usable the day they are written, embedded into the store when the
 store lands. Day one of the gate needs concepts to reference or every write wants a new one — the
 seed is what the first collisions happen against.
@@ -422,8 +425,10 @@ one is this slot's own, as the proof.
 
 **requirements** —
 - the system-scope ontology exists as a registered document carrying the seeded concepts
-- every seeded concept carries a prevents-line and a `docs=` resolving to its chapter
-- no seeded concept is a bare word — each names the mistake it prevents, or it is not seeded
+- every seeded concept carries a body a stranger can use and a `docs=` resolving to its chapter —
+  a prevents-line where the chapter guards a failure
+- no seeded concept is a bare word — each is worth referencing: something files against it, points
+  at it, or is delivered through it, or it is not seeded
 - at least one agent-scope ontology exists, authored by the slot that owns it, with behavioural
   material present only as observations anchored to concepts — and it renders in the window, where
   he can open and press it

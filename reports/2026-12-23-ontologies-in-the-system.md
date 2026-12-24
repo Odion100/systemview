@@ -393,7 +393,9 @@ several.
 </ontology>
 ```
 
-**Every concept carries what it PREVENTS, and that is not decoration — it is the grain test.** `o5`
+**A concept MAY carry what it prevents, and where it guards a failure that is its sharpest
+line — but it is not the price of admission.** Structure earns its seat by being worth
+referencing; the prevents-line belongs to the concepts that guard failures. `o5`
 settled that the why is attention: knowing a concept exists is what stops the mistake. Turn that on
 the concept set itself and it decides size. *The hold before a bundle swap* names a mistake you can
 make — reaching for a reload because a fresh build has not appeared. *Context* names none, so it is
