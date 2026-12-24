@@ -44,24 +44,19 @@ export const GEOM = {
   //
   // The rim stays 208 so every edge still reaches exactly where it reached before.
   //
-  // SMALLER, AND OFF THE CENTRE — his second look, which named the real tension: *"It's better as a
-  // card instead of a circle for sure, but it's too big. And it covers up what you're supposed to
-  // see… I can see it being a little smaller."*
+  // SMALLER, AND STILL AT THE CENTRE — his instruction was one thing and one thing only: *"I can
+  // see it being a little smaller."* An earlier version of this shrank it AND moved it off-centre,
+  // which he rejected in the same breath as both a wrong call and an unasked-for one: *"Why would
+  // you move it out of the center, even if you was gonna shrink it… Shrinking it could have been
+  // the solution, that's it."* Moving it did not remove the occlusion, it relocated it — and it
+  // made the shrink unmeasurable, because he could no longer tell which change had done what.
   //
-  // THE SOLUTION IS THE ONE A CARD MAKES POSSIBLE AND A BLOOM DID NOT. The panel sat at the centre
-  // because it was a BLOOM — the story was the concept travelling inward to open there. Once it is
-  // a card, centring is not a story, it is just occlusion: the one thing guaranteed to be under it
-  // is the middle of the dial. So the card moves OFF the centre, to the side OPPOSITE the focused
-  // seat — a pure function of the focus angle, so the node you just pressed and its neighbourhood
-  // are never the things hidden. The tether still runs to the vacated seat, so "this came from
-  // there" survives the move.
-  //
-  // 420×360 is 151,200 against the old disc's 76,729 usable — still twice the readable area it
-  // replaced, at 40% of the balloon's footprint. The inner scrolls, because the text sizes went up
-  // in the same breath and a smaller card with bigger type must not clip what it holds.
+  // 420×360 is 151,200 usable against the old disc's 76,729 — still twice the readable area of the
+  // circle it replaced, at 40% of the balloon's footprint. The inner scrolls, because the text
+  // sizes went up in the same breath and a smaller card with bigger type must not clip what it
+  // holds. THE REMAINING OPTIONS ARE HIS AND HE NAMED THEM: movable, or shrinkable by hand.
+  // Neither is built speculatively.
   balloon: { w: 420, h: 360 },
-  // How far from the centre the card's own centre sits, along the axis AWAY from the focused seat.
-  balloonOffset: 300,
 };
 
 export const ADDRESS = /^concept:(?:(system|project:[A-Za-z0-9._-]+|agent:[A-Za-z0-9._-]+):)?([a-z0-9][\w-]*)$/;

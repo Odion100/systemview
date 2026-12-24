@@ -201,10 +201,12 @@ describe("the balloon is bigger than the disc it replaced, and the RIM is untouc
   test("THE RIM DID NOT MOVE — every edge still re-anchors exactly where it did, so growing the panel disturbed no geometry", () => {
     expect(GEOM.bloom).toBe(208);
     expect(GEOM.hole).toBe(224);
-    // AND THE CARD IS SMALLER THAN THE HOLE IT USED TO FILL — that is the whole point of moving it
-    // off the centre: it no longer has to be big enough to be worth covering the dial with, because
-    // it does not cover the dial. The offset puts its centre outside the hole entirely.
+    // AND IT FITS INSIDE THE HOLE, which is what lets it stay at the CENTRE while being smaller.
+    // It was briefly moved off-centre and that was the wrong fix and an unasked-for one; shrinking
+    // alone was the instruction. There is no offset to assert any more, and its absence is the
+    // assertion — a card at the centre is the design.
     expect(GEOM.balloon.w).toBeLessThan(GEOM.hole * 2);
-    expect(GEOM.balloonOffset).toBeGreaterThan(GEOM.hole);
+    expect(GEOM.balloon.h).toBeLessThan(GEOM.hole * 2);
+    expect(GEOM.balloonOffset).toBeUndefined();
   });
 });

@@ -265,13 +265,13 @@ export default function ConceptOrrery() {
   const ext = L.extent;
   const focusNode = focus ? graph.byKey.get(focus) : null;
   const focusPlaced = focus ? L.placed.get(focus) : null;
-  // THE CARD SITS OPPOSITE THE SEAT IT CAME FROM. Pure function of the focus angle — no state, no
-  // measurement, so it lands the same in his window and in jsdom. With no focus placed (a concept
-  // the layout never seated) it falls back to the centre, which is the old behaviour and is correct
-  // for a card with nothing to avoid.
-  const balloonAt = focusPlaced
-    ? pointAt(focusPlaced.angle + Math.PI, GEOM.balloonOffset, rotation)
-    : { x: 0, y: 0 };
+  // THE CARD IS AT THE CENTRE. It was briefly moved off-centre, opposite the focused seat, and that
+  // was WRONG and entirely mine — he asked for one thing ("I can see it being a little smaller")
+  // and got two. His correction: *"Why would you move it out of the center, even if you was gonna
+  // shrink it… Shrinking it could have been the solution, that's it. But you shrunk it, and you
+  // moved it."* Moving it only relocated the occlusion, and it cost him the ability to tell whether
+  // the shrink alone had worked.
+  const balloonAt = { x: 0, y: 0 };
 
   // ── the empty and the unreadable are DIFFERENT FACTS ─────────────────────────────────────────
   if (state === "nodoor")
