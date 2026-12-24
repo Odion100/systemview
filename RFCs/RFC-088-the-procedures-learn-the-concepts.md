@@ -50,6 +50,25 @@ further context each kept concept names → HOLD what you judge you need, drop t
   which is exactly why the held half exists, and what the monitor's touched rows and cliff render
   (RFC-097).
 
+**And the skill advises the choice — pros and cons, so holding is a judgment, never a default:**
+
+| | HOLD — loop context | LOAD — working context |
+|---|---|---|
+| meets you | every turn, at the moment of the decision | once, when you read it |
+| cost | bills attention every turn — one of few slots | free after the read |
+| depth | a clipped block; the full body one dial away | the whole span, concept-complete |
+| a compaction | SURVIVES — recomposed from run state | DELETED — a paraphrase remains |
+| ends | with the run, or when you drop it | as the conversation moves past it |
+
+The advice the skill carries: HOLD the few things whose absence causes the mistake — the rule you
+would violate, the distinction you would flatten, the door you would hand-roll past (`o5`: knowing
+it exists is what prevents it). LOAD the material you reason from once and can re-dial by address —
+the pointer costs one dial (the dialable-verbatim rule). The tell each way: holding what you merely
+read bills attention for nothing; only loading what must govern every step is how you act on the
+paraphrase after the cliff takes it.
+
+<claim id="c-the-choice-is-advised" owner="systemview-test" kind="behavioural">An agent reading the concept-building skill meets the pros and cons of holding against loading — the choice is advised on the difference, never defaulted</claim>
+
 **With NO open run, only the second layer builds.** A hold rides a run (RFC-095), so a bare cold
 start — records read, no worklist open yet — builds working context and not the loop: the concepts
 still drive the walk, the pointers still load, and nothing stands because there is nothing for it to
