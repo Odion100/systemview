@@ -65,16 +65,16 @@ card claim exercises (an unregistered block cannot draw as a card).
     <concept id="client" label="Client"
              docs="corpus:systemlynx:README#quick-start"
              from="RFC-078|buapi:G-91">
-        Loads a service by name and hands back every module, methods and events
+        Loads a Service by name and hands back every Module, methods and events
         included. Two doors look alike: `createClient()` returns a NEW independent
-        client (its own cache, its own session); `forceReload` refreshes a STALE
-        surface on the client you already have.
+        Client (its own cache, its own session); `forceReload` refreshes a STALE
+        surface on the Client you already have.
 
         **Why:** so client-to-service communication is the framework's job — never
         hand-rolled per caller.
 
         <relation verb="loaded-by" to="concept:service"
-                  relationship="Client.loadService is the one door onto a service's modules" />
+                  relationship="Client.loadService is the one door onto a Service's Modules" />
     </concept>
 
 </ontology>
@@ -191,6 +191,13 @@ carries the laws as retrievable chapters:
   material names its procedure — AND THE EXEMPTION, stated as deliberately as the uses: an
   ephemeral document may skip the stanza; a report that expires unpointed owes nothing, and the
   gradient does the pushing — agents meeting stanza'd documents adopt, the leaf's own precedent
+- the casing convention: TITLE CASE NAMES THE ABSTRACTION, lowercase is the generic noun — the
+  authority is the code's own exports (`Client` is SystemLynx's Client; a client is any old
+  client). With its two edges stated so nobody over-applies it: the generic stays lowercase where
+  the generic IS the point (an id-collision argument about "four projects' clients" loses its
+  force in Title Case), and `id=` and `label=` go OPPOSITE ways by the grammar — the id is a
+  kebab-lowercase address and the store key, the label carries the name; "fixing" an id's casing
+  breaks the key
 - refinements from the proving ground (`O-systemlynx-reference`) land here, in the standard
 
 <decision label="The sibling hop is legal where the dependency is real" id="d-sibling-hop" owner="systemview-test" state="decided" chose="a project-to-project concept reference is legal when one project genuinely consumes the other — the consumer points at its provider by scope-qualified address (concept:<scope>:<id>) instead of promoting the provider to system" over="forbidding sibling references and forcing shared subjects up the ladder|leaving the hop undefined while slice 1 builds on it" by="systemview-test">
