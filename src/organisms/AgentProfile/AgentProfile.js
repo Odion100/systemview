@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import LoadedSwitch from "../LoadedSwitch/LoadedSwitch";
 import { fillStyle } from "../../atoms/meterWidth";
 import "./styles.scss";
 import {
@@ -1474,6 +1475,16 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
               )}
             </div>
           </div>
+
+          {/* LOADED — RFC-097 slice 2, what this agent's context actually CONTAINS right now: held
+              beside touched, each row with its raw-fact age. It sits under the head because it is
+              about the agent as it is RUNNING, not about how it is defined, and the definition half
+              moved to the Agents tab.
+
+              THREE VARIATIONS behind a switch while he converges by eye (§2.5). The switch goes
+              with the two that lose; this line then names the winner directly. */}
+          <LoadedSwitch agent={draft.id} />
+
 
           {/* THE DOCS — one family, split by WHEN they load. Always-loaded first, then the skills
               (on demand). Click any of them: it opens in the right panel for reading and editing. */}

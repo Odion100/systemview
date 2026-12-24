@@ -1511,3 +1511,28 @@
   cursor: text;
   user-select: text;
 }
+
+/* LOADED — RFC-097 slice 2's section in the profile. The switch above it is scaffolding for his
+   three-variation convergence and goes with the two that lose, so this block deliberately holds no
+   layout the variations depend on: each one brings its own. */
+.agent-profile__loaded {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--sv-border);
+
+  &-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  &-word {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sv-text-faint);
+  }
+}
