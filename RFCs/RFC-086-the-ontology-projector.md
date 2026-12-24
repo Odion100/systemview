@@ -73,7 +73,7 @@ file is the same act as indexing any document (`O-chunk-by-concept` owns the cut
 of live STATE (open runs, claim marks): those are surfaces' to read, not concepts to emit — the
 static/dynamic split (`o7`) projects vocabulary, not weather.
 
-<approval ask="Approve RFC-086 — block vocabulary and its kin projected as derived ontologies?">
+<approval ask="Approve RFC-086 — block vocabulary and its kin projected as derived ontologies?" verdict="approved">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is the COMMITTED ARTIFACT: the projection lives as a markdown file in
