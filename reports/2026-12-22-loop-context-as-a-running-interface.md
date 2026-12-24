@@ -551,10 +551,13 @@ how stale it is… considers context percentage and when it was loaded — proba
 can be learned… before launching off on skills, they could be building loop context and also
 building context in general. 'Loaded' isn't the perfect description."*
 
-**The two words the distinction needs: HELD and TOUCHED.** Held is the standing set — chosen,
+**The SURFACE word is LOADED — his ruling: *"I like loaded… on the surface, for me to see: okay,
+this skill was loaded, and how old it was loaded. That language works for me."* Held/touched is
+the RECORD's split underneath** — the two-readers rule: the machinery needs the distinction (what
+bills rent vs what decays), and what he reads is the human sentence. Held is the standing set — chosen,
 billed every turn, the tenant above. Touched is everything that passed through: a skill absorbed,
 a chunk dialed, a concept met in a document. Held stays until dropped; touched DECAYS. Two views
-of one tab, one vocabulary.
+of one tab — both rendering as *loaded*, with an age.
 
 **The staleness calculation, honest v1:** four inputs — when it entered, tokens accumulated since
 (his "how far down in context"), whether it was re-touched (a re-dial refreshes the row), and
