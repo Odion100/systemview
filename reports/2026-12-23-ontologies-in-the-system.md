@@ -584,6 +584,11 @@ just say what they are."* The honesty rule applied to retrieval: the tag itself,
 age, instead of a paraphrase-shaped excerpt. (Reading the document directly stays a door — *"unless
 they read the document directly, but that's fine."*)
 
+**And the concepts get their OWN vector store.** Not shared with the legacy chunk index — a
+concept scoring close to a chunk means nothing about definition quality, so `o14`'s instrument
+only reads true in a space where concepts are measured against concepts. The chunk index remains
+whatever migration needs it to be; the concept space stays clean from day one.
+
 **The scenario that makes it concrete is the ladder** — walked in the examples section against
 SystemLynx, his own pick: back from compaction, one lookup finds the concept, the relations descend
 to exactly the prose needed, and nothing else was absorbed.
