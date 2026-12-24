@@ -61,7 +61,7 @@ standard (`O-systemlynx-reference` is the examplar). No retroactive note work (`
 No store machinery. No attribute vocabulary beyond what the grammar defines — thickening is use's
 job.
 
-<approval ask="Approve RFC-089 — the system scope seeded thin, and this slot's own ontology as the o10 proof?">
+<approval ask="Approve RFC-089 — the system scope seeded thin, and this slot's own ontology as the o10 proof?" verdict="approved">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is the SOURCE: seeding from the how-we-work chapters assumes the

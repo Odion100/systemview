@@ -466,7 +466,7 @@ flagship. The system scope seeds THIN from the handbooks — attributes arrive b
 and thickened by use. And the agent layer is where behavioural material
 lives: anchored to concepts, arriving when the concept is touched, never free-floating law.
 
-<objective id="O-systemlynx-reference" owner="systemlynx" state="open" needs="O-concept-grammar">
+<objective id="O-systemlynx-reference" owner="systemlynx" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — the reference ontology, written by the owner who built the framework
 (`o18`: *"I know SystemLynx so well — I built it, and it literally has its own world of concepts"*).
 SystemLynx's world in the grammar, as the standard for what a good ontology is — and the flagship
@@ -508,7 +508,7 @@ prose-in-four-places already failed to teach.
   proving ground's lessons land in the standard, not in a side-channel
 </objective>
 
-<objective id="O-seed-system" owner="systemview-test" state="open" needs="O-concept-grammar">
+<objective id="O-seed-system" owner="systemview-test" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — the system scope seeded THIN from the handbooks. The how-we-work chapters
 are already concept-shaped — each becomes a concept: a name, a short body saying what it is, `docs=` at the chapter, and a
 why where the chapter carries real intent. No attribute design up front: attributes arrive by collision — seeded thin, thickened by use. The seed is authored
@@ -538,7 +538,7 @@ one is this slot's own, as the proof.
 becomes an edge, or retires unclaimed. The chunk index's end state is this campaign's OUTCOME —
 decided by what remains claimed, not by this arc in advance.
 
-<objective id="O-cleanup-campaign" owner="systemview-test" state="open" needs="O-write-gate,O-seed-system">
+<objective id="O-cleanup-campaign" owner="systemview-test" state="open" needs="O-write-gate,O-seed-system" reviewed="2026-12-24">
 **what we are doing** — the FRESH START, his ruling: *"I'm just gonna create a new observation
 store… notes are not important to me. They'll build back up."* No disposition walk: the observation
 store opens empty, nothing migrates wholesale, and knowledge rebuilds through the gate as work
