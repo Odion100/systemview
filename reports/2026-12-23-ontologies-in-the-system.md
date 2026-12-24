@@ -343,10 +343,10 @@ has to be as cheap as `remember` is today, or it will not hold.
 Written against our own system, because a shape can only be judged on a subject you already know
 cold. Nothing below is decided — it is here to be argued with.
 
-**Three things are on trial in this example** and they are worth naming before you read it: whether
-a concept earns its place by naming the mistake it prevents, whether a relation reads better nested
-under its subject than written as a standalone triple, and whether an anchor is one concept or
-several.
+**What the examples demonstrate:** a concept's optional **Why:** line carrying operational
+intent (the superset of what it prevents — a reason acts in many scenarios where a warning acts
+in one), relations nested under their subject as leaves, and one home with edges for everything
+else.
 
 ### A system-level ontology — a few concepts from how we work
 
@@ -356,7 +356,7 @@ several.
     <concept id="run" label="Run">
         Work in flight. A worklist written with a `source` — and the source is what opens it.
 
-        **Prevents:** doing work that nothing holds. A task spoken in passing dies with
+        **Why:** doing work that nothing holds. A task spoken in passing dies with
         the sentence that started it; a run is the only thing chased past that sentence.
 
         <relation verb="opened-by" to="skill" />
@@ -369,7 +369,7 @@ several.
         A statement somebody can walk afterwards to find out whether the thing does what
         was agreed.
 
-        **Prevents:** reading a passing test as a met claim. The count moves on a PRESS;
+        **Why:** reading a passing test as a met claim. The count moves on a PRESS;
         a proof that runs green moves nothing.
 
         <relation verb="lives-in"       to="rfc | gap | report" />
@@ -381,7 +381,7 @@ several.
         The unit of access — a named thing an identity may or may not use, which is not a
         machine and not an application.
 
-        **Prevents:** modelling access as "may this APPLICATION use this namespace", which
+        **Why:** modelling access as "may this APPLICATION use this namespace", which
         cannot express a guest on your node, or a headless member with no agent at all.
 
         <relation verb="granted-to" to="identity" />
@@ -393,9 +393,10 @@ several.
 </ontology>
 ```
 
-**A concept MAY carry what it prevents, and where it guards a failure that is its sharpest
-line — but it is not the price of admission.** Structure earns its seat by being worth
-referencing; the prevents-line belongs to the concepts that guard failures. `o5`
+**A concept MAY carry a why — operational intent, the superset of what it prevents.** Why
+something exists lets a reader act on it in multiple scenarios, where a warning acts in one;
+structure earns its seat by being worth referencing, and the why belongs wherever the intent or
+the gotcha is real. `o5`
 settled that the why is attention: knowing a concept exists is what stops the mistake. Turn that on
 the concept set itself and it decides size. *The hold before a bundle swap* names a mistake you can
 make — reaching for a reload because a fresh build has not appeared. *Context* names none, so it is
@@ -422,7 +423,7 @@ not a manifest.
         The concept a stored piece of context is filed AGAINST — its home, not its subject
         matter.
 
-        **Prevents:** treating "what it is about" and "what it touches" as one relation,
+        **Why:** treating "what it is about" and "what it touches" as one relation,
         which is how a near-duplicate hides.
 
         <relation verb="attached-to" to="note | chunk | document" />
@@ -432,7 +433,7 @@ not a manifest.
         The enumerable list the system knows. Enumerable is the load-bearing word: it makes
         "does this exist" a LOOKUP rather than a ranked guess.
 
-        **Prevents:** assuming a vector search can answer an existence question. It answers
+        **Why:** assuming a vector search can answer an existence question. It answers
         a similarity question and returns a score — a different thing wearing the same shape.
     </concept>
 
@@ -484,7 +485,7 @@ README, including a gotcha that actually bit:
         A Node.js framework for modular, distributed apps — services expose modules
         whose methods are invoked remotely, over Express and Socket.io.
 
-        **Prevents:** hand-rolling what the framework already gives you.
+        **Why:** hand-rolling what the framework already gives you.
 
         <relation verb="has-part"  to="concept:service"
                   how="services are the deployable unit — they host the modules" />
@@ -508,7 +509,7 @@ README, including a gotcha that actually bit:
         A named object on a Service — `Service.module(name, constructor)` — every method
         on it remotely callable as `Module.method`.
 
-        **Prevents:** inventing a second addressing scheme. The namespace IS the address,
+        **Why:** inventing a second addressing scheme. The namespace IS the address,
         on the wire and in every tool that calls one.
 
         <relation verb="addressed-as" to="concept:namespace"
@@ -520,7 +521,7 @@ README, including a gotcha that actually bit:
         Since v2.0.0 events ride Socket.io NAMED events and rooms — a wire-protocol
         change, so service and client majors must match.
 
-        **Prevents:** the silent pairing. A v1 client on a v2 service CONNECTS
+        **Why:** the silent pairing. A v1 client on a v2 service CONNECTS
         SUCCESSFULLY and delivers no events — nothing errors, the system just goes
         quiet. The whole stack upgrades together.
 
@@ -536,7 +537,7 @@ README, including a gotcha that actually bit:
 **The walk itself is three moves.** Back from compaction, holding a summary that says "working in
 SystemLynx" and nothing else: (1) one lookup against the concept set — `systemlynx` — an exact hit,
 not a ranked guess; (2) the relations fan out — three concepts, each saying what it is and what it
-prevents, which for most questions is already the answer (`o5`); (3) only the concept the work
+is for, which for most questions is already the answer (`o5`); (3) only the concept the work
 actually touches gets its `docs` pointer followed, delivered concept-complete. Nothing else was
 absorbed. And `version-coupling` constraining `systemview:plugin` is `o13`'s cross-document edge in
 the wild: the moment SystemView's plugin ontology mentions SystemLynx, the gate at write time finds
@@ -677,7 +678,7 @@ to READ, never an auto-merge — homonyms (different things wearing one word; le
 wanted (one concept defined twice, which is where `o13`'s reference-don't-redefine rule gets
 enforced), or misfiled (a project concept that was always a system concept). And the grain test
 reinforces the reading: embedding runs on the BODY, not the name, so homonyms with well-written
-prevents-lines separate in the space even when their names collide — a scope whose concepts keep
+bodies separate in the space even when their names collide — a scope whose concepts keep
 colliding with other scopes' is a scope whose definitions are not earning their names.
 
 **THIS IS THE ANSWER TO THE OBJECTION THAT KILLS ONTOLOGIES EVERYWHERE ELSE.** They die because
@@ -775,7 +776,7 @@ self-closing leaf.
 the verb was smuggling meaning a verb cannot carry. With `how=` doing the explaining, the verbs go
 PLAIN: `is-a` up, `has-part` down, `loaded-by` / `applies-to` sideways. The verb is the direction;
 the how is the substance. A relation whose how you cannot write is a relation you do not
-understand — the prevents-line discipline, applied to edges.
+understand — the same discipline the why line carries, applied to edges.
 
 **The verb set is defined in the ontology's own corpus:** *"ontology needs to be defined, meaning
 ontology gets its own fucking corpus."* The meta-ontology — what a concept owes, what each verb
