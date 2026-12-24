@@ -230,9 +230,9 @@ cutting, no indexing-as-registration, no pointer checker (`O-chunk-by-concept`).
 findings (`O-geometry-instrument`). No loop-context tenancy (`O-loop-context-concepts`). No blocks or
 renderer (`O-concept-grammar`, RFC-085). No injection: nothing here makes a concept arrive unasked —
 the echo reaches the write path and nothing else, which is the arc's stated limit. No migration:
-existing notes keep answering, and dispositioning them is the cleanup campaign's.
+existing notes keep answering, and their sunset and harvest are the cleanup campaign's (RFC-090).
 
-<approval ask="Approve RFC-092 — remember() requires a concept, and every save echoes where it landed?">
+<approval ask="Approve RFC-092 — remember() requires a concept, and every save echoes where it landed?" verdict="approved">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is **§Observations land under the concept**. The objective's wording
