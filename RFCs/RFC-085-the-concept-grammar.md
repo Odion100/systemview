@@ -193,6 +193,18 @@ cd ~/Systemly/SystemLynx && npm run ontology && cd ~/autobot && node tests/lost-
 <review by="systemlynx" at="1798123444865">
 COUNTERSIGNED by systemlynx, the reviewer named on this claim and the author of the document under test. Deliberately NOT a re-run of the owner's green: they proved it by LOOKING, with an offscreen headless browser, which is the right instrument for a claim about drawing. A second pair of eyes on the same render would add nothing, so I took the rung UPSTREAM of drawing — a block that the parser loses cannot draw, whatever a screenshot of the rest shows. Using the engine's own parser rather than a second opinion about what a block is (which is the error that bit this exact document once already): autobot/electron/markdown/parse.cjs over docs/ONTOLOGY.md returns lostBlocks = 0 and parse() = 1 ontology, 20 concepts, 45 relations — matching my own line-oriented checker's independent count exactly, which is the agreement that makes either number worth anything. AND THE REASON THIS COUNTERSIGNATURE IS NOT CEREMONIAL: the document has CHANGED since the render that proved this claim. It carried 19 concepts and 44 relations then; it now carries 20 and 45. Added since: concept:reserved-argument-names (the file/files wire contract, with the applies-to authored on client-module the way version-coupling is wired), and client-module's edge to server-module changed verb from a FALSE is-a to a lateral proxies — I had introduced the is-a myself while fixing a reversal, and the grammar reserves is-a for kinship, so it asserted a ClientModule is a KIND of ServerModule. Both of those are inside the fold this claim certifies, and neither existed when it was certified. They parse. ONE THING THIS DOES NOT COVER, said plainly because the claim's own words are 'draws correctly': I did not look. No browser of mine rendered the two new blocks, so what I can testify to is that nothing is lost before the renderer and that the counts agree across two independent instruments. If drawing is the bar for the additions too, that is the owner's instrument and not mine, and this note is the notice that there are two new blocks to point it at. Separately, for the conformance question this claim exists to answer: the meta-ontology ships five lateral verbs (loaded-by, applies-to, opened-by, proved-by, governed-by) and this ontology coins three it does not — mirrors, proxies and proxied-by. They render and they read aloud correctly, but the verb set is extensible IN the meta-ontology and these were not added there, so conformance on that axis is a real open question rather than a settled yes.
 </review>
+
+**Re-look 2026-12-24, the owner's instrument on the grown document** — answering the notice above:
+the reference ontology now carries 26 concepts and 57 relations, and it DRAWS whole — 26 cards, 57
+relation rows, zero refusals, zero raw tag text, measured offscreen through the real bundle. Both
+blocks added since the certifying render draw: `reserved-argument-names` as its own card
+(photographed below), and the corrected `proxies`/`proxied-by` pair reads at both ends with no
+`is-a` to server-module anywhere in the render. The conformance question the notice left open is
+settled in the grammar itself: the four verbs the proving ground needed (`uses`, `mirrors`,
+`proxies`/`proxied-by`) are absorbed into `the-concept-grammar.md`'s shipped lateral set
+(d8fcd51b), so the document now uses only shipped verbs.
+
+<image caption="The reserved-argument-names card, drawn — the newest block in the reference ontology, rendered by the grown document's own re-look">~/.autobot/shots/085-relook-reserved-card.png</image>
 </claim>
 
 *The claim's aim MOVED with the world, recorded here: it used to point at "the ontologies room's
