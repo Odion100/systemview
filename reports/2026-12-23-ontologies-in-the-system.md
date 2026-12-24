@@ -653,9 +653,13 @@ organizations arrive their concepts have a floor waiting.
 
 **Two disciplines travel with it.** References flow UP, never down — a project concept may
 reference a system concept (the cross-scope edge), a system concept never depends on a project's,
-or the shared level rots from below. And SKILL IS A CARRIER, NOT A SCOPE — a skill carries its
-ontology at the bottom (`o8`), but the concepts in it belong to a scope, almost always system,
-because how we work is nobody's project.
+or the shared level rots from below. And a SKILL IS BOTH A CARRIER AND A SCOPED ENTITY — it
+carries its ontology at the bottom (`o8`), and it has a scope of its own on the same ladder: *"the
+skill could be scoped to the system… but it could be scoped to a project — they actually already
+have different folders — then it could be a company procedure."* The folders are the receipts: the
+harness already keeps project-level skills beside user-level ones. Scope arrived on `skill` the
+moment the ladder existed and somebody looked — an attribute DISCOVERED by collision, not designed,
+which is the schema growing exactly the way `o6` bet it would.
 </decision>
 
 ## Running off them — loop context pulls concepts
