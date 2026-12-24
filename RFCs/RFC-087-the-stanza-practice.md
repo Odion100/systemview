@@ -10,8 +10,6 @@
 - **`lookup-first`** — at coinage: reference the concept that exists, never redefine it; coining is the fallback
 - **`governed-by`** — the edge from a subject concept to the one-or-two skills that OWN procedures on it
 - **`concept-building step`** — the instructed step where an agent builds its context driven by the concepts: walks a skill's references, holds what it judges it needs, and loads the further context their pointers name
-- **`held`** — the standing layer the step produces: concept blocks riding LOOP CONTEXT every turn while the run is open (RFC-095), until dropped
-- **`loaded prose`** — the absorbed layer: what the pointers delivered into the conversation — working context, decaying, gone at a compaction, which is why the held layer exists
 
 ## The objective
 
@@ -41,12 +39,8 @@ All in `~/.claude/skills/`, each a named section so the diff is the spec:
    wording, placed in each skill where its document-closing steps already live.
 2. **`skill-authoring`'s template gains the three-part foot**: local concepts (rare) ·
    `<uses>` references to concepts defined elsewhere (common) · an instructed CONCEPT-BUILDING
-   step — the agent builds its CONTEXT, driven by the concepts: walks the references, holds what
-   it judges it needs, and loads the further context their pointers name. Two layers come out of
-   it — the held concepts stand in LOOP CONTEXT while the run is open (RFC-095's tenancy, the
-   mechanism not a side effect), and the loaded prose is working context that dies at the next
-   compaction, which is what holding protects against. The judgment is the agent's, or the
-   monitor shows the author's guess instead of the agent's attention.
+   step — the agent walks the references and holds what it judges it needs. The judgment is the
+   agent's, or the monitor shows the author's guess instead of the agent's attention.
 3. **The concept-building step is a REQUIRED FIRST MILESTONE** on the skill's run surface — the
    worklist's existing milestone machinery, no new mechanism: the chase sees an unbuilt context,
    the milestone proves the step ran, room 1's monitor keeps its quality honest. Declared in
@@ -81,7 +75,7 @@ Not the `concept-building` skill itself (RFC-088, `O-retrieval-procedures`): her
 template's pointer to it and the milestone that chases it. No stanza on existing documents
 (`O-seed-system` and the campaign own retroactive work).
 
-<approval ask="Approve RFC-087 — the stanza and lookup-first instructed across the writing procedures?">
+<approval ask="Approve RFC-087 — the stanza and lookup-first instructed across the writing procedures?" verdict="approved">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is the MILESTONE (§3): required-first on every skill run is the one
