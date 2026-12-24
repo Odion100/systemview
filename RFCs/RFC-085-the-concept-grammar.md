@@ -184,7 +184,30 @@ the existing address machinery), relations as readable sentences. Rules:
 - jest per renderer, leaf and container forms both (the leaf-label defect class is pinned by tests
   that mount `kind="leaf"`)
 
-<claim id="c-concept-reads-as-a-card" owner="systemview-test" kind="experiential">When a reader opens a document carrying an ontology, a concept reads as a structured surface — the body, its Why prominent, provenance chips, relations as sentences — not as prose with tags in it</claim>
+<claim label="When a reader opens a document carrying an ontology, a concept reads as a structured surface — the body, its Why prominent, provenance chips, relations as sentences — not as prose with tags in it" id="c-concept-reads-as-a-card" owner="systemview-test" kind="experiential">
+<walkthrough title="The three concept-card variations, rendered — pick one">
+<walkstep title="What you are looking at">
+All three variations of the concept card, rendered offscreen through the real bundle over
+`docs/ontology/system.md` — the live fourteen-concept system scope, not a fixture. Each renders all
+fourteen cards with zero raw tag text; the switch is the `A B C` control on the ontology header,
+which is deleted along with the losing variations once you pick.
+</walkstep>
+<walkstep title="A — the ledger card (current default)">
+<image caption="Variant A: the body first, Why as its own band, provenance as labelled ledger rows.">~/.autobot/shots/concept-card-variant-A.png</image>
+</walkstep>
+<walkstep title="B — the lexicon entry">
+<image caption="Variant B: the headword shape — label and id as a dictionary head, Why as the intent line.">~/.autobot/shots/concept-card-variant-B.png</image>
+</walkstep>
+<walkstep title="C — the third shape">
+<image caption="Variant C: the third of the three-variation convergence.">~/.autobot/shots/concept-card-variant-C.png</image>
+</walkstep>
+<walkstep title="Pressing the pick">
+Flip the switch yourself on any document carrying an ontology — the control rides the header and the
+choice persists across a reload. Name the one you want (or the merge) and the other two are deleted
+with the switch, which is the standing procedure for a three-way UI convergence.
+</walkstep>
+</walkthrough>
+</claim>
 <claim label="When a relation's to= names anything but a concept address, the reader sees a refusal saying so — never a quietly drawn edge" kind="behavioural" id="c-edge-refusal-is-visible" owner="systemview-test" state="met" by="systemview-test" at="1798120762389" note="A to= that is not a concept: address draws 'not an edge' with the offending value and the reason, and draws NO edge — asserted for a documentation path and for an empty to=, plus the same refusal on uses ref=. The -t 'refusal' filter in the fold runs 5 real tests (verified non-vacuous: 5 passed, 8 skipped). The refusal also renders louder than the rows in every variation's styling." told="systemview-test">
 
 <cmd>
