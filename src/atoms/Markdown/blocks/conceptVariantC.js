@@ -1,5 +1,6 @@
 import React from "react";
 import { registerConceptVariant, splitList } from "./Concept";
+import { pressProvenance, STALE_CAVEAT } from "./provenanceChips";
 import "./conceptVariantC.scss";
 
 // VARIATION C — the lexicon entry (RFC-085, three-variation convergence).
@@ -52,7 +53,17 @@ const Chips = ({ list, kind, title, label }) =>
     <span className={"md-cvc-prov-group md-cvc-prov-group--" + kind}>
       <span className="md-cvc-prov-label">{label}</span>
       {list.map((addr) => (
-        <button key={addr} type="button" className={"md-cvc-chip md-cvc-chip--" + kind} title={title}>
+        <button
+          key={addr}
+          type="button"
+          className={"md-cvc-chip md-cvc-chip--" + kind}
+          title={kind === "docs" ? title + "; " + STALE_CAVEAT : title}
+          onClick={async (e) => {
+        const t = e.currentTarget;
+        const r = await pressProvenance(kind === "docs" ? "docs" : "from", addr);
+        if (r && !r.ok) { t.title = r.refusal; t.classList.add("is-refused"); }
+      }}
+        >
           {addr}
         </button>
       ))}

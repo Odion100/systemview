@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { getVariant, onVariant } from "./conceptVariants";
+import { pressProvenance, STALE_CAVEAT } from "./provenanceChips";
 
 // RFC-085 — the unit: a concept draws as a STRUCTURED CARD — label, body prose with the Why
 // prominent, `docs=`/`from=` as pressable provenance chips, relations as readable sentences.
@@ -36,12 +37,34 @@ const BaselineConcept = ({ attrs = {}, label = "", children }) => {
       {docs.length || from.length ? (
         <div className="md-concept__provenance">
           {docs.map((d) => (
-            <code key={d} className="md-concept__chip md-concept__chip--docs" title="what documents it">
+            <code
+              key={d}
+              className="md-concept__chip md-concept__chip--docs"
+              title={`what documents it; ${STALE_CAVEAT}`}
+              role="button"
+              tabIndex={0}
+              onClick={async (e) => {
+                const t = e.currentTarget;
+                const r = await pressProvenance("docs", d);
+                if (r && !r.ok) { t.title = r.refusal; t.classList.add("is-refused"); }
+              }}
+            >
               {d}
             </code>
           ))}
           {from.map((f) => (
-            <code key={f} className="md-concept__chip md-concept__chip--from" title="what decided it">
+            <code
+              key={f}
+              className="md-concept__chip md-concept__chip--from"
+              title="what decided it"
+              role="button"
+              tabIndex={0}
+              onClick={async (e) => {
+                const t = e.currentTarget;
+                const r = await pressProvenance("from", f);
+                if (r && !r.ok) { t.title = r.refusal; t.classList.add("is-refused"); }
+              }}
+            >
               {f}
             </code>
           ))}

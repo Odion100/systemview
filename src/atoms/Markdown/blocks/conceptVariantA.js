@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef } from "react";
 import { registerConceptVariant } from "./Concept";
+import { pressProvenance, STALE_CAVEAT } from "./provenanceChips";
 import "./conceptVariantA.scss";
 
 // VARIATION A — the DICTIONARY ENTRY. A concept is a formal statement of what a thing IS, so the
@@ -73,7 +74,14 @@ const ConceptCardA = ({ attrs = {}, kind = "container", label = "", children }) 
                   <code
                     key={d}
                     className="md-cva-chip md-cva-chip--docs"
-                    title="what documents it — a dialable corpus address; the concept's span is the union of these sections"
+                    title={`what documents it — a dialable corpus address; the concept's span is the union of these sections; ${STALE_CAVEAT}`}
+                    role="button"
+                    tabIndex={0}
+                    onClick={async (e) => {
+                      const t = e.currentTarget;
+                      const r = await pressProvenance("docs", d);
+                      if (r && !r.ok) { t.title = r.refusal; t.classList.add("is-refused"); }
+                    }}
                   >
                     {d}
                   </code>
@@ -90,6 +98,13 @@ const ConceptCardA = ({ attrs = {}, kind = "container", label = "", children }) 
                     key={f}
                     className="md-cva-chip md-cva-chip--from"
                     title="what decided it — a registered-document address"
+                    role="button"
+                    tabIndex={0}
+                    onClick={async (e) => {
+                      const t = e.currentTarget;
+                      const r = await pressProvenance("from", f);
+                      if (r && !r.ok) { t.title = r.refusal; t.classList.add("is-refused"); }
+                    }}
                   >
                     {f}
                   </code>

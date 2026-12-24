@@ -3579,6 +3579,11 @@ module.exports = function launchSystemView(port = 3000) {
       // visible. The read the band's tabs and the drawer's counts move onto as slice 2 lands.
       documentsRegistry: async ({ projectCode, kind, arc, member } = {}) =>
         DocumentsRegistry({ projectCode, kind, arc, member }),
+      // RFC-085 slice 4 — the docs= resolver behind a provenance chip's press: a corpus address in,
+      // the absolute file and its heading's 1-based line out, or a refusal a human can read. The
+      // compare is the engine's — literal heading text, fence-aware — defined once in
+      // api/corpusAddress.js so the window never grows its own notion of a heading.
+      corpusAddress: async ({ address } = {}) => require("./corpusAddress").resolveCorpusAddress(address),
       // RFC-076 §4.6 — the reader's first open, stamped once into the hub's own ledger. The clock
       // a report retires on starts HERE, which is why only the window calls it: an agent's parse
       // is not his attention.

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { registerConceptVariant, splitList } from "./Concept";
+import { pressProvenance, STALE_CAVEAT } from "./provenanceChips";
 import "./conceptVariantB.scss";
 
 // VARIATION B — THE LEXICON ENTRY. A concept is a formal statement of what a thing IS, so the card
@@ -23,7 +24,18 @@ const WHY_RE = /^why\b/i;
 
 const Chips = ({ list, mod, title }) =>
   list.map((addr) => (
-    <code key={addr} className={`md-cvb-chip md-cvb-chip--${mod}`} title={title}>
+    <code
+      key={addr}
+      className={`md-cvb-chip md-cvb-chip--${mod}`}
+      title={mod === "docs" ? `${title}; ${STALE_CAVEAT}` : title}
+      role="button"
+      tabIndex={0}
+      onClick={async (e) => {
+        const t = e.currentTarget;
+        const r = await pressProvenance(`${mod === "docs" ? "docs" : "from"}`, addr);
+        if (r && !r.ok) { t.title = r.refusal; t.classList.add("is-refused"); }
+      }}
+    >
       {addr}
     </code>
   ));
