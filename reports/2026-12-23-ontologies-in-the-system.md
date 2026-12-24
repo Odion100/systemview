@@ -584,6 +584,18 @@ just say what they are."* The honesty rule applied to retrieval: the tag itself,
 age, instead of a paraphrase-shaped excerpt. (Reading the document directly stays a door — *"unless
 they read the document directly, but that's fine."*)
 
+**The pointers are REAL — into documentation and into code — and checkable by two rings.** His
+words: *"ontologies have to have real pointers to documentation… and I could see it pointing into
+code or something else. One easy way to know if an ontology is broken is if the pointer is broken —
+I don't think it's going to be that helpful [alone], because you can still lose it even if the
+pointer is not broken, because it can be pointing to a passage inside of a file. But those sort of
+things could easily be picked up — programmatic detection."* So the outer ring is a script: does
+the file exist, does the heading resolve, does the symbol still exist — cheap, dumb, catches the
+loud breaks. The inner ring is `o14`'s instrument and doc-maintenance touching the stanza whenever
+it touches the prose — because a pointer that resolves onto drifted prose is the rot the script
+cannot see. And a concept pointing into code gives agents a door that never existed: "what code
+embodies this" becomes a lookup instead of a grep-and-guess.
+
 **And the concepts get their OWN vector store.** Not shared with the legacy chunk index — a
 concept scoring close to a chunk means nothing about definition quality, so `o14`'s instrument
 only reads true in a space where concepts are measured against concepts. The chunk index remains
@@ -660,6 +672,44 @@ have different folders — then it could be a company procedure."* The folders a
 harness already keeps project-level skills beside user-level ones. Scope arrived on `skill` the
 moment the ladder existed and somebody looked — an attribute DISCOVERED by collision, not designed,
 which is the schema growing exactly the way `o6` bet it would.
+</decision>
+
+<decision label="One home for everything, pointers for everything else — the anchor question dissolves into o13's own rule" id="o16" owner="you" state="decided" chose="every saved observation is filed against exactly ONE concept — the parameter is concept:, the word anchor dies — and every other concept it involves is an edge read from the body where it is named, no second parameter, no ceremony" over="filing a note under a set of concepts|a dedicated mentions parameter adding ceremony to the cheapest act in the system" by="you">
+It resolved the moment the semantics got out of the way. His framing: *"SystemLynx is its own
+thing, but if we use SystemLynx somewhere else, we don't file in multiple places — you just point
+back to SystemLynx's ontology, which leads you back to its documents."* That IS the rule, and it is
+`o13`'s reference-don't-redefine applied one level down. One mechanism at every level: a CONCEPT
+lives in one place — its scope's ontology — and everywhere else points (`o13`); an OBSERVATION
+lives in one place — the concept it is about — and every other concept it names is an edge. The
+same shape the system already runs on: a document has one leaf, a run has one source, and
+everything else attaches.
+
+**Why one home is load-bearing and not taste:** `o12`'s forced search only has teeth if there is
+exactly one place to check. Five homes means checking the convenient one while the duplicate hides
+under the other four — which is how `owb8` and `3lal` held the same rule for forty days. And the
+friction is the signal: an observation that cannot pick its drawer is the graph saying a concept is
+missing or two existing ones are secretly one. A set-anchor never feels friction, so it never
+learns anything.
+
+**The mentions cost nothing.** Naming another concept in the body IS the edge — picked up from the
+text, no parameter, which keeps the gate as cheap as `remember()` is today: one required choice per
+save, the drawer.
+</decision>
+
+<decision label="The ontology is the SYSTEM'S — there is no work-model-versus-world-model fork to choose" id="o17" owner="you" state="decided" chose="one effort covering the entire system, accreting from every document's stanza and every gated write — coverage is driven by USE, growing where the system actually works" over="scoping the first ontology to the work model|scoping it to the world model|sequencing the two as separate projects" by="you">
+His ruling, walking the footer: *"The question of which ontology this is for is silly. We're doing
+the entire system. Each documentation being able to get its ontology — it's just going to get the
+entire system… and when we're writing ontologies, it's going to make us plug holes. If all the
+fucking notes you have to save have to go through ontologies…"*
+
+**The fork dissolved because the coverage mechanism makes it moot.** The footer's warning — that
+conflating the two models is how this becomes a year-long schema project — assumed somebody sits
+down and WRITES a model. Nobody does. The stanza rides every document, the gate rides every write,
+so the model grows exactly where the system is being worked — holes get plugged where work actually
+touches them, not where a schema author guessed. And `o15` already gave the two models separate
+floors on one ladder, so they coexist without a sequencing decision: the work concepts accrete from
+the documents that exist today, and the world concepts (identity, door, organization) arrive when
+the nodes-room arc builds that world.
 </decision>
 
 ## Running off them — loop context pulls concepts
@@ -755,18 +805,6 @@ actually gets built.
 
 ## What is still open
 
-- **Is an anchor on a note ONE concept or a SET?** Single keeps retrieval sharp and forces a filing
-  decision on every write. A set is honest — most things learned touch three concepts — but then
-  "everything anchored to X" returns half the store and ranking comes back, which is the thing
-  `o5` is trying to get away from. **Parked on his word** — *"I don't know what anchor is. We'll
-  have to explore that when I'm ready to talk about that"* — so the term itself is on trial too,
-  not just the cardinality.
-- **WHICH ONTOLOGY THIS IS FOR, and the two are different projects.** A model of the WORK
-  (documents, claims, decisions, runs, objectives — mostly already implicit in the 58 block names,
-  where introducing an ontology means STATING what is currently re-derived per surface) or a model
-  of the WORLD (identities, nodes, organizations, grants — genuinely absent, and the nodes room's
-  `n5` is waiting on it with six decisions leaning on the answer). Conflating them is how this
-  becomes a year-long schema project.
 - **What the procedures this commissions CARRY at run time.** `o9` runs off ontologies the way we
   run off runs, and `o11`/`o12` put a gate inside `remember()` — so this room is commissioning
   procedures, and a plan that commissions procedures owes their run surface: which hooks arm, what
