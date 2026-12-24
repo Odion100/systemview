@@ -42,8 +42,9 @@ Read aloud it is a sentence: *client — loaded by — service*, with `relations
 
 - **`verb=`** carries only DIRECTION: `is-a` up, `has-part` down, lateral verbs sideways. The
   lateral set is extensible here and currently ships `loaded-by`, `applies-to`, `opened-by`,
-  `proved-by`, `governed-by`. A second up-verb (`kind-of` beside `is-a`) is added only when a real
-  confusion arrives, never pre-built.
+  `proved-by`, `governed-by`, and — added by the SystemLynx proving ground, see below — `uses`,
+  `mirrors`, `proxies`/`proxied-by`. A second up-verb (`kind-of` beside `is-a`) is added only when
+  a real confusion arrives, never pre-built.
 - **`relationship=`** carries the substance — about the RELATING only, never a restated definition
   of either endpoint.
 - **`why=`** is optional with ONE rule: only for the edge whose reason lives at NEITHER endpoint. A
@@ -168,6 +169,39 @@ stanza'd documents adopt the practice, the leaf's own precedent.
 descriptions (task-shape): touch the material and the material names its procedure. The bound is ONE
 OR TWO skills per concept. A concept every skill advertises into is a pointer that aims nothing, and
 a skill no concept owns is unroutable — both are `skill-maintenance` findings.
+
+## The four verbs the first real framework ontology needed
+
+Added here rather than left in SystemLynx's document, because the lateral set is extensible HERE and
+a verb coined in a consumer is a dialect. Measured over `systemlynx/docs/ONTOLOGY.md` — 26 concepts,
+57 relations, the first ontology written for a whole codebase rather than for a handbook.
+
+**`uses` — 10 of the 57 edges, and the workhorse nothing shipped.** *A reaches for B's door.* It is
+not `has-part`: the Client is not made of the HttpClient, it calls it, and a transport is
+replaceable where a part is not. It is not `loaded-by` either, which names ONE specific door
+(`Client.loadService`) rather than the general fact of depending on one. A framework's world turns
+out to be mostly this verb, which is unsurprising in hindsight — a handbook describes procedures
+that OWN subjects, and a codebase describes components that CALL each other.
+
+**`mirrors` — the one symmetric lateral, and the only verb legitimately written at both ends.**
+Everywhere else a reciprocal edge is a second copy of one fact and gets dropped. A mirror is
+different: each end genuinely states the other's existence, and a reader arriving at either half
+must learn there is another. SystemLynx's case is two parallel client implementations with no shared
+core — `relationship="parallel files, not a shared core — a fix in one is not a fix"` — where
+knowing about the twin IS the knowledge. Write it twice on purpose.
+
+**`proxies` / `proxied-by` — a stand-in presenting another's surface across a boundary.** `proxies`
+points at what is being stood in for; `proxied-by` is the inverse, used where the proxied thing is
+the concept a reader lands on first. A ClientModule proxies a ServerModule: same method names, and
+the call crosses a wire.
+
+**AND THE LESSON THAT COST THE MOST: a proxy is NOT an `is-a`.** Written while correcting a reversed
+`proxied-by`, and it was worse than the error it replaced. `is-a` is the UP verb — it puts the
+subject into a kind, and everything true of the kind becomes true of the subject. A proxy shares a
+SURFACE and almost nothing else: a ClientModule has the ServerModule's method names and none of its
+behaviour, does not run its code, and fails in ways the original cannot (the wire). Reaching for
+`is-a` because two things look alike from one angle is how a taxonomy acquires a lie that reads as
+structure. The surface is `proxies`; the kind is `is-a`; they are not near each other.
 
 ## Casing — Title Case names the abstraction
 
