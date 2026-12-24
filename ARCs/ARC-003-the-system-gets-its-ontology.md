@@ -202,7 +202,12 @@ concept step.
 stanza, `docsIndex` cuts it by the concepts' spans — the stanza defines the cuts — and retrieval
 through a concept delivers the whole span, never a mid-subject slice; heading-based chunking stays
 for documents with no stanza. `docs=` pointers are heading addresses, so prose edited under a
-heading does not rot them. And the outer ring: a pointer checker — a script, zero intelligence —
+heading does not rot them. AND INDEXING IS THE COLLECTION EVENT — his call on review: the index
+pass parses the stanza and writes its concepts to the concept store in the same motion that cuts
+the chunks, so the stanza is to the concept store what the leaf is to the registry — SAVING IS
+REGISTERING. No separate registration verb exists for an agent to forget; hash-incremental means
+an unchanged document costs nothing and a changed stanza re-extracts only itself. And the outer
+ring: a pointer checker — a script, zero intelligence —
 that walks a corpus and reports every `docs=` and every relation target that fails to resolve
 (file, heading, symbol). The inner ring (prose drifting under a resolving pointer) belongs to the
 instrument and doc-maintenance, not to this script.
@@ -210,6 +215,9 @@ instrument and doc-maintenance, not to this script.
 **requirements** —
 - a document carrying a stanza chunks by concept spans; removing the stanza reverts it to heading
   cuts
+- indexing a stanza'd document writes/updates its concepts in the concept store in the same pass —
+  authoring the stanza is the whole act of publishing it, and a grep for a separate concept
+  registration verb finds nothing
 - retrieval through a concept delivers the concept-complete span
 - editing prose under a pointed heading leaves the pointer resolving
 - the pointer checker runs over a corpus and names every unresolvable `docs=` and edge target, and
