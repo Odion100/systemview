@@ -17,11 +17,14 @@ the procedures that already run. The WHY is attention, not retrieval (`o5`): kno
 exists is what prevents the mistake — the flagship being agents who hand-rolled HTTP clients
 against SystemLynx services while `Client.loadService` existed the whole time.
 
-**Sequencing honors `o9` — practice first, machinery as the floor it runs on.** The grammar, the
-seed, the SystemLynx reference and the stanza-practice are AUTHORED work, usable the day they are
-written, no machinery required. The store, the gate, the cutter and the instrument are the minimal
-machinery that practice runs on. Nothing waits on everything: the `needs` lines carry the real
-order.
+**Everything goes at once — there is no practice phase (his cut on review: *"I don't have any
+intention of pausing to practice"*).** What the sequencing says is INDEPENDENCE, not order of
+intent: the grammar, the seed, the SystemLynx reference and the stanza-practice are authored work
+that never waits on the machinery, and the store, the gate, the cutter and the instrument build
+beside them. The `needs` lines carry the only real order. And the shape gets LEARNED where he
+pointed: SystemLynx defining its ontology is the proving ground — the one author who cannot be
+fooled by his own model, feeding the grammar corpus its worked standard while everything else
+ships.
 
 ## The grammar — the model in our own markdown
 
@@ -282,8 +285,8 @@ carried by the procedures, and a missing stanza gets noticed the way a missing r
 descriptions (task-shape): touch the material and the material names its procedure.
 
 <objective id="O-stanza-practice" owner="systemview-test" state="open" needs="O-concept-grammar">
-**what we are building** — the practice half, buildable the day the grammar exists (`o9`: practice
-first, machinery later): every document-writing procedure adopts the stanza. `planning`,
+**what we are building** — the authored half, independent of the machinery (it needs only the
+grammar to exist): every document-writing procedure adopts the stanza. `planning`,
 `rfc-authoring`, `report-authoring`, `gap-authoring` and `arc-authoring` each instruct the stanza at
 the document's foot and the lookup-first rule at coinage — reference an existing concept, never
 redefine it (`o13`'s cross-document edge; `o12` doing double duty at the document level).
