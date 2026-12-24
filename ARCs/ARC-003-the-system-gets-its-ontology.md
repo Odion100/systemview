@@ -218,6 +218,10 @@ instrument and doc-maintenance, not to this script.
 - indexing a stanza'd document writes/updates its concepts in the concept store in the same pass —
   authoring the stanza is the whole act of publishing it, and a grep for a separate concept
   registration verb finds nothing
+- and the rule runs BACKWARDS — retiring is de-registering: a document leaving the registry takes
+  its concepts out of the store in the same motion, so nothing answers from a dead home (the
+  measured failure: a hand-deleted note's vector entry outranking the fresh chapter 0.84 to
+  0.77); an edge whose target's home retired is a pointer-checker finding
 - retrieval through a concept delivers the concept-complete span
 - editing prose under a pointed heading leaves the pointer resolving
 - the pointer checker runs over a corpus and names every unresolvable `docs=` and edge target, and
@@ -323,6 +327,10 @@ done-when.
   procedure finds nothing
 - doc-maintenance's pass updates the stanza whenever it updates the prose, and runs the pointer
   checker before calling a topic done
+- context-maintenance gains the PROMOTION motion: a concept coined in an expiring document that
+  proved load-bearing (edges in, dials logged) is moved to its scope's standing ontology before
+  the home dies — ephemeral coinage earns a durable home or dies with its document, the
+  notes-into-corpora fold one layer up
 - none of the three skills still instructs a behaviour the gate now enforces — no doubled rule
 - no step in any of the three suggests a bare similarity search as the first move on a known subject
 - each rewritten skill's description still triggers on its existing phrases — no regression in when
