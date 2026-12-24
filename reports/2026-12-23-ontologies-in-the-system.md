@@ -272,6 +272,12 @@ nothing and fires exactly once, on the write that needed it.
 
 **And the trap is deliberate rather than prohibitive.** Behavioural material is not banned by this —
 `o10` gives it a home — it is made to pass through the place where its own strict rule is waiting.
+His later pass sharpened what waits there: *"that helps prevent you from remembering stupid shit…
+the moment you try to remember something behavioural, our hooks can catch that and have you really
+run a certain scale on it to see if it's worth saving."* So the catch is not only an injection — it
+can be an EVALUATION, run at the one moment it is certainly relevant. And the machinery exists
+today: a `remember()` that names its classification is a matchable `tool.call` event, which is
+`o6`'s cheapness made concrete — the trap half needs nothing invented.
 </decision>
 
 <decision label="Saving REQUIRES naming a concept, so the search stops being advice — and the store starts converging instead of growing" id="o12" owner="you" state="decided" chose="documentation and context are stored in ontology shape against a concept set the system knows, so writing anything begins by finding whether the concept exists and UPDATING it rather than adding beside it" over="remember() advising a search and a supersedes that nobody performs at write time" by="you">
@@ -462,12 +468,75 @@ PROJECTED, and the only thing it needs is the shape above to be projected INTO. 
 honest: `derived=` names the file, so a reader knows nobody hand-wrote it and nobody has to keep it
 in step.
 
+## The store, inverted — concepts are what EMBEDS, documentation is what they point at
+
+The exploration he opened, quoted rough: *"If the vector store stored ontologies instead of
+documentation, and then those ontologies point to all the places… or the context store did vector
+search on ontologies and did some other retrieval method for the actual documentation. So sometimes
+context search could be enough — oh, I got the concept. Let me pull on these particular ontologies
+or concepts to get it."* And the volume claim beside it: *"I don't think there ever could be an
+overload on ontologies. The world could be vast, but the beauty is it's easily explored as a
+graph, no?"*
+
+**Why this is strong, measured against our own store.** Embedding is good at finding small, dense,
+uniformly-shaped text by meaning — which is what a concept is. A documentation chunk is the
+opposite: long, heterogeneous, cut by a chunker whose cuts are invisible and rot, which is the only
+reason `docsPlan` exists. Today similarity performs two jobs at once — finding the subject AND
+delivering the prose — and is mediocre at the second. The inversion gives each job to the
+instrument built for it: semantic search over the concept set (small, enumerable, uniform), exact
+pointer-following for the prose. And "sometimes the concept is enough" is `o5` paying out: if the
+why is attention, the concept body often IS the answer and the chunk was never needed.
+
+**The volume claim holds on one condition: the edges are real.** A vast concept list with thin
+relations is a second flat store wearing a graph's name. But the asymmetry underneath his instinct
+is true and is the whole case — RANKING DEGRADES WITH VOLUME, NAVIGATION DOES NOT. More chunks
+means more candidates per query and similarity scores converging; more concepts means every hop is
+still local and any node's out-degree stays small. Growth makes a ranked store worse and a graph
+merely bigger. The condition prices the relation verbs: they are where the discipline lives.
+
+**The chunking consequence:** *"if the ontologies themselves in each document also reference the
+chunks in the document, maybe then chunking for context becomes…"* — the chunk stops being the
+RETRIEVAL unit and becomes only the DELIVERY unit. The pointers should be heading addresses, which
+the system already has (`corpus:<name>:<source>#<heading>`), so prose edited under a heading does
+not rot the pointer. A bad cut stops being fatal because it is no longer the only way in.
+
+**Retrieval would come back in the shape it is stored in.** His line, marked as talking rather than
+deciding: *"when they come back, they need to come back as their own concepts… they're stored in a
+concept tag, the age as we see them — they just say what they are."* That is the honesty rule
+applied to retrieval: the tag itself, carrying its own age, instead of a paraphrase-shaped chunk.
+
+**One tension to keep honest: this moves `o3`'s letter.** `o3` settled that the corpus and the
+vector store STAY. Under the inversion every file and every chunk still stays — but what EMBEDS
+changes. The spirit (nothing thrown away, the semantic layer references the documentation)
+survives; the letter (what the vector index holds) moves. If this lands, `o3` is rewritten true.
+
+Nothing here is decided — he closed the pass with *"I'm just babbling at this time."* It is written
+because the argument is the substance a decision block will be made of when it converges.
+
+## Running off them — loop context pulls concepts
+
+The second exploration, same pass: *"we can make the main loop context all about pulling in the
+right ontologies, and then make manually writing your own a separate thing which will probably get
+used less. Those ontologies could be defined at the bottom of skills — there'll be skill ontologies
+that work with the worklist, and that would be a whole ontology itself."*
+
+**Loop context is the highest-rent surface in the system — it bills every turn.** Concepts are the
+densest form of context this plan would produce: definitions, not discussion. Dense tenant,
+expensive real estate — the fit is exact, and it connects to room 1 without strain: a face that
+carries POSITION, not inventory, is precisely a face that pulls the concepts for where you stand.
+
+**A skill carrying its ontology at the bottom is `o8` already** — the per-document stanza, applied
+to a file that was always a document. The worklist ontology it would work with is the system-level
+example above: `run`, its `source`, what chases it, how it ends.
+
 ## What is still open
 
 - **Is an anchor on a note ONE concept or a SET?** Single keeps retrieval sharp and forces a filing
   decision on every write. A set is honest — most things learned touch three concepts — but then
   "everything anchored to X" returns half the store and ranking comes back, which is the thing
-  `o5` is trying to get away from.
+  `o5` is trying to get away from. **Parked on his word** — *"I don't know what anchor is. We'll
+  have to explore that when I'm ready to talk about that"* — so the term itself is on trial too,
+  not just the cardinality.
 - **WHICH ONTOLOGY THIS IS FOR, and the two are different projects.** A model of the WORK
   (documents, claims, decisions, runs, objectives — mostly already implicit in the 58 block names,
   where introducing an ontology means STATING what is currently re-derived per surface) or a model
@@ -481,11 +550,15 @@ in step.
   `o6` is the decision most exposed by leaving this blank — "maintenance is cheap because it rides
   what already runs" is only true if riding means a HOOK on a moment, never an item somebody
   remembers to do.
-- **Retrieval order** — ontology-first, vector-first, or hybrid. Explicitly unchosen in the meeting.
+- **Retrieval order — and now, what EMBEDS.** Ontology-first, vector-first, or hybrid was
+  unchosen in the meeting; the inversion sharpens it to whether concepts become the embedded layer
+  with documentation behind pointers, which would rewrite `o3`'s letter. Open with a live proposal
+  rather than open blank.
 - **Scope boundaries** — system, project, agent, and now skill. The first three are already the
   note store's own scopes, which is either a gift or a coincidence worth checking.
 - **Granularity** — corpus, chapter, or page level, and whether it is optional at each.
 - **What an agent actually SEES** — graph statements, prose summaries, or both; whether it navigates
-  relationships itself or the runtime expands context for it.
+  relationships itself or the runtime expands context for it. His lean, offered while babbling and
+  not pressed: the concept tag itself, carrying its own age — *"they just say what they are."*
 - **Provenance and conflict** — how a claim's source is kept and what happens when two disagree.
 - **Whether OWL inference is ever needed**, versus direct graph traversal.
