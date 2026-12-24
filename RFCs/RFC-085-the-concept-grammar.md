@@ -207,6 +207,34 @@ choice persists across a reload. Name the one you want (or the merge) and the ot
 with the switch, which is the standing procedure for a three-way UI convergence.
 </walkstep>
 </walkthrough>
+
+**ROUND TWO, 2026-12-24 evening — the first three converged and he rejected them for it.** His
+words: *"you made three variations that are the fucking same… that means you told the fucking
+agents how you think I should look"*, then, on a second look, KEEP B and redo A and C. The cause was
+mine and it was over-instruction: the briefs described the card's anatomy, so three agents built
+three paintings of one card. This round the briefs carried the objective and the DATA and no design.
+
+**The data was the missing half, and it is a finding about every variation of round one.** A concept
+record carries THIRTEEN fields and the cards rendered FOUR — `scope`, `aliases`, `uses`, `at`,
+`home` and `observations` are defined by this grammar and were visible nowhere. A relation carries
+four attributes of its own, and **zero of the eighty live relations carry a `why`** because nothing
+has ever rendered one. His question is now the standing bar for this claim: *"is this all the
+possibilities that can show?"*
+
+- **A** is a type declaration — all thirteen fields are members, the unset ones COUNTED and one
+  press from being read, and an edge unfolds into its own four-field declaration. His own suggestion
+  (*"shows its parameters like attributes, like object-oriented programming"*).
+- **B** is the card, and the one he kept.
+- **C** is not a card: the verb's DIRECTION is the position, so kinship rises, parts hang, laterals
+  flank, and every edge is a drawn wire with its own pressable node.
+
+<details summary="what built the three variations">
+<commit sha="6dc4426a"/> all six variation files — **and that commit's own subject is G-111**, a
+different session's gap in this shared tree. My six were staged when their commit ran, so it took
+the whole index. Already pushed when I found it, so the history stands and the record is made true
+here instead: anybody walking back from G-111 lands in this UI rebuild, and this line is why.
+<commit sha="b400b0c4"/> the served bundle that followed
+</details>
 </claim>
 <claim label="When a relation's to= names anything but a concept address, the reader sees a refusal saying so — never a quietly drawn edge" kind="behavioural" id="c-edge-refusal-is-visible" owner="systemview-test" state="met" by="systemview-test" at="1798120762389" note="A to= that is not a concept: address draws 'not an edge' with the offending value and the reason, and draws NO edge — asserted for a documentation path and for an empty to=, plus the same refusal on uses ref=. The -t 'refusal' filter in the fold runs 5 real tests (verified non-vacuous: 5 passed, 8 skipped). The refusal also renders louder than the rows in every variation's styling." told="systemview-test">
 
