@@ -414,7 +414,11 @@ hand-roll an HTTP client against a service; Client.loadService hands you every m
 where the hand-rolled clients used to get written. The version-coupling concept carries the silent
 pairing (a v1 client on a v2 service connects and delivers no events). The ladder example in this
 report is the sketch; the real thing is the owner's, in the SystemLynx repo, against the real
-README and API docs.
+README and API docs. AND THE GRAMMAR BENDS TO WHAT HE LEARNS: the current definitions are
+crystallized but not closed — writing a whole framework's world is what finds their limits, so
+where he judges a better way to say or structure a thing, he refines rather than conforms, and
+the meta-ontology absorbs what proves better. The reference ontology is the standard-setter, not
+the first customer.
 
 **requirements** —
 - the ontology lives in the SystemLynx repo, registered, carrying at least Service, Module, Client,
@@ -425,6 +429,8 @@ README and API docs.
 - the hand-roll edge exists and says never: an agent reading the systemlynx concept meets the
   Client before writing any code against a service
 - the document passes the pointer checker clean when that lands
+- refinements he makes to the grammar while writing it reach the meta-ontology corpus — the
+  proving ground's lessons land in the standard, not in a side-channel
 </objective>
 
 <objective id="O-seed-system" owner="systemview-test" state="open" needs="O-concept-grammar">
