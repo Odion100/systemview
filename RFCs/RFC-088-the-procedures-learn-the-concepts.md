@@ -65,6 +65,10 @@ Its run surface, declared here because the plan commissions it:
 - no loop-context block of its own: what it builds IS the loop-context tenancy
   (`O-loop-context-concepts`); a second standing block would be the doubled rule
 
+<claim id="c-the-skill-opens-its-own-run-or-rides" owner="systemview-test">When an agent invokes concept-building standalone, it opens its own run; as the first step inside another skill's run it rides the host's required milestone — never a second run</claim>
+
+<claim id="c-the-skill-demonstrates-itself" owner="systemview-test" kind="behavioural">An agent reading the concept-building skill meets its own ontology at its foot and no standing loop-context block — what it builds is the tenancy, declared nowhere twice</claim>
+
 **2 · `context-retrieval` reframed around building.** Its rebuild half FOLDS INTO the new skill —
 §0's post-compaction walk becomes: records first (unchanged), then concept-building with the open
 run's subjects as the reading list — the concepts come to you. The doors become three, in order:
@@ -72,6 +76,10 @@ concept lookup (exact, the navigating door) · semantic search over concepts · 
 fallback, each answer saying which layer answered. No step suggests a bare similarity search as the
 first move on a known subject. The skill keeps its name and its triggering phrases — no regression
 in when it fires.
+
+<claim id="c-the-doors-come-in-order" owner="systemview-test" kind="behavioural">When an agent holding a known subject follows context-retrieval, the first door is the exact concept lookup, chunk search is the fallback, and no step suggests a bare similarity search as the first move</claim>
+
+<claim id="c-the-rebuild-lives-in-one-place" owner="systemview-test" kind="behavioural">When an agent comes back from a compaction, context-retrieval's walk is records first, then concept-building with the open run's subjects — the rebuild procedure lives in the skill it points at, restated nowhere</claim>
 
 **3 · `context-maintenance` consumes the instrument and sheds its write rules.** Its dedup reading
 becomes the convergence report walked per scope (same-scope convergence = duplicate suspect;
@@ -82,6 +90,12 @@ what the gate enforces. It gains the PROMOTION motion: a concept coined in an ex
 that proved load-bearing (edges in, dials logged) moves to its scope's standing ontology before the
 home dies — the notes-into-corpora fold one layer up.
 
+<claim id="c-maintenance-walks-the-report" owner="systemview-test" kind="behavioural">When context-maintenance runs its dedup pass, it walks the store's convergence report per scope with the reading table — and never re-derives similarity itself</claim>
+
+<claim id="c-no-rule-is-doubled" owner="systemview-test" kind="behavioural">An agent reading any of the three rewritten skills meets no write rule the gate now enforces — the write-rules section points at where the rules fire, and a search for a doubled rule finds nothing</claim>
+
+<claim id="c-a-proved-concept-is-promoted" owner="systemview-test" kind="behavioural">When a concept coined in an expiring document has proved load-bearing — edges in, dials logged — context-maintenance's pass moves it to its scope's standing ontology before the home dies</claim>
+
 **4 · `doc-maintenance` maintains the stanza beside the prose.** A pass that touches a chapter
 touches its concepts; the pointer checker joins its done-when; indexing embeds the concepts in the
 same act (`O-chunk-by-concept`'s machinery, this skill's instruction). And the VERSION-CONTRADICTION
@@ -90,6 +104,10 @@ contradicts is two numbers and one compare, but knowing WHICH manifest governs a
 knowledge — so the checker stays pure (resolution only) and doc-maintenance's pass runs the compare
 on the topics it touches (the measured instance: a compatibility table two majors behind the
 packages, cited in RFC-085 as why resolution is necessary and not sufficient).
+
+<claim id="c-doc-passes-touch-the-stanza" owner="systemview-test" kind="behavioural">When a doc-maintenance pass touches a chapter, it touches the chapter's concepts, runs the pointer checker before calling the topic done, and compares the versions its topics name against the governing manifest</claim>
+
+<claim id="c-the-rewrites-still-fire" owner="systemview-test" kind="behavioural">An agent's situation that triggered any of the three rewritten skills before still triggers it — names and triggering phrases survive the rewrites</claim>
 
 ## Slices, in order
 
