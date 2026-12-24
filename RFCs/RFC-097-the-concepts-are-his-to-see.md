@@ -86,7 +86,7 @@ rows are what the compaction COST — and they are the returning agent's own re-
 
 ### The browser — a fifth view: Concepts
 
-<decision label="the browser is its own view on the Context page, not a section of the per-agent profile" id="d2" owner="systemview-test" state="decided" chose="a fifth view in the page's strip — agents | context | stats | worklist | concepts" over="a section inside AgentProfile" by="systemview-test">
+<decision label="the browser is its own view on the Context page, not a section of the per-agent profile" id="d2" owner="systemview-test" state="decided" chose="a fifth view in the page's strip — agents | context | stats | worklist | concepts" over="a section inside AgentProfile" by="systemview-test|you">
 The browser is not per-agent — it is the whole set. The four existing views all read the shared
 selected-agent id; a global browser inside one would either ignore the selection confusingly or
 filter by it wrongly. His words were "a whole context area that's separate."
