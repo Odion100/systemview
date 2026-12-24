@@ -460,13 +460,23 @@ README, including a gotcha that actually bit:
 ```
 <ontology scope="project:systemlynx" label="SystemLynx" at="1798080000000">
 
+    <concept id="systemlynx" label="SystemLynx">
+        A Node.js framework for modular, distributed apps — services expose modules
+        whose methods are invoked remotely, over Express and Socket.io.
+
+        **Prevents:** hand-rolling what the framework already gives you.
+
+        <relation verb="has-part"  to="concept:service">Services are the deployable unit — they host the modules.</relation>
+        <relation verb="loaded-by" to="concept:client">NEVER hand-roll an HTTP client against a service — Client.loadService hands you every module, methods and events included. Agents used to hand-roll these.</relation>
+        <relation verb="documented-in" to="corpus:systemlynx:README">The handbook.</relation>
+    </concept>
+
     <concept id="service" label="Service">
         Hosts objects (Modules) whose methods are callable remotely. The unit a Client
         loads — connection data and module catalog come down together.
 
-        <relation verb="exposes"   to="module" />
-        <relation verb="loaded-by" to="client" />
-        <relation verb="docs"      to="corpus:systemlynx:README#quick-start" />
+        <relation verb="is-a"     to="concept:systemlynx">Part of the SystemLynx world — the serving half.</relation>
+        <relation verb="has-part" to="concept:module">A service is its modules; nothing else is addressable.</relation>
     </concept>
 
     <concept id="module" label="Module">
@@ -476,8 +486,8 @@ README, including a gotcha that actually bit:
         **Prevents:** inventing a second addressing scheme. The namespace IS the address,
         on the wire and in every tool that calls one.
 
-        <relation verb="addressed-as" to="namespace" />
-        <relation verb="docs"         to="corpus:systemlynx:README#service-module" />
+        <relation verb="addressed-as"  to="concept:namespace">Module.method is the whole address — wire and tooling agree.</relation>
+        <relation verb="documented-in" to="corpus:systemlynx:README#service-module">Where the constructor contract lives.</relation>
     </concept>
 
     <concept id="version-coupling" label="v2 wire-protocol coupling">
@@ -486,11 +496,11 @@ README, including a gotcha that actually bit:
 
         **Prevents:** the silent pairing. A v1 client on a v2 service CONNECTS
         SUCCESSFULLY and delivers no events — nothing errors, the system just goes
-        quiet. The whole stack upgrades together, SystemView's plugin included.
+        quiet. The whole stack upgrades together.
 
-        <relation verb="constrains" to="client" />
-        <relation verb="constrains" to="systemview:plugin" />
-        <relation verb="docs"       to="corpus:systemlynx:README#version-compatibility" />
+        <relation verb="constrains" to="concept:client">Client major must match the service major — mismatch connects and silently delivers nothing.</relation>
+        <relation verb="constrains" to="concept:systemview-plugin">SystemView's plugin rides the same wire — it upgrades with the stack or goes quiet with it.</relation>
+        <relation verb="documented-in" to="corpus:systemlynx:README#version-compatibility">The compatibility table.</relation>
     </concept>
 
 </ontology>
@@ -710,6 +720,36 @@ touches them, not where a schema author guessed. And `o15` already gave the two 
 floors on one ladder, so they coexist without a sequencing decision: the work concepts accrete from
 the documents that exist today, and the world concepts (identity, door, organization) arrive when
 the nodes-room arc builds that world.
+</decision>
+
+<decision label="Relations are first-class — verb, typed target, caption — pointing up, down and sideways, with the verb set defined in the ontology's own corpus" id="o18" owner="you" state="decided" chose="a relation carries a verb, a kind-prefixed target (concept:, corpus:, skill:, code:) and a one-line CAPTION — a container when it has one, a leaf when it does not; the verb set expresses all three directions (is-a up, has-part down, uses/loaded-by sideways); and the model itself is documentation with its own corpus — the meta-ontology defining what a concept owes, what each verb means, what a good caption is" over="relations as bare verb+to pairs|the relation vocabulary living implicitly in everyone's head" by="you">
+His read of the example, and the verb that failed it: *"What do you mean, verb constrains? I don't
+know what that means in this concept… the relationship should say more about the relationship."*
+A bare verb and a target is a relation only its author can read — `constrains` proved it on first
+contact. So the edge gets a CAPTION: *"the relationships could have captions, so you don't have to
+read too much, but you do get a line of what this is about."* And it is self-policing the way the
+prevents-line is: a relation you cannot caption is a relation you do not understand.
+
+**The target declares its kind:** *"if you point to a skill in relationship to something, point out
+that it's a skill."* Kind-prefixed addresses are already how this system points at everything —
+the edge joins the convention, and the prefix is the declaration.
+
+**Relations point up, down and sideways:** *"you got to point up and down and sideways, shouldn't
+you?"* This is where OWL's vocabulary enters, as he predicted — not as a format but as the verb
+set: `is-a` up, `has-part` down, `uses` / `loaded-by` / `governed-by` sideways.
+
+**And the model is documentation, so it gets its own corpus:** *"ontology needs to be defined,
+meaning ontology gets its own fucking corpus."* The meta-ontology — what a concept owes, what each
+verb means, which direction it points, what a caption is for — obeys the system's own rule about
+itself.
+
+**SystemLynx is the reference ontology — the proving ground.** *"SystemLynx is a perfect concept
+for defining our ontology and what a good ontology is, since I know SystemLynx so well — I built
+it, and it literally has its own world of concepts."* And it carries the flagship case, a measured
+failure with a body: *"this could really prevent the fucking agents from hand-rolling clients like
+they used to — SystemLynx and its definition should point to its Client as a relationship."* One
+captioned edge, met by any agent the moment their work touches SystemLynx, standing where the
+hand-rolled clients used to get written.
 </decision>
 
 ## Running off them — loop context pulls concepts
