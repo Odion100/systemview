@@ -10,6 +10,13 @@ import LoadedLifelines from "./LoadedLifelines";
 // in the touched band beside the concepts; the raw facts are on screen as numbers and not only as
 // lengths; the three unhappy answers the door can give are three DIFFERENT renderings; nothing on
 // screen ever judges a row; and the surface makes exactly one kind of call, to one door.
+//
+// AND THE CUT, which is this variation's cliff: one vertical line placed by the same `pos` that
+// places the bars, carried down through every dated lane, with the rows behind it greyed. What is
+// checked for it is the PICTURE (the line exists, it is positioned, the grey rows are behind it, a
+// held span runs through it) and the three facts the door refuses to flatten (no-cut-in-window is
+// not never-compacted; the token cost is absent WITH a reason; an unreadable ledger is a fourth
+// thing again).
 
 let mockAgent;
 jest.mock("../../utils/hub", () => ({ getAgent: () => mockAgent }));
@@ -22,6 +29,20 @@ const SOURCES = {
   holds: { file: "/home/.autobot/context/concept-holds.json", reachable: true, absent: false },
   dials: { file: "/home/.autobot/context/concept-usage.jsonl", reachable: true, absent: false, torn: 0 },
   runs: { dir: "/home/.autobot/worklists", reachable: true, absent: false },
+  compactions: { dir: "/home/.autobot/logs", reachable: true, absent: false },
+};
+
+// The cliff as the door ships it — `cost` always null, `costAbsent` always carrying its reason, and
+// `trackedSince` always there so "no cut" can be read as "none since" rather than "never".
+const CLIFF = {
+  at: NOW - 14 * MIN,
+  session: "7225a2d7-91b4-4f7e-9f02-aa1d55c0d311",
+  agent: "systemview-test",
+  agoMs: 14 * MIN,
+  count: 34,
+  trackedSince: "2026-12-10",
+  cost: null,
+  costAbsent: "the durable compaction row carries no token position — autobot G-119",
 };
 
 const PAYLOAD = {
@@ -41,6 +62,9 @@ const PAYLOAD = {
     },
   ],
   touched: [
+    // RE-DIALED SINCE THE COMPACTION, so its first touch is behind the cut and its latest write is
+    // in front of it — and the door marks it NOT lost. The row that proves the mark is read off the
+    // latest moment and not off the span.
     {
       kind: "concept",
       id: "peer-session",
@@ -53,6 +77,22 @@ const PAYLOAD = {
       dials: 2,
       ageMs: MIN,
       refreshed: true,
+      lost: false,
+    },
+    // dialed once, before the cut, never again — the row the compaction actually cost
+    {
+      kind: "concept",
+      id: "worklist",
+      scope: "system",
+      address: "concept:worklist",
+      by: "systemview-test",
+      how: ["lookup"],
+      at: NOW - 26 * MIN,
+      firstAt: NOW - 26 * MIN,
+      dials: 1,
+      ageMs: 26 * MIN,
+      refreshed: false,
+      lost: true,
     },
   ],
   skills: [
@@ -69,6 +109,9 @@ const PAYLOAD = {
       done: 3,
       total: 7,
       open: true,
+      // OPENED BEFORE THE CUT AND STILL OPEN. The run record resumes — `3/7` and `run open` are
+      // still true — while the skill's prose was in the conversation the summary replaced.
+      lost: true,
     },
     {
       kind: "skill",
@@ -83,9 +126,11 @@ const PAYLOAD = {
       done: 3,
       total: 5,
       open: false,
+      lost: true,
     },
   ],
-  counts: { held: 1, touched: 1, skills: 2, alsoHeld: 1, tornDialLines: 0 },
+  cliff: CLIFF,
+  counts: { held: 1, touched: 2, skills: 2, alsoHeld: 1, tornDialLines: 0, lost: 3 },
   sources: SOURCES,
   score: null,
 };
@@ -208,6 +253,284 @@ describe("the loaded lifelines", () => {
   });
 });
 
+// ── THE CUT — `c-the-cliff-greys-the-cost` IN THIS VARIATION'S OWN IDIOM ───────────────────────
+describe("the cut", () => {
+  const cutLeft = (container) => parseFloat(container.querySelector(".ll-axis__cut").style.left);
+  const spanLeft = (container, name) => parseFloat(row(container, name).querySelector(".ll-lane__span").style.left);
+  const spanWidth = (container, name) => parseFloat(row(container, name).querySelector(".ll-lane__span").style.width);
+
+  it("DRAWS THE COMPACTION AS ONE LINE ON THE SHARED RULER, carried down through every dated lane", async () => {
+    const { container } = await mount();
+    // labelled once, on the ruler, because it is one moment shared by every lane
+    expect(container.querySelector(".ll-axis__cut").textContent).toContain("the cut");
+    // and drawn in every lane, so "this row is behind it" is a position and not a legend
+    const lanes = container.querySelectorAll(".ll-lane__cut");
+    expect(lanes.length).toBe(container.querySelectorAll(".ll-row").length);
+    for (const l of lanes) expect(parseFloat(l.style.left)).toBeCloseTo(cutLeft(container), 6);
+  });
+
+  it("places the cut BETWEEN the rows it separates — the grey ones start left of it, the lit ones land right", async () => {
+    const { container } = await mount();
+    const at = cutLeft(container);
+    // 26m and 51m and 20d ago, all behind a 14m cut
+    expect(spanLeft(container, "worklist")).toBeLessThan(at);
+    expect(spanLeft(container, "rfc-execution")).toBeLessThan(at);
+    expect(spanLeft(container, "arc-planning")).toBeLessThan(at);
+    // dialed a minute ago, in front of it
+    expect(spanLeft(container, "peer-session")).toBeGreaterThan(at);
+  });
+
+  it("GREYS THE TOUCHED-NOT-HELD ROWS BEHIND IT and leaves a re-dialed row lit", async () => {
+    const { container } = await mount();
+    expect(row(container, "worklist").className).toContain("ll-row--lost");
+    expect(row(container, "rfc-execution").className).toContain("ll-row--lost");
+    expect(row(container, "arc-planning").className).toContain("ll-row--lost");
+    // re-dialed SINCE the compaction: its first touch is behind the cut and it is not lost, because
+    // the door marks the row off its latest moment and not off its span
+    expect(row(container, "peer-session").className).not.toContain("ll-row--lost");
+    expect(row(container, "peer-session").getAttribute("data-lost")).toBe("false");
+    // and the grey says it in words as well, for a reader who arrives at one row
+    expect(row(container, "worklist").textContent).toContain("before the cut");
+    expect(row(container, "peer-session").textContent).not.toContain("before the cut");
+  });
+
+  it("A HELD ROW CROSSES THE CUT AND STAYS LIT — the asymmetry is the feature, not a missing case", async () => {
+    const { container } = await mount();
+    const claim = row(container, "claim");
+    // the hold entered 30m ago, well behind a 14m cut, and its span still runs to the frame's edge
+    expect(claim.className).not.toContain("ll-row--lost");
+    expect(claim.hasAttribute("data-lost")).toBe(false);
+    expect(claim.textContent).not.toContain("before the cut");
+    expect(claim.querySelector(".ll-lane__span--open")).toBeTruthy();
+    expect(spanLeft(container, "claim")).toBeLessThan(cutLeft(container));
+    expect(spanLeft(container, "claim") + spanWidth(container, "claim")).toBeGreaterThan(cutLeft(container));
+    // the line IS drawn across it, which is the only way a reader can see it crossed
+    expect(claim.querySelector(".ll-lane__cut")).toBeTruthy();
+    // and the band already says why in words
+    expect(band(container, "held").textContent).toContain("survives a compaction");
+  });
+
+  it("SHEARS A GREY ROW'S SPAN AT THE CUT rather than drawing it as still live", async () => {
+    const { container } = await mount();
+    const at = cutLeft(container);
+    // a concept's life in that conversation ENDED there — it no longer reaches `now`
+    expect(spanLeft(container, "worklist") + spanWidth(container, "worklist")).toBeCloseTo(at, 6);
+    expect(row(container, "worklist").querySelector(".ll-lane__span").getAttribute("title")).toContain("compacted");
+    // and the shorn edge never claims the cut was a write
+    expect(row(container, "worklist").querySelector(".ll-lane__span").getAttribute("title")).not.toContain("last written");
+    // a run that CLOSED before the cut keeps its own recorded last write — the cut moves no fact
+    expect(spanLeft(container, "arc-planning") + spanWidth(container, "arc-planning")).toBeLessThan(at);
+  });
+
+  it("GREYS A SKILL ON ITS OPEN MOMENT EVEN WHILE THE RUN IS OPEN — the record resumes, the prose does not", async () => {
+    const { container } = await mount();
+    const s = row(container, "rfc-execution");
+    expect(s.className).toContain("ll-row--lost");
+    // the run's own facts stay exactly as true as they were — the steps are on disk
+    expect(s.textContent).toContain("3/7");
+    expect(s.textContent).toContain("run open");
+    // and the squared-off right edge says the record continues past the line
+    expect(s.querySelector(".ll-lane__span--open")).toBeTruthy();
+    expect(s.querySelector(".ll-lane__span").getAttribute("title")).toContain("the run record continues past here");
+  });
+
+  it("states what the cut COST as the door's own count, and names the session that did the compacting", async () => {
+    const { container } = await mount();
+    const cliff = container.querySelector(".ll-cliff").textContent;
+    expect(cliff).toContain("14m");
+    expect(cliff).toContain("3 rows");
+    expect(cliff).toContain("re-dial list");
+    expect(container.querySelector(".ll-cliff").innerHTML).toContain("7225a2d7-91b4-4f7e-9f02-aa1d55c0d311");
+    expect(cliff).toContain("34 marks");
+  });
+
+  it("STATES THE TOKEN COST AS ABSENT, WITH ITS REASON — a number invented there would be the most believable lie here", async () => {
+    const { container } = await mount();
+    const cliff = container.querySelector(".ll-cliff").textContent;
+    expect(cliff).toContain("not recorded");
+    expect(cliff).toContain("the durable compaction row carries no token position");
+    expect(cliff).toContain("G-119");
+  });
+
+  it("re-reads the cliff, so a compaction LANDING BETWEEN POLLS moves the line and greys the rows", async () => {
+    const timers = [];
+    const spy = jest.spyOn(global, "setInterval").mockImplementation((fn, ms) => {
+      timers.push({ fn, ms });
+      return timers.length;
+    });
+    try {
+      // The pre-compaction answer: same rows, same timestamps, no cut. Only the cliff differs — so a
+      // signature built from the rows alone would hold this picture on screen through the one moment
+      // the surface exists for.
+      const before = {
+        ...PAYLOAD,
+        cliff: { ...CLIFF, at: null, agoMs: null, session: null, count: 0 },
+        touched: PAYLOAD.touched.map((r) => ({ ...r, lost: false })),
+        skills: PAYLOAD.skills.map((r) => ({ ...r, lost: false })),
+        counts: { ...PAYLOAD.counts, lost: 0 },
+      };
+      mockAgent = { loadedRows: jest.fn().mockResolvedValueOnce(before).mockResolvedValue(PAYLOAD) };
+      const { container } = render(<LoadedLifelines agent="systemview-test" />);
+      await waitFor(() => expect(container.querySelector(".ll-cliff")).toBeTruthy());
+      expect(container.querySelector(".ll-axis__cut")).toBeNull();
+      expect(container.querySelectorAll(".ll-row--lost").length).toBe(0);
+
+      const reread = timers.find((t) => t.ms > 1000);
+      await act(async () => {
+        reread.fn();
+      });
+
+      expect(container.querySelector(".ll-axis__cut")).toBeTruthy();
+      expect(container.querySelectorAll(".ll-row--lost").length).toBe(3);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("ISOLATES THE RE-DIAL LIST WITHOUT MOVING IT — same band, same ruler, the lit rows withheld", async () => {
+    const { container, getByText } = await mount();
+    expect(band(container, "touched").querySelectorAll(".ll-row").length).toBe(4);
+    fireEvent.click(getByText("behind the cut"));
+    const rows = [...band(container, "touched").querySelectorAll(".ll-row")];
+    expect(rows.length).toBe(3);
+    for (const r of rows) expect(r.className).toContain("ll-row--lost");
+    expect(row(container, "peer-session")).toBeUndefined();
+    // the ruler and the line are untouched by it, and the held band is not filtered at all
+    expect(container.querySelector(".ll-axis__cut")).toBeTruthy();
+    expect(band(container, "held").querySelectorAll(".ll-row").length).toBe(1);
+    fireEvent.click(getByText("behind the cut"));
+    expect(band(container, "touched").querySelectorAll(".ll-row").length).toBe(4);
+  });
+
+  it("offers no re-dial filter when there is no cut — a filter for a line nobody drew would imply one", async () => {
+    const { container } = await mount({
+      ...PAYLOAD,
+      touched: PAYLOAD.touched.map((r) => ({ ...r, lost: false })),
+      skills: PAYLOAD.skills.map((r) => ({ ...r, lost: false })),
+      counts: { ...PAYLOAD.counts, lost: 0 },
+      cliff: { ...CLIFF, at: null, agoMs: null, session: null, count: 0 },
+    });
+    const labels = [...container.querySelectorAll("button")].map((b) => b.textContent);
+    expect(labels).not.toContain("behind the cut");
+  });
+
+  it("draws no cut in an UNDATED lane — a row the surface just said has no place on the axis is not given one", async () => {
+    const { container } = await mount({
+      ...PAYLOAD,
+      held: [{ ...PAYLOAD.held[0], id: "timeless", heldAt: null, heldForMs: null }],
+    });
+    const timeless = row(container, "timeless");
+    expect(timeless.querySelector(".ll-lane__undated")).toBeTruthy();
+    expect(timeless.querySelector(".ll-lane__cut")).toBeNull();
+    // and the dated lanes still have theirs
+    expect(row(container, "peer-session").querySelector(".ll-lane__cut")).toBeTruthy();
+  });
+
+  it("keeps the cut inside the frame when the compaction is older than every row on screen", async () => {
+    // Clamped onto the left edge, the line would draw in FRONT of rows that are genuinely behind it
+    // — the one lie this picture could tell. The ruler stretches to reach it instead.
+    const { container } = await mount({
+      ...PAYLOAD,
+      held: [],
+      skills: [],
+      // nothing on screen predates a twelve-day-old cut, which is itself the single most useful
+      // reading here — and it is only visible if the line is placed truthfully
+      touched: PAYLOAD.touched.map((r) => ({ ...r, lost: false })),
+      counts: { ...PAYLOAD.counts, held: 0, skills: 0, lost: 0 },
+      cliff: { ...CLIFF, at: NOW - 12 * DAY, agoMs: 12 * DAY },
+    });
+    expect(cutLeft(container)).toBeGreaterThan(0);
+    expect(cutLeft(container)).toBeLessThan(spanLeft(container, "worklist"));
+    expect(container.querySelectorAll(".ll-row--lost").length).toBe(0);
+  });
+});
+
+// ── THE FOUR WAYS THERE IS NO CUT, WHICH ARE NOT EACH OTHER ────────────────────────────────────
+describe("the ways there is no cut", () => {
+  const cliffText = (container) => container.querySelector(".ll-cliff").textContent;
+
+  it("NONE IN THE RETAINED WINDOW is not NEVER COMPACTED, and the retention date is what says so", async () => {
+    const { container } = await mount({
+      ...PAYLOAD,
+      touched: PAYLOAD.touched.map((r) => ({ ...r, lost: false })),
+      skills: PAYLOAD.skills.map((r) => ({ ...r, lost: false })),
+      counts: { ...PAYLOAD.counts, lost: 0 },
+      cliff: { ...CLIFF, at: null, agoMs: null, session: null, count: 0 },
+    });
+    expect(container.querySelector(".ll-cliff--none")).toBeTruthy();
+    expect(container.querySelector(".ll-axis__cut")).toBeNull();
+    expect(container.querySelectorAll(".ll-lane__cut").length).toBe(0);
+    expect(container.querySelectorAll(".ll-row--lost").length).toBe(0);
+    // THE FACT THAT MUST NOT BE FLATTENED: the ledger keeps days and sweeps them whole
+    expect(cliffText(container)).toContain("2026-12-10");
+    expect(cliffText(container)).toContain("none since 2026-12-10");
+    expect(cliffText(container)).toMatch(/never compacted/);
+    expect(cliffText(container)).toContain("nothing at all about before it");
+  });
+
+  it("NO LEDGER DAY AT ALL is not NONE — there is no window for a compaction to have happened inside", async () => {
+    const { container } = await mount({
+      ...PAYLOAD,
+      touched: [],
+      skills: [],
+      counts: { ...PAYLOAD.counts, touched: 0, skills: 0, lost: 0 },
+      cliff: { ...CLIFF, at: null, agoMs: null, session: null, count: 0, trackedSince: null },
+    });
+    expect(container.querySelector(".ll-cliff--untracked")).toBeTruthy();
+    expect(container.querySelector(".ll-cliff--none")).toBeNull();
+    expect(cliffText(container)).toContain("no retained window");
+    expect(cliffText(container)).toContain("absence of record, not an absence of compactions");
+  });
+
+  it("AN UNREADABLE LEDGER is a fourth thing again — no row is marked, so no row is unmarked for a reason", async () => {
+    const { container } = await mount({
+      ...PAYLOAD,
+      touched: PAYLOAD.touched.map((r) => ({ ...r, lost: false })),
+      skills: PAYLOAD.skills.map((r) => ({ ...r, lost: false })),
+      counts: { ...PAYLOAD.counts, lost: 0 },
+      cliff: { ...CLIFF, at: null, agoMs: null, session: null, count: 0, trackedSince: null },
+      sources: { ...SOURCES, compactions: { dir: SOURCES.compactions.dir, reachable: false, absent: false } },
+    });
+    expect(container.querySelector(".ll-cliff--unreadable")).toBeTruthy();
+    expect(container.querySelector(".ll-cliff--untracked")).toBeNull();
+    expect(cliffText(container)).toContain("could not be read");
+    expect(cliffText(container)).toContain("no row below is unmarked for a reason");
+    expect(cliffText(container)).toContain("/home/.autobot/logs");
+    // THE FOURTH RECORD HAS ITS OWN LAMP, and it is the only one lit red — four files fail
+    // independently and the other three are untouched by this one
+    expect(container.querySelector(".ll-lamp--unreadable").textContent).toContain("compactions");
+    expect(container.querySelectorAll(".ll-lamp--unreadable").length).toBe(1);
+    expect(band(container, "touched").querySelectorAll(".ll-row").length).toBe(4);
+  });
+
+  it("A DOOR THAT SHIPPED NO CLIFF says the question was not asked, rather than answering it no", async () => {
+    const payload = { ...PAYLOAD, counts: { ...PAYLOAD.counts, lost: undefined } };
+    delete payload.cliff;
+    const { container } = await mount({
+      ...payload,
+      touched: PAYLOAD.touched.map((r) => {
+        const { lost, ...rest } = r; // eslint-disable-line no-unused-vars
+        return rest;
+      }),
+      skills: PAYLOAD.skills.map((r) => {
+        const { lost, ...rest } = r; // eslint-disable-line no-unused-vars
+        return rest;
+      }),
+      sources: { holds: SOURCES.holds, dials: SOURCES.dials, runs: SOURCES.runs },
+    });
+    expect(container.querySelector(".ll-cliff--unknown")).toBeTruthy();
+    expect(cliffText(container)).toContain("no compaction mark at all");
+    expect(cliffText(container)).toContain("the question was not asked");
+    expect(container.querySelectorAll(".ll-row--lost").length).toBe(0);
+    // NOT REPORTED IS NOT NOT-LOST: the row's own field prints as a dash rather than as "no"
+    fireEvent.click(row(container, "worklist").querySelector(".ll-row__head"));
+    const facts = [...row(container, "worklist").querySelectorAll(".ll-fact")].map((f) => f.textContent);
+    expect(facts).toContain("lost—");
+    expect(row(container, "worklist").hasAttribute("data-lost")).toBe(false);
+    expect(container.querySelector(".ll-lamp--unknown").textContent).toContain("compactions");
+  });
+});
+
 // ── THE UNHAPPY ANSWERS, WHICH MUST BE THREE DIFFERENT THINGS ──────────────────────────────────
 describe("the three ways there is nothing to show", () => {
   it("NO DOOR ON THIS HUB — named, and nothing invented in its place", () => {
@@ -254,7 +577,7 @@ describe("the three ways there is nothing to show", () => {
     expect(container.querySelector(".ll-lamp--empty").textContent).toContain("holds");
     // and the ruler and the populated band are undisturbed by the empty one
     expect(container.querySelectorAll(".ll-axis__tick").length).toBeGreaterThan(0);
-    expect(band(container, "touched").querySelectorAll(".ll-row").length).toBe(3);
+    expect(band(container, "touched").querySelectorAll(".ll-row").length).toBe(4);
   });
 
   it("and the CALL ITSELF failing is a fourth thing again, not any of those three", async () => {
@@ -347,16 +670,10 @@ describe("the bounds this surface is held to", () => {
       expect(mockAgent.loadedRows.mock.calls.length).toBe(2);
       // THE ROW LEAVES THE BAND AND NOTHING ELSE MOVES — the mortal band is untouched by it
       expect(band(container, "held").querySelectorAll(".ll-row").length).toBe(0);
-      expect(band(container, "touched").querySelectorAll(".ll-row").length).toBe(3);
+      expect(band(container, "touched").querySelectorAll(".ll-row").length).toBe(4);
     } finally {
       spy.mockRestore();
     }
-  });
-
-  it("DOES NOT BUILD THE COMPACTION CLIFF — nothing here greys a row or mentions one", async () => {
-    const { container } = await mount();
-    expect(container.querySelector("[class*='cliff'], [class*='greyed'], [class*='grayed']")).toBeNull();
-    expect(container.innerHTML).not.toMatch(/cliff/i);
   });
 
   it("re-asks the door when the selected agent changes, instead of re-labelling the rows it already had", async () => {

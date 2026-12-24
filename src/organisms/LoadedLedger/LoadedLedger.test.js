@@ -14,6 +14,14 @@ import LoadedLedger from "./LoadedLedger";
 //   · rendering "unknown" as "empty", which is the surface testifying to something it never read
 //   · smuggling in a derived staleness mark the record does not carry
 //   · touching anything. It reads one door and there is no second call to make.
+//
+// AND, FOR THE CLIFF (slice 3), the four ways a compaction mark can be flattened:
+//
+//   · "no mark in the retained window" rendered as "never compacted" — 14-day retention makes those
+//     two the same silence unless `trackedSince` is printed
+//   · an unreadable ledger rendered as a calm one, which it is, because every row's `lost` is false
+//   · the cost invented, or the absence left out, instead of stated with its filing
+//   · the grey spreading to a held row, or a held row growing a `lost` field it must not have
 
 let mockAgent;
 jest.mock("../../utils/hub", () => ({ getAgent: () => mockAgent }));
@@ -33,6 +41,9 @@ const held = (over = {}) => ({
   ...over,
 });
 
+// A TOUCHED ROW CARRIES `lost`; A HELD ROW DOES NOT, and the fixtures are built that way on purpose
+// — the asymmetry is the door's and several assertions below depend on the held factory never
+// growing the key.
 const touched = (over = {}) => ({
   kind: "concept",
   id: "peer-session",
@@ -45,6 +56,7 @@ const touched = (over = {}) => ({
   dials: 1,
   ageMs: 26 * MIN,
   refreshed: false,
+  lost: false,
   ...over,
 });
 
@@ -61,6 +73,7 @@ const skill = (over = {}) => ({
   done: 6,
   total: 6,
   open: false,
+  lost: false,
   ...over,
 });
 
@@ -68,20 +81,52 @@ const SOURCES = {
   holds: { file: "/home/.autobot/context/concept-holds.json", reachable: true, absent: false },
   dials: { file: "/home/.autobot/context/concept-usage.jsonl", reachable: true, absent: false, torn: 0 },
   runs: { dir: "/home/.autobot/worklists", reachable: true, absent: false },
+  compactions: { dir: "/home/.autobot/logs/calls", reachable: true, absent: false },
 };
+
+// THE CLIFF AS THE DOOR SHIPS IT — a mark 45 minutes back, which in the default answer below falls
+// between `peer-session` (entered 26m) and `concept:run` (entered 50m). That placement is the point
+// of the fixture: one row below the rule is grey, the other below it is NOT, because a re-dial
+// reached it two minutes ago.
+const CLIFF = (over = {}) => ({
+  at: NOW - 45 * MIN,
+  session: "7225a2d7-9c41-4f0e-b0a2-1d3f6a2b5c77",
+  agent: "systemview-test",
+  agoMs: 45 * MIN,
+  count: 3,
+  trackedSince: "2026-12-10",
+  cost: null,
+  costAbsent: "the durable compaction row carries no token position — autobot G-119",
+  ...over,
+});
 
 const answer = (over = {}) => ({
   agent: "systemview-test",
   since: null,
   now: NOW,
   held: [held()],
-  touched: [touched(), touched({ id: "run", scope: "system", address: "concept:run", how: ["lookup", "traverse"], firstAt: NOW - 50 * MIN, at: NOW - 2 * MIN, dials: 3, ageMs: 2 * MIN, refreshed: true })],
-  skills: [skill(), skill({ name: "rfc-execution", run: "rmy20ix5h00", openedAt: NOW - 60 * MIN, updatedAt: NOW - 1 * MIN, done: 3, total: 7, open: true })],
-  counts: { held: 1, touched: 2, skills: 2, alsoHeld: 0, tornDialLines: 0 },
+  touched: [touched(), touched({ id: "run", scope: "system", address: "concept:run", how: ["lookup", "traverse"], firstAt: NOW - 50 * MIN, at: NOW - 2 * MIN, dials: 3, ageMs: 2 * MIN, refreshed: true, lost: false })],
+  skills: [skill(), skill({ name: "rfc-execution", run: "rmy20ix5h00", openedAt: NOW - 60 * MIN, updatedAt: NOW - 1 * MIN, done: 3, total: 7, open: true, lost: true })],
+  cliff: CLIFF(),
+  counts: { held: 1, touched: 2, skills: 2, alsoHeld: 0, tornDialLines: 0, lost: 1 },
   sources: SOURCES,
   score: null,
   ...over,
 });
+
+// THE SAME ANSWER WITH NOTHING MARKED — what the door really returns when there is no mark to
+// compare a row against: `lost: false` on every mortal row, across the board, and `counts.lost: 0`.
+// Spelling it out matters, because "nothing is grey" is the state three of the cliff's four readings
+// share and the surface has to tell them apart WITHOUT the rows helping it.
+const unmarked = (over = {}) =>
+  answer({
+    touched: answer().touched.map((r) => ({ ...r, lost: false })),
+    skills: answer().skills.map((r) => ({ ...r, lost: false })),
+    counts: { held: 1, touched: 2, skills: 2, alsoHeld: 0, tornDialLines: 0, lost: 0 },
+    ...over,
+  });
+
+const noMark = (over = {}) => CLIFF({ at: null, session: null, agent: null, agoMs: null, count: 0, ...over });
 
 // The mock carries the hub's OTHER verbs too, so "it only reads the one door" is a check and not a
 // hope — a surface that reached for `concepts` or invented a write would light one of these up.
@@ -165,13 +210,23 @@ describe("the loaded ledger", () => {
       expect(text).not.toMatch(re);
     });
     // And no row carries a class or attribute that buckets it by age — the only row modifiers are
-    // its GROUP and whether it is open.
+    // its GROUP, whether it is open, and the cliff's own binary mark.
     rows(container, "touched")
       .concat(rows(container, "held"))
       .forEach((el) => {
-        [...el.classList].forEach((c) => expect(c).toMatch(/^ldgr-row(--held|--touched|--open)?$/));
+        [...el.classList].forEach((c) => expect(c).toMatch(/^ldgr-row(--held|--touched|--open|--lost)?$/));
         expect(el.getAttribute("data-staleness")).toBeNull();
       });
+  });
+
+  it("draws two rows of very different ages identically when they are on the same side of the rule — the cliff is keyed to a moment, never to a duration", async () => {
+    // The one derived mark `d1` permits is binary and positional. If the grey were an age ramp in
+    // disguise, a row that entered 26 minutes ago and one that entered 20 minutes ago would differ.
+    const { container } = await mount();
+    const young = rows(container, "touched").find((el) => el.textContent.includes("gap-processing"));
+    const older = rows(container, "touched").find((el) => el.textContent.includes("peer-session"));
+    expect([...young.classList].sort()).toEqual([...older.classList].sort());
+    expect(young.getAttribute("data-lost")).toBe(older.getAttribute("data-lost"));
   });
 
   it("opens a row into the door's OWN record — every field it shipped, under the door's names, with nulls printed rather than dropped", async () => {
@@ -345,12 +400,222 @@ describe("the loaded ledger", () => {
 
   it("names the one fact the claim asks for that no record carries, instead of computing one", async () => {
     const { container } = await mount();
-    expect(container.querySelector(".ldgr__gap").textContent).toContain("Tokens-since is not in any of the three records");
+    expect(container.querySelector(".ldgr__gap").textContent).toContain("Tokens-since is not in any of the four records");
   });
 
-  it("puts all three records on the surface with their own paths, because they fail independently", async () => {
+  it("puts all four records on the surface with their own paths, because they fail independently", async () => {
     const { container } = await mount();
-    expect([...container.querySelectorAll("[data-source]")].map((el) => el.getAttribute("data-source"))).toEqual(["holds", "dials", "runs"]);
+    expect([...container.querySelectorAll("[data-source]")].map((el) => el.getAttribute("data-source"))).toEqual([
+      "holds",
+      "dials",
+      "runs",
+      "compactions",
+    ]);
     expect(container.querySelector('[data-source="runs"]').textContent).toContain("/home/.autobot/worklists");
+    expect(container.querySelector('[data-source="compactions"]').textContent).toContain("/home/.autobot/logs/calls");
+  });
+
+  // ── THE CLIFF ────────────────────────────────────────────────────────────────────────────────
+  // `c-the-cliff-greys-the-cost`: when an agent's session compacts, every touched-not-held row greys
+  // at that moment — what the compaction cost, visible, and the grey rows read as the re-dial list.
+  describe("the cliff", () => {
+    const rule = (container) => container.querySelector('[data-rule="cliff"]');
+    const band = (container) => container.querySelector("[data-cliff]");
+
+    it("rules off the mortal column where the compaction happened, and greys what was below it", async () => {
+      const { container } = await mount();
+      expect(band(container).getAttribute("data-cliff")).toBe("marked");
+      expect(rule(container)).toBeTruthy();
+
+      // The rule has a POSITION in the stream: the rows above it entered after the mark, the rows
+      // below it entered before. It is a line OF the ledger, which is why it is a list item.
+      const items = [...container.querySelectorAll('[data-group="touched"] .ldgr-rows > *')];
+      const at = items.findIndex((el) => el.getAttribute("data-rule") === "cliff");
+      expect(at).toBe(2);
+      expect(items.slice(0, at).every((el) => el.getAttribute("data-below-cliff") === null)).toBe(true);
+      expect(items.slice(at + 1).every((el) => el.getAttribute("data-below-cliff") === "true")).toBe(true);
+      expect(rule(container).textContent).toContain("2 rows below entered before this line");
+      expect(rule(container).textContent).toMatch(/45m \d+s ago/);
+
+      // And the grey itself, said in a colour AND in a word — the door's own field name.
+      const lost = rows(container, "touched").filter((el) => el.getAttribute("data-lost") === "true");
+      expect(lost).toHaveLength(1);
+      expect(lost[0].textContent).toContain("rfc-execution");
+      expect(lost[0].className).toContain("ldgr-row--lost");
+      expect(lost[0].querySelector(".ldgr-row__lost").textContent).toBe("lost");
+    });
+
+    it("counts what the compaction cost in rows and says the cost in tokens is an absence with a filing, never a figure", async () => {
+      const { container } = await mount();
+      // The headline count is the door's own, not a recount.
+      expect(container.querySelector('[data-count="lost"]').textContent).toContain("1");
+      expect(band(container).textContent).toContain("what the compaction cost");
+      // `cost` is null WITH a reason, and the reason is printed in the record's own words.
+      const cost = container.querySelector("[data-cliff-cost]");
+      expect(cost.getAttribute("data-cliff-cost")).toBe("absent");
+      expect(cost.textContent).toContain("the durable compaction row carries no token position — autobot G-119");
+      // Nothing anywhere invents a token number to stand in for it.
+      expect(container.textContent).not.toMatch(/\d[\d,]*\s*tokens/i);
+    });
+
+    it("shows which conversation compacted and how far back the ledger can even see", async () => {
+      const { container } = await mount();
+      const b = band(container);
+      expect(b.textContent).toContain("7225a2d7-9c41-4f0e-b0a2-1d3f6a2b5c77");
+      expect(b.textContent).toContain("systemview-test"); // whose mark it is
+      expect(b.textContent).toContain("2026-12-10"); // the retained window
+      expect(b.textContent).toContain("3"); // marks in that window
+    });
+
+    it("a row below the rule that is NOT grey says why — a re-dial after the compaction is the one way a mortal row crosses it", async () => {
+      // `concept:run` entered 50m ago, before the mark, and was reached again 2m ago. The door says
+      // `lost: false` and the stream's ordering puts it below the line; both facts are true and the
+      // row carries both rather than the surface picking one.
+      const { container } = await mount();
+      const crossed = rows(container, "touched").find((el) => el.textContent.includes("concept:run"));
+      expect(crossed.getAttribute("data-below-cliff")).toBe("true");
+      expect(crossed.getAttribute("data-lost")).toBe("false");
+      expect(crossed.querySelector(".ldgr-row__rescued").textContent).toContain("re-dialed since");
+      expect(crossed.className).not.toContain("ldgr-row--lost");
+    });
+
+    it("greys a skill on its open moment even while its run is still open, and says why both are true", async () => {
+      const { container } = await mount();
+      const open = rows(container, "touched").find((el) => el.textContent.includes("rfc-execution"));
+      expect(open.getAttribute("data-lost")).toBe("true");
+      expect(open.querySelector(".ldgr-row__open-run")).toBeTruthy(); // the run is still open
+      expect(open.textContent).toContain("3/7"); // and its steps still say the list is there
+      // A grey row with "run open" on it reads as a contradiction until the surface says it is not.
+      const note = container.querySelector('[data-cliff-note="open-skill"]');
+      expect(note.textContent).toContain("even while its run is still open");
+      expect(note.textContent).toContain("the run record is what resumes");
+    });
+
+    it("never greys a held row, and a held row carries no `lost` field to grey it by", async () => {
+      // The asymmetry IS the feature: holding is HOW a dial survives a compaction, so a `lost` field
+      // on a held row could only ever be false and would invite the question it answers.
+      const { container } = await mount();
+      rows(container, "held").forEach((el) => {
+        expect(el.getAttribute("data-lost")).toBeNull();
+        expect(el.className).not.toContain("ldgr-row--lost");
+      });
+      // And the proof is in the record itself — the expansion prints the door's keys, and there is
+      // no such key on a held row to print.
+      const row = rows(container, "held")[0];
+      fireEvent.click(within(row).getByRole("button"));
+      expect([...row.querySelectorAll("[data-field]")].map((el) => el.getAttribute("data-field"))).not.toContain("lost");
+      // A reader is entitled to ask why no rule crosses this column, so the column answers.
+      expect(group(container, "held").querySelector('[data-note="no-cliff-here"]').textContent).toContain("no");
+      expect(group(container, "held").querySelector('[data-note="no-cliff-here"]').textContent).toContain("how");
+      // ...while a touched row's record DOES carry it, under the door's own name.
+      const t = rows(container, "touched")[0];
+      fireEvent.click(within(t).getByRole("button"));
+      expect([...t.querySelectorAll("[data-field]")].map((el) => el.getAttribute("data-field"))).toContain("lost");
+    });
+
+    it("NO MARK IN THE RETAINED WINDOW IS NOT 'never compacted' — the date the ledger reaches back to is what tells them apart", async () => {
+      // 14-day retention: a swept day is gone, so an agent that compacted three weeks ago reads
+      // exactly like one that never has. The surface must refuse to flatten that.
+      const { container } = await mount(unmarked({ cliff: noMark() }));
+      const b = band(container);
+      expect(b.getAttribute("data-cliff")).toBe("none-since");
+      expect(b.textContent).toContain("2026-12-10");
+      expect(b.textContent).toContain("not");
+      expect(b.textContent).toContain("never compacted");
+      expect(b.textContent).toContain("retention");
+      // No mark means no rule and no grey — never a blanket grey, and never a blanket survival.
+      expect(rule(container)).toBeNull();
+      expect(container.querySelectorAll(".ldgr-row--lost")).toHaveLength(0);
+      expect(container.querySelector('[data-count="lost"]').textContent).toContain("0");
+    });
+
+    it("no retained day at all says nothing whatever about whether the agent compacted", async () => {
+      const { container } = await mount(
+        unmarked({
+          cliff: noMark({ trackedSince: null }),
+          sources: { ...SOURCES, compactions: { dir: "/home/.autobot/logs/calls", reachable: true, absent: true } },
+        }),
+      );
+      const b = band(container);
+      expect(b.getAttribute("data-cliff")).toBe("untracked");
+      expect(b.textContent).toContain("No ledger day is retained at all");
+      expect(b.textContent).toContain("never been written"); // readable, and not there
+      expect(b.textContent).toContain("nothing");
+      expect(rule(container)).toBeNull();
+      // An absent ledger is an ordinary answer, so it is NOT drawn as the failure below.
+      expect(b.className).not.toContain("ldgr-cliff--unknown");
+      expect(container.querySelector('[data-source="compactions"]').getAttribute("data-state")).toBe("absent");
+    });
+
+    it("AN UNREADABLE LEDGER IS NOT A CALM ONE — with no mark to compare against, every row reads `lost: false` and the band is what breaks that silence", async () => {
+      // This is the cliff's version of the mistake the three groups already refuse: rendering
+      // "unknown" as an answer. The door cannot mark anything, so nothing is grey — and nothing
+      // being grey is exactly what must not read as "nothing was lost".
+      const { container } = await mount(
+        unmarked({
+          cliff: noMark({ trackedSince: null }),
+          sources: { ...SOURCES, compactions: { dir: "/home/.autobot/logs/calls", reachable: false, absent: false } },
+        }),
+      );
+      const b = band(container);
+      expect(b.getAttribute("data-cliff")).toBe("unknown");
+      expect(b.textContent).toContain("could not be read");
+      expect(b.textContent).toContain("unknown");
+      expect(b.textContent).toContain("/home/.autobot/logs/calls");
+      expect(rule(container)).toBeNull();
+      // And the count refuses to print a zero it cannot stand behind.
+      const n = container.querySelector('[data-count="lost"]');
+      expect(n.textContent).toContain("—");
+      expect(n.textContent).not.toContain("0");
+      expect(container.querySelector('[data-source="compactions"]').getAttribute("data-state")).toBe("unreadable");
+    });
+
+    it("a door that ships no cliff at all is the same unknown, not a clean conversation", async () => {
+      // The hub is a separate process and can be older than the window. A missing `cliff` key must
+      // not render as "this agent has not compacted".
+      const { container } = await mount(unmarked({ cliff: undefined, sources: { ...SOURCES, compactions: undefined } }));
+      expect(band(container).getAttribute("data-cliff")).toBe("unknown");
+      expect(container.querySelector('[data-count="lost"]').textContent).toContain("—");
+      expect(rule(container)).toBeNull();
+    });
+
+    it("a cliff older than every row in the window rules off at the BOTTOM rather than pretending there is nothing to draw", async () => {
+      // Narrowing to "1h" can put the mark out of reach of every row. The honest drawing is the line
+      // below the last row, which says the mark is there and caught nothing in THIS window.
+      const { container } = await mount(unmarked({ cliff: CLIFF({ at: NOW - 90 * MIN, agoMs: 90 * MIN }) }));
+      const items = [...container.querySelectorAll('[data-group="touched"] .ldgr-rows > *')];
+      expect(items[items.length - 1].getAttribute("data-rule")).toBe("cliff");
+      expect(rule(container).textContent).toContain("every row in this window entered after it");
+      expect(band(container).textContent).toContain("nothing in this window is grey");
+      expect(container.querySelectorAll(".ldgr-row--lost")).toHaveLength(0);
+    });
+
+    it("with no agent selected the grey crosses agents, and the band says so rather than letting the rows imply otherwise", async () => {
+      const { container } = await mount(
+        answer({ agent: null, cliff: CLIFF({ agent: "systemlynx" }) }),
+        { agent: null },
+      );
+      const note = container.querySelector('[data-cliff-note="every-agent"]');
+      expect(note.textContent).toContain("any");
+      expect(note.textContent).toContain("need not match");
+      expect(band(container).textContent).toContain("systemlynx"); // whose mark it actually was
+    });
+
+    it("the cliff moves on the next read with no other write — a compaction is something that happened to the agent, not something this surface does", async () => {
+      const before = unmarked({ cliff: noMark() });
+      const after = answer();
+      let current = before;
+      mockAgent = hub(() => Promise.resolve(current));
+      const { container, getByText } = render(<LoadedLedger agent="systemview-test" />);
+      await waitFor(() => expect(container.querySelector("[data-cliff]")).toBeTruthy());
+      expect(container.querySelector("[data-cliff]").getAttribute("data-cliff")).toBe("none-since");
+
+      current = after; // the agent's session compacted; nothing in the window did anything
+      fireEvent.click(getByText("re-read"));
+      await waitFor(() => expect(container.querySelector("[data-cliff]").getAttribute("data-cliff")).toBe("marked"));
+      expect(container.querySelectorAll(".ldgr-row--lost")).toHaveLength(1);
+      expect(mockAgent.concepts).not.toHaveBeenCalled();
+      expect(mockAgent.board).not.toHaveBeenCalled();
+    });
   });
 });

@@ -1,4 +1,4 @@
-import { buildLifelines, buildScale, dur, sourceState, FLOOR_MS } from "./lifelines";
+import { buildLifelines, buildScale, cliffState, dur, sourceState, FLOOR_MS } from "./lifelines";
 
 // THE ARITHMETIC THIS SURFACE ADDS, AND NOTHING THE DOOR ALREADY GUARANTEES. `api/loadedRows.test.js`
 // has already pinned the record reading — one group per concept, the refresh, the torn count, the
@@ -23,8 +23,21 @@ const payload = (over = {}) => ({
     holds: { file: "/h/concept-holds.json", reachable: true, absent: false },
     dials: { file: "/h/concept-usage.jsonl", reachable: true, absent: false, torn: 0 },
     runs: { dir: "/h/worklists", reachable: true, absent: false },
+    compactions: { dir: "/h/logs", reachable: true, absent: false },
   },
   score: null,
+  ...over,
+});
+
+const cliffAt = (at, over = {}) => ({
+  at,
+  session: "7225a2d7-0000",
+  agent: "systemview-test",
+  agoMs: at === null ? null : NOW - at,
+  count: at === null ? 0 : 34,
+  trackedSince: "2026-12-10",
+  cost: null,
+  costAbsent: "the durable compaction row carries no token position — autobot G-119",
   ...over,
 });
 
@@ -180,6 +193,135 @@ describe("the lifelines", () => {
       for (const k of Object.keys(row)) expect(k).not.toMatch(/stale|score|\bfresh\b|decay|health|warn/i);
       for (const f of row.facts) expect(`${f.label} ${f.value}`).not.toMatch(/stale|\bfresh\b|score|expired|healthy/i);
     }
+  });
+});
+
+// ── THE CUT ────────────────────────────────────────────────────────────────────────────────────
+// `c-the-cliff-greys-the-cost`, and the arithmetic half of it: the cliff is a MOMENT and in this
+// variation a moment is a POSITION, so what has to be true here is that the cut lands on the same
+// ruler the bars land on and that the ruler is stretched to reach it.
+describe("the cut on the axis", () => {
+  it("places the cliff with the SAME function that places the bars, so the line and the lengths agree", () => {
+    const m = buildLifelines(payload({ touched: [touched("run")], cliff: cliffAt(NOW - 14 * MIN) }));
+    expect(m.cliffAge).toBe(14 * MIN);
+    // the cut sits left of a row dialed a minute ago and right of a row entered an hour ago
+    expect(m.scale.pos(m.cliffAge)).toBeLessThan(m.scale.pos(MIN));
+    expect(m.scale.pos(m.cliffAge)).toBeGreaterThan(m.scale.pos(HOUR));
+  });
+
+  it("STRETCHES THE RULER TO REACH THE CUT — a compaction older than every row must not clamp onto the frame's edge", () => {
+    // Every row is minutes old and the compaction is twelve days back. Clamped, the line would land
+    // at 0 and rows genuinely BEHIND it would draw in front of it — the one lie this picture can
+    // tell. So the cliff's age travels in `ages` and the axis covers it.
+    const m = buildLifelines(payload({ touched: [touched("run")], cliff: cliffAt(NOW - 12 * DAY) }));
+    expect(m.ages).toEqual(expect.arrayContaining([12 * DAY]));
+    expect(m.rowAges).not.toEqual(expect.arrayContaining([12 * DAY]));
+    expect(m.scale.pos(m.cliffAge)).toBeGreaterThan(0);
+    expect(m.scale.span).toBeGreaterThan(12 * DAY);
+  });
+
+  it("adds nothing to the ruler when there is no cut, so the rows keep the frame they had", () => {
+    const none = buildLifelines(payload({ touched: [touched("run")], cliff: cliffAt(null) }));
+    expect(none.cliffAge).toBeNull();
+    expect(none.ages).toEqual(none.rowAges);
+  });
+});
+
+describe("what the cut marks", () => {
+  it("carries the door's OWN `lost` through and never recomputes it from the cliff", () => {
+    // The door marked the skill and not the concept. If this file re-derived `lost` from
+    // `cliff.at`, the concept — opened before the cut and re-dialed after it — would be marked here
+    // and the surface would be disagreeing with its own data.
+    const m = buildLifelines(
+      payload({
+        touched: [touched("run", { lost: false })],
+        skills: [skill("gap-processing", { lost: true })],
+        cliff: cliffAt(NOW - 3 * MIN),
+      }),
+    );
+    expect(m.touched.find((r) => r.kind === "concept").lost).toBe(false);
+    expect(m.touched.find((r) => r.kind === "skill").lost).toBe(true);
+  });
+
+  it("GREYS A SKILL WHOSE RUN IS STILL OPEN — the run record resumes, the skill's prose was in the summary", () => {
+    const s = buildLifelines(
+      payload({ skills: [skill("rfc-execution", { lost: true, open: true, done: 3, total: 7 })], cliff: cliffAt(NOW - 3 * MIN) }),
+    ).touched[0];
+    expect(s.lost).toBe(true);
+    // and the record's own facts are untouched by it — the steps are still on disk
+    expect(s.open).toBe(true);
+    expect(s.done).toBe(3);
+    expect(s.total).toBe(7);
+    expect(s.openEnded).toBe(true);
+  });
+
+  it("gives a HELD ROW NO `lost` FIELD AT ALL — holding is how a dial survives a compaction", () => {
+    // The door does not ship `lost` on a held record at all, and with a cut present the row still
+    // must not grow one here.
+    const m = buildLifelines(payload({ held: [held("claim")], touched: [touched("run", { lost: true })], cliff: cliffAt(NOW - 3 * MIN) }));
+    // not false — ABSENT. A field whose only possible value is false invites the question it answers.
+    expect("lost" in m.held[0]).toBe(false);
+    expect(m.held[0].facts.map((f) => f.label)).not.toContain("lost");
+    expect(m.touched[0].lost).toBe(true);
+  });
+
+  it("distinguishes NOT LOST from NOT REPORTED — a payload with no mark must not render as a payload that said no", () => {
+    const silent = buildLifelines(payload({ touched: [touched("run")], skills: [skill("s")] }));
+    expect(silent.touched.every((r) => r.lost === null)).toBe(true);
+    expect(silent.touched[0].facts.find((f) => f.label === "lost").value).toBe("—");
+
+    const answered = buildLifelines(payload({ touched: [touched("run", { lost: false })], cliff: cliffAt(NOW - 3 * MIN) }));
+    expect(answered.touched[0].lost).toBe(false);
+    expect(answered.touched[0].facts.find((f) => f.label === "lost").value).toBe("no");
+  });
+});
+
+describe("the re-dial list", () => {
+  it("filters to the rows the door MARKED, strictly — an unmarked row is not swept in by an absent field", () => {
+    const p = payload({
+      held: [held("claim")],
+      touched: [touched("kept", { lost: false }), touched("gone", { lost: true })],
+      skills: [skill("unmarked")],
+      cliff: cliffAt(NOW - 3 * MIN),
+    });
+    const only = buildLifelines(p, { lostOnly: true });
+    expect(only.touched.map((r) => r.name)).toEqual(["gone"]);
+    // the held band is not a thing the cut filters, because the cut does not mark it
+    expect(only.held.length).toBe(1);
+    expect(buildLifelines(p).touched.length).toBe(3);
+  });
+});
+
+describe("the cliff's own five answers", () => {
+  it("are five different things and never collapse into each other", () => {
+    expect(cliffState(cliffAt(NOW - MIN), { reachable: true }).state).toBe("cut");
+    expect(cliffState(cliffAt(null), { reachable: true }).state).toBe("none");
+    expect(cliffState(cliffAt(null, { trackedSince: null }), { reachable: true }).state).toBe("untracked");
+    expect(cliffState(cliffAt(null), { reachable: false }).state).toBe("unreadable");
+    expect(cliffState(null, { reachable: true }).state).toBe("unknown");
+
+    const words = [
+      cliffState(cliffAt(NOW - MIN), { reachable: true }),
+      cliffState(cliffAt(null), { reachable: true }),
+      cliffState(cliffAt(null, { trackedSince: null }), { reachable: true }),
+      cliffState(cliffAt(null), { reachable: false }),
+      cliffState(null, undefined),
+    ].map((s) => s.word);
+    expect(new Set(words).size).toBe(5);
+  });
+
+  it("will not read an UNREADABLE ledger as 'no compaction' — the ungreyed rows mean nothing there", () => {
+    const s = cliffState(cliffAt(null), { dir: "/h/logs", reachable: false });
+    expect(s.state).toBe("unreadable");
+    expect(s.note).toMatch(/not unmarked for a reason|could not be read/);
+  });
+
+  it("holds the 14-day retention open: NONE means none SINCE a date, and the date is what makes it readable", () => {
+    const s = cliffState(cliffAt(null, { trackedSince: "2026-12-10" }), { reachable: true });
+    expect(s.state).toBe("none");
+    expect(s.note).toMatch(/not the same statement as never/i);
+    // and with no day on disk at all it is not even that — there is no window to have compacted in
+    expect(cliffState(cliffAt(null, { trackedSince: null }), { reachable: true }).state).toBe("untracked");
   });
 });
 

@@ -2,10 +2,11 @@
 //
 // EVERY COLOUR IS A THEME TOKEN. There is no hex in this file and no local palette, because the two
 // things this surface is forbidden to do are both colour crimes: inventing a value the theme already
-// owns, and letting a tone vary with age. Tone here is carried by exactly two facts the door ships —
-// which RECORD a row came from (`--sv-indigo` the holds file, `--sv-blue` the run records,
-// `--sv-amber` the dial log) and whether a run is OPEN (filled) or closed (outlined). Nothing on
-// this surface reads an age and picks a colour from it.
+// owns, and letting a tone vary with age. Tone here is carried by exactly three facts the door
+// ships — which RECORD a row came from (`--sv-indigo` the holds file, `--sv-blue` the run records,
+// `--sv-amber` the dial log), whether a run is OPEN (filled) or closed (outlined), and whether the
+// door marked the row LOST (greyed to `--sv-text-faint`). Nothing on this surface reads an age and
+// picks a colour from it.
 //
 // `--lt-*` are this component's own layout variables and are deliberately NOT `--sv-` names: the
 // three-column grid has to line up between the ruler, the gridline overlay and every lane, and one
@@ -540,4 +541,152 @@
 
   code { font-family: monospace; color: var(--sv-text-muted); }
   b { color: var(--sv-text-muted); font-weight: 500; }
+}
+
+// ── THE CLIFF ─────────────────────────────────────────────────────────────────────────────────
+// A compaction is drawn as a RULE across the whole ledger at its own age, and `--sv-dead` is the
+// token for it rather than `--sv-danger` or `--sv-red`: the theme defines those as a destructive
+// VERB and a FAILURE that happened, and a compaction is neither — it is "a thing that cannot go
+// anywhere", which is `--sv-dead`'s own definition and exactly what a greyed tenancy is.
+//
+// GREY IS NOT A GRADE. `--sv-text-faint` on a lost span is the third door-shipped boolean taking a
+// tone, beside `open` and which record a row came from. Age still moves nothing here: two rows the
+// same distance from the rule, one each side of it, look as different as the records say they are.
+.lt-cliff {
+  padding: 2px 12px 7px;
+
+  &__line {
+    display: grid;
+    grid-template-columns: var(--lt-label) 1fr var(--lt-facts);
+    align-items: center;
+  }
+
+  &__word {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sv-dead);
+  }
+
+  &__track {
+    position: relative;
+    height: 16px;
+  }
+
+  // The marker sits at the same percentage as the rule under it, so the strip reads as the top of
+  // the line rather than as a caption near it.
+  &__at {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    white-space: nowrap;
+
+    b {
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--sv-dead);
+    }
+  }
+
+  &__mark {
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    transform: rotate(45deg);
+    background: var(--sv-dead);
+  }
+
+  &__none {
+    font-size: 10px;
+    font-style: italic;
+    color: var(--sv-text-faint);
+  }
+
+  &__record {
+    font-size: 10px;
+    text-align: right;
+    color: var(--sv-text-faint);
+    cursor: help;
+  }
+
+  &__reads,
+  &__cost,
+  &__floor {
+    margin: 4px 0 0;
+    max-width: 104ch;
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--sv-text-muted);
+
+    b { color: var(--sv-text); font-weight: 600; }
+    code { font-family: monospace; color: var(--sv-text); }
+    i { color: var(--sv-text); font-style: italic; }
+  }
+
+  // THE ABSENT COST — said in the record's own words, and quiet, because it is a statement about
+  // what is not there rather than a problem with what is.
+  &__cost {
+    color: var(--sv-text-faint);
+    i { color: var(--sv-text-muted); }
+  }
+
+  &__floor {
+    padding-left: 7px;
+    border-left: 2px solid var(--sv-amber);
+    color: var(--sv-amber-text);
+
+    b { color: var(--sv-amber-text); }
+  }
+
+  // THE RULE ITSELF — dropped through a band's lanes, in the gridline overlay so it shares the
+  // lanes' exact track. Dashed, because the compaction is a boundary and not a tenancy.
+  &__rule {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 1px dashed var(--sv-dead);
+    pointer-events: none;
+  }
+}
+
+// THE ANSWER CARRIED NO CLIFF AT ALL — a third absence, and not a red one: nothing is broken, the
+// door simply did not speak. Dashed like the other readable-and-empty states.
+.lt-record--untold {
+  border-style: dashed;
+  border-left: 2px solid var(--sv-dead);
+}
+
+.lt-census--lost b { color: var(--sv-dead); }
+
+// ── A LOST ROW ────────────────────────────────────────────────────────────────────────────────
+// Greyed, out of the door's `lost` boolean and nothing else. The span keeps its SHAPE — a point
+// stays a point, an open run keeps its now-edge cap — because what was lost is the conversation,
+// not the record: every other fact the row was making is still true and still said.
+.lt-span--lost { color: var(--sv-text-faint); }
+
+.lt-lane--lost {
+  .lt-lane__name { color: var(--sv-text-faint); }
+  .lt-lane__sub { color: var(--sv-text-faint); }
+  .lt-fact { color: var(--sv-text-faint); }
+  .lt-fact:first-child { color: var(--sv-text-faint); }
+}
+
+.lt-fact--lost {
+  color: var(--sv-dead);
+  font-style: italic;
+}
+
+.lt-lane--lost .lt-fact--lost { color: var(--sv-dead); }
+
+.lt-key--cliff {
+  width: 0;
+  height: 13px;
+  border-radius: 0;
+  background: transparent;
+  border-left: 1px dashed var(--sv-dead);
 }

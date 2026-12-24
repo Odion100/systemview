@@ -126,3 +126,55 @@ export const WINDOWS = [
   { id: "day", label: "24h", ms: 24 * 60 * 60 * 1000 },
   { id: "hour", label: "1h", ms: 60 * 60 * 1000 },
 ];
+
+// ── THE CLIFF ──────────────────────────────────────────────────────────────────────────────────
+// RFC-097 slice 3, and the ONE derived mark `d1` permits beside the raw facts. Everything below is
+// still formatting rather than judgment: the grey comes off the door's own `lost` field and is
+// never recomputed here, and nothing here turns a duration into a word. What these helpers decide
+// is WHERE A RULE IS DRAWN and WHICH OF FOUR THINGS "no cliff" means.
+
+// FOUR READINGS, BECAUSE "no compaction" IS THREE DIFFERENT FACTS AND ONE NON-FACT.
+//   marked      — this agent compacted, at a moment the ledger carries.
+//   none-since  — the ledger is readable, holds days, and has no mark for this agent. NOT "never":
+//                 retention is 14 days, so a compaction older than `trackedSince` left no row to
+//                 read. The date is the whole of what distinguishes them.
+//   untracked   — there is no retained day at all, so there is no window to have no mark inside.
+//                 This says nothing whatever about whether the agent has compacted.
+//   unknown     — the record could not be read, or the door shipped no cliff. Every row's `lost`
+//                 is then false, and FALSE MUST NOT READ AS "nothing was lost".
+export const CLIFF_MARKED = "marked";
+export const CLIFF_NONE_SINCE = "none-since";
+export const CLIFF_UNTRACKED = "untracked";
+export const CLIFF_UNKNOWN = "unknown";
+
+export function cliffState(payload) {
+  const cliff = payload && payload.cliff;
+  const src = payload && payload.sources && payload.sources.compactions;
+  // A door that ships no cliff and a record that could not be read are the same thing to a reader,
+  // and the dangerous one is the second: an unreadable ledger produces `lost: false` on every row,
+  // which is indistinguishable from a clean conversation unless the surface says so out loud.
+  if (!cliff || recordState(src) === UNREADABLE) return CLIFF_UNKNOWN;
+  if (cliff.at) return CLIFF_MARKED;
+  return cliff.trackedSince ? CLIFF_NONE_SINCE : CLIFF_UNTRACKED;
+}
+
+// WHERE THE RULE FALLS IN THE MORTAL STREAM. The stream is ordered by when each row ENTERED, so the
+// cliff has a true position in that order: the first row that entered before it. The rule is placed
+// on the stream's own clock and the grey is placed by the door's own flag — two different facts,
+// and they can legitimately disagree per row. A concept whose `firstAt` predates the cliff but
+// whose last dial came AFTER it is below the rule and is not grey, because a re-dial is the one way
+// a touched row crosses a compaction. That row is the claim's "re-dial list" already answered, so it
+// is counted here rather than left to look like an inconsistency.
+//
+// A cliff older than every row puts the rule at the BOTTOM (index === length), which is the honest
+// drawing of "everything in this window entered after it" — including when the `since` floor is what
+// made that true.
+export function cliffCut(stream, at) {
+  const rows = Array.isArray(stream) ? stream : [];
+  if (!at) return { index: -1, below: 0, lost: 0, rescued: 0 };
+  let index = rows.findIndex((r) => (enteredAt(r) || 0) < at);
+  if (index === -1) index = rows.length;
+  const below = rows.slice(index);
+  const lost = below.filter((r) => r.lost === true).length;
+  return { index, below: below.length, lost, rescued: below.length - lost };
+}

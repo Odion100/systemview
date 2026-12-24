@@ -20,13 +20,34 @@
 // geometry, out of fields the door already ships — `open`, `heldAt`, `updatedAt`, `refreshed` — and
 // not out of any age threshold.
 //
+// ── THE CLIFF IS A RULE ACROSS THE LEDGER, NOT A BADGE ON A ROW (RFC-097 slice 3) ─────────────────
+//
+// A tenancy ledger already has the thing a cliff needs: one axis, and every tenancy drawn against
+// it. So the compaction is drawn where it happened — a vertical RULE dropped through every lane at
+// its own age — and the eye reads the consequence off geometry it is already reading:
+//
+//   · a mortal row that entered to the LEFT of the rule is greyed. Its tenancy ended at the rule,
+//     whatever its record still says, because the conversation holding it was replaced by a summary
+//     of itself. Those grey rows ARE the returning agent's re-dial list.
+//   · a standing row CROSSES the rule, unbroken, and nothing in that register greys. Holding is how
+//     a dial survives a compaction, so `lost` is a field a held row does not have — the asymmetry is
+//     the feature and the rule passing cleanly through the standing register is it, drawn.
+//   · an OPEN skill run can be grey AND flush to the now edge at once. The run record is what
+//     resumes; the skill's prose is what the summary replaced. Two facts, two marks, neither
+//     resolved into the other.
+//
+// The grey comes off the door's `lost` boolean and NOTHING here recomputes it from an age — see the
+// note on tone below, which this is the third leg of.
+//
 // ── NO DERIVED STALENESS SCORE (`d1`, `c-no-score-before-data`) ───────────────────────────────────
 //
 // Nothing on this surface changes with age except POSITION, which is the timestamp rendered — the
 // same act as writing "26m ago". No colour varies with age: tone is carried by GROUP (which record
-// a row came from) and by OPEN/CLOSED (a boolean the door ships). There is no traffic light, no
-// band, no percentage, and no word placing a row on a curve. The door ships `score: null` and this
-// surface is the first thing producing the data that curve would need.
+// a row came from), by OPEN/CLOSED and by LOST — three booleans the door ships, none of them an age.
+// There is no traffic light, no band, no percentage, and no word placing a row on a curve. The door
+// ships `score: null` and this surface is the first thing producing the data that curve would need.
+// The cliff is the ONE derived mark `d1` allows, and it is derived in the door against a record,
+// never here against a clock.
 //
 // ── MEASURED BEFORE IT WAS DESIGNED, 2026-12-24 ──────────────────────────────────────────────────
 //
@@ -38,7 +59,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { getAgent } from "../../utils/hub";
 import { pctStyle } from "../../atoms/meterWidth";
-import { buildBands, recordState } from "./lanes";
+import { buildBands, cliffMark, recordState } from "./lanes";
 import { makeRuler, humanAge, clockOf, MOMENT_KEYS, DURATION_KEYS, HOUR, DAY } from "./ruler";
 import "./styles.scss";
 
@@ -89,6 +110,31 @@ const BAND = {
   },
 };
 
+// THE FOURTH RECORD — the call ledger, whose `kind: "compaction"` rows are the cliff. It fails
+// independently of the other three and gets the same four answers in its own words, for the same
+// reason: "no compaction" and "I could not read the ledger" are different facts and a surface that
+// renders them the same way is lying about one of them.
+const CLIFF = {
+  record: "~/.autobot/logs/calls-YYYY-MM-DD.jsonl",
+  recordName: "the call ledger",
+  absent:
+    "The call ledger directory does not exist. No day of calls has ever been written on this machine, so no compaction could have been recorded — which is a statement about the RECORD and not about whether this agent has ever compacted.",
+  unreadable:
+    "The call ledger could not be read. Nothing has been counted from it, so the lack of a rule below means nothing at all — no row on this surface should be read as having survived anything.",
+  unknown:
+    "The answer carried no record state for the call ledger, so the cliff cannot be vouched for either way.",
+  untold:
+    "This answer carries no cliff at all — the door reported none, so nothing here is a statement about compaction. The greying is the door's own `lost` field and there is none in this answer to read.",
+};
+
+// WHAT A GREY ROW IS, PER GROUP. A concept and a skill are lost the same way and recovered
+// differently, and the row says which — that is the whole of what makes the grey a re-dial list
+// rather than a mood.
+const LOST_SAYS = {
+  concept: "lost at the cliff — a re-dial reloads it",
+  skill: "lost at the cliff — the run resumes, its prose does not",
+};
+
 const valueOf = (key, v, now) => {
   if (v === null || v === undefined || v === "") return "—";
   if (Array.isArray(v)) return v.length ? v.join(", ") : "(none)";
@@ -129,13 +175,18 @@ const Lane = ({ lane, ruler, now, open, onToggle }) => {
   // highest resolution at the now edge (one minute is ~6% of the track there), so a span narrow
   // enough to hit the floor is by construction nowhere near it.
   const style = { left: `${left}%`, ...pctStyle(width, { nonZero: lane.hasSpan }) };
+  const says = lane.lost ? LOST_SAYS[lane.group] : null;
+  // A HELD LANE CARRIES NO `lost` AND SO CARRIES NO ATTRIBUTE — undefined, never "no". "No" is an
+  // answer to a question the standing half does not have, and answering for a record that said
+  // nothing is the one thing this surface must never do.
+  const lostAttr = lane.lost === undefined ? undefined : lane.lost ? "yes" : "no";
   return (
-    <div className={`lt-lane lt-lane--${lane.group}${open ? " lt-lane--open" : ""}`}>
+    <div className={`lt-lane lt-lane--${lane.group}${open ? " lt-lane--open" : ""}${lane.lost ? " lt-lane--lost" : ""}`}>
       <button
         type="button"
         className="lt-lane__press"
         aria-expanded={open}
-        aria-label={`${lane.name} — ${lane.facts.join(" · ")}`}
+        aria-label={`${lane.name} — ${[...lane.facts, says].filter(Boolean).join(" · ")}`}
         onClick={() => onToggle(lane.key)}
       >
         <span className="lt-lane__label">
@@ -150,11 +201,12 @@ const Lane = ({ lane, ruler, now, open, onToggle }) => {
             <span
               className={`lt-span lt-span--${lane.group}${lane.reachesNow ? " lt-span--now" : ""}${
                 lane.hasSpan ? "" : " lt-span--point"
-              }`}
+              }${lane.lost ? " lt-span--lost" : ""}`}
               style={style}
               data-start-age={lane.startAge}
               data-end-age={lane.endAge}
               data-reaches-now={lane.reachesNow ? "yes" : "no"}
+              data-lost={lostAttr}
             >
               <i className="lt-span__entry" />
               {lane.reachesNow ? <i className="lt-span__edge" /> : <i className="lt-span__last" />}
@@ -168,6 +220,7 @@ const Lane = ({ lane, ruler, now, open, onToggle }) => {
               {f}
             </span>
           ))}
+          {says ? <span className="lt-fact lt-fact--lost">{says}</span> : null}
         </span>
       </button>
       {open ? <Detail lane={lane} now={now} /> : null}
@@ -175,7 +228,7 @@ const Lane = ({ lane, ruler, now, open, onToggle }) => {
   );
 };
 
-const Band = ({ band, ruler, now, paths, openKey, onToggle, extra }) => {
+const Band = ({ band, ruler, now, paths, openKey, onToggle, extra, cliffPct }) => {
   const copy = BAND[band.id];
   const state = recordState(band.source, band.lanes.length);
   return (
@@ -207,6 +260,12 @@ const Band = ({ band, ruler, now, paths, openKey, onToggle, extra }) => {
             {ruler.ticks.map((t) => (
               <i key={t.label} className={`lt-grid__line${t.now ? " lt-grid__line--now" : ""}`} style={{ left: `${t.pct}%` }} />
             ))}
+            {/* THE RULE, dropped through this band's lanes at the compaction's own age. It is a
+                separate class from the gridlines ON PURPOSE: a gridline is a named duration and
+                this is an EVENT, and the two must never be mistaken for each other by a reader or
+                by a count. It is drawn in EVERY band, including the standing one, because a held
+                span crossing it unbroken is the asymmetry being shown rather than asserted. */}
+            {typeof cliffPct === "number" ? <i className="lt-cliff__rule" style={{ left: `${cliffPct}%` }} /> : null}
           </span>
           {band.lanes.map((lane) => (
             <Lane key={lane.key} lane={lane} ruler={ruler} now={now} open={openKey === lane.key} onToggle={onToggle} />
@@ -263,14 +322,25 @@ export default function LoadedTenancy({ agent }) {
   }, [agent, span]);
 
   const { bands, maxAge } = useMemo(() => buildBands(res), [res]);
-  const ruler = useMemo(() => makeRuler(maxAge), [maxAge]);
+  const cliff = useMemo(() => cliffMark(res), [res]);
+  // THE RULER TAKES THE CLIFF INTO ITS SPAN. A compaction older than every row on screen would
+  // otherwise clamp to the left edge and read as "off the end of the chart" — the same mistake the
+  // ruler already refuses to make with the oldest ROW, and for the same reason: a mark pinned to the
+  // edge is not a measurement. It happens whenever the `since` floor is newer than the compaction.
+  const ruler = useMemo(() => makeRuler(Math.max(maxAge, cliff.agoMs || 0)), [maxAge, cliff.agoMs]);
   const toggle = useCallback((key) => setOpenKey((k) => (k === key ? null : key)), []);
 
   const now = res ? Number(res.now) || Date.now() : Date.now();
-  const counts = (res && res.counts) || { held: 0, touched: 0, skills: 0, alsoHeld: 0, tornDialLines: 0 };
+  const counts = (res && res.counts) || { held: 0, touched: 0, skills: 0, alsoHeld: 0, tornDialLines: 0, lost: 0 };
   const held = bands.find((b) => b.id === "held");
   const concepts = bands.find((b) => b.id === "concepts");
   const skills = bands.find((b) => b.id === "skills");
+  const cliffPct = cliff.at === null ? null : ruler.pct(cliff.agoMs);
+  // THE TRAP THIS SURFACE WOULD OTHERWISE SET. With a `since` floor NEWER than the compaction, every
+  // row in the answer entered after the cliff, so nothing greys — and a reader who has just been
+  // told the grey is the re-dial list would read "nothing was lost" off a window he chose. That is
+  // the window's doing, not the compaction's, and it is said out loud rather than left to be noticed.
+  const floorAfterCliff = cliff.at !== null && span > 0 && cliff.agoMs > span;
 
   // ── THE ANSWERS THAT ARE NOT ROWS, AND ARE NOT EACH OTHER ────────────────────────────────────
   if (!agent)
@@ -322,6 +392,14 @@ export default function LoadedTenancy({ agent }) {
           <span className="lt-census lt-census--touched">
             <b>{counts.touched + counts.skills}</b> touched
           </span>
+          {/* THE COST, AS A COUNT — and only where a cliff exists to have cost it. "0 lost" beside
+              no compaction at all would read as a compaction that cost nothing, which is the one
+              reading `cliff.at` exists to prevent; with a mark, zero is a real and useful answer. */}
+          {cliff.at === null ? null : (
+            <span className="lt-census lt-census--lost" title="touched rows that entered before the last compaction">
+              <b>{counts.lost || 0}</b> lost at the cliff
+            </span>
+          )}
           {counts.alsoHeld ? (
             <span className="lt-census lt-census--absorbed" title="a concept sits in one group, never both">
               <b>{counts.alsoHeld}</b> absorbed by the held set
@@ -380,6 +458,115 @@ export default function LoadedTenancy({ agent }) {
         <span className="lt-ruler__gutter lt-ruler__gutter--right">the raw facts</span>
       </div>
 
+      {/* THE CLIFF — on the axis, because that is what it is: a moment, drawn where the moment
+          falls. It sits between the ruler and the registers so the rule reads as descending from
+          the axis through every lane below it, which is exactly what it does. */}
+      <div className={`lt-cliff lt-cliff--${cliff.at !== null ? "marked" : cliff.told ? cliff.state : "untold"}`}>
+        <div className="lt-cliff__line">
+          <span className="lt-cliff__word">the cliff</span>
+          <span className="lt-cliff__track">
+            {cliffPct === null ? (
+              <span className="lt-cliff__none">no rule to draw — nothing below this axis is greyed</span>
+            ) : (
+              <span className="lt-cliff__at" style={{ left: `${cliffPct}%` }}>
+                <i className="lt-cliff__mark" />
+                <b>{humanAge(cliff.agoMs)} ago</b>
+              </span>
+            )}
+          </span>
+          <span className="lt-cliff__record" title={CLIFF.record}>
+            off {CLIFF.recordName}
+          </span>
+        </div>
+
+        {/* THE FOURTH RECORD SHOWS ITS PATH UNDER THE SAME TOGGLE AS THE OTHER THREE. Three paths
+            and a silent fourth would read as a record with no file behind it. */}
+        {paths && res.sources && res.sources.compactions ? (
+          <code className="lt-band__path">{res.sources.compactions.dir}</code>
+        ) : null}
+
+        {cliff.at !== null ? (
+          <p className="lt-cliff__reads">
+            This agent last compacted at <b>{clockOf(cliff.at)}</b>
+            {cliff.session ? (
+              <>
+                , in session <code>{cliff.session}</code>
+              </>
+            ) : (
+              <> in a session the row did not name</>
+            )}
+            . Every <b>mortal</b> row that entered to the left of the rule was in the conversation a summary replaced —
+            it is greyed, and the grey rows are the re-dial list. The <b>standing</b> rows cross the rule untouched,
+            because holding is how a dial survives a compaction: they carry no <code>lost</code> field to be true.{" "}
+            {cliff.count} mark{cliff.count === 1 ? "" : "s"} in the retained window
+            {cliff.trackedSince ? (
+              <>
+                , which reaches back to <b>{cliff.trackedSince}</b>
+              </>
+            ) : null}
+            .
+          </p>
+        ) : null}
+
+        {/* THE TWO ABSENCES, KEPT APART. A readable ledger with no mark can only say "none SINCE
+            the oldest day still on disk" — the sweeper drops a day whole, so an agent that
+            compacted three weeks ago reads exactly like one that never has. Saying "never" there
+            would be the surface testifying, which is the thing it is not allowed to do. */}
+        {cliff.told && cliff.at === null && cliff.state === "empty" ? (
+          <p className="lt-cliff__reads" role="note">
+            {cliff.trackedSince ? (
+              <>
+                No compaction mark for <code>{res.agent || agent}</code> in the retained window — which is NOT the same
+                fact as never having compacted. The ledger drops a swept day whole, and what is still on disk begins at{" "}
+                <b>{cliff.trackedSince}</b>; read this as <i>none since {cliff.trackedSince}</i>, because about anything
+                older the record cannot speak.
+              </>
+            ) : (
+              <>
+                No compaction mark, and no ledger day on disk that could have carried one —{" "}
+                <code>trackedSince</code> is null. So this surface cannot tell never-compacted from
+                the-days-that-held-it-were-swept, and it is not going to pick one.
+              </>
+            )}
+          </p>
+        ) : null}
+
+        {cliff.told && cliff.at === null && cliff.state !== "empty" ? (
+          <p className={`lt-record lt-record--${cliff.state}`} role="note">
+            {CLIFF[cliff.state]}
+          </p>
+        ) : null}
+
+        {cliff.told ? null : (
+          <p className="lt-record lt-record--untold" role="note">
+            {CLIFF.untold}
+          </p>
+        )}
+
+        {floorAfterCliff ? (
+          <p className="lt-cliff__floor" role="note">
+            The <b>since</b> floor ({WINDOWS[windowIdx][0]}) is newer than the cliff, so every row in this answer entered
+            after it and none of them can be grey. That is the window, not the compaction — widen it to <b>all</b> to see
+            what the compaction actually cost.
+          </p>
+        ) : null}
+
+        {cliff.at !== null ? (
+          <p className="lt-cliff__cost">
+            What it cost in tokens:{" "}
+            {cliff.cost === null ? (
+              <>
+                not here, because it is not in the record — <i>{cliff.costAbsent || "the record carries no token position"}</i>
+                . Stated rather than guessed: a number invented at this spot would be the one thing on this surface that
+                nothing stands behind.
+              </>
+            ) : (
+              <b>{String(cliff.cost)}</b>
+            )}
+          </p>
+        ) : null}
+      </div>
+
       <div className="lt-registers">
         <section className="lt-register lt-register--standing" aria-label="held — the standing half">
           <h4 className="lt-register__head">
@@ -387,9 +574,12 @@ export default function LoadedTenancy({ agent }) {
             <span className="lt-register__reads">
               the standing half — present in the agent&apos;s composed loop context for as long as its run is open, and it
               survives a compaction
+              {cliff.at === null ? null : <b className="lt-register__crosses"> — the rule crosses this register and greys nothing in it</b>}
             </span>
           </h4>
-          {held ? <Band band={held} ruler={ruler} now={now} paths={paths} openKey={openKey} onToggle={toggle} /> : null}
+          {held ? (
+            <Band band={held} ruler={ruler} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} />
+          ) : null}
         </section>
 
         <section className="lt-register lt-register--mortal" aria-label="touched — the mortal half">
@@ -407,6 +597,7 @@ export default function LoadedTenancy({ agent }) {
               paths={paths}
               openKey={openKey}
               onToggle={toggle}
+              cliffPct={cliffPct}
               extra={
                 counts.alsoHeld ? (
                   <span className="lt-band__note">
@@ -416,7 +607,9 @@ export default function LoadedTenancy({ agent }) {
               }
             />
           ) : null}
-          {skills ? <Band band={skills} ruler={ruler} now={now} paths={paths} openKey={openKey} onToggle={toggle} /> : null}
+          {skills ? (
+            <Band band={skills} ruler={ruler} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} />
+          ) : null}
         </section>
       </div>
 
@@ -442,12 +635,19 @@ export default function LoadedTenancy({ agent }) {
             <span className="lt-key lt-key--concept" /> a <b>dialed</b> concept is one instant, with a hairline back to
             its first touch where a re-dial refreshed it. It never reaches the edge — nothing is keeping it there.
           </li>
+          <li>
+            <span className="lt-key lt-key--cliff" /> the <b>cliff</b> is the last compaction, drawn at its own age.
+            Mortal rows left of it are greyed: the record of them survives, the conversation that held them does not. A
+            standing row crosses it and never greys.
+          </li>
         </ul>
         <p className="lt-bound">
           No row carries a derived score. Position is the timestamp rendered and nothing on this surface takes colour from
-          age — tone says which record a row came from and whether its run is open, both of which are facts the door
-          shipped. The door returns <code>score: null</code>, and this surface is the first thing producing the data a
-          curve would need. Read at <b>{clockOf(now)}</b>, re-read every {REREAD_MS / 1000}s.
+          age — tone says which record a row came from, whether its run is open, and whether the door marked it{" "}
+          <code>lost</code>, all three of which are facts the door shipped. The cliff is the one derived mark the design
+          allows, and it is derived in the door against the call ledger rather than here against a clock. The door returns{" "}
+          <code>score: null</code>, and this surface is the first thing producing the data a curve would need. Read at{" "}
+          <b>{clockOf(now)}</b>, re-read every {REREAD_MS / 1000}s.
         </p>
       </div>
     </div>

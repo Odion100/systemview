@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getAgent } from "../../utils/hub";
 import { pctStyle } from "../../atoms/meterWidth";
-import { buildLifelines, buildScale, clock, dur, sourceState, sourcePath } from "./lifelines";
+import { buildLifelines, buildScale, cliffState, clock, dur, sourceState, sourcePath } from "./lifelines";
 import "./styles.scss";
 
 // THE LOADED LIFELINES — RFC-097 slice 2, variation L.
@@ -28,27 +28,51 @@ import "./styles.scss";
 // whether the fact is bad, because that decision needs a curve and this surface is the first thing
 // producing the data the curve would be fitted to.
 //
-// THE COMPACTION CLIFF IS NOT HERE. A later slice greys touched-not-held rows at a compaction; this
-// one neither builds it nor stubs it, and nothing below is shaped around it.
+// ── THE CUT ─────────────────────────────────────────────────────────────────────────────────────
+// THE CLIFF IS A MOMENT, AND IN THIS VARIATION A MOMENT IS A POSITION. Everything else here is
+// drawn by placing a time on one shared duration axis, so the compaction gets the same treatment as
+// every other time: `cliff.agoMs` goes through the SAME `scale.pos` the bars go through and comes
+// out as one vertical line — notched on the ruler, carried straight down through every lane. The
+// grey is then not a decoration a reader has to be taught; it is a POSITION a reader can check.
+// Every grey row's span lies to the LEFT of the line, every lit row's moment is to its right, and
+// the sentence "the conversation that held these was replaced by a summary of itself" is spelled
+// out by where the ink is. That is also why this variation is not copying its siblings: they draw
+// time differently and a cut can only be a place in a surface whose whole subject is places in time.
+//
+// THE CUT IS THE RULER'S INK, NOT THE ROW'S. It is drawn in the border/faint family the ticks and
+// the lane rule already wear, never in red or amber, because it is a MOMENT on the axis and not a
+// verdict on anything — the stylesheet's rule that colour encodes group and kind survives intact.
+// `d1` allows exactly one derived mark and this is it; it is derived at the door, once, and this
+// folder recomputes none of it.
+//
+// AND A HELD ROW CROSSES IT AND STAYS LIT. That asymmetry is the feature, not a missing case: a
+// hold is HOW a dial survives a compaction, so the held band's spans run straight through the cut
+// untouched. Held rows carry no `lost` field at all, deliberately — a field whose only possible
+// value is `false` invites the question it answers.
 //
 // IT WRITES NOTHING. One door — `Agent.loadedRows` — and there is no other call in this folder, no
 // hold button, no drop button, no save path to misuse. `c-the-surfaces-never-write`.
 
-// The three records are written continuously while an agent works, so the door is re-read rather
+// The four records are written continuously while an agent works, so the door is re-read rather
 // than read once: a held concept dropped mid-session has to leave the band with no other write
 // (`c-held-rows-move`), and a surface read at mount can never show that. Compared by signature
 // first, so an unchanged answer does not re-render anything.
 const REREAD_MS = 8000;
 
+// THE CLIFF IS IN THE SIGNATURE, and it has to be: a compaction is the one event that changes what
+// every row below MEANS without changing a single row's own timestamps. A signature built from the
+// rows alone would read the post-compaction answer as unchanged and hold the pre-compaction picture
+// on screen — the exact moment this surface exists for, missed by the thing that saves a re-render.
 const signature = (r) =>
   !r
     ? "none"
     : [
         r.agent,
         JSON.stringify(r.sources || {}),
+        r.cliff ? `cliff:${r.cliff.at}/${r.cliff.count}/${r.cliff.trackedSince}` : "cliff:none",
         (r.held || []).map((x) => `${x.address}@${x.heldAt}#${x.run}`).join(","),
-        (r.touched || []).map((x) => `${x.address}@${x.at}x${x.dials}`).join(","),
-        (r.skills || []).map((x) => `${x.run}@${x.updatedAt}:${x.done}/${x.total}:${x.open}`).join(","),
+        (r.touched || []).map((x) => `${x.address}@${x.at}x${x.dials}!${x.lost}`).join(","),
+        (r.skills || []).map((x) => `${x.run}@${x.updatedAt}:${x.done}/${x.total}:${x.open}!${x.lost}`).join(","),
       ].join("|");
 
 const Msg = ({ tone, title, children, path }) => (
@@ -93,21 +117,26 @@ function Raw({ raw }) {
   );
 }
 
-function Lifeline({ row, scale, now, open, onToggle }) {
+function Lifeline({ row, scale, now, cut, open, onToggle }) {
   const start = row.enteredAt ? scale.pos(now - row.enteredAt) : null;
   const end = row.endsAt ? scale.pos(Math.max(0, now - row.endsAt)) : 1;
   const mark = row.markAt ? scale.pos(Math.max(0, now - row.markAt)) : null;
   const left = start === null ? 0 : Math.min(start, end) * 100;
   const width = start === null ? 100 : Math.max(0, (end - Math.min(start, end)) * 100);
+  const lost = row.lost === true;
 
   return (
-    <div className={`ll-row ll-row--${row.group} ll-row--${row.kind}${open ? " ll-row--open" : ""}`} data-row={row.key}>
+    <div
+      className={`ll-row ll-row--${row.group} ll-row--${row.kind}${open ? " ll-row--open" : ""}${lost ? " ll-row--lost" : ""}`}
+      data-row={row.key}
+      data-lost={row.lost === null || row.lost === undefined ? undefined : String(lost)}
+    >
       <button
         type="button"
         className="ll-row__head"
         onClick={onToggle}
         aria-expanded={open}
-        aria-label={`${row.name} — ${row.kind} — ${dur(row.ageMs)}`}
+        aria-label={`${row.name} — ${row.kind} — ${dur(row.ageMs)}${lost ? " — before the cut" : ""}`}
       >
         <span className="ll-row__kind" title={row.kind === "skill" ? "absorbed as procedure" : "dialed as concept"}>
           {row.kind}
@@ -117,6 +146,18 @@ function Lifeline({ row, scale, now, open, onToggle }) {
       </button>
 
       <div className="ll-row__lane">
+        {/* THE CUT RUNS THROUGH EVERY DATED LANE, including the held band's — a reader can only see
+            that a hold crosses it unharmed if the line is actually drawn across the hold. It is NOT
+            drawn in an undated lane: that row is explicitly off the axis, and a cut there would
+            place it on the axis after the surface has just said it has no place on one. */}
+        {cut && !row.undated ? (
+          <i
+            className="ll-lane__cut"
+            aria-hidden="true"
+            style={{ left: `${cut.at * 100}%` }}
+            title={`the cut — this agent's last compaction, ${clock(cut.atMs)} (${dur(cut.agoMs)} ago)`}
+          />
+        ) : null}
         {row.undated ? (
           <div className="ll-lane__undated">the record carries no timestamp for this row — it is not placed on the axis</div>
         ) : (
@@ -130,7 +171,18 @@ function Lifeline({ row, scale, now, open, onToggle }) {
           <div
             className={`ll-lane__span${row.openEnded ? " ll-lane__span--open" : ""}`}
             style={{ left: `${left}%`, ...pctStyle(width, { min: 3, nonZero: true }) }}
-            title={`entered ${clock(row.enteredAt)}\n${row.openEnded ? "continues" : `last written ${clock(row.endsAt)}`}`}
+            // A SHORN SPAN MUST NOT CLAIM THE CUT WAS A WRITE. Its right edge is the compaction, so
+            // saying "last written <cut>" here would invent a record entry out of the one derived
+            // mark — the exact move this folder exists to refuse.
+            title={`entered ${clock(row.enteredAt)}\n${
+              row.shorn
+                ? `this agent compacted ${clock(row.cutAt)} — ${
+                    row.openEnded ? "the run record continues past here, the prose did not" : "its place in the conversation ends here"
+                  }`
+                : row.openEnded
+                  ? "continues"
+                  : `last written ${clock(row.endsAt)}`
+            }`}
           >
             <i className="ll-lane__entry" aria-hidden="true" />
             {mark !== null ? (
@@ -176,6 +228,15 @@ function Lifeline({ row, scale, now, open, onToggle }) {
             {row.raw.run}
           </span>
         ) : null}
+        {/* THE GREY SAYS IT IN WORDS TOO. A reader who has the picture does not need this chip and a
+            reader who arrives at one row does — and a surface whose only statement of a fact is a
+            reduced opacity has stated it to nobody using a screen reader. "before the cut" is where
+            the row is, which is also what happened to it. */}
+        {lost ? (
+          <span className="ll-tag ll-tag--lost" title="this row's moment falls before the agent's last compaction — the conversation that held it was replaced by a summary of itself">
+            before the cut
+          </span>
+        ) : null}
       </div>
 
       {open ? (
@@ -196,7 +257,7 @@ function Lifeline({ row, scale, now, open, onToggle }) {
   );
 }
 
-function Band({ id, title, nature, rows, scale, now, src, emptyNote, openKeys, onToggle, children }) {
+function Band({ id, title, nature, rows, scale, now, cut, src, emptyNote, openKeys, onToggle, children }) {
   const s = sourceState(src);
   return (
     <section className={`ll-band ll-band--${id}`} aria-label={title}>
@@ -222,11 +283,115 @@ function Band({ id, title, nature, rows, scale, now, src, emptyNote, openKeys, o
       ) : (
         <div className="ll-band__rows">
           {rows.map((r) => (
-            <Lifeline key={r.key} row={r} scale={scale} now={now} open={openKeys.has(r.key)} onToggle={() => onToggle(r.key)} />
+            <Lifeline key={r.key} row={r} scale={scale} now={now} cut={cut} open={openKeys.has(r.key)} onToggle={() => onToggle(r.key)} />
           ))}
         </div>
       )}
     </section>
+  );
+}
+
+// ── THE CUT, IN WORDS ──────────────────────────────────────────────────────────────────────────
+// The line on the axis is the whole of the PICTURE and none of the CAVEATS, and the caveats here
+// are load-bearing enough that flattening them would make the picture worse than no picture at all.
+// Three facts the door is careful about and this bar refuses to lose:
+//
+//   1. NO CUT IS TWO DIFFERENT FACTS. The ledger keeps fourteen days and sweeps a day whole, so an
+//      agent that last compacted three weeks ago reads exactly like one that never has.
+//      `trackedSince` is the only thing separating them, so it goes in the sentence itself — "none
+//      since 2026-12-10" — and not into a tooltip a reader would have to suspect exists.
+//   2. THE COST IS NULL WITH A REASON. The compaction event declares `preTokens`/`postTokens`,
+//      autobot's live feed reads them, and the durable row discards them — autobot G-119. So the
+//      bar states the absence in the door's own words and names where it is filed. A number put in
+//      that space to fill it would be the most believable lie this surface could tell.
+//   3. ONE AGENT CAN RUN TWO SESSIONS. The dial log carries no session, so a row can in principle
+//      be greyed by the other conversation's compaction. The mark's own session is printed for that
+//      reason alone: a reader who knows which conversation cut can discount the line if it was not
+//      the one the row came from.
+function Cliff({ cliff, state, lost, src }) {
+  const c = cliff || {};
+  const path = sourcePath(src);
+  const counted = Number.isFinite(Number(lost)) ? Number(lost) : null;
+
+  return (
+    <div className={`ll-cliff ll-cliff--${state.state}`}>
+      <span className="ll-cliff__word" title={state.note}>
+        <i className="ll-cliff__nib" aria-hidden="true" />
+        {state.state === "cut" ? "the cut" : state.word}
+      </span>
+
+      <div className="ll-cliff__body">
+        {state.state === "cut" ? (
+          <>
+            <p className="ll-cliff__line">
+              This agent's session compacted <b>{dur(c.agoMs)} ago</b>, at {clock(c.at)} — the moment every lane below is cut
+              by.{" "}
+              {counted === null ? (
+                <>The door shipped no count of the rows behind it, so the grey is per row and the total is not stated.</>
+              ) : counted === 0 ? (
+                <>
+                  <b>No row</b> below lies to its left: every touched row on screen was written after it, so this compaction
+                  cost nothing that is still here to show.
+                </>
+              ) : (
+                <>
+                  <b>
+                    {counted} row{counted === 1 ? "" : "s"}
+                  </b>{" "}
+                  below lie to its left — the conversation that held them was replaced by a summary of itself, and those rows
+                  are what it cost. They are also the re-dial list.
+                </>
+              )}{" "}
+              The held band's spans run <b>straight through it</b>: holding is how a dial survives a compaction.
+            </p>
+            <p className="ll-cliff__caveats">
+              <span>
+                compacting session <code>{c.session || "—"}</code>
+              </span>
+              <span>
+                {c.count ?? "—"} mark{c.count === 1 ? "" : "s"} retained
+                {c.trackedSince ? <> since {c.trackedSince}</> : null}
+              </span>
+              <span className="ll-cliff__absent">what it cost in tokens is not recorded — {c.costAbsent || "the door gave no reason"}</span>
+            </p>
+          </>
+        ) : null}
+
+        {state.state === "none" ? (
+          <p className="ll-cliff__line">
+            No compaction for this agent inside the retained window, which begins <b>{c.trackedSince}</b>. Nothing below is
+            greyed — and that is <b>not</b> the same statement as "this agent has never compacted". The ledger keeps days and
+            sweeps them whole, so an agent that last compacted before {c.trackedSince} reads from here exactly like one that
+            never did. This says <em>none since {c.trackedSince}</em>, and says nothing at all about before it.
+          </p>
+        ) : null}
+
+        {state.state === "untracked" ? (
+          <p className="ll-cliff__line">
+            The compaction ledger is readable and holds no day at all, so there is no retained window for a compaction to have
+            happened inside. Nothing below is greyed and nothing below is a reading: this is an absence of record, not an
+            absence of compactions.
+          </p>
+        ) : null}
+
+        {state.state === "unreadable" ? (
+          <p className="ll-cliff__line">
+            <b>The compaction ledger could not be read.</b> No row below has been marked, so no row below is unmarked for a
+            reason — the ungreyed rows mean nothing here. The cut is not drawn because it is not known, not because there is
+            not one.
+          </p>
+        ) : null}
+
+        {state.state === "unknown" ? (
+          <p className="ll-cliff__line">
+            This answer carried no compaction mark at all. The rows below render their raw facts and none of them is greyed,
+            which here means the question was not asked — not that it was answered no.
+          </p>
+        ) : null}
+
+        {path && state.state !== "cut" ? <code className="ll-cliff__path">{path}</code> : null}
+      </div>
+    </div>
   );
 }
 
@@ -236,6 +401,7 @@ export default function LoadedLifelines({ agent }) {
   const [mode, setMode] = useState("log");
   const [sort, setSort] = useState("entered");
   const [kinds, setKinds] = useState(() => new Set(["concept", "skill"]));
+  const [lostOnly, setLostOnly] = useState(false);
   const [openKeys, setOpenKeys] = useState(() => new Set());
   const [clockTick, setClockTick] = useState(() => Date.now());
   const sigRef = useRef("none");
@@ -297,7 +463,7 @@ export default function LoadedLifelines({ agent }) {
     });
   }, []);
 
-  const model = useMemo(() => buildLifelines(load.payload, { sort, kinds }), [load.payload, sort, kinds]);
+  const model = useMemo(() => buildLifelines(load.payload, { sort, kinds, lostOnly }), [load.payload, sort, kinds, lostOnly]);
   // The ticks have to be placed by the SAME function that places the bars, or the labels would say
   // one thing and the lengths another — which is the one way a duration axis can actually lie.
   const scale = useMemo(() => buildScale(model.ages, { mode }), [model.ages, mode]);
@@ -329,7 +495,13 @@ export default function LoadedLifelines({ agent }) {
       </Msg>
     );
 
-  const { now, held, touched, counts, sources } = model;
+  const { now, held, touched, counts, sources, cliff, cliffAge } = model;
+
+  // THE CUT GOES THROUGH THE SAME `pos` THE BARS GO THROUGH. One function places every moment in
+  // this surface, including this one, which is the only way the line and the lengths can agree —
+  // and a cut placed by any other arithmetic would be the one way this picture could lie.
+  const cstate = cliffState(cliff, sources.compactions);
+  const cut = cstate.state === "cut" && cliffAge !== null ? { at: scale.pos(cliffAge), atMs: Number(cliff.at), agoMs: cliffAge } : null;
 
   return (
     <div className="ll">
@@ -368,6 +540,11 @@ export default function LoadedLifelines({ agent }) {
           <Lamp name="holds" src={sources.holds} />
           <Lamp name="dials" src={sources.dials} />
           <Lamp name="runs" src={sources.runs} />
+          {/* THE FOURTH RECORD GETS THE FOURTH LAMP. The cliff reads a fourth file — the call
+              ledger — and it fails independently of the other three exactly as they fail
+              independently of each other. A cut that is absent because the ledger is gone must not
+              read as a cut that is absent because nothing compacted. */}
+          <Lamp name="compactions" src={sources.compactions} />
           <span className="ll-strip__read" title={`the door's own now = ${now}`}>
             read {readAt ? dur(Math.max(0, clockTick - readAt)) : "—"} ago
           </span>
@@ -390,10 +567,21 @@ export default function LoadedLifelines({ agent }) {
               {t.label}
             </span>
           ))}
+          {/* THE CUT IS A RULER FEATURE, so it is labelled up here beside the ticks rather than
+              inside a row: it is one moment shared by every lane, and a label repeated per row
+              would read as a property of rows. */}
+          {cut ? (
+            <span className="ll-axis__cut" style={{ left: `${cut.at * 100}%` }} title={`${clock(cut.atMs)} — ${dur(cut.agoMs)} ago`}>
+              <b>the cut</b>
+              <i aria-hidden="true" />
+            </span>
+          ) : null}
           <span className="ll-axis__now">now</span>
         </div>
         <div className="ll-axis__pad" />
       </div>
+
+      <Cliff cliff={cliff} state={cstate} lost={counts.lost} src={sources.compactions} />
 
       <div className="ll-bands">
         <Band
@@ -403,6 +591,7 @@ export default function LoadedLifelines({ agent }) {
           rows={held}
           scale={scale}
           now={now}
+          cut={cut}
           src={sources.holds}
           openKeys={openKeys}
           onToggle={toggle}
@@ -416,6 +605,7 @@ export default function LoadedLifelines({ agent }) {
           rows={touched}
           scale={scale}
           now={now}
+          cut={cut}
           src={sources.dials}
           openKeys={openKeys}
           onToggle={toggle}
@@ -441,13 +631,28 @@ export default function LoadedLifelines({ agent }) {
           <button type="button" className="ll-kind" onClick={() => setSort(sort === "entered" ? "latest" : "entered")}>
             order: {sort === "entered" ? "by entry" : "by last write"}
           </button>
+          {/* THE RE-DIAL LIST, ISOLATED WITHOUT BEING MOVED. It sits with the band's other filters
+              because that is what it is — the rows behind the cut are already on screen and already
+              grey; this withholds the lit ones so the list stands alone. Offered only when there is
+              a cut: a filter for a line that is not drawn would imply one. */}
+          {cut ? (
+            <button
+              type="button"
+              className={`ll-kind${lostOnly ? " ll-kind--on" : ""}`}
+              onClick={() => setLostOnly((v) => !v)}
+              title="show only the rows behind the cut — the returning agent's re-dial list"
+            >
+              behind the cut
+            </button>
+          ) : null}
         </Band>
       </div>
 
       <footer className="ll-foot">
         <span>
-          A row shows <b>when it entered</b>, <b>when it was last written</b> and the duration between — the raw facts.
-          There is no staleness score here and will not be one until there is data to calibrate a curve.
+          A row shows <b>when it entered</b>, <b>when it was last written</b> and the duration between — the raw facts. The
+          cut is the <b>one derived mark</b>, and it is a recorded moment rather than a judgment. There is no staleness score
+          here and will not be one until there is data to calibrate a curve.
         </span>
         <span className="ll-foot__ro">read-only — one door, no write path</span>
       </footer>

@@ -5,7 +5,9 @@
 // no warm-to-cold — `d1` forbids a colour standing in for a staleness score as firmly as it forbids
 // the number, and a ramp is the easiest way to smuggle one in. The only reds and ambers on this
 // surface belong to an UNREADABLE record and a TORN line, which are failures that happened, exactly
-// what `--sv-red` and `--sv-amber` are for.
+// what `--sv-red` and `--sv-amber` are for. The cliff's grey (at the foot of this file) is the one
+// mark keyed to a MOMENT rather than a group — and it is binary and positional, which is what makes
+// it the permitted mark and not a ramp wearing its clothes.
 .ldgr {
   display: flex;
   flex-direction: column;
@@ -230,6 +232,23 @@
     }
     span {
       color: var(--sv-border);
+    }
+  }
+
+  // The small print under a column's own description — the split of one badge over two records, and
+  // the held column's statement of why no rule crosses it.
+  &__aside {
+    margin: -4px 0 2px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--sv-text-faint);
+
+    b {
+      color: var(--sv-text-muted);
+      font-weight: 600;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
   }
 
@@ -463,5 +482,205 @@
   }
   &--present &__state {
     color: var(--sv-text-muted);
+  }
+}
+
+// ── THE CLIFF ─────────────────────────────────────────────────────────────────────────────────
+// THE ONE EXCEPTION TO THE COLOUR RULE AT THE TOP OF THIS FILE, and it is an exception that proves
+// it: the grey below is keyed to a COMPACTION MOMENT, not to a duration. It is binary and it is
+// positional — every row on one side of the rule is drawn identically no matter how far apart in
+// time they are, which is exactly what an age ramp is not. `--sv-dead` carries it, because a lost
+// row is the token's own definition: a thing that cannot go anywhere, an utterance whose
+// conversation no longer exists.
+//
+// A GREY ROW MUST STAY READABLE. The claim is that the grey rows ARE the re-dial list — a list he
+// is meant to work from — so this is a flattening, never a fade-out: the text drops one step, the
+// surface goes flat, and nothing is dimmed to the point of being decoration.
+.ldgr__lost {
+  b {
+    color: var(--sv-dead);
+  }
+
+  &--unknown b {
+    color: var(--sv-red);
+  }
+}
+
+.ldgr-cliff {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 11px 9px;
+  border-left: 3px solid var(--sv-dead);
+  background: var(--sv-inset);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--sv-text-muted);
+
+  b {
+    color: var(--sv-text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  code {
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  p {
+    margin: 0;
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  &__word {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sv-dead);
+  }
+  &__when {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sv-text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  &__stamp {
+    font-size: 11px;
+    color: var(--sv-text-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+  }
+  &__cost {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--sv-text-faint);
+
+    b {
+      font-weight: 500;
+      color: var(--sv-text-faint);
+      text-transform: lowercase;
+    }
+  }
+  &__dash {
+    color: var(--sv-dead);
+  }
+  &__limit {
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--sv-text-faint);
+  }
+
+  // NO MARK IN THE RETAINED WINDOW IS AN ORDINARY ANSWER — dashed and quiet, like an absent record
+  // in the groups below, and never drawn as a failure.
+  &--none {
+    border-left-style: dashed;
+    border-left-color: var(--sv-border);
+
+    .ldgr-cliff__word {
+      color: var(--sv-text-muted);
+    }
+  }
+  // AN UNREADABLE LEDGER IS A FAILURE THAT HAPPENED, and it is the one state on this band that must
+  // never be mistaken for calm: with no mark, every row reads `lost: false`.
+  &--unknown {
+    border-left-color: var(--sv-red);
+
+    > b {
+      color: var(--sv-red);
+    }
+    p {
+      margin-top: 3px;
+    }
+    code {
+      display: block;
+      margin-top: 5px;
+      font-size: 10.5px;
+      color: var(--sv-text-faint);
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+// ── the rule-off, which is a line OF the ledger and not a line ON it ──────────────────────────
+.ldgr-rule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0;
+  list-style: none;
+  font-size: 10.5px;
+  color: var(--sv-dead);
+
+  &__word {
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  &__when {
+    color: var(--sv-text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  &__bar {
+    flex: 1;
+    height: 0;
+    border-top: 1px solid var(--sv-dead);
+  }
+  &__below {
+    color: var(--sv-text-faint);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+// ── a row the compaction took ─────────────────────────────────────────────────────────────────
+.ldgr-row {
+  &--lost {
+    background: transparent;
+    border-left-color: var(--sv-dead);
+    border-color: var(--sv-border-soft);
+    border-left-width: 3px;
+
+    .ldgr-row__name {
+      color: var(--sv-text-muted);
+    }
+    .ldgr-fact {
+      color: var(--sv-text-faint);
+    }
+    .ldgr-chip {
+      color: var(--sv-text-faint);
+      box-shadow: none;
+    }
+  }
+
+  &__lost {
+    padding: 0 6px;
+    border: 1px solid var(--sv-dead);
+    border-radius: 8px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sv-dead);
+    white-space: nowrap;
+  }
+  // A ROW THAT CROSSED THE RULE. It is below the line and it is not grey, which looks like a
+  // contradiction until the row says why — so it says why, in a word, exactly as `run open` does.
+  &__rescued {
+    padding: 0 6px;
+    border: 1px dashed var(--sv-border);
+    border-radius: 8px;
+    font-size: 10px;
+    color: var(--sv-text-muted);
+    white-space: nowrap;
   }
 }

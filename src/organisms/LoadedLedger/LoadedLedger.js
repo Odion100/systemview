@@ -1,9 +1,29 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getAgent } from "../../utils/hub";
-import { WINDOWS, PRESENT, ABSENT, UNREADABLE, enteredAt, lastWriteAt, rowKey, touchedStream, fmtFor, fmtStamp, recordState, fields } from "./ledger";
+import {
+  WINDOWS,
+  PRESENT,
+  ABSENT,
+  UNREADABLE,
+  CLIFF_MARKED,
+  CLIFF_NONE_SINCE,
+  CLIFF_UNTRACKED,
+  CLIFF_UNKNOWN,
+  cliffState,
+  cliffCut,
+  enteredAt,
+  lastWriteAt,
+  rowKey,
+  touchedStream,
+  fmtFor,
+  fmtStamp,
+  recordState,
+  fields,
+} from "./ledger";
 import "./styles.scss";
 
-// THE LOADED LEDGER — RFC-097 slice 2, built as a ledger because a ledger is a thing you READ.
+// THE LOADED LEDGER — RFC-097 slices 2 and 3, built as a ledger because a ledger is a thing you
+// READ.
 //
 // His complaint is the shape of this surface: *"I'm supposed to be able to see running context and
 // just context."* So the page is two columns under one word, and the columns are not two kinds of
@@ -36,11 +56,21 @@ import "./styles.scss";
 //    sourced run open never wrote this"; an UNREADABLE one says the group is unknown rather than
 //    empty. Those are different facts and they are drawn differently on purpose.
 //
+// 4. THE CLIFF IS A RULE-OFF, WHICH IS WHAT A LEDGER DOES WHEN A PERIOD CLOSES. Slice 3 decorates
+//    the rows slice 2 drew, and in this variation it is not a badge bolted onto each row — it is a
+//    RULE DRAWN ACROSS THE MORTAL COLUMN at the moment the conversation holding those rows was
+//    replaced by a summary of itself. Everything below the rule entered before it; the greyed ones
+//    below are what the compaction COST, which is the claim's re-dial list rendered as position
+//    rather than as a sort. The rule sits on the stream's OWN clock (the moment each row entered,
+//    which is what the column is ordered by) and the grey comes off the door's `lost` field, never
+//    off a comparison made here — so the two can legitimately disagree on a row, and where they do,
+//    that row says why: a re-dial AFTER the compaction is the only way a touched row crosses it.
+//
 // WHAT IS DELIBERATELY NOT HERE: any derived staleness score — no traffic light, no fresh/stale
 // word, no colour keyed to age, no bar whose length stands in for one. The row's colour is its
 // GROUP, which is a fact about tenancy, not about age; a duration is formatted and never graded.
-// And the cliff is not here either: greying touched-not-held rows at a compaction is a later slice
-// and is not stubbed.
+// The cliff is the one derived mark `d1` allows, and it is keyed to a COMPACTION MOMENT and not to
+// age: two rows hours apart on the same side of the rule are drawn identically.
 //
 // IT WRITES NOTHING. `Agent.loadedRows` is the only call in this folder; there is no second door
 // and no save path to misuse (`c-the-surfaces-never-write`).
@@ -116,7 +146,11 @@ function Empty({ state, what, where, absentWhy }) {
 }
 
 // ── a loaded row ───────────────────────────────────────────────────────────────────────────────
-function Row({ row, group, now, open, onToggle }) {
+// `below` says this row sits under the cliff's rule. It is NOT the same as `lost` and the pair is
+// drawn as two marks for that reason: `lost` is the door's testimony about the row, `below` is the
+// row's position in the stream's own ordering. A row that is below and not lost was re-dialed after
+// the compaction, which is the one way a mortal row crosses a cliff.
+function Row({ row, group, now, open, onToggle, below }) {
   const key = rowKey(row);
   const entered = enteredAt(row);
   const last = lastWriteAt(row);
@@ -124,9 +158,21 @@ function Row({ row, group, now, open, onToggle }) {
   const sinceWrite = last ? Math.max(0, now - last) : null;
   const skill = row.kind === "skill";
   const name = skill ? row.name : row.address || `${row.scope}:${row.id}`;
+  // A HELD ROW HAS NO `lost` FIELD AT ALL and this is where that shows: `row.lost === true` is the
+  // only thing that greys, so an undefined one is never a false one. The asymmetry is the feature —
+  // holding is HOW a dial survives a compaction — so the held column cannot grow a grey row here,
+  // and the expanded record of a held row has no such key to print.
+  const lost = row.lost === true;
+  const rescued = below === true && row.lost === false;
 
   return (
-    <li className={cx("ldgr-row", `ldgr-row--${group}`, open && "ldgr-row--open")} data-row={key} data-kind={row.kind}>
+    <li
+      className={cx("ldgr-row", `ldgr-row--${group}`, open && "ldgr-row--open", lost && "ldgr-row--lost")}
+      data-row={key}
+      data-kind={row.kind}
+      data-lost={row.lost === undefined ? undefined : String(row.lost)}
+      data-below-cliff={below === true ? "true" : undefined}
+    >
       <button
         type="button"
         className="ldgr-row__press"
@@ -137,6 +183,26 @@ function Row({ row, group, now, open, onToggle }) {
         <span className="ldgr-row__head">
           <span className={cx("ldgr-chip", `ldgr-chip--${row.kind}`)}>{row.kind}</span>
           <span className="ldgr-row__name">{name}</span>
+          {/* THE GREY IS SAID IN A WORD AS WELL AS IN A COLOUR, for the same reason `run open` is:
+              a reader who cannot tell two greys apart must still be able to read the fact. The word
+              is the door's own field name, so there is nothing here the record does not say. */}
+          {lost ? (
+            <span
+              className="ldgr-row__lost"
+              title={
+                skill
+                  ? "the run record survives — that is what makes a procedure resumable — but the skill's prose was in a conversation that no longer exists, so it greys on its open moment even while the run is open"
+                  : "this row was dialed into a conversation that has since been replaced by a summary of itself"
+              }
+            >
+              lost
+            </span>
+          ) : null}
+          {rescued ? (
+            <span className="ldgr-row__rescued" title="it entered before the compaction and was reached again after it — the one way a mortal row crosses the rule">
+              re-dialed since
+            </span>
+          ) : null}
           {skill && row.open ? <span className="ldgr-row__open-run">run open</span> : null}
         </span>
         <span className="ldgr-row__facts">
@@ -178,6 +244,168 @@ function Row({ row, group, now, open, onToggle }) {
         </dl>
       ) : null}
     </li>
+  );
+}
+
+// ── THE RULE-OFF ITSELF, drawn in the stream where the compaction happened ─────────────────────
+// A row of the ledger, not a decoration of one: it occupies a line in the list, because the whole
+// point is that it has a POSITION among the rows rather than a relationship to each of them.
+function CliffRule({ at, now, below }) {
+  const ago = at ? Math.max(0, now - at) : null;
+  return (
+    <li className="ldgr-rule" data-rule="cliff">
+      <span className="ldgr-rule__word">compaction</span>
+      <span className="ldgr-rule__when" title={fmtStamp(at) || undefined}>
+        {ago === null ? "—" : `${fmtFor(ago)} ago`}
+      </span>
+      <span className="ldgr-rule__bar" aria-hidden="true" />
+      <span className="ldgr-rule__below">
+        {below
+          ? `${below} row${below === 1 ? "" : "s"} below entered before this line`
+          : "nothing below — every row in this window entered after it"}
+      </span>
+    </li>
+  );
+}
+
+// ── THE CLIFF'S OWN BAND ───────────────────────────────────────────────────────────────────────
+// FOUR READINGS AND FOUR DIFFERENT PARAGRAPHS, for the same reason an empty group has three: the
+// dangerous one here is UNKNOWN, because an unreadable ledger makes every row's `lost` read false
+// and a surface that stays quiet about it has testified that nothing was lost. The other dangerous
+// one is NONE-SINCE, which is "no mark in the retained window" and is NOT "never compacted" — the
+// ledger keeps about a fortnight, so those two are the same silence unless the date is printed.
+function Cliff({ state, cliff, counts, src, agent, now, openSkillLost, below }) {
+  const srcState = recordState(src);
+  const where = (src && src.dir) || null;
+  const lost = counts.lost ?? 0;
+
+  if (state === CLIFF_UNKNOWN)
+    return (
+      <div className="ldgr-cliff ldgr-cliff--unknown" data-cliff="unknown">
+        <b>The compaction record could not be read.</b>
+        <p>
+          No row below is marked — and that is <b>unknown</b>, not <i>nothing was lost</i>. With no mark to compare a row
+          against, every row&apos;s <code>lost</code> reads false, which is precisely the silence this band exists to break.
+        </p>
+        {where ? <code>{where}</code> : null}
+      </div>
+    );
+
+  if (state === CLIFF_UNTRACKED)
+    return (
+      <div className="ldgr-cliff ldgr-cliff--none" data-cliff="untracked">
+        <div className="ldgr-cliff__head">
+          <span className="ldgr-cliff__word">the cliff</span>
+          <span className="ldgr-cliff__when">no retained day to read</span>
+        </div>
+        <p className="ldgr-cliff__said">
+          <b>No ledger day is retained at all</b>, so there is no window for a compaction to be missing from.{" "}
+          {srcState === ABSENT
+            ? "The call ledger has never been written on this machine — readable, and not there."
+            : "The ledger directory is there and holds no day file."}{" "}
+          This says <b>nothing</b> about whether this agent has ever compacted, and nothing below is grey because there was
+          no mark to grey it with.
+        </p>
+        {where ? <code>{where}</code> : null}
+      </div>
+    );
+
+  if (state === CLIFF_NONE_SINCE)
+    return (
+      <div className="ldgr-cliff ldgr-cliff--none" data-cliff="none-since">
+        <div className="ldgr-cliff__head">
+          <span className="ldgr-cliff__word">the cliff</span>
+          <span className="ldgr-cliff__when">no compaction in the retained window</span>
+        </div>
+        <p className="ldgr-cliff__said">
+          The ledger is readable, holds days, and carries <b>no mark</b> for {agent ? <b>{agent}</b> : "any agent"} since{" "}
+          <code>{cliff.trackedSince}</code>. That is <b>not</b> &quot;never compacted&quot; — retention is about a fortnight
+          and a swept day is gone, so a compaction older than that date left no row to read. Nothing below is grey, and
+          nothing below is claimed to have come through anything.
+        </p>
+        <div className="ldgr-cliff__facts">
+          <Fact name="marks in the window">{String(cliff.count ?? 0)}</Fact>
+          <Fact name="tracked since" title="the oldest ledger day still on disk">
+            {cliff.trackedSince}
+          </Fact>
+        </div>
+      </div>
+    );
+
+  const ago = cliff.at ? Math.max(0, now - cliff.at) : null;
+  return (
+    <div className="ldgr-cliff ldgr-cliff--marked" data-cliff="marked">
+      <div className="ldgr-cliff__head">
+        <span className="ldgr-cliff__word">the cliff</span>
+        <span className="ldgr-cliff__when" title={fmtStamp(cliff.at) || undefined}>
+          {ago === null ? "—" : `${fmtFor(ago)} ago`}
+        </span>
+        <span className="ldgr-cliff__stamp">{fmtStamp(cliff.at) || "—"}</span>
+      </div>
+      <p className="ldgr-cliff__said">
+        {lost ? (
+          <>
+            A session compacted, and <b>{lost}</b> mortal row{lost === 1 ? "" : "s"} grey{lost === 1 ? "s" : ""} from that
+            moment — the conversation holding {lost === 1 ? "it" : "them"} was replaced by a summary of itself. The rule in
+            the column below is drawn where it happened: the grey rows under it are <b>what the compaction cost</b>, and they
+            are the re-dial list.
+          </>
+        ) : (
+          <>
+            A session compacted, and <b>nothing in this window is grey</b> — every row the column holds either entered after
+            the mark or was reached again after it. The rule below is still drawn, because where the mark falls is a fact
+            whether or not it caught anything.
+          </>
+        )}
+      </p>
+      <div className="ldgr-cliff__facts">
+        <Fact name="session" title="which conversation compacted">
+          {cliff.session || "—"}
+        </Fact>
+        <Fact name="whose mark">{cliff.agent || "—"}</Fact>
+        <Fact name="marks in the window">{String(cliff.count ?? 0)}</Fact>
+        <Fact name="tracked since" title="the oldest ledger day still on disk — the window a mark could have been found in">
+          {cliff.trackedSince || "—"}
+        </Fact>
+        <Fact name="below the rule">{String(below)}</Fact>
+      </div>
+      {/* THE ONE FACT THE CLIFF IS ASKED FOR AND CANNOT GIVE, printed in the record's own words
+          rather than paraphrased — an absence with a reason and a filing is worth more than a
+          number the window would have had to invent. */}
+      <p className="ldgr-cliff__cost" data-cliff-cost={cliff.cost === null || cliff.cost === undefined ? "absent" : "present"}>
+        <b>cost</b>
+        {cliff.cost === null || cliff.cost === undefined ? (
+          <>
+            <span className="ldgr-cliff__dash">—</span>
+            <span>{cliff.costAbsent || "the record does not carry one, and no reason was given for that either."}</span>
+          </>
+        ) : (
+          <span>{String(cliff.cost)}</span>
+        )}
+      </p>
+      <p className="ldgr-cliff__limit">
+        The count above is rows, never tokens; nothing on this surface stands in for the token position the durable row
+        discarded.{" "}
+        {agent ? (
+          <>
+            The dial log carries no session, so the grey is this agent&apos;s <b>last</b> mark applied to all of its rows — an
+            agent running two conversations at once has rows from one greyed by the other&apos;s compaction. The mark&apos;s
+            own session is above so a reader can see which conversation it was.
+          </>
+        ) : (
+          <span data-cliff-note="every-agent">
+            No agent is selected, so this is the last compaction by <b>any</b> agent and the grey crosses agents — a
+            row&apos;s <code>by</code> and this mark&apos;s <code>whose</code> need not match.
+          </span>
+        )}
+      </p>
+      {openSkillLost ? (
+        <p className="ldgr-cliff__limit" data-cliff-note="open-skill">
+          A skill below the rule greys <b>even while its run is still open</b>: the run record is what resumes, the skill&apos;s
+          prose is what the summary replaced. Its steps keep saying the list is still there, because it is.
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -234,6 +462,15 @@ export default function LoadedLedger({ agent }) {
   const stream = useMemo(() => touchedStream(payload), [payload]);
   const sources = (payload && payload.sources) || {};
   const counts = (payload && payload.counts) || {};
+  const cliff = (payload && payload.cliff) || null;
+  const kState = cliffState(payload);
+  // The rule is placed only where there IS a mark. Everywhere else there is no line to draw, and a
+  // line drawn at the top or the bottom "just to show the feature" would be the surface asserting a
+  // moment the record does not carry.
+  const cut = useMemo(() => cliffCut(stream, kState === CLIFF_MARKED && cliff ? cliff.at : null), [stream, kState, cliff]);
+  // Fact 4, said only when it is true of this answer: a skill greys on its open moment even while
+  // its run is still being walked.
+  const openSkillLost = stream.some((r) => r.kind === "skill" && r.lost === true && r.open === true);
 
   const toggle = useCallback((key) => {
     setOpen((prev) => {
@@ -293,6 +530,20 @@ export default function LoadedLedger({ agent }) {
           <span>
             <b>{counts.skills ?? 0}</b> skills
           </span>
+          {/* THE COMPACTION'S COUNT, AND THE ONE CASE WHERE ZERO IS NOT AN ANSWER. With the ledger
+              unreadable every row's `lost` is false and the door's count is 0 — which would print
+              here as "0 lost" and read as a clean conversation. It prints as "—" instead. */}
+          <span
+            className={cx("ldgr__lost", kState === CLIFF_UNKNOWN && "ldgr__lost--unknown")}
+            data-count="lost"
+            title={
+              kState === CLIFF_UNKNOWN
+                ? "unknown — the compaction record could not be read, so no row can be marked either way"
+                : "rows greyed by this agent's last compaction, across the touched stream"
+            }
+          >
+            <b>{kState === CLIFF_UNKNOWN ? "—" : counts.lost ?? 0}</b> lost
+          </span>
         </div>
         <div className="ldgr__ctl">
           <span className="ldgr__ctl-label" title="the door's own `since` floor, which it applies to the moment a row ENTERED">
@@ -339,6 +590,20 @@ export default function LoadedLedger({ agent }) {
         </p>
       ) : null}
 
+      {/* THE CLIFF'S BAND SITS ABOVE BOTH COLUMNS AND NOT INSIDE THE MORTAL ONE, because what it
+          says is true of the whole surface: it is the reason one column is grey in places and the
+          reason the other cannot be. */}
+      <Cliff
+        state={kState}
+        cliff={cliff || {}}
+        counts={counts}
+        src={sources.compactions}
+        agent={payload && payload.agent}
+        now={now}
+        openSkillLost={openSkillLost}
+        below={cut.below}
+      />
+
       <div className="ldgr__cols">
         {/* ── STANDING ───────────────────────────────────────────────────────────────────────── */}
         <section className="ldgr-grp ldgr-grp--held" data-group="held">
@@ -349,6 +614,16 @@ export default function LoadedLedger({ agent }) {
             the standing half — in the composed loop context for as long as its run is open. It is billed every turn and it
             <b> survives a compaction</b>.
           </p>
+          {/* THE ASYMMETRY, SAID WHERE IT WOULD OTHERWISE LOOK LIKE AN OMISSION. With a rule drawn
+              across the other column, a reader is entitled to ask why none is drawn here. The answer
+              is not that this column was spared the check: a held row carries NO `lost` field at
+              all, and opening one proves it — there is no such key in the record to print. */}
+          {kState === CLIFF_MARKED ? (
+            <p className="ldgr-grp__aside" data-note="no-cliff-here">
+              the rule does not cross this column — a held row carries <b>no</b> <code>lost</code> field, because holding is{" "}
+              <b>how</b> a dial survives a compaction
+            </p>
+          ) : null}
           {held.length ? (
             <ul className="ldgr-rows">
               {held.map((r) => (
@@ -388,9 +663,23 @@ export default function LoadedLedger({ agent }) {
           ) : null}
           {stream.length ? (
             <ul className="ldgr-rows">
-              {stream.map((r) => (
-                <Row key={rowKey(r)} row={r} group="touched" now={now} open={open.has(rowKey(r))} onToggle={toggle} />
+              {stream.map((r, i) => (
+                <React.Fragment key={rowKey(r)}>
+                  {cut.index === i ? <CliffRule at={cliff && cliff.at} now={now} below={cut.below} /> : null}
+                  <Row
+                    row={r}
+                    group="touched"
+                    now={now}
+                    open={open.has(rowKey(r))}
+                    onToggle={toggle}
+                    below={cut.index >= 0 && i >= cut.index}
+                  />
+                </React.Fragment>
               ))}
+              {/* A cliff older than every row in the window rules off at the BOTTOM, which is the
+                  honest drawing of "nothing here is below it" — including when the `since` floor is
+                  what put the mark out of reach. */}
+              {cut.index === stream.length ? <CliffRule at={cliff && cliff.at} now={now} below={0} /> : null}
             </ul>
           ) : (
             <Empty
@@ -408,11 +697,16 @@ export default function LoadedLedger({ agent }) {
         <SourceLine label="holds" src={sources.holds} where={sources.holds && sources.holds.file} />
         <SourceLine label="dials" src={sources.dials} where={sources.dials && sources.dials.file} />
         <SourceLine label="runs" src={sources.runs} where={sources.runs && sources.runs.dir} />
+        {/* THE FOURTH RECORD, WHICH FAILS INDEPENDENTLY OF THE OTHER THREE — the whole mortal column
+            can be read perfectly while the thing that greys it is unreadable, and that combination
+            is the one a reader would never guess from the rows. */}
+        <SourceLine label="compactions" src={sources.compactions} where={sources.compactions && sources.compactions.dir} />
         {/* THE ONE FACT THE CLAIM ASKS FOR THAT THE RECORD DOES NOT CARRY. Saying so is honest;
             computing it from something else would be the window inventing a measurement. */}
         <p className="ldgr__gap">
-          Tokens-since is not in any of the three records, so no row shows one. Ages are the durations the timestamps give, and
-          nothing here grades them.
+          Tokens-since is not in any of the four records, so no row shows one — and the compaction row carries no token
+          position either, which is why the cliff&apos;s cost is an absence with a filing rather than a figure. Ages are the
+          durations the timestamps give, and nothing here grades them.
         </p>
       </footer>
     </div>

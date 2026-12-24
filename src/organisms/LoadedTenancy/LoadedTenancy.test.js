@@ -66,6 +66,22 @@ const skill = (name, openedAgoMs, over = {}) => ({
   ...over,
 });
 
+// THE CLIFF AS THE DOOR SHIPS IT, verified against the live answer 2026-12-24: a mark with its
+// session, a count over the retained window, the oldest ledger day still on disk, and `cost: null`
+// WITH the reason — the token position is declared by the event and discarded by the durable row
+// (autobot G-119), so the number does not exist to be printed.
+const cliffAt = (agoMs, over = {}) => ({
+  at: NOW - agoMs,
+  session: "7225a2d7-6b0c-4a1e-9d2f-1c3b5a7e9f04",
+  agent: "systemview-test",
+  agoMs,
+  count: 34,
+  trackedSince: "2026-12-10",
+  cost: null,
+  costAbsent: "the durable compaction row carries no token position — autobot G-119",
+  ...over,
+});
+
 const answer = (over = {}) => ({
   agent: "systemview-test",
   since: null,
@@ -78,6 +94,7 @@ const answer = (over = {}) => ({
     holds: { file: "/home/x/.autobot/context/concept-holds.json", reachable: true, absent: true },
     dials: { file: "/home/x/.autobot/context/concept-usage.jsonl", reachable: true, absent: false, torn: 0 },
     runs: { dir: "/home/x/.autobot/worklists", reachable: true, absent: false },
+    compactions: { dir: "/home/x/.autobot/logs", reachable: true, absent: false },
   },
   score: null,
   ...over,
@@ -91,6 +108,9 @@ const withCounts = (over) => {
     skills: a.skills.length,
     alsoHeld: a.counts.alsoHeld || 0,
     tornDialLines: a.counts.tornDialLines || 0,
+    // Counted the way the door counts it — across touched AND skills — so a fixture can never
+    // claim a census the rows under it do not support.
+    lost: [...a.touched, ...a.skills].filter((r) => r.lost).length,
     ...(over.counts || {}),
   };
   return a;
@@ -243,6 +263,213 @@ describe("reaching the now edge is the standing/mortal distinction, drawn", () =
     expect(spanIn(laneNamed(container, "ghost"))).toBeFalsy();
     expect(laneNamed(container, "ghost").textContent).toContain("no entry moment recorded");
     expect(laneNamed(container, "nameless").textContent).toContain("run id carries no open moment");
+  });
+});
+
+// ── THE CLIFF (RFC-097 slice 3, claim `c-the-cliff-greys-the-cost`) ───────────────────────────
+//
+// In THIS variation the cliff is a rule across the ledger, so what it owes is geometric as well as
+// verbal: the rule falls at the compaction's own age, the mortal rows left of it grey, the standing
+// rows cross it, and the four facts that must not be flattened each have their own sentence.
+describe("the cliff is a rule across the ledger, and the grey is what it cost", () => {
+  // 30m cliff: a 50m dial and a 55m run entered BEFORE it, a 10m dial after. Marked the way the
+  // door marks them — `lost` is its field, and this surface never recomputes it.
+  const COMPACTED = withCounts({
+    held: [held("claim", 6 * HOUR)],
+    touched: [touched("before", 50 * MIN, { lost: true }), touched("after", 10 * MIN, { lost: false })],
+    skills: [
+      skill("rfc-execution", 55 * MIN, { open: true, lost: true }),
+      skill("gap-processing", 12 * MIN, { open: false, updatedAt: NOW - 2 * MIN, lost: false }),
+    ],
+    cliff: cliffAt(30 * MIN),
+    sources: {
+      holds: { file: "/h", reachable: true, absent: false },
+      dials: { file: "/d", reachable: true, absent: false, torn: 0 },
+      runs: { dir: "/r", reachable: true, absent: false },
+      compactions: { dir: "/l", reachable: true, absent: false },
+    },
+  });
+
+  it("drops the rule through every band at the compaction's own age, and it is not a gridline", async () => {
+    const { container } = await mount(COMPACTED);
+    const rules = [...container.querySelectorAll(".lt-grid .lt-cliff__rule")];
+    // One per band that has lanes — the standing register included, which is the point.
+    expect(rules).toHaveLength(3);
+    const lefts = rules.map((r) => pctOf(r, "left"));
+    expect(new Set(lefts).size).toBe(1); // one axis, one rule, one position
+    // A gridline is a named duration and the rule is an EVENT. The count of gridlines is untouched.
+    const ticks = container.querySelectorAll(".lt-tick").length;
+    for (const g of container.querySelectorAll(".lt-grid")) {
+      expect(g.querySelectorAll(".lt-grid__line")).toHaveLength(ticks);
+    }
+  });
+
+  it("and the rule falls exactly where the greying divides — left of it is grey, right of it is not", async () => {
+    const { container } = await mount(COMPACTED);
+    const rule = pctOf(container.querySelector(".lt-grid .lt-cliff__rule"), "left");
+    const at = (name) => pctOf(spanIn(laneNamed(container, name)), "left");
+    expect(at("before")).toBeLessThan(rule);
+    expect(at("after")).toBeGreaterThan(rule);
+    expect(spanIn(laneNamed(container, "before")).getAttribute("data-lost")).toBe("yes");
+    expect(spanIn(laneNamed(container, "after")).getAttribute("data-lost")).toBe("no");
+    expect(laneNamed(container, "before").className).toContain("lt-lane--lost");
+    expect(laneNamed(container, "after").className).not.toContain("lt-lane--lost");
+    expect(spanIn(laneNamed(container, "before")).className).toContain("lt-span--lost");
+  });
+
+  it("the grey rows say how to get each kind back, which is what makes them a re-dial list", async () => {
+    const { container } = await mount(COMPACTED);
+    expect(laneNamed(container, "before").textContent).toContain("a re-dial reloads it");
+    expect(laneNamed(container, "rfc-execution").textContent).toContain("the run resumes, its prose does not");
+    expect(laneNamed(container, "after").textContent).not.toContain("lost at the cliff");
+    // and the count the grey is there to make visible is said out loud
+    expect(container.querySelector(".lt-census--lost").textContent).toContain("2 lost at the cliff");
+  });
+
+  // FACT 3 — A HELD ROW CANNOT BE LOST, and the asymmetry is the feature. The rule crosses the
+  // standing register and nothing in it greys, because holding is HOW a dial survives a compaction.
+  it("a held row crosses the rule, greys nothing, and carries no `lost` field at all", async () => {
+    const { container } = await mount(COMPACTED);
+    const claim = laneNamed(container, "claim");
+    expect(claim.className).not.toContain("lt-lane--lost");
+    // Not "no" — ABSENT. "No" would answer a question the standing half does not have.
+    expect(spanIn(claim).hasAttribute("data-lost")).toBe(false);
+    expect(spanIn(claim).getAttribute("data-reaches-now")).toBe("yes");
+    fireEvent.click(claim.querySelector(".lt-lane__press"));
+    expect([...container.querySelectorAll(".lt-detail dt")].map((d) => d.textContent)).not.toContain("lost");
+    expect(container.querySelector(".lt-register--standing").textContent).toContain("greys nothing in it");
+  });
+
+  // FACT 4 — A SKILL GREYS ON ITS OPEN MOMENT EVEN WITH ITS RUN STILL OPEN. Two facts, two marks,
+  // neither collapsed into the other: the span is grey AND flush to the now edge.
+  it("an open run can be grey and still reach the now edge", async () => {
+    const { container } = await mount(COMPACTED);
+    const span = spanIn(laneNamed(container, "rfc-execution"));
+    expect(span.getAttribute("data-reaches-now")).toBe("yes");
+    expect(span.getAttribute("data-lost")).toBe("yes");
+    expect(span.querySelector(".lt-span__edge")).toBeTruthy();
+    expect(laneNamed(container, "rfc-execution").textContent).toContain("open — still being walked");
+  });
+
+  // THE MUTATION THAT WOULD MATTER: greying by comparing an age to the cliff instead of reading the
+  // door's boolean. On this payload the OLDER row is not lost and the NEWER one is — only a surface
+  // that copies the field gets this right, and a surface that computes it gets it exactly backwards.
+  it("greys off the door's `lost` field and never off how old a row is", async () => {
+    const { container } = await mount(
+      withCounts({
+        touched: [touched("old", 3 * HOUR, { lost: false }), touched("recent", 2 * MIN, { lost: true })],
+        cliff: cliffAt(30 * MIN),
+      }),
+    );
+    expect(laneNamed(container, "old").className).not.toContain("lt-lane--lost");
+    expect(laneNamed(container, "recent").className).toContain("lt-lane--lost");
+  });
+
+  // FACT 2 — THE COST IS NULL WITH A REASON. The door's own words are printed rather than
+  // paraphrased, and no number is invented to stand where the record has none.
+  it("states the absent cost in the record's own words, and prints no number for it", async () => {
+    const { container } = await mount(COMPACTED);
+    const cost = container.querySelector(".lt-cliff__cost");
+    expect(cost.textContent).toContain("not here, because it is not in the record");
+    expect(cost.textContent).toContain("carries no token position");
+    expect(cost.textContent).toContain("G-119");
+    expect(cost.textContent).not.toMatch(/\d+\s*tokens/);
+  });
+
+  it("says when and in which session, because the mark is attributable", async () => {
+    const { container } = await mount(COMPACTED);
+    const reads = container.querySelector(".lt-cliff__reads").textContent;
+    expect(reads).toContain("7225a2d7");
+    expect(reads).toContain("34 marks in the retained window");
+    expect(reads).toContain("2026-12-10");
+    expect(container.querySelector(".lt-cliff__at").textContent).toContain("30m ago");
+  });
+
+  it("names its record, and shows its path under the same toggle as the other three", async () => {
+    const { container } = await mount(COMPACTED);
+    expect(container.querySelector(".lt-cliff__record").textContent).toContain("the call ledger");
+    expect(container.querySelector(".lt-cliff .lt-band__path")).toBeFalsy();
+    fireEvent.click(screen.getByRole("button", { name: "records" }));
+    expect(container.querySelector(".lt-cliff .lt-band__path").textContent).toBe("/l");
+  });
+
+  // A compaction older than every row would otherwise clamp to the left edge and read as off the
+  // end of the chart — the same mistake the ruler refuses to make with the oldest row.
+  it("widens the axis to hold a cliff older than anything on screen, rather than pinning it", async () => {
+    const { container } = await mount(
+      withCounts({ touched: [touched("after", 4 * MIN, { lost: false })], cliff: cliffAt(3 * DAY) }),
+    );
+    const rule = pctOf(container.querySelector(".lt-grid .lt-cliff__rule"), "left");
+    expect(rule).toBeGreaterThan(0);
+    expect(rule).toBeLessThan(pctOf(spanIn(laneNamed(container, "after")), "left"));
+  });
+
+  it("and says so when the `since` floor is newer than the cliff, because then nothing CAN grey", async () => {
+    const { container } = await mount(
+      withCounts({ touched: [touched("after", 4 * MIN, { lost: false })], cliff: cliffAt(3 * DAY) }),
+    );
+    expect(container.querySelector(".lt-cliff__floor")).toBeFalsy(); // `all` applies no floor
+    fireEvent.click(screen.getByRole("button", { name: "1h" }));
+    await waitFor(() => expect(container.querySelector(".lt-cliff__floor")).toBeTruthy());
+    expect(container.querySelector(".lt-cliff__floor").textContent).toContain("That is the window, not the compaction");
+  });
+});
+
+// ── FACT 1 — THE TWO WAYS THERE IS NO CLIFF, AND THEY ARE NOT ONE WAY ──────────────────────────
+// The ledger keeps 14 days and drops a swept day whole, so an agent that compacted three weeks ago
+// reads exactly like one that never has. `trackedSince` is the only thing that tells them apart,
+// and "never compacted" is a sentence this surface is not entitled to say.
+describe("no cliff is three different answers", () => {
+  it("no mark inside the retained window reads as `none since` its oldest day, never as never", async () => {
+    const { container } = await mount(
+      withCounts({ touched: [touched("peer-session", 4 * MIN)], cliff: cliffAt(0, { at: null, agoMs: null, count: 0, session: null, agent: null }) }),
+    );
+    const text = container.querySelector(".lt-cliff").textContent;
+    expect(text).toContain("NOT the same fact as never having compacted");
+    expect(text).toContain("none since 2026-12-10");
+    expect(text).toContain("no rule to draw");
+    expect(container.querySelector(".lt-grid .lt-cliff__rule")).toBeFalsy();
+    // and no census number, because "0 lost" beside no mark reads as a compaction that cost nothing
+    expect(container.querySelector(".lt-census--lost")).toBeFalsy();
+  });
+
+  it("no ledger day on disk at all says it cannot tell the two apart, and picks neither", async () => {
+    const { container } = await mount(
+      withCounts({ cliff: cliffAt(0, { at: null, agoMs: null, count: 0, trackedSince: null, session: null }) }),
+    );
+    const text = container.querySelector(".lt-cliff").textContent;
+    expect(text).toContain("cannot tell never-compacted from");
+    expect(text).not.toContain("none since");
+  });
+
+  it("an unreadable ledger is a third thing, and says nothing below it survived anything", async () => {
+    const { container } = await mount(
+      withCounts({
+        touched: [touched("peer-session", 4 * MIN)],
+        cliff: cliffAt(0, { at: null, agoMs: null, count: 0, trackedSince: null, session: null }),
+        sources: {
+          holds: { file: "/h", reachable: true, absent: false },
+          dials: { file: "/d", reachable: true, absent: false, torn: 0 },
+          runs: { dir: "/r", reachable: true, absent: false },
+          compactions: { dir: "/l", reachable: false, absent: false },
+        },
+      }),
+    );
+    const note = container.querySelector(".lt-cliff .lt-record--unreadable");
+    expect(note).toBeTruthy();
+    expect(note.textContent).toContain("could not be read");
+    expect(note.textContent).toContain("means nothing at all");
+    // The three bands read fine and still drew their lanes — four records, four independent answers.
+    expect(container.querySelectorAll(".lt-band--concepts .lt-lane")).toHaveLength(1);
+  });
+
+  it("and an answer carrying no cliff at all is not a statement that nothing compacted", async () => {
+    const { container } = await mount(); // LIVE, from the day before the door had a cliff
+    const note = container.querySelector(".lt-cliff .lt-record--untold");
+    expect(note).toBeTruthy();
+    expect(note.textContent).toContain("the door reported none");
+    expect(container.querySelector(".lt-census--lost")).toBeFalsy();
+    expect(container.querySelector(".lt-grid .lt-cliff__rule")).toBeFalsy();
   });
 });
 

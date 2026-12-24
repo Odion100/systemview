@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { makeRuler, humanAge, clockOf, MINUTE, HOUR, DAY, WEEK } from "./ruler";
-import { buildBands, recordState } from "./lanes";
+import { buildBands, cliffMark, recordState } from "./lanes";
 
 // THE RULER IS THE ONLY MEASUREMENT THIS SURFACE MAKES, so it is the one place a score could hide:
 // a threshold, a band, a value that stops being monotonic. These claims are that it is a map and
@@ -137,6 +137,111 @@ describe("the bands", () => {
     const empty = buildBands({ now: NOW });
     expect(empty.maxAge).toBe(0);
     expect(empty.bands.map((b) => b.lanes.length)).toEqual([0, 0, 0]);
+  });
+});
+
+// ── THE CLIFF, AS A FACT BEFORE IT IS A MARK ──────────────────────────────────────────────────
+// The two absences the door refuses to flatten have to survive the trip into the lane layer, so
+// they are pinned here: "no mark in the retained window" and "no record at all" are different
+// answers, and "the answer carried no cliff" is a third.
+describe("the cliff is normalised without either absence being flattened", () => {
+  const NOW = 1798147076635;
+  const withCliff = (cliff, compactions = { dir: "/l", reachable: true, absent: false }) =>
+    cliffMark({ now: NOW, cliff, sources: { compactions } });
+
+  it("carries the mark, its session and the door's own elapsed time", () => {
+    const m = withCliff({
+      at: NOW - 14 * MINUTE,
+      session: "7225a2d7",
+      agent: "systemview-test",
+      agoMs: 14 * MINUTE,
+      count: 34,
+      trackedSince: "2026-12-10",
+      cost: null,
+      costAbsent: "the durable compaction row carries no token position — autobot G-119",
+    });
+    expect(m).toMatchObject({
+      told: true,
+      at: NOW - 14 * MINUTE,
+      agoMs: 14 * MINUTE,
+      session: "7225a2d7",
+      by: "systemview-test",
+      count: 34,
+      trackedSince: "2026-12-10",
+      cost: null,
+      state: "ok",
+    });
+    expect(m.costAbsent).toContain("G-119");
+  });
+
+  it("falls back to now-minus-at only when the door shipped no elapsed time", () => {
+    expect(withCliff({ at: NOW - HOUR, agoMs: null }).agoMs).toBe(HOUR);
+    // and the door's own number WINS, because the two can only disagree on an old answer
+    expect(withCliff({ at: NOW - HOUR, agoMs: 42 }).agoMs).toBe(42);
+  });
+
+  // THE DISTINCTION THE WHOLE SLICE TURNS ON. A retained window with no mark can only say "none
+  // since that date"; no ledger day at all can say nothing whatsoever. Flattening these two into
+  // "never compacted" is the exact lie this surface exists not to tell.
+  it("tells no-mark-in-the-window from no-record-to-have-carried-one", () => {
+    const inWindow = withCliff({ at: null, agoMs: null, count: 0, trackedSince: "2026-12-10" });
+    expect(inWindow).toMatchObject({ told: true, at: null, agoMs: null, trackedSince: "2026-12-10", state: "empty" });
+
+    const noLedger = withCliff({ at: null, count: 0, trackedSince: null }, { dir: "/l", reachable: true, absent: true });
+    expect(noLedger).toMatchObject({ told: true, at: null, trackedSince: null, state: "absent" });
+
+    const unreadable = withCliff({ at: null, count: 0, trackedSince: null }, { dir: "/l", reachable: false, absent: false });
+    expect(unreadable.state).toBe("unreadable");
+  });
+
+  it("and an answer that carried no cliff at all is a third thing again", () => {
+    expect(cliffMark(null)).toMatchObject({ told: false, at: null, agoMs: null, count: 0, state: "unknown" });
+    expect(cliffMark({ now: NOW })).toMatchObject({ told: false, at: null, state: "unknown" });
+  });
+
+  it("a mark beside a flag that says the record is empty is still a mark", () => {
+    // Contradictory data, same precedence the bands use: the mark is the checkable half.
+    expect(withCliff({ at: NOW - MINUTE, agoMs: MINUTE }, { dir: "/l", reachable: true, absent: true }).state).toBe("ok");
+  });
+});
+
+// ── `lost` IS COPIED, NEVER COMPUTED ──────────────────────────────────────────────────────────
+// The lane layer must not own the comparison. If it ever compared a row's age to the cliff itself,
+// tone would be varying with age again through the back door — so the only input is the boolean.
+describe("a lane's `lost` comes off the row and nowhere else", () => {
+  const NOW = 1798147076635;
+  const base = {
+    now: NOW,
+    cliff: { at: NOW - HOUR, agoMs: HOUR, count: 1, trackedSince: "2026-12-10", cost: null },
+    sources: { holds: { reachable: true, absent: false }, dials: { reachable: true, absent: false }, runs: { reachable: true, absent: false } },
+  };
+
+  it("copies the door's boolean, even when the age would say the opposite", () => {
+    const { bands } = buildBands({
+      ...base,
+      // A row TWO HOURS old the door did not mark, and a FOUR MINUTE one it did. Nothing here
+      // second-guesses either: the door joins the dial log to the ledger, this module does not.
+      touched: [
+        { kind: "concept", id: "old", scope: "system", at: NOW - 2 * HOUR, ageMs: 2 * HOUR, dials: 1, lost: false },
+        { kind: "concept", id: "new", scope: "system", at: NOW - 4 * MINUTE, ageMs: 4 * MINUTE, dials: 1, lost: true },
+      ],
+      skills: [{ kind: "skill", name: "s", run: "rX", openedAt: NOW - 3 * HOUR, ageMs: 3 * HOUR, done: 1, total: 4, open: true, lost: true }],
+      held: [{ kind: "concept", id: "claim", scope: "system", heldAt: NOW - 9 * HOUR, heldForMs: 9 * HOUR, run: "r1" }],
+    });
+    const byId = Object.fromEntries(bands.map((b) => [b.id, b]));
+    expect(byId.concepts.lanes.map((l) => [l.name, l.lost])).toEqual([
+      ["old", false],
+      ["new", true],
+    ]);
+    // An OPEN run that is lost says both things: the run record resumes, the prose does not.
+    expect(byId.skills.lanes[0]).toMatchObject({ lost: true, reachesNow: true });
+    // A HELD LANE HAS NO SUCH FIELD. Not false — absent, because holding is how a dial survives.
+    expect("lost" in byId.held.lanes[0]).toBe(false);
+  });
+
+  it("a row with no `lost` field at all is not lost", () => {
+    const { bands } = buildBands({ ...base, touched: [{ kind: "concept", id: "x", scope: "system", at: NOW - MINUTE, ageMs: MINUTE, dials: 1 }] });
+    expect(bands[1].lanes[0].lost).toBe(false);
   });
 });
 

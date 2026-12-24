@@ -1,8 +1,27 @@
-import { enteredAt, lastWriteAt, touchedStream, fmtFor, fmtStamp, recordState, fields, rowKey, PRESENT, ABSENT, UNREADABLE } from "./ledger";
+import {
+  enteredAt,
+  lastWriteAt,
+  touchedStream,
+  fmtFor,
+  fmtStamp,
+  recordState,
+  fields,
+  rowKey,
+  cliffState,
+  cliffCut,
+  PRESENT,
+  ABSENT,
+  UNREADABLE,
+  CLIFF_MARKED,
+  CLIFF_NONE_SINCE,
+  CLIFF_UNTRACKED,
+  CLIFF_UNKNOWN,
+} from "./ledger";
 
 // The arithmetic, on its own. These are the decisions the component would otherwise make inline and
 // nobody could check: WHICH timestamp a row's age is measured from per kind, what order the mortal
-// stream comes out in, and the three-way read of two booleans.
+// stream comes out in, the three-way read of two booleans, and — for the cliff — which of four
+// things "no compaction" means and where the rule falls in the stream.
 
 describe("which timestamp a row is dated from", () => {
   it("dates a dialed concept from firstAt and its last reach from at — not the other way round", () => {
@@ -112,5 +131,63 @@ describe("the record, printed as itself", () => {
   it("prints every way a concept was reached, not just the last one", () => {
     const [f] = fields({ how: ["lookup", "search", "traverse"] });
     expect(f.value).toBe("lookup, search, traverse");
+  });
+});
+
+describe("the cliff's four readings", () => {
+  const src = (over = {}) => ({ dir: "/logs/calls", reachable: true, absent: false, ...over });
+  const payload = (cliff, compactions = src()) => ({ cliff, sources: { compactions } });
+
+  it("reads a mark as a mark", () => {
+    expect(cliffState(payload({ at: 1798150000000, trackedSince: "2026-12-10" }))).toBe(CLIFF_MARKED);
+  });
+
+  it("separates 'no mark in the retained window' from 'no retained window at all' — the two 'no compaction's that are not the same fact", () => {
+    expect(cliffState(payload({ at: null, trackedSince: "2026-12-10" }))).toBe(CLIFF_NONE_SINCE);
+    expect(cliffState(payload({ at: null, trackedSince: null }))).toBe(CLIFF_UNTRACKED);
+  });
+
+  it("calls an unreadable record UNKNOWN rather than letting every row's false `lost` stand as an answer", () => {
+    expect(cliffState(payload({ at: null, trackedSince: null }, src({ reachable: false })))).toBe(CLIFF_UNKNOWN);
+    // An ABSENT ledger directory is an ordinary answer, exactly as an absent holds file is.
+    expect(cliffState(payload({ at: null, trackedSince: null }, src({ absent: true })))).toBe(CLIFF_UNTRACKED);
+  });
+
+  it("treats a door that ships no cliff, and a missing sources entry, as unknown too — a hub can be older than the window", () => {
+    expect(cliffState(payload(undefined))).toBe(CLIFF_UNKNOWN);
+    expect(cliffState({ cliff: { at: 1 } })).toBe(CLIFF_UNKNOWN);
+    expect(cliffState(null)).toBe(CLIFF_UNKNOWN);
+  });
+});
+
+describe("where the rule falls", () => {
+  const c = (id, firstAt, at, lost) => ({ kind: "concept", id, scope: "system", address: `concept:${id}`, firstAt, at, lost });
+  const s = (name, openedAt, lost) => ({ kind: "skill", name, run: name, openedAt, updatedAt: openedAt, lost });
+
+  it("cuts the stream at the first row that ENTERED before the mark, which is the clock the column is ordered by", () => {
+    const stream = [c("a", 300, 300, false), c("b", 200, 200, true), s("x", 100, true)];
+    expect(cliffCut(stream, 250)).toEqual({ index: 1, below: 2, lost: 2, rescued: 0 });
+  });
+
+  it("counts a row below the rule that the door did NOT mark lost as a crossing, not as an inconsistency — a re-dial after the compaction is the one way through", () => {
+    // `b` entered before the mark and was reached again after it: below the line, and not grey.
+    const stream = [c("a", 300, 300, false), c("b", 100, 400, false), s("x", 50, true)];
+    expect(cliffCut(stream, 250)).toEqual({ index: 1, below: 2, lost: 1, rescued: 1 });
+  });
+
+  it("puts the rule at the BOTTOM when the mark is older than every row, and draws none at all when there is no mark", () => {
+    const stream = [c("a", 300, 300, false), c("b", 200, 200, false)];
+    expect(cliffCut(stream, 100).index).toBe(2);
+    expect(cliffCut(stream, null)).toEqual({ index: -1, below: 0, lost: 0, rescued: 0 });
+    expect(cliffCut([], 100)).toEqual({ index: 0, below: 0, lost: 0, rescued: 0 });
+    expect(cliffCut(null, 100).index).toBe(0);
+  });
+
+  it("counts the lost rows from the door's own flags and never from its own comparison", () => {
+    // The door says this row is not lost even though it entered before the mark. The cut believes
+    // the door: recomputing here is how a surface starts disagreeing with its own data.
+    const stream = [c("a", 10, 10, false)];
+    expect(cliffCut(stream, 999).lost).toBe(0);
+    expect(cliffCut(stream, 999).rescued).toBe(1);
   });
 });

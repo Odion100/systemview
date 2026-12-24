@@ -16,6 +16,13 @@
 // None of them is an age threshold. A twenty-day-old held row is flush to the edge and a four-minute
 // touched row is not, because that is what the records say — which is exactly the comparison the
 // surface exists to make, and exactly the comparison a staleness score would destroy.
+//
+// AND THE FOURTH FACT, SLICE 3's: `lost`. A touched row the door marked `lost` is one that entered
+// before this agent's last compaction — the conversation that held it was replaced by a summary of
+// itself. It is a boolean the DOOR ships, computed against the compaction ledger, and this module
+// copies it onto the lane and computes nothing: the moment this file compared an age to the cliff
+// itself, tone would be varying with age again by the back door. A held row has no `lost` field to
+// copy, which is the asymmetry and not an omission.
 
 import { humanAge } from "./ruler";
 
@@ -62,6 +69,7 @@ function conceptLane(r, now) {
     // bar of arbitrary width would be the surface inventing duration the record does not have.
     hasSpan: !!r.refreshed && first !== null && last !== null && first > last,
     undated: last === null,
+    lost: !!r.lost,
     facts: [
       last === null ? "no moment recorded" : `${humanAge(last)} ago`,
       `${r.dials} dial${r.dials === 1 ? "" : "s"}`,
@@ -88,6 +96,11 @@ function skillLane(r, now) {
     hasSpan: opened !== null && end !== null && opened > end,
     undated: opened === null,
     open: !!r.open,
+    // A RUN CAN BE OPEN AND LOST AT ONCE, and the lane says both without resolving them into one
+    // word: `reachesNow` stays true because the run record is still being walked, and `lost` is
+    // true because the skill's prose was in the conversation the summary replaced. The grey span
+    // flush to the now edge IS that sentence.
+    lost: !!r.lost,
     facts: [
       r.open ? "open — still being walked" : "closed",
       r.total ? `${r.done}/${r.total} steps` : "no steps",
@@ -147,4 +160,52 @@ export function recordState(source, laneCount) {
   if (laneCount) return "ok";
   if (source.absent) return "absent";
   return "empty";
+}
+
+/**
+ * THE CLIFF, NORMALISED FOR THE LEDGER — the door's `cliff` object plus the one thing the ledger
+ * needs that it does not ship: which of the four things the COMPACTION RECORD is saying. The call
+ * ledger is a fourth record and it fails independently of the three the bands read, so it gets the
+ * same treatment they do rather than being assumed readable.
+ *
+ * THE TWO ABSENCES THIS KEEPS APART, and they are the reason this function exists at all:
+ *
+ *   `at: null` WITH a `trackedSince`  — no mark in the RETAINED WINDOW. The ledger drops a swept
+ *                                       day whole, so a compaction older than `trackedSince` reads
+ *                                       exactly like one that never happened. "None since that
+ *                                       date" is the whole of what can be said.
+ *   `at: null` WITH no `trackedSince` — no ledger day on disk at all. Nothing can be said either
+ *                                       way, which is a different sentence and must read as one.
+ *
+ * `told: false` is a third thing again: the ANSWER carried no cliff. An older hub, or a door that
+ * does not do this — and a surface that renders that as "no compaction" is testifying.
+ */
+export function cliffMark(res) {
+  const c = (res && res.cliff) || null;
+  const source = (res && res.sources && res.sources.compactions) || null;
+  const now = (res && Number(res.now)) || Date.now();
+  const at = c && Number.isFinite(Number(c.at)) && Number(c.at) > 0 ? Number(c.at) : null;
+  // `Number(null)` IS ZERO AND ZERO IS A REAL ELAPSED TIME, so null has to be excluded by name
+  // before the number is taken — otherwise a door that shipped no elapsed time reads as "just now",
+  // which is the single most wrong answer available about a compaction.
+  const agoTold = c && c.agoMs !== null && c.agoMs !== undefined;
+  const ago = agoTold && Number.isFinite(Number(c.agoMs)) ? clamp0(Number(c.agoMs)) : null;
+  return {
+    told: !!c,
+    at,
+    // The door ships the elapsed time; `now - at` is the fallback and not the source, because the
+    // two can only disagree if the answer is old, and then the door's number is the truer one.
+    agoMs: at === null ? null : ago === null ? clamp0(now - at) : ago,
+    session: (c && c.session) || null,
+    by: (c && c.agent) || null,
+    count: c && Number.isFinite(Number(c.count)) ? Number(c.count) : 0,
+    trackedSince: (c && c.trackedSince) || null,
+    // `cost` is null WITH A REASON and the reason is the door's own words, printed rather than
+    // paraphrased. If the record ever starts carrying a number, this passes it through untouched.
+    cost: c && c.cost !== undefined ? c.cost : null,
+    costAbsent: (c && c.costAbsent) || null,
+    // A mark present IS the record speaking, whatever the flags say — the same precedence the three
+    // bands use, for the same reason: the mark is the checkable half.
+    state: recordState(source, at ? 1 : 0),
+  };
 }

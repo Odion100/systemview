@@ -9,6 +9,13 @@
 // whether a file could be PARSED, which is a fact about the reader rather than a judgment about the
 // row: `--sv-red` for unreadable, a hollow dot for readable-and-empty, a filled neutral dot for
 // read. Those three must never collapse into each other.
+//
+// AND THE CUT IS DRAWN IN THE RULER'S INK. The compaction cliff is a MOMENT on the axis — the same
+// kind of thing a tick is — so it wears the border/faint family the ticks and the lane rule already
+// wear, and never red or amber. It is not a warning and it is not a failure; it is where a recorded
+// event happened. The grey a cut row takes is that same reasoning carried down into the row: it
+// encodes "this row's moment is before a moment that is in the ledger", which is a FACT, and it is
+// the single mark `d1` permits. It still varies with no duration and reads no age.
 
 .ll {
   // The gutter and the tail are the row's fixed columns; the axis header shares them so the ruler
@@ -186,6 +193,36 @@
 
   &__pad { grid-column: span 2; }
 
+  // THE CUT'S HEAD. The line itself lives in every lane below; what sits on the ruler is its label
+  // and the notch it descends from, so the reader meets the word once and the line many times.
+  &__cut {
+    position: absolute;
+    bottom: 0;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    white-space: nowrap;
+    pointer-events: auto;
+
+    b {
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--sv-text-muted);
+      background: var(--sv-bg);
+      padding: 0 3px;
+    }
+
+    i {
+      width: 1px;
+      height: 9px;
+      margin-top: 1px;
+      background: var(--sv-text-muted);
+    }
+  }
+
   &__now {
     position: absolute;
     right: 0;
@@ -194,6 +231,94 @@
     color: var(--sv-text-muted);
     background: var(--sv-bg);
     padding-left: 4px;
+  }
+}
+
+// ── the cut, in words ──────────────────────────────────────────────────────────────────────────
+// It sits directly under the ruler and above the bands, which is where it belongs structurally: it
+// is a statement ABOUT the axis, read before the rows the axis places. Its left rail is the same
+// ink as the line, so the bar and the line are visibly the same object.
+.ll-cliff {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 8px 12px 0;
+  padding: 7px 10px;
+  border-left: 2px solid var(--sv-text-muted);
+  background: var(--sv-inset);
+  line-height: 1.5;
+  color: var(--sv-text-muted);
+
+  &__word {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-top: 1px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--sv-text-strong);
+  }
+
+  &__nib {
+    width: 2px;
+    height: 11px;
+    background: var(--sv-text-muted);
+  }
+
+  &__body { min-width: 0; }
+
+  &__line {
+    margin: 0;
+    max-width: 104ch;
+
+    b { color: var(--sv-text-strong); font-weight: 600; }
+    em { font-style: normal; color: var(--sv-text); }
+  }
+
+  // THE CAVEATS ARE ON THE BAR, NOT IN A TOOLTIP. Which session cut, how much window is retained,
+  // and the token cost that is not recorded — a reader who has to hover for those is a reader who
+  // has to already suspect they exist.
+  &__caveats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin: 4px 0 0;
+    font-size: 11px;
+    color: var(--sv-text-faint);
+
+    code { font-family: monospace; color: var(--sv-text-muted); word-break: break-all; }
+  }
+
+  &__absent { font-style: italic; }
+
+  &__path {
+    display: block;
+    margin-top: 5px;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--sv-text-faint);
+    word-break: break-all;
+  }
+
+  // A LEDGER THAT COULD NOT BE READ IS THE ONE CLIFF STATE THAT IS A FAILURE, and it takes the red
+  // for the same reason the lamp does: the fact is about the READER, not about any row.
+  &--unreadable {
+    border-left-color: var(--sv-red);
+    .ll-cliff__word { color: var(--sv-red); }
+    .ll-cliff__nib { background: var(--sv-red); }
+  }
+
+  // None, no-window and not-reported are not failures and must not wear one. They are hollow: a
+  // statement with no line behind it.
+  &--none,
+  &--untracked,
+  &--unknown {
+    border-left-style: dashed;
+    border-left-color: var(--sv-border);
+    .ll-cliff__nib { background: var(--sv-border); }
   }
 }
 
@@ -312,6 +437,26 @@
 
   &--skill { --ll-tone: var(--sv-accent); }
   &--held { --ll-tone: var(--sv-indigo); }
+
+  // ── A ROW BEHIND THE CUT ──────────────────────────────────────────────────────────────────────
+  // THE GREY IS APPLIED TO WHAT THE COMPACTION ACTUALLY TOOK and to nothing else. What the summary
+  // replaced is the row's presence in the conversation — its name and the span it occupied there —
+  // so those go grey. What survives is the RECORD: the age in the tail, the dial count, the run's
+  // `3/7` and `run open`, all still exactly as true as they were a second before the compaction.
+  // Greying those too would state that the compaction deleted facts that are on disk, which is the
+  // one thing this surface must never say about a thing it can still read.
+  //
+  // It is a declared class and NOT an inline colour, which is also what makes the bound checkable:
+  // every inline style this surface writes stays a position.
+  &--lost {
+    --ll-tone: var(--sv-text-faint);
+
+    .ll-row__name { color: var(--sv-text-muted); font-weight: 500; }
+    .ll-row__sub,
+    .ll-row__kind { opacity: 0.6; }
+    .ll-lane__span { opacity: 0.3; }
+    .ll-lane__span--open { opacity: 0.4; }
+  }
 
   &__head {
     grid-column: 1;
@@ -454,6 +599,20 @@
     border: 2px solid var(--ll-tone);
   }
 
+  // THE CUT, CARRIED DOWN INTO EVERY DATED LANE. One moment, one position, drawn through all of
+  // them — including the held band's, because "a hold crosses it unharmed" is only visible if the
+  // line is actually drawn across the hold. It sits UNDER the span (no z-index of its own against
+  // the span's stacking) so a bar is never bisected by it; the line is the backdrop and the
+  // lifelines are read against it.
+  &__cut {
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    width: 0;
+    border-left: 1px dashed var(--sv-text-muted);
+    pointer-events: auto;
+  }
+
   &__undated {
     position: absolute;
     inset: 0;
@@ -482,6 +641,14 @@
   &--open { color: var(--sv-accent); border-color: var(--sv-accent); }
   &--closed { color: var(--sv-text-faint); }
   &--run { font-family: monospace; color: var(--sv-indigo); }
+
+  // THE WORD BESIDE THE GREY. It wears the ruler's ink too — the chip names a position on the axis
+  // ("before the cut"), which is both where the row is and what happened to it.
+  &--lost {
+    color: var(--sv-text-muted);
+    border-style: dashed;
+    border-color: var(--sv-text-muted);
+  }
 }
 
 .ll-fact {
