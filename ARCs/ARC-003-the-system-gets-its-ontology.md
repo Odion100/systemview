@@ -139,6 +139,8 @@ objective's.
 - the concept space contains no chunk embeddings
 - the same query, scope-narrowed, returns an honestly different result set
 - embedding runs on the concept BODY, never the name
+- a concept carries ALIASES — several names, one home — and a merge mints one: the retired
+  concept's name lands on the survivor's alias list rather than dying
 - a cross-scope edge (project concept → system concept) is stored once and traversable from both
   ends
 - every dial is LOGGED — which concept, by which session, when — so touch-history exists as raw
@@ -164,6 +166,8 @@ concept step.
 **requirements** —
 - a `remember()` naming no concept is refused, with the nearest existing concepts offered in the
   refusal — never silently accepted
+- the forced search matches aliases as well as primary names — the lookup is forgiving where the
+  home stays one
 - saving onto an existing concept UPDATES it: the fourth observation lands on the concept, not
   beside it as a fourth note
 - concept names in a saved body resolve to edges readable from the concept with no extra parameter

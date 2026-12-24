@@ -574,6 +574,33 @@ testimony; rows of touched concepts with ages is effective knowledge as READ STA
 step generalizes with it: before launching, an agent builds its held set AND its general context,
 both visible through what the rows say it touched.
 
+## Where it lives, the names on the door, and the browser
+
+Three placements from his next pass, 2026-12-24:
+
+**The Context tab lives on the AGENTS PAGE — not the drawer.** *"It's going to need to be in the
+agent's profile section, where we have the context and documentation."* Which closes the one item
+the agent-definition buildout left open — *"Context tab pruning/enrichment: with him, since it's
+his taste on what the Context tab becomes."* This is that taste arriving: the tab becomes
+held-beside-touched per agent.
+
+**Concepts get ALIASES — minted by merges, never maintained.** *"Concepts are going to need their
+aliases — we'd be referencing things different ways."* The guard that makes aliases safe here when
+they rot everywhere else is the geometry: two names hiding two concepts diverge by body and the
+instrument separates them; a duplicate coined in ignorance of an alias surfaces as a converging
+pair, and the MERGE is what mints the alias — the loser's name becomes a name on the winner's
+door. One home, several names (`o16` untouched); the gate's forced search matches them all.
+
+**And a place to see every concept.** *"On the agents page… a place where you could just see all
+existing concepts — it shouldn't be too hard to traverse because concepts are scoped."* A view
+over the enumerable registry the arc already builds: scopes are the tree (`o15` did the
+information architecture first), ontologies are sections, concepts are rows that already render,
+edges are walkable because they are addresses. Navigation around things that draw themselves.
+
+**The agent-side loop, closed with no new idea:** post-compaction the touched rows ARE the recent
+working set; the build step reads them back and rebuilds deliberately; skills build context on the
+way in. *"If skills build up context — boy, this could be cool."*
+
 ## What is still open
 
 - **The two measurements in `d5` have not been taken**, and they gate everything. They are mine.
