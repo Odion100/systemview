@@ -147,13 +147,13 @@ So the filing changes, not the object:
 The fourth observation lands **under** the concept — one home, one addressable record, nothing in
 the store losing its identity.
 
-And the unit RENAMES to what it now is — his call: *"they're called notes; they should be called
-observations."* The record anchored to a concept IS an observation, and the word carries the model:
-something seen, filed against what it is about. "Note" survives only as the name of the LEGACY
-unanchored form — the orphan the cleanup campaign (RFC-090) folds or retires — so the word never
-gets ahead of the fact: the verbs, `list`, his editing surface and the docs say "observation" from
-the slice that lands the gate, and an unanchored record still answering to "note" is visibly
-pre-campaign debt.
+And it is NOT a rename — his call: *"I'm just gonna create a new observation store… notes are not
+important to me. They'll build back up."* The OBSERVATION STORE is born new and empty beside the
+concept store: its unit is the observation (something seen, filed against the concept it is about),
+its verbs and his editing surface say "observation" from day one, and NOTHING migrates wholesale
+from the legacy note store. The legacy store goes read-only when the gate lands and is sunset on
+the campaign's clock (RFC-090) — whatever genuinely matters re-enters through the gate the next
+time work touches it, which is the rebuild working as designed rather than a loss.
 
 ### Bare mentions become edges
 

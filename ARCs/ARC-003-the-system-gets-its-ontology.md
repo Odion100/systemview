@@ -535,22 +535,25 @@ becomes an edge, or retires unclaimed. The chunk index's end state is this campa
 decided by what remains claimed, not by this arc in advance.
 
 <objective id="O-cleanup-campaign" owner="systemview-test" state="open" needs="O-write-gate,O-seed-system">
-**what we are doing** — the retroactive clean. Every existing note
-read against the concept set and dispositioned: FOLD into a concept it is an observation of, become
-an EDGE where it only connected things, or RETIRE unclaimed — a note nothing anchors is the orphan
-the graph exhibits. Corpora gain stanzas progressively as doc-maintenance touches them. Runs as
-ordinary work under runs, scope by scope — system first, then each project and agent scope by its
-owner, conducted and checked from here.
+**what we are doing** — the FRESH START, his ruling: *"I'm just gonna create a new observation
+store… notes are not important to me. They'll build back up."* No disposition walk: the observation
+store opens empty, nothing migrates wholesale, and knowledge rebuilds through the gate as work
+touches it. The campaign's remaining work is the SUNSET: the legacy note store goes read-only when
+the gate lands, stops answering unscoped searches on his clock, and is dropped — with the one
+guarantee that nothing dead still answers afterwards. Corpora gain stanzas progressively as
+doc-maintenance touches them. An owner who judges a specific note load-bearing re-saves it through
+the gate — a deliberate act, one note at a time, never a bulk transfer.
 
 **requirements** —
-- every system-scope note is dispositioned — folded, edged, or retired — with the count before and
-  after on the record
-- each project and agent scope is dispositioned by its owner, tracked per scope from this arc
-- nothing retired still answers a search afterwards — the vector entry dies with the note
-- the store's note count falls, and what remains all anchors to a concept
+- the observation store opens EMPTY — no bulk transfer exists, and a grep for a migration script
+  finds nothing
+- the legacy note store goes read-only at the gate's landing and stops answering unscoped searches
+  at sunset — a dead note never outranks a living concept afterwards
+- re-entry is deliberate: a note judged load-bearing is re-saved through the gate by its scope's
+  owner, one at a time, arriving as an observation on its concept
 - the campaign runs as a sourced, chased run with a brief, and its account carries the counts —
-  folded, edged, retired
-- surviving behavioural notes are anchored per `o10`, never left free-floating in a shared scope
+  legacy notes at sunset, observations at the same date
+- behavioural material that re-enters is anchored per `o10`, never free-floating in a shared scope
 </objective>
 
 ## What this arc deliberately does not do
