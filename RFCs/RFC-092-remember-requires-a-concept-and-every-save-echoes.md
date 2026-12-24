@@ -1,6 +1,6 @@
 # RFC-092 — remember() requires a concept, and every save echoes where it landed
 
-<rfc id="RFC-092" arc="ARC-003-O-write-gate"/>
+<rfc id="RFC-092" arc="ARC-003-O-write-gate" settled="2026-12-24"/>
 
 <claims/>
 
