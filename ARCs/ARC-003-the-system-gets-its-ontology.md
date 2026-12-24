@@ -345,11 +345,17 @@ gains the instrument: its passes read the store's converging-pairs report within
 the cross-scope reading table (homonym — leave both; edge wanted — write it; misfiled — re-scope);
 its write-rules section MOVES to the gate — the skill points at where the rules now fire instead of
 restating them on a rhythm nobody reads at write time (`o11`'s whole argument). `context-retrieval`
-is REFRAMED around building, not just adjusted: the procedure itself lives as a dialable chapter — `system:concept-building` — and every skill's
-concept-building step POINTS at it, one line, delivered by the mechanism it teaches. No new skill
-is minted (room 1's d12: no second way to do a thing that already has a way), and the run question
-is answered by the skill's own header — the run is for the cold start, not for a question; an
-inline step is held by the calling skill's run. Within it, concept-first stands: the doors become
+is REFRAMED around building, not just adjusted: the procedure becomes a SKILL of its own —
+`concept-building` — and every other skill's step POINTS at it, one line, an executable address
+rather than a restated copy. A skill rather than a chapter because the step grew a run surface —
+the required milestone, the hold/drop verbs, the held set as its verifiable product — and because
+*"we're not injecting"*: a procedure that cannot be delivered has to be REACHED, and a skill is the
+reachable form that skill-maintenance audits and a hook can arm. Not a second way beside an
+existing way (room 1's d12 holds) — the ONE way, relocated: context-retrieval's rebuild half folds
+into it, and the skill demonstrates itself by carrying its own ontology at its bottom. The run
+keeps context-retrieval's precedent — the run is for the cold start, not for a step: invoked
+standalone it opens its own run; as the first step inside another skill's run it rides the host's
+milestone, no second run. Within it, concept-first stands: the doors become
 three, and the post-compaction walk gains the ladder — the touched rows and the run's subjects are
 the rebuild list, the concepts come to you. `doc-maintenance` maintains the stanza beside the
 prose: a pass that touches a chapter touches its concepts, and the pointer checker joins its
@@ -360,9 +366,9 @@ done-when.
   gate rather than carrying the write rules
 - context-retrieval's §0 pulls the open run's subjects' concepts before anything else, and its doors
   section names concept-lookup as the first door
-- the concept-building procedure exists as a dialable chapter, and the step every skill carries is
-  a pointer to it — no second skill, no restated copy; a grep for a second spelling of the
-  procedure finds nothing
+- the concept-building procedure exists as its own SKILL, and the step every skill carries is a
+  pointer to it — one copy; a grep for a second spelling of the procedure finds nothing; standalone
+  invocation opens its own run, an inline step rides the host run's milestone
 - doc-maintenance's pass updates the stanza whenever it updates the prose, and runs the pointer
   checker before calling a topic done
 - context-maintenance gains the PROMOTION motion: a concept coined in an expiring document that
@@ -478,7 +484,7 @@ one is this slot's own, as the proof.
 becomes an edge, or retires unclaimed. The chunk index's end state is this campaign's OUTCOME —
 decided by what remains claimed, not by this arc in advance.
 
-<objective id="O-cleanup-campaign" owner="systemview-test" state="open" needs="O-write-gate,O-seed-system">
+<objective id="O-cleanup-campaign" owner="systemview-test" state="open" needs="O-write-gate,O-seed-system" reviewed="2026-12-24">
 **what we are doing** — the retroactive clean. Every existing note
 read against the concept set and dispositioned: FOLD into a concept it is an observation of, become
 an EDGE where it only connected things, or RETIRE unclaimed — a note nothing anchors is the orphan
@@ -505,7 +511,7 @@ owner, conducted and checked from here.
 - **No org/company scope** — the ladder is open upward (`o15`); those levels arrive with the
   nodes-room arc (the identity/door world), on the same grammar.
 
-<approval ask="Approve this arc?">
+<approval ask="Approve this arc?" verdict="approved" told="systemview-test|autobot|systemlynx">
 Approving commits the system to the concept model as its context backbone: the grammar and its
 rendering (systemview-test), the concept store, write gate, concept-cut indexing and geometry
 instrument inside autobot's context machinery (autobot), the procedures adopting the practice, the
