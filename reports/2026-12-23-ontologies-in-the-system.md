@@ -10,9 +10,11 @@ how they relate — into a system that has been accumulating one informally for 
 
 <decisions/>
 
-**Outcome: not declared yet.** He asked to walk it through conversation and questions first. The
-fork — an arc, an RFC, or a plan executed directly — gets written here the moment it is clear, and
-not before.
+**Outcome: an ARC.** His words: *"we got to think about all the skills this is going to update,
+because this is going to update a lot of things in the system. So of course do an arc, of course."*
+The reach is why: the store's write path, the retrieval path, the skills that teach both,
+loop context, and the documents themselves — several owners, several repos, one model underneath.
+The hand-off to `arc-authoring` happens after he walks the footer.
 
 ## Where this came from
 
@@ -74,13 +76,16 @@ those references."*
 serialization and a document that has to be READ cannot.
 </decision>
 
-<decision label="The corpus and the vector store STAY — the semantic layer references them, it does not replace or rewrite them" id="o3" owner="you" state="decided" chose="keep the existing corpora and vector search, and add semantic structure that points at stable document and chapter identifiers; revise source documents only where a real gap justifies it" over="reorganising the context store around a graph|replacing vector retrieval with graph traversal" by="you">
+<decision label="Nothing is thrown away — the corpora, the files and the vector machinery STAY; what the index HOLDS becomes the concept set" id="o3" owner="you" state="decided" chose="keep every corpus, file and chunk, and keep vector search as the machinery — with the concept set as what embeds (o13) and semantic structure pointing at stable heading identifiers; revise source documents only where a real gap justifies it" over="reorganising the context store around a graph|a second store built beside the first" by="you">
 His framing in the meeting: he is *"considering whether this is another organization of the
-existing context store rather than a reorganization or replacement."*
+existing context store rather than a reorganization or replacement."* That holds: no document
+moves, no chunk is rewritten, the embedding machinery is untouched — the change is what it is
+POINTED AT.
 
-**And the two are complementary rather than competing** — vector similarity finds text that reads
-like the question, a graph connects entities that were explicitly modelled. The retrieval ORDER
-(ontology-first, vector-first, hybrid) is explicitly unchosen and stays open.
+**And the two operations are complementary rather than competing** — vector similarity finds the
+CONCEPT that reads like the question; the graph and its pointers deliver the prose that was
+explicitly modelled. The retrieval ORDER (concept-first, vector-fallback, hybrid) stays open in
+the footer.
 </decision>
 
 <decision label="Authored in our own tagged markdown — not a standalone XML format" id="o4" owner="you" state="decided" chose="ontologies are authored as documents in the existing tagged-markdown grammar, which is already attributes-outside and substantive-prose-inside, and already renders, presses, registers, indexes and is guarded" over="a standalone XML authoring format|a pointer-only manifest" by="you">
@@ -445,6 +450,61 @@ about the MODEL, not an obstruction. Either the concept is missing and this note
 observation, or two existing concepts are secretly one. That is the friction working, and it is the
 only mechanism in sight by which the concept set converges rather than just accumulating.
 
+### The ladder, walked — coming back cold into SystemLynx
+
+His scenario, his pick of subject: *"What if you just came back from compaction and you were
+working in SystemLynx… you find that concept, you go down that ladder. You didn't have to absorb
+everything."* Grounded in the real repo — these concepts are read off `~/Systemly/SystemLynx`'s
+README, including a gotcha that actually bit:
+
+```
+<ontology scope="project:systemlynx" label="SystemLynx" at="1798080000000">
+
+    <concept id="service" label="Service">
+        Hosts objects (Modules) whose methods are callable remotely. The unit a Client
+        loads — connection data and module catalog come down together.
+
+        <relation verb="exposes"   to="module" />
+        <relation verb="loaded-by" to="client" />
+        <relation verb="docs"      to="corpus:systemlynx:README#quick-start" />
+    </concept>
+
+    <concept id="module" label="Module">
+        A named object on a Service — `Service.module(name, constructor)` — every method
+        on it remotely callable as `Module.method`.
+
+        **Prevents:** inventing a second addressing scheme. The namespace IS the address,
+        on the wire and in every tool that calls one.
+
+        <relation verb="addressed-as" to="namespace" />
+        <relation verb="docs"         to="corpus:systemlynx:README#service-module" />
+    </concept>
+
+    <concept id="version-coupling" label="v2 wire-protocol coupling">
+        Since v2.0.0 events ride Socket.io NAMED events and rooms — a wire-protocol
+        change, so service and client majors must match.
+
+        **Prevents:** the silent pairing. A v1 client on a v2 service CONNECTS
+        SUCCESSFULLY and delivers no events — nothing errors, the system just goes
+        quiet. The whole stack upgrades together, SystemView's plugin included.
+
+        <relation verb="constrains" to="client" />
+        <relation verb="constrains" to="systemview:plugin" />
+        <relation verb="docs"       to="corpus:systemlynx:README#version-compatibility" />
+    </concept>
+
+</ontology>
+```
+
+**The walk itself is three moves.** Back from compaction, holding a summary that says "working in
+SystemLynx" and nothing else: (1) one lookup against the concept set — `systemlynx` — an exact hit,
+not a ranked guess; (2) the relations fan out — three concepts, each saying what it is and what it
+prevents, which for most questions is already the answer (`o5`); (3) only the concept the work
+actually touches gets its `docs` pointer followed, delivered concept-complete. Nothing else was
+absorbed. And `version-coupling` constraining `systemview:plugin` is `o13`'s cross-document edge in
+the wild: the moment SystemView's plugin ontology mentions SystemLynx, the gate at write time finds
+this concept and references it instead of redefining it.
+
 ### The dynamic half — projected, never authored
 
 ```
@@ -470,15 +530,17 @@ in step.
 
 ## The store, inverted — concepts are what EMBEDS, documentation is what they point at
 
-The exploration he opened, quoted rough: *"If the vector store stored ontologies instead of
-documentation, and then those ontologies point to all the places… or the context store did vector
-search on ontologies and did some other retrieval method for the actual documentation. So sometimes
-context search could be enough — oh, I got the concept. Let me pull on these particular ontologies
-or concepts to get it."* And the volume claim beside it: *"I don't think there ever could be an
-overload on ontologies. The world could be vast, but the beauty is it's easily explored as a
-graph, no?"*
+Opened as an exploration, elaborated twice with mechanism, and clear on his word — *"I think some
+of my decisions are clear"* — so it lands. The earlier tension with `o3` was mine to resolve, not a
+counterweight: `o3` is rewritten true above, nothing annotated.
 
-**Why this is strong, measured against our own store.** Embedding is good at finding small, dense,
+<decision label="The store, inverted — concepts are what embeds; documentation is delivered through them, concept-complete; the graph crosses documents" id="o13" owner="you" state="decided" chose="vector search runs over the concept set; each concept points at the chunks carrying its prose by heading address, and delivery returns the CONCEPT — the chunk plus the neighbors that complete it, not a lone cut; ontologies reference each other across documents, so the graph is system-wide" over="embedding documentation chunks and letting similarity both find the subject and deliver the prose|a per-document graph that stops at its own file's edge" by="you">
+His proposal: *"If the vector store stored ontologies instead of documentation, and then those
+ontologies point to all the places… the context store did vector search on ontologies and did some
+other retrieval method for the actual documentation. So sometimes context search could be enough —
+oh, I got the concept. Let me pull on these particular ontologies or concepts to get it."*
+
+**WHY IT IS RIGHT, measured against our own store.** Embedding is good at finding small, dense,
 uniformly-shaped text by meaning — which is what a concept is. A documentation chunk is the
 opposite: long, heterogeneous, cut by a chunker whose cuts are invisible and rot, which is the only
 reason `docsPlan` exists. Today similarity performs two jobs at once — finding the subject AND
@@ -487,31 +549,43 @@ instrument built for it: semantic search over the concept set (small, enumerable
 pointer-following for the prose. And "sometimes the concept is enough" is `o5` paying out: if the
 why is attention, the concept body often IS the answer and the chunk was never needed.
 
-**The volume claim holds on one condition: the edges are real.** A vast concept list with thin
-relations is a second flat store wearing a graph's name. But the asymmetry underneath his instinct
-is true and is the whole case — RANKING DEGRADES WITH VOLUME, NAVIGATION DOES NOT. More chunks
-means more candidates per query and similarity scores converging; more concepts means every hop is
-still local and any node's out-degree stays small. Growth makes a ranked store worse and a graph
-merely bigger. The condition prices the relation verbs: they are where the discipline lives.
+**DELIVERY IS CONCEPT-COMPLETE, which is the half a chunker can never promise.** *"Retrieval can
+just point directly to certain chunks, and then those chunks can come with the other embeddings
+above them and below them — you don't just get a chunk that doesn't have most of the concept, you
+get the concept."* The failure this closes is the store's oldest: a cut that lands mid-subject
+hands back half an answer that reads whole. With the concept as the unit of delivery, the chunk
+stops being the RETRIEVAL unit and becomes only the TRANSPORT — and the pointers are heading
+addresses, which the system already has (`corpus:<name>:<source>#<heading>`), so prose edited
+under a heading does not rot them. A bad cut stops being fatal because it is no longer the only
+way in.
 
-**The chunking consequence:** *"if the ontologies themselves in each document also reference the
-chunks in the document, maybe then chunking for context becomes…"* — the chunk stops being the
-RETRIEVAL unit and becomes only the DELIVERY unit. The pointers should be heading addresses, which
-the system already has (`corpus:<name>:<source>#<heading>`), so prose edited under a heading does
-not rot the pointer. A bad cut stops being fatal because it is no longer the only way in.
+**THE GRAPH CROSSES DOCUMENTS.** *"Imagine now you're talking about SystemLynx somewhere else —
+that's an existing ontology… the skills in the system would make sure that the agents, when they're
+writing ontologies, look up existing ones. So now the ontologies reference each other."* The
+lookup-before-write is `o12` doing double duty: the same gate that stops duplicate notes stops
+duplicate concepts, and what it produces instead of a duplicate is an EDGE. That is the only
+mechanism on the table by which the graph becomes system-wide without anyone maintaining it as a
+project.
 
-**Retrieval would come back in the shape it is stored in.** His line, marked as talking rather than
-deciding: *"when they come back, they need to come back as their own concepts… they're stored in a
-concept tag, the age as we see them — they just say what they are."* That is the honesty rule
-applied to retrieval: the tag itself, carrying its own age, instead of a paraphrase-shaped chunk.
+**AND VOLUME IS NOT THE ENEMY, on one condition.** His claim: *"I don't think there ever could be
+an overload on ontologies. The world could be vast, but the beauty is it's easily explored as a
+graph, no?"* The asymmetry underneath it is real — RANKING DEGRADES WITH VOLUME, NAVIGATION DOES
+NOT. More chunks means more candidates per query and similarity scores converging; more concepts
+means every hop is still local and any node's out-degree stays small. Growth makes a ranked store
+worse and a graph merely bigger. The condition prices the relation verbs: a vast concept list with
+thin edges is a second flat store wearing a graph's name, so the edges are where the discipline
+lives.
 
-**One tension to keep honest: this moves `o3`'s letter.** `o3` settled that the corpus and the
-vector store STAY. Under the inversion every file and every chunk still stays — but what EMBEDS
-changes. The spirit (nothing thrown away, the semantic layer references the documentation)
-survives; the letter (what the vector index holds) moves. If this lands, `o3` is rewritten true.
+**What comes back, comes back in the shape it is stored in.** *"When they come back, they need to
+come back as their own concepts… they're stored in a concept tag, the age as we see them — they
+just say what they are."* The honesty rule applied to retrieval: the tag itself, carrying its own
+age, instead of a paraphrase-shaped excerpt. (Reading the document directly stays a door — *"unless
+they read the document directly, but that's fine."*)
 
-Nothing here is decided — he closed the pass with *"I'm just babbling at this time."* It is written
-because the argument is the substance a decision block will be made of when it converges.
+**The scenario that makes it concrete is the ladder** — walked in the examples section against
+SystemLynx, his own pick: back from compaction, one lookup finds the concept, the relations descend
+to exactly the prose needed, and nothing else was absorbed.
+</decision>
 
 ## Running off them — loop context pulls concepts
 
@@ -550,10 +624,10 @@ example above: `run`, its `source`, what chases it, how it ends.
   `o6` is the decision most exposed by leaving this blank — "maintenance is cheap because it rides
   what already runs" is only true if riding means a HOOK on a moment, never an item somebody
   remembers to do.
-- **Retrieval order — and now, what EMBEDS.** Ontology-first, vector-first, or hybrid was
-  unchosen in the meeting; the inversion sharpens it to whether concepts become the embedded layer
-  with documentation behind pointers, which would rewrite `o3`'s letter. Open with a live proposal
-  rather than open blank.
+- **Retrieval ORDER.** What embeds is decided (`o13` — the concept set, documentation behind
+  pointers); what stays open is the order an agent actually experiences: concept-first with vector
+  fallback, hybrid, or something the arc discovers. Includes the migration period, when coverage is
+  partial and both layers must answer.
 - **Scope boundaries** — system, project, agent, and now skill. The first three are already the
   note store's own scopes, which is either a gift or a coincidence worth checking.
 - **Granularity** — corpus, chapter, or page level, and whether it is optional at each.
