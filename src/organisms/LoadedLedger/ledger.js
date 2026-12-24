@@ -1,0 +1,128 @@
+// THE LEDGER'S ARITHMETIC — everything that can be decided without a DOM, kept out of the
+// component so it can be asserted directly.
+//
+// THE ONE RULE THIS FILE EXISTS TO ENFORCE: a function here may FORMAT a fact and may never JUDGE
+// one. `fmtFor` turns 1602880 into "26m 42s"; nothing here turns 26m into "stale", "warm", a
+// bucket, a band or a number between 0 and 1. RFC-097 `d1` forbids the judgment, not the
+// arithmetic — the curve that would justify one needs data this surface is the first thing to
+// produce. If a helper is ever added below that returns a WORD for a duration, that is the
+// forbidden thing wearing a formatter's clothes.
+
+// ── the two timestamps every loaded row has, whatever kind it is ───────────────────────────────
+// A row's life has an ENTRY and a LAST WRITE, and the record names them differently per kind:
+// a dialed concept entered at `firstAt` and was last reached at `at`; a skill's run opened at
+// `openedAt` and was last written at `updatedAt`; a hold began at `heldAt` and is still being
+// written by the fact that it is still held. Normalising them here is what lets held, concept and
+// skill rows sit under one pair of columns without the surface lying about which field it read.
+export const enteredAt = (row) => {
+  if (!row) return null;
+  if (row.kind === "skill") return row.openedAt || null;
+  if (row.heldAt) return row.heldAt;
+  return row.firstAt || row.at || null;
+};
+
+export const lastWriteAt = (row) => {
+  if (!row) return null;
+  if (row.kind === "skill") return row.updatedAt || null;
+  if (row.heldAt) return null; // a hold has no second timestamp — it is one continuous fact
+  return row.at || null;
+};
+
+// A row's identity, for keys and for expansion state. The door already mints an `address` for a
+// concept and a `run` for a skill; neither is invented here.
+export const rowKey = (row) =>
+  row.kind === "skill" ? `skill/${row.run || row.name}` : `concept/${row.address || `${row.scope}/${row.id}`}`;
+
+// ── the mortal group is ONE stream ─────────────────────────────────────────────────────────────
+// RFC-097's claim is that a skill's row "stands BESIDE its concepts", so the concepts and the
+// skills are merged into a single list ordered by when each ENTERED, rather than drawn as two
+// lists that happen to be adjacent. A surface that shelves them separately answers a different
+// question (what KIND of thing is it) than the one he asked (what is loaded, and how old is it).
+export function touchedStream(payload) {
+  const concepts = Array.isArray(payload && payload.touched) ? payload.touched : [];
+  const skills = Array.isArray(payload && payload.skills) ? payload.skills : [];
+  return [...concepts, ...skills].sort((a, b) => (enteredAt(b) || 0) - (enteredAt(a) || 0));
+}
+
+// ── durations, printed to the second ───────────────────────────────────────────────────────────
+// Two units, never one and never three: "26m 42s" and "20d 1h" both read at a glance, where
+// "1602882ms" reads as nothing and "26 minutes" has thrown away the part that is still moving.
+export function fmtFor(ms) {
+  // A MISSING TIMESTAMP IS NOT A ZERO ONE. `Number(null)` is 0 and 0 formats happily as "0s", which
+  // would print a row the record could not date as one that entered this instant — the single most
+  // confident wrong thing this surface could say.
+  if (ms === null || ms === undefined || ms === "") return null;
+  const n = Number(ms);
+  if (!Number.isFinite(n) || n < 0) return null;
+  const s = Math.floor(n / 1000);
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ${s % 60}s`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ${m % 60}m`;
+  const d = Math.floor(h / 24);
+  return `${d}d ${h % 24}h`;
+}
+
+export function fmtStamp(ms) {
+  const n = Number(ms);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  const d = new Date(n);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+// ── what a record's three states ARE ───────────────────────────────────────────────────────────
+// `reachable` and `absent` are two booleans carrying THREE facts, and the door is explicit that
+// the three records fail independently. Collapsing them to "empty" in the window would undo the
+// only thing the door went to the trouble of telling us: an absent holds file genuinely means
+// nothing is held, while an unreachable one means this group's contents are UNKNOWN — and an
+// unknown group rendered as an empty one is the surface testifying to something it never read.
+export const PRESENT = "present";
+export const ABSENT = "absent";
+export const UNREADABLE = "unreadable";
+
+export function recordState(src) {
+  if (!src) return UNREADABLE;
+  if (src.reachable === false) return UNREADABLE;
+  if (src.absent) return ABSENT;
+  return PRESENT;
+}
+
+// ── the expansion: the door's own record, field by field ───────────────────────────────────────
+// The expanded row prints the fields the door SHIPPED, under the names the door gave them, with a
+// null rendered as "—" rather than dropped. Two reasons, and the second is the real one: a field
+// that exists and is empty must not look like a field the surface declined to show (the lesson
+// `ConceptsGraph` already learned about `fields`), and a surface that renders the record's own keys
+// has nowhere for an invented metric to hide — there is no key called `staleness` in the answer, so
+// there is no row for one here.
+const MS_FIELDS = new Set(["heldAt", "at", "firstAt", "openedAt", "updatedAt"]);
+const FOR_FIELDS = new Set(["heldForMs", "ageMs"]);
+
+export function fields(row) {
+  if (!row || typeof row !== "object") return [];
+  return Object.keys(row)
+    .filter((k) => k !== "kind")
+    .map((k) => {
+      const v = row[k];
+      let shown;
+      if (v === null || v === undefined || v === "") shown = "—";
+      else if (Array.isArray(v)) shown = v.length ? v.join(", ") : "—";
+      else if (typeof v === "boolean") shown = v ? "true" : "false";
+      else if (MS_FIELDS.has(k)) shown = `${v} · ${fmtStamp(v) || "—"}`;
+      else if (FOR_FIELDS.has(k)) shown = `${v} · ${fmtFor(v) || "—"}`;
+      else shown = String(v);
+      return { name: k, value: shown };
+    });
+}
+
+// ── "entered since" ────────────────────────────────────────────────────────────────────────────
+// The door's own `since` parameter, offered as three choices and no more. It is named for what it
+// actually filters — the moment a row ENTERED — because the door floors the skills on `openedAt`,
+// which means a run opened last week and still being walked drops out of a narrow window. That is
+// the door's behaviour, and the label says so rather than the surface pretending otherwise.
+export const WINDOWS = [
+  { id: "all", label: "all", ms: 0 },
+  { id: "day", label: "24h", ms: 24 * 60 * 60 * 1000 },
+  { id: "hour", label: "1h", ms: 60 * 60 * 1000 },
+];
