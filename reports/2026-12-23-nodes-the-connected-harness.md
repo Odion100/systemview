@@ -762,12 +762,11 @@ by a room with a key tied to the system, but he has not said it and it has real 
 
 ## SystemView graduates into its own name
 
-<decision label="SystemView is the VIEW of the system, not the IDE — two mundane pages, one interface shape, nodes and documents as its two subjects" id="n18" owner="you" state="decided" chose="the document interface gets its own browser-level page, as mundane as the new tab page — searching and navigating, no chat and no tests — so SystemView names the viewing layer and the IDE becomes one door off it; and the new-tab variants collapse to the one that becomes the node view" over="the document interface staying a tab inside the IDE|a launcher page whose controls mostly throw you into the full IDE" by="you">
-**His words:** *"Now SystemView can graduate further into what its namesake says it is. What if we
-took the documents page and gave it its own page? So yes, it's here, but there's a page that only
-has it — without the chat and the tests and stuff. Because look at that: document interface,
-searching, navigating… So now SystemView really serves the entire application. It becomes as
-mundane as a page as the new tab page for the browser."*
+<decision label="SystemView is the VIEW of the system, not the IDE — one page in two states, nodes and documents as its two subjects" id="n18" owner="you" state="decided" chose="SystemView IS that page — the same application in a stripped state, chrome hidden by state rather than cut as a second route, as mundane as the new tab page and what you land on when you are nowhere in the system; and the new-tab variants collapse to the one that becomes the node view" over="the document interface getting its own browser-level page|the document interface staying only a tab inside the IDE, reachable no other way" by="you">
+**His words:** *"Now SystemView can graduate further into what its namesake says it is… there's a
+page that only has it — without the chat and the tests and stuff. Because look at that: document
+interface, searching, navigating… So now SystemView really serves the entire application. It
+becomes as mundane as a page as the new tab page for the browser."*
 
 **And the line that makes it architecture rather than a page split:** *"When you think about it
 with the whole connection vision across organizations, it becomes a similar interface. I could be
@@ -775,7 +774,16 @@ looking at this new tab page accessing other machines. That search page could be
 machine. I could navigate the machines — becomes a similar interface. SystemView. For its
 namesake."*
 
-**TWO PAGES, ONE INTERFACE, TWO ENUMERATIONS.** The new-tab page enumerates NODES (`n8`); this one
+**IT IS A STATE, NOT A ROUTE — and that is the whole of how it gets built.** *"This whole different
+route is not necessary… we'll just make the system view that page. The chat will be hidden, panel
+will be hidden… we don't have to cut a different page and duplicate that."* So the mundane page and
+the IDE are one application at two settings of its own chrome: nothing is duplicated, nothing has
+to be kept in step, and every door the stripped state offers is already in the page it is standing
+in. What he is after is the arrival: *"that page that I really like was just that blank page…
+This can still be that page that everyone gets used to for when you're nowhere in the system."*
+Being nowhere in the system is the condition that selects the state.
+
+**ONE INTERFACE, TWO ENUMERATIONS.** The node view enumerates NODES (`n8`); the stripped state
 enumerates DOCUMENTS AND FILES. Both answer a single question — what is out there, and can I get
 at it — and both carry the same access gradient: visible · visible and refused · open. That is
 `n8`'s locked node and `n9`'s three rungs turning out to be one shape with the subject swapped,
@@ -793,16 +801,18 @@ grows the orbiting nodes of `n8`. The depiction is not decoration and he has now
 depicts twice: *"how Stellar is connected to all of these applications that run your business."*
 
 **WHAT MUNDANE COSTS, and it is a constraint rather than a preference — mine, recorded to be
-walked back.** A new tab has to paint instantly, so a page at that grade cannot boot the IDE to
-list anything. Today these surfaces read the hub's document registry and the window's own state;
-if the document page needs the hub awake it is not mundane, it is the IDE with a narrow door. That
-is `n9`'s unresolved transport arriving with a harder deadline, and it is the thing most likely to
-decide whether this page is real.
+walked back.** A page at new-tab grade has to paint instantly, so the stripped state cannot boot
+the IDE's machinery to list anything. Today these surfaces read the hub's document registry and the
+window's own state; if the landing state needs the hub awake before it can show a thing, it is not
+mundane, it is the IDE with a narrow door. Being one application rather than two routes does not
+soften this — it sharpens it, because the same code now has to come up cheap in one state and
+fully-armed in the other. That is `n9`'s unresolved transport arriving with a harder deadline, and
+it is the thing most likely to decide whether this state is real.
 
 **A door he offered and I would keep narrow.** *"If dashboard and stuff is there, it just navigates
 the page into SystemView. How we work is there, it navigates the page into SystemView, but it
 could optionally not show depending on the state of the system."* Conditional visibility is right
-and is the honesty rule again. The risk is only that doors accumulate: a mundane page that is
+and is the honesty rule again. The risk is only that doors accumulate: a mundane state that is
 mostly launcher has stopped being a view. His call, left as he said it.
 </decision>
 
