@@ -113,8 +113,10 @@ singular, kinship plural; no reasoner, no diamond problem).
 
 ### `<uses>` — the untyped reference
 
-`<uses ref="system:run" relationship="…"/>` — a pointer to a concept defined elsewhere, weaker than
-a relation, stronger than a bare mention. Bare mentions of concept names in saved bodies become
+`<uses ref="concept:system:run" relationship="…"/>` — a pointer to a concept defined elsewhere,
+weaker than a relation, stronger than a bare mention. **One address grammar for both slots**:
+`to=` and `ref=` take `concept:<id>` (resolves in the current scope) or `concept:<scope>:<id>`
+(crosses the ladder) — a store key and a pointer checker resolve one shape, not two. Bare mentions of concept names in saved bodies become
 edges on the store side (`O-write-gate`); `<uses>` is the authored form.
 
 ## Design — rendering
