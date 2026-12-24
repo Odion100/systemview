@@ -107,7 +107,7 @@ document, not as tag source, because agents and the user meet it in the window.
   plural, and with no reasoner nothing inherits, so the diamond problem cannot exist here
 </objective>
 
-<objective id="O-dynamic-projection" owner="systemview-test" state="open" needs="O-concept-grammar">
+<objective id="O-dynamic-projection" owner="systemview-test" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — `o7`'s dynamic half, given its shape: a PROJECTOR that reads what the
 code already knows and emits `<ontology derived="<source>">` blocks in the grammar — never
 authored, never maintained, regenerated from the thing they describe so they cannot drift. First
@@ -186,10 +186,15 @@ objective's.
 
 <objective id="O-write-gate" owner="autobot" state="open" needs="O-concept-store">
 **what we are building** — the gate inside the MCP verbs (`o11`, `o12`, `o16`): `remember()`
-requires a concept. The save begins with an exact existence check and a semantic near-check against
-the concept set — found means UPDATE that concept's observations rather than adding beside it; a
-near-miss shows the neighbors before a new concept can be coined; genuinely new coins a concept
-through the grammar. Mentions of other concepts in the body become edges with no second parameter
+requires a concept. The save begins with an exact existence check — the same name IS the same
+home, so a hit UPDATES that concept's observations rather than adding beside it; genuinely new
+coins a concept through the grammar. And every save ECHOES: the verb's return value is a vector
+search over the concept space — nearest by embedding, not by edge — so the writer sees what the
+note landed next to the moment it lands. A near-duplicate is the writer's to UNDO — `supersedes`
+and `forget` are the correction, and the verb never blocks a save on similarity: refusal is for
+structure the machine can verify, the echo is for judgment only the writer can make. Each echo is
+also the geometry instrument at save grain — a concept that comes back hot on save after save is
+the fold signal, fired for free at the moment of writing. Mentions of other concepts in the body become edges with no second parameter
 (`o16`). One behavioural trap: a save classified under a behavioural concept gets one injected
 line — "behavioural notes are reviewed by these standards", with the pointer — and nothing more:
 no scale, no evaluator, the smallest thing that meets the moment. And `context()` goes concept-first: a subject hits the concept set, a hit returns the
@@ -204,6 +209,10 @@ concept step.
   refusal — never silently accepted
 - the forced search matches aliases as well as primary names — the lookup is forgiving where the
   home stays one
+- every save's return carries the nearest concepts by vector, silent below the threshold — a clean
+  save, the common case, costs nothing to read
+- a near-duplicate is undone by the writer, never prevented by the verb — a save blocked on
+  similarity is a refusal the gate does not own
 - saving onto an existing concept UPDATES it: the fourth observation lands on the concept, not
   beside it as a fourth note
 - concept names in a saved body resolve to edges readable from the concept with no extra parameter
