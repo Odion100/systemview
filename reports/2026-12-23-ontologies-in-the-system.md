@@ -332,12 +332,6 @@ has to be as cheap as `remember` is today, or it will not hold.
 
 
 
-
-
-
-
-
-
 ## What one actually LOOKS like
 
 Written against our own system, because a shape can only be judged on a subject you already know
