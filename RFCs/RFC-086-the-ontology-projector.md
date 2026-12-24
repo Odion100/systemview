@@ -42,12 +42,31 @@ markdown" derived="src/atoms/Markdown/registry.js|electron/markdown/tagGrammar.c
 file is committed, renders in the window like any document, and indexes with the meta-ontology
 corpus — projected concepts are addressable and retrievable exactly like authored ones.
 
+<claim id="c-projected-dials-like-authored" owner="systemview-test">When an agent dials a projected concept's address, it answers exactly like an authored one — same address grammar, same corpus, the reader only told apart by derived=</claim>
+
+**Do these claims add up to the intent?** The artifact's intent is one grammar, one store, no second
+class of concept. One dial answers it. The rendering distinction (derived= wears its source) is
+RFC-085's claim and is not re-claimed here.
+
 **Failures are loud.** A missing or unparseable source throws with the source named; the projector
 never emits a partial file. A renamed source breaks the projection at the next run, not silently.
+
+<claim id="c-a-dead-source-refuses" owner="systemview-test">When a projection's source is missing, renamed, or unparseable, the projector refuses naming the source and emits nothing partial — a reader never meets a projection of half a registry</claim>
+
+**Do these claims add up to the intent?** Loud failure's intent is that a projection can never lie
+by omission — the two ways it could (partial emit, silent rename) are one refusal, one look at the
+thrown run.
 
 **The regeneration check** is a jest suite beside the parity test: it runs the projector in memory
 and diffs against the committed artifact. A hand edit to the projected file fails it; a registry
 change without regeneration fails it. The check is the drift detector, the same shape as parity.
+
+<claim id="c-drift-fails-the-check" owner="systemview-test">When the committed projection disagrees with regeneration — a hand edit, or a registry change nobody re-ran — the check fails naming the file, so a stale projection cannot sit quietly</claim>
+
+**Do these claims add up to the intent?** The check's intent is that drift is caught by a suite, not
+by an agent noticing — both drift directions are one diff, one claim. The later targets (document
+kinds, capability tables) ride the same projector and check; they earn claims when their slices
+land, which the slice order already states.
 
 **Same mechanism, later targets:** document kinds and states (the leaves the parser reads), and the
 capability tables `tests/app-contract.js` guards. Each is one more reader in the projector, one more
@@ -83,6 +102,14 @@ in the tree — the check and the storage both change shape.
 </approval>
 
 ## Claims
+
+**The accounting, section by section.** Objective and problem: aim and cost, nothing checkable. The
+projector design carries the dials-like-authored claim; loud failure carries the refusal claim; the
+regeneration check carries the drift claim — three, each one look. Slices 3 and 4 (later targets,
+sync retirement) deliberately carry none yet: their claims are written when those slices land, and
+claiming them now would be a contract on work whose shape autobot's side co-decides. Cross-group
+remainder: nothing here claims how the projection CHUNKS or embeds — that is RFC-093's cutter
+against an ordinary document, which the projection deliberately is.
 
 <approval ask="Is this the complete list of claims for RFC-086?">
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open

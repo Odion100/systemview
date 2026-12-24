@@ -52,6 +52,13 @@ Four names join the grammar. Registration is three edits that must land together
   translation); the parity test `src/shared/tagGrammar.test.js` reads both files and fails on drift
 - **`src/atoms/Markdown/registry.js`** — one entry per block, pointing at the renderers below
 
+<claim id="c-one-grammar-two-twins" owner="systemview-test" reviewers="autobot">When an author writes any of the four tags in a document, the window and the harness read the same block — a name present in one grammar twin and missing from the other fails the parity suite</claim>
+
+**Do these claims add up to the intent?** Registration's intent is one grammar in two trees, and the
+claim covers it from the failure side — drift between the twins is caught by a suite, not by an
+agent noticing. What it does not cover: the registry entry itself, which the rendering group's
+card claim exercises (an unregistered block cannot draw as a card).
+
 ```markdown
 <ontology scope="project:systemlynx" label="SystemLynx" at="1798080000000">
 
@@ -97,6 +104,13 @@ The body is the documentation — what the thing IS, substantive enough to stand
 optional bold-led **Why:** carries operational intent. A concept earns its seat by being worth
 referencing; no concept owes a mistake it prevents.
 
+<claim id="c-provenance-is-pressable" owner="systemview-test">When a reader meets a concept, they can reach every source that establishes it — each docs= and from= element is its own chip, and pressing one opens the chapter or the decision record it names</claim>
+
+**Do these claims add up to the intent?** The attributes' intent is G-105 closed at the surface: both
+provenance kinds reachable from the concept. One look answers it — open a concept, press the chips.
+The span-as-union delivery is deliberately NOT claimed here: retrieval through a concept is
+RFC-093's cutter, and this document claims only what this repo renders.
+
 ### `<relation>` — the edge
 
 A self-closing leaf inside its concept:
@@ -119,6 +133,13 @@ weaker than a relation, stronger than a bare mention. **One address grammar for 
 (crosses the ladder) — a store key and a pointer checker resolve one shape, not two. Bare mentions of concept names in saved bodies become
 edges on the store side (`O-write-gate`); `<uses>` is the authored form.
 
+<claim id="c-relations-read-aloud" owner="systemview-test">When a reader meets a concept's relations, each reads as a sentence — subject, verb, target, with the relationship as its predicate — and never as attribute soup</claim>
+
+**Do these claims add up to the intent?** The edge's intent is legibility — read aloud, it is a
+sentence. The one-address-grammar rule underneath it is checked where it bites: the store keys on it
+(RFC-091) and the refusal claim below catches the non-concept case; a well-formed address that names
+a missing concept is the store's to notice, not the renderer's.
+
 ## Design — rendering
 
 New renderer components in `src/atoms/Markdown/blocks/` (Ontology.js, Concept.js, with relation and
@@ -135,6 +156,17 @@ the existing address machinery), relations as readable sentences. Rules:
 - jest per renderer, leaf and container forms both (the leaf-label defect class is pinned by tests
   that mount `kind="leaf"`)
 
+<claim id="c-concept-reads-as-a-card" owner="systemview-test" kind="experiential">When a reader opens a document carrying an ontology, a concept reads as a structured surface — the body, its Why prominent, provenance chips, relations as sentences — not as prose with tags in it</claim>
+<claim id="c-edge-refusal-is-visible" owner="systemview-test">When a relation's to= names anything but a concept address, the reader sees a refusal saying so — never a quietly drawn edge</claim>
+<claim id="c-derived-wears-its-source" owner="systemview-test">When an ontology carries derived=, a reader can tell at a glance that nobody hand-wrote it, and which file projects it</claim>
+<claim id="c-the-conformance-case" owner="systemview-test" reviewers="systemlynx">When the ontologies room's SystemLynx example renders, every block in it draws correctly — the ladder, the hub root, the version-coupling concept and its relations</claim>
+
+**Do these claims add up to the intent?** Rendering's intent is that an ontology reads as a
+structured surface with honest refusals. The four cover the card, the one refusal the grammar owes
+(`o18`'s edge discipline), the projected-vs-authored distinction, and the whole-document conformance
+case against the standard's own example. Not covered, and stated: theming across the four canvases
+is the house colour discipline, checked by its own instruments, not re-claimed per block.
+
 ## Design — the meta-ontology corpus
 
 A new folder `docs/ontology/`, indexed as corpus **`meta-ontology`** (permanent, everyone). It
@@ -149,6 +181,12 @@ carries the laws as retrievable chapters:
   nodes in the graph, and the two-tier scope split (system-tier concepts with project provenance)
   is legal because of it
 - refinements from the proving ground (`O-systemlynx-reference`) land here, in the standard
+
+<claim id="c-the-grammar-answers-for-itself" owner="systemview-test">When an agent asks what a concept, a relation, or an ontology is, the meta-ontology corpus answers with the grammar's own chapters — the vocabulary, the span rule, the address forms, and why provenance is a field</claim>
+
+**Do these claims add up to the intent?** The corpus's intent is the conformance property — the
+grammar defined in itself, retrievable. One ask answers it. What no single group buys sits in the
+completeness accounting below.
 
 ## Slices, in order
 
@@ -177,6 +215,16 @@ stays scalar, the span rule, the cutter and the pointer checker all change shape
 </approval>
 
 ## Claims
+
+**The accounting, section by section.** The objective and the problem carry no claims — they are aim
+and cost, nothing checkable lands there. The four-blocks design carries the twins claim; the
+attribute tables carry the provenance claim; relation/uses carry the read-aloud claim; rendering
+carries four; the corpus carries one — eight, each one look. The slices carry none of their own:
+each slice's output is covered by the group claims above it (names → twins; renderers → the card,
+the refusal, the conformance case; corpus → the grammar answers for itself). "What this does NOT
+add" is a non-goal section and claims nothing. Cross-group remainder: nothing here claims the
+STORE's behaviour against these blocks — keying, cutting, echoing are RFC-091/092/093's contracts,
+and a reader wanting the machinery half walks those documents.
 
 <approval ask="Is this the complete list of claims for RFC-085?">
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
