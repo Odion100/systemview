@@ -310,6 +310,137 @@ answered carelessly until it was made REQUIRED, which is the precedent in both d
 has to be as cheap as `remember` is today, or it will not hold.
 </decision>
 
+## What one actually LOOKS like
+
+Written against our own system, because a shape can only be judged on a subject you already know
+cold. Nothing below is decided — it is here to be argued with.
+
+**Three things are on trial in this example** and they are worth naming before you read it: whether
+a concept earns its place by naming the mistake it prevents, whether a relation reads better nested
+under its subject than written as a standalone triple, and whether an anchor is one concept or
+several.
+
+### A system-level ontology — a few concepts from how we work
+
+```
+<ontology scope="system" label="How we work" at="1798080000000">
+
+<concept id="run" label="Run">
+Work in flight. A worklist written with a `source` — and the source is what opens it.
+**Prevents:** doing work that nothing holds. A task spoken in passing dies with the sentence
+that started it; a run is the only thing that gets chased past that sentence.
+<relation verb="opened-by" to="skill"/>
+<relation verb="opened-by" to="job"/>
+<relation verb="carries" to="report"/>
+<relation verb="ends-as" to="completion|abandonment-with-account"/>
+</concept>
+
+<concept id="claim" label="Claim">
+A statement somebody can walk afterwards to find out whether the thing does what was agreed.
+**Prevents:** reading a passing test as a met claim. The count moves on a PRESS; a proof that
+runs green moves nothing.
+<relation verb="lives-in" to="rfc|gap|report"/>
+<relation verb="proved-by" to="spec"/>
+<relation verb="classified-as" to="contractual|behavioural|experiential"/>
+</concept>
+
+<concept id="door" label="Door">
+The unit of access — a named thing an identity may or may not use, which is not a machine and
+not an application.
+**Prevents:** modelling access as "may this APPLICATION use this namespace", which cannot
+express a guest on your node or a headless member with no agent at all.
+<relation verb="granted-to" to="identity"/>
+<relation verb="guarded-by" to="grant"/>
+<note>Six decisions in the nodes room lean on this one and it is not built — `n16`.</note>
+</concept>
+
+</ontology>
+```
+
+**Every concept carries what it PREVENTS, and that is not decoration — it is the grain test.** `o5`
+settled that the why is attention: knowing a concept exists is what stops the mistake. Turn that on
+the concept set itself and it decides size. *The hold before a bundle swap* names a mistake you can
+make — reaching for a reload because a fresh build has not appeared. *Context* names none, so it is
+not a concept, it is a word. A concept that cannot finish the sentence "without this you would get
+wrong…" has not earned a place, and the line is cheap enough to write that nobody can claim it is
+ceremony.
+
+**A relation nested under its subject is the same triple written where a reader meets it.**
+`<relation verb="proved-by" to="spec"/>` inside `claim` says exactly what a standalone
+`claim proved-by spec` says, and OWL's vocabulary is the obvious source for the verb set — domain
+and range, subclassing, inverses all have a reading here. What nesting buys is that nobody has to
+open a second file to learn what a claim is, which is the whole of `o2`: substantive documentation,
+not a manifest.
+
+### A per-document stanza — `o8`'s unlock, at the bottom of this very report
+
+```
+<ontology scope="document" label="Ontologies in the system">
+<uses ref="system:run"/>
+<uses ref="system:note"/>
+
+<concept id="anchor" label="Anchor">
+The concept a stored piece of context is filed AGAINST — its home, not its subject matter.
+**Prevents:** treating "what it is about" and "what it touches" as one relation, which is how a
+near-duplicate hides.
+<relation verb="attached-to" to="note|chunk|document"/>
+</concept>
+
+<concept id="concept-set" label="Concept set">
+The enumerable list the system knows. Enumerable is the load-bearing word: it makes "does this
+exist" a LOOKUP rather than a ranked guess.
+**Prevents:** assuming a vector search can answer an existence question. It answers a similarity
+question and returns a score, which is a different thing wearing the same shape.
+</concept>
+</ontology>
+```
+
+Three concepts, two borrowed and two local, at the foot of a document that argues about them. That
+is the unlock: a document that introduces an idea says what the idea IS in a form the next reader
+can retrieve without reading the argument that produced it.
+
+### A stored note, with the hinge made concrete
+
+```
+remember({
+  text: "The window holds a bundle swap until the tab is hidden or 90s idle...",
+  anchor: "system:bundle-swap-hold",
+  touches: ["system:window", "system:build", "system:reload"],
+  scope: "project:systemview-test",
+  subscribe: "no"
+})
+```
+
+**`anchor` is one and `touches` is many, and the difference is which question each answers.**
+*Everything anchored to the bundle-swap hold* is the complete set of what we know about that one
+thing — sharp, because filing it there was a decision somebody made. *Everything that touches
+`reload`* is a wider sweep that deliberately returns more. Collapse them into one list and the
+first question stops having an answer.
+
+The cost of a single anchor is real and belongs here rather than in a footnote: a note that
+genuinely cannot name one home is a note the concept set has no room for yet — which is a finding
+about the MODEL, not an obstruction. Either the concept is missing and this note is its first
+observation, or two existing concepts are secretly one. That is the friction working, and it is the
+only mechanism in sight by which the concept set converges rather than just accumulating.
+
+### The dynamic half — projected, never authored
+
+```
+<ontology scope="system" label="Interactive markdown" derived="src/atoms/Markdown/registry.js">
+<concept id="block:decision" label="Decision block" container="true">
+A fork settled between live alternatives, with the argument as its body.
+<relation verb="holds" to="block:question"/>
+<relation verb="appears-in" to="rfc|report|arc"/>
+</concept>
+</ontology>
+```
+
+`o7` settled that this half is already derived — fifty-eight block names, their nesting rules and
+their attributes are read off the registry today by `blocks.cjs`. So it is not maintained, it is
+PROJECTED, and the only thing it needs is the shape above to be projected INTO. The tell that it is
+honest: `derived=` names the file, so a reader knows nobody hand-wrote it and nobody has to keep it
+in step.
+
 ## What is still open
 
 - **Is an anchor on a note ONE concept or a SET?** Single keeps retrieval sharp and forces a filing
