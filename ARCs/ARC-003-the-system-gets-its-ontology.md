@@ -68,7 +68,7 @@ choice and fires at a moment — armed attention, not a default load. Until that
 flagship that fails ships its finding against delivery, and this paragraph is what makes that
 reading the natural one.
 
-<objective id="O-concept-grammar" owner="systemview-test" state="open">
+<objective id="O-concept-grammar" owner="systemview-test" state="doing" note="RFC-085 executed 2026-12-24, run closed 7/7: names in both twins (parity green), four blocks rendering (concept card in three switchable variations awaiting his eye), meta-ontology corpus live with three same-day laws, provenance presses live end-to-end. 7/8 claims met. NOT done because: the card's experiential claim closes on his convergence pick, and the requirement that a stanza's self-concept RESOLVES as the document's graph address rides autobot's 093 slice 2 (indexing-is-registering) — the stanza exists, the store cannot hold it yet. Reviewer badges owed by autobot (twins) and systemlynx (conformance).">
 **what we are building** — the meta-ontology: the grammar of the model itself, authored in our own
 tagged markdown (`o4`) and defined in its own corpus (`o18`), because the model is documentation and
 obeys its own rules. An `<ontology scope= label= at=>` container holds `<concept id= label= docs=>`
