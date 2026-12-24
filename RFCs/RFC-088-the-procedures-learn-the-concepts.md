@@ -50,11 +50,10 @@ further context each kept concept names → HOLD what you judge you need, drop t
   which is exactly why the held half exists, and what the monitor's touched rows and cliff render
   (RFC-097).
 
-**And with NO open run, only the second layer builds — his note, so the skill says it instead of an
-agent reading a refusal as failure:** a hold rides a run (RFC-095), so a bare cold start — records
-read, no worklist open yet — builds CONTEXT and not the loop: the concepts still drive the walk, the
-pointers still load, and nothing stands, because there is nothing for it to stand on. Building
-without holding is the legal outcome there; the loop layer starts when a run opens and the holds
+**With NO open run, only the second layer builds.** A hold rides a run (RFC-095), so a bare cold
+start — records read, no worklist open yet — builds working context and not the loop: the concepts
+still drive the walk, the pointers still load, and nothing stands because there is nothing for it to
+stand on. The skill carries this caveat itself; the loop layer starts when a run opens and the holds
 ride it.
 
 Its run surface, declared here because the plan commissions it:
@@ -68,10 +67,7 @@ Its run surface, declared here because the plan commissions it:
 
 **2 · `context-retrieval` reframed around building.** Its rebuild half FOLDS INTO the new skill —
 §0's post-compaction walk becomes: records first (unchanged), then concept-building with the open
-run's subjects as the reading list — the concepts come to you. The step stays ONE pointer line to the
-skill, plus one note: with an open run the holds ride it and the loop builds; with none, you are
-building context only — still concept-driven, nothing held, and that is the walk working, not a
-miss. The doors become three, in order:
+run's subjects as the reading list — the concepts come to you. The doors become three, in order:
 concept lookup (exact, the navigating door) · semantic search over concepts · chunk search as the
 fallback, each answer saying which layer answered. No step suggests a bare similarity search as the
 first move on a known subject. The skill keeps its name and its triggering phrases — no regression
