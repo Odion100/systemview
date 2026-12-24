@@ -93,6 +93,11 @@ document, not as tag source, because agents and the user meet it in the window.
   stanzas, with a test against the new container blocks
 - the grammar corpus defines every verb shipped in any stanza, and documents the no-reasoner
   posture (`o19`) with its revisit condition
+- the grammar corpus teaches the ROOT-CONCEPT shape: a scope's top layer is honestly hub-shaped —
+  a framework's root carries a long relation list because it defines the whole, LONG BUT NOT
+  TOTAL: the root lists the majors as a table of contents, the parts carry their own structure
+  one hop down, and the payoff is orientation — the root's fan-out is the map a cold reader
+  lands on
 - the meta-ontology states how CLASS and INSTANCE stay sensible: classes are authored, instances
   are mostly PROJECTED (`o7` — the census is recomputed, never maintained), and an authored
   instance buys its seat by being worth referencing — the projector enumerates, the author
