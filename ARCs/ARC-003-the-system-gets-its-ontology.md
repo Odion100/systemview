@@ -173,7 +173,10 @@ objective's.
 - semantic search over the concept space returns authored concept blocks carrying their age — never
   chunk excerpts
 - the concept space contains no chunk embeddings
-- the same query, scope-narrowed, returns an honestly different result set
+- scope is a SEARCH CONSTRAINT, not a post-filter: a concept outside the asked scope never
+  occupies a rank slot, so narrowing changes which concepts are COMPARED rather than which survive
+  — proven by a planted out-of-scope near-twin that a global search ranks and a narrowed search
+  never does, with the narrowed scores read off a comparison it was absent from
 - embedding runs on the concept BODY, never the name
 - a concept carries ALIASES — several names, one home — and a merge mints one: the retired
   concept's name lands on the survivor's alias list rather than dying
@@ -209,8 +212,9 @@ concept step.
   refusal — never silently accepted
 - the forced search matches aliases as well as primary names — the lookup is forgiving where the
   home stays one
-- every save's return carries the nearest concepts by vector, silent below the threshold — a clean
-  save, the common case, costs nothing to read
+- every save's return carries the nearest concepts by vector, silent below a DECLARED threshold
+  (a named constant, not a magic number) — proven with a case on each side of it; a clean save,
+  the common case, costs nothing to read
 - a near-duplicate is undone by the writer, never prevented by the verb — a save blocked on
   similarity is a refusal the gate does not own
 - saving onto an existing concept UPDATES it: the fourth observation lands on the concept, not
@@ -267,6 +271,9 @@ instrument and doc-maintenance, not to this script.
 - editing prose under a pointed heading leaves the pointer resolving
 - the pointer checker runs over a corpus and names every unresolvable `docs=` and edge target, and
   is runnable by hand and by maintenance — down-ladder references (`o15`) are among what it flags
+- the checker is proven against a planted unresolvable of EACH kind — a missing file, a resolving
+  file with a missing heading, a missing symbol, and an edge whose target concept's home retired —
+  and a clean corpus returns empty rather than erroring
 - an unstanza'd corpus shows identical cuts before and after — a regression suite proves nothing
   moved for documents with no stanza
 - re-indexing stays hash-incremental: an unchanged file costs nothing under the new cutter
@@ -403,8 +410,11 @@ that room's slice, not this arc.
   adjusted by hold/drop from then on — the skill's bottom-of-file ontology is what the step WALKS,
   never what the run starts holding; the loaded set being readable state is what room 1's monitor
   surface renders
-- what is pulled is concept BLOCKS, dense, under a size budget — the highest-rent surface is not
-  flooded
+- what is pulled is concept BLOCKS, dense, under a DECLARED budget in the shape loop context
+  already uses: at most N held concepts rendered in full (N a named constant beside
+  `MAX_CONTAINERS`), each body truncated per-entry so no single concept can blow it, and an
+  overflow line naming how many more are held — proven by holding N+3 and reading the block; the
+  full body stays one dial away (the dialable-verbatim rule already guarantees it)
 - the held set is queryable with per-concept hold age — what room 1's monitor renders; HELD
   (standing, until dropped) and TOUCHED (passed through, decaying) are distinct in the record
 - no new hook type or slot machinery ships for this; it rides the existing skill loop-context path
@@ -439,7 +449,12 @@ README and API docs. AND THE GRAMMAR BENDS TO WHAT HE LEARNS: the current defini
 crystallized but not closed — writing a whole framework's world is what finds their limits, so
 where he judges a better way to say or structure a thing, he refines rather than conforms, and
 the meta-ontology absorbs what proves better. The reference ontology is the standard-setter, not
-the first customer.
+the first customer. AND THE FLAGSHIP'S TEST IS DELIVERY, NOT PROSE: the hand-roll rule already
+failed three retrieval channels — recorded in the store, written in the handbook, and quoted
+verbatim in a file in the same folder where the raw POST got written anyway — so this ontology's
+job is to make the concept exist, correct and findable, while the ARRIVING is `O-write-gate`'s
+echo and `O-loop-context-concepts`' built set. If hand-rolling continues after this ships, the
+finding reads against delivery, not against the ontology.
 
 **requirements** —
 - the ontology lives in the SystemLynx repo, registered, carrying at least Service, Module, Client,
