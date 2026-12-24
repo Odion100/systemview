@@ -533,8 +533,13 @@ Which quietly answers `d1`'s unfaced cost: the set changes only at discrete, age
 build at run-open, hold/drop after — so nothing recomposes from a moving world and nothing can be
 a turn late. The surface is agent-written by construction. The parallel that proves the shape: a
 skill opens a run (the plan made state); now it opens a working set (attention made state). The
-named cost: a step an agent can skip — the monitor is the chase for now, a run with an empty held
-set being visible at a glance; enforcement only if practice measurably leaks (`o9`).
+skippable-step cost CLOSED, by machinery that already exists — his call, 2026-12-24: *"with the
+concept of milestones that we built on the worklist, we can define required milestones — so the
+context-building step could actually be a first required step, so you know it actually gets done
+to some extent."* The split is the right one: the REQUIRED FIRST MILESTONE proves the step
+happened (the run is not healthy until it is hit), and the monitor proves it happened WELL —
+forcing judgment would only produce compliance theater, an agent loading junk to tick the box.
+Enforcement where enforcement works, observation where only observation does.
 
 **The traversal detail that completes it:** relations point back to their home ontologies, so the
 graph walks without opening documents — see an edge, dial its target concept, choose to hold it.
