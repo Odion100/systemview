@@ -151,7 +151,7 @@ the geometry is the instrument, read within scope. Nothing is thrown away: every
 chunk stays; what the index holds changes. Coverage is use-driven (`o17`) — nobody sits down to
 write a model; holes get plugged where work touches them.
 
-<objective id="O-concept-store" owner="autobot" state="open" needs="O-concept-grammar">
+<objective id="O-concept-store" owner="autobot" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — the concept store (`o13`, `o14`, `o15`): concepts get their OWN vector
 space, holding concept bodies only — never shared with the chunk index, because `o14`'s instrument
 only reads true where concepts are measured against concepts. Beside it, an enumerable registry of
@@ -184,7 +184,7 @@ objective's.
   compaction cliff) without the store knowing anything about rendering
 </objective>
 
-<objective id="O-write-gate" owner="autobot" state="open" needs="O-concept-store">
+<objective id="O-write-gate" owner="autobot" state="open" needs="O-concept-store" reviewed="2026-12-24">
 **what we are building** — the gate inside the MCP verbs (`o11`, `o12`, `o16`): `remember()`
 requires a concept. The save begins with an exact existence check — the same name IS the same
 home, so a hit UPDATES that concept's observations rather than adding beside it; genuinely new
@@ -235,7 +235,7 @@ concept step.
   as cheap as the restatement.
 </objective>
 
-<objective id="O-chunk-by-concept" owner="autobot" state="open" needs="O-concept-store">
+<objective id="O-chunk-by-concept" owner="autobot" state="open" needs="O-concept-store" reviewed="2026-12-24">
 **what we are building** — delivery becomes concept-complete (`o13`): where a document carries a
 stanza, `docsIndex` cuts it by the concepts' spans — the stanza defines the cuts — and retrieval
 through a concept delivers the whole span, never a mid-subject slice; heading-based chunking stays
@@ -272,7 +272,7 @@ instrument and doc-maintenance, not to this script.
 - re-indexing stays hash-incremental: an unchanged file costs nothing under the new cutter
 </objective>
 
-<objective id="O-geometry-instrument" owner="autobot" state="open" needs="O-concept-store">
+<objective id="O-geometry-instrument" owner="autobot" state="open" needs="O-concept-store" reviewed="2026-12-24">
 **what we are building** — `o14` as a consumable instrument, not a phrase: the embedded concept
 space read as the graph's measurement, emitted as STRUCTURED FINDINGS something can act on —
 duplicate-suspect pairs (near-identical returns within a scope), converging boundaries (a query
@@ -306,7 +306,7 @@ carried by the procedures, and a missing stanza gets noticed the way a missing r
 `governed-by` routes by SUBJECT — the third delivery channel beside hooks (moment) and
 descriptions (task-shape): touch the material and the material names its procedure.
 
-<objective id="O-stanza-practice" owner="systemview-test" state="open" needs="O-concept-grammar">
+<objective id="O-stanza-practice" owner="systemview-test" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — the authored half, independent of the machinery (it needs only the
 grammar to exist): every document-writing procedure adopts the stanza. `planning`,
 `rfc-authoring`, `report-authoring`, `gap-authoring` and `arc-authoring` each instruct the stanza at
@@ -339,7 +339,7 @@ that aims nothing.
   next room's document
 </objective>
 
-<objective id="O-retrieval-procedures" owner="systemview-test" state="open" needs="O-write-gate,O-chunk-by-concept,O-geometry-instrument">
+<objective id="O-retrieval-procedures" owner="systemview-test" state="open" needs="O-write-gate,O-chunk-by-concept,O-geometry-instrument" reviewed="2026-12-24">
 **what we are building** — the three heavy rewrites from the reach inventory. `context-maintenance`
 gains the instrument: its passes read the store's converging-pairs report within each scope and walk
 the cross-scope reading table (homonym — leave both; edge wanted — write it; misfiled — re-scope);
@@ -376,21 +376,24 @@ done-when.
 </objective>
 
 <objective id="O-loop-context-concepts" owner="autobot" state="open" needs="O-concept-grammar">
-**what we are building** — skill-carried concepts join loop context, on machinery that already
-exists: skills already emit loop context while their run is open, so
-a skill carrying its ontology at the bottom has those concepts armed when its run opens — *"if you
-register ontologies, then they could become a part of the loop context… just like the worklist is
-implemented during the skill."* Concepts are the densest tenant for the highest-rent surface:
-definitions, not discussion, billed every turn. Manual loop-context strings stay — the concept pull
-is additive. The fuller slot design (a face composing from position) is room 1's and arrives with
+**what we are building** — the concepts an agent BUILT live in loop context, on machinery that
+already exists: skills already emit loop context while their run is open, and the worklist is the
+precedent for the channel — *"if you register ontologies, then they could become a part of the loop
+context… just like the worklist is implemented during the skill."* Nothing is pre-loaded — *"if
+they get a default, then they won't build their own."* The skill's bottom-of-file ontology is the
+READING LIST; the context-building step (the required first milestone, O-stanza-practice) is where
+the agent walks it and holds what it judges it needs; loop context is where the held set LIVES for
+the rest of the run — definitions, not discussion, billed every turn, the densest tenant for the
+highest-rent surface. Manual loop-context strings stay — the concept tenancy is additive. The fuller slot design (a face composing from position) is room 1's and arrives with
 that room's slice, not this arc.
 
 **requirements** —
-- a skill carrying a bottom-of-file ontology has those concepts present in its loop context while
-  its run is open — observable in the composed context
-- the concepts are CHOSEN, not force-fed: the skill's set is the default load, and the agent
-  holds and drops concepts from its standing set — the loaded set being readable state is what
-  room 1's monitor surface renders
+- a concept the agent HOLDS during a run is present in the composed loop context while the run is
+  open — observable there, and gone when dropped
+- nothing loads itself: the held set is built by the agent in the context-building step and
+  adjusted by hold/drop from then on — the skill's bottom-of-file ontology is what the step WALKS,
+  never what the run starts holding; the loaded set being readable state is what room 1's monitor
+  surface renders
 - what is pulled is concept BLOCKS, dense, under a size budget — the highest-rent surface is not
   flooded
 - the held set is queryable with per-concept hold age — what room 1's monitor renders; HELD
