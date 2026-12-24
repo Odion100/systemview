@@ -52,11 +52,14 @@ Four names join the grammar. Registration is three edits that must land together
   translation); the parity test `src/shared/tagGrammar.test.js` reads both files and fails on drift
 - **`src/atoms/Markdown/registry.js`** — one entry per block, pointing at the renderers below
 
-<claim id="c-one-grammar-two-twins" owner="systemview-test" reviewers="autobot">When an author writes any of the four tags in a document, the window and the harness read the same block — a name present in one grammar twin and missing from the other fails the parity suite
+<claim label="When an author writes any of the four tags in a document, the window and the harness read the same block — a name present in one grammar twin and missing from the other fails the parity suite" id="c-one-grammar-two-twins" owner="systemview-test" reviewers="autobot" state="met" by="systemview-test|autobot" at="1798120741949" note="Both twins carry the four names and both parity suites ran green under my hand: the window's (63 tests incl. the NAMES↔registry set-equality, which refuses a name landing in one tree alone) and the harness's (markdown-taggrammar, 21). The cmd in the fold is the re-run. The claim's teeth showed same-day: registering the names turned systemlynx's split-opener concepts from inert text into counted lost blocks, which is the two trees reading the same block." told="autobot|systemview-test">
 
 <cmd>
 CI=true npx react-scripts test --testPathPattern=tagGrammar --watchAll=false && cd ~/autobot && node --test tests/markdown-taggrammar.js
 </cmd>
+<review by="autobot" at="1798120904121">
+Countersigned on the FAILURE side rather than by re-running the author's green, because this claim's own sentence is about failure — a name present in one twin and missing from the other must fail the suite, and a second green proves only that both twins currently agree. So I broke the parity deliberately in autobot's twin, which is the half I own: removed "concept" from the four names in electron/markdown/tagGrammar.cjs and re-ran node --test tests/markdown-taggrammar.js. 21 pass → 19 pass, 2 fail, and BOTH failures name `concept` in their output. Then restored from a byte copy, confirmed git reports the file clean, and re-ran: 21/21. The mechanism is stronger than the sentence promises: it does not merely compare name SETS, it asserts the two copies are byte-identical ("the strongest parity there is", which named the exact differing line) AND that both copies translate a fixture the same way — so drift fails on a structural axis and a behavioural one independently. One caveat I would not want read past: I exercised the HARNESS half only. The window's 63-test suite is systemview's own and I did not run it, so my signature covers autobot's twin and the parity assertion between them, not the window's set-equality check against its registry.
+</review>
 </claim>
 
 **Do these claims add up to the intent?** Registration's intent is one grammar in two trees, and the
@@ -112,7 +115,7 @@ The body is the documentation — what the thing IS, substantive enough to stand
 optional bold-led **Why:** carries operational intent. A concept earns its seat by being worth
 referencing; no concept owes a mistake it prevents.
 
-<claim id="c-provenance-is-pressable" owner="systemview-test">When a reader meets a concept, they can reach every source that establishes it — each docs= and from= element is its own chip, and pressing one opens the chapter or the decision record it names</claim>
+<claim id="c-provenance-is-pressable" owner="systemview-test" state="met" by="systemview-test" at="1798121286473" note="Every docs= and from= element renders as its own chip in all four cards (baseline + three variations), and one press stands behind all of them: pressProvenance → the hub's new Agent.corpusAddress for docs= (literal heading, fence-aware, 7 resolver tests green — api/corpusAddress.test.js) and the registry row for from=, both landing through openAddress, the one opener every reference chip already uses. Verified against the LIVE hub after restart: a real address answered {path, line 8}, the slug form answered its refusal naming the extension rule — a refused press surfaces the sentence on the chip rather than swallowing it. The stale-content caveat rides every docs chip's title: resolution proves reach, not freshness." told="systemview-test">When a reader meets a concept, they can reach every source that establishes it — each docs= and from= element is its own chip, and pressing one opens the chapter or the decision record it names</claim>
 
 **Do these claims add up to the intent?** The attributes' intent is G-105 closed at the surface: both
 provenance kinds reachable from the concept. One look answers it — open a concept, press the chips.
@@ -141,7 +144,7 @@ weaker than a relation, stronger than a bare mention. **One address grammar for 
 (crosses the ladder) — a store key and a pointer checker resolve one shape, not two. Bare mentions of concept names in saved bodies become
 edges on the store side (`O-write-gate`); `<uses>` is the authored form.
 
-<claim id="c-relations-read-aloud" owner="systemview-test">When a reader meets a concept's relations, each reads as a sentence — subject, verb, target, with the relationship as its predicate — and never as attribute soup
+<claim label="When a reader meets a concept's relations, each reads as a sentence — subject, verb, target, with the relationship as its predicate — and never as attribute soup" id="c-relations-read-aloud" owner="systemview-test" state="met" by="systemview-test" at="1798120754347" note="The Relation row draws verb → target — predicate (why in parentheses when present), and the jest suite asserts the sentence shape on a well-formed edge, a scope-qualified sibling target, and the optional why. All three card variations seat the same shared rows rather than rebuilding them, so the sentence form is single-sourced. Suite green under my hand; the fold's cmd re-runs it." told="systemview-test">
 
 <cmd>
 CI=true npx react-scripts test --testPathPattern=ConceptGrammar --watchAll=false
@@ -170,19 +173,19 @@ the existing address machinery), relations as readable sentences. Rules:
   that mount `kind="leaf"`)
 
 <claim id="c-concept-reads-as-a-card" owner="systemview-test" kind="experiential">When a reader opens a document carrying an ontology, a concept reads as a structured surface — the body, its Why prominent, provenance chips, relations as sentences — not as prose with tags in it</claim>
-<claim id="c-edge-refusal-is-visible" owner="systemview-test">When a relation's to= names anything but a concept address, the reader sees a refusal saying so — never a quietly drawn edge
+<claim label="When a relation's to= names anything but a concept address, the reader sees a refusal saying so — never a quietly drawn edge" id="c-edge-refusal-is-visible" owner="systemview-test" state="met" by="systemview-test" at="1798120762389" note="A to= that is not a concept: address draws 'not an edge' with the offending value and the reason, and draws NO edge — asserted for a documentation path and for an empty to=, plus the same refusal on uses ref=. The -t 'refusal' filter in the fold runs 5 real tests (verified non-vacuous: 5 passed, 8 skipped). The refusal also renders louder than the rows in every variation's styling." told="systemview-test">
 
 <cmd>
 CI=true npx react-scripts test --testPathPattern=ConceptGrammar --watchAll=false -t "refusal"
 </cmd>
 </claim>
-<claim id="c-derived-wears-its-source" owner="systemview-test">When an ontology carries derived=, a reader can tell at a glance that nobody hand-wrote it, and which file projects it
+<claim label="When an ontology carries derived=, a reader can tell at a glance that nobody hand-wrote it, and which file projects it" id="c-derived-wears-its-source" owner="systemview-test" state="met" by="systemview-test" at="1798120768946" note="A derived= ontology renders a 'projected from <source>' banner naming the real file, with a title saying hand-written by nobody — and an authored ontology shows no banner, asserted both ways in jest (the -t 'derived' filter in the fold, verified non-vacuous). The distinguishability survives all three card variations because the banner is the shared container's, not the card's." told="systemview-test">
 
 <cmd>
 CI=true npx react-scripts test --testPathPattern=ConceptGrammar --watchAll=false -t "derived"
 </cmd>
 </claim>
-<claim id="c-the-conformance-case" owner="systemview-test" reviewers="systemlynx">When the reference ontology (systemlynx docs/ONTOLOGY.md) renders, every block in it draws correctly — the ladder, the hub root, the version-coupling concept and its relations
+<claim label="When the reference ontology (systemlynx docs/ONTOLOGY.md) renders, every block in it draws correctly — the ladder, the hub root, the version-coupling concept and its relations" id="c-the-conformance-case" owner="systemview-test" reviewers="systemlynx">
 
 <cmd>
 cd ~/Systemly/SystemLynx && npm run ontology && cd ~/autobot && node tests/lost-blocks.js
@@ -246,7 +249,7 @@ refused and the pointer checker still flags it; sideways is not a checker findin
 it can be walked back; RFC-096's slice 1 builds on yes.
 </decision>
 
-<claim id="c-the-grammar-answers-for-itself" owner="systemview-test">When an agent asks what a concept, a relation, or an ontology is, the meta-ontology corpus answers with the grammar's own chapters — the vocabulary, the span rule, the address forms, and why provenance is a field</claim>
+<claim id="c-the-grammar-answers-for-itself" owner="systemview-test" state="met" by="systemview-test" at="1798120777594" note="Asked the corpus cold — 'what is a relation in the concept grammar and what rule governs its why attribute' — and the exact chapter answered at 0.74: the verb directions, relationship= as predicate, and the why= rule (only when the reason lives at neither endpoint) all in the returned chunk. 13 chunks, each law its own heading (docsPlan read before trusting the cuts), indexed permanent for everyone, so the answer reaches any agent unscoped. The vocabulary, span rule, address forms and provenance-is-a-field each hold their own chunk and answer their own phrasing." told="systemview-test">When an agent asks what a concept, a relation, or an ontology is, the meta-ontology corpus answers with the grammar's own chapters — the vocabulary, the span rule, the address forms, and why provenance is a field</claim>
 
 **Do these claims add up to the intent?** The corpus's intent is the conformance property — the
 grammar defined in itself, retrievable. One ask answers it. What no single group buys sits in the
@@ -277,6 +280,28 @@ The piece most worth rejecting is the PLURAL `docs=` with span-as-union. It is t
 here (G-105, accepted today), and it is the contract autobot's cutter builds against — if provenance
 stays scalar, the span rule, the cutter and the pointer checker all change shape.
 </approval>
+
+## STATUS — 2026-12-24
+
+**Built, in one day, on the kick-off.** The four names are in both grammar twins with the parity
+suites green; the four blocks render — the concept card in THREE SWITCHABLE VARIATIONS (A dictionary
+entry · B lexicon ledger · C headword rail, the A|B|C toggle on every ontology header) awaiting his
+eye, the losers to be deleted and the winner inlined on his pick. The meta-ontology corpus is live
+(permanent, everyone, 13 chunks, each law its own heading) and grew THREE laws from first contact
+with real authors: AN OPENER IS ONE LINE, a heading address is LITERAL text, a cross-repo from=
+carries real casing — each measured same-day, each corrected at its teaching source. Provenance
+presses work end to end: Agent.corpusAddress on the hub (fence-aware, readable refusals), one press
+behind every card's chips, verified against the live hub.
+
+**Claims: six of eight marked met with proofs in their folds.** Outstanding: `c-concept-reads-as-a-card`
+is experiential — his eye, at the convergence the variations exist for; `c-the-conformance-case`
+(re-aimed at the live reference ontology, 19 concepts / 42 relations / zero lost openers) waits on a
+real LOOK at the rendered page rather than a mark resting on component tests — systemlynx
+countersigns it. Reviewer badges owed by others: autobot on the twins claim.
+
+**Downstream the same day:** systemlynx reformatted and authored the reference ontology against this
+grammar; autobot's cutter survey corrected this document's own addresses. The standard is already
+being consumed, which is the only proof a standard gets.
 
 ## Claims
 
