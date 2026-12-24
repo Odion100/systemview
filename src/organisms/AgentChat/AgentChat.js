@@ -73,6 +73,8 @@ import { bandTabs, tabOfSource, bandLabel, bandHead, withDefaultList, showsPlan,
 import { nowLine as runNowLine } from "./nowLine";
 import { runDelete } from "./runDelete";
 import NudgeCog from "./NudgeCog";
+import ContextCog from "./ContextCog";
+import ContextDrawerSwitch from "../ContextDrawerSwitch/ContextDrawerSwitch";
 import BandSettings from "./BandSettings";
 import { unseenSubagents } from "./unseenSubagents";
 import { deleteReport as deleteReportFile, reportIndexSets, listReports } from "../../utils/reportOps";
@@ -6395,6 +6397,10 @@ const countdown = (str, now = Date.now()) => {
   // Deliberately not persisted: a tab choice is where he left off and worth remembering, while a
   // settings panel left open across every reopen is a panel in the way.
   const [bandSettings, setBandSettings] = useState(false);
+  // RFC-097 slice 4 — THE STANDING-CONTEXT DRAWER IS SUMMONED. The state lives up here beside the
+  // settings pane's for the identical reason: the pane is a SIBLING of the tab row rather than a
+  // child of the button, so a child of that flex row could only ever have drawn over the band.
+  const [ctxDrawer, setCtxDrawer] = useState(false);
 
   // EVERY KIND GETS ITS OWN PANE, DERIVED FROM ONE MAPPING — his design, 2026-11-09: *"spread out
   // all the lists into the separate tabs, meaning that skills separately. And assignment"*, plus
@@ -8029,6 +8035,7 @@ const countdown = (str, now = Date.now()) => {
                       pinned beside it and never moves. Everything in the drawer is a list of steps
                       with an owner and a completion state, so the thing that configures the nudge
                       belongs where the lists are. */}
+                  <ContextCog open={ctxDrawer} onToggle={setCtxDrawer} />
                   <NudgeCog open={bandSettings} onToggle={setBandSettings} />
                 </div>
               )}
@@ -8041,6 +8048,22 @@ const countdown = (str, now = Date.now()) => {
                   happening to the row: it is one tab among the others and it is marked like one
                   (c18, and his correction — "we have a border on the bottom and that's enough"). */}
               {bandSettings && <BandSettings projectCode={projectCode} />}
+
+              {/* THE STANDING CONTEXT AS A PANE IN THE BAND, on the same shape BandSettings
+                  established — "treat it like a tab below", never a popup over the band. Asked by
+                  SESSION rather than by slot: the drawer is about the conversation on screen, and
+                  `attachedId` is the one identifier that names it exactly. `events` carries the
+                  every-turn shelf, which is already in the feed; the loop-context block comes from
+                  the hub's own door, because autobot emits it nowhere (G-120). */}
+              {ctxDrawer && (
+                <ContextDrawerSwitch
+                  agent={projectCode}
+                  session={attached && attached !== "fresh" ? attachedId : null}
+                  events={work.events}
+                  open
+                  onClose={() => setCtxDrawer(false)}
+                />
+              )}
 
               <div className={`${CLASSNAME}__strip${bandSettings ? ` ${CLASSNAME}__strip--off` : ""}`}>
           {/* ONE RENDERER FOR A LANE ROW, flat or nested — the row, its in-place panel, its

@@ -1,0 +1,475 @@
+// THE STANDING-BLOCK DRAWER — stylesheet.
+//
+// No hex values and no local palette: every colour is a theme token, so the drawer is right in both
+// themes without a second definition. Two rules here are load-bearing rather than decorative:
+//
+//   · `.cdd-lit__text` is `white-space: pre` and the pane scrolls SIDEWAYS. Nothing reflows, so a
+//     line break on screen is a line break in the block. The wrap toggle relaxes this on request.
+//   · everything this window DERIVED is on `--sv-amber`-marked ground carrying the `⟂` sigil, and
+//     the literal pane's ground is the plain code ground. The two are meant to be distinguishable
+//     from across the room, because the failure mode for this surface is arithmetic that reads as
+//     part of what the agent received.
+
+.cdd {
+  --cdd-rows: 340px;
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(960px, 100%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--sv-surface);
+  border-left: 1px solid var(--sv-border);
+  box-shadow: -14px 0 34px -18px rgba(0, 0, 0, 0.55);
+  color: var(--sv-text);
+  font-size: 12px;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: -14px 0 34px -18px rgba(0, 0, 0, 0.55), inset 2px 0 0 var(--sv-accent);
+  }
+
+  // ── head ──────────────────────────────────────────────────────────────────────────────────────
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    padding: 10px 12px 9px;
+    border-bottom: 1px solid var(--sv-border);
+    background: var(--sv-pane-header);
+  }
+
+  &__title {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+  }
+
+  &__word {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sv-text-strong);
+  }
+
+  &__agent {
+    font-family: monospace;
+    color: var(--sv-text-muted);
+  }
+
+  &__facts {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+
+  &__badge {
+    font-family: monospace;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 9px;
+    border: 1px solid var(--sv-border);
+    color: var(--sv-indigo);
+
+    // WHICH RUN DECLARED THE MODE — read off the block's own opening tag, so it is a fact about the
+    // block and not an inference about the agent.
+    &--src { color: var(--sv-blue); }
+  }
+
+  &__fact {
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--sv-text-muted);
+  }
+
+  // The event's own count disagreeing with the characters in hand is the one thing on this surface
+  // that could mean the "verbatim" text is not whole, so it is the one thing that shouts.
+  &__fact-warn {
+    color: var(--sv-danger);
+    font-weight: 600;
+  }
+
+  &__dim {
+    color: var(--sv-text-faint);
+  }
+
+  &__close {
+    appearance: none;
+    border: 1px solid var(--sv-border);
+    background: var(--sv-block);
+    color: var(--sv-text);
+    border-radius: 4px;
+    padding: 3px 11px;
+    font-size: 11px;
+    cursor: pointer;
+
+    &:hover { background: var(--sv-hover); }
+    &:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 1px; }
+  }
+
+  // ── the two standing layers ────────────────────────────────────────────────────────────────────
+  //
+  // Both buttons are always on screen whatever either layer is saying, so one layer's absence is
+  // never a reason the other layer is the only one he can see.
+  &__layers {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--sv-border-soft);
+    background: var(--sv-nav-band);
+  }
+
+  &__layer {
+    appearance: none;
+    border: 1px solid var(--sv-border);
+    background: transparent;
+    color: var(--sv-text-muted);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 11px;
+    cursor: pointer;
+
+    &--on {
+      background: var(--sv-block);
+      color: var(--sv-text-strong);
+      border-color: var(--sv-accent);
+    }
+    &:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 1px; }
+  }
+
+  &__layer-state {
+    margin-left: 7px;
+    font-family: monospace;
+    font-size: 10px;
+    color: var(--sv-text-faint);
+  }
+
+  // WHERE THE CHARACTERS CAME FROM. The two layers are recovered from completely different places
+  // — one from autobot's own event, one out of the CLI transcript — and a surface claiming to show
+  // the literal block should say which rather than being taken on trust.
+  &__via {
+    margin-left: auto;
+    font-family: monospace;
+    font-size: 10px;
+    color: var(--sv-text-faint);
+    max-width: 58ch;
+    text-align: right;
+  }
+
+  // ── body ──────────────────────────────────────────────────────────────────────────────────────
+  &__body {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+  }
+
+  &__block {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+  }
+
+  &__rows {
+    width: var(--cdd-rows);
+    min-width: 0;
+    border-left: 1px solid var(--sv-border);
+    overflow: auto;
+    background: var(--sv-canvas);
+  }
+
+  &__panes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--sv-border-soft);
+  }
+
+  &__pane {
+    appearance: none;
+    border: 1px solid var(--sv-border);
+    background: transparent;
+    color: var(--sv-text-muted);
+    border-radius: 4px;
+    padding: 2px 10px;
+    font-size: 11px;
+    cursor: pointer;
+
+    &--on {
+      background: var(--sv-block);
+      color: var(--sv-text-strong);
+      border-color: var(--sv-accent);
+    }
+    &:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 1px; }
+  }
+
+  &__wrap {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--sv-text-faint);
+    cursor: pointer;
+  }
+
+  &__scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    background: var(--sv-code-ground);
+  }
+
+  @media (max-width: 900px) {
+    &__body { flex-direction: column; }
+    &__rows { width: auto; border-left: none; border-top: 1px solid var(--sv-border); }
+  }
+}
+
+// ── the literal pane ────────────────────────────────────────────────────────────────────────────
+.cdd-lit {
+  display: flex;
+  align-items: flex-start;
+  min-height: 100%;
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.5;
+
+  &__gutter {
+    position: sticky;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 8px 8px 10px;
+    background: var(--sv-code-ground);
+    border-right: 1px solid var(--sv-border-soft);
+    color: var(--sv-text-faint);
+    text-align: right;
+    // OURS, NOT THE BLOCK'S — unselectable so a drag across the pane copies the characters alone.
+    user-select: none;
+
+    span { display: block; }
+  }
+
+  &__text {
+    margin: 0;
+    padding: 8px 14px 24px;
+    white-space: pre;
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--sv-text);
+    background: transparent;
+    border: 0;
+  }
+
+  &--wrap &__text {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+}
+
+// ── anything this window computed ────────────────────────────────────────────────────────────────
+.cdd-mine {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: var(--sv-amber-text);
+  background: var(--sv-inset);
+  border-left: 2px solid var(--sv-amber);
+
+  &__sigil {
+    font-weight: 700;
+    color: var(--sv-amber);
+  }
+}
+
+.cdd-rail {
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--sv-border-soft);
+  font-size: 11px;
+
+  &__label { color: var(--sv-text-muted); }
+
+  &__ticks {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+
+  &__tick {
+    appearance: none;
+    border: 1px solid var(--sv-border);
+    background: transparent;
+    color: var(--sv-text-faint);
+    border-radius: 3px;
+    min-width: 20px;
+    padding: 0 5px;
+    font-size: 10px;
+    font-family: monospace;
+    cursor: pointer;
+
+    &--moved { color: var(--sv-amber-text); border-color: var(--sv-amber); background: var(--sv-inset); }
+    &--base { outline: 2px solid var(--sv-accent); outline-offset: 0; }
+    &--now { color: var(--sv-text-strong); border-color: var(--sv-accent); cursor: default; }
+    &:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 1px; }
+  }
+
+  &__delta {
+    font-family: monospace;
+    color: var(--sv-amber-text);
+  }
+}
+
+// ── the changes pane ────────────────────────────────────────────────────────────────────────────
+.cdd-dif {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+
+  &__ribbon {
+    padding: 7px 11px;
+    line-height: 1.5;
+    max-width: 92ch;
+
+    b { color: var(--sv-text-strong); }
+  }
+
+  &__against {
+    padding: 6px 11px 0;
+    color: var(--sv-text-muted);
+
+    b { color: var(--sv-text-strong); }
+  }
+
+  &__note {
+    margin: 7px 11px 0;
+    padding: 5px 9px;
+    line-height: 1.5;
+  }
+
+  &__count {
+    display: flex;
+    gap: 12px;
+    padding: 6px 11px 8px;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--sv-text-faint);
+  }
+
+  &__tally {
+    &--add { color: var(--sv-indigo); font-weight: 600; }
+    &--del { color: var(--sv-danger); font-weight: 600; }
+  }
+
+  &__rows {
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    padding-bottom: 24px;
+  }
+
+  &__row {
+    display: flex;
+    align-items: flex-start;
+
+    &--add { background: var(--sv-inset); }
+    &--del { background: var(--sv-inset); opacity: 0.85; }
+  }
+
+  &__no {
+    width: 36px;
+    flex: 0 0 36px;
+    text-align: right;
+    padding-right: 7px;
+    color: var(--sv-text-faint);
+    user-select: none;
+  }
+
+  &__mark {
+    width: 14px;
+    flex: 0 0 14px;
+    text-align: center;
+    user-select: none;
+    color: var(--sv-text-faint);
+  }
+
+  &__row--add &__mark { color: var(--sv-indigo); font-weight: 700; }
+  &__row--del &__mark { color: var(--sv-danger); font-weight: 700; }
+
+  &__text {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: monospace;
+    color: var(--sv-text);
+  }
+
+  &__row--del &__text { color: var(--sv-text-muted); text-decoration: line-through; }
+
+  &__gap {
+    padding: 2px 0 2px 50px;
+    color: var(--sv-text-faint);
+    font-style: italic;
+  }
+}
+
+// ── the stated screens ──────────────────────────────────────────────────────────────────────────
+.cdd-say {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px 22px;
+  max-width: 74ch;
+
+  b { color: var(--sv-text-strong); font-size: 13px; }
+  p { margin: 0; line-height: 1.6; color: var(--sv-text-muted); }
+  code { font-family: monospace; color: var(--sv-text); }
+
+  // UNKNOWN IS NOT EMPTY, and it does not get the calm tone. `none` is the only state in which a
+  // record was read end to end, so it is the only one that gets to look settled.
+  &--unknown b { color: var(--sv-amber-text); }
+
+  // THE DOOR'S OWN WORDS, set apart from this window's prose around them. It is quoted, not
+  // paraphrased: the door knows what it read and this window does not.
+  &__why {
+    border-left: 2px solid var(--sv-border);
+    padding-left: 9px;
+    font-style: italic;
+  }
+
+  &__path {
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--sv-text-faint);
+    overflow-wrap: anywhere;
+  }
+
+  .cdd-mine { padding: 6px 9px; line-height: 1.5; }
+}
+
+// Visually hidden, still read aloud — the +/− marks are aria-hidden decoration, so the row's own
+// state has to reach a screen reader as words.
+.cdd-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

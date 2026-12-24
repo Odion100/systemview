@@ -215,3 +215,45 @@ test("THE PROVENANCE RIDES THE ANSWER — a window claiming to show the literal 
     assert.ok(r.sources.transcript, "and the exact file");
   });
 });
+
+test("A SESSION SELECTOR IS SHARPER THAN AN AGENT ONE — the drawer is about one conversation, and an agent whose slot and projectCode differ makes a slot ask answer the wrong row or none", () => {
+  const two = {
+    "mine:sess-1": { agentId: "mine", projectCode: "not-mine", sessionId: "sess-1", sdkSessionId: "sess-1", cwd: CWD, lastActive: 1000 },
+    "mine:sess-2": { agentId: "mine", projectCode: "not-mine", sessionId: "sess-2", sdkSessionId: "sess-2", cwd: CWD, lastActive: 9000 },
+  };
+  withWorld({ sessions: two, lines: userWithLoop(LOOP_B) + "\n" }, (m) => {
+    // Only sess-1 has a transcript on disk in this world, and sess-2 is the NEWER record.
+    // Asked by AGENT, the newest session wins — correct behaviour, and precisely not what a drawer
+    // watching sess-1 wants: it looks for a file that is not there.
+    const byAgent = m.loopBlock({ agent: "mine" });
+    assert.equal(byAgent.session.sdkSessionId, "sess-2");
+    assert.equal(byAgent.state, "no-transcript");
+    assert.ok(byAgent.sources.transcript.endsWith("sess-2.jsonl"));
+    // Asked by SESSION, the conversation decides, and it lands on its own file.
+    const bySession = m.loopBlock({ session: "sess-1" });
+    assert.equal(bySession.state, "found");
+    assert.equal(bySession.block.text, LOOP_B);
+    assert.ok(bySession.sources.transcript.endsWith("sess-1.jsonl"));
+  });
+});
+
+test("A SESSION ID THAT NAMES NOTHING SAYS SO IN THE CONVERSATION'S WORDS, not the agent's — the two asks fail differently and a reader should be told which one missed", () => {
+  withWorld({ sessions: SESSIONS, lines: userWithLoop(LOOP_B) + "\n" }, (m) => {
+    const r = m.loopBlock({ session: "a-conversation-that-does-not-exist" });
+    assert.equal(r.state, "no-session");
+    assert.match(r.why, /no session record carries this conversation id/);
+    assert.equal(r.asked, "a-conversation-that-does-not-exist", "and it echoes what it was asked");
+    // while the agent ask fails with its own sentence
+    assert.match(m.loopBlock({ agent: "nobody" }).why, /no session record names this agent/);
+  });
+});
+
+test("BOTH IDS A SESSION CARRIES ARE MATCHED — a resumed conversation's sdkSessionId and sessionId are not always the same string", () => {
+  const resumed = {
+    "mine:room": { agentId: "mine", sessionId: "room-key", sdkSessionId: "sess-1", cwd: CWD, lastActive: 1 },
+  };
+  withWorld({ sessions: resumed, lines: userWithLoop(LOOP_B) + "\n" }, (m) => {
+    assert.equal(m.loopBlock({ session: "room-key" }).state, "found", "found by the session key");
+    assert.equal(m.loopBlock({ session: "sess-1" }).state, "found", "and by the sdk id");
+  });
+});

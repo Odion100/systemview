@@ -1,0 +1,317 @@
+// THE LISTING'S SKIN — theme tokens only, no private palette.
+//
+// THE RULE THIS FILE IS WRITTEN UNDER: nothing in here may colour a block's CONTENT. No syntax
+// highlighting, no heading weight, no token colour, no age ramp — the moment a `##` is bolder than
+// the words after it, or the loop block's opening tag is tinted like markup, the surface has started
+// rendering the block's meaning, which is the one thing `d2` forbids. Colour on this surface belongs
+// to the CHROME (the drawer's edges, the layer headers, the facts bars, the gutter) and to exactly
+// one failure: a declared character count that disagrees with the characters present.
+.ctxlit {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--sv-surface);
+  border-left: 1px solid var(--sv-border);
+  color: var(--sv-text);
+  font-size: 13px;
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--sv-pane-header);
+    border-bottom: 1px solid var(--sv-border);
+    color: var(--sv-on-header);
+  }
+  &__title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  &__word {
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: lowercase;
+  }
+  &__sub {
+    font-size: 11px;
+    color: var(--sv-on-header-muted);
+  }
+  &__close {
+    flex: none;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: var(--sv-on-header-muted);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    padding: 5px 8px;
+
+    &:hover {
+      background: var(--sv-hover);
+      color: var(--sv-on-header);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--sv-accent);
+      outline-offset: 1px;
+    }
+  }
+  // ONE WRAP CONTROL FOR BOTH LISTINGS, in the head — a per-layer toggle would let the pane sit
+  // half-wrapped, and then "is this line ending the block's?" has two different answers on one
+  // screen.
+  &__wrap {
+    margin-left: auto;
+    flex: none;
+    background: transparent;
+    border: 1px solid var(--sv-border);
+    border-radius: 3px;
+    color: var(--sv-on-header-muted);
+    cursor: pointer;
+    font-size: 11px;
+    padding: 3px 8px;
+
+    &--on {
+      color: var(--sv-on-header);
+      border-color: var(--sv-accent);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--sv-accent);
+      outline-offset: 1px;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  // ── the two layers: the wide side, because they are the subject ──────────────────────────────
+  &__blocks {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 62%;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+  }
+  &__rows {
+    flex: 1 1 38%;
+    min-width: 280px;
+    max-width: 460px;
+    min-height: 0;
+    overflow: auto;
+    border-left: 1px solid var(--sv-border-soft);
+    background: var(--sv-inset);
+  }
+
+  // A LAYER WITH CHARACTERS TAKES THE ROOM; a layer that is only a message takes the message's
+  // height. Two equal halves would give a paragraph of "not in the tail" the same weight as 300
+  // lines of composed context.
+  &__layer {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    border-bottom: 1px solid var(--sv-border-soft);
+
+    &--text {
+      flex: 1 1 0;
+    }
+    &--msg {
+      flex: none;
+    }
+  }
+  &__layer-word {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 12px 7px;
+    background: var(--sv-inset);
+    border-bottom: 1px solid var(--sv-border-soft);
+    color: var(--sv-text-strong);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: lowercase;
+  }
+  // Which layer this is, said once, in words — not a legend the reader has to hold in their head.
+  &__layer-hint {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--sv-text-muted);
+  }
+
+  &__facts {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--sv-border-soft);
+    font-size: 11px;
+    color: var(--sv-text-muted);
+  }
+  &__moment {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--sv-text-strong);
+    background: var(--sv-inset);
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 3px;
+    padding: 1px 6px;
+  }
+  &__fact {
+    white-space: nowrap;
+  }
+  // The ONE alarm on this surface: the text here is not the size the door said it was.
+  &__torn {
+    color: var(--sv-red);
+  }
+
+  // THE PROVENANCE LINE — where the characters were read from. Quiet, but present whenever there
+  // are characters, because a surface claiming to be literal owes an answer to "says who".
+  &__via {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 12px 7px;
+    border-bottom: 1px solid var(--sv-border-soft);
+    font-size: 11px;
+    color: var(--sv-text-muted);
+    line-height: 1.45;
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: var(--sv-text-faint);
+      word-break: break-all;
+    }
+  }
+  &__via-tail {
+    color: var(--sv-text-faint);
+  }
+
+  // ── the listing itself ───────────────────────────────────────────────────────────────────────
+  &__listing {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    background: var(--sv-surface);
+  }
+  &__gutter {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    position: sticky;
+    left: 0;
+    padding: 10px 8px 10px 10px;
+    background: var(--sv-inset);
+    border-right: 1px solid var(--sv-border-soft);
+    color: var(--sv-text-faint);
+    text-align: right;
+    // THE NUMBERS ARE NOT THE BLOCK. Select a listing and you get the characters, not the count.
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  &__ln,
+  &__text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  &__ln {
+    display: block;
+  }
+  &__text {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 10px 14px 18px;
+    color: var(--sv-text);
+    // VERBATIM. `pre` — the block's own newlines are the only breaks, a long line stays one long
+    // line and this pane scrolls sideways to show it. The wrap control swaps this for `pre-wrap`
+    // and nothing else about the text changes.
+    white-space: pre;
+    tab-size: 4;
+  }
+  &__listing--wrap &__text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  &__listing--wrap &__gutter {
+    // A WRAPPED LINE AND ITS NUMBER WOULD DRIFT APART, and a gutter that lies about which line you
+    // are on is worse than no gutter. Soft-wrap drops it; the line count stays in the facts bar.
+    display: none;
+  }
+
+  // The standing footnote about where each layer's characters come from. Quiet, bordered off,
+  // always present — it is a bound on the whole surface rather than a note about one block.
+  &__note {
+    flex: none;
+    margin: 0;
+    padding: 9px 14px 11px;
+    border-top: 1px solid var(--sv-border-soft);
+    background: var(--sv-inset);
+    color: var(--sv-text-muted);
+    font-size: 11px;
+    line-height: 1.5;
+
+    b {
+      color: var(--sv-text-strong);
+    }
+  }
+
+  // ── the screens where there is nothing to print ──────────────────────────────────────────────
+  &__nothing {
+    padding: 16px 16px 18px;
+    color: var(--sv-text-muted);
+    line-height: 1.6;
+    overflow: auto;
+
+    b {
+      color: var(--sv-text-strong);
+    }
+    p {
+      margin: 7px 0 0;
+    }
+    ol {
+      margin: 9px 0 0;
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 7px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--sv-text-faint);
+    }
+  }
+  // THE DOOR'S OWN WORDS, PRINTED RATHER THAN PARAPHRASED — the `why` string. Set apart so it reads
+  // as the answer's own sentence and not as this window's prose about it.
+  &__why {
+    margin-top: 8px !important;
+    padding: 7px 10px;
+    border-left: 2px solid var(--sv-border);
+    background: var(--sv-surface);
+    color: var(--sv-text);
+    font-size: 12px;
+  }
+  &__nothing-tail {
+    border-top: 1px solid var(--sv-border-soft);
+    padding-top: 9px;
+    margin-top: 12px !important;
+  }
+}

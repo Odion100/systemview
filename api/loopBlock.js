@@ -63,7 +63,7 @@ const TAIL_BYTES = 4 * 1024 * 1024;
  * The NEWEST record wins when a slot has more than one: `lastActive` is what autobot itself sorts
  * by, and a slot that has been resumed carries both the old key and the new one.
  */
-function sessionFor(agent) {
+function sessionFor(agent, session) {
   let raw;
   try {
     raw = JSON.parse(fs.readFileSync(SESSIONS(), "utf8"));
@@ -73,6 +73,13 @@ function sessionFor(agent) {
   const rows = Object.entries(raw && typeof raw === "object" ? raw : {})
     .map(([key, v]) => ({ key, ...(v && typeof v === "object" ? v : {}) }))
     .filter((r) => r.cwd && r.sdkSessionId)
+    // A SESSION SELECTOR IS SHARPER THAN AN AGENT ONE AND IS CHECKED FIRST. The drawer is about the
+    // conversation he is talking to, not about the agent in general — and an agent whose slot and
+    // projectCode differ is a real case (autobot G-56 is exactly that), so asking by slot from a
+    // surface that only holds a session id would quietly answer about the wrong row or none at all.
+    // Matched against BOTH ids a session carries, because a resumed conversation's sdkSessionId and
+    // sessionId are not always the same string.
+    .filter((r) => !session || String(r.sessionId || "") === session || String(r.sdkSessionId || "") === session)
     .filter((r) => !agent || String(r.agentId || "") === agent)
     .sort((a, b) => (Number(b.lastActive) || 0) - (Number(a.lastActive) || 0));
   return { session: rows[0] || null, reachable: true, absent: false };
@@ -177,21 +184,25 @@ function newestLoopBlock(file) {
  *
  * `none` is the one that would otherwise be misread as a fault. It is said in those words.
  */
-function loopBlock({ agent } = {}) {
+function loopBlock({ agent, session } = {}) {
   const slot = String(agent || "").trim() || null;
-  const s = sessionFor(slot);
+  const sid = String(session || "").trim() || null;
+  const s = sessionFor(slot, sid);
 
   if (!s.reachable) {
-    return { agent: slot, state: "unreadable", block: null, why: "the session store could not be read", sources: { sessions: SESSIONS() } };
+    return { agent: slot, session: sid, state: "unreadable", block: null, why: "the session store could not be read", sources: { sessions: SESSIONS() } };
   }
   if (!s.session) {
     return {
       agent: slot,
+      asked: sid,
       state: "no-session",
       block: null,
       why: s.absent
         ? "no session store on this machine yet"
-        : "no session record names this agent — nothing to read a transcript for",
+        : sid
+          ? "no session record carries this conversation id — nothing to read a transcript for"
+          : "no session record names this agent — nothing to read a transcript for",
       sources: { sessions: SESSIONS() },
     };
   }
