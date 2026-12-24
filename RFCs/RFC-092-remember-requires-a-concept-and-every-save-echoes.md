@@ -73,6 +73,7 @@ async function remember(scopes, { text, title, scope, pointer, supersedes, conce
   if (!hit && coin)  await concepts.coin(concept, p.scope, { by: scopes.by });
 ```
 
+
 **The lookup is exact and costs no embedding** — a read of `concepts.json` (RFC-091), matching `id`
 first and then any record whose `aliases` contains the asked name. Forgiving where the home stays
 one.
