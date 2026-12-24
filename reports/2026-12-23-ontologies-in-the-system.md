@@ -554,6 +554,294 @@ and the harness's grammar, and the projector reads them. It is not maintained, i
 and `derived=` names the source file, so a reader knows nobody hand-wrote it and nobody keeps it
 in step.
 
+## The store, inverted — concepts are what EMBEDS, documentation is what they point at
+
+Opened as an exploration, elaborated twice with mechanism, and clear on his word — *"I think some
+of my decisions are clear"* — so it lands. The earlier tension with `o3` was mine to resolve, not a
+counterweight: `o3` is rewritten true above, nothing annotated.
+
+<decision label="The store, inverted — concepts are what embeds; documentation is delivered through them, concept-complete; the graph crosses documents" id="o13" owner="you" state="decided" chose="vector search runs over the concept set; each concept points at the chunks carrying its prose by heading address, and delivery returns the CONCEPT — the chunk plus the neighbors that complete it, not a lone cut; ontologies reference each other across documents, so the graph is system-wide" over="embedding documentation chunks and letting similarity both find the subject and deliver the prose|a per-document graph that stops at its own file's edge" by="you">
+His proposal: *"If the vector store stored ontologies instead of documentation, and then those
+ontologies point to all the places… the context store did vector search on ontologies and did some
+other retrieval method for the actual documentation. So sometimes context search could be enough —
+oh, I got the concept. Let me pull on these particular ontologies or concepts to get it."*
+
+**WHY IT IS RIGHT, measured against our own store.** Embedding is good at finding small, dense,
+uniformly-shaped text by meaning — which is what a concept is. A documentation chunk is the
+opposite: long, heterogeneous, cut by a chunker whose cuts are invisible and rot, which is the only
+reason `docsPlan` exists. Today similarity performs two jobs at once — finding the subject AND
+delivering the prose — and is mediocre at the second. The inversion gives each job to the
+instrument built for it: semantic search over the concept set (small, enumerable, uniform), exact
+pointer-following for the prose. And "sometimes the concept is enough" is `o5` paying out: if the
+why is attention, the concept body often IS the answer and the chunk was never needed.
+
+**DELIVERY IS CONCEPT-COMPLETE, which is the half a chunker can never promise.** *"Retrieval can
+just point directly to certain chunks, and then those chunks can come with the other embeddings
+above them and below them — you don't just get a chunk that doesn't have most of the concept, you
+get the concept."* The failure this closes is the store's oldest: a cut that lands mid-subject
+hands back half an answer that reads whole. With the concept as the unit of delivery, the chunk
+stops being the RETRIEVAL unit and becomes only the TRANSPORT — and he later closed the circle:
+*"we chunk based on ontologies defined in each thing"* — the cut itself is concept-driven, so
+delivery is concept-complete BY CONSTRUCTION rather than by reassembly. Pointers stay heading
+addresses, which the system already has (`corpus:<name>:<source>#<heading>`), so prose edited
+under a heading does not rot them. A bad cut stops being fatal because the concept defines where
+the cuts are.
+
+**THE GRAPH CROSSES DOCUMENTS.** *"Imagine now you're talking about SystemLynx somewhere else —
+that's an existing ontology… the skills in the system would make sure that the agents, when they're
+writing ontologies, look up existing ones. So now the ontologies reference each other."* The
+lookup-before-write is `o12` doing double duty: the same gate that stops duplicate notes stops
+duplicate concepts, and what it produces instead of a duplicate is an EDGE. That is the only
+mechanism on the table by which the graph becomes system-wide without anyone maintaining it as a
+project.
+
+**AND VOLUME IS NOT THE ENEMY, on one condition.** His claim: *"I don't think there ever could be
+an overload on ontologies. The world could be vast, but the beauty is it's easily explored as a
+graph, no?"* The asymmetry underneath it is real — RANKING DEGRADES WITH VOLUME, NAVIGATION DOES
+NOT. More chunks means more candidates per query and similarity scores converging; more concepts
+means every hop is still local and any node's out-degree stays small. Growth makes a ranked store
+worse and a graph merely bigger. The condition prices the relation verbs: a vast concept list with
+thin edges is a second flat store wearing a graph's name, so the edges are where the discipline
+lives.
+
+**What comes back, comes back in the shape it is stored in — the authored blocks themselves.**
+*"When they come back, they need to come back as their own concepts… they're stored in a concept
+tag, the age as we see them — they just say what they are."* Confirmed plainly on the footer walk:
+*"the agent might see the actual blocks we're defining."* The honesty rule applied to retrieval:
+the tag itself, carrying its own age, instead of a paraphrase-shaped excerpt. (Reading the document
+directly stays a door — *"unless they read the document directly, but that's fine."*)
+
+**And the retrieval order follows from the architecture — it was never a second question.** His
+description, which was always the order: *"sometimes context search could be enough — oh, I got the
+concept. Let me pull on these particular ontologies or concepts to get it."* Concepts first, the
+pointers deliver, and while coverage is partial the chunk search stands behind it as the fallback —
+the legacy store does not go anywhere during the campaign that cleans it.
+
+**The pointers are REAL — into documentation and into code — and checkable by two rings.** His
+words: *"ontologies have to have real pointers to documentation… and I could see it pointing into
+code or something else. One easy way to know if an ontology is broken is if the pointer is broken —
+I don't think it's going to be that helpful [alone], because you can still lose it even if the
+pointer is not broken, because it can be pointing to a passage inside of a file. But those sort of
+things could easily be picked up — programmatic detection."* So the outer ring is a script: does
+the file exist, does the heading resolve, does the symbol still exist — cheap, dumb, catches the
+loud breaks. The inner ring is `o14`'s instrument and doc-maintenance touching the stanza whenever
+it touches the prose — because a pointer that resolves onto drifted prose is the rot the script
+cannot see. And a concept pointing into code gives agents a door that never existed: "what code
+embodies this" becomes a lookup instead of a grep-and-guess.
+
+**And the concepts get their OWN vector store.** Not shared with the legacy chunk index — a
+concept scoring close to a chunk means nothing about definition quality, so `o14`'s instrument
+only reads true in a space where concepts are measured against concepts. The chunk index remains
+whatever migration needs it to be; the concept space stays clean from day one.
+
+**The scenario that makes it concrete is the ladder** — walked in the examples section against
+SystemLynx, his own pick: back from compaction, one lookup finds the concept, the relations descend
+to exactly the prose needed, and nothing else was absorbed.
+</decision>
+
+<decision label="Vector search IS ontology maintenance — the embedding space is the instrument the graph is measured by" id="o14" owner="you" state="decided" chose="duplicates and definition quality are read off the embedded concept set as a byproduct of every search — two near-identical returns expose one concept written twice; a query landing between concepts with converging scores exposes a badly drawn boundary — so curation emerges from use" over="ontology curation as a scheduled librarian's pass|accepting drift as the price of keeping a graph" by="you">
+His fill, after I missed it: *"a lot of times you talk about drift… vector search is almost
+ontology maintenance, because if you have the same concept written twice in multiple places, the
+vector search would return that — two different concepts, but they are the same concept… and then
+the vector search tells you how well your concepts are defined."*
+
+**WHY IT WORKS, and it is almost funny:** detecting semantic SAMENESS is the one thing embedding
+does best — better than delivering prose, which is exactly the job `o13` relieved it of. Demoted
+from the job it was mediocre at, it turns out to be perfect at the job nobody thought to give it.
+Two concept bodies that mean the same thing sit beside each other in the space no matter what they
+were named, which is precisely the case name-based dedup and heading-based chunking can never
+catch.
+
+**THE GEOMETRY IS A HEALTH REPORT — READ WITHIN SCOPE.** Well-separated concepts are sharp
+definitions. A query that lands between two concepts with converging scores is a boundary badly
+drawn or a merge waiting. A cluster collapsing into a blob was never really several concepts. The
+space stops being a retrieval mechanism and becomes the measurement instrument of the graph —
+running for free, on every search, with nobody assigned to it.
+
+**And his conditioning on it:** *"the concept definition score would also depend on scope — if you
+do affect the search across the entire system, you're going to get some concepts that are
+different but sound similar."* So the same converging score means three things by where the hits
+live. SAME SCOPE: duplicate suspect or bad boundary — the sharp diagnosis. CROSS-SCOPE: a finding
+to READ, never an auto-merge — homonyms (different things wearing one word; leave both), an edge
+wanted (one concept defined twice, which is where `o13`'s reference-don't-redefine rule gets
+enforced), or misfiled (a project concept that was always a system concept). And the grain test
+reinforces the reading: embedding runs on the BODY, not the name, so homonyms with well-written
+bodies separate in the space even when their names collide — a scope whose concepts keep
+colliding with other scopes' is a scope whose definitions are not earning their names.
+
+**THIS IS THE ANSWER TO THE OBJECTION THAT KILLS ONTOLOGIES EVERYWHERE ELSE.** They die because
+curation is a librarian's job nobody does. Here the maintenance signal emerges from USE — which is
+`o6` proved at scale: maintenance does not merely ride the skills that already run, it rides every
+search anyone makes. And it completes the feedback loop in both directions: misses expose HOLES
+(coverage), near-identical pairs expose DUPLICATES, converging scores expose MUSH (quality). The
+store converges because the two layers keep repairing each other, not because anybody audits it.
+
+**What stays human:** the instrument surfaces the pair; somebody still decides the merge. `o6`
+already priced that — finding drift was the expensive half, and this makes finding free.
+</decision>
+
+<decision label="A concept is classified by LEVEL at definition — the store's own scope ladder, extensible upward to organizations" id="o15" owner="you" state="decided" chose="defining a concept includes saying what level it is — system, project, agent — on the same ladder the note store already uses, open upward to company/organizational concepts when that world arrives; references flow up, never down, and a skill is a carrier of concepts, not a scope of them" over="scope as an accident of where a concept happens to be written|a flat concept set with no levels" by="you">
+His words: *"the corpus concepts get passed down into the ontologies — meaning you define what
+classification of concept, or level of concept, it is: system concept, project concept, agent
+concept. And this is good because there's going to be company concepts eventually, and/or
+organizational concepts later on."*
+
+**This is load-bearing for `o14`, not just filing.** Reading the geometry within scope assumes
+scope is a FIELD on the concept — there is no within-scope measurement of a space whose points do
+not know their level. Classifying at definition time is what arms the instrument.
+
+**The upward extension is where this room meets the nodes room.** Company and organizational
+concepts are the WORLD-model half the footer warns against conflating with the work model —
+identity, door, grant, membership, the blank six nodes decisions lean on. The ladder is how the
+two coexist without becoming one schema project: different levels of the same grammar, and when
+organizations arrive their concepts have a floor waiting.
+
+**Two disciplines travel with it.** References flow UP, never down — a project concept may
+reference a system concept (the cross-scope edge), a system concept never depends on a project's,
+or the shared level rots from below. And a SKILL IS BOTH A CARRIER AND A SCOPED ENTITY — it
+carries its ontology at the bottom (`o8`), and it has a scope of its own on the same ladder: *"the
+skill could be scoped to the system… but it could be scoped to a project — they actually already
+have different folders — then it could be a company procedure."* The folders are the receipts: the
+harness already keeps project-level skills beside user-level ones. Scope arrived on `skill` the
+moment the ladder existed and somebody looked — an attribute DISCOVERED by collision, not designed,
+which is the schema growing exactly the way `o6` bet it would.
+</decision>
+
+<decision label="One home for everything, pointers for everything else — the anchor question dissolves into o13's own rule" id="o16" owner="you" state="decided" chose="every saved observation is filed against exactly ONE concept — the parameter is concept:, the word anchor dies — and every other concept it involves is an edge read from the body where it is named, no second parameter, no ceremony" over="filing a note under a set of concepts|a dedicated mentions parameter adding ceremony to the cheapest act in the system" by="you">
+It resolved the moment the semantics got out of the way. His framing: *"SystemLynx is its own
+thing, but if we use SystemLynx somewhere else, we don't file in multiple places — you just point
+back to SystemLynx's ontology, which leads you back to its documents."* That IS the rule, and it is
+`o13`'s reference-don't-redefine applied one level down. One mechanism at every level: a CONCEPT
+lives in one place — its scope's ontology — and everywhere else points (`o13`); an OBSERVATION
+lives in one place — the concept it is about — and every other concept it names is an edge. The
+same shape the system already runs on: a document has one leaf, a run has one source, and
+everything else attaches.
+
+**Why one home is load-bearing and not taste:** `o12`'s forced search only has teeth if there is
+exactly one place to check. Five homes means checking the convenient one while the duplicate hides
+under the other four — which is how `owb8` and `3lal` held the same rule for forty days. And the
+friction is the signal: an observation that cannot pick its drawer is the graph saying a concept is
+missing or two existing ones are secretly one. A set-anchor never feels friction, so it never
+learns anything.
+
+**The mentions cost nothing.** Naming another concept in the body IS the edge — picked up from the
+text, no parameter, which keeps the gate as cheap as `remember()` is today: one required choice per
+save, the drawer.
+</decision>
+
+<decision label="The ontology is the SYSTEM'S — there is no work-model-versus-world-model fork to choose" id="o17" owner="you" state="decided" chose="one effort covering the entire system, accreting from every document's stanza and every gated write — coverage is driven by USE, growing where the system actually works" over="scoping the first ontology to the work model|scoping it to the world model|sequencing the two as separate projects" by="you">
+His ruling, walking the footer: *"The question of which ontology this is for is silly. We're doing
+the entire system. Each documentation being able to get its ontology — it's just going to get the
+entire system… and when we're writing ontologies, it's going to make us plug holes. If all the
+fucking notes you have to save have to go through ontologies…"*
+
+**The fork dissolved because the coverage mechanism makes it moot.** The footer's warning — that
+conflating the two models is how this becomes a year-long schema project — assumed somebody sits
+down and WRITES a model. Nobody does. The stanza rides every document, the gate rides every write,
+so the model grows exactly where the system is being worked — holes get plugged where work actually
+touches them, not where a schema author guessed. And `o15` already gave the two models separate
+floors on one ladder, so they coexist without a sequencing decision: the work concepts accrete from
+the documents that exist today, and the world concepts (identity, door, organization) arrive when
+the nodes-room arc builds that world.
+</decision>
+
+<decision label="Relations point concept-to-concept ONLY — verb, typed target, and a relationship= attribute; a concept's documentation is its own field, never an edge" id="o18" owner="you" state="decided" chose="a relation is a LEAF pointing at another concept — a plain verb for direction (is-a up, has-part down, loaded-by/applies-to sideways), a kind-prefixed concept target, and the caption carried as a relationship= ATTRIBUTE saying specifically how it relates; documentation is never a relation — a concept carries its docs pointer as a field, because the handbook is not a node in the graph; and the verb set itself is defined in the ontology's own corpus" over="documentation pointers dressed as edges|captions as loose body text|verbs like constrains that smuggle meaning no attribute carries" by="you">
+His two corrections, on contact with the example. First: *"why would documented-in be a relation?
+Relations is fucking pointing to different concepts. Documentation — that's just documentation,
+that's all it is."* An edge that lands on a README is a property wearing a relation's clothes — so
+the graph stays pure: every relation lands on a concept, and a walk never dead-ends in a file. The
+docs pointer is the concept's own field (`docs="corpus:…#heading"`), still real, still checked by
+the outer ring — just not an edge.
+
+Second: *"probably use an attribute rather than you just putting words in the middle… the
+attributes help them know what to do. If it's just text in the middle, it's just like, hey,
+whatever text. That caption should actually be specific — it should be HOW it relates to this
+concept."* Which is this system's own grammar doctrine — attributes outside are what agents act
+on — so the caption becomes `relationship=`, named for exactly what it carries, and a relation is a clean
+self-closing leaf.
+
+**And `constrains` died the moment `relationship=` existed.** He said twice he did not know what it meant —
+the verb was smuggling meaning a verb cannot carry. With `relationship=` doing the explaining, the verbs go
+PLAIN: `is-a` up, `has-part` down, `loaded-by` / `applies-to` sideways. The verb is the direction;
+the relationship is the substance. A relation whose relationship you cannot write is one you do not
+understand — the same discipline the why line carries, applied to edges.
+
+**The verb set is defined in the ontology's own corpus:** *"ontology needs to be defined, meaning
+ontology gets its own fucking corpus."* The meta-ontology — what a concept owes, what each verb
+means, which direction it points — documentation like everything else it governs.
+
+**And `docs=` is the provenance.** A concept's claims point at the documentation that backs them —
+that field is where a claim's source lives, and two sources disagreeing is a maintenance finding
+like any two disagreeing notes today, surfaced by the same instrument (`o14`).
+
+**SystemLynx is the reference ontology — the proving ground.** *"I know SystemLynx so well — I
+built it, and it literally has its own world of concepts."* Carrying the flagship case, a measured
+failure with a body: *"this could really prevent the fucking agents from hand-rolling clients like
+they used to — SystemLynx and its definition should point to its Client as a relationship."* One
+edge with a how, met by any agent whose work touches SystemLynx, standing where the hand-rolled
+clients used to get written.
+</decision>
+
+<decision label="No OWL reasoner — the agent IS the reasoner; traversal plus relationship= is the whole engine" id="o19" owner="you" state="decided" chose="direct graph traversal by agents reading plain verbs and relationship= captions; no reasoner dependency, no formal axioms — if a customer for readerless inference ever appears, that is new machinery argued on its own day" over="OWL inference machinery derived from the meeting's recommendation" by="you">
+Delegated on the footer walk: *"whether OWL inference is ever needed — that's something you can
+help me resolve… do we need OWL to help the traversal under the system? Think about it."*
+
+**Resolved: no, and it is a real no rather than a deferral.** A reasoner earns its keep deriving
+facts with no reader in the loop — chaining axioms mechanically at scales no reader holds. This
+graph is read by agents, and an agent already chains `is-a` natively, in context, holding the
+`relationship=` captions while it does. The decisive part: a reasoner cannot read prose — feeding one would
+force every `relationship=` into a formal axiom and every plain verb into a strict property, which is the
+exact rigidity `constrains` died of (`o18`), reintroduced through the machinery door. The one duty
+a reasoner could claim, consistency checking, is already `o14`'s instrument. OWL's contribution
+stays what `o4` took: the VOCABULARY — up, down, sideways — written in our tags, read by our
+readers.
+</decision>
+
+
+
+
+
+
+
+## Running off them — loop context pulls concepts
+
+The second exploration, same pass: *"we can make the main loop context all about pulling in the
+right ontologies, and then make manually writing your own a separate thing which will probably get
+used less. Those ontologies could be defined at the bottom of skills — there'll be skill ontologies
+that work with the worklist, and that would be a whole ontology itself."*
+
+**Loop context is the highest-rent surface in the system — it bills every turn.** Concepts are the
+densest form of context this plan would produce: definitions, not discussion. Dense tenant,
+expensive real estate — the fit is exact, and it connects to room 1 without strain: a face that
+carries POSITION, not inventory, is precisely a face that pulls the concepts for where you stand.
+
+**A skill carrying its ontology at the bottom is `o8` already** — the per-document stanza, applied
+to a file that was always a document. The worklist ontology it would work with is the system-level
+example above: `run`, its `source`, what chases it, how it ends.
+
+**He extended it three ways in one pass.** Registered ontologies join loop context — *"if you
+register ontologies, then they could become a part of the loop context, and the skill could just
+have the worklist do that, just like the worklist is implemented during the skill."* Most skills
+already name their concepts — *"most skills already will tell you what the ontologies are."* And
+`assignment` — *"which runs a lot, which is like an open skill just to run any assignment"* — gets
+told to pull the relevant ontologies itself: the generic procedure becomes a LOADER for
+subject-specific knowledge it does not carry, which is the answer to the long tail no skill can be
+written for.
+
+**AND THE ROUTING IDEA — concepts as a third path to procedures.** *"Sometimes agents don't run
+skills or they run the wrong skill… they're like, the ontologies — then they'll find the right
+skill, they'll find the right thing. It may make mistakes, but if it becomes a part of a lot of
+the procedures, they'll probably bump into the right concepts at the right moments."* Today a
+procedure reaches an agent by MOMENT (a hook on a predicted event) or by MATCH (a skill
+description against a recognized task), and both need the situation recognized. A concept with
+`governed-by → skill:planning` is indexed by SUBJECT: the agent only has to touch the material,
+and the material names its procedure. The per-encounter unreliability he conceded is priced in —
+the channel rides every write, retrieval and loop-context pull, so frequency compounds a modest
+hit rate into near-certain discovery within a session. One discipline keeps it honest: the edge is
+`governed-by` — one or two skills that OWN a subject — never `related-to`, or every skill
+advertises into every concept and the pointer dies the way a doc that says everything aims
+nothing.
+
 ## The reach — a preliminary look at what this updates
 
 Why this is an arc, in his words: *"there's going to be a bunch of changes… there's a lot of
