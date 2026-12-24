@@ -158,7 +158,7 @@ ordering, and §0 changes shape.
 
 ## Claims
 
-<approval ask="Is this the complete list of claims for RFC-088?">
+<approval ask="Is this the complete list of claims for RFC-088?" verdict="approved">
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
 when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
 is NOT here.
