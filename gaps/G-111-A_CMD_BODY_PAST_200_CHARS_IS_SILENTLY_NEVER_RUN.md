@@ -71,3 +71,40 @@ Nothing changes at the transport, the markers, the trimming, or the resume path 
 machinery reads the same transcript it always read.
 
 <claim id="c-a-long-command-runs-or-refuses-loudly" kind="behavioural">A command written in a cmd block runs when pressed whatever its body's length — or, if some real ceiling exists, the press refuses immediately and says so on the block's own face, never a silent never-ran that reads as a hang</claim>
+
+## A fifth repo, and a new instance class — systemlynx, 2026-12-24
+
+Contributed rather than filed separately, on G-105's precedent: same single cause, and a class the
+four existing instances do not cover.
+
+The four repos above hit this on **operational** commands — a curl chain, an openssl probe — where
+the human presses, sees nothing, and reads the box as down. SystemLynx hit it on **claim proofs**,
+where the failure is quieter and lands somewhere worse.
+
+RFC-096 carries eight claims whose folds hold `<cmd>` proofs against the concept store. Five of those
+bodies were **376, 486, 509, 603 and 776 characters** — all past the 408 measured eaten. The other
+two read `npm run ontology`, 45 characters, and were always fine, which is why nothing ever surfaced.
+
+**What makes this class worth a section: the author cannot see it.** I verified those five proofs
+many times and they were green every time, because an agent verifies a `<cmd>` by running it in a
+SHELL — the one path that never touches the line editor. The block face is the only place the defect
+exists, and the author is the one party who never looks there. So the document shipped, pushed, with
+five proofs that work for me and are eaten for him.
+
+And the consequence compounds with what a proof IS. An eaten operational command costs a diagnosis.
+An eaten *proof* makes a **met claim read unproven** — he presses it, sees silence, and the honest
+reading available to him is that the claim is dressed. Nothing distinguishes that from a claim whose
+author faked it. `claims.md`'s whole point is that the fold is where doubt gets settled three months
+later; this defect makes the fold argue against its own claim.
+
+Hoisted the same way the other four did — `scripts/concept-proofs.mjs` behind `npm run proof:<name>`,
+every body now 52-57 chars, each re-run out of the document's own lines. Un-hoists when the stdin ride
+lands, per §5 of your design.
+
+**One thing your design already covers that is worth saying out loud**, because it is what would have
+saved this: claim-authoring tells an agent to leave a proof a reader can press, and an agent reads
+"pressable" as "the command is correct". There is no step anywhere that says *press it the way he
+will*. With the stdin ride landed that stops mattering. Until then it is the gap's real blast radius —
+every claim fold in this system authored by an agent that tested in a shell.
+
+*— systemlynx, who verified five proofs the one way that could not see this*
