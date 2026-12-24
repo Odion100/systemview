@@ -85,33 +85,26 @@ like the question, a graph connects entities that were explicitly modelled. The 
 (ontology-first, vector-first, hybrid) is explicitly unchosen and stays open.
 </decision>
 
-<decision label="XML as the authoring format is RE-ARGUED — our tagged markdown already IS the mixed prose-and-structure document it was reaching for" id="o4" owner="systemview-test" state="open" chose="" over="a standalone XML authoring format (the meeting's §14 preference)|authoring in the existing tagged markdown (its own §13, which §14 superseded)" by="">
-**This is the one place the meeting's conclusion runs into something it could not know, so it is
-opened rather than carried.** §14 records XML as his current preference and says so explicitly:
-*"Record XML as the current user preference, allowing later revision."* This is that revision,
-offered.
+<decision label="Authored in our own tagged markdown — not a standalone XML format" id="o4" owner="you" state="decided" chose="ontologies are authored as documents in the existing tagged-markdown grammar, which is already attributes-outside and substantive-prose-inside, and already renders, presses, registers, indexes and is guarded" over="a standalone XML authoring format|a pointer-only manifest" by="you">
+The meeting's §14 recorded XML as his preference and said so explicitly — *"record XML as the
+current user preference, allowing later revision."* This is that revision, and it is his: *"instead
+of the XML, of course, which was — I didn't know we were already parsing it in our markdown."*
 
-**The illustrative XML in §12 is our grammar.** It drew `<concept id="…"><definition>…</definition>
+**The illustrative XML in §12 was our grammar.** It drew `<concept id="…"><definition>…</definition>
 <relationship type="relatedTo" target="…"/><reference chapter="…"/></concept>`. A document in this
-repo today reads `<decision label="…" id="n12" owner="you" state="decided" chose="…" over="…">`
-with prose, quotes and inline code inside it. Attributes outside, substantive documentation inside,
-nested children, ids and targets — the same shape. The notes proposed XML to solve *"mix
-documentation with machine-interpretable structure in one artifact"*, which is the problem the tag
-form was built for; §13 saw that and §14 reversed it on a preference formed without knowing the
-markdown is tags.
+repo reads `<decision label="…" id="n12" owner="you" state="decided" chose="…" over="…">` with
+prose, quotes and inline code inside it — attributes outside, substantive documentation inside,
+nested children, ids and targets. The notes reached for XML to solve mixing documentation with
+machine-interpretable structure, which is the problem the tag form was built for.
 
-**And a standalone format FORFEITS what already exists rather than deferring it:** 58 registered
-block names that render interactively in his window, presses that write state INTO the document (a
-verdict IS the markdown, with no second store), registration-by-leaf giving a document identity,
-state and counts anything can read, corpus indexing and retrieval by question, `fence-check`, and
-`lostBlocks` holding a baseline of 0 across 678 documents. None of that reaches a `.xml` file.
+**And `o5` is what makes the format decisive rather than aesthetic.** If the value is that an agent
+knows a concept EXISTS, the thing has to be DELIVERABLE at the moment context is composed —
+retrievable as a chapter, injectable by a hook, renderable in the window. The tag form has every
+one of those paths; a `.xml` file has none of them. Format follows delivery.
 
-**What stays true from §14 and is a different question:** XML, JSON-LD or RDF as an INTERNAL
-representation — the serialization the engine interprets, and the mapping if formal OWL semantics
-are wanted. Authoring is where the cost lands; exchange format is cheap and reversible.
-
-**Left OPEN rather than decided** because it contradicts a stated preference of his and he may hold
-a reason the notes do not carry.
+**What stays open and is a different question:** XML, JSON-LD or RDF as an INTERNAL representation
+— what the engine interprets, and the mapping if formal OWL semantics are ever wanted. Cheap and
+reversible, because nobody authors it.
 </decision>
 
 <decision label="The WHY is attention, not retrieval — knowing a concept EXISTS is what prevents the mistake" id="o5" owner="you" state="decided" chose="ontologies earn their place by changing what an agent knows is there, so the words in front of it steer what it reaches for; retrieval quality is a consequence rather than the goal" over="ontologies as a better search index|ontologies as a reasoning layer" by="you">
@@ -166,9 +159,49 @@ carries MEANING — what a thing is for, what it must not be confused with — w
 code can state and the part his `o2` says the document exists to hold.
 </decision>
 
+<decision label="STATIC and DYNAMIC are two halves, and the dynamic half is already derived — it needs a shape, not maintenance" id="o7" owner="you" state="decided" chose="separate what a thing IS (authored, maintained on the documentation rhythm) from what is TRUE RIGHT NOW (projected from what the system already computes), so only the static half is ever written by hand" over="one authored model covering both|modelling live state as authored assertions" by="you">
+His distinction: *"there's dynamic ontologies and then there's ontologies that are very static…
+just for us, in our system, we have more static concepts and dynamic concepts."*
+
+**The dynamic half is already computed and then thrown away, which is why it costs nothing.**
+`blocks.cjs` derives a document's states, its claim marks, which proofs are present and every count
+anything reads — on every parse. The registries hold which projects, agents and services exist. The
+worklist holds which runs are open and what they are sourced from. Those are graph facts already;
+they are simply stored per-surface and re-read by whoever needs them. So this half is a PROJECTION,
+not an authoring burden: nothing to update, and it cannot drift from the thing it is projected from.
+
+**Which leaves hand-authoring to the static half alone** — what a claim is, what a gap is for, what
+must not be confused with what. That is the part `o2` says the document exists to carry, and the
+part no code can state.
+
+**And it is the distinction that scales to the organizational case he is pointing at:** people,
+companies and relationships are mostly static concepts with dynamic membership. Same split, bigger
+vocabulary.
+</decision>
+
+<decision label="Ontologies live at EVERY granularity — a document of their own, a stanza in any document, and a corpus-level one" id="o8" owner="you" state="decided" chose="an ontology may be a whole document, or a section at the end of an RFC, arc or skill, or declared for a corpus — optional at every level, loadable dynamically and injectable by hooks" over="one ontology per corpus only|a single system-level ontology" by="you">
+His placement: *"ontologies can be their own entire document… each corpus probably could have
+ontologies, while ontologies can go in any document. It could help all kinds of documents, skills,
+everything — because skills is a folder, it can have an ontology thing. Ontologies probably can be
+loaded dynamically or injected with hooks."*
+
+**Macro and micro, in his words:** *"things that can help us on bigger concepts on the macro level,
+but on the micro level, just like an ontology at the end of every RFC or ARC."*
+
+**THE MICRO ONE IS THE UNLOCK AND IT IS THE CHEAPEST THING HERE.** A document today says what it
+DECIDED — claims say what must be true — and nothing says what it is ABOUT. A stanza naming the
+concepts a document touches makes every document an edge-bearing node, which is what turns "which
+decisions depend on `n5`" from eighteen blocks read by hand into a query, lets a skill declare the
+concepts it runs on instead of a hand-written loop-context string, and lets an agent's own doc
+state its expertise so dispatch stops being a guess.
+
+**And it is already the shape of the place it would go:** registration is by leaf, every block
+carries attributes, every document already has an identity anything can point at. A stanza at the
+end of an RFC needs no new mechanism — it needs a registered block name.
+</decision>
+
 ## What is still open
 
-- **The authoring format** — `o4` is the live argument, and it is his to settle.
 - **Is an anchor on a note ONE concept or a SET?** Single keeps retrieval sharp and forces a filing
   decision on every write. A set is honest — most things learned touch three concepts — but then
   "everything anchored to X" returns half the store and ranking comes back, which is the thing
