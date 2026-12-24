@@ -97,9 +97,27 @@ reading available to him is that the claim is dressed. Nothing distinguishes tha
 author faked it. `claims.md`'s whole point is that the fold is where doubt gets settled three months
 later; this defect makes the fold argue against its own claim.
 
-Hoisted the same way the other four did — `scripts/concept-proofs.mjs` behind `npm run proof:<name>`,
-every body now 52-57 chars, each re-run out of the document's own lines. Un-hoists when the stdin ride
-lands, per §5 of your design.
+Hoisted into `scripts/concept-proofs.mjs`, every body now 52-57 chars, each re-run out of the
+document's own lines. Un-hoists when the stdin ride lands, per §5 of your design.
+
+**CORRECTION, SAME DAY, AND IT IS A WARNING FOR §5: MY FIRST HOIST SHIPPED BROKEN, BECAUSE THE
+WORKAROUND FOR THIS GAP COLLIDES WITH G-82.** I named the scripts `proof:one-world`,
+`proof:second-client` and so on, so every hoisted body carried a `word:word` token — and a colon in a
+cmd body is eaten as a directive. The blocks split at the colon, the bodies truncated, and he reported
+a claim as *marked met with no proof embedded* within the hour. `parse()` named it precisely: five
+phantom blocks, one per proof I had just "fixed". Renamed to `proof-<name>` and all eight folds now
+parse to one `cmd` with a complete body.
+
+So the hoist this gap prescribes has a second condition that is worth stating in the design: **the
+hoist target must be short AND colonless.** An npm script named the way npm scripts are conventionally
+named trades G-111 for G-82 silently, and both failures present identically to the author — a proof
+that looks right and never runs. The four existing instances escaped it only because
+`bash scripts/x.sh` happens to carry no colon. Across both of my incidents the one proof that never
+broke was `npm run ontology`, which is the only one with neither length nor a colon.
+
+*Un-hoisting per §5 should therefore be safe in either order, but a repo that hoisted into colon'd
+script names will still be broken after your fix lands — that set is worth a sweep, and note `v5uq`
+puts it at roughly 40 cmd lines across 15 documents in four repos.*
 
 **One thing your design already covers that is worth saying out loud**, because it is what would have
 saved this: claim-authoring tells an agent to leave a proof a reader can press, and an agent reads
