@@ -602,11 +602,22 @@ Two concept bodies that mean the same thing sit beside each other in the space n
 were named, which is precisely the case name-based dedup and heading-based chunking can never
 catch.
 
-**THE GEOMETRY IS A HEALTH REPORT.** Well-separated concepts are sharp definitions. A query that
-lands between two concepts with converging scores is a boundary badly drawn or a merge waiting. A
-cluster collapsing into a blob was never really several concepts. The space stops being a
-retrieval mechanism and becomes the measurement instrument of the graph — running for free, on
-every search, with nobody assigned to it.
+**THE GEOMETRY IS A HEALTH REPORT — READ WITHIN SCOPE.** Well-separated concepts are sharp
+definitions. A query that lands between two concepts with converging scores is a boundary badly
+drawn or a merge waiting. A cluster collapsing into a blob was never really several concepts. The
+space stops being a retrieval mechanism and becomes the measurement instrument of the graph —
+running for free, on every search, with nobody assigned to it.
+
+**And his conditioning on it:** *"the concept definition score would also depend on scope — if you
+do affect the search across the entire system, you're going to get some concepts that are
+different but sound similar."* So the same converging score means three things by where the hits
+live. SAME SCOPE: duplicate suspect or bad boundary — the sharp diagnosis. CROSS-SCOPE: a finding
+to READ, never an auto-merge — homonyms (different things wearing one word; leave both), an edge
+wanted (one concept defined twice, which is where `o13`'s reference-don't-redefine rule gets
+enforced), or misfiled (a project concept that was always a system concept). And the grain test
+reinforces the reading: embedding runs on the BODY, not the name, so homonyms with well-written
+prevents-lines separate in the space even when their names collide — a scope whose concepts keep
+colliding with other scopes' is a scope whose definitions are not earning their names.
 
 **THIS IS THE ANSWER TO THE OBJECTION THAT KILLS ONTOLOGIES EVERYWHERE ELSE.** They die because
 curation is a librarian's job nobody does. Here the maintenance signal emerges from USE — which is
