@@ -168,7 +168,7 @@ objectives. No seed content beyond the meta-ontology's own concepts (`O-seed-sys
 tenancy (`O-loop-context-concepts`). No reasoner, ever-until-a-customer (`o19`). No legislation of
 what an `<ontology>` container may hold.
 
-<approval ask="Approve RFC-085 — the concept grammar, four blocks, rendered, defined in its own corpus?">
+<approval ask="Approve RFC-085 — the concept grammar, four blocks, rendered, defined in its own corpus?" verdict="approved">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is the PLURAL `docs=` with span-as-union. It is the freshest ruling
