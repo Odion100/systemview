@@ -265,7 +265,11 @@ concept step.
   as cheap as the restatement.
 </objective>
 
-<objective id="O-chunk-by-concept" owner="autobot" state="open" needs="O-concept-store">
+<objective id="O-chunk-by-concept" owner="autobot" state="doing" needs="O-concept-store" note="RFC-093 is BUILT and its fifteen claims are all marked met, each with a pressable spec in its own fold — runProofs on the document is 59 green (fifteen claims; the count is higher because a test chip resolves to a namespace and runs every entry in its file). Four slices landed: the pointer checker with thirteen kinds and the corpus doors on Autobot.Test, indexing-as-registering with slice 4's retire half, span-aligned cuts, and span-ordered delivery. Measured against the real tree throughout: 512 documents across 31 corpora re-planned byte-identical, and 22 of SystemLynx API.md's 24 chunks carrying their concept with span parts once its ontology registers.
+
+DOING AND NOT DONE, for two reasons that are not mine to close. RFC-093 carries no settled= and I am not declaring one while two claims — c-a-concept-delivers-its-whole-span and c-publishing-a-stanza-registers-its-concepts — carry reviewers=systemview-test and await a countersignature. And it is unobservable from inside the window until a SHELL restart, which is Odion's: registration rides the index pass in electron/agents/docs.cjs, the running shell predates that wiring, and the live concept store at ~/.autobot/context/concepts.json holds zero concepts today. Measured, not assumed.
+
+What this objective does NOT close, said here rather than left to be inferred: G-107, the resolver still reading a heading inside a code fence as a heading — the checker works around it by asking the cutter instead, and injected context and subscriptions still go through the resolver. And G-106, a registration refusal reaching nobody when the writer is a file write. Both filed and open, both mine.">
 **what we are building** — delivery becomes concept-complete (`o13`): where a document carries a
 stanza, `docsIndex` cuts it by the concepts' spans — the stanza defines the cuts — and retrieval
 through a concept delivers the whole span, never a mid-subject slice; heading-based chunking stays
