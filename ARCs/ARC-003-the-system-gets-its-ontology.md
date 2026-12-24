@@ -73,6 +73,10 @@ document, not as tag source, because agents and the user meet it in the window.
   stanzas, with a test against the new container blocks
 - the grammar corpus defines every verb shipped in any stanza, and documents the no-reasoner
   posture (`o19`) with its revisit condition
+- the meta-ontology states how CLASS and INSTANCE stay sensible: classes are authored, instances
+  are mostly PROJECTED (`o7` — the census is recomputed, never maintained), and an authored
+  instance buys its seat by the grain test; a second up-verb (`kind-of` beside `is-a`) is added
+  only when a real confusion arrives, never pre-built
 </objective>
 
 <objective id="O-dynamic-projection" owner="systemview-test" state="open" needs="O-concept-grammar">
