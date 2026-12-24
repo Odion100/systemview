@@ -40,15 +40,25 @@ the harness and the practice — so nothing inherits upward however widely impor
 concepts stay at their project and consumers reference them sideways, scope-qualified (RFC-085
 `d-sibling-hop`; RFC-096 §1's retraction is the measured counter-case).
 
+<claim id="c-the-seed-exists-thin" owner="systemview-test">When an agent asks the system scope what a run, a claim, a gap or an arc IS, a seeded concept answers — a usable body with a dialable docs= at its chapter — and the set stays on the order of the chapter count, each member referenced by something or not seeded</claim>
+
+<claim id="c-every-seed-address-dials" owner="systemview-test">When anyone hands a seeded concept's docs= to the context tool exactly as written, the chapter it names comes back</claim>
+
 **2 · The first agent ontology — `agents/ontology.md` in this repo**, `<ontology
 scope="agent:systemview-test">`, authored by this slot: the o10 proof. Behavioural material appears
 ONLY as observations anchored to concepts — *the window* carries the never-reload observation, *the
 build* carries the pipeline-exit trap — never as free-floating law. It renders in the window, where
 he can open and press it; it is the template the other slots copy shape from, not content.
 
+<claim id="c-the-agent-layer-is-anchored" owner="systemview-test" kind="behavioural">When an agent reads this slot's own ontology, every behavioural item arrives as an observation anchored to a concept — a search for free-floating law in it finds nothing</claim>
+
+<claim id="c-he-can-press-the-agent-ontology" owner="systemview-test">When he opens the agent ontology in the window, it renders as structured blocks he can read and press — never raw tag source</claim>
+
 **3 · Store-compatibility by construction.** The seed uses only the grammar RFC-085 defines — the
 four blocks, full addresses, `(id, scope)` keys — so `O-concept-store`'s indexing consumes it with
 no rework: the claim is checked by running autobot's loader against the seed the day it lands.
+
+<claim id="c-the-seed-loads-without-rework" owner="systemview-test" reviewers="autobot">When autobot's loader lands and indexes the seed documents, every seeded concept arrives in the concept store unchanged — no rewrite, no shim, collisions echoing from day one</claim>
 
 ## Slices, in order
 
