@@ -49,7 +49,11 @@ notes: read one, and either re-save it through the gate — where the forced con
 ARE the gauntlet, landing it as an observation or exposing the duplicate to undo — or let it die
 with the store. Still one note, one act, never a script: the harvest is the re-entry clause
 performed as a pass rather than waited on, so the drop closes on a remainder somebody LOOKED AT
-instead of one that merely timed out.
+instead of one that merely timed out. And it runs LATE in the window by design — his note: the
+harvest cannot start until concepts have built up. The gauntlet needs a concept set worth running
+against, so the harvest waits on the coverage the seed and the gate's daily writes accrete:
+harvesting into a thin set does not file notes, it coins drawers to save them, which is the
+duplication this campaign exists to end.
 
 **Counts are the account.** The campaign's record carries the legacy count at each step and the
 observation count beside it — the rebuild visible as a number.
@@ -60,9 +64,9 @@ observation count beside it — the rebuild visible as a number.
    guarantee.
 2. **The sunset press** — silencing the legacy store from unscoped search is HIS press, on this
    document; the mechanics ship ready before it.
-3. **The harvest** — inside the sunset-to-drop window, each scope's owner runs their notes through
-   the gauntlet; the campaign's account carries the counts — harvested, landed as observations,
-   dropped.
+3. **The harvest** — late in the sunset-to-drop window, once the seed and daily writes have built
+   a concept set worth running notes against; each scope's owner runs theirs through the gauntlet,
+   and the campaign's account carries the counts — harvested, landed as observations, dropped.
 4. **The drop** — files and vectors together, after the harvest has closed each scope.
 
 ## What this does NOT add
