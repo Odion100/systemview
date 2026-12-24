@@ -256,7 +256,7 @@ add" is a non-goal section and claims nothing. Cross-group remainder: nothing he
 STORE's behaviour against these blocks — keying, cutting, echoing are RFC-091/092/093's contracts,
 and a reader wanting the machinery half walks those documents.
 
-<approval ask="Is this the complete list of claims for RFC-085?">
+<approval ask="Is this the complete list of claims for RFC-085?" verdict="approved">
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
 when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
 is NOT here.

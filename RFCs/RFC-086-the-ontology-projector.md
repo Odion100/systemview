@@ -111,7 +111,7 @@ claiming them now would be a contract on work whose shape autobot's side co-deci
 remainder: nothing here claims how the projection CHUNKS or embeds — that is RFC-093's cutter
 against an ordinary document, which the projection deliberately is.
 
-<approval ask="Is this the complete list of claims for RFC-086?">
+<approval ask="Is this the complete list of claims for RFC-086?" verdict="approved">
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
 when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
 is NOT here.
