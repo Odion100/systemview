@@ -264,7 +264,7 @@ concept step.
   as cheap as the restatement.
 </objective>
 
-<objective id="O-chunk-by-concept" owner="autobot" state="open" needs="O-concept-store">
+<objective id="O-chunk-by-concept" owner="autobot" state="open" needs="O-concept-store" reviewed="2026-12-24">
 **what we are building** — delivery becomes concept-complete (`o13`): where a document carries a
 stanza, `docsIndex` cuts it by the concepts' spans — the stanza defines the cuts — and retrieval
 through a concept delivers the whole span, never a mid-subject slice; heading-based chunking stays
@@ -304,7 +304,7 @@ instrument and doc-maintenance, not to this script.
 - re-indexing stays hash-incremental: an unchanged file costs nothing under the new cutter
 </objective>
 
-<objective id="O-geometry-instrument" owner="autobot" state="open" needs="O-concept-store">
+<objective id="O-geometry-instrument" owner="autobot" state="open" needs="O-concept-store" reviewed="2026-12-24">
 **what we are building** — `o14` as a consumable instrument, not a phrase: the embedded concept
 space read as the graph's measurement, emitted as STRUCTURED FINDINGS something can act on —
 duplicate-suspect pairs (near-identical returns within a scope), converging boundaries (a query
