@@ -180,6 +180,13 @@ carries the laws as retrievable chapters:
 - why `docs=` and `from=` are FIELDS and never edges — the handbook and the decision record are not
   nodes in the graph, and the two-tier scope split (system-tier concepts with project provenance)
   is legal because of it
+- THE REASONS A DOCUMENT CARRIES A STANZA — the uses, as a menu an author chooses from: a frame a
+  returning agent stands back up in (held on the run, surviving compaction) · the document becomes
+  a node the graph can reach (the self-concept) · the cuts, so its prose is delivered
+  concept-complete · attention, so the next agent knows the concepts exist · routing, so the
+  material names its procedure — AND THE EXEMPTION, stated as deliberately as the uses: an
+  ephemeral document may skip the stanza; a report that expires unpointed owes nothing, and the
+  gradient does the pushing — agents meeting stanza'd documents adopt, the leaf's own precedent
 - refinements from the proving ground (`O-systemlynx-reference`) land here, in the standard
 
 <claim id="c-the-grammar-answers-for-itself" owner="systemview-test">When an agent asks what a concept, a relation, or an ontology is, the meta-ontology corpus answers with the grammar's own chapters — the vocabulary, the span rule, the address forms, and why provenance is a field</claim>

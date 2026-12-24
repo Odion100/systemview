@@ -38,7 +38,11 @@ All in `~/.claude/skills/`, each a named section so the diff is the spec:
    opening with the self-concept, local concepts only where genuinely new; (b) LOOKUP-FIRST at
    every coinage — dial the concept set (until the `concepts` verb exists: `context()` + the
    meta-ontology corpus), reference what exists by address, coin only on a true miss. One shared
-   wording, placed in each skill where its document-closing steps already live. And `planning`
+   wording, placed in each skill where its document-closing steps already live. The wording
+   carries the WHY as a compressed menu with its pointer into the meta-ontology's reasons chapter —
+   an author chooses what to set up BY REASON (a frame to return to · a node in the graph · the
+   cuts · attention · routing), and the exemption is in the same breath: an ephemeral document may
+   skip the stanza deliberately — a report that expires unpointed owes nothing. And `planning`
    alone gains a third instruction — THE ROOM HOLDS ITS CONCEPTS: as a room coins or references a
    concept, the agent holds it on the room's run, so the room's conceptual frame rides loop context
    while the room is open. The payoff is the compaction mid-room: held state is recomposed from the
@@ -47,7 +51,9 @@ All in `~/.claude/skills/`, each a named section so the diff is the spec:
    walk. The room closing drops the frame on its own (a hold rides a run, RFC-095).
 
 <claim id="c-a-room-holds-its-frame" owner="systemview-test">When a planning room coins or references a concept, the agent holds it on the room's run — a compaction mid-room returns with the room's frame still standing in loop context, and the room closing drops it on its own</claim>
-2. **`skill-authoring`'s template gains the three-part foot**: local concepts (rare) ·
+2. **`skill-authoring`'s template gains the three-part foot**, and TEACHES THE REASONS — a skill
+   author chooses the foot's shape knowing what each piece buys (which uses from the menu this
+   skill's ontology serves), not by filling a format: local concepts (rare) ·
    `<uses>` references to concepts defined elsewhere (common) · an instructed CONCEPT-BUILDING
    step — the agent builds its CONTEXT, driven by the concepts: walks the references, holds what
    it judges it needs, and loads the further context their pointers name. Two layers come out of
