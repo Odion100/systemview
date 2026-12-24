@@ -212,7 +212,7 @@ objective's.
   compaction cliff) without the store knowing anything about rendering
 </objective>
 
-<objective id="O-write-gate" owner="systemview-test" state="open" needs="O-concept-store">
+<objective id="O-write-gate" owner="systemview-test" state="open" needs="O-concept-store" reviewed="2026-12-24">
 **what we are building** — the gate inside the MCP verbs (`o11`, `o12`, `o16`): `remember()`
 requires a concept. The save begins with an exact existence check — the same name IS the same
 home, so a hit UPDATES that concept's observations rather than adding beside it; genuinely new
