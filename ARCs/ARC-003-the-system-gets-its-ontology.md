@@ -415,7 +415,7 @@ done-when.
   it fires
 </objective>
 
-<objective id="O-loop-context-concepts" owner="autobot" state="open" needs="O-concept-grammar">
+<objective id="O-loop-context-concepts" owner="autobot" state="open" needs="O-concept-store" note="needs re-aimed 2026-12-24 on the kickoff, autobot-92's question: what this objective consumes is the STORE — held addresses resolved to bodies at composition (RFC-095) — and the grammar reaches it through the store, which is built and settled. The address shape is pinned by RFC-085's approved contract, not by its unbuilt renderers, so needs=O-concept-grammar was a transitive dependency written as direct and blocked a buildable objective. The chain is intact: O-concept-store itself needs the grammar.">
 **what we are building** — the concepts an agent BUILT live in loop context, on machinery that
 already exists: skills already emit loop context while their run is open, and the worklist is the
 precedent for the channel — *"if you register ontologies, then they could become a part of the loop
