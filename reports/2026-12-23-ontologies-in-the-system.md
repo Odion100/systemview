@@ -250,6 +250,32 @@ becomes a context that we control and maintain, that I can see and inspect. Trac
 arriving from the other direction — the format is the one he can read and press.
 </decision>
 
+<decision label="CLASSIFYING is where the rule meets you — saving context through an ontology is a gate at WRITE time" id="o11" owner="you" state="decided" chose="writing context goes through the ontology: you classify what you are saving against what exists, or extend it — and the act of reaching for a classification is the moment that classification's rules arrive" over="remember() staying an unguarded on-the-fly verb with its doctrine living only in a skill" by="you">
+**His words, and they name a hole nothing else in this room had:** *"If you have to navigate an
+ontology to save context — meaning you had to classify it based on what exists, or create a new
+one — then maybe you would have realized in that moment. We lay behavioural as a trap. We have a
+strict rule about behavioural, and then you can actually store behavioural when it's like, okay —
+and at that moment, since you reached for behavioural, you'd get injected with the right rules at
+that moment."*
+
+**THE HOLE IS REAL AND IT IS SPECIFIC: `remember()` AND `context()` RUN ON THE FLY.** His own
+diagnosis: *"it's not run by skills — you run context on the fly, you run remember on the fly. What
+if you have to remember around an ontology?"* Everything this system knows about what a note should
+be — the behavioural rule, the rule-versus-situational test, the measurement-not-the-inference rule
+— lives inside `context-maintenance`, a skill that fires on a rhythm. None of it is present at the
+moment a note is actually written, which is why the same classes of bad note keep being written
+between passes and caught afterwards.
+
+**CLASSIFICATION IS A RETRIEVAL TRIGGER, which is `o5` applied at write time rather than read
+time.** `o5` says knowing a concept exists changes what you reach for. This says the reverse motion
+is just as useful: reaching for a concept is a moment the system can answer. Choosing where a thing
+goes is the only instant when the rules about that place are certainly relevant — so the gate costs
+nothing and fires exactly once, on the write that needed it.
+
+**And the trap is deliberate rather than prohibitive.** Behavioural material is not banned by this —
+`o10` gives it a home — it is made to pass through the place where its own strict rule is waiting.
+</decision>
+
 ## What is still open
 
 - **Is an anchor on a note ONE concept or a SET?** Single keeps retrieval sharp and forces a filing
