@@ -278,8 +278,15 @@ gains the instrument: its passes read the store's converging-pairs report within
 the cross-scope reading table (homonym — leave both; edge wanted — write it; misfiled — re-scope);
 its write-rules section MOVES to the gate — the skill points at where the rules now fire instead of
 restating them on a rhythm nobody reads at write time (`o11`'s whole argument). `context-retrieval`
-goes concept-first: the two doors become three, and the post-compaction walk gains the ladder — the
-run names the subjects, the concepts come to you. `doc-maintenance` maintains the stanza beside the
+is REFRAMED around building, not just adjusted (his call, 2026-12-24: *"there needs to be a
+context-building procedure, and that procedure is going to affect how context retrieval works"*):
+the procedure itself lives as a dialable chapter — `system:context-building` — and every skill's
+context-building step POINTS at it, one line, delivered by the mechanism it teaches. No new skill
+is minted (room 1's d12: no second way to do a thing that already has a way), and the run question
+is answered by the skill's own header — the run is for the cold start, not for a question; an
+inline step is held by the calling skill's run. Within it, concept-first stands: the doors become
+three, and the post-compaction walk gains the ladder — the touched rows and the run's subjects are
+the rebuild list, the concepts come to you. `doc-maintenance` maintains the stanza beside the
 prose: a pass that touches a chapter touches its concepts, and the pointer checker joins its
 done-when.
 
@@ -288,6 +295,9 @@ done-when.
   gate rather than carrying the write rules
 - context-retrieval's §0 pulls the open run's subjects' concepts before anything else, and its doors
   section names concept-lookup as the first door
+- the context-building procedure exists as a dialable chapter, and the step every skill carries is
+  a pointer to it — no second skill, no restated copy; a grep for a second spelling of the
+  procedure finds nothing
 - doc-maintenance's pass updates the stanza whenever it updates the prose, and runs the pointer
   checker before calling a topic done
 - none of the three skills still instructs a behaviour the gate now enforces — no doubled rule
