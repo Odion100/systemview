@@ -128,6 +128,10 @@ The drawer is SUMMONED, not always-on — room 1's open questions about an alway
 
 ## Slices, in order
 
+Each surface lands by his three-variation procedure (rfc-execution §2.5): three subagents build
+three switchable variations off minimal briefs, each verified working, and he converges by eye in
+the live window.
+
 1. **The browser over the registry** — needs only RFC-091's slice 1 (`concepts.json` exists) and
    RFC-085's renderer. Lands while the dial log and held set are still being built, and gives the
    seed (RFC-089) a reader the day it is authored.
