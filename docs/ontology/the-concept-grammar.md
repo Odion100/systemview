@@ -114,14 +114,31 @@ proves TRUTH.
 - **`docs=`** — WHAT DOCUMENTS IT: a `|`-separated list of full dialable corpus addresses
   (`corpus:<name>:<source>#<heading>`).
 - **`from=`** — WHAT DECIDED IT: a `|`-separated list of registered-document addresses (`RFC-078`,
-  `G-91`, cross-repo `<project>:RFC-nnn`). The project code is CASE-SENSITIVE and stored with its
-  real casing — `buAPI:G-91`, never `buapi:G-91`; four of nine registered codes carry capitals
-  (measured 2026-12-24, caught by the reference ontology's checker against this corpus's own
-  example, which taught the lowercase form).
+  `G-91`, cross-repo `<project>:RFC-nnn`). Write the project code in its real casing —
+  `buAPI:G-91` — and see the casing reading below for what that is and is not.
 
 Neither is an edge, because the handbook and the decision record are NOT nodes in the graph (G-105).
 This is also what keeps the ladder honest: a genuinely system-subject concept authored in a
 project's repo stays legal — provenance is a field, never a promotion.
+
+### A project code in `from=` is forgiven its casing; the same code as a registry key is not
+
+**Write the real casing as a LEGIBILITY convention, never as a resolution requirement** — four of
+nine registered codes carry capitals, so `buAPI:G-91` is what a reader recognises. The resolver is
+deliberately more forgiving: `checkProvenance` compares the project half CASE-INSENSITIVELY while
+the id stays authoritative, so `buapi:G-91` resolves clean and a genuinely wrong project is still
+caught — `autobot:G-91` answers *"G-91 is registered in buAPI, not autobot"*. The forgiveness is
+narrow and right: the id is the address, casing is a human-error surface.
+
+**This chapter asserted the opposite until 2026-12-24**, on a finding its author has since retracted
+— a stand-in pointer checker was stricter than the real one and its strictness was mistaken for a
+defect (systemlynx, RFC-096). The retraction is recorded rather than quietly edited away, because a
+false *cannot* with a reason attached is the kind that sends an author chasing a non-problem.
+
+**And the forgiveness does NOT generalise — measured both directions, 2026-12-24.** A project code
+used as a REGISTRY KEY is case-exact: `registry({projectCode:"AUTOBOT"})` answers with nothing where
+`autobot` answers with thirty documents. So provenance forgives casing and the registry does not;
+whoever assumes one rule covers both is wrong in whichever direction they guessed.
 
 **The span rule:** a concept's prose span in a document is the UNION of the heading sections its
 `docs=` names, each section ending at the next heading of same-or-higher depth. The stanza defines
