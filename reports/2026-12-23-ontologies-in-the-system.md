@@ -358,7 +358,7 @@ document, not as tag source, because agents and the user meet it in the window.
   posture (`o19`) with its revisit condition
 </objective>
 
-<objective id="O-write-gate" owner="work-manager" state="open" needs="O-concept-store">
+<objective id="O-write-gate" owner="autobot" state="open" needs="O-concept-store">
 **what we are building** — the gate inside the MCP verbs (`o11`, `o12`, `o16`): `remember()`
 requires a concept. The save begins with an exact existence check and a semantic near-check against
 the concept set — found means UPDATE that concept's observations rather than adding beside it; a
@@ -368,7 +368,10 @@ through the grammar. Mentions of other concepts in the body become edges with no
 line — "behavioural notes are reviewed by these standards", with the pointer — his sizing: *"Boom,
 that's it."* And `context()` goes concept-first: a subject hits the concept set, a hit returns the
 authored block with its age, no hit falls back to chunk search (`o13`). The gate must cost what
-`remember()` costs today — a heavy gate gets routed around (`o12`'s own constraint).
+`remember()` costs today — a heavy gate gets routed around (`o12`'s own constraint). And it is an
+UPGRADE, not an invention: `remember()` already runs a near-dup check in its write motion
+(`electron/agents/context.cjs:737`) — the gate turns that advisory check into the required
+concept step.
 
 **requirements** —
 - a `remember()` naming no concept is refused, with the nearest existing concepts offered in the
@@ -923,7 +926,7 @@ stays what `o4` took: the VOCABULARY — up, down, sideways — written in our t
 readers.
 </decision>
 
-<objective id="O-concept-store" owner="work-manager" state="open" needs="O-concept-grammar">
+<objective id="O-concept-store" owner="autobot" state="open" needs="O-concept-grammar">
 **what we are building** — the concept store (`o13`, `o14`, `o15`): concepts get their OWN vector
 space, holding concept bodies only — never shared with the chunk index, because `o14`'s instrument
 only reads true where concepts are measured against concepts. Beside it, an enumerable registry of
@@ -947,7 +950,7 @@ objective's.
   ends
 </objective>
 
-<objective id="O-chunk-by-concept" owner="work-manager" state="open" needs="O-concept-store">
+<objective id="O-chunk-by-concept" owner="autobot" state="open" needs="O-concept-store">
 **what we are building** — delivery becomes concept-complete (`o13`): where a document carries a
 stanza, `docsIndex` cuts it by the concepts' spans — the stanza defines the cuts — and retrieval
 through a concept delivers the whole span, never a mid-subject slice; heading-based chunking stays
@@ -969,7 +972,7 @@ instrument and doc-maintenance, not to this script.
 - re-indexing stays hash-incremental: an unchanged file costs nothing under the new cutter
 </objective>
 
-<objective id="O-geometry-instrument" owner="work-manager" state="open" needs="O-concept-store">
+<objective id="O-geometry-instrument" owner="autobot" state="open" needs="O-concept-store">
 **what we are building** — `o14` as a consumable instrument, not a phrase: the embedded concept
 space read as the graph's measurement, emitted as STRUCTURED FINDINGS something can act on —
 duplicate-suspect pairs (near-identical returns within a scope), converging boundaries (a query
@@ -993,9 +996,12 @@ stays owned.
 **what we are building** — `o7`'s dynamic half, given its shape: a PROJECTOR that reads what the
 code already knows and emits `<ontology derived="<source>">` blocks in the grammar — never
 authored, never maintained, regenerated from the thing they describe so they cannot drift. First
-target: the block registry (`src/atoms/Markdown/registry.js`, the 58 block names with their
-attributes and nesting, which `blocks.cjs` already reads) — every registered block becomes a
-concept. Same mechanism extends to document kinds and states, and the capability tables
+target: the block vocabulary — `src/atoms/Markdown/registry.js` maps the 58 names to components,
+and the attributes and nesting live in autobot's `electron/markdown/tagGrammar.cjs`, where the
+names are hand-duplicated today and held in sync only by a parity test
+(`src/shared/tagGrammar.test.js:232`). The projector reads both — every registered block becomes a
+concept — and can RETIRE the hand-duplication: the projection becomes the sync the parity test now
+polices. Same mechanism extends to document kinds and states, and the capability tables
 `tests/app-contract.js` guards. `derived=` names the real source file, and a renamed source breaks
 the projection loudly.
 
