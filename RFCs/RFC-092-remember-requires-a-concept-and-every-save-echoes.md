@@ -144,8 +144,16 @@ So the filing changes, not the object:
 - the concept record gains `observations: [<note id>]`, appended at save;
 - `list` and `context()` group a concept's observations under it instead of listing them flat.
 
-The fourth observation lands **under** the concept — one home, one addressable note, nothing in the
-note store losing its identity.
+The fourth observation lands **under** the concept — one home, one addressable record, nothing in
+the store losing its identity.
+
+And the unit RENAMES to what it now is — his call: *"they're called notes; they should be called
+observations."* The record anchored to a concept IS an observation, and the word carries the model:
+something seen, filed against what it is about. "Note" survives only as the name of the LEGACY
+unanchored form — the orphan the cleanup campaign (RFC-090) folds or retires — so the word never
+gets ahead of the fact: the verbs, `list`, his editing surface and the docs say "observation" from
+the slice that lands the gate, and an unanchored record still answering to "note" is visibly
+pre-campaign debt.
 
 ### Bare mentions become edges
 
