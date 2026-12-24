@@ -64,7 +64,12 @@ home dies — the notes-into-corpora fold one layer up.
 
 **4 · `doc-maintenance` maintains the stanza beside the prose.** A pass that touches a chapter
 touches its concepts; the pointer checker joins its done-when; indexing embeds the concepts in the
-same act (`O-chunk-by-concept`'s machinery, this skill's instruction).
+same act (`O-chunk-by-concept`'s machinery, this skill's instruction). And the VERSION-CONTRADICTION
+comparison is this pass's, not the checker's: a chunk naming a version its package's own manifest
+contradicts is two numbers and one compare, but knowing WHICH manifest governs a chunk is content
+knowledge — so the checker stays pure (resolution only) and doc-maintenance's pass runs the compare
+on the topics it touches (the measured instance: a compatibility table two majors behind the
+packages, cited in RFC-085 as why resolution is necessary and not sufficient).
 
 ## Slices, in order
 

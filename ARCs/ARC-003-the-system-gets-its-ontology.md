@@ -172,7 +172,11 @@ space, holding concept bodies only — never shared with the chunk index, becaus
 only reads true where concepts are measured against concepts. Beside it, an enumerable registry of
 the concept set: existence is an exact LOOKUP by id and scope, never a ranked guess. Each concept
 carries its scope, its `docs=` field and its edges. Search is scope-filterable, because the
-geometry's verdicts are only sharp within a scope (`o14`): same-scope convergence is a duplicate
+geometry's verdicts are only sharp within a scope (`o14`), and sharp only WHERE NOTHING DECLARES
+THE DISTINCTION: an explicit relation between two converging concepts is the author's own statement
+that the closeness is intentional, downgrading duplicate-suspect to declared-distinct (the proving
+ground's counterexample: `node-client` and `browser-client` — near-identical bodies, correctly two,
+"parallel files, not a shared core"). Undeclared same-scope convergence stays the duplicate
 suspect; cross-scope convergence is a finding to read — homonym, edge wanted, or misfiled. The
 store reports converging pairs within a scope as a standing instrument reading. The legacy chunk
 index stays untouched behind it; its end state is the cleanup campaign's outcome, not this
@@ -299,7 +303,8 @@ instrument and doc-maintenance, not to this script.
 space read as the graph's measurement, emitted as STRUCTURED FINDINGS something can act on —
 duplicate-suspect pairs (near-identical returns within a scope), converging boundaries (a query
 landing between concepts with closing scores), and coverage misses. Every finding is scope-tagged,
-because the reading table is scope-relative (`o14`): same-scope convergence is the sharp diagnosis;
+because the reading table is scope-relative (`o14`): undeclared same-scope convergence is the sharp
+diagnosis (a declared relation between the pair reads declared-distinct, never duplicate-suspect);
 cross-scope convergence carries its three readings — homonym, edge wanted, misfiled — never a merge
 instruction. The instrument has NO write path to the concept set: finding becomes free, deciding
 stays owned.
