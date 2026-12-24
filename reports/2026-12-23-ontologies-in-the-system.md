@@ -554,10 +554,12 @@ just point directly to certain chunks, and then those chunks can come with the o
 above them and below them — you don't just get a chunk that doesn't have most of the concept, you
 get the concept."* The failure this closes is the store's oldest: a cut that lands mid-subject
 hands back half an answer that reads whole. With the concept as the unit of delivery, the chunk
-stops being the RETRIEVAL unit and becomes only the TRANSPORT — and the pointers are heading
+stops being the RETRIEVAL unit and becomes only the TRANSPORT — and he later closed the circle:
+*"we chunk based on ontologies defined in each thing"* — the cut itself is concept-driven, so
+delivery is concept-complete BY CONSTRUCTION rather than by reassembly. Pointers stay heading
 addresses, which the system already has (`corpus:<name>:<source>#<heading>`), so prose edited
-under a heading does not rot them. A bad cut stops being fatal because it is no longer the only
-way in.
+under a heading does not rot them. A bad cut stops being fatal because the concept defines where
+the cuts are.
 
 **THE GRAPH CROSSES DOCUMENTS.** *"Imagine now you're talking about SystemLynx somewhere else —
 that's an existing ontology… the skills in the system would make sure that the agents, when they're
@@ -585,6 +587,36 @@ they read the document directly, but that's fine."*)
 **The scenario that makes it concrete is the ladder** — walked in the examples section against
 SystemLynx, his own pick: back from compaction, one lookup finds the concept, the relations descend
 to exactly the prose needed, and nothing else was absorbed.
+</decision>
+
+<decision label="Vector search IS ontology maintenance — the embedding space is the instrument the graph is measured by" id="o14" owner="you" state="decided" chose="duplicates and definition quality are read off the embedded concept set as a byproduct of every search — two near-identical returns expose one concept written twice; a query landing between concepts with converging scores exposes a badly drawn boundary — so curation emerges from use" over="ontology curation as a scheduled librarian's pass|accepting drift as the price of keeping a graph" by="you">
+His fill, after I missed it: *"a lot of times you talk about drift… vector search is almost
+ontology maintenance, because if you have the same concept written twice in multiple places, the
+vector search would return that — two different concepts, but they are the same concept… and then
+the vector search tells you how well your concepts are defined."*
+
+**WHY IT WORKS, and it is almost funny:** detecting semantic SAMENESS is the one thing embedding
+does best — better than delivering prose, which is exactly the job `o13` relieved it of. Demoted
+from the job it was mediocre at, it turns out to be perfect at the job nobody thought to give it.
+Two concept bodies that mean the same thing sit beside each other in the space no matter what they
+were named, which is precisely the case name-based dedup and heading-based chunking can never
+catch.
+
+**THE GEOMETRY IS A HEALTH REPORT.** Well-separated concepts are sharp definitions. A query that
+lands between two concepts with converging scores is a boundary badly drawn or a merge waiting. A
+cluster collapsing into a blob was never really several concepts. The space stops being a
+retrieval mechanism and becomes the measurement instrument of the graph — running for free, on
+every search, with nobody assigned to it.
+
+**THIS IS THE ANSWER TO THE OBJECTION THAT KILLS ONTOLOGIES EVERYWHERE ELSE.** They die because
+curation is a librarian's job nobody does. Here the maintenance signal emerges from USE — which is
+`o6` proved at scale: maintenance does not merely ride the skills that already run, it rides every
+search anyone makes. And it completes the feedback loop in both directions: misses expose HOLES
+(coverage), near-identical pairs expose DUPLICATES, converging scores expose MUSH (quality). The
+store converges because the two layers keep repairing each other, not because anybody audits it.
+
+**What stays human:** the instrument surfaces the pair; somebody still decides the merge. `o6`
+already priced that — finding drift was the expensive half, and this makes finding free.
 </decision>
 
 ## Running off them — loop context pulls concepts
