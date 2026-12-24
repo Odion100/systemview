@@ -6,7 +6,7 @@
 
 **Terms**
 
-- **`concept-building`** — the skill: walk a reading list of concept references, hold what you judge you need
+- **`concept-building`** — the skill: build your CONTEXT, driven by the concepts — navigate the references, hold what you judge you need, and load the further context their pointers name
 - **`the instrument`** — the store's converging-pairs report (`O-geometry-instrument`): similarity readings over the concept space, per scope
 - **`promotion`** — moving a load-bearing concept out of an expiring document into its scope's standing ontology
 - **`the gate`** — `remember()`'s required-concept write path with its echo (`O-write-gate`)
@@ -33,10 +33,24 @@ concepts.
 ## Design
 
 **1 · The `concept-building` skill — new, `~/.claude/skills/concept-building/SKILL.md`.** The
-procedure: declare what you believe you need → walk the reading list (the host skill's bottom-of-file
-references, or the open run's subjects after a compaction) → dial each address verbatim → HOLD what
-you judge you need, drop the rest → the held set is the product, readable by room 1's monitor. Its
-run surface, declared here because the plan commissions it:
+skill builds CONTEXT, driven by the concepts — his correction, so the reduction dies here: it is not
+only keeping concepts. The procedure: declare what you believe you need → walk the reading list (the
+host skill's bottom-of-file references, or the open run's subjects after a compaction) → navigate the
+concepts, dialing each address verbatim — the relations fan out, and the `docs=` pointers LOAD the
+further context each kept concept names → HOLD what you judge you need, drop the rest.
+
+**What it builds is two layers of context, and the design says which is which:**
+
+- **the held set rides LOOP CONTEXT** — the standing layer: dense concept blocks present in the
+  composed loop context every turn while the run is open (`O-loop-context-concepts`, RFC-095,
+  under its declared budget). This is the answer to "is it loop context?" — for the held half, yes,
+  and that is the mechanism, not a side effect.
+- **the loaded prose is WORKING CONTEXT** — the absorbed layer: what the pointers delivered lives in
+  the conversation, logged as touches (RFC-091's dial log), decaying, and DELETED at a compaction —
+  which is exactly why the held half exists, and what the monitor's touched rows and cliff render
+  (RFC-097).
+
+Its run surface, declared here because the plan commissions it:
 
 - invoked STANDALONE (post-compaction, cold open) it opens its own `skill:concept-building` run
 - as the FIRST STEP inside another skill's run it rides the host's REQUIRED FIRST MILESTONE — no
