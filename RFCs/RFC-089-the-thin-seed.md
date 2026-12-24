@@ -40,9 +40,67 @@ the harness and the practice — so nothing inherits upward however widely impor
 concepts stay at their project and consumers reference them sideways, scope-qualified (RFC-085
 `d-sibling-hop`; RFC-096 §1's retraction is the measured counter-case).
 
-<claim id="c-the-seed-exists-thin" owner="systemview-test">When an agent asks the system scope what a run, a claim, a gap or an arc IS, a seeded concept answers — a usable body with a dialable docs= at its chapter — and the set stays on the order of the chapter count, each member referenced by something or not seeded</claim>
+<claim label="When an agent asks the system scope what a run, a claim, a gap or an arc IS, a seeded concept answers — a usable body with a dialable docs= at its chapter — and the set stays on the order of the chapter count, each member referenced by something or not seeded" id="c-the-seed-exists-thin" owner="systemview-test" kind="behavioural" state="met" by="systemview-test" at="1798128513104" note="Blind-classified behavioural. The seed-load spec (Autobot.Test.gateSeedLoad, 3/3, seen to fail) loads the real documents through the real index pass and asserts run/claim/gap/arc answer with usable bodies and dialable docs=, system holding exactly 14 — the chapter count. The cmd is the same lookup against the LIVE store, which answered found:true ×4 today. Referenced-by: six of fourteen carry in-seed relations; the rest are what the practice files against, said in the fold rather than pretended checked." told="systemview-test">
 
-<claim id="c-every-seed-address-dials" owner="systemview-test">When anyone hands a seeded concept's docs= to the context tool exactly as written, the chapter it names comes back</claim>
+<test project="autobot">Autobot.Test.gateSeedLoad</test>
+
+::cmd[cd ~/autobot&&node -e 'c=require("./electron/agents/concepts.cjs");["run","claim","gap","arc"].map(i=>console.log(i,c.lookup({id:i,scope:"system"}).found))']{title="the LIVE store answers the four names at system, today"}
+
+The spec loads the two real seed documents through the real index pass into a scratch registry and
+asserts the four names answer with a usable body and a dialable `docs=`, and that `system` holds
+exactly 14 — the chapter count, not a model. The cmd is the same read against the LIVE store. The
+"referenced by something" clause is a practice reading, not a machine check: six of the fourteen are
+referenced by in-seed relations; the rest are what the practice files against (RFCs, gaps, reports,
+presses), said here so nobody pretends a grep proved it.
+</claim>
+
+<claim label="When anyone hands a seeded concept's docs= to the context tool exactly as written, the chapter it names comes back" id="c-every-seed-address-dials" owner="systemview-test" state="met" by="systemview-test" at="1798128519186" note="All 18 unique docs= addresses dialed verbatim through the published resolver (Hub.Agent.corpusAddress) in the fold's run block — em-dash, backtick and apostrophe headings included — each ok:true with path and line, plus a fabricated heading refusing as the negative control. Green under runProofs from this document's own chip. Three addresses were narrowed to their ## sections first (47fb791d) after autobot measured the root-heading spans; all dial." told="systemview-test">
+
+<run title="every unique docs= in the seed, dialed exactly as written through the published resolver">
+All 18 unique addresses the two seed documents carry — em-dashes, backticks and apostrophes in the
+headings included — handed verbatim to the Hub's resolver, each answering ok with the chapter's
+path and line; plus one fabricated heading as the negative control, refusing by name.
+
+- Hub.Agent.corpusAddress({"address":"corpus:how-we-work:registration.md#The four leaves"}){title="registration.md#The four leaves"}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:how-we-work:rfcs.md#What makes a document an RFC"}){title="rfcs.md#What makes a document an RFC"}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:how-we-work:claims.md#What a claim is"}){title="claims.md#What a claim is"}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:how-we-work:reports.md#A report is a document that goes away"}){title="reports.md#A report is a document that goes "}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:how-we-work:planning.md#What an arc looks like"}){title="planning.md#What an arc looks like"}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:how-we-work:planning.md#The address is the identity"}){title="planning.md#The address is the identity"}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:how-we-work:registration.md#A gap is written into the OTHER project's repo"}){title="registration.md#A gap is written into the OT"}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:how-we-work:work-in-flight.md#A run ends exactly two ways"}){title="work-in-flight.md#A run ends exactly two way"}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:how-we-work:review.md#What a correction is, and what it is not"}){title="review.md#What a correction is, and what it "}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:how-we-work:review.md#The manager — why a disinterested reading exists at all"}){title="review.md#The manager — why a disinterested "}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:how-we-work:second-opinion.md#Blind is the whole mechanism"}){title="second-opinion.md#Blind is the whole mechani"}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:how-we-work:rfcs.md#The verdict block"}){title="rfcs.md#The verdict block"}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:autobot-docs:runs-and-worklists.md#The `lane:` write IS the registration"}){title="runs-and-worklists.md#The `lane:` write IS t"}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:autobot-docs:context-layers.md#Notes and corpora are one pipeline, not two stores"}){title="context-layers.md#Notes and corpora are one "}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:systemview-docs:AGENTS.md#SystemView — the agent guide (start here)"}){title="AGENTS.md#SystemView — the agent guide (star"}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:systemview-docs:AGENTS.md#1.65 · Getting a handle on anything running — from inside a session"}){title="AGENTS.md#1.65 · Getting a handle on anythin"}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:how-we-work:registration.md#A commit says what it served, and the document says it back"}){title="registration.md#A commit says what it served"}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:systemview-docs:markdown.md#`<commit>` — two forms: a commit you press, and a commit that happened"}){title="markdown.md#`<commit>` — two forms: a commit"}
+  - results.ok = true
+- Hub.Agent.corpusAddress({"address":"corpus:how-we-work:rfcs.md#A heading nobody wrote"}){title="the negative control — a fabricated heading refuses"}
+  - results.ok = false
+</run>
+</claim>
 
 **2 · The first agent ontology — `agents/ontology.md` in this repo**, `<ontology
 scope="agent:systemview-test">`, authored by this slot: the o10 proof. Behavioural material appears
@@ -50,15 +108,52 @@ ONLY as observations anchored to concepts — *the window* carries the never-rel
 build* carries the pipeline-exit trap — never as free-floating law. It renders in the window, where
 he can open and press it; it is the template the other slots copy shape from, not content.
 
-<claim id="c-the-agent-layer-is-anchored" owner="systemview-test" kind="behavioural">When an agent reads this slot's own ontology, every behavioural item arrives as an observation anchored to a concept — a search for free-floating law in it finds nothing</claim>
+<claim label="When an agent reads this slot's own ontology, every behavioural item arrives as an observation anchored to a concept — a search for free-floating law in it finds nothing" id="c-the-agent-layer-is-anchored" owner="systemview-test" kind="behavioural" state="met" by="systemview-test" at="1798128524824" note="Declared behavioural at authoring; the blind pass agreed. Negative half: the fold's cmd strips every concept block and finds no Observed law outside them — only the template-framing preamble remains. Positive half: the seed-load spec lands all five agent concepts whole, Observed paragraphs inside their bodies, confirmed arriving on live lookup of the-window. Note the structured observations[] field is empty by design — anchoring here means body prose, the store's observation records arrive later through the gate." told="systemview-test">
 
-<claim id="c-he-can-press-the-agent-ontology" owner="systemview-test">When he opens the agent ontology in the window, it renders as structured blocks he can read and press — never raw tag source</claim>
+<cmd title="strip the concept blocks; what remains carries no Observed law">awk '/<concept /,/<\/concept>/{next}1' ~/Systemly/systemview/agents/ontology.md|grep -n Observed||echo "no observation outside a concept"</cmd>
+
+The positive half rides the seed-load spec above: the five agent concepts arrive whole, each
+carrying its Observed paragraphs inside its own body. The cmd is the negative half — strip every
+concept block and search the remainder for behavioural material; the only text outside the blocks
+is the template-framing preamble.
+</claim>
+
+<claim label="When he opens the agent ontology in the window, it renders as structured blocks he can read and press — never raw tag source" id="c-he-can-press-the-agent-ontology" owner="systemview-test" kind="experiential" state="met" by="systemview-test" at="1798128530038" note="Blind-classified experiential. Shown: two offscreen renders of the exact committed documents through the real bundle sit in the fold — five concept cards and fourteen, docs= chips pressable, zero raw tag source — taken before marking. Behind them: the four grammar tags registered, the 41-test render conformance suite green. His eye on the open document is the final signer; the photographs are what he checks against." told="systemview-test">
+
+<image caption="agents/ontology.md rendered offscreen through the real bundle — five concept cards, their Observed paragraphs inside them, every docs= a pressable chip, zero raw tags">~/.autobot/shots/seed-ontology-agent.png</image>
+
+<image caption="docs/ontology/system.md the same way — fourteen cards with relations drawn, nothing falling through as tag source">~/.autobot/shots/seed-ontology-system.png</image>
+
+Shown, not asserted: these are offscreen renders of the exact committed documents through the same
+bundle his window serves, taken before marking. The grammar registration and the 41-test render
+conformance suite stand behind them; his own eye on the open document is what finally signs an
+experiential claim, and these photographs are what he checks it against.
+</claim>
 
 **3 · Store-compatibility by construction.** The seed uses only the grammar RFC-085 defines — the
 four blocks, full addresses, `(id, scope)` keys — so `O-concept-store`'s indexing consumes it with
 no rework: the claim is checked by running autobot's loader against the seed the day it lands.
 
-<claim id="c-the-seed-loads-without-rework" owner="systemview-test" reviewers="autobot">When autobot's loader lands and indexes the seed documents, every seeded concept arrives in the concept store unchanged — no rewrite, no shim, collisions echoing from day one</claim>
+<claim label="When autobot's loader lands and indexes the seed documents, every seeded concept arrives in the concept store unchanged — no rewrite, no shim, collisions echoing from day one" id="c-the-seed-loads-without-rework" owner="systemview-test" reviewers="autobot" state="met" by="systemview-test" at="1798128537159" note="The live load: registry 0→19 through the real indexer, no rewrite of either file, 2026-12-24. The spec re-enacts it from the real documents into scratch: 19 keyed (id,scope), bodies and why verbatim, rfc's relations parsed, and a collision echoing system:claim cross-scope at 0.86 — seen to fail on a broken path. Honest edges in the fold: three docs= were narrowed to ## sections AFTER the load (the concepts arrived unchanged; the corpus they point into had coarsened), and relation-carrying concepts store ::relation directive residue in their why — autobot's to rule on, reported." told="autobot|systemview-test">
+
+<test project="autobot">Autobot.Test.gateSeedLoad</test>
+
+The spec loads the two REAL seed documents (copied by absolute path, never pasted) through the real
+index pass into a scratch registry: all 19 arrive keyed (id, scope) — 14 system, 5 agent — bodies
+and why verbatim, `rfc`'s three relations parsed into structure, and a save twinning
+`system:claim`'s body echoes it back cross-scope at 0.86 against the 0.62 floor. Seen to fail: one
+wrong path turned both load entries red on their own assertions. The LIVE load it re-enacts
+happened 2026-12-24: registry 0→19 through the same loader, no rewrite of either file.
+
+<details summary="what built it, and what the load surfaced">
+<commit sha="3ed5e710"/> the seed · <commit sha="d019cf0" project="autobot"/> the spec and its doors ·
+<commit sha="47fb791d"/> three addresses narrowed after the load — autobot measured a depth-1 docs=
+claiming its whole chapter (`proseOf(system:run)` was 9,213 chars; now 970). The concepts arrived
+unchanged; the corpus they pointed into coarsened until the addresses named their ## sections.
+Known residue, autobot's to rule on: a concept with relations stores `::relation{...}` directive
+source appended in its why text, and the stored at= is the index moment, not the document's.
+</details>
+</claim>
 
 ## Slices, in order
 
@@ -91,3 +186,31 @@ Pressing this approves the set of claims as the contract — as agreed now, edit
 when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
 is NOT here.
 </approval>
+
+## STATUS — built 2026-12-24
+
+<claims/>
+
+Executed whole under a `skill:rfc-execution` run, the day RFC-092's gate was built — the timing the
+arc required: the seed is LIVE (registry 0→19 through the real index pass) before the shell restart
+that arms the gate, so day one of the gate has nineteen concepts to name rather than only coining.
+
+**The build** — `docs/ontology/system.md` (14 system concepts from the how-we-work chapters) and
+`agents/ontology.md` (5 at `agent:systemview-test`, the o10 proof), 3ed5e710. **The proofs** — the
+seed-load spec (`Autobot.Test.gateSeedLoad`, three entries through the real loader into scratch,
+seen to fail), the 19-step dial run block on the published resolver, the strip-and-search cmd, and
+two offscreen renders; `runProofs` on this document: 7/7. **The blind pass** classified the five
+claims (two contractual, two behavioural, one experiential) and judged all five met on its own
+probes — its caveats (no pressable spec yet, the eye unsigned, the residue) were each built or
+written into the folds rather than argued with.
+
+**What the load surfaced, the record the seed exists to produce**: three `docs=` named chapter
+roots and a depth-1 span claims its whole file — autobot measured the corpus coarsening (10 cuts →
+5 slabs) and the addresses were narrowed the same hour (47fb791d); their narrowest-first fix
+(81bffd0, theirs) landed beside it. Known residue reported to autobot: `::relation` directive
+source stored in relation-carrying concepts' why text; stored `at=` is the index moment. The first
+ontology this machinery met that its author did not write found two real things in one afternoon.
+
+**Open**: the `reviewers=autobot` countersignature on c-the-seed-loads-without-rework (offered as
+marked, the address correction named in the fold). **Not this document's**: the SHELL RESTART that
+arms the gate and registration over this seeded store — his, and now askable.
