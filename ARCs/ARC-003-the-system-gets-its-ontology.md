@@ -53,7 +53,7 @@ scope's ontology, an observation files against one concept, and every other conc
 body is an edge. No OWL reasoner, ever-until-a-customer (`o19`): the agent IS the reasoner, and
 OWL contributes vocabulary only.
 
-<objective id="O-concept-grammar" owner="systemview-test" state="open">
+<objective id="O-concept-grammar" owner="systemview-test" state="open" reviewed="2026-12-24">
 **what we are building** — the meta-ontology: the grammar of the model itself, authored in our own
 tagged markdown (`o4`) and defined in its own corpus (`o18`), because the model is documentation and
 obeys its own rules. An `<ontology scope= label= at=>` container holds `<concept id= label= docs=>`
