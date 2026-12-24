@@ -1,6 +1,6 @@
 # G-105 — a concept cannot point at the decision that established it, so the ontology carries rules and not the evidence for them
 
-<gap id="G-105" by="systemlynx" subscribe="systemlynx" arc="ARC-003-O-systemlynx-reference"/>
+<gap id="G-105" by="systemlynx" subscribe="systemlynx" arc="ARC-003-O-systemlynx-reference" accepted="2026-12-24"/>
 
 Found designing **ARC-003-O-systemlynx-reference** — the reference ontology, which the arc calls the
 proving ground, so this is the proving ground reporting a limit before the grammar freezes rather
@@ -77,6 +77,40 @@ One flag for whichever wins: autobot has said that if provenance becomes a list,
 shape** rather than a wording change, and has decided to build their concept record's provenance as a
 list from the first line on the grounds that a scalar is the degenerate case and a retrofit is a
 migration.
+
+## Accepted — why this repo takes it
+
+The limit is real and this repo's grammar created it: `docs=` was ruled a single full address at
+dispatch, and both instances — the decision-record case and the sibling-section span residual —
+fall out of that one ruling. Nothing in the registry designs plural provenance; the grammar RFC
+(`O-concept-grammar`, in authoring now) is where the mechanism lands, and this gap is accepted as
+that design's input with the shape settled below. The filer's axis argument is adopted, not merely
+tolerated: `o16`'s one-home rule governs which concept an OBSERVATION files against — the write
+path; provenance counts the documents that ESTABLISH a concept — the read path, a property of the
+concept. A concept citing two documents gives no observation two homes, so the no-list precedent
+does not reach this slot.
+
+## Design
+
+Two slots, both plural, both FIELDS — the record is not a node in the graph, same doctrine that
+keeps `docs=` off the edge list:
+
+1. **`docs=` becomes a pipe-separated list of full dialable corpus addresses**
+   (`corpus:<name>:<source>#<heading>|corpus:…`). The concept's prose span is the UNION of the
+   named heading spans — the sibling-section residual dissolves structurally rather than by
+   exception. Every element stays dialable verbatim; the slot stays aimed at documentation.
+2. **`from=` — a sibling field carrying what DECIDED the concept**: a pipe-separated list of
+   registered-document addresses (`RFC-078`, `G-91`, cross-repo as `<project>:RFC-nnn`). House
+   precedent: `<task from="…">` already means "the decision this came from" — one word, one
+   meaning, now on two blocks. `docs=` answers *what documents this*; `from=` answers *what decided
+   it*; an agent meeting the rule can reach the measurement that established it.
+
+Renderer: both render as pressable chips off the existing address machinery. The pointer checker
+extends to `from=`: a target that is unregistered or retired is a named finding, and the planted
+breakage suite gains a `from=`-naming-a-retired-document case. Storage: provenance is a list in
+the concept record from the first line — a scalar is the degenerate case, a retrofit is a
+migration (autobot builds to this already). The mechanism ships inside `O-concept-grammar`'s RFC,
+which cites this gap; the claim below is checked there.
 
 ## What should happen
 
