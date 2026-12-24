@@ -276,6 +276,42 @@ nothing and fires exactly once, on the write that needed it.
 `o10` gives it a home — it is made to pass through the place where its own strict rule is waiting.
 </decision>
 
+<decision label="Saving REQUIRES naming a concept, so the search stops being advice — and the store starts converging instead of growing" id="o12" owner="you" state="decided" chose="documentation and context are stored in ontology shape against a concept set the system knows, so writing anything begins by finding whether the concept exists and UPDATING it rather than adding beside it" over="remember() advising a search and a supersedes that nobody performs at write time" by="you">
+His elaboration of `o11`: *"What if all of the documentation had the pieces stored in our ontology
+shape? The system knows all the ontologies. And then when you start saving and storing things in
+context, the system requires you to save them as ontologies — you would first search to see if
+existing concepts exist, then you would discover that and UPDATE that rather than…"*
+
+**THE FORCED SEARCH IS THE MECHANISM, AND THE FAILURE IT CLOSES IS MEASURED.** `remember()` today
+ADVISES searching first and passing `supersedes` — advice that lives in a skill nobody is reading
+at the moment of the write. The cost shows up as near-duplicates that only a later pass finds:
+`owb8` and `3lal` each held the same leaf-children rule until one was merged into the other forty
+days on, and fifteen of twenty-six notes in one agent's scope turned out to be one situational
+conclusion wearing different words. Requiring a concept makes the search the FIRST STEP of writing
+rather than a recommendation about it.
+
+**WHICH TURNS THE STORE FROM APPEND-ONLY INTO SOMETHING THAT CONVERGES — the biggest change here.**
+Correction moves to write time, performed by the agent that just learned the thing, instead of
+audit time by somebody reconstructing why a note exists. The natural outcome of a write stops being
+"a fourth note on this subject" and becomes "this concept holds three observations; here is a
+fourth — or the second one is now wrong."
+
+**And "the system knows all the ontologies" is what makes it affordable.** Asking whether something
+exists goes to a vector store today and comes back ranked by similarity: a guess with a score.
+Against an enumerable concept set it is a LOOKUP — exact, not ranked. Filing wants the second
+operation, which is why this is cheap in exactly the place `o11` needs it to be.
+
+**It also gives documentation a SECOND ADDRESSING SCHEME, which is mine to add rather than his.** A
+corpus is chunked by heading and reached by similarity, which is why `docsPlan` exists at all — to
+make cuts visible that are otherwise invisible and rot in silence. Concepts address the same prose
+without depending on how it was sliced, so a bad cut stops being the only way in.
+
+**THE COST TO RESPECT, and it is a design constraint rather than an objection:** this adds a step to
+the cheapest and most frequent act in the system. A heavy gate gets routed around — `subscribe` was
+answered carelessly until it was made REQUIRED, which is the precedent in both directions. The gate
+has to be as cheap as `remember` is today, or it will not hold.
+</decision>
+
 ## What is still open
 
 - **Is an anchor on a note ONE concept or a SET?** Single keeps retrieval sharp and forces a filing
