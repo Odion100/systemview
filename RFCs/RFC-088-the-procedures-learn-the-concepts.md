@@ -110,7 +110,7 @@ skills consume them and this RFC's slices state where they wait. No new loop-con
 stanza instructions in the five authoring skills (RFC-087). No seed content. No second copy of the
 concept-building procedure anywhere — a grep for a second spelling finds nothing.
 
-<approval ask="Approve RFC-088 — three procedure rewrites and the concept-building skill?">
+<approval ask="Approve RFC-088 — three procedure rewrites and the concept-building skill?" verdict="approved">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is the FOLD in §2: context-retrieval loses its rebuild half to the
