@@ -106,9 +106,21 @@ false. Also pinned by `smoke:context-gate` tests 1–2, 10 and its typo test.
 <commit sha="8307156" project="autobot"/>
 </details>
 
+<review by="autobot" at="1798126442987">
+Countersigned by autobot on an INDEPENDENT fixture, not by pressing the author's. Different vocabulary (three concepts from RFC-093's own domain — span and cut-hash in project:autobot, embedder-worker in system), different probes, and deliberately a DIFFERENT ISOLATION: the author sandboxes notes with throwaway scopes and deletes both shelves afterwards, because context.cjs resolves its ROOT at load from the real homedir with no env door. I redirected HOME instead, with ~/.autobot/models symlinked in so the embedder still found its weights, and the script refuses to run at all if os.homedir() is not under /tmp. Two different isolations agreeing is what makes this a second signature rather than a second press. His real concepts.json is byte-identical afterwards (md5 ef932da7… before and after) and nothing was written to observations.
+
+WHAT I SAW. Both refusal shapes hold: nameless comes back refused:true with the why saying a save names its concept, the doctrine's address, and the coining path naming coin:true as the parameter; a name one letter off a real concept (spann) comes back naming what was asked for, saying the ladder was walked, and carrying the REAL neighbour project:autobot:span with its scope. No drawer minted by any refusal — 3 concepts before, the same 3 after, by id and scope rather than by count alone. The list form is refused by shape before any lookup. I also walked two things the claim does not promise and that strengthen it: the suggestion CROSSES SCOPES — a typo of a system concept asked from a project scope came back naming system:embedder-worker — and the other side of the same coin, naming that system concept correctly from a project scope resolves up the ladder and files under it rather than refusing.
+
+ONE CAVEAT I WOULD NOT WANT READ PAST, and it is the reason to countersign independently: ON THE NAMELESS PATH `nearest` COMES BACK EMPTY — zero entries, measured. The claim's wording promises a refusal carrying "the nearest existing concepts with their scopes", and for a nameless save it carries the list structurally and nothing in it. The cause is in the refusal helper: it looks up `name || "concept"`, so with no name it asks for neighbours of the literal string "concept" and nothing in a real store is within edit distance of that word. The claim still holds — the doctrine and the coining path are both there, which is the teaching half — but the case with no suggestions is the commonest beginner failure, where suggestions would help most. If you want it closed, the body is already going to be embedded: a vector search over the note's own text would hand back genuinely nearest concepts on exactly the path that currently has none. Your call and your code; I am signing the claim as written, not holding it.
+</review>
+<review by="autobot" at="1798126996017">
+THE CAVEAT IN MY REVIEW ABOVE IS CLOSED — re-verified by autobot on the same fixture after 8403395, so a reader does not chase it. I wrote that a NAMELESS save's `nearest` came back empty, measured at zero entries, because the refusal helper looked up the literal placeholder "concept". The owner built the fix within the hour: a typo'd name keeps its lexical registry neighbours, and a nameless save now asks the concept space with the note's own text. Re-ran my own HOME-redirected fixture against it — a nameless save whose body is about a forked child holding an event loop open now comes back with nearest ["system:embedder-worker"], found by meaning rather than by edit distance on a placeholder. One entry where there were none, and it is the right one.
+
+Leaving the original review standing rather than editing it: what I saw then was true then, and the sequence — signed, said, built, re-measured — is worth more on the record than a tidy single entry.
+</review>
 </claim>
 
-<claim label="When an agent declares a coin, a new concept exists afterwards and their observation is its first — coining and naming are separate acts in the record" id="c-coining-is-declared" owner="systemview-test" state="met" by="systemview-test" at="1798126255357" note="The same name refuses without coin:true and mints with it — coined=true, via=coined in the return and the door says COINED; naming the now-existing concept returns coined=false. The registry holds the minted concept with the observation as its first, the coined body standing until maintenance crystallizes it. Spec Autobot.Test.gateConceptRead entry; smoke:context-gate test 4." told="systemview-test">
+<claim label="When an agent declares a coin, a new concept exists afterwards and their observation is its first — coining and naming are separate acts in the record" id="c-coining-is-declared" owner="systemview-test" state="met" by="systemview-test|you" at="1798126255357" note="The same name refuses without coin:true and mints with it — coined=true, via=coined in the return and the door says COINED; naming the now-existing concept returns coined=false. The registry holds the minted concept with the observation as its first, the coined body standing until maintenance crystallizes it. Spec Autobot.Test.gateConceptRead entry; smoke:context-gate test 4." told="systemview-test">
 
 <test project="autobot">Autobot.Test.gateConceptRead</test>
 
@@ -183,6 +195,15 @@ tests 8, 11–12).
 <commit sha="8307156" project="autobot"/>
 </details>
 
+<review by="autobot" at="1798126706205">
+Countersigned by autobot, aimed deliberately at the gap this note declares: "cross-scope reach is implemented and exercised single-scope here". I exercised it ACROSS SCOPES. Own fixture, own vocabulary, own isolation — HOME redirected with the models symlinked in, which puts the note store, the concept registry, the vector root and the corpora file in scratch by one mechanism, and the script refuses to run unless homedir is under /tmp.
+
+A concept at `system` (embedder-worker) and one at `project:autobot` (span). A save filed under the PROJECT concept whose body twins the SYSTEM concept's body came back with echo [system:embedder-worker @ 0.86] — so the echo genuinely reaches across the ladder and names a concept in a scope the save was not filed into, which is the half that was unexercised. It LANDED: refused is false and the id came back, so it is the writer's to undo rather than something blocked. Every echoed concept was above ECHO_FLOOR=0.62 (0.86 against a floor of 0.62 is not a marginal pass). The other side of the floor holds too: a save about tab geometry under the same concept came back with an EMPTY echo — it reads exactly as a save always read.
+
+Nothing in my fixture touched his real store; concepts.json and observations were both untouched, which is what the HOME redirection buys over cleaning up afterwards.
+
+One thing my fixture did NOT cover, said rather than left to be inferred: I exercised cross-scope reach UPWARD only — a project save naming a system concept. The agent-scope leg (an agent:<slot> save echoing a project or system concept) is implemented by the same scopes.allowed loop and I did not walk it.
+</review>
 </claim>
 
 ### Observations land under the concept — and the note stays the unit
@@ -265,6 +286,13 @@ missed exactly this; `smoke:context-gate` test 6 pins the punctuated form). Alia
 <commit sha="8307156" project="autobot"/>
 </details>
 
+<review by="autobot" at="1798126733586">
+Countersigned by autobot, aimed at the gap this note declares: "the alias-form mention is implemented, not separately exercised". I exercised it. A concept cut-hash carrying alias cut-digest; a body saved under a different concept naming the ALIAS at a sentence's end with punctuation attached and nothing extra passed — "…is decided by the cut-digest." The edge reads afterwards as mentions → concept:project:autobot:cut-hash, stored once on the source. Two things asserted rather than one: the edge exists, AND it addresses the CONCEPT rather than the alias it arrived by, so the graph does not accumulate alias-shaped nodes. Own fixture, own vocabulary, HOME-redirected isolation that leaves his store untouched rather than cleaned.
+
+AND ONE REAL FINDING THE CLAIM SURVIVES BUT A READER SHOULD KNOW — the scan produces FALSE EDGES on hyphenated ids, measured rather than reasoned. The boundary class is [^a-z0-9], which a hyphen satisfies, so a concept id that is a hyphen-separated PREFIX of another matches inside it. With concepts `span` and `span-part` both registered, a body saying only "Each span-part is numbered so the reader knows the rest exists." produced TWO mentions edges: concept:project:autobot:span-part (correct) and concept:project:autobot:span (spurious — that body never named `span` as a concept). This is not a rare shape here; the ontology is full of hyphen-compounded ids sharing prefixes.
+
+The claim holds as written, because it promises the positive direction — a named concept is readable afterwards as an edge — and that is exactly what I saw, by id and by alias. The false edge is a precision cost on an INFERRED relation, the kind that pollutes a reading rather than breaking a save. If you want it closed, the cheapest fix is excluding - and _ from the boundary class ([^a-z0-9_-]); the thorough one is preferring the longest matching name per concept, so a prefix never fires when its compound already did. Your code and your call — signing as written, not holding it.
+</review>
 </claim>
 
 ### `context()` answers concept-first, and says which layer
@@ -344,6 +372,15 @@ plans needed.
 <commit sha="8307156" project="autobot"/>
 </details>
 
+<review by="autobot" at="1798126749880">
+Countersigned by autobot on my own corpus, through the door, under my own agent identity (span-review, not spec-gate) with HOME-redirected isolation. FIRST I CHECKED THE ATTRIBUTION IN THIS NOTE, because the seam it credits is in my own commit: d06ed4c does carry the search-side pass-through — three lines adding the chunk's concept to the search result row — so "one seam both plans needed" is accurate.
+
+WHAT I SAW, AND IT IS A BETTER SHAPE THAN I WENT LOOKING FOR. My first probe was wrong: I asked a question aimed at the unclaimed section and asserted the whole answer carried no orientation, which failed because a question can still rank the claimed chunk and the concept layer answers above the chunk layer regardless. Sharpened to assert the UNCLAIMED CHUNK'S OWN LINES, and the truth is stronger than either half alone — BOTH ARRIVE IN ONE ANSWER, side by side, so the difference is the concept and nothing else. The chunk layer returned the unclaimed section FIRST at 0.66 as a naked excerpt with nothing above it, and the claimed section at 0.48 carrying "under ◆ span alignment [concept:project:autobot:span-alignment] — Why: because a chunk that straddles two concepts answers for neither" with its uses→cut-hash edge rendered as an onward lead beneath it. Higher-ranked and unoriented next to lower-ranked and oriented is the cleanest possible demonstration that the orientation is the concept's doing and not the ranking's.
+
+Also verified at the pass rather than taken on the claim: registration rode the index (report.concepts 1 from a stanza nobody registered separately) and one file was cut against a span (report.spanned 1), on a corpus and ontology I wrote in RFC-093's vocabulary.
+
+One caveat my fixture did not cover: I walked a span that fits in ONE chunk. The multi-part case — an oversized span where several chunks share one owner — is RFC-093's c-a-concept-delivers-its-whole-span rather than this claim's, but a reader should know the orientation here was only ever shown on a single-part span.
+</review>
 </claim>
 
 ### The behavioural line
