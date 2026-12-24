@@ -42,9 +42,26 @@ export const GEOM = {
   // rest was round corner. A balloon spends its whole box. 660×470 is 310,200 usable against
   // 76,729, which is why the change is a shape change first and a size change second.
   //
-  // The rim stays 208 so every edge still reaches exactly where it reached before: the balloon
-  // OVERLAYS the dial it came from, tethered to its empty seat, which is what a balloon is.
-  balloon: { w: 660, h: 470 },
+  // The rim stays 208 so every edge still reaches exactly where it reached before.
+  //
+  // SMALLER, AND OFF THE CENTRE — his second look, which named the real tension: *"It's better as a
+  // card instead of a circle for sure, but it's too big. And it covers up what you're supposed to
+  // see… I can see it being a little smaller."*
+  //
+  // THE SOLUTION IS THE ONE A CARD MAKES POSSIBLE AND A BLOOM DID NOT. The panel sat at the centre
+  // because it was a BLOOM — the story was the concept travelling inward to open there. Once it is
+  // a card, centring is not a story, it is just occlusion: the one thing guaranteed to be under it
+  // is the middle of the dial. So the card moves OFF the centre, to the side OPPOSITE the focused
+  // seat — a pure function of the focus angle, so the node you just pressed and its neighbourhood
+  // are never the things hidden. The tether still runs to the vacated seat, so "this came from
+  // there" survives the move.
+  //
+  // 420×360 is 151,200 against the old disc's 76,729 usable — still twice the readable area it
+  // replaced, at 40% of the balloon's footprint. The inner scrolls, because the text sizes went up
+  // in the same breath and a smaller card with bigger type must not clip what it holds.
+  balloon: { w: 420, h: 360 },
+  // How far from the centre the card's own centre sits, along the axis AWAY from the focused seat.
+  balloonOffset: 300,
 };
 
 export const ADDRESS = /^concept:(?:(system|project:[A-Za-z0-9._-]+|agent:[A-Za-z0-9._-]+):)?([a-z0-9][\w-]*)$/;

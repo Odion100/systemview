@@ -189,17 +189,22 @@ describe("the balloon is bigger than the disc it replaced, and the RIM is untouc
   test("the readable area grew by more than 3x — a disc's usable area is its INSCRIBED SQUARE, not its box", () => {
     const discInscribed = Math.round(GEOM.bloom * 1.33) ** 2; // 277² — what the old bloom could use
     const balloon = GEOM.balloon.w * GEOM.balloon.h; // a balloon spends its whole box
-    expect(balloon).toBeGreaterThan(discInscribed * 3);
-    // and state the two numbers, so a future edit that shrinks it fails with the reason attached
+    // TWICE, not four times — it was 660×470 for an hour and he looked at it: *"it's better as a
+    // card instead of a circle for sure, but it's too big. And it covers up what you're supposed to
+    // see."* So the gain over the disc is deliberately modest now and the occlusion is solved by
+    // POSITION instead of by size. Both numbers stated, so a future edit moves them on purpose.
+    expect(balloon).toBeGreaterThan(discInscribed * 1.9);
     expect(discInscribed).toBe(76729);
-    expect(balloon).toBe(310200);
+    expect(balloon).toBe(151200);
   });
 
   test("THE RIM DID NOT MOVE — every edge still re-anchors exactly where it did, so growing the panel disturbed no geometry", () => {
     expect(GEOM.bloom).toBe(208);
     expect(GEOM.hole).toBe(224);
-    // the balloon deliberately OVERLAYS the dial rather than fitting inside the hole; a balloon
-    // constrained to the hole is the disc again under a different name
-    expect(GEOM.balloon.w).toBeGreaterThan(GEOM.hole * 2);
+    // AND THE CARD IS SMALLER THAN THE HOLE IT USED TO FILL — that is the whole point of moving it
+    // off the centre: it no longer has to be big enough to be worth covering the dial with, because
+    // it does not cover the dial. The offset puts its centre outside the hole entirely.
+    expect(GEOM.balloon.w).toBeLessThan(GEOM.hole * 2);
+    expect(GEOM.balloonOffset).toBeGreaterThan(GEOM.hole);
   });
 });

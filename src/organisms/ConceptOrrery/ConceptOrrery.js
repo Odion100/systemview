@@ -265,6 +265,13 @@ export default function ConceptOrrery() {
   const ext = L.extent;
   const focusNode = focus ? graph.byKey.get(focus) : null;
   const focusPlaced = focus ? L.placed.get(focus) : null;
+  // THE CARD SITS OPPOSITE THE SEAT IT CAME FROM. Pure function of the focus angle — no state, no
+  // measurement, so it lands the same in his window and in jsdom. With no focus placed (a concept
+  // the layout never seated) it falls back to the centre, which is the old behaviour and is correct
+  // for a card with nothing to avoid.
+  const balloonAt = focusPlaced
+    ? pointAt(focusPlaced.angle + Math.PI, GEOM.balloonOffset, rotation)
+    : { x: 0, y: 0 };
 
   // ── the empty and the unreadable are DIFFERENT FACTS ─────────────────────────────────────────
   if (state === "nodoor")
@@ -511,7 +518,7 @@ export default function ConceptOrrery() {
               <g className="orrery__focus">
                 <path
                   className="orrery__tether"
-                  d={`M${pointAt(focusPlaced.angle, GEOM.bloom + 6, rotation).x},${pointAt(focusPlaced.angle, GEOM.bloom + 6, rotation).y} L${pointAt(focusPlaced.angle, focusPlaced.radius, rotation).x},${pointAt(focusPlaced.angle, focusPlaced.radius, rotation).y}`}
+                  d={`M${balloonAt.x},${balloonAt.y} L${pointAt(focusPlaced.angle, focusPlaced.radius, rotation).x},${pointAt(focusPlaced.angle, focusPlaced.radius, rotation).y}`}
                 />
                 <circle
                   className="orrery__socket"
@@ -623,8 +630,8 @@ export default function ConceptOrrery() {
 
             {focusNode ? (
               <foreignObject
-                x={-GEOM.balloon.w / 2}
-                y={-GEOM.balloon.h / 2}
+                x={balloonAt.x - GEOM.balloon.w / 2}
+                y={balloonAt.y - GEOM.balloon.h / 2}
                 width={GEOM.balloon.w}
                 height={GEOM.balloon.h}
                 className="orrery__bloom-host"

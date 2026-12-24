@@ -330,10 +330,10 @@
     position: absolute;
     right: 8px;
     bottom: 8px;
-    // OPAQUE for the same measured reason the balloon is: `--sv-surface` is translucent in the
-    // themes he works in, and a key you can read THROUGH is a key sitting on the thing it explains.
-    background-color: var(--sv-bg);
-    background-image: linear-gradient(var(--sv-surface), var(--sv-surface));
+    // OPAQUE for the same measured reason the balloon is, and through the same token: a key you
+    // can read THROUGH is a key sitting on the thing it explains. It FLOATS over the dial, which
+    // is precisely the condition `--sv-overlay` exists for.
+    background: var(--sv-overlay, var(--sv-surface));
     width: 272px;
     max-height: calc(100% - 16px);
     overflow: auto;
@@ -422,19 +422,25 @@
   display: flex;
   align-items: stretch;
   justify-content: stretch;
-  border-radius: 26px;
+  border-radius: 18px;
   // OPAQUE, AND THAT IS A MEASUREMENT RATHER THAN A TASTE. `--sv-surface` is literally
   // translucent in the themes he works in — `rgba(252, 253, 255, 0.44)` in one and
   // `rgba(18, 26, 38, 0.6)` in another — so the dial showed straight through the panel and the
   // text sat on top of moving rings. His ruling: *"the card is too transparent … it's going to be
   // hidden so you might as well just show it even if it hides the shit a little bit."*
   //
-  // The fix keeps the theme's intended TONE and removes the transparency: an opaque `--sv-bg`
-  // base (checked — eleven definitions across every theme, not one of them rgba) with the
-  // surface tint composited over it as a flat gradient. Hard-coding a colour here would read
-  // wrong in seven of eleven themes; `--sv-surface` alone reads through in two of them.
-  background-color: var(--sv-bg);
-  background-image: linear-gradient(var(--sv-surface), var(--sv-surface));
+  // THE TOKEN FOR THIS ALREADY EXISTS AND CARRIES HIS OWN RULE. `--sv-overlay` is defined in
+  // exactly the two themes that make `--sv-surface` glass, opaque in both, under a comment in
+  // `themes.scss` quoting him: *"modals cannot be see-through the same way. They need to have the
+  // solid background."* The fallback form resolves to `--sv-surface` everywhere else, so one
+  // declaration is right in every theme and follows the token if it ever moves.
+  //
+  // The first version of this fix hand-composited an opaque `--sv-bg` base with the surface tint
+  // over it. It was opaque and it was WRONG as engineering: a second mechanism for a solved
+  // problem, double-painting the tint in themes where the surface is already solid, and blind to
+  // any future change to the real token. Caught by a maintenance pass asking the store what it
+  // already knew about floating panels — about fifteen surfaces take this token.
+  background: var(--sv-overlay, var(--sv-surface));
   box-shadow: 0 0 0 1px var(--sv-border), 0 18px 52px rgba(0, 0, 0, 0.38);
   overflow: hidden;
   animation: orrery-bloom-in 240ms ease-out;
@@ -449,8 +455,7 @@
     bottom: -9px;
     width: 18px;
     height: 18px;
-    background-color: var(--sv-bg);
-    background-image: linear-gradient(var(--sv-surface), var(--sv-surface));
+    background: var(--sv-overlay, var(--sv-surface));
     border-right: 1px solid var(--sv-border);
     border-bottom: 1px solid var(--sv-border);
     transform: rotate(45deg);
@@ -461,7 +466,10 @@
     flex-direction: column;
     min-height: 0;
     flex: 1 1 auto;
-    padding: 16px 20px;
+    padding: 14px 16px;
+    // THE CARD SHRANK AND THE TEXT GREW, so what it holds has to be reachable rather than clipped.
+    // Scrolling the INNER and not the card keeps the rounded edge and the tail intact.
+    overflow: auto;
   }
   &__head {
     display: flex;
