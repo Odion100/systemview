@@ -170,6 +170,12 @@ concept step.
 - the refusal points at the meta-ontology's doctrine, not only at a missing parameter
 - a typo'd concept name does not silently coin a new drawer — coining is its own visible path
 - no list-valued concept parameter exists; the one-home rule is structural, not advisory
+- EVERY ADDRESS THE GRAMMAR WRITES IS DIALABLE VERBATIM: a `docs=` or `to=` value handed to
+  `context()` exactly as it appears in a block returns the chunk or concept it names — so an
+  injected concept block carries its own retrieval, and a pointer costs one dial instead of a
+  derivation. (His close, heading out: *"if each pointer, when it's injected, shows easily how you
+  can call to retrieve the entire document or the chunk"* — this is the drift solve's third leg:
+  skills thin back to pointers because the pointer got as cheap as the restatement.)
 </objective>
 
 <objective id="O-chunk-by-concept" owner="autobot" state="open" needs="O-concept-store">
