@@ -146,6 +146,10 @@ objective's.
 **requirements** —
 - a concept is writable, updatable, and exactly retrievable by id and scope — existence answered by
   lookup, not similarity
+- the store's agent-facing surface is a `concepts` VERB on the context MCP (his call on review):
+  the navigating door beside `context()`'s asking door — exact lookup, scope browse, edge
+  traversal, the instrument's findings — exact in, structure out; not a second way to ask a
+  question but the second OPERATION o12 names, exposed
 - semantic search over the concept space returns authored concept blocks carrying their age — never
   chunk excerpts
 - the concept space contains no chunk embeddings
