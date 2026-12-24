@@ -70,6 +70,29 @@ before calibration is a number his eye would trust that nothing yet stands behin
 testify, which they must never do. The inputs are facts; the score comes when the data exists.
 </decision>
 
+<decision label="the cliff shows WHEN, says the cost is unavailable, and names where that is filed" id="d3" owner="systemview-test" state="decided" chose="the compaction MOMENT off the call ledger, with `cost: null` carrying its own reason" over="a 4MB transcript tail-read per agent on every poll to recover two integers" by="systemview-test">
+Slice 3 found the record in the call ledger (`ledger.cjs:106`), one row per compaction per agent per
+session — which is exactly what the grey needs. What the row does NOT carry is the token position:
+the event declares `preTokens`/`postTokens`, autobot's live feed reads them, and the durable write
+discards them. Filed as autobot G-119.
+
+The numbers do exist on disk, in the CLI transcript, and autobot already reads them
+(`sessions.cjs:4534`) — so this was a real fork and not an absence. Recovering them here would mean
+a 4MB tail-read and parse per agent on every tick of a polled surface, to obtain two integers that
+were in hand, for free, where the durable row was written. So `cost` is `null` WITH a reason rather
+than either invented or silently missing: a missing key reads as "this door does not do that", and
+the truth is "the record does not carry it, and here is the gap asking for it."
+
+TWO FURTHER BOUNDS, recorded because a reader of the surface would otherwise assume precision the
+records cannot give. **Retention is 14 days**, so an agent that last compacted three weeks ago reads
+identically to one that never has — `trackedSince` (the oldest ledger day still on disk) rides the
+answer so those stay two facts. And **the dial log carries no session** (`{id, scope, ts, by, how}`),
+so the cliff is per AGENT rather than per conversation: an agent running two sessions at once would
+have one session's rows greyed by the other's compaction. The mark's own `session` rides the answer
+so a reader can see which conversation it came from, and that is the whole of the honesty available
+from these records.
+</decision>
+
 **The cliff is the feature:** a compaction event (the session record already carries them — the
 harness announces `compaction.after`) greys every touched-not-held row at that moment. The grey
 rows are what the compaction COST — and they are the returning agent's own re-dial list, rendered.

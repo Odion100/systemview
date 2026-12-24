@@ -14,6 +14,8 @@
 //   ~/.autobot/context/concept-usage.jsonl  — the dial log, one line per dial, O_APPEND
 //   ~/.autobot/worklists/run-<id>.json      — the runs, whose `source: "skill:<name>"` IS the
 //                                             record of a skill taken up
+//   ~/.autobot/logs/calls-YYYY-MM-DD.jsonl  — the call ledger, whose `kind: "compaction"` rows are
+//                                             the cliff: the moment a conversation lost what it held
 //
 // THAT LAST ONE IS THE POINT OF THIS DOOR RATHER THAN A CONVENIENCE. RFC-097's Terms promised the
 // touched group includes "a skill absorbed", and for a while the only record it named was the dial
@@ -41,6 +43,9 @@ const HOLDS = () => process.env.AUTOBOT_HOLDS || path.join(CONTEXT_DIR(), "conce
 const DIALS = () => process.env.AUTOBOT_DIALS || path.join(CONTEXT_DIR(), "concept-usage.jsonl");
 const WORKLISTS = () =>
   process.env.AUTOBOT_WORKLISTS_DIR || path.join(os.homedir(), ".autobot", "worklists");
+// The FOURTH record, and slice 3's whole instrument. Same env seam autobot's own ledger reads
+// (`ledger.cjs:20`), so a test can redirect it exactly the way the shell's does.
+const LEDGER = () => process.env.AUTOBOT_LEDGER_DIR || path.join(os.homedir(), ".autobot", "logs");
 
 const addressOf = (scope, id) => (scope === "system" ? `concept:${id}` : `concept:${scope}:${id}`);
 
@@ -223,6 +228,96 @@ function touchedSkills({ agent, since, now }) {
   return { skills, reachable: true, absent: false };
 }
 
+// ── the cliff · compaction marks ───────────────────────────────────────────────────────────────
+// RFC-097 slice 3, and the one DERIVED mark `d1` permits beside the raw facts: a compaction greys
+// every touched-not-held row at that moment, because that is the moment the conversation holding
+// them was replaced by a summary of itself. The grey rows are what the compaction COST, and they
+// are the returning agent's own re-dial list rendered as state.
+//
+// WHERE THE RECORD IS, AND THE WRONG PLACE I LOOKED FIRST. `~/.autobot/compaction.json` is SETTINGS
+// — `{on, softPct, hardPct, …}` — and finding no events in it is what made me report this slice
+// blocked on an absence. The record is the call LEDGER, one row per compaction per agent per
+// session, written by `ledger.cjs:106`.
+//
+// RETENTION IS 14 DAYS, SO "NO COMPACTION" HAS TWO MEANINGS AND THIS DOOR REFUSES TO FLATTEN THEM.
+// A swept day is gone, so an agent that last compacted three weeks ago reads exactly like one that
+// has never compacted. `trackedSince` — the oldest ledger day still on disk — is what lets a reader
+// tell those apart, and it rides the answer for that reason alone. The ledger's own sweeper takes
+// the same position (`"dropping a whole day is honest in a way that truncating a file is not"`).
+const LEDGER_FILE = /^calls-(\d{4}-\d{2}-\d{2})\.jsonl$/;
+
+function readCompactions({ agent }) {
+  let names;
+  try {
+    names = fs.readdirSync(LEDGER()).filter((n) => LEDGER_FILE.test(n)).sort();
+  } catch (e) {
+    return { marks: [], reachable: !!(e && e.code === "ENOENT"), absent: !!(e && e.code === "ENOENT"), trackedSince: null };
+  }
+  // AN EMPTY LOG DIRECTORY IS READABLE AND EMPTY, not unreadable — the same distinction the three
+  // records above draw, and the one a surface most often gets wrong.
+  const trackedSince = names.length ? LEDGER_FILE.exec(names[0])[1] : null;
+  const marks = [];
+  for (const name of names) {
+    let text;
+    try {
+      text = fs.readFileSync(path.join(LEDGER(), name), "utf8");
+    } catch {
+      continue; // one unreadable day is not an unreadable ledger
+    }
+    for (const line of text.split("\n")) {
+      const t = line.trim();
+      if (!t) continue;
+      // CHEAP PREFILTER BEFORE THE PARSE. These files hold tens of thousands of rows (33674 tool
+      // rows against 99 compactions in one retained window), and parsing every one of them to find
+      // under a hundred is the kind of cost a polled surface pays on every tick.
+      if (t.indexOf('"kind":"compaction"') === -1) continue;
+      let o;
+      try {
+        o = JSON.parse(t);
+      } catch {
+        continue;
+      }
+      if (!o || o.kind !== "compaction") continue;
+      if (agent && String(o.agent || "") !== agent) continue;
+      marks.push({ at: Number(o.ts) || 0, agent: o.agent || null, project: o.project || null, session: o.session || null });
+    }
+  }
+  marks.sort((a, b) => a.at - b.at);
+  return { marks, reachable: true, absent: false, trackedSince };
+}
+
+// WHAT THE CLIFF CAN AND CANNOT SAY, stated here because the limitation is structural and a reader
+// of the surface would otherwise assume precision the records cannot give:
+//
+//   IT CAN say when this AGENT last compacted, exactly — the row carries `ts` and `session`.
+//   IT CANNOT attribute a dialed concept to a session. The dial log is `{id, scope, ts, by, how}`
+//     and carries no session, so an agent running two sessions at once would have rows from one
+//     greyed by the other's compaction. The answer carries the mark's own `session` so a reader can
+//     see which conversation it came from, and that is the whole of the honesty available here.
+//   IT CANNOT say what the compaction COST in tokens. The event declares `preTokens`/`postTokens`,
+//     autobot's live feed reads them, and the durable row discards them — filed as autobot G-119.
+//     `cost` is therefore `null` WITH a reason rather than absent, because a missing key reads as
+//     "this door does not do that" and the truth is "the record does not carry it".
+function cliffOf({ agent, now }) {
+  const { marks, reachable, absent, trackedSince } = readCompactions({ agent });
+  const last = marks.length ? marks[marks.length - 1] : null;
+  return {
+    cliff: {
+      at: last ? last.at : null,
+      session: last ? last.session : null,
+      agent: last ? last.agent : null,
+      agoMs: last ? Math.max(0, now - last.at) : null,
+      count: marks.length,
+      // The retained window, so "none" is readable as "none SINCE this date" rather than "never".
+      trackedSince,
+      cost: null,
+      costAbsent: "the durable compaction row carries no token position — autobot G-119",
+    },
+    reachable,
+    absent,
+  };
+}
+
 /**
  * The selected agent's loaded context — `{ agent, since }`, both optional.
  *
@@ -241,12 +336,28 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
   const h = heldRows({ agent: slot, now });
   const c = touchedConcepts({ agent: slot, since: floor, now });
   const s = touchedSkills({ agent: slot, since: floor, now });
+  const k = cliffOf({ agent: slot, now });
 
   // THE HELD SET IS SUBTRACTED FROM TOUCHED, because a concept is in one group or the other and
   // never both: holding is how a dial survives a compaction, so a row appearing twice would make
   // the two layers read as additive when the whole point is that they are alternatives.
   const heldKeys = new Set(h.held.map((r) => `${r.scope}/${r.id}`));
-  const touched = c.touched.filter((r) => !heldKeys.has(`${r.scope}/${r.id}`));
+  const touchedLive = c.touched.filter((r) => !heldKeys.has(`${r.scope}/${r.id}`));
+
+  // THE CLIFF MARKS THE TOUCHED ROWS AND NEVER THE HELD ONES, and that asymmetry IS the feature
+  // rather than an omission: holding is precisely how a dial survives a compaction, so a `lost`
+  // field on a held row could only ever be false and would invite the question it answers. A held
+  // row has no such field, deliberately.
+  //
+  // A SKILL IS LOST THE SAME WAY ITS CONCEPTS ARE, even when its run is still open — the run RECORD
+  // survives (that is what makes a procedure resumable) while the skill's BODY was prose in a
+  // conversation that no longer exists. `context-retrieval` says exactly this to a returning agent:
+  // reread the skills you were using, off disk, because the summary is a paraphrase of them. So the
+  // row greys on its open moment and its `open`/`done`/`total` keep saying the list is still there.
+  const edge = k.cliff.at;
+  const mark = (r, at) => ({ ...r, lost: edge ? (at || 0) < edge : false });
+  const touched = touchedLive.map((r) => mark(r, r.at));
+  const skills = s.skills.map((r) => mark(r, r.openedAt));
 
   return {
     agent: slot,
@@ -254,18 +365,25 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
     now,
     held: h.held,
     touched,
-    skills: s.skills,
+    skills,
+    cliff: k.cliff,
     counts: {
       held: h.held.length,
       touched: touched.length,
-      skills: s.skills.length,
+      skills: skills.length,
       alsoHeld: c.touched.length - touched.length,
       tornDialLines: c.torn,
+      // WHAT THE COMPACTION COST, AS A COUNT — the number the grey is there to make visible, said
+      // out loud so a reader does not have to count rows to get it. Zero is a real answer and prints
+      // as one; the ZERO CASE is also the honest answer for an agent with no cliff at all, which is
+      // why `cliff.at` is what distinguishes them and not this number.
+      lost: touched.filter((r) => r.lost).length + skills.filter((r) => r.lost).length,
     },
     sources: {
       holds: { file: HOLDS(), reachable: h.reachable, absent: h.absent },
       dials: { file: DIALS(), reachable: c.reachable, absent: c.absent, torn: c.torn },
       runs: { dir: WORKLISTS(), reachable: s.reachable, absent: s.absent },
+      compactions: { dir: LEDGER(), reachable: k.reachable, absent: k.absent },
     },
     // NO DERIVED STALENESS SCORE — `d1` and `c-no-score-before-data`. The row carries when it
     // entered, how long ago that was, and whether a re-dial refreshed it. A number his eye would
@@ -274,4 +392,12 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
   };
 }
 
-module.exports = { loadedRows, openedAtOf, RUN_FILE, files: { HOLDS, DIALS, WORKLISTS } };
+module.exports = {
+  loadedRows,
+  openedAtOf,
+  readCompactions,
+  cliffOf,
+  RUN_FILE,
+  LEDGER_FILE,
+  files: { HOLDS, DIALS, WORKLISTS, LEDGER },
+};

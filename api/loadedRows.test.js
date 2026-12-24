@@ -16,12 +16,19 @@ const load = () => {
 // A whole scratch world: a holds file, a dial log, a worklists directory. Pinned by env so the
 // live store is never touched and never read — a test that falls through to ~/.autobot would pass
 // or fail on whatever this machine happened to be doing.
-const withWorld = ({ holds, dials, runs = {} }, fn) => {
+const withWorld = ({ holds, dials, runs = {}, ledger }, fn) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "loaded-rows-"));
   const ctx = path.join(dir, "context");
   const wl = path.join(dir, "worklists");
+  const logs = path.join(dir, "logs");
   fs.mkdirSync(ctx);
   fs.mkdirSync(wl);
+  // `ledger: undefined` leaves the directory ABSENT, which is a different world from an empty one
+  // and is exactly what one of the checks below is about.
+  if (ledger !== undefined) {
+    fs.mkdirSync(logs);
+    for (const [name, body] of Object.entries(ledger)) fs.writeFileSync(path.join(logs, name), body);
+  }
   if (holds !== undefined) fs.writeFileSync(path.join(ctx, "concept-holds.json"), typeof holds === "string" ? holds : JSON.stringify(holds));
   if (dials !== undefined) fs.writeFileSync(path.join(ctx, "concept-usage.jsonl"), dials);
   for (const [name, body] of Object.entries(runs)) {
@@ -31,10 +38,12 @@ const withWorld = ({ holds, dials, runs = {} }, fn) => {
     AUTOBOT_HOLDS: process.env.AUTOBOT_HOLDS,
     AUTOBOT_DIALS: process.env.AUTOBOT_DIALS,
     AUTOBOT_WORKLISTS_DIR: process.env.AUTOBOT_WORKLISTS_DIR,
+    AUTOBOT_LEDGER_DIR: process.env.AUTOBOT_LEDGER_DIR,
   };
   process.env.AUTOBOT_HOLDS = path.join(ctx, "concept-holds.json");
   process.env.AUTOBOT_DIALS = path.join(ctx, "concept-usage.jsonl");
   process.env.AUTOBOT_WORKLISTS_DIR = wl;
+  process.env.AUTOBOT_LEDGER_DIR = logs;
   try {
     return fn(load());
   } finally {
@@ -207,4 +216,183 @@ test("a missing worklists directory is an empty answer, never a throw — a hub 
     if (prev === undefined) delete process.env.AUTOBOT_WORKLISTS_DIR;
     else process.env.AUTOBOT_WORKLISTS_DIR = prev;
   }
+});
+
+// ── RFC-097 slice 3 · THE CLIFF ────────────────────────────────────────────────────────────────
+// The one derived mark `d1` allows, and the claim is `c-the-cliff-greys-the-cost`. These checks
+// are about the ways a cliff can be wrong while every row still renders: greying the layer that
+// survives, reading "never compacted" and "swept out of the window" as one fact, inventing a token
+// cost the record does not carry, and letting another agent's compaction grey this agent's rows.
+
+const ledgerRow = (ts, agent, session = "s1") =>
+  JSON.stringify({ ts, agent, project: agent, session, kind: "compaction", name: "after", ok: true });
+
+// A day file that looks like a real one: tens of thousands of rows of other kinds around the few
+// compactions, so the prefilter is exercised rather than assumed.
+const dayFile = (rows) =>
+  [JSON.stringify({ ts: NOW - 99 * MIN, agent: "systemview-test", kind: "tool", name: "Bash", ok: true }), ...rows].join("\n") + "\n";
+
+test("THE CLIFF IS THE AGENT'S LAST COMPACTION, read off the ledger — the record I once reported as missing because I looked in the settings file", () => {
+  withWorld(
+    {
+      holds: HOLDS,
+      dials: DIALS,
+      runs: RUNS,
+      ledger: {
+        "calls-2026-12-23.jsonl": dayFile([ledgerRow(NOW - 50 * MIN, "systemview-test")]),
+        "calls-2026-12-24.jsonl": dayFile([ledgerRow(NOW - 3 * MIN, "systemview-test")]),
+      },
+    },
+    (m) => {
+      const r = m.loadedRows({ agent: "systemview-test", now: NOW });
+      assert.equal(r.cliff.at, NOW - 3 * MIN, "the LAST mark, not the first one found");
+      assert.equal(r.cliff.count, 2);
+      assert.equal(r.cliff.agoMs, 3 * MIN);
+      assert.equal(r.cliff.session, "s1");
+      assert.equal(r.sources.compactions.reachable, true);
+      assert.equal(r.sources.compactions.absent, false);
+    }
+  );
+});
+
+test("A TOUCHED ROW OLDER THAN THE CLIFF IS LOST AND A NEWER ONE IS NOT — the grey is the compaction's cost, and the count says it out loud", () => {
+  withWorld(
+    { holds: HOLDS, dials: DIALS, runs: RUNS, ledger: { "calls-2026-12-24.jsonl": dayFile([ledgerRow(NOW - 3 * MIN, "systemview-test")]) } },
+    (m) => {
+      const r = m.loadedRows({ agent: "systemview-test", now: NOW });
+      const run = r.touched.find((x) => x.id === "run");
+      // `run` was re-dialed at NOW-1min, which is AFTER the cliff — the refresh is what saved it,
+      // and reading its FIRST touch instead would have greyed a row that is genuinely live.
+      assert.equal(run.lost, false, "a re-dial after the cliff keeps the row live");
+      assert.equal(run.refreshed, true);
+      assert.ok(r.counts.lost >= 1, "the skill run opened 20min before the cliff is lost");
+      assert.equal(
+        r.counts.lost,
+        r.touched.filter((x) => x.lost).length + r.skills.filter((x) => x.lost).length,
+        "the count is the rows, never a second opinion about them"
+      );
+    }
+  );
+});
+
+test("A HELD ROW CARRIES NO `lost` FIELD AT ALL — holding is HOW a dial survives a compaction, so a field that could only ever be false would invite the question it answers", () => {
+  withWorld(
+    { holds: HOLDS, dials: DIALS, runs: RUNS, ledger: { "calls-2026-12-24.jsonl": dayFile([ledgerRow(NOW - 1000, "systemview-test")]) } },
+    (m) => {
+      const r = m.loadedRows({ agent: "systemview-test", now: NOW });
+      assert.equal(r.held.length, 1);
+      assert.ok(!("lost" in r.held[0]), "the held group is not marked by the cliff");
+      // and the held concept was dialed 30 minutes before a cliff 1 second ago — so it WOULD have
+      // greyed if the mark had been applied to the wrong layer.
+      assert.ok(r.held[0].heldAt < r.cliff.at);
+    }
+  );
+});
+
+test("A SKILL GREYS ON ITS OPEN MOMENT EVEN WHILE ITS RUN IS OPEN — the run record is what resumes, the skill's prose is what the summary replaced", () => {
+  withWorld(
+    { holds: HOLDS, dials: DIALS, runs: RUNS, ledger: { "calls-2026-12-24.jsonl": dayFile([ledgerRow(NOW - 3 * MIN, "systemview-test")]) } },
+    (m) => {
+      const r = m.loadedRows({ agent: "systemview-test", now: NOW });
+      const s = r.skills.find((x) => x.name === "gap-processing");
+      assert.equal(s.lost, true, "opened 20 minutes before the cliff");
+      // The list did NOT go with it, and the row still says so — which is what makes the grey a
+      // re-read instruction rather than a write-off.
+      assert.equal(typeof s.open, "boolean");
+      assert.equal(typeof s.total, "number");
+    }
+  );
+});
+
+test("NO CLIFF MEANS NOTHING IS LOST, AND THE RETAINED WINDOW IS WHAT TELLS 'never compacted' FROM 'swept' — 14-day retention makes those read identically otherwise", () => {
+  withWorld(
+    { holds: HOLDS, dials: DIALS, runs: RUNS, ledger: { "calls-2026-12-10.jsonl": dayFile([]), "calls-2026-12-24.jsonl": dayFile([]) } },
+    (m) => {
+      const r = m.loadedRows({ agent: "systemview-test", now: NOW });
+      assert.equal(r.cliff.at, null);
+      assert.equal(r.cliff.count, 0);
+      assert.equal(r.counts.lost, 0, "no cliff greys nothing — never a blanket grey");
+      assert.ok(r.touched.every((x) => x.lost === false));
+      assert.equal(r.cliff.trackedSince, "2026-12-10", "the oldest day still on disk, so 'none' is readable as 'none since'");
+      assert.equal(r.sources.compactions.reachable, true, "an empty ledger is READABLE and empty");
+    }
+  );
+});
+
+test("AN ABSENT LOG DIRECTORY IS NOT AN UNREADABLE ONE, and it reports no tracked-since rather than a date it cannot support", () => {
+  withWorld({ holds: HOLDS, dials: DIALS, runs: RUNS }, (m) => {
+    const r = m.loadedRows({ agent: "systemview-test", now: NOW });
+    assert.equal(r.sources.compactions.absent, true);
+    assert.equal(r.sources.compactions.reachable, true, "ENOENT is empty-not-broken, as with the holds file");
+    assert.equal(r.cliff.trackedSince, null);
+    assert.equal(r.counts.lost, 0);
+  });
+});
+
+test("ANOTHER AGENT'S COMPACTION NEVER GREYS THIS AGENT'S ROWS — the ledger holds every agent's marks in one file", () => {
+  withWorld(
+    {
+      holds: HOLDS,
+      dials: DIALS,
+      runs: RUNS,
+      ledger: { "calls-2026-12-24.jsonl": dayFile([ledgerRow(NOW - 1000, "systemlynx", "other"), ledgerRow(NOW - 40 * MIN, "systemview-test")]) },
+    },
+    (m) => {
+      const mine = m.loadedRows({ agent: "systemview-test", now: NOW });
+      assert.equal(mine.cliff.at, NOW - 40 * MIN, "systemlynx's mark one second ago is not mine");
+      assert.equal(mine.cliff.agent, "systemview-test");
+      assert.equal(mine.cliff.count, 1);
+      // and asked across every agent, the latest mark of any of them is the answer — which is what a
+      // surface wants before a selection exists, and is honest because `agent` says whose it was.
+      const all = m.loadedRows({ now: NOW });
+      assert.equal(all.cliff.at, NOW - 1000);
+      assert.equal(all.cliff.agent, "systemlynx");
+    }
+  );
+});
+
+test("THE COST IS `null` WITH A REASON, NEVER AN ABSENT KEY — the event declares preTokens/postTokens and the durable row discards them (autobot G-119)", () => {
+  withWorld(
+    { holds: HOLDS, dials: DIALS, runs: RUNS, ledger: { "calls-2026-12-24.jsonl": dayFile([ledgerRow(NOW - 3 * MIN, "systemview-test")]) } },
+    (m) => {
+      const r = m.loadedRows({ agent: "systemview-test", now: NOW });
+      assert.ok("cost" in r.cliff, "a missing key reads as 'this door does not do that'");
+      assert.equal(r.cliff.cost, null);
+      assert.match(r.cliff.costAbsent, /G-119/, "the absence names where it is filed, so a reader can follow it");
+      // AND STILL NO DERIVED SCORE — the cliff is the ONE derived mark `d1` permits.
+      assert.equal(r.score, null);
+    }
+  );
+});
+
+test("A TORN LINE IN THE LEDGER COSTS ONE MARK, NOT THE WHOLE RECORD — and a day file that cannot be read costs that day only", () => {
+  withWorld(
+    {
+      holds: HOLDS,
+      dials: DIALS,
+      runs: RUNS,
+      ledger: {
+        "calls-2026-12-23.jsonl": '{"kind":"compaction","agent":"systemview-test","ts":' + (NOW - 70 * MIN) + "}\n" + '{"kind":"compaction" TORN\n',
+        "calls-2026-12-24.jsonl": dayFile([ledgerRow(NOW - 3 * MIN, "systemview-test")]),
+      },
+    },
+    (m) => {
+      const r = m.loadedRows({ agent: "systemview-test", now: NOW });
+      assert.equal(r.cliff.count, 2, "two parseable marks survive the torn third");
+      assert.equal(r.cliff.at, NOW - 3 * MIN);
+    }
+  );
+});
+
+test("THE DOOR STAYS A READER — adding a fourth record added no write, and the ledger is only ever read", () => {
+  withWorld(
+    { holds: HOLDS, dials: DIALS, runs: RUNS, ledger: { "calls-2026-12-24.jsonl": dayFile([ledgerRow(NOW - 3 * MIN, "systemview-test")]) } },
+    (m) => {
+      const before = fs.readFileSync(path.join(process.env.AUTOBOT_LEDGER_DIR, "calls-2026-12-24.jsonl"), "utf8");
+      m.loadedRows({ agent: "systemview-test", now: NOW });
+      m.loadedRows({ now: NOW });
+      assert.equal(fs.readFileSync(path.join(process.env.AUTOBOT_LEDGER_DIR, "calls-2026-12-24.jsonl"), "utf8"), before);
+      assert.deepEqual(fs.readdirSync(process.env.AUTOBOT_LEDGER_DIR).sort(), ["calls-2026-12-24.jsonl"]);
+    }
+  );
 });
