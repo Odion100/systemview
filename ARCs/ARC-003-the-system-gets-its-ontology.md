@@ -141,6 +141,9 @@ objective's.
 - embedding runs on the concept BODY, never the name
 - a cross-scope edge (project concept → system concept) is stored once and traversable from both
   ends
+- every dial is LOGGED — which concept, by which session, when — so touch-history exists as raw
+  material for the monitor surfaces (room 1's Context tab: held beside touched, ages, the
+  compaction cliff) without the store knowing anything about rendering
 </objective>
 
 <objective id="O-write-gate" owner="autobot" state="open" needs="O-concept-store">
@@ -308,6 +311,8 @@ that room's slice, not this arc.
   just injecting — and then I get to monitor it"*)
 - what is pulled is concept BLOCKS, dense, under a size budget — the highest-rent surface is not
   flooded
+- the held set is queryable with per-concept hold age — what room 1's monitor renders; HELD
+  (standing, until dropped) and TOUCHED (passed through, decaying) are distinct in the record
 - no new hook type or slot machinery ships for this; it rides the existing skill loop-context path
 - hand-written loop context still works unchanged
 </objective>

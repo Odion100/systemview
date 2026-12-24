@@ -542,6 +542,38 @@ Two verbs, kept distinct on purpose: the dialable address (stateless — a quest
 on ARC-003's gate) and `hold`/`drop` (stateful — the standing set changes, and the window shows
 it). Conflating them would make every lookup silently bill rent.
 
+## The Context tab — HELD beside TOUCHED, and the cliff made visible
+
+His extension, 2026-12-24: *"it becomes a context tab — you can also show what concepts the
+agents have loaded and how long… that's different from loop context. That's just: they absorbed
+this skill, they've read this doctrine. Rows of concepts… some sort of calculation on how old or
+how stale it is… considers context percentage and when it was loaded — probably non-linear, and
+can be learned… before launching off on skills, they could be building loop context and also
+building context in general. 'Loaded' isn't the perfect description."*
+
+**The two words the distinction needs: HELD and TOUCHED.** Held is the standing set — chosen,
+billed every turn, the tenant above. Touched is everything that passed through: a skill absorbed,
+a chunk dialed, a concept met in a document. Held stays until dropped; touched DECAYS. Two views
+of one tab, one vocabulary.
+
+**The staleness calculation, honest v1:** four inputs — when it entered, tokens accumulated since
+(his "how far down in context"), whether it was re-touched (a re-dial refreshes the row), and
+COMPACTION EVENTS. The non-linearity he predicted is really a curve with a CLIFF: a compaction
+does not age touched material, it deletes it and leaves a paraphrase — touched-but-not-held goes
+to zero at that moment. The learnable version (calibrating decay against whether the agent still
+acts consistently with what it absorbed) comes later and needs data this v1 produces.
+
+**The killer feature the cliff gives him:** the tab shows what a compaction COST the agent — every
+row that greys at the cliff is context the agent used to have and now only thinks it has. The
+post-compaction state ("most confident and most wrong") becomes visible as rows, and the grey rows
+are the returning agent's own re-dial list — the ladder's recovery step, rendered.
+
+**Why this is the intent sentence closing:** *"take nothing on trust — every piece of context it
+feeds on, visible."* Today the evidence of what an agent absorbed is the transcript or its
+testimony; rows of touched concepts with ages is effective knowledge as READ STATE. And the build
+step generalizes with it: before launching, an agent builds its held set AND its general context,
+both visible through what the rows say it touched.
+
 ## What is still open
 
 - **The two measurements in `d5` have not been taken**, and they gate everything. They are mine.
