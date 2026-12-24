@@ -37,16 +37,16 @@ registry-fed corpora and heading addresses (`corpus:<name>:<source>#<heading>`,
 
 **Decided (`o2` `o4` `o5` `o15` `o16` `o18`):** an ontology is SUBSTANTIVE documentation, never a
 manifest. A concept carries a body saying what it IS, an optional **Why:** line carrying its operational
-intent — why it exists, which is a superset of what it prevents: a reason acts in many scenarios
-where a warning acts in one, and structure like `service` or `run` earns its seat by being worth
-referencing — a `docs=` field as its provenance, and a scope on the ladder — system, project, agent, open upward to organizations; references flow up, never down.
+intent — why it exists, covering both when to reach for it and what goes wrong without it, so a
+reason acts in every scenario that touches the concept — a `docs=` field as its provenance, and a
+scope on the ladder — system, project, agent, open upward to organizations; references flow up, never down.
 A relation is a self-closing leaf pointing concept-to-concept ONLY — plain verb for direction
 (`is-a` up, `has-part` down, `loaded-by`/`applies-to` sideways), kind-prefixed target, the
 substance in `relationship=` — and an OPTIONAL `why=` for the edge that encodes a ruling, carrying the
 history that explains the rule. A relation's `relationship=` and `why=` are about the RELATING only — the relationship
-described, and why it holds. The concept's side needs neither: the body says what a concept IS,
-the Why carries its intent, and how it works is the documentation's job — the thing `docs=`
-points at. And the edge discipline: `why=` only when the reason
+described, and why it holds. A concept is four things: a body saying what it IS, an optional Why
+carrying its intent, `docs=` pointing at where it is documented in full, and a scope on the
+ladder. And the edge discipline: `why=` only when the reason
 lives at NEITHER endpoint — a why already in a concept's body stays there, because two copies
 drift; the tell is a `relationship=` growing a trailing "— because…" clause. One home for everything, pointers for everything else: a concept lives in one
 scope's ontology, an observation files against one concept, and every other concept named in a
@@ -58,9 +58,9 @@ OWL contributes vocabulary only.
 tagged markdown (`o4`) and defined in its own corpus (`o18`), because the model is documentation and
 obeys its own rules. An `<ontology scope= label= at=>` container holds `<concept id= label= docs=>`
 blocks whose body is substantive prose saying what the concept IS, with an optional **Why:**
-line — operational intent, the superset of prevents: why it exists covers both when to reach for
-it and what goes wrong without it, and one element serves concept and relation alike (`why=`).
-A concept earns its seat by being worth referencing. Relations are self-closing leaves —
+line — operational intent: why it exists, covering both when to reach for it and what goes wrong
+without it; one element serves concept and relation alike (`why=`). A concept earns its seat by
+being worth referencing. Relations are self-closing leaves —
 `<relation verb= to= relationship= />` — pointing concept-to-concept ONLY (`o18`): plain verbs for direction
 (`is-a` up, `has-part` down, `loaded-by`/`applies-to` sideways), kind-prefixed targets, the
 substance in `relationship=`. `docs=` is a field on the concept, never an edge, and it is the provenance. A
