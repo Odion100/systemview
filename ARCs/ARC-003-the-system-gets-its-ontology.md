@@ -606,6 +606,14 @@ walkable because a relation's target is an address.
 - **No org/company scope** — the ladder is open upward (`o15`); those levels arrive with the
   nodes-room arc (the identity/door world), on the same grammar.
 
+**KICKED OFF 2026-12-24, his word in chat** — the claims round closed to two trailing completeness
+presses (RFC-097's and RFC-095's, both sets already written and blind-passed; the RFC-090 precedent
+of pressing ahead applies) and he called the work: *"turn on the arc development hook… and kick off
+the work."* Execution order per `needs=`: RFC-085 first, then 086–090 (systemview-test); autobot
+executes 093/094 held-for-kick-off and builds 095 (091 already built and settled); systemlynx
+writes the reference ontology. The arc-development hook drives idle-time continuation on every
+slot that carries it.
+
 <approval ask="Approve this arc?" verdict="approved" told="systemview-test|autobot|systemlynx">
 Approving commits the system to the concept model as its context backbone: the grammar and its
 rendering (systemview-test), the concept store, write gate, concept-cut indexing and geometry
