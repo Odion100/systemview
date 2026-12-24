@@ -13,7 +13,7 @@
 - **`self-concept`** — the concept of the document itself, opening its stanza; the ladder's landing point
 - **`meta-ontology`** — the grammar's own definition, authored in the grammar, in its own corpus
 - **`span`** — the prose a concept owns in a document: the union of the heading sections its `docs=` names
-- **`dialable`** — an address that, handed to `context()` verbatim, returns the thing it names
+- **`dialable`** — an address that, handed to `context()` (the asking door) verbatim, returns the CONTENT it names — the chunk, or the authored concept block; the `concepts` verb (the navigating door, `O-concept-store`) takes the same addresses and returns STRUCTURE — the lookup, the edges, the browse
 
 ## The objective
 
