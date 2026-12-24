@@ -114,9 +114,65 @@ are wanted. Authoring is where the cost lands; exchange format is cheap and reve
 a reason the notes do not carry.
 </decision>
 
+<decision label="The WHY is attention, not retrieval — knowing a concept EXISTS is what prevents the mistake" id="o5" owner="you" state="decided" chose="ontologies earn their place by changing what an agent knows is there, so the words in front of it steer what it reaches for; retrieval quality is a consequence rather than the goal" over="ontologies as a better search index|ontologies as a reasoning layer" by="you">
+His argument, and it replaced three weaker ones of mine that were all about retrieval: *"agents
+connect concepts across tokens… the words that are in front of you could affect the focus of you
+going up your contexts. Just knowing that these particular concepts exist — if it was running
+context, however we implement it — will make you make way less mistakes."*
+
+**IT IS AN ACCURATE DESCRIPTION OF HOW THIS AGENT ACTUALLY FAILS, which is why it is the strongest
+case in the room.** Three measured failures in one session, none of them a retrieval failure:
+note `owb8` held the leaf-children rule for forty days, was read once, and the same rule was
+rediscovered the hard way because nobody thought to ask; `~/Downloads` reads as empty under macOS
+TCC and an absence was reported as fact; `app.url` was assumed to be in the shell's apps broadcast
+because the registry row carries one. In all three the search was never run, because there was no
+reason to believe there was anything to ask about. A better index answers none of them.
+
+**AND IT RECASTS CONTEXT RETRIEVAL AS BUILDING RATHER THAN QUERYING.** His line: *"it could allow
+you to really build your context without doing a stupid-ass search that just brings back a whole
+bunch of chapters based on similarity and different random chunks. You could be building up your
+context when you come back off a context retrieval."* Coming off a compaction the need is not a
+ranked list — it is assembling from a structure known to be there. That is a different verb, and
+it is the one the `context-retrieval` skill is missing.
+</decision>
+
+<decision label="Maintaining it is CHEAP, because it rides maintenance that already runs — and drift is the smaller, fixable risk" id="o6" owner="you" state="decided" chose="ontology upkeep attaches to the maintenance skills that already fire on a rhythm, declared optionally at corpus, chapter or document level, so authoring only ever covers what somebody chose to author" over="treating hand-maintained semantic structure as a standing liability that must be avoided" by="you">
+**He answered a pushback of mine, and the pushback was one he had already ruled out.** I argued
+that defining is cheap and maintaining is not, and that a drifted ontology answers confidently and
+is therefore worse than none. His reply: *"maintaining is cheap and easy, bro… we have our
+maintenance skills. It becomes very easy for us to build a habit of every time we update
+documentation, we update the ontologies. It's almost like you saying ontologies are hard to
+maintain, like context is hard to maintain — context maintenance, and you're five points away from
+running context maintenance every time you do a compaction. So it's easy to maintain."*
+
+**And the drift half was settled on 2026-12-09**, in words that are loaded into this agent's own
+context every session: duplication is not the enemy, context must be REACHABLE at the moment it is
+needed, *"drift is the smaller, fixable risk."* Raising drift as a blocker here was raising an
+objection against a standing ruling.
+
+**WHY HIS ANSWER HOLDS, stated so it can be checked rather than taken:** the habit does not have to
+be invented. `doc-maintenance` already walks one topic, inventories the code, mines the notes,
+folds, checks the cuts and re-indexes — on a rhythm, with a run that is chased. "And update the
+ontology" is a step inside a procedure that already fires, not a new discipline competing for
+attention. Optionality does the rest: nothing obliges a chapter to carry one.
+
+**THE ONE REFINEMENT THIS LEAVES, and it makes the authored layer smaller rather than the project
+harder — mine, recorded to be walked back.** Where a piece can be PROJECTED from something that
+already has to be true, it cannot be wrong at all, which is better than maintained-correctly: block
+types from the registry (real code, 58 names with their attributes), document kinds and states from
+the leaves the parser already reads, capabilities from the three tables `app-contract.js` guards,
+projects and agents and services from their registries. Hand-authoring is then for the part that
+carries MEANING — what a thing is for, what it must not be confused with — which is the part no
+code can state and the part his `o2` says the document exists to hold.
+</decision>
+
 ## What is still open
 
 - **The authoring format** — `o4` is the live argument, and it is his to settle.
+- **Is an anchor on a note ONE concept or a SET?** Single keeps retrieval sharp and forces a filing
+  decision on every write. A set is honest — most things learned touch three concepts — but then
+  "everything anchored to X" returns half the store and ranking comes back, which is the thing
+  `o5` is trying to get away from.
 - **WHICH ONTOLOGY THIS IS FOR, and the two are different projects.** A model of the WORK
   (documents, claims, decisions, runs, objectives — mostly already implicit in the 58 block names,
   where introducing an ontology means STATING what is currently re-derived per surface) or a model
