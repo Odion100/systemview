@@ -60,7 +60,12 @@ obeys its own rules. An `<ontology scope= label= at=>` container holds `<concept
 blocks whose body is substantive prose saying what the concept IS, with an optional **Why:**
 line — operational intent: why it exists, covering both when to reach for it and what goes wrong
 without it; one element serves concept and relation alike (`why=`). A concept earns its seat by
-being worth referencing. Relations are self-closing leaves —
+being worth referencing. EVERY STANZA OPENS WITH ITS SELF-CONCEPT — the concept of the thing the
+document IS (a skill's stanza opens with that skill, `is-a → concept:skill`, the class defined
+once in its scope) — which is what makes every stanza'd document a node in the graph and gives
+the ladder a place to land. Three strengths of connection, each with its element: the typed
+relation when the relationship is sayable, `<uses ref= />` when the connection is real but
+untyped, and in a saved body the bare mention. Relations are self-closing leaves —
 `<relation verb= to= relationship= />` — pointing concept-to-concept ONLY (`o18`): plain verbs for direction
 (`is-a` up, `has-part` down, `loaded-by`/`applies-to` sideways), kind-prefixed targets, the
 substance in `relationship=`. `docs=` is a field on the concept, never an edge, and it is the provenance. A
@@ -82,6 +87,8 @@ document, not as tag source, because agents and the user meet it in the window.
 - a concept's why renders prominently when present
 - `<uses>` is registered alongside the three; `derived=` renders distinguishably, so a reader can
   tell a projected ontology from an authored one
+- a stanza's self-concept resolves as the document's address in the graph — the ladder's landing
+  point
 - the existing guards (fence-check, lostBlocks, leaf registration) pass on documents carrying
   stanzas, with a test against the new container blocks
 - the grammar corpus defines every verb shipped in any stanza, and documents the no-reasoner
