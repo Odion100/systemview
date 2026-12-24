@@ -268,6 +268,9 @@ that aims nothing.
 - `arc-dispatch` and `delegation` briefs point at concept addresses for shared context rather than
   restating it
 - the meta-ontology defines `governed-by` with its one-or-two bound
+- the context-building step is declared a REQUIRED FIRST MILESTONE on the skill's run surface —
+  the worklist's existing milestone machinery, so the chase sees an unbuilt context without any
+  new mechanism; the milestone proves the step ran, the monitor keeps its quality honest
 - a planning room opened after this lands coins its concepts through lookup-first — checkable on the
   next room's document
 </objective>
