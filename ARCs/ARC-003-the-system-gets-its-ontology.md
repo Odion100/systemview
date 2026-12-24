@@ -68,7 +68,7 @@ choice and fires at a moment — armed attention, not a default load. Until that
 flagship that fails ships its finding against delivery, and this paragraph is what makes that
 reading the natural one.
 
-<objective id="O-concept-grammar" owner="systemview-test" state="open">
+<objective id="O-concept-grammar" owner="systemview-test" state="open" reviewed="2026-12-24">
 **what we are building** — the meta-ontology: the grammar of the model itself, authored in our own
 tagged markdown (`o4`) and defined in its own corpus (`o18`), because the model is documentation and
 obeys its own rules. An `<ontology scope= label= at=>` container holds `<concept id= label= docs=>`
@@ -122,7 +122,7 @@ document, not as tag source, because agents and the user meet it in the window.
   plural, and with no reasoner nothing inherits, so the diamond problem cannot exist here
 </objective>
 
-<objective id="O-dynamic-projection" owner="systemview-test" state="open" needs="O-concept-grammar">
+<objective id="O-dynamic-projection" owner="systemview-test" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — `o7`'s dynamic half, given its shape: a PROJECTOR that reads what the
 code already knows and emits `<ontology derived="<source>">` blocks in the grammar — never
 authored, never maintained, regenerated from the thing they describe so they cannot drift. First
@@ -206,7 +206,7 @@ objective's.
   compaction cliff) without the store knowing anything about rendering
 </objective>
 
-<objective id="O-write-gate" owner="autobot" state="open" needs="O-concept-store">
+<objective id="O-write-gate" owner="systemview-test" state="open" needs="O-concept-store" reviewed="2026-12-24">
 **what we are building** — the gate inside the MCP verbs (`o11`, `o12`, `o16`): `remember()`
 requires a concept. The save begins with an exact existence check — the same name IS the same
 home, so a hit UPDATES that concept's observations rather than adding beside it; genuinely new
@@ -258,7 +258,7 @@ concept step.
   as cheap as the restatement.
 </objective>
 
-<objective id="O-chunk-by-concept" owner="autobot" state="open" needs="O-concept-store">
+<objective id="O-chunk-by-concept" owner="autobot" state="open" needs="O-concept-store" reviewed="2026-12-24">
 **what we are building** — delivery becomes concept-complete (`o13`): where a document carries a
 stanza, `docsIndex` cuts it by the concepts' spans — the stanza defines the cuts — and retrieval
 through a concept delivers the whole span, never a mid-subject slice; heading-based chunking stays
@@ -298,7 +298,7 @@ instrument and doc-maintenance, not to this script.
 - re-indexing stays hash-incremental: an unchanged file costs nothing under the new cutter
 </objective>
 
-<objective id="O-geometry-instrument" owner="autobot" state="open" needs="O-concept-store">
+<objective id="O-geometry-instrument" owner="autobot" state="open" needs="O-concept-store" reviewed="2026-12-24">
 **what we are building** — `o14` as a consumable instrument, not a phrase: the embedded concept
 space read as the graph's measurement, emitted as STRUCTURED FINDINGS something can act on —
 duplicate-suspect pairs (near-identical returns within a scope), converging boundaries (a query
@@ -333,7 +333,7 @@ carried by the procedures, and a missing stanza gets noticed the way a missing r
 `governed-by` routes by SUBJECT — the third delivery channel beside hooks (moment) and
 descriptions (task-shape): touch the material and the material names its procedure.
 
-<objective id="O-stanza-practice" owner="systemview-test" state="open" needs="O-concept-grammar">
+<objective id="O-stanza-practice" owner="systemview-test" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — the authored half, independent of the machinery (it needs only the
 grammar to exist): every document-writing procedure adopts the stanza. `planning`,
 `rfc-authoring`, `report-authoring`, `gap-authoring` and `arc-authoring` each instruct the stanza at
@@ -366,7 +366,7 @@ that aims nothing.
   next room's document
 </objective>
 
-<objective id="O-retrieval-procedures" owner="systemview-test" state="open" needs="O-write-gate,O-chunk-by-concept,O-geometry-instrument">
+<objective id="O-retrieval-procedures" owner="systemview-test" state="open" needs="O-write-gate,O-chunk-by-concept,O-geometry-instrument" reviewed="2026-12-24">
 **what we are building** — the three heavy rewrites from the reach inventory. `context-maintenance`
 gains the instrument: its passes read the store's converging-pairs report within each scope and walk
 the cross-scope reading table (homonym — leave both; edge wanted — write it; misfiled — re-scope);
@@ -408,7 +408,7 @@ done-when.
   it fires
 </objective>
 
-<objective id="O-loop-context-concepts" owner="autobot" state="open" needs="O-concept-grammar">
+<objective id="O-loop-context-concepts" owner="autobot" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — the concepts an agent BUILT live in loop context, on machinery that
 already exists: skills already emit loop context while their run is open, and the worklist is the
 precedent for the channel — *"if you register ontologies, then they could become a part of the loop
@@ -456,7 +456,7 @@ flagship. The system scope seeds THIN from the handbooks — attributes arrive b
 and thickened by use. And the agent layer is where behavioural material
 lives: anchored to concepts, arriving when the concept is touched, never free-floating law.
 
-<objective id="O-systemlynx-reference" owner="systemlynx" state="open" needs="O-concept-grammar">
+<objective id="O-systemlynx-reference" owner="systemlynx" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — the reference ontology, written by the owner who built the framework
 (`o18`: *"I know SystemLynx so well — I built it, and it literally has its own world of concepts"*).
 SystemLynx's world in the grammar, as the standard for what a good ontology is — and the flagship
@@ -498,7 +498,7 @@ prose-in-four-places already failed to teach.
   proving ground's lessons land in the standard, not in a side-channel
 </objective>
 
-<objective id="O-seed-system" owner="systemview-test" state="open" needs="O-concept-grammar">
+<objective id="O-seed-system" owner="systemview-test" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — the system scope seeded THIN from the handbooks. The how-we-work chapters
 are already concept-shaped — each becomes a concept: a name, a short body saying what it is, `docs=` at the chapter, and a
 why where the chapter carries real intent. No attribute design up front: attributes arrive by collision — seeded thin, thickened by use. The seed is authored
@@ -528,7 +528,7 @@ one is this slot's own, as the proof.
 becomes an edge, or retires unclaimed. The chunk index's end state is this campaign's OUTCOME —
 decided by what remains claimed, not by this arc in advance.
 
-<objective id="O-cleanup-campaign" owner="systemview-test" state="open" needs="O-write-gate,O-seed-system">
+<objective id="O-cleanup-campaign" owner="systemview-test" state="open" needs="O-write-gate,O-seed-system" reviewed="2026-12-24">
 **what we are doing** — the retroactive clean. Every existing note
 read against the concept set and dispositioned: FOLD into a concept it is an observation of, become
 an EDGE where it only connected things, or RETIRE unclaimed — a note nothing anchors is the orphan
