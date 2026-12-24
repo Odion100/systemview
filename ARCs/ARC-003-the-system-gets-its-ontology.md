@@ -190,6 +190,12 @@ concept step.
 - the behavioural hook fires at the classification moment and injects the standard, once per save
 - `context()` with a subject answers from the concept set first and returns the authored block; a
   miss falls back to chunk search and says which layer answered
+- the return is CONCEPT-ANNOTATED (his call on review): a chunk from a stanza'd document arrives
+  under the concept that owns its span — prevents-line and edges as onward leads — so answers come
+  back pre-oriented, not as naked excerpts
+- the empty answer splits three ways and says which: concept hit · chunk hit with "no concept
+  covers this" (a coverage finding, fired for free) · true miss — the unrecorded-or-badly-phrased
+  ambiguity dies
 - the refusal points at the meta-ontology's doctrine, not only at a missing parameter
 - a typo'd concept name does not silently coin a new drawer — coining is its own visible path
 - no list-valued concept parameter exists; the one-home rule is structural, not advisory
