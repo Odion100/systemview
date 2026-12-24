@@ -1,0 +1,111 @@
+# RFC-088 — the procedures learn the concepts: three rewrites and the concept-building skill
+
+<rfc id="RFC-088" arc="ARC-003-O-retrieval-procedures"/>
+
+<claims/>
+
+**Terms**
+
+- **`concept-building`** — the skill: walk a reading list of concept references, hold what you judge you need
+- **`the instrument`** — the store's converging-pairs report (`O-geometry-instrument`): similarity readings over the concept space, per scope
+- **`promotion`** — moving a load-bearing concept out of an expiring document into its scope's standing ontology
+- **`the gate`** — `remember()`'s required-concept write path with its echo (`O-write-gate`)
+
+## The objective
+
+From `ARC-003-O-retrieval-procedures`: the three skills that run the store's whole life —
+`context-maintenance`, `context-retrieval`, `doc-maintenance` — are rewritten around the concept
+model, and the concept-building procedure becomes a skill of its own that every other skill's step
+points at. Reading starts at concepts, writing's rules fire at the gate, and nothing instructs a
+behaviour the machinery now enforces.
+
+## The problem, as what it costs now
+
+The write rules live in a skill that fires on a rhythm, so they are absent at the moment of every
+write — the same classes of bad note get written between passes and caught afterwards, measured as
+fifteen of twenty-six notes in one agent's scope being situational conclusions hardened into rules.
+Retrieval's first move on a KNOWN subject is a similarity search that returns chunks shaped like the
+question — the room's own words: *"a stupid-ass search that just brings back a whole bunch of
+chapters based on similarity."* And the rebuild after a compaction assembles from a ranked list
+instead of from a structure known to be there. Each is the same miss: the procedures predate the
+concepts.
+
+## Design
+
+**1 · The `concept-building` skill — new, `~/.claude/skills/concept-building/SKILL.md`.** The
+procedure: declare what you believe you need → walk the reading list (the host skill's bottom-of-file
+references, or the open run's subjects after a compaction) → dial each address verbatim → HOLD what
+you judge you need, drop the rest → the held set is the product, readable by room 1's monitor. Its
+run surface, declared here because the plan commissions it:
+
+- invoked STANDALONE (post-compaction, cold open) it opens its own `skill:concept-building` run
+- as the FIRST STEP inside another skill's run it rides the host's REQUIRED FIRST MILESTONE — no
+  second run (the cold-start precedent, context-retrieval's own rule)
+- it carries its own ontology at its bottom — the skill demonstrates itself
+- no loop-context block of its own: what it builds IS the loop-context tenancy
+  (`O-loop-context-concepts`); a second standing block would be the doubled rule
+
+**2 · `context-retrieval` reframed around building.** Its rebuild half FOLDS INTO the new skill —
+§0's post-compaction walk becomes: records first (unchanged), then concept-building with the open
+run's subjects as the reading list — the concepts come to you. The doors become three, in order:
+concept lookup (exact, the navigating door) · semantic search over concepts · chunk search as the
+fallback, each answer saying which layer answered. No step suggests a bare similarity search as the
+first move on a known subject. The skill keeps its name and its triggering phrases — no regression
+in when it fires.
+
+**3 · `context-maintenance` consumes the instrument and sheds its write rules.** Its dedup reading
+becomes the convergence report walked per scope (same-scope convergence = duplicate suspect;
+cross-scope = homonym / edge wanted / misfiled — the reading table), run on the concept store first
+and the chunk layer second. Its §3 write rules MOVE to the gate and the section becomes a pointer —
+the rules fire at write time where they are certainly relevant, and the skill no longer instructs
+what the gate enforces. It gains the PROMOTION motion: a concept coined in an expiring document
+that proved load-bearing (edges in, dials logged) moves to its scope's standing ontology before the
+home dies — the notes-into-corpora fold one layer up.
+
+**4 · `doc-maintenance` maintains the stanza beside the prose.** A pass that touches a chapter
+touches its concepts; the pointer checker joins its done-when; indexing embeds the concepts in the
+same act (`O-chunk-by-concept`'s machinery, this skill's instruction).
+
+## Slices, in order
+
+1. **The `concept-building` skill** — first because RFC-087's template and milestone point at it;
+   the pointer must resolve before any skill carries the step.
+2. **`context-retrieval`'s rewrite** — the rebuild fold and the three doors; its §0 is
+   concept-building's biggest customer.
+3. **`context-maintenance`'s rewrite** — instrument, pointer-to-gate, promotion. Third because the
+   instrument it consumes ships on autobot's clock (`needs=O-geometry-instrument`); the rewrite
+   lands with the reading-table shape even if the report arrives later, stated as waiting rather
+   than faked.
+4. **`doc-maintenance`'s additions** — smallest diff, last.
+
+## What this does NOT add
+
+No machinery — the gate, the instrument, the cutter and the store are autobot's objectives; these
+skills consume them and this RFC's slices state where they wait. No new loop-context mechanism. No
+stanza instructions in the five authoring skills (RFC-087). No seed content. No second copy of the
+concept-building procedure anywhere — a grep for a second spelling finds nothing.
+
+<approval ask="Approve RFC-088 — three procedure rewrites and the concept-building skill?">
+Approving commits to the design above — enough to reduce it to claims and build from it.
+
+The piece most worth rejecting is the FOLD in §2: context-retrieval loses its rebuild half to the
+new skill. If you want the cold-start walk to stay whole inside context-retrieval — one skill for
+coming back, whatever it does — the concept-building skill shrinks to the inline step and the door
+ordering, and §0 changes shape.
+</approval>
+
+## Claims
+
+<approval ask="Is this the complete list of claims for RFC-088?">
+Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
+when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
+is NOT here.
+</approval>
+
+<approval ask="Is RFC-088 in shape to be read — the document, not the design?">
+The work manager's press, and it is on the DOCUMENT: the leaf and its attributes, the Terms block,
+and the ABSENCES — no provenance stamps, no narration, no change log.
+
+Nothing here is a judgement about the design or about the claims; those are the two blocks above.
+Pressable from the moment this file exists, so it never sits in series behind either of them.
+</approval>
