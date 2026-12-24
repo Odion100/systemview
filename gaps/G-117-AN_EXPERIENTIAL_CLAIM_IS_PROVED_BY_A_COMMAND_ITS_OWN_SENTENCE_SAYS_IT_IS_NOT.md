@@ -15,10 +15,36 @@ says:
   "owed. It still owes a PROOF: something shown.",
 ```
 
-So this is not a document lagging behind the code. `rfc-execution` says an experiential claim owes
-**shown** evidence; the kind's own `says` says **something shown**; the predicate says *anything*.
-Two of the three voices agree with each other and against the one that decides — and they are the
-two a human reads.
+**THE CONTRADICTION IS INSIDE THE DOCTRINE, NOT BETWEEN THE DOCTRINE AND THE CODE** — and the first
+version of this section got that wrong in my favour. It is corrected here rather than rewritten
+away, because the error is the same shape as one I spent the afternoon correcting in somebody else.
+
+What the handbook says, in two places, about the same kind:
+
+| | |
+|---|---|
+| `docs/how-we-work/claims.md:438` — the kinds table | experiential **owes** shown evidence: `<image>`, `<file>`, `<diff>`, `<logs>`, `<branch>` |
+| `docs/how-we-work/claims.md:501` and `docs/skills/claim-authoring.SKILL.md:278` | *"An experiential claim **accepts any evidence, a spec included**"* — with a deliberate instruction that where a pure function answers part of what the claim rests on, **its test goes in the fold as EVIDENCE**, and *"do not split it out into a claim of its own"* |
+
+So `claimKinds.js` is faithfully implementing the second sentence while its own `says` string
+implements the first. **I originally cited only the row that agreed with me** and called it four
+voices against one predicate. It was never four against one; it is a doctrine that says two things,
+and a predicate that picked a side.
+
+### The reconciliation, which is what the fix actually rests on
+
+The two statements are compatible, and the predicate conflates the thing that makes them so:
+**OWES and ACCEPTS are different questions.** The table says what DISCHARGES the obligation; the
+prose says what the fold may CONTAIN. `claim-authoring.SKILL.md:275` is the line that settles it,
+and it sits one sentence above the one I had to be shown:
+
+> *"an experiential claim **owes its shown evidence like any other**, and where a pure function
+> answers part of what the claim rests on … that function's test goes in the fold as EVIDENCE."*
+
+A spec is **welcome alongside** the shown evidence; nothing anywhere says a spec **alone** suffices.
+`proof` is the discharge set, so listing the spec blocks in it means a lone spec discharges an
+experiential claim — which is the one reading the handbook never licenses. That is the defect, and
+it survives the correction above intact.
 
 ## The measurement
 
@@ -42,8 +68,14 @@ BUApp:RFC-69:c-r2
 BUApp:RFC-69:c-atlas
 ```
 
-Each reads **proved** today and would read **unproved** the moment the predicate matched its own
-sentence. That is the whole blast radius, and it is small enough to fix rather than grandfather.
+**Four of them read proved today; the other two were never marked at all** — `c-co-drive` and
+`c-eye-overlay` (`RFCs/RFC-084…:130,137`) carry no `state=` whatever, so they are UNCHECKED rather
+than proved, which is a different and more honest thing. The filing above said all six read proved;
+that was wrong and is corrected rather than quietly dropped. The consequence is practical: **a
+census of these keyed on the `met` axis silently reports four**, so the proof below is written
+against the PROOF axis instead.
+
+That is the whole blast radius, and it is small enough to answer rather than grandfather.
 
 **The 264 SILENT claims are the larger finding riding along with this one** — 27% of every claim in
 the system has no `kind=` and is therefore contractual whether its author thought about it or not.
@@ -65,7 +97,11 @@ file does not notice that it does.
 
 <claim id="c-the-predicate-and-the-sentence-agree" kind="contractual" owner="systemview-test">The kind an author is shown and the kind the deriver enforces say the same thing about what proof is owed — for every kind, not only for the two that share an axis</claim>
 
-<claim id="c-the-six-are-answered-rather-than-left-reading-proved" kind="contractual" owner="systemview-test">Every claim the change turns from proved to unproved is answered in its own document — re-proved, re-declared, or stated as a debt — rather than silently flipping to unproved in somebody else's repo</claim>
+<claim id="c-none-of-the-six-is-left-unanswered" kind="behavioural" owner="systemview-test">After the change, none of the six named claims reads proved-on-a-cmd-while-experiential — each one is re-proved with shown evidence, re-declared to behavioural, or left unproved with its debt written in its own document</claim>
+
+<claim id="c-the-three-foreign-answers-are-honest" kind="experiential" owner="systemview-test">Each of the three answers landed in a repo this party does not own is honest — the evidence shows the claim's own subject, or the descent to behavioural is justified, or the debt is stated plainly rather than buried</claim>
+
+<claim id="c-the-flipped-repos-are-told" kind="contractual" owner="systemview-test">Every repo whose claims this change flips is told — the carrying document's `subscribe=` names them</claim>
 
 ## Accepted 2026-12-24 (systemview-test) — mine, established, and the predicate is the side that moves
 
@@ -83,20 +119,69 @@ crux. I checked the file against it before agreeing — the predicate, the comme
    sentence and is what authors have been reading; the predicate is the thing that drifted from it.
    The one-line comment above it (*"Any evidence at all — a picture is evidence the eye settles"*) is
    the drift's own justification and goes with it.
-2. **A spec asserting the one definition.** For every kind, the blocks the predicate accepts are
-   consistent with what `says` promises — a test over the whole `KINDS` table rather than over
-   `experiential` alone, because the defect is a class and a per-kind assertion would miss its
-   sibling next time.
-3. **The six get answered, not flipped.** Mine (`RFC-084` ×2, `RFC-076` c37) are mine to walk; the
+2. **`owes` and `excludes` become DATA, because prose cannot be compared to an array.** This is the
+   part the design did not have until the blind pass named it: a test cannot assert that a `says`
+   string and a `proof` array "say the same thing" unless the relation is expressed in fields. So
+   each entry gains `owes` (`["contract"] | ["spec"] | ["shown"]`), `proof` is DERIVED from it
+   rather than written beside it, and each entry gains `excludes` for the blocks its sentence names
+   as explicitly NOT counting — `contractual.says` names `<cmd>` that way at `claimKinds.js:81`, so
+   a naive does-the-sentence-mention-it test goes red on a correct entry. Then the assertions are
+   over data: `proof` deep-equals `flatten(owes)`; every block name appearing in `says` is in
+   `proof ∪ excludes`; `excludes ∩ proof` is empty.
+3. **A test over the whole `KINDS` table, never over `experiential` alone** — the defect is a class,
+   so a per-kind assertion would miss the next sibling. It lands as a method on the hosted test
+   service (`Test.Proofs.claimKindSaysMatchesProof`), because a `::test` chip names a namespace and
+   not a path, plus a plain `systemview-plugin/claimKinds.test.js` which `yarn test:api` already
+   globs and therefore rides `yarn verify` at no cost. `claimKinds.js` has no test of its own today.
+4. **THE HANDBOOK'S LICENSE SENTENCE GAINS ITS MISSING CLAUSE.** *"An experiential claim accepts any
+   evidence, a spec included"* is true and is read alone, which is how it licensed the predicate.
+   It gets the OWES/ACCEPTS distinction inline in both places (`claims.md:501`,
+   `claim-authoring.SKILL.md:278`) so the sentence cannot be quoted into meaning a lone spec
+   discharges the claim. Without this the code change is a correction a document still argues
+   against.
+5. **The six get answered, not flipped.** Mine (`RFC-084` ×2, `RFC-076` c37) are mine to walk; the
    other three are filed to their repos by this gap's `subscribe`, with the instance named so the
    owner does not have to find it. Each has three honest ways out: shown evidence added, the kind
    re-declared to behavioural with a reason (a cmd IS the right proof for a claim a person presses),
    or the debt stated in the document. **Re-declaring is not a dodge** — some of those claims may
    genuinely be behavioural and were classified by eye.
-4. **What this does NOT touch:** the contractual/behavioural ladder, `PROOF_KINDS` itself, the
+6. **What this does NOT touch:** the contractual/behavioural ladder, `PROOF_KINDS` itself, the
    silent default, and the 28 contractual-or-silent-on-a-cmd claims. That last number is a
    DIFFERENT finding — those claims are unproved by a predicate that is already correct, so they are
    authors' work and not a code change. They are counted here so nobody conflates the two.
+
+### Judged against the plans that already exist — and the answer is the middle one
+
+Asked the registry before the design was written down properly. **RFC-075 §1.5, *"A claim declares
+its kind"*, is the approved plan that owns this subject** — amended 2026-10-26, its vocabulary
+superseded 2026-12-09 when `contractual` was added above `behavioural` and the strict default moved
+to it. Its own superseding note already names where the live model lives: *"the live, canonical
+three-kind model is `systemview-plugin/claimKinds.js` and the claims chapter."*
+
+So this gap is **not** a second copy of a settled design, and it is **not** unowned either. It is
+the third outcome in between: an approved plan designed the declaration, the chapter wrote the
+table, and the implementation of one row drifted from both. **The design below therefore POINTS at
+RFC-075 §1.5 and `claims.md:438` rather than restating the three-kind model** — nothing here
+re-decides what a kind owes, and a reader who wants that argument walks RFC-075.
+
+### The walk itself was done out of order, and two steps were USURPED rather than missed
+
+Recorded because the next agent through this document should be able to see it, and because the
+procedure names one of them by its own prohibition.
+
+1. **I classified both claims above `kind="contractual"` myself** — as the party who filed the gap,
+   accepted it, and owes its fix. `gap-processing` forbids exactly that: *"each claim's kind is
+   decided now, by a blind pass, never by you… the kind decides what proof YOU will owe."*
+   `docs/how-we-work/second-opinion.md:29` lists *classifying your own claims* in the table of steps
+   that owe an outsider, with the question an outsider is there to ask: *"by the law, not by what
+   the proof would cost you."* **Landing on the strictest answer does not make it harmless** — a
+   self-serving verdict that happens to be strict is still a verdict by the interested party, and no
+   later reader can tell which it was. The attributes were stripped and a blind pass run on the bare
+   statements.
+2. **I skipped the judge-against-existing-plans step entirely.** I assumed nothing designed this and
+   never asked. The section above is what the step returned: RFC-075 §1.5 and the chapter's table,
+   both of which sharpen the filing from two voices to four and change what the design owes a
+   reader. The cost of assuming was not a wrong answer — it was a weaker document.
 
 ### A note on the instrument, because it nearly produced a false all-clear
 
