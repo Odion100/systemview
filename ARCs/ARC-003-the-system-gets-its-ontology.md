@@ -383,7 +383,11 @@ context… just like the worklist is implemented during the skill."* Nothing is 
 they get a default, then they won't build their own."* The skill's bottom-of-file ontology is the
 READING LIST; the context-building step (the required first milestone, O-stanza-practice) is where
 the agent walks it and holds what it judges it needs; loop context is where the held set LIVES for
-the rest of the run — definitions, not discussion, billed every turn, the densest tenant for the
+the rest of the run. **Why built, why chased:** injected context does not bind — delivered words
+are quotable, not held, and an agent can recite a rule while violating it, because delivery is not
+attention. The building act is what turns context into attention, and the milestone exists because
+building is the step every agent skips when injection feels sufficient — so it is chased, not
+offered — definitions, not discussion, billed every turn, the densest tenant for the
 highest-rent surface. Manual loop-context strings stay — the concept tenancy is additive. The fuller slot design (a face composing from position) is room 1's and arrives with
 that room's slice, not this arc.
 
