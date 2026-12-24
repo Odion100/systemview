@@ -14,7 +14,7 @@ something files against it, points at it, or is delivered through it. No concept
 prevents; a concept that merely names a word without saying anything is a drawer, not a concept.
 
 ```markdown
-<concept id="client" label="Client" docs="corpus:systemlynx:README.md#Quick Start" from="RFC-078|buapi:G-91">
+<concept id="client" label="Client" docs="corpus:systemlynx:README.md#Quick Start" from="RFC-078|buAPI:G-91">
 Loads a Service by name and hands back every Module, methods and events included.
 
 **Why:** so client-to-service communication is the framework's job — never hand-rolled per caller.
@@ -113,7 +113,10 @@ proves TRUTH.
 - **`docs=`** — WHAT DOCUMENTS IT: a `|`-separated list of full dialable corpus addresses
   (`corpus:<name>:<source>#<heading>`).
 - **`from=`** — WHAT DECIDED IT: a `|`-separated list of registered-document addresses (`RFC-078`,
-  `G-91`, cross-repo `<project>:RFC-nnn`).
+  `G-91`, cross-repo `<project>:RFC-nnn`). The project code is CASE-SENSITIVE and stored with its
+  real casing — `buAPI:G-91`, never `buapi:G-91`; four of nine registered codes carry capitals
+  (measured 2026-12-24, caught by the reference ontology's checker against this corpus's own
+  example, which taught the lowercase form).
 
 Neither is an edge, because the handbook and the decision record are NOT nodes in the graph (G-105).
 This is also what keeps the ladder honest: a genuinely system-subject concept authored in a

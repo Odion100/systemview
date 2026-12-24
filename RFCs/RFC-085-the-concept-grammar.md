@@ -62,7 +62,7 @@ card claim exercises (an unregistered block cannot draw as a card).
 ```markdown
 <ontology scope="project:systemlynx" label="SystemLynx" at="1798080000000">
 
-<concept id="client" label="Client" docs="corpus:systemlynx:README.md#Quick Start" from="RFC-078|buapi:G-91">
+<concept id="client" label="Client" docs="corpus:systemlynx:README.md#Quick Start" from="RFC-078|buAPI:G-91">
 Loads a Service by name and hands back every Module, methods and events included. Two doors look
 alike: `createClient()` returns a NEW independent Client (its own cache, its own session);
 `forceReload` refreshes a STALE surface on the Client you already have.
