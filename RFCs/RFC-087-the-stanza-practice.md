@@ -64,6 +64,22 @@ All in `~/.claude/skills/`, each a named section so the diff is the spec:
 8. **The meta-ontology defines `governed-by`** with its one-or-two bound (lands in RFC-085's
    corpus; named here because this practice is its consumer).
 
+<claim id="c-five-skills-one-wording" owner="systemview-test" kind="behavioural">When an agent writes a document under any of the five authoring skills, the procedure has them close it with a stanza opening on the self-concept and look up before every coinage — and the five skills carry one shared wording, not five drifting copies</claim>
+
+<claim id="c-a-new-skill-is-born-with-its-foot" owner="systemview-test" kind="behavioural">When somebody authors a new skill from the template, it is born with the three-part foot — local concepts, uses references, the concept-building step — and the step declared as the run's required first milestone</claim>
+
+<claim id="c-the-step-is-a-pointer" owner="systemview-test" kind="behavioural">An agent never meets a second spelling of the concept-building procedure — every skill's step is one pointer line to the concept-building skill, and a search for a restated copy finds nothing</claim>
+
+<claim id="c-an-assignment-opens-pulling" owner="systemview-test" kind="behavioural">When an agent opens an assignment, the procedure has it pull the concepts for the subjects the assignment opens on</claim>
+
+<claim id="c-a-study-ends-in-concepts" owner="systemview-test" kind="behavioural">When an agent finishes a study that produced a corpus, the procedure makes a corpus with no concepts addressing it read as incomplete</claim>
+
+<claim id="c-maintenance-audits-the-ownership" owner="systemview-test" kind="behavioural">When skill-maintenance runs its pass, a skill that no concept owns and a concept whose governed-by fan-out exceeds the one-or-two bound both surface as findings</claim>
+
+<claim id="c-briefs-carry-addresses" owner="systemview-test" kind="behavioural">When an agent dispatches an arc or delegates work, the brief points at concept addresses for shared context rather than restating it</claim>
+
+<claim id="c-the-bound-is-askable" owner="systemview-test">When anyone asks the meta-ontology what governed-by means, the answer carries the one-or-two bound</claim>
+
 ## Slices, in order
 
 1. **The shared wording, written once** — the stanza instruction and the lookup-first rule drafted
@@ -73,6 +89,8 @@ All in `~/.claude/skills/`, each a named section so the diff is the spec:
 3. **`assignment` + `study` + `skill-maintenance` + brief-pointer edits** — the consumers.
 4. **The proof-by-use**: the next planning room opened after this lands coins its concepts
    lookup-first — checkable on that room's own document.
+
+<claim id="c-the-next-room-proves-it" owner="systemview-test" kind="experiential">When a planning room opens after this lands, its document's coinages reference existing concepts by address and coin only on a true miss — readable off that room's own document</claim>
 
 ## What this does NOT add
 
