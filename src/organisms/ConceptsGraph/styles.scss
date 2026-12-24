@@ -1,0 +1,393 @@
+// THE CONCEPTS GRAPH — RFC-097's browser, variation G1.
+//
+// Every colour here is a theme token or the per-node `--cg-hue` the component writes inline (one
+// hue per scope, from the app's shared map palette). `--cg-hue` is a DYNAMIC ELEMENT VARIABLE —
+// the component sets it per element and the theme must never define it, or one scope's colour
+// would leak onto every node. (It is NOT an --sv- token, so themeTokens.test.js leaves it alone;
+// writing the name of a real one in a comment followed by a colon is enough to make that suite
+// think the token is defined here, which is how this paragraph got rewritten.)
+
+.cg {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--sv-text);
+
+  &--msg {
+    padding: 28px 22px;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--sv-text-muted);
+
+    strong { color: var(--sv-text-strong); font-size: 14px; }
+    p { margin: 6px 0 0; max-width: 62ch; line-height: 1.5; }
+    code { font-family: monospace; font-size: 12px; display: block; margin-top: 6px; color: var(--sv-text-muted); }
+  }
+
+  &--bad strong { color: var(--sv-danger); }
+}
+
+.cg-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--sv-border-soft);
+
+  &__counts {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--sv-text-muted);
+
+    strong { color: var(--sv-text-strong); font-weight: 600; }
+  }
+
+  &__rim { color: var(--sv-text-faint); }
+  &__ghost { color: var(--sv-amber-text); }
+  &__refused { color: var(--sv-danger); }
+
+  &__find {
+    margin-left: auto;
+    width: 260px;
+    padding: 5px 9px;
+    font-size: 12px;
+    color: var(--sv-text);
+    background: var(--sv-inset);
+    border: 1px solid var(--sv-border);
+    border-radius: 4px;
+
+    &:focus { outline: none; border-color: var(--sv-blue); }
+  }
+}
+
+.cg-dot { color: var(--sv-text-faint); }
+
+.cg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--sv-border-soft);
+
+  &__gap { flex: 1 1 10px; }
+}
+
+.cg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-family: monospace;
+  color: var(--sv-text);
+  background: var(--sv-inset);
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 11px;
+  cursor: pointer;
+
+  &:hover { background: var(--sv-hover); }
+
+  &--off {
+    color: var(--sv-text-faint);
+    opacity: 0.55;
+    text-decoration: line-through;
+  }
+
+  &__swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--cg-hue, var(--sv-blue));
+  }
+
+  &__n { color: var(--sv-text-faint); }
+
+  &--up { border-color: var(--sv-blue); }
+  &--down { border-color: var(--sv-accent); }
+  &--lateral { border-color: var(--sv-border); }
+  &--untyped { border-style: dashed; }
+  &--refused { border-color: var(--sv-danger); color: var(--sv-danger); }
+}
+
+.cg-trail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--sv-border-soft);
+
+  button {
+    font-size: 12px;
+    color: var(--sv-blue);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+
+    &:hover { text-decoration: underline; }
+  }
+
+  &__step::after { content: " ›"; color: var(--sv-text-faint); }
+  &__out::after { content: " ›"; color: var(--sv-text-faint); }
+  &__here { color: var(--sv-text-strong); font-weight: 600; }
+  &__back { margin-left: 10px; color: var(--sv-text-muted) !important; }
+  &__rest { margin-left: auto; color: var(--sv-text-faint); font-size: 11px; }
+}
+
+.cg-canvas {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 420px;
+  overflow: hidden;
+  background: var(--sv-bg);
+}
+
+.cg-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+
+  &:active { cursor: grabbing; }
+}
+
+// EVERYTHING FROM HERE TO THE READOUT IS IN WORLD UNITS, NOT PIXELS. These rules style SVG inside a
+// viewBox, so `font-size: 24px` means twenty-four of the layout's units and renders at whatever the
+// fit works out to. Sized against layout.js's spacing so the constellation reads at fit.
+.cg-scope-name {
+  font-size: 110px; // SCOPE_NAME_SIZE in layout.js — the fit reserves room from that number
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--cg-hue, var(--sv-blue));
+  opacity: 0.16;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+
+// ── edges ────────────────────────────────────────────────────────────────────────────────────
+.cg-edge {
+  path {
+    fill: none;
+    stroke: var(--sv-border);
+    stroke-width: 2.6;
+    marker-end: url(#cg-arrow);
+  }
+
+  marker path { fill: var(--sv-border); }
+
+  &--up path { stroke: var(--sv-blue); }
+  &--down path { stroke: var(--sv-accent); }
+  &--lateral path { stroke: var(--sv-text-faint); }
+  &--untyped path { stroke: var(--sv-text-faint); stroke-dasharray: 7 9; }
+  &--refused path { stroke: var(--sv-danger); stroke-dasharray: 5 6; stroke-width: 3.4; }
+
+  &--dim { opacity: 0.12; }
+  &--on path { stroke-width: 4.5; }
+
+  &__verb {
+    font-size: 22px;
+    font-family: monospace;
+    text-anchor: middle;
+    fill: var(--sv-text-muted);
+    paint-order: stroke;
+    stroke: var(--sv-bg);
+    stroke-width: 8px;
+    pointer-events: none;
+  }
+}
+
+// ── nodes ────────────────────────────────────────────────────────────────────────────────────
+.cg-node {
+  cursor: pointer;
+  transition: transform 260ms ease, opacity 160ms ease;
+
+  &__disc {
+    fill: var(--cg-hue, var(--sv-blue));
+    stroke: var(--sv-surface);
+    stroke-width: 3;
+  }
+
+  &__label {
+    font-size: 30px;
+    text-anchor: middle;
+    fill: var(--sv-text);
+    paint-order: stroke;
+    stroke: var(--sv-bg);
+    stroke-width: 9px;
+    pointer-events: none;
+  }
+
+  &__mark {
+    font-size: 20px;
+    font-weight: 700;
+    text-anchor: middle;
+    fill: var(--sv-surface);
+    pointer-events: none;
+  }
+
+  // REGISTERED AND UNCONNECTED — hollow, on the rim. Six concepts are in this state on the live
+  // registry (nine of the eighteen system ones have no OUTBOUND edge; being a target counts), and
+  // the drawing says so rather than hiding them in a corner of a force layout.
+  &--rim &__disc {
+    fill: none;
+    stroke: var(--cg-hue, var(--sv-blue));
+    stroke-width: 4;
+    stroke-dasharray: 7 7;
+  }
+
+  &--rim &__label { fill: var(--sv-text-muted); }
+
+  &--ghost &__disc { fill: var(--sv-amber); stroke-dasharray: 5 5; }
+  &--refused &__disc { fill: var(--sv-danger); }
+
+  &--dim { opacity: 0.18; }
+  &--hit &__disc { stroke: var(--sv-text-strong); stroke-width: 5; }
+
+  &:hover &__disc,
+  &:focus &__disc { stroke: var(--sv-text-strong); stroke-width: 5; }
+  &:focus { outline: none; }
+
+  &--focus &__disc { opacity: 0; }
+  &--focus &__label { display: none; }
+}
+
+// ── the opened concept, standing where its node stood ────────────────────────────────────────
+.cg-open {
+  overflow: visible;
+
+  // The card is drawn INSIDE the graph, so its box is in world units too, matching the
+  // foreignObject the component sizes from CARD_W / CARD_H (760 × 320).
+  &__card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    height: 320px;
+    overflow: hidden;
+    padding: 18px 22px;
+    font-size: 19px;
+    line-height: 1.45;
+    color: var(--sv-text);
+    background: var(--sv-surface);
+    border: 4px solid var(--cg-hue, var(--sv-blue));
+    border-radius: 14px;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.3);
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  &__cols {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  &__main {
+    flex: 1.5 1 0;
+    overflow: auto;
+    min-width: 0;
+  }
+
+  &__side {
+    flex: 1 1 0;
+    overflow: auto;
+    min-width: 0;
+    padding-left: 16px;
+    border-left: 2px solid var(--sv-border-soft);
+  }
+
+  &__label { font-size: 27px; font-weight: 700; color: var(--sv-text-strong); }
+  &__addr { font-family: monospace; font-size: 17px; color: var(--sv-text-faint); }
+  &__body { white-space: pre-wrap; }
+  &__why { margin-top: 10px; color: var(--sv-text-muted); }
+  &__warn { margin: 8px 0; color: var(--sv-danger); }
+  &__alone { color: var(--sv-text-faint); font-size: 17px; }
+
+  &__fields { margin-bottom: 12px; }
+
+  &__edges {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 10px;
+    border-top: 2px solid var(--sv-border-soft);
+  }
+}
+
+.cg-field {
+  display: flex;
+  gap: 10px;
+  font-family: monospace;
+  font-size: 15px;
+
+  &__name { min-width: 92px; color: var(--sv-text-faint); }
+  &__value { color: var(--sv-text); word-break: break-word; }
+  &__item { display: block; }
+  &__more { display: block; color: var(--sv-text-faint); }
+
+  // A FIELD THAT EXISTS AND IS EMPTY still prints — the difference between "no aliases" and "this
+  // surface does not show aliases" is exactly what the door's `fields` list exists to keep.
+  &--empty &__value { color: var(--sv-text-faint); }
+}
+
+.cg-sentence {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 3px 7px;
+  font-size: 16px;
+  text-align: left;
+  color: var(--sv-text);
+  background: none;
+  border: none;
+  border-left: 6px solid var(--sv-border);
+  border-radius: 3px;
+  cursor: pointer;
+
+  &:hover { background: var(--sv-hover); }
+
+  &--up { border-left-color: var(--sv-blue); }
+  &--down { border-left-color: var(--sv-accent); }
+  &--refused { border-left-color: var(--sv-danger); }
+  &--untyped { border-left-style: dashed; }
+
+  &__verb { font-family: monospace; color: var(--sv-text-muted); white-space: nowrap; }
+  &__other { font-weight: 600; color: var(--sv-text-strong); white-space: nowrap; }
+  &__rel { color: var(--sv-text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.cg-readout {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  right: 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 11px;
+  pointer-events: none;
+
+  code { font-family: monospace; color: var(--sv-text-muted); }
+
+  &__why {
+    color: var(--sv-text-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__hint { color: var(--sv-text-faint); }
+}

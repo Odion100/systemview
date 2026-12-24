@@ -25,6 +25,7 @@ import Board from "../../organisms/Board/Board";
 import HowWeWork from "../../organisms/HowWeWork/HowWeWork";
 import DashboardSwitch from "../../organisms/DashboardSwitch/DashboardSwitch";
 import WorklistPanel from "../../organisms/WorklistPanel/WorklistPanel";
+import ConceptsGraph from "../../organisms/ConceptsGraph/ConceptsGraph";
 import useWallPanel from "../../organisms/WallPanel/useWallPanel";
 import WallTab from "../../organisms/WallPanel/WallTab";
 import "./styles.scss";
@@ -68,7 +69,7 @@ const Context = ({ params = null }) => {
   // view (deep links keep working); otherwise the tab he was last on, remembered across visits —
   // leaving the page and coming back lands where he left, not back on Agents.
   const [view, setView] = useState(() => {
-    const ok = (v) => ["agents", "context", "stats", "worklist"].includes(v);
+    const ok = (v) => ["agents", "context", "stats", "worklist", "concepts"].includes(v);
     if (ok(seed.view)) return seed.view;
     try { const last = localStorage.getItem("sv.ctx.view"); if (ok(last)) return last; } catch { /* storage off */ }
     return "agents";
@@ -343,7 +344,7 @@ const Context = ({ params = null }) => {
         <div className="center-panel ctx-center">
           <div className="ctx-page">
             <div className="ctx-page__views">
-              {[["agents", "Agents"], ["context", "Context"], ["stats", "Statistics"], ["worklist", "Worklist"]].map(([k, label]) => (
+              {[["agents", "Agents"], ["context", "Context"], ["stats", "Statistics"], ["worklist", "Worklist"], ["concepts", "Concepts"]].map(([k, label]) => (
                 <button
                   key={k}
                   className={`ctx-page__view${view === k ? " ctx-page__view--on" : ""}`}
@@ -359,6 +360,12 @@ const Context = ({ params = null }) => {
             </div>
 
             {view === "stats" && <CallStats projectCode={projectCode} agentId={agentId} />}
+
+            {/* CONCEPTS — the whole concept set as the graph it is (RFC-097 d2: its own view, not a
+                section of the per-agent profile, because the browser is not per-agent). Conditional
+                like stats: it keeps no url-seeded state a remount would replay, and it reads the
+                registry fresh when he opens it. */}
+            {view === "concepts" && <ConceptsGraph />}
 
             {/* THE WORKLIST VIEW — RFC-084's spine, the COMPLETE interface. The chat band's cog
                 stays the convenient one; both write through the same doors, so the overlap is a
