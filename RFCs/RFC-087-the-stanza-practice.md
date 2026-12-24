@@ -38,7 +38,13 @@ All in `~/.claude/skills/`, each a named section so the diff is the spec:
    opening with the self-concept, local concepts only where genuinely new; (b) LOOKUP-FIRST at
    every coinage — dial the concept set (until the `concepts` verb exists: `context()` + the
    meta-ontology corpus), reference what exists by address, coin only on a true miss. One shared
-   wording, placed in each skill where its document-closing steps already live.
+   wording, placed in each skill where its document-closing steps already live. And `planning`
+   alone gains a third instruction — THE ROOM HOLDS ITS CONCEPTS: as a room coins or references a
+   concept, the agent holds it on the room's run, so the room's conceptual frame rides loop context
+   while the room is open. The payoff is the compaction mid-room: held state is recomposed from the
+   run, so the returning agent comes back with the room's concepts standing — explorable, followed
+   outward into their neighbours — instead of holding a paraphrase of an argument it can no longer
+   walk. The room closing drops the frame on its own (a hold rides a run, RFC-095).
 2. **`skill-authoring`'s template gains the three-part foot**: local concepts (rare) ·
    `<uses>` references to concepts defined elsewhere (common) · an instructed CONCEPT-BUILDING
    step — the agent builds its CONTEXT, driven by the concepts: walks the references, holds what
