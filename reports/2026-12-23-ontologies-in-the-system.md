@@ -635,6 +635,29 @@ store converges because the two layers keep repairing each other, not because an
 already priced that — finding drift was the expensive half, and this makes finding free.
 </decision>
 
+<decision label="A concept is classified by LEVEL at definition — the store's own scope ladder, extensible upward to organizations" id="o15" owner="you" state="decided" chose="defining a concept includes saying what level it is — system, project, agent — on the same ladder the note store already uses, open upward to company/organizational concepts when that world arrives; references flow up, never down, and a skill is a carrier of concepts, not a scope of them" over="scope as an accident of where a concept happens to be written|a flat concept set with no levels" by="you">
+His words: *"the corpus concepts get passed down into the ontologies — meaning you define what
+classification of concept, or level of concept, it is: system concept, project concept, agent
+concept. And this is good because there's going to be company concepts eventually, and/or
+organizational concepts later on."*
+
+**This is load-bearing for `o14`, not just filing.** Reading the geometry within scope assumes
+scope is a FIELD on the concept — there is no within-scope measurement of a space whose points do
+not know their level. Classifying at definition time is what arms the instrument.
+
+**The upward extension is where this room meets the nodes room.** Company and organizational
+concepts are the WORLD-model half the footer warns against conflating with the work model —
+identity, door, grant, membership, the blank six nodes decisions lean on. The ladder is how the
+two coexist without becoming one schema project: different levels of the same grammar, and when
+organizations arrive their concepts have a floor waiting.
+
+**Two disciplines travel with it.** References flow UP, never down — a project concept may
+reference a system concept (the cross-scope edge), a system concept never depends on a project's,
+or the shared level rots from below. And SKILL IS A CARRIER, NOT A SCOPE — a skill carries its
+ontology at the bottom (`o8`), but the concepts in it belong to a scope, almost always system,
+because how we work is nobody's project.
+</decision>
+
 ## Running off them — loop context pulls concepts
 
 The second exploration, same pass: *"we can make the main loop context all about pulling in the
@@ -699,8 +722,6 @@ nothing.
   pointers); what stays open is the order an agent actually experiences: concept-first with vector
   fallback, hybrid, or something the arc discovers. Includes the migration period, when coverage is
   partial and both layers must answer.
-- **Scope boundaries** — system, project, agent, and now skill. The first three are already the
-  note store's own scopes, which is either a gift or a coincidence worth checking.
 - **Granularity** — corpus, chapter, or page level, and whether it is optional at each.
 - **What an agent actually SEES** — graph statements, prose summaries, or both; whether it navigates
   relationships itself or the runtime expands context for it. His lean, offered while babbling and
