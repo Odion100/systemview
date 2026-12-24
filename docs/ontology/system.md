@@ -85,6 +85,7 @@ in the finder's notes.
 
 <relation verb="is-a" to="concept:registered-document" relationship="a gap registers by its leaf, in the owing repo" />
 <relation verb="has-part" to="concept:claim" relationship="the filer's outcome sentence is what the fix is checked against" />
+<relation verb="answered-by" to="concept:rfc" why="measured against the practice rather than invented: registration.md says an accepted gap's design may be 'one pointer line when the design already lives in a pressed RFC', and that a rejection carries 'solved by RFC-NN' as its reason — both put the DESIGN in the plan and only the POINTER in the gap. One edge rather than two, because the registry reports relations IN as well as OUT, so walking from rfc already finds every gap a plan answered." relationship="a gap may be answered by a plan that already argued its mechanism — accepted, its design section points at the pressed RFC instead of holding a second copy; rejected, 'solved by RFC-NN' IS the answer the filer is owed, and the claim there becomes the contract" />
 </concept>
 
 <concept id="run" label="run" docs="corpus:how-we-work:work-in-flight.md#A run ends exactly two ways">
