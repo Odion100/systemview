@@ -1,0 +1,543 @@
+// LOADED — the tenancy ledger's stylesheet.
+//
+// EVERY COLOUR IS A THEME TOKEN. There is no hex in this file and no local palette, because the two
+// things this surface is forbidden to do are both colour crimes: inventing a value the theme already
+// owns, and letting a tone vary with age. Tone here is carried by exactly two facts the door ships —
+// which RECORD a row came from (`--sv-indigo` the holds file, `--sv-blue` the run records,
+// `--sv-amber` the dial log) and whether a run is OPEN (filled) or closed (outlined). Nothing on
+// this surface reads an age and picks a colour from it.
+//
+// `--lt-*` are this component's own layout variables and are deliberately NOT `--sv-` names: the
+// three-column grid has to line up between the ruler, the gridline overlay and every lane, and one
+// number in one place is the only way that stays true.
+
+.lt {
+  --lt-label: 188px;
+  --lt-facts: 212px;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--sv-text);
+  font-size: 12px;
+
+  &--msg {
+    gap: 6px;
+    padding: 26px 22px;
+    max-width: 72ch;
+
+    b { color: var(--sv-text-strong); font-size: 13px; }
+    p { margin: 6px 0 0; line-height: 1.55; color: var(--sv-text-muted); }
+    code { font-family: monospace; color: var(--sv-text); }
+  }
+
+  &--failed b { color: var(--sv-danger); }
+  &--loading { color: var(--sv-text-muted); }
+}
+
+// ── the head ──────────────────────────────────────────────────────────────────────────────────
+.lt-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 10px 12px 9px;
+  border-bottom: 1px solid var(--sv-border);
+
+  &__word {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+  }
+
+  &__loaded {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sv-text-strong);
+  }
+
+  &__agent {
+    font-family: monospace;
+    font-size: 12px;
+    padding: 1px 7px;
+    border-radius: 3px;
+    color: var(--sv-text);
+    background: var(--sv-inset);
+    border: 1px solid var(--sv-border-soft);
+  }
+
+  &__census {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    color: var(--sv-text-muted);
+  }
+
+  &__controls {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.lt-census {
+  b { color: var(--sv-text-strong); font-weight: 600; }
+
+  &--held b { color: var(--sv-indigo); }
+  &--touched b { color: var(--sv-blue); }
+  &--torn { color: var(--sv-amber-text); }
+  &--absorbed { color: var(--sv-text-faint); }
+}
+
+.lt-windows {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  &__word {
+    color: var(--sv-text-faint);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 10px;
+    cursor: help;
+  }
+}
+
+.lt-win {
+  padding: 2px 8px;
+  font-size: 11px;
+  font-family: inherit;
+  color: var(--sv-text-muted);
+  background: transparent;
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 3px;
+  cursor: pointer;
+
+  &:hover { background: var(--sv-hover); color: var(--sv-text); }
+
+  &--on {
+    color: var(--sv-text-strong);
+    border-color: var(--sv-blue);
+    background: var(--sv-inset);
+  }
+
+  &--wide { letter-spacing: 0.04em; }
+}
+
+// ── the ruler, and the grid it casts over every lane ──────────────────────────────────────────
+.lt-ruler {
+  display: grid;
+  grid-template-columns: var(--lt-label) 1fr var(--lt-facts);
+  align-items: end;
+  padding: 7px 12px 3px;
+
+  &__gutter {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sv-text-faint);
+
+    &--right { text-align: right; }
+  }
+
+  &__track {
+    position: relative;
+    height: 15px;
+  }
+}
+
+.lt-tick {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sv-text-faint);
+
+  &--now {
+    transform: translateX(-100%);
+    color: var(--sv-text-strong);
+    font-weight: 600;
+  }
+}
+
+// ── the two registers ─────────────────────────────────────────────────────────────────────────
+.lt-registers {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 6px;
+}
+
+.lt-register {
+  border-top: 1px solid var(--sv-border-soft);
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
+    padding: 9px 12px 5px;
+    font-weight: 400;
+  }
+
+  &__word {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sv-text-strong);
+  }
+
+  &__reads {
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--sv-text-muted);
+  }
+
+  // The two registers are told apart by a rail, not by a wash — a filled background behind one half
+  // would compete with the spans, which are the only things here that are allowed to carry meaning.
+  &--standing .lt-register__word { border-left: 3px solid var(--sv-indigo); padding-left: 7px; }
+  &--mortal .lt-register__word { border-left: 3px solid var(--sv-blue); padding-left: 7px; }
+}
+
+.lt-band {
+  padding: 0 12px 10px;
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 6px 0 4px;
+  }
+
+  &__word {
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--sv-text);
+  }
+
+  &__count { font-size: 11px; color: var(--sv-text-muted); }
+  &__record { font-size: 10px; color: var(--sv-text-faint); cursor: help; }
+  &__note { font-size: 10px; color: var(--sv-text-faint); margin-left: auto; }
+
+  &__path {
+    display: block;
+    font-family: monospace;
+    font-size: 10px;
+    color: var(--sv-text-faint);
+    padding: 2px 0 4px;
+    word-break: break-all;
+  }
+}
+
+// ── the four things a record can be saying, and they are not each other ───────────────────────
+.lt-record {
+  margin: 0 0 4px;
+  padding: 7px 9px;
+  max-width: 88ch;
+  line-height: 1.5;
+  font-size: 11px;
+  border-radius: 3px;
+  border: 1px solid var(--sv-border-soft);
+  background: var(--sv-inset);
+  color: var(--sv-text-muted);
+
+  // READABLE AND EMPTY — the ordinary state, and it is allowed to look ordinary.
+  &--absent {
+    border-style: dashed;
+  }
+
+  // PRESENT AND HOLDING NOTHING FOR THIS AGENT — the one that looks like the others and is not.
+  &--empty {
+    border-left: 2px solid var(--sv-border);
+  }
+
+  // UNREADABLE — nothing was counted, so the emptiness under it means nothing.
+  &--unreadable,
+  &--unknown {
+    border-color: var(--sv-danger);
+    border-left-width: 3px;
+    color: var(--sv-text);
+  }
+}
+
+// ── the lanes ─────────────────────────────────────────────────────────────────────────────────
+// No horizontal padding here, ON PURPOSE: the gridline overlay is positioned with the same
+// `--lt-label`/`--lt-facts` as the lane grid's columns, and a padding box that is not the content
+// box puts every gridline out by the padding.
+.lt-lanes {
+  position: relative;
+  padding: 0;
+}
+
+.lt-grid {
+  position: absolute;
+  left: var(--lt-label);
+  right: var(--lt-facts);
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+
+  &__line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--sv-border-soft);
+
+    &--now { background: var(--sv-border); }
+  }
+}
+
+.lt-lane {
+  position: relative;
+
+  &__press {
+    display: grid;
+    grid-template-columns: var(--lt-label) 1fr var(--lt-facts);
+    align-items: center;
+    width: 100%;
+    padding: 0;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 2px;
+    cursor: pointer;
+
+    &:hover { background: var(--sv-hover); }
+    &:focus-visible { outline: 1px solid var(--sv-blue); outline-offset: -1px; }
+  }
+
+  &__label {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 5px 10px 5px 0;
+    min-width: 0;
+  }
+
+  &__name {
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--sv-text-strong);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__sub {
+    font-size: 10px;
+    color: var(--sv-text-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__track {
+    position: relative;
+    display: block;
+    height: 26px;
+  }
+
+  &__undated {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    font-style: italic;
+    color: var(--sv-amber-text);
+  }
+
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px 8px;
+    padding: 5px 0 5px 10px;
+    text-align: right;
+  }
+
+  &--open > .lt-lane__press { background: var(--sv-inset); }
+}
+
+.lt-fact {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sv-text-muted);
+  white-space: nowrap;
+
+  &:first-child { color: var(--sv-text); }
+}
+
+// ── THE SPAN: the one mark that carries an argument ───────────────────────────────────────────
+// Left end is when it entered. Right end is where it stops. Reaching the NOW edge means it is
+// still present — and that is read off `open`/`heldAt`, never off how long ago anything was.
+.lt-span {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 7px;
+  border-radius: 4px;
+  background: currentColor;
+
+  &--held { color: var(--sv-indigo); }
+  &--skill { color: var(--sv-blue); }
+
+  // A CLOSED RUN IS OUTLINED, NOT FILLED. The hollow says "this ended" at a glance, and it says it
+  // out of the door's `open` boolean rather than out of any age.
+  &--skill:not(.lt-span--now) {
+    background: transparent;
+    border: 1px solid currentColor;
+    height: 9px;
+  }
+
+  // A DIAL IS A HAIRLINE, because the only width it ever has is first-touch to latest touch.
+  &--concept {
+    color: var(--sv-amber);
+    height: 2px;
+  }
+
+  // A POINT CARRIES NO WIDTH RULE OF ITS OWN. Its width comes inline from `meterWidth`'s
+  // `pctStyle(0, { nonZero: false })` — a stylesheet `width: 0 !important` here would override the
+  // inline value and would therefore also flatten any span the floor had just rescued.
+  &__entry {
+    position: absolute;
+    left: -3px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  // THE NOW EDGE — a flush cap against the right of the track. Only a span that genuinely reaches
+  // now gets one.
+  &__edge {
+    position: absolute;
+    right: -1px;
+    top: -4px;
+    bottom: -4px;
+    width: 3px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+
+  &__last {
+    position: absolute;
+    right: -3px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &--concept &__last { width: 8px; height: 8px; margin-top: -4px; right: -4px; }
+  &--concept &__entry { width: 4px; height: 4px; margin-top: -2px; left: -2px; }
+}
+
+// ── the detail: the row object's own keys, printed ────────────────────────────────────────────
+.lt-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2px 20px;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  background: var(--sv-inset);
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 3px;
+
+  &__pair {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  dt {
+    flex: 0 0 86px;
+    font-family: monospace;
+    font-size: 10px;
+    color: var(--sv-text-faint);
+  }
+
+  dd {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--sv-text);
+    word-break: break-word;
+  }
+}
+
+// ── the legend, and the bound written where it was obeyed ─────────────────────────────────────
+.lt-foot {
+  border-top: 1px solid var(--sv-border);
+  padding: 9px 12px 12px;
+}
+
+.lt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 0 0 7px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--sv-text-muted);
+  }
+
+  b { color: var(--sv-text); font-weight: 600; }
+}
+
+.lt-key {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 7px;
+  border-radius: 4px;
+  background: currentColor;
+
+  &--held { color: var(--sv-indigo); box-shadow: 3px 0 0 0 var(--sv-indigo); }
+  &--skill-open { color: var(--sv-blue); box-shadow: 3px 0 0 0 var(--sv-blue); }
+
+  &--skill {
+    color: var(--sv-blue);
+    background: transparent;
+    border: 1px solid currentColor;
+    height: 9px;
+  }
+
+  &--concept {
+    color: var(--sv-amber);
+    height: 2px;
+  }
+}
+
+.lt-bound {
+  margin: 0;
+  max-width: 96ch;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--sv-text-faint);
+
+  code { font-family: monospace; color: var(--sv-text-muted); }
+  b { color: var(--sv-text-muted); font-weight: 500; }
+}
