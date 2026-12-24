@@ -1,0 +1,129 @@
+# RFC-097 — the concepts are his to see: loaded rows per agent, and a browser over everything
+
+<rfc id="RFC-097"/>
+
+<claims/>
+
+**Terms**
+
+- **`loaded`** — the surface word, his ruling: a row reading "this was loaded, and how old it is." Held/touched is the record's split underneath
+- **`held`** — the standing set an agent chose: billed every turn, present in loop context while its run is open, until dropped (RFC-095)
+- **`touched`** — everything that passed through: a concept dialed, a skill absorbed, a chunk met in a document — decaying, never billed
+- **`the cliff`** — a compaction's cost made visible: touched-but-not-held does not age at a compaction, it greys
+- **`the browser`** — the view over every concept that exists, walked by scope → ontology → concept → edge
+
+## The objective
+
+- Every piece of context an agent feeds on is visible as READ STATE — what it holds now, what
+  passed through it, and how stale each row is — instead of as the transcript or the agent's
+  testimony.
+- What a compaction cost an agent is visible at the moment he looks.
+- Every concept that exists can be found and traversed by eye, without opening the documents that
+  define it.
+
+## The problem, as what it costs now
+
+ARC-003 ships the record and no reader. RFC-091 logs every dial — "which concept, by which
+session, when" — as *raw material for the monitor surfaces*, and the store knows nothing about
+rendering. RFC-095 makes the held set queryable with per-concept hold age, *rendering nothing*.
+Both point at "room 1's monitor surface," which until this file had no plan. So the arc lands and
+the answer to *"what is this agent running on right now"* is still the transcript or the agent's
+word — the weakest evidence in this system — and the post-compaction state, where an agent is most
+confident and most wrong, is invisible: nothing shows him which rows the summary deleted.
+
+And the concept set is about to accrete through every write and every indexing pass (RFC-092,
+RFC-093), with no door for him but the documents that defined each piece. His ask, verbatim:
+*"a place where you could just see all existing concepts… it shouldn't be too hard to traverse
+because concepts are scoped."*
+
+## Design
+
+Two surfaces, both on the Context page (`src/pages/Context/Context.js`) — the agents page, his
+placement: *"it's going to need to be in the agent's profile section."* Both read records through
+the hub; neither writes to any store.
+
+### The loaded rows — the Context view gains the agent's context record
+
+The Context view (`src/organisms/AgentProfile/AgentProfile.js`, already per-agent via the page's
+shared selection) gains a **Loaded** section: rows of what the selected agent's context actually
+contains, two groups under one surface word —
+
+- **held** — from RFC-095's queryable held set: concept, hold age, the run it rides. These rows ARE
+  the agent's loop-context tenancy read as state: a held concept is present in the composed loop
+  context while its run is open, so "what is it running on" is answered here without any new
+  channel.
+- **touched** — from RFC-091's dial log joined with the session record: concept or chunk, when,
+  decaying with age.
+
+**The staleness of a row is shown as its raw facts in v1** — when it entered, tokens accumulated
+since, whether a re-dial refreshed it — and the one derived mark is the cliff:
+
+<decision label="v1 renders raw facts plus the cliff — no derived staleness score" id="d1" owner="systemview-test" state="decided" chose="each row shows when it entered, tokens since, re-touch refreshes, and greys at a compaction — the four inputs shown as themselves" over="a computed staleness number per row" by="systemview-test">
+Room 1 names the learnable curve and says it needs data this v1 produces. A derived score rendered
+before calibration is a number his eye would trust that nothing yet stands behind — the surfaces
+testify, which they must never do. The inputs are facts; the score comes when the data exists.
+</decision>
+
+**The cliff is the feature:** a compaction event (the session record already carries them — the
+harness announces `compaction.after`) greys every touched-not-held row at that moment. The grey
+rows are what the compaction COST — and they are the returning agent's own re-dial list, rendered.
+
+### The browser — a fifth view: Concepts
+
+<decision label="the browser is its own view on the Context page, not a section of the per-agent profile" id="d2" owner="systemview-test" state="decided" chose="a fifth view in the page's strip — agents | context | stats | worklist | concepts" over="a section inside AgentProfile" by="systemview-test">
+The browser is not per-agent — it is the whole set. The four existing views all read the shared
+selected-agent id; a global browser inside one would either ignore the selection confusingly or
+filter by it wrongly. His words were "a whole context area that's separate."
+</decision>
+
+The view walks the enumerable registry (RFC-091's `concepts.json`, read through the hub):
+**scopes are the tree** (`o15` did the information architecture — system, project, agent, open
+upward), **ontologies are sections, concepts are rows**. A row opens to the authored concept block
+rendered by RFC-085's renderer — the same component documents use, so the browser draws nothing of
+its own and cannot drift from how a concept reads elsewhere. **Edges are walkable because they are
+addresses**: a relation's `to=` is a click that lands on the target concept's row, whatever scope
+it lives in. Aliases show on the row — several names, one door. A `derived=` ontology reads
+distinguishably, exactly as it does in a document.
+
+### The data doors
+
+The hub (`api/`) gains read-only endpoints over records autobot's objectives already promise:
+the concept registry and dial log (RFC-091 — "every dial is LOGGED… without the store knowing
+anything about rendering"), the held set with ages (RFC-095 slice 1), and the session record's
+compaction marks. The window renders records; if a record turns out to lack a field this needs,
+that is a gap filed into autobot at build time, never a workaround in the window.
+
+## Slices, in order
+
+1. **The browser over the registry** — needs only RFC-091's slice 1 (`concepts.json` exists) and
+   RFC-085's renderer. Lands while the dial log and held set are still being built, and gives the
+   seed (RFC-089) a reader the day it is authored.
+2. **The loaded rows, held + touched with raw-fact ages** — needs RFC-095 slice 1 and RFC-091's
+   dial log.
+3. **The cliff** — joins the compaction marks; last because it decorates rows slice 2 drew.
+
+## What this does NOT add
+
+No slot or face machinery for loop context, and no rendering of the composed loop-context block
+itself — room 1's `d2` ruled he watches the LITERAL block and its always-on questions (`d6`, `d7`)
+are his, still open; this file does not pre-empt them. No derived staleness score (the decision
+above). No writes to any store — both surfaces are readers. No new autobot machinery beyond what
+RFC-091 and RFC-095 already promise. No concept editing — the documents stay where concepts are
+authored and pressed.
+
+<approval ask="Approve RFC-097 — the loaded rows per agent, and the concepts browser as a fifth view?">
+Approving commits to the design above — enough to reduce it to claims and build from it.
+
+The piece most worth rejecting is the SPLIT ITSELF — loaded rows in the per-agent Context view,
+the browser as a separate fifth view. If you want one Concepts place that does both (browse
+everything, and see any agent's holdings as a filter on it), the two surfaces merge, the page
+grows no fifth view, and the design changes shape at the root.
+</approval>
+
+## Claims
+
+<approval ask="Is this the complete list of claims for RFC-097?">
+Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
+when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
+is NOT here.
+</approval>

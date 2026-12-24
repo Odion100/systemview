@@ -605,6 +605,9 @@ over the enumerable registry the arc already builds: scopes are the tree (`o15` 
 information architecture first), ontologies are sections, concepts are rows that already render,
 edges are walkable because they are addresses. Navigation around things that draw themselves.
 
+**RFC →** the two surfaces are planned in <file>RFCs/RFC-097-the-concepts-are-his-to-see.md</file> —
+the loaded rows on the Context view, the browser as its own view, the cliff rendered.
+
 **The agent-side loop, closed with no new idea:** post-compaction the touched rows ARE the recent
 working set; the build step reads them back and rebuilds deliberately; skills build context on the
 way in. *"If skills build up context — boy, this could be cool."*
