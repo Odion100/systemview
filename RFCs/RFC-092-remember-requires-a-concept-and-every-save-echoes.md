@@ -91,11 +91,55 @@ naming only a missing parameter teaches the parameter; this one teaches the mode
 list-valued form to pass, so an observation cannot have two homes by construction rather than by
 convention.
 
-<claim id="c-a-nameless-save-is-refused" owner="systemview-test" reviewers="autobot">When an agent saves naming no concept, or naming one that resolves to nothing, they get a refusal carrying the nearest existing concepts with their scopes, the doctrine's address, and the coining path — and no drawer is minted</claim>
+<claim label="When an agent saves naming no concept, or naming one that resolves to nothing, they get a refusal carrying the nearest existing concepts with their scopes, the doctrine's address, and the coining path — and no drawer is minted" id="c-a-nameless-save-is-refused" owner="systemview-test" reviewers="autobot" state="met" by="systemview-test" at="1798126250165" note="Both refusal shapes walked at module and door: nameless and typo'd each come back refused:true with nearest (the typo case asserting the REAL neighbour named, with its scope), the doctrine's dialable address, and the coining path; the registry read shows no drawer minted. The door relays it whole as a teaching answer, isError false. Spec Autobot.Test.gateDoorRemember (file runs 10/10) + smoke:context-gate 17/17." told="autobot|systemview-test">
 
-<claim id="c-coining-is-declared" owner="systemview-test">When an agent declares a coin, a new concept exists afterwards and their observation is its first — coining and naming are separate acts in the record</claim>
+<test project="autobot">Autobot.Test.gateDoorRemember</test>
 
-<claim id="c-one-home-is-structural" owner="systemview-test">An agent can never give an observation two homes — the save takes exactly one concept name, and a list-shaped one is refused</claim>
+The entry walks both refusals at the module (nameless; typo'd — with the real neighbour NAMED in
+nearest, carrying its scope), reads the registry to show no drawer was minted, and the MAIN is the
+DOOR: the refusal relayed whole — NOT saved, the doctrine's address, the coining path — isError
+false. Also pinned by `smoke:context-gate` tests 1–2, 10 and its typo test.
+
+<details summary="what built it">
+<commit sha="73197bb" project="autobot"/>
+<commit sha="0644417" project="autobot"/>
+<commit sha="8307156" project="autobot"/>
+</details>
+
+</claim>
+
+<claim label="When an agent declares a coin, a new concept exists afterwards and their observation is its first — coining and naming are separate acts in the record" id="c-coining-is-declared" owner="systemview-test" state="met" by="systemview-test" at="1798126255357" note="The same name refuses without coin:true and mints with it — coined=true, via=coined in the return and the door says COINED; naming the now-existing concept returns coined=false. The registry holds the minted concept with the observation as its first, the coined body standing until maintenance crystallizes it. Spec Autobot.Test.gateConceptRead entry; smoke:context-gate test 4." told="systemview-test">
+
+<test project="autobot">Autobot.Test.gateConceptRead</test>
+
+The entry refuses the name WITHOUT coin, mints WITH it (coined=true, via=coined), shows naming the
+now-existing concept is NOT a coin (coined=false), and the main reads the registry: both
+observations under the concept, the coined body standing first. Also `smoke:context-gate` test 4.
+
+<details summary="what built it">
+<commit sha="73197bb" project="autobot"/>
+<commit sha="0644417" project="autobot"/>
+<commit sha="8307156" project="autobot"/>
+</details>
+
+</claim>
+
+<claim label="An agent can never give an observation two homes — the save takes exactly one concept name, and a list-shaped one is refused" id="c-one-home-is-structural" owner="systemview-test" state="met" by="systemview-test" at="1798126257953" note="A list-shaped concept is refused by shape with 'one home' before any lookup runs. SEEN TO FAIL: deleting the shape guard turned exactly this spec step red (refusal degraded to the ladder wording); restored, green. Door-side a list is rejected by the schema — refused either way. Spec Autobot.Test.gateRemember; smoke:context-gate test 3." told="systemview-test">
+
+<test project="autobot">Autobot.Test.gateRemember</test>
+
+A list-shaped concept refuses by SHAPE with "one home" in the refusal. SEEN TO FAIL: deleting the
+shape guard turned exactly this step red (the refusal degraded to the ladder's wording), restored
+green. Through the MCP door a list is rejected by the schema instead — refused either way, the
+teaching wording being the module path's. Also `smoke:context-gate` test 3.
+
+<details summary="what built it">
+<commit sha="73197bb" project="autobot"/>
+<commit sha="0644417" project="autobot"/>
+<commit sha="8307156" project="autobot"/>
+</details>
+
+</claim>
 
 ### The echo
 
@@ -123,7 +167,23 @@ is the fold signal, fired for free at the moment of writing, with nobody schedul
 or `forget` — refusal is for structure the machine can verify, judgement stays with the person who
 can make it.
 
-<claim id="c-every-save-echoes" owner="systemview-test" reviewers="autobot">When an agent's save lands near existing concepts, the return says what it landed next to; a near-duplicate still lands — never blocked, the writer's to undo — and a clean save below the declared floor reads exactly as it reads today</claim>
+<claim label="When an agent's save lands near existing concepts, the return says what it landed next to; a near-duplicate still lands — never blocked, the writer's to undo — and a clean save below the declared floor reads exactly as it reads today" id="c-every-save-echoes" owner="systemview-test" reviewers="autobot" state="met" by="systemview-test" at="1798126263144" note="Hard-asserted both sides of ECHO_FLOOR=0.62: a save twinning an existing concept's body LANDS (id returned, never blocked) and echoes exactly that concept above the floor; a clean save's echo is empty and the save reads as it always read. The echo searches scopes.allowed (the near-dup check's one-collection stop is gone); the door relays the echo text. Spec Autobot.Test.gateRemember; smoke:context-gate tests 8, 11." told="autobot|systemview-test">
+
+<test project="autobot">Autobot.Test.gateRemember</test>
+
+Both sides of the floor, hard-asserted: a save twinning an existing concept's body LANDS (never
+blocked — the id comes back) and echoes exactly that concept above ECHO_FLOOR=0.62; the main is a
+clean save whose echo is EMPTY — it reads as a save always read. Cross-scope reach is implemented
+(scopes.allowed) and exercised single-scope here; the door relays the echo text (`smoke:context-gate`
+tests 8, 11–12).
+
+<details summary="what built it">
+<commit sha="73197bb" project="autobot"/>
+<commit sha="0644417" project="autobot"/>
+<commit sha="8307156" project="autobot"/>
+</details>
+
+</claim>
 
 ### Observations land under the concept — and the note stays the unit
 
@@ -164,7 +224,23 @@ from the legacy note store. The legacy store goes read-only when the gate lands 
 the campaign's clock (RFC-090) — whatever genuinely matters re-enters through the gate the next
 time work touches it, which is the rebuild working as designed rather than a loss.
 
-<claim id="c-the-fourth-observation-lands-under" owner="systemview-test">When an agent saves onto a concept that exists, the observation files under it — grouped there when anyone lists or asks — while keeping its own id, so forgetting and editing still address it</claim>
+<claim label="When an agent saves onto a concept that exists, the observation files under it — grouped there when anyone lists or asks — while keeping its own id, so forgetting and editing still address it" id="c-the-fourth-observation-lands-under" owner="systemview-test" state="met" by="systemview-test" at="1798126267075" note="Observations file under the concept and the note stays the unit: the registry groups them (observations[]), the list door draws them under one ◆ heading, the ask door says each hit's home (concept rides the vector meta), and deleting one by its own id drops the reference with the file. The blind pass judged this UNMET at both MCP surfaces — the grouping was then built (list groups, indexNote carries the home) and is pinned. Spec Autobot.Test.gateDeleteNote; smoke:context-gate tests 5, 13-14 and the grouped-list test." told="systemview-test">
+
+<test project="autobot">Autobot.Test.gateDeleteNote</test>
+
+Three observations land under the concept; the registry groups all three; LISTING draws them under
+one ◆ heading through the door; ASKING says each hit's home (`· under <scope>:<id>` rides the
+vector meta). The main deletes one by its own id — the reference leaves with the file,
+observations[] drops to two. Edit-by-id is pinned by `smoke:context` (the legacy suite, adapted:
+177 assertions).
+
+<details summary="what built it">
+<commit sha="73197bb" project="autobot"/>
+<commit sha="0644417" project="autobot"/>
+<commit sha="8307156" project="autobot"/>
+</details>
+
+</claim>
 
 ### Bare mentions become edges
 
@@ -173,7 +249,23 @@ can see; each match becomes a relation on the saved concept, stored once on the 
 second parameter, and no new authored form — `<uses>` stays the authored way to say it, this is the
 inferred one.
 
-<claim id="c-mentions-read-as-edges" owner="systemview-test" reviewers="autobot">When a saved body names other concepts by their ids or aliases, each is readable afterwards as an edge from the saved concept, with nothing extra passed</claim>
+<claim label="When a saved body names other concepts by their ids or aliases, each is readable afterwards as an edge from the saved concept, with nothing extra passed" id="c-mentions-read-as-edges" owner="systemview-test" reviewers="autobot" state="met" by="systemview-test" at="1798126272370" note="A body naming another concept in passing — at a sentence's end, punctuation attached, nothing extra passed — reads afterwards as a mentions edge from the saved-under concept, stored once on the source. Boundary-matched; the first scan was space-delimited and missed exactly the punctuated form, which the suite now pins. Aliases are in the scanned name set; the alias-form mention is implemented, not separately exercised. Spec Autobot.Test.gateConceptRead; smoke:context-gate test 6." told="autobot|systemview-test">
+
+<test project="autobot">Autobot.Test.gateConceptRead</test>
+
+The save's body names the neighbour at a sentence's end — punctuation attached, nothing extra
+passed — and the main reads the edge off the registry: verb `mentions`, addressed to the
+neighbour, stored once on the source. Boundary-matched (the first scan was space-delimited and
+missed exactly this; `smoke:context-gate` test 6 pins the punctuated form). Aliases are scanned
+(names = id + aliases); the alias-form mention is implemented and not separately exercised.
+
+<details summary="what built it">
+<commit sha="73197bb" project="autobot"/>
+<commit sha="0644417" project="autobot"/>
+<commit sha="8307156" project="autobot"/>
+</details>
+
+</claim>
 
 ### `context()` answers concept-first, and says which layer
 
@@ -200,11 +292,59 @@ any document without one.
 The arc asks for three. The fourth is in the code, load-bearing, and keeping it separate is the point
 of its comment.
 
-<claim id="c-concepts-answer-first" owner="systemview-test">When an agent asks about a subject the concept set covers, the authored concept block answers — carrying its age and its onward leads — and every answer names which layer it came from</claim>
+<claim label="When an agent asks about a subject the concept set covers, the authored concept block answers — carrying its age and its onward leads — and every answer names which layer it came from" id="c-concepts-answer-first" owner="systemview-test" state="met" by="systemview-test" at="1798126275017" note="The authored block answers whole through the door — LAYER: CONCEPT named first, the address, its age, its Why, its onward leads (docs=/from=) — with notes and chunks each naming themselves beneath. Order pinned by smoke:context-gate test 12; composition asserted live by spec Autobot.Test.gateDoorContext." told="systemview-test">
 
-<claim id="c-the-empty-answer-says-which" owner="systemview-test">When an agent's question finds nothing, the answer says which nothing it is — prose exists that no concept claims, or a true miss — and an unavailable store throws rather than answering a confident zero</claim>
+<test project="autobot">Autobot.Test.gateDoorContext</test>
 
-<claim id="c-a-chunk-arrives-oriented" owner="systemview-test" reviewers="autobot">When the chunk layer answers from a document carrying a stanza, the excerpt arrives under the concept that owns its span, oriented with its why and edges; a document without one answers as it does today</claim>
+The authored block answers WHOLE through the door — LAYER: CONCEPT named, the address, its age
+(today), its Why, its onward leads (docs=) — with the notes layer answering beneath it, named.
+The concept-before-prose ORDER is pinned by `smoke:context-gate` test 12 and the composition
+(parts.push order) in context.cjs.
+
+<details summary="what built it">
+<commit sha="73197bb" project="autobot"/>
+<commit sha="0644417" project="autobot"/>
+<commit sha="8307156" project="autobot"/>
+</details>
+
+</claim>
+
+<claim label="When an agent's question finds nothing, the answer says which nothing it is — prose exists that no concept claims, or a true miss — and an unavailable store throws rather than answering a confident zero" id="c-the-empty-answer-says-which" owner="systemview-test" state="met" by="systemview-test" at="1798126281062" note="The empty answer says which nothing: prose no concept claims arrives as a COVERAGE FINDING (seen to FAIL — deleting the finding turned exactly that spec step red), a true miss says TRUE MISS by name, and a layer that DIES is remembered so the empty branch THROWS instead of a confident zero — the blind pass found the docs-only path swallowing a dead store into TRUE MISS, and the guard was built in response. The throw is code-pinned (not reachable through a live service without killing its embedder). Spec Autobot.Test.gateDoorContext; smoke:context-gate test 12." told="systemview-test">
+
+<test project="autobot">Autobot.Test.gateDoorContext</test>
+
+Prose no concept claims answers as a COVERAGE FINDING (seen to FAIL: deleting the finding turned
+exactly that step red); a question nothing anywhere answers says TRUE MISS, by name. The
+unavailable-store half: a layer that DIES is remembered and the empty branch THROWS rather than
+printing TRUE MISS (context.cjs's dead guard) — code-pinned, not reachable through a live service
+without killing its embedder; `smoke:context-gate` test 12 pins TRUE MISS strictly.
+
+<details summary="what built it">
+<commit sha="73197bb" project="autobot"/>
+<commit sha="0644417" project="autobot"/>
+<commit sha="8307156" project="autobot"/>
+</details>
+
+</claim>
+
+<claim label="When the chunk layer answers from a document carrying a stanza, the excerpt arrives under the concept that owns its span, oriented with its why and edges; a document without one answers as it does today" id="c-a-chunk-arrives-oriented" owner="systemview-test" reviewers="autobot" state="met" by="systemview-test" at="1798126284782" note="A chunk from a stanza'd document arrives UNDER the concept owning its span — under ◆ with the owner's Why and edges as leads — and an unclaimed section answers exactly as today. Proven against a fixture corpus indexed through real doors (registration riding the pass); the search-side pass-through landed with RFC-093 slice 3c (d06ed4c), one seam both plans needed. Spec Autobot.Test.gateDoorContext; smoke:context-gate test 13 (which also pins edges riding the orientation)." told="autobot|systemview-test">
+
+<test project="autobot">Autobot.Test.gateDoorContext</test>
+
+A stanza'd fixture corpus is written, declared and indexed through real doors (registration riding
+the pass, RFC-093's); the owned chunk arrives `under ◆ gate door [concept:…]` with the owner's
+Why; the unclaimed section answers as it always did (its no-orientation half pinned by
+`smoke:context-gate` test 13, which also pins edges riding the orientation). The search-side
+pass-through (chunk meta → result row) landed with RFC-093 slice 3c (d06ed4c) — one seam both
+plans needed.
+
+<details summary="what built it">
+<commit sha="73197bb" project="autobot"/>
+<commit sha="0644417" project="autobot"/>
+<commit sha="8307156" project="autobot"/>
+</details>
+
+</claim>
 
 ### The behavioural line
 
@@ -212,7 +352,22 @@ When the resolved concept is behavioural — itself, or by an `is-a` edge to a b
 the save's return carries one line: that behavioural material is reviewed by these standards, with
 the dialable pointer. Once per save, no scale, no evaluator.
 
-<claim id="c-the-behavioural-line" owner="systemview-test">When a save lands under a behavioural concept, its return carries one line naming the review standards with their pointer — once per save, nothing more</claim>
+<claim label="When a save lands under a behavioural concept, its return carries one line naming the review standards with their pointer — once per save, nothing more" id="c-the-behavioural-line" owner="systemview-test" state="met" by="systemview-test" at="1798126289393" note="Both branches carry the one line with its dialable pointer: a save under an is-a child of the behavioural class, and a save under the class itself. The plain-save silence (behavioural=null) is pinned by smoke:context-gate test 9 — null is not assertable through the runner's validators without inventing a door judgment. Spec Autobot.Test.gateRemember entries." told="systemview-test">
+
+<test project="autobot">Autobot.Test.gateRemember</test>
+
+Both branches: a save under an is-a child of the behavioural class carries ONE line with the
+dialable pointer, and a save under the class ITSELF carries the same line. The plain-save silence
+(behavioural=null) is pinned by `smoke:context-gate` test 9 — null is not assertable through the
+runner's validators without inventing a door judgment.
+
+<details summary="what built it">
+<commit sha="73197bb" project="autobot"/>
+<commit sha="0644417" project="autobot"/>
+<commit sha="8307156" project="autobot"/>
+</details>
+
+</claim>
 
 ### Files
 
@@ -275,3 +430,26 @@ when the design moves. A behaviour missing from it is one we agreed not to check
 is NOT here.
 </approval>
 
+## STATUS — built 2026-12-24
+
+<claims/>
+
+Built whole, all five slices, under ARC-003-O-write-gate. The suite is `smoke:context-gate`
+(17 greens, module + MCP handler, in the derived gate — 75/75), the legacy `smoke:context` adapted
+to the gated world (177 assertions, catching two real defects in the build on the way), and the ten
+claims each carry an addressable spec through the `Autobot.Test.gate*` transcription doors — the
+same interim G-109 records: the context verbs still have no service front, so the doors are a
+test-only twin of the published MCP face, and they retire when that front lands.
+
+**ARMING IS A SHELL RESTART, AND IT IS NOT MINE.** The running shell's MCP face predates the gate:
+agents still save ungated until the shell restarts. **The seed (RFC-089) should land before or with
+that restart** so day one of the gate has concepts to name — a gate over an empty registry refuses
+every save and teaches coining only. The live concept store is empty today (measured by autobot-92
+at `~/.autobot/context/concepts.json` — registration rides the index pass, which the running shell
+also predates), so the restart arms three things at once: the gate, registration, and the seed's
+audience.
+
+Kinds: all ten claims read contractual — the blind pass (one disinterested agent, statements +
+design + code, no verdicts of mine) classified every one contractual and judged 8 met / 2 unmet;
+the two unmets (list/ask grouping, the docs-path confident zero) were built in response and are
+pinned above. Reviewers' badges open: autobot on four claims.
