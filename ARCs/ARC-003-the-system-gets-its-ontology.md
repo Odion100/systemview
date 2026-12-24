@@ -322,7 +322,7 @@ that aims nothing.
 - `assignment`'s procedure pulls the concepts for the subjects it opens on
 - `skill-authoring`'s template carries the bottom-of-skill section in its three-part shape: local
   concepts where genuinely new, `<uses>` references to concepts defined elsewhere, and an
-  instructed CONTEXT-BUILDING step — the agent walks the references and holds what it judges it
+  instructed CONCEPT-BUILDING step — the agent walks the references and holds what it judges it
   needs ("they THINK they need" — the judgment is the agent's, or the monitor shows the author's
   guess instead of the agent's attention)
 - `study`'s deliverables extend: a study that ends in a corpus also ends in the concepts that
@@ -332,7 +332,7 @@ that aims nothing.
 - `arc-dispatch` and `delegation` briefs point at concept addresses for shared context rather than
   restating it
 - the meta-ontology defines `governed-by` with its one-or-two bound
-- the context-building step is declared a REQUIRED FIRST MILESTONE on the skill's run surface —
+- the concept-building step is declared a REQUIRED FIRST MILESTONE on the skill's run surface —
   the worklist's existing milestone machinery, so the chase sees an unbuilt context without any
   new mechanism; the milestone proves the step ran, the monitor keeps its quality honest
 - a planning room opened after this lands coins its concepts through lookup-first — checkable on the
@@ -345,8 +345,8 @@ gains the instrument: its passes read the store's converging-pairs report within
 the cross-scope reading table (homonym — leave both; edge wanted — write it; misfiled — re-scope);
 its write-rules section MOVES to the gate — the skill points at where the rules now fire instead of
 restating them on a rhythm nobody reads at write time (`o11`'s whole argument). `context-retrieval`
-is REFRAMED around building, not just adjusted: the procedure itself lives as a dialable chapter — `system:context-building` — and every skill's
-context-building step POINTS at it, one line, delivered by the mechanism it teaches. No new skill
+is REFRAMED around building, not just adjusted: the procedure itself lives as a dialable chapter — `system:concept-building` — and every skill's
+concept-building step POINTS at it, one line, delivered by the mechanism it teaches. No new skill
 is minted (room 1's d12: no second way to do a thing that already has a way), and the run question
 is answered by the skill's own header — the run is for the cold start, not for a question; an
 inline step is held by the calling skill's run. Within it, concept-first stands: the doors become
@@ -360,7 +360,7 @@ done-when.
   gate rather than carrying the write rules
 - context-retrieval's §0 pulls the open run's subjects' concepts before anything else, and its doors
   section names concept-lookup as the first door
-- the context-building procedure exists as a dialable chapter, and the step every skill carries is
+- the concept-building procedure exists as a dialable chapter, and the step every skill carries is
   a pointer to it — no second skill, no restated copy; a grep for a second spelling of the
   procedure finds nothing
 - doc-maintenance's pass updates the stanza whenever it updates the prose, and runs the pointer
@@ -375,13 +375,13 @@ done-when.
   it fires
 </objective>
 
-<objective id="O-loop-context-concepts" owner="autobot" state="open" needs="O-concept-grammar">
+<objective id="O-loop-context-concepts" owner="autobot" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — the concepts an agent BUILT live in loop context, on machinery that
 already exists: skills already emit loop context while their run is open, and the worklist is the
 precedent for the channel — *"if you register ontologies, then they could become a part of the loop
 context… just like the worklist is implemented during the skill."* Nothing is pre-loaded — *"if
 they get a default, then they won't build their own."* The skill's bottom-of-file ontology is the
-READING LIST; the context-building step (the required first milestone, O-stanza-practice) is where
+READING LIST; the concept-building step (the required first milestone, O-stanza-practice) is where
 the agent walks it and holds what it judges it needs; loop context is where the held set LIVES for
 the rest of the run. **Why built, why chased:** concepts are NOT INJECTED — *"we're not
 injecting"* — not by the skill, not by the system. That ruling is what the two mechanisms exist to
@@ -393,7 +393,7 @@ that room's slice, not this arc.
 **requirements** —
 - a concept the agent HOLDS during a run is present in the composed loop context while the run is
   open — observable there, and gone when dropped
-- nothing loads itself: the held set is built by the agent in the context-building step and
+- nothing loads itself: the held set is built by the agent in the concept-building step and
   adjusted by hold/drop from then on — the skill's bottom-of-file ontology is what the step WALKS,
   never what the run starts holding; the loaded set being readable state is what room 1's monitor
   surface renders
@@ -420,7 +420,7 @@ flagship. The system scope seeds THIN from the handbooks — attributes arrive b
 and thickened by use. And the agent layer is where behavioural material
 lives: anchored to concepts, arriving when the concept is touched, never free-floating law.
 
-<objective id="O-systemlynx-reference" owner="systemlynx" state="open" needs="O-concept-grammar">
+<objective id="O-systemlynx-reference" owner="systemlynx" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — the reference ontology, written by the owner who built the framework
 (`o18`: *"I know SystemLynx so well — I built it, and it literally has its own world of concepts"*).
 SystemLynx's world in the grammar, as the standard for what a good ontology is — and the flagship
@@ -448,7 +448,7 @@ the first customer.
   proving ground's lessons land in the standard, not in a side-channel
 </objective>
 
-<objective id="O-seed-system" owner="systemview-test" state="open" needs="O-concept-grammar">
+<objective id="O-seed-system" owner="systemview-test" state="open" needs="O-concept-grammar" reviewed="2026-12-24">
 **what we are building** — the system scope seeded THIN from the handbooks. The how-we-work chapters
 are already concept-shaped — each becomes a concept: a name, a short body saying what it is, `docs=` at the chapter, and a
 why where the chapter carries real intent. No attribute design up front: attributes arrive by collision — seeded thin, thickened by use. The seed is authored

@@ -521,7 +521,7 @@ read the whiteboard — it is the agent's scratch prose, never for him. The load
 in kind: structured, about what the agent is HOLDING, rendered for exactly one reader. The icon
 collapse this room already decided now has its payoff named.
 
-**And the loading has a PROCEDURAL HOME — a context-building step at the bottom of the skill.**
+**And the loading has a PROCEDURAL HOME — a concept-building step at the bottom of the skill.**
 His words, 2026-12-24: *"most documents are going to have ontologies at the bottom… skills will
 also REFERENCE the ontologies they're referencing in their concepts, with markdown — and at the
 bottom, the agent would be instructed with a procedure to build the context that they need — they
