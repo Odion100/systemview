@@ -480,7 +480,7 @@ README, including a gotcha that actually bit:
     </concept>
 
     <concept id="service" label="Service"
-             docs="corpus:systemlynx:README#quick-start">
+             docs="corpus:systemlynx:README.md#Quick Start">
         Hosts objects (Modules) whose methods are callable remotely. The unit a Client
         loads — connection data and module catalog come down together.
 
@@ -491,7 +491,7 @@ README, including a gotcha that actually bit:
     </concept>
 
     <concept id="module" label="Module"
-             docs="corpus:systemlynx:README#service-module">
+             docs="corpus:systemlynx:README.md#Service.module(name, constructor [,options])">
         A named object on a Service — `Service.module(name, constructor)` — every
         method on it remotely callable as `Module.method`.
 
@@ -503,7 +503,7 @@ README, including a gotcha that actually bit:
     </concept>
 
     <concept id="version-coupling" label="v2 wire-protocol coupling"
-             docs="corpus:systemlynx:README#version-compatibility">
+             docs="corpus:systemlynx:README.md#⚠️ Version compatibility">
         Since v2.0.0 events ride Socket.io NAMED events and rooms — a wire-protocol
         change, so service and client majors must match.
 

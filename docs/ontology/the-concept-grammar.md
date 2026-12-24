@@ -1,0 +1,241 @@
+# The concept grammar — the model, defined in itself
+
+This corpus is the meta-ontology: the grammar of the concept model, authored in the same tagged
+markdown it defines, carrying its own stanza at its foot — the model is documentation and obeys its
+own rules. It is retrieved by question (`context("what is a concept")`), never read whole, so every
+chapter stands alone.
+
+## What a concept is
+
+A concept is a formal statement of what a thing IS: a **body** of substantive prose a stranger can
+use, an optional **Why** carrying operational intent, **provenance** pointing at what documents it
+and what decided it, and a **scope** on the ladder. It earns its seat by being worth referencing —
+something files against it, points at it, or is delivered through it. No concept owes a mistake it
+prevents; a concept that merely names a word without saying anything is a drawer, not a concept.
+
+```markdown
+<concept id="client" label="Client" docs="corpus:systemlynx:README.md#Quick Start" from="RFC-078|buapi:G-91">
+Loads a Service by name and hands back every Module, methods and events included.
+
+**Why:** so client-to-service communication is the framework's job — never hand-rolled per caller.
+
+<relation verb="loaded-by" to="concept:service" relationship="Client.loadService is the one door onto a Service's Modules" />
+</concept>
+```
+
+- `id=` is the ADDRESS within its scope — kebab-lowercase, keyed `(id, scope)` in the store. It is
+  a store key, never prose: "fixing" an id's casing breaks the key.
+- `label=` carries the human name, and the two go OPPOSITE ways by design (see the casing chapter).
+- The body says what the thing IS. The **Why:** line is operational intent — why it exists, covering
+  both when to reach for it and what goes wrong without it, so one reason acts in every scenario
+  that touches the concept.
+
+## What a relation is — the edge, and its discipline
+
+A relation is a self-closing leaf inside its concept, pointing concept-to-concept ONLY:
+
+```markdown
+<relation verb="loaded-by" to="concept:service" relationship="Client.loadService is the one door" />
+```
+
+Read aloud it is a sentence: *client — loaded by — service*, with `relationship=` as the predicate.
+
+- **`verb=`** carries only DIRECTION: `is-a` up, `has-part` down, lateral verbs sideways. The
+  lateral set is extensible here and currently ships `loaded-by`, `applies-to`, `opened-by`,
+  `proved-by`, `governed-by`. A second up-verb (`kind-of` beside `is-a`) is added only when a real
+  confusion arrives, never pre-built.
+- **`relationship=`** carries the substance — about the RELATING only, never a restated definition
+  of either endpoint.
+- **`why=`** is optional with ONE rule: only for the edge whose reason lives at NEITHER endpoint. A
+  why already in a concept's body stays there — two copies drift. The tell that a `why=` is owed is
+  a `relationship=` growing a trailing "— because…" clause.
+- **`to=` takes a concept address and nothing else.** Documentation dressed as an edge is refused
+  visibly by the renderer, because silence would teach it. What documents a concept is the `docs=`
+  FIELD (see provenance).
+- **Multiple `is-a` edges are legal** — a basketball is a kind of ball and a kind of sphere. Home is
+  singular (one scope's ontology holds the concept); kinship is plural. With no reasoner nothing
+  inherits, so the diamond problem cannot exist here.
+
+`<uses ref="concept:system:run" relationship="…"/>` is the UNTYPED reference — weaker than a
+relation, stronger than a bare mention — for a connection that is real but not yet sayable as a
+verb. Bare mentions of concept names in saved bodies become edges on the store side with no extra
+parameter; `<uses>` is the authored form.
+
+## The ontology container, and the scope ladder
+
+```markdown
+<ontology scope="project:systemlynx" label="SystemLynx" at="1798080000000">
+```
+
+`scope=` is where on the ladder: `system` · `project:<code>` · `agent:<slot>` · `document` — open
+upward to organizations. References flow UP, never down: a project may reference a system concept;
+a system concept never references down into a project, because the shared level rots from below.
+
+**What `system` MEANS: a statement about SUBJECT, never audience breadth.** The system is the
+harness and the practice — runs, claims, arcs, hooks, the window. A framework every project imports
+is still a PROJECT: wide consumption does not promote a subject up the ladder. Said out loud because
+two readers derived audience-breadth before this chapter existed, one of them while writing the
+reference ontology (RFC-096 §1, retracted).
+
+**The sibling hop is legal where the dependency is real** (RFC-085 `d-sibling-hop`): a
+project-to-project reference mirrors an actual consumption — the consumer points at its provider
+scope-qualified (`concept:project:systemlynx:client`), never promotes it. Down stays refused and the
+pointer checker flags it; sideways is not a checker finding.
+
+`derived=` present means the ontology is PROJECTED — regenerated from the named source file,
+hand-written by nobody — and it renders visibly distinct, so a reader never mistakes a projection
+for an authored standard. Hand-editing a projected block is drift by definition.
+
+## Addresses — one grammar, dialable verbatim
+
+`to=` and `ref=` take one shape: `concept:<id>` (resolves in the current scope) or
+`concept:<scope>:<id>` (crosses the ladder). A store key and a pointer checker resolve one grammar,
+not two.
+
+**Every address the grammar writes is dialable verbatim**: a `docs=` or `to=` value handed to
+`context()` exactly as it appears returns the content it names — the chunk, or the authored concept
+block. The `concepts` verb (the navigating door) takes the same addresses and returns STRUCTURE —
+the lookup, the edges, the browse. A pointer is one dial, which is what lets a skill thin back to
+pointers: the pointer got as cheap as the restatement.
+
+**A heading address is the LITERAL heading text, with the file extension** — `README.md#Quick
+Start`, never `README#quick-start`. The resolver compares the asked string against the heading line
+stripped of its `#`s and trimmed; a slug resolves nothing. Measured 2026-12-24: four slug-form
+addresses across three documents, all the same mistake — including in the first draft of this very
+corpus, minted minutes after the convention was already written down elsewhere.
+
+**Resolution is necessary, not sufficient.** A `docs=` can resolve to stale prose (measured: a
+version table two majors behind the packages). The pointer checker proves REACH; doc-maintenance
+proves TRUTH.
+
+## Provenance is a field, never an edge
+
+- **`docs=`** — WHAT DOCUMENTS IT: a `|`-separated list of full dialable corpus addresses
+  (`corpus:<name>:<source>#<heading>`).
+- **`from=`** — WHAT DECIDED IT: a `|`-separated list of registered-document addresses (`RFC-078`,
+  `G-91`, cross-repo `<project>:RFC-nnn`).
+
+Neither is an edge, because the handbook and the decision record are NOT nodes in the graph (G-105).
+This is also what keeps the ladder honest: a genuinely system-subject concept authored in a
+project's repo stays legal — provenance is a field, never a promotion.
+
+**The span rule:** a concept's prose span in a document is the UNION of the heading sections its
+`docs=` names, each section ending at the next heading of same-or-higher depth. The stanza defines
+the cuts; the chunk is transport. Editing prose UNDER a pointed heading leaves the pointer resolving.
+
+## AN OPENER IS ONE LINE
+
+The translator reads line by line, and a press writes back BY LINE NUMBER — so a pretty-printed
+opener split across lines is not style, it is an unparseable block: the tag never matches, the body
+never folds, and the lost-blocks guard names it. Measured 2026-12-24 on the reference ontology's
+first draft — every concept in it wrote the split form, taught by an example that has since been
+corrected. A long attribute line is the accepted cost; every block in the system already pays it.
+
+And indentation is spent carefully: four leading spaces is markdown's code-block trigger, so blocks
+sit flush-left inside their containers.
+
+**The checker corollary: any instrument reading these blocks must be line-oriented, for the same
+reason the blocks are.** A checker that matches concepts its own way (a DOTALL regex spanning split
+openers) validates documents the engine cannot read, and reports a false CLEAN that claims then get
+marked against. Measured 2026-12-24: an author following a bad example AND a checker that agreed
+with the author instead of the engine — nothing in that repo could catch it. The rule one rung down
+is RFC-093's: the checker asks the CHUNKER what a heading is; a checker that asks ITSELF what a
+concept is makes the same mistake, one level up.
+
+## Why a document carries a stanza — the reasons, as a menu
+
+A stanza is an `<ontology scope="document">` block at a document's foot, OPENING WITH ITS
+SELF-CONCEPT — the concept of the thing the document IS — which is what makes the document a node in
+the graph and gives the ladder a place to land. An author chooses what to set up BY REASON:
+
+- **a frame to return to** — the room's or run's concepts held on the run, standing on the far side
+  of a compaction, explorable instead of paraphrased
+- **a node in the graph** — the self-concept makes the document reachable by edge, not only by path
+- **the cuts** — the stanza defines concept-complete delivery for the document's prose
+- **attention** — the next agent learns the concepts EXIST, which is what prevents the mistake
+- **routing** — `governed-by` names the procedure when the material is touched
+
+**And the exemption, stated as deliberately as the uses:** an ephemeral document may skip the stanza.
+A report that expires unpointed owes nothing; the gradient does the pushing — agents meeting
+stanza'd documents adopt the practice, the leaf's own precedent.
+
+## governed-by — one or two skills OWN a subject
+
+`governed-by` routes by SUBJECT — the third delivery channel beside hooks (moment) and skill
+descriptions (task-shape): touch the material and the material names its procedure. The bound is ONE
+OR TWO skills per concept. A concept every skill advertises into is a pointer that aims nothing, and
+a skill no concept owns is unroutable — both are `skill-maintenance` findings.
+
+## Casing — Title Case names the abstraction
+
+**Title Case names the abstraction, lowercase is the generic noun.** The authority is the code's own
+exports: `Client` is SystemLynx's Client; a client is any old client. Two edges so nobody
+over-applies it:
+
+- the generic stays lowercase where the generic IS the point — an id-collision argument about "four
+  projects' clients" loses its force in Title Case
+- `id=` and `label=` go OPPOSITE ways by the grammar: the id is a kebab-lowercase address and the
+  store key; the label carries the name. "Fixing" an id's casing breaks the key.
+
+## Class and instance — authored classes, projected censuses
+
+Classes are authored; instances are mostly PROJECTED — a census is recomputed from the thing it
+counts, never maintained by hand. An authored instance buys its seat the same way any concept does:
+by being worth referencing. The projector enumerates, the author curates.
+
+**The root-concept shape:** a scope's top layer is honestly hub-shaped — a framework's root carries
+a long relation list because it defines the whole. LONG BUT NOT TOTAL: the root lists the majors as
+a table of contents, the parts carry their own structure one hop down, and the payoff is
+orientation — the root's fan-out is the map a cold reader lands on.
+
+## No reasoner — the agent is the reasoner
+
+No OWL reasoner ships, ever-until-a-customer (`o19`): OWL contributes vocabulary only, and the agent
+IS the reasoner. Nothing inherits, nothing infers, nothing fires on a subsumption. The revisit
+condition is a real customer for readerless inference — a consumer that needs conclusions drawn with
+no agent in the loop. Until one exists, machinery would be maintained by nobody for nobody.
+
+---
+
+<ontology scope="system" label="The concept grammar" at="1798617600000">
+
+<concept id="meta-ontology" label="The meta-ontology" docs="corpus:meta-ontology:the-concept-grammar.md#The concept grammar — the model, defined in itself" from="RFC-085">
+The grammar of the concept model, defined in the model: what a concept, a relation, an ontology and
+a stanza are, the scope ladder, the address forms, and the laws (one-line openers, provenance as
+fields, the span rule, casing, governed-by's bound).
+
+**Why:** so the model has one standard to conform to and one place where its limits are argued —
+refinements from the proving ground land here, not in side-channels.
+
+<relation verb="is-a" to="concept:corpus" relationship="a permanent corpus, carried by everyone, retrieved by question" />
+<relation verb="governed-by" to="concept:skill-authoring" relationship="the stanza instruction and the foot's three-part shape are its procedure" />
+</concept>
+
+<concept id="concept" label="Concept" docs="corpus:meta-ontology:the-concept-grammar.md#What a concept is" from="RFC-085">
+A formal statement of what a thing IS: a body, an optional operational Why, provenance fields, and a
+scope on the ladder — worth referencing or not written.
+
+**Why:** so knowledge has an ADDRESS — a thing an agent can hold, a gate can require, and a graph
+can reach — instead of living as prose duplicated across notes.
+
+<relation verb="has-part" to="concept:relation" relationship="the typed edges a concept carries to its neighbours" />
+</concept>
+
+<concept id="relation" label="Relation" docs="corpus:meta-ontology:the-concept-grammar.md#What a relation is — the edge, and its discipline" from="RFC-085">
+The typed edge: a direction verb, a concept-only target, the substance in its relationship
+attribute — read aloud, a sentence.
+
+**Why:** so connections are sayable and walkable instead of implied — and so documentation can never
+dress as an edge, which the renderer refuses visibly.
+</concept>
+
+<concept id="stanza" label="Stanza" docs="corpus:meta-ontology:the-concept-grammar.md#Why a document carries a stanza — the reasons, as a menu" from="RFC-085|RFC-087">
+An ontology block at a document's foot, opening with its self-concept — the document as a node in
+the graph, its concepts chosen by reason off the menu, with the ephemeral exemption stated.
+
+**Why:** so what a document is ABOUT is as addressable as what it decided.
+
+<relation verb="governed-by" to="concept:skill-authoring" relationship="every authoring skill instructs the stanza; skill-authoring owns the foot's shape" />
+</concept>
+
+</ontology>
