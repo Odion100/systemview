@@ -702,12 +702,74 @@ instrument explaining its own failure.
 
 **The cap moves from HOLDING to DELIVERY.** `MAX_HELD` goes. Hold what the work implies; each moment delivers what it can carry and NAMES what it dropped, so a budget never costs an agent the knowledge that something was left out.
 
-<claim id="c-the-boundary-hands-back-what-is-standing" owner="autobot" reviewers="systemview-test">When an agent comes out of a compaction holding a summary instead of its reasoning, it is handed the relevant concepts its open runs are standing on, rather than having to know to go looking for them</claim>
+<claim label="When an agent comes out of a compaction holding a summary instead of its reasoning, it is handed the relevant concepts its open runs are standing on, rather than having to know to go looking for them" id="c-the-boundary-hands-back-what-is-standing" owner="autobot" reviewers="systemview-test" state="met" by="autobot" at="1798227511504" note="MET by slice 8 (autobot 7af93ee), proved at Autobot.Test.momentBlocks. A run standing on FOURTEEN subjects — nearly three times what the old cap allowed anybody to hold at all, which is MAX_HELD's deletion read as a fact rather than as a missing constant — is met at the boundary with the block, every address it holds, and the sentence saying why it is being handed over rather than left to be asked for. That sentence IS the claim: 'rather than having to know to go looking for them' is the whole statement, and a block arriving without it is one an agent reads as a listing it could have requested. Wired beside worklist.compactionBlock in the compaction.after branch as its own input with its own source and its own try/catch, so a concept store that cannot be read never costs the agent its list. FALSIFIED by removing the sentence while leaving the block: every count stays green and compactionSaysWhy alone reds. systemview-test is named reviewer and has not countersigned this one yet." told="systemview-test|autobot">
+
+<test project="autobot">Autobot.Test.momentBlocks</test>
+
+A run standing on FOURTEEN subjects — nearly three times what the old cap allowed anybody to hold at
+all, which is `MAX_HELD`'s deletion read as a fact rather than as a missing constant — is met at the
+boundary with the block, every address it holds, and the sentence saying why it is being handed over
+rather than left to be asked for. That sentence is the claim, not decoration: *"rather than having
+to know to go looking for them"* is the whole statement, and a block arriving without it is one an
+agent reads as a listing it could have requested.
+
+The delivery is wired beside `worklist.compactionBlock` in the `compaction.after` branch, as its own
+input with its own `source: "concepts"` and its own try/catch — two independent facts, so a concept
+store that cannot be read never costs the agent its list.
+
+FALSIFIED by removing the sentence while leaving the block: every count stays green and
+`compactionSaysWhy` alone reds, which is the right shape — the claim is about what the agent is told
+at the boundary, not about the block existing.
+
+</claim>
 
 
-<claim id="c-standing-context-costs-nothing-between-moments" owner="autobot">While a run is open, an agent is not charged for the material it is standing on on every single turn — the cost is paid at the moments where it can change a decision and nowhere else</claim>
+<claim label="While a run is open, an agent is not charged for the material it is standing on on every single turn — the cost is paid at the moments where it can change a decision and nowhere else" id="c-standing-context-costs-nothing-between-moments" owner="autobot" state="met" by="autobot" at="1798227505531" note="MET by slice 8 (autobot 7af93ee), proved at Autobot.Test.momentBlocks — and asserted in ONE answer on purpose. With fourteen concepts standing, the per-turn channel carries none of them and both moments carry them; either half alone is a reading a half-built mechanism satisfies, since a bare deletion satisfies 'no longer charged' and an untouched loop satisfies 'still delivered'. FALSIFIED by composing conceptNotes back into current(), AND THE NUMBER IS THE ARGUMENT: the per-turn channel goes from 0 characters to 7,934, every turn, for every session with an open run — material that does not change between turns re-read at every prompt. Exactly one claim reds and the other two stay green, because the moments were never the problem. The scope bound holds: type='domain' and type='skill' are still composed every turn and only type='concepts' moved." told="autobot">
 
-<claim id="c-an-agent-is-told-what-would-not-fit" owner="autobot">When there is more standing than a moment can carry, the agent is told what was left out and can still reach it, so a budget never costs it the knowledge that something exists</claim>
+<test project="autobot">Autobot.Test.momentBlocks</test>
+
+Read in ONE answer, deliberately: with fourteen concepts standing the per-turn channel carries none
+of them and both moments carry them. Either half alone is a reading a half-built mechanism would
+satisfy — a deletion satisfies *"it is no longer charged"* on its own, and a block nobody removed
+from the loop satisfies *"it is still delivered"* — so the door reports the moment and the loop
+together and the spec asserts both in the same step.
+
+FALSIFIED by composing `conceptNotes` back into `current()`, and THE NUMBER IS THE ARGUMENT: the
+per-turn channel goes from 0 characters to **7,934**, every turn, for every session with an open
+run — material that does not change between turns being re-read at every single prompt. Exactly one
+claim reds, and the other two stay green, because the moments were never the problem.
+
+The scope bound holds: `type="domain"` carries another document's met claim and genuinely changes
+turn to turn, `type="skill"` is a procedure's own authored text, and both are still composed. Only
+`type="concepts"` moved.
+
+</claim>
+
+<claim label="When there is more standing than a moment can carry, the agent is told what was left out and can still reach it, so a budget never costs it the knowledge that something exists" id="c-an-agent-is-told-what-would-not-fit" owner="autobot" state="met" by="autobot" at="1798227500010" note="MET by slice 8 (autobot 7af93ee), proved at Autobot.Test.momentBlocks. Over budget at both moments every address is still there — 14 at the boundary where 10 bodies fit, 14 on the nudge where 2 do — and the overflow says a BUDGET dropped the bodies, because a truncation that does not name itself reads as 'this is everything'. Three readings beyond the arithmetic: at a budget too small for one body it is pointers alone rather than a degenerate block, no minimum forced; the nudge carries the block AFTER the instruction, since ORDER protects the instruction and not share; and the already-declared-abandoned nudge carries neither, because that run owes exactly one thing. BOTH BUDGETS ARE MEASURED over the 61 real concepts in the store (363–766 chars, median 559) and the fixture's bodies are sized to 545 so the split reads against reality. FALSIFIED by never spending the budget: both overflow lines vanish and the honesty assertions red together while the siblings keep passing." told="autobot">
+
+<test project="autobot">Autobot.Test.momentBlocks</test>
+
+Over budget at both moments, every address is still there — 14 at the boundary where 10 bodies fit,
+14 on the nudge where 2 do — and the overflow line says a BUDGET dropped the bodies rather than
+going quiet about it. A truncation that does not name itself reads as *"this is everything"*, which
+is the one thing this claim exists to refuse.
+
+Three readings beyond the arithmetic. At a budget too small for even one body it is pointers alone
+rather than a degenerate block: no minimum is forced, because the agent still learns what it is
+standing on and that is the whole value. The nudge an agent actually meets carries the block AFTER
+the instruction it exists to deliver — order is what protects the instruction, never share, which is
+a correction the measurement forced on my own first derivation. And the already-declared-abandoned
+nudge carries neither the block nor the list instruction, because that run is over and owes exactly
+one thing.
+
+Both budgets are MEASURED, not argued: over the 61 real concepts in the live store a rendered entry
+runs 363–766 characters, median 559, and the fixture's own bodies are sized to land at 545 so the
+split is read against reality rather than against a convenient number.
+
+FALSIFIED by never spending the budget: both overflow lines vanish, every body renders, and the
+honesty assertions red together while the two sibling claims keep passing.
+
+</claim>
 
 **Do these claims add up to the intent?** The intent is the objective's third line — standing context costs attention only where it can change a decision — and the three claims are the moment, the absence of a cost between moments, and the honesty of the budget. The third is the one that stops the second from being a regression: moving a cost off every turn is only an improvement if the thing that was cut says so.
 
