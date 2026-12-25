@@ -9,6 +9,13 @@ document is the sole authority on what `system` holds: the scope is a statement 
 harness and the practice — so nothing inherits upward, and a framework's concepts stay at their
 project, referenced sideways and scope-qualified.
 
+**`registered-document` IS A DECLARED LEAF — no outbound edge, and that is the finding rather than a
+gap in it.** It is an abstract parent: its entire own content is *the leaf is the registration*, and
+every other property differs by kind — an RFC and a report carry claims, an arc carries objectives, a
+gap is filed into somebody else's repo. A parent whose children disagree about everything below the
+leaf has nothing of its own to point at, which is exactly why the four kinds carry the edges and this
+carries none. Hoisting `has-part claim` up here would be false of `arc`.
+
 <concept id="registered-document" label="registered document" docs="corpus:how-we-work:registration.md#The four leaves">
 A document that says what it is on its own first line — an `<arc>`, `<rfc>`, `<gap>` or `<report>`
 leaf — and is thereby registered: it has an identity anything can point at, a state anything can
@@ -39,6 +46,8 @@ valuable outcome, never the embarrassing one.
 
 **Why:** because an agent's testimony is the weakest evidence in this system — a claim makes the
 check pressable, so trust rests on what re-runs rather than on what was said.
+
+<relation verb="uses" to="concept:press" relationship="a mark IS a press — the state is written from the surface the reader was standing on, and never typed in beside it" />
 </concept>
 
 <concept id="report" label="report" docs="corpus:how-we-work:reports.md#A report is a document that goes away">
@@ -72,6 +81,8 @@ consumes from its siblings. Plans (RFCs) attach to an objective by its address; 
 served one with a `Serves:` trailer.
 
 **Why:** so a goal is an address with a state, not a sentence in a conversation.
+
+<relation verb="answered-by" to="concept:rfc" relationship="a plan attaches by the objective's ADDRESS — the objective is what is wanted, the plan is the argument for how" />
 </concept>
 
 <concept id="gap" label="gap" docs="corpus:how-we-work:registration.md#A gap is written into the OTHER project's repo">
@@ -95,6 +106,8 @@ steps, and it ends exactly two ways — every item done, or abandoned with an ac
 outside a run is held by nothing.
 
 **Why:** so started work is chased by the system instead of surviving on somebody's memory.
+
+<relation verb="uses" to="concept:report" relationship="the abandoned ending is closed by an ACCOUNT, and the account is attached rather than narrated" why="measured: the chase reads ACCOUNT_KINDS and that set is {report} alone — a branch, a gap or a document attached instead says what the work TOUCHED and leaves the run chased, which is why the kind matters and not just the gesture" />
 </concept>
 
 <concept id="correction" label="correction" docs="corpus:how-we-work:review.md#What a correction is, and what it is not">
@@ -117,6 +130,8 @@ cannot outlive what it certified.
 
 **Why:** because the author is the party with an interest, and a mark that stands alone on its
 author's word is worth less than it looks.
+
+<relation verb="applies-to" to="concept:claim" relationship="the countersignature is written ONTO the signed line rather than beside it, so it cannot outlive what it certified" />
 </concept>
 
 <concept id="second-opinion" label="second opinion" docs="corpus:how-we-work:second-opinion.md#Blind is the whole mechanism">
@@ -127,6 +142,8 @@ mine". A subagent advises; a peer agent signs.
 
 **Why:** blind is the whole mechanism — an opinion that saw your verdict first is your verdict,
 restated.
+
+<relation verb="is-a" to="concept:review" relationship="the disinterested reading with the asker's verdicts WITHHELD — blindness is what this kind adds" />
 </concept>
 
 <concept id="press" label="press" docs="corpus:how-we-work:rfcs.md#The verdict block">
@@ -136,6 +153,8 @@ status anybody types by hand — and a press settles from the surface it was mad
 agent's concurrent edit stages by hunk rather than sweeping.
 
 **Why:** so a decision is made INSIDE the document it decides, by the person entitled to make it.
+
+<relation verb="applies-to" to="concept:registered-document" relationship="the verdict lands in the pressed document's own markdown — which is what makes the document the state rather than a view of one" />
 </concept>
 
 <concept id="lane" label="lane" docs="corpus:autobot-docs:runs-and-worklists.md#The `lane:` write IS the registration">
@@ -148,6 +167,14 @@ spawned it.
 
 <relation verb="is-a" to="concept:run" relationship="a lane is a run whose source names its branch" />
 </concept>
+
+**`corpus` IS A DECLARED LEAF at this scope, for a different reason — its real neighbours are not
+concepts here.** What a corpus relates to is a NOTE (the fresh half it is folded down from), a CHUNK
+(what a heading cut becomes), an AUDIENCE (who finds it unasked) and the MAINTENANCE PASS that folds
+and re-indexes it. None of those four is filed in this scope, so every edge it could honestly carry
+would dangle — and a dangling `to=` is refused visibly by the renderer precisely so it cannot be
+written. The edge it does have is inbound (`meta-ontology is-a corpus`). When `note` or the
+maintenance procedures are minted, this is the first concept that should gain one.
 
 <concept id="corpus" label="corpus" docs="corpus:autobot-docs:context-layers.md#Notes and corpora are one pipeline, not two stores">
 An embedded set of documents, chunked by heading and answerable by question — the crystallized half

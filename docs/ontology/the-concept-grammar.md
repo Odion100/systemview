@@ -281,6 +281,8 @@ attribute — read aloud, a sentence.
 
 **Why:** so connections are sayable and walkable instead of implied — and so documentation can never
 dress as an edge, which the renderer refuses visibly.
+
+<relation verb="applies-to" to="concept:concept" relationship="`to=` takes a concept address and NOTHING else — which is why what documents a concept is the `docs=` field and never an edge" />
 </concept>
 
 <concept id="stanza" label="Stanza" docs="corpus:meta-ontology:the-concept-grammar.md#Why a document carries a stanza — the reasons, as a menu" from="RFC-085|RFC-087">
