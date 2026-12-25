@@ -127,6 +127,8 @@ node RFCs/proofs/mock.js arc off
 **Where you stand to check these** — the files (the inventory on the rows), the host with no window
 (the agent door), and the window (the diagram and the panel).
 
+**The kinds were classified 2026-12-25 by a blind pass** (statements + codebase, no verdicts supplied): seven are contractual because `runProofs` is an addressable door a facilitator can wrap — which is exactly the facilitator G-141's regression test builds, so the contractual rows' `::test` chips join their folds when that door exists; r7 and r8 are behavioural because their subjects are window-local (jsdom) with no namespace. Until the facilitator lands, the cmds in the folds are the pressable bridges and the contractual rows honestly read unproved.
+
 <claim label="register a document carrying a run block → its registry row lists that spec with an exact line span" id="r1" state="met" by="systemview-test" at="1793328887000" note="registered the 8 fixture files through the shell's own registry: 9 rows, every spec listed with line/end checked against the real fence lines">
 <run title="the inventory is a JSON read — and this block is its own subject">
 - Math.add { "a": 1, "b": 2 }
@@ -134,55 +136,55 @@ node RFCs/proofs/mock.js arc off
 </run>
 </claim>
 
-<claim label="put a :::cmd in a document → it is never collected as a runnable spec" id="r2" state="met" by="systemview-test" at="1793328887000" note="28 cmd blocks across the fixture, 0 collected — specsOf is test|run only, and tests/registry.js holds it">
+<claim label="put a :::cmd in a document → it is never collected as a runnable spec" id="r2" kind="contractual" state="met" by="systemview-test" at="1793328887000" note="28 cmd blocks across the fixture, 0 collected — specsOf is test|run only, and tests/registry.js holds it">
 <cmd>
 node RFCs/proofs/proofs-inventory.js
 </cmd>
 </claim>
 
-<claim label="run an arc → the arc's own document and every plan on any of its objectives run" id="r3" state="met" by="systemview-test" at="1793328887000" note="arc MOCK-ARC collected 7 specs in 7 documents and ran them all green. First attempt collected ONE — arcOf was a narrower copy of the shell's rule and matched no MOCK-ARC-On address">
+<claim label="run an arc → the arc's own document and every plan on any of its objectives run" id="r3" kind="contractual" state="met" by="systemview-test" at="1793328887000" note="arc MOCK-ARC collected 7 specs in 7 documents and ran them all green. First attempt collected ONE — arcOf was a narrower copy of the shell's rule and matched no MOCK-ARC-On address">
 <cmd>
 node --test api/proofs.test.js 2>&1 | tail -4
 </cmd>
 </claim>
 
-<claim label="run an objective → only the plans pointed at that objective's address run, never the arc's other plans" id="r4" state="met" by="systemview-test" at="1793328887000" note="MOCK-ARC-O3 collected exactly the two plans that share it; an unplanned objective collected nothing and said so">
+<claim label="run an objective → only the plans pointed at that objective's address run, never the arc's other plans" id="r4" kind="contractual" state="met" by="systemview-test" at="1793328887000" note="MOCK-ARC-O3 collected exactly the two plans that share it; an unplanned objective collected nothing and said so">
 <cmd>
 node --test api/proofs.test.js 2>&1 | tail -4
 </cmd>
 </claim>
 
-<claim label="run one document → that document alone, however many plans share its objective" id="r5" state="met" by="systemview-test" at="1793328887000" note="document MOCK-RFC-2 collected 1 spec, not the sibling that shares its objective">
+<claim label="run one document → that document alone, however many plans share its objective" id="r5" kind="contractual" state="met" by="systemview-test" at="1793328887000" note="document MOCK-RFC-2 collected 1 spec, not the sibling that shares its objective">
 <cmd>
 node --test api/proofs.test.js 2>&1 | tail -4
 </cmd>
 </claim>
 
-<claim label="a document whose file cannot be read → reported as a problem beside the results, never as a passing run" id="r6">
+<claim label="a document whose file cannot be read → reported as a problem beside the results, never as a passing run" id="r6" kind="contractual">
 <cmd>
 node --test api/proofs.test.js 2>&1 | tail -4
 </cmd>
 </claim>
 
-<claim label="a run of four where a fifth spec could not be built → the count says both, so a thinner run is never read as clean" id="r7" state="met" by="systemview-test" at="1793328887000" note="summaryOf prints both numbers — proofRows.test.js pins the four things it has to be able to say">
+<claim label="a run of four where a fifth spec could not be built → the count says both, so a thinner run is never read as clean" id="r7" kind="behavioural" state="met" by="systemview-test" at="1793328887000" note="summaryOf prints both numbers — proofRows.test.js pins the four things it has to be able to say">
 <cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern=proofRows 2>&1 | tail -5
 </cmd>
 </claim>
 
-<claim label="start a run from the diagram with the Proofs panel closed → open the panel afterwards and the run is there" id="r8">
+<claim label="start a run from the diagram with the Proofs panel closed → open the panel afterwards and the run is there" id="r8" kind="behavioural">
 <cmd>
 CI=true npx react-scripts test --watchAll=false --testPathPattern=proofsBus 2>&1 | tail -5
 </cmd>
 </claim>
 
-<claim label="a document with two registration leaves → collected once, so its specs are not counted or run twice" id="r9" state="met" by="systemview-test" at="1793328887000" note="mock-rfc.md carries a report and an rfc leaf; the arc run collected 7 documents from 9 rows, deduped by path">
+<claim label="a document with two registration leaves → collected once, so its specs are not counted or run twice" id="r9" kind="contractual" state="met" by="systemview-test" at="1793328887000" note="mock-rfc.md carries a report and an rfc leaf; the arc run collected 7 documents from 9 rows, deduped by path">
 <cmd>
 cd ~/autobot && node tests/registry.js 2>&1 | tail -3
 </cmd>
 </claim>
 
-<claim label="an assertion the parser cannot read → dropped AND counted, so the run says what it did not check" id="r10" state="met" by="systemview-test" at="1793328887000" note="an unreadable assertion is dropped and counted into problems — api/proofs.test.js, and the run reports what it did not check">
+<claim label="an assertion the parser cannot read → dropped AND counted, so the run says what it did not check" id="r10" kind="contractual" state="met" by="systemview-test" at="1793328887000" note="an unreadable assertion is dropped and counted into problems — api/proofs.test.js, and the run reports what it did not check">
 <cmd>
 node --test api/proofs.test.js 2>&1 | tail -4
 </cmd>
