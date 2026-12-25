@@ -74,7 +74,6 @@ import { nowLine as runNowLine } from "./nowLine";
 import { runDelete } from "./runDelete";
 import NudgeCog from "./NudgeCog";
 import ContextCog from "./ContextCog";
-import ContextDrawer from "../ContextDrawer/ContextDrawer";
 import BandSettings from "./BandSettings";
 import { unseenSubagents } from "./unseenSubagents";
 import { deleteReport as deleteReportFile, reportIndexSets, listReports } from "../../utils/reportOps";
@@ -6400,7 +6399,6 @@ const countdown = (str, now = Date.now()) => {
   // RFC-097 slice 4 — THE STANDING-CONTEXT DRAWER IS SUMMONED. The state lives up here beside the
   // settings pane's for the identical reason: the pane is a SIBLING of the tab row rather than a
   // child of the button, so a child of that flex row could only ever have drawn over the band.
-  const [ctxDrawer, setCtxDrawer] = useState(false);
 
   // EVERY KIND GETS ITS OWN PANE, DERIVED FROM ONE MAPPING — his design, 2026-11-09: *"spread out
   // all the lists into the separate tabs, meaning that skills separately. And assignment"*, plus
@@ -8035,7 +8033,7 @@ const countdown = (str, now = Date.now()) => {
                       pinned beside it and never moves. Everything in the drawer is a list of steps
                       with an owner and a completion state, so the thing that configures the nudge
                       belongs where the lists are. */}
-                  <ContextCog open={ctxDrawer} onToggle={setCtxDrawer} />
+                  <ContextCog agent={projectCode} />
                   <NudgeCog open={bandSettings} onToggle={setBandSettings} />
                 </div>
               )}
@@ -8049,30 +8047,12 @@ const countdown = (str, now = Date.now()) => {
                   (c18, and his correction — "we have a border on the bottom and that's enough"). */}
               {bandSettings && <BandSettings projectCode={projectCode} />}
 
-              {/* THE STANDING CONTEXT AS A PANE IN THE BAND, on the same shape BandSettings
-                  established — "treat it like a tab below", never a popup over the band. Asked by
-                  SESSION rather than by slot: the drawer is about the conversation on screen, and
-                  `attachedId` is the one identifier that names it exactly. `events` carries the
-                  every-turn shelf, which is already in the feed; the loop-context block comes from
-                  the hub's own door, because autobot emits it nowhere (G-120). */}
-              {ctxDrawer && (
-                <ContextDrawer
-                  agent={projectCode}
-                  session={attached && attached !== "fresh" ? attachedId : null}
-                  events={work.events}
-                  open
-                  onClose={() => setCtxDrawer(false)}
-                />
-              )}
-
-              {/* THE STRIP GOES OFF FOR THE DRAWER TOO, not just for the settings pane. One pane
-                  at a time in the band — that was always the rule here and the drawer was simply
-                  never wired to it. His report, 2026-12-25, once the drawer stopped being
-                  transparent and the real fault was visible: *"the section doesn't use up its
-                  space. And you can see behind it at the bottom… It needs to be above everything
-                  here and it needs to use the space."* What he could see behind it was the
-                  worklist, still rendering under a pane that was supposed to have replaced it. */}
-              <div className={`${CLASSNAME}__strip${bandSettings || ctxDrawer ? ` ${CLASSNAME}__strip--off` : ""}`}>
+              {/* ONE PANE AT A TIME IN THE BAND — the strip stands down for the settings pane,
+                  which is the only pane left here. His report, 2026-12-25, was about a pane that
+                  did not own its area: *"the section doesn't use up its space. And you can see
+                  behind it at the bottom."* What he could see behind it was the worklist, still
+                  rendering under something that was supposed to have replaced it. */}
+              <div className={`${CLASSNAME}__strip${bandSettings ? ` ${CLASSNAME}__strip--off` : ""}`}>
           {/* ONE RENDERER FOR A LANE ROW, flat or nested — the row, its in-place panel, its
               delete. Defined here (not a component) so it closes over every handler the flat strip
               already wired. */}
@@ -8319,20 +8299,14 @@ const countdown = (str, now = Date.now()) => {
                   hidden state: closing the settings brings it straight back, unchanged, because
                   the board lives on the host and this is only whether it draws.
 
-                  AND THE CONTEXT DRAWER JOINS IT — his report 2026-12-25: *"moving the whiteboard
-                  up, instead of being above the whiteboard and having the whiteboard stay wherever
-                  the fuck it was."* The drawer sets `__strip--off`, which is `display: none`, so
-                  opening it COLLAPSED the strip and slid the worklist and this board upward. The
-                  board was not repositioned by anything deliberate — it was reflowed by a sibling
-                  disappearing, which is the worst kind of move because nothing in the code says it
-                  happens.
-
-                  So the drawer is treated exactly as the settings pane already is: one pane at a
-                  time in this area, and the board stands down for it rather than being carried up
-                  into the space the strip gave back. That also keeps his EARLIER report answered —
-                  *"It needs to be above everything here and it needs to use the space"* — because
-                  the pane now owns the whole area rather than sharing it with a board that moved. */}
-              {!bandSettings && !ctxDrawer && (
+                  THE DRAWER THAT USED TO JOIN IT NO LONGER EXISTS, and the reflow it caused went
+                  with it: his report 2026-12-25 was *"moving the whiteboard up, instead of… having
+                  the whiteboard stay wherever the fuck it was"* — the drawer set `__strip--off`,
+                  which is `display: none`, so opening it COLLAPSED the strip and slid the worklist
+                  and this board upward. Nothing had repositioned the board; it was reflowed by a
+                  sibling disappearing. The ◎ now opens a document tab instead of a pane in here, so
+                  nothing in this area vanishes and the board does not move at all. */}
+              {!bandSettings && (
                 <Whiteboard text={work.state.whiteboard} onWipe={() => work.wipeWhiteboard()} projectCode={projectCode} chat={chat} />
               )}
             </div>

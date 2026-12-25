@@ -1,53 +1,49 @@
-// CONCEPTS ARRIVES AT THE TABLE. ONE ICON GIVES YOU THE GRAPH.
+// THE CONCEPT SET HAS TWO READINGS AND ONE CONTROL — and the control is not a tab, in its markup
+// as well as in its shape.
 //
-// His instruction 2026-12-25, said twice because the first version of this did not do it: *"When you
-// go to the concepts, you arrive at the table. It's not a tab. And then there's an icon that allows
-// you to see it as a graph. That's it."*
+// HIS INSTRUCTION, 2026-12-25: *"When you go to the concepts, you arrive at the table. It's not a
+// tab. And then there's an icon that allows you to see it as a graph."*
 //
-// ── WHAT THIS FILE USED TO BE, AND WHY EACH PART WENT ─────────────────────────────────────────────
+// HIS CORRECTION THE SAME DAY, after looking at what I shipped: *"I told you I didn't want tabs,
+// right? So now you have a tab there that's kind of switches between, it's designed like a tab. Why
+// don't you just make that shit into a circle, wrap it, have the icon there. And put that fucking
+// shit in the same row as all the tabs… and push it all the way to the right. So this page can have
+// its fucking space without the extra row for a fucking weird ass tab."*
 //
-// A THREE-TAB BAR — `Orrery | Table | Cliff` — DEFAULTING TO GRAPH. So the table was not merely one
-// tab among three, it was not even the landing: arriving at Concepts drew the orrery and the table
-// had to be asked for. The tab bar is gone and the table is the surface; the orrery is behind a
-// single control.
+// He was right in the most literal possible way: the first version wore `.ctx-page__views` and
+// `.ctx-page__view` — the page tabs' OWN classes — in a row of its own directly under the real tab
+// row. It was not merely tab-shaped, it was the same component with one child. So:
 //
-// THE CLIFF WAS THE THIRD TAB AND IT IS NOW A PAGE OF ITS OWN, opened from the context drawer's icon
-// as a document tab (`kind: "cliff"`, `tabRoutes.js`). His reasoning is the one that matters here and
-// it is not about layout: *"Cliff is about what a particular agent has loaded."* It is a reading of
-// ONE AGENT'S tenancy, and this surface is the concept SET — which is why the cliff needed a
-// per-agent guard here that neither of the other readings did, and why that guard reads in
-// retrospect as the design telling us the view was in the wrong place.
+//   · the control is a CIRCLE (`.ctx-page__orb`), not a tab;
+//   · it lives in the PAGE'S tab row, pushed hard right, so Concepts keeps the height the second
+//     row was taking;
+//   · it draws ONLY on the Concepts view — his check, *"obviously the icon would only show when
+//     you're in the concepts page, right?"* — which falls out of the page rendering it under the
+//     same condition as the view itself, rather than from a flag inside this file.
 //
-// AND THE TABLE IS AGENT-NEUTRAL AGAIN. It had grown a per-agent CLIFF column, which is the same
-// category error one level in: a concept does not fall off a cliff, an agent's hold on one does.
-// `agent` no longer rides into this component at all.
-//
-// THE PICK STILL RIDES localStorage, and that is not habit — `App.js` swaps the served bundle at a
-// quiet moment, so a pick held only in memory is lost whenever a build lands while he is reading.
-import React, { useState } from "react";
+// WHICH IS WHY THE PICK LIVES ON THE PAGE NOW. The control and the view are no longer siblings in
+// one container — one sits in the tab row and the other below it — so a component owning both
+// cannot exist without a portal. The page already owns `view` and the url state; it owns this too,
+// and this module keeps the parts that are genuinely about the readings: what they are, how a pick
+// is read back, and which of them renders.
+import React from "react";
 import ConceptOrrery from "../ConceptOrrery/ConceptOrrery";
 import ConceptTable from "../ConceptTable/ConceptTable";
 
 const KEY = "sv-concept-view";
 
-// TWO READINGS, AND THE TABLE IS FIRST BECAUSE FIRST IS WHAT "YOU ARRIVE AT" MEANS. The keys are
-// `table` and `graph` rather than ordinals: an ordinal is only meaningful while there is a
-// competition, and this stopped being one.
+// TABLE FIRST — it is the LANDING, and the order here is what says so.
 export const VIEWS = [
   ["table", "Table", ConceptTable],
   ["graph", "Orrery", ConceptOrrery],
 ];
 
-// KEPT, AND DELIBERATELY EMPTY. Nothing here needs an agent any more — the one view that did was the
-// cliff, and it left. The export stays because it is the seam that says "some reading might be
-// per-agent", and a caller or a spec asking the question should get an answer rather than a crash;
-// what it must never do again is be non-empty on this surface, because a per-agent reading of the
-// concept SET is the error this change undoes.
+// NOTHING HERE IS PER-AGENT. The concept set is the set whoever is selected (RFC-097 d2); the one
+// reading that WAS per-agent — the cliff — is a page of its own, opened from the band's ◎.
 export const NEEDS_AGENT = new Set();
 
-// THE TABLE IS THE DEFAULT, and the fallback for anything unreadable. A stored `cliff` from before
-// this change names a view that no longer lives here, so it resolves to the table rather than to an
-// empty frame — somebody who last looked at the cliff gets the landing, not a blank.
+// A PICK STORED BEFORE THIS DESIGN — `cliff`, or one of the A/B/C round's keys — FALLS BACK TO THE
+// TABLE rather than stranding whoever last looked at it on a blank frame.
 export function readPick() {
   try {
     const saved = window.localStorage.getItem(KEY);
@@ -57,40 +53,38 @@ export function readPick() {
   }
 }
 
-const ConceptViewSwitch = () => {
-  const [pick, setPick] = useState(readPick);
+export function writePick(next) {
+  try {
+    window.localStorage.setItem(KEY, next);
+  } catch {
+    /* storage off — the in-memory pick still holds for this visit */
+  }
+}
+
+/**
+ * THE CIRCLE, for the page's own tab row. It says where it TAKES you rather than which of two modes
+ * is lit: a pair of buttons with one pressed is the tab bar this replaced.
+ */
+export const ConceptViewToggle = ({ pick = "table", onToggle }) => {
   const showingGraph = pick === "graph";
-  const toggle = () => {
-    const next = showingGraph ? "table" : "graph";
-    setPick(next);
-    try {
-      window.localStorage.setItem(KEY, next);
-    } catch {
-      /* storage off — the in-memory pick still holds for this visit */
-    }
-  };
+  return (
+    <button
+      type="button"
+      className={`ctx-page__orb${showingGraph ? " ctx-page__orb--on" : ""}`}
+      aria-pressed={showingGraph}
+      aria-label={showingGraph ? "Back to the table of concepts" : "See the concept set as a graph"}
+      title={showingGraph ? "Back to the table of concepts" : "See the concept set as a graph"}
+      onClick={() => onToggle && onToggle(showingGraph ? "table" : "graph")}
+    >
+      {showingGraph ? "▦" : "◍"}
+    </button>
+  );
+};
+
+const ConceptViewSwitch = ({ pick = "table" }) => {
   const entry = VIEWS.find(([k]) => k === pick) || VIEWS[0];
   const View = entry[2];
-
-  return (
-    <div className="ctx-graph-switch">
-      {/* ONE CONTROL, AND IT SAYS WHERE IT TAKES YOU rather than which of two modes is lit. A pair of
-          buttons with one pressed is a tab bar wearing different clothes; what was asked for is an
-          icon that gets you the graph and gets you back. */}
-      <div className="ctx-page__views" role="group" aria-label="Read the concept set as a graph">
-        <button
-          type="button"
-          className={`ctx-page__view${showingGraph ? " ctx-page__view--on" : ""}`}
-          aria-pressed={showingGraph}
-          title={showingGraph ? "Back to the table of concepts" : "See the concept set as a graph"}
-          onClick={toggle}
-        >
-          {showingGraph ? "▦" : "◍"}
-        </button>
-      </div>
-      <View />
-    </div>
-  );
+  return <View />;
 };
 
 export default ConceptViewSwitch;

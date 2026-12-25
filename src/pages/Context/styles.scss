@@ -80,8 +80,38 @@
 // appending a nested `&__view` at the end would land inside whichever block happens to be last.
 .ctx-page__views {
   display: flex;
+  align-items: flex-end;
   gap: 6px;
   padding: 12px 20px 0;
+}
+/* THE CIRCLE AT THE RIGHT END OF THE TAB ROW — his correction 2026-12-25: a reading toggle that
+   wore the tab classes in a row of its own was a tab, so it is a round control and it rides the row
+   the real tabs are in. `margin-left: auto` is what pushes it ALL THE WAY right regardless of how
+   many tabs sit to its left, and `align-items: flex-end` above keeps it sitting on the same
+   baseline as the tabs rather than floating above their taller boxes. */
+.ctx-page__orb {
+  margin-left: auto;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  border: 1px solid var(--sv-border);
+  border-radius: 50%;
+  background: var(--sv-surface);
+  color: var(--sv-text-muted);
+  cursor: pointer;
+
+  &:hover { color: var(--sv-blue); border-color: var(--sv-blue); }
+}
+.ctx-page__orb--on {
+  background: var(--sv-inset);
+  color: var(--sv-text-strong);
+  border-color: var(--sv-blue);
 }
 .ctx-page__view {
   font: inherit;

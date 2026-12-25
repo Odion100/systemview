@@ -33,9 +33,10 @@ import StartSwitch from "../StartTab/StartSwitch";
 import PaneDivider from "../CenterTabs/PaneDivider";
 import KeptScope from "../../atoms/KeptPane/KeptScope";
 import { bodyDropPlan } from "../CenterTabs/paneDrag";
-import { buildRoute, tabForUrl, floorTab, seedable, startKey } from "../../pages/SystemView/tabRoutes";
+import { buildRoute, tabForUrl, floorTab, seedable, startKey, tabPc } from "../../pages/SystemView/tabRoutes";
 import HowWeWork from "../HowWeWork/HowWeWork";
 import DashboardSwitch from "../DashboardSwitch/DashboardSwitch";
+import LoadedTenancy from "../LoadedTenancy/LoadedTenancy";
 
 export default function Documentation({
   projectCode,
@@ -263,6 +264,7 @@ export default function Documentation({
           (t.kind === "stats" && tab === "stats") ||
           (t.kind === "how" && tab === "how") ||
           (t.kind === "dash" && tab === "dash") ||
+          (t.kind === "cliff" && tab === "cliff") ||
           // THE KEY, NOT THE KIND. Matching on kind alone made every start tab active at once —
           // two of them in a strip were both lit and neither could be clicked onto, and a split
           // showed the same tab selected on both sides. `startKey` is the one definition of which
@@ -681,6 +683,32 @@ export default function Documentation({
             <DashboardSwitch projectCode={tabsPc} />
           </div>
         )}
+        {/* THE CLIFF, DRAWN HERE BECAUSE A DOCUMENT TAB IS DRAWN BY EVERY DOCUMENT HOST — the same
+            shape as the dashboard directly above, and for the same reason. His correction
+            2026-12-25: it was hosted on the Context page alone, so opening it from anywhere else
+            routed him to a different page and closing it left him there. *"It's a fucking document
+            so it can open in wherever documents open."*
+
+            AGENT-SCOPED, AND `tabPc` IS WHAT SAYS WHICH. The key is `cliff:<agent>`, so two agents
+            are two tabs rather than one tab that re-points when a selection changes underneath it. */}
+        {!hidden &&
+          (pn.tabs || [])
+            .filter((t) => t.kind === "cliff")
+            .map((t) => (
+              <div
+                key={t.key}
+                className={`documentation-view__data-table${showsKey(pn, i, t.key, tab === "cliff") ? "" : " doc-kept-away"}`}
+              >
+                {/* PER TAB, KEYED BY THE TAB — the shape `start` and `board` use, not `dash`'s.
+                    `holdsKey` matches a tab's KEY, and the dashboard's key is literally "dash"
+                    because there is one per project; a cliff's key is `cliff:<agent>` because there
+                    is one per AGENT. Written as `holdsKey(pn, "cliff")` it matched nothing, so the
+                    tab stood in the strip with an empty pane behind it — which is the second half of
+                    *"the cliff page is not going away and closing properly"*: the tab was real and
+                    the page behind it was never mounted. */}
+                <LoadedTenancy agent={tabPc(t, tabsPc)} />
+              </div>
+            ))}
         {!hidden && holdsKey(pn, "how") && (
           <div className={`documentation-view__data-table${showsKey(pn, i, "how", tab === "how") ? "" : " doc-kept-away"}`}>
             <HowWeWork />

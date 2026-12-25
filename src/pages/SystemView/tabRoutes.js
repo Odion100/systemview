@@ -69,10 +69,14 @@ export function buildRoute(t, fallbackPc, currentSearch) {
     p.delete("rdoc");
     return { pathname: `/specs/${pc}`, search: `?${p.toString()}` };
   }
-  // `cliff` RIDES THIS BRANCH because it is the same shape — a view OF one agent, addressed by
-  // `?tab=`, differing legitimately between them the way a board does. It is opened from the
-  // context drawer's own icon rather than from a nav, which is why it never needed a route until
-  // now: his design 2026-12-25 — the cliff page is what opens when you click the icon in the drawer.
+  // `cliff` IS A DOCUMENT TAB LIKE THE DASHBOARD, and it routes exactly where the dashboard routes.
+  //
+  // His correction 2026-12-25, after I had it open on one page and route to another: *"We already
+  // have documents like dashboard. That's the same fucking thing. What the fuck are you making shit
+  // up?"* He is right and the invention was mine — I gave this kind a route of its own to `/context`
+  // because the Context page was the only host I had written, which made closing it throw him onto a
+  // different page. The dashboard has been the pattern the whole time: one route, and EVERY document
+  // host draws it. So this kind rides the same branch and the hosts were fixed instead.
   if (t.kind === "board" || t.kind === "links" || t.kind === "cmds" || t.kind === "cliff") {
     p.set("tab", t.kind);
     p.delete("rdoc");

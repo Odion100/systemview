@@ -14,6 +14,7 @@ import DocPanel from "../../organisms/DocPanel/DocPanel";
 import CodePane from "../../organisms/CodePane/CodePane";
 import { getTabs, subscribeTabs, openTab, focusTab, closeTab, fileKey } from "../SystemView/tabsStore";
 import { buildRoute, tabPc } from "../SystemView/tabRoutes";
+import { centerKindTab } from "./centerKind";
 import { fileForDoc } from "./openAs";
 import { langOfPath } from "../SystemView/SystemView";
 import { saveDoc, saveSkill, saveDef, saveHelp, getDef, listSkills, listDocs, listHelp } from "../../utils/hostAgents";
@@ -25,7 +26,7 @@ import Board from "../../organisms/Board/Board";
 import HowWeWork from "../../organisms/HowWeWork/HowWeWork";
 import DashboardSwitch from "../../organisms/DashboardSwitch/DashboardSwitch";
 import WorklistPanel from "../../organisms/WorklistPanel/WorklistPanel";
-import ConceptViewSwitch from "../../organisms/ConceptViewSwitch/ConceptViewSwitch";
+import ConceptViewSwitch, { ConceptViewToggle, readPick, writePick } from "../../organisms/ConceptViewSwitch/ConceptViewSwitch";
 import LoadedTenancy from "../../organisms/LoadedTenancy/LoadedTenancy";
 import useWallPanel from "../../organisms/WallPanel/useWallPanel";
 import WallTab from "../../organisms/WallPanel/WallTab";
@@ -75,6 +76,11 @@ const Context = ({ params = null }) => {
     try { const last = localStorage.getItem("sv.ctx.view"); if (ok(last)) return last; } catch { /* storage off */ }
     return "agents";
   });
+  // WHICH READING OF THE CONCEPT SET IS UP. It lives here rather than in ConceptViewSwitch because
+  // the control and the view are no longer siblings — the circle rides the tab row above and the
+  // reading renders below it — and a component owning both would need a portal to reach the row.
+  // Read once at mount and written on every press, so a flip survives the bundle self-swap.
+  const [conceptView, setConceptView] = useState(() => readPick());
   // ONE SELECTED AGENT FOR THE WHOLE PAGE (his ask, same day: "the selection should be across
   // tabs"). The Agents dossier, the Context profile, Statistics and the Worklist all read and
   // write this one id — select on any tab, switch, and you are still on that agent. Remembered
@@ -206,22 +212,24 @@ const Context = ({ params = null }) => {
       // opened from the context drawer, which lives in the chat on THIS page — navigating to
       // /specs to show it would take him off the page he opened it from, which is the exact
       // complaint the offer-first contract exists to answer.
-      if (
-        (d.kind !== "board" && d.kind !== "how" && d.kind !== "dash" && d.kind !== "cliff") ||
-        (d.projectCode && d.projectCode !== projectCode)
-      )
-        return;
+      // THE DECISION IS `centerKind.js`'s — out of this effect so it can be tested, the same move
+      // `openAs.js` made for the same reason. Read its header for the defect that put it there:
+      // one guard comparing `projectCode` for every kind alike sent him to another project's page
+      // whenever the chat band was not the page's own, which is what made the cliff page look empty.
+      const offer = centerKindTab(d, { projectCode, tabsPc });
+      if (!offer) return;
       d.handled = true;
-      openTab(tabsPc, { key: `${d.kind}:${tabsPc}`, kind: d.kind });
+      openTab(tabsPc, offer);
       // AND BRING IT TO FRONT — opening a tab you then have to go find is adding, not opening
       // (his catch: "it just adds the tab"). This page's active is local state, so the door sets it.
-      setActiveKey(`${d.kind}:${tabsPc}`);
+      setActiveKey(offer.key);
       setDocOpen(true);
     };
     window.addEventListener("sv:openCenterKind", onKind);
     return () => window.removeEventListener("sv:openCenterKind", onKind);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectCode, tabsPc]);
+
   useOpenedFile(projectCode, (f) => {
     const file = {
       machine: !!f.machine || !f.projectCode || undefined,
@@ -366,6 +374,21 @@ const Context = ({ params = null }) => {
                   {label}
                 </button>
               ))}
+              {/* THE CIRCLE RIDES THIS ROW, PUSHED HARD RIGHT — his correction 2026-12-25: *"put
+                  that shit in the same row as all the tabs… and push it all the way to the right.
+                  So this page can have its fucking space without the extra row."* It is the page
+                  that decides it only draws on Concepts (*"obviously the icon would only show when
+                  you're in the concepts page, right?"*), under the same condition as the view
+                  itself, so the two can never disagree about whether they are on screen. */}
+              {view === "concepts" && (
+                <ConceptViewToggle
+                  pick={conceptView}
+                  onToggle={(next) => {
+                    setConceptView(next);
+                    writePick(next);
+                  }}
+                />
+              )}
             </div>
 
             {view === "stats" && <CallStats projectCode={projectCode} agentId={agentId} />}
@@ -399,7 +422,7 @@ const Context = ({ params = null }) => {
             {/* NO `agent` — the concept set is not per-agent, and the one reading that was has its
                 own page now (the `cliff` tab above). Passing a selection in here is what grew the
                 cliff column on a table of concepts in the first place. */}
-            {view === "concepts" && <ConceptViewSwitch />}
+            {view === "concepts" && <ConceptViewSwitch pick={conceptView} />}
 
             {/* AGENTS — the DEFINITION surface, standing on its own (RFC: definition vs context
                 split). Hidden-not-unmounted like the profile below, so a tab switch keeps the open
