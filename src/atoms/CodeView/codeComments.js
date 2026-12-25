@@ -1,5 +1,6 @@
 import { hasHostDictation, startHostRecording } from "../../utils/hostDictation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { mergeThreadList, seenOfList } from "../../utils/threadMerge";
 
 // COMMENTS ON CODE. Threads on a source file, the same conversation a document thread
 // carries, except nothing is ever written into the file: a comment about code is not code, and
@@ -81,6 +82,12 @@ const nextId = (threads) => {
 export function useCodeComments(Plugin, path) {
   const [threads, setThreads] = useState([]);
   const [error, setError] = useState("");
+  // G-129 — THE SIDECAR AS THIS SURFACE LAST SAW IT, refreshed on every read AND after every write.
+  // It is what lets `save` tell a thread he DELETED (the last comment takes its file with it, just
+  // below) from one he has never been shown. Null means the read did not answer, which
+  // `mergeThreadList` reads as a union rather than as an empty sidecar. Board.js carries the same
+  // field under the name `seenTs`.
+  const seenRef = useRef(null);
 
   // Never set state to an equal value — a new empty array every load is a render every load, and
   // with an unstable `Plugin` upstream that was the loop. Same content, same state.
@@ -90,9 +97,11 @@ export function useCodeComments(Plugin, path) {
     try {
       const res = await Plugin.readFile({ path: codeCommentsPath(path) });
       const next = parse(res.content).threads;
+      seenRef.current = seenOfList(next);
       setThreads((cur) => (same(cur, next) ? cur : next));
     } catch {
       // Nothing stored yet is the normal case, not an error.
+      seenRef.current = null;
       setThreads((cur) => (same(cur, []) ? cur : []));
     }
   }, [Plugin, path]);
@@ -115,14 +124,35 @@ export function useCodeComments(Plugin, path) {
         // in `.systemview/` is untracked in every project that doesn't commit that folder. Treating
         // the old plugin as "can only empty the file" was me accepting a limitation that wasn't
         // there — and an emptied file is exactly what made the tree mark files with nothing on them.
-        if (!next.length && (Plugin.deleteFile || Plugin.discardFiles)) {
+        // G-129 — RE-READ AND MERGE BEFORE WRITING. This writes the WHOLE sidecar from a buffer
+        // loaded at mount, so a thread an agent added through the MCP `comments` door between that
+        // load and this save was simply gone. A refusal is the wrong instrument (he is typing) and a
+        // blind carry-everything is also wrong, because THIS SURFACE DELETES BY OMISSION — the rule
+        // immediately above is that the last thread leaving takes the file with it. The seen set is
+        // what tells those apart; `utils/threadMerge` holds the three cases.
+        let disk = null;
+        try {
+          const fresh = await Plugin.readFile({ path: codeCommentsPath(path) });
+          disk = parse(fresh.content).threads;
+        } catch {
+          disk = null; // the read did not answer — write what we hold, which is today's behaviour
+        }
+        const merged = disk ? mergeThreadList(next, disk, seenRef.current) : next;
+        // AN EMPTIED SIDECAR IS DECIDED AFTER THE MERGE, NOT BEFORE IT. Taking the file away on
+        // `!next.length` while the disk holds a thread somebody just added would delete their
+        // conversation to honour a deletion of a different one.
+        if (!merged.length && (Plugin.deleteFile || Plugin.discardFiles)) {
           if (Plugin.deleteFile) await Plugin.deleteFile({ path: codeCommentsPath(path) });
           else await Plugin.discardFiles({ paths: [codeCommentsPath(path)] });
         } else
           await Plugin.writeFile({
             path: codeCommentsPath(path),
-            content: `${JSON.stringify({ threads: next }, null, 2)}\n`,
+            content: `${JSON.stringify({ threads: merged }, null, 2)}\n`,
           });
+        // WHAT WAS JUST WRITTEN IS NOW WHAT THIS SURFACE HAS SEEN — without this the next save reads
+        // his deletion as an arrival and carries it back, so the delete survives one keystroke.
+        seenRef.current = seenOfList(merged);
+        if (!same(merged, next)) setThreads(merged);
         window.dispatchEvent(new CustomEvent("sv:comments", { detail: { path } }));
       } catch (e) {
         setError((e && e.message) || "could not save the comment");

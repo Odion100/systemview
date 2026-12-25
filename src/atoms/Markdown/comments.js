@@ -1,7 +1,8 @@
 import { hostFiles } from "../../utils/hostFiles";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import ServiceContext from "../../ServiceContext";
 import { raiseError } from "../Banner/bannerStore";
+import { mergeThreadMap, seenOfMap } from "../../utils/threadMerge";
 
 // reply threads on a BLOCK, the same conversation a story pane already carries.
 //
@@ -29,6 +30,9 @@ export function useComments(commentKey, projectCode) {
   const { connectedServices = [], SystemViewService } = useContext(ServiceContext);
   const [threads, setThreads] = useState(null); // { [threadId]: [reply] }
   const [error, setError] = useState("");
+  // The sidecar as this surface last saw it — refreshed on every read AND after every write. See
+  // `utils/threadMerge`; Board.js carries the same field under the name `seenTs` for the same reason.
+  const seenRef = useRef(null);
 
   const app = isAppKey(commentKey);
   const host = app
@@ -55,10 +59,22 @@ export function useComments(commentKey, projectCode) {
         const loaded = CLI
           ? await CLI.getComments(commentKey)
           : JSON.parse((await Plugin.readFile({ path: commentsPath(commentKey) })).content || "{}");
-        if (!dead) setThreads(loaded || {});
+        if (!dead) {
+          setThreads(loaded || {});
+          // G-129 — WHAT THIS SURFACE HAS SEEN, so `persist` can tell a thread he DELETED from one
+          // he has never been shown. Without it the merge below cannot distinguish them and the
+          // only safe reading is a union, which resurrects deletions.
+          seenRef.current = seenOfMap(loaded || {});
+        }
       } catch {
         // Nothing stored yet is the normal case, not an error.
-        if (!dead) setThreads({});
+        if (!dead) {
+          setThreads({});
+          // A READ THAT NEVER ANSWERED IS NOT AN EMPTY SIDECAR. Null here means "no basis to call
+          // anything deliberately removed", which `mergeThreadMap` reads as a union — the one
+          // choice that cannot write `{}` over a file full of conversation.
+          seenRef.current = null;
+        }
       }
     })();
     return () => {
@@ -72,8 +88,30 @@ export function useComments(commentKey, projectCode) {
       setThreads(next);
       if (!store || !commentKey) return;
       try {
-        if (CLI) await CLI.saveComments(commentKey, next);
-        else await Plugin.writeFile({ path: commentsPath(commentKey), content: JSON.stringify(next, null, 2) + "\n" });
+        if (CLI) {
+          // THE HUB-SIDE STORE IS NOT MERGED HERE AND THAT IS STATED RATHER THAN HIDDEN. An `app:`
+          // key's threads live in `api/Comments.js`, which owns its own file; a merge written from
+          // this side would be a second opinion about a document this process does not read. The
+          // same guard belongs there, at that door.
+          await CLI.saveComments(commentKey, next);
+        } else {
+          // RE-READ, MERGE, WRITE — the board's shape. He is typing in here and an agent can be
+          // writing the same sidecar through the MCP `comments` door, so a refusal is the wrong
+          // instrument and a blind write loses whichever side wrote second.
+          let disk = null;
+          try {
+            disk = JSON.parse((await Plugin.readFile({ path: commentsPath(commentKey) })).content || "{}") || {};
+          } catch {
+            disk = null; // the read did not answer — write what we hold, which is today's behaviour
+          }
+          const merged = disk ? mergeThreadMap(next, disk, seenRef.current) : next;
+          await Plugin.writeFile({ path: commentsPath(commentKey), content: JSON.stringify(merged, null, 2) + "\n" });
+          // WHAT WAS JUST WRITTEN IS NOW WHAT THIS SURFACE HAS SEEN. Skipping this is the bug
+          // wearing the fix's clothes: the next save reads his deletion as an arrival and carries
+          // it back, so the delete survives exactly one keystroke.
+          seenRef.current = seenOfMap(merged);
+          if (merged !== next) setThreads(merged);
+        }
         setError("");
       } catch (e) {
         setError(e.message || "could not save the reply");
