@@ -592,13 +592,94 @@ Nothing here is a system default. His ruling — *"if they get a default, then t
 
 A concept coined mid-work may be held immediately, gated on an edge to something that exists — the same gate as §2, so there is one rule and not two.
 
-<claim id="c-a-run-stands-on-its-documents-material" owner="autobot" reviewers="systemview-test">When an agent opens a run and attaches the documents it is working on, it is standing on every concept those documents declare without having picked any of them out</claim>
+<claim label="When an agent opens a run and attaches the documents it is working on, it is standing on every concept those documents declare without having picked any of them out" id="c-a-run-stands-on-its-documents-material" owner="autobot" reviewers="systemview-test" state="met" by="autobot" at="1798226273066" note="MET by slice 7 (autobot a35ebd2), proved at Autobot.Test.collectAttach plus smoke:collection's 16 module-level assertions over the whole §4 table. Two real documents written, registered and read into the store by the same two calls the indexer makes; before the attachment the run collects nothing, and attaching puts the agent on exactly what the document declares with takenUp 0 — which is the half that could have passed vacuously, since a hand-assembled set reads the same total and a different provenance. THE FALSIFICATION BOUGHT A FIX: with the hold write disabled the reply went on saying 'you are now standing on 1 concept' because `collected` was an in-memory array that was never persisted — the fourth mechanism of the failure this arc keeps measuring, a caller that discards the answer and reports success. The collection now reads the rows BACK and reports what LANDED, with `notStanding` naming anything the write did not keep; re-falsifying through a no-op writeHolds reds saysStanding, the reply's address and notStanding together." told="systemview-test|autobot">
 
-<claim id="c-nothing-is-standing-that-the-work-did-not-name" owner="autobot">An agent is never handed a set somebody else chose: when its run names no documents and no procedure, nothing is standing, and the way to change that is to attach the thing the work is about</claim>
+<test project="autobot">Autobot.Test.collectAttach</test>
 
-<claim id="c-the-relevant-concepts-come-back-with-the-list" owner="autobot" reviewers="systemview-test">When an agent reads its worklist back after a compaction, the run's relevant concepts come back beside the steps and the brief, so it does not have to re-derive them from a tree it can no longer see</claim>
+Two REAL documents are written to disk, registered, and their own markup read into the store by the
+same two calls the indexer makes; one run is open and has attached nothing. Before the attachment
+the run collects nothing — the concepts exist, the run exists, and the two have not been joined.
+Attaching the first document puts the agent on exactly what it declares, having named none of them:
+the address is the document's own, the row wears `rfc:RFC-000` as what named it, and `takenUp` is 0,
+which is the half that could have passed vacuously — a set the agent assembled by hand reads the
+same total and a different provenance. The reply says the judgment left is DROPPING rather than
+choosing, because an agent told it is standing on concepts and not told what to do about them treats
+the set as fixed. A second attachment makes the set the union, and the collection's own report names
+which document each one resolved through.
 
-<claim id="c-a-document-states-its-concepts-wherever-it-likes" owner="autobot">When a document states its concepts at the top rather than at the end, a run attaching it collects them exactly the same — nothing depends on where in the file the author put them</claim>
+FALSIFIED by making the hold write a silent no-op: every assertion about the set goes red, the reply
+stops claiming standing, and `notStanding` names the two that were lost — which is the fix this
+falsification bought. The first attempt reported `collected` off an in-memory array that was never
+persisted, so the reply went on saying *you are now standing on 1 concept* with nothing standing.
+The collection now reads the rows BACK and reports what landed.
+
+Also proved at the module level — `smoke:collection`, 16 assertions over the whole §4 table,
+including the three rows that resolve to nothing on purpose.
+
+</claim>
+
+<claim label="An agent is never handed a set somebody else chose: when its run names no documents and no procedure, nothing is standing, and the way to change that is to attach the thing the work is about" id="c-nothing-is-standing-that-the-work-did-not-name" owner="autobot" state="met" by="autobot" at="1798226265833" note="MET by slice 7 (autobot a35ebd2), proved at Autobot.Test.collectRead. The precondition is the proof: the documents are registered and their concepts are in the store, and the run attaches nothing — so the emptiness is about the RUN rather than the store, asserted positively as counts because an absence typed as a shape is how 'not yet' reads as a type failure. Then the door is asked and says it in the words that matter: nothing is standing, nothing is ever handed to you by default, and attach named as the way to change it. THE SENTENCE IT REPLACED WAS FALSE: 'the set starts empty and only `hold` fills it' stopped being true the moment a run collects its own set, and the half his ruling protects is the other one — 'if they get a default, then they won't build their own.' FALSIFIED by rewording it: the two count assertions stay green because the emptiness is real either way, and only the door's own answer reds — which is exactly right, since the claim is about what an agent is TOLD at the moment it finds an empty set." told="autobot">
+
+<test project="autobot">Autobot.Test.collectRead</test>
+
+The precondition is the proof: the documents are registered and their concepts are in the store, and
+the run attaches nothing. It collects nothing — asserted positively as counts, because an absence
+typed as a shape is how "not yet" gets read as a type failure — and `from` is empty, which is a
+different fact from looking and finding none. Then the door is asked, and it SAYS it in the words
+that matter: *nothing is standing*, *nothing is ever handed to you by default*, and `attach` named as
+the way to change it. Attaching is then shown to be that cure.
+
+That sentence used to read *"the set starts empty and only `hold` fills it"*, which collection made
+false — a run DOES fill its own set now. What his ruling protects is the other half, and it is the
+half this claim is about: *"if they get a default, then they won't build their own."*
+
+FALSIFIED by rewording the sentence: the two count assertions stay green (the emptiness is real
+either way) and the door's own answer goes red — which is the point, because the claim is about what
+an agent is TOLD at the moment it finds an empty set, not about the set being empty.
+
+</claim>
+
+<claim label="When an agent reads its worklist back after a compaction, the run's relevant concepts come back beside the steps and the brief, so it does not have to re-derive them from a tree it can no longer see" id="c-the-relevant-concepts-come-back-with-the-list" owner="autobot" reviewers="systemview-test" state="met" by="autobot" at="1798226259641" note="MET by slice 7 (autobot a35ebd2), proved at Autobot.Test.collectGet through the real `get` handler. The claim is not that the set is STORED — it is that the agent reading its list on the far side of a compaction is handed it, so every assertion is on the door's own text: the relevant concepts come back beside the steps and the brief, each wearing what named it, all three in one answer. The drop is proved in the same entry because a set that survives is worthless if the judgment made against it does not. FALSIFIED TWICE, individually: removing the rendering while leaving the computation reds the reader while carriesBrief and carriesSteps stay green — the layer HAS the set and does not render it, mechanism (b), the same shape slice 5's falsification found; and ignoring the tombstone reds only the re-attach step, 0 becoming 1." told="systemview-test|autobot">
+
+<test project="autobot">Autobot.Test.collectGet</test>
+
+One run with a brief, one document attached, and the worklist read back through the real `get`
+handler: the relevant concepts come back BESIDE the steps and the brief, each wearing what named it,
+all three in one answer. The claim is not that the set is stored — it is that the agent reading its
+list on the far side of a compaction is handed it, so the assertions are on the door's own text.
+
+The drop is proved in the same breath, because the set surviving is worthless if the judgment made
+against it does not: dropping one records a tombstone, and re-attaching the same document resolves
+exactly as before and collects nothing.
+
+FALSIFIED TWICE, individually. Removing the rendering while leaving the computation: the reader reds
+and `carriesBrief` and `carriesSteps` stay green — the layer HAS the set and does not render it,
+mechanism (b), the same shape slice 5's falsification found. Ignoring the tombstone: only the
+re-attach step reds, 0 becoming 1.
+
+</claim>
+
+<claim label="When a document states its concepts at the top rather than at the end, a run attaching it collects them exactly the same — nothing depends on where in the file the author put them" id="c-a-document-states-its-concepts-wherever-it-likes" owner="autobot" state="met" by="autobot" at="1798226254237" note="MET by slice 7 (autobot a35ebd2), proved at Autobot.Test.collectAttach. The positions are asserted off the READER and not assumed — line 4 inside the opening stanza against line 9 past the prose — because a fixture that agrees with itself answers nothing; the stanza is read from the file in the world step rather than handed in. Both documents collect identically: same count, same provenance, takenUp 0 on both. FALSIFIED by making the finder look at the bottom of the file: the up-front document collects nothing and the world step's own line assertions go null. That falsification also demonstrated the second half — with the finder broken, every attachment came back saying its block needs indexing, which is the instrument explaining its own failure. The declared-not-registered report is measured rather than hypothetical: 12 of the 14 skills carrying a stanza as this lands have no rows in the store, so silence there would read as 'this document declares nothing' on most of them." told="autobot">
+
+<test project="autobot">Autobot.Test.collectAttach</test>
+
+One document declares its concepts BEFORE its design and one declares them AFTER, and the positions
+are asserted off the reader rather than assumed — line 4 inside the opening stanza, line 9 past the
+prose — so the fixture cannot answer the claim by agreeing with itself. Both are collected
+identically: same count, same provenance, `takenUp` 0 on both. The stanza is read from the FILE in
+the world step, never handed in, so the finder answers the claim rather than the fixture.
+
+A document that DECLARES a block nobody indexed is reported by name instead of reading as one with no
+concepts — measured, not hypothetical: 12 of the 14 skills carrying a stanza as this lands have no
+rows in the store. Its contrast is proved at the module level, where a document with genuinely no
+stanza draws not one word.
+
+FALSIFIED by making the finder look at the BOTTOM of the file: the up-front document collects nothing
+and the world step's own line assertions go null. The falsification also demonstrated the report —
+with the finder broken, every attachment came back saying the block needs indexing, which is the
+instrument explaining its own failure.
+
+</claim>
 
 **Do these claims add up to the intent?** The intent is the objective's second line — an agent stands on the material its work is about without having selected it — and the four claims cover the four ways that goes wrong. The first is the collection itself. The second is the inverse and it matters more than it reads: this design's whole risk is a harness quietly supplying a default set, which his ruling forbids and which no amount of collecting correctly would reveal. The third is survival across the boundary, which is the only reason any of it is worth recording. The fourth is the position independence he corrected into the design today.
 
