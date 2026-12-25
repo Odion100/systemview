@@ -30,9 +30,28 @@ const chipKinds = [
 // document's own prose has no dial to go back to; with no `onAddress` the provenance lists stay
 // plain text, because only the markdown atom knows how to open a corpus heading or a decision
 // record. The dial passes neither today and draws exactly what it drew before.
-export default function Bloom({ node, width, height, tape, onWalk, onClose, onPeek, onAddress }) {
+//
+// AND IT COLLAPSES — `collapsible`, the third of those props and the one he named the rule for:
+// *"you make the changes behind configurations … or at least some of them, because some of them
+// apply across the card. The only thing that doesn't go across both instances of the card is the
+// expanding."* So the collapse is built HERE, in the one card, and switched on by whoever mounts
+// it. A document does (a stanza of six concepts is six rows you open, not six walls of prose); the
+// dial does not, because a card you pressed a node to open is already the expansion.
+//
+// WHAT A SHUT CARD STILL SHOWS, and this is his shape rather than mine: *"the card need to be able
+// to come in hiding the body — the body section and the why — and it will show the footer section
+// and the header section, as like a row."* So the head, the address, the origin line, the EDGES and
+// the tape stay; the aliases, the body, the Why and the provenance chips go.
+//
+// THE REFUSALS STAY SHUT OR OPEN, which is the one thing I decided rather than was told. An edge
+// that reaches nothing is the grammar refusing a pointer that lies, and a refusal is surfaced and
+// never forced past — hiding it behind a press would teach exactly the mistake the visible refusal
+// exists to stop. It also sits in the same footer group as the edges it belongs to.
+export default function Bloom({ node, width, height, tape, onWalk, onClose, onPeek, onAddress, collapsible }) {
   const [open, setOpen] = useState(null);
+  const [shut, setShut] = useState(!!collapsible);
   if (!node) return null;
+  const folded = !!collapsible && shut;
   // IT IS A BALLOON, NOT A DISC, AND THAT IS WHY IT IS READABLE. It used to be a circle, so the
   // content had to live in the INSCRIBED SQUARE or the corners ate it — 277×277 inside a 416×416
   // footprint, 44% of the space readable and the rest round corner. His words looking at it:
@@ -41,12 +60,44 @@ export default function Bloom({ node, width, height, tape, onWalk, onClose, onPe
   const stubs = node.stubs || [];
 
   return (
-    <div className="orrery-bloom" style={{ width, height }} data-key={node.key}>
+    <div
+      className={`orrery-bloom${collapsible ? " orrery-bloom--collapsible" : ""}${folded ? " orrery-bloom--shut" : ""}`}
+      style={{ width, height }}
+      data-key={node.key}
+    >
       <div className="orrery-bloom__inner">
-        <div className="orrery-bloom__head">
+        {/* THE HEAD IS THE CONTROL when the card can fold — the same rule the profile table's row
+            follows, and the same trap: an inner button must stop the press propagating or the head
+            handler fires behind it and the press reads as having done nothing. */}
+        <div
+          className={`orrery-bloom__head${collapsible ? " orrery-bloom__head--press" : ""}`}
+          onClick={collapsible ? () => setShut((v) => !v) : undefined}
+        >
+          {collapsible ? (
+            <button
+              type="button"
+              className="orrery-bloom__caret"
+              aria-expanded={!folded}
+              aria-label={`${folded ? "Expand" : "Collapse"} ${node.label || node.id}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShut((v) => !v);
+              }}
+            >
+              {folded ? "▸" : "▾"}
+            </button>
+          ) : null}
           <div className="orrery-bloom__label">{node.label || node.id}</div>
           {onClose ? (
-            <button type="button" className="orrery-bloom__close" onClick={onClose} title="back to the whole dial">
+            <button
+              type="button"
+              className="orrery-bloom__close"
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+              }}
+              title="back to the whole dial"
+            >
               ✕
             </button>
           ) : null}
@@ -63,6 +114,8 @@ export default function Bloom({ node, width, height, tape, onWalk, onClose, onPe
         </div>
 
         <div className="orrery-bloom__scroll">
+          {folded ? null : (
+            <>
           {node.aliases && node.aliases.length ? (
             <div className="orrery-bloom__aliases">
               <span className="orrery-bloom__aliases-lead">also answers to</span>
@@ -129,6 +182,8 @@ export default function Bloom({ node, width, height, tape, onWalk, onClose, onPe
               )}
             </ul>
           ) : null}
+            </>
+          )}
 
           {/* THE EDGES THAT POINT NOWHERE live here and nowhere else, because they have no
               neighbour seat to aim at. The grammar refuses them VISIBLY on purpose — silence
@@ -188,7 +243,15 @@ export default function Bloom({ node, width, height, tape, onWalk, onClose, onPe
               {tape.why ? <span className="orrery-bloom__tape-why">why: {tape.why}</span> : null}
             </>
           ) : (
-            <span className="orrery-bloom__tape-idle">hover an edge to read what it says</span>
+            // THE IDLE FOOTER TELLS THE TRUTH ABOUT WHETHER THERE IS ANYTHING TO HOVER. A card with
+            // no edges at all used to invite a gesture that could not be made — visible the moment
+            // the fold made this strip the bottom of a one-line row, on a concept nobody had
+            // connected to anything yet.
+            <span className="orrery-bloom__tape-idle">
+              {node.out.length + node.in.length + stubs.length
+                ? "hover an edge to read what it says"
+                : "no edges — this concept reaches nothing and nothing reaches it"}
+            </span>
           )}
         </div>
       </div>

@@ -55,7 +55,7 @@ export function conceptNode({ attrs = {}, leaves = [], scope = "", home = "", at
       key: `${key}>${target}#${rel.verb}#${i}`,
       from: key,
       to: target,
-      verb: rel.verb || "ref",
+      verb: rel.verb || "uses",
       relationship: rel.relationship || "",
       why: rel.why || "",
       address: rel.to,

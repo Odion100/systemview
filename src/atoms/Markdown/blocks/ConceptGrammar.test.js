@@ -4,6 +4,7 @@ import Ontology from "./Ontology";
 import Concept, { splitList } from "./Concept";
 import Relation from "./Relation";
 import Uses from "./Uses";
+import Bloom from "../../../organisms/ConceptOrrery/Bloom";
 import { pressProvenance } from "./provenanceChips";
 
 jest.mock("./provenanceChips", () => ({
@@ -52,6 +53,10 @@ describe("<ontology> — the container", () => {
 // loud rather than implied by a passing suite.
 const Leaf = () => null;
 const leaf = (dname, attrs) => <Leaf key={JSON.stringify(attrs)} dname={dname} dattrs={JSON.stringify(attrs)} />;
+// A DOCUMENT'S CARD ARRIVES SHUT, so a test about the body, the Why or the chips has to open it
+// first — and that is the point rather than a nuisance: when the fold landed, every one of those
+// assertions went red, which is a free mutation proving they were reading the real surface.
+const unfold = (container) => fireEvent.click(container.querySelector(".orrery-bloom__caret"));
 
 describe("<concept> — the card the dial opens", () => {
   it("IS THE DIAL'S OWN CARD, not a card like it — same component, same classes, wearing the address built from the stanza's scope", () => {
@@ -65,16 +70,67 @@ describe("<concept> — the card the dial opens", () => {
     expect(container.querySelector(".orrery-bloom")).toBeTruthy();
     expect(screen.getByText("RFC")).toBeInTheDocument();
     expect(screen.getByText("concept:system:rfc")).toBeInTheDocument();
+    unfold(container);
     expect(screen.getByText("A design argued out BEFORE the code.")).toBeInTheDocument();
   });
 
-  it("THE BODY IS ON THE CARD, NOT BEHIND A PRESS — a stanza is prose, and prose nobody expanded is prose nobody read", () => {
-    render(
+  it("IT ARRIVES SHUT AND A CARET OPENS IT — his de-expand: the body and the Why are hidden, the header and the footer are not", () => {
+    const { container } = render(
+      <Ontology attrs={{ scope: "system" }} label="How we work">
+        <Concept attrs={{ id: "client", aliases: "createClient" }} label="Client">
+          <p>Loads a Service by name.</p>
+          <p>
+            <strong>Why:</strong> one door.
+          </p>
+          {leaf("relation", { verb: "has-part", to: "concept:service" })}
+        </Concept>
+      </Ontology>,
+    );
+    // SHUT: the header, the address, the origin line, the EDGES and the tape — the row he described
+    expect(screen.getByText("Client")).toBeInTheDocument();
+    expect(screen.getByText("concept:system:client")).toBeInTheDocument();
+    expect(container.querySelector(".orrery-bloom__rel")).toBeTruthy();
+    expect(screen.getByText("hover an edge to read what it says")).toBeInTheDocument();
+    // and not the body, the Why, the aliases or the provenance chips
+    expect(screen.queryByText("Loads a Service by name.")).toBeNull();
+    expect(container.querySelector(".orrery-bloom__why")).toBeNull();
+    expect(container.querySelector(".orrery-bloom__aliases")).toBeNull();
+    expect(container.querySelector(".orrery-bloom__chips")).toBeNull();
+
+    unfold(container);
+    expect(screen.getByText("Loads a Service by name.")).toBeInTheDocument();
+    expect(container.querySelector(".orrery-bloom__why")).toHaveTextContent("one door.");
+    expect(container.querySelector(".orrery-bloom__chips")).toBeTruthy();
+  });
+
+  it("THE WHOLE HEAD OPENS IT TOO, and the caret says which way it is for a screen reader", () => {
+    const { container } = render(
       <Concept attrs={{ id: "client" }} label="Client">
         <p>Loads a Service by name.</p>
       </Concept>,
     );
+    const caret = container.querySelector(".orrery-bloom__caret");
+    expect(caret.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(container.querySelector(".orrery-bloom__head"));
     expect(screen.getByText("Loads a Service by name.")).toBeInTheDocument();
+    expect(caret.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("A REFUSED EDGE IS VISIBLE EVEN SHUT — a refusal is surfaced, never forced past, so it rides with the edges and not with the prose", () => {
+    const { container } = render(
+      <Concept attrs={{ id: "rfc" }} label="RFC">{leaf("relation", { verb: "documented-by", to: "docs/API.md#events" })}</Concept>,
+    );
+    expect(container.querySelector(".orrery-bloom--shut")).toBeTruthy();
+    expect(screen.getByText("refused — not a concept address")).toBeInTheDocument();
+  });
+
+  it("THE DIAL'S CARD DOES NOT FOLD — no caret, nothing hidden; the expanding is the one thing that does not go across both instances", () => {
+    const { container } = render(
+      <Bloom node={{ key: "system:rfc", id: "rfc", scope: "system", label: "RFC", body: "a design", why: "", docs: [], from: [], aliases: [], uses: [], observations: [], out: [], in: [], stubs: [] }} />,
+    );
+    expect(container.querySelector(".orrery-bloom__caret")).toBeNull();
+    expect(container.querySelector(".orrery-bloom--shut")).toBeNull();
+    expect(screen.getByText("a design")).toBeInTheDocument();
   });
 
   it("A RELATION LEAF BECOMES AN EDGE ON THE CARD, not a sentence in the body — one press reads it, and hovering it says what it says", () => {
@@ -124,6 +180,7 @@ describe("<concept> — the card the dial opens", () => {
         </p>
       </Concept>,
     );
+    unfold(container);
     const why = container.querySelector(".orrery-bloom__why");
     expect(why).toHaveTextContent("so what was agreed is checkable later.");
     expect(container.querySelectorAll(".orrery-bloom__why-lead")).toHaveLength(1);
@@ -136,6 +193,7 @@ describe("<concept> — the card the dial opens", () => {
         <p>a body with no reason in it</p>
       </Concept>,
     );
+    unfold(container);
     expect(container.querySelector(".orrery-bloom__why--absent")).toBeTruthy();
     expect(screen.getByText(/none recorded/)).toBeInTheDocument();
   });
@@ -155,6 +213,7 @@ describe("<concept> — the card the dial opens", () => {
       </Ontology>,
     );
     expect(container.querySelector(".orrery-bloom__deg")).toHaveTextContent("1 out / 0 in");
+    unfold(container);
     expect(screen.getByTitle(/observations/)).toHaveTextContent("none");
   });
 
@@ -164,7 +223,12 @@ describe("<concept> — the card the dial opens", () => {
         <Concept attrs={{ id: "rfc" }} label="RFC">{leaf("uses", { ref: "concept:system:run", relationship: "rides a run" })}</Concept>
       </Ontology>,
     );
-    expect(container.querySelector(".orrery-bloom__rel")).toHaveTextContent("ref");
+    // AND IT SAYS `uses`, THE WORD THE AUTHOR WROTE — it said `ref`, the attribute's name, which is
+    // the whole of his second catch: a stanza foot is mostly `<uses>` leaves, so the dial drew one
+    // repeated word that appears in no document.
+    expect(container.querySelector(".orrery-bloom__rel")).toHaveTextContent("uses");
+    expect(container.querySelector(".orrery-bloom__rel")).not.toHaveTextContent("ref");
+    unfold(container);
     fireEvent.click(screen.getByTitle(/untyped references/));
     expect(screen.getByText("concept:system:run")).toBeInTheDocument();
   });
@@ -174,6 +238,7 @@ describe("<concept> — the card the dial opens", () => {
     const { container } = render(
       <Concept attrs={{ id: "rfc", docs: "corpus:how-we-work:rfcs.md#What makes a document an RFC" }} label="RFC" />,
     );
+    unfold(container);
     fireEvent.click(screen.getByTitle(/what documents it/));
     const btn = screen.getByRole("button", { name: /corpus:how-we-work/ });
     fireEvent.click(btn);
@@ -185,6 +250,12 @@ describe("<concept> — the card the dial opens", () => {
     await waitFor(() => expect(btn.classList.contains("is-refused")).toBe(true));
     expect(btn.title).toBe("no such heading");
     expect(container.querySelector(".orrery-bloom")).toBeTruthy();
+  });
+
+  it("AN EDGELESS CARD SAYS SO IN ITS FOOTER rather than inviting a hover that cannot happen — the fold made this strip the bottom of a row, where an impossible instruction is the whole line", () => {
+    render(<Concept attrs={{ id: "lonely" }} label="lonely" />);
+    expect(screen.getByText(/no edges — this concept reaches nothing/)).toBeInTheDocument();
+    expect(screen.queryByText("hover an edge to read what it says")).toBeNull();
   });
 
   it("splitList reads |-separated provenance and drops empties", () => {

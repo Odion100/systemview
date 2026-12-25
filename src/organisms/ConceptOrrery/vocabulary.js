@@ -21,6 +21,10 @@ export const VERBS = {
   proxies: { axis: "lateral", tone: "proxy", reads: "proxies" },
   "proxied-by": { axis: "lateral", tone: "proxy", reads: "is proxied by" },
   mentions: { axis: "lateral", tone: "weak", reads: "mentions" },
+  // `ref` IS THE LEGACY SPELLING AND IT STAYS. A `<uses ref=…>` leaf now builds an edge whose verb
+  // is `uses` — the word the author wrote — but a stored row or an older record may still carry
+  // `ref`, and a verb this table has never met would draw as an unnamed lateral. Resolving it
+  // costs one line; dropping it would silently reclassify old data.
   ref: { axis: "lateral", tone: "weak", reads: "references (untyped)" },
 };
 

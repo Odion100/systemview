@@ -144,7 +144,18 @@ const scssImports = (dir, seen = new Set()) => {
   }
   return seen;
 };
-const SHEETS = ["src/sass/theme.scss", ...[...scssImports(path.join(ROOT, "src/atoms/Markdown"))].sort()];
+// AND `themes.scss`, WITH A THEME CHOSEN THE WAY THE APP CHOOSES ONE — the second half of the same
+// gap, found the same way and measured rather than assumed. `--sv-block` and `--sv-block-border`
+// exist ONLY inside a theme mixin (`[data-sv-theme="nebula"]`) and NOT in the default palette, so
+// with no theme every bordered block in this instrument's history has been photographed with no
+// fill and no edge while being correct in his window.
+//
+// AND THE ATTRIBUTE CANNOT BE HAND-WRITTEN ONTO THE PAGE: `appTheme.js` is in this bundle's import
+// graph and REMOVES `data-sv-theme` on load when storage names no theme (the default palette is the
+// bare `:root`). Measured — the attribute was gone by the time anything rendered, which is why the
+// first attempt at this changed the photograph not at all. So the theme is written where the app
+// reads it, `localStorage["sv.appTheme"]`, before the bundle runs.
+const SHEETS = ["src/sass/theme.scss", "src/sass/themes.scss", ...[...scssImports(path.join(ROOT, "src/atoms/Markdown"))].sort()];
 fs.writeFileSync(
   path.join(OUT, "md.css"),
   SHEETS.map((rel) =>
@@ -156,8 +167,18 @@ fs.writeFileSync(
   ).join("\n"),
 );
 
+// THE TWO HALVES ARE ONE PAGE, AND THAT IS HONEST ABOUT THE ATOM AND NOT ABOUT THE THEME. The
+// dark pane is `.markdown--dark`, a SCOPE — but a theme's dark tokens live on the ROOT
+// (`[data-sv-theme=x].sv-dark`), so anything the markdown scope does not redeclare (`--sv-block`,
+// `--sv-block-border`, the kind colours) is the LIGHT theme's value sitting under dark-mode text
+// in that half. Real in this photograph, not real in his window, where the root carries the mode.
+// `SV_LOOK_MODE=dark` puts the mode on the root so the dark half is the truth instead — written as
+// `localStorage["sv.appDark"]`, not as a class, for the same reason as the theme: `appTheme.js`
+// owns both and rewrites the root from storage the moment the bundle loads.
 const PAGE = `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="./md.css">
+<script>localStorage.setItem("sv.appTheme", ${JSON.stringify(process.env.SV_LOOK_THEME || "nebula")});</script>
+<script>${process.env.SV_LOOK_MODE === "dark" ? 'localStorage.setItem("sv.appDark", "true");' : 'localStorage.removeItem("sv.appDark");'}</script>
 <style>:root{--sv-border:#dfe3ec;--sv-bg:#fff;--sv-text-muted:#8b93a7;--sv-dead:#b4675a}body{margin:0}</style>
 </head><body><div id="root"></div><script type="module" src="./bundle.js"></script></body></html>`;
 

@@ -79,12 +79,17 @@ it("resolves an unscoped target in the concept's own scope and counts the ladder
   expect(g.counts.crossScope).toBe(2); // client is-a system:concept, and the-window's untyped ref
 });
 
-it("an authored <uses ref> becomes the weakest edge there is, rather than nothing", () => {
+it("an authored <uses ref> becomes the weakest edge there is, rather than nothing — AND IT SAYS `uses`", () => {
+  // IT USED TO SAY `ref`, and this assertion pinned that. The attribute is spelled `ref=`; the verb
+  // the author wrote is `uses`, and the word is what every pill and edge label prints — so a stanza
+  // foot full of `<uses>` leaves drew one repeated word that appears nowhere in the document. His
+  // catch 2026-12-25. The WEAKNESS is unaffected: it is carried by the edge's `kind`, which the
+  // dotted stroke keys on, and that is asserted on the line above rather than left implied.
   const g = buildGraph(answer(SET));
   const ref = g.edges.find((e) => e.kind === "uses");
   expect(ref.from).toBe("agent:ag:the-window");
   expect(ref.to).toBe("system:relation");
-  expect(ref.verb).toBe("ref");
+  expect(ref.verb).toBe("uses");
 });
 
 it("reads the ladder as the ring order — system inside, agents outside", () => {

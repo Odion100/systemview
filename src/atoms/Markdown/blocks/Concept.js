@@ -33,6 +33,11 @@ import "./ontology.scss";
 //     only once the whole registry is in hand; a stanza holds its own. Drawn honestly as zero
 //     rather than hidden, which is the same call the table made this morning about its column.
 //
+// AND IT ARRIVES SHUT. The card folds to a row — the header, the address, the origin line, its
+// edges and the tape — and opens on a caret by the header. That is built into the card itself and
+// turned on here, which is the shape he asked for: the fold is across both instances, the decision
+// to come in folded is this one's.
+//
 // `docs=` is WHAT DOCUMENTS IT — |-separated dialable corpus addresses. `from=` is WHAT DECIDED IT
 // — |-separated registered-document addresses (G-105: both are FIELDS, never edges). Both stay
 // PRESSABLE here, as they have been since slice 4: the card lists the addresses inside its chips
@@ -96,7 +101,7 @@ export function stanzaParts(children) {
       }
       leaves.push(
         p.dname === "uses"
-          ? { kind: "uses", verb: "ref", to: a.ref || "", relationship: a.relationship || "", why: "" }
+          ? { kind: "uses", verb: "uses", to: a.ref || "", relationship: a.relationship || "", why: "" }
           : {
               kind: "relation",
               verb: a.verb || "",
@@ -167,7 +172,19 @@ const Concept = ({ attrs = {}, kind = "container", label = "", children }) => {
 
   return (
     <div className="md-concept-card" data-concept={node.id || undefined}>
-      <Bloom node={{ ...node, body: body.length ? body : null, why }} tape={tape} onPeek={setPeek} onAddress={onAddress} />
+      {/* `collapsible` IS THE ONE THING THAT DOES NOT GO ACROSS BOTH INSTANCES, and it is his own
+          rule about where a difference belongs: *"you make the changes behind configurations … the
+          only thing that doesn't go across both instances of the card is the expanding."* A
+          document's stanza arrives SHUT — head, address, origin, edges and tape, as a row — and a
+          caret by the header opens the body and the Why. The dial passes nothing: a card you
+          pressed a node to open is already the expansion. */}
+      <Bloom
+        node={{ ...node, body: body.length ? body : null, why }}
+        tape={tape}
+        onPeek={setPeek}
+        onAddress={onAddress}
+        collapsible
+      />
     </div>
   );
 };

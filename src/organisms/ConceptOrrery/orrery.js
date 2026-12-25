@@ -147,14 +147,22 @@ export function buildGraph(res) {
     }
     // `<uses ref=…>` — the authored untyped reference. Same address grammar, so it resolves the
     // same way and is drawn as the weaker edge it is.
+    //
+    // ITS VERB IS `uses`, WHICH IS WHAT THE AUTHOR WROTE. It used to be `ref` — the ATTRIBUTE name
+    // leaking into the verb slot — so every one of these pills and labels read "ref" while the
+    // document said `<uses>`, and a stanza foot is mostly `<uses>` leaves, which is why the dial
+    // looked like one word repeated. His catch 2026-12-25: *"all of these say ref … why don't they
+    // just say exactly what it is?"* NOTHING ABOUT THE DRAWING CHANGES: the dotted, faded stroke
+    // keys on the edge's KIND (`orrery__edge--uses`), never on this word, so the untyped edge still
+    // reads as the weaker thing it is.
     for (const ref of node.uses) {
       const m = ADDRESS.exec(String(ref).trim());
       const target = m ? keyOf(m[1] || node.scope, m[2]) : null;
       if (!target || !byKey.has(target) || target === node.key) {
-        node.stubs.push({ verb: "ref", to: String(ref), relationship: "", why: "", kind: m ? "unresolved" : "refused" });
+        node.stubs.push({ verb: "uses", to: String(ref), relationship: "", why: "", kind: m ? "unresolved" : "refused" });
         continue;
       }
-      push(node.key, target, { verb: "ref", to: String(ref), relationship: "", why: "" }, "uses");
+      push(node.key, target, { verb: "uses", to: String(ref), relationship: "", why: "" }, "uses");
     }
   }
 

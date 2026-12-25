@@ -106,6 +106,25 @@
     display: flex;
     align-items: baseline;
     gap: 6px;
+
+    /* THE WHOLE HEAD IS THE CONTROL when the card can fold — a caret alone is a 12px target on a
+       row whose job is to open. The caret still carries the state for a screen reader. */
+    &--press { cursor: pointer; }
+  }
+  /* THE CARET, by the header, as he described it. Baseline-aligned with a 21px label, so it is
+     nudged rather than centred — a flex `align-items: baseline` on a glyph this small otherwise
+     hangs it off the cap height. */
+  &__caret {
+    font: inherit;
+    font-size: 11px;
+    line-height: 1;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sv-text-muted);
+    cursor: pointer;
+    position: relative;
+    top: -2px;
   }
   &__label {
     flex: 1;
@@ -277,6 +296,13 @@
     color: var(--sv-text-faint);
     font-style: italic;
   }
+  /* A SHUT CARD IS A ROW: the head, the address, the origin, the edges and the tape. Its inner
+     padding tightens, because the thing that justified 14px of air was the prose that is no longer
+     there, and a stanza of six of these is a list rather than six boxes. */
+  &--shut &__inner { padding: 8px 12px; }
+  &--shut &__label { font-size: 16px; }
+  &--shut &__relations { margin-top: 4px; padding-top: 4px; }
+
   &__relations {
     display: flex;
     flex-wrap: wrap;
