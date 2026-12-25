@@ -579,3 +579,11 @@ expose a 440px cap. It now asserts paint order (`elementFromPoint`), the compute
 surface in the stack, and fills-the-band — each proven to bite by mutation. Jest could not have
 caught any of it: jsdom computes no layout and applies no stylesheet, which is why 4488 tests passed
 through all four.
+
+## The record
+
+Closed one-way by `commitLinks` 2026-12-25 — both commits named this RFC in a `Serves:` trailer and
+this document did not say it back.
+
+<commit sha="77a63cfb"/>
+<commit sha="0ca5fce1"/>

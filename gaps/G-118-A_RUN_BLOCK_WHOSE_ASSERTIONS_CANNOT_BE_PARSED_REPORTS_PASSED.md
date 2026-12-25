@@ -278,3 +278,8 @@ until somebody grows it"*). It is **not** this gap: the symptom's block had step
 assertion, and closing the empty-block hole would not have changed its reading by one bit. I did not
 hit it doing work — a blind pass noticed it while reading their file — so it goes to its owner as a
 briefing to judge, rather than as a document filed into their repo on my say-so.
+
+## The record
+
+<commit sha="0ca5fce1"/>
+<commit sha="d243a276"/>

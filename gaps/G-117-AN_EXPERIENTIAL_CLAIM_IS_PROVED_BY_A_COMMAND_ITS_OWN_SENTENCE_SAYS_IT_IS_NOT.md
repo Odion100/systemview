@@ -269,3 +269,13 @@ absolute. What caught it was printing `files read` beside the finding. A measure
 clean zero without reporting its own denominator is the same shape as a repro that greens without
 the thing moving: the proxy answered, the object never moved. Recorded here rather than in the chat,
 because the next person to count claims across the registry will hit the same path rule.
+
+## The record
+
+The commits that closed it. **None of them carries a `Serves: G-117` trailer and that is my miss** —
+`commitLinks` read them as serving nothing, so the link is one-sided and readable only from this
+document. Recorded rather than rewritten: the commits are pushed, and the document side is the half
+that can still be made true.
+
+<commit sha="99e229e4"/>
+<commit sha="513c4e1f"/>
