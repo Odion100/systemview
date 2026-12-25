@@ -131,6 +131,7 @@ document, not as tag source, because agents and the user meet it in the window.
 <commit sha="7b54223f" project="autobot"/>
 <commit sha="f4c79fd5"/> <commit sha="f82ee4a0"/>
 <commit sha="32bed1a7"/>
+<commit sha="3c1a5aa4"/> <commit sha="88a3d294"/> <commit sha="45c6e4d2"/>
 </objective>
 
 <objective id="O-dynamic-projection" owner="systemview-test" state="open" needs="O-concept-grammar">
@@ -624,6 +625,7 @@ walkable because a relation's target is an address.
   two places
 - no surface here writes to any store
 - no derived staleness score renders before data exists to calibrate one — raw facts in v1
+<commit sha="d1d2f238"/> <commit sha="6089cb57"/> <commit sha="5fd01f4b"/> <commit sha="4001d6b9"/>
 </objective>
 
 <objective id="O-memory-and-collected-holds" owner="systemview-test" state="open" needs="O-concept-store">
@@ -686,6 +688,7 @@ behind us and just continue our work."* So the documents get REWRITTEN, not appe
   CONCEPTS tenant from per-turn delivery. The per-turn channel itself is not this arc's to remove —
   it carries another document's met claim, whose content genuinely changes every turn. Stop paying
   per-turn for what does not change per-turn; that is the whole of it.
+<commit sha="07c203da"/> <commit sha="1c7adeee"/> <commit sha="a3dbec2f"/>
 </objective>
 
 ## What this arc deliberately does not do

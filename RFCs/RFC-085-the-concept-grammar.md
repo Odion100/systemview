@@ -225,6 +225,8 @@ label, the id and the provenance; the rest are in the expansion or not shown at 
 
 It is left UNMARKED on purpose. Marking an experiential claim met on my own reading would be putting
 a verdict in your mouth, and this is the last thing standing between `O-concept-grammar` and done.
+
+<commit sha="3c1a5aa4"/>
 </walkstep>
 </walkthrough>
 
