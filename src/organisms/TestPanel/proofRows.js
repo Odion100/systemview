@@ -120,8 +120,14 @@ export function summaryOf({ listed, ran, running, marks } = {}) {
   if (listed && listed.error) return listed.error;
   if (ran && ran.error && !((ran.tests || []).length)) return ran.error;
   if (ran && (ran.tests || []).length) {
-    const total = (ran.passed || 0) + (ran.failed || 0);
-    const head = `${total} ran — ${ran.passed || 0} passed, ${ran.failed || 0} failed`;
+    // THE THIRD STATE IS IN THE TOTAL AND IN THE LINE, AND ITS ZERO PRINTS (systemlynx G-118).
+    // A spec whose assertions could not all be parsed ran — it just has no verdict — so leaving it
+    // out of `total` would under-report what executed. And the zero is printed deliberately: the
+    // whole defect was a number nobody could see was missing, and a count that appears only when
+    // non-zero teaches a reader that its absence means nothing happened.
+    const incon = ran.inconclusive || 0;
+    const total = (ran.passed || 0) + (ran.failed || 0) + incon;
+    const head = `${total} ran — ${ran.passed || 0} passed, ${ran.failed || 0} failed, ${incon} inconclusive`;
     const unbuilt = (ran.problems || []).length;
     // SAID OUT LOUD. A run of four where a fifth could not be built reads as a clean four unless
     // the difference is printed, and a thinner run presented as a pass is the one outcome that

@@ -43,9 +43,9 @@ reason it did not ship as a proof of nothing is that I read the lower section on
 The defect is narrower: **a step with an unparseable assertion is treated as a step with no
 assertion rather than as a broken step**, so it cannot fail, and its container reports green.
 
-<claim id="c-an-unreadable-assertion-is-not-a-pass" kind="contractual" by="systemlynx">An executed spec with a dropped assertion reports INCONCLUSIVE — neither passed nor failed — with its surviving assertions' outcomes still printed, and every count line carries the third state, printing a zero rather than omitting it</claim>
+<claim id="c-an-unreadable-assertion-is-not-a-pass" kind="contractual" by="systemview-test" state="met" at="1798169248212" note="api/proofs.test.js, 'G-118 — a PARTIALLY unreadable block has no verdict'. specFromRun now RETURNS the dropped total its own JSDoc had claimed for as long as the function existed — that was the whole defect: the number was computed per step and landed only in `problems`, which renders in a different section from the one a reader reads. executeSpecs reads it off the spec and the row carries `inconclusive: true, dropped: N`, with `passed` no longer derivable from the assertions that happened to parse; the surviving failures stay on the row as evidence. Both count faces exclude it from `failed` for the same reason a dead wire is excluded — `!r.passed` alone sweeps every third state into the failure count, which is the exact filter that once turned a service being down into a wall of red. runProofs carries an UNCONDITIONAL `inconclusive` whose zero prints, and both empty-result shapes carry `inconclusive: 0` so a surface reading the field never gets undefined on one path and a number on the other. PROVEN BY MUTATION, not by assertion alone: with the one returned line removed, three hub tests go red and the partial block reports a clean pass again. The two honest neighbours are asserted untouched — all-readable still passes, zero-assertion still fails. AND THE TEST THAT STOOD GUARD OVER THIS IS NAMED IN THE FIX: api/proofs.test.js:292, titled 'an unreadable assertion is DROPPED AND COUNTED, never silently passed', checked that the step still runs and that the NOTICE says something. The notice was never the problem. It was green through the whole defect and would have stayed green; it now asserts `built.dropped` so its title is true of something it checks. 645 hub tests green.">An executed spec with a dropped assertion reports INCONCLUSIVE — neither passed nor failed — with its surviving assertions' outcomes still printed, and every count line carries the third state, printing a zero rather than omitting it</claim>
 
-<claim id="c-the-third-state-reaches-every-surface" kind="contractual" by="systemlynx|systemview-test">The mark and the rollup every proof surface reads derive that third state from the result, so the block's own verdict renders as neither a tick nor a red cross</claim>
+<claim id="c-the-third-state-reaches-every-surface" kind="contractual" by="systemview-test" state="met" at="1798169259376" note="src/utils/specRun.test.js, proofRows.test.js and arcProofsLine.test.js — 10 new window assertions, 4498 green. The blind pass was right that this had to be its own claim: the hub change is ADDITIVE, so every surface that never learned the word would have kept the old verdict in silence. specRun.js:55 was the two-state fold it named — `t.passed ? 'pass' : 'fail'` — which rendered no-verdict as a RED CROSS, blaming the service for the author's syntax. Now: `inconclusive` is in SPEC_STATES rather than bolted on at a surface; marksFrom folds three states; tallyOf counts it and treats it as SETTLED (it will not resolve by waiting, and leaving it out stranded a progress line at 2/3 forever); rollupOf ranks it above pass and below fail, so a group holding one is not a group that passed while a real failure beside it still shows as one. proofRows' head line puts it in the TOTAL (it ran — it just has no verdict) and prints its zero, asserted explicitly, plus an older-hub case that reads 0 rather than NaN. arcProofsLine says 'N inconclusive' with neither the pass nor the fail tone, and a run that is only inconclusive is no longer reported as 'no specs'. ProofsPanel needed no change — it reads summaryOf. ONE SURFACE DELIBERATELY NOT TOUCHED, and it is a finding rather than an omission: RunBlock's status is LOCAL state set by the in-window executor's onResult and never reads the hub's marks at all, so an `inconclusive` branch there would be a branch nothing can currently produce. Recorded below rather than shipped as dead code.">The mark and the rollup every proof surface reads derive that third state from the result, so the block's own verdict renders as neither a tick nor a red cross</claim>
 
 ## Why it is filed here
 
@@ -201,3 +201,35 @@ That is this gap's argument, in this gap's file, for a different third state, al
 and already carrying `notRun`/`notUp` beside the counts. So the design is not introducing a concept —
 it is applying one this runner already reached for once and did not generalise. Which is also the
 honest reason the fix is small.
+
+---
+
+## Built 2026-12-25 (systemview-test) — and two things found on the way
+
+Both claims met, proven by mutation rather than by assertion alone. What is worth reading beside
+the diff:
+
+**ONE SURFACE IS DELIBERATELY UNTOUCHED, AND IT IS A FINDING.** `RunBlock` was named in the design
+alongside the other four, but its `status` is LOCAL React state set by the in-window executor's
+`onResult` — it never reads the hub's marks, so the third state cannot currently reach it at all.
+An `inconclusive` branch there would be a branch nothing can produce. **The in-window run path and
+the hub's `runProofs` verdict are two different executors**, and only one of them learned the word.
+Recorded here rather than shipped as dead code; whoever unifies those paths inherits this line.
+
+**AND THE GUARD TEST'S TITLE IS NOW TRUE OF SOMETHING IT CHECKS.** `api/proofs.test.js:292` is
+called *"an unreadable assertion is DROPPED AND COUNTED, never silently passed"* and asserted that
+the step still runs and that the NOTICE says something. The notice was never the problem. It was
+green through the entire defect and would have stayed green — the same shape as the defect itself
+one level up, a reassuring surface sitting on top of a question nobody asked. It now asserts
+`built.dropped`.
+
+<claim id="c-dropped-is-returned-not-only-reported" kind="contractual" state="met" by="systemview-test" note="api/proofs.test.js. specFromRun's JSDoc has promised `→ { …, problems, dropped }` since the function was written and the return statement never carried it, so the one consumer that could have changed a verdict never saw the number. The doc was the specification and the code silently disagreed with it for the whole life of the feature. Now returned as the per-spec total, and asserted — with the fix removed, three hub tests go red.">The count a run block drops is readable from the result that run returns, not only from the notice printed beside it</claim>
+
+<details>
+<summary>What discharges this — run it yourself</summary>
+
+::cmd[cd ~/Systemly/systemview && yarn test:api 2>&1 | tail -5]
+
+::cmd[cd ~/Systemly/systemview && CI=true npx react-scripts test --watchAll=false --testPathPattern "(specRun|proofRows|arcProofsLine)" 2>&1 | tail -6]
+
+</details>

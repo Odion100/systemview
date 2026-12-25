@@ -416,6 +416,17 @@ function specFromRun({ src, label, attrs = {}, kind = "container" } = {}, scope 
     sections,
     run,
     problems,
+    // HOW MANY ASSERTIONS THE PARSER COULD NOT READ, IN THE RESULT — systemlynx G-118. This number
+    // was already computed per step (`toStep` above) and already named in `problems`, and the JSDoc
+    // on this function has claimed since it was written that it was returned here. It was not. So
+    // the only place it landed was a list the hub renders in a DIFFERENT SECTION from the results,
+    // and a step with an unparseable assertion became a step with FEWER assertions — executed,
+    // green on whatever survived, with its real checks silently absent.
+    //
+    // Narrow by construction: all-unreadable already fails (zero assertions is not a pass) and
+    // none-unreadable passes honestly. The hole is only the PARTIAL case, which is why nothing
+    // caught it — there was always something left to pass on.
+    dropped: mainSteps.reduce((n, st) => n + (st.dropped || 0), 0),
   };
 }
 

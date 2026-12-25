@@ -242,6 +242,11 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
       tests: [],
       passed: 0,
       failed: 0,
+      // THE SHAPE IS THE SAME WHETHER OR NOT ANYTHING RAN (G-118). A surface that reads
+      // `result.inconclusive` must get a number here too — `undefined` on the empty answer and a
+      // number on the full one is how a count line quietly renders nothing and teaches a reader
+      // that its absence means zero. Zero IS the honest answer for a run with no specs.
+      inconclusive: 0,
       // WHY there is nothing to run is the useful half — a scope that matched no document, and
       // documents that matched but carry no spec, are different problems with the same empty result.
       error: document
@@ -421,6 +426,11 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
       tests: [],
       passed: 0,
       failed: 0,
+      // THE SHAPE IS THE SAME WHETHER OR NOT ANYTHING RAN (G-118). A surface that reads
+      // `result.inconclusive` must get a number here too — `undefined` on the empty answer and a
+      // number on the full one is how a count line quietly renders nothing and teaches a reader
+      // that its absence means zero. Zero IS the honest answer for a run with no specs.
+      inconclusive: 0,
       ...(problems.length ? { problems } : {}),
       // "FAILED TO BUILD" IS A CLAIM ABOUT THE DOCUMENT, and it is the wrong one when the reason is
       // that nobody answered. A `::test` chip resolves by asking each service for its saved specs,
@@ -482,7 +492,17 @@ async function runProofs({ projectCode, document, arc, objective, headers = {}, 
     // or is lost. `runTests` has always read `!r.passed && !r.deadWire`; this read `!r.passed`, so
     // a service that was simply not up arrived as a wall of regressions in a document's own proofs.
     // An agent that trusts that number spends an hour debugging its document.
-    failed: rows.filter((r) => !r.passed && !r.deadWire).length,
+    failed: rows.filter((r) => !r.passed && !r.deadWire && !r.inconclusive).length,
+    // THE THIRD STATE, AND ITS ZERO IS PRINTED (systemlynx G-118). A spec whose assertions could not
+    // all be parsed has no verdict: a tick reports a thinner run as a clean one — which is the bug
+    // filed — and a cross blames the service for the author's syntax. So it is counted here, beside
+    // the two states that mean something, and never folded into either.
+    //
+    // UNCONDITIONAL ON PURPOSE, unlike `notRun` below it. The whole defect was a number a reader
+    // could not see was missing, and a count that appears only when non-zero teaches exactly the
+    // wrong lesson — that its absence means nothing happened. A standing `inconclusive: 0` is a
+    // reader being told, every time, that this was checked.
+    inconclusive: rows.filter((r) => r.inconclusive).length,
     // THE HONEST THIRD NUMBER, the same pair `runTests` answers with: how much the outage cost, and
     // whose outage it was. A proof that never ran is not a proof that failed, and it is not a proof
     // that passed either — it has no verdict, and saying so is the whole point of this change.

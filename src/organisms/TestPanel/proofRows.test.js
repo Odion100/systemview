@@ -118,7 +118,7 @@ describe("summaryOf — it has to be able to say four different things", () => {
 
   it("counts a run", () => {
     expect(summaryOf({ listed: LISTED, ran: { tests: [{}, {}], passed: 1, failed: 1 } })).toBe(
-      "2 ran — 1 passed, 1 failed",
+      "2 ran — 1 passed, 1 failed, 0 inconclusive",
     );
   });
 
@@ -127,7 +127,7 @@ describe("summaryOf — it has to be able to say four different things", () => {
       listed: LISTED,
       ran: { tests: [{}, {}], passed: 2, failed: 0, problems: [{ problem: "cannot read x.md" }] },
     });
-    expect(s).toBe("2 ran — 2 passed, 0 failed · 1 could not be built");
+    expect(s).toBe("2 ran — 2 passed, 0 failed, 0 inconclusive · 1 could not be built");
   });
 
   it("an error with no results at all is the error, not a count of zero", () => {
@@ -485,5 +485,28 @@ describe("the refusal says what tells them apart", () => {
     const untitled = [T("Profiles", "Users", "signUp", ""), T("Profiles", "Users", "signUp", "")];
     const { issues } = buildProofCards(rows, { projectCode: "buAPI", savedTests: untitled });
     expect(issues.join("\n")).toMatch(/cannot be addressed until it is given a title/);
+  });
+});
+
+// THE THIRD STATE IN THE HEAD LINE — systemlynx G-118. A spec whose assertions could not all be
+// parsed executed a thinner run and reported green. The zero is printed on purpose: the whole
+// defect was a number nobody could see was missing.
+describe("a spec with no verdict is counted, and its zero is printed", () => {
+  it("IS IN THE TOTAL — it ran, it just has no verdict, so leaving it out under-reports what executed", () => {
+    expect(
+      summaryOf({
+        ran: { tests: [{}, {}, {}], passed: 1, failed: 1, inconclusive: 1 },
+      }),
+    ).toBe("3 ran — 1 passed, 1 failed, 1 inconclusive");
+  });
+
+  it("PRINTS A ZERO rather than vanishing — a count that appears only when non-zero teaches that its absence means nothing happened", () => {
+    expect(summaryOf({ ran: { tests: [{}], passed: 1, failed: 0, inconclusive: 0 } })).toBe(
+      "1 ran — 1 passed, 0 failed, 0 inconclusive",
+    );
+  });
+
+  it("an older hub that does not send the field still reads as zero, never NaN", () => {
+    expect(summaryOf({ ran: { tests: [{}], passed: 1, failed: 0 } })).toBe("1 ran — 1 passed, 0 failed, 0 inconclusive");
   });
 });

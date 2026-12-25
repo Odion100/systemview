@@ -26,12 +26,19 @@ export function lightLine(state, arcId) {
   if (ran.error && !((ran.tests || []).length)) return { text: "no specs", tone: "none" };
   const passed = ran.passed || 0;
   const failed = ran.failed || 0;
-  if (!passed && !failed) return { text: "no specs", tone: "none" };
+  // NO VERDICT IS ITS OWN ANSWER HERE TOO (G-118), and on a one-line row it must not be folded
+  // into either neighbour: as a pass it hides a proof that never really ran, as a fail it blames
+  // the service for the author's syntax.
+  const incon = ran.inconclusive || 0;
+  if (!passed && !failed && !incon) return { text: "no specs", tone: "none" };
   // THE UNBUILT COUNT RIDES ALONG, because a run of four with a fifth that could not be built is not
   // a clean four — and this row is the only thing he may look at.
   const unbuilt = (ran.problems || []).length;
   const tail = unbuilt ? ` · ${unbuilt} unbuilt` : "";
   if (failed) return { text: `${failed} failed${tail}`, tone: "fail" };
+  // RANKED LIKE THE ROLL-UP: a real failure still wins, but an unreadable assertion outranks a
+  // pass — a run holding one is not a run that passed.
+  if (incon) return { text: `${incon} inconclusive${tail}`, tone: "none" };
   return { text: `${passed} passed${tail}`, tone: "pass" };
 }
 

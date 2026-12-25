@@ -42,12 +42,12 @@ describe("one address, so the listing and the run can finally be joined", () => 
 describe("the tally — the number that moves while a run is in flight", () => {
   it("counts each state and says whether anything is still going", () => {
     const t = tallyOf({ a: "pass", b: "pass", c: "fail", d: "running", e: "running" });
-    expect(t).toEqual({ total: 5, pass: 2, fail: 1, running: 2, settled: 3, moving: true });
+    expect(t).toEqual({ total: 5, pass: 2, fail: 1, running: 2, inconclusive: 0, settled: 3, moving: true });
   });
 
   it("a finished run is not moving, and an empty one is neither", () => {
     expect(tallyOf({ a: "pass", b: "fail" }).moving).toBe(false);
-    expect(tallyOf({})).toEqual({ total: 0, pass: 0, fail: 0, running: 0, settled: 0, moving: false });
+    expect(tallyOf({})).toEqual({ total: 0, pass: 0, fail: 0, running: 0, inconclusive: 0, settled: 0, moving: false });
     expect(tallyOf(null).total).toBe(0);
   });
 });
@@ -76,5 +76,40 @@ describe("one dot for many — and it errs toward red, never toward green", () =
   it("nothing marked under it says nothing — an unrun group is not a state", () => {
     expect(rollupOf(["x", "y"], M)).toBe("");
     expect(rollupOf([], M)).toBe("");
+  });
+});
+
+// ──────────────────────────────────────────────────────────────────────────────────────────────
+// THE THIRD STATE — systemlynx G-118. A run block whose assertions could not all be PARSED
+// executed a thinner spec and reported the result as a clean pass. The hub now says
+// `inconclusive` on the row; these are the surface half, and the reason the gap's claim was split
+// in two: the hub change is ADDITIVE, so a fold that never learned the word keeps the old verdict
+// in silence.
+describe("an unreadable assertion has no verdict, and the fold has to say so", () => {
+  it("MARKS IT INCONCLUSIVE, not fail — a cross would blame the service for the author's syntax", () => {
+    const ran = { tests: [
+      { at: "doc.md#L10", passed: false, inconclusive: true, dropped: 8 },
+      { at: "doc.md#L40", passed: true },
+      { at: "doc.md#L70", passed: false },
+    ] };
+    const marks = marksFrom(ran);
+    expect(marks["doc.md#L10"]).toBe("inconclusive");
+    expect(marks["doc.md#L40"]).toBe("pass");
+    expect(marks["doc.md#L70"]).toBe("fail");
+  });
+
+  it("A DROPPED BLOCK IS SETTLED, not still running — otherwise a progress line strands at 2/3 forever", () => {
+    const t = tallyOf({ a: "pass", b: "inconclusive", c: "fail" });
+    expect(t.inconclusive).toBe(1);
+    expect(t.settled).toBe(3);
+    expect(t.moving).toBe(false);
+  });
+
+  it("IT OUTRANKS PASS AND LOSES TO FAIL in a roll-up — a group holding one is not a group that passed", () => {
+    expect(rollupOf(["a", "b"], { a: "pass", b: "inconclusive" })).toBe("inconclusive");
+    // …but a real failure beside it is still a real failure.
+    expect(rollupOf(["a", "b"], { a: "fail", b: "inconclusive" })).toBe("fail");
+    // and running still wins over it, because that one WILL resolve by waiting.
+    expect(rollupOf(["a", "b"], { a: "running", b: "inconclusive" })).toBe("running");
   });
 });

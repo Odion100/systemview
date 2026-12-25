@@ -323,6 +323,12 @@ async function executeSpecs(
     // rather than only the saved-test face. The row keeps its failures either way — classification
     // changes the COUNT, never the evidence.
     const deadWire = isDeadWire(failures, unreachable, spec);
+    // ASSERTIONS THE PARSER COULD NOT READ, carried here from `specFromRun` — systemlynx G-118. Read
+    // off the spec for the same reason the dead-wire rule is classified here: a document's run block
+    // is executed through this function too, so its proof rows get the third state for free instead
+    // of each surface inventing one. A timeout zeroes it along with the assertion count — nothing
+    // ran, so nothing was dropped from a run that did not happen.
+    const dropped = timedOut ? 0 : Number(spec.dropped) > 0 ? Number(spec.dropped) : 0;
     // HOW MANY ASSERTIONS RAN, in the answer. An agent reading `passed: true` cannot tell four
     // assertions from none, and a step whose evaluations are all unsaved used to produce exactly
     // the same row as one that asserted everything (gaps/UNSAVED_EVALUATIONS…). The engine now
@@ -346,7 +352,14 @@ async function executeSpecs(
       //
       // This is the verdict half of the same incident as the dead-wire rule above. A proof that did
       // not run is not a proof that failed, and it is not a proof that passed — it has no verdict.
-      passed: !failures.length && asserted > 0,
+      // AND A DROPPED ASSERTION TAKES THE VERDICT AWAY ENTIRELY (systemlynx G-118). `dropped > 0`
+      // means the parser could not read one of this block's checks, so the block's verdict stops
+      // being derivable from the ones that happened to parse: a tick would report a thinner run as
+      // a clean one, which is the defect, and a cross would blame the service for the author's
+      // syntax, which is the same lie pointing the other way. Neither. The surviving failures stay
+      // on the row below — classification changes the COUNT, never the evidence.
+      passed: !failures.length && asserted > 0 && !dropped,
+      ...(dropped ? { inconclusive: true, dropped } : {}),
       ...(deadWire ? { deadWire: true } : {}),
       ...(timedOut ? { timedOut: true } : {}),
       // NOTHING RAN, SO NOTHING WAS ASSERTED. Reporting the step's assertion count after a timeout
@@ -439,7 +452,15 @@ async function runTests(
     ...where,
     ms,
     passed: rows.filter((r) => r.passed).length,
-    failed: rows.filter((r) => !r.passed && !r.deadWire).length,
+    // INCONCLUSIVE IS EXCLUDED HERE FOR THE SAME REASON A DEAD WIRE IS (G-118): a row with no
+    // verdict is not a regression, and `!r.passed` alone sweeps every third state into `failed`.
+    // That exact filter is what turned a service being down into a wall of red once already.
+    failed: rows.filter((r) => !r.passed && !r.deadWire && !r.inconclusive).length,
+    // Conditional here and UNCONDITIONAL in `runProofs` — deliberate, not drift. This is the
+    // saved-test face, where specs come from files that the parser either reads or rejects outright,
+    // so `dropped` cannot currently occur and a permanent `inconclusive: 0` would be noise. The
+    // proof surfaces print the zero because there the missing number WAS the defect.
+    ...(rows.some((r) => r.inconclusive) ? { inconclusive: rows.filter((r) => r.inconclusive).length } : {}),
     // HOW MANY HUNG, as its own number. A timeout is a failure — it is counted in `failed` — but a
     // run where three methods never answered is a different morning from one with three wrong
     // assertions, and the summary used to read identically.

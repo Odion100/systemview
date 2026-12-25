@@ -33,7 +33,10 @@ export const specKeyOf = (pathOrDoc, line) => {
 // window does not run that way — the panel's cards run one at a time in the page — so a queue was
 // a state the mechanism never has, shown as a dashed border on every card, meaning nothing. It
 // was also the thing that stuck: when the runner broke, seven specs sat saying "queued" forever.
-export const SPEC_STATES = ["running", "pass", "fail"];
+// THE THIRD STATE IS PART OF THE VOCABULARY, not a special case bolted on at a surface
+// (systemlynx G-118). A spec whose assertions could not all be parsed has NO verdict — a tick
+// reports a thinner run as a clean one, and a cross blames the service for the author's syntax.
+export const SPEC_STATES = ["running", "pass", "fail", "inconclusive"];
 
 /** The specs of ONE document in a listing, as keys — what a per-document step is about to run. */
 export function keysOfDocument(listed, documentId) {
@@ -52,7 +55,10 @@ export function marksFrom(ran) {
   for (const t of (ran && ran.tests) || []) {
     const key = String((t && t.at) || "");
     if (!key) continue;
-    out[key] = t.passed ? "pass" : "fail";
+    // A TWO-STATE FOLD RENDERED INCONCLUSIVE AS FAILURE, and that is why G-118's claim had to be
+    // split in two: the hub change is ADDITIVE, so a surface that never learned the third state
+    // keeps the old verdict in silence — a red cross where the truth is "no verdict".
+    out[key] = t.inconclusive ? "inconclusive" : t.passed ? "pass" : "fail";
   }
   return out;
 }
@@ -82,7 +88,10 @@ export function tallyOf(marks = {}) {
   const pass = n("pass");
   const fail = n("fail");
   const running = n("running");
-  return { total: v.length, pass, fail, running, settled: pass + fail, moving: running > 0 };
+  const inconclusive = n("inconclusive");
+  // INCONCLUSIVE IS SETTLED — it is not still running, and it is not going to resolve by waiting.
+  // Leaving it out of `settled` would strand a progress line at "3/4" forever.
+  return { total: v.length, pass, fail, running, inconclusive, settled: pass + fail + inconclusive, moving: running > 0 };
 }
 
 /**
@@ -96,6 +105,10 @@ export function rollupOf(keys = [], marks = {}) {
   if (!had.length) return "";
   if (had.includes("fail")) return "fail";
   if (had.includes("running")) return "running";
+  // INCONCLUSIVE OUTRANKS PASS AND LOSES TO FAIL (G-118). A group holding one spec whose
+  // assertions could not be parsed is not a group that passed — the honest roll-up is "no verdict
+  // for this group" — but a real failure beside it is still a real failure and must show as one.
+  if (had.includes("inconclusive")) return "inconclusive";
   // PART-RUN IS NOT RUNNING. This returned "running" for "some answered, some not", so one spec
   // run inside a seven-spec group left that group pulsing for the session over nothing executing.
   return had.length === keys.length ? "pass" : "";

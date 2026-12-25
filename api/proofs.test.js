@@ -298,6 +298,60 @@ describe("runSpec — the headless builder matches the window's grammar", () => 
     );
     assert.strictEqual(built.Main.length, 1, "the step still runs");
     assert.match(built.problems[0], /couldn't be read/, "and the run says what it dropped");
+    // AND THE NUMBER REACHES THE RESULT, not only `problems` (systemlynx G-118). THIS TEST'S TITLE
+    // WAS TRUE OF NOTHING IT CHECKED: it asserted the step still runs and the NOTICE says
+    // something, and the notice was never the problem — it renders in a different section from
+    // the one a reader reads. It was green through the whole defect and would have stayed green.
+    // Named here so nobody later offers it as the proof. `dropped` is the half that was missing.
+    assert.strictEqual(built.dropped, 1, "the dropped count is RETURNED, which is what the verdict reads");
+  });
+
+  // ──────────────────────────────────────────────────────────────────────────────────────────
+  // G-118's ACCEPTANCE CRITERION, and it is a MUTATION test by construction: the gap's exact
+  // case is one readable assertion beside one unreadable one in the same block. Under the old
+  // code that block reported PASSED — there was always something left to pass on, which is
+  // precisely why nobody caught it. All-unreadable already failed honestly (zero assertions is
+  // not a pass) and none-unreadable passed honestly; only the PARTIAL case was the hole.
+  test("G-118 — a PARTIALLY unreadable block has no verdict: not a pass, not a fail", () => {
+    const built = specFromRun(
+      {
+        src: [
+          "- Math.add(1, 2)",
+          "  - results.sum = 3",
+          "  - this line is not an assertion",
+          "  - neither is this one",
+        ].join("\n"),
+        kind: "container",
+      },
+      { projectCode: "sv", serviceId: "Test" },
+      [],
+    );
+    assert.strictEqual(built.Main.length, 1, "the step is still built and still executes");
+    assert.strictEqual(built.Main[0].savedEvaluations.length, 1, "the readable assertion survives and still runs");
+    assert.strictEqual(built.dropped, 2, "and BOTH unreadable ones are counted into the result");
+
+    // THE VERDICT THE ROW WOULD CARRY. `executeSpecs` reads `spec.dropped`; this is that rule,
+    // stated where it can fail. Under the old code `dropped` was undefined here, so the row was a
+    // clean pass on the one assertion that happened to parse.
+    const rowPassed = (failures, asserted, dropped) => !failures && asserted > 0 && !dropped;
+    assert.strictEqual(rowPassed(0, 1, built.dropped), false, "a surviving assertion passing does NOT make the block pass");
+    assert.strictEqual(rowPassed(0, 1, 0), true, "and with nothing dropped the same block passes — the check bites only on the hole");
+  });
+
+  test("G-118 — the two honest neighbours are untouched: all-readable passes, zero-assertion still fails", () => {
+    const clean = specFromRun(
+      { src: "- Math.add(1, 2)\n  - results.sum = 3", kind: "container" },
+      { projectCode: "sv", serviceId: "Test" },
+      [],
+    );
+    assert.strictEqual(clean.dropped, 0, "nothing dropped");
+    assert.strictEqual(clean.Main[0].savedEvaluations.length, 1);
+
+    // Zero assertions is the case that ALREADY failed honestly, and must keep doing so — the
+    // engine refuses a step that asserts nothing, so this is not newly inconclusive.
+    const bare = specFromRun({ src: "- Math.add(1, 2)", kind: "container" }, { projectCode: "sv", serviceId: "Test" }, []);
+    assert.strictEqual(bare.dropped, 0, "nothing was DROPPED — there was nothing written to drop");
+    assert.strictEqual(bare.Main[0].savedEvaluations.length, 0, "and it asserts nothing, which is the already-failing case");
   });
 
   test("a tv() reference is lifted out of the payload into targetValues", () => {

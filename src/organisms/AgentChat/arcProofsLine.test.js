@@ -65,3 +65,29 @@ describe("what it says when the run is its own", () => {
     expect(lightLine(ran({ passed: 0, failed: 0, tests: [] }), "ARC-4")).toEqual({ text: "no specs", tone: "none" });
   });
 });
+
+// THE ONE ROW HE MAY ACTUALLY LOOK AT — systemlynx G-118. On a single line the third state must
+// not be folded into either neighbour: as a pass it hides a proof that never really ran, as a
+// fail it blames the service for the author's syntax.
+describe("an unreadable assertion is neither a pass nor a fail on the arc line", () => {
+  it("SAYS INCONCLUSIVE, and wears neither the pass nor the fail tone", () => {
+    const l = lightLine(ran({ tests: [{}, {}], passed: 1, failed: 0, inconclusive: 1 }), "ARC-4");
+    expect(l.text).toBe("1 inconclusive");
+    expect(l.tone).not.toBe("pass");
+    expect(l.tone).not.toBe("fail");
+  });
+
+  it("A REAL FAILURE STILL WINS — ranked the same way the roll-up ranks it", () => {
+    const l = lightLine(ran({ tests: [{}, {}], passed: 0, failed: 1, inconclusive: 1 }), "ARC-4");
+    expect(l.text).toBe("1 failed");
+    expect(l.tone).toBe("fail");
+  });
+
+  it("a run that is ONLY inconclusive is not 'no specs' — something ran and the answer is no verdict", () => {
+    expect(lightLine(ran({ tests: [{}], passed: 0, failed: 0, inconclusive: 1 }), "ARC-4").text).toBe("1 inconclusive");
+  });
+
+  it("an older hub that never sends the field still reads exactly as it did", () => {
+    expect(lightLine(ran({ tests: [{}], passed: 1, failed: 0 }), "ARC-4").text).toBe("1 passed");
+  });
+});
