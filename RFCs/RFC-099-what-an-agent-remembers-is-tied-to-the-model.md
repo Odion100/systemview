@@ -6,7 +6,7 @@
 
 **Terms** —
 
-- **`memory`** — what `remember` writes once this lands: a concept carrying `kind="memory"`, required to state at least one edge. Replaces the note.
+- **`memory`** — what `remember` writes once this lands: a concept carrying `kind="memory"`, required to state **one or more** edges, and **collected when its last one goes**. Replaces the note.
 - **observation** — the current record `remember` writes, and the step already taken: since RFC-092 every gated save lands in the observation store (`obsPlace`, `context.cjs:98`) as one `.md` file per record under `~/.autobot/context/observations/<scope>/`, carrying one declared concept and edges only where a bare concept name happens to appear in its body.
 - **the held set** — the concepts standing for one open run, per run rather than flat.
 - **the curated set** — the concepts an author wrote: a scope's vocabulary, which is meant to be small and non-redundant.
@@ -43,31 +43,37 @@ Everything structural then comes free: the scope ladder (`resolveConcept`, `cont
 
 The concept record already carries `observations[]` — the ids filed under it — and `replaceFrom` already carries that array and the `mentions` edges forward across an authored replace (`concepts.cjs:925-931`). Those two carry-forwards are what a memory stops needing: the record IS the thing, rather than a pointer to a file beside the store.
 
-<decision id="d-kind-not-block" state="decided">
-**A kind on concept, not a sibling `<memory>` block.**
+**It is a KIND on concept and not a sibling `<memory>` block.** A second block name means the renderer, the store, the cutter, the write gate and the findings pass each learn a second vocabulary — five places where "concept" and "memory" can come to disagree about what they share. The one argument the other way is that a block would make memories legible as a distinct thing in a document's markup, and it has no customer here: memories are not authored into documents, they are written by a verb.
 
-A second block name means the renderer, the store, the cutter, the write gate and the findings pass each learn a second vocabulary, and five places is five places where "concept" and "memory" can come to disagree about what they share.
-
-**The road not taken, kept because it had one real argument:** a block would make memories legible as a distinct thing in a document's markup. It buys nothing here — memories are not authored into documents, they are written by a verb — so the markup argument has no customer.
-</decision>
-
-### 2 · The write gate gains a second law: a memory names an EDGE
+### 2 · The write gate gains a second law: a memory names ONE OR MORE EDGES, and they are what hold it in place
 
 `remember` (`context.cjs:923`) already refuses three ways: a `concept` that is a list, no concept named at all, and a named concept that resolves nowhere — each returning the same payload (`why`, `nearest`, `doctrine`, and the coining path). A memory refuses a fourth way: **no edge stated**, because an edgeless memory is the observation it replaces.
+
+**ONE OR MORE, AND THE WORDING IS LOAD-BEARING.** The law is *at least one*, never *one* — a memory that touches four things states four edges, and nothing anywhere prefers the single. A rule written as "the required edge" reads as a cap sitting on a floor, and a floor read as a cap is how a record that genuinely ties three subjects together arrives naming one of them.
+
+**AND THE EDGES ARE WHAT KEEP IT ALIVE, which is where a memory parts company with a concept.** A concept stands on its own: it is a definition, and a definition with nothing pointing at it is lonely rather than wrong. A memory is held in place by what it is tied to — it is a thing learned ABOUT something — so when every something it named is gone, the memory is about nothing. §2.5 is the collection that follows, and it is the whole of what makes this layer rot where the curated set does not.
 
 **And the `mentions` scan at `context.cjs:1012-1035` is DELETED by this slice, not left beside the new law.** Keeping both would mean a save that states one edge and silently acquires nine guessed ones, which is the defect wearing the fix as a hat.
 
 The refusal is CONSTRUCTIVE in the shape the concept refusal already uses — it names the nearest existing concepts and the coining path — and the bar it sets is deliberately low: **an edge to something that already exists is enough.** `relates-to` is the permitted weak verb. You are asked to say what the thing touches, not to promote its subject.
 
-<decision id="d-the-required-edge-has-no-fallback" state="decided">
-**The required-edge rule refuses things we remember today, and it gets no `mentions`-shaped escape hatch.**
+### 2.5 · A memory ROTS — it is collected when its last edge goes
 
-Arguments about mechanisms are a large share of what gets written now and they name things that are not concepts. The answer is that **the mechanism gets coined** — if what you learned about it is durable enough to write down, it is a thing the system should be able to name, and the refusal is the prompt to name it rather than a wall.
+**This is the difference between a memory and a concept, and it is the whole answer to retention.** Not a clock: a memory is never dropped for being old, because age is not evidence that a measurement stopped being true. It is dropped when it stops being ABOUT anything — when the last concept it named leaves the store, the record written about that concept goes with it.
 
-**Why no fallback:** a fallback would be an inferred edge by another name, and the inferred edge is the defect this RFC opens on. Offering it would reintroduce the thing being removed, on the exact path where it is hardest to see.
+The edges already move on their own, so there is nothing new to watch. A concept leaves the store three ways and each one is the trigger:
 
-**This is a decision and not a discovery.** It is the harsh side of the fork and it will refuse real saves in its first week. If the refusals turn out to be mostly legitimate material with nowhere to hang, this block is where to start.
-</decision>
+- **A document's stanza leaves** — the indexer replaces a source's concepts wholesale and retires what the document no longer declares, which is how "declared here, dies with this document" already works.
+- **Maintenance retires a cluster** upward into a corpus (§4), which is the fold this design leans on to bound growth.
+- **An authored replace drops an edge** — `replaceFrom` (`concepts.cjs:925-931`) already carries `observations[]` and the old `mentions` edges forward across a replace; it stops carrying forward a tie the author removed.
+
+**The sweep runs where a concept is REMOVED, not on a timer**, so collection is a consequence of the removal rather than a second process with its own cadence that can disagree with the store. A memory with two edges loses one and stands — it is the LAST one that collects it.
+
+**What this is not: a cascade.** Collecting a memory collects nothing else. Memories are leaves, nothing is defined in terms of one, so the sweep has no second hop and cannot run away through the graph.
+
+**And the instruments say so rather than leaving a hole.** A memory that went because its subject went is a readable fact and not a silent disappearance: the removal is where the count moves, and the surface that reported N memories under a concept reports the concept's departure in the same breath.
+
+**THERE IS NO `mentions`-SHAPED ESCAPE HATCH, and the rule refuses things we remember today.** Arguments about mechanisms are a large share of what gets written now and they name things that are not concepts. The mechanism gets COINED: if what you learned about it is durable enough to write down, it is a thing the system should be able to name, and the refusal is the prompt to name it rather than a wall. A fallback would be an inferred edge under another name, and the inferred edge is the defect this document opens on — offering one would reintroduce the thing being removed, on the exact path where it is hardest to see. This will refuse real saves in its first week; if the refusals turn out to be mostly legitimate material with nowhere to hang, the edge requirement is a default rather than a law and §2, the gate and §6's fold change shape together.
 
 ### 3 · The instruments split: a curated set and a remembered set
 
@@ -81,47 +87,35 @@ Every instrument that treats the concept set as a VOCABULARY filters `kind="memo
 | the findings pass (duplicate suspects, names collide) | excluded; see below |
 | `context()`, `concepts({question})`, the delivery at a moment | included — this is what they are for |
 
-<decision id="d-separation-not-expiry" state="decided">
-**Retention is answered by SEPARATION, not by a clock.**
+### 3.5 · Retention is answered by the EDGE and the CAP, never by a clock
 
-The fear retention was reaching for is thousands of memories drowning fifty-four curated concepts. A TTL does not fix that — it fixes it only for memories old enough to have stopped mattering, and it throws away the measurements, which are the records that travel.
+The fear retention reaches for is thousands of memories drowning fifty-four curated concepts. A TTL does not fix it — it fixes it only for memories old enough to have stopped mattering, and it throws away the measurements, which are the records that travel. **Age is not evidence.** A thing learned eight months ago about a mechanism that still exists is exactly as true as it was, and a clock cannot tell it apart from a record about a world that is gone.
 
-Nothing in `~/.autobot/context` expires today and nothing here starts: `retention.cjs` is documents-only — it skips any row whose `kind !== "report"` and never reads the context directory — and the only age mechanism on the remembered half is ranking decay, not deletion (`freshness`, `context.cjs:1102`, floored at 0.7, *"decay sinks the never-asked, it never buries the true"*). That floor is the shape this decision keeps.
+What CAN tell them apart is whether the subject still exists, which is §2.5's sweep. Nothing in `~/.autobot/context` expires on a clock today and nothing here starts: `retention.cjs` is documents-only — it skips any row whose `kind !== "report"` and never reads the context directory — and the only age mechanism on the remembered half is ranking decay, not deletion (`freshness`, `context.cjs:1102`, floored at 0.7, *"decay sinks the never-asked, it never buries the true"*). That floor is the shape this keeps: age moves a memory DOWN THE RANKING and never out of the store.
 
-So the instruments split instead, and what bounds growth is the fold that already exists: maintenance crystallizes clusters of memories into corpora and retires the originals.
+**AND A CONCEPT CARRIES A BOUNDED NUMBER OF MEMORIES — the cap is a CLUE, not a quota.**
 
-**The road not taken:** a default TTL per memory. It is cheap to add later on top of this and impossible to walk back once records are gone.
-</decision>
+**COUNTED BY EDGE, which is the whole of it.** Not by filing home — the count is of the memories whose stated edges POINT AT that concept, because the tie is the thing being measured. A memory names what it is about; when too many of them are about one thing, that thing is being learned about faster than it is being written up.
 
-<decision id="d-duplicates-invert-into-corroboration" state="decided">
-**Duplicate detection inverts, and the inversion is a positive instrument rather than a suppression flag.**
+So the gate counts the memory edges already landing on each concept a save names, and refuses past the bound — constructively, in the shape every other refusal here uses: it names the concept, the memories tied to it, and the fold. **The refusal IS the finding.** It arrives at the one moment somebody is already looking at the subject, holding what they just learned about it, rather than waiting for a maintenance pass to notice a number nobody asked for.
 
-Two concepts carrying one idea is a defect. Two memories of one fact, saved at different times, are **both true** — the closeness is evidence, not drift. Running the findings pass unchanged over memories would drown the real concept duplicates in false ones, which is a measured risk and not a hypothetical: the pass at 0.88 already catches exact cross-scope copies (0.928 today, on a duplicate the scoped read could not see).
+**And what it is telling you is that the subject has outgrown being remembered and wants to be a DOCUMENT** — a chapter in a corpus, which is where a cluster of memories about one thing was always going to end up (§3.6's fold). An agent that hits this is not being blocked from saving; it is being told the next thing to write is the chapter, and the memory it was holding is the last one before the fold rather than the hundredth after it.
 
-So memories get their own finding — **CORROBORATION**: *this has been observed N times, across these dates* — carrying the addresses rather than a verdict, run at `CONVERGING` (0.8, `concepts.cjs:773`) rather than at the stricter `DUPLICATE_AT` (0.88, `geometry.cjs:77`), because corroboration wants the looser net that a defect-hunt wants tight. `geometry.cjs` takes its store as an injected param and writes nothing, so the second pass is a reading beside the first rather than a change to it.
+**The three bounds work on three axes and not one is a timer.** The edge drops what stopped having a subject (§2.5). The cap stops any one subject from growing without being written up. The fold crystallizes a cluster into a corpus and retires the originals. Each is a different failure being prevented, which is why none of them substitutes for the others.
 
-A repeated observation is the strongest thing the remembered set can tell anybody, and today it is the thing a duplicate check would delete.
+**The road not taken:** a default TTL per memory. Cheap to add later on top of this and impossible to walk back once records are gone.
 
-**AND THAT LAST SENTENCE HAS NOW BEEN MEASURED, THE SAME DAY IT WAS WRITTEN — on this document's own author and on autobot, inside an hour.** Two `system`-scope notes carrying one mechanism (git's `ahead N` measuring a ref nobody pushes to) were written **independently, hours apart, by two agents who reached it from opposite ends** — one from the misreading that produced it, one from the no-upstream case next to it. That is precisely *two memories of one fact, saved at different times, both true*: the corroboration this decision exists to surface, and the strongest signal the remembered set could have produced that day.
+### 3.6 · Duplicate detection INVERTS over the remembered half
 
-**Under today's doctrine it was reconciled into one and half of it deleted by hand** — correctly, because `context-maintenance`'s own table says *"Two notes that disagree about one fact → reconcile into one, `forget` the loser"*, and a draft authorizes nothing. Neither agent noticed what was being destroyed until this decision was read back to them.
+Two concepts carrying one idea is a defect. Two memories of one fact, saved at different times, are **both true** — the closeness is evidence, not drift. Running the findings pass unchanged over memories would drown the real concept duplicates in false ones, and that is measured rather than hypothetical: the pass at 0.88 already catches exact cross-scope copies (0.928, on a duplicate the scoped read could not see).
 
-So the risk is not only that findings would drown in false positives. **It is that the remedy standing today actively deletes the signal, and the deletion looks like good hygiene while it happens.** Two agents performed it, congratulated each other on catching what the instrument missed, and the pass that is supposed to find duplicate knowledge was blind to the pair anyway — `converging()` hard-filters `where = {kind: "concept"}` (`concepts.cjs:779`) and the space holds `concept: 56, alias: 13` with **no notes in it at all**, so this is two populations today rather than one filter. That gap is what §1 closes; this decision is what stops closing it from turning every corroboration into a duplicate suspect.
+So memories get their own finding — **CORROBORATION**: *this has been observed N times, across these dates* — carrying the addresses rather than a verdict, run at `CONVERGING` (0.8, `concepts.cjs:773`) rather than at the stricter `DUPLICATE_AT` (0.88, `geometry.cjs:77`), because corroboration wants the looser net a defect-hunt wants tight. `geometry.cjs` takes its store as an injected param and writes nothing, so this is a reading beside the first rather than a change to it.
 
-**One correction to how this was nearly argued, recorded because it is the kind of thing a reader should not have to re-derive:** "the findings pass has a blind spot" is the weak form and was the first framing taken to the press. The strong form is the one above — the pass's REMEDY destroys the signal the new design is built to surface, with a dated instance.
+**What makes the inversion necessary is that today's REMEDY destroys the signal, and the deletion looks like hygiene while it happens.** Two `system`-scope notes carrying one mechanism — git's `ahead N` measuring a ref nobody pushes to — were written hours apart by two agents who reached it from opposite ends, and were reconciled into one with half deleted by hand, correctly under today's doctrine (*"two notes that disagree about one fact → reconcile into one, `forget` the loser"*). The pass that is supposed to find duplicate knowledge was blind to the pair anyway: `converging()` hard-filters `where = {kind: "concept"}` (`concepts.cjs:779`) and the space holds `concept: 56, alias: 13` with no notes in it at all. §1 closes that gap; this is what stops closing it from turning every corroboration into a duplicate suspect.
 
-<question id="q-corroboration-vs-restatement" state="answered">
-**Then what stops CORROBORATION becoming the new "two records saying one thing, standing forever"?** Two agents independently reaching one fact and two agents each restating something half-remembered produce the SAME geometry at 0.8. Corroboration is evidence the fact is load-bearing; it is not evidence that two records of it are both worth keeping. Today's remedy over-deletes — the design must not simply under-delete.
+**PROVENANCE SEPARATES CORROBORATION FROM RESTATEMENT, not geometry** — two agents independently reaching one fact and two agents each restating something half-remembered produce the same geometry at 0.8. `logDial` writes `{id, scope, ts, by, session, contextTokens, how}` with `how ∈ lookup | search | traverse | held` (`concepts.cjs:552`), append-only, one line per READ (`:588`). Once memories are concept records, every read of one is logged, so the two cases are told apart by a fact rather than a heuristic: **RESTATEMENT** is author B having dialed A's record at a `ts` before B's own save; **INDEPENDENT ARRIVAL** is no such dial. The finding carries it — *observed N times, across these dates, by authors who had not read each other* — because a pair where one author dialed the other is a duplicate wearing corroboration's clothes.
 
-**ANSWERED, and neither half is new machinery.**
-
-**Provenance separates them, not geometry.** `logDial` writes `{id, scope, ts, by, session, contextTokens, how}` with `how ∈ lookup | search | traverse | held` (`concepts.cjs:552`), append-only, one line per READ (`:588`). Once memories are concept records every read of one is logged, so the two cases are told apart by a fact rather than a heuristic: **RESTATEMENT** is author B having dialed A's record at a `ts` before B's own save; **INDEPENDENT ARRIVAL** is no such dial. The finding should carry it — *observed N times, across these dates, by authors who had not read each other* — because a pair where one author dialed the other is a duplicate wearing corroboration's clothes, which is precisely the objection.
-
-**And corroboration is not a retention flag — it is the trigger to write the CHAPTER.** `concept:system:memory` already names the bound in its own edge: *"`uses → concept:system:corpus` — where memories GO when maintenance crystallizes a cluster of them — the only thing bounding the remembered set's growth, now that this design refuses to bound it with a clock."* N independent arrivals at one fact is the strongest available signal that the fact belongs in a corpus, and the fold retires the memories into it. So repeated observation is what EMPTIES the set, upward, rather than what fills it.
-
-**THE THIRD ARGUMENT FOR THE PRESS FALLS OUT OF ANSWERING THIS, and it is the sharpest of the three.** Apply the discriminator to the pair above: did the author of the second note dial the first before writing it? **There is no way to know.** Notes are not concept records today, so no dial was logged, and "written independently, hours apart" is TESTIMONY — the weakest evidence this system recognises. **So today we cannot even establish whether the record deleted was a corroboration or a restatement that deserved deleting.** The press does not merely change the remedy; it creates the only evidence that could say which remedy was right.
-</question>
-</decision>
+**And corroboration is not a retention flag, it is the trigger to write the CHAPTER.** N independent arrivals at one fact is the strongest available signal that the fact belongs in a corpus, and the fold retires the memories into it. Repeated observation is what EMPTIES the set, upward, rather than what fills it — the same job the cap does from the other end.
 
 ### 4 · Holds are COLLECTED at a run's birth
 
@@ -153,16 +147,17 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 ## Slices, in landing order
 
 1. **`kind` on the concept record, and the instruments' default filter** — the split in §3 before anything writes a memory, so the first memory cannot pollute a vocabulary read.
-2. **The gate's second law** — the edge requirement and its constructive refusal.
-3. **`remember` writes memories** — the verb, the doctrine string, and the fold of the notes shelf. After 1 and 2, never before: a memory written before the filter exists is a memory in the vocabulary.
-4. **CORROBORATION** — the memories' own finding, once there are memories to find.
-5. **Collection at a run's birth** — the foot and the stanza read into holds.
-6. **Delivery at the moments** — the compaction block, the decision-point block, `MAX_HELD` removed. Last because an agent holding a collected set is what makes the moment worth delivering; reversing 5 and 6 ships a moment that delivers whatever the agent happened to pick by hand.
-7. **The two SystemView surfaces.**
+2. **The gate's second law** — one-or-more edges, the per-concept cap counted by edge, and the constructive refusal both of them return.
+3. **THE SWEEP** — collection where a concept is removed (§2.5). It lands BEFORE anything writes a memory, and the order is the point: the sweep is what makes the law in 2 a bargain rather than a trap. An agent asked to tie every record to the model, in a world where nothing collects the records whose subject has left, is being asked to maintain the graph by hand forever. Build it after the first thousand memories and the backlog is the thing you are sweeping.
+4. **`remember` writes memories** — the verb, the doctrine string, and the fold of the notes shelf. After 1–3, never before: a memory written before the filter exists is a memory in the vocabulary, and one written before the sweep exists is a memory nothing will ever collect.
+5. **CORROBORATION** — the memories' own finding, once there are memories to find.
+6. **Collection at a run's birth** — the foot and the stanza read into holds.
+7. **Delivery at the moments** — the compaction block, the decision-point block, `MAX_HELD` removed. Last because an agent holding a collected set is what makes the moment worth delivering; reversing 6 and 7 ships a moment that delivers whatever the agent happened to pick by hand.
+8. **The two SystemView surfaces** — and one of the two files §6 names, `src/organisms/AgentChat/contextDrawer.js`, no longer exists: the drawer it fed was deleted on 2026-12-25 when its reading moved to the cliff page, so what remains of that slice is `AgentProfile.js` alone.
 
 ## What this does NOT add
 
-- **No expiry on anything** (`d-separation-not-expiry`).
+- **No CLOCK on anything.** A memory is collected when its last edge goes (§2.5) and a subject is capped by how much is tied to it (§3.5) — never because a record aged. Age moves a memory down the ranking, never out of the store.
 - **No new hook type and no slot machinery** — the moments are ones the harness already announces and already injects at.
 - **No removal of the per-turn channel** — only its concepts tenant.
 - **No `mentions` escape hatch** on the edge requirement (`d-the-required-edge-has-no-fallback`).
@@ -185,20 +180,25 @@ Pressing this approves the set of claims as the contract — as agreed now, edit
 
 <concept label="memory" id="memory" docs="corpus:autobot-docs:context-layers.md#Notes and corpora are one pipeline, not two stores" from="systemview-test:RFC-099">
 What an agent writes down the moment it learns something a future session would otherwise rediscover,
-stored as a concept record carrying `kind="memory"` and REQUIRED to state at least one edge to
-something that already exists. The fresh half of the context pipeline, in the concept layer rather
-than beside it: redundant on purpose, where two records of one fact saved at different times are both
-true and their closeness is corroboration rather than drift.
+stored as a concept record carrying `kind="memory"` and REQUIRED to state ONE OR MORE edges to things
+that already exist — at least one, never exactly one. The fresh half of the context pipeline, in the
+concept layer rather than beside it: redundant on purpose, where two records of one fact saved at
+different times are both true and their closeness is corroboration rather than drift.
+
+**AND IT ROTS, WHICH IS WHERE IT PARTS COMPANY WITH A CONCEPT.** Those edges are not only its tie to
+the model, they are what holds it in existence: a memory is a thing learned ABOUT something, so when
+the last concept it named leaves the store the memory is about nothing and is collected with it. Never
+a clock — age moves a record down the ranking and never out of it.
 
 **Why:** because the record before it tied itself to the model by GUESSING — a bare concept name
 appearing in the body became an authorless `mentions` edge, folded into the same count as the edges
 somebody wrote, which made the one surface that would reveal a half-connected graph the surface that
 hid it. A memory states the tie instead of having it inferred.
 
-<relation verb="is-a" to="concept:system:concept" relationship="a kind on the concept record rather than a sibling of it — the scope ladder, the edge grammar, docs= resolution, the echo at write and dialable-verbatim are inherited whole, and only the required edge and the instruments' default filter differ"/>
+<relation verb="is-a" to="concept:system:concept" relationship="a kind on the concept record rather than a sibling of it — the scope ladder, the edge grammar, docs= resolution, the echo at write and dialable-verbatim are inherited whole. THREE things differ: a memory must state one or more edges, the instruments filter it out by default, and it ROTS — a concept with nothing pointing at it is merely lonely, while a memory whose last edge goes is about nothing and is collected"/>
 <relation verb="governed-by" to="concept:system:run" relationship="a memory is written mid-work and held against the run that learned it; the hold rides the worklist and clears when it closes"/>
 <uses ref="concept:system:rfc" relationship="what this document is — the design that must be argued before the note layer is folded into the concept layer, because the fold deletes a record shape and a refusal cannot be walked back after the saves it turned away"/>
-<uses ref="concept:system:corpus" relationship="where memories GO when maintenance crystallizes a cluster of them — the only thing bounding the remembered set's growth, now that this design refuses to bound it with a clock"/>
+<uses ref="concept:system:corpus" relationship="where memories GO when maintenance crystallizes a cluster of them — one of the two things bounding the remembered set's growth, the other being edge-loss collection; neither is a clock, because this design holds that age is not evidence a measurement stopped being true"/>
 <uses ref="concept:system:claim" relationship="the four decisions here are calls made rather than escalated, so the claims written after the press are what makes a wrong one findable instead of permanent"/>
 <uses ref="concept:system:press" relationship="this design is a draft until pressed and a draft authorizes nothing — slice 3 deletes the mentions scan, which is the point of no return"/>
 </concept>
