@@ -2,7 +2,7 @@
 // one routing opinion; these claims are what "share" means. Pure functions, no render: every kind's
 // route and label, and the params a route must CLEAR so a file's leftovers never ride into a stats
 // tab. Written while the proof of the extraction was still "press it and see".
-import { buildRoute, labelOfTab, tabForUrl, floorTab, seedable, tabPc, nextStartKey, startKey } from "./tabRoutes";
+import { buildRoute, labelOfTab, tabForUrl, floorTab, seedable, tabPc, nextStartKey, startKey , cliffKey } from "./tabRoutes";
 
 const q = (r) => Object.fromEntries(new URLSearchParams(r.search));
 
@@ -354,5 +354,37 @@ describe("labelOfTab tells two new tabs apart", () => {
       labelOfTab({ ...t, kind: "start" }, "beta"),
     );
     expect(new Set(names).size).toBe(3);
+  });
+});
+
+// HIS REPORT 2026-12-25 — *"when you have two cliff pages open, they both show at the same time …
+// you just have words overlapping each other."* The route always keyed these per agent; what was
+// missing was the PANE asking which one the URL names, so every cliff pane answered yes at once.
+//
+// These assert the two halves agree, which is the whole of the fix: the key the route mints for an
+// agent is the key the pane compares against, from ONE function. A second spelling of `cliff:<pc>`
+// anywhere is the defect coming back.
+describe("the cliff tab is per agent, and the route and the pane spell its key the same way", () => {
+  it("two agents are two different keys, never one tab that re-points", () => {
+    expect(cliffKey("systemview-test")).toBe("cliff:systemview-test");
+    expect(cliffKey("buAPI")).toBe("cliff:buAPI");
+    expect(cliffKey("systemview-test")).not.toBe(cliffKey("buAPI"));
+  });
+
+  it("THE ROUTE MINTS EXACTLY WHAT THE PANE COMPARES — read off the route rather than restated here", () => {
+    for (const pc of ["systemview-test", "buAPI", "autobot"]) {
+      const t = tabForUrl({ urlTab: "cliff", projectCode: pc });
+      expect(t.kind).toBe("cliff");
+      expect(t.key).toBe(cliffKey(pc));
+    }
+  });
+
+  it("and the pane's identity test picks ONE of two open cliffs — the one the URL names", () => {
+    const open = [cliffKey("systemview-test"), cliffKey("buAPI")];
+    const urlSays = (key, urlPc) => key === cliffKey(urlPc);
+    expect(open.filter((k) => urlSays(k, "buAPI"))).toEqual([cliffKey("buAPI")]);
+    expect(open.filter((k) => urlSays(k, "systemview-test"))).toEqual([cliffKey("systemview-test")]);
+    // the shape that shipped: no identity half at all, so BOTH answered yes
+    expect(open.filter(() => true)).toHaveLength(2);
   });
 });

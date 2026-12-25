@@ -226,7 +226,7 @@ export function tabForUrl({ urlTab, sService, sModule, sMethod, reportPath, proj
   if (urlTab === "board") return { key: `board:${projectCode}`, kind: "board", pc };
   // THE CLIFF PAGE — per AGENT, which on these surfaces is what `projectCode` names, so it is
   // keyed per project exactly as the board is rather than being one page across all of them.
-  if (urlTab === "cliff") return { key: `cliff:${projectCode}`, kind: "cliff", pc };
+  if (urlTab === "cliff") return { key: cliffKey(projectCode), kind: "cliff", pc };
   if (urlTab === "stats") return { key: `stats:${projectCode}`, kind: "stats", pc };
   if (urlTab === "reports")
     // A report OPEN gets its own tab, keyed by its path. Bare `tab=reports` is not a picker — his
@@ -240,6 +240,20 @@ export function tabForUrl({ urlTab, sService, sModule, sMethod, reportPath, proj
 // WHICH PROJECT A TAB BELONGS TO — `pc` when it has one, the file's own project for a file tab, and
 // the suffix of a project-keyed key for anything written before `pc` existed. Falls back to the
 // project in the URL, which is what every tab used to be routed by.
+/**
+ * A CLIFF TAB'S KEY — one function, because two of them is the bug.
+ *
+ * His report 2026-12-25: *"when you have two cliff pages open, they both show at the same time …
+ * you just have words overlapping each other."* The ROUTE keyed the tab `cliff:<pc>` correctly and
+ * the PANE then asked only `tab === "cliff"`, with no identity half — so with two open, every cliff
+ * pane in the focused column answered yes and they drew on top of each other. Its siblings all carry
+ * the identity (`report:` compares the path, `start` compares the key); the cliff was the one that
+ * did not, and it is the newest of them.
+ *
+ * Both sides call THIS now, so the key cannot be spelled two ways.
+ */
+export const cliffKey = (projectCode) => `cliff:${projectCode || ""}`;
+
 export function tabPc(t, fallback) {
   if (!t) return fallback || "";
   // THE TWO THAT BELONG TO NOBODY. Answering a project for these is what put `manager` on his

@@ -33,7 +33,7 @@ import StartSwitch from "../StartTab/StartSwitch";
 import PaneDivider from "../CenterTabs/PaneDivider";
 import KeptScope from "../../atoms/KeptPane/KeptScope";
 import { bodyDropPlan } from "../CenterTabs/paneDrag";
-import { buildRoute, tabForUrl, floorTab, seedable, startKey, tabPc } from "../../pages/SystemView/tabRoutes";
+import { buildRoute, tabForUrl, floorTab, seedable, startKey, tabPc, cliffKey } from "../../pages/SystemView/tabRoutes";
 import HowWeWork from "../HowWeWork/HowWeWork";
 import DashboardSwitch from "../DashboardSwitch/DashboardSwitch";
 import LoadedTenancy from "../LoadedTenancy/LoadedTenancy";
@@ -690,14 +690,24 @@ export default function Documentation({
             so it can open in wherever documents open."*
 
             AGENT-SCOPED, AND `tabPc` IS WHAT SAYS WHICH. The key is `cliff:<agent>`, so two agents
-            are two tabs rather than one tab that re-points when a selection changes underneath it. */}
+            are two tabs rather than one tab that re-points when a selection changes underneath it.
+
+            AND THE URL HALF HAS TO NAME WHICH ONE. His report 2026-12-25: *"when you have two cliff
+            pages open, they both show at the same time … you just have words overlapping each
+            other."* `showsKey` asks the URL on the FOCUSED pane, and this passed it `tab === "cliff"`
+            alone — true for EVERY cliff tab at once, so both drew. Every sibling here carries the
+            identity half (a report compares its path, a start compares its key); the cliff was the
+            one that did not. `cliffKey` is shared with the route so the key cannot be spelled two
+            ways. */}
         {!hidden &&
           (pn.tabs || [])
             .filter((t) => t.kind === "cliff")
             .map((t) => (
               <div
                 key={t.key}
-                className={`documentation-view__data-table${showsKey(pn, i, t.key, tab === "cliff") ? "" : " doc-kept-away"}`}
+                className={`documentation-view__data-table${
+                  showsKey(pn, i, t.key, tab === "cliff" && t.key === cliffKey(tabsPc)) ? "" : " doc-kept-away"
+                }`}
               >
                 {/* PER TAB, KEYED BY THE TAB — the shape `start` and `board` use, not `dash`'s.
                     `holdsKey` matches a tab's KEY, and the dashboard's key is literally "dash"
