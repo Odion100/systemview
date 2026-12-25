@@ -172,18 +172,21 @@ const Concept = ({ attrs = {}, kind = "container", label = "", children }) => {
 
   return (
     <div className="md-concept-card" data-concept={node.id || undefined}>
-      {/* `collapsible` IS THE ONE THING THAT DOES NOT GO ACROSS BOTH INSTANCES, and it is his own
+      {/* `pressOnly` IS THE ONE THING THAT DOES NOT GO ACROSS BOTH INSTANCES, and it is his own
           rule about where a difference belongs: *"you make the changes behind configurations … the
           only thing that doesn't go across both instances of the card is the expanding."* A
           document's stanza arrives SHUT — head, address, origin, edges and tape, as a row — and a
-          caret by the header opens the body and the Why. The dial passes nothing: a card you
-          pressed a node to open is already the expansion. */}
+          press anywhere on it opens the body and the Why. It also makes the edges a SELECTION
+          rather than a hover: in prose nothing may move unless the reader asks for it, because a
+          tape that appears under the pointer reflows the page while he is reading it. The dial
+          passes nothing: a card you pressed a node to open is already the expansion, and its tape
+          sits in a fixed box over a graph where a hover costs nothing. */}
       <Bloom
         node={{ ...node, body: body.length ? body : null, why }}
         tape={tape}
         onPeek={setPeek}
         onAddress={onAddress}
-        collapsible
+        pressOnly
       />
     </div>
   );

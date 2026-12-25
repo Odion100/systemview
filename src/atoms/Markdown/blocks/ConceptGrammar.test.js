@@ -90,7 +90,7 @@ describe("<concept> — the card the dial opens", () => {
     expect(screen.getByText("Client")).toBeInTheDocument();
     expect(screen.getByText("concept:system:client")).toBeInTheDocument();
     expect(container.querySelector(".orrery-bloom__rel")).toBeTruthy();
-    expect(screen.getByText("hover an edge to read what it says")).toBeInTheDocument();
+    expect(screen.getByText("press an edge to read what it says")).toBeInTheDocument();
     // and not the body, the Why, the aliases or the provenance chips
     expect(screen.queryByText("Loads a Service by name.")).toBeNull();
     expect(container.querySelector(".orrery-bloom__why")).toBeNull();
@@ -165,6 +165,58 @@ describe("<concept> — the card the dial opens", () => {
     expect(screen.getByText("refused — not a concept address")).toBeInTheDocument();
   });
 
+  it("IN PROSE AN EDGE IS A SELECTION, NOT A HOVER — his catch: a tape that appears under the pointer reflows the page while he is reading it", () => {
+    const { container } = render(
+      <Ontology attrs={{ scope: "system" }} label="x">
+        <Concept attrs={{ id: "rfc" }} label="RFC">
+          {leaf("relation", { verb: "has-part", to: "concept:claim", relationship: "an RFC reduces to claims" })}
+          {leaf("relation", { verb: "governed-by", to: "concept:run", relationship: "writing one opens a run" })}
+        </Concept>
+      </Ontology>,
+    );
+    const [a, b] = container.querySelectorAll(".orrery-bloom__rel");
+    // HOVER DOES NOTHING AT ALL — the document must not move under him
+    fireEvent.mouseEnter(a);
+    expect(screen.getByText("press an edge to read what it says")).toBeInTheDocument();
+    expect(a.getAttribute("aria-pressed")).toBe("false");
+
+    // a press SELECTS it and the tape carries its sentence
+    fireEvent.click(a);
+    expect(screen.getByText(/an RFC reduces to claims/)).toBeInTheDocument();
+    expect(a.getAttribute("aria-pressed")).toBe("true");
+    expect(a.className).toMatch("--picked");
+
+    // the next one moves the selection rather than adding to it
+    fireEvent.click(b);
+    expect(screen.getByText(/writing one opens a run/)).toBeInTheDocument();
+    expect(a.getAttribute("aria-pressed")).toBe("false");
+    expect(b.getAttribute("aria-pressed")).toBe("true");
+
+    // and pressing the selected one unselects it
+    fireEvent.click(b);
+    expect(screen.getByText("press an edge to read what it says")).toBeInTheDocument();
+    expect(b.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("THE DIAL STILL HOVERS — its tape sits in a fixed box over a graph, where a hover costs nothing and a press is the walk", () => {
+    const peeked = [];
+    const walked = [];
+    const node = {
+      key: "system:rfc", id: "rfc", scope: "system", label: "RFC", body: "a design", why: "",
+      docs: [], from: [], aliases: [], uses: [], observations: [], stubs: [], in: [],
+      out: [{ key: "e1", from: "system:rfc", to: "system:claim", verb: "has-part", relationship: "r", why: "" }],
+    };
+    const { container } = render(<Bloom node={node} onPeek={(k) => peeked.push(k)} onWalk={(k) => walked.push(k)} />);
+    const rel = container.querySelector(".orrery-bloom__rel");
+    fireEvent.mouseEnter(rel);
+    expect(peeked).toEqual(["e1"]);
+    fireEvent.mouseLeave(rel);
+    expect(peeked).toEqual(["e1", null]);
+    fireEvent.click(rel);
+    expect(walked).toEqual(["system:claim"]);
+    expect(rel.getAttribute("aria-pressed")).toBeNull();
+  });
+
   it("THE DIAL'S CARD DOES NOT FOLD — no caret, nothing hidden; the expanding is the one thing that does not go across both instances", () => {
     const { container } = render(
       <Bloom node={{ key: "system:rfc", id: "rfc", scope: "system", label: "RFC", body: "a design", why: "", docs: [], from: [], aliases: [], uses: [], observations: [], out: [], in: [], stubs: [] }} />,
@@ -174,7 +226,7 @@ describe("<concept> — the card the dial opens", () => {
     expect(screen.getByText("a design")).toBeInTheDocument();
   });
 
-  it("A RELATION LEAF BECOMES AN EDGE ON THE CARD, not a sentence in the body — one press reads it, and hovering it says what it says", () => {
+  it("A RELATION LEAF BECOMES AN EDGE ON THE CARD, not a sentence in the body — and pressing it says what it says", () => {
     const { container } = render(
       <Ontology attrs={{ scope: "system" }} label="How we work">
         <Concept attrs={{ id: "rfc" }} label="RFC">
@@ -187,9 +239,9 @@ describe("<concept> — the card the dial opens", () => {
     expect(rel).toBeTruthy();
     expect(rel).toHaveTextContent("has-part");
     expect(rel).toHaveTextContent("claim");
-    // the footer is idle until an edge is hovered, and then it carries the edge's own sentence
-    expect(screen.getByText("hover an edge to read what it says")).toBeInTheDocument();
-    fireEvent.mouseEnter(rel);
+    // the footer is idle until an edge is SELECTED, and then it carries the edge's own sentence
+    expect(screen.getByText("press an edge to read what it says")).toBeInTheDocument();
+    fireEvent.click(rel);
     expect(screen.getByText(/an RFC reduces to claims/)).toBeInTheDocument();
   });
 

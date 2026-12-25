@@ -299,8 +299,16 @@
   }
   /* THE WHOLE CARD IS THE CONTROL when it can fold — the buttons inside keep their own cursor,
      which is the only hint that they are a different press. */
-  &--collapsible { cursor: pointer; }
-  &--collapsible button { cursor: pointer; }
+  &--press-only { cursor: pointer; }
+  &--press-only button { cursor: pointer; }
+
+  /* A PICKED EDGE IS VISIBLY THE ONE BEING READ — it is a selection, not a hover highlight, so it
+     has to persist and to be obvious which of several is live. */
+  &__rel--picked {
+    background: var(--sv-inset);
+    box-shadow: inset 0 0 0 1px var(--sv-border);
+    font-weight: 600;
+  }
 
   /* A SHUT CARD IS A ROW: the head, the address, the origin, the edges and the tape. Its inner
      padding tightens, because the thing that justified 14px of air was the prose that is no longer
