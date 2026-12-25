@@ -494,4 +494,51 @@ module.exports = {
       noStaleCopyToFlag: !!afterRepush && afterRepush.supersededAnswers !== true,
     };
   },
+
+  // G-145 `c-one-timeline-across-services` — THE MERGE, ASSERTED AT THE DOOR AGENTS ACTUALLY DIAL.
+  //
+  // WHY THIS EXISTS: the claim was first defended by `node --test api/logMerge.test.js`, and the
+  // blind kind pass classified it CONTRACTUAL — `Agent.getLogs` is a dialable door on the running
+  // hub and this wrapper pattern already existed, so a cmd over the pure-function suite was a
+  // descent below an addressable tier. The unit suite stays as evidence; THIS is the proof at the
+  // claim's own level.
+  //
+  // IT ASSERTS PROPERTIES, NOT CONTENT, because the door answers over whatever the live services
+  // have actually logged: (1) the timeline is SORTED — computable on any data; (2) asking for a
+  // smaller N keeps the NEWEST entry — the exact defect the fix dated (the no-op sort fed
+  // `.slice(-limit)`, which dropped the project's newest entries whenever the last service fetched
+  // had older ones). A project with fewer than 2 entries cannot exercise the drop case, and the
+  // answer SAYS so rather than passing vacuously (gaps/UNSAVED_EVALUATIONS — a check that asserted
+  // nothing must not read as one that asserted everything).
+  logsTimeline: async ({ projectCode = "systemview-test", limit = 50 } = {}) => {
+    const { Agent } = await createClient().loadService(HUB);
+    // The door answers { projectCode, entries } — read before guessed: the first draft treated it
+    // as a bare array and 'full.map is not a function' is what a guess earns at a live door.
+    const fullRes = (await Agent.getLogs({ projectCode, limit })) || {};
+    const full = Array.isArray(fullRes.entries) ? fullRes.entries : [];
+    const ts = (e) => {
+      const v = e && e.timestamp;
+      const n = typeof v === "number" ? v : Date.parse(v);
+      return Number.isFinite(n) ? n : null;
+    };
+    const stamps = full.map(ts).filter((n) => n !== null);
+    let sorted = true;
+    for (let i = 1; i < stamps.length; i++) if (stamps[i] < stamps[i - 1]) sorted = false;
+    // The drop case: the newest stamp of the full read must still be there when we ask for less.
+    let newestKept = null; // null = not exercisable on this data, and that is SAID, not passed
+    if (full.length >= 2) {
+      const newest = Math.max(...stamps);
+      const twoRes = (await Agent.getLogs({ projectCode, limit: 2 })) || {};
+      const two = Array.isArray(twoRes.entries) ? twoRes.entries : [];
+      newestKept = two.map(ts).some((n) => n === newest);
+    }
+    return {
+      ran: true,
+      entries: full.length,
+      parsableStamps: stamps.length,
+      sorted,
+      dropCaseExercised: full.length >= 2,
+      newestKept: newestKept === null ? false : newestKept,
+    };
+  },
 };

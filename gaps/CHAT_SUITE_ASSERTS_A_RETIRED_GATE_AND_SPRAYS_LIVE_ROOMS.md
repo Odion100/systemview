@@ -109,3 +109,16 @@ rather than crashing on. That honesty is itself the old fix #1a working.
 **What is genuinely left:** `chatOutboxFlush` needs a live BUApp peer to go green — a fixture-availability
 matter, not a defect, and not spray. Both harms this gap names (asserting a retired gate; probes in live
 rooms) are closed.
+
+## The resolver's claim — written 2026-12-25, when the document finally existed to carry one
+
+The leaf has carried `resolved="2026-11-30"` since registration (the fix's own commit date,
+`b695411c`). What it lacked was a claim, so it read *resolvedDeclared* and never *done* — which is
+RFC-076's c8 doing its job on this repo's own document.
+
+<claim label="When the chat suite runs, no probe lands in anybody's live room — the gate it proves is the one production runs, proven without standing a second service up" id="c-the-suite-cannot-spray" kind="behavioural" state="met" by="systemview-test" at="1798234300001" note="Marked on the fix's own suite, run today: node --test api/resolveSpeaker.test.js — every branch of the extracted gate proven with stubs (unknown refused, kicked refused with a when, a known project admitted and recorded, the home agent untouched), no process, no wire, nothing that can reach a room. The spraying integration spec and its fixture-spawning method are DELETED at b695411c, which is the stronger half: the thing that sprayed no longer exists to run. Both harms the filing names are closed; chatOutboxFlush's remaining red is a fixture-availability fact that names itself. KIND CLASSIFIED BEHAVIOURAL BY A BLIND PASS, not by the acceptor: no service door can answer that a suite touches no wire, because dialing any namespace IS a wire interaction — what is being proven is that the proof requires none, so the contractual tier is impossible to address rather than merely unwritten. And half the claim is an ABSENCE (the spraying spec and its fixture-spawning method deleted at b695411c), which a command plus the tree settles and no door can.">
+
+<cmd>
+node --test api/resolveSpeaker.test.js
+</cmd>
+</claim>

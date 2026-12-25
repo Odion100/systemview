@@ -88,3 +88,17 @@ authenticated** — HTTP calls (`getManifest`, `getLog`) carry the token and the
   wanted before SystemLynx changes, that is the shape to argue about — not something to slip in.
 
 Filed back for SystemLynx's agent. Nothing in this repo is blocked.
+
+## Accepted — still missing, five months on, and nothing designs it
+
+**Accepted 2026-12-25.** The registry holds no RFC or arc touching CLI auth persistence, and the
+need has aged rather than lapsed: the hub grew per-project header stores while the CLI — the face a
+human actually types at — still takes `--header` per command.
+
+## Design
+
+A per-project file the CLI reads on every command: `.systemview/headers.json` in the project root,
+git-ignored, `--header` still winning over it per invocation. **The constraint that matters is note
+`snxx`'s:** the CLI's in-memory store is a module-level singleton, correct for a process serving
+one project and fatal if shared — so this store stays CLI-only, and the hub keeps its own
+per-project stores; nothing here is shared across the two faces.

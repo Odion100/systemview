@@ -1,0 +1,81 @@
+[
+ {
+  "title": "ONE TIMELINE ACROSS A PROJECT'S SERVICES, AT THE DOOR AGENTS DIAL \u2014 the merge is sorted on live data, and asking for the newest N keeps the newest thing that happened (G-145: the old sort was a NaN no-op over ISO strings and slice(-limit) then dropped the newest entries). The drop case is asserted only when the live data can exercise it, and the answer says which it was instead of passing vacuously",
+  "namespace": {
+   "serviceId": "Test",
+   "moduleName": "Api",
+   "methodName": "logsTimeline"
+  },
+  "Before": [],
+  "Main": [
+   {
+    "title": "dial Agent.getLogs through the facilitator and read the timeline's PROPERTIES \u2014 sorted is computable on any data; the newest-kept check needs 2+ entries and reports dropCaseExercised so a thin project cannot fake the pass",
+    "namespace": {
+     "serviceId": "Test",
+     "moduleName": "Api",
+     "methodName": "logsTimeline"
+    },
+    "args": [],
+    "savedEvaluations": [
+     {
+      "namespace": "results.ran",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.sorted",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.entries",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 0
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.dropCaseExercised",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.newestKept",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     }
+    ]
+   }
+  ],
+  "Events": [],
+  "After": []
+ }
+]

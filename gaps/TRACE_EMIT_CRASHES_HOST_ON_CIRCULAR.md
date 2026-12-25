@@ -144,3 +144,25 @@ tests and no way to run one.
 |---|---|
 | **lane** | systemview `lane/observability-cannot-kill-the-observed` |
 | **not verified** | a live service throwing with a real Mongoose `Query` in `req.arguments`. That is buAPI's rig; the claims build the same object shape and the same cycle. Their caller-side `toJSON` remains complementary — this makes ANY caller's payload safe. |
+
+## Accepted — and the mechanism is confirmed from the other repo, not merely name-matched
+
+**Accepted 2026-12-25.** buAPI measured the walk itself against `socket.io-parser@4.2.6` — no
+Mongoose, no network: **(1)** a bare circular in an array → `RangeError: Maximum call stack size
+exceeded`; **(2)** a cycle behind a `toJSON` at depth 1 → returns false; **(3)** a circular object
+nested under a `toJSON` result → `RangeError` again. `hasBinary` consults `toJSON` only at the top
+of its own walk (`arguments.length === 1`) and has **no cycle guard anywhere**, so the defect has
+nothing to do with Mongoose — a Query is just the commonest way a cycle arrives.
+
+**buAPI's `connectMongo.js` patch is a per-class inoculation, not a guard** — their words, kept
+verbatim because the distinction is the design: *"If this gap lands a real guard, our `toJSON`
+stays for the legibility and stops being load-bearing."* Row 3 is why: any circular payload from
+anywhere still takes the host down with their patch in place.
+
+## Design
+
+A **seen-set in the emit path's own walk, or a refusal at the emit boundary** — the plugin declines
+to emit what cannot be structure-cloned, saying so in the trace record, rather than recursing. The
+bound is the filer's own sentence: *observability must never be able to kill the observed*. The
+per-class `toJSON` convention stays recommended for payload LEGIBILITY (a Query rendering as its
+filter beats a Query skipped) and stops being load-bearing for safety.

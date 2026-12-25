@@ -1,6 +1,6 @@
 # Cross-service historical logs aren't time-sorted
 
-<gap id="G-145" by="systemview-test"/>
+<gap id="G-145" by="systemview-test" resolved="2026-10-19"/>
 
 **REGISTERED 2026-12-25**, filed 2026-07-09 and unregistered for five months.
 
@@ -110,3 +110,25 @@ bites where it was filed — buAPI, five services. The claims carry the arithmet
 read after this lands is what retires this file.
 
 **lane** systemview `lane/one-timeline-across-services`. `api/` + `cli/` — needs the hub restart.
+
+## Resolved — 2026-10-19, the fix's own date, and the fix cites this document by filename
+
+**Fixed at `513ab42d`, three days after filing — and the document could never say so because it had
+no leaf until 2026-12-25.** The merge now lives once, in `api/logMerge.js`, and **both** faces call
+it (`cli/logs.js:356`, `api/index.js:3439`). The fix found a second, worse defect the filing did not
+know about: the hub's existing sort was a NO-OP — it subtracted ISO-string timestamps, NaN reads as
+"equal" — and then `.slice(-limit)` took the tail of an unsorted concatenation, so the agent-facing
+door was silently DROPPING the project's newest entries. A sort that cannot work is worse than no
+sort: the unsorted version reads as grouped blocks, that one read as a timeline and was not one.
+
+<claim label="When somebody reads a project's historical logs across its services, they get one interleaved timeline — and asking for the newest N never drops the newest thing that happened" id="c-one-timeline-across-services" kind="contractual" state="met" by="systemview-test" at="1798234300000" note="KIND CLASSIFIED CONTRACTUAL BY A BLIND PASS, not by the acceptor: Agent.getLogs is a dialable door on the running hub and the Test.Api wrapper pattern already existed, so a cmd over the pure-function suite was a descent below an addressable tier. The spec addresses the door agents actually dial: Test.Api.logsTimeline asserts PROPERTIES rather than content (sorted on whatever the services really logged; the newest entry of the full read still present when asking for 2 — the exact drop the NaN sort fed slice(-limit)), and it reports dropCaseExercised so a thin project cannot pass vacuously. Driven live before being written down (50 entries, sorted true, newest kept), then GREEN THROUGH THE SAVED RUNNER at 18s against the real fixtures — and the green is from a runner OBSERVED TO RED on this exact spec minutes earlier (a non-empty args engine fault, carded separately), so it is a pass from an instrument that demonstrably fails. The unit suite stays as supporting evidence: node --test api/logMerge.test.js — 8 passing, 0 failing, covering the CLI's never-sorted case, the hub's NaN no-op comparator on ISO strings, the newest-entry drop under slice(-limit), and mixed string/number timestamps placing correctly in one timeline. Both callers verified wired by grep at cli/logs.js:356 and api/index.js:3439.">
+
+<test>Test.Api.logsTimeline</test>
+<file>systemview-test/specs/tests/Api.logsTimeline.json</file>
+
+And the unit suite under it, the fix's own:
+
+<cmd>
+node --test api/logMerge.test.js
+</cmd>
+</claim>

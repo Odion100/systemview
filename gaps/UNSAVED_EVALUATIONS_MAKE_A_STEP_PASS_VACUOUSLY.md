@@ -102,3 +102,25 @@ asserting less than it claims, and the red is the truth rather than a regression
 | **touches** | `testing-utilities/stepClaims.js` + its suite (new) · `validators.js` · `api/runTests.js` · `cli/runTests.js` · `package.json` (the engine's suite now runs with `yarn test:api`) |
 | **tests** | 10 new claims — including one that parses `validators.js` and fails if the validator-name table drifts from what the code implements, because a hardcoded list would eventually reject a REAL name as unknown, which is worse than the bug it prevents |
 | **not verified** | a live run of another project's suite. The claims drive the real `Test` class through `validate()`, which is the path a run takes, but the end-to-end proof is a buAPI sweep after this lands. |
+
+## Accepted — and the fix has existed since 2026-10-19, citing this document by filename
+
+**Accepted because the problem was real, this repo's, and measured by the filer against broken
+code** — two generated specs went green with the fixes reverted, which is the only way this class is
+ever caught. The walk that answers this ran 2026-12-25, the day the document finally got a leaf.
+
+**The fix is already in the tree: `e6c54890`, 2026-10-19 — three weeks after this was filed.**
+`api/runTests.js` now computes `asserted` per step and the verdict is
+`passed: !failures.length && asserted > 0 && !dropped` — nothing asserted is not a pass, and the
+row carries the assertion count so a suite quietly asserting less than its author thinks is visible.
+The comment above that line cites `gaps/UNSAVED_EVALUATIONS…` by name. **The fix referenced a
+document that did not exist to the registry**, which is why this gap sat unanswerable for three
+months while its own remedy shipped.
+
+## Design — what resolution still owes
+
+Not the guard; the **demonstration the guard never got.** `api/runTests.test.js` covers the timeout
+zeroing assertions and does not cover the vacuous case itself — a spec whose every evaluation is
+unsaved, driven through the runner, read back as *not passed* with `assertions: 0`. That
+demonstration IS the regression test, it is small, and until it exists the guard is defended by a
+comment. Writing it is ordinary work, not this walk's; `resolved=` lands with it, dated honestly.

@@ -108,3 +108,25 @@ report *"A regression guard for the fix that stopped the hub dying mid-run"*.
 **What remains for closure is unchanged and is yours:** a hub restart to load the committed fix, then
 a full buAPI sweep surviving a stale-client rejection live. The mechanism is fixed and now defended;
 only the live end-to-end confirmation is outstanding.
+
+## Accepted — a clue is exactly what it says it is, and two halves of it have since been measured
+
+**Accepted 2026-12-25.** The filer called this *"a clue, not a diagnosis"* and that is still its
+state — nothing here is a cause. What changed since filing, measured rather than recalled:
+
+- **The outage DURATION had a cause and it is fixed.** The hub's cold boot measured ~67s and was cut
+  to ~2s (`6a786819`, parallel probe + 8s deadline). The filer's "a minute or two and then resolved
+  with no intervention" matches a crash + the launcher's 1s respawn + a 60s boot — so the visible
+  window should no longer reproduce at that duration. **The crash itself remains unexplained.**
+- **The respawner is autobot's launcher** (`launcher.cjs`: child-exit + 1s retry, respawning only
+  children it spawned — an adopted hub gets nothing). The silence is theirs by design; the RECORD
+  this repo owes is its own.
+
+## Design — the instrument, not a guessed fix
+
+The hub already stamps `HUB_STARTED_AT` and serves it through `armed`. Two small pieces, both this
+repo's: **(1)** a test run reads `HUB_STARTED_AT` when it begins and again when it ends — if it
+moved, the run reports *"the hub restarted mid-run at <t>"* instead of dying in a way that reads as
+a code failure, which is the precise harm the filer named. **(2)** the hub logs its own boot row —
+pid, ppid, and whether the port was free or attached — so adopted-versus-launched is readable after
+the fact. Neither names the crash; both make the next occurrence diagnosable instead of mysterious.

@@ -70,3 +70,19 @@ an inference:
 
 buAPI is ready on its side (CORS reflects origin + `credentials: true` on all services) and would add
 the flag to its plugin configs as soon as the plugin supports it.
+
+## Accepted — and the RFC this gap defers to NO LONGER EXISTS, so this document is the need's only record
+
+**Accepted 2026-12-25.** The walk's first question — is this already designed? — has a sharper
+answer than expected: `RFCs/RFC-013-cookie-credentialed-services.md`, which this gap's own STATUS
+names as the fix's design, **is not on disk and not in the registry.** Rejecting with a pointer to
+it would point at nothing. So the gap stays open as the need's only surviving record, carrying the
+implementation chain its STATUS already describes (plugin `credentials: true` →
+connect/manifest/getConnection → getProjects → browser marking).
+
+## Design — what resolution owes, and it is one check
+
+Everything buildable is built and verified, per the 2026-10-19 STATUS. What remains is the one link
+nobody here can assert: **the browser's own network call** — sign in to buAPI from the browser and
+watch the cookie ride a cross-origin service request. That is a human's eye on a live browser, done
+once; `resolved=` lands with it. Nothing else is owed.
