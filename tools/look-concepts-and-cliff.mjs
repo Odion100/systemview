@@ -17,6 +17,14 @@ const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 // the wrong page is what found the route defect, so the wrong aim is worth recording rather than
 // just corrected — a probe that reports "no tab row" is reporting the page, not the control.
 const URL_ = process.argv[2] || "http://localhost:3000/context/systemview-test?view=concepts";
+// RUN ONLY THE NAMING SECTION — because `Test.Window.relevantRegister` calls this through
+// `headlessProof`, which is `spawnSync`, which BLOCKS THE SERVICE'S EVENT LOOP for the whole run.
+// Measured 2026-12-25: the full walk is 18.5s and the service's own WebSocket starves and dies at
+// ~20s (`ws/lib/receiver.js`, `permessage-deflate`) — reported by the helper as "the probe did not
+// complete", which is the helper answering about the wrong field. The three sibling proof scripts
+// are 45-75 lines and finish in seconds, which is why nothing had hit this. The whole walk stays
+// the default for a human; the door asks for the short path.
+const ONLY_NAMING = process.env.SV_LOOK_ONLY === "naming";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const freePort = () =>
   new Promise((res) => {
@@ -31,7 +39,13 @@ const chrome = spawn(CHROME, [
 ]);
 let ws;
 const problems = [];
+// NAMED RESULTS, BESIDE THE PROSE — because `Test.Window.*`'s own doctrine is that a spec asserts
+// NAMES and never a count: "34 tests passed" goes green after somebody deletes the one case that
+// mattered. `say` keeps printing for a human; `named()` is the same check under a key a document can
+// cite, so deleting a check makes its key ABSENT rather than making a total smaller.
+const named = {};
 const say = (ok, line) => { console.log(`${ok ? "  ok " : "  ✕  "}${line}`); if (!ok) problems.push(line); };
+const check = (key, ok, line) => { named[key] = !!ok; say(ok, line); };
 
 try {
   let targets = [];
@@ -67,6 +81,7 @@ try {
 
   console.log(`\nREAD: ${await ask("location.pathname + location.search")}\n`);
 
+  if (!ONLY_NAMING) {
   console.log("1 · THE CONCEPTS VIEW ARRIVES AT THE TABLE, AND THE SWITCH IS NOT A SECOND ROW");
   await ask("(()=>{const b=[...document.querySelectorAll('.ctx-page__view')].find(e=>e.textContent.trim()==='Concepts'); if(b) b.click(); return !!b;})()");
   await sleep(1200);
@@ -182,6 +197,7 @@ try {
 
   say(!(await ask("!!document.querySelector('.ctxd')")), "there is no drawer anywhere — the class is not in the bundle at all");
 
+  }
   // 6 — RFC-099 SLICE 9's NAMING HALF, read off the register the page actually draws rather than off
   // the source. His ruling 2026-12-25: *"we should start calling things relevant concepts, right?
   // We're not looping, we're not loading, we're not holding."* Three words die and one replaces
@@ -196,17 +212,21 @@ try {
     window.dispatchEvent(new CustomEvent("sv:openCenterKind",{detail:d})); return !!d.handled;})()`);
   await sleep(1800);
   const word = (await ask("(document.querySelector('.lt-register--standing .lt-register__word')||{}).textContent")) || "";
-  say(word.trim() === "relevant", `the standing register is named "relevant" (got "${word.trim()}")`);
+  check("standingRegisterIsNamedRelevant", word.trim() === "relevant", `the standing register is named "relevant" (got "${word.trim()}")`);
   const aria = (await ask("(document.querySelector('.lt-register--standing')||{}).getAttribute&&document.querySelector('.lt-register--standing').getAttribute('aria-label')")) || "";
-  say(/^relevant/.test(String(aria)), `  and a screen reader hears it too (aria-label "${aria}")`);
+  check("screenReaderHearsRelevant", /^relevant/.test(String(aria)), `  and a screen reader hears it too (aria-label "${aria}")`);
   const pageText = (await ask("(document.querySelector('.lt')||{}).textContent")) || "";
-  say(!/held set/i.test(pageText), "  the words 'held set' appear NOWHERE on the rendered page");
-  say(!/loop context|loaded context/i.test(pageText), "  and neither does 'loop context' or 'loaded context'");
+  check("heldSetAppearsNowhere", !/held set/i.test(pageText), "  the words 'held set' appear NOWHERE on the rendered page");
+  check("loopAndLoadedContextAppearNowhere", !/loop context|loaded context/i.test(pageText), "  and neither does 'loop context' or 'loaded context'");
   const mortal = (await ask("(document.querySelector('.lt-register--mortal .lt-register__word')||{}).textContent")) || "";
-  say(mortal.trim() === "touched", `the mortal register is STILL "touched" — renamed together or neither, and the decision was neither (got "${mortal.trim()}")`);
-  say(/survives a compaction/i.test(pageText), "  the standing half states the PROPERTY that survives slice 8, not the mechanism that does not");
-  say(!/composed loop context/i.test(pageText), "  and the mechanism sentence is gone — nothing on the page half-describes two worlds");
+  check("mortalRegisterIsStillTouched", mortal.trim() === "touched", `the mortal register is STILL "touched" — renamed together or neither, and the decision was neither (got "${mortal.trim()}")`);
+  check("standingHalfStatesThePropertyNotTheMechanism", /survives a compaction/i.test(pageText), "  the standing half states the PROPERTY that survives slice 8, not the mechanism that does not");
+  check("mechanismSentenceIsGone", !/composed loop context/i.test(pageText), "  and the mechanism sentence is gone — nothing on the page half-describes two worlds");
 
+  // THE LINE `headlessProof` PARSES — this script is a DOOR as well as a report, so a claim can
+  // name it and an agent can run it without remembering it exists. `checks` is the count for a
+  // human; the named keys are what a spec asserts.
+  console.log(`result: ${JSON.stringify({ ...named, checks: Object.keys(named).length, problems: problems.length })}`);
   console.log(`\n${problems.length ? `${problems.length} PROBLEM(S)` : "ALL CLEAR — every check above was read off the rendered page"}`);
   for (const p of problems) console.log(`  · ${p}`);
   process.exitCode = problems.length ? 1 : 0;

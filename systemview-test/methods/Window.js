@@ -35,7 +35,12 @@ const REPO = path.resolve(__dirname, "..", "..");
 // frameworkless page) shell to the committed headless scripts in tools/. A rung-4 door: it runs the
 // process and transcribes the result line it printed; the saved spec asserts the shape. Builds the
 // self-contained bundle first if it is missing, so the spec is self-standing on the loop.
-function headlessProof(script) {
+// `env` IS OPTIONAL AND ADDITIVE — every existing caller passes nothing and behaves exactly as
+// before. It exists because `spawnSync` BLOCKS THIS SERVICE'S EVENT LOOP for the whole run, so a
+// script that takes 18s starves the service's own WebSocket and it dies at ~20s — and this helper
+// then reports that as "the probe did not complete", which is a working helper answering about the
+// wrong field. A long probe therefore needs a way to be asked for its short path.
+function headlessProof(script, env) {
   if (!fs.existsSync(path.join(REPO, "components.build", "lib.entry.js"))) {
     const built = spawnSync(path.join(REPO, "node_modules/.bin/yarn"), ["build:components"], {
       cwd: REPO,
@@ -47,6 +52,7 @@ function headlessProof(script) {
   }
   const res = spawnSync("node", [path.join(REPO, "tools", script)], {
     cwd: REPO,
+    env: { ...process.env, ...(env || {}) },
     encoding: "utf8",
     timeout: 120000,
     maxBuffer: 16 * 1024 * 1024,
@@ -96,6 +102,50 @@ const passed = (run, fragment) =>
   Object.entries(run.cases).some(([name, status]) => name.includes(fragment) && status === "passed");
 
 module.exports = {
+  // RFC-099 `c-the-window-names-the-layer-it-is-showing` — THE NAMING, READ OFF THE RENDERED PAGE.
+  //
+  // WHY A HEADLESS PROBE AND NOT A JEST ADAPTER like every sibling here: the claim is about what a
+  // READER SEES on the page, and the four defects he found by glancing on 2026-12-25 were all green
+  // in jest at the time. A jest render can assert the same strings, and would have passed while the
+  // control sat in a row of its own wearing the wrong class. `tools/look-concepts-and-cliff.mjs`
+  // reads geometry and text off a real rendered document in my own headless Chrome.
+  //
+  // AND IT ASSERTS NAMES, NEVER THE COUNT — the same rule the jest adapters follow and for the same
+  // reason. `checks: 7` would stay green after somebody deleted the one check that mattered; a named
+  // key goes ABSENT, which `=== true` catches. The probe's own `problems` is reported beside them for
+  // a reader, and is deliberately not the verdict.
+  //
+  // THIS IS ALSO THE DOOR THAT MAKES THE PROBE RUNNABLE BY SOMETHING OTHER THAN MY MEMORY. Before
+  // it, 29 checks over the surface he actually looks at were invoked only when an agent remembered
+  // the file existed.
+  async relevantRegister() {
+    // THE SHORT PATH, and the reason is in `headlessProof`: the full walk is 18.5s and starves this
+    // service's socket; the naming section alone is 2.7s. A human running the file still gets all 29
+    // checks — the flag only narrows what the DOOR asks for.
+    const run = headlessProof("look-concepts-and-cliff.mjs", { SV_LOOK_ONLY: "naming" });
+    if (!run.ran) return { ran: false, whyNot: run.why || "the probe did not complete" };
+    const r = run.result || {};
+    return {
+      ran: true,
+      checksRun: r.checks || 0,
+      problems: r.problems,
+      // The layer is CALLED the relevant concepts — in the word and in the accessible name.
+      standingRegisterIsNamedRelevant: r.standingRegisterIsNamedRelevant === true,
+      screenReaderHearsRelevant: r.screenReaderHearsRelevant === true,
+      // All three struck words are gone from the page's own text, not merely from the source.
+      heldSetAppearsNowhere: r.heldSetAppearsNowhere === true,
+      loopAndLoadedContextAppearNowhere: r.loopAndLoadedContextAppearNowhere === true,
+      // THE PAIR SURVIVED AS A PAIR — `touched` was never one of the struck words, and renaming it
+      // would break the opposition the page is built to draw. Asserted so a future sweep of the
+      // vocabulary cannot quietly take it.
+      mortalRegisterIsStillTouched: r.mortalRegisterIsStillTouched === true,
+      // And the sentence that used to carry the slice-8 dependency, both directions: the PROPERTY
+      // present, the MECHANISM absent. This pair is what makes the mark stable across slice 8.
+      standingHalfStatesThePropertyNotTheMechanism: r.standingHalfStatesThePropertyNotTheMechanism === true,
+      mechanismSentenceIsGone: r.mechanismSentenceIsGone === true,
+    };
+  },
+
   // c1, c3 (the window half), c6 (its second sentence), c18 (the bar's render), c19 — the claim row
   // itself: what it draws, what it marks, what it says it owes, and what the bar reports.
   async claimRow() {
@@ -487,6 +537,23 @@ module.exports = {
       //      narrower thing — the absence is THIS ROW's, in the door's own words — which is a
       //      different sentence. The claim's unmet half therefore has no surface-side witness.
       tenancyStandsBothRegistersUnderTheOneSurfaceWord: passed(run, "stands both registers under the ONE surface word"),
+
+      // ── c-the-window-names-the-layer-it-is-showing — ADDED 2026-12-25, AND THE CLAIM WAS MARKED MET
+      // WITH NOTHING EMBEDDED AT ALL. Its account named a `tools/*.mjs` probe, and a script somebody
+      // runs is a `:::cmd` — the behavioural tier. The claim carries no `kind=`, so it reads
+      // CONTRACTUAL, which owes a test or a run and names `cmd` in its own `excludes`. The evidence
+      // was real and never became something the change loop re-runs: marked is not met.
+      //
+      // AND THE REASON IT IS TRANSCRIBED HERE RATHER THAN CITED AS `failed: 0` is measured on this
+      // very door. With the new case deliberately asserting the OLD word, `failed` went to 1 and
+      // EVERY named boolean above stayed true — so a chip resting on the booleans alone would have
+      // reported the claim defended while its own case was red. A spec naming this must assert
+      // `failed` as well, which is the same doctrine as the deletions above read from the other side:
+      // this file asserts NAMES, so a case that goes away makes the claim lose its defence BY NAME.
+      tenancyNamesTheStandingHalfRelevantAndCarriesNoneOfTheStruckNames: passed(
+        run,
+        "names the standing half RELEVANT and says what is true of it, carrying none of the three struck names for the set",
+      ),
 
       // ── c-a-loaded-skill-rows-beside-the-concepts — ADDED 2026-12-25, AND THE CLAIM WAS MARKED MET
       // WITHOUT THEM. A blind pass over this walk's own marks found that the mark's note asserted
