@@ -87,15 +87,22 @@ Every instrument that treats the concept set as a VOCABULARY filters `kind="memo
 | the findings pass (duplicate suspects, names collide) | excluded; see below |
 | `context()`, `concepts({question})`, the delivery at a moment | included — this is what they are for |
 
-### 3.5 · Retention is answered by the EDGE and the CAP — and age is read UPWARD, never as a clock
+### 3.5 · Retention is answered by the EDGE and the CAP — and age opens a FORK, never a clock
 
 The fear retention reaches for is thousands of memories drowning fifty-four curated concepts. A TTL does not fix it — it fixes it only for memories old enough to have stopped mattering, and it throws away the measurements, which are the records that travel. **Age is not evidence that a thing stopped being true.** A fact learned eight months ago about a mechanism that still exists is exactly as true as it was, and a clock cannot tell it apart from a record about a world that is gone.
 
 What CAN tell them apart is whether the subject still exists, which is §2.5's sweep. Nothing in `~/.autobot/context` expires on a clock today and nothing here starts: `retention.cjs` is documents-only — it skips any row whose `kind !== "report"` and never reads the context directory — and the only age mechanism on the remembered half is ranking decay, not deletion (`freshness`, `context.cjs:1102`, floored at 0.7, *"decay sinks the never-asked, it never buries the true"*). That floor is the shape this keeps: age moves a memory DOWN THE RANKING and never out of the store.
 
-**AGE IS STILL A CLUE — IT JUST POINTS UP RATHER THAN OUT.** A memory that is OLD AND STILL HERE has survived the sweep, which means every subject it named is still in the store and its ties still hold. Nothing else in this design produces that evidence: the thing it records has been true, continuously, for as long as the record has existed. **That is the strongest available signal of durability, and durable is what a corpus is for** — so long survival NOMINATES a memory upward, exactly as the cap (below) and corroboration (§3.6) do. A record that has outlived the circumstances it was written in is not stale, it is proven, and a proven thing wants to be a chapter rather than a memory.
+**AGE IS WHEN A MEMORY REACHES A FORK, AND THE FORK IS DELETE OR KEEP.** It is not a promotion and it is not a deletion — it is the moment the record comes up for judgment, and the judgment is somebody's to make. Being old proves nothing on its own: a memory that has sat untouched for eight months and one that has been dialed every week for eight months are the same age and are not the same record.
 
-So the same quantity answers two different questions and must never be allowed to answer the wrong one: **age decides nothing about DELETION and everything about PROMOTION.** A TTL reads the signal exactly backwards — it throws away the records with the best evidence behind them.
+**WHAT DECIDES IT IS THE STATISTICS, AND THEY ARE ALREADY WRITTEN.** `logDial` appends one line per READ — `{id, scope, ts, by, session, contextTokens, how}` with `how ∈ lookup | search | traverse | held` (`concepts.cjs:552`, `:588`) — so once memories are concept records, every read of one is on disk. An aged memory therefore arrives at its fork carrying its own evidence: how often it was reached, by whom, by which door, and when it was last reached at all. Read counts are a fact about demand; age alone is a fact about nothing.
+
+- **DELETE** — aged and never reached. Nobody has needed it, no corroboration ever arrived, and it is one agent's conclusion from a day that is over. This is the honest end for most of them.
+- **KEEP** — aged and still being reached. The demand is the evidence, and what the record is about has outlived the circumstances it was written in.
+
+**And a KEEP is what nominates upward — it is not the promotion itself.** A memory that keeps being dialed is the system saying this fact is load-bearing, which is the argument for folding it into a corpus (§3.6) where it can be found without being remembered. Promotion is the outcome of a judgment that went that way, never something age confers.
+
+**Which is why the fork is EVALUATED and not automated.** Nothing here expires a record on a timer; the age reading surfaces candidates with their statistics attached, and an agent — or he, reading the same numbers — decides. A TTL skips the fork entirely and answers delete every time, including for the records with the strongest demand behind them.
 
 **AND A CONCEPT CARRIES A BOUNDED NUMBER OF MEMORIES — the cap is a CLUE, not a quota.**
 
@@ -114,7 +121,7 @@ That second branch is the one a cap alone would miss, and it is most of the traf
 
 **The three bounds work on three axes and not one is a timer.** The edge drops what stopped having a subject (§2.5). The cap stops any one subject from growing without being written up. The fold crystallizes a cluster into a corpus and retires the originals. Each prevents a different failure, which is why none substitutes for the others.
 
-**And three signals feed the fold, which is the only thing that EMPTIES the set:** the cap (one subject carrying too much), corroboration (§3.6 — N independent arrivals at one fact), and SURVIVAL (a memory old enough that its continued existence is itself the evidence). All three say the same thing in different words — *this has stopped being something an agent remembers and started being something the system knows* — and the fold is where that promotion happens.
+**Two of them NOMINATE and one ADJUDICATES, and the difference is worth keeping straight.** The cap and corroboration both nominate a subject upward — too much tied to one concept, or N independent arrivals at one fact — and each says *this has stopped being something an agent remembers and started being something the system knows*. The age fork does something else: it puts an individual record up for a delete-or-keep judgment against its own read statistics, and a keep is what feeds the nomination. Nothing promotes itself; the fold is where every promotion happens, and it is the only thing that empties the set.
 
 **The road not taken:** a default TTL per memory. Cheap to add later on top of this and impossible to walk back once records are gone.
 
@@ -170,7 +177,7 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 
 ## What this does NOT add
 
-- **No CLOCK that DELETES anything.** A memory is collected when its last edge goes (§2.5) and a subject is capped by how much is tied to it (§3.5) — never because a record aged. Age is read, and it NOMINATES upward: a memory old enough to have survived the sweep carries the best durability evidence in the system, so it is a fold candidate rather than a deletion candidate. Nothing anywhere reads age as a reason to drop a record.
+- **No CLOCK that decides anything.** A memory is collected when its last edge goes (§2.5) and a subject is capped by how much is tied to it (§3.5). Age neither deletes nor promotes: it opens a DELETE-OR-KEEP fork, surfaced with the record's own read statistics attached and settled by whoever evaluates it. Nothing anywhere drops a record because a timer fired.
 - **No new hook type and no slot machinery** — the moments are ones the harness already announces and already injects at.
 - **No removal of the per-turn channel** — only its concepts tenant.
 - **No `mentions` escape hatch** on the edge requirement (`d-the-required-edge-has-no-fallback`).
