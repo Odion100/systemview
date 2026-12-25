@@ -111,6 +111,7 @@ rows are what the compaction COST — and they are the returning agent's own re-
 <commit sha="36b9611d"/>
 <commit sha="390ef2c2"/>
 <commit sha="21555ed1"/>
+<commit sha="69672c0e"/>
 <commit sha="6c98e2de"/>
 <commit sha="eab4b9e8"/>
 <commit sha="216be14" project="autobot"/>
@@ -193,6 +194,7 @@ A chip resolves to a NAMESPACE, so pressing this runs BOTH entries at `Test.Wind
 <test>Test.Window.conceptBrowser</test>
 </claim>
 <details summary="what built the browser, and his first pick inside it">
+<commit sha="1b9dfc60"/>
 <commit sha="1f144b10"/>
 <commit sha="1b90daa6"/>
 <commit sha="128ddb10"/>
@@ -515,3 +517,27 @@ Tenancy** on the loaded rows, **A | B | C** on the concept card. The losers are 
 Beyond those: the card's *movable* / *shrinkable*, the **sunset** press, and the
 **browser-vs-grammar ruling** above. Separately, **one shell restart arms four resolved gaps** —
 G-119, G-121, G-122 and G-109's `Concepts.*` — and it closes his windows, so it is his press.
+
+### The link audit, run on this document after the records were folded — and what it caught
+
+`commitLinks({projectCode: "systemview-test", since: 60})` found two real faults in my own commit
+hygiene, which is the reason to run it rather than to trust the fold:
+
+- **Two commits served this RFC and were not in any fold** — `1b9dfc60` (the registry door) and
+  `69672c0e` (the claims walk itself). Both are in now. A fold assembled from memory is not an audit
+  of what served the document, and this is what the difference looks like.
+- **Six commits carry a MALFORMED `Serves:` trailer** — `6c98e2de`, `21555ed1`, `390ef2c2`,
+  `36b9611d`, `de6a725f` and `861c985d` each wrote the claim ids after the document id on one line
+  (`Serves: RFC-097 c-the-rows-show-both-layers`). The parser takes **one id per line and no inline
+  lists**, and says why in its own source: a report's id is its title, so it carries spaces and
+  commas and a splitter would guess wrong on exactly the documents the convention most needs to
+  reach. So the whole string registers as an id nothing holds — the commit reads `dangling` **and**
+  the document naming its sha reads `unclaimed`, one mistake making two rows, neither of which points
+  at the trailer. The rule was already written down in the store before I made the mistake
+  (note `w34l`, whose first example is `Serves: RFC-084 slice 10`), together with the practice that
+  would have caught it: **run the audit before pushing, not after.** I did not.
+
+**None of it is being fixed by rewriting pushed history.** The repair that is available is making the
+DOCUMENT true, and it is: every sha is folded above, verified to resolve in the repo it names before
+this landed. The six dangling trailers stand as a permanent and honest record of a convention broken
+six times in one evening by an agent who had the note.
