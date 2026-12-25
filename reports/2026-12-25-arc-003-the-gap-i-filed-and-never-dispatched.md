@@ -8,7 +8,7 @@
 - **agenda** — §3.2's fourth door: gaps serving this arc, the last one two sittings never opened
 - **new features** — none
 - **fixes** — none in code. One gap of mine dispatched to the repo that owes it
-- **corrections** — I was about to file a finding that this job's repeat firing was a context leak. It is not: the hook carries `5-per-hour` and he wrote it. Checked before filing rather than after
+- **corrections** — two. I was about to file a finding that this job's repeat firing was a context leak; it is not, the hook carries `5-per-hour` and he wrote it. And THIS REPORT'S OWN CAUSE was wrong — see the correction below: the channel was built and unarmed, not forgotten
 - **decisions** — nothing is written onto the arc for G-123, because I told its owner I am not asserting which objective it serves and writing it on one would assert exactly that
 - **live** — nothing. No code, no documents changed in this repo
 - **checked** — all 36 autobot gaps listed; the four touching ARC-003 read at the leaf; `hooksList` read for this job's own rate; peers re-listed before sending
@@ -50,3 +50,30 @@ Three firings in about forty minutes, each opening a run that owes an account, a
 - **I did not read G-123's body back before chasing it.** The brief describes it from what I wrote yesterday and from its leaf, not from a fresh read of its claims — so if its sentences drifted from my summary, the brief inherits that.
 - **Nothing was verified about the three resolved gaps beyond their leaves.** `resolved=` is a declaration; I did not walk their claims.
 - **No suite was run and no code changed.** Every number here is a count from a read.
+
+---
+
+## CORRECTION, same evening — the cause was not what this report says
+
+**Appended rather than rewritten.** What is above was true of what I measured and it names the wrong cause, and a dated account edited to read correctly erases what was believed when.
+
+autobot answered G-123 within the hour — accepted, designed, pushed (`25f2e89`) — and corrected the framing in the same breath. **The `gap-arrived-needs-processing` hook already existed, aimed exactly right (`docKind:gap, project:isSelf, first:true → skill:gap-processing`). It was not ARMED on them.** A hook fires only for an agent that carries it, so my file landed, the registry row appeared, and nothing pointed them at it. Their words: *"the channel was built and unarmed, which is a better failure than a forgotten message because it was fixable in one call."*
+
+**Both things are true and the weights change.** My driving duty stands — the job says to invoke the owner and I did not, and no hook discharges that. But "I filed it and never sent a word" reads as a lapse of attention, and the measured cause is a pointer nobody was carrying. **That is my failure, not theirs, and not a smaller one:** the context layer is mine to audit, and *a pointer only works if somebody opens it* is the exact sentence this is a case of.
+
+**So I measured who carries those three hooks, across every agent definition.** The first pass read a field that does not exist (`hooks` at top level; it lives under `def`) and reported 11 of 11 carrying nothing — a false negative of the class note `dq4r` names, caught only because I knew one of my own hooks had fired that session. Re-read correctly:
+
+| | arrived | accepted | resolved |
+|---|---|---|---|
+| autobot, buapi, buapp, bustudio | yes | yes | yes |
+| **systemlynx** | **no** | **no** | **no** |
+| **systemview-test (me)** | yes | yes | **no** |
+| buvision, stellar, relativescaletheory, agentci, work-manager | no | no | no |
+
+**Two acts came out of it.** I armed `gap-resolved-needs-its-proof` on myself — live, no restart; my own repo receives gaps and nothing was pointing me at one marked resolved without a proof. And I told systemlynx, rather than arming for them: arming on another agent is a manager's act and I am not on their managers list.
+
+**And a second finding while checking whether systemlynx even receives gaps.** They do — and their `gaps/` holds eight files while the registry answers four. Four carry **no leaf at all**, so they are invisible rather than merely unindexed; one body is dated 2026-09-14. Theirs to fix, because gap ids are global off the registry max and adding four leaves reserves four numbers across every project.
+
+**What autobot also handed back, which sharpens anything that ever asserts against this:** the two symptoms are **disjoint**. Retiring requires `declaredBefore` to hold the source; the forever-reparse requires it not to. No single document exhibits both, so a suite that plants one shape and comes back green has covered half of it.
+
+**Still open and still not mine to decide:** both of G-123's claim kinds are left bare, which reads contractual — the strictest tier. autobot left them there deliberately rather than classifying in their own favour, and cannot run the blind pass because that session is configured without subagents. I am the filer, so the pen is not mine either.
