@@ -554,3 +554,76 @@ test("a declaration, a title or a status on its own is unchanged by composing", 
   assert.equal(c.title, "just a name");
   assert.ok(!("status" in c));
 });
+
+// ── G-129 · TWO WRITERS ON ONE BOARD ──────────────────────────────────────────────────────────────
+//
+// Every write in this door is a read-modify-write of the WHOLE file, so before the pre-image landed,
+// two agents adding a card at the same time erased each other and both were told `ok: true`. These
+// are the two behaviours that stop that, plus the refusal the collapse to a single read could have
+// broken SILENTLY — it had no test at all, and a suite that cannot see it is how this door would
+// have reported an unknown project as an empty board again.
+
+test("G-129: a board that moved under the door REFUSES — nothing is written and the card is NOT reported as added", async () => {
+  const disk = { content: serializeBoard({ title: "b", cards: CARDS }) };
+  let attempted = null;
+  const api = boardOn({
+    readFile: async () => ({ ok: true, content: disk.content }),
+    // The hub's own guard, transcribed: a base that no longer matches disk refuses and writes nothing.
+    writeFile: async (_pc, { content, base }) => {
+      attempted = content;
+      if (base != null && base !== disk.content) return { ok: false, conflict: true, path: "board.md", current: disk.content };
+      disk.content = content;
+      return { ok: true };
+    },
+  });
+  // Somebody else's card lands between this door's read and its write.
+  const racer = { ts: 4000, by: "autobot", text: "arrived in between" };
+  const readFileOnce = disk.content;
+  disk.content = serializeBoard({ title: "b", cards: [racer, ...CARDS] });
+  const api2 = boardOn({
+    readFile: async () => ({ ok: true, content: readFileOnce }),
+    writeFile: async (_pc, { content, base }) => {
+      attempted = content;
+      if (base != null && base !== disk.content) return { ok: false, conflict: true, path: "board.md", current: disk.content };
+      disk.content = content;
+      return { ok: true };
+    },
+  });
+  const r = await api2({ projectCode: "p", add: "mine", as: "systemview-test" });
+
+  assert.equal(r.conflict, true, "the collision is reported as a conflict, not as a generic write error");
+  assert.ok(!r.ok, "and never as ok");
+  assert.match(r.error, /NOT added/, "the refusal says what did not happen, not just that something failed");
+  // THE WHOLE POINT: the other writer's card is still there and nothing was overwritten.
+  const onDisk = parseBoard(disk.content).cards;
+  assert.deepEqual(onDisk.map((c) => c.ts), [4000, 1000, 2000, 3000], "the racer's card survived, in the order it was written");
+  assert.ok(!onDisk.some((c) => c.text === "mine"), "and the refused card was not written");
+  assert.ok(attempted, "the write WAS attempted — this is a refusal at the file layer, not a door that declined to try");
+  void api;
+});
+
+test("G-129: a FIRST write to a board that does not exist yet is not a false conflict", async () => {
+  const disk = { content: null };
+  const api = boardOn({
+    readFile: async () => (disk.content == null ? { ok: false, error: "no such file" } : { ok: true, content: disk.content }),
+    writeFile: async (_pc, { content, base }) => {
+      // `base: null` means there was no pre-image; a guard must not fire on it.
+      assert.equal(base, null, "no board on disk means no pre-image, stated as null rather than omitted by accident");
+      disk.content = content;
+      return { ok: true };
+    },
+  });
+  const r = await api({ projectCode: "p", add: "the first card", as: "systemview-test" });
+  assert.equal(r.ok, true);
+  assert.equal(parseBoard(disk.content).cards[0].text, "the first card");
+});
+
+test("AN UNKNOWN PROJECT IS STILL NOT AN EMPTY BOARD — the one read answers both questions", async () => {
+  const api = boardOn({
+    readFile: async () => ({ ok: false, error: 'no folder for "nope" — did you mean "systemview-test"? project codes match exactly' }),
+    writeFile: async () => assert.fail("nothing should be written for a project that does not exist"),
+  });
+  const r = await api({ projectCode: "nope" });
+  assert.match(r.error, /no connected project "nope"/);
+  assert.equal(r.cards, undefined, "and it does not answer with a board");
+});

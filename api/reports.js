@@ -232,12 +232,29 @@ function reportsOn({ readFile, writeFile, listFiles }) {
     // door is the ONLY way a report ever gets its leaf. Left alone when the document already says
     // what it is (an RFC or an arc shown as a report is still an RFC or an arc).
     const body = registered(String(content == null ? "" : content), name);
+    // G-129 — NO `base` HERE, AND THAT IS A STATED ABSENCE RATHER THAN AN OVERSIGHT. The pre-image
+    // guard compares against the text a caller READ; this door never reads the report, it is handed
+    // a whole body and asked to put it there. There is nothing to compare against, and inventing a
+    // comparison would refuse the legitimate overwrite this door exists to perform.
+    //
+    // WHAT THAT LEAVES EXPOSED, said plainly: two agents writing the same report NAME still erase
+    // each other, and neither can be told, because neither read the other's version. Closing that
+    // needs a different shape — the caller carrying the version it based its edit on — not a guard
+    // bolted on here. The INDEX write below is a genuine read-modify-write and does take one.
     const w = await writeFile(projectCode, { path, content: body });
     if (!w || w.ok === false) throw new Error((w && w.error) || "could not write the report");
     let index = {};
+    // `rawIndex` IS THE PRE-IMAGE and it stays null when there is no index yet — a first write must
+    // not read as a mismatch. It is also deliberately the text that THIS parse succeeded on: an
+    // unparseable index leaves it null, so a rewrite over corrupt JSON is allowed rather than
+    // refused forever.
+    let rawIndex = null;
     try {
       const res = await readFile(projectCode, { path: REPORT_INDEX });
-      if (res && res.ok !== false) index = JSON.parse(res.content) || {};
+      if (res && res.ok !== false) {
+        index = JSON.parse(res.content) || {};
+        rawIndex = res.content;
+      }
     } catch {
       /* no index yet is the normal case */
     }
@@ -252,10 +269,32 @@ function reportsOn({ readFile, writeFile, listFiles }) {
     }
     const rows = (index[projectCode] || []).filter((r) => r.name !== name);
     index[projectCode] = [{ name, path, ts: Date.now() }, ...rows];
+    // G-129 — THIS one is a read-modify-write of the whole index, so it takes the pre-image: `raw`
+    // is the exact text the `index` object above was parsed from. Two reports filed at once used to
+    // drop one of their rows, and this door's own comment says what that costs — "a report that
+    // skips the index exists on disk and nowhere a human looks."
     try {
-      await writeFile(projectCode, { path: REPORT_INDEX, content: JSON.stringify(index, null, 2) });
-    } catch {
-      /* the document is the thing; a failed index entry must not lose it */
+      const iw = await writeFile(projectCode, {
+        path: REPORT_INDEX,
+        content: JSON.stringify(index, null, 2),
+        base: rawIndex,
+      });
+      // NOT THROWN, AND NOT SWALLOWED EITHER. The old comment is right that a failed index entry must
+      // not lose the document — so this still never throws. But it DISCARDED the result entirely,
+      // which meant a refused index write reached nobody and the caller got a path back believing the
+      // report was listed. That is the exact sentence this gap is about, one layer in.
+      //
+      // The right end state is a re-read-and-re-apply, because this index is a pure accumulator and
+      // re-applying is always safe — deliberately NOT built here: a retry written before the refusal
+      // exists is a retry nobody can observe, so it is its own step in G-129's list.
+      if (iw && (iw.conflict || iw.ok === false))
+        console.warn(
+          `[systemview] "${name}" is on disk at ${path} but its REPORT INDEX row was not written` +
+            `${iw.conflict ? " — the index changed under this write" : ` — ${iw.error || "unknown"}`}` +
+            " — the report exists and the Reports tab will not list it until the index is rewritten",
+        );
+    } catch (e) {
+      console.warn(`[systemview] "${name}" is on disk but its report-index write threw: ${(e && e.message) || e}`);
     }
     return path;
   }

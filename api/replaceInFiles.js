@@ -92,14 +92,44 @@ async function replaceInFiles(
       files.push({ path: rel, count });
       continue;
     }
-    const wrote = await writeFile(projectCode, { path: rel, content: out, root });
+    // G-129 — `got.content` IS THE PRE-IMAGE, and it is the exact text `planFile` just planned
+    // against, which is what makes the guard mean something: the replacement was computed from this
+    // version of the file, so writing it over a different version applies an edit to text nobody
+    // read. A bulk replace is the worst shape of this defect — it writes many files from reads taken
+    // at the top of a loop, so the LAST file's pre-image can be seconds old.
+    const wrote = await writeFile(projectCode, { path: rel, content: out, root, base: got.content });
+    // A COLLISION IS PER FILE AND MUST NOT READ AS `written`. The sweep deliberately carries on to
+    // the remaining files — one moved file is not a reason to abandon the rest — so this row has to
+    // say that this one did not land, and the roll-up below counts it as unwritten.
+    if (wrote && wrote.conflict) {
+      files.push({
+        path: rel,
+        count,
+        conflict: true,
+        error: "that file changed on disk after this sweep read it, so the replacement was NOT applied to it — re-run the sweep over this path",
+      });
+      continue;
+    }
     files.push(wrote && wrote.ok === false ? { path: rel, count, error: wrote.error } : { path: rel, count, written: true });
   }
+  // G-129 — `total` COUNTS WHAT WAS PLANNED, NOT WHAT LANDED, and after a refusal those are
+  // different numbers. A caller reading `applied: true, total: 12` with one file refused believes
+  // twelve replacements are on disk; the refusal is only visible by walking `files` row by row. That
+  // is the same disease this whole gap is about — a bounded answer and a complete one reading as one
+  // sentence — so the bound is named at the roll-up where the number is.
+  const refused = files.filter((f) => f.conflict);
   return {
     ok: true,
     applied: !!apply,
     files,
     total,
+    ...(refused.length
+      ? {
+          conflicts: refused.length,
+          conflictPaths: refused.map((f) => f.path),
+          unappliedMatches: refused.reduce((n, f) => n + (f.count || 0), 0),
+        }
+      : {}),
     // SAID OUT LOUD RATHER THAN TRUNCATED SILENTLY — the same posture the search's line ceiling takes.
     capped: paths.length > list.length ? paths.length - list.length : 0,
   };

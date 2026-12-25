@@ -188,11 +188,35 @@ const indexRow = (c) => ({
 });
 
 function boardOn({ readFile, writeFile }) {
+  // G-129 — THE BOARD CARRIES THE TEXT IT WAS PARSED FROM, because that text is what `base` has to
+  // be. Every write below is a read-modify-write of the WHOLE file: the door reads the board, edits
+  // cards in memory, and writes all of it back. Two writers on one board therefore erase each
+  // other's cards and both are told it worked — the same defect `reply` had, on a surface he reads
+  // more often than any document.
+  //
+  // AND THE PRE-IMAGE MUST BE THE EXACT TEXT THE BOARD WAS PARSED FROM, or the guard is theatre.
+  // This door used to read the file TWICE — once to probe for an unknown project, once in `load` —
+  // so collapsing them is not tidying: a change landing between those two reads would have made the
+  // base disagree with the cards built from it, and the comparison would then pass on a board that
+  // was already stale. One read, one parse, one base.
   async function load(projectCode, name) {
     const res = await readFile(projectCode, { path: boardPath(name) });
-    // No board yet is the normal case, not an error.
-    return res && res.ok !== false ? parseBoard(res.content) : { title: "", cards: [] };
+    // No board yet is the normal case, not an error — and `base: null` is how a FIRST write says
+    // there was no pre-image, which the hub reads as "no guard asked for" rather than as a mismatch.
+    if (!res || res.ok === false) return { board: { title: "", cards: [] }, base: null, miss: res };
+    return { board: parseBoard(res.content), base: res.content, miss: null };
   }
+
+  // One place to answer a collision, so five call sites cannot drift into five different sentences.
+  // It says what was NOT done, because a card the writer believes landed is worse than a refusal.
+  const collided = (where, w) => ({
+    ...where,
+    error:
+      "that board changed on disk after this door read it, so nothing was written and your card was NOT added — " +
+      "read the board again and send the same thing; it will land on top of whatever arrived in between",
+    conflict: true,
+    path: w && w.path,
+  });
 
   // THE REST ELEMENT IS THE WHOLE OF THE REFUSAL BELOW, and it has to be here rather than there: a
   // destructured signature makes an unrecognised parameter INVISIBLE, so a call carrying one looked
@@ -213,14 +237,16 @@ function boardOn({ readFile, writeFile }) {
     // AN UNKNOWN PROJECT IS NOT AN EMPTY BOARD. Reading straight through answered `cards: []` for a
     // project the hub has never heard of — the same silent shrug as "no tests to run" standing in
     // for "nothing was ever asked". The file layer already knows the difference; ask it.
-    const probe = await readFile(projectCode, { path: boardPath(name) });
+    //
+    // ONE READ ANSWERS BOTH QUESTIONS — see `load`. It used to be two (a probe, then load's own
+    // read), and the second one is what made a pre-image impossible to take honestly.
+    const { board, base, miss } = await load(projectCode, name);
     // `/no folder/` and not the whole old sentence: the hub names the CODE now (and the near miss
     // beside it), so matching on "…for this project" would silently stop recognising its own refusal
     // — and this branch failing open means an unknown project reads as an EMPTY BOARD again, which
     // is the exact shrug the comment above is about.
-    if (probe && probe.ok === false && /no folder/i.test(probe.error || ""))
+    if (miss && miss.ok === false && /no folder/i.test(miss.error || ""))
       return { error: `no connected project "${projectCode}"` };
-    const board = await load(projectCode, name);
     const where = { project: projectCode, board: name || "board" };
 
     // WHO WROTE IT IS SAID BY THE WRITER. Any agent can write on any board, and nothing in this
@@ -237,7 +263,8 @@ function boardOn({ readFile, writeFile }) {
         { ts: Date.now(), by: as, ...(title ? { title: String(title).trim() } : {}), ...(report ? { report: String(report).trim() } : {}), text },
         ...board.cards,
       ];
-      const w = await writeFile(projectCode, { path: boardPath(name), content: serializeBoard(board) });
+      const w = await writeFile(projectCode, { path: boardPath(name), content: serializeBoard(board), base });
+      if (w && w.conflict) return collided(where, w);
       if (!w || w.ok === false) return { ...where, error: (w && w.error) || "could not write the board" };
       return { ...where, ok: true, added: board.cards[0].ts, ...(title ? { title: board.cards[0].title } : {}), ...(report ? { report: board.cards[0].report } : {}), by: as };
     }
@@ -309,7 +336,8 @@ function boardOn({ readFile, writeFile }) {
         if (had && had !== text) out.replaced = had;
       }
 
-      const w = await writeFile(projectCode, { path: boardPath(name), content: serializeBoard(board) });
+      const w = await writeFile(projectCode, { path: boardPath(name), content: serializeBoard(board), base });
+      if (w && w.conflict) return collided(where, w);
       if (!w || w.ok === false) return { ...where, error: (w && w.error) || "could not write the board" };
 
       // Both numbers whenever an account was touched, because they answer different questions and
@@ -343,8 +371,9 @@ function boardOn({ readFile, writeFile }) {
       const settled = board.cards.filter(takes);
       board.cards = board.cards.filter((c) => !takes(c));
       if (settled.length) {
-        const w = await writeFile(projectCode, { path: boardPath(name), content: serializeBoard(board) });
-        if (!w || w.ok === false) return { ...where, error: (w && w.error) || "could not write the board" };
+        const w = await writeFile(projectCode, { path: boardPath(name), content: serializeBoard(board), base });
+        if (w && w.conflict) return collided(where, w);
+      if (!w || w.ok === false) return { ...where, error: (w && w.error) || "could not write the board" };
       }
       return {
         ...where,
@@ -389,7 +418,8 @@ function boardOn({ readFile, writeFile }) {
       if (found.error) return { ...where, ...found };
       const card = found.card;
       board.cards = board.cards.filter((c) => c !== card);
-      const w = await writeFile(projectCode, { path: boardPath(name), content: serializeBoard(board) });
+      const w = await writeFile(projectCode, { path: boardPath(name), content: serializeBoard(board), base });
+      if (w && w.conflict) return collided(where, w);
       if (!w || w.ok === false) return { ...where, error: (w && w.error) || "could not write the board" };
       return {
         ...where,
@@ -413,7 +443,8 @@ function boardOn({ readFile, writeFile }) {
       if (!card)
         return { ...where, error: `no note "${want}" — the board has ${board.cards.length}`, ids: board.cards.map((c) => c.ts) };
       card.replies = [...(card.replies || []), { by: as, ts: Date.now(), text: String(reply) }];
-      const w = await writeFile(projectCode, { path: boardPath(name), content: serializeBoard(board) });
+      const w = await writeFile(projectCode, { path: boardPath(name), content: serializeBoard(board), base });
+      if (w && w.conflict) return collided(where, w);
       if (!w || w.ok === false) return { ...where, error: (w && w.error) || "could not write the board" };
       return {
         ...where,
