@@ -182,6 +182,31 @@ try {
 
   say(!(await ask("!!document.querySelector('.ctxd')")), "there is no drawer anywhere — the class is not in the bundle at all");
 
+  // 6 — RFC-099 SLICE 9's NAMING HALF, read off the register the page actually draws rather than off
+  // the source. His ruling 2026-12-25: *"we should start calling things relevant concepts, right?
+  // We're not looping, we're not loading, we're not holding."* Three words die and one replaces
+  // them — but only for the STANDING half: the pair's axis is survival, not subject, so `touched`
+  // stays exactly as it is and a check that demanded both rename would be asserting a thing the
+  // design explicitly decided against.
+  console.log("\n6 · THE WINDOW CALLS IT THE RELEVANT CONCEPTS — and the pair is still a pair");
+  // Open THIS project's cliff — by the time section 5 ends, the tab standing open is buAPI's, whose
+  // records are genuinely empty, so reading the registers off that one would be reading an absent
+  // page and calling it a naming failure.
+  await ask(`(()=>{const d={kind:"cliff",projectCode:"systemview-test"};
+    window.dispatchEvent(new CustomEvent("sv:openCenterKind",{detail:d})); return !!d.handled;})()`);
+  await sleep(1800);
+  const word = (await ask("(document.querySelector('.lt-register--standing .lt-register__word')||{}).textContent")) || "";
+  say(word.trim() === "relevant", `the standing register is named "relevant" (got "${word.trim()}")`);
+  const aria = (await ask("(document.querySelector('.lt-register--standing')||{}).getAttribute&&document.querySelector('.lt-register--standing').getAttribute('aria-label')")) || "";
+  say(/^relevant/.test(String(aria)), `  and a screen reader hears it too (aria-label "${aria}")`);
+  const pageText = (await ask("(document.querySelector('.lt')||{}).textContent")) || "";
+  say(!/held set/i.test(pageText), "  the words 'held set' appear NOWHERE on the rendered page");
+  say(!/loop context|loaded context/i.test(pageText), "  and neither does 'loop context' or 'loaded context'");
+  const mortal = (await ask("(document.querySelector('.lt-register--mortal .lt-register__word')||{}).textContent")) || "";
+  say(mortal.trim() === "touched", `the mortal register is STILL "touched" — renamed together or neither, and the decision was neither (got "${mortal.trim()}")`);
+  say(/survives a compaction/i.test(pageText), "  the standing half states the PROPERTY that survives slice 8, not the mechanism that does not");
+  say(!/composed loop context/i.test(pageText), "  and the mechanism sentence is gone — nothing on the page half-describes two worlds");
+
   console.log(`\n${problems.length ? `${problems.length} PROBLEM(S)` : "ALL CLEAR — every check above was read off the rendered page"}`);
   for (const p of problems) console.log(`  · ${p}`);
   process.exitCode = problems.length ? 1 : 0;
