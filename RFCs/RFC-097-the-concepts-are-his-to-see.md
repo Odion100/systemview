@@ -101,25 +101,66 @@ rows are what the compaction COST — and they are the returning agent's own re-
 <test>Hub.Agent.loadedRows</test>
 <test>Test.Window.loadedRows</test>
 </claim>
+<details summary="what built the loaded rows — the door, the three readings, and the two autobot gaps the raw facts needed">
+<commit sha="a73a1664"/>
+<commit sha="33dca3ed"/>
+<commit sha="ea3d7fb9"/>
+<commit sha="da7370b2"/>
+<commit sha="f9298881"/>
+<commit sha="de6a725f"/>
+<commit sha="36b9611d"/>
+<commit sha="390ef2c2"/>
+<commit sha="21555ed1"/>
+<commit sha="6c98e2de"/>
+<commit sha="eab4b9e8"/>
+<commit sha="216be14" project="autobot"/>
+<commit sha="535851c" project="autobot"/>
+<commit sha="eea0e96" project="autobot"/>
+<commit sha="23ca46c" project="autobot"/>
+<commit sha="b09ddcd" project="autobot"/>
+<commit sha="b6d63fa" project="autobot"/>
+</details>
 
 <claim label="When the agent holds or drops a concept, its row appears in or leaves the held group with no other write" id="c-held-rows-move" owner="systemview-test" state="met" by="systemview-test" at="1798161437983" note="RE-MARKED. Met stands; the `no other write` half rested on a citation that could not carry it, and now rests on a measurement I actually took. THE MOVEMENT, UNCHANGED AND OBSERVED LIVE IN BOTH DIRECTIONS through the real doors rather than from a fixture: I held concept:system:claim on this execution run and the door answered with it in the held group carrying its run (`run: 'skill:rfc-execution'`, `heldForMs: 2084938`), `counts.held: 1`, `alsoHeld: 1`. I then dropped it and read the door again: `held: []`, `counts.held: 0`, `alsoHeld: 0`, and the concept reappeared in TOUCHED because it had also been dialled — the subtraction the door documents (a concept is in one group or the other, never both). Then re-held, and it returned. The leaving direction is the half a lesser walk skips, and it is the half I had not done when I first thought this claim was finished. Hub.Agent.loadedRows main[4] carries the structural half — a held row's address, heldAt and heldForMs, and the deliberate absence of `lost` on it, since holding is precisely how a dial survives a compaction. WHAT WAS FALSE: the previous note pointed at the no-write run block folded into c-the-surfaces-never-write for `no other write`. That block cannot carry it. It presses only READ doors and never performs a hold at all, and its narrow stamp INCLUDES the holds record — so a hold moving that record is exactly what that proof is built to report as a FAILURE. It proves the three surfaces do not write; it says nothing about what a hold writes. THE REAL CHECK, RUN TONIGHT, bracketing a hold and then a drop between reads of the same six-record fingerprint: holding concept:system:run moved `holds` 175 to 329 bytes with a fresh mtime — the one intended write — while `concepts` (88150@1798159300802), `dials` (8487@1798158467388), `sessions` and the `worklists` directory came back BYTE-AND-MTIME IDENTICAL. Dropping it moved `holds` back to exactly 175 with the same four untouched. So a hold does not write a dial row, does not touch the registry, and does not touch the run file. The only other record that moved was the call LEDGER, by ~360 bytes each way, which is the observer logging the act and not a store the surfaces wrote — it moves 861 bytes in 45 seconds with nobody holding anything. THE BOUND, STATED RATHER THAN PAPERED OVER: `hold` and `drop` have no service namespace — they are the context MCP's `concepts({hold})`, not a SystemLynx door — so NO run block can bracket them, and this half is a recorded measurement rather than a spec. That is a real state, not a failure to try: the structural half is spec'd, the movement is observed live in both directions, and the write half is measured with its figures written down where somebody can re-run it." told="systemview-test">
 <test>Hub.Agent.loadedRows</test>
 </claim>
+<details summary="what built the held group, and what measured the write">
+<commit sha="a73a1664"/>
+<commit sha="eab4b9e8"/>
+</details>
 
 <claim label="When an agent takes up a skill, a touched row for that skill stands beside its concepts with the same raw-fact age — what it absorbed as procedure is as visible as what it dialed as concept" id="c-a-loaded-skill-rows-beside-the-concepts" kind="contractual" owner="systemview-test" state="met" by="systemview-test" at="1798160925736" note="RE-MARKED, AND THE STATE IS NOT WHAT CHANGED. Met stands; the NOTE it stood on was wrong about its own evidence, which a blind pass over my own marks caught and I verified before touching anything. READ LIVE, unchanged: the door answers five skill rows for this slot — gap-authoring, context-retrieval, context-maintenance, rfc-execution, arc-planning — each standing beside the concept rows in the same answer, each carrying `openedAt` and `ageMs` (the same raw-fact age the concepts carry) plus done/total/open, off real runs rather than a fixture. This is the term the document promised and had no instrument for: the Terms always said touched includes `a skill absorbed` while the only record named was the dial log, which carries concept dials alone. Hub.Agent.loadedRows main[5] asserts that shape. WHAT WAS FALSE: the previous note cited Test.Window.loadedRows as asserting that all three readings draw the skills beside the concepts. It asserted NOTHING about a skill — 38 booleans and not one of them mentioned one. The jest cases existed the whole time and the adapter never transcribed them, which by this suite's own rule (it asserts NAMES, never a count) means every one of them could have been deleted with the spec still green. Six are transcribed now and they CONTRADICT half of what that note claimed: `ledgerStandsASkillInTheTouchedStreamBesideTheConcepts` and `lifelinesRowsASkillInTheTouchedBandBesideTheConcepts` are true — and so is `tenancyDrawsSkillsAsTheirOwnBandNotInTheConceptStream`, because the Tenancy reading draws skills as their OWN BAND, deliberately, and not in the concept stream. So `stands beside its concepts` holds on TWO of the three readings; the third keeps every other clause of the sentence (the same raw facts, and the same greying — `lifelinesGreysASkillEvenWhileItsRunIsOpen`, `tenancyGreysASkillEvenWhileItsRunIsOpen`) while reading `beside` as adjacency of BANDS rather than of rows. That is reported and not scored: which reading survives is his Ledger|Lifelines|Tenancy pick, so the spec's title states the split rather than letting a boolean settle it for him. A skill row still deliberately carries NO `tokensSince` key and therefore no reason for not having one — a surface explaining the absence of a field it does not have answers a question nobody asked, and there is a case pinning that." told="systemview-test">
 <test>Hub.Agent.loadedRows</test>
 <test>Test.Window.loadedRows</test>
 </claim>
+<details summary="what built the skill rows — including the claim itself, added on his double-check">
+<commit sha="8de531b9"/>
+<commit sha="a73a1664"/>
+<commit sha="de6a725f"/>
+<commit sha="6c98e2de"/>
+</details>
 
 <claim label="When an agent's session compacts, every touched-not-held row greys at that moment — what the compaction cost, visible, and the grey rows read as the re-dial list" id="c-the-cliff-greys-the-cost" owner="systemview-test" state="met" by="systemview-test" at="1798159670126" note="READ LIVE off the agent's real compaction: the door answers `cliff.at` with the moment, `agoMs`, `count: 35`, `trackedSince: 2026-12-11`, and marks every touched-not-held row `lost: true` while HELD rows carry no `lost` key at all. That asymmetry is the feature rather than an omission — holding is how a dial survives a compaction, so a `lost` field on a held row could only ever be false and would invite the question it answers. Test.Window.loadedRows asserts the render half on all three readings: the grey falls on the mortal rows and not the held ones, and the grey rows READ AS THE RE-DIAL LIST rather than merely being dimmed — a case I had to write, because the Ledger rendered that sentence and nothing asserted it, and it also pins that the named set is exactly the door's marked rows (an ungreyed row swept in would send him re-dialing something he still has). What the claim does NOT promise and the surface does not invent: the cost in tokens. `cliff.cost` is null today with `costAbsent` carrying its own reason, which is autobot G-119 resolved and armed-not-live; all three surfaces render the cost-present and cost-absent cases and both are covered, after a round where all 198 tests stayed green while two printed a live [object Object] because no fixture had a cost." told="systemview-test">
 <test>Hub.Agent.loadedRows</test>
 <test>Test.Window.loadedRows</test>
 </claim>
+<details summary="what built the cliff, and the autobot gap that let it price itself">
+<commit sha="101e21d7"/>
+<commit sha="8105231c"/>
+<commit sha="27ff0313"/>
+<commit sha="6c98e2de"/>
+<commit sha="1588d6b" project="autobot"/>
+<commit sha="6478885" project="autobot"/>
+<commit sha="a807a9d" project="autobot"/>
+</details>
 
 <claim label="A loaded row never shows a derived staleness score — the raw facts render, until data exists to calibrate a curve" id="c-no-score-before-data" owner="systemview-test" state="met" by="systemview-test" at="1798159679487" note="A NEGATIVE CLAIM, SO IT IS PROVEN BY CONTROLLING WHAT THE ANSWER CAN CONTAIN RATHER THAN BY LOOKING AND NOT SEEING. The door ships `score: null` — PRESENT and null, never absent — and Hub.Agent.loadedRows main[7] asserts that plus the absence of any `score` or `staleness` key on touched, held and skill rows. Present-and-null is the deliberate shape: a missing key reads as `this door does not do that`, where the truth is `there is deliberately none until data exists to calibrate a curve`. Test.Window.loadedRows asserts no derived score in any of the three readings — no traffic light, no fresh/stale word, no colour standing in for a judgment — and all three carry the bound in their own source as a stated rule rather than an accident. One real edge found while proving it can fail: jsdom's textContent concatenates adjacent cells with no separator, so injecting a judgment word flush against another defeats a word-boundary assertion; it goes red the moment the word has a space around it, which is how it would actually be rendered. Flagged rather than hidden, because a negative assertion that can be evaded in one layout is weaker than it reads. Also noted for whoever adds to this door: `score: null` is a named slot waiting for exactly the number this claim forbids, and the assertion that it stays null is the only thing guarding it." told="systemview-test">
 <test>Hub.Agent.loadedRows</test>
 <test>Test.Window.loadedRows</test>
 </claim>
+<details summary="what guards the absence">
+<commit sha="de6a725f"/>
+</details>
 
 ### The browser — a fifth view: Concepts
 
@@ -151,11 +192,19 @@ that is a gap filed into autobot at build time, never a workaround in the window
 A chip resolves to a NAMESPACE, so pressing this runs BOTH entries at `Test.Window.conceptBrowser`. The one that discharges THIS claim is the first — `EVERY CONCEPT THE REGISTRY KNOWS IS REACHABLE…`. The second is the measurement behind the claim below and it passes as a transcription; a reader who presses here and sees an entry titled `UNMET` go green is seeing that, not a contradiction.
 <test>Test.Window.conceptBrowser</test>
 </claim>
+<details summary="what built the browser, and his first pick inside it">
+<commit sha="1f144b10"/>
+<commit sha="1b90daa6"/>
+<commit sha="128ddb10"/>
+</details>
 
 <claim label="A concept in the browser reads exactly as it reads in a document — the grammar's own renderer draws it, and a derived ontology stays distinguishable there too" id="c-the-browser-draws-with-the-grammar" owner="systemview-test" state="unmet" by="systemview-test" at="1798159697906" note="TWO HALVES, TWO DIFFERENT VERDICTS, AND THEY ARE DELIBERATELY NOT COLLAPSED. FIRST HALF — UNMET: the grammar's own renderer does NOT draw a concept in the browser. Measured by sweeping every non-test js/jsx under src/organisms/ and src/pages/ for an import of atoms/Markdown/blocks/Concept or its card variations: the count is ZERO. The second road is zero too — none of the browser's four files imports atoms/Markdown/Markdown, so the registry never gets a chance to draw a ::concept block either. The only importer anywhere in src/ is src/atoms/Markdown/registry.js, and the spec names it, so the finding reads `the browser does not use it` rather than the false `nobody does`. The browser draws its own card (Bloom.js) and its own table, which is exactly the drift the design's own words forbade: `the browser draws nothing of its own and cannot drift from how a concept reads elsewhere`. SECOND HALF — UNVERIFIABLE, not unmet, and the distinction is the honest one: nothing in the tree declares `derived=` on a live authored ontology block (the textual matches are prose inside inline-code spans, one wrapped across a line break), and no concept row carries a `derived` key — 54 rows, one distinct field set of the same 13. So there is nothing in the live data for this half to be FALSE about. Unmet asserts a defect; unverifiable asserts an absence of ground, and only one of those is anybody's to fix. I DID NOT FIX THE FIRST HALF, and that is a decision rather than an omission: making it true means replacing the Bloom card he converged on by eye over two rounds, which is his ruling and not mine to take. The spec transcribes the measurement and rules on neither." told="systemview-test">
 The entry that discharges THIS claim is the second one at `Test.Window.conceptBrowser` — `UNMET, AND MEASURED…`. It transcribes the importer counts and rules on nothing; the first entry at the same namespace belongs to the claim above.
 <test>Test.Window.conceptBrowser</test>
 </claim>
+<details summary="what measured the two verdicts">
+<commit sha="68317c40"/>
+</details>
 
 ### The drawer — loop context watched literally
 
@@ -290,6 +339,14 @@ WHAT I DID NOT CHECK, and no part of this signature covers: that the characters 
 AND THE BOUND THAT OUTLIVES BOTH OUR GREENS: the announcement is in `electron/` and ARMED, NOT LIVE. Until the shell restarts, every turn is announced to nobody and your fallback door is carrying this claim alone — which your own `d5` says, and which I am repeating here so the signature cannot be read as certifying a live road.
 </review>
 </claim>
+<details summary="what built the drawer, and the autobot gap that gave it a second road">
+<commit sha="42c15ba4"/>
+<commit sha="c6dbb623"/>
+<commit sha="861c985d"/>
+<commit sha="6c98e2de"/>
+<commit sha="b09ddcd" project="autobot"/>
+<commit sha="76503fa" project="autobot"/>
+</details>
 
 <claim label="While he uses any of the three surfaces, no store changes — they are readers, and a write path from them does not exist" id="c-the-surfaces-never-write" owner="systemview-test" state="met" by="systemview-test" at="1798161457140" note="RE-MARKED, AND THE PROOF ITSELF WAS WIDENED — this note's previous version was true about its exclusions and WRONG ABOUT ITS COVERAGE, which is the sharper half of the same failure. PROVEN BEHAVIOURALLY RATHER THAN BY GREPPING THE DOORS FOR A WRITE: the run block folded in this claim's own body brackets real calls to all three doors — the browser's registry read, the loaded rows and the loop block — between two reads of the same independent observer, and asserts the records are byte-and-mtime identical on the far side. A grep proves a shape; this proves the behaviour, including a write some other path smuggled in, which no grep of the doors would catch. Shown to be non-vacuous twice: by pressing the fingerprint with a deliberately wrong stamp and watching `unchangedSinceExpect` come back FALSE, and tonight by pinning a deliberately wrong exclusion set and watching the step go red naming both operands. WHAT WAS WRONG: the door reported FOUR records and said two were excluded, while `Hub.Agent.loadedRows` reads SIX record families — the worklists directory and the call ledger were not excluded, they were ABSENT. For a proof whose whole rhetoric is that leaving a record out has to be VISIBLE, an omission is worse than the convenience it was guarding against: an exclusion is on screen and arguable, an omission reads as coverage. Both are in now, folded over their whole entry set rather than by a bare stat on the directory, because the ledger grows by appending to today's file and never by adding one — a dir-mtime check would have missed exactly the write it exists to see. FOUR EXCLUSIONS, EACH WITH ITS REASON, in the code and in the document: `dials` is append-only and shared, so a peer dialling in another window moves it between two reads seconds apart; `sessions` is rewritten continuously by the harness including by the very call that presses this door (the first version of this proof asserted on it and PASSED on 34ms of luck, the worst kind of green); `ledger` is the same reason louder — measured moving 861 bytes in 45 seconds with nobody doing anything deliberate; `worklists` is written by every agent's own worklist writes, including the run executing this spec, so asserting on it would make the green depend on the proof not reporting its own progress. ALL SIX stamps still come back, so a peer at work stays visible rather than passing silently, and the exclusion list is now returned as both an array and one joined string — the string is asserted exactly, so a FIFTH record can never be excluded without reddening this. One list feeds both the narrow stamp and the verdict, so the door cannot report one exclusion set and judge by another. Separately: a static sweep of all four door modules finds no write call of any kind — writeFile, appendFile, mkdir, unlink, rm, rename or createWriteStream." told="systemview-test">
 
@@ -338,6 +395,10 @@ can never be excluded without reddening this.
   - results.unchangedSinceExpect = true
 </run>
 </claim>
+<details summary="what proves the readers are readers">
+<commit sha="de6a725f"/>
+<commit sha="eab4b9e8"/>
+</details>
 
 ## Slices, in order
 
@@ -379,3 +440,78 @@ Pressing this approves the set of claims as the contract — as agreed now, edit
 when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
 is NOT here.
 </approval>
+
+## STATUS — built 2026-12-24
+
+<claims/>
+
+All four slices are built, pushed and live. The count above is derived from the marks, never typed —
+and **three claims are not met**, each for a different kind of reason, which is the part worth
+reading before the count.
+
+**`c-the-rows-show-both-layers` — three of its four facts shipped.** Held stands beside touched on
+all three readings, each row carrying when it entered and whether a re-dial refreshed it. What no
+row shows is a number for **tokens since**: the instrument did not exist, which is autobot **G-122**,
+filed and resolved the same night — so a dial now carries `contextTokens` and this door derives the
+distance to a named endpoint. It stays unmet TODAY because the fix lives in `electron/` and nothing
+on disk carries the field until the shell restarts (measured: 90 dial rows, field union exactly
+`{id, scope, ts, by, how}`, zero with it). Every row therefore answers null **with its own reason**
+rather than a zero, and three reasons are distinguished because the causes are different debts.
+`Hub.Agent.loadedRows` main[2] pins the pre-arm state deliberately, and its title says a red there is
+**not a regression** — it means the record armed and this mark is owed a re-walk.
+
+**`c-every-concept-is-reachable` — the load-bearing half is met and a clause of it has no
+implementation.** Every concept the registry knows is seated, scopes stand as the structure, and a
+relation's `to=` pressed as an address lands on the target whatever scope it lives in, in both
+directions along the ladder. But the sentence also says *ontologies as sections*, and nothing
+sections by ontology on either reading — `home` renders per-concept inside the bloom and is
+searchable, and there is no band, heading or group keyed to it. Unlike the browser's second half
+this is unmet rather than unverifiable, because the **ground exists**: the registry carries `home`
+on 52 of 54 concepts with five distinct values, which would section cleanly today. The claim's text
+is deliberately **not amended** to match what shipped — striking the clause is a decision in the
+open, not a note.
+
+**`c-the-browser-draws-with-the-grammar` — unmet on one half, unverifiable on the other, and the
+fix is his to rule on.** The browser draws its own card and its own table; nothing under
+`src/organisms/` or `src/pages/` imports the grammar's concept renderer, and nothing there hosts the
+markdown that would let the registry draw one. Making it true means **replacing the Bloom card he
+converged on by eye over two rounds**, which is his ruling and not mine to take. The derived half is
+unverifiable rather than unmet: nothing in the tree declares `derived=` and no concept row carries
+the key, so there is nothing in the live data for it to be false about.
+
+### What a second pair of eyes found in my own marks
+
+A blind pass over the marks — the statements and my notes, without my verdicts — came back with four
+defects and **every one was real**. I verified each before acting:
+
+1. A mark cited a spec that **asserted nothing about skills** — 38 booleans, not one mentioning one.
+   The jest cases existed and the adapter never transcribed them, so by this suite's own rule (it
+   asserts NAMES, never a count) every one of them could have been deleted with the spec green. Six
+   are transcribed now, and they **contradict half of what that note claimed**.
+2. **A grey that could not fail**: under a title reading *the grey falls on the mortal half and
+   nowhere else*, `lost` was type-only and `counts.lost` floored at zero — the absence was proven and
+   the presence never was. My first fix for it was also wrong (`touched[0].lost` pinned true; touched
+   sorts newest-first, so that row is after the cliff on any session that has worked since
+   compacting) and went red immediately. Reverted to type-only with the reason written in.
+3. A **live false provenance string** rendered on screen — the door still told every reader the
+   composed block is emitted nowhere, under a claim whose note says the provenance is not taken on
+   the window's word.
+4. A **measurement wrong by orders of magnitude**: four ledger figures published as one exhaustive
+   sweep that were three different scopes stitched together. Re-measured across all 15 retained days
+   — 48,375 rows, six row kinds, and not one row of any kind carrying a token field. The conclusion
+   survived; the sentence did not. Corrected here and in G-122's own `Where I looked` section.
+
+And one the pass did not find, caught while fixing it: the no-write fingerprint reported **four**
+records while `loadedRows` reads **six**. The worklists directory and the call ledger were not
+excluded — they were **absent**, which for a proof whose whole rhetoric is that an exclusion must be
+visible is the sharper failure: an exclusion is on screen and arguable, an omission reads as
+coverage. Both are in now, four exclusions each carry their reason, and the exclusion set is pinned
+as one asserted string so a fifth can never be added without reddening the step.
+
+### Still his, and nothing here pre-empts it
+
+The three-variation convergences are live and switchable in the window: **Ledger | Lifelines |
+Tenancy** on the loaded rows, **A | B | C** on the concept card. The losers are deleted on the pick.
+Beyond those: the card's *movable* / *shrinkable*, the **sunset** press, and the
+**browser-vs-grammar ruling** above. Separately, **one shell restart arms four resolved gaps** —
+G-119, G-121, G-122 and G-109's `Concepts.*` — and it closes his windows, so it is his press.
