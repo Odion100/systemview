@@ -150,7 +150,7 @@ export function parseClaims(source) {
     // A leaf claim has no body, so it can never be proved — there is nowhere in it for evidence to
     // live, which is the point.
     const accepts = proofRe(kind);
-    const proved = body.some((l) => accepts.test(l));
+    const proved = body.some((l, idx) => accepts.test(l) && paysFrom(body, idx));
     out.push({
       n: out.length + 1,
       line: i + 1,
@@ -191,6 +191,76 @@ export function parseClaims(source) {
     });
   }
   return out;
+}
+
+/**
+ * DOES THE PROOF DIRECTIVE ON THIS LINE ACTUALLY CARRY ANYTHING?
+ *
+ * `proofRe` answers "is there a proof-shaped directive here" — a question about the NAME. That is
+ * the right question for the registry's index and the wrong one for a verdict: an EMPTY block
+ * satisfies it, so `:::run` with nothing inside proved a claim. Found by autobot 2026-12-25 in
+ * their own `claimProved` (`blocks.cjs:368`), where it was in three places rather than one, and
+ * mirrored here because the hole is identical and this bar must never disagree with that row.
+ *
+ * IT IS THE RULE THAT IS SHARED, NOT THE IMPLEMENTATION — their host holds parsed blocks and this
+ * reads raw lines, which is exactly why `claimKinds` carries DATA and not predicates. In words:
+ *
+ *   **a LEAF pays from a non-empty label or a non-empty attribute; a CONTAINER pays from a
+ *   non-empty body; METADATA IS NOT CONTENT.**
+ *
+ * THE OBVIOUS FIX WOULD HAVE BEEN CATASTROPHIC, and this is autobot's measurement, not a guess: a
+ * blanket "the body must be non-empty" marks EVERY LEAF PROOF IN THE SYSTEM unproved, because a
+ * leaf has no body by construction — it carries its content in a bracket label (`::cmd[...]`), an
+ * attribute bag (`::test{ns=...}`), or a tag's label (`<file>path</file>`). So the rule has to
+ * split by form before it asks about emptiness, and the leaf cases are the ones a careless version
+ * ships broken.
+ *
+ * And `project=` on a run is metadata: naming a project does not make an empty run into evidence.
+ */
+export function paysFrom(lines, idx) {
+  const line = String(lines[idx] || "");
+
+  // A CONTAINER — three or more colons opening a fence. It pays from its BODY, so look ahead to
+  // the closing fence of the same width and require one line with something on it. `project=` and
+  // friends ride the opener and are deliberately not consulted: metadata is not content.
+  const open = /^\s*(:{3,})([a-zA-Z][\w-]*)/.exec(line);
+  if (open) {
+    const close = new RegExp(`^\\s*:{${open[1].length}}\\s*$`);
+    for (let j = idx + 1; j < lines.length; j += 1) {
+      if (close.test(lines[j])) return false; // reached the closer having seen nothing
+      if (String(lines[j]).trim()) return true;
+    }
+    // NO CLOSER INSIDE THE CLAIM'S FOLD. The body ran out first, which means the claim is jammed
+    // or the author forgot the fence — either way the content that is here counts, because
+    // everything after the opener up to the end of the fold is inside it.
+    return lines.slice(idx + 1).some((l) => String(l).trim());
+  }
+
+  // A TAG — `<run …>label</run>` or an opener whose label runs on. Pays from a non-empty label or
+  // a non-empty attribute; `<run></run>` and a bare `<run/>` pay nothing.
+  const tag = /<([a-zA-Z][\w-]*)([^>]*)>([\s\S]*?)(?:<\/\1>|$)/.exec(line);
+  if (tag && /^\s*</.test(line.trim()) ) {
+    if (String(tag[3] || "").trim()) return true;
+    // An attribute with a value is content for a leaf — `<image src="shot.png"/>` IS the evidence.
+    return /=\s*["'][^"']+["']/.test(tag[2] || "");
+  }
+
+  // A LEAF BLOCK (exactly two colons) or an INLINE CHIP (one colon + bracket). Both carry their
+  // content on the line: a bracket label, an attribute bag, or trailing text after the name.
+  const leaf = /^\s*(:{1,2})([a-zA-Z][\w-]*)([\s\S]*)$/.exec(line.trim()) || /:([a-zA-Z][\w-]*)\[([\s\S]*)$/.exec(line);
+  if (leaf) {
+    const rest = String(leaf[3] !== undefined ? leaf[3] : leaf[2] || "");
+    const bracket = /\[([\s\S]*?)\]/.exec(rest);
+    if (bracket) return !!bracket[1].trim();
+    const bag = /\{([\s\S]*?)\}/.exec(rest);
+    if (bag) return !!bag[1].trim();
+    return !!rest.trim();
+  }
+
+  // Something matched `proofRe` in a shape this does not recognise. Pay it rather than refuse it:
+  // an unrecognised form reading UNPROVED would silently unmark real work, which is a worse
+  // failure than the hole being closed. A shape that turns up here is a finding, not a verdict.
+  return true;
 }
 
 /** The count a `::claims` block draws. Derived every time; stored nowhere. */

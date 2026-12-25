@@ -548,25 +548,25 @@ RFC-097 put the standing-context drawer in the chat. It took four rounds after h
 it unusable, and the record is worth keeping because every round fixed a real and different fault
 that the previous round's check could not see:
 
-::commit{sha=8a703411}
+<commit sha="8a703411"/>
 
 A solid background and the two layers as **tabs** rather than a split — his words, *"they both need
 their own space"*. `ContextDrawerSwitch` had **no stylesheet at all**, so the head was transparent
 and the body was not a positioned box.
 
-::commit{sha=b99b8ee4}
+<commit sha="b99b8ee4"/>
 
 Containment. All three variations are page-level **slide-overs** written for the Context page —
 `.cdc` is `position: fixed` with a scrim and a right-pinned panel — so a positioned ancestor caught
 only the one that was `absolute` and Composition resolved against the **viewport** instead.
 
-::commit{sha=c6b0034d}
+<commit sha="c6b0034d"/>
 
 A stacking context of its own, and every surface opaque. The drawer was `position: static`, so its
 absolutely-positioned content competed for paint order against the worklist strip — its next
 sibling — and lost. No background can fix that: the rows were not behind it to be covered.
 
-::commit{sha=a3affc0a}
+<commit sha="a3affc0a"/>
 
 It **takes the band**, the way the settings pane always has. `.agent-chat__strip--off` is how the
 band hides the worklist when a pane opens over it, and the drawer was never wired to that one line.

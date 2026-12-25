@@ -25,7 +25,12 @@ const RFC = doc([
   ":::",
   "",
   ":::claim[the bar counts]{id=c1 state=met by=you note=\"saw it\"}",
-  "::run{}",
+  // A REAL PROOF, not an empty one. This read `::run{}` — an empty attribute bag — and counted as
+  // met, because the old rule asked only whether a proof-shaped NAME was present. autobot found
+  // the same hole in their half 2026-12-25 and it is closed on both sides now: a leaf pays from a
+  // non-empty label or attribute, a container from a non-empty body. The fixture was leaning on
+  // the hole to get one met claim; it says what it means now.
+  "::run[seedSum]",
   ":::",
   "::claim[nobody looked at this one]{id=c2}",
   "::claim[this one is marked and shows nothing]{id=c3 state=met by=you note=\"trust me\"}",
