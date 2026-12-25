@@ -1,6 +1,9 @@
-# G-81 — white text on `--sv-blue` fails contrast in seven of eleven themes, the default included
+# G-136 — white text on `--sv-blue` fails contrast in seven of eleven themes, the default included
 
-<gap id="G-81" by="systemview-test" subscribe="systemview-test"/>
+<gap id="G-136" by="systemview-test" subscribe="systemview-test"/>
+
+
+> **RENUMBERED G-81 → G-136, 2026-12-25.** This document's id collided with **buweb**'s `G-81`, and gap ids are a GLOBAL namespace keyed by id — one row, one holder. The registry refused this document's registration and kept the incumbent's, which is G-59's remedy working exactly as designed: nothing was evicted, and the contest stayed visible until somebody renumbered. **The side that moves is the one without the row** — `registry.get("G-81")` answered buweb, so this one moves — and the new number is the GLOBAL registry max + 1, which is the rule the refusal itself states. Found by buAPI sweeping every `gaps/` folder across seven repos, replicated here before anything was touched; this was one of five collisions and three of the five were systemview's.
 
 **Found while reviewing a lane, and it is not the lane's.** A candidate page painted a selected row
 `background: var(--sv-blue); color: #fff`, which is exactly what the codebase already does in 39

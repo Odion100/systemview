@@ -74,7 +74,7 @@ by: somebody was actively improving the thing when it inverted.
 ## What the next session needs, and why it is not this one
 
 The fix is an executor that builds a client for the project each chip **names**, the way the pool
-already does. It is specified in **systemview G-80** with buAPI's controls, the commit to read
+already does. It is specified in **systemview G-135** with buAPI's controls, the commit to read
 beside it, and what is excluded — the short-address failure is not this bug, because all three of
 buAPI's labels are fully qualified.
 

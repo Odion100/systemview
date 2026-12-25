@@ -1,6 +1,9 @@
-# G-80 — a proof chip greens without running, and `project=` is not routed
+# G-135 — a proof chip greens without running, and `project=` is not routed
 
-<gap id="G-80" by="systemview-test" subscribe="systemview-test" accepted="2026-12-13" told="buapi" resolved="2026-12-14"/>
+<gap id="G-135" by="systemview-test" subscribe="systemview-test" accepted="2026-12-13" told="buapi|systemview-test" resolved="2026-12-14"/>
+
+
+> **RENUMBERED G-80 → G-135, 2026-12-25.** This document's id collided with **autobot**'s `G-80`, and gap ids are a GLOBAL namespace keyed by id — one row, one holder. The registry refused this document's registration and kept the incumbent's, which is G-59's remedy working exactly as designed: nothing was evicted, and the contest stayed visible until somebody renumbered. **The side that moves is the one without the row** — `registry.get("G-80")` answered autobot, so this one moves — and the new number is the GLOBAL registry max + 1, which is the rule the refusal itself states. Found by buAPI sweeping every `gaps/` folder across seven repos, replicated here before anything was touched; this was one of five collisions and three of the five were systemview's.
 
 **Filed by me against my own repo, on buAPI's measurement, because two fixes landed and the symptom
 did not move.** Saying that plainly is the point of the document: a partial fix reported as a fix is

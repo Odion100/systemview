@@ -26,7 +26,7 @@ build: a `.catch()` on the synchronous `vectors.remove`, and `subscribe` resolvi
 shelf); and ten saved-spec entries through new `Autobot.Test.gate*` transcription doors, each
 titled by its claim id, **seen to fail** on guard deletion before being trusted. `runProofs` on
 RFC-092 from its own chips: **24/24** (cross-project `project="autobot"` chips — the dial exists;
-G-80's residue is real but did not bite here).
+G-135's residue is real but did not bite here).
 
 **The walk** — all ten claims marked met with proofs in their folds; the blind pass (statements +
 design + code, none of my verdicts) classified every claim contractual and judged two UNMET —
