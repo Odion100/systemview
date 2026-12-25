@@ -27,7 +27,7 @@
   min-height: 0;
   max-height: min(46vh, 440px);
   border-bottom: 1px solid var(--sv-border);
-  background: var(--sv-overlay);
+  background: var(--sv-overlay, var(--sv-surface));
   color: var(--sv-text);
   font-size: 11px;
 
@@ -41,7 +41,7 @@
     // The head carries the ground too. It is a sibling of the body rather than a child, so a
     // translucent head over an opaque body would still show the page through this strip alone —
     // which is exactly how the old transparent head read against the runs line behind it.
-    background: var(--sv-overlay);
+    background: var(--sv-overlay, var(--sv-surface));
   }
 
   // STANDING | LOADED — the two layers as tabs. They are the primary control, so they sit left and
@@ -100,10 +100,60 @@
   &__body {
     position: relative;
     flex: 1 1 auto;
-    min-height: 0;
+    // A FLOOR, NOT JUST A SHARE. `flex: 1 1 auto` with `min-height: 0` collapses to NOTHING the
+    // moment its only child leaves the flow — which is exactly what happened: Composition is
+    // `position: fixed`, so the body measured 0 and the pane rendered as a bare tab strip with the
+    // worklist directly under it. His read of that was "it's hidden behind the work list stuff…
+    // maybe the Z index isn't above it"; there was nothing to be above anything, the box was empty.
+    min-height: 240px;
     // ONE SCROLLER, NOT TWO. He counted them: "there's two scroll balls down here." The layer that
     // is showing owns the whole body and scrolls inside itself; nothing scrolls out here.
     overflow: hidden;
+
+    // ─────────────────────────────────────────────────────────────────────────────────────────
+    // THE THREE VARIATIONS ARE PAGE-LEVEL SLIDE-OVERS, AND THIS IS WHERE THAT IS UNDONE.
+    //
+    // Every one of them was written for the Context PAGE, where a right-hand panel over a scrim is
+    // the correct shape. None of them is a pane. Mounted in the chat's band they brought that shape
+    // with them, and `position: relative` on this box only caught the one that was `absolute`:
+    //
+    //   .cdc  fixed · inset 0 · z-index 60 · a dark scrim · panel min(760px, 92vw) pinned right
+    //   .cdd  absolute · pinned right · min(960px, 100%)
+    //   .ctxlit  absolute · inset 0  ← the only one a positioned ancestor was ever going to contain
+    //
+    // `fixed` ignores this container completely and resolves against the VIEWPORT, which is why he
+    // got a full-height overlay down the right of the screen with the conversation dimmed behind
+    // it: *"What's popping up is something on the side of the screen, not in the chat."*
+    //
+    // Scoped here rather than edited in the variations, deliberately: each of them is still mounted
+    // standalone on the Context page and must keep its slide-over there. Hosting is the HOST's
+    // business — same reasoning as `showRows`/`showClose` above it.
+    .cdc,
+    .cdd,
+    .ctxlit {
+      position: absolute;
+      inset: 0;
+      z-index: auto;
+      width: auto;
+      max-width: none;
+      height: auto;
+      // The slide-over edge treatments are the page's, not this pane's — the drawer draws its own.
+      border-left: 0;
+      box-shadow: none;
+    }
+
+    // NO BACKDROP INSIDE A 440px PANE. A scrim exists to dim the page behind a modal; in here the
+    // page behind it is the conversation, which is the thing he is trying to read.
+    .cdc__scrim {
+      display: none;
+    }
+
+    .cdc__panel {
+      width: 100%;
+      height: 100%;
+      border-left: 0;
+      box-shadow: none;
+    }
   }
 
   // The rows when Loaded is the chosen tab — the same `LoadedSwitch` the Context page mounts, given
@@ -113,6 +163,6 @@
     inset: 0;
     overflow: auto;
     padding: 8px;
-    background: var(--sv-overlay);
+    background: var(--sv-overlay, var(--sv-surface));
   }
 }
