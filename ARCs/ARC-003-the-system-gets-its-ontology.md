@@ -134,7 +134,7 @@ document, not as tag source, because agents and the user meet it in the window.
 <commit sha="3c1a5aa4"/> <commit sha="88a3d294"/> <commit sha="45c6e4d2"/>
 </objective>
 
-<objective id="O-dynamic-projection" owner="systemview-test" state="open" needs="O-concept-grammar">
+<objective id="O-dynamic-projection" owner="systemview-test" state="open" needs="O-concept-grammar" note="WAITING, checked 2026-12-25 rather than derived: its need `O-concept-grammar` is BLOCKED, not done, so the resolver answers waiting and this is not startable. The blocker there is his eye on one experiential claim and nothing else, so this objective becomes startable the moment that claim is marked.">
 **what we are building** — `o7`'s dynamic half, given its shape: a PROJECTOR that reads what the
 code already knows and emits `<ontology derived="<source>">` blocks in the grammar — never
 authored, never maintained, regenerated from the thing they describe so they cannot drift. First
@@ -358,7 +358,7 @@ carried by the procedures, and a missing stanza gets noticed the way a missing r
 `governed-by` routes by SUBJECT — the third delivery channel beside hooks (moment) and
 descriptions (task-shape): touch the material and the material names its procedure.
 
-<objective id="O-stanza-practice" owner="systemview-test" state="open" needs="O-concept-grammar">
+<objective id="O-stanza-practice" owner="systemview-test" state="open" needs="O-concept-grammar" note="WAITING on the same need as O-dynamic-projection, checked 2026-12-25: `O-concept-grammar` is BLOCKED on his eye, so neither is startable yet. NOTE FOR WHOEVER PICKS THIS UP: part of what this objective committed to has already been REVERSED by O-memory-and-collected-holds — it said the judgment of what to hold stays the agent`s, and holds are now COLLECTED by the work, the agent dropping rather than selecting. Read that objective`s UNDO section before building to this one`s wording.">
 **what we are building** — the authored half, independent of the machinery (it needs only the
 grammar to exist): every document-writing procedure adopts the stanza. `planning`,
 `rfc-authoring`, `report-authoring`, `gap-authoring` and `arc-authoring` each instruct the stanza at
