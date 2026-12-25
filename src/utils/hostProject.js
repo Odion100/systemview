@@ -94,7 +94,55 @@ export const hostBackedPlugin = (projectCode) => {
       const content = typeof res === "string" ? res : (res && (res.content != null ? res.content : res.text)) || "";
       return { path, content, language: languageOf(path) };
     },
-    writeFile: async ({ path, content } = {}) => f().writeFile(projectCode, path, content),
+    // G-129 — THE SECOND PROVIDER, AND IT WAS SILENTLY DROPPING `base` LONG AFTER THE FIRST WAS
+    // FIXED. `hostFiles` carries the pre-image to the hub; this one destructured `{path, content}`
+    // and discarded it, which is the exact fault G-129 step 1 was about — "a destructure discards
+    // what it does not name and tells nobody, so the caller could not find out and the guard had no
+    // failures to show." `CodePane` sends `base` on every save, so for any HOST-MARKED project (a
+    // folder with a codebase and no running service) its stale-tab guard was disabled and nothing
+    // said so. I fixed one provider and called the provider layer done; there were two.
+    //
+    // THE GUARD IS DONE HERE, IN THE CLIENT, BECAUSE THE DOOR BELOW CANNOT CARRY IT. This route goes
+    // to the SHELL's file bridge rather than the hub — `svPreload.cjs:42` is
+    // `writeFile: (pc, rel, content)` and `files-host.cjs:127` handles `files:write` with the same
+    // three positional arguments. There is no parameter for a pre-image, so passing one would be
+    // dropped one layer further down instead of here. Filed as a gap in autobot; the bridge gaining
+    // `base` is the stronger fix and it is theirs.
+    //
+    // AND A CLIENT-SIDE GUARD CLOSES THE ACTUAL DEFECT, which is why it is worth having rather than
+    // being a consolation. G-129 measured that the collision is a STALE BUFFER written back later,
+    // never a tight race: `CodePane`'s `savedContent` can be minutes old. The window this leaves
+    // open — between this read and this write — is milliseconds. It closes the long window and
+    // leaves the short one, and it says which it is rather than implying the hub's stronger
+    // guarantee.
+    //
+    // REFUSING INSTEAD was considered and is wrong: `CodePane` sends `base` on every save, so a
+    // provider that refused whenever it could not honour one would break every save on a
+    // host-backed project — trading a silent weak guard for a loud broken surface.
+    writeFile: async ({ path, content, base } = {}) => {
+      if (base != null) {
+        let onDisk = null;
+        try {
+          onDisk = await f().readFile(projectCode, path);
+          onDisk = typeof onDisk === "string" ? onDisk : (onDisk && (onDisk.content != null ? onDisk.content : onDisk.text)) || null;
+        } catch {
+          // Unreadable is not changed — a file that cannot be read tells us nothing about whether it
+          // moved, and refusing on it would block a first write to a path that does not exist yet.
+          onDisk = null;
+        }
+        // The no-op is checked FIRST, exactly as the hub does it: a save that changes nothing must
+        // never be a conflict, however stale the pre-image it was taken from.
+        if (onDisk !== null && onDisk !== content && onDisk !== String(base))
+          return {
+            ok: false,
+            conflict: true,
+            path,
+            current: onDisk,
+            error: "that file changed on disk after it was read — the write was refused, not applied",
+          };
+      }
+      return f().writeFile(projectCode, path, content);
+    },
     listFiles: async ({ dir = "." } = {}) => {
       const files = f();
       const start = dir === "." ? "" : dir;

@@ -72,8 +72,14 @@ export const machineFiles = () => {
       if (res && res.ok === false) throw new Error(res.error || "could not read that file");
       return { path: res.path || path, content: res.content || "", language: languageOf(path) };
     },
-    writeFile: async ({ path, content } = {}) => {
-      const res = await hub().writePath({ path, content });
+    // G-129 — THE MACHINE PROVIDER CARRIES THE PRE-IMAGE TOO. Found by the source guard in
+    // hostFiles.callsites.test.js on the day it was written: the project provider was fixed in step
+    // 1, `hostBackedPlugin` was fixed weeks later, and this third one was still dropping it. A
+    // CONFLICT IS RETURNED, NEVER THROWN — the same contract the project provider keeps, so a
+    // surface addressing a file by absolute path reads one refusal story and not two.
+    writeFile: async ({ path, content, base } = {}) => {
+      const res = await hub().writePath({ path, content, base });
+      if (res && res.conflict) return res;
       if (res && res.ok === false) throw new Error(res.error || "could not write that file");
       return res;
     },

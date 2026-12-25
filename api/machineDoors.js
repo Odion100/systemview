@@ -24,13 +24,38 @@ async function readPath({ path: raw } = {}) {
     return { ok: false, error: String(e.message || e) };
   }
 }
-async function writePath({ path: raw, content } = {}) {
+// G-129 — `base` IS THE PRE-IMAGE, AND THIS DOOR IS THE THIRD PLACE IT WAS MISSING. The project
+// `writeFile` gained it in step 1 and the machine door did not, so a surface addressing a file by
+// absolute path had no stale-tab guard at all. The implementation is deliberately a COPY of the
+// project door's rather than a variation — same order, same three cases — because two guards that
+// disagree about what a conflict is give one surface two refusal stories.
+async function writePath({ path: raw, content, base } = {}) {
   const abs = machinePath(raw);
   if (!abs) return { ok: false, error: "the machine door takes an absolute path — relative paths belong to a project" };
   if (!fsGit.existsSync(path_.dirname(abs)))
     return { ok: false, error: `the folder ${path_.dirname(abs)} does not exist — the machine door creates files, never directory cascades` };
+  const body = String(content == null ? "" : content);
+  if (base !== undefined && base !== null) {
+    let onDisk = null;
+    try {
+      onDisk = fsGit.readFileSync(abs, "utf8");
+    } catch {
+      // Unreadable tells us nothing about whether it moved, and a file that does not exist yet must
+      // not refuse a first write.
+    }
+    // THE NO-OP IS CHECKED FIRST — a save that changes nothing is never a conflict, however stale
+    // the pre-image it was taken from.
+    if (onDisk !== null && onDisk !== body && onDisk !== String(base))
+      return {
+        ok: false,
+        conflict: true,
+        path: abs,
+        current: onDisk,
+        error: "that file changed on disk after it was read — the write was refused, not applied",
+      };
+  }
   try {
-    fsGit.writeFileSync(abs, String(content == null ? "" : content));
+    fsGit.writeFileSync(abs, body);
     return { ok: true, path: abs, machine: true };
   } catch (e) {
     return { ok: false, error: String(e.message || e) };

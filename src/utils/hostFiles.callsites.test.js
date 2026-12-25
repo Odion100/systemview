@@ -48,3 +48,40 @@ it("hostFiles exports no shell-bridge test for anyone to reach for", () => {
 // (RFC-073 §3). That is an announcement, not a gate — the file is already written, and outside the
 // shell there is simply no announcement. The fault was never using the bridge; it was asking the
 // bridge for PERMISSION to use the hub.
+
+// ── G-129 · A PROVIDER THAT EXPOSES `writeFile` MUST ACCEPT `base` ────────────────────────────────
+//
+// SAME SHAPE AS THE GUARD ABOVE, AND WRITTEN FOR THE SAME REASON: a fault that is not a rendering
+// bug and that nobody catches by mounting a surface. The fault is a PROVIDER whose `writeFile`
+// destructures `{ path, content }` and silently discards the pre-image its caller passed.
+//
+// IT HAS NOW HAPPENED TWICE. `hostFiles` dropped it (fixed in G-129 step 1, 96574256), and I then
+// declared the provider layer done — `hostProject`'s `hostBackedPlugin` was still dropping it weeks
+// later, which disabled `CodePane`'s stale-tab guard for every HOST-MARKED project with nothing
+// anywhere saying so. Both times the mechanism was the same: a destructure tells nobody what it
+// threw away, so the caller cannot find out and the guard has no failures to show.
+//
+// A SOURCE ASSERTION IS THE RIGHT INSTRUMENT because the failure is a THIRD provider being written,
+// and a test that exercises the two that exist cannot see one that does not exist yet.
+//
+// WHAT THIS DOES NOT CHECK, named so the guard is not over-trusted: that the pre-image is actually
+// HONOURED. A provider could accept `base` and ignore the parameter and this would pass. It catches
+// the discard-by-destructure, which is the fault that has actually occurred, and nothing else.
+it("every file provider's writeFile accepts `base` — a destructure that drops it tells nobody", () => {
+  const offenders = [];
+  for (const f of files) {
+    if (/\.test\.jsx?$/.test(f)) continue;
+    const src = fs.readFileSync(f, "utf8");
+    // A provider is a `writeFile:` property whose value destructures an options object. Positional
+    // signatures and plain `writeFile(` CALLS are not providers and are deliberately not matched.
+    const re = /writeFile:\s*(?:async\s*)?\(\s*\{([^}]*)\}/g;
+    let m;
+    while ((m = re.exec(src)) !== null) {
+      if (!/\bbase\b/.test(m[1])) {
+        const line = src.slice(0, m.index).split("\n").length;
+        offenders.push(`${path.relative(SRC, f)}:${line}`);
+      }
+    }
+  }
+  expect(offenders).toEqual([]);
+});
