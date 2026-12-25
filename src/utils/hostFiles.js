@@ -113,8 +113,16 @@ export const hostFiles = (projectCode, root) => {
       const content = typeof res === "string" ? res : (res && (res.content != null ? res.content : res.text)) || "";
       return { path, content, language: languageOf(path) };
     },
-    writeFile: async ({ path, content } = {}) => {
-      const res = await hub().writeFile(projectCode, { path, content, root });
+    // `base` IS FORWARDED, and G-129 is why it has to be said out loud: this destructure named
+    // `{ path, content }` and silently dropped it, which killed the stale-tab guard on every write
+    // that goes through the hub while `Plugin.writeFile` kept it. A destructure discards what it does
+    // not name and tells nobody, so the caller could not find out and the guard had no failures to
+    // show. A CONFLICT IS RETURNED, NEVER THROWN — `CodePane` branches on `res.conflict` and this
+    // path must hand it the same object the direct provider does, or there are two refusal stories
+    // for one surface.
+    writeFile: async ({ path, content, base } = {}) => {
+      const res = await hub().writeFile(projectCode, { path, content, base, root });
+      if (res && res.conflict) return res;
       if (res && res.ok === false) throw new Error(res.error || "could not write that file");
       // RFC-073 §3 — HIS PRESS REACHES THE SHELL. The hub wrote the file in its own process, so the
       // shell's parse-on-write (registration, fires, told=) never saw it; in the shell-hosted tab

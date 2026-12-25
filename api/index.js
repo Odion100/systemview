@@ -933,14 +933,47 @@ async function readFile(projectCode, { path: rel, root } = {}) {
     return { ok: false, error: String(e.message || e) };
   }
 }
-async function writeFile(projectCode, { path: rel, content, root } = {}) {
+// `base` = THE CONTENT THE CALLER READ, and the hub honours it because it was already being sent.
+// G-129: the stale-tab guard exists in the plugin provider (`writeFile({path, content, base})` →
+// `{ conflict, current }`) and `CodePane` has always passed `base: savedContent` — but
+// `src/utils/hostFiles.js` destructured `{ path, content }` and dropped it, and this function had no
+// such parameter, so every write routed through the hub clobbered silently while the direct
+// `Plugin.writeFile` path stayed guarded. A guard that is implemented, fed, and discarded by a layer
+// in between is worse than an absent one: nobody is looking for it, and it has no failures to show.
+//
+// THE SHAPE IS THE PROVIDER'S, NOT A SECOND STORY. `{ conflict: true, current }` is exactly what
+// `fileProviders.js` returns and exactly what `CodePane` branches on, so one conflict contract covers
+// both write paths and the window needed no change. Inventing a different refusal for this door is
+// the mistake of giving a thing its own behaviour when the pattern is already sitting there.
+//
+// AND THE NO-OP IS TESTED FIRST, as the provider does: saving content identical to disk changes
+// nothing, so refusing it would be a new false refusal — and a refusal that leaves a real need unmet
+// does not protect the file, it relocates the write to somewhere nothing watches.
+//
+// Omitting `base` is unchanged behaviour, deliberately: every existing caller keeps working and the
+// guard is opt-in by the caller that knows what it read.
+async function writeFile(projectCode, { path: rel, content, root, base } = {}) {
   const cwd = rootOf(projectCode, root);
   if (!cwd) return { ok: false, error: noFolder(projectCode, Object.keys(projectRoots())) };
   const abs = inside(cwd, rel);
   if (!abs) return { ok: false, error: "outside the project folder" };
+  const body = String(content == null ? "" : content);
   try {
+    if (base !== undefined && base !== null) {
+      let onDisk = null;
+      try { onDisk = fsGit.readFileSync(abs, "utf8"); } catch {}
+      if (onDisk !== null && onDisk !== body && onDisk !== String(base)) {
+        return {
+          ok: false,
+          conflict: true,
+          path: rel,
+          current: onDisk,
+          error: "that file changed on disk after it was read — the write was refused, not applied",
+        };
+      }
+    }
     fsGit.mkdirSync(path_.dirname(abs), { recursive: true });
-    fsGit.writeFileSync(abs, String(content == null ? "" : content));
+    fsGit.writeFileSync(abs, body);
     return { ok: true, path: rel };
   } catch (e) {
     return { ok: false, error: String(e.message || e) };

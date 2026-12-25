@@ -132,7 +132,39 @@ better measurement; it is a door that cannot discard what it was handed.**
 4. **A retry is allowed; a silent retry is not.** Re-read, re-apply, write — fine, so long as a reader
    can tell it happened.
 
+### Step 1 is BUILT — and the before/after was read off the live door, not asserted
+
+`api/index.js`'s `SystemView.writeFile` takes `base` and refuses on mismatch, returning the
+provider's own shape; `src/utils/hostFiles.js` forwards it and RETURNS a conflict rather than
+throwing it as a generic error, so `CodePane`'s existing `res.conflict` branch works untouched on
+both write paths. **The window needed no change at all**, which is the point of copying the shape that
+existed rather than inventing a second refusal story for this door.
+
+**BEFORE, at the live door** — a deliberately wrong `base`, against a file reading `original line`:
+
+```
+Hub.SystemView.writeFile("systemview-test", {path, content, base: "a base that does not match…"})
+  → { ok: true, path }           and the file read   CLOBBERED by a stale base
+```
+
+**AFTER the hub restart, four cases, each read off the door and the disk:**
+
+| case | answer | disk |
+|---|---|---|
+| stale `base` | `ok:false, conflict:true, current:"original line\n"` | **untouched** |
+| matching `base` | `ok:true` | written |
+| no-op save (content already equals disk) with a stale `base` | `ok:true` — **not** a false conflict | unchanged |
+| no `base` at all | `ok:true` | written — every existing caller unchanged |
+
+`yarn test:api` 658 pass / 0 fail, and the window suites over the write path 69/69 — both exit
+statuses read off the command rather than off a pipeline.
+
+**WHAT THIS DOES NOT YET DO, so the claims stay unmarked:** `reply` and `mark` do not pass `base`
+yet — that is step 2 — so the defect this gap was FILED from is still live at the `reply` door. The
+capability exists; the two doors that lose presses have not been taught to use it.
+
 ### Order
+
 
 1. `writeFile` accepts an optional pre-image hash and refuses on mismatch. Optional, so every existing
    caller keeps working while the capability exists.
