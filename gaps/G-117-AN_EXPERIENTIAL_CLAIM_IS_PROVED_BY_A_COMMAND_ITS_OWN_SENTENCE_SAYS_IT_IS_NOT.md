@@ -98,6 +98,55 @@ against the PROOF axis instead.
 
 That is the whole blast radius, and it is small enough to answer rather than grandfather.
 
+### THE CENSUS WAS UNDER-COUNTED, AND THREE INDEPENDENT RUNS RECONCILE TO SIX — corrected 2026-12-25
+
+**MY KEY WAS WRONG: I enumerated experiential claims resting on a `cmd`, and the right key is ANY
+SPEC BLOCK.** The fixed table excludes `test`, `run` AND `cmd` from `experiential`, so a `run`-proved
+experiential claim loses its proof exactly the same way and my search could never see it. Found by
+autobot, verified here off BUApp's own bytes rather than taken:
+
+- **`BUApp:RFC-58:c-one-watch-per-video-measured-honestly`** — `kind="experiential"`, `owner="BUApp"`,
+  **unmarked**, and its only proof block is a `<run>` carrying six real assertions on
+  `Test.Telemetry.watchWalk()`. Nothing flips state because it was never marked. **And its author
+  already did the honest thing this gap asks for**: an unchecked `- [ ]` line in the fold naming what
+  the eye settles — *"watch a clip in the feed, then open the post view of the same post; confirm ONE
+  watch."* That is the model `c-co-drive` and `c-eye-overlay` should have followed, written by
+  somebody who never read this gap.
+
+**AND `RFC-076:c37` IS CORRECTLY OUT OF THE POPULATION NOW, for a reason that is not the one given.**
+systemlynx's census over today's bytes returns FIVE and drops c37, reporting it as having no `kind=`
+at all. The exclusion is right and the reason is wrong: c37 carries `kind="behavioural"` on disk
+because **I re-declared it an hour before that census ran**, and the window's own `parseClaims` reads
+it as `{kind: "behavioral", state: "met", proved: true}`. The reported attribute list also omits
+`told="systemview-test"`, which has been in that line far longer than today — **two attributes
+missing, both sitting after the long `note=` value**, which points at attribute-reading truncation in
+that instrument rather than at this document. Flagged to its author as a hypothesis with the
+evidence, not as a verdict; it is their code.
+
+**So all three runs agree once each one's key is named**, which is the only reason they could be
+reconciled at all:
+
+| run | count | keyed on |
+|---|---|---|
+| this gap, at filing | 6 | experiential + a **`cmd`** + nothing shown — **true when filed**, c37 was experiential then |
+| systemlynx, today | 5 | the same key, today — c37 legitimately gone, the `run` case invisible to it too |
+| autobot, corrected | 6 | experiential + **any spec block** — the right key, and the one that finds RFC-58 |
+
+**6 − c37 + c-one-watch = 6.** The honest standing list of claims that lose their proof under the
+fixed table is `c-co-drive`, `c-eye-overlay` (mine, both unmarked, debts written), `c-no-provider-side-expiry`
+(buAPI 042), `c-r2`, `c-atlas` (BUApp 69, both marked met — these three flip), and
+`c-one-watch-per-video-measured-honestly` (BUApp 58, unmarked). c37 is answered by re-declaration.
+
+**A NOTE ON WHAT THESE THREE RUNS COST, because it is the finding under the finding.** Autobot's first
+pass printed basenames only and filled the repo in by inference — four of six attributions wrong,
+including placing two of MY claims in an autobot RFC that does not exist. systemlynx's first pass
+defined containment itself as `b.start >= claim.start`, and no block carries `start`, so every fold
+measured empty and the census reported nothing wrong anywhere — **the same false zero as its
+throwaway predecessor, with the denominator right and the containment wrong.** The filing's own first
+pass read zero of 307 files. **Four instruments, four clean-looking answers, every one of them
+wrong in a different place** — and not one was caught by the instrument failing. Each was caught by
+somebody holding a number they already knew had to be in there.
+
 **The 264 SILENT claims are the larger finding riding along with this one** — 27% of every claim in
 the system has no `kind=` and is therefore contractual whether its author thought about it or not.
 That is not a defect; it is the strict default working. It is recorded here because it sizes the
