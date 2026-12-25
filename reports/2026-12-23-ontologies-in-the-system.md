@@ -405,7 +405,7 @@ The stanza OPENS WITH ITS SELF-CONCEPT — the concept of the thing this documen
 references hanging off it:
 
 ```
-<ontology scope="document" label="Ontologies in the system">
+<ontology scope="project:systemview-test" label="Ontologies in the system">
 
     <concept id="ontologies-in-the-system" label="Ontologies in the system">
         The planning room that introduced the concept model — nineteen decisions,

@@ -68,8 +68,13 @@ parameter; `<uses>` is the authored form.
 <ontology scope="project:systemlynx" label="SystemLynx" at="1798080000000">
 ```
 
-`scope=` is where on the ladder: `system` · `project:<code>` · `agent:<slot>` · `document` — open
-upward to organizations. References flow UP, never down: a project may reference a system concept;
+`scope=` is where on the ladder: `system` · `project:<code>` · `agent:<slot>` — THREE RUNGS, open
+upward to organizations. **There is no `document` rung**, because a concept has to be addressable as
+`concept:<scope>:<id>` and a bare `document` carries no parameter, so it could never say WHICH
+document — every document in the system would share one key. What a document-scoped concept was
+reaching for is `home=`, which already delivers it: the indexer replaces a source's concepts
+wholesale and retires them when the document leaves, so *declared here, dies with this document* is a
+property of `home`, on a real rung. References flow UP, never down: a project may reference a system concept;
 a system concept never references down into a project, because the shared level rots from below.
 
 **What `system` MEANS: a statement about SUBJECT, never audience breadth.** The system is the
@@ -165,7 +170,8 @@ concept is makes the same mistake, one level up.
 
 ## Why a document carries a stanza — the reasons, as a menu
 
-A stanza is an `<ontology scope="document">` block at a document's foot, OPENING WITH ITS
+A stanza is an `<ontology>` block at a document's foot, scoped to the rung its concepts belong on —
+`project:<code>` for a repo's document, `agent:<slot>` for a skill's own — and OPENING WITH ITS
 SELF-CONCEPT — the concept of the thing the document IS — which is what makes the document a node in
 the graph and gives the ladder a place to land. An author chooses what to set up BY REASON:
 
@@ -174,7 +180,11 @@ the graph and gives the ladder a place to land. An author chooses what to set up
   searchable between them, and present on the far side of a compaction rather than paraphrased. What
   an author writes here is what the next agent STANDS ON, not a menu they might browse — the agent's
   judgment arrives as a drop
-- **a node in the graph** — the self-concept makes the document reachable by edge, not only by path
+- **a node in the graph, with a LIMIT worth knowing before you lean on it** — the self-concept names
+  what the document IS. It does not make the document an addressable node: the store holds concepts,
+  not documents, and a `uses` leaf written at ontology level rather than inside a `<concept>` is
+  stored nowhere at all. What ties concepts to a document is `home=`, and what makes the document
+  reachable is its registry row
 - **the cuts** — the stanza defines concept-complete delivery for the document's prose
 - **attention** — the next agent learns the concepts EXIST, which is what prevents the mistake
 - **routing** — `governed-by` names the procedure when the material is touched

@@ -8,7 +8,7 @@
 
 - **`concept`** — a formal statement of what a thing IS: a body of documentation, an optional operational why, provenance, and a scope
 - **`relation`** — a typed edge between two concepts: a verb for direction, a `relationship=` for substance
-- **`ontology`** — the container holding concepts, scoped to the system, a project, an agent, or one document
+- **`ontology`** — the container holding concepts, scoped to the system, a project or an agent. Those three rungs; a document ties its concepts with `home=`, not with a scope of its own
 - **`stanza`** — an ontology block at the foot of an ordinary document, naming what that document is about
 - **`self-concept`** — the concept of the document itself, opening its stanza; the ladder's landing point
 - **`meta-ontology`** — the grammar's own definition, authored in the grammar, in its own corpus
@@ -101,7 +101,7 @@ is also spent carefully: four spaces is markdown's code-block trigger, so blocks
 
 | | |
 |---|---|
-| `scope` | where on the ladder: `system` · `project:<code>` · `agent:<slot>` · `document` |
+| `scope` | where on the ladder: `system` · `project:<code>` · `agent:<slot>`. **No `document` rung** — it was listed here with no parameter, no address form and no place on the ladder, and `stanzaOf` refuses it; `home=` carries the declaring document |
 | `label` | the human name |
 | `at` | when authored/last shaped, ms |
 | `derived` | present = PROJECTED from the named source file, hand-written by nobody; renders visibly distinct |

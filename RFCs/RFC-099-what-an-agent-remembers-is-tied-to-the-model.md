@@ -161,7 +161,7 @@ The piece most worth rejecting is §2 and its decision block. The required edge 
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open when the design moves. A behaviour missing from it is one we agreed not to check, so read for what is NOT here.
 </approval>
 
-<ontology label="What an agent remembers is tied to the model" scope="document" at="1798380000000">
+<ontology label="What an agent remembers is tied to the model" scope="system" at="1798380000000">
 
 <concept label="memory" id="memory" docs="corpus:autobot-docs:context-layers.md#Notes and corpora are one pipeline, not two stores" from="systemview-test:RFC-099">
 What an agent writes down the moment it learns something a future session would otherwise rediscover,
@@ -177,11 +177,10 @@ hid it. A memory states the tie instead of having it inferred.
 
 <relation verb="is-a" to="concept:system:concept" relationship="a kind on the concept record rather than a sibling of it — the scope ladder, the edge grammar, docs= resolution, the echo at write and dialable-verbatim are inherited whole, and only the required edge and the instruments' default filter differ"/>
 <relation verb="governed-by" to="concept:system:run" relationship="a memory is written mid-work and held against the run that learned it; the hold rides the worklist and clears when it closes"/>
-</concept>
-
 <uses ref="concept:system:rfc" relationship="what this document is — the design that must be argued before the note layer is folded into the concept layer, because the fold deletes a record shape and a refusal cannot be walked back after the saves it turned away"/>
 <uses ref="concept:system:corpus" relationship="where memories GO when maintenance crystallizes a cluster of them — the only thing bounding the remembered set's growth, now that this design refuses to bound it with a clock"/>
 <uses ref="concept:system:claim" relationship="the four decisions here are calls made rather than escalated, so the claims written after the press are what makes a wrong one findable instead of permanent"/>
 <uses ref="concept:system:press" relationship="this design is a draft until pressed and a draft authorizes nothing — slice 3 deletes the mentions scan, which is the point of no return"/>
+</concept>
 
 </ontology>

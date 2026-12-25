@@ -6,7 +6,7 @@
 
 **Terms**
 
-- **`stanza`** — an `<ontology scope="document">` block at a document's foot, opening with its self-concept
+- **`stanza`** — an `<ontology>` block at a document's foot, scoped to a real ladder rung (`project:<code>` or `agent:<slot>`), opening with its self-concept, with `home=` carrying the declaring document
 - **`lookup-first`** — at coinage: reference the concept that exists, never redefine it; coining is the fallback
 - **`governed-by`** — the edge from a subject concept to the one-or-two skills that OWN procedures on it
 - **`concept-building step`** — the instructed step where an agent builds its context driven by the concepts: walks a skill's references, holds what it judges it needs, and loads the further context their pointers name
