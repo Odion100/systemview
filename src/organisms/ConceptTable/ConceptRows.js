@@ -96,6 +96,8 @@ export const Relation = ({ edge, onWalk, resolvable }) => (
 const ConceptRows = ({
   rows,
   fields = [],
+  cliffFor = null,
+  compact = false,
   colSpan = 7,
   emptyNote = null,
   open,
@@ -174,6 +176,47 @@ const ConceptRows = ({
               ) : null}
             </td>
             <td className="ctbl__num">{r.in}</td>
+            {/* THE CLIFF, ON THE ROW — his instruction 2026-12-25: *"take the fucking table rows
+                from the loaded page that shows when it falls off a cliff and just integrate them
+                into each row of the table that expands… The whole point is I want on the row, on
+                each row, to have it."* Which reading and which style were explicitly left to me
+                (*"I don't care which cliff data you use. I don't care about the style"*), so this is
+                the one that decides something: whether this concept SURVIVES a compaction.
+
+                Four states off fields the door already ships, no derived score (`d1`,
+                `c-no-score-before-data`): STANDING crosses the cliff because holding is how a dial
+                survives one; LOST entered before the last compaction and is the returning agent's
+                re-dial list; TOUCHED is loaded and mortal; and not-loaded is its own answer rather
+                than a blank. */}
+            {cliffFor ? (
+              <td className="ctbl__cliff">
+                {(() => {
+                  const t = cliffFor(r.key);
+                  if (!t)
+                    return (
+                      <span className="ctbl__ten ctbl__ten--none" title="not loaded">
+                        {compact ? "—" : "not loaded"}
+                      </span>
+                    );
+                  const word =
+                    t.state === "standing" ? "standing" : t.state === "lost" ? "lost at the cliff" : "touched";
+                  return (
+                    // COMPACT SHOWS LESS, which is the drawer's whole constraint — *"when it
+                    // expands, it could show less if it's in the drawer… you gotta think about the
+                    // space you have."* So the word collapses to its pip and moves into the label,
+                    // where a reader who needs it can still get it without the row paying for it.
+                    <span
+                      className={`ctbl__ten ctbl__ten--${t.state}`}
+                      title={[word, t.detail].filter(Boolean).join(" — ")}
+                      aria-label={word}
+                    >
+                      <span className="ctbl__ten-pip" aria-hidden="true" />
+                      {compact ? null : <span className="ctbl__ten-word">{word}</span>}
+                    </span>
+                  );
+                })()}
+              </td>
+            ) : null}
             <td className="ctbl__aliases">
               {(c.aliases || []).length ? (
                 (c.aliases || []).map((a) => (

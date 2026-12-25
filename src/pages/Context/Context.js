@@ -387,7 +387,7 @@ const Context = ({ params = null }) => {
                 ruling after looking: the orrery stays, the constellation went, and a plain table
                 joined it, because "it's not enough to see the graph. You've got to also see a
                 regular table." They answer different questions over one set. */}
-            {view === "concepts" && <ConceptViewSwitch />}
+            {view === "concepts" && <ConceptViewSwitch agent={agentId} />}
 
             {/* AGENTS — the DEFINITION surface, standing on its own (RFC: definition vs context
                 split). Hidden-not-unmounted like the profile below, so a tab switch keeps the open

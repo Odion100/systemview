@@ -39,7 +39,10 @@ export function readPick() {
   }
 }
 
-const ConceptViewSwitch = () => {
+// `agent` RIDES THROUGH TO THE TABLE AND NOT TO THE ORRERY. Both read the whole set (RFC-097 d2 —
+// the browser is not per-agent); only the table grew a per-agent CLIFF column, and the orrery has no
+// row to hang one on.
+const ConceptViewSwitch = ({ agent = null }) => {
   const [pick, setPick] = useState(readPick);
   const choose = (k) => {
     setPick(k);
@@ -68,7 +71,7 @@ const ConceptViewSwitch = () => {
           </button>
         ))}
       </div>
-      <View />
+      <View agent={agent} />
     </div>
   );
 };

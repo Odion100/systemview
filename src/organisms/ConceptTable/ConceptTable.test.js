@@ -214,15 +214,33 @@ test("AN UNREADABLE REGISTRY AND AN EMPTY ONE ARE DIFFERENT SCREENS — a surfac
   await waitFor(() => expect(screen.getByText(/readable, and empty/)).toBeInTheDocument());
 });
 
-test("THE SURFACE IS A READER — it calls the one door and nothing else, however much of it is pressed", async () => {
+// NARROWED 2026-12-25, deliberately, when the cliff column added a SECOND read. What this test
+// always meant is READ-ONLY — "it calls the one door" was how that was true at the time, not the
+// guarantee itself. Asserting the mock had exactly one key would now forbid a second READER, which
+// is not the thing worth forbidding. So the assertion is an allowlist: every verb this surface
+// reaches for is named here, and anything else — above all anything write-shaped — fails.
+const READS = ["concepts", "loadedRows"];
+
+test("THE SURFACE IS A READER — every door it touches is on the read allowlist, however much of it is pressed", async () => {
   await ready();
   fireEvent.click(screen.getByRole("button", { name: /Expand arc/ }));
   fireEvent.click(screen.getByRole("button", { name: "expand all" }));
   fireEvent.click(screen.getByRole("button", { name: "collapse" }));
   fireEvent.click(screen.getByRole("button", { name: /^systemlynx/ }));
   fireEvent.change(screen.getByLabelText("Filter concepts"), { target: { value: "arc" } });
-  expect(Object.keys(mockAgent)).toEqual(["concepts"]);
+  for (const k of Object.keys(mockAgent)) expect(READS).toContain(k);
+  const touched = Object.keys(mockAgent).filter((k) => mockAgent[k].mock && mockAgent[k].mock.calls.length);
+  for (const k of touched) expect(READS).toContain(k);
   for (const call of mockAgent.concepts.mock.calls) expect(call[0]).toEqual({});
+});
+
+test("WITH NO AGENT SELECTED THERE IS NO CLIFF COLUMN AND NO SECOND CALL — 'nobody is selected' is not 'loaded by nobody'", async () => {
+  mockAgent = { concepts: jest.fn().mockResolvedValue(ANSWER), loadedRows: jest.fn().mockResolvedValue({}) };
+  render(<ConceptTable />);
+  await waitFor(() => expect(screen.getByRole("table")).toBeInTheDocument());
+  const heads = screen.getAllByRole("columnheader").map((h) => h.textContent.trim());
+  expect(heads).toEqual(["", "concept", "scope", "out", "in", "aliases"]);
+  expect(mockAgent.loadedRows).not.toHaveBeenCalled();
 });
 
 // ── CROSS-SCOPE REACHABILITY — RFC-097 c-every-concept-is-reachable ────────────────────────────
@@ -380,4 +398,99 @@ test("NO RENDERED TIMESTAMP ANYWHERE IN AN EXPANDED ROW — the fixture's `at` i
   const detail = document.querySelector(".ctbl__detail");
   expect(detail.textContent).not.toContain("1798130539687");
   expect(detail.textContent).not.toContain(new Date(1798130539687).toLocaleString());
+});
+
+// ── THE CLIFF ON EVERY ROW (his instruction, 2026-12-25) ───────────────────────────────────────
+//
+// *"take the fucking table rows from the loaded page that shows when it falls off a cliff and just
+// integrate them into each row of the table that expands… The whole point is I want on the row, on
+// each row, to have it."* Which reading, and which style, he left to me. So what is asserted here is
+// not a look — it is that the four states stay four different things, that the column is honest
+// about being per-agent, and that the set is NOT re-scoped by the agent (RFC-097 d2).
+
+const TENANCY = {
+  held: [{ id: "arc", scope: "system", run: "skill:rfc-authoring", heldAt: 1798130000000 }],
+  touched: [
+    { id: "objective", scope: "system", lost: true, dials: 2, by: "systemview-test" },
+    { id: "client", scope: "project:systemlynx", lost: false, dials: 5, by: "systemview-test" },
+  ],
+};
+
+const servingTenancy = (tenancy = TENANCY) => {
+  mockAgent = {
+    concepts: jest.fn().mockResolvedValue(ANSWER),
+    loadedRows: jest.fn().mockResolvedValue(tenancy),
+  };
+};
+
+const readyFor = async (agent = "systemview-test", props = {}) => {
+  render(<ConceptTable agent={agent} {...props} />);
+  await waitFor(() => expect(screen.getByRole("table")).toBeInTheDocument());
+};
+
+const cliffOf = (key) => {
+  const cell = document.querySelector(`[data-key="${key}"] .ctbl__cliff .ctbl__ten`);
+  return cell ? { cls: cell.className, text: cell.textContent.trim() } : null;
+};
+
+test("THE FOUR STATES STAY FOUR DIFFERENT THINGS — standing, lost at the cliff, touched, and not loaded at all", async () => {
+  servingTenancy();
+  await readyFor();
+  await waitFor(() => expect(cliffOf("system/arc")).not.toBeNull());
+  expect(cliffOf("system/arc").cls).toContain("ctbl__ten--standing");
+  expect(cliffOf("system/objective").cls).toContain("ctbl__ten--lost");
+  expect(cliffOf("project:systemlynx/client").cls).toContain("ctbl__ten--touched");
+  expect(cliffOf("system/objective").text).toBe("lost at the cliff");
+});
+
+test("A CONCEPT IN NEITHER RECORD READS `not loaded` RATHER THAN BLANK — an absence stated beats an empty cell", async () => {
+  servingTenancy({ held: [], touched: [] });
+  await readyFor();
+  await waitFor(() => expect(cliffOf("system/arc")).not.toBeNull());
+  expect(cliffOf("system/arc").cls).toContain("ctbl__ten--none");
+  expect(cliffOf("system/arc").text).toBe("not loaded");
+});
+
+test("STANDING WINS WHERE BOTH RECORDS NAME A CONCEPT — a concept sits in ONE group, and holding is the one that survives", async () => {
+  servingTenancy({
+    held: [{ id: "arc", scope: "system", run: "skill:x" }],
+    touched: [{ id: "arc", scope: "system", lost: true, dials: 9 }],
+  });
+  await readyFor();
+  await waitFor(() => expect(cliffOf("system/arc")).not.toBeNull());
+  expect(cliffOf("system/arc").cls).toContain("ctbl__ten--standing");
+  expect(cliffOf("system/arc").cls).not.toContain("--lost");
+});
+
+test("THE COLUMN SAYS WHOSE RECORD IT IS — a per-agent fact rendered as a property of the concept is a false provenance", async () => {
+  servingTenancy();
+  await readyFor("systemview-test");
+  const heads = screen.getAllByRole("columnheader").map((h) => h.textContent.trim());
+  expect(heads).toContain("loaded by systemview-test");
+});
+
+test("THE AGENT DOES NOT RE-SCOPE THE SET — RFC-097 d2 says this browser is not per-agent, and every concept is still listed", async () => {
+  servingTenancy({ held: [], touched: [] });
+  await readyFor();
+  expect(screen.getAllByRole("row").filter((r) => r.classList.contains("ctbl__row"))).toHaveLength(3);
+});
+
+test("COMPACT SHOWS LESS — in the drawer the word collapses to its pip and survives in the label", async () => {
+  servingTenancy();
+  await readyFor("systemview-test", { compact: true });
+  await waitFor(() => expect(cliffOf("system/objective")).not.toBeNull());
+  expect(cliffOf("system/objective").text).toBe("");
+  const cell = document.querySelector('[data-key="system/objective"] .ctbl__ten');
+  expect(cell.getAttribute("aria-label")).toBe("lost at the cliff");
+  expect(cell.querySelector(".ctbl__ten-pip")).toBeTruthy();
+});
+
+test("A CLIFF READ THAT FAILS LEAVES THE TABLE STANDING — the concepts are the surface, the tenancy is an annotation", async () => {
+  mockAgent = {
+    concepts: jest.fn().mockResolvedValue(ANSWER),
+    loadedRows: jest.fn().mockRejectedValue(new Error("no")),
+  };
+  await readyFor();
+  expect(screen.getAllByRole("row").filter((r) => r.classList.contains("ctbl__row"))).toHaveLength(3);
+  expect(document.querySelector(".ctbl__cliff")).toBeNull();
 });

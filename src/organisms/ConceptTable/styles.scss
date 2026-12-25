@@ -307,3 +307,59 @@
     &:hover { text-decoration: underline; }
   }
 }
+
+/* THE CLIFF, ON THE ROW (his instruction 2026-12-25) — a new shape rather than the ledger's spans,
+   because a span needs an axis and a table row has columns. He left the style to me: *"I don't care
+   about the style, it can even be a new style that fits better with the row."*
+
+   BUT NOT A NEW PALETTE. The tones are the LEDGER'S OWN — `--sv-indigo` is what held has meant on
+   that surface since it shipped, and `--sv-amber-text` is its attention tone. He has already learned
+   to read those; inventing a second vocabulary for the same three facts would make the colour mean
+   one thing in the drawer and another on the loaded page. (The first draft of this file did invent
+   two — `--sv-good` and `--sv-warn` — and the theme-token guard suite caught them, not me.)
+
+   AND NOTHING HERE VARIES WITH AGE — the same rule as the ledger (`d1`, `c-no-score-before-data`).
+   Three states, three fixed tones, plus a fourth for not-loaded that is the quietest thing in the
+   row because most rows are it. */
+.ctbl {
+  &__cliff { white-space: nowrap; }
+
+  &__ten {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    line-height: 1.6;
+    padding: 1px 7px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+
+    /* STANDING crosses the cliff — the only state that does, so it is the only one with an edge.
+       Holding is how a dial survives a compaction. Same indigo the ledger gives a held row. */
+    &--standing {
+      color: var(--sv-indigo);
+      border-color: var(--sv-border);
+      background: var(--sv-inset);
+    }
+
+    /* LOST is the returning agent's re-dial list — the one state worth interrupting for. */
+    &--lost {
+      color: var(--sv-amber-text);
+      border-color: var(--sv-border-soft);
+    }
+
+    /* TOUCHED is loaded and mortal — present, unremarkable, no border. */
+    &--touched { color: var(--sv-text); }
+
+    /* NOT LOADED is an answer, not a blank — said quietly, because most rows are this. */
+    &--none { color: var(--sv-text-muted); font-style: italic; }
+
+    &-pip {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex: 0 0 auto;
+    }
+  }
+}
