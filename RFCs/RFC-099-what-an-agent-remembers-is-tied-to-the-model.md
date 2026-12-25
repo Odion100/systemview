@@ -502,9 +502,55 @@ So memories get their own finding — **CORROBORATION**: *this has been observed
 
 **And corroboration is not a retention flag, it is the trigger to write the CHAPTER.** N independent arrivals at one fact is the strongest available signal that the fact belongs in a corpus, and the fold retires the memories into it. Repeated observation is what EMPTIES the set, upward, rather than what fills it — the same job the cap does from the other end.
 
-<claim id="c-two-agents-reaching-one-fact-reads-as-evidence" owner="autobot">When two agents independently write down the same thing, whoever runs the findings pass is shown it as corroboration — the addresses and the dates — and never as a duplicate to go and delete</claim>
+<claim label="When two agents independently write down the same thing, whoever runs the findings pass is shown it as corroboration — the addresses and the dates — and never as a duplicate to go and delete" id="c-two-agents-reaching-one-fact-reads-as-evidence" owner="autobot" state="met" by="autobot" at="1798224282483" note="MET by slice 6 (autobot, this landing), proved at Autobot.Test.gateDoorConcepts — ASSERTED AT THE DOOR an agent meets, `concepts({findings: true})`, and not at the instrument behind it. Every other findings claim is proved at Test.geometryFindings, the module; this section's sentence is 'whoever runs the pass is SHOWN it', and only the door answers that. THE CONTROL IS THE WHOLE PROOF AND IT IS IN THE SAME ANSWER: the same two bodies saved once as memories and once as concepts come back as `1 duplicate-suspect, 1 corroboration` at the SAME SCORE, 0.995 — so the inversion rests on what a record IS rather than on how close the words are, which is the thing 'the memory pair was not reported as a duplicate' cannot distinguish from a memory pass that is simply broken. The corroboration carries both addresses, says it was observed twice and ON WHICH DATES, and the answer's own closing sentence names the opposite errand: a duplicate suspect is a pair to read, a corroboration is a chapter to WRITE. SEEN TO FAIL, and the red is the instructive one: with the memory pass stubbed out the answer reads `1 duplicate-suspect` and the memory pair VANISHES rather than becoming a duplicate — which proves the two readings are separate passes and not one filter with a flag on it. HOW IT IS BUILT, recorded because two calls were mine: `converging` gained a `kind` parameter DEFAULTING to concept rather than becoming a second function, because the geometry is identical and what differs is the floor and what the closeness MEANS, neither of which belongs in a comparison; and the corroboration floor is the store's own CONVERGING (0.8) rather than DUPLICATE_AT (0.88), asymmetric on purpose — a defect-hunt wants a tight net because a false duplicate sends somebody to delete something, and corroboration wants a wide one because a missed pair is a chapter nobody learns is owed. The module suite asserts the two floors are INDEPENDENT by raising the duplicate line past the measured pair and watching the corroboration stand. ONE DEFECT CAUGHT BEFORE SHIPPING: the door's renderer read `fnd.concepts` and a corroboration names its ends `memories`, so the first corroboration ever emitted would have rendered empty — mechanism (b) of note 7xh6, in the renderer, found by looking at the door instead of trusting the instrument. AND THE NO-WRITE CLAIM WAS GREEN AGAINST AN INCOMPLETE LIST: Test.geometryNoWriteProbe stubbed ten mutating doors while the store has fourteen since slices 3 and 5 — `retire`, `collect`, `fork`, `logFork` were never stubbed, so an instrument reaching one would not have been caught. Completed in the door, the spec and both ESM suites, which makes that claim's sentence true rather than changing it; the hand-maintained list is itself a gap on the default list. Module half in tests/memory-corroboration.js." told="autobot">
 
-<claim id="c-a-restatement-is-told-apart-from-an-arrival" owner="autobot">When one of those two authors had read the other's record before writing their own, the finding says so, so nobody mistakes somebody repeating a thing for two people finding it</claim>
+<test project="autobot">Autobot.Test.gateDoorConcepts</test>
+
+ASSERTED AT THE DOOR AN AGENT MEETS — `concepts({findings: true})` — and not at the instrument behind
+it. Every existing findings claim is proved at `Test.geometryFindings`, the module; this section's
+sentence is *"whoever runs the findings pass is SHOWN it"*, and only the door can answer that.
+
+**THE CONTROL IS THE WHOLE PROOF, AND IT IS IN THE SAME ANSWER.** The same two bodies are saved once
+as memories and once as concepts, and one call comes back carrying both: `1 duplicate-suspect, 1
+corroboration`, **at the same score, 0.995**. So the inversion rests on what a record IS and not on
+how close the words are — which is the thing "the memory pair was not reported as a duplicate" cannot
+distinguish from a memory pass that is simply broken.
+
+The corroboration carries both addresses, says it was observed twice and ON WHICH DATES, and the
+answer's own closing sentence names the opposite errand: a duplicate suspect is a pair to read, and a
+corroboration is a chapter to WRITE, never a record to delete.
+
+**SEEN TO FAIL, AND THE RED IS INSTRUCTIVE:** with the memory pass stubbed out the answer reads
+`1 duplicate-suspect` and the memory pair VANISHES rather than becoming a duplicate — which is what
+proves the two readings are genuinely separate passes and not one filter with a flag on it.
+<file project="autobot">specs/tests/Test.gateDoorConcepts.rfc099-s6.json</file>
+<file project="autobot">tests/memory-corroboration.js</file>
+</claim>
+
+<claim label="When one of those two authors had read the other's record before writing their own, the finding says so, so nobody mistakes somebody repeating a thing for two people finding it" id="c-a-restatement-is-told-apart-from-an-arrival" owner="autobot" state="met" by="autobot" at="1798224267071" note="MET by slice 6 (autobot, this landing), proved at Autobot.Test.gateDoorConcepts — the same pair read twice, at the same score. With nothing dialled the door says INDEPENDENT ARRIVAL and names the later author; once that author has READ the earlier record before writing their own it says RESTATEMENT, counts the reads and calls it a repetition rather than a second arrival. Provenance decides it and closeness never does, which is the point: the two cases produce identical geometry at 0.8, so a heuristic over the words could not separate them even in principle. THE CONDITION A PLAUSIBLE IMPLEMENTATION DROPS IS THE ONE ASSERTED HARDEST — a read made AFTER the second save is an author re-reading their own neighbour, ordinary and the opposite of evidence that they were copying it. SEEN TO FAIL: removing `ts < secondAt` turns exactly one assertion red, `reads: 1` becoming 2, while every other entry in the file stays green. TWO MORE GUARDS AT THE MODULE, both of them cases where a wrong answer would read as a right one: a THIRD PARTY's read is not the later author's, so a popular record does not make every later save a restatement (the dial is matched on `by`); and a record with no author reads UNKNOWN rather than independent, because calling missing data an independent arrival would manufacture the strongest signal in this design out of nothing — `unknown` is its own answer and is reported rather than folded into either side. THE DEPENDENCY THIS SECTION NAMED IS DISCHARGED: it said this claim can only answer once reads are logged against memories, which is §1's fold, and before that 'written independently' was testimony. It is now a fact off the dial log with an address and a timestamp. Module half in tests/memory-corroboration.js (10 assertions)." told="autobot">
+
+<test project="autobot">Autobot.Test.gateDoorConcepts</test>
+
+THE SAME PAIR, READ TWICE, AT THE SAME SCORE. With nothing dialled the door says INDEPENDENT ARRIVAL
+and names the later author; once that author has READ the earlier record before writing their own it
+says RESTATEMENT, counts the reads and calls it a repetition rather than a second arrival. Provenance
+decides it, never closeness — which is the point, because the two cases produce identical geometry.
+
+**THE CONDITION A PLAUSIBLE IMPLEMENTATION DROPS IS THE ONE ASSERTED HARDEST.** A read made AFTER the
+second save is an author re-reading their own neighbour — ordinary, and the opposite of evidence that
+they were copying it. Removing `ts < secondAt` turns exactly one assertion red, `reads: 1` becoming
+`2`, with every other entry in the file green. Two more guards beside it at the module: a third
+party's read is not the later author's (so a popular record does not make every later save a
+restatement), and a record with no author reads **unknown** rather than independent, because calling
+missing data an independent arrival would manufacture the strongest signal in this design out of
+nothing.
+
+**AND THIS IS THE HALF THAT COULD NOT HAVE EXISTED BEFORE SLICE 1.** Reads are only logged against
+memories because a memory became a concept record. Before that, *"written independently"* was
+testimony — and this document's own problem section says what testimony is worth here.
+<file project="autobot">specs/tests/Test.gateDoorConcepts.rfc099-s6.json</file>
+<file project="autobot">tests/memory-corroboration.js</file>
+</claim>
 
 **Do these claims add up to the intent?** The intent is an inversion: over the remembered half, closeness is evidence rather than a defect. The first claim is the inversion and the second is the thing that keeps it honest — without the provenance split, "corroboration" becomes a word for any two similar records and the finding stops meaning anything.
 
