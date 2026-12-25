@@ -1,0 +1,191 @@
+import React from "react";
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import ContextDrawer from "./ContextDrawer";
+
+// ONE DRAWER, NO TABS, NO VARIATIONS — his ruling 2026-12-25.
+//
+// THE DATA-LAYER ASSERTIONS ARE CARRIED OVER FROM THE SWITCH THIS REPLACES, and they are carried
+// over because the data layer was lifted VERBATIM: the two reads, the announcement preferred over
+// the door, the late-answer guard, and the four answers the door can give staying four different
+// things. What his instruction changed is the PRESENTATION, so those tests still mean something
+// here and deleting them with the switch would have thrown away the only cover on the half that did
+// not change.
+//
+// WHAT IS NEW AND ONLY TRUE HERE: there are no tabs, the two layers are named for WHAT THEY ARE
+// rather than for the tag the code gives their moment, the glance is the table, and the verbatim
+// text is behind one press rather than printed into a pane a few hundred pixels tall.
+
+jest.mock("../ConceptTable/ConceptTable", () => (p) => (
+  <div data-testid="the-table" data-agent={String(p.agent)} data-compact={String(p.compact)} />
+));
+jest.mock("../ContextDrawerLiteral/ContextDrawerLiteral", () => (p) => (
+  <div
+    data-testid="verbatim"
+    data-agent={String(p.agent)}
+    data-loop={p.loop ? p.loop.state : "null"}
+    data-block={p.block ? p.block.text : "null"}
+    data-showrows={String(p.showRows)}
+    data-showclose={String(p.showClose)}
+  />
+));
+
+let mockAgent;
+jest.mock("../../utils/hub", () => ({ getAgent: () => mockAgent }));
+
+const FOUND = {
+  state: "found",
+  block: { text: '<loop-context type="skill" source="skill:planning">\nstanding\n</loop-context>', chars: 70, at: 1798150000000 },
+  via: "the CLI transcript",
+};
+
+const EVENTS = [
+  { kind: "context.injected", moment: "every-turn", text: "the shelf", chars: 9, ts: 5 },
+  { kind: "assistant.text", text: "something" },
+];
+
+const ANNOUNCED = [
+  ...EVENTS,
+  { kind: "context.injected", moment: "loop-context", text: "<loop-context>announced</loop-context>", chars: 38, ts: 9 },
+];
+
+beforeEach(() => {
+  window.localStorage.clear();
+  mockAgent = { loopBlock: jest.fn().mockResolvedValue(FOUND) };
+});
+
+const settled = async () => {
+  await waitFor(() => expect(screen.getByTestId("the-table")).toBeInTheDocument());
+};
+
+// ── what his instruction actually asked for ─────────────────────────────────────────────────────
+
+test("NO TABS — `Standing | Loaded` named where the data came from, not what the reader is looking at, and both layers are standing", async () => {
+  render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
+  await settled();
+  expect(screen.queryAllByRole("tab")).toHaveLength(0);
+  expect(screen.queryByRole("tablist")).toBeNull();
+});
+
+test("THE TWO LAYERS ARE NAMED IN HIS WORDS — loaded CONCEPTS and loaded CONTEXT, both on screen at once", async () => {
+  render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
+  await settled();
+  expect(screen.getByText("Loaded concepts")).toBeInTheDocument();
+  expect(screen.getByText("Loaded context")).toBeInTheDocument();
+});
+
+test("NO MOMENT TAG IS ON SCREEN — he caught the old one: 'It says injected. It's showing the tag'", async () => {
+  render(<ContextDrawer agent="mine" events={ANNOUNCED} open onClose={() => {}} />);
+  await settled();
+  const text = document.body.textContent;
+  expect(text).not.toContain("every-turn");
+  expect(text).not.toContain("injected");
+  expect(text).not.toContain("loop-context");
+});
+
+test("THE GLANCE IS THE ONE TABLE, COMPACT AND AGENT-SCOPED so every row carries its cliff", async () => {
+  render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
+  await settled();
+  const t = screen.getByTestId("the-table");
+  expect(t.getAttribute("data-compact")).toBe("true");
+  expect(t.getAttribute("data-agent")).toBe("mine");
+  expect(screen.queryByTestId("verbatim")).toBeNull();
+});
+
+test("THE BOOK IS BEHIND ONE PRESS, and it is a toggle back — 'this is something to glance, not read'", async () => {
+  render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
+  await settled();
+  fireEvent.click(screen.getByRole("button", { name: /read it verbatim/ }));
+  expect(screen.getByTestId("verbatim")).toBeInTheDocument();
+  expect(screen.queryByTestId("the-table")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /back to the glance/ }));
+  expect(screen.getByTestId("the-table")).toBeInTheDocument();
+});
+
+test("EXACTLY ONE CLOSE IN THE WHOLE DRAWER, on both faces — the head owns it and the body is told not to draw one", async () => {
+  render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
+  await settled();
+  expect(screen.getAllByRole("button", { name: /Close context drawer/ })).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: /read it verbatim/ }));
+  expect(screen.getByTestId("verbatim").getAttribute("data-showclose")).toBe("false");
+  expect(screen.getAllByRole("button", { name: /Close context drawer/ })).toHaveLength(1);
+});
+
+// ── carried over: the data layer, which was lifted verbatim ─────────────────────────────────────
+
+test("A CLOSED DRAWER TOUCHES NO DOOR AND RENDERS NOTHING — a summoned surface that keeps reading while shut is an always-on surface wearing a close button", () => {
+  const { container } = render(<ContextDrawer agent="mine" events={EVENTS} onClose={() => {}} />);
+  expect(container.firstChild).toBeNull();
+  expect(mockAgent.loopBlock).not.toHaveBeenCalled();
+});
+
+test("NO DOOR ON THIS HUB IS `not told`, NEVER `the answer is none` — a hub too old to carry the door must not read as an empty block", async () => {
+  mockAgent = {};
+  render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
+  await settled();
+  expect(screen.getByText(/no door on this hub to ask/)).toBeInTheDocument();
+});
+
+test("A FAILED CALL IS AN ERROR AND SAYS SO — something answered, and it answered with an error", async () => {
+  mockAgent = { loopBlock: jest.fn().mockRejectedValue(new Error("nope")) };
+  render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
+  await waitFor(() => expect(screen.getByText(/the call failed/)).toBeInTheDocument());
+  expect(screen.getByText(/not an absence/)).toBeInTheDocument();
+});
+
+test("AN ANNOUNCED BLOCK CLOSES THE DOOR — the feed already carries the characters handed over, so the 4MB tail-read is not made at all", async () => {
+  render(<ContextDrawer agent="mine" events={ANNOUNCED} open onClose={() => {}} />);
+  await settled();
+  expect(mockAgent.loopBlock).not.toHaveBeenCalled();
+});
+
+test("NO ANNOUNCEMENT STILL ASKS THE DOOR — a feed with none and records with none are different facts", async () => {
+  render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
+  await waitFor(() => expect(mockAgent.loopBlock).toHaveBeenCalled());
+});
+
+test("THE SELECTED AGENT RIDES THE CALL — a drawer showing one agent's context under another's name is the fault this guards", async () => {
+  render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
+  await waitFor(() => expect(mockAgent.loopBlock).toHaveBeenCalledWith({ agent: "mine" }));
+});
+
+test("A SESSION OUTRANKS THE AGENT ON THE CALL — the drawer is about the conversation on screen (autobot G-56)", async () => {
+  render(<ContextDrawer agent="mine" session="sess-1" events={EVENTS} open onClose={() => {}} />);
+  await waitFor(() => expect(mockAgent.loopBlock).toHaveBeenCalledWith({ session: "sess-1" }));
+});
+
+test("A LATE ANSWER FOR A PREVIOUS AGENT IS DISCARDED — the selection can move while a read is in flight", async () => {
+  // EVERY resolver is captured, not just the latest. The first draft of this test kept one variable
+  // and so released the SECOND call — which proved nothing, because the second answer is the one
+  // that is supposed to land. The stale answer is the FIRST call's, and it has to be released by
+  // itself, after the selection has already moved.
+  const releases = [];
+  mockAgent = { loopBlock: jest.fn(() => new Promise((r) => releases.push(r))) };
+  const { rerender } = render(<ContextDrawer agent="one" events={EVENTS} open onClose={() => {}} />);
+  await waitFor(() => expect(releases).toHaveLength(1));
+  rerender(<ContextDrawer agent="two" events={EVENTS} open onClose={() => {}} />);
+  await waitFor(() => expect(releases).toHaveLength(2));
+  await act(async () => {
+    releases[0]({ state: "unreadable", block: null, why: "stale answer for agent one" });
+  });
+  expect(screen.queryByText(/the call failed/)).toBeNull();
+});
+// MEASURED 2026-12-25, so a future reader does not mistake this for weak coverage: TWO guards block
+// the stale answer and either one is sufficient on its own — the effect's `live` flag, flipped by the
+// cleanup that runs when the agent changes, and the `want.current` ref compared against this call's
+// key. Mutating away EITHER leaves this test green; mutating away BOTH turns it red. That is the
+// honest state — the test pins the BEHAVIOUR (a stale answer never lands) rather than one mechanism,
+// and the redundancy is real rather than a second copy of one check.
+
+test("THE SHELF AND THE BLOCK ARE TWO LAYERS AND BOTH ARE COUNTED — they share an event kind and are NOT the same artifact", async () => {
+  render(<ContextDrawer agent="mine" events={ANNOUNCED} open onClose={() => {}} />);
+  await settled();
+  fireEvent.click(screen.getByRole("button", { name: /read it verbatim/ }));
+  const v = screen.getByTestId("verbatim");
+  // TWO READS, TWO ARTIFACTS: the shelf is read off the events by `standingBlock`, and the composed
+  // block off the `loop-context` announcement in the SAME event stream. Sharing a `kind` is exactly
+  // why this is asserted — the first version of contextDrawer.js read one as the other, and its
+  // header keeps that mistake written down because a name match is not an identity match.
+  expect(v.getAttribute("data-block")).toBe("the shelf");
+  expect(v.getAttribute("data-loop")).toBe("found");
+  expect(mockAgent.loopBlock).not.toHaveBeenCalled();
+});

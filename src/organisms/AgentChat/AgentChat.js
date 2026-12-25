@@ -74,7 +74,7 @@ import { nowLine as runNowLine } from "./nowLine";
 import { runDelete } from "./runDelete";
 import NudgeCog from "./NudgeCog";
 import ContextCog from "./ContextCog";
-import ContextDrawerSwitch from "../ContextDrawerSwitch/ContextDrawerSwitch";
+import ContextDrawer from "../ContextDrawer/ContextDrawer";
 import BandSettings from "./BandSettings";
 import { unseenSubagents } from "./unseenSubagents";
 import { deleteReport as deleteReportFile, reportIndexSets, listReports } from "../../utils/reportOps";
@@ -8056,7 +8056,7 @@ const countdown = (str, now = Date.now()) => {
                   every-turn shelf, which is already in the feed; the loop-context block comes from
                   the hub's own door, because autobot emits it nowhere (G-120). */}
               {ctxDrawer && (
-                <ContextDrawerSwitch
+                <ContextDrawer
                   agent={projectCode}
                   session={attached && attached !== "fresh" ? attachedId : null}
                   events={work.events}
