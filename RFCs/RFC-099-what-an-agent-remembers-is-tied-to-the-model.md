@@ -87,11 +87,15 @@ Every instrument that treats the concept set as a VOCABULARY filters `kind="memo
 | the findings pass (duplicate suspects, names collide) | excluded; see below |
 | `context()`, `concepts({question})`, the delivery at a moment | included — this is what they are for |
 
-### 3.5 · Retention is answered by the EDGE and the CAP, never by a clock
+### 3.5 · Retention is answered by the EDGE and the CAP — and age is read UPWARD, never as a clock
 
-The fear retention reaches for is thousands of memories drowning fifty-four curated concepts. A TTL does not fix it — it fixes it only for memories old enough to have stopped mattering, and it throws away the measurements, which are the records that travel. **Age is not evidence.** A thing learned eight months ago about a mechanism that still exists is exactly as true as it was, and a clock cannot tell it apart from a record about a world that is gone.
+The fear retention reaches for is thousands of memories drowning fifty-four curated concepts. A TTL does not fix it — it fixes it only for memories old enough to have stopped mattering, and it throws away the measurements, which are the records that travel. **Age is not evidence that a thing stopped being true.** A fact learned eight months ago about a mechanism that still exists is exactly as true as it was, and a clock cannot tell it apart from a record about a world that is gone.
 
 What CAN tell them apart is whether the subject still exists, which is §2.5's sweep. Nothing in `~/.autobot/context` expires on a clock today and nothing here starts: `retention.cjs` is documents-only — it skips any row whose `kind !== "report"` and never reads the context directory — and the only age mechanism on the remembered half is ranking decay, not deletion (`freshness`, `context.cjs:1102`, floored at 0.7, *"decay sinks the never-asked, it never buries the true"*). That floor is the shape this keeps: age moves a memory DOWN THE RANKING and never out of the store.
+
+**AGE IS STILL A CLUE — IT JUST POINTS UP RATHER THAN OUT.** A memory that is OLD AND STILL HERE has survived the sweep, which means every subject it named is still in the store and its ties still hold. Nothing else in this design produces that evidence: the thing it records has been true, continuously, for as long as the record has existed. **That is the strongest available signal of durability, and durable is what a corpus is for** — so long survival NOMINATES a memory upward, exactly as the cap (below) and corroboration (§3.6) do. A record that has outlived the circumstances it was written in is not stale, it is proven, and a proven thing wants to be a chapter rather than a memory.
+
+So the same quantity answers two different questions and must never be allowed to answer the wrong one: **age decides nothing about DELETION and everything about PROMOTION.** A TTL reads the signal exactly backwards — it throws away the records with the best evidence behind them.
 
 **AND A CONCEPT CARRIES A BOUNDED NUMBER OF MEMORIES — the cap is a CLUE, not a quota.**
 
@@ -99,9 +103,18 @@ What CAN tell them apart is whether the subject still exists, which is §2.5's s
 
 So the gate counts the memory edges already landing on each concept a save names, and refuses past the bound — constructively, in the shape every other refusal here uses: it names the concept, the memories tied to it, and the fold. **The refusal IS the finding.** It arrives at the one moment somebody is already looking at the subject, holding what they just learned about it, rather than waiting for a maintenance pass to notice a number nobody asked for.
 
-**And what it is telling you is that the subject has outgrown being remembered and wants to be a DOCUMENT** — a chapter in a corpus, which is where a cluster of memories about one thing was always going to end up (§3.6's fold). An agent that hits this is not being blocked from saving; it is being told the next thing to write is the chapter, and the memory it was holding is the last one before the fold rather than the hundredth after it.
+**And the question the refusal asks is DOES THE DOCUMENT EXIST YET — because that decides what the thing in your hand actually is.** Too much tied to one concept means the subject has outgrown being remembered and wants to be a DOCUMENT, and the refusal branches on whether that document is already written:
 
-**The three bounds work on three axes and not one is a timer.** The edge drops what stopped having a subject (§2.5). The cap stops any one subject from growing without being written up. The fold crystallizes a cluster into a corpus and retires the originals. Each is a different failure being prevented, which is why none of them substitutes for the others.
+- **It does not exist yet** — then the memory you are holding is the TRIGGER. The next thing to write is the chapter, and this record is the last memory before the fold rather than the hundredth after it.
+- **It already exists** — then what you are holding was never a memory at all. **It is an UPDATE to that document**, and it belongs in the chapter, under the concept's own `docs=`. Filing it as a memory would be writing a patch to a document into a drawer beside the document.
+
+That second branch is the one a cap alone would miss, and it is most of the traffic once a subject has been written up: a concept whose `docs=` resolves is a subject with a home, so a new thing learned about it has somewhere better to go than the remembered set. The refusal names the address, so the agent is handed the document rather than told no.
+
+**Which is why the count is the right trigger for both.** One measurement — memory edges landing on a concept — answers *write the chapter* before the chapter exists and *amend the chapter* after it does, and the agent never has to know which question it was asking.
+
+**The three bounds work on three axes and not one is a timer.** The edge drops what stopped having a subject (§2.5). The cap stops any one subject from growing without being written up. The fold crystallizes a cluster into a corpus and retires the originals. Each prevents a different failure, which is why none substitutes for the others.
+
+**And three signals feed the fold, which is the only thing that EMPTIES the set:** the cap (one subject carrying too much), corroboration (§3.6 — N independent arrivals at one fact), and SURVIVAL (a memory old enough that its continued existence is itself the evidence). All three say the same thing in different words — *this has stopped being something an agent remembers and started being something the system knows* — and the fold is where that promotion happens.
 
 **The road not taken:** a default TTL per memory. Cheap to add later on top of this and impossible to walk back once records are gone.
 
@@ -157,7 +170,7 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 
 ## What this does NOT add
 
-- **No CLOCK on anything.** A memory is collected when its last edge goes (§2.5) and a subject is capped by how much is tied to it (§3.5) — never because a record aged. Age moves a memory down the ranking, never out of the store.
+- **No CLOCK that DELETES anything.** A memory is collected when its last edge goes (§2.5) and a subject is capped by how much is tied to it (§3.5) — never because a record aged. Age is read, and it NOMINATES upward: a memory old enough to have survived the sweep carries the best durability evidence in the system, so it is a fold candidate rather than a deletion candidate. Nothing anywhere reads age as a reason to drop a record.
 - **No new hook type and no slot machinery** — the moments are ones the harness already announces and already injects at.
 - **No removal of the per-turn channel** — only its concepts tenant.
 - **No `mentions` escape hatch** on the edge requirement (`d-the-required-edge-has-no-fallback`).
