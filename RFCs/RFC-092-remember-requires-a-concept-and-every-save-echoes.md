@@ -128,6 +128,14 @@ The entry refuses the name WITHOUT coin, mints WITH it (coined=true, via=coined)
 now-existing concept is NOT a coin (coined=false), and the main reads the registry: both
 observations under the concept, the coined body standing first. Also `smoke:context-gate` test 4.
 
+**RFC-099 SLICE 4 MOVED WHERE THOSE TWO RECORDS LIVE, AND NOT WHAT THIS CLAIM SAYS.** A record filed
+under a concept is a MEMORY now, reached by a `filed-under` edge rather than held in the concept's own
+`observations[]` — which is empty on every concept since the fold. So the entry's measuring read was
+rewritten: the coined body is still asserted as the concept's own first body, and *both records reach
+it* is now read off the edges (two memories, four edges — the tie each stated and the home the fold
+appended). Nothing about coining being a separate act from naming changed, and the refuse-without-coin
+and mint-with-coin steps are untouched.
+
 <details summary="what built it">
 <commit sha="73197bb" project="autobot"/>
 <commit sha="0644417" project="autobot"/>
@@ -254,6 +262,16 @@ one ◆ heading through the door; ASKING says each hit's home (`· under <scope>
 vector meta). The main deletes one by its own id — the reference leaves with the file,
 observations[] drops to two. Edit-by-id is pinned by `smoke:context` (the legacy suite, adapted:
 177 assertions).
+
+**RFC-099 SLICE 4 CHANGED THE MEASURE AND LEFT THE GUARANTEE.** The filing, the grouped listing and
+the home on each asked hit all still hold — they are read off the `filed-under` edge now instead of
+`observations[]`, which the fold emptied. So the entry's two registry reads became edge reads (three
+records, six edges; four after the delete), and the DELETE step got stronger on the way: the door now
+relays what the store actually removed, so the claim's *"keeping its own id"* is asserted rather than
+assumed — the short id `obs-to-delete` goes in, the full id with its random suffix comes back, and the
+concept is down to two. The first version of that door reported the id it was ASKED for and threw the
+verb's answer away, so after the fold it named a prefix no record was ever called while the removal
+itself was correct; falsified both ways before this was written.
 
 <details summary="what built it">
 <commit sha="73197bb" project="autobot"/>

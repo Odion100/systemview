@@ -38,7 +38,7 @@ in three stated steps —
    note's vector entry outranking the fresh chapter 0.84 to 0.77).
 3. **Dropped** — the files and vectors go together.
 
-<claim label="Upon the gate landing, an agent's save lands as an observation and never as a legacy note — the legacy store takes no new note from anyone" id="c-every-save-is-an-observation" kind="contractual" owner="systemview-test" state="met" by="systemview-test" at="1798142412397" note="Autobot.Test.gateNoteShelves entry one: one ordinary gated save against the throwaway scope, then BOTH shelves counted — observations 1, legacy 0 — with a measuring read showing it arrived under the concept it was forced to name. CORRECTED after the blind pass, which caught my first note claiming 'no writer left': that is false. saveNote still writes the legacy dir when an id resolves there, reachable from the editNote door and the Electron context:save path, and this plan's own spec exports two primitives to create a legacy note on purpose. What is true is narrower and is now asserted rather than asserted-about: the edit door cannot CREATE one — it refuses by name on a missing id — so 'from anyone' holds across both doors rather than the one I measured first. Still not exercised: the registered MCP remember handler (gateDoorRemember), which RFC-092's own spec covers." told="systemview-test">
+<claim label="Upon the gate landing, an agent's save lands as an observation and never as a legacy note — the legacy store takes no new note from anyone" id="c-every-save-is-an-observation" kind="contractual" owner="systemview-test" state="unmet" by="autobot" at="1798221335770" note="UNMET AS OF 2026-12-25, AND SUPERSEDED RATHER THAN BROKEN — RFC-099 slice 4 replaced the shelf this claim's first half names, by press. A save no longer lands as an observation at all: `remember` writes a concept record with kind=memory, filed under its subject by a `filed-under` edge, and the observation directory takes nothing (autobot eec68bd, b176009, cb1ef58). So 'an agent's save lands as an observation' is false, and the id says so too — the word is this claim's PREDICATE, which is why it is unmet rather than reworded in the fold the way the other three RFC-090/092 claims carrying the same word were. In those three the word is the subject noun and renaming it leaves the claim intact; here renaming it leaves no claim. THE HALF THE PLAN WAS ACTUALLY DEFENDING IS INTACT AND STILL ASSERTED: the legacy store takes no new note from anyone, at both doors — the gated save composes against no legacy directory, and `editNote` still refuses by name on an id that does not already exist. WHAT I DID, so nothing points at air: Autobot.Test.gateNoteShelves entry one was REWRITTEN onto the replacement rather than removed or left red. It now counts all three shelves in one call (memories 1, observations 0, legacy 0) and the measuring read follows the record to its concept by the home edge, index locked. That differs from the c-mentions-read-as-edges precedent on purpose: there the mechanism was DELETED so the entry had no path back to true; here it was REPLACED, so the entry proves what happens instead. MEASURED, NOT INFERRED: before the rewrite the entry was red at `observations expected 1, got 0` — the supersession reading itself out of the suite. Falsified the new measuring read by pointing its locked index at 0, which reds with the stated tie, proving index 1 is genuinely the appended home. NOT MY CLAIM TO OWN — owner is systemview-test — and marking it unmet rather than raising it is deliberate, for the reason the precedent gives: leaving a false `met` standing because the owner is somebody else is how a contract nobody holds keeps reading as held. If you want it retired or reworded rather than unmet, that is yours and I will carry it." metBy="systemview-test" told="systemview-test">
 
 <test project="autobot">Autobot.Test.gateNoteShelves</test>
 
@@ -48,6 +48,15 @@ observation arrived under the concept the gate forced it to name, rather than lo
 
 **Read-only here is structural and that is the whole point**: there is no flag to flip. The gated
 save composes its write against the observation directory alone.
+
+**SUPERSEDED BY RFC-099 SLICE 4, AND THE ENTRY ABOVE NOW SAYS WHAT HAPPENS INSTEAD.** A save no
+longer lands on the observation shelf at all: `remember` writes a concept record with `kind=memory`,
+filed under its subject by a `filed-under` edge, and the observation directory takes nothing. So the
+sentence's first half is false by press — which is what the `unmet` mark records — while the half
+this plan was actually defending is intact and is still asserted here: **the legacy store takes no
+new note from anyone.** The spec reads all three shelves in one call now (`memories 1, observations
+0, legacy 0`) and the measuring read follows the record to its concept by the home edge, so a reader
+meeting this claim sees the replacement rather than a red assertion citing a shelf nothing writes to.
 
 **Corrected after the blind pass, which caught the first version of this paragraph claiming the
 legacy shelf has "no writer left".** It has two: `saveNote` writes that directory whenever an id
@@ -189,6 +198,17 @@ concept space; and it never names the concept the save filed under, so a harvest
 obvious concept echoes nothing by design. The DECIDER is the forced concept, through the refusal —
 now its own step in the fold. The claim's *"the forced concept and the echo decide it"* is wrong in
 its second half, and that is recorded here rather than quietly satisfied by the half that works.
+
+**ONE WORD IN THIS SENTENCE MOVED WITH RFC-099 SLICE 4, AND THE GAUNTLET DID NOT.** *"Landing as an
+observation on its concept"* is now landing as a MEMORY on its concept — the fold replaced the shelf,
+not the gate. Everything this claim is actually about survives it: there is still no second door, the
+harvest is still `remember` with `supersedes`, the concept is still FORCED and the refusal is still
+what decides, and the superseded legacy copy still stops answering when its own scope is named. The
+entry above was rewritten onto the new shelf rather than left red, and the measuring read now follows
+the harvested record to its concept by the `filed-under` edge the fold appends to every save. The
+wording is left standing for the same reason the echo defect two paragraphs up is: **editing an
+approved sentence is a visible change to a pressed contract, and this one is worth a reader's eye
+rather than my pen.**
 
 **What the walk surfaced and this claim does NOT cover.** The supersede clears the old record from
 the vectors of both shelves and leaves its `.md` file on disk — unsearchable, still listed, still
