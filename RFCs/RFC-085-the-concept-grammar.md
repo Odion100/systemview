@@ -327,6 +327,35 @@ refused and the pointer checker still flags it; sideways is not a checker findin
 it can be walked back; RFC-096's slice 1 builds on yes.
 </decision>
 
+<decision label="A convergence switch records the LAST PRESS, which is not a pick — stamped, and the pick itself left as his" id="d-last-press-is-not-a-pick" owner="systemview-test" state="decided" chose="stamp the press and say so; leave the pick his" over="read the stored letter as his verdict and delete the losers" by="systemview-test">
+FOUND BY TRYING TO READ HIS PICK RATHER THAN ASSUME IT, 2026-12-24. The `A B C` control stores one
+letter in `localStorage` under `sv-concept-variant`, and `setVariant` is the only writer — so the
+key's PRESENCE is real evidence that the control was pressed (`getVariant` defaults to "A" in memory
+and never writes). Read off his live window over CDP: the key is present and reads `A`.
+
+**And that value cannot carry a verdict, for two reasons rather than one.**
+
+1. IT WAS UNDATABLE. Nothing recorded the moment — no ledger row, no server call, no stamp — so a
+   press from round one and a press from round two read identically, and this convergence HAD two
+   rounds (he ruled "keep B, redo A and C" after the first). FIXED here: `setVariant` now writes
+   `sv-concept-variant-at`, and the reader reports `pressed-but-undatable` as its own answer rather
+   than collapsing it into never-pressed — which is exactly the state today's value is in.
+
+2. THE DEEPER ONE, WHICH THE STAMP DOES NOT FIX: a convergence switch is a PREVIEW toggle, and he
+   presses all three to compare. What storage keeps is where he stopped clicking, not what he chose.
+   A dated last-press is still a last-press. Distinguishing the two needs a pick to be a separate act
+   from a preview — and that shape would have to land on all three live switches (this one,
+   `LoadedSwitch`, `ContextDrawerSwitch`), which are surfaces he is converging in right now.
+
+WHAT I DID NOT DO, and why it is a decision rather than an omission: I did not read `A` as his pick
+and delete B and C. The losers being deleted is the most destructive act in this procedure, and
+resting it on where a preview toggle last landed is not a convergence, it is a guess wearing a
+measurement's clothes. I also did not build the pick-commit press into three switches he is actively
+using — an unrequested mechanism added mid-convergence is the failure this project has already
+recorded twice. The ask is his to answer in one word; this block is here so the reasoning can be
+walked back if the answer makes it wrong.
+</decision>
+
 <claim label="When an agent asks what a concept, a relation, or an ontology is, the meta-ontology corpus answers with the grammar's own chapters — the vocabulary, the span rule, the address forms, and why provenance is a field" id="c-the-grammar-answers-for-itself" owner="systemview-test" state="met" by="systemview-test" at="1798120777594" note="Asked the corpus cold — 'what is a relation in the concept grammar and what rule governs its why attribute' — and the exact chapter answered at 0.74: the verb directions, relationship= as predicate, and the why= rule (only when the reason lives at neither endpoint) all in the returned chunk. 13 chunks, each law its own heading (docsPlan read before trusting the cuts), indexed permanent for everyone, so the answer reaches any agent unscoped. The vocabulary, span rule, address forms and provenance-is-a-field each hold their own chunk and answer their own phrasing." told="systemview-test">
 
 <test project="autobot">Autobot.Test.corpusAsk</test>
