@@ -59,6 +59,11 @@ longer. The surface, whole — a skill author answers all of it, even when the a
   and post-compaction for the run's life, then retire themselves.
 - **loop context** — a standing feed (`loopContext: domain`) and/or the procedure's own standing
   text (a `## Loop context` section), every turn the run is open.
+- **the concepts it HOLDS** — collected from the skill's own foot (its `<ontology>` stanza) and from
+  the stanza of any document the run opens, so a run stands on its material without the agent
+  selecting it. They are DELIVERED at moments — the compaction boundary, decision points — and
+  searchable between them; the cap is on what each moment delivers, not on how much is held, and the
+  agent's judgment arrives as a DROP rather than a pick. The set clears itself when the run closes.
 - **its own chase clock** — `nudgeIdleMin` / `nudgeCooldownMin` / `nudgeCtxCeilingPct` override
   the chaser's defaults for this skill's runs, and `nudgeOff: true` is the declared never-chase:
   the run still shows and still closes the ordinary ways; it is simply never nudged.

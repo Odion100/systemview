@@ -169,8 +169,11 @@ A stanza is an `<ontology scope="document">` block at a document's foot, OPENING
 SELF-CONCEPT — the concept of the thing the document IS — which is what makes the document a node in
 the graph and gives the ladder a place to land. An author chooses what to set up BY REASON:
 
-- **a frame to return to** — the room's or run's concepts held on the run, standing on the far side
-  of a compaction, explorable instead of paraphrased
+- **a frame to return to** — the stanza's concepts are COLLECTED when the document is opened, so they
+  stand for the run: delivered at the moments that matter (the compaction boundary, decision points),
+  searchable between them, and present on the far side of a compaction rather than paraphrased. What
+  an author writes here is what the next agent STANDS ON, not a menu they might browse — the agent's
+  judgment arrives as a drop
 - **a node in the graph** — the self-concept makes the document reachable by edge, not only by path
 - **the cuts** — the stanza defines concept-complete delivery for the document's prose
 - **attention** — the next agent learns the concepts EXIST, which is what prevents the mistake
