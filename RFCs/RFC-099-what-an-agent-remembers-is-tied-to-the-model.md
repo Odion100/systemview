@@ -48,7 +48,10 @@ The concept record already carries `observations[]` — the ids filed under it �
 
 <claim id="c-a-memory-is-reachable-from-its-subject" owner="autobot">When an agent walks the concept space to a subject, it is shown the memories tied to that subject, and from any one of them it can reach the concepts that memory named and the prose documenting them — so a thing somebody learned is reachable from the model and not only by guessing the words it was written in</claim>
 
+<thread id="t1">
 <claim id="c-what-was-remembered-before-is-still-there" owner="autobot">When this lands, an agent still finds everything it remembered before it — nothing an agent wrote down goes missing because the record changed shape underneath it</claim>
+</thread>
+
 
 **Do these claims add up to the intent?** The section's promise is that the record MOVES into the concept layer and inherits its structure, and the intent behind the move is the objective's first line — what an agent remembers is tied to the model rather than inferred. The first claim buys exactly that and buys it from the reader's side: traversal in both directions, which is the property a graph has and a pile of files does not.
 
@@ -98,7 +101,7 @@ The edges already move on their own, so there is nothing new to watch. A concept
 
 <claim id="c-nothing-disappears-silently" owner="autobot">When memories go because their subject was retired, whoever retired it is told how many went in the same answer, rather than finding a smaller number later</claim>
 
-<claim id="c-no-record-is-ever-dropped-by-a-clock" owner="autobot">An agent never loses something it remembered because time passed: nothing anywhere drops a record for being old, however old it is and however long since anybody read it</claim>
+<claim id="c-no-record-is-ever-dropped-by-a-clock" owner="autobot">When an aged memory nobody has ever read is put in front of the retention sweep and the ranking, it is still there afterwards — age moves it down the order and the only thing that removes a record is its subject going</claim>
 
 <claim id="c-collecting-one-record-collects-nothing-else" owner="autobot">When a memory is collected because its subject left, nothing else goes with it — a removal never travels on through the graph taking records that still have a subject</claim>
 
@@ -151,7 +154,9 @@ What CAN tell them apart is whether the subject still exists, which is §2.5's s
 - **Is what it says DURABLE?** This is the graduation test and it is about meaning rather than numbers. A fact about a mechanism outlives the session that found it; a fact about which branch was checked out does not. Durable is what a corpus holds, so durable is what graduates.
 - **Is it REPRODUCIBLE, and did corroboration arrive?** The reproducible record is cheap to let go — re-run it. The irreproducible one, what he said in a conversation or why an approach was rejected, is gone for good, so it carries more weight at the fork than either age or demand. And a fact nobody else independently reached in eight months is, by §3.6's own reading, one agent's conclusion rather than the system's.
 
-**ONE CORRECTION THE DEMAND READING MUST CARRY, or the number lies in the direction that matters.** There is no `how` for *was delivered*. A subscribed memory meets an agent at a moment without being dialed at all, so a count of zero means either *nobody needed it* or *it worked exactly as designed* — the same number with opposite verdicts. Delivery gets a `how` of its own, or a subscribed memory is excluded from the demand reading entirely.
+**ONE CORRECTION THE DEMAND READING MUST CARRY, or the number lies in the direction that matters.** There is no `how` for *was delivered*. A subscribed memory meets an agent at a moment without being dialed at all, so a count of zero means either *nobody needed it* or *it worked exactly as designed* — the same number with opposite verdicts.
+
+**DELIVERY GETS A `how` OF ITS OWN.** `logDial`'s vocabulary gains `delivered` beside `lookup | search | traverse | held`, and a memory reaching an agent at a moment is logged like any other read. The alternative — excluding subscribed memories from the demand reading — was the cheaper build and it is worse: it answers the zero problem by refusing to measure that population at all, so a delivered memory that is genuinely carrying its weight becomes indistinguishable from one that nothing ever uses, and the fork loses its evidence for exactly the records whose delivery somebody deliberately chose. One vocabulary entry keeps the information; the exclusion throws it away to avoid reading it wrong.
 
 <claim id="c-a-record-at-its-fork-arrives-with-its-evidence" owner="autobot">When somebody judges an aged memory, they are handed what that record has actually done — how often it was reached, by whom, through which door, and when it was last reached at all — rather than its age alone</claim>
 
@@ -297,7 +302,9 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 
 **ONE SURFACE, NOT TWO.** This section named `src/organisms/AgentChat/contextDrawer.js` and `src/organisms/AgentProfile/AgentProfile.js` as the two that read the layer by its old name. The first no longer exists: the context drawer was deleted on 2026-12-25 when its reading moved to the cliff page as a document tab, and that module was imported by nothing else (systemview-test `943cefb8`). So what this slice touches is `AgentProfile.js` alone — stated here rather than left for whoever builds it to discover, because a plan pointing at a deleted file reads as the plan being stale rather than as one of its two targets having gone away for a reason.
 
-<claim id="c-one-store-answers-what-two-did" owner="autobot" reviewers="systemview-test">When an agent asks the store what it knows, one answer comes back — nobody has to know whether a thing was written as a note or as a concept, and no surface still offers a shelf that no longer holds anything</claim>
+<claim id="c-one-store-answers-what-two-did" owner="autobot">When an agent asks the store what it knows, one answer comes back — it never has to know whether a thing was written as a note or as a concept, or ask twice to find out</claim>
+
+<claim id="c-no-surface-offers-an-empty-shelf" owner="systemview-test">When he opens a surface that used to show the notes shelf, it is not offering him a drawer that can no longer hold anything</claim>
 
 <claim id="c-the-window-names-the-layer-it-is-showing" owner="systemview-test">When he looks at what an agent is standing on, the window calls it what it is now and shows what is actually there — not a panel named for a per-turn block the system stopped composing</claim>
 
@@ -311,10 +318,11 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 2. **The gate's second law** — one-or-more edges, the per-concept cap counted by edge, and the constructive refusal both of them return.
 3. **THE SWEEP** — collection where a concept is removed (§2.5). It lands BEFORE anything writes a memory, and the order is the point: the sweep is what makes the law in 2 a bargain rather than a trap. An agent asked to tie every record to the model, in a world where nothing collects the records whose subject has left, is being asked to maintain the graph by hand forever. Build it after the first thousand memories and the backlog is the thing you are sweeping.
 4. **`remember` writes memories** — the verb, the doctrine string, and the fold of the notes shelf. After 1–3, never before: a memory written before the filter exists is a memory in the vocabulary, and one written before the sweep exists is a memory nothing will ever collect.
-5. **CORROBORATION** — the memories' own finding, once there are memories to find.
-6. **Collection at a run's birth** — the attached documents' `<ontology>` blocks first, then the procedure's own, found wherever they sit (§4). Carries the worklist parameter and the attach-first step, because a set the run cannot record is a set a compaction takes.
-7. **Delivery at the moments** — the compaction block, the decision-point block, `MAX_HELD` removed. Last because an agent holding a collected set is what makes the moment worth delivering; reversing 6 and 7 ships a moment that delivers whatever the agent happened to pick by hand.
-8. **The two SystemView surfaces** — and one of the two files §6 names, `src/organisms/AgentChat/contextDrawer.js`, no longer exists: the drawer it fed was deleted on 2026-12-25 when its reading moved to the cliff page, so what remains of that slice is `AgentProfile.js` alone.
+5. **THE FORK AND THE CAP** — the judgment §3.5 describes, which until now this list did not build. The cap is a gate change and lands with the gate's other law; the fork is a READING that surfaces aged candidates with their evidence attached — the four readings, the `delivered` vocabulary entry, and a recorded verdict so a keep is not re-litigated. It lands after 4 because there is nothing to judge until memories exist, and before 6 because corroboration is one of the signals the fork's keep feeds.
+6. **CORROBORATION** — the memories' own finding, once there are memories to find.
+7. **Collection at a run's birth** — the attached documents' `<ontology>` blocks first, then the procedure's own, found wherever they sit (§4). Carries the worklist parameter and the attach-first step, because a set the run cannot record is a set a compaction takes.
+8. **Delivery at the moments** — the compaction block, the decision-point block, `MAX_HELD` removed. Last because an agent holding a collected set is what makes the moment worth delivering; reversing 7 and 8 ships a moment that delivers whatever the agent happened to pick by hand.
+9. **The SystemView surface** — and one of the two files §6 names, `src/organisms/AgentChat/contextDrawer.js`, no longer exists: the drawer it fed was deleted on 2026-12-25 when its reading moved to the cliff page, so what remains of that slice is `AgentProfile.js` alone.
 
 ## What this does NOT add
 
@@ -332,6 +340,36 @@ The piece most worth rejecting is §2 and its decision block. The required edge 
 </approval>
 
 ## Claims
+
+**27 claims, sitting beneath the paragraphs they check rather than in a list here.** The one thing being decided by the press below is whether the SET IS COMPLETE — so this is the accounting it is judged on, section by section, including the sections with nothing to check.
+
+| section | claims | |
+|---|---|---|
+| The objective, The problem | 0 | nothing to check — the objective is what is sought and the problem is the measurement that justified the work |
+| §1 · `memory` is a kind on concept | 2 | reachability from the subject in both directions, and that nothing already remembered is lost in the move |
+| §2 · one or more edges | 3 | the refusal with a way forward, every stated tie kept, and no tie ever guessed |
+| §2.5 · a memory rots | 4 | collection at the last edge, the telling, no clock, and no cascade |
+| §3 · the instruments split | 1 | a vocabulary read stays a vocabulary and a question still reaches what was remembered |
+| §3.5 · the fork | 3 | the evidence arriving with the record, delivery not read as disuse, and that nothing stays a memory indefinitely |
+| §3.5 · the cap | 2 | the refusal naming the subject, and the branch that hands back a document that already exists |
+| §3.6 · corroboration | 2 | two arrivals read as evidence, and a restatement told apart from one |
+| §4 · the relevant concepts | 4 | standing on the documents' material, nothing standing the work did not name, surviving the boundary, position independence |
+| §5 · delivery at the moments | 3 | the boundary hands back what is standing, no per-turn cost, and the overflow named |
+| §6 · the consumers | 3 | one store answers what two did, no surface offering an empty shelf, and the window naming the layer it shows |
+| Slices, What this does NOT add | 0 | the build order and the explicit non-goals — nothing to check, by construction |
+
+**EVERY CLAIM IS CONTRACTUAL, AND THAT IS THE BLIND PASS'S ANSWER RATHER THAN MINE.** The classification went out to a subagent with the statements, this plan and both codebases, told to retrieve the law itself and to name the DOOR it found for each one or say what made it unaddressable. It came back 27 of 27 contractual with a namespace cited for every claim, so none of them carries `kind=` — silence reads contractual, which is the strictest tier and the one nothing should reach by writing nothing. The doors it found are `Autobot.Test.*` over the exact modules this design changes (the gate, the store, `loopContext`, `worklist`, `geometry`), `AutobotShell.Concepts.*` on the published read-only face, and on this side `Hub.Agent.loadedRows`, `Hub.Agent.loopBlock` and `Test.Window.*`.
+
+**AND IT CAUGHT FOUR THINGS WORTH MORE THAN THE KINDS, all four now fixed in the design above rather than left in this accounting:**
+
+- **§3.5 described a judgment no slice built.** The fork had four readings and the landing order named none of them — a claim addressable at the read and not buildable from the plan. It is now slice 5.
+- **The demand correction offered two mutually exclusive remedies**, so a spec could not be written until the build picked one. Settled in §3.5: `logDial` gains a `delivered` entry, because excluding subscribed memories answers the zero problem by refusing to measure that population at all.
+- **One claim was two checks in two repos** — the store answering once, and no surface offering a dead shelf. Split, and the second now carries this repo's own owner.
+- **One claim was an unpinnable universal negative** — *nothing anywhere drops a record for being old*. Narrowed to the two mechanisms a spec can actually put a record in front of: the retention sweep and the ranking.
+
+**ONE BOUND ON WHAT THESE PROOFS WILL BUY, from the same pass and worth knowing before the first one is written:** autobot's G-109 records that the `Autobot.Test.concept*` doors answer from a SCRATCH store rather than the live one. Under the law that is still a door — unwrapped is not unreachable — but a green there buys the MODULE's behaviour, not the live store's, and whoever writes these specs should say so rather than letting a reader assume otherwise. The two hold-related claims additionally have to be proved from autobot's side with `project="autobot"`, because `hold` and `drop` have no SystemLynx namespace at all (RFC-097's `c-held-rows-move`).
+
+**OWNERSHIP IS 25 AUTOBOT, 2 THIS REPO.** Every mechanism — the store, the gate, the sweep, the fork, the composition, the worklist — lives in autobot, and this document sits in systemview. The two that are mine are the surface pair in §6. **None of the 25 owes a gap:** this document designs each one concretely enough to build from — the field, the vocabulary entry, the trigger, the refusal's contents — so they are contracts rather than asks, and a gap would be filing a need that is already specified.
 
 <approval ask="Is this the complete list of claims for RFC-099?">
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open when the design moves. A behaviour missing from it is one we agreed not to check, so read for what is NOT here.
