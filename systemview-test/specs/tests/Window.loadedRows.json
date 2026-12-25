@@ -9,7 +9,7 @@
   "Before": [],
   "Main": [
    {
-    "title": "run the surviving Loaded surface headlessly and read the NAMED cases out of the result (measuring read). IT WAS THREE READINGS AND IS NOW ONE: fab82d9e deleted LoadedLedger and LoadedLifelines when he cancelled the convergence, and this adapter asserts NAMES, so 28 citations went false BY NAME rather than silently passing \u2014 which is the doctrine working. They are removed here because a permanently-false boolean with no path back to true cites nothing. One of the 29 was a TRANSCRIPTION ERROR and was repaired instead: the grey-a-skill fact was alive the whole time under Tenancy's own title.",
+    "title": "run the surviving Loaded surface headlessly and read the NAMED cases out of the result (measuring read). IT WAS THREE READINGS AND IS NOW ONE: fab82d9e deleted LoadedLedger and LoadedLifelines when he cancelled the convergence, and this adapter asserts NAMES, so 28 citations went false BY NAME rather than silently passing \u2014 which is the doctrine working. They are removed here because a permanently-false boolean with no path back to true cites nothing. One of the 29 was a TRANSCRIPTION ERROR and was repaired instead: the grey-a-skill fact was alive the whole time under Tenancy's own title. \u2014 and `failed` is now ASSERTED rather than merely typed: measured 2026-12-25, a deliberately broken case sent it to 1 while every named boolean here stayed true, so this entry reported a suite green with one of its own cases red",
     "namespace": {
      "serviceId": "Test",
      "moduleName": "Window",
@@ -31,7 +31,12 @@
      {
       "namespace": "results.failed",
       "expected_type": "number",
-      "validations": [],
+      "validations": [
+       {
+        "name": "numEquals",
+        "value": 0
+       }
+      ],
       "save": true
      },
      {
@@ -47,6 +52,17 @@
      },
      {
       "namespace": "results.tenancyStandsBothRegistersUnderTheOneSurfaceWord",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tenancyNamesTheStandingHalfRelevantAndCarriesNoneOfTheStruckNames",
       "expected_type": "boolean",
       "validations": [
        {

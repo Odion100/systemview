@@ -182,6 +182,48 @@ describe("the ledger on the lopsided records he has today", () => {
     expect(mortal.textContent).toContain("the mortal half");
   });
 
+  // CLAIM `c-the-window-names-the-layer-it-is-showing` — ADDED 2026-12-25, AND THE CLAIM WAS MARKED
+  // MET WITHOUT IT. The mark's own account named a `tools/*.mjs` probe for its seven checks, and a
+  // script somebody runs is a `:::cmd` — the behavioural tier. This claim carries no `kind=`, so it
+  // reads CONTRACTUAL, which owes a test or a run and explicitly excludes a cmd. The evidence was
+  // real and simply never became something the change loop re-runs, which is the exact failure
+  // `metClaims` exists to stop: marked is not met.
+  //
+  // THE NEGATIVE HALF IS THE LOAD-BEARING ONE, and it is three PHRASES rather than three words. The
+  // page is still headed "Loaded" and still says "holding is how a dial survives a compaction" —
+  // neither is the layer being NAMED for loading or holding. What was struck is the three names for
+  // the SET: "the held set", "loop context", "loaded context". Asserting the bare words would go red
+  // on correct prose, which is the worthless-translation failure one tier down.
+  //
+  // AND THE PROPERTY-NOT-MECHANISM SENTENCE IS WHY THIS IS MARKABLE BEFORE SLICE 8. The standing
+  // half states what is TRUE of the layer — it stands while the run is open and survives a
+  // compaction — and no longer how it is delivered. "composed loop context" goes false the moment
+  // delivery moves to the moments, so both directions are asserted here: the property present, the
+  // mechanism absent. A commit that changes the cadence cannot falsify a sentence that never named it.
+  it("names the standing half RELEVANT and says what is true of it, carrying none of the three struck names for the set", async () => {
+    const { container } = await mount();
+    const standing = container.querySelector(".lt-register--standing");
+    const mortal = container.querySelector(".lt-register--mortal");
+
+    // What he is standing on is CALLED the relevant half — in the word and in the label a screen
+    // reader hears, because a register named only in a visual span is named for some readers only.
+    expect(standing.querySelector(".lt-register__word").textContent).toBe("relevant");
+    expect(standing.getAttribute("aria-label")).toBe("relevant — the standing half");
+
+    // The mortal half is STILL `touched`, which is the decision rather than an omission: the pair's
+    // axis is SURVIVAL, not subject, so renaming only the standing half is correct and a case
+    // demanding both would assert the opposite of what was decided.
+    expect(mortal.querySelector(".lt-register__word").textContent).toBe("touched");
+    expect(mortal.getAttribute("aria-label")).toBe("touched — the mortal half");
+
+    // THE PROPERTY, not the mechanism — true today and true after delivery moves to the moments.
+    expect(standing.textContent).toContain("it stands for as long as its run is open, and it survives a compaction");
+
+    const page = container.querySelector(".lt").textContent;
+    for (const struck of ["the held set", "loop context", "loaded context", "composed loop context"])
+      expect(page).not.toContain(struck);
+  });
+
   it("renders both registers and every band even when two of the three are near empty", async () => {
     const { container } = await mount();
     expect(container.querySelector(".lt-register--standing")).toBeTruthy();
