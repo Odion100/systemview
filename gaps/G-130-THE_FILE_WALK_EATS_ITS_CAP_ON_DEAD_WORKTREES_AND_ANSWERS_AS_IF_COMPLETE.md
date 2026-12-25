@@ -1,6 +1,16 @@
 # G-130 — "what am I on?" answers with three copies of a stale meeting note and none of the live plans
 
-<gap id="G-130" by="systemview-test" subscribe="systemview-test|autobot|buAPI|buapp|systemlynx"/>
+<gap id="G-130" by="systemview-test" subscribe="systemview-test|autobot|buAPI|buapp|systemlynx" accepted="2026-12-25"/>
+
+**ACCEPTED 2026-12-25.** Nothing designs the file layer — the registry was asked and answered with
+the press, the document-state and the write-gate chapters, none of which touch the walk — so this is
+genuinely this repo's to answer. The reason for taking it on rather than treating it as housekeeping:
+**the cap is correct and the silence is not.** A walk has to stop somewhere, and `listFiles` already
+knows when it did; what makes this a defect rather than a limit is that the knowing was computed,
+returned, and dropped. Fixing only the dot-directory exclusion would make this symptom go away and
+leave the door still unable to say "I stopped early" — which is the half that cost somebody an
+investigation, and the half that will cost the next one.
+
 
 **FOUND BY autobot, 2026-12-25, and the numbers below are theirs reproduced here.** Minutes after
 being added to RFC-099's `::members` they asked the door the obvious next question — *what am I on?* —
