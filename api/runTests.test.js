@@ -208,3 +208,72 @@ test("...and the ENGINE survives one — getConnection builds it and does not th
   assert.doesNotThrow(() => t.getConnection([{ serviceId: "T", system: { connectionData: CD } }]));
   assert.equal(typeof t.connection.T.Plugin.getTests, "function", "and the surface is indexed as usual");
 });
+
+// ── NOTHING ASSERTED IS NOT A PASS — the demonstration the guard never got (G-141) ──────────────
+// gaps/UNSAVED_EVALUATIONS_MAKE_A_STEP_PASS_VACUOUSLY: an evaluation without `save: true` is
+// skipped, so a step whose evaluations are ALL unsaved used to have nothing that could fail and
+// reported PASSED — green against broken code, green with the fix reverted, no signal anywhere.
+// The guard shipped 2026-10-19 (asserted > 0 in the verdict, assertedNothing from validate()) and
+// was defended by a comment until this test: nothing drove the vacuous case through the real path.
+// So this one does — initializeSavedTests → the real runFullTest → validate(), no injected runner.
+const vacuousHarness = () => ({
+  services: [{ serviceId: "T", system: { connectionData: {} } }],
+  client: { createService: () => ({ setHeaders() {}, M: { answers: async () => ({ ok: true }) } }) },
+});
+const evaluation = (save) => ({
+  namespace: "results.ok",
+  expected_type: "boolean",
+  validations: [{ name: "boolEquals", value: true }],
+  ...(save === undefined ? {} : { save }),
+});
+const vacuousStep = (savedEvaluations) => ({
+  title: "the step",
+  namespace: { serviceId: "T", moduleName: "M", methodName: "answers" },
+  args: [],
+  savedEvaluations,
+});
+
+test("G-141 — a spec whose every evaluation is unsaved is NOT a pass: zero assertions, and the row says so", async () => {
+  const out = await executeSpecs(
+    [
+      {
+        title: "T.M.answers",
+        namespace: { serviceId: "T", moduleName: "M", methodName: "answers" },
+        // One explicit save:false and one with `save` omitted — the two spellings of the same
+        // mistake (buAPI's generator defaulted it false; a hand-written file just leaves it off).
+        Main: [vacuousStep([evaluation(false), evaluation(undefined)])],
+      },
+    ],
+    vacuousHarness(),
+  );
+  const [row] = out.rows;
+  assert.equal(row.passed, false, "the gap's whole subject — a vacuous spec must not read as a pass");
+  assert.equal(row.assertions, 0, "and the count is the legible half: nothing ran");
+  assert.match(
+    JSON.stringify(row.failures),
+    /asserted nothing/,
+    "the refusal lives on the step, where every other failure lives",
+  );
+});
+
+test("G-141's boundary — an action step declares nothing and penalizes nothing; one saved assertion beside it is a real pass", async () => {
+  const out = await executeSpecs(
+    [
+      {
+        title: "T.M.answers",
+        namespace: { serviceId: "T", moduleName: "M", methodName: "answers" },
+        // The line the fix drew: NO evaluations is an ACTION (a setup call, legitimate and green);
+        // declared-but-unsaved is the combination that is never intentional.
+        Before: [vacuousStep([])],
+        Main: [vacuousStep([evaluation(true)])],
+      },
+    ],
+    vacuousHarness(),
+  );
+  const [row] = out.rows;
+  assert.equal(row.passed, true, "the action step must not drag the spec down");
+  assert.equal(row.assertions, 1, "exactly the one saved evaluation ran");
+  // A passing row carries no `failures` key at all — asserting through the default keeps this
+  // from reading a pass as a crash.
+  assert.equal((row.failures || []).length, 0, "and nothing was recorded against the action");
+});
