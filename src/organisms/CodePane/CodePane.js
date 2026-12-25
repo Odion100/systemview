@@ -388,6 +388,12 @@ const CodePane = ({ file, onClose }) => {
   };
   // Restoring is a normal write of the snapshot's content — the current version gets snapshotted
   // first (server-side), so undoing an undo is just another restore.
+  //
+  // G-129 — NO `base` HERE, DELIBERATELY, and this pane's editor save two hundred lines up has
+  // always passed one. The difference is what is being asked for: a save means "write my version if
+  // nothing moved under me", a restore means "put this older version back", so a stale-read refusal
+  // would refuse the instruction itself. Nothing can be lost either — the current bytes are
+  // snapshotted before this write, so the thing a refusal would protect is already in the ring.
   const restoreSnap = async (ts) => {
     try {
       const snap = await Plugin.readSnapshot({ path: file.path, ts });

@@ -2997,6 +2997,11 @@ export function BotBubble({ projectCode, index, embedded: embeddedProp, seedPos,
     return { w: 460, h: 620 };
   });
   const [tv, setTv] = useState(null); // { id, text, label } — the show on screen
+  // G-129 — WHAT THIS SURFACE BELIEVES IS ON DISK for the document the TV is backed by, carried with
+  // its path so it resets itself when a different show opens rather than needing an effect to clear
+  // it. `{ path: null }` means we have never written this one and the rendered text is the best
+  // pre-image available, which is exactly what the Markdown surface was showing.
+  const tvBaseRef = useRef({ path: null, text: null });
   const [tvOpen, setTvOpen] = useState(false);
   const [tvPick, setTvPick] = useState(false); // the title's picker, open or shut
   // Has the TV been given a height BY HAND? Until it has, the height flexes to the show. A stored
@@ -7165,13 +7170,38 @@ const countdown = (str, now = Date.now()) => {
                   const rec = shows.find((m) => m.id === tv.id);
                   const docPath = tv.path || (rec && rec.args && (rec.args.path || (rec.args.report && reportPathFor(rec.args.report))));
                   if (docPath && projPluginRef.current) {
-                    projPluginRef.current.writeFile({ path: docPath, content: next }).catch(() => {});
-                    // The record's fallback copy tracks the document while it still exists, so the
-                    // two can never show different versions of the same report again.
-                    SystemView.chatSetTv(projectCode, {
-                      chat,
-                      state: { id: tv.id, label: tv.label || "show", text: next },
-                    }).catch(() => {});
+                    // G-129 — THIS WAS THE ONE WRITE IN THE WINDOW WHERE A REFUSAL WOULD HAVE BEEN
+                    // LITERALLY INVISIBLE: a whole-document write with `.catch(() => {})` on it, from
+                    // a surface he presses in, so a save that lost somebody's paragraph and a save
+                    // that landed were the same silence. There is nothing to MERGE here — the
+                    // content is arbitrary markdown rather than a card list or a reply thread — so
+                    // the honest repair is the refusal, and the refusal has to be SAID. A conflict
+                    // is a failure, not a click: his "clicks are SILENT" is about not echoing every
+                    // press into the chat, and it was never about swallowing a lost write.
+                    const base =
+                      tvBaseRef.current.path === docPath ? tvBaseRef.current.text : tv.text;
+                    projPluginRef.current
+                      .writeFile({ path: docPath, content: next, base })
+                      .then((res) => {
+                        if (res && res.conflict) {
+                          raiseError(
+                            "Your answer was held — that document changed",
+                            "Someone else (or an agent) wrote this document after the TV read it, so your edit was held instead of overwriting theirs. Reopen the show to pick up their version, then answer again.",
+                          );
+                          return;
+                        }
+                        tvBaseRef.current = { path: docPath, text: next };
+                        // The record's fallback copy tracks the document while it still exists, so
+                        // the two can never show different versions of the same report again — AND
+                        // IT IS ONLY WRITTEN ON A WRITE THAT SURVIVED. Stamping it after a refused
+                        // document write is what would put the record and the document back into
+                        // disagreement, which is the thing this fallback exists to prevent.
+                        SystemView.chatSetTv(projectCode, {
+                          chat,
+                          state: { id: tv.id, label: tv.label || "show", text: next },
+                        }).catch(() => {});
+                      })
+                      .catch(() => {});
                     return;
                   }
                   SystemView.chatSetTv(projectCode, {

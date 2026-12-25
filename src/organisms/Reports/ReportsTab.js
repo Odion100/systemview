@@ -394,6 +394,13 @@ const ReportsTab = ({ projectCode, serviceId, moduleName, methodName, openName, 
 
   // DOC UNDO — the report's saved versions (the snapshot ring writeFile feeds). Click restores;
   // the current version is snapshotted first, so a restore is always reversible.
+  //
+  // G-129 — AND THIS DOOR DELIBERATELY CARRIES NO PRE-IMAGE. Every other write in this file was
+  // audited for the stale-read guard and this one is EXEMPT, which is a different fact from being
+  // one nobody got to: a restore is an explicit instruction to put an older version back, so
+  // refusing it because the file changed would be refusing the exact thing being asked for. It is
+  // also the one write that cannot lose anything — the server snapshots the current bytes before
+  // writing, so whatever a refusal would have protected is in the ring one row up.
   const [hist, setHist] = useState(null);
   const toggleHistory = async () => {
     if (hist) return setHist(null);
