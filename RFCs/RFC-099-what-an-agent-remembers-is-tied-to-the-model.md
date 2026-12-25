@@ -150,25 +150,31 @@ So memories get their own finding — **CORROBORATION**: *this has been observed
 
 **And corroboration is not a retention flag, it is the trigger to write the CHAPTER.** N independent arrivals at one fact is the strongest available signal that the fact belongs in a corpus, and the fold retires the memories into it. Repeated observation is what EMPTIES the set, upward, rather than what fills it — the same job the cap does from the other end.
 
-### 4 · Holds are COLLECTED at a run's birth
+### 4 · The RELEVANT CONCEPTS are collected from the run's DOCUMENTS
 
-A run opening reads the `<ontology>` BLOCK of whatever its `source` names and holds every concept declared there; opening a registered document holds its block's. `relationship=` rides the hold as the PAYLOAD — it is what the agent is told at hold time, not documentation about the edge.
+**They are called the relevant concepts, and the old name goes.** "Loop context" named a per-turn composition this design removes; what a run stands on is the set of concepts relevant to the work, so that is the name it carries in the store, in the worklist, in the moments and in every surface — one word for one thing, chosen now rather than after four files have each picked their own.
 
-**THE BLOCK IS A BLOCK AND IT SITS WHEREVER THE AUTHOR PUT IT.** It is `<ontology>`, read by line range like every other block, and nothing here depends on it being last. The authoring skills happen to tell their writers to close with one, which is a convention about writing and not a property of the thing — so the collector FINDS the block, it does not look at the bottom of a file. A reader coming to this design should know it can be anywhere, because the day somebody opens a document with its concepts stated up front, nothing should change.
+**AND THE DOCUMENTS ARE WHERE CONCEPTS GET BUILT UP, so they are the primary source rather than a fallback.** A skill is not a subject — it is a procedure — and an agent running `rfc-authoring` against RFC-083 is working on RFC-083's material, not on the authoring skill's. **Every registered document kind carries an `<ontology>` block and the run reads it:** an arc, so the objectives' subjects stand while they are being built toward; an RFC, which is where a design's vocabulary is coined; a gap, which names what is broken and the things it is broken in; a report, **including its temporary concepts** — a report expires, its concepts die with it (`home=`), and while it is alive they are exactly as real as any other.
 
-**WHAT A `source` CAN BE IS A CLOSED LIST, and it is this one** — four prefixes an agent writes and one the system writes — so there is no guessing about where a collection comes from:
+So the collection reads, in this order:
 
-| `source` | what it collects from |
+| what the run names | what it collects |
 |---|---|
-| `skill:<name>` | the skill document's `<ontology>` block — the concepts that procedure declares |
-| `job:<id>` | the job document's `<ontology>` block, same shape; a job is a procedure that runs unattended |
-| `lane:<branch>` | **nothing of its own.** A branch is not a document and declares no concepts, so a lane collects what the run that DISPATCHED it held, plus any document the lane attaches |
-| `assignment:<name>` | **nothing of its own either** — an assignment has no document. It collects from what is ATTACHED to the run: the arc objective, the RFC, the gap, the report. `attach` is the hook, which is why attaching before the work rather than after it stops being bookkeeping |
-| `correction:<agent>` | written by the `assign` verb, never chosen. Same as an assignment — the attached documents — and the manager's `brief` is what names the subject in prose |
+| **the DOCUMENTS attached to the run** | every attached document's `<ontology>` block — arc, RFC, gap, report. The subject of the work, and the largest share of what a run should be standing on |
+| `skill:<name>` | the skill document's own block — the PROCEDURE's concepts (what a claim is, what a run is), which is a different and smaller thing than the subject |
+| `job:<id>` | the job document's block, same shape. A job also **takes parameters** (`with:` on the hook that fires it), which is where a required document can be demanded by name rather than hoped for |
+| `lane:<branch>` | a branch is not a document. A lane collects what the dispatching run held, plus whatever the lane attaches for itself |
+| `assignment:<name>`, `correction:<agent>` | the attached documents and nothing else — neither has a document of its own, and the manager's `brief` names the subject in prose |
 
-**The two sources that collect NOTHING are the ones worth stating plainly**, because the obvious reading of "a run opening collects its concepts" is that every run gets a set, and two of the five do not. A `lane:` and an `assignment:` are held by what they ATTACH, so an assignment with nothing attached starts empty — correctly, since nobody has said what it is about. That is a gradient and not a gate: the fix is to attach the objective or the plan, which is already owed.
+**WHICH MAKES `attach` A FIRST STEP, NOT A CLOSING ONE.** Today every authoring procedure attaches what it produced just before the write that closes the run, because the attachment is read as an account. It is also the thing that says what a run is ABOUT, and that is needed at the start: a run that attaches its RFC on arrival stands on that design's concepts for its whole life, where one that attaches at the end stood on nothing until the moment it finished. The procedures gain an attach-the-documents step near the front, and the step that used to say *build up the concepts* is replaced by it — there is nothing to build up any more, there is a document to name.
 
-Nothing here is a system default. His ruling — *"if they get a default, then they won't build their own"* — refuses a set the harness picked; a block and a stanza are the work declaring its own material, chosen by the agent that opened the thing.
+**The worklist carries the set, so it survives what the conversation does not.** `set` gains a parameter for the run's relevant concepts beside `source` and `brief`, and `get` hands them back with the list: the same reason the brief exists, which is that a compaction takes the reasoning and leaves the steps. A set derived from attachments and never recorded would have to be re-derived from a tree the agent can no longer see.
+
+`relationship=` rides each one as the PAYLOAD — it is what the agent is told at hold time, not documentation about the edge.
+
+**THE BLOCK IS A BLOCK AND IT SITS WHEREVER THE AUTHOR PUT IT.** It is `<ontology>`, resolved by line range like every other block, and nothing here depends on it being last. The authoring skills telling their writers to close with one is a convention about writing, not a property of the thing — so the collector FINDS the block rather than looking at the bottom of a file, and the day somebody states a document's concepts up front nothing changes.
+
+Nothing here is a system default. His ruling — *"if they get a default, then they won't build their own"* — refuses a set the harness picked; a document's block is the WORK declaring its own material, named by the agent that attached it.
 
 **The judgment survives and inverts: the agent DROPS.** Selecting from a menu is replaced by pruning a first draft, which is a judgment made against the work actually in front of it rather than against an author's guess at a stranger's attention.
 
@@ -176,7 +182,7 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 
 ### 5 · Delivery moves from every turn to the moments
 
-`conceptNotes()` stops being composed into `current()`'s return (`loopContext.cjs:383`) and becomes a block the moments ask for:
+`conceptNotes()` stops being composed into `current()`'s return (`loopContext.cjs:383`) and becomes the relevant-concepts block the moments ask for:
 
 - **The compaction boundary** — a `concepts.compactionBlock(by)` pushed beside `worklist.compactionBlock` in the `compaction.after` branch, emitted as `context.injected` with `source: "concepts"`. It is not a subscription, for the reason already written beside the worklist's block at `sessions.cjs:3247`: a shelf is capped, so this would compete for space against notes an author chose.
 - **Decision points** — `nudge.cjs:nudgeText` carries it when a run's list moves.
@@ -198,7 +204,7 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 3. **THE SWEEP** — collection where a concept is removed (§2.5). It lands BEFORE anything writes a memory, and the order is the point: the sweep is what makes the law in 2 a bargain rather than a trap. An agent asked to tie every record to the model, in a world where nothing collects the records whose subject has left, is being asked to maintain the graph by hand forever. Build it after the first thousand memories and the backlog is the thing you are sweeping.
 4. **`remember` writes memories** — the verb, the doctrine string, and the fold of the notes shelf. After 1–3, never before: a memory written before the filter exists is a memory in the vocabulary, and one written before the sweep exists is a memory nothing will ever collect.
 5. **CORROBORATION** — the memories' own finding, once there are memories to find.
-6. **Collection at a run's birth** — the `<ontology>` block found wherever it sits, read into holds, across the five sources in §4.
+6. **Collection at a run's birth** — the attached documents' `<ontology>` blocks first, then the procedure's own, found wherever they sit (§4). Carries the worklist parameter and the attach-first step, because a set the run cannot record is a set a compaction takes.
 7. **Delivery at the moments** — the compaction block, the decision-point block, `MAX_HELD` removed. Last because an agent holding a collected set is what makes the moment worth delivering; reversing 6 and 7 ships a moment that delivers whatever the agent happened to pick by hand.
 8. **The two SystemView surfaces** — and one of the two files §6 names, `src/organisms/AgentChat/contextDrawer.js`, no longer exists: the drawer it fed was deleted on 2026-12-25 when its reading moved to the cliff page, so what remains of that slice is `AgentProfile.js` alone.
 
