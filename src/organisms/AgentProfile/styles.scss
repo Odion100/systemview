@@ -562,57 +562,7 @@
   }
 }
 
-// MCP SERVER GROUP HEADS — a server is a THING with methods, not a sibling tool list (his catch:
-// "it lists its methods as if they're tools — I had to interpret"). Per-server colors, the same
-// ones the chat's MCP logs wear, so a server reads the same everywhere.
-.agent-profile__srv {
-  display: inline-block;
-  padding: 2px 9px;
-  border-radius: 5px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #fff;
-  background: #7a8194; // default = EXTERNAL servers: neutral slate, never an internal house color
-  &--context { background: #4a90d9; }
-  &--discovery { background: #5aa39a; }
-  &--systemlynx { background: #d9a441; }
-  &--worklist { background: #7fb069; } // the worklist's own green — the chat panel's count wears it
-  &--systemview { background: var(--sv-indigo); } // the SystemView wordmark's own header color (his call)
-}
-.agent-profile__srv-kind {
-  margin-left: 8px;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--sv-text-faint);
-}
 
-// the whitelist add form — name + url/command, lands in the definition on Save
-.agent-profile__mcp-add {
-  display: flex;
-  gap: 6px;
-  margin-top: 8px;
-}
-.agent-profile__mcp-input {
-  padding: 6px 10px;
-  border: 1px solid var(--sv-border);
-  border-radius: 6px;
-  background: var(--sv-surface);
-  color: var(--sv-text);
-  font-size: 12.5px;
-  &:focus { outline: none; border-color: var(--sv-blue); }
-  &--url { flex: 1; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
-}
-.agent-profile__mcp-addbtn {
-  padding: 6px 12px;
-  border: 1px solid var(--sv-border);
-  border-radius: 6px;
-  background: var(--sv-surface);
-  color: var(--sv-text-muted);
-  cursor: pointer;
-  font-size: 12px;
-  &:hover:not(:disabled) { border-color: var(--sv-blue); color: var(--sv-blue); }
-  &:disabled { opacity: 0.5; cursor: default; }
-}
 
 // GATING — prominent in the head (his call): the ask-before-acting switch, not a buried word.
 .agent-profile__gating {
@@ -628,52 +578,12 @@
   font-weight: 700;
   color: var(--sv-text-faint);
 }
-.agent-profile__gating-pick {
-  padding: 5px 9px;
-  border: 1px solid var(--sv-border);
-  border-radius: 6px;
-  background: var(--sv-surface);
-  color: var(--sv-text);
-  font-size: 12.5px;
-  cursor: pointer;
-  &:focus { outline: none; border-color: var(--sv-blue); }
-  // never-asks reads as what it is — the hot setting
-  &--open { color: #d9a441; border-color: #d9a44166; }
-}
 .agent-profile__gating-note {
   font-size: 11px;
   color: var(--sv-text-faint);
   font-style: italic;
 }
 
-// THE TOOL AUDIT VIEW — click a method's name to read exactly what it tells the agent
-// (description + parameters, the same text findTool searches). The checkbox stays allow/deny.
-.agent-profile__tool-name {
-  border: none;
-  background: none;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  &:hover { text-decoration: underline; }
-}
-.agent-profile__tooltoggle--open {
-  border-color: var(--sv-blue);
-  color: var(--sv-text-strong);
-}
-.agent-profile__tooldetail {
-  margin: 6px 0 2px;
-  padding: 8px 12px;
-  border: 1px solid var(--sv-border);
-  border-left: 3px solid var(--sv-blue);
-  border-radius: 6px;
-  background: var(--sv-inset);
-  color: var(--sv-text-muted);
-  font-size: 12px;
-  line-height: 1.55;
-  white-space: pre-wrap;
-
-}
 
 // STALE + RE-INIT — TOP LEVEL ON PURPOSE. This block used to be appended before the stylesheet's
 // last brace on the assumption that it closed the root; it did not (it closed
@@ -759,201 +669,6 @@
   &:disabled { opacity: 0.5; cursor: default; }
 }
 
-// HOOKS — FLAT SELECTORS, deliberately. Nested rules appended to the end of this file compile
-// under whatever block the last brace closes, which is how the stale card shipped three times
-// without a single style applying. Verify with: grep -c "agent-profile__hook" build/static/css/main.*.css
-.agent-profile__hooks {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-.agent-profile__hook {
-  display: flex;
-  // WRAP, so the editor drops to its own line. The card is a ROW (name+meta on the left, the three
-  // verbs on the right) and the edit form is mounted inside it — as a third flex item it sat
-  // BESIDE the buttons, sharing their row, which is not an editor, it is a squeeze. `wrap` plus a
-  // full-basis on the form keeps the header a row and puts the form underneath it.
-  flex-wrap: wrap;
-  // TWO COLUMNS, NOT A WRAPPING ROW (his ruling, 2026-11-07). The hook's own group is one column
-  // that wraps INSIDE itself, the verbs are a column at the end that never drops below it — so a
-  // long name pushes nothing around and the buttons are always in the same place, whatever the row
-  // is carrying. CENTRED, because when the left column runs to two lines the verbs belong in the
-  // middle of the taller row rather than hanging off its first line — his call, and on a one-line
-  // row the two are indistinguishable.
-  align-items: center;
-  gap: 12px;
-  padding: 8px 10px;
-  border: 1px solid var(--sv-border);
-  // THE ROW'S IDENTITY, DECLARED ONCE. The rate badge inside it reads this same variable, so
-  // "the badge matches the left border" is structural rather than two hexes somebody kept in step.
-  --hook-edge: #6a74c4;
-  border-left: 3px solid var(--hook-edge);
-  border-radius: 7px;
-  background: var(--sv-inset);
-  // the slight transition — the enabled colour eases in and out when the hook is flipped
-  transition: background-color 0.25s ease, border-color 0.25s ease;
-}
-// THE LINE WHERE THE LIST TURNS OVER. The carried hooks sort to the top, so flipping one makes it
-// JUMP — and a row that moves across an unmarked list looks like it moved for no reason. The rule
-// needs no state: the boundary is the first not-carried row standing after a carried one, which is
-// exactly what the adjacent selector says.
-.agent-profile__hook--on + .agent-profile__hook--off {
-  margin-top: 20px;
-  position: relative;
-  // VISIBLE, NOT TASTEFUL. At 1px of `--sv-border` inset from the edges it was the same weight as
-  // every card outline on the page and read as another one — "barely noticeable". A boundary has to
-  // be heavier than the things it separates, so: full bleed, 2px, and the muted ink rather than the
-  // border tint, with room either side so the gap is part of the signal.
-  &::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -11px;
-    border-top: 2px solid var(--sv-text-faint);
-  }
-}
-// THE BLINK WHERE A FLIPPED HOOK LANDS — one beat, then the row is just a row again.
-.agent-profile__hook--moved { animation: agent-profile-hook-landed 0.6s ease-out 1; }
-@keyframes agent-profile-hook-landed {
-  0%   { box-shadow: 0 0 0 0 rgba(99, 185, 138, 0); }
-  25%  { box-shadow: 0 0 0 3px rgba(99, 185, 138, 0.55); }
-  100% { box-shadow: 0 0 0 0 rgba(99, 185, 138, 0); }
-}
-// TWO COLOURS, NOT A DIM. Disabled used to be half-opacity on the row's identity, and opacity on a
-// container dims every descendant — the editor that expands inside the row was being read at half
-// strength. Now the state is a colour on the whole card and nothing is dimmed.
-//
-// THE FILL CARRIES THE STATE AND THE BORDERS ARE LEFT ALONE — his ruling, 2026-11-07, reached by
-// trying it in the browser: *"the trick is to not change the borders, change the fill."* The row's
-// indigo edge is its identity and it reads as the same kind of row whether or not this agent
-// carries it; moving three things at once made the carried rows look like a different component.
-//
-// TWO STRENGTHS, because the same tint is not the same contrast: against the near-white light inset
-// a 9% mix is invisible (*"light mode is too light to see"*), while against the dark card it is
-// plenty. The percentage is the only thing that differs.
-.agent-profile__hook--on {
-  background: color-mix(in srgb, #63b98a 22%, var(--sv-inset));
-  :root.sv-dark & {
-    background: color-mix(in srgb, #63b98a 10%, var(--sv-inset));
-  }
-}
-.agent-profile__hook-btn--open { color: var(--sv-text); border-color: var(--sv-text-muted); }
-// THE COLUMN THAT WRAPS. It takes the row's spare width and folds its own contents — name, event,
-// condition, pointer, badges — onto as many lines as they need, which is what lets the verbs hold
-// one position instead of being shoved to a line of their own by a long name.
-.agent-profile__hook-main {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px;
-  // A ZERO BASE IS WHAT MAKES THIS A COLUMN, and `1 1 auto` is why two attempts failed: a wrapping
-  // flex row decides its LINE BREAKS from each item's base size, before anything shrinks. With an
-  // auto base this column measured its full max-content — 856px of name, event, condition, pointer
-  // and badges — which with the 245px verb block could not fit 860, so the line broke and the
-  // verbs dropped underneath. Shrinking never got a chance: it happens inside a line, after the
-  // break. At zero it always shares the line, then grows into what is left and folds its own
-  // contents, which is the behaviour the two columns were supposed to have all along.
-  flex: 1 1 0%;
-  min-width: 0;
-}
-.agent-profile__hook-name {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--sv-text-strong);
-}
-// `on` is the moment; `when` narrows it; `do` is the pointer. Three different jobs, three weights.
-.agent-profile__hook-on {
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 10.5px;
-  color: #949cdd;
-}
-.agent-profile__hook-when {
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 10.5px;
-  color: var(--sv-text-faint);
-}
-.agent-profile__hook-do {
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 10.5px;
-  color: #63b98a;
-}
-// THE BADGES ARE IN THE HOOK'S OWN GROUP (see AgentProfile.js) — there is no badge container, which
-// is the whole point: a wrapper is a thing that can be pushed, pinned or wrapped on its own, and
-// three attempts at placing one all failed the same way. A rate badge is a fact about the hook, so
-// it sits in the flow with the name, the event and the pointer and inherits their wrapping.
-// Baseline-aligned with that text, since it is now one line of it.
-.agent-profile__hook-rate,
-.agent-profile__hook-work,
-.agent-profile__hook-by,
-.agent-profile__hook-scope,
-.agent-profile__hook-guard {
-  align-self: baseline;
-}
-// THE VERBS WRAP AS A BLOCK, AND NOTHING ELSE WRAPS WITH THEM. `margin-left: auto` is what holds
-// them at the edge on the row's first line; when the row runs out of width they drop to a line of
-// their own — still right-aligned — and the badges stay where they belong, at the end of the hook
-// they describe. A single group could not do this: the badges were tied to whichever line the
-// buttons landed on.
-.agent-profile__hook-acts {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 0 0 auto;
-  margin-left: auto;
-  // NEVER WRAPS AND NEVER SHRINKS: the four verbs are one block at the end of the row, and the
-  // left column gives up width before they do.
-  flex-wrap: nowrap;
-}
-.agent-profile__hook-scope,
-.agent-profile__hook-guard {
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 10px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  color: var(--sv-text-faint);
-  background: var(--sv-hover);
-}
-// THE FIRE RATE IS THE BADGE YOU LOOK FOR. It is the answer to "how often does this thing go off",
-// which is the question a hook row exists to answer — and it was in the same grey as `parked`, a
-// state, so the fact and the aside were indistinguishable.
-//
-// IT WEARS THE CARD'S OWN LEFT EDGE (his ruling, 2026-11-07: *"make the badges' background match
-// the border of the card — the left border"*). The same hex, not a near relative: the edge is the
-// row's identity, so the badge belongs to the row rather than announcing a second thing. One value
-// for both themes, because a colour that matches a border in one mode and nearly matches it in the
-// other is the drift this token exists to prevent.
-.agent-profile__hook-rate {
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 4px;
-  color: #f3f4fb;
-  background: var(--hook-edge);
-}
-// a work hook ACTS — it never wears the same clothes as one that only whispers
-.agent-profile__hook-work {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 4px;
-  color: #1d1708;
-  background: #d19a2e;
-}
-// PROPOSED BY AN AGENT, not written by you. Quieter than `work` — it is provenance, not danger —
-// but present, because the only thing that distinguishes a hook you wrote from one an agent wrote
-// is this label.
-.agent-profile__hook-by {
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 10px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  color: var(--sv-text-muted);
-  background: var(--sv-hover);
-  border: 1px solid var(--sv-border);
-}
 .agent-profile__hook-btn {
   font-family: inherit;
   font-size: 11px;
@@ -996,57 +711,7 @@
   margin-top: 12px;
   flex-wrap: wrap;
 }
-.agent-profile__hook-add {
-  display: inline-block;
-  margin-top: 12px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 5px 12px;
-  border-radius: 6px;
-  border: 1px dashed var(--sv-border);
-  background: transparent;
-  color: var(--sv-text-muted);
-  cursor: pointer;
-  &:hover { border-color: #6a74c4; color: #949cdd; }
-}
-.agent-profile__hook-err {
-  margin-bottom: 8px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid #d64c4c55;
-  background: #d64c4c14;
-  color: #d64c4c;
-  font-size: 12px;
-}
 
-// THE FORM. A label column and a control column, so the eye reads down one edge instead of
-// hunting — the same shape the gating control already uses on this page.
-.agent-profile__hookform {
-  margin-top: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--sv-border);
-  border-radius: 8px;
-  background: var(--sv-inset);
-}
-.agent-profile__hookform-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 9px;
-}
-.agent-profile__hookform-row--top { align-items: flex-start; }
-.agent-profile__hookform-label {
-  flex: none;
-  width: 52px;
-  text-align: right;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--sv-text-faint);
-  padding-top: 5px;
-}
 .agent-profile__hookform-input {
   font-family: ui-monospace, Menlo, monospace;
   font-size: 12px;
@@ -1065,79 +730,7 @@
   // a when-row's text value shrinks to stay beside its selects instead of wrapping under them
   &--cond { flex: 1 1 110px; min-width: 90px; }
 }
-.agent-profile__hookform-unit { font-size: 11px; color: var(--sv-text-muted); flex: 0 0 auto; }
-// "per" between the count and the category — the word that makes the two controls one sentence.
-.agent-profile__hookform-per {
-  font-size: 12px;
-  color: var(--sv-text-faint);
-  flex: 0 0 auto;
-}
-.agent-profile__hookform-area {
-  font-family: inherit;
-  font-size: 12px;
-  line-height: 1.5;
-  padding: 6px 9px;
-  border-radius: 6px;
-  border: 1px solid var(--sv-border);
-  background: var(--sv-surface);
-  color: var(--sv-text);
-  resize: vertical;
-  flex: 1;
-  &:focus { outline: none; border-color: #6a74c4; }
-}
-.agent-profile__hookform-note {
-  font-size: 11px;
-  color: var(--sv-text-faint);
-  line-height: 1.45;
-}
-.agent-profile__hookform-when {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: flex-start;
-  flex: 1;
-  min-width: 0;
-  padding-top: 3px;
-}
-.agent-profile__hookform-cond {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  width: 100%;
-}
-.agent-profile__hookform-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 4px;
-  padding-left: 62px;
-}
-.agent-profile__hook-save {
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 5px 14px;
-  border-radius: 6px;
-  border: 1px solid var(--sv-blue);
-  background: var(--sv-blue);
-  color: #fff;
-  cursor: pointer;
-  &:hover { filter: brightness(1.1); }
-}
 
-// The per-agent switch, sitting with edit and delete. Same button shape as its neighbours so the
-// three read as one set of verbs; only the state colour differs, because the one thing you need
-// at a glance is whether this agent actually gets the hook.
-.agent-profile__hook-btn--toggle {
-  min-width: 66px;
-  font-weight: 700;
-}
-.agent-profile__hook-btn--on {
-  color: #63b98a;
-  border-color: rgba(99, 185, 138, 0.45);
-  background: rgba(99, 185, 138, 0.1);
-  &:hover:not(:disabled) { background: rgba(99, 185, 138, 0.18); color: #63b98a; }
-}
 
 // ALWAYS-LOADED WEIGHT. A bar per layer, scaled against the heaviest one — the comparison between
 // layers is the useful part, not the absolute number, because the decision is always "which of
@@ -1173,13 +766,6 @@
   .agent-profile__weight-tok { color: var(--sv-text-strong); font-weight: 700; font-size: 11.5px; }
 }
 
-// The hook editor now lives INSIDE the row it belongs to (see AgentProfile.js) — so it reads as
-// that hook opening up, not as a panel that appeared somewhere else on the page.
-.agent-profile__hook .agent-profile__hookform {
-  flex: 0 0 100%;   // its own line, always — never a column beside the buttons
-  margin: 8px 0 2px;
-  border-left: 2px solid var(--sv-blue);
-}
 
 // THE CREATE VERB, sitting with the skills rather than off in a toolbar — you make one from where
 // you are looking at the others, which is also where you can see whether it already exists.
@@ -1218,37 +804,6 @@
 .agent-profile__sub-dead { font-size: 11px; color: #c0392b; }
 .agent-profile__sub .agent-profile__hook-btn { margin-left: auto; }
 
-// THE CHORE BOARD — RFC-067 §4. The lines are editable; the state beside each one is not, because
-// done/not-done is a query over closed runs and there is nothing here to press.
-// THE CHORE BOARD. Rebuilt 2026-10-12 after he said the area was awkward and he was right: it was
-// a FORM, not a board. Two unlabelled dropdowns dominated every row, the status was a 12px "·",
-// the verdict was a wrapping sentence, and the one thing a board exists to answer — how much is
-// outstanding — was not on screen at all.
-//
-// What carries the glance now: a tally above the list, a status PILL per row (own fill, so it
-// reads in light and dark alike), and a left border per state so a column of lines scans without
-// being read. The controls stop shouting because the colour does the work.
-.agent-profile__chores-tally {
-  margin: 0 0 7px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--sv-text-muted);
-}
-.agent-profile__chores-tally--owed { color: #c98a2e; }
-.agent-profile__chores { display: flex; flex-direction: column; gap: 6px; }
-.agent-profile__chore {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 5px 8px;
-  border-radius: 7px;
-  border-left: 3px solid var(--sv-border);
-  background: var(--sv-inset);
-}
-.agent-profile__chore--owed { border-left-color: #e2ad42; }
-.agent-profile__chore--done { border-left-color: #63b98a; }
-.agent-profile__chore--new  { border-left-color: var(--sv-text-faint); border-left-style: dashed; }
 // THE THINKING DEFAULT sits on the gating row's shape — label, pick, note — plus a budget, a plain
 // number input styled like the pick beside it.
 .agent-profile__thinking-budget {
@@ -1275,225 +830,18 @@
   cursor: pointer;
   &:hover { color: var(--sv-text); }
 }
-// A PILL, NOT A BULLET — and dark ink on a mid-tone fill is theme-independent by construction.
-.agent-profile__chore-pill {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 3px 7px;
-  border-radius: 5px;
-  color: #22262e;
-  background: var(--sv-border);
-}
-.agent-profile__chore-pill--owed { color: #4a3206; background: #e2ad42; }
-.agent-profile__chore-pill--done { color: #0f2418; background: #63b98a; }
-.agent-profile__chore-pill--new  { color: var(--sv-text-muted); background: none; border: 1px dashed var(--sv-border); }
-// "every" — the word that makes the two controls read as one sentence instead of two inputs.
-.agent-profile__chore-every {
-  font-size: 11px;
-  color: var(--sv-text-muted);
-}
-// times-per-period — a compact stepper so "every week" can become "twice weekly"
-.agent-profile__chore-times {
-  display: inline-flex;
-  align-items: center;
-  gap: 1px;
-  font-size: 11px;
-  color: var(--sv-text-muted);
-}
-.agent-profile__chore-count {
-  width: 3.1em;
-  padding: 2px 4px;
-  border: 1px solid var(--sv-border);
-  border-radius: 4px;
-  background: var(--sv-surface);
-  color: var(--sv-text);
-  font: inherit;
-  font-size: 11px;
-  text-align: center;
-  &:focus { outline: none; border-color: var(--sv-accent); }
-}
-.agent-profile__chore-times-x { color: var(--sv-text-faint); }
-.agent-profile__chore-state {
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 10.5px;
-  color: var(--sv-text-faint);
-  white-space: nowrap;
-}
 // THE CONTROLS SIT AT THE FAR END, and whichever comes first takes the gap. Written as two rules
 // in this order on purpose: the delete claims the gap by default, and a `reset` appearing before it
 // takes the gap instead — later rule, same specificity, so it wins. (The first version of this was
 // four rules contradicting each other, which is how a stylesheet starts lying about its own
 // layout.)
 .agent-profile__chore > .agent-profile__hook-btn--del { margin-left: auto; }
-.agent-profile__chore-reset {
-  margin-left: auto;
-  // Disabled reads as unavailable, not as missing — the whole point of keeping it on screen.
-  &:disabled { opacity: 0.4; cursor: default; }
-}
 .agent-profile__chore-reset + .agent-profile__hook-btn--del { margin-left: 0; }
-// "reset" beside a DUE pill — why it is due, when the answer is "because you said so".
-.agent-profile__chore-wasreset {
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 2px 5px;
-  border-radius: 4px;
-  color: var(--sv-text-muted);
-  border: 1px dashed var(--sv-border);
-}
-// (the one-off that used to live here is now on the class itself — see __hook-add)
 
-// A HOOK'S `with:` — one row per name the job's own document declares.
-.agent-profile__hookform-with { display: flex; flex-direction: column; gap: 5px; flex: 1; }
-.agent-profile__hookform-withrow { display: flex; align-items: center; gap: 8px; }
-.agent-profile__hookform-withkey {
-  min-width: 96px;
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 11px;
-  color: #63b98a;
-}
-// AN OFFERABLE INPUT IS THE SAME KEY, SAID QUIETER. The green above is "this is what the job takes";
-// a required name earns it because leaving it blank refuses the hook. An optional one is an
-// invitation, so it is drawn in the muted text colour and the placeholder carries the word
-// `optional` — two signals, because the row is otherwise identical and a reader deciding whether to
-// leave a box empty gets no help from a text input.
-.agent-profile__hookform-withkey--opt {
-  color: var(--sv-text-muted);
-}
 
-// JOBS — RFC-067 §8.8. Amber, because that is this system's colour for the loud kind of thing: a
-// job is given and it runs, where a skill is offered and the agent decides.
-.agent-profile__jobs { display: flex; flex-direction: column; gap: 10px; }
-.agent-profile__job {
-  padding: 7px 9px;
-  border-radius: 8px;
-  border-left: 3px solid #d19a2e;
-  background: rgba(209, 154, 46, 0.06);
-}
-// Same trap, same fix: the `▸ runs` list expands inside this row, and a parked job's runs are
-// exactly what you came to read. The left border already says "parked" without dimming anything.
-.agent-profile__job--off { border-left-color: var(--sv-text-faint); }
-.agent-profile__job--off > .agent-profile__job-main { opacity: 0.6; }
-.agent-profile__job-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.agent-profile__job-name {
-  border: 0;
-  background: none;
-  padding: 0;
-  cursor: pointer;
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--sv-text-strong);
-}
-.agent-profile__job-id,
-.agent-profile__job-needs {
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 10.5px;
-  color: var(--sv-text-faint);
-}
-.agent-profile__job-needs { color: #63b98a; }
-.agent-profile__job-needs--none { color: var(--sv-text-faint); font-style: italic; }
-.agent-profile__job-chev { margin-left: auto; font-size: 10px; opacity: 0.6; }
-.agent-profile__job-aim {
-  margin: 4px 0 0;
-  font-size: 11.5px;
-  color: var(--sv-text-muted, #8a8f98);
-}
 
-// WHO CAN FIRE IT — green when the hook is actually carried, because a hook nobody carries fires
-// for nobody and that is invisible from the job alone.
-.agent-profile__job-givers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
-.agent-profile__job-giver {
-  font-size: 10px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  color: var(--sv-text-faint);
-  background: var(--sv-inset);
-}
-.agent-profile__job-giver--on { color: #0f2418; background: #63b98a; font-weight: 700; }
-.agent-profile__job-giver--none { color: #c9524b; font-style: italic; background: none; padding-left: 0; }
 
-.agent-profile__job-open { margin-top: 7px; }
-.agent-profile__job-runs { display: flex; flex-direction: column; gap: 4px; }
-.agent-profile__job-run {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 11px;
-}
-.agent-profile__job-run-state {
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--sv-inset);
-  color: var(--sv-text-faint);
-}
-.agent-profile__job-run-state--finished { color: #0f2418; background: #63b98a; }
-.agent-profile__job-run-state--running { color: #1d1708; background: #d19a2e; }
-.agent-profile__job-run-when { font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: var(--sv-text-faint); }
-.agent-profile__job-run-why { flex: 1; font-style: italic; color: var(--sv-text-muted, #8a8f98); }
-.agent-profile__job-run-report {
-  border: 0;
-  cursor: pointer;
-  font: inherit;
-  font-size: 10.5px;
-  padding: 1px 7px;
-  border-radius: 4px;
-  color: #0f2418;
-  background: #63b98a;
-}
-.agent-profile__job-run-noreport { font-size: 10.5px; color: #c9524b; }
-.agent-profile__job-run-rate { display: inline-flex; gap: 1px; }
-.agent-profile__job-star {
-  border: 0;
-  background: none;
-  padding: 0 1px;
-  cursor: pointer;
-  font-size: 12px;
-  line-height: 1;
-  color: var(--sv-border-soft, rgba(0, 0, 0, 0.2));
-}
-.agent-profile__job-star:hover,
-.agent-profile__job-star--on { color: #d19a2e; }
 
-// A SURFACE THAT CANNOT LOOK says so, and it does not look like an empty list — absence stated
-// beats a confident wrong answer, and these are different sentences.
-.agent-profile__none--blind { color: #c9524b; }
-
-// THE WHOLE ROW IS THE TARGET — his catch: the only clickable thing was the name, which is a
-// two-word hit area for the one gesture this section exists for.
-.agent-profile__job-main { cursor: pointer; }
-.agent-profile__job-main:hover .agent-profile__job-name { text-decoration: underline; }
-.agent-profile__job-chev {
-  margin-left: auto;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font: inherit;
-  font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  color: var(--sv-text-faint);
-}
-.agent-profile__job-chev:hover { background: var(--sv-inset); }
-.agent-profile__job-read {
-  margin-top: 8px;
-  border: 0;
-  cursor: pointer;
-  font: inherit;
-  font-size: 11px;
-  padding: 4px 10px;
-  border-radius: 5px;
-  color: #1d1708;
-  background: #d19a2e;
-}
 
 // THE SUBSCRIPTION ROW READS ITSELF (his catch 2026-12-12: "you can't even read the description")
 // — clicking a row unfolds the note's full body in place; the host was already sending it.
@@ -1512,30 +860,6 @@
   user-select: text;
 }
 
-/* LOADED — RFC-097 slice 2's section in the profile. The switch above it is scaffolding for his
-   three-variation convergence and goes with the two that lose, so this block deliberately holds no
-   layout the variations depend on: each one brings its own. */
-.agent-profile__loaded {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--sv-border);
-
-  &-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-  }
-
-  &-word {
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--sv-text-faint);
-  }
-}
 
 // CORPORA — the shelf beside the note counts. Same rhythm as the subscription rows above it, so the
 // two halves of the retrieved layer read as one family rather than as a bolt-on.
