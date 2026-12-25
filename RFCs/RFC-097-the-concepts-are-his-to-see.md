@@ -255,7 +255,37 @@ names its conversation — and like this one it is **armed but not live**, becau
 
 <claim id="c-the-drawer-is-the-literal-block" owner="systemview-test" reviewers="autobot">When he opens the chat's drawer, he sees the composed loop-context block the agent actually receives — same composition, no translation — with the same loaded rows beside it</claim>
 
-<claim id="c-the-surfaces-never-write" owner="systemview-test">While he uses any of the three surfaces, no store changes — they are readers, and a write path from them does not exist</claim>
+<claim label="While he uses any of the three surfaces, no store changes — they are readers, and a write path from them does not exist" id="c-the-surfaces-never-write" owner="systemview-test">
+
+<run title="every door the three surfaces read through, pressed in sequence, and the records untouched on the far side">
+The only way to observe a store NOT changing is to observe the store, so this brackets real calls to
+all three doors between two reads of the same independent observer. The fingerprint is a measuring
+read — it transcribes each record's size and mtime and decides nothing; the comparison is the last
+step's, with both operands returned beside the verdict so a reader checks it rather than trusting it.
+
+The asserted stamp EXCLUDES two of the four records, and both exclusions are stated rather than
+hidden, because leaving a record out of a no-write proof is the kind of convenience that has to be
+visible. The dial log is append-only and shared, so a peer dialling a concept in another window
+moves it between two reads taken seconds apart. The session store is written continuously by the
+harness — including by the very call that presses this door; the first version of this proof
+asserted on it and passed on 34ms of luck, which is the worst kind of green. What remains is the
+pair a surface writing would plausibly touch and nothing else writes on a seconds timescale. All
+four stamps still come back, so a peer at work stays visible rather than passing silently.
+- Hub.Plugin.contextRecordsFingerprint({}){title="read every context record's size and mtime BEFORE anything is pressed (measuring read)"}
+  - results.ok = true
+  - results.records.holds.exists = true
+  - results.records.dials.exists = true
+  - results.stampOfTheRecordsNothingElseWrites ~ holds
+- Hub.Agent.concepts({}){title="press the BROWSER's door — the whole concept registry, every scope"}
+  - results.reachable = true
+- Hub.Agent.loadedRows({"agent":"systemview-test"}){title="press the LOADED ROWS door — held, touched and skills for a real agent"}
+  - results.agent = "systemview-test"
+- Hub.Agent.loopBlock({"agent":"systemview-test"}){title="press the DRAWER's door — the composed loop-context block, by event or by transcript"}
+  - results.agent = "systemview-test"
+- Hub.Plugin.contextRecordsFingerprint({"expect":tv(main[0].results.stampOfTheRecordsNothingElseWrites)}){title="read the records AGAIN and answer whether the stamp taken before the three presses still holds (measuring read)"}
+  - results.unchangedSinceExpect = true
+</run>
+</claim>
 
 ## Slices, in order
 

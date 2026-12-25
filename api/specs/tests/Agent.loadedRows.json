@@ -1,0 +1,779 @@
+[
+ {
+  "title": "The loaded rows show BOTH LAYERS of an agent's context at once — held beside touched, every row reading as loaded with its raw-fact age, the compaction's grey on the mortal half ALONE, and no derived staleness score anywhere on the answer",
+  "namespace": {
+   "serviceId": "Hub",
+   "moduleName": "Agent",
+   "methodName": "loadedRows"
+  },
+  "Before": [],
+  "Main": [
+   {
+    "title": "BOTH LAYERS COME BACK AS THREE ARRAYS IN ONE ANSWER, and `counts` is that same answer's own lengths — a window that trusted the counts while rendering the rows would otherwise be free to disagree with itself about how much is loaded",
+    "namespace": {
+     "serviceId": "Hub",
+     "moduleName": "Agent",
+     "methodName": "loadedRows"
+    },
+    "args": [
+     {
+      "name": "argument:",
+      "input": {
+       "agent": "systemview-test"
+      },
+      "input_type": "object",
+      "data_type": "",
+      "targetValues": []
+     }
+    ],
+    "savedEvaluations": [
+     {
+      "namespace": "results.agent",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": "systemview-test"
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.held",
+      "expected_type": "array",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.touched",
+      "expected_type": "array",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.skills",
+      "expected_type": "array",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.counts.held",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "numEquals",
+        "value": "tv(test.main[0].results.held.length)"
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.counts.touched",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "numEquals",
+        "value": "tv(test.main[0].results.touched.length)"
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.counts.skills",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "numEquals",
+        "value": "tv(test.main[0].results.skills.length)"
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.now",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true
+     }
+    ]
+   },
+   {
+    "title": "A TOUCHED ROW HANDS OVER RAW FACTS AND REFUSES THE VERDICT: the moment it entered, the moment it was last dialed, the age in ms, the dial count, and whether a re-dial refreshed it — inputs a reader can check instead of a number he has to trust",
+    "namespace": {
+     "serviceId": "Hub",
+     "moduleName": "Agent",
+     "methodName": "loadedRows"
+    },
+    "args": [
+     {
+      "name": "argument:",
+      "input": {
+       "agent": "systemview-test"
+      },
+      "input_type": "object",
+      "data_type": "",
+      "targetValues": []
+     }
+    ],
+    "savedEvaluations": [
+     {
+      "namespace": "results.touched[0].kind",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": "concept"
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.touched[0].address",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "isLike",
+        "value": "^concept:"
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.touched[0].firstAt",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.touched[0].at",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.touched[0].ageMs",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 0
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.touched[0].dials",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.touched[0].refreshed",
+      "expected_type": "boolean",
+      "validations": [],
+      "save": true,
+      "indexed": true
+     }
+    ]
+   },
+   {
+    "title": "THE THIRD RAW FACT NOW HAS A RECORD BEHIND IT, AND THIS STEP PINS THE PRE-ARM STATE ON PURPOSE: autobot G-122 shipped `contextTokens` on a dial, so `tokensSince` is a DISTANCE to a named endpoint — but the fix is in electron/ and no dial on disk carries one until the shell next restarts. So every row answers null WITH ITS OWN REASON rather than a zero, because `Number(null)` is 0 and that is how a missing reading starts passing for `right at the start of the conversation`. A RED HERE IS NOT A REGRESSION — it means the record armed, and it is the signal to re-mark c-the-rows-show-both-layers, which is marked unmet only for want of this.",
+    "namespace": {
+     "serviceId": "Hub",
+     "moduleName": "Agent",
+     "methodName": "loadedRows"
+    },
+    "args": [
+     {
+      "name": "argument:",
+      "input": {
+       "agent": "systemview-test"
+      },
+      "input_type": "object",
+      "data_type": "",
+      "targetValues": []
+     }
+    ],
+    "savedEvaluations": [
+     {
+      "namespace": "results.tokensSinceAsOf",
+      "expected_type": "null",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.touched[0].contextTokens",
+      "expected_type": "null",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.touched[0].tokensSince",
+      "expected_type": "null",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.touched[0].tokensSinceAbsent",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "isLike",
+        "value": "token position"
+       },
+       {
+        "name": "minLength",
+        "value": 20
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.held[0].tokensSince",
+      "expected_type": "undefined",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.held[0].tokensSinceAbsent",
+      "expected_type": "undefined",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.skills[0].tokensSince",
+      "expected_type": "undefined",
+      "validations": [],
+      "save": true
+     }
+    ]
+   },
+   {
+    "title": "THE CLIFF IS A MOMENT WITH ITS RETAINED WINDOW BESIDE IT, so 'no compaction' can never be read as 'never compacted': `trackedSince` is the oldest ledger day still on disk, and a swept day is gone rather than quietly absent — a red here means this agent has not compacted inside the window, which is itself the fact being reported",
+    "namespace": {
+     "serviceId": "Hub",
+     "moduleName": "Agent",
+     "methodName": "loadedRows"
+    },
+    "args": [
+     {
+      "name": "argument:",
+      "input": {
+       "agent": "systemview-test"
+      },
+      "input_type": "object",
+      "data_type": "",
+      "targetValues": []
+     }
+    ],
+    "savedEvaluations": [
+     {
+      "namespace": "results.cliff.at",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.cliff.agoMs",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 0
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.cliff.count",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.cliff.agent",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": "systemview-test"
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.cliff.trackedSince",
+      "expected_type": "date",
+      "validations": [
+       {
+        "name": "minDate",
+        "value": "2026-01-01"
+       }
+      ],
+      "save": true
+     }
+    ]
+   },
+   {
+    "title": "THE GREY FALLS ON THE MORTAL HALF AND NOWHERE ELSE: a touched row carries `lost` and a HELD row carries no such key AT ALL — holding is precisely how a dial survives a compaction, so a `lost: false` on a held row could only ever be false and would invite the question it answers",
+    "namespace": {
+     "serviceId": "Hub",
+     "moduleName": "Agent",
+     "methodName": "loadedRows"
+    },
+    "args": [
+     {
+      "name": "argument:",
+      "input": {},
+      "input_type": "object",
+      "data_type": "",
+      "targetValues": []
+     }
+    ],
+    "savedEvaluations": [
+     {
+      "namespace": "results.agent",
+      "expected_type": "null",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.touched[0].lost",
+      "expected_type": "boolean",
+      "validations": [],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.skills[0].lost",
+      "expected_type": "boolean",
+      "validations": [],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.held[0].address",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "isLike",
+        "value": "^concept:"
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.held[0].heldAt",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.held[0].heldForMs",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 0
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.held[0].lost",
+      "expected_type": "undefined",
+      "validations": [],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.counts.lost",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 0
+       }
+      ],
+      "save": true
+     }
+    ]
+   },
+   {
+    "title": "A SKILL ABSORBED STANDS BESIDE ITS CONCEPTS AS A TOUCHED ROW WITH THE SAME RAW-FACT AGE — `ageMs` on both, dated off the run id's own minted stamp rather than its last write, and carrying the run's progress where a score would otherwise go",
+    "namespace": {
+     "serviceId": "Hub",
+     "moduleName": "Agent",
+     "methodName": "loadedRows"
+    },
+    "args": [
+     {
+      "name": "argument:",
+      "input": {
+       "agent": "systemview-test"
+      },
+      "input_type": "object",
+      "data_type": "",
+      "targetValues": []
+     }
+    ],
+    "savedEvaluations": [
+     {
+      "namespace": "results.skills[0].kind",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": "skill"
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.skills[0].source",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "isLike",
+        "value": "^skill:"
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.skills[0].name",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "minLength",
+        "value": 1
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.skills[0].by",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": "systemview-test"
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.skills[0].openedAt",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.skills[0].ageMs",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 0
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.skills[0].done",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 0
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.skills[0].total",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 0
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.skills[0].open",
+      "expected_type": "boolean",
+      "validations": [],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.touched[0].ageMs",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 0
+       }
+      ],
+      "save": true,
+      "indexed": true
+     }
+    ]
+   },
+   {
+    "title": "EVERY RECORD NAMES ITS FILE AND SAYS SEPARATELY WHETHER IT WAS READABLE — four records that fail independently, so an empty group reads as a quiet fact and 'nothing is held' can never be rendered identically to 'I could not read the holds'",
+    "namespace": {
+     "serviceId": "Hub",
+     "moduleName": "Agent",
+     "methodName": "loadedRows"
+    },
+    "args": [
+     {
+      "name": "argument:",
+      "input": {
+       "agent": "systemview-test"
+      },
+      "input_type": "object",
+      "data_type": "",
+      "targetValues": []
+     }
+    ],
+    "savedEvaluations": [
+     {
+      "namespace": "results.sources.holds.file",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "isLike",
+        "value": "concept-holds[.]json$"
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.sources.holds.reachable",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.sources.holds.absent",
+      "expected_type": "boolean",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.sources.dials.file",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "isLike",
+        "value": "concept-usage[.]jsonl$"
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.sources.dials.reachable",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.sources.dials.torn",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 0
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.sources.runs.dir",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "isLike",
+        "value": "worklists$"
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.sources.runs.reachable",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.sources.compactions.dir",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "isLike",
+        "value": "logs$"
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.sources.compactions.reachable",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     }
+    ]
+   },
+   {
+    "title": "NO DERIVED STALENESS SCORE REACHES THE WINDOW, AND THE DOOR SAYS SO IN A KEY RATHER THAN BY OMISSION: `score` is PRESENT AND NULL, and no row carries one either — a missing key would read as 'this door does not do that' where the truth is 'there is deliberately none until the data exists to calibrate a curve'",
+    "namespace": {
+     "serviceId": "Hub",
+     "moduleName": "Agent",
+     "methodName": "loadedRows"
+    },
+    "args": [
+     {
+      "name": "argument:",
+      "input": {
+       "agent": "systemview-test"
+      },
+      "input_type": "object",
+      "data_type": "",
+      "targetValues": []
+     }
+    ],
+    "savedEvaluations": [
+     {
+      "namespace": "results.score",
+      "expected_type": "null",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.touched[0].ageMs",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 0
+       }
+      ],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.touched[0].score",
+      "expected_type": "undefined",
+      "validations": [],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.touched[0].staleness",
+      "expected_type": "undefined",
+      "validations": [],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.skills[0].score",
+      "expected_type": "undefined",
+      "validations": [],
+      "save": true,
+      "indexed": true
+     },
+     {
+      "namespace": "results.held[0].score",
+      "expected_type": "undefined",
+      "validations": [],
+      "save": true,
+      "indexed": true
+     }
+    ]
+   }
+  ],
+  "Events": [],
+  "After": []
+ }
+]

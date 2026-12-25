@@ -166,6 +166,22 @@ afterEach(() => {
 
 // ── the ledger, on the data that actually exists ──────────────────────────────────────────────
 describe("the ledger on the lopsided records he has today", () => {
+  // CLAIM `c-the-rows-show-both-layers`, its first clause: held BESIDE touched, "each reading as
+  // loaded". The surface word is the load-bearing part — one word over both registers is what makes
+  // them two readings of ONE context rather than two features that happen to share a page.
+  it("stands both registers under the ONE surface word, each saying its own nature in words — held and touched are two readings of one context, not two features", async () => {
+    const { container } = await mount();
+    expect(container.querySelector(".lt-head__loaded").textContent).toBe("Loaded");
+    const standing = container.querySelector(".lt-register--standing");
+    const mortal = container.querySelector(".lt-register--mortal");
+    // Both INSIDE the one surface the word heads, not siblings of it.
+    expect(container.querySelector(".lt").contains(standing)).toBe(true);
+    expect(container.querySelector(".lt").contains(mortal)).toBe(true);
+    // ...and each half states its own failure mode, rather than leaving the difference to a tone.
+    expect(standing.textContent).toContain("the standing half");
+    expect(mortal.textContent).toContain("the mortal half");
+  });
+
   it("renders both registers and every band even when two of the three are near empty", async () => {
     const { container } = await mount();
     expect(container.querySelector(".lt-register--standing")).toBeTruthy();
@@ -242,7 +258,10 @@ describe("reaching the now edge is the standing/mortal distinction, drawn", () =
     expect(pctOf(again, "width")).toBeGreaterThan(0);
     // And the refresh is said in words as well as drawn, because `refreshed` is one of the raw facts.
     expect(laneNamed(container, "again").textContent).toContain("4 dials");
-    expect(laneNamed(container, "again").textContent).toContain("re-dialed");
+    // The refresh AND the entry moment it refreshed from — the claim asks for "when it entered" and
+    // "whether a re-dial refreshed it", and on a re-dialed row the two are one string.
+    expect(laneNamed(container, "again").textContent).toContain("re-dialed · first 1h 30m ago");
+    expect(laneNamed(container, "once").textContent).not.toContain("re-dialed");
   });
 
   // THE FLOOR IS `atoms/meterWidth`'s AND IT IS WIRED. Measured on the live records: a run opened

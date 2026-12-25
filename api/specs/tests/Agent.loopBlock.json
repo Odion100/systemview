@@ -1,0 +1,87 @@
+[
+  {
+    "title": "The loop-context drawer hands back the LITERAL block the agent received — same composition, no translation — and every absence is its own named answer, so a tail-read is never reported as 'this conversation has none'",
+    "namespace": { "serviceId": "Hub", "moduleName": "Agent", "methodName": "loopBlock" },
+    "Before": [],
+    "Main": [
+      {
+        "title": "THE ANSWER IS ALWAYS ONE OF SIX NAMED STATES AND NEVER AN EMPTY BOX — found · none · none-in-tail · no-transcript · no-session · unreadable — which is what lets the drawer render a REASON where it has no block, on any machine, for any agent",
+        "namespace": { "serviceId": "Hub", "moduleName": "Agent", "methodName": "loopBlock" },
+        "args": [
+          { "name": "argument:", "input": { "agent": "systemview-test" }, "input_type": "object", "data_type": "", "targetValues": [] }
+        ],
+        "savedEvaluations": [
+          { "namespace": "results.state", "expected_type": "string", "validations": [{ "name": "isOneOf", "value": "found,none,none-in-tail,no-transcript,no-session,unreadable" }], "save": true },
+          { "namespace": "results.agent", "expected_type": "string", "validations": [{ "name": "strEquals", "value": "systemview-test" }], "save": true },
+          { "namespace": "results.sources.sessions", "expected_type": "string", "validations": [{ "name": "isLike", "value": "sessions[.]json$" }], "save": true }
+        ]
+      },
+      {
+        "title": "FOUND — THE CHARACTERS THEMSELVES, AND `chars` IS THE REAL LENGTH OF THE TEXT SHIPPED BESIDE IT: the drawer cannot be showing a summary of the block while reporting the size of the whole, and `type`/`source` are read off the block's own opening tag rather than inferred from anything the window knows",
+        "namespace": { "serviceId": "Hub", "moduleName": "Agent", "methodName": "loopBlock" },
+        "args": [
+          { "name": "argument:", "input": { "agent": "bustudio" }, "input_type": "object", "data_type": "", "targetValues": [] }
+        ],
+        "savedEvaluations": [
+          { "namespace": "results.state", "expected_type": "string", "validations": [{ "name": "strEquals", "value": "found" }], "save": true },
+          { "namespace": "results.block", "expected_type": "object", "validations": [], "save": true },
+          { "namespace": "results.block.text", "expected_type": "string", "validations": [{ "name": "minLength", "value": 1 }, { "name": "isLike", "value": "^<(loop-context|run-objective)" }], "save": true },
+          { "namespace": "results.block.chars", "expected_type": "number", "validations": [{ "name": "numEquals", "value": "tv(test.main[1].results.block.text.length)" }], "save": true },
+          { "namespace": "results.block.type", "expected_type": "string", "validations": [{ "name": "minLength", "value": 1 }], "save": true },
+          { "namespace": "results.block.source", "expected_type": "string", "validations": [{ "name": "minLength", "value": 1 }], "save": true },
+          { "namespace": "results.block.at", "expected_type": "number", "validations": [{ "name": "min", "value": 1 }], "save": true },
+          { "namespace": "results.via", "expected_type": "string", "validations": [{ "name": "isLike", "value": "transcript" }], "save": true },
+          { "namespace": "results.sources.transcript", "expected_type": "string", "validations": [{ "name": "isLike", "value": "[.]jsonl$" }], "save": true },
+          { "namespace": "results.sources.whole", "expected_type": "boolean", "validations": [], "save": true }
+        ]
+      },
+      {
+        "title": "A TAIL-READ IS NEVER REPORTED AS 'THIS CONVERSATION HAS NONE': on a transcript bigger than the 4MB tail the state is `none-in-tail`, and its `why` says in words that an older block is not reachable from a tail — answering `none` here would be the surface testifying about a file it never opened",
+        "namespace": { "serviceId": "Hub", "moduleName": "Agent", "methodName": "loopBlock" },
+        "args": [
+          { "name": "argument:", "input": { "agent": "agentci" }, "input_type": "object", "data_type": "", "targetValues": [] }
+        ],
+        "savedEvaluations": [
+          { "namespace": "results.state", "expected_type": "string", "validations": [{ "name": "strEquals", "value": "none-in-tail" }], "save": true },
+          { "namespace": "results.block", "expected_type": "null", "validations": [], "save": true },
+          { "namespace": "results.why", "expected_type": "string", "validations": [{ "name": "minLength", "value": 1 }, { "name": "isLike", "value": "NOT a statement that the conversation has none" }], "save": true },
+          { "namespace": "results.sources.whole", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": false }], "save": true },
+          { "namespace": "results.sources.tailBytes", "expected_type": "number", "validations": [{ "name": "numEquals", "value": 4194304 }], "save": true },
+          { "namespace": "results.sources.size", "expected_type": "number", "validations": [{ "name": "min", "value": 4194305 }], "save": true }
+        ]
+      },
+      {
+        "title": "AND ONLY A WHOLE READ MAY SAY `none`: a transcript smaller than the tail is read end to end — `tailBytes` IS its size — and only then does the door state that the conversation carries no block, in words that say so rather than leaving a reader to guess at a fault",
+        "namespace": { "serviceId": "Hub", "moduleName": "Agent", "methodName": "loopBlock" },
+        "args": [
+          { "name": "argument:", "input": { "agent": "buvision" }, "input_type": "object", "data_type": "", "targetValues": [] }
+        ],
+        "savedEvaluations": [
+          { "namespace": "results.state", "expected_type": "string", "validations": [{ "name": "strEquals", "value": "none" }], "save": true },
+          { "namespace": "results.block", "expected_type": "null", "validations": [], "save": true },
+          { "namespace": "results.why", "expected_type": "string", "validations": [{ "name": "minLength", "value": 1 }, { "name": "isLike", "value": "the whole transcript was read" }], "save": true },
+          { "namespace": "results.sources.whole", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.sources.tailBytes", "expected_type": "number", "validations": [{ "name": "numEquals", "value": "tv(test.main[3].results.sources.size)" }], "save": true }
+        ]
+      },
+      {
+        "title": "A DELIBERATELY ABSENT AGENT IS AN ABSENCE NAMED, NOT AN EMPTY BOX: a slot no session record carries answers `no-session` with a `why` saying there is nothing to read a transcript for — and NO `whole` and NO transcript path, because nothing was opened and the answer does not pretend otherwise",
+        "namespace": { "serviceId": "Hub", "moduleName": "Agent", "methodName": "loopBlock" },
+        "args": [
+          { "name": "argument:", "input": { "agent": "nobody-by-this-name" }, "input_type": "object", "data_type": "", "targetValues": [] }
+        ],
+        "savedEvaluations": [
+          { "namespace": "results.state", "expected_type": "string", "validations": [{ "name": "strEquals", "value": "no-session" }], "save": true },
+          { "namespace": "results.agent", "expected_type": "string", "validations": [{ "name": "strEquals", "value": "nobody-by-this-name" }], "save": true },
+          { "namespace": "results.block", "expected_type": "null", "validations": [], "save": true },
+          { "namespace": "results.why", "expected_type": "string", "validations": [{ "name": "minLength", "value": 1 }, { "name": "isLike", "value": "nothing to read a transcript for" }], "save": true },
+          { "namespace": "results.sources.sessions", "expected_type": "string", "validations": [{ "name": "isLike", "value": "sessions[.]json$" }], "save": true },
+          { "namespace": "results.sources.transcript", "expected_type": "undefined", "validations": [], "save": true },
+          { "namespace": "results.sources.whole", "expected_type": "undefined", "validations": [], "save": true }
+        ]
+      }
+    ],
+    "Events": [],
+    "After": []
+  }
+]

@@ -435,4 +435,85 @@ module.exports = {
       sealedInAShadowRoot: !!(r.result && r.result.hasShadow),
     };
   },
+
+  // RFC-097 slices 2–3 — THE LOADED ROWS, defended across ALL THREE surfaces in one run.
+  //
+  // Three readings of one door are mounted switchably (`LoadedSwitch`) until he converges by eye,
+  // and a claim is met only if it holds on whichever one he keeps — so every fact below is asserted
+  // per surface rather than once on a favourite. The three suites and their helper suites are one
+  // jest pattern, `organisms/Loaded`, because the claims are about the SET of them.
+  //
+  // WHY THIS AND NOT `LiveWindow`: that door asserts `theWindowIsOpen`, so hanging a claim on it
+  // manufactures a failing proof every time he navigates away. This is the headless half — the one
+  // that rides the change loop.
+  //
+  // AND THE COST FIXTURES ARE WHY THE NEGATIVES ARE SPLIT IN TWO. All 198 cases of these surfaces
+  // once stayed green while two of them printed a live `[object Object]` and the third asserted a
+  // false sentence, because no fixture had a compaction cost at all. A green consumer suite says
+  // nothing about a field it has never been shown, so cost-PRESENT and cost-ABSENT are separate
+  // booleans on every surface, and a genuine zero is a third.
+  async loadedRows() {
+    const run = jest("organisms/Loaded");
+    return {
+      suiteProducedResults: (run.tests || 0) > 0,
+      failed: run.failed || 0,
+      whyNot: run.why || "",
+
+      // ── c-the-rows-show-both-layers ──────────────────────────────────────────────────────────
+      // "held beside touched, each reading as loaded with its raw-fact age".
+      allThreeVariationsReadTheOneDoorWithTheSameAgent: passed(run, "EVERY VARIATION GETS THE SAME AGENT"),
+      ledgerRowReadsAsLoadedWithItsEntryAgeAndRefresh: passed(run, "draws held BESIDE touched, each row reading as loaded with its raw-fact age"),
+      ledgerSaysWhatEachHalfIsRatherThanLeavingItToATone: passed(run, "says what each half IS — the same context with opposite failure modes"),
+      lifelinesShowsHeldBesideTouchedUnderTheOneSurfaceWord: passed(run, "shows HELD BESIDE TOUCHED under the one surface word"),
+      lifelinesPutsTheRawFactsOnScreenAsNumbersAndNotOnlyAsALength: passed(run, "puts the raw facts on screen as NUMBERS"),
+      lifelinesDrawsTheRefreshAsAJointAndLeavesAnUnrefreshedRowWithoutOne: passed(run, "marks the REFRESH as a joint inside the span"),
+      tenancyStandsBothRegistersUnderTheOneSurfaceWord: passed(run, "stands both registers under the ONE surface word"),
+      tenancySaysTheEntryMomentAndTheRedialOnTheRowItself: passed(run, "a single dial is a POINT and a re-dialed one gains a span back to its first touch"),
+      // THE CLAIM ASKS FOR A FACT NO RECORD CARRIES — "tokens since". The ledger names that on its
+      // face rather than computing one; the other two surfaces render it nowhere and say nothing.
+      theOneFactNoRecordCarriesIsNamedRatherThanComputed: passed(run, "names the one fact the claim asks for that no record carries"),
+
+      // ── c-the-cliff-greys-the-cost ───────────────────────────────────────────────────────────
+      // The grey, its asymmetry, and the half a tone cannot carry: the grey rows READ AS the list.
+      ledgerGreysTheMortalRowsBelowTheRule: passed(run, "rules off the mortal column where the compaction happened, and greys what was below it"),
+      ledgerNeverGreysAHeldRowAndAHeldRowHasNoLostFieldToGreyItBy: passed(run, "never greys a held row, and a held row carries no `lost` field to grey it by"),
+      ledgerGreyRowsReadAsTheRedialList: passed(run, "THE GREY ROWS READ AS THE RE-DIAL LIST rather than merely being dimmed"),
+      lifelinesGreysTheTouchedNotHeldRowsBehindTheCut: passed(run, "GREYS THE TOUCHED-NOT-HELD ROWS BEHIND IT and leaves a re-dialed row lit"),
+      lifelinesHeldRowCrossesTheCutAndStaysLit: passed(run, "A HELD ROW CROSSES THE CUT AND STAYS LIT"),
+      lifelinesIsolatesTheRedialListWithoutMovingIt: passed(run, "ISOLATES THE RE-DIAL LIST WITHOUT MOVING IT"),
+      tenancyRuleFallsExactlyWhereTheGreyingDivides: passed(run, "and the rule falls exactly where the greying divides"),
+      tenancyHeldRowCrossesTheRuleAndGreysNothing: passed(run, "a held row crosses the rule, greys nothing, and carries no `lost` field at all"),
+      tenancyGreyRowsSayHowToGetEachKindBack: passed(run, "the grey rows say how to get each kind back, which is what makes them a re-dial list"),
+      // THE MUTATION THAT WOULD MATTER — greying by comparing an age to the cliff. On that fixture
+      // the older row is not lost and the newer one is, so only a surface that COPIES the door's
+      // boolean gets it right, and one that derives it gets it exactly backwards.
+      greyIsReadOffTheDoorsLostFieldAndNeverOffHowOldARowIs: passed(run, "greys off the door's `lost` field and never off how old a row is"),
+
+      // ── what the compaction COST, present and absent, on each surface ─────────────────────────
+      ledgerPrintsTheCostAsThreeNumbersAndATriggerNeverAsTheObject: passed(run, "prints the cost the row now carries as three real numbers and a trigger"),
+      ledgerSaysWhichAbsenceAnUncostedRowIsInTheRecordsOwnWords: passed(run, "a row with no token counts says WHICH absence that is in the record's own words"),
+      ledgerGenuineZeroCostReadsAsZeroAndNeverAsAnAbsence: passed(run, "a compaction that freed nothing reads as 0 and never as an absence"),
+      lifelinesPrintsTheThreeCountsWhenTheRowHasThem: passed(run, "PRINTS THE THREE COUNTS WHEN THE ROW HAS THEM"),
+      lifelinesStatesTheTokenCostAsAbsentInTheDoorsOwnWords: passed(run, "STATES THE TOKEN COST AS ABSENT, IN THE DOOR'S OWN WORDS"),
+      lifelinesGenuineZeroCostRendersAsANumber: passed(run, "A GENUINE ZERO RENDERS AS A NUMBER"),
+      tenancyRendersTheThreeRealNumbersAndNamesTheTrigger: passed(run, "renders the three real numbers, keeps `freed` beside its two inputs, and names the trigger"),
+      tenancySaysTheAbsenceIsThisRowsAndNotTheRecords: passed(run, "says the absence is this ROW's and not the record's, in the door's own words"),
+      tenancyGenuineZeroCostRendersAsZeroAndNeverAsAbsent: passed(run, "renders an all-zero cost as zero and never as absent"),
+      aDoorThatSendsNeitherFieldGetsTheSurfacesOwnSentence: passed(run, "a door that sends neither field still gets our own sentence"),
+
+      // ── c-no-score-before-data — THE NEGATIVE, asserted on all three and never left to a comment ─
+      // A colour ramp is a score with the number taken off, so each surface owes two things: no
+      // judgment WORD anywhere, and nothing that age alone can change except a position.
+      ledgerShowsNoDerivedStalenessScoreNotAWordNotAGradeNotAClass: passed(run, "never shows a derived staleness score — not a word, not a grade, not a class keyed to age"),
+      ledgerDrawsTwoRowsOfVeryDifferentAgesIdentically: passed(run, "draws two rows of very different ages identically when they are on the same side of the rule"),
+      lifelinesLetsNoJudgmentWordReachAnyRowOpenedOrClosed: passed(run, "NEVER SHOWS A DERIVED STALENESS SCORE — no judgment word reaches any row"),
+      lifelinesShapeCarriesNoFieldFactOrFlagThatJudgesARow: passed(run, "carries NO field, fact or flag that judges a row"),
+      tenancyPlacesNoRowOnACurve: passed(run, "nothing in the rendered surface places a row on a curve"),
+      tenancyToneNeverMovesWhenTheAgeMoves: passed(run, "tone is carried by the record and by `open`, and never moves when the age moves"),
+      tenancySourceNamesNoScoreNoThresholdAndNoCurve: passed(run, "names no score, no threshold and no curve anywhere in its code"),
+      anOpenedRecordPrintsTheDoorsKeysAndCarriesNoScoreKey: passed(run, "the detail prints the row object's own keys, so a field the door gains cannot be quietly dropped"),
+
+      cases: run.tests || 0,
+    };
+  },
 };

@@ -116,9 +116,58 @@ function readDials() {
   return { rows, reachable: true, absent: false, torn };
 }
 
+// ── TOKENS SINCE — the third of the three raw facts, and the one that had no record until tonight ─
+//
+// `c-the-rows-show-both-layers` was approved naming three: when it entered, TOKENS SINCE, whether a
+// re-dial refreshed it. Two shipped. The third had no instrument anywhere — the dial log carried
+// `{id, scope, ts, by, how}`, and 101 compaction rows plus every tool/mcp/session row in the ledger
+// carried no token position either. Filed as autobot G-122; **resolved** (`535851c`), and a dial now
+// carries `contextTokens`, the same quantity the `usage` event publishes under that name.
+//
+// WHAT IS DERIVED HERE AND WHAT IS NOT. A dial's `contextTokens` is a POSITION — where the
+// conversation stood when the concept entered. "Tokens since" is a DISTANCE, so it needs a second
+// position, and this door reads files rather than live sessions: the newest position recorded for
+// that agent is the most recent reading available. So the answer is "tokens since this dial, as of
+// the newest reading on record" — which is named in `tokensSinceAsOf` rather than implied, because a
+// distance measured to an unstated endpoint is a number his eye would trust more than it deserves.
+//
+// READ WITH `Number.isFinite`, NEVER TRUTHINESS — autobot flagged this writing the fix and it is the
+// same trap `cost` sprang on three surfaces earlier tonight: `Number(null)` is `0`, so an ABSENT
+// position starts passing for "right at the very start of the conversation". A zero is a real
+// reading (the first turn) and must stay distinguishable from no reading at all.
+//
+// AND THERE IS A KNOWN HOLE, stated here rather than left for a reader to find as a bug: a RELEASE
+// dial carries no position. `releaseRun` runs from the worklist close path, which holds no usage
+// reader, so a `how: "held"` row legitimately has none. That is unknown-position, not zero, and the
+// absence rides the row with its own reason.
+const tokenPos = (r) => {
+  // `in` FIRST, then the raw value's own type — never `Number(v)`. `Number(null)` is 0 and passes
+  // `isFinite`, so a key present and null would read as "the very start of the conversation", which
+  // is the precise failure autobot named when they shipped the field and the precise failure `cost`
+  // sprang on three surfaces earlier tonight. Only a real number counts; everything else is absent.
+  if (!r || !Object.prototype.hasOwnProperty.call(r, "contextTokens")) return null;
+  const v = r.contextTokens;
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+};
+
 function touchedConcepts({ agent, since, now }) {
   const { rows, reachable, absent, torn } = readDials();
   const seen = new Map();
+  // The newest token position recorded for THIS agent, across every dial read — the endpoint every
+  // distance below is measured to. Computed over the same filtered rows so it can never be another
+  // agent's reading.
+  let newestPos = null;
+  let newestPosAt = null;
+  for (const r of rows) {
+    if (agent && String((r && r.by) || "") !== agent) continue;
+    const pos = tokenPos(r);
+    const at = Number(r && r.ts) || 0;
+    if (pos === null) continue;
+    if (newestPosAt === null || at >= newestPosAt) {
+      newestPos = pos;
+      newestPosAt = at;
+    }
+  }
   for (const r of rows) {
     const by = String((r && r.by) || "");
     const at = Number(r && r.ts) || 0;
@@ -137,6 +186,12 @@ function touchedConcepts({ agent, since, now }) {
       prev.firstAt = Math.min(prev.firstAt, at);
       prev.dials += 1;
       if (!prev.how.includes(r.how)) prev.how.push(String(r.how || ""));
+      // The LATEST dial's position wins, because the row's age is measured from its latest touch —
+      // the same rule `at` already follows, so the two facts cannot disagree about which dial they
+      // are describing.
+      const p = tokenPos(r);
+      if (p !== null && at >= prev.at) prev.contextTokens = p;
+      else if (p !== null && prev.contextTokens === null) prev.contextTokens = p;
     } else {
       seen.set(key, {
         kind: "concept",
@@ -148,13 +203,27 @@ function touchedConcepts({ agent, since, now }) {
         at,
         firstAt: at,
         dials: 1,
+        contextTokens: tokenPos(r),
       });
     }
   }
   const touched = [...seen.values()]
-    .map((r) => ({ ...r, ageMs: r.at ? Math.max(0, now - r.at) : null, refreshed: r.dials > 1 }))
+    .map((r) => ({
+      ...r,
+      ageMs: r.at ? Math.max(0, now - r.at) : null,
+      refreshed: r.dials > 1,
+      // THE DISTANCE, or a stated reason there is none. Never a zero standing in for an absence.
+      tokensSince:
+        r.contextTokens !== null && newestPos !== null ? Math.max(0, newestPos - r.contextTokens) : null,
+      tokensSinceAbsent:
+        r.contextTokens !== null && newestPos !== null
+          ? null
+          : newestPos === null
+            ? "no dial on record carries a token position yet — autobot G-122 is resolved and arms on the next shell restart"
+            : "this dial carries no token position: a release writes from the worklist close path, which holds no usage reader (G-122's known hole), or it predates the fix",
+    }))
     .sort((a, b) => b.at - a.at);
-  return { touched, reachable, absent, torn };
+  return { touched, reachable, absent, torn, newestPos, newestPosAt };
 }
 
 // ── touched · skills ───────────────────────────────────────────────────────────────────────────
@@ -410,6 +479,15 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
       // why `cliff.at` is what distinguishes them and not this number.
       lost: touched.filter((r) => r.lost).length + skills.filter((r) => r.lost).length,
     },
+    // THE ENDPOINT EVERY `tokensSince` IS MEASURED TO, named rather than implied. A distance with an
+    // unstated endpoint is a number his eye would trust more than it deserves, and this door reads
+    // FILES: the newest position on record is the most recent reading available to it, not a live
+    // one. `null` here is why every row's `tokensSince` is null too, and the rows carry their own
+    // reason so a surface never has to reach up here to explain itself.
+    tokensSinceAsOf:
+      c.newestPos === null
+        ? null
+        : { position: c.newestPos, at: c.newestPosAt, source: "the newest token position on record for this agent" },
     sources: {
       holds: { file: HOLDS(), reachable: h.reachable, absent: h.absent },
       dials: { file: DIALS(), reachable: c.reachable, absent: c.absent, torn: c.torn },

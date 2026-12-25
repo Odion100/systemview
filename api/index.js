@@ -3602,7 +3602,23 @@ module.exports = function launchSystemView(port = 3000) {
       // into the user message and emits it nowhere (G-120), and its own transcript reader drops it
       // because the reader skips any text block starting with `<`. Five states, never one empty
       // box: found · none · none-in-tail · no-transcript · no-session, plus unreadable.
-      loopBlock: async ({ agent } = {}) => require("./loopBlock").loopBlock({ agent }),
+      //
+      // G-120 IS NOW RESOLVED and this door is the FALLBACK rather than the only road: autobot
+      // announces the block (`sessions.cjs:4176`, `moment: "loop-context"`) and the window's seam
+      // reads that first (`d5`). What stays here is the half an event cannot answer — turns recorded
+      // before the announcement armed. Measured and the reason it still earns its place in reverse:
+      // the tail is 4MB and a live transcript reached 3,001,197,756 bytes, so this door honestly
+      // answers `none-in-tail` where the event answers outright.
+      //
+      // `session` RIDES THROUGH, and dropping it was a real defect this claim's own spec caught.
+      // `loopBlock.js` takes `{agent, session}` and checks the session FIRST — because the drawer is
+      // about the conversation on screen, and an agent whose slot and projectCode differ would
+      // otherwise answer about the wrong row (autobot G-56 is exactly that case). The window's switch
+      // has always sent `{session}` when one is known; this signature destructured `agent` alone, so
+      // the sharper selector was silently discarded and the door fell back to a slot lookup with
+      // `agent: undefined`. Published surface disagreeing with documented intent, invisible from
+      // either side alone.
+      loopBlock: async ({ agent, session } = {}) => require("./loopBlock").loopBlock({ agent, session }),
       // RFC-085 slice 4 — the docs= resolver behind a provenance chip's press: a corpus address in,
       // the absolute file and its heading's 1-based line out, or a refusal a human can read. The
       // compare is the engine's — literal heading text, fence-aware — defined once in
@@ -3934,6 +3950,84 @@ module.exports = function launchSystemView(port = 3000) {
             const existed = fsGit.existsSync(abs);
             if (existed) fsGit.unlinkSync(abs);
             return { ok: true, cleared: existed, board: "spec" };
+          },
+          // RFC-097 `c-the-surfaces-never-write` — A MEASURING READ, and the ONE doorless line in
+          // that claim's action list. The claim is that the three context surfaces are READERS and
+          // that a write path from them does not exist, and the only way to observe a store not
+          // changing is to observe the store: no product door reports the bytes of a record, so
+          // this transcribes them. It CALLS, READS and HANDS BACK what it saw — it decides nothing,
+          // it compares nothing, and the comparison lives in the spec where a reader can see it.
+          //
+          // Why this rather than grepping the doors for `writeFile`: a grep proves a shape, and the
+          // claim is about BEHAVIOUR. Bracketing real calls to all three doors between two reads of
+          // the same independent observer proves the thing itself — including a write some other
+          // path smuggled in, which no grep of the doors would ever catch.
+          // `expect` is the stamp from an EARLIER read, handed back in so this call can say whether
+          // it still holds. The comparison lives here only because a run block's `tv()` resolves in
+          // ARGUMENTS and not in assertion values — so the choice is this, or no comparison at all.
+          // Both operands come back verbatim beside the verdict, so a reader checks the judgment
+          // rather than trusting it, and a red here is ambiguous between NOTHING: two strings either
+          // match or they do not.
+          contextRecordsFingerprint({ expect = null } = {}) {
+            const home = require("os").homedir();
+            const dir = process.env.AUTOBOT_CONTEXT_DIR || path.join(home, ".autobot", "context");
+            const files = {
+              holds: path.join(dir, "concept-holds.json"),
+              dials: path.join(dir, "concept-usage.jsonl"),
+              concepts: path.join(dir, "concepts.json"),
+              sessions: process.env.AUTOBOT_SESSIONS || path.join(home, ".autobot", "sessions.json"),
+            };
+            const records = {};
+            for (const [name, file] of Object.entries(files)) {
+              let st = null;
+              try {
+                st = fsGit.statSync(file);
+              } catch {
+                st = null;
+              }
+              records[name] = st
+                ? { file, exists: true, size: st.size, mtimeMs: Math.round(st.mtimeMs) }
+                : { file, exists: false, size: null, mtimeMs: null };
+            }
+            // One string the spec can compare in a single assertion, because comparing four objects
+            // field by field across two steps is where a reader stops being able to check it.
+            const fold = (names) =>
+              names
+                .map((n) => `${n}:${records[n].exists ? `${records[n].size}@${records[n].mtimeMs}` : "absent"}`)
+                .join(" ");
+            const all = Object.keys(records);
+            return {
+              ok: true,
+              records,
+              // EVERY record, including the append-only dial log.
+              stamp: fold(all),
+              // AND THE NARROW ONE THE SPEC ASSERTS ON — stated here rather than hidden, because
+              // excluding a record from a no-write proof is exactly the kind of convenience that has
+              // to be VISIBLE to be honest. Two of the four are excluded and each for its own reason:
+              //
+              //   `dials` — APPEND-ONLY AND SHARED. Every agent on this machine appends whenever it
+              //   dials a concept, so a peer working in another window moves its size between two
+              //   reads taken seconds apart.
+              //   `sessions` — WRITTEN CONTINUOUSLY BY THE HARNESS, once per session per activity,
+              //   including by the very call that presses this door. Measured: its mtime moved
+              //   within the same minute as this read. The first version of this proof asserted on
+              //   it and PASSED on 34ms of luck, which is the worst kind of green.
+              //
+              // What remains is the pair that a surface writing would plausibly touch and that
+              // nothing else writes on a seconds timescale: the held set and the concept registry.
+              // A narrower proof that is always true beats a wider one whose reds mean "somebody
+              // else was working" — a flaky proof's failures teach nothing.
+              //
+              // ALL FOUR still come back, so the difference stays readable: a spec green on the
+              // narrow stamp while the wide one moved is a peer at work, visible, not a silent pass.
+              stampOfTheRecordsNothingElseWrites: fold(all.filter((n) => n !== "dials" && n !== "sessions")),
+              expect,
+              unchangedSinceExpect:
+                typeof expect === "string" && expect.length
+                  ? fold(all.filter((n) => n !== "dials" && n !== "sessions")) === expect
+                  : null,
+              readAt: Date.now(),
+            };
           },
         },
       }),

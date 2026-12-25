@@ -164,6 +164,10 @@ describe("the loaded ledger", () => {
     const t = group(container, "touched");
     expect(h).toBeTruthy();
     expect(t).toBeTruthy();
+    // BOTH HALVES READ AS LOADED — one surface word over the two groups, which is his ruling: a row
+    // says "this was loaded, and how old it is", and held/touched is the record's split underneath.
+    // Without the word asserted, the title's "reading as loaded" is a promise nothing keeps.
+    expect(container.querySelector(".ldgr__word").textContent).toBe("loaded");
 
     // The standing row says when it entered and how long it has stood, in facts and not in words
     // about how that feels.
@@ -453,6 +457,44 @@ describe("the loaded ledger", () => {
       expect(lost[0].textContent).toContain("rfc-execution");
       expect(lost[0].className).toContain("ldgr-row--lost");
       expect(lost[0].querySelector(".ldgr-row__lost").textContent).toBe("lost");
+    });
+
+    // THE SECOND HALF OF `c-the-cliff-greys-the-cost`, and the half a tone can never carry: the grey
+    // rows READ AS THE RE-DIAL LIST. Dimming says a row is different; it does not say what to do
+    // about it, and it does not say which rows are on the list. Both of those are assertions.
+    it("THE GREY ROWS READ AS THE RE-DIAL LIST rather than merely being dimmed — the surface names what they are, the list is exactly the door's marked rows, and each entry says how it was lost", async () => {
+      const { container } = await mount();
+      // Said in words, where he reads it. "What the compaction cost" is the backward-looking half;
+      // "the re-dial list" is the forward-looking one, and the claim promises both.
+      expect(band(container).textContent).toContain("what the compaction cost");
+      expect(band(container).textContent).toContain("they are the re-dial list");
+
+      // AND THE LIST IS EXACT. Every row carrying the word is a row the door MARKED, and no row it
+      // did not mark carries it — a list that swept in an ungreyed row would send him re-dialing
+      // something he still has, which is worse than no list.
+      const named = rows(container, "touched").filter((el) => el.querySelector(".ldgr-row__lost"));
+      expect(named.map((el) => el.getAttribute("data-lost"))).toEqual(["true"]);
+      expect(named[0].textContent).toContain("rfc-execution");
+      expect(named[0].querySelector(".ldgr-row__lost").textContent).toBe("lost");
+      // Each entry says HOW it came to be on the list, and a skill and a concept are lost in
+      // different ways — the run record survives a compaction, the dial does not.
+      expect(named[0].querySelector(".ldgr-row__lost").getAttribute("title")).toContain("the run record survives");
+      // and the headline figure is the door's own count of exactly this list, never a recount
+      expect(container.querySelector('[data-count="lost"]').textContent).toContain("1");
+
+      // The concept half of the same list, so the per-kind sentence is proven on both kinds.
+      const { container: c2 } = await mount(
+        answer({
+          touched: [touched({ lost: true })],
+          skills: [],
+          counts: { held: 1, touched: 1, skills: 0, alsoHeld: 0, tornDialLines: 0, lost: 1 },
+        }),
+      );
+      const concept = rows(c2, "touched").find((el) => el.querySelector(".ldgr-row__lost"));
+      expect(concept.getAttribute("data-kind")).toBe("concept");
+      expect(concept.querySelector(".ldgr-row__lost").getAttribute("title")).toContain(
+        "replaced by a summary of itself",
+      );
     });
 
     it("counts what the compaction cost in rows, and a row with no token counts says WHICH absence that is in the record's own words", async () => {

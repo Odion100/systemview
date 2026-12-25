@@ -459,3 +459,101 @@ test("THE NEWEST MARK'S PRICE IS THE ONE REPORTED, even when an older priced row
     }
   );
 });
+
+// ── TOKENS SINCE — the third raw fact, and every fixture below carries the field ─────────────────
+//
+// THESE EXIST BECAUSE THE GREEN WITHOUT THEM MEANT NOTHING. 24 checks passed over this door while no
+// fixture carried `contextTokens` at all — the same shape that let `cliff.cost` ship as a live
+// `[object Object]` through 198 green tests earlier tonight, because no fixture had a cost. A
+// consumer suite says nothing whatever about a field it has never seen.
+//
+// The field arrived with autobot G-122 (`535851c`): a dial now carries `contextTokens`, the position
+// the conversation stood at when the concept entered. A DISTANCE needs two positions, so this door
+// measures to the newest position on record for that agent — and the cases that matter are the ones
+// where one end is missing, because that is where a zero starts standing in for an absence.
+
+const dial = (o) => JSON.stringify(o);
+
+test("TOKENS SINCE IS A DISTANCE MEASURED TO A NAMED ENDPOINT — a number with an unstated endpoint is one his eye would trust more than it deserves", () => {
+  const dials = [
+    dial({ id: "early", scope: "system", ts: 1000, by: "mine", how: "search", contextTokens: 12000 }),
+    dial({ id: "late", scope: "system", ts: 2000, by: "mine", how: "search", contextTokens: 90000 }),
+  ].join("\n") + "\n";
+  withWorld({ dials }, (m) => {
+    const r = m.loadedRows({ agent: "mine", now: 5000 });
+    const by = Object.fromEntries(r.touched.map((t) => [t.id, t]));
+    assert.equal(by.early.tokensSince, 78000, "90000 - 12000, measured to the newest reading on record");
+    assert.equal(by.late.tokensSince, 0, "the newest row is AT the endpoint — a real zero, not an absence");
+    assert.equal(by.early.tokensSinceAbsent, null);
+    assert.deepEqual(r.tokensSinceAsOf, {
+      position: 90000,
+      at: 2000,
+      source: "the newest token position on record for this agent",
+    });
+  });
+});
+
+test("A POSITION OF ZERO IS A REAL READING AND AN ABSENT ONE IS NOT — `Number(null)` is 0, which is exactly how an absence starts passing for `right at the start of the conversation`", () => {
+  const dials = [
+    dial({ id: "first-turn", scope: "system", ts: 1000, by: "mine", how: "search", contextTokens: 0 }),
+    dial({ id: "later", scope: "system", ts: 2000, by: "mine", how: "search", contextTokens: 50000 }),
+  ].join("\n") + "\n";
+  withWorld({ dials }, (m) => {
+    const by = Object.fromEntries(m.loadedRows({ agent: "mine", now: 5000 }).touched.map((t) => [t.id, t]));
+    assert.equal(by["first-turn"].contextTokens, 0, "zero is READ, not discarded as falsy");
+    assert.equal(by["first-turn"].tokensSince, 50000, "the whole conversation has gone past it");
+    assert.equal(by["first-turn"].tokensSinceAbsent, null, "a zero reading owes no excuse");
+  });
+});
+
+test("A KEY PRESENT AND NULL IS ABSENT, NOT ZERO — a release dial writes from the worklist close path, which holds no usage reader, and that hole is G-122's own known one", () => {
+  const dials = [
+    dial({ id: "released", scope: "system", ts: 1000, by: "mine", how: "held", contextTokens: null }),
+    dial({ id: "dialed", scope: "system", ts: 2000, by: "mine", how: "search", contextTokens: 7000 }),
+  ].join("\n") + "\n";
+  withWorld({ dials }, (m) => {
+    const by = Object.fromEntries(m.loadedRows({ agent: "mine", now: 5000 }).touched.map((t) => [t.id, t]));
+    assert.equal(by.released.contextTokens, null, "NOT 0 — the trap `cost` sprang on three surfaces");
+    assert.equal(by.released.tokensSince, null);
+    assert.match(by.released.tokensSinceAbsent, /no token position/);
+    assert.equal(by.dialed.tokensSince, 0, "the row that DOES carry one is unaffected by the row that does not");
+  });
+});
+
+test("NO DIAL CARRYING A POSITION IS ITS OWN STATED ANSWER — the pre-G-122 world, which is every record on disk until the shell next restarts", () => {
+  const dials = dial({ id: "old", scope: "system", ts: 1000, by: "mine", how: "search" }) + "\n";
+  withWorld({ dials }, (m) => {
+    const r = m.loadedRows({ agent: "mine", now: 5000 });
+    assert.equal(r.tokensSinceAsOf, null, "no endpoint, said once at the top");
+    assert.equal(r.touched[0].tokensSince, null);
+    assert.match(r.touched[0].tokensSinceAbsent, /G-122 is resolved and arms on the next shell restart/);
+    assert.equal(r.touched[0].ageMs, 4000, "the two facts that DO have records are unaffected");
+    assert.equal(r.touched[0].refreshed, false);
+  });
+});
+
+test("THE ENDPOINT IS PER AGENT — another agent's reading leaking in would make one conversation's distance measured against a different conversation's position", () => {
+  const dials = [
+    dial({ id: "mine-only", scope: "system", ts: 1000, by: "mine", how: "search", contextTokens: 5000 }),
+    dial({ id: "theirs", scope: "system", ts: 9000, by: "somebody-else", how: "search", contextTokens: 999999 }),
+  ].join("\n") + "\n";
+  withWorld({ dials }, (m) => {
+    const r = m.loadedRows({ agent: "mine", now: 20000 });
+    assert.equal(r.tokensSinceAsOf.position, 5000, "the other agent's 999999 is not an endpoint for this one");
+    assert.equal(r.touched[0].tokensSince, 0);
+  });
+});
+
+test("A RE-DIAL MOVES THE POSITION WITH THE ROW — the age is measured from the LATEST touch, so the position must describe the same dial the age does or the two facts disagree", () => {
+  const dials = [
+    dial({ id: "gap", scope: "system", ts: 1000, by: "mine", how: "search", contextTokens: 1000 }),
+    dial({ id: "gap", scope: "system", ts: 3000, by: "mine", how: "traverse", contextTokens: 40000 }),
+    dial({ id: "other", scope: "system", ts: 4000, by: "mine", how: "search", contextTokens: 60000 }),
+  ].join("\n") + "\n";
+  withWorld({ dials }, (m) => {
+    const by = Object.fromEntries(m.loadedRows({ agent: "mine", now: 9000 }).touched.map((t) => [t.id, t]));
+    assert.equal(by.gap.refreshed, true);
+    assert.equal(by.gap.contextTokens, 40000, "the re-dial's position, matching `at`");
+    assert.equal(by.gap.tokensSince, 20000, "60000 - 40000, and NOT 59000 from the first dial");
+  });
+});

@@ -1,0 +1,462 @@
+[
+ {
+  "title": "THE LOADED ROWS SHOW HELD BESIDE TOUCHED WITH THEIR RAW FACTS, GREY WHAT A COMPACTION COST AS THE RE-DIAL LIST, AND SCORE NOTHING — asserted on all THREE readings of the surface, so the claim is met whichever one he keeps rather than on a favourite",
+  "namespace": {
+   "serviceId": "Test",
+   "moduleName": "Window",
+   "methodName": "loadedRows"
+  },
+  "Before": [],
+  "Main": [
+   {
+    "title": "run the three Loaded surfaces headlessly and read the NAMED cases out of the result — every fact per surface, so one variation cannot carry two that do not (measuring read)",
+    "namespace": {
+     "serviceId": "Test",
+     "moduleName": "Window",
+     "methodName": "loadedRows"
+    },
+    "args": [],
+    "savedEvaluations": [
+     {
+      "namespace": "results.suiteProducedResults",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.failed",
+      "expected_type": "number",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.whyNot",
+      "expected_type": "string",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.allThreeVariationsReadTheOneDoorWithTheSameAgent",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.ledgerRowReadsAsLoadedWithItsEntryAgeAndRefresh",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.ledgerSaysWhatEachHalfIsRatherThanLeavingItToATone",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.lifelinesShowsHeldBesideTouchedUnderTheOneSurfaceWord",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.lifelinesPutsTheRawFactsOnScreenAsNumbersAndNotOnlyAsALength",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.lifelinesDrawsTheRefreshAsAJointAndLeavesAnUnrefreshedRowWithoutOne",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tenancyStandsBothRegistersUnderTheOneSurfaceWord",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tenancySaysTheEntryMomentAndTheRedialOnTheRowItself",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theOneFactNoRecordCarriesIsNamedRatherThanComputed",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.ledgerGreysTheMortalRowsBelowTheRule",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.ledgerNeverGreysAHeldRowAndAHeldRowHasNoLostFieldToGreyItBy",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.ledgerGreyRowsReadAsTheRedialList",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.lifelinesGreysTheTouchedNotHeldRowsBehindTheCut",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.lifelinesHeldRowCrossesTheCutAndStaysLit",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.lifelinesIsolatesTheRedialListWithoutMovingIt",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tenancyRuleFallsExactlyWhereTheGreyingDivides",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tenancyHeldRowCrossesTheRuleAndGreysNothing",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tenancyGreyRowsSayHowToGetEachKindBack",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.greyIsReadOffTheDoorsLostFieldAndNeverOffHowOldARowIs",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.ledgerPrintsTheCostAsThreeNumbersAndATriggerNeverAsTheObject",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.ledgerSaysWhichAbsenceAnUncostedRowIsInTheRecordsOwnWords",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.ledgerGenuineZeroCostReadsAsZeroAndNeverAsAnAbsence",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.lifelinesPrintsTheThreeCountsWhenTheRowHasThem",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.lifelinesStatesTheTokenCostAsAbsentInTheDoorsOwnWords",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.lifelinesGenuineZeroCostRendersAsANumber",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tenancyRendersTheThreeRealNumbersAndNamesTheTrigger",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tenancySaysTheAbsenceIsThisRowsAndNotTheRecords",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tenancyGenuineZeroCostRendersAsZeroAndNeverAsAbsent",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.aDoorThatSendsNeitherFieldGetsTheSurfacesOwnSentence",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.ledgerShowsNoDerivedStalenessScoreNotAWordNotAGradeNotAClass",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.ledgerDrawsTwoRowsOfVeryDifferentAgesIdentically",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.lifelinesLetsNoJudgmentWordReachAnyRowOpenedOrClosed",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.lifelinesShapeCarriesNoFieldFactOrFlagThatJudgesARow",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tenancyPlacesNoRowOnACurve",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tenancyToneNeverMovesWhenTheAgeMoves",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tenancySourceNamesNoScoreNoThresholdAndNoCurve",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.anOpenedRecordPrintsTheDoorsKeysAndCarriesNoScoreKey",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.cases",
+      "expected_type": "number",
+      "validations": [],
+      "save": true
+     }
+    ]
+   }
+  ],
+  "Events": [],
+  "After": []
+ }
+]
