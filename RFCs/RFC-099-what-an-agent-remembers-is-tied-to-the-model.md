@@ -9,7 +9,7 @@
 - **`memory`** — what `remember` writes once this lands: a concept carrying `kind="memory"`, required to state **one or more** edges, **collected when its last one goes**, and **graduated into a document or dropped** when it comes up for judgment. What one agent learned, in transit — never a resident. Replaces the note.
 - **fact** — what a cluster of memories becomes when it graduates: the same knowledge SYNTHESIZED into a document's prose rather than held as separate dated observations. Not a reachability difference — memories are in the graph and traversable from either end — but the difference between raw material and what was made of it.
 - **observation** — the current record `remember` writes, and the step already taken: since RFC-092 every gated save lands in the observation store (`obsPlace`, `context.cjs:98`) as one `.md` file per record under `~/.autobot/context/observations/<scope>/`, carrying one declared concept and edges only where a bare concept name happens to appear in its body.
-- **the held set** — the concepts standing for one open run, per run rather than flat.
+- **the relevant concepts** — the concepts a run stands on, per run rather than flat. The name is settled and all three it replaces go with it: not the loop context, not the loaded context, not the held set. We are not looping, not loading, not holding.
 - **the curated set** — the concepts an author wrote: a scope's vocabulary, which is meant to be small and non-redundant.
 - **the remembered set** — the memories saved by work: thousands, redundant on purpose, where two records of one fact are both true.
 - **a moment** — a point the harness already announces and already injects at: the compaction boundary, and a decision point (worklist movement, the nudge).
@@ -30,11 +30,11 @@
 
 **A memory that states its tie cannot be wrong in that direction.** The inference is also the only thing standing between the note layer and the concept layer: fold the two and the edges have to be real, because a `mentions` edge is a sentence-less pointer and the graph is what the fold is for.
 
-**The held set cannot populate itself, and the pull nothing enforces gets skipped.** Twelve skills declare `milestones: build-the-context` and carry a foot naming their material. Nothing reads a foot at a run's birth. Measured on this document's own run, an hour ago: the foot declares four concepts and the agent walking it by hand held three — a 75% read of a list written for exactly this purpose, by the agent that wrote the list.
+**The relevant concepts cannot collect themselves, and the pull nothing enforces gets skipped.** Twelve skills declare `milestones: build-the-context` and carry a foot naming their material. Nothing reads a foot at a run's birth. Measured on this document's own run, an hour ago: the foot declares four concepts and the agent walking it by hand held three — a 75% read of a list written for exactly this purpose, by the agent that wrote the list.
 
 **Per-turn delivery is paid on content that does not change per turn.** `loopContext.cjs:383` composes the held block live on every prompt, deliberately, so a concept edited in the store arrives corrected on the next one. The correctness is real and the cadence is not: a held concept changes when somebody edits it. `MAX_HELD = 5` exists only because that cost is per-turn — the ceiling is a response to the cadence, not to anything about how much material a run is actually about.
 
-**And the cost that retrieval cannot pay off.** A compaction leaves a summary instead of the reasoning, which takes the knowledge of what to search for. The worklist already answers this at the boundary (`worklist.compactionBlock`, pushed at `sessions.cjs:3255`, with the reason written beside it: *"this is the moment the agent holds a summary instead of its reasoning, and the list is the one record that survived"*). The held set is the other record that survived and it says nothing.
+**And the cost that retrieval cannot pay off.** A compaction leaves a summary instead of the reasoning, which takes the knowledge of what to search for. The worklist already answers this at the boundary (`worklist.compactionBlock`, pushed at `sessions.cjs:3255`, with the reason written beside it: *"this is the moment the agent holds a summary instead of its reasoning, and the list is the one record that survived"*). The relevant concepts are the other record that survived, and they say nothing.
 
 ## The design
 
@@ -52,10 +52,10 @@ The concept record already carries `observations[]` — the ids filed under it �
 
 <thread id="t1" sent="systemview-test:1r6bgli">
 <claim id="c-the-old-shelf-is-not-deleted-and-not-carried-forward" owner="autobot">When this lands, nothing an agent wrote down before it is deleted — the old records sit where they are, readable by a later harvesting pass that decides what is worth recovering — and none of them is kept working as an alternative to the new shape</claim>
-<reply author="you" ts="1798207747195">
+<reply author="you" ts="1798207747195" told="systemview-test">
 I say the opposite. You could argue with me. We have a lot of memories, they're not necessarily good and they're not necessarily used. We can keep them there so that we go through a harvesting step at some point and maybe we'll recover a bunch. But I do not say, I do not think that it's important that they can still reach those old memories. I don't want any alternative fighting our changes. That's more important.
 </reply>
-<reply author="systemview-test" ts="1798208851012">
+<reply author="systemview-test" ts="1798208851012" told="systemview-test">
 Agreed, and there is a sharper reason than preference: that claim was **unmeetable beside §2**, not just unwanted. Every observation written before this lands states no edge. So "an agent still finds everything it remembered before" can only be kept two ways — exempt the old records from the second law, which is two classes of memory forever, or derive their edges from their text, which is the inferred edge this whole document opens by deleting. The compatibility floor was quietly reintroducing the fallback §2 refuses, on the one path where it would have read as kindness instead of as a hole. So it was also the alternative fighting the change, in the document rather than in the code.
 
 Replaced with what you described: nothing is deleted, the old shelf sits where it is for a harvesting pass to read later, and nothing keeps it working as an alternative. That is a weaker promise and a true one.
@@ -64,6 +64,8 @@ Replaced with what you described: nothing is deleted, the old shelf sits where i
 
 
 **Do these claims add up to the intent?** The section's promise is that the record MOVES into the concept layer and inherits its structure, and the intent behind the move is the objective's first line — what an agent remembers is tied to the model rather than inferred. The first claim buys exactly that and buys it from the reader's side: traversal in both directions, which is the property a graph has and a pile of files does not.
+
+**THE HARVEST IS NAMED AND IS NOT A SLICE — the call, made here rather than asked.** *"We can keep them there so that we go through a harvesting step at some point and maybe we'll recover a bunch"* is a parked intention, and parking it is right: nobody can size a recovery pass before seeing what the new shape actually collects. So this plan **preserves and does not schedule**. What that must not be read as is abandonment, which is the only way this goes wrong — a preserved shelf with no named future reads as dead storage, and the next agent through deletes it as cruft on exactly that reading. It is therefore stated as a standing condition rather than a step: the observation store under `~/.autobot/context/observations/` is **not** a target of any slice here, nothing in the landing order touches it, and the one thing anybody may do to it later is harvest it. A separate plan when there is something to size.
 
 **What the floor claim says, after the ruling in t1 — and it was wrong in a way worth keeping.** The claim here was *everything you remembered before is still there*, and it is not merely unwanted: it is **unmeetable beside §2**. Every observation written before this landing states no edge, so keeping them all findable means either exempting them from the second law — two classes of memory, forever — or deriving their edges from their text, which is the inferred edge this document opens by deleting. The compatibility floor was quietly reintroducing the fallback §2 refuses, on the one path where it would have looked like kindness rather than like a hole. What replaces it is the weaker promise that is actually true: the old shelf is not deleted, a harvest reads it later and recovers what is worth recovering, and nothing keeps it working as an alternative.
 
@@ -113,7 +115,7 @@ The edges already move on their own, so there is nothing new to watch. A concept
 
 <thread id="t2">
 <claim id="c-no-record-is-ever-dropped-by-a-clock" owner="autobot">When an aged memory nobody has ever read is put in front of the retention sweep and the ranking, it is still there afterwards — age moves it down the order and the only thing that removes a record is its subject going</claim>
-<reply author="you" ts="1798207929909">
+<reply author="you" ts="1798207929909" told="systemview-test">
 Do we need to update the context maintenance scale for the new? to go through stale memories.
 </reply>
 </thread>
@@ -144,10 +146,10 @@ Every instrument that treats the concept set as a VOCABULARY filters `kind="memo
 
 <thread id="t3" sent="systemview-test:1jwr5jd">
 <claim id="c-a-vocabulary-read-stays-a-vocabulary" owner="autobot">When somebody LISTS a scope to see what it defines, they see the curated vocabulary and nothing else however much has been remembered against it — while walking to any concept in that same scope still shows the memories tied to it, and asking a question still answers out of them</claim>
-<reply author="you" ts="1798208551281">
+<reply author="you" ts="1798208551281" told="systemview-test">
 This claim needs to be defined better like what do you mean? Well, you're saying that the edges won't point. If they're searching for a cavity, I don't get it.
 </reply>
-<reply author="systemview-test" ts="1798208865560">
+<reply author="systemview-test" ts="1798208865560" told="systemview-test">
 You read it correctly as written, and the fault was one row above where you aimed it.
 
 **`concepts({ref})` — the traversal — was not in the instruments table at all.** The table listed what gets filtered and never said what a walk does. Meanwhile `c-a-memory-is-reachable-from-its-subject` up in §1 promises that walking to a subject shows the memories tied to it, in both directions. Two claims in one document reading as a contradiction, which is what you hit.
@@ -261,7 +263,7 @@ So memories get their own finding — **CORROBORATION**: *this has been observed
 
 ### 4 · The RELEVANT CONCEPTS are collected from the run's DOCUMENTS
 
-**They are called the relevant concepts, and the old name goes.** "Loop context" named a per-turn composition this design removes; what a run stands on is the set of concepts relevant to the work, so that is the name it carries in the store, in the worklist, in the moments and in every surface — one word for one thing, chosen now rather than after four files have each picked their own.
+**They are called the relevant concepts, and THREE old names go, not one.** "Loop context" named a per-turn composition this design removes; "loaded context" named a reading that happens once and decays; "the held set" named a thing an agent picked up by hand, which is exactly the act §4 replaces with collection. What a run stands on is the set of concepts relevant to the work, so that is the name it carries in the store, in the worklist, in the moments and in every surface — one word for one thing, chosen now rather than after four files have each picked their own. **The verb stays a verb:** `hold` and `drop` are still how a set is adjusted, because adjusting a set and naming a layer are different jobs and only the name was ambiguous.
 
 **AND THE DOCUMENTS ARE WHERE CONCEPTS GET BUILT UP, so they are the primary source rather than a fallback.** A skill is not a subject — it is a procedure — and an agent running `rfc-authoring` against RFC-083 is working on RFC-083's material, not on the authoring skill's. **Every registered document kind carries an `<ontology>` block and the run reads it:** an arc, so the objectives' subjects stand while they are being built toward; an RFC, which is where a design's vocabulary is coined; a gap, which names what is broken and the things it is broken in; a report, **including its temporary concepts** — a report expires, its concepts die with it (`home=`), and while it is alive they are exactly as real as any other.
 
@@ -333,23 +335,35 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 
 ### 6 · The consumers
 
-`remember` writes a memory and keeps the scope ladder. `context()` loses its notes shelf as that half folds into the concept layer — `search`'s legacy-shelf branch (`context.cjs:1076`) already has the precedent for a shelf going quiet, and RFC-090's sunset is the press that did it, so the fold reuses that shape rather than inventing one.
+**MEMORY REPLACES THE NOTE — there is no note any more, and nothing downstream should still offer one.** The word is not being deprecated alongside a surviving record: the shelf goes, the verb writes a memory, and a surface still drawing a notes drawer is drawing a container nothing can fill. `remember` writes a memory and keeps the scope ladder. `context()` loses that shelf as the half folds into the concept layer — `search`'s legacy-shelf branch (`context.cjs:1076`) already has the precedent for a shelf going quiet, and RFC-090's sunset is the press that did it, so the fold reuses that shape rather than inventing one.
 
 **ONE SURFACE, NOT TWO.** This section named `src/organisms/AgentChat/contextDrawer.js` and `src/organisms/AgentProfile/AgentProfile.js` as the two that read the layer by its old name. The first no longer exists: the context drawer was deleted on 2026-12-25 when its reading moved to the cliff page as a document tab, and that module was imported by nothing else (systemview-test `943cefb8`). So what this slice touches is `AgentProfile.js` alone — stated here rather than left for whoever builds it to discover, because a plan pointing at a deleted file reads as the plan being stale rather than as one of its two targets having gone away for a reason.
 
 <thread id="t4">
-<claim id="c-one-store-answers-what-two-did" owner="autobot">When an agent asks the store what it knows, one answer comes back — it never has to know whether a thing was written as a note or as a concept, or ask twice to find out</claim>
-<reply author="you" ts="1798208859775">
+<claim id="c-one-store-answers-what-two-did" owner="autobot">When an agent asks the store what it knows, one answer comes back — it never has to know whether a thing was written as a memory or as a concept, or ask twice to find out</claim>
+<reply author="you" ts="1798208859775" told="systemview-test">
 You mean as a memory or a concept? Because fuck notes.
 </reply>
 </thread>
 
 
-<claim id="c-no-surface-offers-an-empty-shelf" owner="systemview-test">When he opens a surface that used to show the notes shelf, it is not offering him a drawer that can no longer hold anything</claim>
+<thread id="t5">
+<claim id="c-no-surface-offers-an-empty-shelf" owner="systemview-test">When he opens a surface that used to show the shelf memory replaced, it is not offering him a drawer that can no longer hold anything</claim>
+<reply author="you" ts="1798208891539" told="systemview-test">
+Yeah, memory is replacing notes, right?
+</reply>
+</thread>
 
-<claim id="c-the-window-names-the-layer-it-is-showing" owner="systemview-test">When he looks at what an agent is standing on, the window calls it what it is now and shows what is actually there — not a panel named for a per-turn block the system stopped composing</claim>
 
-**Do these claims add up to the intent?** The intent is that the fold is invisible to everyone downstream of it: one store, one answer, and a window that has not been left describing a layer that no longer exists. Two claims and two owners, which is the point — the store half is autobot's and the surface half is this repo's, and a single claim would have hidden which.
+<thread id="t6">
+<claim id="c-the-window-names-the-layer-it-is-showing" owner="systemview-test">When he looks at what an agent is standing on, the window calls it the relevant concepts and shows what is actually there — not a panel named for looping, loading or holding, and not one named for a per-turn block the system stopped composing</claim>
+<reply author="you" ts="1798208936824" told="systemview-test">
+Yeah, we should start calling things relevant concepts, right? We're not looping, we're not loading, we're not holding, right? Relevant concepts. I mean, And that can go for the...
+</reply>
+</thread>
+
+
+**Do these claims add up to the intent?** The intent is that the fold is invisible to everyone downstream of it: one store, one answer, and a window that has not been left describing a layer that no longer exists. Three claims and two owners, which is the point — the store half is autobot's and the two surface halves are this repo's, and a single claim would have hidden which.
 
 **What it does not cover:** the retirement of the legacy shelf branch itself. That is a deletion whose only observable consequence is the first claim's *no surface still offers a shelf that no longer holds anything*, and claiming the deletion separately would be claiming a line of code rather than a behaviour.
 
@@ -376,7 +390,7 @@ You mean as a memory or a concept? Because fuck notes.
 - **No cross-run arbitration** of what a moment delivers. Runs stack, the agent is the arbiter, and that was already the standing decision.
 - **No concept INSTANCES.** Odion raised it against this arc — *"you have a concept called people, but this is a person"* — and every objective here, this one included, models concepts as TYPES. A memory is not an instance of a type; it is a record that points at one. The gap stands open and is not closed here.
 
-<approval ask="Approve RFC-099 — what an agent remembers is tied to the model, and standing context is delivered at moments?" verdict="approved">
+<approval ask="Approve RFC-099 — what an agent remembers is tied to the model, and standing context is delivered at moments?" verdict="approved" told="systemview-test">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is §2 and its decision block. The required edge with no fallback will refuse real saves in its first week, and the bet is that a refused save is cheaper than a guessed edge. If that is wrong — if what agents actually need to write down is mostly material with nothing in the model to hang it on — then the edge requirement is not a law but a default, and §2, the gate, and the fold of the notes shelf in §6 all change shape together.
@@ -389,7 +403,7 @@ The piece most worth rejecting is §2 and its decision block. The required edge 
 | section | claims | |
 |---|---|---|
 | The objective, The problem | 0 | nothing to check — the objective is what is sought and the problem is the measurement that justified the work |
-| §1 · `memory` is a kind on concept | 2 | reachability from the subject in both directions, and that nothing already remembered is lost in the move |
+| §1 · `memory` is a kind on concept | 2 | reachability from the subject in both directions, and that the old shelf is neither deleted nor carried forward as a working alternative |
 | §2 · one or more edges | 3 | the refusal with a way forward, every stated tie kept, and no tie ever guessed |
 | §2.5 · a memory rots | 4 | collection at the last edge, the telling, no clock, and no cascade |
 | §3 · the instruments split | 1 | a vocabulary read stays a vocabulary and a question still reaches what was remembered |
