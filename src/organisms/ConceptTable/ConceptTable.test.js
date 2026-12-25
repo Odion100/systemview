@@ -82,7 +82,9 @@ const ready = async () => {
 test("IT IS A REGULAR TABLE — a header whose columns mean the same thing all the way down, one row per concept", async () => {
   await ready();
   const heads = screen.getAllByRole("columnheader").map((h) => h.textContent.trim());
-  expect(heads).toEqual(["", "concept", "scope", "out", "in", "aliases", "last shaped"]);
+  // NO TIME COLUMN — his instruction 2026-12-25, *"all the times, the two sets of times"*. Asserted
+  // as the exact list rather than as a contains, so adding one back fails here.
+  expect(heads).toEqual(["", "concept", "scope", "out", "in", "aliases"]);
   // three concepts, three rows — the header row is not one of them
   expect(screen.getAllByRole("row").filter((r) => r.classList.contains("ctbl__row"))).toHaveLength(3);
 });
@@ -96,11 +98,12 @@ test("A ROW SAYS THE CONCEPT AND NOTHING MORE until it is expanded — the body 
   expect(screen.queryByText("the body of arc")).toBeNull();
 });
 
-test("EXPANDING PRINTS EVERY FIELD THE DOOR SHIPS, under the door's own names — including the ones that exist and are EMPTY, which is the distinction the cards were missing", async () => {
+test("EXPANDING PRINTS EVERY FIELD THE DOOR SHIPS BUT TWO, and both exclusions are deliberate — including the fields that exist and are EMPTY, which is the distinction the cards were missing", async () => {
   await ready();
   fireEvent.click(screen.getByRole("button", { name: /Expand arc/ }));
-  // every field except `relations`, which gets its own table below
-  for (const f of FIELDS.filter((x) => x !== "relations")) {
+  // every field except `relations`, which gets its own table below, and `at`, which went with the
+  // times on his instruction. Driven off FIELDS so a field added upstream appears here by itself.
+  for (const f of FIELDS.filter((x) => x !== "relations" && x !== "at")) {
     expect(document.querySelector(`[data-field="${f}"]`)).toBeTruthy();
   }
   // an empty list is drawn AS an empty list, never omitted and never confused with an unset scalar
@@ -315,4 +318,66 @@ test("A NARROW FILTER CANNOT SWALLOW A WALK EITHER — the filter is dropped whe
   fireEvent.click(screen.getByRole("button", { name: "concept:project:systemlynx:systemlynx" }));
   await waitFor(() => expect(screen.getByText("the body of systemlynx")).toBeInTheDocument());
   expect(screen.getByLabelText("Filter concepts")).toHaveValue("");
+});
+
+// ── the row is the control (his catch, 2026-12-25) ──────────────────────────────────────────────
+// *"you should be able to click the row to expand and should show the right cursor instead of just
+// fucking clicking the fucking icon."* Two complaints in one sentence: the row did not respond, and
+// nothing said it would. The second is CSS and is not testable here; the first is, and so is the
+// trap it creates — a row handler plus two nested buttons toggles twice and lands back closed, which
+// would read on screen as the press having done nothing at all.
+
+test("CLICKING THE ROW EXPANDS IT — the glyph is an affordance, not the only target", async () => {
+  await ready();
+  const row = document.querySelector('[data-key="system/arc"]');
+  expect(row).toBeTruthy();
+  expect(screen.queryByText("the body of arc")).toBeNull();
+  fireEvent.click(row);
+  expect(screen.getByText("the body of arc")).toBeInTheDocument();
+});
+
+test("A PRESS ON THE GLYPH TOGGLES ONCE, not twice — the row handler must not fire behind it", async () => {
+  await ready();
+  const glyph = screen.getByRole("button", { name: /Expand arc/ });
+  fireEvent.click(glyph);
+  expect(screen.getByText("the body of arc")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Collapse arc/ }).getAttribute("aria-expanded")).toBe("true");
+});
+
+test("AND A PRESS ON THE NAME TOGGLES ONCE TOO — the same trap, the second nested button", async () => {
+  await ready();
+  const row = document.querySelector('[data-key="system/arc"]');
+  fireEvent.click(row.querySelector(".ctbl__name-btn"));
+  expect(screen.getByText("the body of arc")).toBeInTheDocument();
+});
+
+test("CLICKING AN EXPANDED ROW CLOSES IT — the row is a toggle, not a one-way open", async () => {
+  await ready();
+  const row = document.querySelector('[data-key="system/arc"]');
+  fireEvent.click(row);
+  expect(screen.getByText("the body of arc")).toBeInTheDocument();
+  fireEvent.click(document.querySelector('[data-key="system/arc"]'));
+  expect(screen.queryByText("the body of arc")).toBeNull();
+});
+
+// THE SECOND SET OF TIMES — the field inside the expansion, which is the one easy to put back by
+// accident, because this surface's own standing rule is that every field the door ships gets
+// printed. The exclusion is the exception to that rule and it is his, so it is asserted rather than
+// left to a comment: *"you gotta get rid of the times, right? All the times, the two sets of times."*
+
+test("THE `at` FIELD IS GONE FROM THE EXPANSION TOO — the door still ships it, this table has stopped reading it", async () => {
+  await ready();
+  fireEvent.click(screen.getByRole("button", { name: /Expand arc/ }));
+  expect(document.querySelector('[data-field="at"]')).toBeNull();
+  // and the door genuinely did ship it, so this is an exclusion rather than an absence upstream
+  expect(FIELDS).toContain("at");
+  expect(mockAgent.concepts).toHaveBeenCalled();
+});
+
+test("NO RENDERED TIMESTAMP ANYWHERE IN AN EXPANDED ROW — the fixture's `at` is a real ms value, so a leak would show", async () => {
+  await ready();
+  fireEvent.click(screen.getByRole("button", { name: /Expand arc/ }));
+  const detail = document.querySelector(".ctbl__detail");
+  expect(detail.textContent).not.toContain("1798130539687");
+  expect(detail.textContent).not.toContain(new Date(1798130539687).toLocaleString());
 });

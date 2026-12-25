@@ -20,91 +20,16 @@
 // four. An empty `aliases` renders as an empty `aliases`, never as a missing row, because "this
 // concept has no aliases" and "this surface does not show aliases" are different facts.
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import ConceptRows, { scopeKind, scopeWord } from "./ConceptRows";
 import { getAgent } from "../../utils/hub";
 import "./styles.scss";
 
 const REREAD_MS = 10000;
 
-// Scope order is the LADDER, which the door already sorted — system, then projects, then agents.
-// The table does not re-sort it: a reader of this page should see scopes in the order a lookup
-// resolves them, and a second opinion about that order here is how two surfaces disagree.
-const scopeWord = (s) => (s === "system" ? "system" : s.startsWith("project:") ? s.slice(8) : s.slice(6));
-const scopeKind = (s) => (s === "system" ? "system" : s.startsWith("project:") ? "project" : "agent");
-
 const signature = (res) =>
   !res
     ? "none"
     : [res.reachable, res.total, (res.concepts || []).map((c) => `${c.scope}:${c.id}:${c.at}`).join(",")].join("|");
-
-const ms = (v) => (typeof v === "number" && v > 0 ? new Date(v).toLocaleString() : null);
-
-// THE LIST-SHAPED FIELDS AND THE SCALARS ARE PRINTED DIFFERENTLY, because an empty list and an
-// unset scalar are different absences. `[]` says the author wrote none; `null` says the record
-// carries no value at all. Collapsing both to a dash would throw that away.
-const LIST_FIELDS = ["aliases", "docs", "from", "uses", "observations"];
-const SCALAR_FIELDS = ["id", "scope", "label", "body", "why", "at", "home"];
-
-const Empty = ({ what }) => <span className="ctbl__empty">{what}</span>;
-
-/** One field of the record, printed under the door's own name for it. */
-const Field = ({ name, value }) => {
-  const isList = LIST_FIELDS.includes(name);
-  const empty = isList ? !(value || []).length : value === null || value === undefined || value === "";
-  return (
-    <div className={`ctbl__field${empty ? " ctbl__field--empty" : ""}`} data-field={name}>
-      <div className="ctbl__field-name">{name}</div>
-      <div className="ctbl__field-value">
-        {empty ? (
-          <Empty what={isList ? "declared, empty list" : "declared, no value"} />
-        ) : isList ? (
-          <ul className="ctbl__list">
-            {value.map((v, i) => (
-              <li key={`${name}-${i}`}>
-                <code>{String(v)}</code>
-              </li>
-            ))}
-          </ul>
-        ) : name === "at" ? (
-          <>
-            <code>{value}</code> <span className="ctbl__dim">{ms(value)}</span>
-          </>
-        ) : name === "body" || name === "why" ? (
-          <p className="ctbl__prose">{String(value)}</p>
-        ) : (
-          <code>{String(value)}</code>
-        )}
-      </div>
-    </div>
-  );
-};
-
-/** One relation, with all FOUR of its attributes — including the `why` nothing had ever rendered. */
-const Relation = ({ edge, onWalk, resolvable }) => (
-  <tr className={`ctbl__rel${edge.refused ? " ctbl__rel--refused" : ""}`}>
-    <td className="ctbl__rel-verb">
-      <code>{edge.verb || <Empty what="no verb" />}</code>
-    </td>
-    <td className="ctbl__rel-to">
-      {edge.refused ? (
-        <>
-          <code className="ctbl__bad">{edge.to}</code>
-          <span className="ctbl__flag ctbl__flag--refused">refused — not a concept address</span>
-        </>
-      ) : resolvable ? (
-        <button type="button" className="ctbl__walk" onClick={() => onWalk(edge.target)}>
-          {edge.to}
-        </button>
-      ) : (
-        <>
-          <code>{edge.to}</code>
-          <span className="ctbl__flag ctbl__flag--unresolved">a well-formed address naming no registered concept</span>
-        </>
-      )}
-    </td>
-    <td className="ctbl__rel-rel">{edge.relationship || <Empty what="declared, no value" />}</td>
-    <td className="ctbl__rel-why">{edge.why || <Empty what="declared, no value" />}</td>
-  </tr>
-);
 
 const ConceptTable = () => {
   const [res, setRes] = useState(null);
@@ -324,122 +249,19 @@ const ConceptTable = () => {
               in
             </th>
             <th scope="col">aliases</th>
-            <th scope="col">last shaped</th>
           </tr>
         </thead>
-        <tbody>
-          {rows.length === 0 ? (
-            <tr>
-              <td colSpan={7} className="ctbl__nohits">
-                No concept matches that filter. {all.length} are loaded — the registry is fine, the filter is narrow.
-              </td>
-            </tr>
-          ) : null}
-          {rows.map((r) => {
-            const isOpen = open.has(r.key);
-            const c = r.c;
-            return (
-              <React.Fragment key={r.key}>
-                <tr
-                  className={`ctbl__row${isOpen ? " ctbl__row--open" : ""}${r.out === 0 && r.in === 0 ? " ctbl__row--unmoored" : ""}`}
-                  ref={(el) => {
-                    if (el) rowRefs.current.set(r.key, el);
-                    else rowRefs.current.delete(r.key);
-                  }}
-                  data-key={r.key}
-                >
-                  <td className="ctbl__x">
-                    <button
-                      type="button"
-                      className="ctbl__expander"
-                      aria-expanded={isOpen}
-                      aria-label={`${isOpen ? "Collapse" : "Expand"} ${c.label || c.id}`}
-                      onClick={() => toggle(r.key)}
-                    >
-                      {isOpen ? "▾" : "▸"}
-                    </button>
-                  </td>
-                  <td className="ctbl__name">
-                    <button type="button" className="ctbl__name-btn" onClick={() => toggle(r.key)}>
-                      <span className="ctbl__label">{c.label || c.id}</span>
-                      <code className="ctbl__id">{c.id}</code>
-                    </button>
-                  </td>
-                  <td className={`ctbl__scope-cell ctbl__scope-cell--${scopeKind(c.scope)}`}>{scopeWord(c.scope)}</td>
-                  <td className="ctbl__num">
-                    {r.out}
-                    {r.refused ? <span className="ctbl__pip ctbl__pip--refused" title={`${r.refused} refused`} /> : null}
-                    {r.unresolved ? (
-                      <span className="ctbl__pip ctbl__pip--unresolved" title={`${r.unresolved} naming no registered concept`} />
-                    ) : null}
-                  </td>
-                  <td className="ctbl__num">{r.in}</td>
-                  <td className="ctbl__aliases">
-                    {(c.aliases || []).length ? (
-                      (c.aliases || []).map((a) => (
-                        <code key={a} className="ctbl__alias">
-                          {a}
-                        </code>
-                      ))
-                    ) : (
-                      <Empty what="none" />
-                    )}
-                  </td>
-                  <td className="ctbl__at">{ms(c.at) || <Empty what="never stamped" />}</td>
-                </tr>
-                {isOpen ? (
-                  <tr className="ctbl__detail-row">
-                    <td colSpan={7}>
-                      <div className="ctbl__detail">
-                        {/* THE WHOLE RECORD, under the door's own field names, in the door's own
-                            order — so what a reader sees here and what an author wrote are the
-                            same list, and a field added upstream appears without this file
-                            changing. */}
-                        <div className="ctbl__fields">
-                          {(fields.length ? fields : [...SCALAR_FIELDS, ...LIST_FIELDS])
-                            .filter((f) => f !== "relations")
-                            .map((f) => (
-                              <Field key={f} name={f} value={c[f]} />
-                            ))}
-                        </div>
-
-                        <div className="ctbl__rels">
-                          <div className="ctbl__rels-head">
-                            relations <span className="ctbl__dim">{(c.relations || []).length}</span>
-                          </div>
-                          {(c.relations || []).length ? (
-                            <table className="ctbl__rel-table">
-                              <thead>
-                                <tr>
-                                  <th scope="col">verb</th>
-                                  <th scope="col">to</th>
-                                  <th scope="col">relationship</th>
-                                  <th scope="col">why</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {(c.relations || []).map((e, i) => (
-                                  <Relation
-                                    key={`${r.key}-rel-${i}`}
-                                    edge={e}
-                                    onWalk={walk}
-                                    resolvable={!!(e.target && index.byKey.has(`${e.target.scope}/${e.target.id}`))}
-                                  />
-                                ))}
-                              </tbody>
-                            </table>
-                          ) : (
-                            <Empty what="declared, empty list — nothing hangs off this concept" />
-                          )}
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                ) : null}
-              </React.Fragment>
-            );
-          })}
-        </tbody>
+        <ConceptRows
+          rows={rows}
+          fields={fields}
+          colSpan={6}
+          emptyNote={`No concept matches that filter. ${all.length} are loaded — the registry is fine, the filter is narrow.`}
+          open={open}
+          onToggle={toggle}
+          onWalk={walk}
+          resolves={(t) => index.byKey.has(`${t.scope}/${t.id}`)}
+          rowRefs={rowRefs}
+        />
       </table>
     </div>
   );

@@ -120,6 +120,10 @@
   &__x { width: 26px; }
 
   &__row {
+    /* THE WHOLE ROW IS PRESSABLE, so it says so. His catch 2026-12-25 was two complaints in one
+       sentence — the row did not respond, AND the cursor never told him it would. */
+    cursor: pointer;
+
     &:hover { background: var(--sv-inset); }
     &--open { background: var(--sv-inset); }
 
