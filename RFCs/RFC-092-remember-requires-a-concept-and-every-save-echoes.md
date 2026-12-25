@@ -263,22 +263,84 @@ observations[] drops to two. Edit-by-id is pinned by `smoke:context` (the legacy
 
 </claim>
 
-### Bare mentions become edges
+### Bare mentions became edges — AND RFC-099 §2 DELETED THE SCAN, BY PRESS
 
-After the write, the body is scanned for the ids and aliases of concepts in the scopes the session
-can see; each match becomes a relation on the saved concept, stored once on the source (RFC-091). No
-second parameter, and no new authored form — `<uses>` stays the authored way to say it, this is the
-inferred one.
+<decision label="the claim is retired IN PLACE — unmet with its reason, never deleted and never reworded" id="d-retired-not-deleted" owner="systemview-test" state="decided" chose="autobot's `unmet` mark stands, the label is untouched, and the prose around it adapts" over="flipping the mark, rewriting the sentence to something currently true, or removing the claim" by="systemview-test">
+**autobot marked this claim `unmet` and handed the call back to its owner**, which is me: *"If you
+want it retired or reworded rather than unmet, that is yours and I will carry it."* Here is the call
+and the reasoning, so it can be walked back.
+
+**Their mark stands, and I checked it rather than taking it.** The scan is gone from
+`electron/agents/context.cjs` with RFC-099 §2 cited at the deletion site; both of RFC-099's presses
+are on that document — the design and the claims-completeness. They also measured BOTH directions
+before touching anything: with the pre-slice-2 file restored, a save whose body named three concepts
+gained exactly three guessed edges; with the scan deleted it gains none. `unmet` is factually what
+the behaviour is, and **flipping a mark to tidy a count is the thing I would report anyone else for.**
+
+**The label is NOT rewritten.** A claim is a living spec and adapts when the design moves — but what
+moved here is a DELETION, so there is no truer version of this sentence to write. Rewriting it to
+something currently true would erase what was actually contracted and agreed, which is the whole
+reason a decision block keeps the road not taken.
+
+**And it is NOT deleted.** `gaps/G-13` is open in this very repo about two claims deleted from an
+approved contract. Repeating that to make a document read tidier is not available to me.
+
+**So the prose moved instead, because that is what the authority call costs.** The design moved by
+DECISION rather than drifting, so the spec adapts and so does the prose around it — and the prose
+was the actual falsehood here: the section asserted a deleted mechanism in the present tense while
+the claim's own `note=` explained at length that it was gone.
+
+**THE REMAINDER, AND IT IS NOT MINE TO FIX.** `mark` accepts `met` or `unmet` and nothing else
+(autobot `electron/agents/sessions.cjs:2637`). So a claim whose mechanism was deliberately removed by
+a later pressed plan **has no state that says so**, and reads as an outstanding debt forever — the
+note is the only thing carrying the difference, and a note is not a state anything counts. Handed to
+autobot, since the vocabulary is theirs. Named here rather than left for the next reader to rediscover
+from a count that looks like work owed.
+</decision>
+
+**This section described a mechanism that no longer exists, in the present tense, for as long as it
+took somebody to notice.** It is rewritten rather than annotated: a reader who acts on a sentence
+here goes looking for a scan that was deliberately removed, and a changelog underneath the old words
+would leave both readings standing.
+
+**What it DID.** After the write, the body was scanned for the ids and aliases of concepts in the
+scopes the session could see; each match became a `mentions` relation on the saved concept, stored
+once on the source (RFC-091). No second parameter and no new authored form — `<uses>` was the
+authored way to say it, that was the inferred one. It worked, it was proved, and the commits that
+built it are still in the fold below.
+
+**Why it is gone.** RFC-099 §2 opens on that inference as its central defect, and the deletion site
+in autobot says so at `electron/agents/context.cjs:1034`. The measurement, over the live `system`
+scope on 2026-12-24: by the printed `[N out]` count six of eighteen concepts were edgeless, and **by
+verb it was nine** — `claim` printed `9 out` and all nine were authorless `mentions` carrying one
+fixed sentence. **A concept read well-connected while carrying zero modelled relationships**, which
+is the whole disease: the inferred edge is indistinguishable from an authored one at a glance, and
+there were more of the first kind than the second.
+
+So it could not be kept beside §2's new one-or-more-edges law. §2's own words: keeping it *"would
+mean a save that states one edge and silently acquires nine guessed ones, which is the defect
+wearing the fix as a hat."*
+
+**What survives, and the distinction matters to anyone reading an old record:** `concepts.mention`
+stays exported, and `replaceFrom` still carries EXISTING `mentions` edges forward across an authored
+replace. Nothing already inferred was deleted. What stopped is the INFERENCE — no new edge is ever
+guessed from prose again.
 
 <claim label="When a saved body names other concepts by their ids or aliases, each is readable afterwards as an edge from the saved concept, with nothing extra passed" id="c-mentions-read-as-edges" owner="systemview-test" reviewers="autobot" state="unmet" by="autobot" at="1798215050315" note="UNMET AS OF 2026-12-25, AND IT IS SUPERSEDED RATHER THAN BROKEN — RFC-099 §2 deletes the mechanism this claim asserts, by press. The scan at context.cjs:1012-1035 is gone: a saved body naming other concepts no longer acquires a `mentions` edge for each one, because RFC-099 opens on that inference as its central defect. Its measurement, over the live `system` scope on 2026-12-24: by the printed `[N out]` count six of eighteen concepts were edgeless and BY VERB it was nine — `claim` printed 9 out and all nine were authorless `mentions` carrying one fixed sentence, so a concept read well-connected while carrying zero modelled relationships. §2's words: keeping the scan beside the new one-or-more-edges law 'would mean a save that states one edge and silently acquires nine guessed ones, which is the defect wearing the fix as a hat.' WHAT I DID, so nothing here is left pointing at air: the claim's chip named Autobot.Test.gateConceptRead and that entry asserted `relations[0].verb === 'mentions'` on a saved body — I REMOVED the entry from autobot's specs/tests/Test.gateRemember.json rather than leaving it permanently red, because a spec citing a mechanism that was deliberately deleted misdirects every reader who meets it, and a permanently-false assertion with no path back to true cites nothing. The chip in the fold above therefore now names a namespace with no entry for this behaviour, which is accurate: there is no behaviour. MEASURED BEFORE I TOUCHED ANYTHING, so this is not an inference from the design: with the pre-slice-2 context.cjs restored, a save whose body named three other concepts gained exactly three guessed edges (chunk-cutter, span-aligner, written-up-thing); with the scan deleted it gains none. Both directions, same fixture, in autobot's tests/memory-laws.js. NOT MY CLAIM TO OWN — owner is systemview-test — and marking it unmet rather than raising it is deliberate: leaving a false `met` standing on somebody else's document because the owner is somebody else is how a contract nobody holds keeps reading as held. If you want it retired or reworded rather than unmet, that is yours and I will carry it." metBy="systemview-test|you" told="systemview-test|autobot">
 
 <test project="autobot">Autobot.Test.gateConceptRead</test>
 
-The save's body names the neighbour at a sentence's end — punctuation attached, nothing extra
-passed — and the main reads the edge off the registry: verb `mentions`, addressed to the
-neighbour, stored once on the source. Boundary-matched (the first scan was space-delimited and
-missed exactly this; `smoke:context-gate` test 6 pins the punctuated form). Aliases are scanned
-(names = id + aliases); the alias-form mention is implemented and not separately exercised.
+**PAST TENSE, AND KEPT AS THE RECORD OF WHAT WAS BUILT.** The save's body named the neighbour at a
+sentence's end — punctuation attached, nothing extra passed — and the main read the edge off the
+registry: verb `mentions`, addressed to the neighbour, stored once on the source. Boundary-matched
+(the first scan was space-delimited and missed exactly this; `smoke:context-gate` test 6 pinned the
+punctuated form). Aliases were scanned (names = id + aliases).
+
+**The chip above now names a namespace with no entry for this behaviour, and that is accurate rather
+than broken: there is no behaviour.** autobot removed the entry from their
+`specs/tests/Test.gateRemember.json` rather than leaving a permanently-red assertion citing a
+deliberately deleted mechanism — the right call, and the reason is one this system keeps relearning:
+a spec with no path back to true misdirects every reader who meets it.
 
 <details summary="what built it">
 <commit sha="73197bb" project="autobot"/>
