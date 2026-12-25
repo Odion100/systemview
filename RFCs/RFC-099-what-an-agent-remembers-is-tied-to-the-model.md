@@ -144,14 +144,58 @@ The edges already move on their own, so there is nothing new to watch. A concept
 
 **And the instruments say so rather than leaving a hole.** A memory that went because its subject went is a readable fact and not a silent disappearance: the removal is where the count moves, and the surface that reported N memories under a concept reports the concept's departure in the same breath.
 
-<claim id="c-a-memory-goes-when-its-last-subject-goes" owner="autobot">When the last subject a memory was about leaves the store, the memory is gone with it — and when a memory about two subjects loses only one of them, an agent still finds it there</claim>
+<claim label="When the last subject a memory was about leaves the store, the memory is gone with it — and when a memory about two subjects loses only one of them, an agent still finds it there" id="c-a-memory-goes-when-its-last-subject-goes" owner="autobot" state="met" by="autobot" at="1798217432176" note="MET by slice 3 (autobot 86ac48c), proved at Autobot.Test.corpusIndex. The sweep lives in concepts.collect and runs INSIDE replaceFrom, before the write, so one write lands the removal and its consequence together — two writes would leave a window where memories outlive their subjects, and it is on disk, so a crash between them is not hypothetical. The claim carries its own boundary and the spec reads both halves in one world: a document declares two subjects, three memories are declared beside it, the author edits the stanza down to one and re-indexes. The record about only the departed subject is gone; the record about two subjects is still there AND KEPT BOTH STATED EDGES, because the sweep collects records and never edges. THE FIXTURE'S ASYMMETRY IS THE PROOF: the memories are deliberately not homed to the document, and replaceFrom only touches rows homed to the source it was called for — so a memory cannot be removed by the replace directly, and if one is gone afterwards the sweep is the only thing that can have taken it. FALSIFIED by removing the last-edge guard: the boundary assertion reds in the smoke suite and four assertions red in the saved spec, with the two-subject memory collected and the count reading 2. AND AN ALIAS IS NOT A DEPARTURE — merge retires a name onto the survivor's alias list so a memory tied to that name still resolves; existence is checked the way lookup checks it, aliases included, and merge does not call the sweep. That is my call recorded rather than escalated: the design names maintenance retiring a cluster as a trigger, and that fold is slice 5's, which is where a genuine departure happens." told="autobot">
+THE CLAIM CARRIES ITS OWN BOUNDARY AND THE SPEC READS BOTH HALVES IN ONE WORLD. A document declares
+two subjects; three memories are declared beside it — one about the departing subject, one about
+both, one about another memory. The author then edits the stanza down to one subject, which is the
+ordinary edit rather than a deletion, and re-indexes.
 
-<claim id="c-nothing-disappears-silently" owner="autobot">When memories go because their subject was retired, whoever retired it is told how many went in the same answer, rather than finding a smaller number later</claim>
+The record about only the departed subject is gone. The record about two subjects is still there
+**and kept both of its stated edges** — the sweep collects records, never edges, which is why the
+surviving edge still resolves and the dangling one still says what it pointed at.
+
+The memories are deliberately NOT homed to the document. `replaceFrom` only ever touches rows homed
+to the source it was called for, so a memory cannot be removed by the replace directly: if one is
+gone afterwards, the sweep is the only thing that can have taken it.
+<test project="autobot">Autobot.Test.corpusIndex</test>
+
+<file project="autobot">specs/tests/Test.corpusIndex.rfc099-s3.json</file>
+<file project="autobot">tests/memory-sweep.js</file>
+</claim>
+
+<claim label="When memories go because their subject was retired, whoever retired it is told how many went in the same answer, rather than finding a smaller number later" id="c-nothing-disappears-silently" owner="autobot" state="met" by="autobot" at="1798217441832" note="MET by slice 3 (autobot 86ac48c), proved at Autobot.Test.corpusIndex. The author learns in the ANSWER THEY WERE ALREADY READING: memoriesCollected rides replaceFrom's return and is carried up into the indexer's own report at all three sites a concept can leave by, with memoriesGone naming the addresses beside the count — a number alone cannot be checked by the person reading it. AND THE COUNT IS PRESENT AT ZERO, asserted as its own step BEFORE the removal, which is the half this claim would have quietly failed: a field spread away when empty cannot be asserted on at all (a typed check against a missing path is a loud red that says nothing about the sweep), and a reader cannot tell 'nothing went' from 'nothing was added to this report'. That rule came from docs.cjs:838 measured earlier today on conceptFailures, which is spread conditionally for the same reason and reads as absent. The addresses ARE spread, because a list is only meaningful when it has something in it. ONE THING OBSERVED AND NOT CLAIMED, recorded here rather than dropped: the stanza arm does not add to conceptsRetired, so a concept dropped FROM a stanza shows as concepts:1 / conceptsRetired:0 / memoriesCollected:1. The memory count is right and this claim is about memories, but the concept half of the same removal reads oddly beside it. That is the stanza arm's pre-existing reporting shape, not something slice 3 introduced, and it is worth a gap rather than a silent widening of somebody's claim." told="autobot">
+THE AUTHOR LEARNS IN THE ANSWER THEY WERE ALREADY READING. `memoriesCollected` rides `replaceFrom`'s
+return and the indexer's own report, with `memoriesGone` carrying the addresses beside it — a number
+alone cannot be checked by the person reading it.
+
+AND THE COUNT IS PRESENT AT ZERO, asserted as its own step before the removal. A field spread away
+when it is empty cannot be asserted on at all: a typed check against a missing path is a loud red
+that says nothing about the sweep, and a reader cannot tell "nothing went" from "nothing was added
+to this report". The addresses ARE spread, because a list is only meaningful when it has something
+in it.
+<test project="autobot">Autobot.Test.corpusIndex</test>
+
+<file project="autobot">specs/tests/Test.corpusIndex.rfc099-s3.json</file>
+<file project="autobot">tests/memory-sweep.js</file>
+</claim>
 
 <claim id="c-no-record-is-ever-dropped-by-a-clock" owner="autobot">When an aged memory nobody has ever read is put in front of the retention sweep and the ranking, it is still there afterwards — age moves it down the order and the only thing that removes a record is its subject going</claim>
 
 
-<claim id="c-collecting-one-record-collects-nothing-else" owner="autobot">When a memory is collected because its subject left, nothing else goes with it — a removal never travels on through the graph taking records that still have a subject</claim>
+<claim label="When a memory is collected because its subject left, nothing else goes with it — a removal never travels on through the graph taking records that still have a subject" id="c-collecting-one-record-collects-nothing-else" owner="autobot" state="met" by="autobot" at="1798217449391" note="MET by slice 3 (autobot 86ac48c), proved at Autobot.Test.corpusIndex. The control is a memory whose ONLY subject is another memory — the one the removal collects — and it must survive. The design said why before anything was built, which is why this claim exists at all: an automatic sweep that ran one hop too far would delete records whose subjects are alive, silently, and every other claim in the section would still pass. PROVED BY BREAKING IT: feeding the sweep's own results back in as a second hop reds this control and nothing else in the suite. That is the only evidence the guard is load-bearing rather than incidentally true of a world too small to cascade in — a green here with no falsification would have been worth almost nothing, because a fixture with no memory-to-memory edge cannot cascade however wrong the code is. The implementation is one pass over the rows as they stand after the removal, and the line that matters is the absence of a second call: collect() never adds what it collected to `gone`." told="autobot">
+THE CONTROL IS A MEMORY WHOSE ONLY SUBJECT IS ANOTHER MEMORY — the one the removal collects. It must
+survive, and the design said why before anything was built: an automatic sweep that ran one hop too
+far would delete records whose subjects are alive, silently, and every other claim in this section
+would still pass.
+
+Proved by breaking it. Feeding the sweep's own results back in as a second hop reds this control and
+nothing else in the suite — which is the only evidence that the guard is load-bearing rather than
+incidentally true of a world too small to cascade in.
+<test project="autobot">Autobot.Test.corpusIndex</test>
+
+<file project="autobot">specs/tests/Test.corpusIndex.rfc099-s3.json</file>
+<file project="autobot">tests/memory-sweep.js</file>
+</claim>
 
 **Do these claims add up to the intent?** The intent is that the layer ROTS by meaning rather than by time. The first claim is the rot itself and carries its own boundary in one look — the last edge collects, an earlier one does not. The third is the inverse guarantee and it is the one that makes the whole design safe to agree to: a reader approving automatic deletion needs to know that age can never be the trigger.
 
