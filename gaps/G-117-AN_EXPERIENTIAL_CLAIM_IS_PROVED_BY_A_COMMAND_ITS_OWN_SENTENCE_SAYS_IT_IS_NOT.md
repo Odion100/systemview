@@ -243,6 +243,28 @@ three disappear into a tick.
 named by project, document and claim id so no owner has to go looking. Each has the same three
 honest ways out, and **re-declaring to behavioural is not a dodge** — a cmd IS the right proof for a
 claim a person presses, and some of those were classified by eye the way c37 was.
+
+**RE-WALKED 2026-12-25 — I read all three off disk rather than asking whether anybody had acted, and
+the state is identical in all three: `kind="experiential"`, `state="met"`, and a `<cmd>` as the only
+block in the fold.** So the moment `2.24.3` reaches those repos, all three flip from met-and-proved
+to **met-and-unproved**, in documents whose owners have not touched them.
+
+<cmd>grep -h kind=\"experiential\" ~/buAPI/RFCs/042-*.md ~/BUApp/RFCs/69-*.md | grep -c state=\"met\"</cmd>
+
+Reads **3** at the time of writing. It is a POPULATION and not a verdict: it drops as owners answer,
+by any of the three honest routes, and it is the number this claim's second half is about.
+
+**AND THE REASON THEY HAVE NOT ANSWERED IS NOT INATTENTION — IT IS DELIVERY, which this document
+already measures one screen up.** buAPI and BUApp install `systemview-plugin` by range and resolve
+to `2.24.2`, so in their trees a cmd still PROVES an experiential claim and there is nothing visibly
+wrong to answer. Asking three owners to pre-emptively fix documents that read correct in their own
+window is asking them to act on a change they cannot see. **So this claim's second half is blocked
+on the publish, and the publish stopped being a person today** (`.github/workflows/publish-plugin.yml`,
+82602495) — one trusted-publisher setting on npmjs.com and the delivery runs itself.
+
+**THE CLAIM STAYS UNMARKED, and now for a dated reason rather than a standing one.** Three of six
+answered, three waiting on a package version. When `2.24.3` lands and the owners answer, the cmd
+above goes to zero and this is markable without anybody taking anybody's word.
 </claim>
 
 <claim id="c-the-three-foreign-answers-are-honest" kind="experiential" owner="systemview-test">Each of the three answers landed in a repo this party does not own is honest — the evidence shows the claim's own subject, or the descent to behavioural is justified, or the debt is stated plainly rather than buried</claim>
