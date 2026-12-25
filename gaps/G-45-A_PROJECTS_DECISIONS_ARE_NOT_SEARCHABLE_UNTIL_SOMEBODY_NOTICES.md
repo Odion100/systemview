@@ -55,7 +55,9 @@ agent skips, because the search answered.
 Repro: `docsList`, against any project in the roster other than `systemview-test`. Then
 `context("<anything decided in that project>", { corpus: "<code>-doc-registry" })`.
 
-<claim label="When an agent asks whether something has already been decided in the project it is working in, the answer comes back from that project's own registered documents — without anyone having had to notice the corpus was missing and build it first" id="c-every-projects-decisions-are-searchable-by-default" state="met" by="systemview-test" at="1798218596565" note="MET, and never marked — resolved 2026-11-30 and the claim sat unchecked for 25 days while the gap read `done`, which is how it was found: buAPI measured the population of gaps reading done with claims nobody ever marked, I replicated it across both trees, and this was one of five.
+<claim label="When an agent asks whether something has already been decided in the project it is working in, the answer comes back from that project's own registered documents — without anyone having had to notice the corpus was missing and build it first" id="c-every-projects-decisions-are-searchable-by-default" state="met" by="systemview-test" at="1798218596565" note="MET, and never marked — resolved 2026-11-30 and the claim sat unchecked for 25 days while the gap read `done`, which is how it was found: buAPI measured the population of gaps reading done with claims nobody ever marked, I replicated it across both trees, and this was one of five.">
+
+**THE ACCOUNT OF THIS MARK**, moved out of `note=` into the fold where prose belongs — the attribute carried six paragraphs with real newlines in them, and an attribute cannot span lines: the opening tag never closed, so this claim did not parse as a claim at all and was invisible to every count that read this document (autobot's catch, `npm run smoke:lost-blocks`, 2026-12-25). Nothing is lost — the paragraphs are verbatim.
 
 THE MECHANISM IS AUTOMATIC AND I READ IT RATHER THAN INFERRED IT. `ensureRegistryCorpora` (autobot electron/agents/docs.cjs:1183) runs over `registryProjects()` — every project with a registered document — and resolves each to a named-only corpus. It is called at EVERY SHELL BOOT from electron/main.cjs:1842, under a comment naming this gap by id: 'G-45 — EVERY REGISTERED PROJECT'S DOCUMENTS BECOME SEARCHABLE, AUTOMATICALLY. Registration is already automatic (leaf → watcher → row → count); the doc-registry corpus was the one step that waited for an agent to notice it was missing, and the symptom — an empty search — is invisible.' Fire-and-forget after the embedder host, idempotent and hash-cheap, so every boot keeps every project current.
 
@@ -65,7 +67,8 @@ THE SEVENTH IS BUVISION AND ITS ABSENCE IS CORRECT, which I checked instead of c
 
 THE PROOF IS NOW IN THE FOLD and was not before — the document carried a proof block elsewhere, so `hasProof` was true for the gap while `claimProved` was false for this claim, which is exactly the gap between a document reading done and a sentence being checked. `smoke:doc-registry` is 5 checks and its own closing line is this claim's sentence.
 
-ONE THING THE SWEEP ALREADY CORRECTED THAT IS WORTH KNOWING: its third check is 'every doc-registry is registry-fed, permanent, and NAMED-ONLY (buapp's 'everyone' corrected back)'. A doc-registry carried by everyone loads one project's plans onto every other agent — so the named-only policy is load-bearing and was measured after it had actually gone wrong once.">
+ONE THING THE SWEEP ALREADY CORRECTED THAT IS WORTH KNOWING: its third check is 'every doc-registry is registry-fed, permanent, and NAMED-ONLY (buapp's 'everyone' corrected back)'. A doc-registry carried by everyone loads one project's plans onto every other agent — so the named-only policy is load-bearing and was measured after it had actually gone wrong once.
+
 
 Press this to watch the sweep resolve every registered project to its own named-only corpus — the
 existing name kept rather than duplicated, a new project getting `<lowercased-code>-doc-registry`, an
