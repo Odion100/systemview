@@ -508,25 +508,28 @@ test("A POSITION OF ZERO IS A REAL READING AND AN ABSENT ONE IS NOT — `Number(
 
 test("A KEY PRESENT AND NULL IS ABSENT, NOT ZERO — a release dial writes from the worklist close path, which holds no usage reader, and that hole is G-122's own known one", () => {
   const dials = [
-    dial({ id: "released", scope: "system", ts: 1000, by: "mine", how: "held", contextTokens: null }),
-    dial({ id: "dialed", scope: "system", ts: 2000, by: "mine", how: "search", contextTokens: 7000 }),
+    // ARMED rows: `session` rides every post-restart write unconditionally, so these two carry one.
+    // A release dial is armed-with-no-reader, which is the whole point of the case.
+    dial({ id: "released", scope: "system", ts: 1000, by: "mine", how: "held", session: "s1", contextTokens: null }),
+    dial({ id: "dialed", scope: "system", ts: 2000, by: "mine", how: "search", session: "s1", contextTokens: 7000 }),
   ].join("\n") + "\n";
   withWorld({ dials }, (m) => {
     const by = Object.fromEntries(m.loadedRows({ agent: "mine", now: 5000 }).touched.map((t) => [t.id, t]));
     assert.equal(by.released.contextTokens, null, "NOT 0 — the trap `cost` sprang on three surfaces");
     assert.equal(by.released.tokensSince, null);
-    assert.match(by.released.tokensSinceAbsent, /no token position/, "the permanent kind — no reader, or a reader that had not read");
+    assert.match(by.released.tokensSinceAbsent, /no usage reader|had not read yet/, "the permanent kind — armed, and the reader had nothing to give");
+    assert.doesNotMatch(by.released.tokensSinceAbsent, /predates the fix/, "it carries a session, so it cannot be a pre-fix row");
     assert.equal(by.dialed.tokensSince, 0, "the row that DOES carry one is unaffected by the row that does not");
   });
 });
 
-test("NO DIAL CARRYING A POSITION IS ITS OWN STATED ANSWER — the pre-G-122 world, which is every record on disk until the shell next restarts", () => {
+test("A ROW WITH NEITHER FIELD IS A PRE-FIX ROW, READ OFF ITS OWN SHAPE — autobot measured that `session` and `contextTokens` arm on the SAME restart, so neither-means-pre-fix and session-without-position cannot be", () => {
   const dials = dial({ id: "old", scope: "system", ts: 1000, by: "mine", how: "search" }) + "\n";
   withWorld({ dials }, (m) => {
     const r = m.loadedRows({ agent: "mine", now: 5000 });
     assert.equal(r.tokensSinceAsOf, null, "no endpoint, said once at the top");
     assert.equal(r.touched[0].tokensSince, null);
-    assert.match(r.touched[0].tokensSinceAbsent, /G-122 is resolved and arms on the next shell restart/);
+    assert.match(r.touched[0].tokensSinceAbsent, /predates the fix/);
     assert.equal(r.touched[0].ageMs, 4000, "the two facts that DO have records are unaffected");
     assert.equal(r.touched[0].refreshed, false);
   });
@@ -581,11 +584,13 @@ const LEDGER_DAY = (agent, ts) =>
 test("A DIAL INSIDE THE COMPACTION WINDOW SAYS `transient`, NOT `predates the fix` — same absence, different debt, and only this one heals itself", () => {
   const dials = [
     // positioned, BEFORE the compaction — this one is greyed and keeps its distance
-    dial({ id: "before", scope: "system", ts: 1000, by: "mine", how: "search", contextTokens: 10000 }),
-    // UNpositioned, AFTER the compaction — the reset window
-    dial({ id: "inside", scope: "system", ts: 3000, by: "mine", how: "search" }),
+    dial({ id: "before", scope: "system", ts: 1000, by: "mine", how: "search", session: "s1", contextTokens: 10000 }),
+    // UNpositioned, AFTER the compaction — the reset window. ARMED (it has a session), which is what
+    // stops it reading as a pre-fix row: the two fields ship together, so a session with no position
+    // can only be a reader that had nothing to give.
+    dial({ id: "inside", scope: "system", ts: 3000, by: "mine", how: "search", session: "s1" }),
     // positioned again — the self-heal, and the endpoint everything measures to
-    dial({ id: "healed", scope: "system", ts: 4000, by: "mine", how: "search", contextTokens: 2500 }),
+    dial({ id: "healed", scope: "system", ts: 4000, by: "mine", how: "search", session: "s1", contextTokens: 2500 }),
   ].join("\n") + "\n";
   withWorld({ dials, ledger: { "calls-2026-12-25.jsonl": LEDGER_DAY("mine", 2000) } }, (m) => {
     const r = m.loadedRows({ agent: "mine", now: 9000 });
@@ -605,8 +610,8 @@ test("A DIAL INSIDE THE COMPACTION WINDOW SAYS `transient`, NOT `predates the fi
 
 test("THE SAME UNPOSITIONED DIAL BEFORE ANY COMPACTION IS THE PERMANENT KIND — the two reasons are chosen by TIME against the mark, so a surface cannot be told the wrong one", () => {
   const dials = [
-    dial({ id: "unpositioned-early", scope: "system", ts: 1000, by: "mine", how: "held" }),
-    dial({ id: "positioned-late", scope: "system", ts: 4000, by: "mine", how: "search", contextTokens: 7000 }),
+    dial({ id: "unpositioned-early", scope: "system", ts: 1000, by: "mine", how: "held", session: "s1" }),
+    dial({ id: "positioned-late", scope: "system", ts: 4000, by: "mine", how: "search", session: "s1", contextTokens: 7000 }),
   ].join("\n") + "\n";
   // the compaction is AFTER both dials, so neither is in a reset window
   withWorld({ dials, ledger: { "calls-2026-12-25.jsonl": LEDGER_DAY("mine", 5000) } }, (m) => {
@@ -638,5 +643,23 @@ test("A SKILL ROW OWES NO EXPLANATION FOR A FIELD IT DOES NOT HAVE — a reason 
     assert.ok(r.skills.length >= 1, "a skill row exists to check");
     assert.equal("tokensSince" in r.skills[0], false);
     assert.equal("tokensSinceAbsent" in r.skills[0], false, "no key, so no reason — and `mark` must not add one");
+  });
+});
+
+test("THE MIXED LOG IS THE CASE THE GLOBAL TEST GOT WRONG — after the restart, old rows and new rows sit in one file and each must be told its OWN reason", () => {
+  // This is the world the shell restart creates and the one a global "does any dial carry a position"
+  // test cannot serve: it falls one way or the other and mis-labels half the file.
+  const dials = [
+    dial({ id: "ancient", scope: "system", ts: 1000, by: "mine", how: "search" }),                       // neither field — pre-fix
+    dial({ id: "armed-no-reader", scope: "system", ts: 2000, by: "mine", how: "held", session: "s1" }),  // armed, nothing to give
+    dial({ id: "armed-positioned", scope: "system", ts: 3000, by: "mine", how: "search", session: "s1", contextTokens: 4000 }),
+  ].join("\n") + "\n";
+  withWorld({ dials }, (m) => {
+    const by = Object.fromEntries(m.loadedRows({ agent: "mine", now: 9000 }).touched.map((t) => [t.id, t]));
+    assert.match(by.ancient.tokensSinceAbsent, /predates the fix/);
+    assert.match(by["armed-no-reader"].tokensSinceAbsent, /no usage reader|had not read yet/);
+    assert.doesNotMatch(by["armed-no-reader"].tokensSinceAbsent, /predates the fix/, "THE WHOLE POINT: a position exists elsewhere in this file, and that fact says nothing about THIS row");
+    assert.equal(by["armed-positioned"].tokensSince, 0);
+    assert.equal(by["armed-positioned"].tokensSinceAbsent, null);
   });
 });

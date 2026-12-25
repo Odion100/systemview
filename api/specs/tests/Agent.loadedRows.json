@@ -203,7 +203,7 @@
     ]
    },
    {
-    "title": "THE THIRD RAW FACT HAS A RECORD, AND A MISSING POSITION HAS THREE DIFFERENT CAUSES THAT ARE NOT THE SAME DEBT: the record predating the fix, a reader that has none or has not read, and a COMPACTION that reset the snapshot and will heal it on the next message. Only the third is transient, and it lands at exactly the moment the cliff greys the rows — so a reader told `predates the fix` about a row from twenty minutes ago would reasonably conclude the surface is broken. This step pins the FIRST, which is the live state until the shell restarts, and a red here is not a regression: it means the record armed and c-the-rows-show-both-layers needs re-marking.",
+    "title": "A MISSING TOKEN POSITION HAS THREE CAUSES AND THEY ARE NOT THE SAME DEBT — the record predating the fix (read off the ROW: `session` and `contextTokens` arm on the same restart, so a row with neither was written by the old writer and a row with a session cannot be pre-fix), a reader with nothing to give, and a COMPACTION that reset the snapshot and heals it next message. Only the third is transient, and it lands at exactly the moment the cliff greys the rows. This step pins the FIRST, which is every row on disk today; a red here is not a regression, it means the record armed and c-the-rows-show-both-layers needs re-marking.",
     "namespace": {
      "serviceId": "Hub",
      "moduleName": "Agent",
@@ -245,7 +245,7 @@
       "validations": [
        {
         "name": "isLike",
-        "value": "token position"
+        "value": "predates the fix"
        },
        {
         "name": "minLength",

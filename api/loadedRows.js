@@ -140,6 +140,24 @@ function readDials() {
 // dial carries no position. `releaseRun` runs from the worklist close path, which holds no usage
 // reader, so a `how: "held"` row legitimately has none. That is unknown-position, not zero, and the
 // absence rides the row with its own reason.
+// WAS THIS DIAL WRITTEN BY AN ARMED WRITER? — the per-row discriminator for "the record predates
+// the fix", and it exists because autobot MEASURED something I had reasoned past.
+//
+// `session` (G-121) and `contextTokens` (G-122) landed 35 minutes apart and **arm on the same shell
+// restart**, so there is no window in which one exists without the other: measured on the live log,
+// 90 rows, zero carrying either. Therefore a row carrying `session` and no position CANNOT be a
+// pre-fix row — it is a post-arm row whose reader had nothing to give.
+//
+// WHY A PER-ROW TEST BEATS THE GLOBAL ONE IT REPLACES: the old test was "does ANY dial for this
+// agent carry a position", which is correct now and wrong the moment the shell restarts, because the
+// log is then MIXED — old rows with neither field beside new rows with both. Every old row would
+// have been told the post-arm reason, or every new row the pre-arm one, depending which way the
+// global test fell. The row's own shape cannot be wrong that way.
+//
+// `session` rather than `contextTokens` is the probe deliberately: a position is legitimately absent
+// on an armed row (no reader, or a reset), while the session rides every armed write unconditionally.
+const hasSession = (r) => !!r && Object.prototype.hasOwnProperty.call(r, "session");
+
 const tokenPos = (r) => {
   // `in` FIRST, then the raw value's own type — never `Number(v)`. `Number(null)` is 0 and passes
   // `isFinite`, so a key present and null would read as "the very start of the conversation", which
@@ -192,6 +210,8 @@ function touchedConcepts({ agent, since, now }) {
       const p = tokenPos(r);
       if (p !== null && at >= prev.at) prev.contextTokens = p;
       else if (p !== null && prev.contextTokens === null) prev.contextTokens = p;
+      // AND WHETHER THAT LATEST DIAL WAS WRITTEN BY AN ARMED WRITER AT ALL — see `sessioned` below.
+      if (at >= prev.at) prev.sessioned = hasSession(r);
     } else {
       seen.set(key, {
         kind: "concept",
@@ -204,6 +224,7 @@ function touchedConcepts({ agent, since, now }) {
         firstAt: at,
         dials: 1,
         contextTokens: tokenPos(r),
+        sessioned: hasSession(r),
       });
     }
   }
@@ -478,9 +499,10 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
   // AND THE RECORD CANNOT TELL 2 FROM 3 BY ITSELF — both write an absent position. What separates
   // them is TIME, and this door already reads the compaction marks: a dial at or after the agent's
   // latest compaction is inside the reset window. That is why this is derived here and not upstairs.
-  const whyNoPosition = (at) => {
-    if (c.newestPos === null)
-      return "no dial on record carries a token position yet — autobot G-122 is resolved and arms on the next shell restart";
+  const whyNoPosition = (at, sessioned) => {
+    // CASE 1, now read off the ROW rather than off the whole log — see `hasSession`.
+    if (!sessioned)
+      return "this dial predates the fix: it carries neither a session nor a token position, and autobot ships both on the same shell restart — so a row with neither was written by the pre-restart writer";
     if (edge && (at || 0) >= edge)
       return "transient: a compaction resets the session's token snapshot to null and the next assistant message restores it, so this dial landed inside that window — the position is unknown rather than missing, and it is the same boundary that greyed the rows below";
     return "this dial carries no token position: a release writes from the worklist close path, which holds no usage reader, or the reader had not read yet when it was written";
@@ -492,7 +514,7 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
     // Only touched CONCEPT rows carry a position at all, so only they owe a reason. A skill row has
     // no `tokensSince` key and must not grow an explanation for a field it does not have.
     ...(Object.prototype.hasOwnProperty.call(r, "tokensSince")
-      ? { tokensSinceAbsent: r.tokensSince === null ? whyNoPosition(at) : null }
+      ? { tokensSinceAbsent: r.tokensSince === null ? whyNoPosition(at, r.sessioned) : null }
       : {}),
   });
   const touched = touchedLive.map((r) => mark(r, r.at));
