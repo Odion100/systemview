@@ -1,153 +1,175 @@
-import React, { useState } from "react";
-import { pressProvenance, STALE_CAVEAT } from "./provenanceChips";
-import { useInOntologyTable } from "./ontologyTable";
-// THE TABLE'S OWN STYLESHEET, imported rather than copied — "an instance of the table" means one
-// set of rules. Without this the `ctbl__` classes resolve only on a page that happens to have
-// mounted ConceptTable, so a stanza in the CHAT would draw unstyled.
-import "../../../organisms/ConceptTable/styles.scss";
+import React, { useMemo, useState } from "react";
+import Bloom from "../../../organisms/ConceptOrrery/Bloom";
+import { pressProvenance } from "./provenanceChips";
+import { useStanza } from "./ontologyStanza";
+import { conceptNode, splitList } from "./conceptNode";
+import { useDocMembers } from "../context";
+// THE DIAL'S OWN STYLESHEET, imported rather than copied — "that exact card" means one set of
+// rules. Without this the `orrery-bloom__` classes resolve only on a page that happens to have
+// mounted the orrery, so a stanza in the CHAT would draw unstyled.
+import "../../../organisms/ConceptOrrery/bloom.scss";
 import "./ontology.scss";
 
-// RFC-085 — the unit. A concept in a document draws as a ROW OF THE TABLE, his ruling 2026-12-25:
-// *"when it comes to the agent page, we have the table and the graph. So this is the table of
-// concepts. And I'm going with that table… all of them should be instances of the table that's
-// currently in the concepts on the agent's profile page. So that outweighs everything I said before
-// because it's just annoying trying to choose."*
+// RFC-085 — the unit. A concept in a document draws as THE CARD THE DIAL OPENS, his ask 2026-12-25
+// with a shot of it: *"the card that shows up when you select one of the nodes … the card that pops
+// up in the middle and shows the definition of the concept. Take that card, that exact card, and
+// use it as the concept markdown."*
 //
-// THAT CANCELLED THE A|B|C CONVERGENCE RATHER THAN DEFERRING IT, which is the reading this file acts
-// on. He had earlier ruled KEEP B on the three cards; the table ruling is later and names every
-// surface ("all of them"), so it supersedes. The three variants, their styles, their tests and the
-// registry that switched between them are gone. Recoverable from git if that reading was wrong.
+// SO IT MOUNTS `Bloom` ITSELF. Not a card styled to match it — the component, and its stylesheet,
+// lifted into a partial both surfaces import. That is the same rule this file was carrying twelve
+// hours ago for the table ("one stylesheet, so the row he learned to read on the profile page reads
+// the same in a document"); only the shape he picked changed. The table reading is superseded and
+// recoverable from git at 88a3d294 if that is ever wanted back.
 //
-// IT IS THE TABLE'S CLASSES, NOT A COPY OF ITS LOOK. `ctbl__row`, `ctbl__name`, `ctbl__expander`,
-// `ctbl__detail` — one stylesheet, so the row he learned to read on the profile page reads the same
-// in a document. A second set of class names styled to match is how two surfaces drift.
+// WHAT THE DOCUMENT FEEDS IT, and the two things it cannot:
+//   · `scope` and `at` come off the enclosing `<ontology>`, because the address on the card is
+//     `concept:<scope>:<id>` and a concept block carries no scope of its own. Standing alone, the
+//     scope reads `document` — which is not a ladder rung and is exactly the point: a concept
+//     written outside a stanza registers nowhere, and the card should say so rather than invent a
+//     rung for it.
+//   · `home` is the document being read — the file the concept is declared in, which is what
+//     `home=` means in the store too.
+//   · the IN-COUNT is always 0 and `observations` always empty. In-degree and filed notes exist
+//     only once the whole registry is in hand; a stanza holds its own. Drawn honestly as zero
+//     rather than hidden, which is the same call the table made this morning about its column.
 //
-// WHAT A DOCUMENT'S ROW CANNOT CARRY, and so does not pretend to: the `in` count. In-degree only
-// exists once the whole registry is in hand (the profile table computes it across every concept),
-// and a stanza knows only its own. A column that would always read 0 is worse than no column.
-//
-// `docs=` is WHAT DOCUMENTS IT — |-separated dialable corpus addresses, the span rule's input.
-// `from=` is WHAT DECIDED IT — |-separated registered-document addresses (G-105: both are FIELDS,
-// never edges; the handbook and the decision record are not nodes in the graph).
-export const splitList = (v) =>
-  String(v || "")
-    .split("|")
-    .map((s) => s.trim())
-    .filter(Boolean);
+// `docs=` is WHAT DOCUMENTS IT — |-separated dialable corpus addresses. `from=` is WHAT DECIDED IT
+// — |-separated registered-document addresses (G-105: both are FIELDS, never edges). Both stay
+// PRESSABLE here, as they have been since slice 4: the card lists the addresses inside its chips
+// and `onAddress` opens the chapter at its heading or the decision record at its row. A surface
+// that shows an address it will not open is the dead affordance this arc keeps paying for.
+export { splitList };
 
-/** The provenance chips, unchanged — they are the one part of the card that was never the problem. */
-const Chips = ({ docs, from }) =>
-  docs.length || from.length ? (
-    <div className="md-concept__provenance">
-      {docs.map((d) => (
-        <code
-          key={d}
-          className="md-concept__chip md-concept__chip--docs"
-          title={`what documents it; ${STALE_CAVEAT}`}
-          role="button"
-          tabIndex={0}
-          onClick={async (e) => {
-            const t = e.currentTarget;
-            const r = await pressProvenance("docs", d);
-            if (r && !r.ok) {
-              t.title = r.refusal;
-              t.classList.add("is-refused");
-            }
-          }}
-        >
-          {d}
-        </code>
-      ))}
-      {from.map((f) => (
-        <code
-          key={f}
-          className="md-concept__chip md-concept__chip--from"
-          title="what decided it"
-          role="button"
-          tabIndex={0}
-          onClick={async (e) => {
-            const t = e.currentTarget;
-            const r = await pressProvenance("from", f);
-            if (r && !r.ok) {
-              t.title = r.refusal;
-              t.classList.add("is-refused");
-            }
-          }}
-        >
-          {f}
-        </code>
-      ))}
+const textOf = (n) => {
+  if (n == null || n === false) return "";
+  if (typeof n === "string" || typeof n === "number") return String(n);
+  if (Array.isArray(n)) return n.map(textOf).join("");
+  if (React.isValidElement(n)) return textOf(n.props && n.props.children);
+  return "";
+};
+
+const isWhyLead = (el) =>
+  React.isValidElement(el) && (el.type === "strong" || el.type === "b") && /^\s*why\b/i.test(textOf(el));
+
+/**
+ * The Why, as the grammar writes it: a paragraph whose first content is a bold **Why:** lead.
+ *
+ * Read off the CHILDREN rather than the raw source, so the reason keeps its markdown — the bloom
+ * draws it as its own tinted band and the lead itself is dropped, because the band already says
+ * "Why" and printing it twice is what a copy-paste of the store's rendering would do.
+ */
+const whyOf = (child) => {
+  const kids = React.Children.toArray((child.props && child.props.children) || []);
+  const first = kids.find((k) => typeof k !== "string" || k.trim());
+  if (!first || !isWhyLead(first)) return null;
+  const rest = kids.slice(kids.indexOf(first) + 1);
+  const lead = textOf(first).replace(/^\s*why\s*:?\s*/i, "").trim();
+  const tail = rest.length && typeof rest[0] === "string" ? [rest[0].replace(/^\s*:?\s*/, ""), ...rest.slice(1)] : rest;
+  return [lead, ...tail].filter((x) => x !== "");
+};
+
+/**
+ * One stanza's children, split into the three things the card draws from.
+ *
+ * THE LEAVES ARE READ OFF THE BLOCK PROPS, not off the raw markdown: `dname` and `dattrs` are this
+ * renderer's own, so the prose the card draws and the edges it draws come from one parse and cannot
+ * disagree about what the author wrote. (Variant B found its Why in the mounted DOM to avoid
+ * matching element types; the block props are the stable half of the same pipeline and need no
+ * mount at all.)
+ */
+export function stanzaParts(children) {
+  const body = [];
+  const leaves = [];
+  let why = null;
+  React.Children.forEach(children, (child) => {
+    if (!React.isValidElement(child)) {
+      if (String(child == null ? "" : child).trim()) body.push(child);
+      return;
+    }
+    const p = child.props || {};
+    if (p.dname === "relation" || p.dname === "uses") {
+      let a = {};
+      try {
+        a = JSON.parse(p.dattrs || "{}") || {};
+      } catch {
+        a = {};
+      }
+      leaves.push(
+        p.dname === "uses"
+          ? { kind: "uses", verb: "ref", to: a.ref || "", relationship: a.relationship || "", why: "" }
+          : {
+              kind: "relation",
+              verb: a.verb || "",
+              to: a.to || "",
+              relationship: a.relationship || "",
+              why: a.why || "",
+            },
+      );
+      return;
+    }
+    const w = why ? null : whyOf(child);
+    if (w) {
+      why = w;
+      return;
+    }
+    body.push(child);
+  });
+  return { body, why, leaves };
+}
+
+const Concept = ({ attrs = {}, kind = "container", label = "", children }) => {
+  const stanza = useStanza();
+  const members = useDocMembers() || {};
+  const [peek, setPeek] = useState(null);
+
+  // A LEAF HAS NO BODY — its children ARE its label (`::concept[run]{id=run}`), the leaf-label
+  // defect class Decision.js pinned: remark-directive parses the bracket content into children, so
+  // a card that draws both says its name twice.
+  const leaf = kind === "leaf";
+  const { body, why, leaves } = useMemo(() => (leaf ? { body: [], why: null, leaves: [] } : stanzaParts(children)), [leaf, children]);
+
+  const node = useMemo(
+    () =>
+      conceptNode({
+        attrs,
+        leaves,
+        label,
+        scope: stanza.scope,
+        at: stanza.at,
+        home: String(members.docPath || "").split("/").pop() || "",
+      }),
+    [attrs, leaves, label, stanza.scope, stanza.at, members.docPath],
+  );
+
+  // THE TAPE is the hovered edge's own sentence, and it is the card's footer. The dial holds this
+  // state because it owns the hover; in a document the card owns it, so the same footer reads the
+  // same way — `relationship=` carries the substance of the relating, and an edge with none says so
+  // by being silent rather than by printing a restated definition.
+  const tape = useMemo(() => {
+    const e = peek && node.out.find((x) => x.key === peek);
+    if (!e) return null;
+    return {
+      verb: e.verb,
+      fromLabel: node.label,
+      toLabel: e.to.split(":").pop(),
+      relationship: e.relationship,
+      why: e.why,
+    };
+  }, [peek, node]);
+
+  const onAddress = async (which, value, el) => {
+    const r = await pressProvenance(which, value);
+    if (r && !r.ok && el) {
+      el.title = r.refusal;
+      el.classList.add("is-refused");
+    }
+  };
+
+  return (
+    <div className="md-concept-card" data-concept={node.id || undefined}>
+      <Bloom node={{ ...node, body: body.length ? body : null, why }} tape={tape} onPeek={setPeek} onAddress={onAddress} />
     </div>
-  ) : null;
-
-/** The row and its expansion — the same two `<tr>`s the profile table draws. */
-const ConceptRow = ({ attrs = {}, label = "", children }) => {
-  const [open, setOpen] = useState(false);
-  const id = String(attrs.id || "").trim();
-  const heading = String(label || attrs.label || id || "concept").trim();
-  const docs = splitList(attrs.docs);
-  const from = splitList(attrs.from);
-  const toggle = () => setOpen((o) => !o);
-
-  return (
-    <>
-      {/* THE ROW IS THE CONTROL — the same rule as the profile table, and the same trap: the inner
-          button must stopPropagation or the row handler fires behind it and the press reads as
-          having done nothing. */}
-      <tr className={`ctbl__row${open ? " ctbl__row--open" : ""}`} onClick={toggle} data-key={id || heading}>
-        <td className="ctbl__x">
-          <button
-            type="button"
-            className="ctbl__expander"
-            aria-expanded={open}
-            aria-label={`${open ? "Collapse" : "Expand"} ${heading}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              toggle();
-            }}
-          >
-            {open ? "▾" : "▸"}
-          </button>
-        </td>
-        <td className="ctbl__name">
-          <span className="ctbl__label">{heading}</span>
-          {id ? <code className="ctbl__id">{id}</code> : null}
-        </td>
-        <td className="md-concept__chips-cell">
-          <Chips docs={docs} from={from} />
-        </td>
-      </tr>
-      {open ? (
-        <tr className="ctbl__detail-row">
-          <td colSpan={3}>
-            <div className="ctbl__detail">
-              {/* THE BODY AND THE RELATIONS ARE THE CHILDREN THE PARSER ALREADY GAVE US. The
-                  relations render themselves — a `<relation>` with a `to=` that is not a concept
-                  address still draws its own visible refusal, which is the grammar refusing to let
-                  a pointer lie, and that must not be swallowed by moving it into a cell. */}
-              <div className="md-concept__body">{children}</div>
-            </div>
-          </td>
-        </tr>
-      ) : null}
-    </>
   );
 };
 
-// A STANDALONE CONCEPT WRAPS ITSELF. Nothing in the grammar requires a `<concept>` to sit inside an
-// `<ontology>`, and a bare `<tr>` outside a `<table>` is invalid HTML that React hoists away — so a
-// concept that hears no container becomes a one-row table rather than a mangled fragment.
-const Concept = (props) => {
-  const inTable = useInOntologyTable();
-  if (inTable) return <ConceptRow {...props} />;
-  return (
-    <table className="ctbl__table md-concept__lone">
-      <tbody>
-        <ConceptRow {...props} />
-      </tbody>
-    </table>
-  );
-};
-
-export { ConceptRow };
 export default Concept;

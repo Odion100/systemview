@@ -1,0 +1,351 @@
+// THE BLOOM'S OWN RULES, LIFTED OUT SO TWO SURFACES CAN SHARE THEM RATHER THAN RESEMBLE EACH OTHER.
+//
+// His ask 2026-12-25, looking at the dial: *"the card that pops up in the middle and shows the
+// definition of the concept — take that card, that exact card, and use it as the concept markdown."*
+// A `<concept>` in a document now mounts the same `Bloom` component, so the rules it draws with have
+// to be reachable from the markdown atom too. They are a partial rather than a copy for the reason
+// the table ruling gave this morning and did not stop being true: a second set of class names styled
+// to match is how one shape ends up meaning two different things.
+//
+// `styles.scss` imports this, so the dial is unchanged — nothing moved but the file boundary. The
+// document's overrides (it is not floating in an SVG, it has no tail, it spends the column's width)
+// live in the markdown atom's own `ontology.scss` and never in here.
+
+// THE VERB TONES, AT `:root` AND NOT ON `.orrery`. Direction is what an edge's drawing carries, so
+// the tone family has to reach every surface that draws one — the dial's SVG strokes and a card
+// mounted in a document, which has no `.orrery` ancestor at all. Declared here because this is the
+// file both of them import.
+:root {
+  --orr-kin: #8f6fe0;
+  --orr-part: #4f7fd4;
+  --orr-govern: #c08a2a;
+  --orr-call: #1f9b7c;
+  --orr-mirror: #c25fa0;
+  --orr-proxy: #d1703f;
+  --orr-weak: #97a0b8;
+  --orr-lateral: #6f7789;
+}
+
+:root.sv-dark {
+  --orr-kin: #ab8cf0;
+  --orr-part: #7fa6e8;
+  --orr-govern: #d8a53f;
+  --orr-call: #42c2a0;
+  --orr-mirror: #e07fbd;
+  --orr-proxy: #e8905f;
+  --orr-weak: #7b8396;
+  --orr-lateral: #8b93a7;
+}
+
+// THE BLOOM — A BALLOON, AND IT USED TO BE A DISC. The disc was deliberate and the reasoning was
+// wrong in one specific way: clipping to a circle meant the content had to live in the inscribed
+// square, 277×277 inside a 416×416 footprint, so 44% of the space was readable and the rest was
+// round corner. His catch, 2026-12-24, having read the element's own size off his window:
+// *"the circle in the middle … so small … I know it's only a little bit of space. Maybe you just
+// have space to grow. It's currently 416 by 416 … or a balloon."*
+//
+// WHAT THE OLD COMMENT GOT RIGHT IS KEPT: a rectangle sitting in the middle of a dial is a card
+// that got lost. A balloon is not that — it is anchored, it has a tail pointing at the empty seat
+// the concept left, and its edges still re-anchor to the rim radius the geometry never stopped
+// using. So it reads as *this node, opened*, and not as a panel that happens to overlap a graph.
+.orrery-bloom {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  border-radius: 18px;
+  // OPAQUE, AND THAT IS A MEASUREMENT RATHER THAN A TASTE. `--sv-surface` is literally
+  // translucent in the themes he works in — `rgba(252, 253, 255, 0.44)` in one and
+  // `rgba(18, 26, 38, 0.6)` in another — so the dial showed straight through the panel and the
+  // text sat on top of moving rings. His ruling: *"the card is too transparent … it's going to be
+  // hidden so you might as well just show it even if it hides the shit a little bit."*
+  //
+  // THE TOKEN FOR THIS ALREADY EXISTS AND CARRIES HIS OWN RULE. `--sv-overlay` is defined in
+  // exactly the two themes that make `--sv-surface` glass, opaque in both, under a comment in
+  // `themes.scss` quoting him: *"modals cannot be see-through the same way. They need to have the
+  // solid background."* The fallback form resolves to `--sv-surface` everywhere else, so one
+  // declaration is right in every theme and follows the token if it ever moves.
+  //
+  // The first version of this fix hand-composited an opaque `--sv-bg` base with the surface tint
+  // over it. It was opaque and it was WRONG as engineering: a second mechanism for a solved
+  // problem, double-painting the tint in themes where the surface is already solid, and blind to
+  // any future change to the real token. Caught by a maintenance pass asking the store what it
+  // already knew about floating panels — about fifteen surfaces take this token.
+  background: var(--sv-overlay, var(--sv-surface));
+  box-shadow: 0 0 0 1px var(--sv-border), 0 18px 52px rgba(0, 0, 0, 0.38);
+  overflow: hidden;
+  animation: orrery-bloom-in 240ms ease-out;
+
+  // THE TAIL. A balloon without one is a dialog. It points down-left at the dial beneath, so the
+  // panel reads as something the graph produced rather than something laid on top of it; the real
+  // tether to the vacated seat is drawn in SVG underneath and is the authoritative pointer.
+  &::after {
+    content: "";
+    position: absolute;
+    left: 42px;
+    bottom: -9px;
+    width: 18px;
+    height: 18px;
+    background: var(--sv-overlay, var(--sv-surface));
+    border-right: 1px solid var(--sv-border);
+    border-bottom: 1px solid var(--sv-border);
+    transform: rotate(45deg);
+  }
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+    padding: 14px 16px;
+    // THE CARD SHRANK AND THE TEXT GREW, so what it holds has to be reachable rather than clipped.
+    // Scrolling the INNER and not the card keeps the rounded edge and the tail intact.
+    overflow: auto;
+  }
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  &__label {
+    flex: 1;
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--sv-text-strong);
+    line-height: 1.2;
+  }
+  &__close {
+    font: inherit;
+    font-size: 13.5px;
+    border: 0;
+    background: none;
+    color: var(--sv-text-faint);
+    cursor: pointer;
+  }
+  &__addr {
+    font-size: 12.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--sv-blue);
+    word-break: break-all;
+  }
+  &__origin {
+    font-size: 12.5px;
+    color: var(--sv-text-faint);
+    margin-bottom: 4px;
+  }
+  &__scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding-right: 4px;
+  }
+  &__aliases {
+    margin-bottom: 5px;
+  }
+  &__aliases-lead {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sv-text-faint);
+  }
+  &__alias {
+    display: inline-block;
+    font-size: 12.5px;
+    padding: 1px 5px;
+    margin: 2px 3px 0 0;
+    border-radius: 999px;
+    background: var(--sv-inset);
+    color: var(--sv-text-muted);
+  }
+  &__body {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--sv-text);
+    white-space: pre-wrap;
+  }
+  &__why {
+    margin-top: 6px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--sv-text-muted);
+    border-left: 2px solid var(--sv-amber);
+    padding-left: 6px;
+
+    &--absent {
+      border-left-color: var(--sv-border);
+      color: var(--sv-text-faint);
+      font-style: italic;
+    }
+  }
+  &__why-lead {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sv-amber-text);
+  }
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 7px;
+  }
+  &__chip {
+    font: inherit;
+    font-size: 12px;
+    padding: 2px 6px;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 999px;
+    background: var(--sv-surface);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+
+    b {
+      color: var(--sv-text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+    &--empty {
+      opacity: 0.55;
+      b { color: var(--sv-text-faint); font-weight: 400; }
+    }
+    &--open {
+      border-color: var(--sv-blue);
+      color: var(--sv-blue);
+    }
+  }
+  &__list {
+    list-style: none;
+    margin: 5px 0 0;
+    padding: 0;
+  }
+  /* A PRESSABLE ADDRESS, when the host gave the card an `onAddress`. The markdown atom does — a
+     `docs=` opens the chapter at its heading and a `from=` opens the decision record — and a
+     refused press marks the button rather than failing silently. */
+  &__item--press {
+    button {
+      all: unset;
+      cursor: pointer;
+      display: block;
+      width: 100%;
+      &:hover { text-decoration: underline; }
+      &.is-refused { color: var(--sv-amber-text); text-decoration: line-through; }
+    }
+  }
+
+  &__item {
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--sv-text-muted);
+    padding: 1px 0;
+    word-break: break-all;
+
+    &--empty {
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--sv-text-faint);
+      font-style: italic;
+    }
+  }
+  &__stubs {
+    margin-top: 7px;
+    border-top: 1px dashed var(--sv-red);
+    padding-top: 4px;
+  }
+  &__stubs-lead {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sv-red);
+  }
+  &__stub {
+    font-size: 12px;
+    color: var(--sv-text-muted);
+
+    code {
+      color: var(--sv-dead);
+      word-break: break-all;
+    }
+  }
+  &__stub-verb {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    margin-right: 4px;
+    color: var(--sv-text-faint);
+  }
+  &__stub-kind {
+    display: block;
+    color: var(--sv-text-faint);
+    font-style: italic;
+  }
+  &__relations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--sv-border-soft);
+  }
+  &__rel {
+    font: inherit;
+    font-size: 12px;
+    padding: 1px 5px;
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 4px;
+    background: var(--sv-surface);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+    max-width: 100%;
+    text-align: left;
+
+    &--in { opacity: 0.82; }
+    &--kin { border-left: 2px solid var(--orr-kin); }
+    &--part { border-left: 2px solid var(--orr-part); }
+    &--govern { border-left: 2px solid var(--orr-govern); }
+    &--call { border-left: 2px solid var(--orr-call); }
+    &--mirror { border-left: 2px solid var(--orr-mirror); }
+    &--proxy { border-left: 2px solid var(--orr-proxy); }
+    &--weak { border-left: 2px solid var(--orr-weak); }
+    &--lateral { border-left: 2px solid var(--orr-lateral); }
+  }
+  &__rel-arrow { margin-right: 3px; color: var(--sv-text-faint); }
+  &__rel-verb {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    margin-right: 4px;
+  }
+  &__rel-target { color: var(--sv-text-strong); }
+
+  &__tape {
+    flex: 0 0 auto;
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid var(--sv-border-soft);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--sv-text-muted);
+    min-height: 34px;
+    max-height: 60px;
+    overflow: hidden;
+  }
+  &__tape-sentence {
+    display: block;
+    color: var(--sv-text);
+    b {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--sv-blue);
+    }
+  }
+  &__tape-rel { display: block; }
+  &__tape-why { display: block; color: var(--sv-amber-text); }
+  &__tape-idle { font-style: italic; color: var(--sv-text-faint); }
+}
+
+@keyframes orrery-bloom-in {
+  from {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

@@ -22,7 +22,15 @@ const chipKinds = [
   { key: "observations", label: "observations", lead: "notes filed against it" },
 ];
 
-export default function Bloom({ node, width, height, tape, onWalk, onClose, onPeek }) {
+// IT IS MOUNTED IN TWO PLACES NOW, and the second one is a DOCUMENT. His ask 2026-12-25, with a
+// shot of this card open on the dial: *"take that card, that exact card, and use it as the concept
+// markdown."* So a `<concept>` block builds the same node shape and mounts this component — the one
+// card, not a copy of its look. Two props are optional for exactly that reason and both are HONEST
+// ABSENCES rather than switches: with no `onClose` there is no ✕, because a card that is the
+// document's own prose has no dial to go back to; with no `onAddress` the provenance lists stay
+// plain text, because only the markdown atom knows how to open a corpus heading or a decision
+// record. The dial passes neither today and draws exactly what it drew before.
+export default function Bloom({ node, width, height, tape, onWalk, onClose, onPeek, onAddress }) {
   const [open, setOpen] = useState(null);
   if (!node) return null;
   // IT IS A BALLOON, NOT A DISC, AND THAT IS WHY IT IS READABLE. It used to be a circle, so the
@@ -37,9 +45,11 @@ export default function Bloom({ node, width, height, tape, onWalk, onClose, onPe
       <div className="orrery-bloom__inner">
         <div className="orrery-bloom__head">
           <div className="orrery-bloom__label">{node.label || node.id}</div>
-          <button type="button" className="orrery-bloom__close" onClick={onClose} title="back to the whole dial">
-            ✕
-          </button>
+          {onClose ? (
+            <button type="button" className="orrery-bloom__close" onClick={onClose} title="back to the whole dial">
+              ✕
+            </button>
+          ) : null}
         </div>
         <div className="orrery-bloom__addr" title="the address, dialable verbatim">
           concept:{node.scope}:{node.id}
@@ -99,11 +109,19 @@ export default function Bloom({ node, width, height, tape, onWalk, onClose, onPe
           {open ? (
             <ul className="orrery-bloom__list">
               {(node[open] || []).length ? (
-                (node[open] || []).map((v) => (
-                  <li key={v} className="orrery-bloom__item">
-                    {v}
-                  </li>
-                ))
+                (node[open] || []).map((v) =>
+                  onAddress && (open === "docs" || open === "from") ? (
+                    <li key={v} className="orrery-bloom__item orrery-bloom__item--press">
+                      <button type="button" onClick={(e) => onAddress(open, v, e.currentTarget)}>
+                        {v}
+                      </button>
+                    </li>
+                  ) : (
+                    <li key={v} className="orrery-bloom__item">
+                      {v}
+                    </li>
+                  ),
+                )
               ) : (
                 <li className="orrery-bloom__item orrery-bloom__item--empty">
                   the field exists on every concept and this one carries nothing — {FIELD_HOME[open]}

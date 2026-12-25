@@ -1,9 +1,16 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import Ontology from "./Ontology";
-import Concept, { ConceptRow, splitList } from "./Concept";
+import Concept, { splitList } from "./Concept";
 import Relation from "./Relation";
 import Uses from "./Uses";
+import { pressProvenance } from "./provenanceChips";
+
+jest.mock("./provenanceChips", () => ({
+  pressProvenance: jest.fn(async () => ({ ok: true })),
+  STALE_CAVEAT: "caveat",
+}));
+const press = pressProvenance;
 
 // RFC-085 — the four blocks render as structured surfaces, never raw tag source. Leaf and
 // container forms both, because the leaf-label defect class is pinned by mounting kind="leaf".
@@ -32,75 +39,152 @@ describe("<ontology> — the container", () => {
   });
 });
 
-// A CONCEPT IS A ROW NOW — his ruling 2026-12-25, *"all of them should be instances of the table
-// that's currently in the concepts on the agent's profile page."* So the assertions follow the
-// table's rule rather than the card's: the row collapses to the concept and expands to the body.
-// The A|B|C convergence was CANCELLED by that ruling rather than decided, so there is no variant
-// switch left to test and the three variants are deleted.
-describe("<concept> — a row of the table", () => {
-  it("THE ROW SAYS THE CONCEPT AND NOTHING MORE until it is expanded — the same rule as the profile table", () => {
-    render(
-      <Concept attrs={{ id: "client", docs: "corpus:systemlynx:README#quick-start", from: "RFC-078|buapi:G-91" }} label="Client" kind="container">
-        <p>Loads a Service by name.</p>
-      </Concept>
+// A CONCEPT IS THE DIAL'S CARD NOW — his ask 2026-12-25, with a shot of it open on
+// `concept:system:rfc`: *"take that card, that exact card, and use it as the concept markdown."*
+// So the assertions are about the CARD and, more importantly, about the three things only a
+// document can get wrong: where the scope comes from, what happens to the relation leaves, and
+// what the card must NOT invent when the whole registry is not in hand.
+//
+// The leaves are constructed the way the renderer hands them over — a block element carrying
+// `dname` and a JSON `dattrs` — because that is the seam `stanzaParts` reads. The markdown atom
+// itself cannot be mounted in jest (react-markdown is ESM), so the correspondence between a real
+// `::relation{…}` line and these props is proved in the browser, not here, and that is said out
+// loud rather than implied by a passing suite.
+const Leaf = () => null;
+const leaf = (dname, attrs) => <Leaf key={JSON.stringify(attrs)} dname={dname} dattrs={JSON.stringify(attrs)} />;
+
+describe("<concept> — the card the dial opens", () => {
+  it("IS THE DIAL'S OWN CARD, not a card like it — same component, same classes, wearing the address built from the stanza's scope", () => {
+    const { container } = render(
+      <Ontology attrs={{ scope: "system", at: "1798200000000" }} label="How we work">
+        <Concept attrs={{ id: "rfc", docs: "corpus:how-we-work:rfcs.md#What makes a document an RFC" }} label="RFC">
+          <p>A design argued out BEFORE the code.</p>
+        </Concept>
+      </Ontology>,
     );
-    expect(screen.getByText("Client")).toBeInTheDocument();
-    expect(screen.getByText("client")).toBeInTheDocument();
-    // the provenance chips stay ON the row — they are the one part of the card that was never the
-    // problem, and they are how a reader reaches the prose without opening anything
-    expect(screen.getByText("corpus:systemlynx:README#quick-start")).toBeInTheDocument();
-    expect(screen.getByText("RFC-078")).toBeInTheDocument();
-    expect(screen.getByText("buapi:G-91")).toBeInTheDocument();
-    // the body is NOT in the collapsed row
-    expect(screen.queryByText("Loads a Service by name.")).toBeNull();
+    expect(container.querySelector(".orrery-bloom")).toBeTruthy();
+    expect(screen.getByText("RFC")).toBeInTheDocument();
+    expect(screen.getByText("concept:system:rfc")).toBeInTheDocument();
+    expect(screen.getByText("A design argued out BEFORE the code.")).toBeInTheDocument();
   });
 
-  it("AND EXPANDING PRINTS THE BODY — pressing the row, not only the glyph", () => {
-    const { container } = render(
-      <Concept attrs={{ id: "client" }} label="Client" kind="container">
+  it("THE BODY IS ON THE CARD, NOT BEHIND A PRESS — a stanza is prose, and prose nobody expanded is prose nobody read", () => {
+    render(
+      <Concept attrs={{ id: "client" }} label="Client">
         <p>Loads a Service by name.</p>
-      </Concept>
+      </Concept>,
     );
-    fireEvent.click(container.querySelector(".ctbl__row"));
     expect(screen.getByText("Loads a Service by name.")).toBeInTheDocument();
   });
 
-  it("A STANDALONE CONCEPT WRAPS ITSELF IN A TABLE — a bare <tr> outside a <table> is invalid HTML that React hoists away", () => {
-    const { container } = render(<Concept attrs={{ id: "run" }} label="" kind="leaf" />);
-    const table = container.querySelector("table.ctbl__table");
-    expect(table).toBeTruthy();
-    expect(table.querySelector("tr.ctbl__row")).toBeTruthy();
+  it("A RELATION LEAF BECOMES AN EDGE ON THE CARD, not a sentence in the body — one press reads it, and hovering it says what it says", () => {
+    const { container } = render(
+      <Ontology attrs={{ scope: "system" }} label="How we work">
+        <Concept attrs={{ id: "rfc" }} label="RFC">
+          <p>the body</p>
+          {leaf("relation", { verb: "has-part", to: "concept:claim", relationship: "an RFC reduces to claims" })}
+        </Concept>
+      </Ontology>,
+    );
+    const rel = container.querySelector(".orrery-bloom__rel");
+    expect(rel).toBeTruthy();
+    expect(rel).toHaveTextContent("has-part");
+    expect(rel).toHaveTextContent("claim");
+    // the footer is idle until an edge is hovered, and then it carries the edge's own sentence
+    expect(screen.getByText("hover an edge to read what it says")).toBeInTheDocument();
+    fireEvent.mouseEnter(rel);
+    expect(screen.getByText(/an RFC reduces to claims/)).toBeInTheDocument();
   });
 
-  it("AN ONTOLOGY'S CONCEPTS SHARE ONE TABLE — not a table each, which is the whole point of the container telling its children it exists", () => {
-    // FOUND BY A MUTATION THAT DID NOT FAIL (2026-12-25): removing the provider made every concept
-    // wrap itself in its own one-row table, which still renders something, and nothing noticed. One
-    // table per concept is a stack of boxes rather than a table — the columns stop lining up, which
-    // is the one thing a table is FOR.
+  it("A `to=` THAT IS NOT AN ADDRESS IS A VISIBLE REFUSAL, never a quiet edge — the grammar's one refusal survives the move onto the card", () => {
     const { container } = render(
-      <Ontology attrs={{ scope: "system", label: "The practice" }}>
-        <Concept attrs={{ id: "run" }} label="run">
-          <p>work in flight</p>
-        </Concept>
-        <Concept attrs={{ id: "claim" }} label="claim">
-          <p>a checkable sentence</p>
-        </Concept>
-      </Ontology>
+      <Concept attrs={{ id: "rfc" }} label="RFC">
+        {leaf("relation", { verb: "documented-by", to: "docs/API.md#events" })}
+      </Concept>,
     );
-    expect(container.querySelectorAll("table")).toHaveLength(1);
-    expect(container.querySelectorAll("tr.ctbl__row")).toHaveLength(2);
+    expect(screen.getByText("refused — not a concept address")).toBeInTheDocument();
+    expect(screen.getByText("docs/API.md#events")).toBeInTheDocument();
+    expect(container.querySelector(".orrery-bloom__rel")).toBeNull();
   });
 
-  it("a leaf concept still draws its heading — the leaf-label defect class", () => {
-    // with no label the heading falls back to the id, so "run" renders twice: heading + id chip
-    const { container } = render(
-      <table>
-        <tbody>
-          <ConceptRow attrs={{ id: "run" }} label="" kind="leaf" />
-        </tbody>
-      </table>
+  it("AN EDGE POINTING AT THE CONCEPT ITSELF IS A STUB TOO — and it says which fault it is", () => {
+    render(
+      <Ontology attrs={{ scope: "system" }} label="x">
+        <Concept attrs={{ id: "rfc" }} label="RFC">{leaf("relation", { verb: "is-a", to: "concept:rfc" })}</Concept>
+      </Ontology>,
     );
-    expect(container.querySelector(".ctbl__label")).toHaveTextContent("run");
+    expect(screen.getByText("points at itself")).toBeInTheDocument();
+  });
+
+  it("THE WHY IS LIFTED INTO THE CARD'S OWN BAND and its bold lead is not printed twice", () => {
+    const { container } = render(
+      <Concept attrs={{ id: "rfc" }} label="RFC">
+        <p>
+          <strong>Why:</strong> so what was agreed is checkable later.
+        </p>
+      </Concept>,
+    );
+    const why = container.querySelector(".orrery-bloom__why");
+    expect(why).toHaveTextContent("so what was agreed is checkable later.");
+    expect(container.querySelectorAll(".orrery-bloom__why-lead")).toHaveLength(1);
+    expect(why.className).not.toMatch("absent");
+  });
+
+  it("AND A CONCEPT WITH NO WHY SAYS SO — an empty field drawn as existing-and-empty, which is the whole reason the card ships every field", () => {
+    const { container } = render(
+      <Concept attrs={{ id: "rfc" }} label="RFC">
+        <p>a body with no reason in it</p>
+      </Concept>,
+    );
+    expect(container.querySelector(".orrery-bloom__why--absent")).toBeTruthy();
+    expect(screen.getByText(/none recorded/)).toBeInTheDocument();
+  });
+
+  it("STANDING ALONE THE SCOPE READS `document` — not an invented rung, because a stanza written that way registers nothing and the card must not hide it", () => {
+    render(<Concept attrs={{ id: "run" }} label="run" />);
+    expect(screen.getByText("concept:document:run")).toBeInTheDocument();
+  });
+
+  it("THE IN-COUNT IS ALWAYS 0 IN A DOCUMENT, and observations are empty — in-degree and filed notes need the whole registry, and a stanza holds its own", () => {
+    const { container } = render(
+      <Ontology attrs={{ scope: "system" }} label="x">
+        <Concept attrs={{ id: "rfc" }} label="RFC">
+          <p>b</p>
+          {leaf("relation", { verb: "has-part", to: "concept:claim" })}
+        </Concept>
+      </Ontology>,
+    );
+    expect(container.querySelector(".orrery-bloom__deg")).toHaveTextContent("1 out / 0 in");
+    expect(screen.getByTitle(/observations/)).toHaveTextContent("none");
+  });
+
+  it("A `<uses>` LEAF IS THE UNTYPED EDGE AND IT COUNTS AS ONE — the field the store fills from the same writing", () => {
+    const { container } = render(
+      <Ontology attrs={{ scope: "system" }} label="x">
+        <Concept attrs={{ id: "rfc" }} label="RFC">{leaf("uses", { ref: "concept:system:run", relationship: "rides a run" })}</Concept>
+      </Ontology>,
+    );
+    expect(container.querySelector(".orrery-bloom__rel")).toHaveTextContent("ref");
+    fireEvent.click(screen.getByTitle(/untyped references/));
+    expect(screen.getByText("concept:system:run")).toBeInTheDocument();
+  });
+
+  it("THE PROVENANCE ADDRESSES STAY PRESSABLE — docs= opens the chapter, and a refusal marks the press rather than failing silently", async () => {
+    press.mockResolvedValueOnce({ ok: true });
+    const { container } = render(
+      <Concept attrs={{ id: "rfc", docs: "corpus:how-we-work:rfcs.md#What makes a document an RFC" }} label="RFC" />,
+    );
+    fireEvent.click(screen.getByTitle(/what documents it/));
+    const btn = screen.getByRole("button", { name: /corpus:how-we-work/ });
+    fireEvent.click(btn);
+    await waitFor(() => expect(press).toHaveBeenCalledWith("docs", "corpus:how-we-work:rfcs.md#What makes a document an RFC"));
+    expect(btn.classList.contains("is-refused")).toBe(false);
+
+    press.mockResolvedValueOnce({ ok: false, refusal: "no such heading" });
+    fireEvent.click(btn);
+    await waitFor(() => expect(btn.classList.contains("is-refused")).toBe(true));
+    expect(btn.title).toBe("no such heading");
+    expect(container.querySelector(".orrery-bloom")).toBeTruthy();
   });
 
   it("splitList reads |-separated provenance and drops empties", () => {

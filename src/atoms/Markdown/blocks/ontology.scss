@@ -1,4 +1,4 @@
-/* THE ONTOLOGY STANZA AND ITS ROWS, in a document.
+/* THE ONTOLOGY STANZA AND ITS CARDS, in a document.
  *
  * WHY THIS FILE EXISTS AT ALL, stated because its absence was a real defect for about ten minutes:
  * `md-ontology__*` was never styled by the container's own stylesheet — it was styled INSIDE the
@@ -6,10 +6,18 @@
  * therefore took the container's styling with them, and a block that renders unstyled in the chat
  * is a block that looks broken whatever its markup says.
  *
- * AND THE ROW CLASSES COME FROM THE TABLE'S OWN STYLESHEET, imported by Concept.js rather than
- * copied here. That is the whole of "an instance of the table" — one stylesheet, so a row in a
- * document and a row on the Context page cannot drift. A second set of rules styled to match is how
- * two surfaces end up meaning different things by the same shape. */
+ * AND THE CARD'S RULES COME FROM THE DIAL'S OWN STYLESHEET, imported by Concept.js rather than
+ * copied here — `ConceptOrrery/bloom.scss`, the partial both surfaces now share. That is the whole
+ * of "that exact card": one set of rules, so the card in a document and the card the dial opens
+ * cannot drift. A second set styled to match is how two surfaces end up meaning different things by
+ * the same shape.
+ *
+ * WHAT IS LEFT IN THIS FILE IS ONLY WHAT A DOCUMENT CHANGES ABOUT IT, and each one is a fact about
+ * the page rather than a taste: the dial's card floats in a fixed `foreignObject` box, so it is
+ * given a width and a height and it scrolls inside them — in a document it has a column instead,
+ * and nothing below it to overlap, so it spends the width and grows to its content. The tail and
+ * the drop shadow go with the float: they said "this is above the dial", and here it is the prose
+ * itself. */
 
 .md-ontology {
   margin: 10px 0;
@@ -50,9 +58,6 @@
 
   &__body { padding: 0; }
 
-  /* The table fills the container — no inner margin, because the container's border is the frame. */
-  &__table { margin: 0; width: 100%; }
-
   /* A PROJECTED STANZA IS VISIBLY NOT AN AUTHORED ONE (c-derived-wears-its-source). */
   &--derived {
     border-style: dashed;
@@ -60,40 +65,47 @@
   }
 }
 
-.md-concept {
-  /* The provenance chips ride the ROW, because they are how a reader reaches the prose without
-     opening anything — the one part of the card that was never the problem. */
-  &__chips-cell { text-align: right; }
+/* THE CARD, IN A COLUMN RATHER THAN FLOATING OVER A DIAL. */
+.md-concept-card {
+  margin: 10px 0;
 
-  &__provenance {
-    display: inline-flex;
-    gap: 5px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+  .orrery-bloom {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    /* The dial's card is a balloon ABOVE a moving graph, so it is opaque, shadowed and tailed. In a
+       document it is the prose, so it sits on the document's own block surface with the block
+       border every other block wears, and the tail that pointed at a vacated seat on the ring has
+       nothing to point at. */
+    background: var(--sv-block);
+    box-shadow: none;
+    border: 1px solid var(--sv-block-border);
+    animation: none;
+
+    &::after { content: none; }
   }
 
-  &__chip {
-    font-size: 10px;
-    padding: 1px 6px;
-    border-radius: 9px;
-    border: 1px solid var(--sv-border-soft);
-    color: var(--sv-text-muted);
-    cursor: pointer;
-
-    &--docs { border-color: var(--sv-border); }
-    &--from { font-style: italic; }
-
-    /* A REFUSED PRESS SAYS SO ON THE CHIP — the resolver's refusal is put in the title and this
-       class is added, so a pointer that does not resolve cannot read as one that does. */
-    &.is-refused {
-      color: var(--sv-amber-text);
-      border-color: var(--sv-amber-text);
-      text-decoration: line-through;
-    }
+  .orrery-bloom__scroll {
+    /* It grows to its content: a document scrolls already, and a scroller inside a scroller is how
+       a body gets hidden from a reader who has no idea it is there. */
+    overflow: visible;
+    max-height: none;
   }
 
-  &__body { font-size: 12px; line-height: 1.6; }
+  /* The body is rendered MARKDOWN here, not the store's flattened prose, so its paragraphs need
+     the document's own rhythm back. */
+  .orrery-bloom__body {
+    p { margin: 0 0 8px; }
+    p:last-child { margin-bottom: 0; }
+    code { font-size: 0.92em; }
+  }
+}
 
-  /* A standalone concept is its own one-row table and has no container border around it. */
-  &__lone { margin: 10px 0; }
+/* INSIDE AN `<ontology>` the cards stack with the container's padding; standing alone the card is
+   its own block and keeps its own margin. */
+.md-ontology__body .md-concept-card {
+  margin: 0;
+  padding: 8px 10px;
+
+  & + .md-concept-card { border-top: 1px solid var(--sv-block-border); }
 }

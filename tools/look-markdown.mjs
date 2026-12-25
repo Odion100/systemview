@@ -122,11 +122,29 @@ const sass = require("sass");
 // correct; the instrument was missing the half of the cascade that colours it, and reported the
 // absence as a rendering. Measured 2026-12-20, the second time this tool was caught reporting
 // confidently about something it could not see.
-const SHEETS = [
-  "src/sass/theme.scss",
-  "src/atoms/Markdown/styles.scss",
-  "src/atoms/PlanLedger/styles.scss",
-];
+// AND IT IS DERIVED, NOT TYPED. This was a hand-kept list of three, and a hand-kept list is the
+// instrument that answers cleanly about the wrong field: a block whose stylesheet joined later is
+// photographed unstyled and the photograph still reads like a rendering. Measured 2026-12-25 — the
+// concept card (`ConceptOrrery/bloom.scss`, imported by the concept block) drew with no frame at
+// all here while being correct in the window. So the list is now READ OFF THE IMPORTS: every
+// `import "….scss"` reachable from the markdown atom's own sources, resolved to a real path.
+const scssImports = (dir, seen = new Set()) => {
+  for (const name of fs.readdirSync(dir)) {
+    const full = path.join(dir, name);
+    const st = fs.statSync(full);
+    if (st.isDirectory()) {
+      scssImports(full, seen);
+      continue;
+    }
+    if (!/\.js$/.test(name) || /\.test\.js$/.test(name)) continue;
+    for (const m of fs.readFileSync(full, "utf8").matchAll(/import\s+"([^"]+\.scss)"/g)) {
+      const target = path.resolve(path.dirname(full), m[1]);
+      if (fs.existsSync(target)) seen.add(path.relative(ROOT, target));
+    }
+  }
+  return seen;
+};
+const SHEETS = ["src/sass/theme.scss", ...[...scssImports(path.join(ROOT, "src/atoms/Markdown"))].sort()];
 fs.writeFileSync(
   path.join(OUT, "md.css"),
   SHEETS.map((rel) =>
