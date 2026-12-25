@@ -1536,3 +1536,43 @@
     color: var(--sv-text-faint);
   }
 }
+
+// CORPORA — the shelf beside the note counts. Same rhythm as the subscription rows above it, so the
+// two halves of the retrieved layer read as one family rather than as a bolt-on.
+.agent-profile__corpora {
+  margin-top: 10px;
+}
+.agent-profile__corpus {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 3px 0;
+  font-size: 12px;
+}
+.agent-profile__corpus-name {
+  font-weight: 600;
+}
+.agent-profile__corpus-n {
+  opacity: 0.75;
+}
+.agent-profile__corpus-tag,
+.agent-profile__corpus-via {
+  opacity: 0.55;
+  font-size: 11px;
+}
+// DRIFT IS THE ONE THING HERE THAT CHANGES WHAT HE WOULD DO, so it is the one thing that gets a
+// colour — and the token is `--sv-red` rather than `--sv-danger` on the theme's own distinction:
+// danger is a destructive VERB (delete, clear), red is A FAILURE THAT HAPPENED. A chunk that has
+// drifted from disk is the second — it is already answering confidently out of a dead world.
+//
+// I first wrote an invented "warn" token with its own hex fallback, and the theme-token suite
+// caught it. theme.scss's own comment records the two tokens below having once been referenced in
+// two stylesheets and defined nowhere, each carrying its own fallback — the same mistake, and the
+// reason that suite exists. (Naming the invented token in prose here would trip the same scanner:
+// it reads the stylesheet's TEXT, comments included, which is correct — a token mentioned in a
+// comment is a token somebody will copy.)
+.agent-profile__corpus-warn {
+  color: var(--sv-red);
+  font-size: 11px;
+}

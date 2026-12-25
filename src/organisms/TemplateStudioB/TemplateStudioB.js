@@ -30,6 +30,7 @@ import JobsSection from "./sections/JobsSection";
 import HooksEditor from "./sections/HooksEditor";
 import CompactionBar from "../../molecules/CompactionBar/CompactionBar";
 import "./TemplateStudioB.scss";
+import { corpusSlotOf, audienceCarries as audienceCarriesFn } from "../../utils/corpusCarry";
 
 // What each level means, in the summary line — the same three the harness composes into the prompt.
 const VERBOSITY_SUMMARY = {
@@ -422,9 +423,12 @@ const TemplateStudioB = ({ onOpenDoc, autoSelect = true, selected = null, onSele
   // slot list. An agent's slot is its projectCode (what the store scopes to); a template has none,
   // so only "everyone" corpora ride its spawns.
   const corpusNames = corpora.map((c) => c.name);
-  const corpusSlot = cur && cur.kind === "agent" ? (draft && (draft.projectCode || draft.id)) || cur.key : "";
-  const audienceCarries = (c) =>
-    !!c && (c.agents === "everyone" || (Array.isArray(c.agents) && !!corpusSlot && c.agents.includes(corpusSlot)));
+  // THE SLOT AND THE AUDIENCE RULE ARE ONE DEFINITION NOW — `utils/corpusCarry`, shared with the
+  // Context tab's read-only report, for the same reason `skillCarry` is shared: two surfaces asking
+  // who carries what must never answer differently, and a second copy of a membership rule drifts
+  // without anybody seeing it. A template keeps its own empty-slot case here (no identity, no cwd).
+  const corpusSlot = cur && cur.kind === "agent" ? corpusSlotOf(draft) || cur.key : "";
+  const audienceCarries = (c) => audienceCarriesFn(c, corpusSlot);
   // what the STORE already gives this one (read-only here — changing a corpus's audience is a store
   // operation, not a def edit), and the PINNABLE rest (def.corpora is an explicit extra carry).
   const storeCarried = corpora.filter(audienceCarries);
