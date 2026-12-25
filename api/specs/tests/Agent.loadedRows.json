@@ -351,7 +351,7 @@
     ]
    },
    {
-    "title": "THE GREY FALLS ON THE MORTAL HALF AND NOWHERE ELSE: a touched row carries `lost` and a HELD row carries no such key AT ALL — holding is precisely how a dial survives a compaction, so a `lost: false` on a held row could only ever be false and would invite the question it answers",
+    "title": "THE GREY FALLS ON THE MORTAL HALF AND NOWHERE ELSE — a touched row carries `lost` and a HELD row carries no such key at all, because holding is precisely how a dial survives a compaction. BOTH HALVES ARE ASSERTED NOW: `counts.lost` floored at ZERO proved the absence and never the presence — replace mark()'s edge test with `lost: false` and every step stayed green, which a blind pass caught under this very title. The count is floored at ONE, which this step may do because main[3] already requires a compaction in the retained window. The ROW is deliberately type-only: touched sorts newest-first, so touched[0] is after the cliff on any session that has worked since compacting, and pinning it true was a second un-failable assertion in the other direction.",
     "namespace": {
      "serviceId": "Hub",
      "moduleName": "Agent",
@@ -436,7 +436,7 @@
       "validations": [
        {
         "name": "min",
-        "value": 0
+        "value": 1
        }
       ],
       "save": true

@@ -264,7 +264,12 @@ function loopBlock({ agent, session } = {}) {
     // WHERE THESE CHARACTERS CAME FROM, on the answer rather than in a comment — a surface claiming
     // to show the literal block should be able to say what it read, and a reader should not have to
     // take the window's word for the provenance.
-    via: "the CLI transcript, which is where the composed block survives — autobot emits it nowhere (G-120)",
+    // CORRECTED 2026-12-25, caught by a blind pass over this claim's own marks. This string said
+    // "autobot emits it nowhere (G-120)" and it is RENDERED ON SCREEN as the provenance of the
+    // layer — under a claim whose note says the provenance is not taken on the window's word. G-120
+    // came back resolved; the companion string in the window's seam was corrected and this one was
+    // not, so the surface was testifying to an absence that had been closed.
+    via: "the CLI transcript — the fallback road. The composed block is now ANNOUNCED as its own event (autobot G-120, resolved), and the window reads that first; this door answers for turns recorded before that armed.",
   };
 }
 

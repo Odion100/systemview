@@ -1,6 +1,6 @@
 [
  {
-  "title": "THE LOADED ROWS SHOW HELD BESIDE TOUCHED WITH THEIR RAW FACTS, GREY WHAT A COMPACTION COST AS THE RE-DIAL LIST, AND SCORE NOTHING — asserted on all THREE readings of the surface, so the claim is met whichever one he keeps rather than on a favourite",
+  "title": "THE LOADED ROWS SHOW HELD BESIDE TOUCHED WITH THEIR RAW FACTS, GREY WHAT A COMPACTION COST AS THE RE-DIAL LIST, AND SCORE NOTHING — asserted on all THREE readings of the surface, so the claim is met whichever one he keeps rather than on a favourite — and a SKILL rows with the same raw facts, beside the concepts on two readings and as its own band on the third, which is reported rather than scored",
   "namespace": {
    "serviceId": "Test",
    "moduleName": "Window",
@@ -37,7 +37,12 @@
      {
       "namespace": "results.whyNot",
       "expected_type": "string",
-      "validations": [],
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": ""
+       }
+      ],
       "save": true
      },
      {
@@ -450,7 +455,78 @@
      {
       "namespace": "results.cases",
       "expected_type": "number",
-      "validations": [],
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.ledgerStandsASkillInTheTouchedStreamBesideTheConcepts",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.ledgerGivesASkillRowTheSameRawFactsAsAConcept",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.lifelinesRowsASkillInTheTouchedBandBesideTheConcepts",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tenancyDrawsSkillsAsTheirOwnBandNotInTheConceptStream",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.lifelinesGreysASkillEvenWhileItsRunIsOpen",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tenancyGreysASkillEvenWhileItsRunIsOpen",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
       "save": true
      }
     ]

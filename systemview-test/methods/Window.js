@@ -468,6 +468,31 @@ module.exports = {
       lifelinesPutsTheRawFactsOnScreenAsNumbersAndNotOnlyAsALength: passed(run, "puts the raw facts on screen as NUMBERS"),
       lifelinesDrawsTheRefreshAsAJointAndLeavesAnUnrefreshedRowWithoutOne: passed(run, "marks the REFRESH as a joint inside the span"),
       tenancyStandsBothRegistersUnderTheOneSurfaceWord: passed(run, "stands both registers under the ONE surface word"),
+
+      // ── c-a-loaded-skill-rows-beside-the-concepts — ADDED 2026-12-25, AND THE CLAIM WAS MARKED MET
+      // WITHOUT THEM. A blind pass over this walk's own marks found that the mark's note asserted
+      // "Test.Window.loadedRows asserts that all three readings actually draw them beside the
+      // concepts" while this method returned 38 booleans and NOT ONE mentioned a skill. The jest
+      // cases existed in the suites the whole time; this adapter never transcribed them, so by this
+      // file's own doctrine — it asserts NAMES, never a count, so deleting a case makes the spec say
+      // the claim lost its defence BY NAME — every one of them could have been deleted with the spec
+      // still green. A citation to evidence that does not exist is worse than no citation.
+      //
+      // AND THE TRANSCRIPTION CONTRADICTS HALF OF WHAT THAT NOTE CLAIMED, which is why it is here as
+      // three booleans and not one: TWO readings put a skill beside the concepts in one stream, and
+      // TENANCY DOES NOT — it draws skills as their own band (`.lt-band--skills`) on the shared age
+      // axis, pinned as a band distinct from `.lt-band--concepts` in its own suite. Whether a band on
+      // a shared axis counts as "beside" or as "a separate list" is HIS reading to make; this door
+      // reports which surface does which and rules on neither.
+      ledgerStandsASkillInTheTouchedStreamBesideTheConcepts: passed(run, "stands a skill IN the touched stream beside the concepts"),
+      ledgerGivesASkillRowTheSameRawFactsAsAConcept: passed(run, "gives a skill row the same raw facts as a concept row"),
+      lifelinesRowsASkillInTheTouchedBandBesideTheConcepts: passed(run, "rows a SKILL IN THE TOUCHED BAND beside the concepts"),
+      // Tenancy's own shape, reported rather than scored: a band of its own, and every band drawn
+      // even when nearly empty — which is the case that pins skills as a separate register there.
+      tenancyDrawsSkillsAsTheirOwnBandNotInTheConceptStream: passed(run, "renders both registers and every band even when two of the three are near empty"),
+      // the grey reaches a skill on ALL THREE, which is the half that genuinely is uniform
+      lifelinesGreysASkillEvenWhileItsRunIsOpen: passed(run, "GREYS A SKILL ON ITS OPEN MOMENT EVEN WHILE THE RUN IS OPEN"),
+      tenancyGreysASkillEvenWhileItsRunIsOpen: passed(run, "greys a skill on its open moment even while its run is still open"),
       tenancySaysTheEntryMomentAndTheRedialOnTheRowItself: passed(run, "a single dial is a POINT and a re-dialed one gains a span back to its first touch"),
       // THE CLAIM ASKS FOR A FACT NO RECORD CARRIES — "tokens since". The ledger names that on its
       // face rather than computing one; the other two surfaces render it nowhere and say nothing.
