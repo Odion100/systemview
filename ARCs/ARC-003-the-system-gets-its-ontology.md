@@ -436,35 +436,43 @@ done-when.
 </objective>
 
 <objective id="O-loop-context-concepts" owner="autobot" state="done" needs="O-concept-store" note="DONE 2026-12-24. RFC-095 IS BUILT — all three slices, eleven claims met, 48 proofs green, 15 suite checks, and the neighbours hold across a change on EVERY run's close path (worklist 99, context 177, concepts 60, loop-context 11, context-gate 17, and all 64 pre-existing specs). Commits 6eb94f1 and 5088098 on ElementLocator, pushed. WHAT IT WAS HELD ON IS NOW IN, AND IT WAS NEVER HIS PRESS. This note twice said settled= is his declaration and that the objective waited on it. RFC-076 §2 requires every claim met AND CO-SIGNED before settled=, so the hold was two countersignatures from systemview-test — mine to drive rather than his attention, and slower than it needed to be because the document carried NO reviewer-accounts thread for them to write into until 5f84cf0, which is a fault of mine and not a delay of theirs. BOTH ARE NOW SIGNED, and neither reviewer re-ran my green. On c-only-what-was-held-stands they built their own fixture under their own isolation — AUTOBOT_CONTEXT_DIR pinned to a scratch dir, the script refusing to run unless concepts.FILE() sits under it — and went looking for the half that makes set equality non-vacuous rather than taking it: the three near-misses genuinely leave TOUCH HISTORY, so an implementation composing the block from dials instead of holds would print exactly the walked-but-unheld addresses, and this one prints none of them. On c-the-run-closing-clears-what-it-held they MADE THE GUARD FIRE — releaseRun with how=clutched reported released=2, intoTouchHistory empty, and both addresses in notRecorded, which is the exact failure the account says nearly shipped, now reported instead of swallowed. They also pinned a residue I had not stated: releaseRun with `by` undefined releases every agent's holds under that run id, scoped only because the real path at worklist.cjs:653 passes the session's place. WHY THIS READS DONE WITH NO settled= ON RFC-095's LEAF — the same recorded decision as O-geometry-instrument, and a decision rather than an oversight: settled= is a statement about the DOCUMENT and an objective is not a document. RFC-076 §2's precondition is met in full, every requirement above is discharged, and O-monitor-surfaces names this objective in its needs= — so holding it at doing behind a press RFC-076's own §6 assigned to no slice would gate another agent's work on a formality. The leaf is left for whoever presses it; if that reading is wrong, this sentence is where to start. THE BUDGET WAS MEASURED, WHICH THE APPROVAL ASKED FOR, AND THE FIRST CEILING WAS WRONG: 220 characters clipped the MEDIAN real concept, so every entry in a real block ended mid-sentence and the block was an index rather than standing context. The system ontology an agent holds while following a procedure runs body p50 335 / max 388, so 400 renders 100% of it whole; a reference ontology runs p50 583 and stays clipped, which is the clip working rather than missing. MAX_HELD=5 stands on numbers rather than the argument from density — about 3,100 chars per run and 9,200 for the three-runs-at-once case his ruling describes, against the 50,000 in one turn this surface measured the day standing context was first switched on. TWO DEFECTS CAUGHT BEFORE SHIPPING, both recorded as decisions in the document. logDial validates `how` against a closed vocabulary and refuses an unknown one with a well-formed {ok:false}, so releasing holds as `held` against the original three words would have reported every entry released while writing nothing at all to touch history. And the overflow line promises its addresses stay dialable while happily naming one whose concept had been removed — found by WRITING THE PROOF for a different claim, which is the second time in this arc a claim's own spec turned up the defect the claim is about. AND A HOLE THAT PREDATED THIS PLAN: every spec door reaching a run was reaching his REAL worklists, because worklist.cjs reads its directory once at module load and loopContext requires it at load. Nothing had written one yet; a spec that opened a run would have. Pinned to scratch, with all 64 existing specs passing unchanged. WHAT IS NOT CLOSED: nothing here makes a concept arrive unasked and the held set still cannot populate itself, which is this arc's stated limit; there is no concept-building step in any skill, which is O-stanza-practice's; and no monitor rendering. THE NEEDS RE-AIMING ABOVE STANDS AND WAS CORRECT — the plan consumes the STORE, resolved at composition, which is exactly what the build does." told="systemlynx|systemview-test|autobot">
-**what we are building** — the concepts an agent BUILT live in loop context, on machinery that
-already exists: skills already emit loop context while their run is open, and the worklist is the
-precedent for the channel — *"if you register ontologies, then they could become a part of the loop
-context… just like the worklist is implemented during the skill."* Nothing is pre-loaded — *"if
-they get a default, then they won't build their own."* The skill's bottom-of-file ontology is the
-READING LIST; the concept-building step (the required first milestone, O-stanza-practice) is where
-the agent walks it and holds what it judges it needs; loop context is where the held set LIVES for
-the rest of the run. **Why built, why chased:** concepts are NOT INJECTED — *"we're not
-injecting"* — not by the skill, not by the system. That ruling is what the two mechanisms exist to
-serve: with nothing pushed, the agent must pull, and a required pull nothing enforces gets skipped
-— hence the milestone — definitions, not discussion, billed every turn, the densest tenant for the
-highest-rent surface. Manual loop-context strings stay — the concept tenancy is additive. The fuller slot design (a face composing from position) is room 1's and arrives with
-that room's slice, not this arc.
+**what we are building** — the concepts an agent BUILT stand for the life of a run, on machinery
+that already exists: skills already emit loop context while their run is open, and the worklist is
+the precedent for the channel — *"if you register ontologies, then they could become a part of the
+loop context… just like the worklist is implemented during the skill."* **The held set is not
+billed every turn.** It is DELIVERED AT MOMENTS — the compaction boundary and decision points
+(worklist movement, the nudge) — and searchable between them, which is enough; the cadence was the
+expensive half and never the content. **And it is not selected, it is COLLECTED by the work:**
+running a skill holds the concepts its foot declares, opening a document holds its stanza's, and the
+agent's judgment arrives as a DROP rather than a pick. Those two reversals are
+`O-memory-and-collected-holds`', recorded as `d-periodic-not-every-prompt` and
+`d-holds-are-collected-by-the-work` in RFC-095; this body states the mechanism they leave standing.
+
+**What his ruling still forbids, and it is NOT the collection:** *"if they get a default, then they
+won't build their own."* A SYSTEM default is what that refuses — a set an agent holds because the
+harness decided, learning nothing about its own work. A skill's foot and a document's stanza are
+the WORK declaring its own concepts, which is the opposite: the agent that opened the thing is what
+chose them. So the surviving half of *"we're not injecting"* is that **nothing arrives that the
+work did not name** — not the harness's taste, not an author's guess at a stranger's attention.
+Manual loop-context strings stay; the concept tenancy is additive. The fuller slot design (a face
+composing from position) is room 1's and arrives with that room's slice, not this arc.
 
 **requirements** —
-- a concept the agent HOLDS during a run is present in the composed loop context while the run is
-  open — observable there, and gone when dropped
-- a hold rides an open run and is refused without one — retrieval outside a worklist builds no loop
-  context; a run closing drops its held set on its own, the entries surviving only as touch history
-- nothing loads itself: the held set is built by the agent in the concept-building step and
-  adjusted by hold/drop from then on — the skill's bottom-of-file ontology is what the step WALKS,
-  never what the run starts holding; the loaded set being readable state is what room 1's monitor
-  surface renders
-- what is pulled is concept BLOCKS, dense, under a DECLARED budget in the shape loop context
-  already uses: at most N held concepts rendered in full PER OPEN RUN (N a named constant beside
-  `MAX_CONTAINERS`; runs stack and no cross-run arbitration exists — the agent that loads them is
-  the arbiter), each body truncated per-entry so no single concept can blow it, and an
-  overflow line naming how many more are held — proven by holding N+3 and reading the block; the
-  full body stays one dial away (the dialable-verbatim rule already guarantees it)
+- a concept the agent HOLDS stands for as long as the run is open, and is DELIVERED at the moments
+  above rather than composed into every prompt — observable where it is delivered, and gone when
+  dropped
+- a hold rides an open run and is refused without one — retrieval outside a worklist builds no
+  standing context; a run closing drops its held set on its own, the entries surviving only as touch
+  history
+- the held set POPULATES ITSELF FROM THE WORK — a skill's foot, a document's stanza — and the agent
+  adjusts it by drop (and by hold, for what it coins mid-work). Nothing is pre-loaded from a system
+  default; the loaded set being readable state is what room 1's monitor surface renders
+- what is held is concept BLOCKS, dense, each body truncated per-entry so no single concept can blow
+  the block. **The cap is on DELIVERY, not on holding** — hold what the work implies, deliver what
+  the moment carries, and NAME WHAT WAS DROPPED, so a budget is never silent. `MAX_HELD` bounded
+  attention-per-turn and that cost is gone with the per-turn delivery
+- **a POINTER is delivered at the compaction boundary even when content is not** — the one thing
+  retrieval cannot recover is knowing you hold anything at all
 - the held set is queryable with per-concept hold age — what room 1's monitor renders; HELD
   (standing, until dropped) and TOUCHED (passed through, decaying) are distinct in the record
 - no new hook type or slot machinery ships for this; it rides the existing skill loop-context path
