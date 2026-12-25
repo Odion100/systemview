@@ -76,7 +76,7 @@ card claim exercises (an unregistered block cannot draw as a card).
 ```markdown
 <ontology scope="project:systemlynx" label="SystemLynx" at="1798080000000">
 
-<concept id="client" label="Client" docs="corpus:systemlynx:README.md#Quick Start" from="RFC-078|buAPI:G-91">
+<concept id="client" label="Client" aliases="SystemLynx Client|createClient|a second independent SystemLynx client" docs="corpus:systemlynx:README.md#Quick Start" from="RFC-078|buAPI:G-91">
 Loads a Service by name and hands back every Module, methods and events included. Two doors look
 alike: `createClient()` returns a NEW independent Client (its own cache, its own session);
 `forceReload` refreshes a STALE surface on the Client you already have.
@@ -113,9 +113,10 @@ A container closed by name. What it may hold beyond concepts is deliberately not
 | | |
 |---|---|
 | `id` | the address within its scope — kebab, keyed `(id, scope)`; the class is defined once per scope, instances carry their own id with an `is-a` edge up |
-| `label` | the human name |
+| `label` | the human name — read by PEOPLE and by no instrument. The space never ranks on it, so changing a label moves no answer (G-116) |
 | `docs` | WHAT DOCUMENTS IT — a `\|`-separated list of full dialable corpus addresses (`corpus:<name>:<source>#<heading>`). The concept's prose span is the UNION of the named heading sections, each ending at the next heading of same-or-higher depth. A field, never an edge |
 | `from` | WHAT DECIDED IT — a `\|`-separated list of registered-document addresses (`RFC-078`, `G-91`, cross-repo `<project>:RFC-nnn`). The same word `<task from=…>` already uses. A field, never an edge (G-105) |
+| `aliases` | THE PHRASINGS A STRANGER WOULD SEARCH — a `\|`-separated list of alternative names, each embedded as its own entry vector resolving to this concept and excluded from pairwise readings (autobot RFC-091). A field, never an edge — and never a rename: the space ranks on the body and the `Why:` only, so a `label=` change moves nothing. Qualified names only (`SystemLynx HttpClient`, never `the HttpClient`), and a family is aliased whole or not at all. See the chapter for why both of those are load-bearing rather than taste |
 
 The body is the documentation — what the thing IS, substantive enough to stand alone (`o2`). An
 optional bold-led **Why:** carries operational intent. A concept earns its seat by being worth

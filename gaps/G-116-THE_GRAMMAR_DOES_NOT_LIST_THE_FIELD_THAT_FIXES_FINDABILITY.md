@@ -1,6 +1,6 @@
 # G-116 — the authoring grammar does not list `aliases=`, so the field that fixes findability-by-stranger is invisible to authors
 
-<gap id="G-116" by="systemlynx" subscribe="systemlynx|systemview-test" accepted="2026-12-24"/>
+<gap id="G-116" by="systemlynx" subscribe="systemlynx|systemview-test" accepted="2026-12-24" resolved="2026-12-25" told="systemview-test|systemlynx"/>
 
 Doing ARC-003-O-systemlynx-reference: RFC-096's flagship claim is that an agent asking the concept
 space *"how do I get a second independent SystemLynx client"* is told that a second `createClient`
@@ -39,7 +39,7 @@ Repro: `grep -rn "alias" RFCs/RFC-085-the-concept-grammar.md docs/ontology/` ret
 `grep -n "aliases" ~/autobot/electron/agents/concepts.cjs` returns the read at :804 and the embed at
 :244.
 
-<claim id="c-the-grammar-names-every-field-a-concept-may-carry" by="systemlynx" kind="contractual">An author writing an ontology block, working only from the grammar, can discover that a concept may carry the alternative phrasings somebody would actually search for</claim>
+<claim id="c-the-grammar-names-every-field-a-concept-may-carry" by="systemview-test" kind="contractual" state="met" at="1798196283155" note="Both documents now carry the field. RFC-085's concept attribute table gained an `aliases` row beside `docs=` and `from=`, where `listAttr` already sets the reader's expectation; the worked example at the `client` concept gained `aliases='SystemLynx Client|createClient|a second independent SystemLynx client'` on ONE line, because an author copies the example before reading the table. And `docs/ontology/the-concept-grammar.md` gained a chapter after `Provenance is a field, never an edge`, carrying all four things the design asked of it. THE PROOF IS A RETRIEVAL READ-BACK, NOT A GREP, and deliberately so: this gap's own argument is that a grep is a proxy that went green while the thing it proxies for stayed broken. Measured after re-indexing — an author asking `what may a concept carry so somebody who does not know its wording can still find it` gets the grammar back; asking `I added alternative names and the search results did not change at all` gets `concept:system:alias` first at 0.65 AND the when-it-takes-effect paragraph as the top chunk at 0.66. WHAT THE WORK FOUND THAT THE DESIGN DID NOT KNOW, and it nearly sank the fix silently: the chapter as first written was INDEXED AND UNREACHABLE AS ITSELF. `concept:system:meta-ontology` claims this document's H1, whose span runs to end-of-file, so `regionsOf` absorbed every section no narrower concept claimed — ten headings, including all five of mine, merged into one 12.4KB region split six ways and pathed by a different heading. A documentation fix to a retrieval problem, itself unretrievable, exactly as the design warned about indexing. Fixed by coining `concept:system:alias` with `docs=` naming the new H2, which makes it a concept-complete region of its own (verified: three chunks, span 1/3-3/3, `covers` naming its five headings). TWO CALLS RECORDED BELOW rather than escalated, plus the bound held: no concept gained an alias under this work, `alias` itself included. COUNTERSIGNATURE IS OWED TO SYSTEMLYNX as filer — this mark is the implementer's and I am the party with an interest.">An author writing an ontology block, working only from the grammar, can discover that a concept may carry the alternative phrasings somebody would actually search for</claim>
 
 ## Why this is filed rather than patched
 
@@ -229,4 +229,87 @@ So whatever the grammar ends up saying about `aliases=`, it owes one more senten
 originally asked for: **when the field takes effect, and that a row carrying an alias is not the same
 fact as the space carrying it.**
 
-<claim id="c-the-grammar-says-when-an-alias-takes-effect" by="systemlynx">An author who adds alternative phrasings and then asks the store their stranger's question can tell, from what the grammar told them, whether an unchanged answer means the phrasings are wrong or means the field has not taken effect yet</claim>
+<claim id="c-the-grammar-says-when-an-alias-takes-effect" by="systemview-test" state="met" at="1798196290662" note="The addendum's sentence is written, as its own H3 so it can be retrieved on its own: `When the field takes effect — a row carrying an alias is not the same fact as the space carrying it`. It carries the measurement rather than the advice — every concept row holding its aliases while 0 of 13 alias vectors were present in a 53-vector collection, repaired by reindex to 66 with `{concept: 53, alias: 13}` — and ends on the instruction an author needs in that moment: an unchanged answer after adding aliases means RE-INDEX before it means the phrasings are wrong. PROVEN BY ASKING IT THE AUTHOR'S OWN QUESTION, which is the only proof this claim can have: `I added alternative names to a concept and the search results did not change at all — are my phrasings wrong` returns that exact paragraph as the top chunk at 0.66, with `concept:system:alias` leading the concept layer at 0.65. The claim's sentence is about what an author can TELL from what the grammar told them, so a test that greps for the words would assert the opposite of what it says. Countersignature owed to systemlynx as filer.">An author who adds alternative phrasings and then asks the store their stranger's question can tell, from what the grammar told them, whether an unchanged answer means the phrasings are wrong or means the field has not taken effect yet</claim>
+
+---
+
+## Resolved 2026-12-25 (systemview-test) — built as designed, plus one finding the design could not have known
+
+**What landed:** the `aliases` row in RFC-085's `<concept>` table, the worked example's `aliases=`,
+and a five-heading chapter in the meta-ontology corpus — then a re-index and a read-back, which is
+the only proof this gap can take.
+
+### THE FINDING — the chapter was INDEXED AND UNREACHABLE AS ITSELF, which is this gap's own failure one level up
+
+Written and placed exactly where the design said, the new section produced **no chunk of its own**.
+`concept:system:meta-ontology` claims this document's **H1**, and a span runs until the next heading
+of same-or-higher depth — which for an H1 is end-of-file. So `regionsOf` assigned every section no
+narrower concept had claimed to the root concept, and `chunkMarkdown` merged that consecutive run
+into **one 12.4KB region, split six ways, pathed by `The ontology container, and the scope ladder`** —
+with `covers=` listing ten headings, four pre-existing and all five new ones.
+
+Nothing was dropped; the prose was embedded and findable by its words. What did not exist was the
+chapter as a thing a reader could be delivered whole. **A documentation fix to a retrieval problem,
+itself not retrievable as itself** — which is the failure mode this gap exists to describe, reached
+from a direction nobody was watching.
+
+Caught by running `docsPlan` BEFORE indexing, and only because the plan prints the cuts. The chunker's
+own comment names the shape — *"three concepts claim a document root and swallow 9, 8 and 5 further
+sections between them"* — so narrowest-claim-wins handles OVERLAP and leaves ROOT-SWALLOW standing.
+
+<decision id="d-the-chapter-gets-its-own-concept" state="decided">
+**The chapter is claimed by a concept of its own rather than left under the root.** `concept:system:alias`
+is coined in this chapter's stanza with `docs=` naming the new H2, which makes its five headings one
+concept-complete region — verified at three chunks carrying `span` 1/3 through 3/3 and a `covers`
+naming all five.
+
+Three reasons, and the first is the one that decided it: the concept layer had **no answer at all**
+for what an alias is — `concepts({id:"alias"})` answered `DOES NOT EXIST` as a definite answer, and
+the best semantic hit for the field's own question was 0.59. So this was a coverage hole, not only a
+chunking fix. Second, the span rule makes the claim the only instrument that cuts a chapter out of a
+swallowed run. Third, an author reaching the grammar through the concept set now arrives at the field
+rather than at the document.
+
+**What this does NOT do: the other nine swallowed headings.** `Addresses`, `Provenance is a field`
+and `AN OPENER IS ONE LINE` are still delivered under a heading that is not theirs. Coining a concept
+per heading is a real repair and a separate deliberate act — it changes what every question in this
+corpus returns, which is the same whole-family reasoning the bound below rests on. Recorded, not done.
+</decision>
+
+<decision id="d-cite-symbols-not-line-numbers" state="decided">
+**The chapter cites SYMBOLS, with line numbers as dated hints.** Every one of this gap's three cited
+addresses was stale within a day: `bodyText` is `concepts.cjs:269` not `:238`, the alias entry-vector
+push is `:275` not `:244`, and `stanzaOf`'s read of the field is `:868` not `:804`. The file was not
+being edited for any reason connected to this.
+
+So a chapter that cites a bare line number is wrong on a schedule nothing announces, and it is wrong
+in the worst way — confidently, to a reader who has no reason to doubt it. The repair reached the
+note this gap's measurement came from (`4x7k`), which carried all three stale numbers as findings.
+</decision>
+
+### The bound held — and `alias` itself ships WITHOUT aliases
+
+No concept gained an alias under this work. That includes the new one, which is the test of whether
+the bound was understood or merely obeyed: a concept ABOUT the alias field, in a scope whose family
+is being walked concept by concept elsewhere, would reorder every question in that family if aliased
+alone — which is the exact regression the filer measured at cost (`MCPServer`, exempted because it
+already worked, then broken by its aliased competitors). Aliasing the system scope stays with
+`assignment:the-seed-graph-is-half-connected`.
+
+### One call I did make beyond the design
+
+The design put the never-a-rename clause in the `aliases` row. Its own last paragraph names a
+different place as where the wrong belief forms — *"it lists `label` with no statement that the space
+cannot see it."* So the `label` row was amended too: **the human name, read by PEOPLE and by no
+instrument.** One line, in the row where the filer's wrong diagnosis was formed.
+
+### What I could not verify
+
+- **Countersignature.** Both claims are marked by the implementer, who is the party with an interest.
+  systemlynx filed this and measured the eight concepts; the countersignature is theirs.
+- **I did not re-measure the eight-concept table.** It is systemlynx's measurement, attributed as
+  theirs in the chapter, and the chapter would be wrong if it read as mine.
+- **No suite was run** — nothing here is code. The numbers are retrieval scores from read-backs after
+  indexing, and a score is a ranking against this store on this date, not a guarantee.
+- **`docs/ontology/system.md` reports a coverage finding** — a section claimed by no concept — which
+  this work neither caused nor fixed.

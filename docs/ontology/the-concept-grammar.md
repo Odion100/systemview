@@ -149,6 +149,82 @@ whoever assumes one rule covers both is wrong in whichever direction they guesse
 `docs=` names, each section ending at the next heading of same-or-higher depth. The stanza defines
 the cuts; the chunk is transport. Editing prose UNDER a pointed heading leaves the pointer resolving.
 
+## `aliases=` — the phrasings a stranger would search, and the field is load-bearing
+
+**THE SPACE NEVER READS A NAME.** `bodyText` in `concepts.cjs` is `[rec.body, rec.why]` and nothing
+else (`:269` as of 2026-12-25) — not the `label=`, not the `id=`. So a concept is findable by exactly
+the words its body and its `Why:` spell, and renaming it moves no answer. `aliases=` is the only
+field that puts a name into the space: each entry is embedded as its own ENTRY VECTOR resolving to
+the concept (`:275`, `kind: "alias"`), read off the stanza through the same `listAttr` as `docs=` and
+`from=` (`:868`), and excluded from pairwise readings so an alias can never read as a duplicate
+(autobot RFC-091). His instruction, which is what the field exists for: *"sometimes you search
+something and you don't get the right thing back — adding aliases into the search."*
+
+**Seven of eight concepts did not answer to their own name.** Measured by systemlynx 2026-12-24
+across every major of the reference ontology — the most obvious question form there is, asked of the
+ontology written as this grammar's worked example:
+
+| asked | before | after `aliases=` |
+|---|---|---|
+| Service | `node-client` 0.6616 — `service` **not in top 5** | `service` **0.9231** `via:alias` |
+| App | `node-client` 0.6810 — `app` **not in top 5** | `app` **0.9280** `via:alias` |
+| Client | `node-client` 0.7373 — `client` #5 | `client` **0.9292** `via:alias` |
+| ServerManager | `browser-client` 0.7007 — #5 | **0.9488** `via:alias` |
+| LoadBalancer | `tentacle` 0.6606 — #2 | **0.9338** `via:alias` |
+| Dispatcher | `node-client` 0.6152 — **not in top 5** | **0.9361** `via:alias` |
+| HttpClient | `browser-client` 0.7224 — #5 | **0.9435** `via:alias` |
+| MCPServer | `mcp-server` 0.6405 — #1 | **0.9410** `via:alias` |
+
+Not an edge case and not one badly written concept. The field is load-bearing for name retrieval,
+and an ontology without it is reachable only by somebody who already knows its wording.
+
+### Qualified names only — and a family is aliased whole, or not at all
+
+**A matched alias DOMINATES a ranking rather than nudging it** — 0.92-0.95 against 0.60-0.80 for
+every body in that ontology. Two consequences, both measured the expensive way:
+
+- **Bare nouns bleed.** `the Client`, `the HttpClient`, `a Service` put `http-client` second on every
+  client question in the ontology. Write `SystemLynx HttpClient`, never `the HttpClient`.
+- **Exempting the member that already works BREAKS it.** `MCPServer` was the one major that passed,
+  so it was left alone — and it then failed, beaten by a concept that had just been aliased.
+  Exempting a concept from a change that reorders all of its competitors is itself a change to it.
+
+So an alias is never a local edit, and that is the reason for both rules rather than taste. A
+neighbouring claim's probe can lose its top hit with no knowledge lost at all; the honest move is to
+record that in the claim, never to tune the aliases until the old probe looks right. Tuning there is
+fitting the instrument to the test.
+
+### Two mechanism stories that are wrong, kept because a reader reaches for both
+
+- **"A short, name-dense body wins every generic question."** Narrowing `node-client`'s body — which
+  enumerated four other concepts — moved Service 0.711 to 0.662, and it was *still* top. Worth doing
+  as hygiene; it is not the fix.
+- **"A concept's name is invisible unless its body spells it."** Refuted by a counterexample in the
+  same ontology: `MCPServer`, the only major that passed, names itself **zero** times, while
+  `Client`, which failed at rank five, names itself **six**. Frequency does not predict it.
+
+### When the field takes effect — a row carrying an alias is not the same fact as the space carrying it
+
+**The record and the vectors are written separately, and no surface distinguishes those two states.**
+Measured 2026-12-24: every concept row carried its aliases correctly while **0 of 13 alias vectors
+were present** in a 53-vector collection. An author who adds five aliases, asks their stranger's
+question and sees nothing change would conclude the phrasings were wrong, or that the field does not
+work. Repaired with `reindex()` — 53 vectors to 66, `{concept: 53, alias: 13}` — after which the same
+questions answered first.
+
+So an unchanged answer after adding aliases means RE-INDEX before it means the phrasings are wrong.
+
+### Three behaviours of the field the attribute table does not carry
+
+- **An alias equal to the concept's own id is dropped** (`:204`), silently. Aliasing a concept with
+  its own name does nothing.
+- **The LOOKUP resolves by alias too, not only the search** — `concepts({id})` finds a concept by any
+  of its aliases and says `via:alias` when it did (`:431`). Both halves of the arc's requirement hold.
+- **A record may carry aliases its stanza never named, and rewriting the stanza will not remove
+  them.** When two concepts merge, the retired one's id and aliases move onto the survivor (`:514`)
+  so the dropped name keeps reaching, and those merge-earned aliases survive an authored replace
+  (`:232`). The stanza is the authored half of the record, never the whole of it.
+
 ## AN OPENER IS ONE LINE
 
 The translator reads line by line, and a press writes back BY LINE NUMBER — so a pretty-printed
@@ -296,6 +372,19 @@ attribute — read aloud, a sentence.
 dress as an edge, which the renderer refuses visibly.
 
 <relation verb="applies-to" to="concept:concept" relationship="`to=` takes a concept address and NOTHING else — which is why what documents a concept is the `docs=` field and never an edge" />
+</concept>
+
+<concept id="alias" label="Alias" docs="corpus:meta-ontology:the-concept-grammar.md#`aliases=` — the phrasings a stranger would search, and the field is load-bearing" from="RFC-085|G-116|autobot:RFC-091">
+An alternative name a concept answers to: a `|`-separated entry in `aliases=`, embedded as its own
+entry vector resolving to the concept and excluded from pairwise readings. The only field that puts
+a NAME into the space — the ranking reads a concept's body and its `Why:` and nothing else, so an
+alias is what makes a concept reachable by somebody who does not already know its wording, and a
+rename is not.
+
+**Why:** because correct knowledge nobody can phrase their way to is unrecorded in practice — seven
+of eight majors of the reference ontology did not answer to their own name until the field was used.
+
+<relation verb="applies-to" to="concept:concept" relationship="a FIELD a concept carries, never an edge — `to=` takes a concept address and an alias is a string, which is the same reason provenance is a field" />
 </concept>
 
 <concept id="stanza" label="Stanza" docs="corpus:meta-ontology:the-concept-grammar.md#Why a document carries a stanza — the reasons, as a menu" from="RFC-085|RFC-087">
