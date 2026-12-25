@@ -41,6 +41,8 @@ and recorded it in their code, and nobody wrote it into the document that is sup
 Found by re-reading this RFC off disk against a run brief that still described the iframe — the brief
 was wrong and this document was too. Account:* `reports/2026-12-25-floating-chat-a-refuted-premise.md`*.)*
 
+<commit sha="fbfcdd6b"/>
+
 ## Terms
 
 - **the shell** — autobot's Electron process (`electron/`): it owns every window, the pages they host,
