@@ -1,6 +1,6 @@
 [
  {
-  "title": "The loaded rows show BOTH LAYERS of an agent's context at once — held beside touched, every row reading as loaded with its raw-fact age, the compaction's grey on the mortal half ALONE, and no derived staleness score anywhere on the answer",
+  "title": "The loaded rows show BOTH LAYERS of an agent's context at once \u2014 held beside touched, every row reading as loaded with its raw-fact age, the compaction's grey on the mortal half ALONE, and no derived staleness score anywhere on the answer",
   "namespace": {
    "serviceId": "Hub",
    "moduleName": "Agent",
@@ -9,7 +9,7 @@
   "Before": [],
   "Main": [
    {
-    "title": "BOTH LAYERS COME BACK AS THREE ARRAYS IN ONE ANSWER, and `counts` is that same answer's own lengths — a window that trusted the counts while rendering the rows would otherwise be free to disagree with itself about how much is loaded",
+    "title": "BOTH LAYERS COME BACK AS THREE ARRAYS IN ONE ANSWER, and `counts` is that same answer's own lengths \u2014 a window that trusted the counts while rendering the rows would otherwise be free to disagree with itself about how much is loaded",
     "namespace": {
      "serviceId": "Hub",
      "moduleName": "Agent",
@@ -103,7 +103,7 @@
     ]
    },
    {
-    "title": "A TOUCHED ROW HANDS OVER RAW FACTS AND REFUSES THE VERDICT: the moment it entered, the moment it was last dialed, the age in ms, the dial count, and whether a re-dial refreshed it — inputs a reader can check instead of a number he has to trust",
+    "title": "A TOUCHED ROW HANDS OVER RAW FACTS AND REFUSES THE VERDICT: the moment it entered, the moment it was last dialed, the age in ms, the dial count, and whether a re-dial refreshed it \u2014 inputs a reader can check instead of a number he has to trust",
     "namespace": {
      "serviceId": "Hub",
      "moduleName": "Agent",
@@ -203,7 +203,7 @@
     ]
    },
    {
-    "title": "A MISSING TOKEN POSITION HAS THREE CAUSES AND THEY ARE NOT THE SAME DEBT — the record predating the fix (read off the ROW: `session` and `contextTokens` arm on the same restart, so a row with neither was written by the old writer and a row with a session cannot be pre-fix), a reader with nothing to give, and a COMPACTION that reset the snapshot and heals it next message. Only the third is transient, and it lands at exactly the moment the cliff greys the rows. This step pins the FIRST, which is every row on disk today; a red here is not a regression, it means the record armed and c-the-rows-show-both-layers needs re-marking.",
+    "title": "A MISSING TOKEN POSITION CARRIES ITS OWN REASON, AND THE ROW-LEVEL POSITION IS DELIBERATELY NOT PINNED HERE. The door names three causes and they are not the same debt: the record predating the fix (read off the ROW, since `session` and `contextTokens` arm together, so a row with neither was written by the old writer), a release writing from the worklist close path which holds no usage reader, and a COMPACTION that resets the snapshot and heals it next message. WHAT THIS STEP USED TO ASSERT AND NO LONGER CAN: it pinned `touched[0]` as having NO position, with its reason matching 'predates the fix'. That was true only while 100% of the log predated the fix. The record armed 2026-12-24 23:41:42 \u2014 26 of 126 rows now carry a position \u2014 and `touched` sorts NEWEST-FIRST (api/loadedRows.js:258), so index 0 became the row LEAST likely to be pre-fix at the exact moment the fix landed. Cause 1 now lives at the tail. The four assertions were removed rather than re-aimed, because every one of them is a statement about SESSION STATE: after a compaction the position is null again and the reason flips to the transient kind, so any value pinned on index 0 is a coin-toss on when the proof happens to run. A spec that can address the tail of a newest-first array, or select a population with `since`, is spec-authoring's work and has not been written. WHAT REMAINS HERE IS THE PART THAT CANNOT MOVE: a HELD row carries neither key at all, because holding is how a dial survives a compaction, and a SKILL row has no position key to explain.",
     "namespace": {
      "serviceId": "Hub",
      "moduleName": "Agent",
@@ -221,39 +221,6 @@
      }
     ],
     "savedEvaluations": [
-     {
-      "namespace": "results.tokensSinceAsOf",
-      "expected_type": "null",
-      "validations": [],
-      "save": true
-     },
-     {
-      "namespace": "results.touched[0].contextTokens",
-      "expected_type": "null",
-      "validations": [],
-      "save": true
-     },
-     {
-      "namespace": "results.touched[0].tokensSince",
-      "expected_type": "null",
-      "validations": [],
-      "save": true
-     },
-     {
-      "namespace": "results.touched[0].tokensSinceAbsent",
-      "expected_type": "string",
-      "validations": [
-       {
-        "name": "isLike",
-        "value": "predates the fix"
-       },
-       {
-        "name": "minLength",
-        "value": 20
-       }
-      ],
-      "save": true
-     },
      {
       "namespace": "results.held[0].tokensSince",
       "expected_type": "undefined",
@@ -275,7 +242,7 @@
     ]
    },
    {
-    "title": "THE CLIFF IS A MOMENT WITH ITS RETAINED WINDOW BESIDE IT, so 'no compaction' can never be read as 'never compacted': `trackedSince` is the oldest ledger day still on disk, and a swept day is gone rather than quietly absent — a red here means this agent has not compacted inside the window, which is itself the fact being reported",
+    "title": "THE CLIFF IS A MOMENT WITH ITS RETAINED WINDOW BESIDE IT, so 'no compaction' can never be read as 'never compacted': `trackedSince` is the oldest ledger day still on disk, and a swept day is gone rather than quietly absent \u2014 a red here means this agent has not compacted inside the window, which is itself the fact being reported",
     "namespace": {
      "serviceId": "Hub",
      "moduleName": "Agent",
@@ -351,7 +318,7 @@
     ]
    },
    {
-    "title": "THE GREY FALLS ON THE MORTAL HALF AND NOWHERE ELSE — a touched row carries `lost` and a HELD row carries no such key at all, because holding is precisely how a dial survives a compaction. BOTH HALVES ARE ASSERTED NOW: `counts.lost` floored at ZERO proved the absence and never the presence — replace mark()'s edge test with `lost: false` and every step stayed green, which a blind pass caught under this very title. The count is floored at ONE, which this step may do because main[3] already requires a compaction in the retained window. The ROW is deliberately type-only: touched sorts newest-first, so touched[0] is after the cliff on any session that has worked since compacting, and pinning it true was a second un-failable assertion in the other direction.",
+    "title": "THE GREY FALLS ON THE MORTAL HALF AND NOWHERE ELSE \u2014 a touched row carries `lost` and a HELD row carries no such key at all, because holding is precisely how a dial survives a compaction. `counts.lost` is floored at ONE, which this step may do because main[3] already requires a compaction in the retained window; a floor of ZERO proved the absence and never the presence, which a blind pass caught under this very title. The ROW is deliberately type-only: touched sorts newest-first, so touched[0] is after the cliff on any session that has worked since compacting, and pinning it true was a second un-failable assertion in the other direction. THE THREE HELD-ROW CONTENT ASSERTIONS WERE REMOVED 2026-12-25, and the reason is a bound rather than a preference: `held[0].address`, `.heldAt` and `.heldForMs` require some agent to be holding a concept at the instant the proof runs, and this spec cannot arm that. `Before` is empty and must stay empty \u2014 the sibling claim c-held-rows-move states the bound in its own words, that hold and drop have NO service namespace (they are the context MCP's concepts({hold})), so no run block can bracket them. A red there reported nothing about the product: it reported that nobody was holding anything, which is the ordinary documented case ({\"holds\": []}), and a reader could not tell it from the held group being broken. THE FACT IS NOT UNCOVERED \u2014 it moved to where a FIXTURE can construct a held row: LoadedTenancy's own suite asserts a held row's content and its asymmetry directly, which is the right home for it, because a live door cannot be made to have a held row and a fixture can.",
     "namespace": {
      "serviceId": "Hub",
      "moduleName": "Agent",
@@ -388,42 +355,6 @@
       "indexed": true
      },
      {
-      "namespace": "results.held[0].address",
-      "expected_type": "string",
-      "validations": [
-       {
-        "name": "isLike",
-        "value": "^concept:"
-       }
-      ],
-      "save": true,
-      "indexed": true
-     },
-     {
-      "namespace": "results.held[0].heldAt",
-      "expected_type": "number",
-      "validations": [
-       {
-        "name": "min",
-        "value": 1
-       }
-      ],
-      "save": true,
-      "indexed": true
-     },
-     {
-      "namespace": "results.held[0].heldForMs",
-      "expected_type": "number",
-      "validations": [
-       {
-        "name": "min",
-        "value": 0
-       }
-      ],
-      "save": true,
-      "indexed": true
-     },
-     {
       "namespace": "results.held[0].lost",
       "expected_type": "undefined",
       "validations": [],
@@ -444,7 +375,7 @@
     ]
    },
    {
-    "title": "A SKILL ABSORBED STANDS BESIDE ITS CONCEPTS AS A TOUCHED ROW WITH THE SAME RAW-FACT AGE — `ageMs` on both, dated off the run id's own minted stamp rather than its last write, and carrying the run's progress where a score would otherwise go",
+    "title": "A SKILL ABSORBED STANDS BESIDE ITS CONCEPTS AS A TOUCHED ROW WITH THE SAME RAW-FACT AGE \u2014 `ageMs` on both, dated off the run id's own minted stamp rather than its last write, and carrying the run's progress where a score would otherwise go",
     "namespace": {
      "serviceId": "Hub",
      "moduleName": "Agent",
@@ -580,7 +511,7 @@
     ]
    },
    {
-    "title": "EVERY RECORD NAMES ITS FILE AND SAYS SEPARATELY WHETHER IT WAS READABLE — four records that fail independently, so an empty group reads as a quiet fact and 'nothing is held' can never be rendered identically to 'I could not read the holds'",
+    "title": "EVERY RECORD NAMES ITS FILE AND SAYS SEPARATELY WHETHER IT WAS READABLE \u2014 four records that fail independently, so an empty group reads as a quiet fact and 'nothing is held' can never be rendered identically to 'I could not read the holds'",
     "namespace": {
      "serviceId": "Hub",
      "moduleName": "Agent",
@@ -706,7 +637,7 @@
     ]
    },
    {
-    "title": "NO DERIVED STALENESS SCORE REACHES THE WINDOW, AND THE DOOR SAYS SO IN A KEY RATHER THAN BY OMISSION: `score` is PRESENT AND NULL, and no row carries one either — a missing key would read as 'this door does not do that' where the truth is 'there is deliberately none until the data exists to calibrate a curve'",
+    "title": "NO DERIVED STALENESS SCORE REACHES THE WINDOW, AND THE DOOR SAYS SO IN A KEY RATHER THAN BY OMISSION: `score` is PRESENT AND NULL, and no row carries one either \u2014 a missing key would read as 'this door does not do that' where the truth is 'there is deliberately none until the data exists to calibrate a curve'",
     "namespace": {
      "serviceId": "Hub",
      "moduleName": "Agent",

@@ -461,12 +461,31 @@ module.exports = {
 
       // ── c-the-rows-show-both-layers ──────────────────────────────────────────────────────────
       // "held beside touched, each reading as loaded with its raw-fact age".
-      allThreeVariationsReadTheOneDoorWithTheSameAgent: passed(run, "EVERY VARIATION GETS THE SAME AGENT"),
-      ledgerRowReadsAsLoadedWithItsEntryAgeAndRefresh: passed(run, "draws held BESIDE touched, each row reading as loaded with its raw-fact age"),
-      ledgerSaysWhatEachHalfIsRatherThanLeavingItToATone: passed(run, "says what each half IS — the same context with opposite failure modes"),
-      lifelinesShowsHeldBesideTouchedUnderTheOneSurfaceWord: passed(run, "shows HELD BESIDE TOUCHED under the one surface word"),
-      lifelinesPutsTheRawFactsOnScreenAsNumbersAndNotOnlyAsALength: passed(run, "puts the raw facts on screen as NUMBERS"),
-      lifelinesDrawsTheRefreshAsAJointAndLeavesAnUnrefreshedRowWithoutOne: passed(run, "marks the REFRESH as a joint inside the span"),
+      //
+      // THERE IS ONE READING NOW, NOT THREE. `fab82d9e` (2026-12-25) deleted LoadedLedger and
+      // LoadedLifelines when he cancelled the convergence — "all of them should be instances of the
+      // table that's currently in the concepts on the agent's profile page… that outweighs
+      // everything I said before because it's just annoying trying to choose". This adapter asserts
+      // NAMES, so those 28 citations went false BY NAME the moment the suites went, which is this
+      // file's doctrine working exactly as written: a spec that could not tell a deleted case from a
+      // failing one would be the broken thing. They are removed here rather than left red, because a
+      // citation to evidence that does not exist is worse than no citation — and a permanently-false
+      // boolean with no path back to true is a citation to nothing.
+      //
+      // TWO COVERAGE HOLES THE DELETION OPENED, named rather than quietly inherited:
+      //
+      //   1. THE SELECTION FACT HAS NO ASSERTION AT ALL. The claim's sentence opens "when he SELECTS
+      //      an agent on the Context view, ITS loaded rows" — the rows belong to the agent he picked
+      //      and to no other. The only thing that ever asserted it was the Ledger-era case "EVERY
+      //      VARIATION GETS THE SAME AGENT", gone with the variations. Door-side is no better:
+      //      `main[0]` asserts `results.agent` equals the slot, which is the door echoing its own
+      //      argument, while the actual filter (`by !== agent → continue`, api/loadedRows.js:200) is
+      //      asserted by nothing. Found by a blind read, 2026-12-25.
+      //
+      //   2. NOTHING NAMES THE MISSING FACT ON ITS FACE. The Ledger carried a case whose whole job
+      //      was saying out loud that "tokens since" is asked for and not recorded. Tenancy says the
+      //      narrower thing — the absence is THIS ROW's, in the door's own words — which is a
+      //      different sentence. The claim's unmet half therefore has no surface-side witness.
       tenancyStandsBothRegistersUnderTheOneSurfaceWord: passed(run, "stands both registers under the ONE surface word"),
 
       // ── c-a-loaded-skill-rows-beside-the-concepts — ADDED 2026-12-25, AND THE CLAIM WAS MARKED MET
@@ -478,34 +497,24 @@ module.exports = {
       // the claim lost its defence BY NAME — every one of them could have been deleted with the spec
       // still green. A citation to evidence that does not exist is worse than no citation.
       //
-      // AND THE TRANSCRIPTION CONTRADICTS HALF OF WHAT THAT NOTE CLAIMED, which is why it is here as
-      // three booleans and not one: TWO readings put a skill beside the concepts in one stream, and
-      // TENANCY DOES NOT — it draws skills as their own band (`.lt-band--skills`) on the shared age
-      // axis, pinned as a band distinct from `.lt-band--concepts` in its own suite. Whether a band on
-      // a shared axis counts as "beside" or as "a separate list" is HIS reading to make; this door
-      // reports which surface does which and rules on neither.
-      ledgerStandsASkillInTheTouchedStreamBesideTheConcepts: passed(run, "stands a skill IN the touched stream beside the concepts"),
-      ledgerGivesASkillRowTheSameRawFactsAsAConcept: passed(run, "gives a skill row the same raw facts as a concept row"),
-      lifelinesRowsASkillInTheTouchedBandBesideTheConcepts: passed(run, "rows a SKILL IN THE TOUCHED BAND beside the concepts"),
-      // Tenancy's own shape, reported rather than scored: a band of its own, and every band drawn
-      // even when nearly empty — which is the case that pins skills as a separate register there.
+      // AND WHAT THE TRANSCRIPTION FOUND IS NOW THE WHOLE ANSWER RATHER THAN HALF OF IT. It used to
+      // read: two readings put a skill beside the concepts in one stream, and TENANCY DOES NOT — it
+      // draws skills as their own band (`.lt-band--skills`) on the shared age axis, distinct from
+      // `.lt-band--concepts`. The two that did are deleted, so the surviving surface is the one that
+      // does NOT put a skill in the concept stream. Whether a band on a shared axis counts as
+      // "beside" or as "a separate list" was always HIS reading to make, and it is now the only
+      // reading there is to make — this door still reports the shape and rules on nothing.
       tenancyDrawsSkillsAsTheirOwnBandNotInTheConceptStream: passed(run, "renders both registers and every band even when two of the three are near empty"),
-      // the grey reaches a skill on ALL THREE, which is the half that genuinely is uniform
-      lifelinesGreysASkillEvenWhileItsRunIsOpen: passed(run, "GREYS A SKILL ON ITS OPEN MOMENT EVEN WHILE THE RUN IS OPEN"),
-      tenancyGreysASkillEvenWhileItsRunIsOpen: passed(run, "greys a skill on its open moment even while its run is still open"),
+      // the grey reaches a skill even while its run is open — RE-POINTED 2026-12-25, not deleted:
+      // this boolean read false while the behaviour was alive, because it cited a Lifelines-era title
+      // and Tenancy pins the same thing as "an open run can be grey and still reach the now edge"
+      // (LoadedTenancy.test.js). A transcription error, which is a different defect from a deletion
+      // and the only one of the 29 that was repaired rather than removed.
+      tenancyGreysASkillEvenWhileItsRunIsOpen: passed(run, "an open run can be grey and still reach the now edge"),
       tenancySaysTheEntryMomentAndTheRedialOnTheRowItself: passed(run, "a single dial is a POINT and a re-dialed one gains a span back to its first touch"),
-      // THE CLAIM ASKS FOR A FACT NO RECORD CARRIES — "tokens since". The ledger names that on its
-      // face rather than computing one; the other two surfaces render it nowhere and say nothing.
-      theOneFactNoRecordCarriesIsNamedRatherThanComputed: passed(run, "names the one fact the claim asks for that no record carries"),
 
       // ── c-the-cliff-greys-the-cost ───────────────────────────────────────────────────────────
       // The grey, its asymmetry, and the half a tone cannot carry: the grey rows READ AS the list.
-      ledgerGreysTheMortalRowsBelowTheRule: passed(run, "rules off the mortal column where the compaction happened, and greys what was below it"),
-      ledgerNeverGreysAHeldRowAndAHeldRowHasNoLostFieldToGreyItBy: passed(run, "never greys a held row, and a held row carries no `lost` field to grey it by"),
-      ledgerGreyRowsReadAsTheRedialList: passed(run, "THE GREY ROWS READ AS THE RE-DIAL LIST rather than merely being dimmed"),
-      lifelinesGreysTheTouchedNotHeldRowsBehindTheCut: passed(run, "GREYS THE TOUCHED-NOT-HELD ROWS BEHIND IT and leaves a re-dialed row lit"),
-      lifelinesHeldRowCrossesTheCutAndStaysLit: passed(run, "A HELD ROW CROSSES THE CUT AND STAYS LIT"),
-      lifelinesIsolatesTheRedialListWithoutMovingIt: passed(run, "ISOLATES THE RE-DIAL LIST WITHOUT MOVING IT"),
       tenancyRuleFallsExactlyWhereTheGreyingDivides: passed(run, "and the rule falls exactly where the greying divides"),
       tenancyHeldRowCrossesTheRuleAndGreysNothing: passed(run, "a held row crosses the rule, greys nothing, and carries no `lost` field at all"),
       tenancyGreyRowsSayHowToGetEachKindBack: passed(run, "the grey rows say how to get each kind back, which is what makes them a re-dial list"),
@@ -514,25 +523,14 @@ module.exports = {
       // boolean gets it right, and one that derives it gets it exactly backwards.
       greyIsReadOffTheDoorsLostFieldAndNeverOffHowOldARowIs: passed(run, "greys off the door's `lost` field and never off how old a row is"),
 
-      // ── what the compaction COST, present and absent, on each surface ─────────────────────────
-      ledgerPrintsTheCostAsThreeNumbersAndATriggerNeverAsTheObject: passed(run, "prints the cost the row now carries as three real numbers and a trigger"),
-      ledgerSaysWhichAbsenceAnUncostedRowIsInTheRecordsOwnWords: passed(run, "a row with no token counts says WHICH absence that is in the record's own words"),
-      ledgerGenuineZeroCostReadsAsZeroAndNeverAsAnAbsence: passed(run, "a compaction that freed nothing reads as 0 and never as an absence"),
-      lifelinesPrintsTheThreeCountsWhenTheRowHasThem: passed(run, "PRINTS THE THREE COUNTS WHEN THE ROW HAS THEM"),
-      lifelinesStatesTheTokenCostAsAbsentInTheDoorsOwnWords: passed(run, "STATES THE TOKEN COST AS ABSENT, IN THE DOOR'S OWN WORDS"),
-      lifelinesGenuineZeroCostRendersAsANumber: passed(run, "A GENUINE ZERO RENDERS AS A NUMBER"),
+      // ── what the compaction COST, present and absent, on the one surface left ─────────────────
       tenancyRendersTheThreeRealNumbersAndNamesTheTrigger: passed(run, "renders the three real numbers, keeps `freed` beside its two inputs, and names the trigger"),
       tenancySaysTheAbsenceIsThisRowsAndNotTheRecords: passed(run, "says the absence is this ROW's and not the record's, in the door's own words"),
       tenancyGenuineZeroCostRendersAsZeroAndNeverAsAbsent: passed(run, "renders an all-zero cost as zero and never as absent"),
-      aDoorThatSendsNeitherFieldGetsTheSurfacesOwnSentence: passed(run, "a door that sends neither field still gets our own sentence"),
 
-      // ── c-no-score-before-data — THE NEGATIVE, asserted on all three and never left to a comment ─
+      // ── c-no-score-before-data — THE NEGATIVE, asserted and never left to a comment ───────────
       // A colour ramp is a score with the number taken off, so each surface owes two things: no
       // judgment WORD anywhere, and nothing that age alone can change except a position.
-      ledgerShowsNoDerivedStalenessScoreNotAWordNotAGradeNotAClass: passed(run, "never shows a derived staleness score — not a word, not a grade, not a class keyed to age"),
-      ledgerDrawsTwoRowsOfVeryDifferentAgesIdentically: passed(run, "draws two rows of very different ages identically when they are on the same side of the rule"),
-      lifelinesLetsNoJudgmentWordReachAnyRowOpenedOrClosed: passed(run, "NEVER SHOWS A DERIVED STALENESS SCORE — no judgment word reaches any row"),
-      lifelinesShapeCarriesNoFieldFactOrFlagThatJudgesARow: passed(run, "carries NO field, fact or flag that judges a row"),
       tenancyPlacesNoRowOnACurve: passed(run, "nothing in the rendered surface places a row on a curve"),
       tenancyToneNeverMovesWhenTheAgeMoves: passed(run, "tone is carried by the record and by `open`, and never moves when the age moves"),
       tenancySourceNamesNoScoreNoThresholdAndNoCurve: passed(run, "names no score, no threshold and no curve anywhere in its code"),
@@ -825,10 +823,13 @@ module.exports = {
     const run = jest("organisms/(ContextDrawer|AgentChat/contextDrawer)");
 
     // ── MEASURING READS over the three variation files — transcription, deciding nothing ───────
+    // ONE VARIATION, NOT THREE — `fab82d9e` deleted ContextDrawerComposition and ContextDrawerDiff
+    // when he cancelled the convergence. Left in this list they made `src()` return "" for two of
+    // three entries, so `wrapDefault` answered `unknown` and `rowsImporters` came back empty: a
+    // measuring read reporting on files that are not there, which reads exactly like a surface that
+    // stopped importing its rows. Measured 2026-12-25.
     const VARIATIONS = [
       ["literal", "src/organisms/ContextDrawerLiteral/ContextDrawerLiteral.js"],
-      ["composition", "src/organisms/ContextDrawerComposition/ContextDrawerComposition.js"],
-      ["diff", "src/organisms/ContextDrawerDiff/ContextDrawerDiff.js"],
     ];
     const src = (f) => {
       try {
@@ -837,7 +838,7 @@ module.exports = {
         return "";
       }
     };
-    const rowsImporters = VARIATIONS.filter(([, f]) => /LoadedSwitch\/LoadedSwitch/.test(src(f))).map(([k]) => k);
+    const rowsImporters = VARIATIONS.filter(([, f]) => /LoadedTenancy\/LoadedTenancy/.test(src(f))).map(([k]) => k);
     // THE ONE PLACE THE THREE DISAGREE. `wrap` is a soft-wrap toggle — the characters are identical
     // either way, which each suite proves — but which way it LANDS is a per-variation decision, and
     // "no translation" is close enough to it that the divergence is his to rule on and not a thing
@@ -916,7 +917,7 @@ module.exports = {
         passed(run, "THE PROVENANCE IS ON SCREEN AND IT IS PER LAYER"),
 
       // ── 3 · THE SAME LOADED ROWS, BESIDE IT — literally the same component ────────────────────
-      literalMountsLoadedSwitchItself: passed(run, "IT IS LITERALLY `LoadedSwitch` THAT MOUNTS"),
+      literalMountsTheContextViewsOwnRowsComponent: passed(run, "IT IS LITERALLY THE CONTEXT VIEW'S OWN ROWS COMPONENT THAT MOUNTS"),
       compositionMountsTheContextViewsOwnRowsComponent: passed(run, "the SAME component the Context view mounts is reused"),
       diffMountsTheContextViewsOwnRowsComponent: passed(run, "the rows beside the block are the Context view's own component, mounted"),
       everyVariationHandsTheRowsTheBlocksOwnAgent:

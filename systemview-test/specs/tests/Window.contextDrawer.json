@@ -1,6 +1,6 @@
 [
  {
-  "title": "THE DRAWER IS THE LITERAL LOOP-CONTEXT BLOCK — the characters the agent was actually handed are on screen as characters: the opening tag unparsed, the markdown inside unrendered, blank lines and trailing whitespace kept because whitespace is content, the gutter outside the text, and nothing reflowed by default; the block arrives by EITHER ROAD — the session's own announcement (`moment: \"loop-context\"`) or the transcript door — in one answer shape no view can tell apart, and an announcement closes the door call entirely; and `LoadedSwitch` ITSELF is what mounts beside it, not a second copy of the rows. Asserted on ALL THREE readings of the drawer, so the claim is met on whichever one he keeps rather than on a favourite",
+  "title": "THE DRAWER IS THE LITERAL LOOP-CONTEXT BLOCK \u2014 the characters the agent was actually handed are on screen as characters: the opening tag unparsed, the markdown inside unrendered, blank lines and trailing whitespace kept because whitespace is content, the gutter outside the text, and nothing reflowed by default; the block arrives by EITHER ROAD \u2014 the session's own announcement (`moment: \"loop-context\"`) or the transcript door \u2014 in one answer shape no view can tell apart, and an announcement closes the door call entirely; and `LoadedSwitch` ITSELF is what mounts beside it, not a second copy of the rows. Asserted on ALL THREE readings of the drawer, so the claim is met on whichever one he keeps rather than on a favourite",
   "namespace": {
    "serviceId": "Test",
    "moduleName": "Window",
@@ -9,7 +9,7 @@
   "Before": [],
   "Main": [
    {
-    "title": "run the seam and all three drawer surfaces headlessly and read the NAMED cases out of the result — verbatimness, the two roads, and the rows, every fact asserted PER SURFACE so one variation cannot carry a guarantee another does not; plus a source transcription of the one place the three disagree, which is whether the pane lands soft-wrapped (measuring read)",
+    "title": "run the seam and all three drawer surfaces headlessly and read the NAMED cases out of the result \u2014 verbatimness, the two roads, and the rows, every fact asserted PER SURFACE so one variation cannot carry a guarantee another does not; plus a source transcription of the one place the three disagree, which is whether the pane lands soft-wrapped (measuring read)",
     "namespace": {
      "serviceId": "Test",
      "moduleName": "Window",
@@ -464,7 +464,7 @@
       "save": true
      },
      {
-      "namespace": "results.literalMountsLoadedSwitchItself",
+      "namespace": "results.literalMountsTheContextViewsOwnRowsComponent",
       "expected_type": "boolean",
       "validations": [
        {
@@ -557,7 +557,7 @@
       "validations": [
        {
         "name": "numEquals",
-        "value": 3
+        "value": "1"
        }
       ],
       "save": true
@@ -568,7 +568,7 @@
       "validations": [
        {
         "name": "strEquals",
-        "value": "literal, composition, diff"
+        "value": "literal"
        }
       ],
       "save": true
@@ -579,7 +579,7 @@
       "validations": [
        {
         "name": "isLike",
-        "value": "^(?!.*unknown).*$"
+        "value": "^literal=exact$"
        }
       ],
       "save": true
