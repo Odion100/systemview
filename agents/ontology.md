@@ -21,6 +21,8 @@ reading is not taking.
 
 **Why:** because he is working in there — the window is an instrument we SHARE, and an agent that
 drives it has taken it.
+
+<relation verb="loaded-by" to="concept:the-build" relationship="the served bundle is the ONLY thing that puts code in there — which is why a swap reaches him with no press of his, and why a bad one does too" />
 </concept>
 
 <concept id="the-build" label="the build" docs="corpus:systemview-docs:AGENTS.md#SystemView — the agent guide (start here)">
@@ -35,6 +37,8 @@ a failed build leaves `build.next` behind, so the directory existing proves noth
 
 **Why:** because the window self-updates from whatever is served — a bad swap reaches him in
 ninety seconds.
+
+<relation verb="mirrors" to="concept:the-hub" relationship="the TWO arming routes, with opposite rules — this one lands by itself and that one holds old code until bounced; an agent that knows only one arms the wrong half of its change" />
 </concept>
 
 <concept id="the-hub" label="the hub" docs="corpus:systemview-docs:AGENTS.md#1.65 · Getting a handle on anything running — from inside a session">
@@ -47,6 +51,8 @@ from the repo, and verify it answers before moving on.
 
 **Why:** because every surface in his window reads through it — a dead hub is a dead system wearing
 a live window.
+
+<relation verb="mirrors" to="concept:the-build" relationship="the other arming route, and the reason the pair must be read together — `src/` needs a build and nothing else, `api/` and `cli/` need this bounced and a build does nothing for them" />
 </concept>
 
 <concept id="the-shared-tree" label="the shared tree" docs="corpus:how-we-work:registration.md#A commit says what it served, and the document says it back">
@@ -61,6 +67,8 @@ work: name their footprint before staging, every time.
 
 **Why:** because several hands write one tree, and the commit log is the only place the subjects
 stay separable.
+
+<relation verb="applies-to" to="concept:system:press" relationship="the same concurrency one layer up — a press settles from the surface it was made on, so his verdict and an agent's edit to the same document are two subjects for exactly the reason two sessions' files are" />
 </concept>
 
 <concept id="the-reply" label="the reply" docs="corpus:systemview-docs:markdown.md#`<commit>` — two forms: a commit you press, and a commit that happened">
@@ -74,6 +82,15 @@ plan is made, recorded where it can be walked back, and the work continues.
 
 **Why:** because the reply renders in his window — it is a surface of the product, held to the same
 bar as any other.
+
+<relation verb="applies-to" to="concept:the-window" relationship="drawn by the same markdown renderer as every other surface in there, so a malformed block fails here the way it would anywhere else — and is seen" />
 </concept>
+
+**`peer-session` IS FILED IN THIS SCOPE AND IS NOT IN THIS DOCUMENT — a finding, recorded here
+because this file is the scope's authority.** The registry carries it with `home: None`: its
+definition exists only as a stored record, so nobody can re-read it at a source or correct it where
+it was written. Every other concept here names the file that owns it. It belongs in this document;
+it is named rather than moved in the same breath, because relocating a concept changes its address
+and that is its own change.
 
 </ontology>
