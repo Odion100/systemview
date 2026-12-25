@@ -541,3 +541,41 @@ hygiene, which is the reason to run it rather than to trust the fold:
 DOCUMENT true, and it is: every sha is folded above, verified to resolve in the repo it names before
 this landed. The six dangling trailers stand as a permanent and honest record of a convention broken
 six times in one evening by an agent who had the note.
+
+### The drawer, made readable — 2026-12-25
+
+RFC-097 put the standing-context drawer in the chat. It took four rounds after he opened it to find
+it unusable, and the record is worth keeping because every round fixed a real and different fault
+that the previous round's check could not see:
+
+::commit{sha=8a703411}
+
+A solid background and the two layers as **tabs** rather than a split — his words, *"they both need
+their own space"*. `ContextDrawerSwitch` had **no stylesheet at all**, so the head was transparent
+and the body was not a positioned box.
+
+::commit{sha=b99b8ee4}
+
+Containment. All three variations are page-level **slide-overs** written for the Context page —
+`.cdc` is `position: fixed` with a scrim and a right-pinned panel — so a positioned ancestor caught
+only the one that was `absolute` and Composition resolved against the **viewport** instead.
+
+::commit{sha=c6b0034d}
+
+A stacking context of its own, and every surface opaque. The drawer was `position: static`, so its
+absolutely-positioned content competed for paint order against the worklist strip — its next
+sibling — and lost. No background can fix that: the rows were not behind it to be covered.
+
+::commit{sha=a3affc0a}
+
+It **takes the band**, the way the settings pane always has. `.agent-chat__strip--off` is how the
+band hides the worklist when a pane opens over it, and the drawer was never wired to that one line.
+
+**The lesson is about the CHECK, not the CSS.** `tools/look-context-drawer.mjs` asserted GEOMETRY —
+do the boxes contain each other — which all four faults satisfy perfectly, so it was green while his
+window was unreadable. It twice failed to catch a bug it was written for because its stub was too
+tidy: a **static** worklist div cannot lose a paint-order fight, and a **420px** band stub cannot
+expose a 440px cap. It now asserts paint order (`elementFromPoint`), the computed **alpha** of every
+surface in the stack, and fills-the-band — each proven to bite by mutation. Jest could not have
+caught any of it: jsdom computes no layout and applies no stylesheet, which is why 4488 tests passed
+through all four.

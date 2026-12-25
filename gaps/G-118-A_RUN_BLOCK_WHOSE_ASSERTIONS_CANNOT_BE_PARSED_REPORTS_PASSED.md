@@ -233,3 +233,5 @@ one level up, a reassuring surface sitting on top of a question nobody asked. It
 ::cmd[cd ~/Systemly/systemview && CI=true npx react-scripts test --watchAll=false --testPathPattern "(specRun|proofRows|arcProofsLine)" 2>&1 | tail -6]
 
 </details>
+
+::commit{sha=d243a276}
