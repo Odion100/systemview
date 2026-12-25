@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import LoadedSwitch from "../LoadedSwitch/LoadedSwitch";
+import LoadedTenancy from "../LoadedTenancy/LoadedTenancy";
 import { fillStyle } from "../../atoms/meterWidth";
 import "./styles.scss";
 import {
@@ -695,9 +695,14 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
               about the agent as it is RUNNING, not about how it is defined, and the definition half
               moved to the Agents tab.
 
-              THREE VARIATIONS behind a switch while he converges by eye (§2.5). The switch goes
-              with the two that lose; this line then names the winner directly. */}
-          <LoadedSwitch agent={draft.id} />
+              TENANCY IS THE READING, named directly — his ConceptTable ruling 2026-12-25 cancelled
+              the Ledger|Lifelines|Tenancy convergence rather than deciding it (*"that outweighs
+              everything I said before because it's just annoying trying to choose"*), so the switch
+              and the two readings that lost are deleted. Tenancy survives because the Cliff view
+              mounts it too. It draws its own `loaded` head with the agent and the census, which is
+              why there is no wrapper here: the switch's `.agent-profile__loaded` div was styled by
+              nothing (checked, not assumed) and only ever existed to carry the variation control. */}
+          <LoadedTenancy agent={draft.id} />
 
 
           {/* THE DOCS — one family, split by WHEN they load. Always-loaded first, then the skills

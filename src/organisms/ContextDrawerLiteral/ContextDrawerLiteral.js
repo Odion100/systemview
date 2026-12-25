@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import LoadedSwitch from "../LoadedSwitch/LoadedSwitch";
+import LoadedTenancy from "../LoadedTenancy/LoadedTenancy";
 import "./styles.scss";
 
 // THE CONTEXT DRAWER, AS A LISTING — RFC-097 slice 4, `d4`, and the claim
@@ -49,7 +49,7 @@ import "./styles.scss";
 //    it, or how stale it is. There is no score here and no room for one.
 //
 // IT WRITES NOTHING. There is no door call in this file at all: both blocks arrive as props and the
-// rows come from `LoadedSwitch`, whose own single read-only call (`Agent.loadedRows`) is covered by
+// rows come from `LoadedTenancy`, whose own single read-only call (`Agent.loadedRows`) is covered by
 // its folder. The rows are not reimplemented here — RFC-097 wants one implementation in two places,
 // so the Context view's component is mounted verbatim.
 
@@ -535,11 +535,19 @@ const ContextDrawerLiteral = ({
         </div>
 
         {/* THE SAME ROWS, BESIDE IT — not a second implementation of them. RFC-097: one
-            implementation in two places, so what he converged on for the Context view is what shows
-            up here, including whichever variation he last picked. */}
+            implementation in two places, so the Context view's rows are what shows up here.
+
+            IT IS `LoadedTenancy` DIRECTLY NOW, not a switch over three readings: the convergence was
+            cancelled on 2026-12-25, not decided, and the two readings that lost are deleted. The
+            claim's requirement is that this is not a SECOND copy of the rows, and that survives the
+            switch's death — what mounts is still the Context view's own component.
+
+            AND THE ONLY CALLER PASSES `showRows={false}`: the drawer's glance IS the rows now
+            (ConceptTable, agent-scoped, every row carrying its cliff), so this section is off where
+            it ships. It stays because the prop is the claim's seam and a caller may want it. */}
         {showRows && (
           <section className={`${CN}__rows`} aria-label="What this agent has loaded">
-            <LoadedSwitch agent={agent} />
+            <LoadedTenancy agent={agent} />
           </section>
         )}
       </div>

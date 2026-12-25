@@ -1,11 +1,11 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import ContextDrawerLiteral from "./ContextDrawerLiteral";
 
 // WHAT THIS SUITE IS FOR.
 //
-// The loaded rows prove themselves in their own folders (`LoadedLedger`, `LoadedLifelines`,
-// `LoadedTenancy`, and `LoadedSwitch`'s integration facts); the rows door is pinned by
+// The loaded rows prove themselves in their own folder (`LoadedTenancy` — the Ledger and Lifelines
+// readings and the switch over them were deleted on 2026-12-25); the rows door is pinned by
 // `api/loadedRows.test.js` and the loop-block door by `api/loopBlock.test.js`. None of that is
 // retested here — in particular, nothing here asserts anything about HOW the transcript is read.
 //
@@ -16,8 +16,8 @@ import ContextDrawerLiteral from "./ContextDrawerLiteral";
 // can never be read as "there is no loop context", and that a summoned surface can be put away
 // from the keyboard.
 
-// `LoadedSwitch` reaches the hub through `Agent.loadedRows`. Mocked here the way the Loaded* suites
-// do it, so the drawer can be rendered with the REAL rows component and we can see what it is handed.
+// `LoadedTenancy` reaches the hub through `Agent.loadedRows`. Mocked here the way its own suite does
+// it, so the drawer can be rendered with the REAL rows component and we can see what it is handed.
 let mockAgent;
 jest.mock("../../utils/hub", () => ({ getAgent: () => mockAgent }));
 
@@ -461,14 +461,18 @@ test("THE REAL ROWS MOUNT BESIDE THE BLOCKS and are handed this drawer's agent �
   expect(mockAgent.loadedRows.mock.calls[0][0]).toMatchObject({ agent: "systemview-test" });
 });
 
-test("IT IS LITERALLY `LoadedSwitch` THAT MOUNTS — not a copy of the rows, and not a shape of its own: the claim says `the same loaded rows beside it`, and a variation growing its own renderer is exactly the drift that forbids", async () => {
+test("IT IS LITERALLY THE CONTEXT VIEW'S OWN ROWS COMPONENT THAT MOUNTS — not a copy of them, and not a shape of its own: the claim says `the same loaded rows beside it`, and a surface growing its own renderer is exactly the drift that forbids", async () => {
   const { container } = render(<ContextDrawerLiteral agent="systemview-test" block={block()} loop={loopFound()} open />);
   await waitFor(() => expect(mockAgent.loadedRows).toHaveBeenCalled());
-  // LoadedSwitch's OWN control group and its OWN variant labels — nothing in this folder draws these
-  const group = screen.getByRole("group", { name: "Loaded-rows variation" });
-  expect(group).toBeInTheDocument();
-  expect(within(group).getByRole("button", { name: "Ledger" })).toBeInTheDocument();
-  expect(container.querySelector(".agent-profile__loaded")).toBeTruthy();
+  // `LoadedTenancy`'s OWN head, in its OWN class namespace — nothing in this folder draws an `lt-*`
+  // class, so finding one proves the real component mounted rather than a lookalike built here.
+  //
+  // IT USED TO ASSERT `LoadedSwitch`'s variation control group by name. That control is deleted, and
+  // the behaviour this case exists to pin never was the control — it is that the rows are somebody
+  // else's component. Asserting the switch's buttons would now pin a surface that does not exist.
+  const head = container.querySelector(".lt-head__loaded");
+  expect(head).toBeTruthy();
+  expect(container.querySelector(".ctxlit__rows")).toBeTruthy();
 });
 
 test("IT WRITES NOTHING — the only door touched while the drawer is open is the rows' read, and nothing on it is pressable into a write", async () => {
@@ -489,7 +493,7 @@ test("IT WRITES NOTHING — the only door touched while the drawer is open is th
   await waitFor(() => expect(mockAgent.loadedRows).toHaveBeenCalled());
 
   // Press everything THIS FOLDER offers — the head and the block pane. The rows section's own
-  // controls belong to `LoadedSwitch`'s suite, and pressing them here would only be re-testing
+  // controls belong to `LoadedTenancy`'s suite, and pressing them here would only be re-testing
   // somebody else's component through mine.
   container.querySelectorAll(".ctxlit__head button, .ctxlit__blocks button").forEach((b) => fireEvent.click(b));
 
