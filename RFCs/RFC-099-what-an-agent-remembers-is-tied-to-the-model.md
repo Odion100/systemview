@@ -16,7 +16,7 @@
 - **a foot** — a skill's `<ontology>` stanza, naming the material its procedure works on.
 
 
-<members who="systemview-test"/>
+<members who="systemview-test" sent="systemview-test:7vumkh"/>
 ## The objective
 
 - What an agent remembers is tied to the model of the system, rather than inferred from the words it happened to use.
@@ -50,17 +50,22 @@ The concept record already carries `observations[]` — the ids filed under it �
 
 <claim id="c-a-memory-is-reachable-from-its-subject" owner="autobot">When an agent walks the concept space to a subject, it is shown the memories tied to that subject, and from any one of them it can reach the concepts that memory named and the prose documenting them — so a thing somebody learned is reachable from the model and not only by guessing the words it was written in</claim>
 
-<thread id="t1">
-<claim id="c-what-was-remembered-before-is-still-there" owner="autobot">When this lands, an agent still finds everything it remembered before it — nothing an agent wrote down goes missing because the record changed shape underneath it</claim>
+<thread id="t1" sent="systemview-test:1r6bgli">
+<claim id="c-the-old-shelf-is-not-deleted-and-not-carried-forward" owner="autobot">When this lands, nothing an agent wrote down before it is deleted — the old records sit where they are, readable by a later harvesting pass that decides what is worth recovering — and none of them is kept working as an alternative to the new shape</claim>
 <reply author="you" ts="1798207747195">
 I say the opposite. You could argue with me. We have a lot of memories, they're not necessarily good and they're not necessarily used. We can keep them there so that we go through a harvesting step at some point and maybe we'll recover a bunch. But I do not say, I do not think that it's important that they can still reach those old memories. I don't want any alternative fighting our changes. That's more important.
+</reply>
+<reply author="systemview-test" ts="1798208851012">
+Agreed, and there is a sharper reason than preference: that claim was **unmeetable beside §2**, not just unwanted. Every observation written before this lands states no edge. So "an agent still finds everything it remembered before" can only be kept two ways — exempt the old records from the second law, which is two classes of memory forever, or derive their edges from their text, which is the inferred edge this whole document opens by deleting. The compatibility floor was quietly reintroducing the fallback §2 refuses, on the one path where it would have read as kindness instead of as a hole. So it was also the alternative fighting the change, in the document rather than in the code.
+
+Replaced with what you described: nothing is deleted, the old shelf sits where it is for a harvesting pass to read later, and nothing keeps it working as an alternative. That is a weaker promise and a true one.
 </reply>
 </thread>
 
 
 **Do these claims add up to the intent?** The section's promise is that the record MOVES into the concept layer and inherits its structure, and the intent behind the move is the objective's first line — what an agent remembers is tied to the model rather than inferred. The first claim buys exactly that and buys it from the reader's side: traversal in both directions, which is the property a graph has and a pile of files does not.
 
-**What writing this found, and it is now a claim rather than a remainder:** the section says the record moves out of one `.md` file per observation and into a row, and said nothing about the observations that already exist. A fold that silently drops what the old shape held would satisfy every other claim in this document. `c-what-was-remembered-before-is-still-there` is the floor under the move.
+**What the floor claim says, after the ruling in t1 — and it was wrong in a way worth keeping.** The claim here was *everything you remembered before is still there*, and it is not merely unwanted: it is **unmeetable beside §2**. Every observation written before this landing states no edge, so keeping them all findable means either exempting them from the second law — two classes of memory, forever — or deriving their edges from their text, which is the inferred edge this document opens by deleting. The compatibility floor was quietly reintroducing the fallback §2 refuses, on the one path where it would have looked like kindness rather than like a hole. What replaces it is the weaker promise that is actually true: the old shelf is not deleted, a harvest reads it later and recovers what is worth recovering, and nothing keeps it working as an alternative.
 
 **What this group deliberately does not cover:** that `normalize`'s whitelist gains one field and that the ladder, `docs=` resolution and the echo come free. Those are how the move is cheap, not what anybody gets, and a claim about them would be a unit test wearing a contract's clothes.
 
@@ -135,10 +140,28 @@ Every instrument that treats the concept set as a VOCABULARY filters `kind="memo
 | `concepts({scope})`, the counts, the orrery, the pointer checker | excluded — a vocabulary is meant to be small |
 | the findings pass (duplicate suspects, names collide) | excluded; see below |
 | `context()`, `concepts({question})`, the delivery at a moment | included — this is what they are for |
+| `concepts({ref})` — the walk to a subject, and every edge into and out of it | **included, both directions** |
 
-<claim id="c-a-vocabulary-read-stays-a-vocabulary" owner="autobot">When somebody reads a scope to see what it defines, they see the curated vocabulary and nothing else however much has been remembered against it — and when they ask a question instead, what was remembered is in the answer</claim>
+<thread id="t3" sent="systemview-test:1jwr5jd">
+<claim id="c-a-vocabulary-read-stays-a-vocabulary" owner="autobot">When somebody LISTS a scope to see what it defines, they see the curated vocabulary and nothing else however much has been remembered against it — while walking to any concept in that same scope still shows the memories tied to it, and asking a question still answers out of them</claim>
+<reply author="you" ts="1798208551281">
+This claim needs to be defined better like what do you mean? Well, you're saying that the edges won't point. If they're searching for a cavity, I don't get it.
+</reply>
+<reply author="systemview-test" ts="1798208865560">
+You read it correctly as written, and the fault was one row above where you aimed it.
 
-**Do these claims add up to the intent?** The intent is the objective's last line — the curated vocabulary stays readable as a vocabulary however much gets remembered against it — and the split is the mechanism. One claim, because one look answers it: read a scope that carries memories, then ask a question against the same scope, and the pair either behaves or does not. Splitting it into one claim per instrument row would buy nothing a reader could not see in that single pair of reads.
+**`concepts({ref})` — the traversal — was not in the instruments table at all.** The table listed what gets filtered and never said what a walk does. Meanwhile `c-a-memory-is-reachable-from-its-subject` up in §1 promises that walking to a subject shows the memories tied to it, in both directions. Two claims in one document reading as a contradiction, which is what you hit.
+
+**The filter is on the LISTING, never on the walk.** A scope listing answers *what does this scope define* — and a vocabulary with ten thousand observations in it has stopped answering that question. A walk answers *what is tied to this subject*, where the memories are the whole point. The edges always point.
+
+Fixed both ways: the table has the traversal row, marked included in both directions, and the claim now says LISTS instead of reads so it governs only the half it was ever about. The check is three reads rather than two — list a scope carrying memories, walk to a concept in it, ask a question against it.
+</reply>
+</thread>
+
+
+**THE FILTER IS ON THE LISTING, NEVER ON THE WALK — and the table was missing the row that says so (t3).** The question *"you're saying that the edges won't point"* read the claim correctly as written, and the fault was one row above where it was aimed: `concepts({ref})` — the traversal — was absent from this table altogether, while `c-a-memory-is-reachable-from-its-subject` in §1 promises exactly that walk reaches memories in both directions. Two claims in one document appearing to contradict each other, because the table enumerated the reads that are filtered and never said what a walk does. A scope LISTING answers *what does this scope define*, and a vocabulary with ten thousand observations in it has stopped answering that question; a WALK answers *what is tied to this subject*, where the memories are the point. The claim now names which of the two it governs.
+
+**Do these claims add up to the intent?** The intent is the objective's last line — the curated vocabulary stays readable as a vocabulary however much gets remembered against it — and the split is the mechanism. One claim, because one look answers it: list a scope that carries memories, walk to a concept in it, then ask a question against the same scope, and the three either behave or do not. Splitting it into one claim per instrument row would buy nothing a reader could not see in that single pair of reads.
 
 **What it does not cover:** the per-instrument table itself. If a future instrument is added and nobody tells it which half it belongs to, this claim is where that shows up, which is the right place for it rather than a claim per row that rots as the table grows.
 
@@ -295,6 +318,7 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 
 <claim id="c-the-boundary-hands-back-what-is-standing" owner="autobot" reviewers="systemview-test">When an agent comes out of a compaction holding a summary instead of its reasoning, it is handed the relevant concepts its open runs are standing on, rather than having to know to go looking for them</claim>
 
+
 <claim id="c-standing-context-costs-nothing-between-moments" owner="autobot">While a run is open, an agent is not charged for the material it is standing on on every single turn — the cost is paid at the moments where it can change a decision and nowhere else</claim>
 
 <claim id="c-an-agent-is-told-what-would-not-fit" owner="autobot">When there is more standing than a moment can carry, the agent is told what was left out and can still reach it, so a budget never costs it the knowledge that something exists</claim>
@@ -313,7 +337,13 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 
 **ONE SURFACE, NOT TWO.** This section named `src/organisms/AgentChat/contextDrawer.js` and `src/organisms/AgentProfile/AgentProfile.js` as the two that read the layer by its old name. The first no longer exists: the context drawer was deleted on 2026-12-25 when its reading moved to the cliff page as a document tab, and that module was imported by nothing else (systemview-test `943cefb8`). So what this slice touches is `AgentProfile.js` alone — stated here rather than left for whoever builds it to discover, because a plan pointing at a deleted file reads as the plan being stale rather than as one of its two targets having gone away for a reason.
 
+<thread id="t4">
 <claim id="c-one-store-answers-what-two-did" owner="autobot">When an agent asks the store what it knows, one answer comes back — it never has to know whether a thing was written as a note or as a concept, or ask twice to find out</claim>
+<reply author="you" ts="1798208859775">
+You mean as a memory or a concept? Because fuck notes.
+</reply>
+</thread>
+
 
 <claim id="c-no-surface-offers-an-empty-shelf" owner="systemview-test">When he opens a surface that used to show the notes shelf, it is not offering him a drawer that can no longer hold anything</claim>
 
@@ -330,6 +360,8 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 3. **THE SWEEP** — collection where a concept is removed (§2.5). It lands BEFORE anything writes a memory, and the order is the point: the sweep is what makes the law in 2 a bargain rather than a trap. An agent asked to tie every record to the model, in a world where nothing collects the records whose subject has left, is being asked to maintain the graph by hand forever. Build it after the first thousand memories and the backlog is the thing you are sweeping.
 4. **`remember` writes memories** — the verb, the doctrine string, and the fold of the notes shelf. After 1–3, never before: a memory written before the filter exists is a memory in the vocabulary, and one written before the sweep exists is a memory nothing will ever collect.
 5. **THE FORK AND THE CAP** — the judgment §3.5 describes, which until now this list did not build. The cap is a gate change and lands with the gate's other law; the fork is a READING that surfaces aged candidates with their evidence attached — the four readings, the `delivered` vocabulary entry, and a recorded verdict so a keep is not re-litigated. It lands after 4 because there is nothing to judge until memories exist, and before 6 because corroboration is one of the signals the fork's keep feeds.
+
+   **AND THE READING NEEDS A CALLER, which this list did not name (t2).** A surfacing nobody walks is a report nobody runs. The pass is `context-maintenance`'s and it is not new work: §2a of that skill already walks what has gone quiet — `list` with `order: "stale"`, oldest and least-read first — and §3.4 is already the graduate half under another name, *promote what proved load-bearing before its home dies*, decided on evidence of use rather than on an opinion of the concept. So this slice lands as two edits to a procedure that exists: **§2a's instrument has to learn the memory shelf** (once `remember` writes memories, a pass that lists notes goes blind on precisely the records it exists to prune, and it would report a clean store every time), and **§3.4 generalizes from promote-or-leave into graduate-or-go**, which is the fork with its third door already removed. Nothing about the fork belongs in a new job: the moment a human-or-agent is already looking at a stale shelf is the moment the evidence is in front of them.
 6. **CORROBORATION** — the memories' own finding, once there are memories to find.
 7. **Collection at a run's birth** — the attached documents' `<ontology>` blocks first, then the procedure's own, found wherever they sit (§4). Carries the worklist parameter and the attach-first step, because a set the run cannot record is a set a compaction takes.
 8. **Delivery at the moments** — the compaction block, the decision-point block, `MAX_HELD` removed. Last because an agent holding a collected set is what makes the moment worth delivering; reversing 7 and 8 ships a moment that delivers whatever the agent happened to pick by hand.
