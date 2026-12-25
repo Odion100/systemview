@@ -249,10 +249,28 @@ the state is identical in all three: `kind="experiential"`, `state="met"`, and a
 block in the fold.** So the moment `2.24.3` reaches those repos, all three flip from met-and-proved
 to **met-and-unproved**, in documents whose owners have not touched them.
 
-<cmd>grep -h kind=\"experiential\" ~/buAPI/RFCs/042-*.md ~/BUApp/RFCs/69-*.md | grep -c state=\"met\"</cmd>
+::cmd[grep -h kind=\"experiential\" ~/buAPI/RFCs/042-*.md ~/BUApp/RFCs/69-*.md | grep state=\"met\" | sed -E 's/.*id="([^"]*)".*by="([^"]*)".*/\1 by=\2/']
 
-Reads **3** at the time of writing. It is a POPULATION and not a verdict: it drops as owners answer,
-by any of the three honest routes, and it is the number this claim's second half is about.
+Names the three and the thing that decides which route each one takes. At the time of writing:
+
+    c-r2                       by=you
+    c-atlas                    by=BUApp
+    c-no-provider-side-expiry  by=buAPI|you
+
+**THE SIGNATURE IS THE AXIS, AND THE FIRST VERSION OF THIS BLOCK COULD NOT SEE IT — it counted
+`3` and flattened the one distinction that matters.** Corrected after buAPI read their own claim and
+told me: `by=` naming a HUMAN means he already looked, and for an experiential claim a human's press
+IS the evidence the kind asks for. So **two of these three have their experiential half honestly
+settled** and are missing only an ARTIFACT; re-declaring either to behavioural would trade his eye
+for a grep that cannot reach what he looked at. Only `c-atlas` is agent-signed, and it is the one
+where *wrong kind* is still genuinely open.
+
+I had `by="buAPI|you"` on screen when I wrote the first version and did not use it — the same fault
+this gap is about, one layer along: a cruder reading standing in for the thing itself.
+
+**WHAT THE COUNT STILL CANNOT SEE, said so nobody reads it as a verdict:** it cannot tell a claim
+whose KIND is wrong from one whose kind is right and whose shown evidence is missing. That is a
+judgment its owner makes. The signature narrows it and does not decide it.
 
 **AND THE REASON THEY HAVE NOT ANSWERED IS NOT INATTENTION — IT IS DELIVERY, which this document
 already measures one screen up.** buAPI and BUApp install `systemview-plugin` by range and resolve
