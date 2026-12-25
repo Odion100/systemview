@@ -663,3 +663,23 @@ test("THE MIXED LOG IS THE CASE THE GLOBAL TEST GOT WRONG — after the restart,
     assert.equal(by["armed-positioned"].tokensSinceAbsent, null);
   });
 });
+
+test("THE TWO PREDICATES ARE OPPOSITE ON PURPOSE — a torn row carrying `session: null` reads UNARMED, while a position of 0 reads as a real reading, and unifying them either way breaks one", () => {
+  // The divergence case, which the writer never produces (`logDial` spreads the session only when
+  // truthy) and a torn line can. `in` would call this row armed and hand it the post-arm reason,
+  // which is the exact mislabelling the discriminator exists to prevent.
+  const dials = [
+    dial({ id: "torn", scope: "system", ts: 1000, by: "mine", how: "search", session: null }),
+    dial({ id: "genuine-zero", scope: "system", ts: 2000, by: "mine", how: "search", session: "s1", contextTokens: 0 }),
+    dial({ id: "later", scope: "system", ts: 3000, by: "mine", how: "search", session: "s1", contextTokens: 8000 }),
+  ].join("\n") + "\n";
+  withWorld({ dials }, (m) => {
+    const by = Object.fromEntries(m.loadedRows({ agent: "mine", now: 9000 }).touched.map((t) => [t.id, t]));
+    // SESSION read by truthiness — the stricter side
+    assert.match(by.torn.tokensSinceAbsent, /predates the fix/, "an empty session is not an armed write");
+    // POSITION read by `in` + typeof — the other direction, and 0 survives it
+    assert.equal(by["genuine-zero"].contextTokens, 0);
+    assert.equal(by["genuine-zero"].tokensSince, 8000, "the whole conversation has gone past a first-turn dial");
+    assert.equal(by["genuine-zero"].tokensSinceAbsent, null, "a zero reading owes no excuse");
+  });
+});

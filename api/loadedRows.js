@@ -154,9 +154,29 @@ function readDials() {
 // have been told the post-arm reason, or every new row the pre-arm one, depending which way the
 // global test fell. The row's own shape cannot be wrong that way.
 //
-// `session` rather than `contextTokens` is the probe deliberately: a position is legitimately absent
-// on an armed row (no reader, or a reset), while the session rides every armed write unconditionally.
-const hasSession = (r) => !!r && Object.prototype.hasOwnProperty.call(r, "session");
+// AND WHY `session` IS THE PROBE RATHER THAN THE POSITION — autobot's framing, and it is stronger
+// than "the session is unconditional": THE TWO FIELDS FAIL IN OPPOSITE DIRECTIONS, so only one of
+// them can carry this question at all. A position is legitimately absent on a correctly-armed row
+// (no reader, or a compaction reset), which makes "no position" ambiguous between armed and pre-fix
+// FOREVER. The session is absent only when the row predates the arming. Picking the field whose
+// absence has exactly ONE cause is what makes a per-row test possible rather than merely preferable.
+//
+// ── THE PREDICATES ARE DELIBERATELY OPPOSITE, AND THAT IS A DECISION, NOT AN OVERSIGHT ───────────
+//
+// One line apart, this reads the session by TRUTHINESS and `tokenPos` reads the position by `in`.
+// Unifying them either way breaks one of them, so the reasoning is written on BOTH or the pair reads
+// as a thing nobody thought about — which is the state a well-meaning tidy-up arrives in. (autobot
+// found the identical asymmetry in their own reader and documented it there for the same reason;
+// mine had the position side carrying its reasoning and the session side carrying none.)
+//
+//   POSITION → `in` + typeof, because ZERO IS A REAL READING. `Number(null)` is 0, so truthiness
+//   would turn a missing reading into "right at the start of the conversation".
+//   SESSION  → truthiness, because it is the STRICTER predicate here. `logDial` writes
+//   `...(session ? { session } : {})` (`concepts.cjs:583`), so the writer never emits an empty one —
+//   which means the two agree on every row it produced and diverge only on a TORN row carrying
+//   `session: null`. There, `in` would read "armed" and tell a pre-fix row the post-arm reason,
+//   which is precisely the mislabelling this whole discriminator exists to prevent.
+const hasSession = (r) => !!(r && r.session);
 
 const tokenPos = (r) => {
   // `in` FIRST, then the raw value's own type — never `Number(v)`. `Number(null)` is 0 and passes
