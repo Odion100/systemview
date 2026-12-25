@@ -169,7 +169,7 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 - **No cross-run arbitration** of what a moment delivers. Runs stack, the agent is the arbiter, and that was already the standing decision.
 - **No concept INSTANCES.** Odion raised it against this arc — *"you have a concept called people, but this is a person"* — and every objective here, this one included, models concepts as TYPES. A memory is not an instance of a type; it is a record that points at one. The gap stands open and is not closed here.
 
-<approval ask="Approve RFC-099 — what an agent remembers is tied to the model, and standing context is delivered at moments?">
+<approval ask="Approve RFC-099 — what an agent remembers is tied to the model, and standing context is delivered at moments?" verdict="approved">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is §2 and its decision block. The required edge with no fallback will refuse real saves in its first week, and the bet is that a refused save is cheaper than a guessed edge. If that is wrong — if what agents actually need to write down is mostly material with nothing in the model to hang it on — then the edge requirement is not a law but a default, and §2, the gate, and the fold of the notes shelf in §6 all change shape together.
