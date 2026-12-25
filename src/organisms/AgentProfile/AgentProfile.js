@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import LoadedTenancy from "../LoadedTenancy/LoadedTenancy";
 import { fillStyle } from "../../atoms/meterWidth";
 import "./styles.scss";
 import {
@@ -690,19 +689,20 @@ const AgentProfile = ({ onSelect, onOpenDoc, onFilterScope, urlAgent = null, url
             </div>
           </div>
 
-          {/* LOADED — RFC-097 slice 2, what this agent's context actually CONTAINS right now: held
-              beside touched, each row with its raw-fact age. It sits under the head because it is
-              about the agent as it is RUNNING, not about how it is defined, and the definition half
-              moved to the Agents tab.
+          {/* THE LOADED/TOUCHED READING IS NOT HERE ANY MORE, and its absence is the point.
+              His catch 2026-12-25: *"why the fuck is this touched table and touched page in context
+              at all in the agents page?"*
 
-              TENANCY IS THE READING, named directly — his ConceptTable ruling 2026-12-25 cancelled
-              the Ledger|Lifelines|Tenancy convergence rather than deciding it (*"that outweighs
-              everything I said before because it's just annoying trying to choose"*), so the switch
-              and the two readings that lost are deleted. Tenancy survives because the Cliff view
-              mounts it too. It draws its own `loaded` head with the agent and the census, which is
-              why there is no wrapper here: the switch's `.agent-profile__loaded` div was styled by
-              nothing (checked, not assumed) and only ever existed to carry the variation control. */}
-          <LoadedTenancy agent={draft.id} />
+              It arrived under RFC-097 slice 2, when this profile was the ONLY surface that could
+              host it. His own split then made this page the DEFINITION of an agent — the Agents tab
+              owns how an agent is defined, the Context tab owns what it is running on — and the
+              running-context reading got a page of its own today (the `cliff` document tab, mounted
+              by every document host). Nobody removed the copy, so the one thing on this page that
+              was not a definition sat in the middle of it, pulling three polls and a census onto a
+              page about who an agent IS.
+
+              It is reachable in one press from the ◎ in this agent's chat band, and as a document
+              tab from the Context and Code pages. */}
 
 
           {/* THE DOCS — one family, split by WHEN they load. Always-loaded first, then the skills
