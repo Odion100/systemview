@@ -170,6 +170,49 @@ module.exports = {
   // THIS IS ALSO THE DOOR THAT MAKES THE PROBE RUNNABLE BY SOMETHING OTHER THAN MY MEMORY. Before
   // it, 29 checks over the surface he actually looks at were invoked only when an agent remembered
   // the file existed.
+  // RFC-099 `c-no-surface-offers-an-empty-shelf` — THE NOTES SHELF AFTER THE FOLD, read off the
+  // rendered page.
+  //
+  // WHY THIS ONE NEEDED A FACILITATOR AND ITS SIBLING DID NOT. The cliff page renders in any browser;
+  // this surface does not. `ContextManager` short-circuits on `hasContextStore()`
+  // (`src/utils/hostContext.js:13` — `window.systemview.vectors` and `.context`), so plain headless
+  // Chrome renders `ctx-mgr--empty` and the words "open this inside the SystemView browser". The
+  // probe therefore STUBS THE BRIDGE before the document loads and navigates afterwards — measured,
+  // and it is why the probe's own first run reported the notice ABSENT while the notice was sitting
+  // in the served bundle. Unwrapped is not unreachable: that stub is the door.
+  //
+  // IT ASSERTS NAMES, NEVER THE COUNT, for the reason stated below on its sibling. Two of the eleven
+  // are the ones jsdom could never answer — the border being DRAWN and the border not being the text
+  // colour — because an undefined custom property is invalid at computed-value time and draws in the
+  // text colour, which a class-name assertion reads as fine. This rule's own first draft reached for
+  // two amber tokens that do not exist.
+  async closedShelf() {
+    const run = await headlessProof("look-closed-shelf.mjs");
+    if (!run.ran) return { ran: false, whyNot: run.why || "the probe did not complete" };
+    const r = run.result || {};
+    return {
+      ran: true,
+      checksRun: r.checks || 0,
+      problems: r.problems,
+      // The notice is there before he presses anything, and says the three things it must.
+      bandPresent: r.bandPresent === true,
+      saysClosed: r.saysClosed === true,
+      saysMemory: r.saysMemory === true,
+      pointsAtConcepts: r.pointsAtConcepts === true,
+      // And does NOT read as a fault — nothing here is broken and nothing was lost.
+      notAFault: r.notAFault === true,
+      // THE HALF JSDOM CANNOT SEE.
+      borderIsDrawn: r.borderIsDrawn === true,
+      borderIsNotTheTextColour: r.borderIsNotTheTextColour === true,
+      aheadOfTheScopes: r.aheadOfTheScopes === true,
+      // BOTH STATES, because the claim is about the drawer rather than about one scope: the notice
+      // standing over real records, and the empty scope's wording.
+      noticeStandsOverRealRecords: r.noticeStandsOverRealRecords === true,
+      noStaleYet: r.noStaleYet === true,
+      emptyStatePoints: r.emptyStatePoints === true,
+    };
+  },
+
   async relevantRegister() {
     // THE SHORT PATH, and its REASON CHANGED once the helper stopped blocking. It was a workaround:
     // the full walk is 18.5s, `spawnSync` starved this service's socket, and narrowing was the only

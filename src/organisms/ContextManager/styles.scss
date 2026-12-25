@@ -160,6 +160,28 @@
     font-family: ui-monospace, Menlo, monospace;
   }
 
+  /* THE CLOSED SHELF. Amber rather than red: nothing is broken and nothing was lost — the records
+     below are real and readable, the shelf simply takes no more. A red band would read as a fault
+     and send him looking for one. The tokens are the document theme's own, never a literal, because
+     an undefined custom property does not fall back — it draws in the text colour and looks fine. */
+  &__folded {
+    margin: 12px 0 2px;
+    padding: 8px 10px;
+    /* ONLY TOKENS THAT GENUINELY EXIST AT :root. The first draft of this rule reached for
+       `--sv-amber-border` and `--sv-amber-bg` and NEITHER IS DEFINED ANYWHERE — an undefined custom
+       property is invalid at computed-value time, so the border would have drawn in the text colour
+       and the background would have been transparent, and it would have looked deliberate. Amber has
+       exactly two tokens (theme.scss:75 and :82): the fill and the text. */
+    border: 1px solid var(--sv-amber);
+    border-radius: 6px;
+    background: var(--sv-inset);
+    color: var(--sv-amber-text);
+    font-size: 12.5px;
+    line-height: 1.5;
+
+    b { color: var(--sv-text-strong); }
+  }
+
   &__none {
     color: var(--sv-text-muted);
     font-size: 13px;

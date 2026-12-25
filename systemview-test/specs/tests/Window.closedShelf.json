@@ -1,0 +1,116 @@
+[
+ {
+  "title": "THE NOTES SHELF SAYS IT IS CLOSED AND DOES NOT ACT OPEN — read off the RENDERED page in real headless Chrome, not off a jest render: the notice is there before anything is pressed, it names the memory and the Concepts tab, it does not read as a fault, it is visually a notice rather than body text, it stands over real records as well as over an empty scope, no empty state says 'yet', and nothing anywhere offers to create a note",
+  "namespace": {
+   "serviceId": "Test",
+   "moduleName": "Window",
+   "methodName": "closedShelf"
+  },
+  "Before": [],
+  "Main": [
+   {
+    "title": "drive tools/look-closed-shelf.mjs through the door and read the NAMED booleans out of its result line. WHY THIS SURFACE NEEDED A FACILITATOR AND ITS SIBLING DID NOT: `ContextManager` short-circuits on `hasContextStore()` (src/utils/hostContext.js:13 — `window.systemview.vectors` and `.context`), so plain headless Chrome renders `ctx-mgr--empty` and the words 'open this inside the SystemView browser'. The probe STUBS THE BRIDGE with Page.addScriptToEvaluateOnNewDocument before navigating — measured, and it is why the probe's own first run reported the notice ABSENT while the notice was in the served bundle. Unwrapped is not unreachable; that stub is the door. TWO OF THE CHECKS ARE ONES JSDOM COULD NEVER ANSWER — the border being DRAWN and the border not being the TEXT COLOUR — because an undefined custom property is invalid at computed-value time and draws in the text colour, which a class-name assertion reads as fine. This rule's own first draft reached for two amber tokens that do not exist.",
+    "namespace": {
+     "serviceId": "Test",
+     "moduleName": "Window",
+     "methodName": "closedShelf"
+    },
+    "args": [],
+    "savedEvaluations": [
+     {
+      "namespace": "results.ran",
+      "expected_type": "boolean",
+      "validations": [{ "name": "boolEquals", "value": true }],
+      "save": true
+     },
+     {
+      "namespace": "results.problems",
+      "expected_type": "number",
+      "validations": [{ "name": "numEquals", "value": 0 }],
+      "save": true
+     },
+     {
+      "namespace": "results.bandPresent",
+      "expected_type": "boolean",
+      "validations": [{ "name": "boolEquals", "value": true }],
+      "save": true
+     },
+     {
+      "namespace": "results.saysClosed",
+      "expected_type": "boolean",
+      "validations": [{ "name": "boolEquals", "value": true }],
+      "save": true
+     },
+     {
+      "namespace": "results.saysMemory",
+      "expected_type": "boolean",
+      "validations": [{ "name": "boolEquals", "value": true }],
+      "save": true
+     },
+     {
+      "namespace": "results.pointsAtConcepts",
+      "expected_type": "boolean",
+      "validations": [{ "name": "boolEquals", "value": true }],
+      "save": true
+     },
+     {
+      "namespace": "results.notAFault",
+      "expected_type": "boolean",
+      "validations": [{ "name": "boolEquals", "value": true }],
+      "save": true
+     },
+     {
+      "namespace": "results.borderIsDrawn",
+      "expected_type": "boolean",
+      "validations": [{ "name": "boolEquals", "value": true }],
+      "save": true
+     },
+     {
+      "namespace": "results.borderIsNotTheTextColour",
+      "expected_type": "boolean",
+      "validations": [{ "name": "boolEquals", "value": true }],
+      "save": true
+     },
+     {
+      "namespace": "results.aheadOfTheScopes",
+      "expected_type": "boolean",
+      "validations": [{ "name": "boolEquals", "value": true }],
+      "save": true
+     },
+     {
+      "namespace": "results.offersNoWayToAddOne",
+      "expected_type": "boolean",
+      "validations": [{ "name": "boolEquals", "value": true }],
+      "save": true
+     },
+     {
+      "namespace": "results.noticeStandsOverRealRecords",
+      "expected_type": "boolean",
+      "validations": [{ "name": "boolEquals", "value": true }],
+      "save": true
+     },
+     {
+      "namespace": "results.noStaleYet",
+      "expected_type": "boolean",
+      "validations": [{ "name": "boolEquals", "value": true }],
+      "save": true
+     },
+     {
+      "namespace": "results.emptyStatePoints",
+      "expected_type": "boolean",
+      "validations": [{ "name": "boolEquals", "value": true }],
+      "save": true
+     },
+     {
+      "namespace": "results.checksRun",
+      "expected_type": "number",
+      "validations": [{ "name": "min", "value": 1 }],
+      "save": true
+     }
+    ]
+   }
+  ],
+  "Events": [],
+  "After": []
+ }
+]

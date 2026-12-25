@@ -153,7 +153,15 @@ const StoreStats = ({ stats }) => {
             ))}
           </tbody>
         </table>
-        {!ranked.length && <div className="ctx-mgr__none">No notes in any scope yet.</div>}
+        {/* THE SAME STALE "YET", ON THE STATISTICS LENS — found by a blind pass over the claim, not
+            by me, and it is the sharp case: this lens ALSO used to show the shelf, so the claim
+            could have gone green while an instance of exactly what it forbids stood on the same
+            page. Two surfaces, one fold. */}
+        {!ranked.length && (
+          <div className="ctx-mgr__none">
+            Nothing read on this shelf — and nothing lands on it again. New records are memories.
+          </div>
+        )}
       </div>
     </div>
   );
@@ -373,6 +381,18 @@ const ContextManager = ({ projectCode, agentId, focus = null }) => {
 
       {lens === "notes" && (
       <>
+      {/* THE SHELF IS CLOSED TO NEW WRITES AND THAT IS SAID AT THE TOP, NOT DISCOVERED BY AN EMPTY
+          SCOPE (RFC-099 §6, c-no-surface-offers-an-empty-shelf). `remember` writes a MEMORY into the
+          concept layer now; nothing lands here any more. The records below are REAL and were
+          deliberately not deleted and not carried forward, so this reads as a closed shelf rather
+          than as a drawer nobody has filled yet — a surface still presenting a live notes drawer is
+          presenting a container nothing can fill. The pointer is a sibling TAB on this same page,
+          named rather than described, because "it's in the concept layer" is not a place. */}
+      <div className="ctx-mgr__folded">
+        <b>This shelf is closed.</b> What used to be written here is now saved as a <b>memory</b> in
+        the concept layer, tied to the thing it is about — so these notes are the shelf's history,
+        not a drawer that is waiting to be filled. New records are on the <b>Concepts</b> tab.
+      </div>
       {/* CONTEXT NOTES — editable, per scope: his corrections, made once, kept forever. */}
       <div className="ctx-mgr__scopes">
         {SCOPES.map((s) => {
@@ -523,7 +543,14 @@ const ContextManager = ({ projectCode, agentId, focus = null }) => {
         <div className="ctx-mgr__section-head">
           {activeScope.label} — {activeScope.hint}
         </div>
-        {!items.length && <div className="ctx-mgr__none">No notes in this scope yet.</div>}
+        {/* "No notes YET" was true while the shelf was live and is a lie now: it reads as nobody
+            having written one, when the truth is that nothing writes here. */}
+        {!items.length && (
+          <div className="ctx-mgr__none">
+            Nothing on this shelf — and nothing will land here again. New records are memories, on
+            the <b>Concepts</b> tab.
+          </div>
+        )}
         {items.slice(0, shown).map((n) =>
           editing && editing.id === n.id ? (
             <div key={n.id} className="ctx-mgr__note ctx-mgr__note--editing">
