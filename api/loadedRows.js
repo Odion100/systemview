@@ -212,15 +212,11 @@ function touchedConcepts({ agent, since, now }) {
       ...r,
       ageMs: r.at ? Math.max(0, now - r.at) : null,
       refreshed: r.dials > 1,
-      // THE DISTANCE, or a stated reason there is none. Never a zero standing in for an absence.
+      // THE DISTANCE, or null. The REASON for a null is derived one level up, in `loadedRows`,
+      // because telling the three absences apart needs the compaction marks and those are read
+      // there — see `whyNoPosition` for which three and why the distinction is not cosmetic.
       tokensSince:
         r.contextTokens !== null && newestPos !== null ? Math.max(0, newestPos - r.contextTokens) : null,
-      tokensSinceAbsent:
-        r.contextTokens !== null && newestPos !== null
-          ? null
-          : newestPos === null
-            ? "no dial on record carries a token position yet — autobot G-122 is resolved and arms on the next shell restart"
-            : "this dial carries no token position: a release writes from the worklist close path, which holds no usage reader (G-122's known hole), or it predates the fix",
     }))
     .sort((a, b) => b.at - a.at);
   return { touched, reachable, absent, torn, newestPos, newestPosAt };
@@ -455,7 +451,50 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
   // reread the skills you were using, off disk, because the summary is a paraphrase of them. So the
   // row greys on its open moment and its `open`/`done`/`total` keep saying the list is still there.
   const edge = k.cliff.at;
-  const mark = (r, at) => ({ ...r, lost: edge ? (at || 0) < edge : false });
+
+  // ── WHY A ROW HAS NO DISTANCE — THREE ABSENCES, NOT ONE, AND ONLY ONE IS TRANSIENT ──────────────
+  //
+  // A null position has three causes upstream and they are NOT the same debt. autobot named all
+  // three off their own source when they corrected their G-122 proof, and the third is the one that
+  // matters most on THIS surface:
+  //
+  //   1. NO POSITIONED DIAL ANYWHERE — the record predates the fix arming. The whole left edge.
+  //   2. NO READER, OR A READER THAT HAS NOT READ — `context.cjs:1235` hands `() => null` to an
+  //      identity with no reader, `sessions.cjs:3932` answers null before a session's first usage
+  //      snapshot, and a release dial writes from the worklist close path which holds no reader at
+  //      all. Permanent for that row.
+  //   3. A COMPACTION RESET IT, AND IT SELF-HEALS. `sessions.cjs:3187`, the `compact_boundary`
+  //      branch: `s.lastCtxSnapshot = cm.postTokens ?? cm.post_tokens ?? null`, the code's own
+  //      comment saying "null means no snapshot yet". So a session reporting a finite position for
+  //      an hour reverts to null the instant it compacts, and any dial before the next assistant
+  //      message carries none.
+  //
+  // WHY THIS SURFACE CANNOT LUMP THE THIRD IN WITH THE OTHERS: case 3 happens at exactly the moment
+  // the cliff greys the rows. The grey IS the re-dial list, so the rows a returning agent is about
+  // to act on are precisely the ones whose distance went missing — and a reader told "this predates
+  // the fix" about a row from twenty minutes ago would reasonably conclude the surface is broken.
+  // It is not: the position is transiently unknown and the next turn restores it.
+  //
+  // AND THE RECORD CANNOT TELL 2 FROM 3 BY ITSELF — both write an absent position. What separates
+  // them is TIME, and this door already reads the compaction marks: a dial at or after the agent's
+  // latest compaction is inside the reset window. That is why this is derived here and not upstairs.
+  const whyNoPosition = (at) => {
+    if (c.newestPos === null)
+      return "no dial on record carries a token position yet — autobot G-122 is resolved and arms on the next shell restart";
+    if (edge && (at || 0) >= edge)
+      return "transient: a compaction resets the session's token snapshot to null and the next assistant message restores it, so this dial landed inside that window — the position is unknown rather than missing, and it is the same boundary that greyed the rows below";
+    return "this dial carries no token position: a release writes from the worklist close path, which holds no usage reader, or the reader had not read yet when it was written";
+  };
+
+  const mark = (r, at) => ({
+    ...r,
+    lost: edge ? (at || 0) < edge : false,
+    // Only touched CONCEPT rows carry a position at all, so only they owe a reason. A skill row has
+    // no `tokensSince` key and must not grow an explanation for a field it does not have.
+    ...(Object.prototype.hasOwnProperty.call(r, "tokensSince")
+      ? { tokensSinceAbsent: r.tokensSince === null ? whyNoPosition(at) : null }
+      : {}),
+  });
   const touched = touchedLive.map((r) => mark(r, r.at));
   const skills = s.skills.map((r) => mark(r, r.openedAt));
 

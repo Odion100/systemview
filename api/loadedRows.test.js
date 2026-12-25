@@ -515,7 +515,7 @@ test("A KEY PRESENT AND NULL IS ABSENT, NOT ZERO — a release dial writes from 
     const by = Object.fromEntries(m.loadedRows({ agent: "mine", now: 5000 }).touched.map((t) => [t.id, t]));
     assert.equal(by.released.contextTokens, null, "NOT 0 — the trap `cost` sprang on three surfaces");
     assert.equal(by.released.tokensSince, null);
-    assert.match(by.released.tokensSinceAbsent, /no token position/);
+    assert.match(by.released.tokensSinceAbsent, /no token position/, "the permanent kind — no reader, or a reader that had not read");
     assert.equal(by.dialed.tokensSince, 0, "the row that DOES carry one is unaffected by the row that does not");
   });
 });
@@ -555,5 +555,88 @@ test("A RE-DIAL MOVES THE POSITION WITH THE ROW — the age is measured from the
     assert.equal(by.gap.refreshed, true);
     assert.equal(by.gap.contextTokens, 40000, "the re-dial's position, matching `at`");
     assert.equal(by.gap.tokensSince, 20000, "60000 - 40000, and NOT 59000 from the first dial");
+  });
+});
+
+// ── THE THIRD ABSENCE: A COMPACTION RESETS THE POSITION AND IT SELF-HEALS ────────────────────────
+//
+// autobot's correction, verified against their source rather than taken: `sessions.cjs:3187`, the
+// `compact_boundary` branch, does `s.lastCtxSnapshot = cm.postTokens ?? cm.post_tokens ?? null`
+// with its own comment reading "null means no snapshot yet". So a session reporting a finite
+// position for an hour reverts to null the instant it compacts, and any dial landing before the
+// next assistant message carries none.
+//
+// WHY IT NEEDS ITS OWN FIXTURE RATHER THAN RIDING THE PRE-ARM ONE: I built the pre-arm world as a
+// left-edge artefact, and this is not that. It recurs, and it recurs at EXACTLY the moment the
+// cliff greys the rows — so the rows a returning agent is about to re-dial are the ones whose
+// distance went missing. A reader told "this predates the fix" about a row from twenty minutes ago
+// would reasonably conclude the surface is broken. It is not; the next turn restores it.
+//
+// The record cannot tell this apart from the permanent kind — both write an absent position — so
+// the only separator is TIME against the compaction mark, which is why the door derives the reason
+// where it reads the cliff and not where it reads the dials.
+const LEDGER_DAY = (agent, ts) =>
+  JSON.stringify({ ts, agent, project: agent, session: "s1", kind: "compaction", name: "after", ok: true }) + "\n";
+
+test("A DIAL INSIDE THE COMPACTION WINDOW SAYS `transient`, NOT `predates the fix` — same absence, different debt, and only this one heals itself", () => {
+  const dials = [
+    // positioned, BEFORE the compaction — this one is greyed and keeps its distance
+    dial({ id: "before", scope: "system", ts: 1000, by: "mine", how: "search", contextTokens: 10000 }),
+    // UNpositioned, AFTER the compaction — the reset window
+    dial({ id: "inside", scope: "system", ts: 3000, by: "mine", how: "search" }),
+    // positioned again — the self-heal, and the endpoint everything measures to
+    dial({ id: "healed", scope: "system", ts: 4000, by: "mine", how: "search", contextTokens: 2500 }),
+  ].join("\n") + "\n";
+  withWorld({ dials, ledger: { "calls-2026-12-25.jsonl": LEDGER_DAY("mine", 2000) } }, (m) => {
+    const r = m.loadedRows({ agent: "mine", now: 9000 });
+    const by = Object.fromEntries(r.touched.map((t) => [t.id, t]));
+
+    assert.equal(by.inside.tokensSince, null, "no position, so no distance");
+    assert.match(by.inside.tokensSinceAbsent, /transient/, "named as the healing kind");
+    assert.match(by.inside.tokensSinceAbsent, /greyed the rows/, "and tied to the boundary the reader can SEE on the same surface");
+    assert.equal(by.inside.lost, false, "a dial AFTER the compaction was not lost to it — the grey and the reset are complementary, never the same row");
+
+    // the row from before the boundary is the mirror: greyed, and its distance intact
+    assert.equal(by.before.lost, true);
+    assert.equal(by.before.tokensSinceAbsent, null, "greyed is not the same as unpositioned");
+    assert.equal(by.before.tokensSince, 0, "its position is ABOVE the post-compaction endpoint, so the distance floors at 0 rather than going negative");
+  });
+});
+
+test("THE SAME UNPOSITIONED DIAL BEFORE ANY COMPACTION IS THE PERMANENT KIND — the two reasons are chosen by TIME against the mark, so a surface cannot be told the wrong one", () => {
+  const dials = [
+    dial({ id: "unpositioned-early", scope: "system", ts: 1000, by: "mine", how: "held" }),
+    dial({ id: "positioned-late", scope: "system", ts: 4000, by: "mine", how: "search", contextTokens: 7000 }),
+  ].join("\n") + "\n";
+  // the compaction is AFTER both dials, so neither is in a reset window
+  withWorld({ dials, ledger: { "calls-2026-12-25.jsonl": LEDGER_DAY("mine", 5000) } }, (m) => {
+    const by = Object.fromEntries(m.loadedRows({ agent: "mine", now: 9000 }).touched.map((t) => [t.id, t]));
+    assert.match(by["unpositioned-early"].tokensSinceAbsent, /no usage reader|had not read yet/);
+    assert.doesNotMatch(by["unpositioned-early"].tokensSinceAbsent, /transient/, "before the mark is not inside the window");
+  });
+});
+
+test("A SKILL ROW OWES NO EXPLANATION FOR A FIELD IT DOES NOT HAVE — a reason attached to an absent key is a surface answering a question nobody asked", () => {
+  const dials = dial({ id: "c", scope: "system", ts: 1000, by: "mine", how: "search", contextTokens: 10 }) + "\n";
+  withWorld({
+    dials,
+    // THE FILENAME IS THE CLOCK and `session` is what names the agent — a run id is
+    // `r` + base36 ms + a two-char sequence, and the slot is `session.split(":")[1]`. My first
+    // attempt wrote `r1.json` with a `by:` field and produced NO skill row at all; the
+    // `skills.length >= 1` line below is what caught it instead of the test passing vacuously on an
+    // empty array, which is the whole reason that assertion is there.
+    runs: {
+      [`run-r${(1_000_000_000_000).toString(36)}aa.json`]: {
+        source: "skill:planning",
+        session: "session:mine:s1",
+        items: [{ state: "done" }],
+        updatedAt: 1_000_000_000_100,
+      },
+    },
+  }, (m) => {
+    const r = m.loadedRows({ agent: "mine", now: 9000 });
+    assert.ok(r.skills.length >= 1, "a skill row exists to check");
+    assert.equal("tokensSince" in r.skills[0], false);
+    assert.equal("tokensSinceAbsent" in r.skills[0], false, "no key, so no reason — and `mark` must not add one");
   });
 });

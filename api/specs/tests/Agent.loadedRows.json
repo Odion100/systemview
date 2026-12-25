@@ -203,7 +203,7 @@
     ]
    },
    {
-    "title": "THE THIRD RAW FACT NOW HAS A RECORD BEHIND IT, AND THIS STEP PINS THE PRE-ARM STATE ON PURPOSE: autobot G-122 shipped `contextTokens` on a dial, so `tokensSince` is a DISTANCE to a named endpoint — but the fix is in electron/ and no dial on disk carries one until the shell next restarts. So every row answers null WITH ITS OWN REASON rather than a zero, because `Number(null)` is 0 and that is how a missing reading starts passing for `right at the start of the conversation`. A RED HERE IS NOT A REGRESSION — it means the record armed, and it is the signal to re-mark c-the-rows-show-both-layers, which is marked unmet only for want of this.",
+    "title": "THE THIRD RAW FACT HAS A RECORD, AND A MISSING POSITION HAS THREE DIFFERENT CAUSES THAT ARE NOT THE SAME DEBT: the record predating the fix, a reader that has none or has not read, and a COMPACTION that reset the snapshot and will heal it on the next message. Only the third is transient, and it lands at exactly the moment the cliff greys the rows — so a reader told `predates the fix` about a row from twenty minutes ago would reasonably conclude the surface is broken. This step pins the FIRST, which is the live state until the shell restarts, and a red here is not a regression: it means the record armed and c-the-rows-show-both-layers needs re-marking.",
     "namespace": {
      "serviceId": "Hub",
      "moduleName": "Agent",
