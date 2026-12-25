@@ -3977,6 +3977,19 @@ module.exports = function launchSystemView(port = 3000) {
               concepts: path.join(dir, "concepts.json"),
               sessions: process.env.AUTOBOT_SESSIONS || path.join(home, ".autobot", "sessions.json"),
             };
+            // THE TWO RECORDS THAT WERE MISSING RATHER THAN EXCLUDED. `Hub.Agent.loadedRows` reads SIX
+            // record families (loadedRows.js: HOLDS, DIALS, WORKLISTS, LEDGER, the session store, and
+            // the registry) and this door reported four. An ABSENT record is the one thing a no-write
+            // proof cannot be read for: an exclusion is on screen and arguable, while an omission is
+            // invisible and reads as coverage. Both of these are DIRECTORIES, so each folds its whole
+            // entry set — an added or removed file moves the count, and an append to an existing file
+            // moves the size and the mtime. A bare `statSync` on the directory itself would catch the
+            // first and miss the second, which is the whole failure mode here: the ledger grows by
+            // appending to today's file and never by adding one.
+            const dirs = {
+              worklists: process.env.AUTOBOT_WORKLISTS_DIR || path.join(home, ".autobot", "worklists"),
+              ledger: process.env.AUTOBOT_LEDGER_DIR || path.join(home, ".autobot", "logs"),
+            };
             const records = {};
             for (const [name, file] of Object.entries(files)) {
               let st = null;
@@ -3989,13 +4002,53 @@ module.exports = function launchSystemView(port = 3000) {
                 ? { file, exists: true, size: st.size, mtimeMs: Math.round(st.mtimeMs) }
                 : { file, exists: false, size: null, mtimeMs: null };
             }
+            for (const [name, file] of Object.entries(dirs)) {
+              let names = null;
+              try {
+                names = fsGit.readdirSync(file).sort();
+              } catch {
+                names = null;
+              }
+              if (!names) {
+                records[name] = { file, exists: false, size: null, mtimeMs: null, entries: null };
+                continue;
+              }
+              let size = 0;
+              let mtimeMs = 0;
+              let entries = 0;
+              for (const n of names) {
+                try {
+                  const st = fsGit.statSync(path.join(file, n));
+                  if (!st.isFile()) continue;
+                  entries += 1;
+                  size += st.size;
+                  if (st.mtimeMs > mtimeMs) mtimeMs = st.mtimeMs;
+                } catch {
+                  // An entry that vanished between readdir and stat is churn, and churn is precisely
+                  // what this record exists to report — it lands as a moved count rather than a throw.
+                }
+              }
+              records[name] = { file, exists: true, size, mtimeMs: Math.round(mtimeMs), entries };
+            }
             // One string the spec can compare in a single assertion, because comparing four objects
             // field by field across two steps is where a reader stops being able to check it.
             const fold = (names) =>
               names
-                .map((n) => `${n}:${records[n].exists ? `${records[n].size}@${records[n].mtimeMs}` : "absent"}`)
+                .map((n) => {
+                  const r = records[n];
+                  if (!r.exists) return `${n}:absent`;
+                  // A DIRECTORY RECORD CARRIES ITS ENTRY COUNT TOO, so one file appearing while
+                  // another vanishes with the same total bytes still moves the stamp. On a plain file
+                  // record there is no count and the suffix is omitted rather than written as zero.
+                  const count = typeof r.entries === "number" ? `x${r.entries}` : "";
+                  return `${n}:${r.size}@${r.mtimeMs}${count}`;
+                })
                 .join(" ");
             const all = Object.keys(records);
+            // Named, returned, and read by BOTH the narrow stamp and the verdict — see the reasons
+            // stated below. An exclusion a caller cannot enumerate is an omission with better manners.
+            const EXCLUDED = ["dials", "sessions", "ledger", "worklists"];
+            const NARROW = all.filter((n) => !EXCLUDED.includes(n));
             return {
               ok: true,
               records,
@@ -4013,19 +4066,35 @@ module.exports = function launchSystemView(port = 3000) {
               //   within the same minute as this read. The first version of this proof asserted on
               //   it and PASSED on 34ms of luck, which is the worst kind of green.
               //
+              //   `ledger` — APPEND-ONLY AND SHARED, the same reason as `dials` and a louder one:
+              //   every agent on this machine appends a row for every tool call it makes, so today's
+              //   file grows between two reads taken a second apart. Measured over the 15 retained
+              //   days: 48,375 rows.
+              //   `worklists` — WRITTEN BY EVERY AGENT'S OWN WORKLIST WRITES, including the run that
+              //   is executing the spec that presses this door. A run block that marks its own
+              //   progress moves this record, so asserting on it would make the proof's green depend
+              //   on the proof not reporting itself.
+              //
               // What remains is the pair that a surface writing would plausibly touch and that
               // nothing else writes on a seconds timescale: the held set and the concept registry.
               // A narrower proof that is always true beats a wider one whose reds mean "somebody
               // else was working" — a flaky proof's failures teach nothing.
               //
-              // ALL FOUR still come back, so the difference stays readable: a spec green on the
+              // ALL SIX still come back, so the difference stays readable: a spec green on the
               // narrow stamp while the wide one moved is a peer at work, visible, not a silent pass.
-              stampOfTheRecordsNothingElseWrites: fold(all.filter((n) => n !== "dials" && n !== "sessions")),
+              //
+              // ONE list, not two — the narrow stamp and the verdict read the same `NARROW` set, so
+              // they cannot drift apart into a door that reports one exclusion and judges another.
+              stampOfTheRecordsNothingElseWrites: fold(NARROW),
+              excludedFromTheNarrowStamp: EXCLUDED,
+              // THE SAME LIST AS ONE STRING, so a spec can pin the WHOLE exclusion set in a single
+              // scalar assertion. An array is not assertable in a run block without indexing into it,
+              // and an exclusion set that can grow without reddening anything is the exact failure
+              // this field exists to prevent: adding a fifth record to EXCLUDED turns this red.
+              excludedFromTheNarrowStampAsWords: EXCLUDED.join(" "),
               expect,
               unchangedSinceExpect:
-                typeof expect === "string" && expect.length
-                  ? fold(all.filter((n) => n !== "dials" && n !== "sessions")) === expect
-                  : null,
+                typeof expect === "string" && expect.length ? fold(NARROW) === expect : null,
               readAt: Date.now(),
             };
           },
