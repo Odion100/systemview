@@ -90,11 +90,39 @@ against the file it read.**
 write — to compute the `sent=` stamp. The door already hashes the document it just read, for a
 different purpose, and discards the value before writing. Nothing here needs inventing.
 
+### THE GUARD ALREADY EXISTS, IS ALREADY FED, AND IS DROPPED ONE LAYER DOWN
+
+This gap said *"nothing here needs inventing"* about the hash. It is truer than that, and the blind
+classification pass is what surfaced it:
+
+| where | what it does |
+|---|---|
+| `node_modules/systemview-plugin/fileProviders.js:578` | `writeFile({ path, content, base })` — *"`base` = the content this tab LOADED: when the file on disk no longer matches it, someone else saved meanwhile"* → returns **`{ conflict: true, current }`** instead of clobbering |
+| `src/organisms/CodePane/CodePane.js:362` | **already passes `base: savedContent`** |
+| `src/utils/hostFiles.js:116` | `writeFile: async ({ path, content } = {})` — **destructures two fields and silently discards `base`** |
+| `api/index.js:934` — the hub's `SystemView.writeFile` | **has no `base` parameter at all** |
+
+So a pre-image guard was designed, implemented, documented in its own source, and correctly fed by
+the editor — **and it has been dead on every write that goes through the hub**, because a JS
+destructure drops an argument it does not name and reports nothing. The window's own *"Save held —
+this report changed elsewhere"* branch is unreachable on that path. `CodePane.js:1556` calls
+`Plugin.writeFile` directly and keeps `base`, which is why the capability was never noticed as
+missing: **two write paths from one surface, and only the shorter one still has the guard.**
+
+**That makes this the same animal as the gap itself, one layer out.** Not an absent check — a check
+whose answer was thrown away by a caller that could not say it was doing so. Three instances of that
+exact shape surfaced today: `truncated: true` computed and dropped (G-130), `base` passed and
+dropped (here), and the ack reporting a write rather than an outcome (here). **The remedy is never
+better measurement; it is a door that cannot discard what it was handed.**
+
 ### What a fix owes
 
-1. **A pre-image check at the write, not a lock.** `writeFile` takes the hash of what the caller read;
-   if the file on disk no longer matches, the write is **refused** and says so. No locking, no
-   merging — the point is only that the caller finds out.
+1. **STOP DROPPING THE GUARD THAT EXISTS, before writing a new one.** `src/utils/hostFiles.js:116`
+   passes `base` through, and `SystemView.writeFile` in the hub gains the parameter and forwards it to
+   the plugin provider that already honours it. This is the smallest change in the list and it
+   restores a refusal path the editor has been feeding for however long it has been dead. Only then
+   ask whether a hash is wanted where `base` is impractical — a whole-document body is a fine
+   pre-image for a document-sized write, and `hashOf` is the optimisation, not the mechanism.
 2. **The refusal is the caller's problem and must not be swallowed.** `reply` returns `ok: true` off
    `w.ok !== false`. A refusal has to surface as a refusal, naming both versions, because the entire
    defect is that **the ack and the outcome are different facts** and only one of them was reported.
@@ -120,6 +148,19 @@ Locking, a CRDT, or per-block writes. The document is the state and whole-file w
 works. **The defect is not the write shape — it is that a write built on a stale read is
 indistinguishable from one built on a fresh read**, to the writer, to the reader, and to the ack.
 
-<claim id="c-a-reply-that-did-not-survive-is-not-reported-as-sent">When an agent is told its reply went into a document, the reply is in that document — and when something took its place, the agent is told that instead of being told it worked</claim>
+**ON CHECKING THE FIRST CLAIM:** its antecedent is not observable at today's surface — `reply`
+returns `ok: true` off `w.ok !== false` and nothing in the answer could carry a refusal, so the spec
+asserts a field that step 1 creates. That is correct for a gap's claim, which states the outcome the
+fix owes rather than what is true now, but it means the claim cannot go green by accident.
 
-<claim id="c-two-people-answering-one-document-do-not-erase-each-other">When he answers one thread from the window while an agent answers another, both answers are in the document afterwards — neither writer silently replaces the other's words</claim>
+<claim id="c-a-reply-that-did-not-survive-is-not-reported-as-sent" kind="contractual">When an agent is told its reply went into a document, the reply is in that document — and when something took its place, the agent is told that instead of being told it worked</claim>
+
+<claim id="c-two-people-answering-one-document-do-not-erase-each-other" kind="contractual">When he answers one thread from the window while an agent answers another, both writers keep their words — whichever write lost the race is told so and can re-apply it, instead of having it silently replaced</claim>
+
+**WHY THAT SENTENCE CHANGED, since it is the filer's own and the filer is me.** It read *"both
+answers are in the document afterwards"*, and the design above delivers a REFUSAL — retry-on-mismatch
+is deliberately deferred to step 4. So under steps 1–3 the loser's answer is **not** in the document;
+it is refused and reported. The claim promised an outcome its own plan defers, which would have left
+it unmarkable through three quarters of the work while the thing it actually protects — nobody's
+words being replaced without anybody knowing — was already met at step 2. The clause after the dash
+was always the real promise; it is now the whole sentence.

@@ -115,6 +115,20 @@ in whole.
 `documents({projectCode, member})` for an agent you know is on a live document. The live document is
 absent and the answer looks complete.
 
-<claim id="c-asking-what-am-i-on-answers-about-the-project">When an agent asks which documents it is on, it is told about the project's real documents — not about copies sitting in a working directory that no longer holds any work</claim>
+<claim id="c-asking-what-am-i-on-answers-about-the-project" kind="contractual">When an agent asks which documents it is on, it is told about the project's own documents — never about copies living under a dot-directory inside it</claim>
 
-<claim id="c-an-answer-that-stopped-early-says-so">When a reader gets an answer the system stopped gathering early, they are told it stopped — so a number they are handed is never a total when it is really a floor</claim>
+**WHY THAT SENTENCE CHANGED.** It said *"copies sitting in a working directory that no longer holds
+any work"*, which baked this incident's narrative into the contract: nothing in the system determines
+whether a directory still holds work, and the fix above deliberately excludes **every** dot-directory
+regardless of liveness, because the rule is the property and not the cause. As written, a LIVE
+worktree flooding the same answer would have left the claim silent. It now names the property the fix
+actually has.
+
+<claim id="c-an-answer-that-stopped-early-says-so" kind="contractual">When a reader asks a door that walks the project's files — which documents they are on, which reports exist, where a comment lives — and that walk stopped at its cap, the answer says it stopped, so a count they are handed is never a total when it is really a floor</claim>
+
+**WHY THAT SENTENCE CHANGED.** It opened on *"a reader gets an answer"* with no door named, against a
+design that names five callers — so one spec could never settle it and it would have read `unchecked`
+forever against the other four. Naming the walking doors bounds it to what a walk of specs can
+actually close. It also removes a partly vacuous reading: at `listFiles` itself the promise is
+**already kept today** (`truncated: true` is returned and was verified live), and the entire defect
+lives in the callers that drop it, so a claim aimed at the producer would have passed on arrival.
