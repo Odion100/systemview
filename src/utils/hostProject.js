@@ -98,16 +98,30 @@ export const hostBackedPlugin = (projectCode) => {
     // FIXED. `hostFiles` carries the pre-image to the hub; this one destructured `{path, content}`
     // and discarded it, which is the exact fault G-129 step 1 was about — "a destructure discards
     // what it does not name and tells nobody, so the caller could not find out and the guard had no
-    // failures to show." `CodePane` sends `base` on every save, so for any HOST-MARKED project (a
-    // folder with a codebase and no running service) its stale-tab guard was disabled and nothing
-    // said so. I fixed one provider and called the provider layer done; there were two.
+    // failures to show." I fixed one provider and called the provider layer done; there were FOUR.
+    //
+    // AND A CLAIM I FIRST WROTE HERE WAS FALSE — corrected by a blind pass the same hour, and left
+    // visible because the false version is the one somebody would reason from. I wrote that
+    // `CodePane`'s stale-tab guard was therefore disabled for every host-marked project. It was
+    // not: `CodePane.js:156` resolves its provider as `isMachine ? machineFiles() : hostFiles(…)`,
+    // so a `CodePane` save has never reached this function. This provider is reachable only through
+    // `loadService.js:48`, and none of that door's callers writes a file — so today this guard
+    // protects NO live save. It is here so that the first caller who does route a save through it is
+    // guarded instead of silently unguarded, which is a reason worth stating rather than dressing up
+    // as a bug fix.
     //
     // THE GUARD IS DONE HERE, IN THE CLIENT, BECAUSE THE DOOR BELOW CANNOT CARRY IT. This route goes
     // to the SHELL's file bridge rather than the hub — `svPreload.cjs:42` is
-    // `writeFile: (pc, rel, content)` and `files-host.cjs:127` handles `files:write` with the same
-    // three positional arguments. There is no parameter for a pre-image, so passing one would be
-    // dropped one layer further down instead of here. Filed as a gap in autobot; the bridge gaining
-    // `base` is the stronger fix and it is theirs.
+    // `writeFile: (pc, rel, content)`, `files-host.cjs:127` handles `files:write` with the same
+    // three positional arguments, and `files.cjs:30` lands on `writeFile(root, rel, content)`. No
+    // parameter for a pre-image and no shape to refuse in.
+    //
+    // NO GAP WAS FILED FOR THAT, DELIBERATELY. A blind pass sized the trade: widening the bridge
+    // buys microseconds instead of milliseconds, on a window that is not where the bug lives, on a
+    // path that carries no saves at all. The one case that WOULD justify it is a second app holding
+    // the `files:write` capability — such an app cannot opt into a pre-image even by doing what this
+    // function does — and today `registry.cjs:50` grants it to SystemView alone. Asking autobot to
+    // widen an IPC signature to harden a millisecond on a dead path is a gap filed to be rejected.
     //
     // AND A CLIENT-SIDE GUARD CLOSES THE ACTUAL DEFECT, which is why it is worth having rather than
     // being a consolation. G-129 measured that the collision is a STALE BUFFER written back later,

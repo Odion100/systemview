@@ -69,7 +69,13 @@ it("hostFiles exports no shell-bridge test for anyone to reach for", () => {
 // the discard-by-destructure, which is the fault that has actually occurred, and nothing else.
 it("every file provider's writeFile accepts `base` — a destructure that drops it tells nobody", () => {
   const offenders = [];
-  for (const f of files) {
+  // BOTH TREES. This walked `src/` alone on the day it was written and a blind pass immediately
+  // found the FOURTH provider in the half it could not see — `cli/projectPlugin.js`, the command
+  // surface's own file layer. A guard whose root is the tree it happens to live in is a guard with
+  // a blind spot shaped like the other tree; the fault is a provider anywhere in this package.
+  const cli = path.join(SRC, "..", "cli");
+  const everywhere = files.concat(fs.existsSync(cli) ? walk(cli) : []);
+  for (const f of everywhere) {
     if (/\.test\.jsx?$/.test(f)) continue;
     const src = fs.readFileSync(f, "utf8");
     // A provider is a `writeFile:` property whose value destructures an options object. Positional

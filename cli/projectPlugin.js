@@ -31,8 +31,21 @@ module.exports = async function projectPlugin(uiUrl, projectCode) {
       const res = unwrap(await SystemView.readFile(projectCode, { path }), "read that file");
       return { path, content: res.content || "" };
     },
-    writeFile: async ({ path, content }) =>
-      unwrap(await SystemView.writeFile(projectCode, { path, content }), "write that file"),
+    // G-129 — THE COMMAND SURFACE'S WRITES WERE UNGUARDED, and this was the fourth provider found
+    // rather than the first: a blind pass named it after the source assertion in
+    // `src/utils/hostFiles.callsites.test.js` came back green, because that guard walked `src/` and
+    // this file is in `cli/`. The guard walks both trees now.
+    //
+    // A CONFLICT IS RETURNED, NEVER THROWN, even though every other verb here goes through `unwrap`
+    // (which throws on `ok: false`). A refusal is not a failure to write — it is a correct answer
+    // that the caller has to be able to read and act on, and `unwrap` would turn it into an
+    // exception carrying only a sentence. Same contract as the window's providers, so there is one
+    // refusal story across the package.
+    writeFile: async ({ path, content, base }) => {
+      const res = await SystemView.writeFile(projectCode, { path, content, base });
+      if (res && res.conflict) return res;
+      return unwrap(res, "write that file");
+    },
     deleteFile: async ({ path }) => unwrap(await SystemView.deleteFile(projectCode, { path }), "delete that file"),
     listFiles: async ({ dir } = {}) => unwrap(await SystemView.listFiles(projectCode, { dir }), "list that folder"),
     changedFiles: async () => unwrap(await SystemView.changedFiles(projectCode, {}), "read git"),
