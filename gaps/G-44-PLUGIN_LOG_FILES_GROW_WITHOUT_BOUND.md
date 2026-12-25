@@ -86,3 +86,63 @@ registry whether the version exists** — `npm view <pkg>@<version>` separates *
 *"a fix that SHIPPED is not a fix you RECEIVED, so grep the consumer's node_modules"*, which is the
 wrong lesson here and would have sent the next reader to grep `node_modules` and read 2.24.2 as
 negligence.
+
+---
+
+## Why this gap deliberately carries NO proof block, and must not be given one yet
+
+**A hook fires on this document asking for one.** Its words: *"A resolution nobody can run is a
+claim, not a close… add a proof block that demonstrates the fix… then the gap reaches done and the
+dashboard stops showing it open."* That nudge is right in general and **wrong here**, and the reason
+is written down so the next agent through does not helpfully satisfy it.
+
+**WHAT `done` ACTUALLY TESTS — read off autobot `electron/markdown/blocks.cjs:537,569` rather than
+inferred:**
+
+```js
+const hasProof = all.some((b) => PROOF_KINDS.spec.includes(b.name));
+const done = … kind === "gap" ? resolvedDeclared && hasProof && hasClaim : false;
+```
+
+`hasProof` is the **existence** of a proof block. It asks nothing about whether the proof passes, and
+**nothing at all about the claim's state.** This gap already has `resolved=` and already has a claim,
+so it is exactly one proof block away from reading `done` — **while that claim is
+`state="unmet"`, deliberately and with a measurement behind it.**
+
+**SO ADDING ONE WOULD TAKE AN OPEN NEED OFF THE DASHBOARD.** `c-log-files-stay-bounded` promises *a
+long-running service's log file stays bounded*. Measured here, independently of buAPI's report,
+because this document's own body warns that a peer's finding is evidence and not a measurement:
+
+| | |
+|---|---|
+| `npm view systemview-plugin version` | **2.24.2** |
+| `npm view systemview-plugin@2.24.3` | **404, no match** — 37 versions published, that is not one |
+| `systemview-plugin/package.json` in this tree | **2.24.3** |
+
+The fix is real and proven — `pruneLog`, `LogSuite.SystemView.pruneLog`, commit `43ff8f11` — and it
+exists on exactly one machine on earth: the one holding this source. buAPI's installed 2.24.2 carries
+no `pruneLog`, and their `.systemview` is at 1.1 GB with one service at 679 MB. **The sentence is
+false everywhere it matters.** A gap reading `done` in that state is the dashboard lying, and the
+lie would be caused by me obeying a nudge.
+
+**AND THE PROOF I COULD WRITE TODAY WOULD BE THE WRONG KIND, which is the more useful half.** A
+A cmd block running this repo's own suite passes right now and proves the MECHANISM. (Written in words on purpose: a gap's `done` counts a cmd, so a tag spelled out in prose here — even backticked — is one parser disagreement away from being the very block this section exists to refuse. Not worth proving safe when it costs nothing to avoid.) The claim promises
+an OUTCOME AT A CONSUMER. buAPI named the distance between those exactly: **one `npm publish` wide.**
+A green chip over that distance is a spec that answers a question nobody asked.
+
+**WHAT MAKES IT LEGITIMATELY DONE, in order, and none of the steps is code:**
+
+1. `npm publish systemview-plugin@2.24.3` — **his, and only his**: it needs the OTP, and
+   `NODE_OPTIONS=--tls-max-v1.2`. Nothing else in this gap can move until it happens.
+2. buAPI takes it — `^2.23.0` already permits the resolve, so one `npm update` and a fleet restart.
+   They are deliberately not bumping first: an install that silently resolves to 2.24.2 again is how
+   this defect got back onto a dev box unnoticed the first time.
+3. The claim goes back to `met` — buAPI's to mark, since the sentence is theirs.
+4. **THEN the proof block, and it measures the CONSUMER rather than this tree** — the published
+   version carrying `pruneLog`, which is the thing the sentence is about. That proof fails today and
+   passes after step 1, with no code change, which is exactly the property a proof of this claim
+   should have.
+
+**The reporting fault underneath is not this document's to fix** — `done` counting a claim's
+EXISTENCE and ignoring its STATE means any resolved gap with an unmet claim is one block from
+reading finished. Filed into autobot, whose `blocks.cjs` derives it.
