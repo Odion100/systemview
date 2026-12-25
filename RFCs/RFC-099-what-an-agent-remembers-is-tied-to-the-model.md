@@ -211,7 +211,30 @@ in it.
 <file project="autobot">tests/memory-sweep.js</file>
 </claim>
 
-<claim id="c-no-record-is-ever-dropped-by-a-clock" owner="autobot">When an aged memory nobody has ever read is put in front of the retention sweep and the ranking, it is still there afterwards — age moves it down the order and the only thing that removes a record is its subject going</claim>
+<claim label="When an aged memory nobody has ever read is put in front of the retention sweep and the ranking, it is still there afterwards — age moves it down the order and the only thing that removes a record is its subject going" id="c-no-record-is-ever-dropped-by-a-clock" owner="autobot" state="met" by="autobot" at="1798222709915" note="MET by slices 3 and 5 together (autobot 86ac48c, df0bb10 + this landing), proved at Autobot.Test.gateSearch. Slice 3 left this one deliberately unchecked and said why: the sentence names the retention sweep AND THE RANKING, and the ranking half needed something aged to rank. It has one now. The world is a record written TEN MONTHS ago with no dial history at all — the only thing in this spec a live run could not produce, and the only thing mocked about it is the clock: `at` is in the store's own normalize whitelist, so the ranking and the sweep read exactly the field they read in production. BOTH MECHANISMS, THEN THE CONTRAST THAT MAKES THEM MEAN SOMETHING. The real search still ANSWERS with the aged record — decay ranks it down and the floor keeps it in, which is `freshness`'s own promise in its own words, 'decay sinks the never-asked, it never buries the true'. The shelf count says it is still there. Then its subject is retired and the same record is collected in that write, reported by count: age moved it, the subject leaving removed it. Without that last step the first two prove only that nothing happened. AND THE FORK IS THE THIRD THING THAT COULD HAVE QUIETLY STARTED REMOVING ON AGE, which is why this is also asserted at the module after slice 5 rather than left where slice 3 put it: a cutoff matching every candidate surfaces every candidate and the store is unchanged afterwards — `olderThan` is a cutoff on what comes up for JUDGMENT and never on what survives. The reading surfaces; it does not decide. Three suites now hold this from different sides: tests/memory-sweep.js (the sweep's own boundary), tests/memory-fork.js (the reading removes nothing), and this spec (the live ranking and the live shelf)." told="autobot">
+
+<test project="autobot">Autobot.Test.gateSearch</test>
+
+The entry for this claim, and the world is the only thing in it that a live run could not produce: a
+record written TEN MONTHS ago with no dial history at all. `at` is in the store's own normalize
+whitelist, so the age is real rather than mocked — the ranking and the sweep read exactly the field
+they read in production.
+
+**BOTH MECHANISMS THE SENTENCE NAMES, AND THE RANKING IS THE HALF SLICE 3 COULD NOT BUY.** The real
+search still ANSWERS with the aged record: decay ranks it down and the floor keeps it in, which is
+`freshness`'s own promise — *decay sinks the never-asked, it never buries the true*. Then the shelf
+count says it is still there. Then the CONTRAST that makes those two mean something: retire its
+subject and the same record is collected in that write, reported by count. Age moved it; the subject
+leaving removed it.
+
+**AND THE FORK IS THE THIRD THING THAT COULD HAVE QUIETLY STARTED REMOVING ON AGE**, which is why
+this claim is also asserted at the module after slice 5 rather than left at slice 3's reading: a
+cutoff matching every candidate surfaces every candidate and the store is unchanged afterwards. The
+reading surfaces; it does not decide.
+<file project="autobot">specs/tests/Test.gateDoorFork.rfc099-s5.json</file>
+<file project="autobot">tests/memory-fork.js</file>
+<file project="autobot">tests/memory-sweep.js</file>
+</claim>
 
 
 <claim label="When a memory is collected because its subject left, nothing else goes with it — a removal never travels on through the graph taking records that still have a subject" id="c-collecting-one-record-collects-nothing-else" owner="autobot" state="met" by="autobot" at="1798217449391" note="MET by slice 3 (autobot 86ac48c), proved at Autobot.Test.corpusIndex. The control is a memory whose ONLY subject is another memory — the one the removal collects — and it must survive. The design said why before anything was built, which is why this claim exists at all: an automatic sweep that ran one hop too far would delete records whose subjects are alive, silently, and every other claim in the section would still pass. PROVED BY BREAKING IT: feeding the sweep's own results back in as a second hop reds this control and nothing else in the suite. That is the only evidence the guard is load-bearing rather than incidentally true of a world too small to cascade in — a green here with no falsification would have been worth almost nothing, because a fixture with no memory-to-memory edge cannot cascade however wrong the code is. The implementation is one pass over the rows as they stand after the removal, and the line that matters is the absence of a second call: collect() never adds what it collected to `gone`." told="autobot">
@@ -316,11 +339,90 @@ What CAN tell them apart is whether the subject still exists, which is §2.5's s
 
 **DELIVERY GETS A `how` OF ITS OWN.** `logDial`'s vocabulary gains `delivered` beside `lookup | search | traverse | held`, and a memory reaching an agent at a moment is logged like any other read. The alternative — excluding subscribed memories from the demand reading — was the cheaper build and it is worse: it answers the zero problem by refusing to measure that population at all, so a delivered memory that is genuinely carrying its weight becomes indistinguishable from one that nothing ever uses, and the fork loses its evidence for exactly the records whose delivery somebody deliberately chose. One vocabulary entry keeps the information; the exclusion throws it away to avoid reading it wrong.
 
-<claim id="c-a-record-at-its-fork-arrives-with-its-evidence" owner="autobot">When somebody judges an aged memory, they are handed what that record has actually done — how often it was reached, by whom, through which door, and when it was last reached at all — rather than its age alone</claim>
+<claim label="When somebody judges an aged memory, they are handed what that record has actually done — how often it was reached, by whom, through which door, and when it was last reached at all — rather than its age alone" id="c-a-record-at-its-fork-arrives-with-its-evidence" owner="autobot" state="met" by="autobot" at="1798222699980" note="MET by slice 5 (autobot df0bb10 + this landing), proved at Autobot.Test.gateDoorList — ASSERTED AT THE DOOR AN AGENT MEETS and not at the function that computes it, which is the whole of note 7xh6 and the reason this entry drives `list` rather than the store's reading. A count computed and never printed is evidence nobody is handed. The world reaches one record three times by LOOKUP and twice by DELIVERY through the real `logDial`; a sixth attempt through a door that does not exist writes nothing and is refused by the verb, so the five are the vocabulary rather than a list the fixture made up. The probe is the ordinary `list` call, quietest first, and the row hands back the count, every door by name with its tally, and who reached it. WHERE THE READING LIVES WAS A DECISION I MADE WHILE BUILDING, recorded here: it rides `list` rather than a new door, because §3.5's own argument is that the moment somebody is already looking at a stale shelf is the moment the evidence should be in front of them — a separate surfacing is the 'report nobody runs' the slice note names. THREE PLACES IT HAD TO REACH, and missing any one of them would have left the claim unmet with the field correct in the store: the ROW (memory rows carry the dial demand, read once per listing rather than once per row), the RANKING (a memory's last touch is the later of the two ledgers — ranking on `lastHit` alone puts a record dialled this morning at the head of the quietest-first list, the one surface where that number decides whether somebody deletes it), and the RENDERER. THE WORLD STEP ASSERTS ITS OWN RESOLUTION, because the first version did not and passed anyway: `gateSeedDials` wrote its lines against the slug it was handed while the record carries a random suffix, so `wrote: 3` was true, the dial log pointed at nothing, the world step was green and the probe was empty. `logDial` cannot catch that — an id matching no record is still a well-formed id. FALSIFIED BY THE MECHANISM RATHER THAN BY THE NUMBER: with the renderer's demand line removed the row still printed 'read 0× — never · by spec-gate, last 0d ago' — the reader surviving while the count and the doors vanished, which is precisely what a layer that HAS the field and does not render it looks like. Module half in tests/memory-fork.js: demand read per door, subjects deduped by address, and a limit that names what it left out." told="autobot">
 
-<claim id="c-a-delivered-memory-is-not-read-as-unwanted" owner="autobot">When a memory reaches an agent by being delivered at a moment rather than by being looked up, that arrival counts: nobody judging it later sees a record of zero and reads it as one nobody needed</claim>
+<test project="autobot">Autobot.Test.gateDoorList</test>
 
-<claim id="c-nothing-stays-a-memory-indefinitely" owner="autobot">When a memory reaches its fork it leaves — folded into a document or dropped — so an agent never finds a record that has been sitting in the remembered set being neither written up nor let go</claim>
+ASSERTED AT THE DOOR AN AGENT MEETS, not at the function that computes it — which is the whole of
+note `7xh6` and the reason this entry drives `list` rather than the store's reading. A count computed
+and never printed is evidence nobody is handed.
+
+The world reaches one record three times by LOOKUP and twice by DELIVERY, through the real
+`logDial`; a sixth attempt through a door that does not exist writes nothing and is refused by the
+verb, so the five are the vocabulary rather than a list this fixture made up. The probe is the
+ordinary `list` call an agent makes, quietest first, and the row hands back the count, every door by
+name with its tally, and who reached it.
+
+**THE WORLD STEP ASSERTS ITS OWN RESOLUTION, because the first version of it did not and passed
+anyway.** `gateSeedDials` wrote its lines against the slug it was handed while the record carries a
+random suffix: `wrote: 3` was true and the dial log pointed at nothing, so the world step was green
+and the probe empty. `logDial` cannot catch that — an id matching no record is still a well-formed id.
+
+**FALSIFIED BY THE MECHANISM, NOT BY THE NUMBER:** with the renderer's demand line removed the row
+still printed `read 0× — never · by spec-gate, last 0d ago` — the reader surviving while the count
+and the doors vanished, which is exactly what a layer that HAS the field and does not render it looks
+like.
+<file project="autobot">specs/tests/Test.gateDoorFork.rfc099-s5.json</file>
+<file project="autobot">tests/memory-fork.js</file>
+</claim>
+
+<claim label="When a memory reaches an agent by being delivered at a moment rather than by being looked up, that arrival counts: nobody judging it later sees a record of zero and reads it as one nobody needed" id="c-a-delivered-memory-is-not-read-as-unwanted" owner="autobot" state="met" by="autobot" at="1798222687482" note="MET by slice 5 (autobot df0bb10 + this landing), proved at Autobot.Test.gateDeliverHook. The entry presses `contentDelivery` — the production function the hook runner calls when a hook's `do` names content rather than a skill — with the record written at the real `remember` door; the block that comes back carries the record's own words, so nothing about the delivery is performed by the fixture. BEFORE it nothing has reached the record through any door, which is the state this claim exists to stop being read as a verdict; AFTER it, one reach, through `delivered` and no other door, by the agent it was delivered to. THE HALF THAT MATTERS IS THE LAST STEP: the two readings sit SIDE BY SIDE on the row a judgment is made from — 'read 0× — never' beside 'reached 1× — delivered 1' — because `bumpUsage` stamps the note ledger on SEARCH hits only while a lookup, a traverse, a released hold and a delivery all land in the dial log. A surface printing the first alone reads this record as one nobody wanted, which is the exact misreading the vocabulary entry was added to prevent. ASSERTED AT BOTH DELIVERY ARMS, because a memory's demand must not depend on which door carried it. TWO DEFECTS FOUND BY BUILDING IT, both measured on the live path and both mechanism (a) of note 7xh6: `resolveWhat` resolved a subscription address to {title, body} and dropped WHICH RECORD answered, which made the read unrecordable at every caller downstream — it now carries the record; and `subscribe`/`unsubscribe` DISCARDED `saveSubscriptions`'s `{ok:false, error}`, so a subscription for a slot with no definition was reported as made, written nowhere, and delivered nothing forever. The second was found by probing the gate's own delivery and getting a cheerful 'Subscribed at session-start' for a write that never happened; both verbs now read the save's answer and refuse by name. WHY THE SUBSCRIPTION ARM IS NOT THE ONE WALKED, said rather than glossed: `subscribe` writes into the agent definition directory, which is HIS and is not redirected by the spec's scratch pin, so the gate deliberately has no definition there and the library arm is the honest route. SEEN TO FAIL: removing the logDial call from the delivery turns the arrival count red and the side-by-side step with it, while every other entry in the file stays green. Module half in tests/memory-fork.js, including the sharpest case — a record reached ONLY by delivery reads as reached, with zero lookups and zero searches." told="autobot">
+
+<test project="autobot">Autobot.Test.gateDeliverHook</test>
+
+THE REAL COMPOSER: `contentDelivery` is the production function the hook runner calls when a hook's
+`do` names content rather than a skill, and the entry presses it. The record was written at the real
+`remember` door and the block that comes back carries its own words — nothing about the delivery is
+performed by the fixture.
+
+Before it, nothing has reached the record through any door, which is the state this claim exists to
+stop being read as a verdict. After it, one reach, through `delivered` and no other, by the agent it
+was delivered to. **And the half that matters is the last step: the two readings sit SIDE BY SIDE on
+the row a judgment is made from** — `read 0× — never` beside `reached 1× — delivered 1`. A surface
+printing only the first would read this record as one nobody wanted.
+
+**WHY THE SUBSCRIPTION ARM IS NOT THE ONE WALKED, said rather than glossed:** `subscribe` writes into
+the agent definition directory, which is his and is not redirected by the spec's scratch pin, so the
+gate deliberately has no definition there. Probing that refusal is what found the subscribe verb
+DISCARDING `saveSubscriptions`'s `{ok:false}` — reported as subscribed, written nowhere, delivering
+nothing forever. Both arms now log the delivery and both read the save's answer.
+
+**SEEN TO FAIL:** removing the `logDial` call from the delivery turns the arrival count red and the
+side-by-side step with it, while every other entry in the file stays green.
+<file project="autobot">specs/tests/Test.gateDoorFork.rfc099-s5.json</file>
+<file project="autobot">tests/memory-fork.js</file>
+</claim>
+
+<claim label="When a memory reaches its fork it leaves — folded into a document or dropped — so an agent never finds a record that has been sitting in the remembered set being neither written up nor let go" id="c-nothing-stays-a-memory-indefinitely" owner="autobot" state="met" by="autobot" at="1798222674591" note="MET by slice 5 (autobot df0bb10 + this landing), proved at Autobot.Test.gateDoorFork — two entries, one per arm, because this is the sentence §3.5 is most likely to fail on and the section says so: a system that surfaced candidates beautifully and left every one of them standing would pass every other claim in the group. THE GRADUATE ARM walks the refusal first — a graduation naming no chapter is refused BY NAME as a keep by another name — then the commitment (`graduating` records a verdict the record stands under, the answer says the chapter is OWED, the next reading HOLDS IT BACK, and the agent's own listing shows the commitment beside the record), then the departure (`graduated` retires it into the address it was committed to, every shelf reads zero, both verdicts readable afterwards with the reasoning on the one that had it). THE GO ARM drops a record nothing ever reached, through the same `retire` door every other removal here goes through, so the sweep runs with it and the drop reports what it collected — and the QUESTION goes with the record: the reading afterwards holds neither. THE THIRD DOOR IS CLOSED STRUCTURALLY, not by discipline: `fork` takes one of exactly three verdicts and refuses anything else in those words ('no door where a record simply stays a memory'), and `graduating` — the one verdict that leaves a record standing — is refused without the chapter it names. DECIDED WHILE BUILDING AND RECORDED RATHER THAN ESCALATED: the verdict is a VERB OF ITS OWN and not a parameter on `forget`, because `forget` is for a record that was WRONG (a correction, where nothing was learned and nothing is owed) and using it for a fork throws away the one thing the judgment produced; the tool description says that distinction out loud so nobody reaches for the wrong one. SEEN TO FAIL: with the `into` guard removed the refusal step reds and the answer reads 'GRADUATING into undefined' — a graduation naming nothing, which is the third door wearing a verdict's name. BOUND: `gateSay` presses the tool's HANDLER and skips the SDK's zod validation, so the go arm's last step reads `fork`'s DECLARED schema — slice 4 found three parameters that existed in the verb and in no schema at all, and that is the only way to catch it. Module half in tests/memory-fork.js (16 assertions)." told="autobot">
+
+<test project="autobot">Autobot.Test.gateDoorFork</test>
+
+TWO ENTRIES, ONE PER ARM, because the sentence this section is most likely to fail on is *there is no
+third door where a memory simply stays a memory* — and a system that surfaced candidates beautifully
+and left every one of them standing would pass every other claim in this group.
+
+**THE GRADUATE ARM** walks the refusal first: a graduation naming no chapter is refused BY NAME, as a
+keep by another name. Naming one records a commitment the record stands under — the answer says the
+chapter is OWED rather than reading as an outcome — and the next reading HOLDS THAT RECORD BACK while
+the agent's own listing shows the commitment beside it, which is the whole of *so a keep is not
+re-litigated*. Then `graduated` retires it into the address it was committed to, every shelf reads
+zero, and both verdicts are readable afterwards with the reasoning attached to the one that had it.
+
+**THE GO ARM** drops a record nothing ever reached, through the same `retire` door every other
+removal here goes through — so the sweep runs with it and the drop reports what it collected. The
+record goes, the QUESTION goes with it, and the verdict outlives both.
+
+**AND THE FIELDS ARE IN THE SCHEMA, not only in the handler.** Slice 4 found three parameters that
+existed in the verb and in no tool schema at all, provable only by reading what the door DECLARES —
+`gateSay` presses a handler directly and skips the SDK's validation, so a green through it says
+nothing about an agent's call. The go arm's last step reads `fork`'s declared shape.
+
+**SEEN TO FAIL:** with the `into` guard removed the refusal step reds and the answer reads
+*"GRADUATING into undefined"* — a graduation naming nothing, which is the third door wearing a
+verdict's name.
+<file project="autobot">specs/tests/Test.gateDoorFork.rfc099-s5.json</file>
+<file project="autobot">tests/memory-fork.js</file>
+</claim>
 
 **Do these claims add up to the intent?** The intent is that age opens a judgment rather than firing a timer. Two of these are about the INPUTS to that judgment and they are the two that can silently go wrong: evidence arriving with the record, and the delivery correction without which a subscribed memory's zero looks like nobody wanting it.
 
