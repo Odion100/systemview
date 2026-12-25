@@ -65,7 +65,24 @@ address; from that same memory the documented prose opens by heading.
 <file project="autobot">tests/memory-kind.js</file>
 </claim>
 
-<claim id="c-the-old-shelf-is-not-deleted-and-not-carried-forward" owner="autobot">When this lands, nothing an agent wrote down before it is deleted — the old records sit where they are, readable by a later harvesting pass that decides what is worth recovering — and none of them is kept working as an alternative to the new shape</claim>
+<claim label="When this lands, nothing an agent wrote down before it is deleted — the old records sit where they are, readable by a later harvesting pass that decides what is worth recovering — and none of them is kept working as an alternative to the new shape" id="c-the-old-shelf-is-not-deleted-and-not-carried-forward" owner="autobot" state="met" by="autobot" at="1798220183393" note="MET by slice 4 (autobot eec68bd, cb1ef58), proved at Autobot.Test.gateSearch. BOTH HALVES ASSERTED, and they pull in opposite directions, which is why one assertion could not have served: a record written onto the observation shelf in the pre-fold shape — through the very pair that wrote every one of them — is still ON DISK and still LISTED afterwards, while a question that all but quotes its body comes back with nothing. Preserved means REACHABLE rather than merely present on a disk nobody reads, so the listing half is asserted beside the file count; what the record stops being is a working ALTERNATIVE. The fold reuses the legacy shelf's sunset shape as §6 asks, with one difference stated rather than left to be noticed: the legacy shelf went quiet on HIS PRESS and this one goes quiet structurally, for the reason §1's own correction gives — every observation written before this landing states no edge, so keeping them findable would exempt them from the second law forever, which is the fallback §2 refuses wearing a kindness as a disguise. NOTHING IN THIS PLAN DELETES THEM and nothing here did: the files sit where they were, `listNotes` still returns them, and the harvest reads them whenever somebody sizes one. A world facilitator was owed for this and is now in (gateSeedObservationNote, the sibling of gateSeedLegacyNote) for the reason that sibling exists — a claim about whether a shelf still ANSWERS needs something on it to answer with, and after the fold nothing in production composes one." told="autobot">
+BOTH HALVES, AND THEY PULL IN OPPOSITE DIRECTIONS — which is why one assertion could not have served.
+A record is written onto the observation shelf in the pre-fold shape, through the very pair that wrote
+every one of them. Then: a question that all but quotes its body comes back with **nothing**, and the
+file is still there and still LISTED.
+
+Preserved means reachable rather than merely present on a disk nobody reads, so the listing half is
+asserted as well as the file count. What the record stops being is a working ALTERNATIVE.
+
+The fold reuses the legacy shelf's sunset shape, as §6 asks, with one difference worth stating: the
+legacy shelf went quiet on HIS PRESS and this one goes quiet structurally. The reason is §1's own
+correction — every observation written before this landing states no edge, so keeping them findable
+would mean exempting them from the second law forever, which is the fallback §2 refuses wearing a
+kindness as a disguise.
+<test project="autobot">Autobot.Test.gateSearch</test>
+
+<file project="autobot">specs/tests/Test.gateDoorRemember.rfc099-s4.json</file>
+</claim>
 
 
 **Do these claims add up to the intent?** The section's promise is that the record MOVES into the concept layer and inherits its structure, and the intent behind the move is the objective's first line — what an agent remembers is tied to the model rather than inferred. The first claim buys exactly that and buys it from the reader's side: traversal in both directions, which is the property a graph has and a pile of files does not.
@@ -104,7 +121,22 @@ a floor somebody can step over rather than a wall.
 <file project="autobot">tests/memory-laws.js</file>
 </claim>
 
-<claim id="c-a-memory-keeps-every-tie-it-states" owner="autobot">When an agent remembers something that touches four subjects and says so, all four ties are kept and nothing anywhere treats one of them as the real one</claim>
+<claim label="When an agent remembers something that touches four subjects and says so, all four ties are kept and nothing anywhere treats one of them as the real one" id="c-a-memory-keeps-every-tie-it-states" owner="autobot" state="met" by="autobot" at="1798220174941" note="MET by slice 4 (autobot eec68bd, b176009, cb1ef58), proved at Autobot.Test.gateDoorRemember. Slice 2 deliberately left this unchecked and said why: the gate was built but the write still landed in the observation store, so the KEEPING was this slice's. Now the verb writes a concept record and the ties are ordinary edges on it. PROVED FROM EACH OF THE FOUR SUBJECTS rather than by addressing the record — the better shape as well as the only workable one, because a memory's id carries a random suffix a saved spec cannot know, and the claim's second half IS reachability: nothing treats one of them as the real one means all four can see it. The tie stated as a mere `uses` is as reachable as the one it was filed under, and that was the half most easily lost — probing it is what found that incoming() named the kind on its relations branch and not on its uses branch, so a memory reachable only by a use read as unattributed at exactly the surface whose claim says a reader is never left to guess (fixed in b176009). THE HOME IS AN EDGE AND THAT WAS THE ONE DECISION THIS SLICE LEFT OPEN — recorded here rather than escalated. Settled on mechanical ground: every instrument slices 1-3 built reads EDGES, so a home kept as a field would need each of them taught about it, and a home the sweep cannot see means slice 3 silently not applying to slice 4's writes. It is appended AFTER the laws run, because the laws count what the agent stated and four of slice 2's met claims rest on that ordering; and it carries its own verb, `filed-under`, because `list` groups by home and grouping by a prose relationship string breaks the first time somebody rewords it." told="autobot">
+PROVED FROM EACH OF THE FOUR SUBJECTS, not by addressing the record — which is the better shape as
+well as the only workable one. A memory's id carries a random suffix a saved spec cannot know, and
+the claim's second half is exactly reachability: **"nothing treats one of them as the real one" IS
+"all four can see it."**
+
+So the entry stands at each subject in turn and finds the record there, carrying the words the agent
+wrote for that particular tie and NAMED a memory rather than left to be guessed at. The tie stated as
+a mere `uses` is as reachable as the one the record was filed under — and that was the half most
+easily lost, because `uses` is the weaker form and its branch of the walk was the one not carrying the
+kind until this was probed.
+<test project="autobot">Autobot.Test.gateDoorRemember</test>
+
+<file project="autobot">specs/tests/Test.gateDoorRemember.rfc099-s4.json</file>
+<file project="autobot">tests/memory-laws.js</file>
+</claim>
 
 <claim label="An agent is never given a tie it did not state: when the words of what it wrote happen to name other subjects, it still ends up with exactly the ties it declared" id="c-no-tie-is-ever-guessed-for-an-agent" owner="autobot" state="met" by="autobot" at="1798216815202" note="MET by slice 2 (autobot 73dd6e3, b031c10, 71f179d), proved at Autobot.Test.gateDoorRemember. This is the load-bearing one — the section says a reader should press it hardest, because deleting the scan and keeping a helpful fallback would pass the other two. So the world is built to give the deleted scan something to find: two other concepts declared and then named by their EXACT ids in the save's own prose, boundary-matched the way that scan matched them. The save lands, and a measuring read walks the subject back to OUT: nothing. Asserted positively because there is no negative string validator in the runner, and that is the stronger assertion anyway — a guessed edge would be listed right there. Pinned at the module twice: tests/memory-laws.js measures it through the real verb, and tests/context-gate.js now asserts the INVERSE of what it used to assert, against the same fixtures. That test had been red since 73dd6e3 and I had only pulled the saved spec entry; the honest repair was not to delete the case but to keep its world — part and part-two, the hyphen-prefix pair autobot-92's countersign fixture was built from, the exact boundary the scan existed for. If anything ever infers again, those are the words it will infer from. WHAT THIS DOES NOT BUY: that declared ties are KEPT. At this slice the write still lands in the observation store, so what is proved is the negative half — nothing invented — and c-a-memory-keeps-every-tie-it-states is slice 4's." told="autobot">
 THE WORLD IS BUILT SO THE DELETED SCAN WOULD HAVE HAD SOMETHING TO FIND. Two other concepts are
@@ -456,7 +488,21 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 
 **ONE SURFACE, AND IT IS NEITHER OF THE TWO THIS SECTION NAMED.** It named `src/organisms/AgentChat/contextDrawer.js` and `src/organisms/AgentProfile/AgentProfile.js` as the two that read the layer by its old name. The drawer was deleted on 2026-12-25 and was imported by nothing else (systemview-test `943cefb8`) — but **its reading did not vanish, it MOVED to the cliff page**, and the cliff page did not exist when this section was written, so it was never named. `AgentProfile.js` carries one hit and it is a code comment about a label-match audit. **The surface is `src/organisms/LoadedTenancy/LoadedTenancy.js`**, and slice 9 carries the survey of what it actually owes. Stated here rather than left for whoever builds it to find, because the earlier correction — *"so what this slice touches is `AgentProfile.js` alone"* — would have read as done after one grep that came back empty.
 
-<claim id="c-one-store-answers-what-two-did" owner="autobot">When an agent asks the store what it knows, one answer comes back — it never has to know whether a thing was written as a memory or as a concept, or ask twice to find out</claim>
+<claim label="When an agent asks the store what it knows, one answer comes back — it never has to know whether a thing was written as a memory or as a concept, or ask twice to find out" id="c-one-store-answers-what-two-did" owner="autobot" state="met" by="autobot" at="1798220192054" note="MET by slice 4 (autobot eec68bd, cb1ef58), proved at Autobot.Test.gateDoorContext. One question, one answer, every layer naming itself: the concept that says what the thing IS, and beneath it the dated record somebody learned about it, under its home and carrying its pointer. The agent asks once and never has to know which store a thing went to. THE ASSERTION RIDES THE SURFACES AN AGENT ACTUALLY MEETS, which is where three separate bugs turned up getting here and each of them is this claim's own subject — one row shape across the fold: the notes renderer reads h.text and DROPS its first line, because a note's embedded text was always title+body while a memory's is the body alone, so a one-line record rendered as NOTHING under a correct title and a correct score; a concept vector's meta carries `label` where every consumer reads `title`, so the near-dup line read 'a similar note already exists — undefined'; and its `concept` field holds the record's OWN id rather than its home, so the renderer would have printed 'under <the memory itself>'. Each was silent, each was found by probing the door rather than by reading the code, and each is one place the shape differed where this claim says it must not. ALSO FIXED HERE, and it is the same claim from the other side: the CONCEPT layer asked k:2 against a space that now holds memories, so two observations about a subject pushed the subject's own definition out of its own layer — the filter belongs on the layer, not on `ask`, because slice 1's claim is about that primitive and this is the layer choosing what it composes." told="autobot">
+ONE QUESTION, ONE ANSWER, EVERY LAYER NAMING ITSELF — the concept that says what the thing IS, and
+beneath it the dated record somebody learned about it, under its home and carrying its pointer. The
+agent never asks twice and never has to know which store a thing went to.
+
+The assertion rides the surfaces an agent actually meets, which is where three separate bugs were
+found getting here: the renderer reads `h.text` and drops its first line (so a one-line record rendered
+as nothing under a correct title), a concept vector's meta carries `label` where every consumer reads
+`title`, and its `concept` field holds the record's OWN id rather than its home. One row shape across
+the fold is the whole of this claim, and each of those was a place the shape differed silently.
+<test project="autobot">Autobot.Test.gateDoorContext</test>
+
+<file project="autobot">specs/tests/Test.gateDoorRemember.rfc099-s4.json</file>
+<file project="autobot">tests/context-gate.js</file>
+</claim>
 
 
 <claim id="c-no-surface-offers-an-empty-shelf" owner="systemview-test">When he opens a surface that used to show the shelf memory replaced, it is not offering him a drawer that can no longer hold anything</claim>
