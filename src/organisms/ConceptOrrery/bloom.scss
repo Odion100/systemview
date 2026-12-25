@@ -107,9 +107,10 @@
     align-items: baseline;
     gap: 6px;
 
-    /* THE WHOLE HEAD IS THE CONTROL when the card can fold — a caret alone is a 12px target on a
-       row whose job is to open. The caret still carries the state for a screen reader. */
-    &--press { cursor: pointer; }
+    /* The head reads as pressable; the CARD is the target. His correction: *"you should be able to
+       click anywhere on the card."* The cursor is on the whole card below, so this only keeps the
+       head from looking like the one live strip. */
+    &--press { cursor: inherit; }
   }
   /* THE CARET, by the header, as he described it. Baseline-aligned with a 21px label, so it is
      nudged rather than centred — a flex `align-items: baseline` on a glyph this small otherwise
@@ -296,6 +297,11 @@
     color: var(--sv-text-faint);
     font-style: italic;
   }
+  /* THE WHOLE CARD IS THE CONTROL when it can fold — the buttons inside keep their own cursor,
+     which is the only hint that they are a different press. */
+  &--collapsible { cursor: pointer; }
+  &--collapsible button { cursor: pointer; }
+
   /* A SHUT CARD IS A ROW: the head, the address, the origin, the edges and the tape. Its inner
      padding tightens, because the thing that justified 14px of air was the prose that is no longer
      there, and a stanza of six of these is a list rather than six boxes. */

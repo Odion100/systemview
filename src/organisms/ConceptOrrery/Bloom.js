@@ -64,15 +64,24 @@ export default function Bloom({ node, width, height, tape, onWalk, onClose, onPe
       className={`orrery-bloom${collapsible ? " orrery-bloom--collapsible" : ""}${folded ? " orrery-bloom--shut" : ""}`}
       style={{ width, height }}
       data-key={node.key}
+      // ANYWHERE ON THE CARD, his correction 2026-12-25: *"you should be able to click anywhere on
+      // the card."* It was the head only, which is the table-row rule and the wrong one here — a
+      // folded card IS the row, so the row is the whole thing.
+      //
+      // TWO PRESSES IT MUST NOT EAT, and they are why this is one handler at the root rather than
+      // stopPropagation sprinkled on each control: a press that lands on a BUTTON belongs to that
+      // button (the edge pills, the field chips, the provenance addresses, the ✕), and a press that
+      // ends a text SELECTION is somebody copying a definition out of the body, not asking for it
+      // to disappear. Checking both here means a control added later is covered by construction.
+      onClick={collapsible ? (e) => {
+        if (e.target.closest("button, a, input, textarea, select")) return;
+        const sel = typeof window !== "undefined" && window.getSelection && window.getSelection();
+        if (sel && String(sel).trim()) return;
+        setShut((v) => !v);
+      } : undefined}
     >
       <div className="orrery-bloom__inner">
-        {/* THE HEAD IS THE CONTROL when the card can fold — the same rule the profile table's row
-            follows, and the same trap: an inner button must stop the press propagating or the head
-            handler fires behind it and the press reads as having done nothing. */}
-        <div
-          className={`orrery-bloom__head${collapsible ? " orrery-bloom__head--press" : ""}`}
-          onClick={collapsible ? () => setShut((v) => !v) : undefined}
-        >
+        <div className={`orrery-bloom__head${collapsible ? " orrery-bloom__head--press" : ""}`}>
           {collapsible ? (
             <button
               type="button"

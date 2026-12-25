@@ -103,7 +103,7 @@ describe("<concept> — the card the dial opens", () => {
     expect(container.querySelector(".orrery-bloom__chips")).toBeTruthy();
   });
 
-  it("THE WHOLE HEAD OPENS IT TOO, and the caret says which way it is for a screen reader", () => {
+  it("ANYWHERE ON THE CARD OPENS IT — his correction: a folded card IS the row, so the row is the whole thing, not the header strip", () => {
     const { container } = render(
       <Concept attrs={{ id: "client" }} label="Client">
         <p>Loads a Service by name.</p>
@@ -111,9 +111,50 @@ describe("<concept> — the card the dial opens", () => {
     );
     const caret = container.querySelector(".orrery-bloom__caret");
     expect(caret.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(container.querySelector(".orrery-bloom__head"));
+    // the address line is not the head and not a control — it is just somewhere on the card
+    fireEvent.click(container.querySelector(".orrery-bloom__addr"));
     expect(screen.getByText("Loads a Service by name.")).toBeInTheDocument();
     expect(caret.getAttribute("aria-expanded")).toBe("true");
+    // and the head still does it, because the head is part of the card
+    fireEvent.click(container.querySelector(".orrery-bloom__head"));
+    expect(screen.queryByText("Loads a Service by name.")).toBeNull();
+  });
+
+  it("A PRESS THAT BELONGS TO A BUTTON IS NOT A PRESS ON THE CARD — an edge pill, a field chip or a provenance address does its own job and the card does not fold under it", () => {
+    const { container } = render(
+      <Ontology attrs={{ scope: "system" }} label="x">
+        <Concept attrs={{ id: "rfc", docs: "corpus:how-we-work:rfcs.md#What makes a document an RFC" }} label="RFC">
+          <p>the body</p>
+          {leaf("relation", { verb: "has-part", to: "concept:claim" })}
+        </Concept>
+      </Ontology>,
+    );
+    fireEvent.click(container.querySelector(".orrery-bloom__rel"));
+    expect(container.querySelector(".orrery-bloom--shut")).toBeTruthy();
+    expect(screen.queryByText("the body")).toBeNull();
+
+    // open it, then press a field chip: the chip opens its list and the card stays open
+    unfold(container);
+    fireEvent.click(screen.getByTitle(/what documents it/));
+    expect(container.querySelector(".orrery-bloom--shut")).toBeNull();
+    expect(screen.getByRole("button", { name: /corpus:how-we-work/ })).toBeInTheDocument();
+  });
+
+  it("AND A PRESS THAT ENDS A TEXT SELECTION IS SOMEBODY COPYING THE DEFINITION, not asking for it to disappear", () => {
+    const { container } = render(
+      <Concept attrs={{ id: "client" }} label="Client">
+        <p>Loads a Service by name.</p>
+      </Concept>,
+    );
+    unfold(container);
+    const real = window.getSelection;
+    window.getSelection = () => ({ toString: () => "Loads a Service" });
+    try {
+      fireEvent.click(container.querySelector(".orrery-bloom__body"));
+      expect(screen.getByText("Loads a Service by name.")).toBeInTheDocument();
+    } finally {
+      window.getSelection = real;
+    }
   });
 
   it("A REFUSED EDGE IS VISIBLE EVEN SHUT — a refusal is surfaced, never forced past, so it rides with the edges and not with the prose", () => {
