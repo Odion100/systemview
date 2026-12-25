@@ -769,6 +769,62 @@ live hub `Presence` broadcast (autobot, in progress) — it is walked in the joi
 faked against a stub. Until then the consumer is a safe no-op: with no `Presence` module every
 instance speaks exactly as today.
 
+## What autobot's fourteen met marks actually rest on — measured 2026-12-25
+
+**systemview-test counted this while computing something else and handed it over: of this document's
+seventeen `owner="autobot"` claims, fourteen are marked `met` and NOT ONE carries a proof in its own
+fold.** Twelve of the fourteen are `kind="contractual"`, which owes a `<test/>` or a `<run>`. The
+three unmarked are `c-chat-arrives-live`, `c-voice-follows-focus` and `c-never-voiceless`.
+
+**THE FIRST QUESTION WAS WHETHER THEY ARE EVEN STILL ABOUT SOMETHING THAT EXISTS**, because §2 was
+corrected twice after approval — the overlay withdrawn, then the injection removed. **They are.** This
+document says so in its own words at the head: *"the three seam events, the sizing, the drag deltas
+and the teardown guarantees are all unchanged by the move."* So these are UNPROVED marks, not
+superseded ones, and the two states must not be conflated — a superseded claim needs a reading this
+system does not yet have, an unproved one needs evidence.
+
+**AND THE EVIDENCE LARGELY EXISTS AND PASSES — it is simply not addressable and not in the folds.**
+Six suites in autobot, **21 checks, all green**, read by name rather than inferred from filenames:
+
+| claim | what already asserts it | |
+|---|---|---|
+| `c-menu-ready` | `summon-menu` — *the submenu is BUILT, not awaited* | covered |
+| `c-menu-one-agent-per-entry` | `summon-menu` — *every agent entry names ONE real agent* | covered, near verbatim |
+| `c-no-bridge-undeclared` | `summon-origin` — *A PLAIN WEB PAGE NEVER QUALIFIES*, *ABSENT CAPABILITIES MEAN NONE*, and five more | covered, 7 checks |
+| `c-frame-scoped-to-one-agent` | `summon-server` — *scoped to the ONE agent the token was minted for* | covered |
+| `c-dies-with-the-page` · `c-teardown-on-navigation` | `summon-teardown` — *closing or leaving a tab takes its summoned frames with it*, *the overlay is tab-bound* | covered |
+| `c-removal-leaves-nothing` | `summon-teardown` — *removal never depends on the component behaving, and is idempotent* | covered |
+| `c-frame-fits` | `summon-drag` — *an absurd footprint is clamped to the area the shell grants* | covered |
+| `c-drag-follows` · `c-drag-leaves-nothing` | `summon-drag` — *every move delta is applied exactly*; *end with no move is a no-op* | covered |
+| `c-page-cannot-read` | `summon-origin` covers the ENTITLEMENT; the isolation itself is the overlay's own property | **partial** |
+| `c-removal-from-the-menu` | the removal path is covered; the menu ROUTE to it is not asserted | **partial** |
+| `c-any-component-is-movable` | the drag record is covered; the chrome-provided handle and close are the **in-page-chrome asymmetry this document already names as his decision to reverse** | **partial, and blocked on a decision rather than on work** |
+| `c-chat-carries-the-conversation` | the transport and token are covered; the conversation being PRESENT is not | **not covered** |
+| `c-chat-arrives-live` · `c-never-voiceless` | nothing | **not covered** |
+| `c-voice-follows-focus` | `summon-sensor` covers the lease MOVE, which is autobot's half; the voice following it is systemview's consumer | **split across both repos** |
+
+### What is owed, and it is smaller than twelve specs
+
+**A `<cmd>` chip pointing at `npm run smoke:summon-*` would be the dishonest shortcut, not the fix.**
+A cmd is the behavioural tier's proof; wrapping one to defend a contractual claim asserts that a
+command exited zero, which is G-117's measured failure and not what any of these sentences says.
+
+So the work is **transcription doors over the same module functions those suites already drive** —
+`Autobot.Test.summonMenu`, `summonTeardown`, `summonOrigin`, `summonDrag`, `summonServer` — after
+which eleven of the fourteen carry a real `<test/>` at an address. **That placement is already
+decided**, by RFC-093's `d-the-corpus-door-is-test` and for the reason named there: *a namespace on
+the shell arms only when the SHELL restarts, which is his; `Autobot.Test` arms by starting a dev
+service, which is mine.* A proof only the human can press is not evidence yet.
+
+The remainder is a judgment I may not make alone. **Where no door is reachable even in principle, the
+descent to behavioural or experiential goes to a blind pass, never to me** — the kind decides what
+proof I owe, so an owner declaring their own claim experiential has exempted themselves from writing
+its spec. `c-any-component-is-movable` is the clearest case to hand over, because part of what it
+asserts is waiting on a decision of his rather than on anybody's work.
+
+**Nothing here is a press.** No mark moved, no kind changed, and the fourteen still read `met` —
+honestly, since this is a record of what they rest on and not a verdict on whether they hold.
+
 ## Execution — ownership of the seam
 
 Settled between the two owners (2026-12-02), because dividing a seam is theirs to settle: the seam is
