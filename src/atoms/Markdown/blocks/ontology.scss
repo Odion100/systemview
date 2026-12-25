@@ -1,0 +1,99 @@
+/* THE ONTOLOGY STANZA AND ITS ROWS, in a document.
+ *
+ * WHY THIS FILE EXISTS AT ALL, stated because its absence was a real defect for about ten minutes:
+ * `md-ontology__*` was never styled by the container's own stylesheet — it was styled INSIDE the
+ * three concept-card variations, each of which also restated the container. Deleting the losers
+ * therefore took the container's styling with them, and a block that renders unstyled in the chat
+ * is a block that looks broken whatever its markup says.
+ *
+ * AND THE ROW CLASSES COME FROM THE TABLE'S OWN STYLESHEET, imported by Concept.js rather than
+ * copied here. That is the whole of "an instance of the table" — one stylesheet, so a row in a
+ * document and a row on the Context page cannot drift. A second set of rules styled to match is how
+ * two surfaces end up meaning different things by the same shape. */
+
+.md-ontology {
+  margin: 10px 0;
+  border: 1px solid var(--sv-block-border);
+  border-radius: 6px;
+  background: var(--sv-block);
+  overflow: hidden;
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--sv-block-border);
+    background: var(--sv-inset);
+  }
+
+  &__label {
+    font-weight: 600;
+    color: var(--sv-text-strong);
+    font-size: 13px;
+  }
+
+  /* THE SCOPE IS PRINTED VERBATIM, whatever it says — a reader has to be able to see a wrong one.
+     Three rungs are legal (`system`, `project:<code>`, `agent:<slot>`); a stanza written
+     `scope="document"` registers nothing at all, and this surface must not hide that by refusing to
+     draw it. */
+  &__scope {
+    font-size: 11px;
+    color: var(--sv-indigo);
+  }
+
+  &__derived {
+    font-size: 11px;
+    color: var(--sv-amber-text);
+  }
+
+  &__body { padding: 0; }
+
+  /* The table fills the container — no inner margin, because the container's border is the frame. */
+  &__table { margin: 0; width: 100%; }
+
+  /* A PROJECTED STANZA IS VISIBLY NOT AN AUTHORED ONE (c-derived-wears-its-source). */
+  &--derived {
+    border-style: dashed;
+    .md-ontology__head { background: transparent; }
+  }
+}
+
+.md-concept {
+  /* The provenance chips ride the ROW, because they are how a reader reaches the prose without
+     opening anything — the one part of the card that was never the problem. */
+  &__chips-cell { text-align: right; }
+
+  &__provenance {
+    display: inline-flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  &__chip {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 9px;
+    border: 1px solid var(--sv-border-soft);
+    color: var(--sv-text-muted);
+    cursor: pointer;
+
+    &--docs { border-color: var(--sv-border); }
+    &--from { font-style: italic; }
+
+    /* A REFUSED PRESS SAYS SO ON THE CHIP — the resolver's refusal is put in the title and this
+       class is added, so a pointer that does not resolve cannot read as one that does. */
+    &.is-refused {
+      color: var(--sv-amber-text);
+      border-color: var(--sv-amber-text);
+      text-decoration: line-through;
+    }
+  }
+
+  &__body { font-size: 12px; line-height: 1.6; }
+
+  /* A standalone concept is its own one-row table and has no container border around it. */
+  &__lone { margin: 10px 0; }
+}

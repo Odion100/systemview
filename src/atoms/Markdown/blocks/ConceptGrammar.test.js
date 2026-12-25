@@ -1,7 +1,7 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import Ontology from "./Ontology";
-import Concept, { BaselineConcept, splitList } from "./Concept";
+import Concept, { ConceptRow, splitList } from "./Concept";
 import Relation from "./Relation";
 import Uses from "./Uses";
 
@@ -32,8 +32,13 @@ describe("<ontology> — the container", () => {
   });
 });
 
-describe("<concept> — the card", () => {
-  it("draws label, id, body, and both provenance kinds as chips", () => {
+// A CONCEPT IS A ROW NOW — his ruling 2026-12-25, *"all of them should be instances of the table
+// that's currently in the concepts on the agent's profile page."* So the assertions follow the
+// table's rule rather than the card's: the row collapses to the concept and expands to the body.
+// The A|B|C convergence was CANCELLED by that ruling rather than decided, so there is no variant
+// switch left to test and the three variants are deleted.
+describe("<concept> — a row of the table", () => {
+  it("THE ROW SAYS THE CONCEPT AND NOTHING MORE until it is expanded — the same rule as the profile table", () => {
     render(
       <Concept attrs={{ id: "client", docs: "corpus:systemlynx:README#quick-start", from: "RFC-078|buapi:G-91" }} label="Client" kind="container">
         <p>Loads a Service by name.</p>
@@ -41,16 +46,61 @@ describe("<concept> — the card", () => {
     );
     expect(screen.getByText("Client")).toBeInTheDocument();
     expect(screen.getByText("client")).toBeInTheDocument();
-    expect(screen.getByText("Loads a Service by name.")).toBeInTheDocument();
+    // the provenance chips stay ON the row — they are the one part of the card that was never the
+    // problem, and they are how a reader reaches the prose without opening anything
     expect(screen.getByText("corpus:systemlynx:README#quick-start")).toBeInTheDocument();
     expect(screen.getByText("RFC-078")).toBeInTheDocument();
     expect(screen.getByText("buapi:G-91")).toBeInTheDocument();
+    // the body is NOT in the collapsed row
+    expect(screen.queryByText("Loads a Service by name.")).toBeNull();
+  });
+
+  it("AND EXPANDING PRINTS THE BODY — pressing the row, not only the glyph", () => {
+    const { container } = render(
+      <Concept attrs={{ id: "client" }} label="Client" kind="container">
+        <p>Loads a Service by name.</p>
+      </Concept>
+    );
+    fireEvent.click(container.querySelector(".ctbl__row"));
+    expect(screen.getByText("Loads a Service by name.")).toBeInTheDocument();
+  });
+
+  it("A STANDALONE CONCEPT WRAPS ITSELF IN A TABLE — a bare <tr> outside a <table> is invalid HTML that React hoists away", () => {
+    const { container } = render(<Concept attrs={{ id: "run" }} label="" kind="leaf" />);
+    const table = container.querySelector("table.ctbl__table");
+    expect(table).toBeTruthy();
+    expect(table.querySelector("tr.ctbl__row")).toBeTruthy();
+  });
+
+  it("AN ONTOLOGY'S CONCEPTS SHARE ONE TABLE — not a table each, which is the whole point of the container telling its children it exists", () => {
+    // FOUND BY A MUTATION THAT DID NOT FAIL (2026-12-25): removing the provider made every concept
+    // wrap itself in its own one-row table, which still renders something, and nothing noticed. One
+    // table per concept is a stack of boxes rather than a table — the columns stop lining up, which
+    // is the one thing a table is FOR.
+    const { container } = render(
+      <Ontology attrs={{ scope: "system", label: "The practice" }}>
+        <Concept attrs={{ id: "run" }} label="run">
+          <p>work in flight</p>
+        </Concept>
+        <Concept attrs={{ id: "claim" }} label="claim">
+          <p>a checkable sentence</p>
+        </Concept>
+      </Ontology>
+    );
+    expect(container.querySelectorAll("table")).toHaveLength(1);
+    expect(container.querySelectorAll("tr.ctbl__row")).toHaveLength(2);
   });
 
   it("a leaf concept still draws its heading — the leaf-label defect class", () => {
     // with no label the heading falls back to the id, so "run" renders twice: heading + id chip
-    const { container } = render(<BaselineConcept attrs={{ id: "run" }} label="" kind="leaf" />);
-    expect(container.querySelector(".md-concept__label")).toHaveTextContent("run");
+    const { container } = render(
+      <table>
+        <tbody>
+          <ConceptRow attrs={{ id: "run" }} label="" kind="leaf" />
+        </tbody>
+      </table>
+    );
+    expect(container.querySelector(".ctbl__label")).toHaveTextContent("run");
   });
 
   it("splitList reads |-separated provenance and drops empties", () => {
