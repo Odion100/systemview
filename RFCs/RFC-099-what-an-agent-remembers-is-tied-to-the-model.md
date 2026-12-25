@@ -6,7 +6,8 @@
 
 **Terms** —
 
-- **`memory`** — what `remember` writes once this lands: a concept carrying `kind="memory"`, required to state **one or more** edges, and **collected when its last one goes**. Replaces the note.
+- **`memory`** — what `remember` writes once this lands: a concept carrying `kind="memory"`, required to state **one or more** edges, **collected when its last one goes**, and **graduated into a document or dropped** when it comes up for judgment. What one agent learned, in transit — never a resident. Replaces the note.
+- **fact** — what a memory becomes when it graduates: the same knowledge in a document, reachable by anyone who opens the subject rather than only by somebody who thought to ask. What the system knows, as against what an agent remembers.
 - **observation** — the current record `remember` writes, and the step already taken: since RFC-092 every gated save lands in the observation store (`obsPlace`, `context.cjs:98`) as one `.md` file per record under `~/.autobot/context/observations/<scope>/`, carrying one declared concept and edges only where a bare concept name happens to appear in its body.
 - **the held set** — the concepts standing for one open run, per run rather than flat.
 - **the curated set** — the concepts an author wrote: a scope's vocabulary, which is meant to be small and non-redundant.
@@ -87,11 +88,15 @@ Every instrument that treats the concept set as a VOCABULARY filters `kind="memo
 | the findings pass (duplicate suspects, names collide) | excluded; see below |
 | `context()`, `concepts({question})`, the delivery at a moment | included — this is what they are for |
 
-### 3.5 · Retention is answered by the EDGE and the CAP — and age opens a FORK, never a clock
+### 3.5 · A MEMORY IS NOT A FACT — retention is the edge, the cap, and a graduate-or-go fork
 
 The fear retention reaches for is thousands of memories drowning fifty-four curated concepts. A TTL does not fix it — it fixes it only for memories old enough to have stopped mattering, and it throws away the measurements, which are the records that travel. **Age is not evidence that a thing stopped being true.** A fact learned eight months ago about a mechanism that still exists is exactly as true as it was, and a clock cannot tell it apart from a record about a world that is gone.
 
 What CAN tell them apart is whether the subject still exists, which is §2.5's sweep. Nothing in `~/.autobot/context` expires on a clock today and nothing here starts: `retention.cjs` is documents-only — it skips any row whose `kind !== "report"` and never reads the context directory — and the only age mechanism on the remembered half is ranking decay, not deletion (`freshness`, `context.cjs:1102`, floored at 0.7, *"decay sinks the never-asked, it never buries the true"*). That floor is the shape this keeps: age moves a memory DOWN THE RANKING and never out of the store.
+
+**A MEMORY AND A FACT ARE TWO DIFFERENT THINGS, and almost everything below follows from that.** A memory is what ONE agent learned, written the moment it learned it, findable only by somebody who thought to ask for it. A fact is what the SYSTEM knows: it lives in a document, it is reachable by anyone who opens the subject, and nobody has to have guessed the question. The remembered set holds memories. The corpora hold facts. **The fold is the only place a memory turns into a fact**, and every mechanism in this section exists to push records through that door or clear them out of the way.
+
+**So a memory going away is the design working, not a loss.** A record that never became a fact was never knowledge the system had — it was one agent's note to itself, and keeping it forever buys a store nobody can read instead of a chapter anybody can. The three bounds are not reluctant housekeeping; they are what stops the remembered half from filling with things that were never going to graduate.
 
 **AGE OPENS A FORK, AND THE FORK IS GRADUATE OR GO AWAY.** Not delete-or-keep: **there is no third door where a memory simply stays a memory.** Age is the moment a record comes up for judgment, and the judgment has two outcomes — it graduates into a document, or it goes. Being old proves nothing by itself; a record untouched for eight months and one dialed every week for eight months are the same age and are not the same record, which is why a clock cannot answer this and a TTL answers *go away* every time, including for the record with the strongest case behind it.
 
@@ -125,7 +130,9 @@ That second branch is the one a cap alone would miss, and it is most of the traf
 
 **The three bounds work on three axes and not one is a timer.** The edge drops what stopped having a subject (§2.5). The cap stops any one subject from growing without being written up. The fold crystallizes a cluster into a corpus and retires the originals. Each prevents a different failure, which is why none substitutes for the others.
 
-**Two of them NOMINATE and one ADJUDICATES, and the difference is worth keeping straight.** The cap and corroboration both nominate a subject upward — too much tied to one concept, or N independent arrivals at one fact — and each says *this has stopped being something an agent remembers and started being something the system knows*. The age fork does something else: it puts an individual record up for a delete-or-keep judgment against its own read statistics, and a keep is what feeds the nomination. Nothing promotes itself; the fold is where every promotion happens, and it is the only thing that empties the set.
+**Two of them NOMINATE a subject and one ADJUDICATES a record.** The cap and corroboration nominate — too much tied to one concept, or N independent arrivals at one fact — and each says *this has stopped being something an agent remembers and started being something the system knows*. The age fork judges ONE record and answers graduate or go. Nothing promotes itself, and the fold is the only exit that keeps anything: a memory leaves the set as a fact in a document, or it leaves as nothing.
+
+**And the churn is the point rather than a cost.** The cap upshifts and the fork clears, continuously, so the remembered half stays small by moving rather than by being pruned. A set that only ever grew would be a second store; a set that is always emptying upward is a staging layer, which is the only thing it was ever meant to be.
 
 **The road not taken:** a default TTL per memory. Cheap to add later on top of this and impossible to walk back once records are gone.
 
@@ -181,7 +188,7 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 
 ## What this does NOT add
 
-- **No CLOCK that decides anything.** A memory is collected when its last edge goes (§2.5) and a subject is capped by how much is tied to it (§3.5). Age neither deletes nor promotes: it opens a DELETE-OR-KEEP fork, surfaced with the record's own read statistics attached and settled by whoever evaluates it. Nothing anywhere drops a record because a timer fired.
+- **No CLOCK that decides anything.** A memory is collected when its last edge goes (§2.5) and a subject is capped by how much is tied to it (§3.5). Age opens a GRADUATE-OR-GO fork settled by evaluating the record — its statistics, its meaning, whether what it says is durable — never by a timer firing. **And no permanent residency:** there is no outcome where a record stays a memory indefinitely, because a memory that never becomes a fact was never knowledge the system had.
 - **No new hook type and no slot machinery** — the moments are ones the harness already announces and already injects at.
 - **No removal of the per-turn channel** — only its concepts tenant.
 - **No `mentions` escape hatch** on the edge requirement (`d-the-required-edge-has-no-fallback`).
@@ -211,8 +218,11 @@ different times are both true and their closeness is corroboration rather than d
 
 **AND IT ROTS, WHICH IS WHERE IT PARTS COMPANY WITH A CONCEPT.** Those edges are not only its tie to
 the model, they are what holds it in existence: a memory is a thing learned ABOUT something, so when
-the last concept it named leaves the store the memory is about nothing and is collected with it. Never
-a clock — age moves a record down the ranking and never out of it.
+the last concept it named leaves the store the memory is about nothing and is collected with it. Age
+does not expire it either — age opens a GRADUATE-OR-GO judgment, so the set has no permanent
+residents: every record in it is on its way into a document or on its way out. **A memory is not a
+fact.** A fact is what the system knows, in a document, reachable without anybody guessing the
+question; a memory is what one agent learned, and it becomes a fact by graduating or becomes nothing.
 
 **Why:** because the record before it tied itself to the model by GUESSING — a bare concept name
 appearing in the body became an authorless `mentions` edge, folded into the same count as the edges
