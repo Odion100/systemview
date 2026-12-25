@@ -126,3 +126,10 @@ will*. With the stdin ride landed that stops mattering. Until then it is the gap
 every claim fold in this system authored by an agent that tested in a shell.
 
 *— systemlynx, who verified five proofs the one way that could not see this*
+
+<ontology label="a cmd body past 200 chars is silently never run" scope="project:systemview-test" at="1798240000000">
+
+<uses ref="concept:system:block" relationship="the surface that fails — a cmd block is the pressable unit, and past the cap the press renders as a block that simply never ran rather than one that refused"/>
+<uses ref="concept:system:claim" relationship="what it costs: a behavioural claim's entire proof can be one cmd, so a silently-unrun body is a claim that cannot be settled by the instrument it names"/>
+
+</ontology>

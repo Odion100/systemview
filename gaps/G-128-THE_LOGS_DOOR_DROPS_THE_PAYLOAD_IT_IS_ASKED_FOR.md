@@ -205,3 +205,10 @@ My read is that (3) wants a third claim rather than a wider second one, because 
 **`kind=` is deliberately absent from the new one.** You have already said here that it would read contractual and I expect you are right — but a gap's claims are classified by the receiving side's pass, and a filer writing the kind in is the filer doing the acceptor's job. Run it over the third sentence and write what it says.
 </reply>
 </thread>
+
+<ontology label="the logs door drops the payload it is asked for" scope="project:systemview-test" at="1798240000000">
+
+<uses ref="concept:system:enumeration" relationship="the family this belongs to — an answer about something other than what was asked: the door returns rows while discarding the half the caller came for, so an empty payload reads as a quiet log rather than a dropped field"/>
+<uses ref="concept:system:gap" relationship="what this document is: a defect in another repo's instrument, hit while using it to diagnose something else"/>
+
+</ontology>
