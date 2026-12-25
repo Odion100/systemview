@@ -1,0 +1,55 @@
+[
+  {
+    "title": "G-117 · the kind an author is SHOWN and the kind the deriver ENFORCES say the same thing about what proof is owed — read off the live table, for every kind",
+    "namespace": { "serviceId": "Hub", "moduleName": "Plugin", "methodName": "claimKindTable" },
+    "Main": [
+      {
+        "title": "ask the hub for the whole claim-kinds table — three kinds, eight block names, and NOT ONE entry whose own two lists disagree",
+        "namespace": { "serviceId": "Hub", "moduleName": "Plugin", "methodName": "claimKindTable" },
+        "args": [],
+        "savedEvaluations": [
+          { "namespace": "results.ok", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.count", "expected_type": "number", "validations": [{ "name": "numEquals", "value": 3 }], "save": true },
+          { "namespace": "results.blocks", "expected_type": "array", "validations": [{ "name": "lengthEquals", "value": 8 }], "save": true },
+          { "namespace": "results.violations", "expected_type": "array", "validations": [{ "name": "lengthEquals", "value": 0 }], "save": true }
+        ]
+      },
+      {
+        "title": "AN EXPERIENTIAL CLAIM IS NOT DISCHARGED BY A COMMAND — the defect itself: this read `true` for cmd, test and run while the sentence beside it promised the author 'it still owes a PROOF: something shown'",
+        "namespace": { "serviceId": "Hub", "moduleName": "Plugin", "methodName": "claimKindTable" },
+        "args": [],
+        "savedEvaluations": [
+          { "namespace": "results.byName.experiential.accepts.cmd", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": false }], "save": true },
+          { "namespace": "results.byName.experiential.accepts.test", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": false }], "save": true },
+          { "namespace": "results.byName.experiential.accepts.run", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": false }], "save": true },
+          { "namespace": "results.byName.experiential.accepts.image", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.byName.experiential.proof", "expected_type": "array", "validations": [{ "name": "lengthEquals", "value": 5 }], "save": true },
+          { "namespace": "results.byName.experiential.defended", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": false }], "save": true }
+        ]
+      },
+      {
+        "title": "CONTRACTUAL OWES THE TWO BLOCKS THE CHANGE LOOP RE-RUNS, and its own sentence names :::cmd as the tier below rather than as proof — so `cmd` reads false here and the sentence is not a contradiction",
+        "namespace": { "serviceId": "Hub", "moduleName": "Plugin", "methodName": "claimKindTable" },
+        "args": [],
+        "savedEvaluations": [
+          { "namespace": "results.byName.contractual.accepts.test", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.byName.contractual.accepts.run", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.byName.contractual.accepts.cmd", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": false }], "save": true },
+          { "namespace": "results.byName.contractual.accepts.image", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": false }], "save": true },
+          { "namespace": "results.byName.contractual.defended", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true }
+        ]
+      },
+      {
+        "title": "BEHAVIOURAL IS THE ONE TIER A COMMAND DISCHARGES — a command line or above, and nothing shown; this is the tier an experiential claim resting on a cmd should have been declared as",
+        "namespace": { "serviceId": "Hub", "moduleName": "Plugin", "methodName": "claimKindTable" },
+        "args": [],
+        "savedEvaluations": [
+          { "namespace": "results.byName.behavioral.accepts.cmd", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.byName.behavioral.accepts.test", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": true }], "save": true },
+          { "namespace": "results.byName.behavioral.accepts.image", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": false }], "save": true },
+          { "namespace": "results.byName.behavioral.defended", "expected_type": "boolean", "validations": [{ "name": "boolEquals", "value": false }], "save": true }
+        ]
+      }
+    ]
+  }
+]

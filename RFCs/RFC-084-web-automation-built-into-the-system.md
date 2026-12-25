@@ -130,12 +130,25 @@ cd ~/autobot && npm run smoke:automation-pane
 <claim label="While a task runs, the user and the agent can each take the pane by hand, and control hands off in both directions mid-task" id="c-co-drive" kind="experiential" owner="systemview-test">
 The AUTOPANE smoke proves the co-drive SUBSTRATE: the engine attaches to the staged tab over CDP and its click changes the tab's own webContents — the page the user is looking at is the page the engine drove, one page under two hands. The lived half (the user reaching in by hand mid-task, both directions) is his to feel.
 
+**WHAT THIS CLAIM STILL OWES, and the cmd below is not it — G-117, 2026-12-25.** The smoke is
+evidence in this fold and it is welcome here; what it is not is the claim's DISCHARGE. An
+experiential claim owes something SHOWN, and a command exiting zero is not evidence that control
+handed off under two hands — it is evidence that a command exited. This claim carries no `state=`
+and never has, so nothing here was unmarked: the debt was always open and is now written down rather
+than implied. **It is paid by a shot or a recording of the hand-off, or it is not paid.**
+
 <cmd>
 cd ~/autobot && npm run smoke:automation-pane
 </cmd>
 </claim>
 <claim label="When the eye toggle is on, each action draws the resolved element's box and click point and shows which ladder rung resolved it; the overlay is off by default" id="c-eye-overlay" kind="experiential" owner="systemview-test">
 The eye's state is DOM-readable (tests/automation-eye.js: off by default, the box and click point drawn on, the rung in the badge, and the overlay never reads as page change). Whether the drawn box looks right over the element is his eye.
+
+**WHAT THIS CLAIM STILL OWES — G-117, 2026-12-25.** The same as `c-co-drive` above, and here the
+gap between the evidence and the sentence is at its widest: the test below reads the overlay's
+STATE, and the claim is about whether the drawn box sits over the element. No run of that test could
+ever answer that. **Paid by a screenshot of the overlay on a real element, and by nothing else.**
+Unmarked, as it has always been.
 
 <cmd>
 cd ~/autobot && node --test tests/automation-eye.js
@@ -250,7 +263,7 @@ Web automation is built into the system, engine-first, and every slice landed in
 **The claims** — `::claims` derives the count below. 16 met, 1 unmet-by-design corrected, 2 experiential left for his eye:
 
 - **17 met** — the engine contract (service front door, adapter-agnostic driver, the four ladder behaviours, identify, memory store, delta, replay), the loop/domain-context and spine claims, the split-screen pane, and the worklist tab (both variations landed).
-- **2 experiential, his eye** — `c-co-drive` (the user taking the pane by hand mid-task, both directions) and `c-eye-overlay` (whether the drawn box looks right over the element). Their substrate and DOM state are proven; the lived/visual half is his to settle, and each carries the cmd to run and look.
+- **2 experiential, his eye** — `c-co-drive` (the user taking the pane by hand mid-task, both directions) and `c-eye-overlay` (whether the drawn box looks right over the element). Their substrate and DOM state are proven; the lived/visual half is his to settle, and each carries the cmd to run and look. **CORRECTED 2026-12-25 (G-117): the cmd each one carries is EVIDENCE in the fold and is not its discharge.** An experiential claim owes something shown, and until G-117 was fixed `claimKinds.js` accepted the spec blocks for this kind against its own printed sentence — so these two read as "carrying their proof" when what they carry is the substrate under it. Both are unmarked, and both now say in their own fold what would pay them.
 
 **What resists proving, named not dressed:** `c-identify-on-miss` is proven at its kernel (a plain `identify` call returns structured identifications that become memory), but the sub-agent-behind-the-call fallback on a genuine resolve-miss has no fixture yet — the rung is mounted, its vision path unexercised. That is work, carried as a line here rather than a green that overclaims.
 

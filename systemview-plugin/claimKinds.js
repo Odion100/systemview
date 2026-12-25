@@ -20,13 +20,24 @@
 // remembering to, and a cmd is the behavioural tier's own proof — a person presses it, and it is
 // true while somebody does. All three kinds' proofs satisfy their own tier; only the contract set
 // defends anything after the conversation ends, which is why it is the pair the loop collects.
+//
+// THE CONTRACT SET IS NAMED IN HERE RATHER THAN BESIDE IT (G-117), because every kind now says what
+// it owes by NAMING one of these sets, and a set that lives outside the vocabulary cannot be named.
 const PROOF_KINDS = {
+  contract: ["test", "run"],
   spec: ["test", "run", "cmd"],
   shown: ["image", "file", "diff", "logs", "branch"],
 };
 
 // The two blocks the change loop defends without anybody remembering to.
-const CONTRACT_BLOCKS = ["test", "run"];
+const CONTRACT_BLOCKS = PROOF_KINDS.contract;
+
+/**
+ * THE SET NAMES A KIND OWES → THE BLOCK NAMES THAT DISCHARGE IT. The whole reason `owes` exists as
+ * data rather than as prose in `says`: a test cannot assert that a sentence and an array agree
+ * unless the relation is expressed in fields (G-117, named by the blind pass on its design).
+ */
+const blocksOf = (owes = []) => [...new Set(owes.flatMap((set) => PROOF_KINDS[set] || []))];
 
 // THREE DISTINCTIONS, and they differ by WHO ANSWERS and HOW THE ANSWER ROTS:
 //
@@ -64,7 +75,7 @@ const CONTRACT_BLOCKS = ["test", "run"];
 // would rather not write will discover the claim was experiential all along; at authoring nobody
 // yet knows which proof is inconvenient, so the classification costs nothing to make truthfully —
 // and the claims-completeness press freezes it.
-const KINDS = [
+const RAW_KINDS = [
   {
     name: "contractual",
     // THE WORD A READER SAYS OUT LOUD, and it is the kind's own rather than the renderer's: a
@@ -72,7 +83,16 @@ const KINDS = [
     // and the author's `kind=` all use, and the reader has to work out they are the same thing.
     word: "contractual",
     aliases: ["contractual", "contract"],
-    proof: CONTRACT_BLOCKS,
+    owes: ["contract"],
+    // EVERY BLOCK THIS KIND DOES NOT ACCEPT, DECLARED RATHER THAN DERIVED — and `owes` ∪ `excludes`
+    // is asserted to be the WHOLE vocabulary, so the two lists are a second opinion on each other
+    // instead of one being a restatement of the other. Two things it buys, both measured:
+    //   · its own sentence names `:::cmd` as the tier below, so a test asking "is every block this
+    //     sentence mentions accounted for?" would go red on a correct entry without the `cmd` here
+    //   · a kind whose `says` disowns a block in PROSE rather than in block syntax (experiential's
+    //     *"no spec can be written for it"*) is otherwise invisible to that same test — which is how
+    //     G-117's own defect slipped past the first version of this table
+    excludes: ["cmd", ...PROOF_KINDS.shown],
     // Does the change loop defend it with nobody remembering to? Only this kind.
     defended: true,
     says:
@@ -88,7 +108,8 @@ const KINDS = [
     // A COMMAND LINE OR ABOVE — a :::cmd, or a spec block, which is stronger: contractual SUPERSEDES
     // behavioural, so the stronger proof resolves the weaker claim and declaring DOWN is always
     // allowed.
-    proof: PROOF_KINDS.spec,
+    owes: ["spec"],
+    excludes: PROOF_KINDS.shown,
     defended: false,
     says:
       "behavioural — something programmatic answers it: a :::cmd, or a spec block, which is stronger. " +
@@ -98,14 +119,40 @@ const KINDS = [
     name: "experiential",
     word: "experiential",
     aliases: ["experiential", "experience", "judgment", "judgement", "eye", "by eye"],
-    // Any evidence at all — a picture is evidence the eye settles.
-    proof: [...PROOF_KINDS.spec, ...PROOF_KINDS.shown],
+    // SHOWN, AND ONLY SHOWN — G-117. This read `[...spec, ...shown]` and contradicted the `says`
+    // string four lines below it, which is the sentence the AUTHOR is shown. Six live claims across
+    // four projects rested on a `:::cmd` with nothing shown anywhere in the fold, and four of them
+    // read proved.
+    //
+    // THE RECONCILIATION, because the handbook genuinely says two things and the old predicate
+    // picked a side: OWES and ACCEPTS are different questions. A fold may CONTAIN a spec — the
+    // skill explicitly tells an author to put a pure function's test in there as evidence rather
+    // than split it into its own claim — and `proof` is not the contains set, it is the DISCHARGE
+    // set. Nothing anywhere licenses a spec ALONE discharging a claim whose whole content is that a
+    // human looked.
+    //
+    // AND THE LADDER ARGUMENT DOES NOT REACH HERE, which is why this is not "declaring down":
+    // contractual supersedes behavioural because they differ in the STRICTNESS of one axis (who
+    // re-runs it). Experiential differs in the KIND of evidence. A cmd is not stronger evidence
+    // that a dial is legible; it is evidence that a command exited. This file already makes exactly
+    // that argument in the other direction, about a cmd dressed as a test.
+    owes: ["shown"],
+    // THE SENTENCE'S OWN WORDS, AS DATA — *"no spec can be written for it and none is owed."* This
+    // is the declaration that makes G-117 catchable by a general assertion rather than only by a
+    // test naming `experiential`: owing spec while excluding it is a contradiction the table-wide
+    // check sees, and putting the spec blocks back into `owes` now goes red twice over.
+    excludes: PROOF_KINDS.spec,
     defended: false,
     says:
       "experiential — concluded by a human's own eye; no spec can be written for it and none is " +
       "owed. It still owes a PROOF: something shown.",
   },
 ];
+
+// `proof` IS DERIVED, NEVER WRITTEN — G-117's shape. An entry declares the SETS it owes and the
+// discharge list is computed from them, so the two cannot disagree the way the predicate and the
+// `says` string did. A hand-written `proof:` on an entry is overwritten rather than honoured.
+const KINDS = RAW_KINDS.map((k) => ({ ...k, proof: blocksOf(k.owes) }));
 
 // The strictest kind, and what silence reads as.
 const DEFAULT_KIND = "contractual";
@@ -169,6 +216,7 @@ const CONTRACT_RE = blockRe(CONTRACT_BLOCKS);
 
 module.exports = {
   KINDS,
+  blocksOf,
   KIND_NAMES: KINDS.map((k) => k.name),
   DEFAULT_KIND,
   PROOF_KINDS,

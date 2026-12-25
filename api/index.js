@@ -3951,6 +3951,57 @@ module.exports = function launchSystemView(port = 3000) {
             if (existed) fsGit.unlinkSync(abs);
             return { ok: true, cleared: existed, board: "spec" };
           },
+          // G-117 `c-the-predicate-and-the-sentence-agree` — A TRANSCRIBING READ of the claim-kinds
+          // table, so a `::test` chip has a NAMESPACE to address. `claimKinds.js` is a plain module
+          // with no door of its own, and a chip names a namespace rather than a path.
+          //
+          // IT TRANSCRIBES; THE SPEC JUDGES. Every field comes back verbatim — `owes`, the derived
+          // `proof`, `excludes`, `defended`, the `says` sentence, and a per-block accepts map — so
+          // the spec's assertions are over data a reader can see rather than over this method's
+          // opinion. `violations` is the one judgment it makes, and the skill's carve-out is the
+          // reason it is allowed here: a red on it is ambiguous between NOTHING. Each entry names
+          // the kind, the invariant and the block, and the table it was computed from is in the
+          // same response, so a reader recomputes the verdict instead of trusting it.
+          //
+          // THE INVARIANTS ARE STRUCTURAL, which is what keeps this on the right side of the line:
+          // every one is a comparison between two fields of the same entry. None of them asks
+          // whether a kind's classification is CORRECT — that is doctrine, and it lives in
+          // `docs/how-we-work/claims.md`, not in a method.
+          claimKindTable() {
+            const { KINDS, PROOF_KINDS, blocksOf } = require("../systemview-plugin/claimKinds");
+            const blocks = [...new Set(Object.values(PROOF_KINDS).flat())];
+            // A block NAMED AS A BLOCK in the sentence — `::test`, `:::run`, `:cmd[`, `<image`.
+            // Not a bare word: contractual's sentence says "the system runs its proof", and a
+            // word match would read that as naming the `run` block and report a false violation.
+            const names = (says, n) => new RegExp(`(?::{1,3}|<)${n}\\b`).test(String(says || ""));
+            const violations = [];
+            const flag = (kind, invariant, block) =>
+              violations.push(block ? { kind, invariant, block } : { kind, invariant });
+            const byName = {};
+            KINDS.forEach((k) => {
+              const excludes = k.excludes || [];
+              const accounted = new Set([...k.proof, ...excludes]);
+              if (JSON.stringify(k.proof) !== JSON.stringify(blocksOf(k.owes))) {
+                flag(k.name, "proof-is-not-the-flattening-of-owes");
+              }
+              excludes.filter((b) => k.proof.includes(b)).forEach((b) => flag(k.name, "excluded-and-accepted", b));
+              blocks.filter((b) => !accounted.has(b)).forEach((b) => flag(k.name, "block-accounted-for-by-neither-list", b));
+              blocks
+                .filter((b) => names(k.says, b) && !accounted.has(b))
+                .forEach((b) => flag(k.name, "sentence-names-a-block-neither-list-accounts-for", b));
+              if (!!k.defended !== k.owes.includes("contract")) flag(k.name, "defended-disagrees-with-owes");
+              byName[k.name] = {
+                word: k.word,
+                owes: k.owes,
+                proof: k.proof,
+                excludes,
+                defended: !!k.defended,
+                says: k.says,
+                accepts: Object.fromEntries(blocks.map((b) => [b, k.proof.includes(b)])),
+              };
+            });
+            return { ok: true, count: KINDS.length, blocks, vocabulary: PROOF_KINDS, byName, violations };
+          },
           // RFC-097 `c-the-surfaces-never-write` — A MEASURING READ, and the ONE doorless line in
           // that claim's action list. The claim is that the three context surfaces are READERS and
           // that a write path from them does not exist, and the only way to observe a store not

@@ -279,6 +279,13 @@ fold as EVIDENCE.** An experiential claim accepts any evidence, a spec included.
 out into a claim of its own: a unit test is not a claim, and a separate claim at that level buys a
 stronger-looking tier by saying something smaller than what you meant.
 
+**BUT ACCEPTS IS NOT OWES — the spec rides ALONGSIDE the shown evidence and never replaces it.** The
+sentence above says what the fold may CONTAIN; the kinds table says what DISCHARGES the claim, and
+for experiential that is shown evidence, full stop. **A spec alone never discharges it.** Read
+without this clause the licence is quotable into meaning the opposite — which is not hypothetical:
+it is what put the spec blocks into `claimKinds.js`'s discharge set for this kind, four lines above
+a `says` string promising the author the opposite, until G-117.
+
 **SEND THE BARE STATEMENTS OUT TO BE CLASSIFIED.** One blind subagent pass, told to retrieve the
 law itself rather than trust your account of it, asked for each claim's kind and the reason. It has
 the statements, it has the plan, and it has the codebase — what is wrappable and which doors exist

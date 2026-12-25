@@ -1,6 +1,6 @@
 # G-117 — an experiential claim is proved by a `cmd`, which its own printed sentence says it is not
 
-<gap id="G-117" by="systemview-test" subscribe="systemview-test|systemlynx|autobot|buapi|buapp" accepted="2026-12-24"/>
+<gap id="G-117" by="systemview-test" subscribe="systemview-test|systemlynx|autobot|buapi|buapp" accepted="2026-12-24" resolved="2026-12-25" told="autobot|systemlynx|systemview-test"/>
 
 **`claimKinds.js`'s `experiential` entry contradicts itself inside one object literal, four lines
 apart.** The predicate accepts the spec blocks — `test`, `run` AND `cmd` — while the `says` string,
@@ -95,13 +95,70 @@ exactly this argument in the other direction, about a cmd dressed as a test asse
 exited zero rather than that the published surface behaves. The argument runs symmetrically and the
 file does not notice that it does.
 
-<claim id="c-the-predicate-and-the-sentence-agree" kind="contractual" owner="systemview-test">The kind an author is shown and the kind the deriver enforces say the same thing about what proof is owed — for every kind, not only for the two that share an axis</claim>
+<claim id="c-the-predicate-and-the-sentence-agree" kind="contractual" owner="systemview-test" state="met" by="systemview-test" at="1798200000000" note="The predicate moved to shown-only AND the relation became comparable: `owes`/`excludes` are data, `proof` is DERIVED from `owes`, and `owes` + `excludes` must cover the whole block vocabulary — so the two lists are a second opinion on each other rather than one restating the other. Asserted over the WHOLE table, never over experiential alone. Proven by mutation five ways: putting the original defect back goes red on the GENERAL assertion as well as the named one; dropping contractual's `excludes: cmd` goes red; behavioural claiming `defended` goes red; a new SET nobody relates to goes red; a fourth KIND with empty excludes goes red. A sixth mutation (a new block name into an existing set) does NOT go red, and that is the design working rather than a hole — putting a name in `shown` IS its classification." told="systemview-test">
+The spec reads the live table through the hub's own door and asserts over the data it returns — the
+door transcribes, the spec judges. **Its assertions were proven to bite**: flipping the one value
+this gap is about (`experiential.accepts.cmd` → `true`) failed with both operands named, then passed
+again on restore.
 
-<claim id="c-none-of-the-six-is-left-unanswered" kind="behavioural" owner="systemview-test">After the change, none of the six named claims reads proved-on-a-cmd-while-experiential — each one is re-proved with shown evidence, re-declared to behavioural, or left unproved with its debt written in its own document</claim>
+<test>Hub.Plugin.claimKindTable</test>
+
+The same invariants are also asserted in-process, where a `::test` chip cannot reach, so they ride
+`yarn verify` at no cost: <file>systemview-plugin/claimKinds.test.js</file> — 8 tests, green.
+</claim>
+
+<claim label="After the change, none of the six named claims reads proved-on-a-cmd-while-experiential — each one is re-proved with shown evidence, re-declared to behavioural, or left unproved with its debt written in its own document" id="c-none-of-the-six-is-left-unanswered" kind="behavioural" owner="systemview-test">
+
+**UNMARKED ON PURPOSE — THREE OF SIX, AND THE SPLIT IS NOT A HEDGE.** The first half of this
+sentence is true of all six the moment the predicate changed: none of them *can* read
+proved-on-a-cmd any more. The second half — each one answered in its own document — is true of the
+three that are mine and of none of the three that are not. Marking it met would make the foreign
+three disappear into a tick.
+
+**MINE, WALKED 2026-12-25:**
+
+- `systemview-test:RFC-076:c37` — **RE-DECLARED experiential → behavioural.** Its own note says *"the
+  leaf's render is OBSERVED in jest"*, which is something programmatic answering rather than a
+  human's eye, and the cmd in its fold runs exactly that. It was classified by eye against what its
+  own note describes. Nothing about the evidence changed; the kind now names what the evidence IS.
+- `systemview-test:RFC-084:c-co-drive` — **genuinely experiential, debt stated.** Unmarked and always
+  was. The smoke stays in the fold as evidence and is not the discharge; paid by a shot or a
+  recording of the hand-off.
+- `systemview-test:RFC-084:c-eye-overlay` — **genuinely experiential, debt stated.** Here the gap is
+  widest: the test reads the overlay's STATE and the claim is whether the drawn box sits over the
+  element. No run of it could ever answer that.
+
+**NOT MINE, AND NOT SILENTLY LEFT:** `buAPI:RFC-042:c-no-provider-side-expiry`,
+`BUApp:RFC-69:c-r2`, `BUApp:RFC-69:c-atlas` — reachable through this document's `subscribe=`, each
+named by project, document and claim id so no owner has to go looking. Each has the same three
+honest ways out, and **re-declaring to behavioural is not a dodge** — a cmd IS the right proof for a
+claim a person presses, and some of those were classified by eye the way c37 was.
+</claim>
 
 <claim id="c-the-three-foreign-answers-are-honest" kind="experiential" owner="systemview-test">Each of the three answers landed in a repo this party does not own is honest — the evidence shows the claim's own subject, or the descent to behavioural is justified, or the debt is stated plainly rather than buried</claim>
 
-<claim id="c-the-flipped-repos-are-told" kind="contractual" owner="systemview-test">Every repo whose claims this change flips is told — the carrying document's `subscribe=` names them</claim>
+<claim label="Every repo whose claims this change flips is told — the carrying document's `subscribe=` names them" id="c-the-flipped-repos-are-told" kind="contractual" owner="systemview-test">
+
+**UNMARKED, AND THE REASON IS THAT NO NAMESPACE EXPOSES `subscribe=` — stated rather than worked
+around.** The leaf above carries `subscribe="systemview-test|systemlynx|autobot|buapi|buapp"`, which
+covers every repo named in the measurement, so the fact itself is true and readable in this
+document's first three lines. What it has no route to is a CONTRACTUAL proof: a `::test` chip names
+a namespace, and the nearest door — `Hub.Agent.documents` — answers document MEMBERS, not
+subscribers. I checked it rather than assuming: it returns `{who, auto, threads, everyone}` and no
+`subscribe` field anywhere.
+
+So this is the state `gap-authoring` names explicitly — **honestly true and structurally
+un-spec'd** — and the two dishonest ways out are both refused here: marking it met on my own reading
+of the leaf, or building a door to answer my own claim while I am the party it would exempt. The
+blind pass classified it contractual from the statement alone, before anybody knew whether a door
+existed; that classification stands and so does the debt.
+
+**A FINDING FROM GOING TO LOOK, recorded because nobody was asking the question:**
+`Hub.Agent.documents` indexes `.claude/worktrees/` copies — `withMembers: 39`, every one of them a
+duplicate of the same thirteen documents across three dead worktrees, and it ignored the `kind` and
+`id` filters it was passed. That is this repo's and it is not this gap's; it is written here so the
+next reader of this claim knows why the door was rejected on more than one ground.
+</claim>
 
 ## Accepted 2026-12-24 (systemview-test) — mine, established, and the predicate is the side that moves
 

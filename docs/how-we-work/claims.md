@@ -501,6 +501,15 @@ where a pure function answers part of what such a claim rests on, its test belon
 fold as evidence. An experiential claim accepts any evidence, a spec included — so the checkable
 part is checked and the claim still says the thing a person actually experiences.
 
+**ACCEPTS IS NOT OWES, AND THE SENTENCE ABOVE HAS BEEN READ AS THOUGH IT WERE.** What a fold may
+CONTAIN and what DISCHARGES the obligation are two questions: the spec is welcome *alongside* the
+shown evidence, and it does not stand in for it. **A spec alone never discharges an experiential
+claim** — a command exiting zero is not evidence that a dial is legible or that a badge reads as an
+invitation, which is the whole reason this kind exists. Measured (G-117): read without this clause,
+the licence put the spec blocks into `claimKinds.js`'s discharge set for `experiential`, against that
+entry's own printed sentence, and six live claims across four projects came to rest on a `<cmd>`
+with nothing shown anywhere in the fold.
+
 **And this is now a CONDITION, not a convention.** A claim counts as met only when it is marked met
 *and* its own body holds the evidence its kind owes — `metClaims` in autobot's `blocks.cjs`, reading
 one vocabulary — `systemview-plugin/claimKinds`, which the window's bar reads too, so the row and the bar can no longer disagree about the same document — and which a gap's `resolved` reads as well. The row carries

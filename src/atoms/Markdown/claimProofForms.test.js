@@ -33,8 +33,21 @@ describe("the proof a claim carries, in either form and anywhere on the line", (
     expect(proved(claim("<file>reports/x.md</file>"))).toBe(true);
   });
 
+  // THE KIND HERE IS DELIBERATE AND IT CHANGED — G-117. This read `kind=experiential` (the fixture
+  // default) and passed, because the old predicate let an experiential claim be discharged by the
+  // spec blocks. That was the defect. The SUBJECT of this test is the FORM — can the line reader see
+  // a container block at all — so it asks a kind that genuinely accepts one.
   it("still counts a container block in the fold", () => {
-    expect(proved(claim('::::run{title="x"}\n- Api.thing({ })\n::::'))).toBe(true);
+    expect(proved(claim('::::run{title="x"}\n- Api.thing({ })\n::::', "kind=behavioural state=met by=you"))).toBe(true);
+  });
+
+  // THE RULE THAT REPLACED IT, stated where somebody reading the form tests will meet it: the fold
+  // may CONTAIN a spec and the spec does not DISCHARGE the claim. Same container, same form, read
+  // perfectly well — and it pays nothing, because a command exiting is not a human having looked.
+  it("G-117 · a container spec in an EXPERIENTIAL fold is read and still does not pay", () => {
+    expect(proved(claim('::::run{title="x"}\n- Api.thing({ })\n::::'))).toBe(false);
+    expect(proved(claim("::cmd[yarn verify]"))).toBe(false);
+    expect(proved(claim('::::run{title="x"}\n- Api.thing({ })\n::::\n::file[reports/x.md]'))).toBe(true);
   });
 
   it("is not fooled by prose that merely says the words", () => {
