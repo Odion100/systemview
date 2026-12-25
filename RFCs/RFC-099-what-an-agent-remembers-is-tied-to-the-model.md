@@ -46,6 +46,16 @@ The concept record already carries `observations[]` — the ids filed under it �
 
 **It is a KIND on concept and not a sibling `<memory>` block.** A second block name means the renderer, the store, the cutter, the write gate and the findings pass each learn a second vocabulary — five places where "concept" and "memory" can come to disagree about what they share. The one argument the other way is that a block would make memories legible as a distinct thing in a document's markup, and it has no customer here: memories are not authored into documents, they are written by a verb.
 
+<claim id="c-a-memory-is-reachable-from-its-subject" owner="autobot">When an agent walks the concept space to a subject, it is shown the memories tied to that subject, and from any one of them it can reach the concepts that memory named and the prose documenting them — so a thing somebody learned is reachable from the model and not only by guessing the words it was written in</claim>
+
+<claim id="c-what-was-remembered-before-is-still-there" owner="autobot">When this lands, an agent still finds everything it remembered before it — nothing an agent wrote down goes missing because the record changed shape underneath it</claim>
+
+**Do these claims add up to the intent?** The section's promise is that the record MOVES into the concept layer and inherits its structure, and the intent behind the move is the objective's first line — what an agent remembers is tied to the model rather than inferred. The first claim buys exactly that and buys it from the reader's side: traversal in both directions, which is the property a graph has and a pile of files does not.
+
+**What writing this found, and it is now a claim rather than a remainder:** the section says the record moves out of one `.md` file per observation and into a row, and said nothing about the observations that already exist. A fold that silently drops what the old shape held would satisfy every other claim in this document. `c-what-was-remembered-before-is-still-there` is the floor under the move.
+
+**What this group deliberately does not cover:** that `normalize`'s whitelist gains one field and that the ladder, `docs=` resolution and the echo come free. Those are how the move is cheap, not what anybody gets, and a claim about them would be a unit test wearing a contract's clothes.
+
 ### 2 · The write gate gains a second law: a memory names ONE OR MORE EDGES, and they are what hold it in place
 
 `remember` (`context.cjs:923`) already refuses three ways: a `concept` that is a list, no concept named at all, and a named concept that resolves nowhere — each returning the same payload (`why`, `nearest`, `doctrine`, and the coining path). A memory refuses a fourth way: **no edge stated**, because an edgeless memory is the observation it replaces.
@@ -57,6 +67,16 @@ The concept record already carries `observations[]` — the ids filed under it �
 **And the `mentions` scan at `context.cjs:1012-1035` is DELETED by this slice, not left beside the new law.** Keeping both would mean a save that states one edge and silently acquires nine guessed ones, which is the defect wearing the fix as a hat.
 
 The refusal is CONSTRUCTIVE in the shape the concept refusal already uses — it names the nearest existing concepts and the coining path — and the bar it sets is deliberately low: **an edge to something that already exists is enough.** `relates-to` is the permitted weak verb. You are asked to say what the thing touches, not to promote its subject.
+
+<claim id="c-an-edgeless-save-is-refused-with-a-way-forward" owner="autobot">When an agent tries to remember something without saying what it is about, it gets back a refusal naming the nearest existing concepts and how to coin a new one — never a saved record, and never a bare no</claim>
+
+<claim id="c-a-memory-keeps-every-tie-it-states" owner="autobot">When an agent remembers something that touches four subjects and says so, all four ties are kept and nothing anywhere treats one of them as the real one</claim>
+
+<claim id="c-no-tie-is-ever-guessed-for-an-agent" owner="autobot">An agent is never given a tie it did not state: when the words of what it wrote happen to name other subjects, it still ends up with exactly the ties it declared</claim>
+
+**Do these claims add up to the intent?** The section's intent is that a memory's tie to the model is STATED and therefore cannot be wrong in the direction the current scan is wrong in. Three claims, three different looks: the refusal when nothing is stated, the faithfulness when several are, and the absence of anything invented. The third is the load-bearing one — it is the whole defect this document opens on, and it is the one a reader should press hardest, because deleting the scan and keeping a "helpful" fallback would pass the other two.
+
+**What it does not cover:** that `relates-to` is the permitted weak verb and that the bar is deliberately low. That is a property of how hard the refusal is to satisfy rather than of what it returns, and it rides the first claim's requirement that the refusal name a way forward — a refusal that named no reachable verb would fail it.
 
 ### 2.5 · A memory ROTS — it is collected when its last edge goes
 
@@ -74,6 +94,20 @@ The edges already move on their own, so there is nothing new to watch. A concept
 
 **And the instruments say so rather than leaving a hole.** A memory that went because its subject went is a readable fact and not a silent disappearance: the removal is where the count moves, and the surface that reported N memories under a concept reports the concept's departure in the same breath.
 
+<claim id="c-a-memory-goes-when-its-last-subject-goes" owner="autobot">When the last subject a memory was about leaves the store, the memory is gone with it — and when a memory about two subjects loses only one of them, an agent still finds it there</claim>
+
+<claim id="c-nothing-disappears-silently" owner="autobot">When memories go because their subject was retired, whoever retired it is told how many went in the same answer, rather than finding a smaller number later</claim>
+
+<claim id="c-no-record-is-ever-dropped-by-a-clock" owner="autobot">An agent never loses something it remembered because time passed: nothing anywhere drops a record for being old, however old it is and however long since anybody read it</claim>
+
+<claim id="c-collecting-one-record-collects-nothing-else" owner="autobot">When a memory is collected because its subject left, nothing else goes with it — a removal never travels on through the graph taking records that still have a subject</claim>
+
+**Do these claims add up to the intent?** The intent is that the layer ROTS by meaning rather than by time. The first claim is the rot itself and carries its own boundary in one look — the last edge collects, an earlier one does not. The third is the inverse guarantee and it is the one that makes the whole design safe to agree to: a reader approving automatic deletion needs to know that age can never be the trigger.
+
+**What writing this found, promoted rather than noted:** the design says *"what this is not: a cascade"* and nothing claimed it. An automatic sweep that ran one hop too far would delete records whose subjects are alive, silently, and every other claim here would still pass. `c-collecting-one-record-collects-nothing-else` is that guard.
+
+**What it does not cover:** which of the three triggers fired — a stanza leaving, a maintenance retirement, an authored replace. Deliberate: a reader checking this cares that collection follows removal, not which removal, and the three are one mechanism read at three doors.
+
 **THERE IS NO `mentions`-SHAPED ESCAPE HATCH, and the rule refuses things we remember today.** Arguments about mechanisms are a large share of what gets written now and they name things that are not concepts. The mechanism gets COINED: if what you learned about it is durable enough to write down, it is a thing the system should be able to name, and the refusal is the prompt to name it rather than a wall. A fallback would be an inferred edge under another name, and the inferred edge is the defect this document opens on — offering one would reintroduce the thing being removed, on the exact path where it is hardest to see. This will refuse real saves in its first week; if the refusals turn out to be mostly legitimate material with nowhere to hang, the edge requirement is a default rather than a law and §2, the gate and §6's fold change shape together.
 
 ### 3 · The instruments split: a curated set and a remembered set
@@ -87,6 +121,12 @@ Every instrument that treats the concept set as a VOCABULARY filters `kind="memo
 | `concepts({scope})`, the counts, the orrery, the pointer checker | excluded — a vocabulary is meant to be small |
 | the findings pass (duplicate suspects, names collide) | excluded; see below |
 | `context()`, `concepts({question})`, the delivery at a moment | included — this is what they are for |
+
+<claim id="c-a-vocabulary-read-stays-a-vocabulary" owner="autobot">When somebody reads a scope to see what it defines, they see the curated vocabulary and nothing else however much has been remembered against it — and when they ask a question instead, what was remembered is in the answer</claim>
+
+**Do these claims add up to the intent?** The intent is the objective's last line — the curated vocabulary stays readable as a vocabulary however much gets remembered against it — and the split is the mechanism. One claim, because one look answers it: read a scope that carries memories, then ask a question against the same scope, and the pair either behaves or does not. Splitting it into one claim per instrument row would buy nothing a reader could not see in that single pair of reads.
+
+**What it does not cover:** the per-instrument table itself. If a future instrument is added and nobody tells it which half it belongs to, this claim is where that shows up, which is the right place for it rather than a claim per row that rots as the table grows.
 
 ### 3.5 · A MEMORY IS NOT A FACT — retention is the edge, the cap, and a graduate-or-go fork
 
@@ -113,6 +153,18 @@ What CAN tell them apart is whether the subject still exists, which is §2.5's s
 
 **ONE CORRECTION THE DEMAND READING MUST CARRY, or the number lies in the direction that matters.** There is no `how` for *was delivered*. A subscribed memory meets an agent at a moment without being dialed at all, so a count of zero means either *nobody needed it* or *it worked exactly as designed* — the same number with opposite verdicts. Delivery gets a `how` of its own, or a subscribed memory is excluded from the demand reading entirely.
 
+<claim id="c-a-record-at-its-fork-arrives-with-its-evidence" owner="autobot">When somebody judges an aged memory, they are handed what that record has actually done — how often it was reached, by whom, through which door, and when it was last reached at all — rather than its age alone</claim>
+
+<claim id="c-a-delivered-memory-is-not-read-as-unwanted" owner="autobot">When a memory reaches an agent by being delivered at a moment rather than by being looked up, that arrival counts: nobody judging it later sees a record of zero and reads it as one nobody needed</claim>
+
+<claim id="c-nothing-stays-a-memory-indefinitely" owner="autobot">When a memory reaches its fork it leaves — folded into a document or dropped — so an agent never finds a record that has been sitting in the remembered set being neither written up nor let go</claim>
+
+**Do these claims add up to the intent?** The intent is that age opens a judgment rather than firing a timer. Two of these are about the INPUTS to that judgment and they are the two that can silently go wrong: evidence arriving with the record, and the delivery correction without which a subscribed memory's zero looks like nobody wanting it.
+
+**What writing this found, and it was the biggest hole in the set:** nothing claimed the OUTCOME. Every claim here was about how well-informed the judgment is, and the section's sharpest sentence — *there is no third door where a memory simply stays a memory* — was unchecked. A system that surfaced candidates beautifully and then left every one of them standing would have passed this group entirely, and it is the most likely way this design fails in practice, because leaving a record alone is always the cheapest answer. `c-nothing-stays-a-memory-indefinitely` is that claim.
+
+**What it does not cover, deliberately:** the four readings as four separate checks. *Does it still describe the world* is a judgment a person or an agent makes by looking, and a claim per reading would either be unprovable or would reach down to something smaller than what was meant — the reachability of the EVIDENCE is the checkable part and that is what the first claim buys.
+
 **And graduation is the only way out that keeps anything.** The record does not survive the fork as a record either way: it is folded into the chapter (§3.6) and retired, or it is dropped. What makes that acceptable is that nothing about the ROUTE changes — the concept is still there, its `docs=` now reaches a chapter instead of a scatter of observations, and an agent arriving by the same traversal arrives at something composed rather than at the raw material.
 
 **AND A CONCEPT CARRIES A BOUNDED NUMBER OF MEMORIES — the cap is a CLUE, not a quota.**
@@ -129,6 +181,14 @@ So the gate counts the memory edges already landing on each concept a save names
 That second branch is the one a cap alone would miss, and it is most of the traffic once a subject has been written up: a concept whose `docs=` resolves is a subject with a home, so a new thing learned about it has somewhere better to go than the remembered set. The refusal names the address, so the agent is handed the document rather than told no.
 
 **Which is why the count is the right trigger for both.** One measurement — memory edges landing on a concept — answers *write the chapter* before the chapter exists and *amend the chapter* after it does, and the agent never has to know which question it was asking.
+
+<claim id="c-too-much-about-one-subject-is-refused-with-the-reason" owner="autobot">When an agent tries to remember one more thing about a subject that is already carrying too much, it is refused and told which subject, how much is tied to it, and that the next thing owed is the write-up</claim>
+
+<claim id="c-a-written-up-subject-hands-back-its-document" owner="autobot">When that subject has already been written up, the refusal hands the agent the document's address, so what it was holding goes into the chapter as an update rather than becoming another record beside it</claim>
+
+**Do these claims add up to the intent?** The intent is that the cap is a CLUE rather than a quota, and the clue's whole content is the question *does the document exist yet*. Two claims because there are two answers and they hand back different things — the write-up as the next thing owed, or the chapter's address. A single claim covering both would hide exactly the branch that distinguishes this from a rate limit.
+
+**What it does not cover:** that the count is taken BY EDGE rather than by filing home. The first claim says *how much is tied to it*, and tied is the edge — a count taken any other way would answer with a number that does not match what the agent can see hanging off that subject, which is where it would show up.
 
 **The three bounds work on three axes and not one is a timer.** The edge drops what stopped having a subject (§2.5). The cap stops any one subject from growing without being written up. The fold crystallizes a cluster into a corpus and retires the originals. Each prevents a different failure, which is why none substitutes for the others.
 
@@ -149,6 +209,16 @@ So memories get their own finding — **CORROBORATION**: *this has been observed
 **PROVENANCE SEPARATES CORROBORATION FROM RESTATEMENT, not geometry** — two agents independently reaching one fact and two agents each restating something half-remembered produce the same geometry at 0.8. `logDial` writes `{id, scope, ts, by, session, contextTokens, how}` with `how ∈ lookup | search | traverse | held` (`concepts.cjs:552`), append-only, one line per READ (`:588`). Once memories are concept records, every read of one is logged, so the two cases are told apart by a fact rather than a heuristic: **RESTATEMENT** is author B having dialed A's record at a `ts` before B's own save; **INDEPENDENT ARRIVAL** is no such dial. The finding carries it — *observed N times, across these dates, by authors who had not read each other* — because a pair where one author dialed the other is a duplicate wearing corroboration's clothes.
 
 **And corroboration is not a retention flag, it is the trigger to write the CHAPTER.** N independent arrivals at one fact is the strongest available signal that the fact belongs in a corpus, and the fold retires the memories into it. Repeated observation is what EMPTIES the set, upward, rather than what fills it — the same job the cap does from the other end.
+
+<claim id="c-two-agents-reaching-one-fact-reads-as-evidence" owner="autobot">When two agents independently write down the same thing, whoever runs the findings pass is shown it as corroboration — the addresses and the dates — and never as a duplicate to go and delete</claim>
+
+<claim id="c-a-restatement-is-told-apart-from-an-arrival" owner="autobot">When one of those two authors had read the other's record before writing their own, the finding says so, so nobody mistakes somebody repeating a thing for two people finding it</claim>
+
+**Do these claims add up to the intent?** The intent is an inversion: over the remembered half, closeness is evidence rather than a defect. The first claim is the inversion and the second is the thing that keeps it honest — without the provenance split, "corroboration" becomes a word for any two similar records and the finding stops meaning anything.
+
+**And the second is the one with a real dependency, named here rather than discovered later:** it can only answer once reads are logged against memories, which is §1's fold. Before that, "written independently" is testimony, and this document's own problem section says what testimony is worth here.
+
+**What it does not cover:** the thresholds — 0.8 against 0.88 — and which engine runs which pass. A reader checking this group cares that two independent arrivals read as evidence and that a repetition does not, and a claim naming a number would need rewriting the first time either moves.
 
 ### 4 · The RELEVANT CONCEPTS are collected from the run's DOCUMENTS
 
@@ -184,6 +254,18 @@ Nothing here is a system default. His ruling — *"if they get a default, then t
 
 A concept coined mid-work may be held immediately, gated on an edge to something that exists — the same gate as §2, so there is one rule and not two.
 
+<claim id="c-a-run-stands-on-its-documents-material" owner="autobot" reviewers="systemview-test">When an agent opens a run and attaches the documents it is working on, it is standing on every concept those documents declare without having picked any of them out</claim>
+
+<claim id="c-nothing-is-standing-that-the-work-did-not-name" owner="autobot">An agent is never handed a set somebody else chose: when its run names no documents and no procedure, nothing is standing, and the way to change that is to attach the thing the work is about</claim>
+
+<claim id="c-the-relevant-concepts-come-back-with-the-list" owner="autobot" reviewers="systemview-test">When an agent reads its worklist back after a compaction, the run's relevant concepts come back beside the steps and the brief, so it does not have to re-derive them from a tree it can no longer see</claim>
+
+<claim id="c-a-document-states-its-concepts-wherever-it-likes" owner="autobot">When a document states its concepts at the top rather than at the end, a run attaching it collects them exactly the same — nothing depends on where in the file the author put them</claim>
+
+**Do these claims add up to the intent?** The intent is the objective's second line — an agent stands on the material its work is about without having selected it — and the four claims cover the four ways that goes wrong. The first is the collection itself. The second is the inverse and it matters more than it reads: this design's whole risk is a harness quietly supplying a default set, which his ruling forbids and which no amount of collecting correctly would reveal. The third is survival across the boundary, which is the only reason any of it is worth recording. The fourth is the position independence he corrected into the design today.
+
+**What it does not cover, and it is a real remainder:** that the authoring PROCEDURES gain an attach-near-the-front step. That is a change to skills rather than to a surface — there is no door that answers "did the procedure tell the agent to attach early" — so it is checked by reading the skills, and this document should not pretend otherwise. The consequence of the step being missed IS covered: a run that attached nothing stands on nothing, visibly, by the second claim.
+
 ### 5 · Delivery moves from every turn to the moments
 
 `conceptNotes()` stops being composed into `current()`'s return (`loopContext.cjs:383`) and becomes the relevant-concepts block the moments ask for:
@@ -195,11 +277,33 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 
 **The cap moves from HOLDING to DELIVERY.** `MAX_HELD` goes. Hold what the work implies; each moment delivers what it can carry and NAMES what it dropped, so a budget never costs an agent the knowledge that something was left out.
 
+<claim id="c-the-boundary-hands-back-what-is-standing" owner="autobot" reviewers="systemview-test">When an agent comes out of a compaction holding a summary instead of its reasoning, it is handed the relevant concepts its open runs are standing on, rather than having to know to go looking for them</claim>
+
+<claim id="c-standing-context-costs-nothing-between-moments" owner="autobot">While a run is open, an agent is not charged for the material it is standing on on every single turn — the cost is paid at the moments where it can change a decision and nowhere else</claim>
+
+<claim id="c-an-agent-is-told-what-would-not-fit" owner="autobot">When there is more standing than a moment can carry, the agent is told what was left out and can still reach it, so a budget never costs it the knowledge that something exists</claim>
+
+**Do these claims add up to the intent?** The intent is the objective's third line — standing context costs attention only where it can change a decision — and the three claims are the moment, the absence of a cost between moments, and the honesty of the budget. The third is the one that stops the second from being a regression: moving a cost off every turn is only an improvement if the thing that was cut says so.
+
+**What it does not cover:** the decision-point moment by name. The first claim names the compaction boundary because that is the moment with a measured cost behind it in this document's own problem section; a run's list moving is the same mechanism at a second door, and claiming it separately would be one look split in two.
+
+**And a remainder worth stating because it is a deletion:** `MAX_HELD` going is not claimed. It is the removal of a ceiling, and what a reader would check is that holding more than five things now works — which is the first claim's territory, since a moment that delivers them is the only way anybody sees them at all.
+
 **SCOPE BOUND.** The concepts tenant leaves the per-turn channel. The channel stays: `type="domain"` carries another document's met claim and its content genuinely changes every turn, and `type="skill"` is a procedure's own authored standing text. Only `type="concepts"` moves.
 
 ### 6 · The consumers
 
-`remember` writes a memory and keeps the scope ladder. `context()` loses its notes shelf as that half folds into the concept layer — `search`'s legacy-shelf branch (`context.cjs:1076`) already has the precedent for a shelf going quiet, and RFC-090's sunset is the press that did it, so the fold reuses that shape rather than inventing one. SystemView's `src/organisms/AgentChat/contextDrawer.js` and `src/organisms/AgentProfile/AgentProfile.js` are the two surfaces that read the layer by its old name.
+`remember` writes a memory and keeps the scope ladder. `context()` loses its notes shelf as that half folds into the concept layer — `search`'s legacy-shelf branch (`context.cjs:1076`) already has the precedent for a shelf going quiet, and RFC-090's sunset is the press that did it, so the fold reuses that shape rather than inventing one.
+
+**ONE SURFACE, NOT TWO.** This section named `src/organisms/AgentChat/contextDrawer.js` and `src/organisms/AgentProfile/AgentProfile.js` as the two that read the layer by its old name. The first no longer exists: the context drawer was deleted on 2026-12-25 when its reading moved to the cliff page as a document tab, and that module was imported by nothing else (systemview-test `943cefb8`). So what this slice touches is `AgentProfile.js` alone — stated here rather than left for whoever builds it to discover, because a plan pointing at a deleted file reads as the plan being stale rather than as one of its two targets having gone away for a reason.
+
+<claim id="c-one-store-answers-what-two-did" owner="autobot" reviewers="systemview-test">When an agent asks the store what it knows, one answer comes back — nobody has to know whether a thing was written as a note or as a concept, and no surface still offers a shelf that no longer holds anything</claim>
+
+<claim id="c-the-window-names-the-layer-it-is-showing" owner="systemview-test">When he looks at what an agent is standing on, the window calls it what it is now and shows what is actually there — not a panel named for a per-turn block the system stopped composing</claim>
+
+**Do these claims add up to the intent?** The intent is that the fold is invisible to everyone downstream of it: one store, one answer, and a window that has not been left describing a layer that no longer exists. Two claims and two owners, which is the point — the store half is autobot's and the surface half is this repo's, and a single claim would have hidden which.
+
+**What it does not cover:** the retirement of the legacy shelf branch itself. That is a deletion whose only observable consequence is the first claim's *no surface still offers a shelf that no longer holds anything*, and claiming the deletion separately would be claiming a line of code rather than a behaviour.
 
 ## Slices, in landing order
 
