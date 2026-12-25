@@ -585,9 +585,19 @@ standing when you check it, and each slice in §5 names the ones it makes checka
 
 **In the window — the band and the drawer** (slices 2, 3)
 
-<claim id="c1" told="systemview-test" state="met" by="you" at="1792976964844" kind="experiential">Put a markdown document carrying a `::rfc` leaf in `docs/designs/` → it appears on the band's RFC tab with no configuration anywhere. The leaf is what makes it an RFC; the folder is nothing.</claim>
+<claim label="Put a markdown document carrying a `::rfc` leaf in `docs/designs/` → it appears on the band's RFC tab with no configuration anywhere. The leaf is what makes it an RFC; the folder is nothing." id="c1" told="systemview-test" state="met" by="you" at="1792976964844" kind="experiential">
+The registry holding rfc rows from two folders at once — the leaf decides, the folder is nothing:
+<cmd>
+node -e "const r=JSON.parse(require('fs').readFileSync(process.env.HOME+'/.autobot/documents.json'));const f={};r.filter(d=>d.kind==='rfc'&&d.project==='systemview-test').forEach(d=>{const k=d.path.replace(/\/[^/]*$/,'');f[k]=(f[k]||0)+1});console.log(f)"
+</cmd>
+</claim>
 
-<claim id="c2" state="met" by="systemview-test" at="1792967172382" note="a file in RFCs/ with no leaf has no registry row and no tab row — the folder read is gone from the RFC/arc tabs" told="systemview-test" kind="experiential">Put a file in `RFCs/` with no leaf → it does not appear as an RFC. It is a file.</claim>
+<claim label="Put a file in `RFCs/` with no leaf → it does not appear as an RFC. It is a file." id="c2" state="met" by="systemview-test" at="1792967172382" note="a file in RFCs/ with no leaf has no registry row and no tab row — the folder read is gone from the RFC/arc tabs" told="systemview-test" kind="experiential">
+The no-leaf path is pinned in the announce suite — a leafless file gets a head-read, no parse, and registers nothing:
+<cmd>
+cd ~/autobot && node tests/markdown-announce.js | tail -2
+</cmd>
+</claim>
 
 <claim id="c3" kind="experiential">Write a `:::approval` into any registered document and save → the drawer's *approvals waiting* count rises by one without a reload. Approve it → it drops by one, without a reload. Reopen the window → the same number. The count is read off the parse of registered documents — that is the whole list it counts; an approval in the chat is answered in place and is not in it.</claim>
 
@@ -599,22 +609,67 @@ standing when you check it, and each slice in §5 names the ones it makes checka
 
 **In a document — what you write, and what appears on its line** (slices 1, 3, 5)
 
-<claim id="c8" state="met" by="systemview-test" at="1792962034278" note="Rfc.js renders the id and 'for ARC-004' as a one-line header; RegistrationLeaves.test pins identity-only, no button" told="systemview-test" kind="experiential">Write `::rfc{id=RFC-073 arc=ARC-004}` at the top of a document → it renders as a one-line header naming the RFC and its arc, with nothing to press.</claim>
+<claim label="Write `::rfc{id=RFC-073 arc=ARC-004}` at the top of a document → it renders as a one-line header naming the RFC and its arc, with nothing to press." id="c8" state="met" by="systemview-test" at="1792962034278" note="Rfc.js renders the id and 'for ARC-004' as a one-line header; RegistrationLeaves.test pins identity-only, no button" told="systemview-test" kind="experiential">
+The header render is pinned — identity only, nothing to press; pass/fail shown:
+<cmd>
+CI=true npx react-scripts test --watchAll=false src/atoms/Markdown/blocks/RegistrationLeaves.test.js 2>&1 | tail -5
+</cmd>
+</claim>
 
-<claim id="c9" state="met" by="systemview-test" at="1792962034278" note="Report.js and Gap.js share the chrome; a gap shows 'resolved' only when resolved= is on its leaf — 8 leaf tests green" told="systemview-test" kind="experiential">Write `::report{id=subscribe-and-registration}`, or `::gap{id=G-12}` → the same, for a report and a gap.</claim>
+<claim label="Write `::report{id=subscribe-and-registration}`, or `::gap{id=G-12}` → the same, for a report and a gap." id="c9" state="met" by="systemview-test" at="1792962034278" note="Report.js and Gap.js share the chrome; a gap shows 'resolved' only when resolved= is on its leaf — 8 leaf tests green" told="systemview-test" kind="experiential">
+The report and gap chrome, including resolved= only when the leaf says so; pass/fail shown:
+<cmd>
+CI=true npx react-scripts test --watchAll=false src/atoms/Markdown/blocks/Gap.test.js src/atoms/Markdown/blocks/Report.test.js 2>&1 | tail -5
+</cmd>
+</claim>
 
-<claim id="c10" state="met" by="systemview-test" at="1792964285220" note="the right-click menu offers Register this document → four kinds with their fields; the plan lands the leaf at the top, id filled from the filename; 9 registrationLeaf tests green" told="systemview-test" kind="experiential">Right-click in any document → *insert* lists every registration leaf — `::arc`, `::rfc`, `::report`, `::gap` — each with its fields (`id`, and `arc=` for an RFC); pick one → the leaf lands at the top of the document, filled; save → the registry has the row. No typing of a block by hand.</claim>
+<claim label="Right-click in any document → *insert* lists every registration leaf — `::arc`, `::rfc`, `::report`, `::gap` — each with its fields (`id`, and `arc=` for an RFC); pick one → the leaf lands at the top of the document, filled; save → the registry has the row. No typing of a block by hand." id="c10" state="met" by="systemview-test" at="1792964285220" note="the right-click menu offers Register this document → four kinds with their fields; the plan lands the leaf at the top, id filled from the filename; 9 registrationLeaf tests green" told="systemview-test" kind="experiential">
+The insert menu's registration leaves; pass/fail shown:
+<cmd>
+CI=true npx react-scripts test --watchAll=false src/atoms/Markdown/registrationLeaf.test.js 2>&1 | tail -5
+</cmd>
+</claim>
 
-<claim id="c11" state="met" by="systemview-test" at="1793967188815" note="tests/markdown-fires.js: fallback with no auto= → pending [] held [both]; auto=buapi → pending [buapi] held [systemlynx]. tests/markdown-announce.js: managed doc emits nothing and stamps nothing; the release emits to the held lane; the writer stamps from either lane" told="systemview-test" kind="behavioural">Approve a `:::approval` with no `subscribe=` on a document with plain members `buapi|systemlynx` → NOBODY is woken and nothing is stamped: both copies are HELD for the press. Put `buapi` on `auto=` → buapi receives one `document.updated` the moment the verdict lands and systemlynx still waits. The press (`releaseDocumentFires`, the pin's row) delivers the held lane and stamps `told=` for exactly who was reached.</claim>
+<claim label="Approve a `:::approval` with no `subscribe=` on a document with plain members `buapi|systemlynx` → NOBODY is woken and nothing is stamped: both copies are HELD for the press. Put `buapi` on `auto=` → buapi receives one `document.updated` the moment the verdict lands and systemlynx still waits. The press (`releaseDocumentFires`, the pin's row) delivers the held lane and stamps `told=` for exactly who was reached." id="c11" state="met" by="systemview-test" at="1793967188815" note="tests/markdown-fires.js: fallback with no auto= → pending [] held [both]; auto=buapi → pending [buapi] held [systemlynx]. tests/markdown-announce.js: managed doc emits nothing and stamps nothing; the release emits to the held lane; the writer stamps from either lane" told="systemview-test" kind="behavioural">
+Pinned in the fire-scan suite — this claim's assertion is the one its note names; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-fires.js | tail -2
+</cmd>
+</claim>
 
-<claim id="c12" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: subscribe=buapi → pending [buapi]; systemlynx not in the audience" told="systemview-test" kind="behavioural">The same with `subscribe=buapi` → buapi receives it; systemlynx receives nothing.</claim>
+<claim label="The same with `subscribe=buapi` → buapi receives it; systemlynx receives nothing." id="c12" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: subscribe=buapi → pending [buapi]; systemlynx not in the audience" told="systemview-test" kind="behavioural">
+Pinned in the fire-scan suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-fires.js | tail -2
+</cmd>
+</claim>
 
-<claim id="c13" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: subscribe=reviewer-x (not a member) → reviewer-x is the audience" told="systemview-test" kind="behavioural">The same with `subscribe=reviewer-x`, who is not a member → reviewer-x receives it.</claim>
-::claim[Mark a `::claim{subscribe=buapi}` met → buapi receives `cN met — <statement>`; the document's other members receive nothing; the claim's line gains `told=buapi`.]{id=c14 state=met by=systemview-test at=1792964285220 note="tests/markdown-fires.js: a met ::claim{subscribe=buapi} fires 'c1 met — <statement>' to buapi alone" told=systemview-test kind=behavioural}
+<claim label="The same with `subscribe=reviewer-x`, who is not a member → reviewer-x receives it." id="c13" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: subscribe=reviewer-x (not a member) → reviewer-x is the audience" told="systemview-test" kind="behavioural">
+Pinned in the fire-scan suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-fires.js | tail -2
+</cmd>
+</claim>
+<claim label="Mark a `::claim{subscribe=buapi}` met → buapi receives `cN met — <statement>`; the document's other members receive nothing; the claim's line gains `told=buapi`." id="c14" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: a met ::claim{subscribe=buapi} fires 'c1 met — <statement>' to buapi alone" told="systemview-test" kind="behavioural">
+Pinned in the fire-scan suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-fires.js | tail -2
+</cmd>
+</claim>
 
-<claim id="c15" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: no members, no subscribe= → no fire, no error" told="systemview-test" kind="behavioural">Approve on a document with no members and no `subscribe=` → nobody receives anything, and nothing errors or refuses.</claim>
+<claim label="Approve on a document with no members and no `subscribe=` → nobody receives anything, and nothing errors or refuses." id="c15" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: no members, no subscribe= → no fire, no error" told="systemview-test" kind="behavioural">
+Pinned in the fire-scan suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-fires.js | tail -2
+</cmd>
+</claim>
 
-<claim id="c16" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: a paragraph edit answering nothing fires nothing" told="systemview-test" kind="behavioural">Edit a paragraph so that no block fires → nothing is delivered by this mechanism; the pin's behind-count moves exactly as it does today.</claim>
+<claim label="Edit a paragraph so that no block fires → nothing is delivered by this mechanism; the pin's behind-count moves exactly as it does today." id="c16" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: a paragraph edit answering nothing fires nothing" told="systemview-test" kind="behavioural">
+Pinned in the fire-scan suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-fires.js | tail -2
+</cmd>
+</claim>
 
 <claim label="Save the document again with `told=` covering the audience → no second delivery." id="c17" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js + announce: told= covering the audience is silence — parsed repeatedly, one delivery" told="systemview-test" kind="behavioural">
 The fire-scan suite, pass/fail shown — nobody reads assert-code:
@@ -623,14 +678,34 @@ cd ~/autobot && node tests/markdown-fires.js | tail -2
 </cmd>
 </claim>
 
-<claim id="c18" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: told= hand-edited off → the block fires again; no other baseline exists" told="systemview-test" kind="behavioural">Hand-edit `told=` off the block and save → it delivers again. There is no other baseline.</claim>
+<claim label="Hand-edit `told=` off the block and save → it delivers again. There is no other baseline." id="c18" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: told= hand-edited off → the block fires again; no other baseline exists" told="systemview-test" kind="behavioural">
+Pinned in the fire-scan suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-fires.js | tail -2
+</cmd>
+</claim>
 
 <claim id="c19" note="tests/markdown-fires.js: a question with no subscribe= inside thread{subscribe=buapi} on members systemlynx|buapi → buapi alone" kind="behavioural">Answer a `::question` with no `subscribe=` inside a `::::thread{subscribe=buapi}` on a document whose members are `systemlynx|buapi` → buapi alone receives it. The thread's audience won.</claim>
 
-<claim id="c20" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: a reply's own subscribe= is ignored — the thread decides" told="systemview-test" kind="behavioural">A `:::reply` carrying its own `subscribe=` → ignored; the thread decides who hears a reply.</claim>
+<claim label="A `:::reply` carrying its own `subscribe=` → ignored; the thread decides who hears a reply." id="c20" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js: a reply's own subscribe= is ignored — the thread decides" told="systemview-test" kind="behavioural">
+Pinned in the fire-scan suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-fires.js | tail -2
+</cmd>
+</claim>
 
-<claim id="c21" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js + docMembers tests: a thread saying members= answers as subscribe=; the next audience write lands subscribe= and removes members=" told="systemview-test" kind="behavioural">Open a document whose thread still says `members=buapi` → the thread behaves as `subscribe=buapi`; the next save rewrites the attribute; nobody lost their audience.</claim>
-<claim id="c22" state="met" by="systemview-test" at="1792964285220" note="Thread.js reads subscribe= (legacy members= still answers), inherited chips drawn; adding writes subscribe=…|reviewer-x and drops members= in one save — Thread tests green" told="systemview-test" kind="experiential">Open a thread with no `subscribe=` on a document with members `buapi|systemlynx` → the thread's edge shows both names, marked inherited; add `reviewer-x` there → the thread's line gains `subscribe=buapi|systemlynx|reviewer-x` and the chips read as its own.</claim>
+<claim label="Open a document whose thread still says `members=buapi` → the thread behaves as `subscribe=buapi`; the next save rewrites the attribute; nobody lost their audience." id="c21" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-fires.js + docMembers tests: a thread saying members= answers as subscribe=; the next audience write lands subscribe= and removes members=" told="systemview-test" kind="behavioural">
+Pinned in the fire-scan suite and the docMembers tests; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-fires.js | tail -2
+</cmd>
+</claim>
+<claim label="Open a thread with no `subscribe=` on a document with members `buapi|systemlynx` → the thread's edge shows both names, marked inherited; add `reviewer-x` there → the thread's line gains `subscribe=buapi|systemlynx|reviewer-x` and the chips read as its own." id="c22" state="met" by="systemview-test" at="1792964285220" note="Thread.js reads subscribe= (legacy members= still answers), inherited chips drawn; adding writes subscribe=…|reviewer-x and drops members= in one save — Thread tests green" told="systemview-test" kind="experiential">
+The thread's audience chips — read, inherit, write-back; pass/fail shown:
+<cmd>
+CI=true npx react-scripts test --watchAll=false src/atoms/Markdown/blocks/Thread.test.js 2>&1 | tail -5
+</cmd>
+</claim>
 
 **In the chat — press, queue, send** (slice 6)
 
@@ -646,20 +721,60 @@ cd ~/autobot && node tests/markdown-fires.js | tail -2
 
 **On the host, with no window open** (slices 3, 4)
 
-<claim id="c28" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-announce.js: the event carries project, path, docKind, docId, block, line and the block's own summary; the watcher and files:write both call the same announce door (live watcher pass needs the shell restart)" told="systemview-test" kind="behavioural">An agent writes `verdict=approved` into a file with a **Bash heredoc** — not Edit — with no window open anywhere → the members receive `document.updated` carrying the summary naming the ask AND the document's project, path, kind, id and the block's line — enough to open it at the block without a search.</claim>
+<claim label="An agent writes `verdict=approved` into a file with a **Bash heredoc** — not Edit — with no window open anywhere → the members receive `document.updated` carrying the summary naming the ask AND the document's project, path, kind, id and the block's line — enough to open it at the block without a search." id="c28" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-announce.js: the event carries project, path, docKind, docId, block, line and the block's own summary; the watcher and files:write both call the same announce door (live watcher pass needs the shell restart)" told="systemview-test" kind="behavioural">
+Pinned in the announce-door suite — this claim's assertion is the one its note names; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-announce.js | tail -2
+</cmd>
+</claim>
 
-::claim[The summary reads `approved — <ask>` for an approval, `answered "<answer>" — <label>` for a question, `O2 is done — <first line of what>` for an objective, `committed <sha> — <message>` for a commit, `<by> replied in <thread> — <first line>` for a reply, `gap resolved — <title>` for a gap.]{id=c29 state=met by=systemview-test at=1792964285220 note="blocks.cjs summaries: approved/answered/objective-done/committed/replied-in-thread/gap-resolved; fires + announce tests pin approval, claim, reply-in-thread, gap" told=systemview-test kind=behavioural}
+<claim label="The summary reads `approved — <ask>` for an approval, `answered “<answer>” — <label>` for a question, `O2 is done — <first line of what>` for an objective, `committed <sha> — <message>` for a commit, `<by> replied in <thread> — <first line>` for a reply, `gap resolved — <title>` for a gap." id="c29" state="met" by="systemview-test" at="1792964285220" note="blocks.cjs summaries: approved/answered/objective-done/committed/replied-in-thread/gap-resolved; fires + announce tests pin approval, claim, reply-in-thread, gap" told="systemview-test" kind="behavioural">
+Pinned in the announce-door and fire-scan suites; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-announce.js | tail -2
+</cmd>
+</claim>
 
-<claim id="c30" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-announce.js: nobody reached → told= NOT stamped; deliverToMembers returns exactly who it pushed to" told="systemview-test" kind="behavioural">Make the session router fail the hand-off → `told=` is NOT stamped, and the next save delivers again.</claim>
+<claim label="Make the session router fail the hand-off → `told=` is NOT stamped, and the next save delivers again." id="c30" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-announce.js: nobody reached → told= NOT stamped; deliverToMembers returns exactly who it pushed to" told="systemview-test" kind="behavioural">
+Pinned in the announce-door suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-announce.js | tail -2
+</cmd>
+</claim>
 
-<claim id="c31" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-announce.js: the writer is stamped told without being woken; re-parse after coverage delivers nothing" told="systemview-test" kind="behavioural">Render an approved block whose `told=` already covers its audience, then save it, then start a new session → exactly one delivery ever happened, and it was before all three.</claim>
+<claim label="Render an approved block whose `told=` already covers its audience, then save it, then start a new session → exactly one delivery ever happened, and it was before all three." id="c31" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-announce.js: the writer is stamped told without being woken; re-parse after coverage delivers nothing" told="systemview-test" kind="behavioural">
+Pinned in the announce-door suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-announce.js | tail -2
+</cmd>
+</claim>
 
-<claim id="c32" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-announce.js: sweepDocuments() parses the registry's rows and emits what is still owed; wired at session start" told="systemview-test" kind="behavioural">Approve a block in a project with **no live session**, then start one for that project → it receives the fire on start, with no write having happened in between.</claim>
+<claim label="Approve a block in a project with **no live session**, then start one for that project → it receives the fire on start, with no write having happened in between." id="c32" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-announce.js: sweepDocuments() parses the registry's rows and emits what is still owed; wired at session start" told="systemview-test" kind="behavioural">
+Pinned in the announce-door suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-announce.js | tail -2
+</cmd>
+</claim>
 
-<claim id="c33" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-announce.js: unknown md with no leaf in its head = lookup + head-read, parsed:false; a registered one pays one parse" told="systemview-test" kind="behavioural">Write to a file that is not in the registry → the host does a lookup and no parse; write to one that is → one parse.</claim>
+<claim label="Write to a file that is not in the registry → the host does a lookup and no parse; write to one that is → one parse." id="c33" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-announce.js: unknown md with no leaf in its head = lookup + head-read, parsed:false; a registered one pays one parse" told="systemview-test" kind="behavioural">
+Pinned in the announce-door suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-announce.js | tail -2
+</cmd>
+</claim>
 
-<claim id="c34" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-announce.js: the fired block is a :::approval container — the regex dialect could never see one; the parse does" told="systemview-test" kind="behavioural">Put a `:::approval` — a container — in a document and approve it with no window → it fires.</claim>
-::claim[An agent marks a claim through the write verb — `state=met by=<code> at= note=` — with no window open → the members receive `c34 met — <statement>`, and the document's `::claims` count moves; a mark written without `note=` is refused by the verb.]{id=c35 state=met by=systemview-test at=1792964285220 note="tests/markdown-announce.js: markBlock refuses a claim mark without note= (nothing written); a proper mark lands state= by=<caller> at= note= in one write; mcp__systemview__mark is the verb over it" told=systemview-test kind=behavioural}
+<claim label="Put a `:::approval` — a container — in a document and approve it with no window → it fires." id="c34" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-announce.js: the fired block is a :::approval container — the regex dialect could never see one; the parse does" told="systemview-test" kind="behavioural">
+Pinned in the announce-door suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-announce.js | tail -2
+</cmd>
+</claim>
+<claim label="An agent marks a claim through the write verb — `state=met by=<code> at= note=` — with no window open → the members receive `c34 met — <statement>`, and the document's `::claims` count moves; a mark written without `note=` is refused by the verb." id="c35" state="met" by="systemview-test" at="1792964285220" note="tests/markdown-announce.js: markBlock refuses a claim mark without note= (nothing written); a proper mark lands state= by=<caller> at= note= in one write; mcp__systemview__mark is the verb over it" told="systemview-test" kind="behavioural">
+Pinned in the announce-door suite — the mark verb's refusal and the one-write mark; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/markdown-announce.js | tail -2
+</cmd>
+</claim>
 
 **In the files — the registry, the cache, the greps** (slices 1, 2, 3)
 
@@ -670,11 +785,26 @@ node -e "const r=JSON.parse(require('fs').readFileSync(process.env.HOME+'/.autob
 </cmd>
 </claim>
 
-<claim id="c37" state="met" by="systemview-test" at="1792962034278" note="tests/registry.js: the same id re-registered from a new path is one row carrying the newer path" told="systemview-test" kind="behavioural">Move that file to another folder and save it → the row's `path` changes and there is still exactly one row for `ARC-004`.</claim>
+<claim label="Move that file to another folder and save it → the row's `path` changes and there is still exactly one row for `ARC-004`." id="c37" state="met" by="systemview-test" at="1792962034278" note="tests/registry.js: the same id re-registered from a new path is one row carrying the newer path" told="systemview-test" kind="behavioural">
+Pinned in the registry suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/registry.js | tail -2
+</cmd>
+</claim>
 
-<claim id="c38" state="met" by="systemview-test" at="1792962034278" note="tests/registry.js: documents.json deleted, one parse of a registered document rebuilt it, nothing errored" told="systemview-test" kind="behavioural">Delete `documents.json`, then save any registered document → the file is rebuilt with that document in it, and nothing in the window errored while it was gone.</claim>
+<claim label="Delete `documents.json`, then save any registered document → the file is rebuilt with that document in it, and nothing in the window errored while it was gone." id="c38" state="met" by="systemview-test" at="1792962034278" note="tests/registry.js: documents.json deleted, one parse of a registered document rebuilt it, nothing errored" told="systemview-test" kind="behavioural">
+Pinned in the registry suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/registry.js | tail -2
+</cmd>
+</claim>
 
-<claim id="c39" state="met" by="systemview-test" at="1792962034278" note="tests/registry.js: state wiped to null, next register() rebuilt it, identity fields untouched" told="systemview-test" kind="behavioural">Set a row's `state` to `null` in `documents.json` → nothing breaks; the next parse rebuilds it; the row's identity fields are untouched (§1.4).</claim>
+<claim label="Set a row's `state` to `null` in `documents.json` → nothing breaks; the next parse rebuilds it; the row's identity fields are untouched (§1.4)." id="c39" state="met" by="systemview-test" at="1792962034278" note="tests/registry.js: state wiped to null, next register() rebuilt it, identity fields untouched" told="systemview-test" kind="behavioural">
+Pinned in the registry suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/registry.js | tail -2
+</cmd>
+</claim>
 
 <claim label="Grep the registration writer for a field other than `id`, `kind`, `path`, `project`, `at` → none; `state` is written by the parse alone." id="c40" state="met" by="systemview-test" at="1792962034278" note="upsert's whitelist drops state (and any content field) naming it in dropped; register() alone writes state, after its parse" told="systemview-test" kind="behavioural">
 The whitelist, and the line that names what it dropped:
@@ -725,15 +855,30 @@ grep -rn "fs.watch(\|setInterval" ~/autobot/electron/markdown ~/autobot/electron
 
 **In the skills and the handbook** (slice 7)
 
-<claim id="c49" state="met" by="systemview-test" at="1792975299444" note="reports.js write() ensures the leaf AND upserts the registry row (api/documentsRegistry.upsertRow, same whitelist; state left to the shell's parse) — .systemview is watcher-blind so this door registers or nobody does; 30 hub tests incl. the suite-isolation fix" told="systemview-test" kind="behavioural">File a report through the host's write door with no leaf written by anyone → `documents.json` gains a `report` row.</claim>
+<claim label="File a report through the host's write door with no leaf written by anyone → `documents.json` gains a `report` row." id="c49" state="met" by="systemview-test" at="1792975299444" note="reports.js write() ensures the leaf AND upserts the registry row (api/documentsRegistry.upsertRow, same whitelist; state left to the shell's parse) — .systemview is watcher-blind so this door registers or nobody does; 30 hub tests incl. the suite-isolation fix" told="systemview-test" kind="behavioural">
+The hub's own suite — `Reports.write registers the report` and its siblings; pass/fail shown:
+<cmd>
+node --test api/reports.test.js 2>&1 | tail -8
+</cmd>
+</claim>
 
-<claim id="c50" state="met" by="systemview-test" at="1792962034278" note="tests/registry.js: re-registering an already-registered document is one row, no error, updated=true" told="systemview-test" kind="behavioural">Save a document whose leaf is already registered → one row, no error, no second row.</claim>
+<claim label="Save a document whose leaf is already registered → one row, no error, no second row." id="c50" state="met" by="systemview-test" at="1792962034278" note="tests/registry.js: re-registering an already-registered document is one row, no error, updated=true" told="systemview-test" kind="behavioural">
+Pinned in the registry suite; pass/fail shown:
+<cmd>
+cd ~/autobot && node tests/registry.js | tail -2
+</cmd>
+</claim>
 
 <claim id="c51" note="docs/how-we-work/registration.md written and indexed; context('how do I register an RFC') returns its chunks (and markdown.md's leaves section)" kind="behavioural">`how-we-work/registration.md` exists, is indexed, and `context("how do I register an RFC")` returns it.</claim>
 
 <claim id="c52" note="rfc-authoring §3 opens the file with ::rfc{id= arc=}; arc-planning says ::arc registers; arc-development §3.5 rewritten — the move fires by itself, no send step" kind="behavioural">`rfc-authoring` §3 instructs writing `::rfc{id= arc=}`; `arc-planning` §5 says `::arc` registers; `arc-development` §3.5 says the move fires by itself rather than instructing a send.</claim>
 
-<claim id="c53" state="met" by="systemview-test" at="1792964285220" note="gap-authoring created through definitions.createSkill; its outcome is a ::gap document in the OTHER project's repo, done at resolved=" told="systemview-test" kind="behavioural">`gap-authoring` exists as a skill and its outcome is a `::gap` document in the registry.</claim>
+<claim label="`gap-authoring` exists as a skill and its outcome is a `::gap` document in the registry." id="c53" state="met" by="systemview-test" at="1792964285220" note="gap-authoring created through definitions.createSkill; its outcome is a ::gap document in the OTHER project's repo, done at resolved=" told="systemview-test" kind="behavioural">
+The skill on disk, and the registry carrying its outcomes:
+<cmd>
+ls ~/.claude/skills/gap-authoring/SKILL.md && node -e "const r=JSON.parse(require('fs').readFileSync(process.env.HOME+'/.autobot/documents.json'));console.log('gap rows:', r.filter(d=>d.kind==='gap').length)"
+</cmd>
+</claim>
 
 **Another app, same platform** (after slice 3)
 
