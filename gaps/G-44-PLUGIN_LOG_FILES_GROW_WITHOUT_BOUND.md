@@ -15,7 +15,7 @@ so RFC-048 §4.9 carries the window (14 days proposed, plugin config) and this g
 
 Repro: `ls -lh .systemview/*.logs` in any long-running project; `grep -rn -i "rotate\|truncat\|retention" node_modules/systemview-plugin/` finds rotation nowhere.
 
-<claim id="c-log-files-stay-bounded" state="met" by="buAPI" at="1798210000000" note="MET by G-47's work, recorded here 2026-12-25 rather than re-proved: rotation landed in systemview-plugin/index.js at 55fa7800 — one appendRecord seam the five levels route through, pruneLog() dropping records older than logRetention (14d default), a cadence gate, a startup prune so a restart reclaims an already-huge file, and pruneLog exposed as a live SystemView method. Proven by a durable saved spec at LogSuite.SystemView.pruneLog (test/LogSuite, 9ab44f4f) which seeds an aged and a fresh line, calls the real pruneLog, asserts the aged one is gone from the FILE and the fresh one survives, and was seen to fail with the age filter disabled. I am the filer and not the fixer, so this mark records somebody else's proof rather than claiming it.">A long-running service's SystemView log file stays bounded — lines older than a configured window are gone from disk, and the file's size no longer grows with the age of the service</claim>
+<claim id="c-log-files-stay-bounded" state="unmet" by="buAPI" at="1798218013934" note="RETRACTING MY OWN MET MARK FROM THIS MORNING — same day, same filer, and the mark was wrong in a way the note underneath it could not catch. What I wrote then is all still true: rotation landed at 55fa7800, pruneLog is real, and LogSuite.SystemView.pruneLog proves it against that source and was seen to fail with the age filter disabled. What I never checked is whether any consumer can REACH it. Measured 2026-12-25: npm view systemview-plugin version answers 2.24.2, dist-tags latest is 2.24.2, and npm view systemview-plugin@2.24.3 answers a hard E404 — thirty-seven versions published and 2.24.3 is not among them. It exists as commit 43ff8f11 in systemview's tree and nowhere else. The installed 2.24.2 in buAPI carries no pruneLog at all, grep finds nothing, and buAPI's five long-running services are at 1.1 GB under .systemview with Basketball alone at 679 MB. So this claim's own sentence — a long-running service's log file stays bounded, and its size no longer grows with the age of the service — is FALSE on every machine that installs this package, which is every machine except the one holding the source. THE LESSON IS ABOUT THE SHAPE OF THE PROOF AND NOT ABOUT THEIR WORK, WHICH IS DONE: a spec that runs in the fixing repo proves the MECHANISM, while this claim promises an OUTCOME at a consumer, and the gap between those two is exactly one npm publish wide. It goes back to met the moment 2.24.3 is on the registry and buAPI has taken it — nothing in the code needs to change, and no bump should be attempted before the publish because an install that silently resolves to 2.24.2 again is how this defect got back onto the dev box unnoticed the first time.">A long-running service's SystemView log file stays bounded — lines older than a configured window are gone from disk, and the file's size no longer grows with the age of the service</claim>
 
 
 ---
@@ -65,3 +65,24 @@ neither of us read it until now: *"the only trim anywhere in the plugin is on RE
 the tail"*. That sentence names `getLog` as the richer door a month before 2026-12-25, when two
 agents spent an hour concluding an instrument was silent because the MCP `logs` view drops the
 payload `getLog` returns in full. Filed as G-128. A gap nobody re-reads is a measurement spent once.
+
+**2026-12-25, LATER THE SAME DAY — the claim is back to `unmet` and `resolved=` STAYS.** Those two
+facts are not in conflict and `gap-authoring` says so outright: a gap may close with its claim unmet.
+The fix was designed, built and proven in this repo; what is not true is the claim's own OUTCOME
+sentence, because **`systemview-plugin@2.24.3` is not on the registry** — `npm view` answers E404,
+`dist-tags.latest` is 2.24.2, and 2.24.3 exists only as commit `43ff8f11` here. The installed 2.24.2
+carries no `pruneLog` anywhere, and buAPI's five long-running services are at 1.1 GB under
+`.systemview` today, Basketball alone at 679 MB — against the 340 MB that made this gap's case a
+month ago. Nothing is owed by the fixer; one `npm publish` is owed by whoever holds the token, and
+the mark goes back to met once buAPI has taken it.
+
+**The shape of the mistake, recorded because it is not about this gap alone:** a spec that runs in
+the FIXING repo proves the mechanism, while a gap's claim promises an OUTCOME at a CONSUMER — and
+the distance between those two is exactly one publish wide. The filer who marks such a claim met on
+the fixer's green has checked the half that was never in doubt. The cheap guard is one rung earlier
+than the one I had written down: before concluding a consumer failed to take a fix, **ask the
+registry whether the version exists** — `npm view <pkg>@<version>` separates *not installed* from
+*not published*, and only the first is the consumer's to answer for. My own card had filed this under
+*"a fix that SHIPPED is not a fix you RECEIVED, so grep the consumer's node_modules"*, which is the
+wrong lesson here and would have sent the next reader to grep `node_modules` and read 2.24.2 as
+negligence.
