@@ -301,3 +301,11 @@ briefing to judge, rather than as a document filed into their repo on my say-so.
 
 <commit sha="0ca5fce1"/>
 <commit sha="d243a276"/>
+
+<ontology label="a run block whose assertions cannot be parsed reports passed" scope="project:systemview-test" at="1798239767274">
+
+<uses ref="concept:system:gap" relationship="what this document is — systemlynx's filing that an unreadable assertion was dropped and the block still ticked; the fix gave the verdict a third state (inconclusive) that every surface now carries"/>
+
+<uses ref="concept:system:claim" relationship="the tier question it leaves open — its three claims are contractual and their standing defence is the hub's own suites, so they honestly read unproved until the runner facilitator (G-141's precedent) gives the loop a door to address"/>
+
+</ontology>

@@ -131,3 +131,11 @@ the same commit and disclosed there.
 **Not in this fix (a real boundary, not an omission):** exposing the filer on the `document.changed`
 event DISTINCT from `by`-the-mover. The row now carries the fact, which is the claim's whole outcome;
 surfacing it on the event payload is a further step nobody needed yet.
+
+<ontology label="a gap's filer is invisible to everything but the document view" scope="project:systemview-test" at="1798239767274">
+
+<uses ref="concept:system:gap" relationship="what this document is — by= was mandated by the method, rendered in one view, and dropped by the row; a message whose sender the system cannot read is one it cannot route, chase or audit"/>
+
+<uses ref="concept:system:registered-document" relationship="the subject — the registry row is the system's copy of a document's identity, and this gap put the filer onto it through both gates (the carry list and the whitelist), opt-in per kind"/>
+
+</ontology>

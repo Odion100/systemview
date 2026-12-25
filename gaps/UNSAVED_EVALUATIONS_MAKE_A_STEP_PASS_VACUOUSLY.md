@@ -186,3 +186,13 @@ can fail, and one of them caught a real 403 in this repo today by reading `expec
 "undefined"`. Of those, 240 declare `undefined`, which is a deliberate absence assertion. I am
 recording the number and stopping at it; what fraction of them SHOULD carry a validation is a
 judgment per claim, not something this count settles.
+
+<ontology label="an unsaved evaluation makes a step pass vacuously" scope="project:systemview-test" at="1798239767274">
+
+<uses ref="concept:system:gap" relationship="what this document is — filed 2026-09-28, leafless for three months while its own fix shipped citing it by filename; resolved the day it got a leaf plus the demonstration the guard never had"/>
+
+<uses ref="concept:system:claim" relationship="the subject one level up — a green suite IS a claim that the assertions ran, and this gap is the case where that claim was false with no signal anywhere"/>
+
+<uses ref="concept:system:enumeration" relationship="the closing discipline — the filer's sweep printed the denominator (238 files, 6,605/6,605 saved) and the denominator is what caught their own service list being short by one"/>
+
+</ontology>

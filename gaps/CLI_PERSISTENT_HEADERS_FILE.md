@@ -102,3 +102,9 @@ git-ignored, `--header` still winning over it per invocation. **The constraint t
 `snxx`'s:** the CLI's in-memory store is a module-level singleton, correct for a process serving
 one project and fatal if shared — so this store stays CLI-only, and the hub keeps its own
 per-project stores; nothing here is shared across the two faces.
+
+<ontology label="the CLI needs a persistent headers file" scope="project:systemview-test" at="1798239767274">
+
+<uses ref="concept:system:gap" relationship="what this document is — a missing capability hit doing real work with authenticated services from the CLI, re-registered with the leafless seven 2026-12-25"/>
+
+</ontology>

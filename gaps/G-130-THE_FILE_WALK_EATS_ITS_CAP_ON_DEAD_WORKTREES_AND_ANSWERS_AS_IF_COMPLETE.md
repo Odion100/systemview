@@ -132,3 +132,11 @@ forever against the other four. Naming the walking doors bounds it to what a wal
 actually close. It also removes a partly vacuous reading: at `listFiles` itself the promise is
 **already kept today** (`truncated: true` is returned and was verified live), and the entire defect
 lives in the callers that drop it, so a claim aimed at the producer would have passed on arrival.
+
+<ontology label="the file walk eats its cap on dead worktrees and answers as if complete" scope="project:systemview-test" at="1798239767274">
+
+<uses ref="concept:system:gap" relationship="what this document is — autobot asked a window 'what am I on?' and got 18 worktree copies and zero live documents, because .claude sorts before ARCs/ and the cap was spent before the real tree"/>
+
+<uses ref="concept:system:enumeration" relationship="the shape it instantiates — listFiles computed truncated:true and documentMembers never read it, a silently-short enumeration answering with a confident completeness it did not have"/>
+
+</ontology>

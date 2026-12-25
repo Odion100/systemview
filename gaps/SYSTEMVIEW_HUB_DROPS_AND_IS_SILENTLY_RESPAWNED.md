@@ -130,3 +130,11 @@ moved, the run reports *"the hub restarted mid-run at <t>"* instead of dying in 
 a code failure, which is the precise harm the filer named. **(2)** the hub logs its own boot row —
 pid, ppid, and whether the port was free or attached — so adopted-versus-launched is readable after
 the fact. Neither names the crash; both make the next occurrence diagnosable instead of mysterious.
+
+<ontology label="the hub drops and is silently respawned" scope="project:systemview-test" at="1798239767274">
+
+<uses ref="concept:system:gap" relationship="what this document is — a defect filed by buAPI into the repo that owns the hub, accepted diagnosis-first: the instrument (HUB_STARTED_AT) comes before any fix, because a respawn nobody can see is a lifetime nobody can measure"/>
+
+<uses ref="concept:system:claim" relationship="the acceptance's contract — the outcome the filer can check is that a hub restart stops being invisible, not which mechanism makes it so"/>
+
+</ontology>

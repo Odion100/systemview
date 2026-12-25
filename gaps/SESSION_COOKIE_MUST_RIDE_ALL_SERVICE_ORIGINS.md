@@ -180,3 +180,11 @@ endReview's crewed-game test switches actors repeatedly in one run — scorekeep
 The ten-signIn spec was withheld for a day's hours: it read 2/4 on 2026-12-25, wearing domain-assertion clothes — and buAPI traced it to a REAL authorization defect this gap's own family predicts (`authorizeTeamSubmission` compared a string against an ObjectId, so the session's correctly-bound user was refused; their f878c60). The identity chain was never wrong — it put the right user in the session and the middleware refused them. Fixed, re-run through this repo's live door: 4/4. Both chips re-run from here on.
 </claim>
 <claim id="g4" note="NARROWED to Bug 2, the one genuinely-open systemview half. Its honest resolution is HTTPS / a single-origin gateway, not a client patch — architectural, relaxed pace. Kind left UNDECLARED (reads contractual, the strict default) — the classification is a blind pass's call at the moment the browser-UI work is taken up, not mine to hand-pick here. The old g4 (a localhost test cookie never riding to a remote deployment) is moot under the corrected understanding: the runner uses the shared dev session, so there is no cookie replay to scope.">The window's UI, driving a multi-origin project's authenticated flows over http, carries the signed-in user across services or says plainly why it cannot — rather than silently dropping the cross-origin cookie and losing identity</claim>
+
+<ontology label="the session cookie must ride all service origins" scope="project:systemview-test" at="1798239767274">
+
+<uses ref="concept:system:gap" relationship="what this document is — buAPI's cross-origin identity gap, whose runner half dissolved under correction (the shared dev session carries identity) and whose browser half (g4) stays honestly open and undeclared"/>
+
+<uses ref="concept:system:claim" relationship="how it closed — g1–g3 are contractual at buAPI's own saved specs, chipped only after each ran green through this repo's live door, and the last chip waited out a real authorization defect its red exposed"/>
+
+</ontology>

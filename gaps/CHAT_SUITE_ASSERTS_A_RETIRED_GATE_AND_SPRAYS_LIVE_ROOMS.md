@@ -122,3 +122,11 @@ RFC-076's c8 doing its job on this repo's own document.
 node --test api/resolveSpeaker.test.js
 </cmd>
 </claim>
+
+<ontology label="the chat suite asserts a retired gate and sprays live rooms" scope="project:systemview-test" at="1798239767274">
+
+<uses ref="concept:system:gap" relationship="what this document is — a suite that could message real rooms while asserting a gate that no longer existed; resolved 2026-11-30 with the no-spray outcome pinned behaviourally"/>
+
+<uses ref="concept:system:claim" relationship="the resolution's contract — c-the-suite-cannot-spray closes on a command a person runs, the behavioural tier chosen because the proof is that nothing LEAVES the process"/>
+
+</ontology>

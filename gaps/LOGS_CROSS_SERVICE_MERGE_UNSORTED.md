@@ -132,3 +132,11 @@ And the unit suite under it, the fix's own:
 node --test api/logMerge.test.js
 </cmd>
 </claim>
+
+<ontology label="the cross-service log merge is unsorted" scope="project:systemview-test" at="1798239767274">
+
+<uses ref="concept:system:gap" relationship="what this document is — resolved 2026-10-19 by a fix whose commit cited this file while the file had no leaf, the closed loop that could not close until registration"/>
+
+<uses ref="concept:system:claim" relationship="the resolution's contract — c-one-timeline-across-services is contractual at a real door: Test.Api.logsTimeline dials Agent.getLogs live and asserts order on whatever data is there"/>
+
+</ontology>

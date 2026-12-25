@@ -86,3 +86,9 @@ Everything buildable is built and verified, per the 2026-10-19 STATUS. What rema
 nobody here can assert: **the browser's own network call** — sign in to buAPI from the browser and
 watch the cookie ride a cross-origin service request. That is a human's eye on a live browser, done
 once; `resolved=` lands with it. Nothing else is owed.
+
+<ontology label="withCredentials tied to headers breaks cookie auth" scope="project:systemview-test" at="1798239767274">
+
+<uses ref="concept:system:gap" relationship="what this document is — a client credential-handling defect re-registered with the leafless seven; its neighbour G-54 carries the proven cross-origin identity story this one's fix must not regress"/>
+
+</ontology>

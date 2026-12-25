@@ -166,3 +166,11 @@ to emit what cannot be structure-cloned, saying so in the trace record, rather t
 bound is the filer's own sentence: *observability must never be able to kill the observed*. The
 per-class `toJSON` convention stays recommended for payload LEGIBILITY (a Query rendering as its
 filter beats a Query skipped) and stops being load-bearing for safety.
+
+<ontology label="trace emit crashes the host on a circular payload" scope="project:systemview-test" at="1798239767274">
+
+<uses ref="concept:system:gap" relationship="what this document is — a host crash filed here and traced by buAPI to socket.io-parser's hasBinary having no cycle guard; their measured identity is quoted verbatim rather than paraphrased"/>
+
+<uses ref="concept:system:second-opinion" relationship="how the cause arrived — the owning repo's own measurement was adopted as the diagnosis instead of this repo re-deriving it, and the document says whose measurement it is"/>
+
+</ontology>

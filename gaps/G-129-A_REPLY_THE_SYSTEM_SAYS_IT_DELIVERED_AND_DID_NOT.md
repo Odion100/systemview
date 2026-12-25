@@ -313,3 +313,11 @@ it is refused and reported. The claim promised an outcome its own plan defers, w
 it unmarkable through three quarters of the work while the thing it actually protects — nobody's
 words being replaced without anybody knowing — was already met at step 2. The clause after the dash
 was always the real promise; it is now the whole sentence.
+
+<ontology label="a reply the system says it delivered, and did not" scope="project:systemview-test" at="1798239767274">
+
+<uses ref="concept:system:gap" relationship="what this document is — two writers on one document erased each other's words and both were told it worked, measured on RFC-099's own threads at commit 78c88384 with his press timestamped between my two writes"/>
+
+<uses ref="concept:system:claim" relationship="what the fix was checked against — the write layer now reads base and refuses a stale replay, holding BOTH halves at a conflict, proven across saveIndex, deleteReport and detachGap"/>
+
+</ontology>

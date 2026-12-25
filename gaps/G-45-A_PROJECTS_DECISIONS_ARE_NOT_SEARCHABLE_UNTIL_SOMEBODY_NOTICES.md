@@ -123,3 +123,11 @@ electron).
 <cmd>
 cd ~/autobot && npm run --silent smoke:doc-registry
 </cmd>
+
+<ontology label="a project's decisions are not searchable until somebody notices" scope="project:systemview-test" at="1798239767274">
+
+<uses ref="concept:system:gap" relationship="what this document is — BUApp inventing an open question against an approved contract because the corpus the method names did not exist for their project; the fix is a boot sweep, not a capability"/>
+
+<uses ref="concept:system:corpus" relationship="the subject — one registry-fed, named-only doc-registry corpus per registered project, created by default because the symptom of its absence is an empty search that reads exactly like 'never decided'"/>
+
+</ontology>

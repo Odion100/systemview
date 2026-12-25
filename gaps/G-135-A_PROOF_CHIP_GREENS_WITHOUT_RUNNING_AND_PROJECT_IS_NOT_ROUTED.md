@@ -207,3 +207,11 @@ faults above: the executor's pool carries the chip's project; a caught resolutio
 **The test that already existed and stopped one step short is worth naming** — *"a ::test chip
 naming another project collects that project's saved tests"* runs `dryRun: true`, which is precisely
 where the bug began. The collection half had been pinned since RFC-084; the dial half never was.
+
+<ontology label="a proof chip greens without running and project= is not routed" scope="project:systemview-test" at="1798239767274">
+
+<uses ref="concept:system:gap" relationship="what this document is — eight passes at 0ms each against an outage; the dial was handed the wrong pool, and 3ms-says-the-wire became this system's standing discriminator between a failed call and a call that never happened"/>
+
+<uses ref="concept:system:claim" relationship="what the fix was checked against — a chip runs where it SAYS, and a block that did not execute is never counted as a pass; both live in the same suites the inconclusive state rides"/>
+
+</ontology>
