@@ -122,9 +122,19 @@ buAPI verified all three claims through it (6/6, 2/2, 1/1). The fix must not mak
 worse to reach for.
 
 <claim label="When a document's proof chip names another project, running that document's proofs executes that project's suites — and a chip whose service did not answer is reported as not run, never as passed" id="c-a-chip-runs-where-it-says" kind="contractual" state="met" by="systemview-test" at="1797231361865" note="Ran runProofs on BUApp RFC-59 through the live door before and after, same services, same outage. Before: 8 passed, 0ms each, 1ms total, nothing dialled. After: 0 passed, 565-2128ms per row, 6418ms total, and the failures are answers from buAPI's Profiles service — error.status expected 404 got 401, and results.teams[0]._id expected 6b1f92a8a300c8724ed169b3 got 6b1f9189a300c8724ed16997. executePool now unions the document's services, every cross-project chip's, and every :::run block's declared project. The second half of the claim is carried by the fullTestRun catch recording a resolution throw into step.errors, the channel failuresOf actually reads, so a spec that cannot reach its service reports the reason instead of no failures. 72 api assertions, 8 in the window's loop, yarn verify green. d935e4e6.">
+**Why this still reads unproved to the counter, and that is honest:** the claim is contractual, and its standing defence is the project's own node/jest suite — which the proofs loop has no namespace to address (the same cross-repo/in-process limit G-46 names). The pressable bridge, green 2026-12-25:
+<cmd>
+node --test api/proofs.test.js 2>&1 | tail -4
+</cmd>
+executePool's union — the document's services, every cross-project chip's, every run block's — is pinned in this suite; the live before/after measurement is the note's.
 </claim>
 
 <claim label="A reader of a proofs result can tell a run of nine from a run of none — the summary never counts a block that did not execute as a pass" id="c-no-verdict-is-not-a-pass" kind="contractual" state="met" by="systemview-test" at="1797231368821" note="Two separate things had to be true for this one and the second was found only because the first was fixed. (1) A spec that never ran now carries its reason: the crash-safe catch in src/shared/fullTestRun.js records the resolution throw into step.errors as well as results/response_type, so failuresOf sees it and passed cannot read true off an assertion count derived from the spec's declaration. (2) The header stopped disagreeing with the rows: WIRE_NOISE held a bare `connect` substring and the 'publishes no method' error enumerates getConnection, __setConnection and __connectionData, so a service that answered and merely lacked a method was classified a dead wire and dropped from the count — the live door printed '4 tests - 0 passed, 4 failed' above EIGHT failing rows. With \bconnect\b it reads '8 tests - 0 passed, 8 failed' above eight rows. Pinned by four new assertions including node's own connect ECONNREFUSED wording still reading as an outage. d935e4e6.">
+**Why this still reads unproved to the counter, and that is honest:** the claim is contractual, and its standing defence is the project's own node/jest suite — which the proofs loop has no namespace to address (the same cross-repo/in-process limit G-46 names). The pressable bridge, green 2026-12-25:
+<cmd>
+CI=true npx react-scripts test --watchAll=false src/shared/fullTestRun.test.js 2>&1 | tail -4
+</cmd>
+The crash-safe catch and the \bconnect\b wire-noise boundary both live in fullTestRun; node's own ECONNREFUSED wording still reads as an outage, asserted.
 </claim>
 
 ## Resolved — the dial follows the chip, and the absence testifies

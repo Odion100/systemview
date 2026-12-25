@@ -181,6 +181,8 @@ Each one checked against the build of 2026-10-25. A mark carries who, when, and 
   - results.c6ChunkMapAligns = true
 </run>
 </claim>
+> **c9 and c15 are absent from the id sequence on purpose-made record:** they were deleted from this approved contract, and **G-13** (`gaps/RFC-074_TWO_CLAIMS_DELETED_FROM_AN_APPROVED_CONTRACT.md`) is the open record of that deletion — the hole is readable from here rather than discovered by counting.
+
 <claim label="`setPosition(key, pos)` on the playing key → `view().playing.position` is `{index, total, text, lines}` and every subscriber hears it; on a key that is not playing → `false`, nothing changes." id="c7" state="met" by="systemview-test" at="1792958045531" note="`speechQueue.test.js`">
 **What it asks:** the queue carries the current position on the playing item, and refuses a key that is not playing. **What breaks without it:** no subscriber can follow where the voice is.
 
@@ -189,13 +191,36 @@ Each one checked against the build of 2026-10-25. A mark carries who, when, and 
   - results.c7QueueCarriesPosition = true
 </run>
 </claim>
-<claim id="c8" state="met" by="systemview-test" at="1792958045531" note="by reading (`SpeakReply.js` ×2, `AgentChat.js` ×2) and live" kind="behavioural">Press listen, auto-read, the closed-chat reader, and box-select each pass `onposition` into the line.</claim>
-<claim id="c10" state="met" by="systemview-test" at="1792958045531" note=", seen by him 2026-10-25 (chat closed, docked and hovering" kind="behavioural">Reading, docked → the peek's row shows the sentence being spoken; loading or waiting → the reply's first words.</claim>
-<claim id="c11" state="met" by="systemview-test" at="1792958045531" note=", seen by him 2026-10-25 (hovering" kind="experiential">Reading, hovering → the row under the bubble shows the sentence; one that overflows slides through once, ~40px/s after a 0.8s hold, and the next sentence starts from the left.</claim>
-<claim id="c12" state="met" by="systemview-test" at="1792958045531" note=", seen by him 2026-10-25" kind="behavioural">Reading with the chat open → the full line's go-to button reads the sentence instead of the label.</claim>
-<claim id="c13" state="met" by="systemview-test" at="1792958045531" note="on screen 2026-10-25 for the covering case; the straddle fallback built after his catch, not yet seen" kind="behavioural">Reading a reply in this chat → the one innermost block covering the sentence's lines wears `.md-karaoke` (a callout lights whole); a chunk no block covers lights every block it touches; blocks no longer touched lose it; the end of the reading clears it.</claim>
-<claim id="c14" state="met" by="systemview-test" at="1792958045531" note="the callout, seen by him: 'it looked really nice when it was grabbing the entire callout'" kind="behavioural">A `::ask` or a table being announced → the whole block lights.</claim>
-<claim id="c16" state="met" by="systemview-test" at="1792958045531" note="Seen by him 2026-10-25 (chat closed, docked and hovering). Narrowed from `nearest` to centered to match the code: both lit-block sites scroll with block:center (AgentChat.js:2420 and :2422); the `nearest` at :5583 is a different element. claims.md — the claim moves to the code, not the reverse." kind="experiential">The chat is following → the lit block is scrolled into view and centered, pinned so it does not count as him scrolling away; he has scrolled off → nothing moves.</claim>
+<claim label="Press listen, auto-read, the closed-chat reader, and box-select each pass `onposition` into the line." id="c8" state="met" by="systemview-test" at="1792958045531" note="by reading (`SpeakReply.js` ×2, `AgentChat.js` ×2) and live" kind="behavioural">
+The pass-sites counted live (the note's ×2/×2 has grown to 4+2), and the per-segment positions pinned; pass/fail shown:
+<cmd>
+grep -c "onposition:" src/molecules/SpeakReply/SpeakReply.js src/organisms/AgentChat/AgentChat.js && CI=true npx react-scripts test --watchAll=false src/utils/readAloud.test.js 2>&1 | tail -4
+</cmd>
+</claim>
+<claim id="c10" state="met" by="systemview-test" at="1792958045531" note="seen by him 2026-10-25 (chat closed, docked and hovering)" kind="behavioural">Reading, docked → the peek's row shows the sentence being spoken; loading or waiting → the reply's first words.</claim>
+<claim label="Reading, hovering → the row under the bubble shows the sentence; one that overflows slides through once, ~40px/s after a 0.8s hold, and the next sentence starts from the left." id="c11" state="met" by="systemview-test" at="1792958045531" note="seen by him 2026-10-25 (hovering)" kind="experiential">
+The hold-then-slide lives in the reader's own styles — open it at the overflow animation (the 0.8s hold before the slide):
+<file>src/molecules/SpeakReply/styles.scss</file>
+</claim>
+<claim id="c12" state="met" by="systemview-test" at="1792958045531" note="seen by him 2026-10-25" kind="behavioural">Reading with the chat open → the full line's go-to button reads the sentence instead of the label.</claim>
+<claim label="Reading a reply in this chat → the one innermost block covering the sentence's lines wears `.md-karaoke` (a callout lights whole); a chunk no block covers lights every block it touches; blocks no longer touched lose it; the end of the reading clears it." id="c13" state="met" by="systemview-test" at="1792958045531" note="on screen 2026-10-25 for the covering case; the straddle fallback built after his catch, not yet seen" kind="behavioural">
+The line-stamping that decides which block covers the sentence — base offsets, nested blocks, multi-line spans — pinned; pass/fail shown:
+<cmd>
+CI=true npx react-scripts test --watchAll=false src/organisms/AgentChat/chatMessage.test.js 2>&1 | tail -5
+</cmd>
+</claim>
+<claim label="A `::ask` or a table being announced → the whole block lights." id="c14" state="met" by="systemview-test" at="1792958045531" note="the callout, seen by him: 'it looked really nice when it was grabbing the entire callout'" kind="behavioural">
+Whole-block lighting rides the same span stamps — a multi-line block carries its full range, so the innermost cover lights whole; pass/fail shown:
+<cmd>
+CI=true npx react-scripts test --watchAll=false src/organisms/AgentChat/chatMessage.test.js 2>&1 | tail -5
+</cmd>
+</claim>
+<claim label="The chat is following → the lit block is scrolled into view and centered, pinned so it does not count as him scrolling away; he has scrolled off → nothing moves." id="c16" state="met" by="systemview-test" at="1792958045531" note="Seen by him 2026-10-25 (chat closed, docked and hovering). Narrowed from `nearest` to centered to match the code: both lit-block sites scroll with block:center (AgentChat.js:2420 and :2422); the `nearest` at :5583 is a different element. claims.md — the claim moves to the code, not the reverse." kind="experiential">
+Both lit-block scroll sites read `block: "center"` under the comment carrying his catch — line numbers rot, so the grep finds them wherever they sit:
+<cmd>
+grep -n -B1 'scrollIntoView({ block: "center" })' src/organisms/AgentChat/AgentChat.js | head -8
+</cmd>
+</claim>
 
 <approval ask="Is this the complete list of claims for RFC-074?" verdict="approved">
 Pressing this makes the list the contract. A behaviour missing from it is one we agreed not to
