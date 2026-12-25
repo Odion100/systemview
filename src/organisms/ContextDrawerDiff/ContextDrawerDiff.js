@@ -284,7 +284,7 @@ const LoopAbsence = ({ loop }) => {
   );
 };
 
-const ContextDrawerDiff = ({ agent, block, loop, open, onClose }) => {
+const ContextDrawerDiff = ({ agent, block, loop, open, onClose, showRows = true, showClose = true }) => {
   const [pane, setPane] = useState("literal");
   const [wrap, setWrap] = useState(false);
   const [layer, setLayer] = useState(null);
@@ -540,9 +540,11 @@ const ContextDrawerDiff = ({ agent, block, loop, open, onClose }) => {
             <span className={`${C}__fact ${C}__dim`}>no composition on screen</span>
           )}
         </div>
-        <button type="button" className={`${C}__close`} onClick={close}>
-          Close
-        </button>
+        {showClose && (
+          <button type="button" className={`${C}__close`} onClick={close}>
+            Close
+          </button>
+        )}
       </header>
 
       {/* TWO LAYERS, BOTH ALWAYS REACHABLE, each carrying what it is currently saying so the other
@@ -653,9 +655,11 @@ const ContextDrawerDiff = ({ agent, block, loop, open, onClose }) => {
         {/* THE LOADED ROWS — the Context view's own component, mounted here with this session's
             agent. RFC-097: one implementation in two places. Nothing is reimplemented, and its hub
             read is its own. */}
-        <section className={`${C}__rows`} aria-label="Loaded rows">
-          <LoadedSwitch agent={agent} />
-        </section>
+        {showRows && (
+          <section className={`${C}__rows`} aria-label="Loaded rows">
+            <LoadedSwitch agent={agent} />
+          </section>
+        )}
       </div>
     </aside>
   );

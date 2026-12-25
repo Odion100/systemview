@@ -10,7 +10,7 @@ import ContextDrawerSwitch, { readPick, VARIANTS } from "./ContextDrawerSwitch";
 // The three variations are stubbed. Rendering the real ones would be testing them a second time and
 // would make this suite red for reasons that have nothing to do with the switch.
 jest.mock("../ContextDrawerLiteral/ContextDrawerLiteral", () => (p) => (
-  <div data-testid="v-literal" data-agent={String(p.agent)} data-loop={p.loop ? p.loop.state : "null"} data-block={p.block ? p.block.text : "null"} />
+  <div data-testid="v-literal" data-agent={String(p.agent)} data-loop={p.loop ? p.loop.state : "null"} data-block={p.block ? p.block.text : "null"} data-showrows={String(p.showRows)} data-showclose={String(p.showClose)} />
 ));
 jest.mock("../ContextDrawerComposition/ContextDrawerComposition", () => (p) => (
   <div data-testid="v-composition" data-loop={p.loop ? p.loop.state : "null"} data-block={p.block ? p.block.text : "null"} />
@@ -194,4 +194,80 @@ test("THE SHELF AND THE ANNOUNCEMENT SHARE AN EVENT KIND AND ARE NOT THE SAME LA
   const v = await screen.findByTestId("v-literal");
   await waitFor(() => expect(v.dataset.loop).toBe("found"));
   expect(v.dataset.block).toBe("the shelf", "the every-turn shelf, not the loop block, is still the `block` prop");
+});
+
+// ──────────────────────────────────────────────────────────────────────────────────────────────
+// STANDING AND LOADED ARE TABS — his correction 2026-12-25, after watching it live: *"you should
+// just put them in tabs because it's hard… they both need their own space."*
+//
+// WHAT THESE GUARD THAT THE 184 TESTS BEFORE THEM DID NOT: every one of those passed while the
+// drawer was invisible in his window, because they assert that things RENDER and none of them
+// asks what the host owns. The split was never a bug a DOM query could see — both panes were
+// present and correct, in half the width each. So these assert the EXCLUSION (one layer at a
+// time, one close in the whole drawer), which is the only half that can regress silently.
+describe("the two layers are tabs, not a split", () => {
+  test("STANDING IS THE DEFAULT, and the variation it shows is told NOT to draw the rows — the drawer owns them now", async () => {
+    render(<ContextDrawerSwitch agent="mine" events={EVENTS} open onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByTestId("v-literal")).toBeInTheDocument());
+    expect(screen.getByRole("tab", { name: "Standing" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Loaded" })).toHaveAttribute("aria-selected", "false");
+  });
+
+  test("PRESSING LOADED REPLACES THE STANDING VIEW RATHER THAN SITTING BESIDE IT — the whole point of the change", async () => {
+    render(<ContextDrawerSwitch agent="mine" events={EVENTS} open onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByTestId("v-literal")).toBeInTheDocument());
+    await act(async () => {
+      fireEvent.click(screen.getByRole("tab", { name: "Loaded" }));
+    });
+    // THE EXCLUSION IS THE ASSERTION. A split would leave this in the document.
+    expect(screen.queryByTestId("v-literal")).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Loaded" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("THE A|B|C SWITCH IS HIDDEN ON LOADED — a control that cannot change what is on screen is a dead affordance", async () => {
+    render(<ContextDrawerSwitch agent="mine" events={EVENTS} open onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByTestId("v-literal")).toBeInTheDocument());
+    expect(screen.getByRole("group", { name: "Context-drawer variation" })).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("tab", { name: "Loaded" }));
+    });
+    expect(screen.queryByRole("group", { name: "Context-drawer variation" })).not.toBeInTheDocument();
+  });
+
+  test("EXACTLY ONE CLOSE IN THE WHOLE DRAWER, on both tabs — the head owns it, so the variation is told to draw none", async () => {
+    const onClose = jest.fn();
+    render(<ContextDrawerSwitch agent="mine" events={EVENTS} open onClose={onClose} />);
+    await waitFor(() => expect(screen.getByTestId("v-literal")).toBeInTheDocument());
+    const closes = screen.getAllByRole("button", { name: /close/i });
+    expect(closes).toHaveLength(1);
+    fireEvent.click(closes[0]);
+    expect(onClose).toHaveBeenCalled();
+
+    // AND ASSERTED AT THE SEAM, NOT BY COUNTING. The variations are stubbed in this suite, so they
+    // draw no close of their own and a count here would read 1 whether or not the switch suppressed
+    // them — a green that proves nothing, which is the exact shape of the defect G-118 is about.
+    // What this suite owns is the INSTRUCTION; that each variation honours it is its own suite's.
+    expect(screen.getByTestId("v-literal")).toHaveAttribute("data-showclose", "false");
+    expect(screen.getByTestId("v-literal")).toHaveAttribute("data-showrows", "false");
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("tab", { name: "Loaded" }));
+    });
+    expect(screen.getAllByRole("button", { name: /close/i })).toHaveLength(1);
+  });
+
+  test("THE CHOSEN LAYER SURVIVES A REMOUNT, and an unknown stored layer falls back to standing rather than rendering nothing", async () => {
+    const { unmount } = render(<ContextDrawerSwitch agent="mine" events={EVENTS} open onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByTestId("v-literal")).toBeInTheDocument());
+    await act(async () => {
+      fireEvent.click(screen.getByRole("tab", { name: "Loaded" }));
+    });
+    expect(window.localStorage.getItem("sv-drawer-layer")).toBe("loaded");
+    unmount();
+
+    window.localStorage.setItem("sv-drawer-layer", "a-layer-that-was-deleted");
+    render(<ContextDrawerSwitch agent="mine" events={EVENTS} open onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByTestId("v-literal")).toBeInTheDocument());
+    expect(screen.getByRole("tab", { name: "Standing" })).toHaveAttribute("aria-selected", "true");
+  });
 });

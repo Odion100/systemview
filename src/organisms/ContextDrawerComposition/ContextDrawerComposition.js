@@ -349,7 +349,7 @@ const LoopSilence = ({ state, loop, agent }) => {
   );
 };
 
-const ContextDrawerComposition = ({ agent, block, loop, open, onClose }) => {
+const ContextDrawerComposition = ({ agent, block, loop, open, onClose, showRows = true, showClose = true }) => {
   const panelRef = useRef(null);
   const [wrap, setWrap] = useState(true);
   const [folded, setFolded] = useState(() => ({ loop: false, shelf: false }));
@@ -424,9 +424,11 @@ const ContextDrawerComposition = ({ agent, block, loop, open, onClose }) => {
                 {wrap ? "wrap" : "exact"}
               </button>
             ) : null}
-            <button type="button" className={`${CN}__close`} onClick={close} aria-label="Close the standing-context drawer">
-              <span aria-hidden="true">esc ✕</span>
-            </button>
+            {showClose && (
+              <button type="button" className={`${CN}__close`} onClick={close} aria-label="Close the standing-context drawer">
+                <span aria-hidden="true">esc ✕</span>
+              </button>
+            )}
           </div>
         </header>
 
@@ -545,9 +547,11 @@ const ContextDrawerComposition = ({ agent, block, loop, open, onClose }) => {
           {/* THE SAME ROWS, from the same component the Context view mounts — one implementation in
               two places, so absorbed-and-stale is visible where he is working. Nothing about the
               rows is re-drawn here; they are given the session's slot and left alone. */}
-          <section className={`${CN}__rowspane`} aria-label="What this session has loaded">
-            <LoadedSwitch agent={agent} />
-          </section>
+          {showRows && (
+            <section className={`${CN}__rowspane`} aria-label="What this session has loaded">
+              <LoadedSwitch agent={agent} />
+            </section>
+          )}
         </div>
       </aside>
     </div>

@@ -397,7 +397,21 @@ const ShelfLayer = ({ agent, block, wrap }) => {
   );
 };
 
-const ContextDrawerLiteral = ({ agent = "", block = null, loop = null, open = false, onClose = () => {} }) => {
+const ContextDrawerLiteral = ({
+  agent = "",
+  block = null,
+  loop = null,
+  open = false,
+  onClose = () => {},
+  // THE DRAWER OWNS THE ROWS WHEN IT TABS THEM (his 2026-12-25 correction: "they both need their
+  // own space"). Default TRUE so the Context page, which has room for both at once, is untouched.
+  showRows = true,
+  // THE HOST OWNS THE CHROME WHEN IT HAS ITS OWN. The drawer grew a head with the layer tabs in
+  // it, and a close there plus a close here is two controls doing one thing — the same
+  // exactly-one-of-everything rule the summon frame is built on. Default TRUE: standalone, this
+  // surface still closes itself.
+  showClose = true,
+}) => {
   // NO REFLOW UNTIL ASKED — see note 2 above. The literal state is the default state, and one
   // control governs both listings so the pane is never half-wrapped.
   const [wrap, setWrap] = useState(false);
@@ -463,15 +477,17 @@ const ContextDrawerLiteral = ({ agent = "", block = null, loop = null, open = fa
         >
           {wrap ? "soft-wrapped" : "no wrap"}
         </button>
-        <button
-          type="button"
-          ref={closeRef}
-          className={`${CN}__close`}
-          aria-label="Close the standing-context drawer"
-          onClick={onClose}
-        >
-          ✕
-        </button>
+        {showClose && (
+          <button
+            type="button"
+            ref={closeRef}
+            className={`${CN}__close`}
+            aria-label="Close the standing-context drawer"
+            onClick={onClose}
+          >
+            ✕
+          </button>
+        )}
       </header>
 
       <div className={`${CN}__body`}>
@@ -521,9 +537,11 @@ const ContextDrawerLiteral = ({ agent = "", block = null, loop = null, open = fa
         {/* THE SAME ROWS, BESIDE IT — not a second implementation of them. RFC-097: one
             implementation in two places, so what he converged on for the Context view is what shows
             up here, including whichever variation he last picked. */}
-        <section className={`${CN}__rows`} aria-label="What this agent has loaded">
-          <LoadedSwitch agent={agent} />
-        </section>
+        {showRows && (
+          <section className={`${CN}__rows`} aria-label="What this agent has loaded">
+            <LoadedSwitch agent={agent} />
+          </section>
+        )}
       </div>
     </aside>
   );

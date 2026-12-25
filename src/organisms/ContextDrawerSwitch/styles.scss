@@ -1,0 +1,118 @@
+// THE CONTEXT DRAWER'S OWN SKIN — and until 2026-12-25 this file did not exist.
+//
+// That absence is the whole of what he photographed. `ContextDrawerSwitch` rendered a `__head` and
+// a `__body` with no rule anywhere in the app, so the head was transparent and the body was not a
+// positioned box. Each of the three variations is `position: absolute; inset: 0` (they were written
+// as full-pane surfaces for the Context PAGE, where that is correct), so with no positioned
+// ancestor here their `inset: 0` resolved against something far up the tree and they painted
+// straight across the runs strip and the conversation.
+//
+// HIS REPORT, 2026-12-25: *"It's see through and it needs to have a solid background based on its
+// positioning. It has stuff behind it. So I can't even really see the section."* Two separate
+// faults reading as one — no container, and the wrong token.
+//
+// THE TOKEN IS `--sv-overlay` AND IT ALREADY EXISTED FOR THIS. `--sv-surface` is deliberately
+// translucent (`rgba(252,253,255,0.44)` in light), which is right for a pane in flow and wrong for
+// anything floating above content. His rule, recorded on the token itself: *"modals cannot be
+// see-through the same way. They need to have the solid background."* This drawer was simply
+// missed when that sweep went through.
+.ctx-drawer-switch {
+  // A PANE IN THE BAND, on the shape `.agent-chat__bandset` established — "treat it like a tab
+  // below", never a popup over the band. In flow, bounded, and only the body scrolls: the band
+  // lives at the bottom of the chat column and a drawer taller than the space eats the
+  // conversation he is reading.
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: min(46vh, 440px);
+  border-bottom: 1px solid var(--sv-border);
+  background: var(--sv-overlay);
+  color: var(--sv-text);
+  font-size: 11px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--sv-border);
+    // The head carries the ground too. It is a sibling of the body rather than a child, so a
+    // translucent head over an opaque body would still show the page through this strip alone —
+    // which is exactly how the old transparent head read against the runs line behind it.
+    background: var(--sv-overlay);
+  }
+
+  // STANDING | LOADED — the two layers as tabs. They are the primary control, so they sit left and
+  // read as tabs; the A|B|C variation switch beside them is secondary and only appears on Standing.
+  &__tabs {
+    display: flex;
+    gap: 2px;
+    flex: 0 0 auto;
+  }
+
+  &__tab {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    padding: 3px 10px;
+    background: transparent;
+    color: var(--sv-text-muted);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--sv-hover);
+      color: var(--sv-text);
+    }
+
+    &--on {
+      border-color: var(--sv-border);
+      background: var(--sv-inset);
+      color: var(--sv-text);
+      font-weight: 600;
+    }
+  }
+
+  &__x {
+    appearance: none;
+    margin-left: auto;
+    border: 0;
+    border-radius: 5px;
+    padding: 2px 7px;
+    background: transparent;
+    color: var(--sv-text-muted);
+    font: inherit;
+    line-height: 1.2;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--sv-hover);
+      color: var(--sv-text);
+    }
+  }
+
+  // THE POSITIONED ANCESTOR THE VARIATIONS NEED. `position: relative` is the load-bearing
+  // declaration in this file: it is what turns their `inset: 0` from "somewhere up the tree" into
+  // "this box". Removing it does not break a test — it moves the drawer onto the conversation.
+  &__body {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    // ONE SCROLLER, NOT TWO. He counted them: "there's two scroll balls down here." The layer that
+    // is showing owns the whole body and scrolls inside itself; nothing scrolls out here.
+    overflow: hidden;
+  }
+
+  // The rows when Loaded is the chosen tab — the same `LoadedSwitch` the Context page mounts, given
+  // the whole width instead of a column, and scrolling as itself.
+  &__loaded {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    padding: 8px;
+    background: var(--sv-overlay);
+  }
+}
