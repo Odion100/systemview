@@ -1,6 +1,6 @@
 # An evaluation with `save: false` is dropped and the step still reports PASS
 
-<gap id="G-141" by="buAPI" subscribe="buAPI|systemview-test"/>
+<gap id="G-141" by="buAPI" subscribe="buAPI|systemview-test" resolved="2026-12-25"/>
 
 **REGISTERED 2026-12-25, three months after it was filed.** buAPI's agent sent this in on 2026-09-28 and it never got a leaf. A gap about a check that passes while asserting nothing, which was itself unregistered and therefore asserted nothing to anybody — the same disease one level up, and it sat the longest of the seven.
 
@@ -124,3 +124,33 @@ zeroing assertions and does not cover the vacuous case itself — a spec whose e
 unsaved, driven through the runner, read back as *not passed* with `assertions: 0`. That
 demonstration IS the regression test, it is small, and until it exists the guard is defended by a
 comment. Writing it is ordinary work, not this walk's; `resolved=` lands with it, dated honestly.
+
+## Resolved — 2026-12-25, the demonstration landed (a1cdde78)
+
+The guard had existed since `e6c54890` (2026-10-19); what resolution owed was the regression test
+that drives the vacuous case itself through the REAL path — `initializeSavedTests` → the real
+`runFullTest` → `validate()` — and reads the verdict back. It exists now, twice over: the vacuous
+spec (one `save: false`, one with the key omitted — the generator's default and the hand-written
+spelling) reads NOT passed with `assertions: 0` and *asserted nothing* among its failures, and the
+boundary the fix drew is pinned beside it — an action step declaring no evaluations penalizes
+nothing, one saved assertion beside it is a real pass counting exactly one.
+
+**Proven by mutation, which is this gap's own discipline** (the filer caught the original only by
+reverting the fix): with both guard halves reverted — `asserted > 0` out of the verdict and the
+`assertedNothing` push disabled — the vacuous spec reads as a pass again and the new test goes red.
+Restored: 21/21 in the suite, 663/663 across the hub.
+
+<claim label="A spec whose every evaluation is unsaved, driven through the runner, is read back as not passed — the zero is printed, and the reason sits among the failures where a reader looks" id="c-a-vacuous-spec-cannot-pass">
+Pass/fail shown — and the two G-141 cases are named in the output:
+<cmd>
+node --test api/runTests.test.js 2>&1 | grep -E "G-141|^# (tests|pass|fail)"
+</cmd>
+
+No `kind=` on purpose: silence reads contractual, the strict default, and the kind is a blind
+pass's call, not the resolver's — same family as G-118's claims, which a blind pass put at the
+contractual tier on the runner-facilitator argument. Until that facilitator exists (the addressable
+door this whole family's test chips wait on), the counter reads this honestly unproved and the cmd
+above is the pressable bridge.
+</claim>
+
+<commit sha="a1cdde78"/>
