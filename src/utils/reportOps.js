@@ -5,19 +5,65 @@ import { getAgent } from "./hub";
 // that forced the unification: *"if they're not unified, you can't even delete the TV reports."*
 // A report is a FILE plus an INDEX ENTRY, and a delete is only a delete if it takes both — index
 // only leaves a ghost file; file only leaves a list row that opens nothing.
+//
+// G-129 — TWO DEFECTS HERE, AND THE SECOND IS THE ONE THE GAP IS ABOUT. The index write carried no
+// pre-image, so a report another window or an agent registered between this read and this write was
+// dropped from the list by a delete that never mentioned it. And the write sat inside a bare
+// `catch {}` with nothing returned, so a FAILED index write and a successful one were the same fact
+// to every caller — the ack-disagrees-with-the-outcome shape, in nine lines.
+//
+// THE ORDER IS LOAD-BEARING AND IT IS WHY A REFUSAL STOPS THE WHOLE DELETE. The comment above says a
+// delete is only a delete if it takes both halves, and the two half-failures are NOT equally bad:
+// index-only leaves a ghost file nothing points at, while file-only leaves a row in the TV picker
+// and the nav fold that opens nothing — which is exactly the thing he reported ("the TV button at
+// the top of the chat opens up to files that don't exist anymore"). So when the index refuses, the
+// file stays: the report is still listed, still openable, and the press can simply be made again.
+//
+// It ANSWERS now, rather than returning undefined. `{ ok: true }`, or a refusal naming itself — a
+// delete nobody can tell failed is the defect, not the failure.
 export async function deleteReport(projectCode, path) {
   const files = hostFiles(projectCode);
+  // THE READ AND THE WRITE GET SEPARATE TRIES ON PURPOSE. An index that cannot be READ is not a
+  // reason to refuse anything — a project whose reports are all registered legitimately has no
+  // index file, and the old single `try` could not tell that apart from a write that failed.
+  let base = null;
+  let idx = null;
   try {
     const res = await files.readFile({ path: ".systemview/reports.index.json" });
-    const idx = JSON.parse(res.content || "{}");
+    base = res && typeof res.content === "string" ? res.content : null;
+    idx = JSON.parse(res.content || "{}");
+  } catch {
+    idx = null; // no index, or unreadable — nothing to prune and nothing to be stale against
+  }
+  if (idx) {
     Object.keys(idx).forEach((k) => {
       idx[k] = (idx[k] || []).filter((x) => !(x && x.path === path));
     });
-    await files.writeFile({ path: ".systemview/reports.index.json", content: JSON.stringify(idx, null, 1) });
-  } catch {}
+    let w = null;
+    try {
+      w = await files.writeFile({
+        path: ".systemview/reports.index.json",
+        content: JSON.stringify(idx, null, 1),
+        base, // null is a first write and the hub's guard does not fire on it (api/index.js:964)
+      });
+    } catch (e) {
+      return { ok: false, path, error: String((e && e.message) || e || "the reports index could not be written") };
+    }
+    if (w && w.conflict)
+      return {
+        ok: false,
+        conflict: true,
+        path,
+        error: "the reports index changed after it was read — the delete was held, and the report is still listed",
+      };
+    if (w && w.ok === false) return { ok: false, path, error: w.error || "the reports index could not be written" };
+  }
   try {
     if (files.deleteFile) await files.deleteFile({ path });
-  } catch {}
+  } catch (e) {
+    return { ok: false, path, error: String((e && e.message) || e || "the report file could not be deleted") };
+  }
+  return { ok: true, path };
 }
 
 // WHAT EXISTS — the index read once, answered as sets, so a list can ask "is this report real"

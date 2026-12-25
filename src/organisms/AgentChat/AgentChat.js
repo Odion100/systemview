@@ -77,6 +77,7 @@ import ContextCog from "./ContextCog";
 import BandSettings from "./BandSettings";
 import { unseenSubagents } from "./unseenSubagents";
 import { deleteReport as deleteReportFile, reportIndexSets, listReports } from "../../utils/reportOps";
+import { raiseError } from "../../atoms/Banner/bannerStore";
 import SEND_ICON from "../../assets/send.png";
 import { collectLinks } from "./chatLinks";
 import { joinSpoken } from "./spokenJoin";
@@ -5236,7 +5237,19 @@ const countdown = (str, now = Date.now()) => {
     } catch {}
   };
   const deleteReportRow = async (r) => {
-    try { await deleteReportFile(projectCode, r.path); } catch {}
+    // G-129 — THE ROW USED TO LEAVE WHETHER OR NOT THE DELETE HAPPENED. `deleteReportFile` answers
+    // now (reportOps.js), and a refusal means the reports index changed after it was read, so the
+    // report is STILL ON DISK and still listed. Pruning the row anyway is the gap's own shape: the
+    // surface says gone, the disk says here, and nobody is told which to believe.
+    let res = null;
+    try { res = await deleteReportFile(projectCode, r.path); } catch {}
+    if (res && res.ok === false) {
+      raiseError(
+        "Report not deleted — the list changed elsewhere",
+        (res.error || "the delete was held") + ". Nothing was removed; press delete again to take it off the list that is there now.",
+      );
+      return;
+    }
     setAllReports((cur) => (cur || []).filter((x) => x.path !== r.path));
     // …and every show RECORD carrying this report goes hidden with it — leaving them was the
     // zombie's other half: the restore found an unhidden record for a file that no longer existed.
@@ -5286,7 +5299,17 @@ const countdown = (str, now = Date.now()) => {
     const a = s.args || {};
     const path = a.path || (a.report && reportPathFor(a.report));
     if (path) {
-      try { await deleteReportFile(projectCode, path); } catch {}
+      // Same answer, same reason as `deleteReportRow` — a held delete must not put the TV away and
+      // must not prune the sets, because the report is still there.
+      let res = null;
+      try { res = await deleteReportFile(projectCode, path); } catch {}
+      if (res && res.ok === false) {
+        raiseError(
+          "Report not deleted — the list changed elsewhere",
+          (res.error || "the delete was held") + ". Nothing was removed; press delete again to take it off the list that is there now.",
+        );
+        return;
+      }
       setReportSets((cur) => {
         if (!cur) return cur;
         const paths = new Set(cur.paths); paths.delete(path);

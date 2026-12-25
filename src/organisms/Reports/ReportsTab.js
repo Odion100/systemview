@@ -128,22 +128,49 @@ const ReportsTab = ({ projectCode, serviceId, moduleName, methodName, openName, 
   // copy this component loaded on mount would erase anything another tab (or another window, or an
   // agent) added since — one stale write and someone's reports vanish from the list. Only the
   // namespace being edited is replaced; everything else is carried over from what's on disk now.
+  // G-129 — AND THE MERGE WAS NEVER THE GUARD. The read above carries every other namespace over,
+  // which is why this door was the safest of the ten; what it does NOT survive is somebody writing
+  // the index between that read landing and this write being issued, because the carried-over copy
+  // is then a pre-image nobody checked. The window is one IPC round trip rather than a whole
+  // editing session, so this is the `mark` shape — narrow exposure, real consequence — and the
+  // repair is to hand the hub the exact bytes the merge was computed from.
+  //
+  // `base: null` IS A FIRST WRITE AND MUST NOT REFUSE. The index legitimately does not exist until
+  // the first report, and the hub's guard only fires when a file is on disk AND differs from both
+  // the body and the base (`api/index.js:964`), so null is the honest way to say "there was no
+  // pre-image" rather than an omission that happens to work. `api/board.js:204` says the same
+  // thing at the other end of the same contract.
   const saveIndex = useCallback(
     async (nsList, hide) => {
       let onDisk = {};
+      let base = null;
       try {
         const res = await Plugin.readFile({ path: INDEX });
+        base = res && typeof res.content === "string" ? res.content : null;
         onDisk = JSON.parse(res.content || "{}") || {};
       } catch {
         onDisk = {};
+        base = null; // unreadable or absent — there is nothing to be stale against
       }
       const next = { ...onDisk };
       if (hide) next.__hidden = [...new Set([...(onDisk.__hidden || []), hide])];
       if (nsList && nsList.length) next[nsKey] = nsList;
       else delete next[nsKey];
       setIndex(next);
+      const body = JSON.stringify(next, null, 2) + "\n";
       try {
-        await Plugin.writeFile({ path: INDEX, content: JSON.stringify(next, null, 2) + "\n" });
+        const res = await Plugin.writeFile({ path: INDEX, content: body, base });
+        if (res && res.conflict) {
+          // THE REFUSAL IS SURFACED, NOT SWALLOWED — the whole defect this gap records is an ack
+          // that disagrees with the outcome. `setIndex(next)` above already moved the list, so the
+          // pane is showing a change the disk refused: say so rather than leaving it to be
+          // discovered the next time somebody opens the tab.
+          raiseError(
+            "Reports list not saved — it changed elsewhere",
+            "Another tab, another window or an agent wrote the reports index after this page read it, so your change was held instead of overwriting theirs. Nothing was lost on disk; press again to re-apply it on top of what is there now.",
+          );
+          return;
+        }
       } catch (e) {
         raiseError("Couldn't save the reports index", e && (e.message || String(e)));
       }

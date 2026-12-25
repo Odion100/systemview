@@ -3,6 +3,7 @@ import { useDocMembers, useInDocument, useMarkdownWrite } from "../context";
 import { normalizeState, parseObjectives, parseArc, resolveNeeds } from "../objectives";
 import { planOf, stoppersOf, detachGapFromArc } from "../arcPlan";
 import { hostFiles } from "../../../utils/hostFiles";
+import { raiseError } from "../../Banner/bannerStore";
 import { useAttachedPlans } from "../arcPlans";
 import { openAddress } from "../openRef";
 import { askProofs, subscribe } from "../../../utils/proofsBus";
@@ -83,13 +84,29 @@ const Objective = ({ attrs = {}, line, children }) => {
   // the registry catches up on its next parse; this hides the row in the meantime so the press
   // visibly did something. State the row re-derives from is the file, never this set.
   const [detached, setDetached] = useState(() => new Set());
+  // G-129 — AND THIS ONE WRITES INTO SOMEBODY ELSE'S REPO. `hostFiles(p.project)` is the GAP's
+  // project, not this window's, so a stale whole-file write here lands on a document whose owner
+  // may be answering a thread in it at that moment: the detach would have silently taken their
+  // paragraph with it, in a repo where nobody here would ever look. Handing the hub the bytes the
+  // transform was computed from turns that into a refusal.
+  //
+  // AND A HELD WRITE MUST NOT JOIN `detached`. That set exists to make the press visibly do
+  // something while the registry catches up — so adding to it after a refusal would show the row
+  // gone while the gap is still attached, which is the gap's own shape rather than a cosmetic one.
   const detachGap = async (p) => {
     try {
       const files = hostFiles(p.project);
       const { content } = await files.readFile({ path: p.path });
       const next = detachGapFromArc(content);
       if (next == null) return;
-      await files.writeFile({ path: p.path, content: next });
+      const w = await files.writeFile({ path: p.path, content: next, base: content });
+      if (w && w.conflict) {
+        raiseError(
+          "Not detached — that gap changed while this was open",
+          `${p.id} was written by someone else after this page read it, so the detach was held instead of overwriting their edit. The gap is still attached; press again to detach it from the version that is there now.`,
+        );
+        return;
+      }
       setDetached((prev) => new Set([...prev, p.id]));
     } catch {}
   };

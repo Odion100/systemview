@@ -1,4 +1,4 @@
-import { listReports } from "./reportOps";
+import { listReports, deleteReport } from "./reportOps";
 import { hostFiles } from "./hostFiles";
 
 jest.mock("./hostFiles");
@@ -81,5 +81,87 @@ describe("listReports — only a report that is really there is offered", () => 
       ],
     });
     expect((await listReports("sv")).map((r) => r.name)).toEqual(["walked", "indexed"]);
+  });
+});
+
+// ── G-129 · A DELETE IS ONLY A DELETE IF IT TAKES BOTH HALVES, AND IT HAS TO SAY WHICH IT TOOK.
+//
+// The index write used to carry no pre-image and sat in a bare `catch {}` returning nothing, so a
+// report another window registered in between was dropped from the list by a delete that never
+// mentioned it — and a FAILED index write and a successful one were the same fact to every caller.
+// These assert the answer, because the answer is the repair: the surface prunes its row off it.
+//
+// WHY A HELD INDEX WRITE STOPS THE FILE DELETE TOO: the two half-failures are not equally bad.
+// Index-only leaves a ghost file nothing points at; file-only leaves a row in the TV picker that
+// opens nothing, which is the thing he actually reported.
+const delDoor = ({ index, write, del } = {}) => {
+  const calls = { write: [], del: [] };
+  hostFiles.mockReturnValue({
+    readFile: async () => {
+      if (index === "unreadable") throw new Error("no index here");
+      return { content: index };
+    },
+    writeFile: async (a) => {
+      calls.write.push(a);
+      return write || { ok: true };
+    },
+    deleteFile: async (a) => {
+      calls.del.push(a);
+      if (del === "throws") throw new Error("read-only file system");
+      return { ok: true };
+    },
+  });
+  return calls;
+};
+
+describe("deleteReport — the index write is guarded and the answer is not swallowed", () => {
+  const ONE = ix([{ name: "a", path: ".systemview/report.sv.a.md", ts: 1 }]);
+
+  it("hands the hub the exact bytes it read as the pre-image", async () => {
+    const calls = delDoor({ index: ONE });
+    await deleteReport("sv", ".systemview/report.sv.a.md");
+    expect(calls.write).toHaveLength(1);
+    expect(calls.write[0].base).toBe(ONE);
+  });
+
+  it("takes both halves and says so when nothing is stale", async () => {
+    const calls = delDoor({ index: ONE });
+    const res = await deleteReport("sv", ".systemview/report.sv.a.md");
+    expect(res).toMatchObject({ ok: true });
+    expect(calls.write).toHaveLength(1);
+    expect(calls.del).toHaveLength(1);
+  });
+
+  it("HOLDS THE WHOLE DELETE on a conflict — the file stays and the answer names it", async () => {
+    const calls = delDoor({ index: ONE, write: { ok: false, conflict: true, current: "{}" } });
+    const res = await deleteReport("sv", ".systemview/report.sv.a.md");
+    expect(res.ok).toBe(false);
+    expect(res.conflict).toBe(true);
+    expect(res.error).toMatch(/still listed/);
+    // THE HALF THAT MATTERS: a refused index write must not take the file with it, or the row that
+    // survives points at nothing.
+    expect(calls.del).toHaveLength(0);
+  });
+
+  it("a project with NO index still gets its file deleted, and that is not a refusal", async () => {
+    const calls = delDoor({ index: "unreadable" });
+    const res = await deleteReport("sv", ".systemview/report.sv.a.md");
+    expect(res).toMatchObject({ ok: true });
+    expect(calls.write).toHaveLength(0); // nothing to prune
+    expect(calls.del).toHaveLength(1);
+  });
+
+  it("a file delete that throws is REPORTED, not swallowed", async () => {
+    delDoor({ index: ONE, del: "throws" });
+    const res = await deleteReport("sv", ".systemview/report.sv.a.md");
+    expect(res.ok).toBe(false);
+    expect(res.error).toMatch(/read-only file system/);
+  });
+
+  it("a plain write failure is reported too — ok:false is an answer, not an exception", async () => {
+    delDoor({ index: ONE, write: { ok: false, error: "outside the project folder" } });
+    const res = await deleteReport("sv", ".systemview/report.sv.a.md");
+    expect(res.ok).toBe(false);
+    expect(res.error).toMatch(/outside the project folder/);
   });
 });
