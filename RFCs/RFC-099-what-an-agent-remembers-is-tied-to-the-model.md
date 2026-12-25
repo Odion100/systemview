@@ -15,6 +15,8 @@
 - **a moment** — a point the harness already announces and already injects at: the compaction boundary, and a decision point (worklist movement, the nudge).
 - **a foot** — a skill's `<ontology>` stanza, naming the material its procedure works on.
 
+
+<members who="systemview-test"/>
 ## The objective
 
 - What an agent remembers is tied to the model of the system, rather than inferred from the words it happened to use.
@@ -50,6 +52,9 @@ The concept record already carries `observations[]` — the ids filed under it �
 
 <thread id="t1">
 <claim id="c-what-was-remembered-before-is-still-there" owner="autobot">When this lands, an agent still finds everything it remembered before it — nothing an agent wrote down goes missing because the record changed shape underneath it</claim>
+<reply author="you" ts="1798207747195">
+I say the opposite. You could argue with me. We have a lot of memories, they're not necessarily good and they're not necessarily used. We can keep them there so that we go through a harvesting step at some point and maybe we'll recover a bunch. But I do not say, I do not think that it's important that they can still reach those old memories. I don't want any alternative fighting our changes. That's more important.
+</reply>
 </thread>
 
 
@@ -101,7 +106,13 @@ The edges already move on their own, so there is nothing new to watch. A concept
 
 <claim id="c-nothing-disappears-silently" owner="autobot">When memories go because their subject was retired, whoever retired it is told how many went in the same answer, rather than finding a smaller number later</claim>
 
+<thread id="t2">
 <claim id="c-no-record-is-ever-dropped-by-a-clock" owner="autobot">When an aged memory nobody has ever read is put in front of the retention sweep and the ranking, it is still there afterwards — age moves it down the order and the only thing that removes a record is its subject going</claim>
+<reply author="you" ts="1798207929909">
+Do we need to update the context maintenance scale for the new? to go through stale memories.
+</reply>
+</thread>
+
 
 <claim id="c-collecting-one-record-collects-nothing-else" owner="autobot">When a memory is collected because its subject left, nothing else goes with it — a removal never travels on through the graph taking records that still have a subject</claim>
 
