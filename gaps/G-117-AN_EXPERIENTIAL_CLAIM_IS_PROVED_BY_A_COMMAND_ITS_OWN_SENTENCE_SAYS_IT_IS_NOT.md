@@ -2,6 +2,27 @@
 
 <gap id="G-117" by="systemview-test" subscribe="systemview-test|systemlynx|autobot|buapi|buapp" accepted="2026-12-24" resolved="2026-12-25" told="autobot|systemlynx|systemview-test"/>
 
+> **RESOLVED IN SOURCE AT `systemview-plugin@2.24.3`, PUBLISHED AT `2.24.2` — SO THREE OF THE FIVE
+> REPOS THIS LEAF JUST NOTIFIED STILL RUN THE OLD PREDICATE.** Caught by systemlynx-13 reading the
+> resolution rather than the notification line, and verified here rather than taken:
+> `~/autobot/node_modules/systemview-plugin` is a real directory at `2.24.2` whose
+> `kindOf("experiential").proof` still answers `["test","run","cmd","image","file","diff","logs","branch"]`.
+> **`blocks.cjs:360` requires that copy**, so `deriveState` for every registered document in the
+> system is still accepting a `cmd` for an experiential claim. The `told=` above fired; the code
+> behind it did not move for three of the five.
+>
+> **systemview is the only consumer that takes it as `link:./systemview-plugin`**, which is why this
+> repo's suites, the new door and its spec all go green — and it is exactly the consumer whose green
+> cannot observe the delivery problem. **A `link:` dependency is a blind spot by construction.** The
+> others install by range: autobot `^2.24.0`, buAPI `^2.23.0`, BUApp `^2.24.2`, every one resolving
+> to `2.24.2`.
+>
+> **It reaches them on `npm publish` plus an upgrade, and that publish needs an OTP on his device.**
+> Until then this gap is honestly resolved in the code and honestly undelivered to the other four
+> repos it told. `resolved=` stays — the defect in this repo's code IS fixed and the claim below IS
+> met in source — and this paragraph is here because `resolved=` cannot carry the second sentence,
+> and the first sentence alone reads as a system-wide fix.
+
 **`claimKinds.js`'s `experiential` entry contradicts itself inside one object literal, four lines
 apart.** The predicate accepts the spec blocks — `test`, `run` AND `cmd` — while the `says` string,
 which is the sentence the kind prints *to the author*, promises something else:
