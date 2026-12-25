@@ -60,6 +60,13 @@ system says it delivered and did not), and now a truncated walk that reads as an
 shared fault is not the bound; bounds are necessary. It is that **a bounded answer and a complete one
 are the same sentence.**
 
+**AND THIS ONE IS A RUNG WORSE THAN THE OTHER TWO, which is autobot's reading and it is right:** the
+limit here was not unmeasured. `listFiles` computed it, returned it, and the caller dropped it on the
+floor. Somebody did the work of knowing and the answer threw it away — so the information existed at
+the moment it was needed and still did not reach the reader. That is distinct from an instrument
+aimed one field left; it is a correct instrument reporting its own limit into a caller that discards
+it, and the remedy is not better measurement but a door that cannot drop what it was handed.
+
 ### Not confined to `documents`
 
 Every caller of `listFiles` on the default cap walks those three dead copies first — the reports
@@ -75,8 +82,19 @@ and the truncation are both answered and have a spec standing on them. Lane tear
 finding and is recorded here rather than fixed quietly: a lane brought in is supposed to be brought
 in whole.
 
-1. `.claude` joins `IGNORE_DIRS` — with the reason written beside it, because the next person to add
-   a worktree directory under a different name reintroduces this.
+1. **EXCLUDE THE CLASS, NOT THE MEMBER** — every dot-directory, not `.claude` by name. autobot's
+   correction, and it is better than the fix this gap was first written with: *"a one-line fix is a
+   trap and the two-line fix is not."* Adding `.claude` to `IGNORE_DIRS` makes the eighteen rows
+   correct and leaves the hole open for the next dot-directory anybody drops in — a different symptom,
+   in a different caller, found by somebody else. Their own walk is immune for exactly this reason and
+   not because anybody remembered `.claude`: `registry.cjs:584` reads
+   `if (SKIP_DIRS.has(e.name) || e.name.startsWith(".")) continue;`, so the rule **cannot have that
+   hole**. `.venv`, `.cache-next`, whatever lands next year. `IGNORE_DIRS` stays for the non-dotted
+   members it already names (`node_modules`, `dist`, `coverage`).
+
+   **This is the same shape as a guard specified by its PROPERTY rather than by its CAUSE** — one
+   written to its property covers causes its author never enumerated; one written to the cause it was
+   found by catches that cause and nothing else.
 2. **A truncated walk says so, at every door that takes one.** What the answer owes is the same three
    statements G-128's design names: what it searched, what it did not reach, and that the number is a
    floor rather than a total.
