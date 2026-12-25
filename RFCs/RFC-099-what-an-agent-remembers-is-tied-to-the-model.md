@@ -109,6 +109,18 @@ A repeated observation is the strongest thing the remembered set can tell anybod
 So the risk is not only that findings would drown in false positives. **It is that the remedy standing today actively deletes the signal, and the deletion looks like good hygiene while it happens.** Two agents performed it, congratulated each other on catching what the instrument missed, and the pass that is supposed to find duplicate knowledge was blind to the pair anyway — `converging()` hard-filters `where = {kind: "concept"}` (`concepts.cjs:779`) and the space holds `concept: 56, alias: 13` with **no notes in it at all**, so this is two populations today rather than one filter. That gap is what §1 closes; this decision is what stops closing it from turning every corroboration into a duplicate suspect.
 
 **One correction to how this was nearly argued, recorded because it is the kind of thing a reader should not have to re-derive:** "the findings pass has a blind spot" is the weak form and was the first framing taken to the press. The strong form is the one above — the pass's REMEDY destroys the signal the new design is built to surface, with a dated instance.
+
+<question id="q-corroboration-vs-restatement" state="answered">
+**Then what stops CORROBORATION becoming the new "two records saying one thing, standing forever"?** Two agents independently reaching one fact and two agents each restating something half-remembered produce the SAME geometry at 0.8. Corroboration is evidence the fact is load-bearing; it is not evidence that two records of it are both worth keeping. Today's remedy over-deletes — the design must not simply under-delete.
+
+**ANSWERED, and neither half is new machinery.**
+
+**Provenance separates them, not geometry.** `logDial` writes `{id, scope, ts, by, session, contextTokens, how}` with `how ∈ lookup | search | traverse | held` (`concepts.cjs:552`), append-only, one line per READ (`:588`). Once memories are concept records every read of one is logged, so the two cases are told apart by a fact rather than a heuristic: **RESTATEMENT** is author B having dialed A's record at a `ts` before B's own save; **INDEPENDENT ARRIVAL** is no such dial. The finding should carry it — *observed N times, across these dates, by authors who had not read each other* — because a pair where one author dialed the other is a duplicate wearing corroboration's clothes, which is precisely the objection.
+
+**And corroboration is not a retention flag — it is the trigger to write the CHAPTER.** `concept:system:memory` already names the bound in its own edge: *"`uses → concept:system:corpus` — where memories GO when maintenance crystallizes a cluster of them — the only thing bounding the remembered set's growth, now that this design refuses to bound it with a clock."* N independent arrivals at one fact is the strongest available signal that the fact belongs in a corpus, and the fold retires the memories into it. So repeated observation is what EMPTIES the set, upward, rather than what fills it.
+
+**THE THIRD ARGUMENT FOR THE PRESS FALLS OUT OF ANSWERING THIS, and it is the sharpest of the three.** Apply the discriminator to the pair above: did the author of the second note dial the first before writing it? **There is no way to know.** Notes are not concept records today, so no dial was logged, and "written independently, hours apart" is TESTIMONY — the weakest evidence this system recognises. **So today we cannot even establish whether the record deleted was a corroboration or a restatement that deserved deleting.** The press does not merely change the remedy; it creates the only evidence that could say which remedy was right.
+</question>
 </decision>
 
 ### 4 · Holds are COLLECTED at a run's birth
