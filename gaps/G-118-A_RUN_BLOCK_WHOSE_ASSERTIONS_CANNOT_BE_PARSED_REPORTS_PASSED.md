@@ -234,4 +234,47 @@ one level up, a reassuring surface sitting on top of a question nobody asked. It
 
 </details>
 
-::commit{sha=d243a276}
+<commit sha="d243a276"/>
+
+### CORRECTION — the `claimProved` half is NOT autobot's, and the design above was wrong about it
+
+The design section says, in bold: *"`claimProved` IS A SEPARATE DEFECT AND IT IS AUTOBOT'S… That is
+a gap to file into autobot once this lands."* **It is not, and nothing was filed.** `gap-authoring`
+owes a blind second opinion exactly where *"it is theirs, not yours"* is the acceptor's own call and
+the answer moves work onto a peer's repo. Both conditions held, the pass ran, and it came back
+**"working as designed, belongs elsewhere"** — which is the second opinion doing the only job it has.
+
+**The argument that decides it is a symmetry I never looked for.** `claimProved`
+(`autobot electron/markdown/blocks.cjs:368`) is `insideOf(blocks, claim).some((b) => accepts.includes(b.name))`
+— a test on a block's NAME. So it reads identically for a run that **passed**, a run that **failed**,
+a run that was never pressed, and a run whose service was down. Nobody calls the failing case a
+defect, because the structural/outcome split is the design. **The dropped-assertion case was never a
+new hole in that function — it was the same by-design blindness, and it only felt different because
+the runner printed a green tick over it. That tick was the defect, it was mine, and it is fixed
+above.**
+
+It also could not be otherwise. `parse.cjs:79-112` yields `{ name, kind, attrs, label, line, end,
+src }` — there is no result field in a block on any path, and nothing persists a run outcome for it
+to join against (`runProofs` is a live call whose results render and vanish). An outcome check there
+would have to retype systemview's drop rule (`testing-utilities/runSpec.js:351-355`, not shipped in
+`systemview-plugin`), and that duplication is the scar that file already wears twice — the window
+and the host drifting on one rule until the bar read `4/7 met` and the row said `2`.
+
+**What survives is a real need, and it is bigger than this gap, so it is not filed as its sibling.**
+*A reader looking at a claim marked `met` can tell what that claim's proof last did.* It applies
+identically to failing and never-run proofs, no pressed document designs it, and it belongs where
+results exist — a durable record produced by the runner's side and joined to the row by a caller
+holding both. Autobot's own precedent for that shape is written down at `blocks.cjs:686-688`:
+`deriveArc` takes registry rows as a parameter because *"`deriveState` sees one document and this is
+the first thing in the system that cannot, so the dependency is a parameter and the caller that has
+both supplies it."* Recorded here; aiming it at the dropped-assertion defect would point it at the
+wrong problem and the wrong repo.
+
+**One genuine sliver, and it is autobot's — passed to them as a note, not as a gap.** A `:::run` or
+`::test` block containing **nothing at all** satisfies line 368 by name, so an empty proof block
+proves a claim. It is local, autobot-shaped, and consistent with the empty-set floor their own
+`insideOf` already applies one level up (`:283-287` — *"a leaf claim has no body… so it cannot be met
+until somebody grows it"*). It is **not** this gap: the symptom's block had steps and a readable
+assertion, and closing the empty-block hole would not have changed its reading by one bit. I did not
+hit it doing work — a blind pass noticed it while reading their file — so it goes to its owner as a
+briefing to judge, rather than as a document filed into their repo on my say-so.
