@@ -17,11 +17,25 @@
 > others install by range: autobot `^2.24.0`, buAPI `^2.23.0`, BUApp `^2.24.2`, every one resolving
 > to `2.24.2`.
 >
-> **It reaches them on `npm publish` plus an upgrade, and that publish needs an OTP on his device.**
-> Until then this gap is honestly resolved in the code and honestly undelivered to the other four
-> repos it told. `resolved=` stays — the defect in this repo's code IS fixed and the claim below IS
-> met in source — and this paragraph is here because `resolved=` cannot carry the second sentence,
-> and the first sentence alone reads as a system-wide fix.
+> **It reaches them on `npm publish` plus an upgrade, and the publish is gated on a one-time
+> password.** Until then this gap is honestly resolved in the code and honestly undelivered to the
+> other four repos it told. `resolved=` stays — the defect in this repo's code IS fixed and the claim
+> below IS met in source — and this paragraph is here because `resolved=` cannot carry the second
+> sentence, and the first sentence alone reads as a system-wide fix.
+>
+> **AND THE BLOCKER WAS MEASURED RATHER THAN ASSUMED, 2026-12-25, after he asked why an agent could
+> not just publish.** There IS a credential: `~/.npmrc` carries an authToken and `npm whoami` answers
+> `odion`; the dry run builds a correct `2.24.3` tarball, 16 files, 51.5kB. The publish then answers
+> `EOTP` — the token authenticates and the ACCOUNT requires a one-time password, which no agent can
+> produce. So the standing account of this ("his alone, OTP") was right in substance and had never
+> been checked, which is the same fault as a clean number nobody derived twice.
+>
+> **THE REMEDY IS NO LONGER A PERSON.** `.github/workflows/publish-plugin.yml` (82602495) publishes
+> through npm trusted publishing — OIDC, no token, no OTP — and guards itself by comparing the
+> package's version against the registry. One human step remains and it happens ONCE: naming this
+> repo and that workflow as the package's trusted publisher on npmjs.com. **So the sentence this
+> blockquote has carried since yesterday — that three repos wait on him — is true today and is no
+> longer structural.**
 
 **`claimKinds.js`'s `experiential` entry contradicts itself inside one object literal, four lines
 apart.** The predicate accepts the spec blocks — `test`, `run` AND `cmd` — while the `says` string,
@@ -248,6 +262,14 @@ un-spec'd** — and the two dishonest ways out are both refused here: marking it
 of the leaf, or building a door to answer my own claim while I am the party it would exempt. The
 blind pass classified it contractual from the statement alone, before anybody knew whether a door
 existed; that classification stands and so does the debt.
+
+**RE-WALKED 2026-12-25 and the debt is UNCHANGED — recorded with its date, so a reader can tell a
+standing finding from a stale one.** I went looking for a door a second time rather than citing the
+paragraph above: every `subscribe` in `api/` belongs to CHAT subscriptions (`api/Chats.js` — who is
+in a room and how they got there), and a registry row carries `id`, `kind`, `path`, `project`,
+`serves`, derived state and `stale`, with no leaf attributes at all. Nothing exposes a registered
+document's `subscribe=`. Both dishonest exits are refused on the same grounds as before, and the
+honest state is the one `gap-authoring` names: TRUE, and structurally un-spec'd.
 
 **A FINDING FROM GOING TO LOOK, recorded because nobody was asking the question:**
 `Hub.Agent.documents` indexes `.claude/worktrees/` copies — `withMembers: 39`, every one of them a
