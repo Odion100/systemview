@@ -88,11 +88,41 @@ address; from that same memory the documented prose opens by heading.
 
 The refusal is CONSTRUCTIVE in the shape the concept refusal already uses — it names the nearest existing concepts and the coining path — and the bar it sets is deliberately low: **an edge to something that already exists is enough.** `relates-to` is the permitted weak verb. You are asked to say what the thing touches, not to promote its subject.
 
-<claim id="c-an-edgeless-save-is-refused-with-a-way-forward" owner="autobot">When an agent tries to remember something without saying what it is about, it gets back a refusal naming the nearest existing concepts and how to coin a new one — never a saved record, and never a bare no</claim>
+<claim label="When an agent tries to remember something without saying what it is about, it gets back a refusal naming the nearest existing concepts and how to coin a new one — never a saved record, and never a bare no" id="c-an-edgeless-save-is-refused-with-a-way-forward" owner="autobot" state="met" by="autobot" at="1798216805853" note="MET by slice 2 (autobot 73dd6e3, 01514fe, b031c10), proved at Autobot.Test.gateDoorRemember. AND THE FIRST BUILD DID NOT MEET IT — I read the sentence back rather than my summary of it. The claim promises the refusal names THE NEAREST EXISTING CONCEPTS AND HOW TO COIN A NEW ONE, which is §2's own wording ('constructive in the shape the concept refusal already uses'), and my edge refusal named the law, the bar and the weak verb and stopped there. Found by probing the real door before writing the spec, not by reading the code. The edge refusal now wears the concept refusal's shape; the cap refusal deliberately does NOT, because its way forward is the chapter and a list of adjacent concepts there points away from the only two things that resolve it. What stands now at the door: NOT saved, the law named, the bar as one-or-more-never-exactly-one, the nearest existing concepts with their scopes, relates-to as a verb that would satisfy it, the doctrine's dialable address, and the coining path. The entry carries its own CONTROL — the same save stating one edge is kept — so the refusal is a floor and not a wall. Falsified by reverting the handler: this entry reds on the way-forward half while the pre-existing nameless-save entry stays green, which is exactly why the loss went unnoticed. BOUND: the gate's concept store is scratch per hub process, so a green here buys the module's behaviour and not the live store's." told="autobot">
+THE WAY FORWARD IS THE HALF THIS CLAIM IS ABOUT, and the first build did not have it. The refusal
+named its law, the bar and the weak verb and stopped — while the sentence promises **the nearest
+existing concepts and how to coin a new one**, which §2 asked for in those words. For an edge refusal
+those nearest concepts ARE the way forward: they are what this record could be tied to, and the
+coining path is what to do when none of them is the subject. The edge refusal now wears the concept
+refusal's shape; the cap refusal deliberately does not, because its way forward is the chapter.
+
+The entry carries its own CONTROL — the same save stating one edge is kept — so the refusal reads as
+a floor somebody can step over rather than a wall.
+<test project="autobot">Autobot.Test.gateDoorRemember</test>
+
+<file project="autobot">specs/tests/Test.gateDoorRemember.rfc099-s2.json</file>
+<file project="autobot">tests/memory-laws.js</file>
+</claim>
 
 <claim id="c-a-memory-keeps-every-tie-it-states" owner="autobot">When an agent remembers something that touches four subjects and says so, all four ties are kept and nothing anywhere treats one of them as the real one</claim>
 
-<claim id="c-no-tie-is-ever-guessed-for-an-agent" owner="autobot">An agent is never given a tie it did not state: when the words of what it wrote happen to name other subjects, it still ends up with exactly the ties it declared</claim>
+<claim label="An agent is never given a tie it did not state: when the words of what it wrote happen to name other subjects, it still ends up with exactly the ties it declared" id="c-no-tie-is-ever-guessed-for-an-agent" owner="autobot" state="met" by="autobot" at="1798216815202" note="MET by slice 2 (autobot 73dd6e3, b031c10, 71f179d), proved at Autobot.Test.gateDoorRemember. This is the load-bearing one — the section says a reader should press it hardest, because deleting the scan and keeping a helpful fallback would pass the other two. So the world is built to give the deleted scan something to find: two other concepts declared and then named by their EXACT ids in the save's own prose, boundary-matched the way that scan matched them. The save lands, and a measuring read walks the subject back to OUT: nothing. Asserted positively because there is no negative string validator in the runner, and that is the stronger assertion anyway — a guessed edge would be listed right there. Pinned at the module twice: tests/memory-laws.js measures it through the real verb, and tests/context-gate.js now asserts the INVERSE of what it used to assert, against the same fixtures. That test had been red since 73dd6e3 and I had only pulled the saved spec entry; the honest repair was not to delete the case but to keep its world — part and part-two, the hyphen-prefix pair autobot-92's countersign fixture was built from, the exact boundary the scan existed for. If anything ever infers again, those are the words it will infer from. WHAT THIS DOES NOT BUY: that declared ties are KEPT. At this slice the write still lands in the observation store, so what is proved is the negative half — nothing invented — and c-a-memory-keeps-every-tie-it-states is slice 4's." told="autobot">
+THE WORLD IS BUILT SO THE DELETED SCAN WOULD HAVE HAD SOMETHING TO FIND. Two other concepts are
+declared and then named by their exact ids in the save's own prose, boundary-matched the way that
+scan matched them. The save lands, and a measuring read walks the subject back: it gained no
+outbound edge, and no guessed tie appears on it in either direction.
+
+Asserted POSITIVELY as `OUT: nothing`, because there is no negative string validator — and that is
+the stronger assertion anyway: a guessed edge would be listed there instead.
+
+The module half is pinned twice over. `tests/memory-laws.js` measures the same thing through the real
+verb, and `tests/context-gate.js` now asserts the INVERSE of the case it used to assert, against the
+same fixtures — `part` and `part-two`, the hyphen-prefix pair the scan existed for.
+<test project="autobot">Autobot.Test.gateDoorRemember</test>
+
+<file project="autobot">specs/tests/Test.gateDoorRemember.rfc099-s2.json</file>
+<file project="autobot">tests/context-gate.js</file>
+</claim>
 
 **Do these claims add up to the intent?** The section's intent is that a memory's tie to the model is STATED and therefore cannot be wrong in the direction the current scan is wrong in. Three claims, three different looks: the refusal when nothing is stated, the faithfulness when several are, and the absence of anything invented. The third is the load-bearing one — it is the whole defect this document opens on, and it is the one a reader should press hardest, because deleting the scan and keeping a "helpful" fallback would pass the other two.
 
@@ -239,9 +269,36 @@ That second branch is the one a cap alone would miss, and it is most of the traf
 
 **Which is why the count is the right trigger for both.** One measurement — memory edges landing on a concept — answers *write the chapter* before the chapter exists and *amend the chapter* after it does, and the agent never has to know which question it was asking.
 
-<claim id="c-too-much-about-one-subject-is-refused-with-the-reason" owner="autobot">When an agent tries to remember one more thing about a subject that is already carrying too much, it is refused and told which subject, how much is tied to it, and that the next thing owed is the write-up</claim>
+<claim label="When an agent tries to remember one more thing about a subject that is already carrying too much, it is refused and told which subject, how much is tied to it, and that the next thing owed is the write-up" id="c-too-much-about-one-subject-is-refused-with-the-reason" owner="autobot" state="met" by="autobot" at="1798216822959" note="MET by slice 2 (autobot 73dd6e3, 01514fe, b031c10), proved at Autobot.Test.gateDoorRemember. AND IT WAS UNMET AT THE DOOR UNTIL TODAY while the law behind it was correct: capLaw returned subject, tied, cap and accepts, and the remember handler relayed three hand-picked fields, so an agent met the sentence and none of the facts. The entry asserts all four off the real door's own answer — the subject's address, the count, the bound it crossed, and the write-up as the thing now owed. THE WORLD IS DECLARED RATHER THAN REMEMBERED, and that is where the slice boundary falls rather than a shortcut around a door: the cap counts memory RECORDS pointing at a subject, and at this slice remember still writes its note to the observation store, so twelve memories cannot be built by remembering twelve things. gateSeedMemories declares them, returns a readiness count and measures nothing; the probe is the thirteenth save, at the real door. Falsified by reverting the handler — this entry reds on five assertions, every one of them a fact the sentence promises. BOUND: the bound under test is the production twelve, not a lowered one, because a spec proving the law at a bound nobody runs with proves the wrong thing." told="autobot">
+ALL FOUR FACTS REACH THE AGENT, and before the door was fixed none of them did: the laws were correct
+in the store and the handler relayed three hand-picked fields. The entry asserts the subject's
+address, the count, the bound it crossed, and the write-up as the thing now owed — each read off the
+real door's own answer.
 
-<claim id="c-a-written-up-subject-hands-back-its-document" owner="autobot">When that subject has already been written up, the refusal hands the agent the document's address, so what it was holding goes into the chapter as an update rather than becoming another record beside it</claim>
+THE WORLD IS DECLARED, NOT REMEMBERED, and that is a fact about where the slice boundary falls rather
+than a shortcut. The cap counts memory RECORDS pointing at a subject; at this slice `remember` still
+writes its note to the observation store, so twelve memories cannot be built by remembering twelve
+things. A world facilitator declares them and measures nothing — the probe is the thirteenth save, at
+the real door.
+<test project="autobot">Autobot.Test.gateDoorRemember</test>
+
+<file project="autobot">specs/tests/Test.gateDoorRemember.rfc099-s2.json</file>
+<file project="autobot">tests/memory-laws.js</file>
+</claim>
+
+<claim label="When that subject has already been written up, the refusal hands the agent the document's address, so what it was holding goes into the chapter as an update rather than becoming another record beside it" id="c-a-written-up-subject-hands-back-its-document" owner="autobot" state="met" by="autobot" at="1798216830505" note="MET by slice 2 (autobot 73dd6e3, 01514fe, b031c10), proved at Autobot.Test.gateDoorRemember. THE SHARPEST INSTANCE OF WHAT THE DOOR WAS LOSING, and worth recording as its own fact rather than folded into the one above: the refusal's sentence always said the subject had been WRITTEN UP, and never gave the address — so an agent was told its record belonged in a chapter it had no way to reach, which is strictly worse than a bare no. The law computed the document, logged it with the refusal, and the handler dropped it one layer later. The entry now asserts the address itself and the sentence naming what the agent holds as an update to that chapter rather than a record beside it, both read off the real door. This is also the branch a rate limit cannot have, which is why it is a separate claim from the cap's: same count, same law, and the answer is an address instead of a refusal. Falsified by reverting the handler — the two assertions carrying the address both red while the why-sentence ones still pass, which is the contrast that shows the loss was the door's and not the law's." told="autobot">
+THE SHARPEST CASE OF THE DOOR'S LOSS. The refusal's sentence always said the subject had been WRITTEN
+UP — and never gave the address, so an agent was told its record belonged in a chapter it could not
+reach. The entry now asserts the address itself, and the sentence naming what the agent is holding as
+an update to that chapter rather than a record beside it.
+
+Reverting the handler reds exactly this: the law's own `document` field was computed, logged in the
+refusal, and dropped one layer later.
+<test project="autobot">Autobot.Test.gateDoorRemember</test>
+
+<file project="autobot">specs/tests/Test.gateDoorRemember.rfc099-s2.json</file>
+<file project="autobot">tests/memory-laws.js</file>
+</claim>
 
 **Do these claims add up to the intent?** The intent is that the cap is a CLUE rather than a quota, and the clue's whole content is the question *does the document exist yet*. Two claims because there are two answers and they hand back different things — the write-up as the next thing owed, or the chapter's address. A single claim covering both would hide exactly the branch that distinguishes this from a rate limit.
 
