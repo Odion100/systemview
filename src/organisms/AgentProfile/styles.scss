@@ -205,31 +205,6 @@
     border-radius: 4px;
   }
   &__doc-chip--off { opacity: 0.55; }
-  &__toolgroup { margin-bottom: 10px; }
-  &__toolgroup-head {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--sv-text-muted);
-    margin-bottom: 3px;
-  }
-  &__tooltoggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 2px 8px;
-    border: 1px solid var(--sv-border);
-    border-radius: 5px;
-    background: var(--sv-surface);
-    color: var(--sv-text-muted);
-    font-family: ui-monospace, Menlo, monospace;
-    font-size: 11px;
-    cursor: pointer;
-    input { margin: 0; cursor: pointer; }
-    &--off {
-      opacity: 0.5;
-      text-decoration: line-through;
-    }
-  }
   &__section-head {
     font-size: 11px;
     text-transform: uppercase;
@@ -445,12 +420,6 @@
     margin-top: 7px;
   }
 
-  // THE REAL LISTS — capability names from the SDK init message, wrapped tight.
-  &__caps {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
   &__cap {
     padding: 2px 8px;
     border: 1px solid var(--sv-border);
@@ -467,29 +436,6 @@
     }
   }
 
-  &__mcp {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12.5px;
-    td { padding: 5px 8px; border-bottom: 1px solid var(--sv-border); vertical-align: baseline; }
-  }
-  &__mcp-name { font-weight: 600; color: var(--sv-text-strong); white-space: nowrap; }
-  &__mcp-url { color: var(--sv-blue); font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
-  &__mcp-del {
-    border: none;
-    background: none;
-    color: #d64c4c;
-    cursor: pointer;
-    font-size: 15px;
-    &:hover { color: #b03636; }
-  }
-  // same semantics as the services log: green = connected/live, amber = standby
-  &__mcp-status--on { color: #4caf50; }
-  &__mcp-status--off { color: #d9a441; }
-  &__mcp-lock {
-    font-size: 11px;
-    color: var(--sv-text-faint);
-  }
 
   &__knows {
     display: flex;
@@ -686,13 +632,11 @@
   border-color: #d64c4c55;
   &:hover:not(:disabled) { background: #d64c4c1c; color: #d64c4c; }
 }
-// EVERY ADD BUTTON GETS AIR, ON THE CLASS. He has now reported this twice — once for `+ new chore`
-// sitting flush against the last chore line, and again for `+ new job` doing the identical thing.
-// The first time I fixed the INSTANCE (`.agent-profile__chores + &`, one sibling selector), so the
-// next button added to this class inherited nothing and reproduced the bug immediately. That is the
-// whole lesson: a one-off selector is a fix for one screen, and the class is what the next button
-// reads. Three buttons wear this class today — new chore, new job, new hook — and anything added
-// later now starts correct instead of starting flush.
+// EVERY ADD BUTTON GETS AIR, ON THE CLASS, not on one instance. He reported it twice — once for a
+// button sitting flush against the list above it, then again for the next button added to the same
+// class, because the first fix had been a sibling selector for one screen. The class is what the
+// next button reads. (The chore, job and hook buttons that prompted it are on the Agents tab now;
+// the rule stays here because `__newrow` still wears it and the lesson is about the class.)
 // NAMING IN PLACE — the row that replaces a browser prompt box (which Electron does not implement
 // at all, and which this codebase had already rejected for covering the row it asks about).
 .agent-profile__newrow {
@@ -830,13 +774,6 @@
   cursor: pointer;
   &:hover { color: var(--sv-text); }
 }
-// THE CONTROLS SIT AT THE FAR END, and whichever comes first takes the gap. Written as two rules
-// in this order on purpose: the delete claims the gap by default, and a `reset` appearing before it
-// takes the gap instead — later rule, same specificity, so it wins. (The first version of this was
-// four rules contradicting each other, which is how a stylesheet starts lying about its own
-// layout.)
-.agent-profile__chore > .agent-profile__hook-btn--del { margin-left: auto; }
-.agent-profile__chore-reset + .agent-profile__hook-btn--del { margin-left: 0; }
 
 
 
