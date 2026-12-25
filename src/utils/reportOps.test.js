@@ -103,6 +103,9 @@ const delDoor = ({ index, write, del } = {}) => {
     },
     writeFile: async (a) => {
       calls.write.push(a);
+      // An ARRAY lets a case answer differently per attempt — which is the only way to tell a retry
+      // that worked from one that never happened.
+      if (Array.isArray(write)) return write[Math.min(calls.write.length - 1, write.length - 1)];
       return write || { ok: true };
     },
     deleteFile: async (a) => {
@@ -156,6 +159,32 @@ describe("deleteReport — the index write is guarded and the answer is not swal
     const res = await deleteReport("sv", ".systemview/report.sv.a.md");
     expect(res.ok).toBe(false);
     expect(res.error).toMatch(/read-only file system/);
+  });
+
+  it("RETRIES ONCE when the index moved under it, and says so in the answer", async () => {
+    const calls = delDoor({
+      index: ONE,
+      write: [{ ok: false, conflict: true, current: "{}" }, { ok: true }],
+    });
+    const res = await deleteReport("sv", ".systemview/report.sv.a.md");
+    expect(res).toMatchObject({ ok: true, retried: true });
+    expect(calls.write).toHaveLength(2); // read-prune-write really ran twice
+    expect(calls.del).toHaveLength(1); // and the file half happened after the retry landed
+  });
+
+  it("retries ONCE and never loops — a second conflict is real contention and is held", async () => {
+    const calls = delDoor({ index: ONE, write: [{ ok: false, conflict: true, current: "{}" }] });
+    const res = await deleteReport("sv", ".systemview/report.sv.a.md");
+    expect(res).toMatchObject({ ok: false, conflict: true, retried: true });
+    expect(res.error).toMatch(/kept changing/);
+    expect(calls.write).toHaveLength(2); // twice, not three times, not forever
+    expect(calls.del).toHaveLength(0);
+  });
+
+  it("does not claim a retry it never made", async () => {
+    delDoor({ index: ONE });
+    const res = await deleteReport("sv", ".systemview/report.sv.a.md");
+    expect(res.retried).toBe(false);
   });
 
   it("a plain write failure is reported too — ok:false is an answer, not an exception", async () => {

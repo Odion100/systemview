@@ -5,7 +5,7 @@ import Markdown from "../../atoms/Markdown/Markdown";
 import DescriptionBox from "../../atoms/DescriptionBox/DescriptionBox";
 import { EditorThemeToggle, useEditorDark } from "../../atoms/CodeView/editorTheme";
 import OwnerCrumb from "../../atoms/OwnerCrumb/OwnerCrumb";
-import { raiseError } from "../../atoms/Banner/bannerStore";
+import { raise, raiseError } from "../../atoms/Banner/bannerStore";
 import "./styles.scss";
 import { reportScope } from "./reportScope";
 
@@ -142,35 +142,59 @@ const ReportsTab = ({ projectCode, serviceId, moduleName, methodName, openName, 
   // thing at the other end of the same contract.
   const saveIndex = useCallback(
     async (nsList, hide) => {
-      let onDisk = {};
-      let base = null;
+      // ONE ATTEMPT — read, re-apply this namespace onto what is there NOW, write against exactly
+      // the bytes that read produced. Everything that makes it re-runnable is inside here.
+      const attempt = async () => {
+        let onDisk = {};
+        let base = null;
+        try {
+          const res = await Plugin.readFile({ path: INDEX });
+          base = res && typeof res.content === "string" ? res.content : null;
+          onDisk = JSON.parse(res.content || "{}") || {};
+        } catch {
+          onDisk = {};
+          base = null; // unreadable or absent — there is nothing to be stale against
+        }
+        const next = { ...onDisk };
+        if (hide) next.__hidden = [...new Set([...(onDisk.__hidden || []), hide])];
+        if (nsList && nsList.length) next[nsKey] = nsList;
+        else delete next[nsKey];
+        const res = await Plugin.writeFile({ path: INDEX, content: JSON.stringify(next, null, 2) + "\n", base });
+        return { res, next };
+      };
       try {
-        const res = await Plugin.readFile({ path: INDEX });
-        base = res && typeof res.content === "string" ? res.content : null;
-        onDisk = JSON.parse(res.content || "{}") || {};
-      } catch {
-        onDisk = {};
-        base = null; // unreadable or absent — there is nothing to be stale against
-      }
-      const next = { ...onDisk };
-      if (hide) next.__hidden = [...new Set([...(onDisk.__hidden || []), hide])];
-      if (nsList && nsList.length) next[nsKey] = nsList;
-      else delete next[nsKey];
-      setIndex(next);
-      const body = JSON.stringify(next, null, 2) + "\n";
-      try {
-        const res = await Plugin.writeFile({ path: INDEX, content: body, base });
+        // A RETRY IS ALLOWED; A SILENT RETRY IS NOT — the gap's step 4. This is the clearest case it
+        // names, because re-applying is a PURE FUNCTION of what is on disk: the namespace being
+        // edited is replaced and every other one is carried over, so a second read cannot mean
+        // anything different. ONE retry, never a loop — a second conflict is real contention, and a
+        // surface that keeps quietly trying is this gap's defect one layer up.
+        let { res, next } = await attempt();
+        let retried = false;
         if (res && res.conflict) {
-          // THE REFUSAL IS SURFACED, NOT SWALLOWED — the whole defect this gap records is an ack
-          // that disagrees with the outcome. `setIndex(next)` above already moved the list, so the
-          // pane is showing a change the disk refused: say so rather than leaving it to be
-          // discovered the next time somebody opens the tab.
+          retried = true;
+          ({ res, next } = await attempt());
+        }
+        if (res && res.conflict) {
           raiseError(
-            "Reports list not saved — it changed elsewhere",
-            "Another tab, another window or an agent wrote the reports index after this page read it, so your change was held instead of overwriting theirs. Nothing was lost on disk; press again to re-apply it on top of what is there now.",
+            "Reports list not saved — it kept changing",
+            "Another tab, another window or an agent wrote the reports index twice while this was saving, so your change was held instead of overwriting theirs. Nothing was lost on disk; press again.",
           );
           return;
         }
+        // THE LIST MOVES OFF THE WRITE'S ANSWER, NOT AHEAD OF IT. This used to `setIndex` before the
+        // write, which is the gap's shape in miniature: the pane showed a change the disk had
+        // refused. An index write is a few milliseconds, and a surface that is right is worth more
+        // than one that is early.
+        setIndex(next);
+        // AND THE RETRY IS SAID OUT LOUD. It self-clears; an error would be the wrong instrument for
+        // something that worked, and silence would be the wrong instrument for something that had
+        // to happen twice.
+        if (retried)
+          raise(
+            "info",
+            "Reports list saved on a second pass",
+            "It had changed under this page while you were saving, so your change was re-applied on top of what is there now.",
+          );
       } catch (e) {
         raiseError("Couldn't save the reports index", e && (e.message || String(e)));
       }

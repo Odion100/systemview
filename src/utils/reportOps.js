@@ -23,47 +23,68 @@ import { getAgent } from "./hub";
 // delete nobody can tell failed is the defect, not the failure.
 export async function deleteReport(projectCode, path) {
   const files = hostFiles(projectCode);
+  const INDEX = ".systemview/reports.index.json";
+  // ONE ATTEMPT AT THE INDEX HALF: read, prune, write against exactly what was read.
+  //
   // THE READ AND THE WRITE GET SEPARATE TRIES ON PURPOSE. An index that cannot be READ is not a
   // reason to refuse anything — a project whose reports are all registered legitimately has no
   // index file, and the old single `try` could not tell that apart from a write that failed.
-  let base = null;
-  let idx = null;
-  try {
-    const res = await files.readFile({ path: ".systemview/reports.index.json" });
-    base = res && typeof res.content === "string" ? res.content : null;
-    idx = JSON.parse(res.content || "{}");
-  } catch {
-    idx = null; // no index, or unreadable — nothing to prune and nothing to be stale against
-  }
-  if (idx) {
+  const pruneOnce = async () => {
+    let base = null;
+    let idx = null;
+    try {
+      const res = await files.readFile({ path: INDEX });
+      base = res && typeof res.content === "string" ? res.content : null;
+      idx = JSON.parse(res.content || "{}");
+    } catch {
+      return { skipped: true }; // no index, or unreadable — nothing to prune, nothing to be stale against
+    }
     Object.keys(idx).forEach((k) => {
       idx[k] = (idx[k] || []).filter((x) => !(x && x.path === path));
     });
-    let w = null;
     try {
-      w = await files.writeFile({
-        path: ".systemview/reports.index.json",
+      const w = await files.writeFile({
+        path: INDEX,
         content: JSON.stringify(idx, null, 1),
         base, // null is a first write and the hub's guard does not fire on it (api/index.js:964)
       });
+      return { w };
     } catch (e) {
-      return { ok: false, path, error: String((e && e.message) || e || "the reports index could not be written") };
+      return { threw: String((e && e.message) || e || "the reports index could not be written") };
     }
-    if (w && w.conflict)
-      return {
-        ok: false,
-        conflict: true,
-        path,
-        error: "the reports index changed after it was read — the delete was held, and the report is still listed",
-      };
-    if (w && w.ok === false) return { ok: false, path, error: w.error || "the reports index could not be written" };
+  };
+
+  // A RETRY IS ALLOWED; A SILENT RETRY IS NOT — the gap's own step 4, and it is reachable only now
+  // that the refusal exists. Pruning this index is a PURE FUNCTION OF WHAT IS ON DISK (remove every
+  // row whose path is this one), so re-reading and re-applying cannot mean anything different the
+  // second time — which is exactly the property a retry needs and the reason a document body write
+  // would not get one. ONE retry, never a loop: a second conflict means real contention, and a
+  // surface that keeps quietly trying is the invisible-write defect wearing a fix's clothes.
+  let attempt = await pruneOnce();
+  let retried = false;
+  if (attempt.w && attempt.w.conflict) {
+    retried = true;
+    attempt = await pruneOnce();
   }
+  if (attempt.threw) return { ok: false, path, retried, error: attempt.threw };
+  if (attempt.w && attempt.w.conflict)
+    return {
+      ok: false,
+      conflict: true,
+      path,
+      retried,
+      error: "the reports index kept changing while this was being written — the delete was held, and the report is still listed",
+    };
+  if (attempt.w && attempt.w.ok === false)
+    return { ok: false, path, retried, error: attempt.w.error || "the reports index could not be written" };
   try {
     if (files.deleteFile) await files.deleteFile({ path });
   } catch (e) {
-    return { ok: false, path, error: String((e && e.message) || e || "the report file could not be deleted") };
+    return { ok: false, path, retried, error: String((e && e.message) || e || "the report file could not be deleted") };
   }
-  return { ok: true, path };
+  // `retried` travels with the answer so a CALLER can say it happened. A retry nobody can observe is
+  // the thing this gap is about, one layer up.
+  return { ok: true, path, retried };
 }
 
 // WHAT EXISTS — the index read once, answered as sets, so a list can ask "is this report real"

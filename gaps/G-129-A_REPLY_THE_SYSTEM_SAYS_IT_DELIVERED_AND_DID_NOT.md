@@ -200,6 +200,53 @@ So:
   here** — because the measured loss was never a race inside `reply`. It was a LATER whole-document
   write carrying no pre-image at all.
 
+### Steps 3–6 are BUILT — and step 6's CENSUS falsified the list this gap had been carrying
+
+Step 3 took the hub's own read-modify-write doors (board ×5, `replaceInFiles` with a per-file
+conflict, the report index) and surfaced two things rather than leaving them looking handled: the
+report BODY write takes no pre-image because that door never reads, and the index write was
+discarding its own result in a bare catch. Step 4 found **four** providers where the design said one
+— `hostFiles`, `hostBackedPlugin`, the machine door and the CLI's own file layer — the fourth located
+by a blind pass inside the source guard's own blind spot, and it refuted a sentence in the step-4
+commit itself (`CodePane.js:156` never resolves that provider, so the guard protects no live save
+today; it stays for the honest reason instead of the invented one). Step 5 was the board panel, the
+one door where a refusal is the WRONG fix.
+
+**Step 6 was supposed to be "the remaining window callers", and the list of seven this document had
+been carrying was wrong in both directions.** Read off disk, `src/` holds **ten** write sites:
+
+| site | state found | what it got |
+|---|---|---|
+| `ReportsTab` report save | **already carried `base`, a conflict branch and a deliberate second-save override** | nothing — it was never pending |
+| `ReportsTab.restoreSnap` | no pre-image, no sentence | **exempt, and now says so** |
+| `CodePane.restoreSnap` | no pre-image, no sentence | **exempt, and now says so** |
+| `ReportsTab.saveIndex` | already re-reads and merges every OTHER namespace | the pre-image it computed the merge from |
+| `reportOps.deleteReport` | no pre-image **and** a bare `catch {}` returning nothing | a refusal that stops BOTH halves, and an answer |
+| `comments.js` `persist` | whole sidecar from a mount-time buffer | **three-way merge** |
+| `codeComments` `save` | identical | **three-way merge** |
+| `Objective.detachGap` | no pre-image, **and it writes into another project's repo** | a refusal that does not join `detached` |
+| `AgentChat` TV write | `.catch(() => {})` — a refusal would be invisible | a refusal that is SAID |
+| `ReportsTab.create` | writes a fresh body over a path that may already hold a report | **nothing — different bug class, noted** |
+
+**THE SPLIT IS 3 REFUSE / 2 MERGE / 2 EXEMPT, AND IT IS DECIDED BY WHETHER A HUMAN IS MID-SENTENCE IN
+FRONT OF THE SURFACE** — not by whether the data is an accumulator or a document, which is how the
+carried list had been organised. Step 5 had already taught that and the list still had it the other
+way round, which is the finding worth more than the ten rows: **a list carried across a compaction is
+not a measurement.**
+
+Two judgments inside the merge are worth reading because they differ from the board deliberately.
+Arrivals **sort by stamp** in a reply thread and **append** in a code sidecar, where the board
+prepends — a conversation is chronological and a code thread is anchored to a line range, so neither
+is "order is his". And a **null seen set is a UNION here and an empty carry on the board**: with no
+seen set no omission can be read as deliberate, and which way fails safe depends on where the held
+state came from. The board only ever saves what a successful read produced; `useComments` sets `{}`
+when the read FAILS, so carrying nothing there would write `{}` over a sidecar full of conversation.
+
+**What the window's half deliberately does NOT cover, said plainly:** an `app:` comment key's threads
+live in the hub's own `api/Comments.js`, which owns its file — a merge written from the window would
+be a second opinion about a document that process does not read. The same guard belongs at that door
+and is not claimed here.
+
 ### Order
 
 

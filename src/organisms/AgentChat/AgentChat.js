@@ -77,7 +77,7 @@ import ContextCog from "./ContextCog";
 import BandSettings from "./BandSettings";
 import { unseenSubagents } from "./unseenSubagents";
 import { deleteReport as deleteReportFile, reportIndexSets, listReports } from "../../utils/reportOps";
-import { raiseError } from "../../atoms/Banner/bannerStore";
+import { raise, raiseError } from "../../atoms/Banner/bannerStore";
 import SEND_ICON from "../../assets/send.png";
 import { collectLinks } from "./chatLinks";
 import { joinSpoken } from "./spokenJoin";
@@ -5255,6 +5255,10 @@ const countdown = (str, now = Date.now()) => {
       );
       return;
     }
+    // A RETRY HAPPENED AND IT IS SAID — `deleteReport` re-reads and re-applies once when the index
+    // moves under it, which works, and a retry nobody can observe is this gap one layer up.
+    if (res && res.retried)
+      raise("info", "Report deleted on a second pass", "The reports list had changed while this was being written, so the removal was re-applied on top of it.");
     setAllReports((cur) => (cur || []).filter((x) => x.path !== r.path));
     // …and every show RECORD carrying this report goes hidden with it — leaving them was the
     // zombie's other half: the restore found an unhidden record for a file that no longer existed.
