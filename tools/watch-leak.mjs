@@ -68,11 +68,19 @@ try {
   const a = rows[0], z = rows[rows.length - 1];
   const dN = z.Nodes - a.Nodes, dL = z.L - a.L;
   console.log(`\nOVER ${z.t}s:  nodes ${dN >= 0 ? "+" : ""}${dN}  listeners ${dL >= 0 ? "+" : ""}${dL}  heap ${((z.H - a.H) / 1048576).toFixed(1)}MB  messages ${a.msgs} -> ${z.msgs}`);
-  const grew = dN > 500;
+  // JUDGE THE TAIL, NOT FIRST-TO-LAST. Mounting the app is a one-off step of a thousand-odd nodes
+  // and a first-to-last delta cannot tell it from accumulation — measured 2026-12-25, this tool
+  // reported "GREW by 1096" and took a 35MB snapshot of a page whose last FIVE samples were
+  // identical to the node. A leak keeps going; a mount happens once.
+  const tail = rows.slice(1);
+  const tailGrowth = tail.length > 1 ? tail[tail.length - 1].Nodes - tail[0].Nodes : 0;
+  console.log(`AFTER MOUNT (from t+${tail[0] ? tail[0].t : 0}s, the one-off step excluded): nodes ${tailGrowth >= 0 ? "+" : ""}${tailGrowth} over ${tail.length} samples`);
+  const grew = tailGrowth > 300;
   if (!grew) {
-    console.log("NO GROWTH. This instance did not reproduce it, and the honest reading is about THIS");
-    console.log("instance rather than about the product: a fresh browser has no attached session and");
-    console.log("no transcript, so it is not in the state his window is in. Not evidence of absence.");
+    console.log("NO SUSTAINED GROWTH. Whatever rose did so once, at mount. This instance did not");
+    console.log("reproduce it, and the honest reading is about THIS instance rather than the product:");
+    console.log("a fresh browser has no attached session and no transcript, so it is not in the state");
+    console.log("his window is in. NOT evidence of absence.");
   } else {
     console.log(`GREW by ${dN} nodes — taking a snapshot, because now it is a snapshot of something.`);
     chunks = [];

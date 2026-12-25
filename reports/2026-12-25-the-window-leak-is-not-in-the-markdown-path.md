@@ -78,6 +78,20 @@ Nothing adopted from another document either. Those 12,482 nodes are genuinely u
 - **Every number here is from his window on the DOCS tab.** None of it describes a streaming window, which is the state that leaks. The 2026-12-07 growth figures are the only streaming measurement that exists and I did not reproduce them.
 - **No suite was run for the product**, because nothing in `src/` changed. `smoke:lost-blocks` green at 802 documents covers this document's own blocks and says nothing about the leak.
 
+## ADDED THE SAME EVENING — a heap snapshot of the real app, and the baseline is clean
+
+**Appended rather than folded in, because it is new evidence rather than a correction of what was believed above.**
+
+The watcher ran its full six minutes against the live hub and then took a snapshot. Decoded: **375,662 heap nodes, 1,716,557 edges — and ZERO objects named `Detached …`.** The real application, mounted and settled, holds no reachable detached DOM at all.
+
+That is worth having and it is narrower than it sounds. It says the baseline app is clean, so the 12,482 nodes in his window are produced by SESSION ACTIVITY and not by the app's own mount. It does not say anything about a streaming window, because this instance never had a session: `msgs 0` for all nine samples.
+
+**AND THE WATCHER OVER-CLAIMED, which I caught by reading its table instead of its verdict.** It printed `GREW by 1096 nodes — taking a snapshot, because now it is a snapshot of something` and took a 35MB snapshot of a page whose last five samples were **identical to the node**. All 1,096 landed in the first 45 seconds: that is the app mounting, which happens once, and my threshold compared first-to-last so it could not tell a one-off step from accumulation. Fixed to judge the TAIL and to report the post-mount figure separately.
+
+That makes **three** instruments of my own in one day that answered cleanly about the wrong thing — the detached subtraction, the backtick that silently terminates a template literal, and now a growth verdict that could not see a step. Each was caught by looking at the numbers underneath the answer rather than at the answer.
+
+<commit sha="ea22ac1f"/>
+
 ## The one thing that is his, and it is cheap now
 
 A heap snapshot of his live window GC-pauses it, which is why it was ruled out — **but that ruling was made when the heap was 523MB. It is 119MB now.** The pause is roughly a second or two, and it is the one instrument that ends this: the snapshot reader is already written and decodes 416,240 nodes in seconds. One press, at a moment that costs him nothing, and the retainer gets named instead of characterized a fifth time.
