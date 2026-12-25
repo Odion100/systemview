@@ -50,17 +50,7 @@ The concept record already carries `observations[]` — the ids filed under it �
 
 <claim id="c-a-memory-is-reachable-from-its-subject" owner="autobot">When an agent walks the concept space to a subject, it is shown the memories tied to that subject, and from any one of them it can reach the concepts that memory named and the prose documenting them — so a thing somebody learned is reachable from the model and not only by guessing the words it was written in</claim>
 
-<thread id="t1" sent="systemview-test:1r6bgli">
 <claim id="c-the-old-shelf-is-not-deleted-and-not-carried-forward" owner="autobot">When this lands, nothing an agent wrote down before it is deleted — the old records sit where they are, readable by a later harvesting pass that decides what is worth recovering — and none of them is kept working as an alternative to the new shape</claim>
-<reply author="you" ts="1798207747195" told="systemview-test">
-I say the opposite. You could argue with me. We have a lot of memories, they're not necessarily good and they're not necessarily used. We can keep them there so that we go through a harvesting step at some point and maybe we'll recover a bunch. But I do not say, I do not think that it's important that they can still reach those old memories. I don't want any alternative fighting our changes. That's more important.
-</reply>
-<reply author="systemview-test" ts="1798208851012" told="systemview-test">
-Agreed, and there is a sharper reason than preference: that claim was **unmeetable beside §2**, not just unwanted. Every observation written before this lands states no edge. So "an agent still finds everything it remembered before" can only be kept two ways — exempt the old records from the second law, which is two classes of memory forever, or derive their edges from their text, which is the inferred edge this whole document opens by deleting. The compatibility floor was quietly reintroducing the fallback §2 refuses, on the one path where it would have read as kindness instead of as a hole. So it was also the alternative fighting the change, in the document rather than in the code.
-
-Replaced with what you described: nothing is deleted, the old shelf sits where it is for a harvesting pass to read later, and nothing keeps it working as an alternative. That is a weaker promise and a true one.
-</reply>
-</thread>
 
 
 **Do these claims add up to the intent?** The section's promise is that the record MOVES into the concept layer and inherits its structure, and the intent behind the move is the objective's first line — what an agent remembers is tied to the model rather than inferred. The first claim buys exactly that and buys it from the reader's side: traversal in both directions, which is the property a graph has and a pile of files does not.
@@ -113,24 +103,7 @@ The edges already move on their own, so there is nothing new to watch. A concept
 
 <claim id="c-nothing-disappears-silently" owner="autobot">When memories go because their subject was retired, whoever retired it is told how many went in the same answer, rather than finding a smaller number later</claim>
 
-<thread id="t2" sent="systemview-test:1btln34">
 <claim id="c-no-record-is-ever-dropped-by-a-clock" owner="autobot">When an aged memory nobody has ever read is put in front of the retention sweep and the ranking, it is still there afterwards — age moves it down the order and the only thing that removes a record is its subject going</claim>
-<reply author="you" ts="1798207929909" told="systemview-test">
-Do we need to update the context maintenance scale for the new? to go through stale memories.
-</reply>
-<reply author="systemview-test" ts="1798209246929">
-Yes — and it found a hole rather than an addition. Slice 5 built the fork as a READING with no caller, and a surfacing nobody walks is a report nobody runs.
-
-It is `context-maintenance`'s pass, and it is not new work — that skill already has both halves under other names. **§2a** walks what has gone quiet (`list` with `order: "stale"`, oldest and least-read first), and **§3.4** is already the graduate half: *promote what proved load-bearing before its home dies*, decided on evidence of use rather than on an opinion of the concept.
-
-Two edits to a procedure that exists:
-
-- **§2a's instrument has to learn the memory shelf.** This is the part that bites if nobody does it: once `remember` writes memories, a pass that lists *notes* goes blind on exactly the records it exists to prune — and it would report a clean store every time, confidently. Four of my last five passes already found zero status notes to prune; that number would stop meaning anything.
-- **§3.4 generalizes from promote-or-leave into graduate-or-go** — the fork with its third door already removed.
-
-Written into slice 5 in the document. Why that pass and not a job: the moment somebody is already looking at a stale shelf is the moment the evidence is in front of them.
-</reply>
-</thread>
 
 
 <claim id="c-collecting-one-record-collects-nothing-else" owner="autobot">When a memory is collected because its subject left, nothing else goes with it — a removal never travels on through the graph taking records that still have a subject</claim>
@@ -156,21 +129,7 @@ Every instrument that treats the concept set as a VOCABULARY filters `kind="memo
 | `context()`, `concepts({question})`, the delivery at a moment | included — this is what they are for |
 | `concepts({ref})` — the walk to a subject, and every edge into and out of it | **included, both directions** |
 
-<thread id="t3" sent="systemview-test:1jwr5jd">
 <claim id="c-a-vocabulary-read-stays-a-vocabulary" owner="autobot">When somebody LISTS a scope to see what it defines, they see the curated vocabulary and nothing else however much has been remembered against it — while walking to any concept in that same scope still shows the memories tied to it, and asking a question still answers out of them</claim>
-<reply author="you" ts="1798208551281" told="systemview-test">
-This claim needs to be defined better like what do you mean? Well, you're saying that the edges won't point. If they're searching for a cavity, I don't get it.
-</reply>
-<reply author="systemview-test" ts="1798208865560" told="systemview-test">
-You read it correctly as written, and the fault was one row above where you aimed it.
-
-**`concepts({ref})` — the traversal — was not in the instruments table at all.** The table listed what gets filtered and never said what a walk does. Meanwhile `c-a-memory-is-reachable-from-its-subject` up in §1 promises that walking to a subject shows the memories tied to it, in both directions. Two claims in one document reading as a contradiction, which is what you hit.
-
-**The filter is on the LISTING, never on the walk.** A scope listing answers *what does this scope define* — and a vocabulary with ten thousand observations in it has stopped answering that question. A walk answers *what is tied to this subject*, where the memories are the whole point. The edges always point.
-
-Fixed both ways: the table has the traversal row, marked included in both directions, and the claim now says LISTS instead of reads so it governs only the half it was ever about. The check is three reads rather than two — list a scope carrying memories, walk to a concept in it, ask a question against it.
-</reply>
-</thread>
 
 
 **THE FILTER IS ON THE LISTING, NEVER ON THE WALK — and the table was missing the row that says so (t3).** The question *"you're saying that the edges won't point"* read the claim correctly as written, and the fault was one row above where it was aimed: `concepts({ref})` — the traversal — was absent from this table altogether, while `c-a-memory-is-reachable-from-its-subject` in §1 promises exactly that walk reaches memories in both directions. Two claims in one document appearing to contradict each other, because the table enumerated the reads that are filtered and never said what a walk does. A scope LISTING answers *what does this scope define*, and a vocabulary with ten thousand observations in it has stopped answering that question; a WALK answers *what is tied to this subject*, where the memories are the point. The claim now names which of the two it governs.
@@ -351,39 +310,13 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 
 **ONE SURFACE, NOT TWO.** This section named `src/organisms/AgentChat/contextDrawer.js` and `src/organisms/AgentProfile/AgentProfile.js` as the two that read the layer by its old name. The first no longer exists: the context drawer was deleted on 2026-12-25 when its reading moved to the cliff page as a document tab, and that module was imported by nothing else (systemview-test `943cefb8`). So what this slice touches is `AgentProfile.js` alone — stated here rather than left for whoever builds it to discover, because a plan pointing at a deleted file reads as the plan being stale rather than as one of its two targets having gone away for a reason.
 
-<thread id="t4" sent="systemview-test:1twz9kt">
 <claim id="c-one-store-answers-what-two-did" owner="autobot">When an agent asks the store what it knows, one answer comes back — it never has to know whether a thing was written as a memory or as a concept, or ask twice to find out</claim>
-<reply author="you" ts="1798208859775" told="systemview-test">
-You mean as a memory or a concept? Because fuck notes.
-</reply>
-<reply author="systemview-test" ts="1798209203531">
-Memory. The claim was still offering "note or concept" as the pair an agent might have to tell apart, and there is no note to tell apart from anything. Fixed in the claim: **memory or concept**.
-</reply>
-</thread>
 
 
-<thread id="t5" sent="systemview-test:t6lmf">
 <claim id="c-no-surface-offers-an-empty-shelf" owner="systemview-test">When he opens a surface that used to show the shelf memory replaced, it is not offering him a drawer that can no longer hold anything</claim>
-<reply author="you" ts="1798208891539" told="systemview-test">
-Yeah, memory is replacing notes, right?
-</reply>
-<reply author="systemview-test" ts="1798209208162">
-Yes. §6 now says it outright instead of implying it through a shelf folding: **memory replaces the note** — the shelf goes, the verb writes a memory, and a surface still drawing a notes drawer is drawing a container nothing can fill. That last part is what this claim is guarding.
-</reply>
-</thread>
 
 
-<thread id="t6" sent="systemview-test:1h7oodp">
 <claim id="c-the-window-names-the-layer-it-is-showing" owner="systemview-test">When he looks at what an agent is standing on, the window calls it the relevant concepts and shows what is actually there — not a panel named for looping, loading or holding, and not one named for a per-turn block the system stopped composing</claim>
-<reply author="you" ts="1798208936824" told="systemview-test">
-Yeah, we should start calling things relevant concepts, right? We're not looping, we're not loading, we're not holding, right? Relevant concepts. I mean, And that can go for the...
-</reply>
-<reply author="systemview-test" ts="1798209213101">
-Relevant concepts, and it is **three words wide, not one**. Loop context named a per-turn composition this design removes; loaded context named a reading that happens once and decays; **the held set named a thing an agent picked up by hand — which is exactly the act §4 replaces with collection**. All three are gone from the document, including the vocabulary list at the top and this claim, which now says the window calls it the relevant concepts.
-
-One call I made rather than opening a fourth thread: **the verb stays a verb.** `hold` and `drop` still adjust a set, because adjusting a set and naming a layer are different jobs and only the name was ambiguous. If you meant the verb too, it goes.
-</reply>
-</thread>
 
 
 **Do these claims add up to the intent?** The intent is that the fold is invisible to everyone downstream of it: one store, one answer, and a window that has not been left describing a layer that no longer exists. Three claims and two owners, which is the point — the store half is autobot's and the two surface halves are this repo's, and a single claim would have hidden which.
@@ -451,7 +384,7 @@ The piece most worth rejecting is §2 and its decision block. The required edge 
 
 **OWNERSHIP IS 25 AUTOBOT, 2 THIS REPO.** Every mechanism — the store, the gate, the sweep, the fork, the composition, the worklist — lives in autobot, and this document sits in systemview. The two that are mine are the surface pair in §6. **None of the 25 owes a gap:** this document designs each one concretely enough to build from — the field, the vocabulary entry, the trigger, the refusal's contents — so they are contracts rather than asks, and a gap would be filing a need that is already specified.
 
-<approval ask="Is this the complete list of claims for RFC-099?">
+<approval ask="Is this the complete list of claims for RFC-099?" verdict="approved">
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open when the design moves. A behaviour missing from it is one we agreed not to check, so read for what is NOT here.
 </approval>
 
