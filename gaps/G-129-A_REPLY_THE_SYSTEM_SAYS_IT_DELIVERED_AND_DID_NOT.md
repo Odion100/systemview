@@ -247,6 +247,16 @@ live in the hub's own `api/Comments.js`, which owns its file — a merge written
 be a second opinion about a document that process does not read. The same guard belongs at that door
 and is not claimed here.
 
+### The one thing to carry if the bridge ever DOES gain `base`
+
+Step 4 decided not to file the bridge provider's missing guard, and the reasoning sits in the code
+rather than in a decision block. If that is ever revisited, **this is the thing that will bite and is
+easy to miss:** the bridge handler ANNOUNCES the document on every write, while the hub path
+announces by hand afterwards. So a refused write must **not** announce — otherwise the registry is
+told about a parse of a file that was never written, and the document's own row then describes
+content that exists nowhere. That is this gap's disease arriving through the index instead of through
+the file: a record saying a write happened when it did not.
+
 ### Order
 
 
