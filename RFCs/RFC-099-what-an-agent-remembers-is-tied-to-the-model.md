@@ -16,7 +16,7 @@
 - **a foot** — a skill's `<ontology>` stanza, naming the material its procedure works on.
 
 
-<members who="systemview-test" sent="systemview-test:43x2oc"/>
+<members who="systemview-test|autobot" sent="systemview-test:43x2oc"/>
 ## The objective
 
 - What an agent remembers is tied to the model of the system, rather than inferred from the words it happened to use.
