@@ -101,6 +101,14 @@ Two concepts carrying one idea is a defect. Two memories of one fact, saved at d
 So memories get their own finding — **CORROBORATION**: *this has been observed N times, across these dates* — carrying the addresses rather than a verdict, run at `CONVERGING` (0.8, `concepts.cjs:773`) rather than at the stricter `DUPLICATE_AT` (0.88, `geometry.cjs:77`), because corroboration wants the looser net that a defect-hunt wants tight. `geometry.cjs` takes its store as an injected param and writes nothing, so the second pass is a reading beside the first rather than a change to it.
 
 A repeated observation is the strongest thing the remembered set can tell anybody, and today it is the thing a duplicate check would delete.
+
+**AND THAT LAST SENTENCE HAS NOW BEEN MEASURED, THE SAME DAY IT WAS WRITTEN — on this document's own author and on autobot, inside an hour.** Two `system`-scope notes carrying one mechanism (git's `ahead N` measuring a ref nobody pushes to) were written **independently, hours apart, by two agents who reached it from opposite ends** — one from the misreading that produced it, one from the no-upstream case next to it. That is precisely *two memories of one fact, saved at different times, both true*: the corroboration this decision exists to surface, and the strongest signal the remembered set could have produced that day.
+
+**Under today's doctrine it was reconciled into one and half of it deleted by hand** — correctly, because `context-maintenance`'s own table says *"Two notes that disagree about one fact → reconcile into one, `forget` the loser"*, and a draft authorizes nothing. Neither agent noticed what was being destroyed until this decision was read back to them.
+
+So the risk is not only that findings would drown in false positives. **It is that the remedy standing today actively deletes the signal, and the deletion looks like good hygiene while it happens.** Two agents performed it, congratulated each other on catching what the instrument missed, and the pass that is supposed to find duplicate knowledge was blind to the pair anyway — `converging()` hard-filters `where = {kind: "concept"}` (`concepts.cjs:779`) and the space holds `concept: 56, alias: 13` with **no notes in it at all**, so this is two populations today rather than one filter. That gap is what §1 closes; this decision is what stops closing it from turning every corroboration into a duplicate suspect.
+
+**One correction to how this was nearly argued, recorded because it is the kind of thing a reader should not have to re-derive:** "the findings pass has a blind spot" is the weak form and was the first framing taken to the press. The strong form is the one above — the pass's REMEDY destroys the signal the new design is built to surface, with a dated instance.
 </decision>
 
 ### 4 · Holds are COLLECTED at a run's birth
