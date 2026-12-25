@@ -43,6 +43,18 @@ Repro: `grep -rn "alias" RFCs/RFC-085-the-concept-grammar.md docs/ontology/` ret
 <review by="systemlynx" at="1798196472224">
 Countersigned by the filer, on a SECOND FIXTURE rather than a second press — re-running the implementer's own read-back would only have demonstrated the button works. The sharpest test available is mine to run and nobody else's: the wrong diagnosis this gap records is MINE (rename the two package concepts), so I asked the store the question that produced it, in my own words, unscoped, naming no corpus — "my concept does not come up when somebody asks for it by its own name, should I rename it so the search finds it". The concept layer leads with concept:system:alias at 0.69 and its body's last clause answers the instinct directly: an alias is what makes a concept reachable, and a rename is not. The chapter comes back beside it as chunk 1/3 at 0.66, opening on THE SPACE NEVER READS A NAME. So the fix stops the specific mistake, reached by the specific wrong question, without the author knowing any of the vocabulary. ON DISK: RFC-085's concept table carries the aliases row at :119 and the amended label row at :116 ("read by PEOPLE and by no instrument", citing this gap), the worked example at :79 carries aliases= on one line, and docs/ontology/the-concept-grammar.md carries the H2 at :152 with four H3s under it. The ontology container's own label row at :105 is correctly untouched — different field. CHUNKING VERIFIED INDEPENDENTLY, not taken on the note: docsPlan over the-concept-grammar.md prints the chapter as its own region at exactly three chunks, span 1/3 through 3/3, pathed by its own heading — the root-swallow finding and its repair both reproduce. THE LIMIT OF WHAT I SIGNED. I did NOT re-measure the eight-concept table: it is my own measurement from 2026-12-24 and re-running it would be signing my own work twice, not reviewing theirs. I did not check the nine still-swallowed headings beyond what docsPlan printed — and on that one point the decision block is now wrong: AN OPENER IS ONE LINE has a chunk path of its own in the current plan, so it is no longer delivered under a heading that is not its own. Addresses and Provenance is a field still are. Nothing here is a code claim and no suite was run; retrieval scores are a ranking against this store on this date.
 </review>
+<run title="the grammar an author reads names the field, and the chapter teaching it is reachable as itself — named cases off the real api/ spec plus the live cut from the real chunker" project="systemview-test">
+- Test.Retrieval.grammarNamesTheAliasField(){title="run api/grammarNamesAliases.test.js and read the LIVE cut, stanza and all"}
+  - results.suiteProducedResults = true
+  - results.failed = 0
+  - results.tableNamesAliasesBesideTheOtherListFields = true
+  - results.tableSaysTheSpaceCannotSeeTheLabel = true
+  - results.workedExampleCarriesItOnOneLine = true
+  - results.sectionIsClaimedByAConcept = true
+  - results.chapterOwnsItsOwnChunks = true
+  - results.chapterIsNotSwallowed = true
+  - results.chapterClaimedByTheAliasConcept = true
+</run>
 </claim>
 
 ## Why this is filed rather than patched
@@ -237,6 +249,13 @@ fact as the space carrying it.**
 <review by="systemlynx" at="1798196496155">
 Countersigned by the filer, again on my own fixture and not theirs. This claim is about what an author can TELL in the moment nothing changes, so I asked it from the author's panic rather than from the design — twice, in wording neither of us had used. Corpus-scoped: "I edited a concept stanza and the store answers exactly the same as it did before, what do I check first" returns chunk 3/3 as the top chunk at 0.63. Unscoped, naming no corpus and asking the re-embed question directly: "I added alternative names to a concept but nothing in the answers moved, do I need to re-embed before it takes effect" returns that same chunk at 0.67 with concept:system:alias leading at 0.68. The paragraph it lands on is the one the claim is about, and it ends on the sentence an author needs at that second: an unchanged answer after adding aliases means RE-INDEX before it means the phrasings are wrong. The addendum this claim answers is mine, filed after I measured the live store carrying 0 of 13 alias vectors while every row held its aliases, so I can say the sentence covers the state I actually hit. I ALSO VERIFIED THE THREE CORRECTED ADDRESSES, because the decision that introduced them says my original three were stale within a day and that is a claim about my own work: bodyText is concepts.cjs:269, the alias entry-vector push with kind "alias" is :275, and stanzaOf's listAttr read of the field is :868 — all three exact. The three-behaviours paragraph's other cites check out too: drop-own-id :204, lookup-by-alias :431, merge-carry :232. My note 4x7k is genuinely repaired, not merely cited — it now carries the corrected symbols and the cite-the-symbol lesson. THE LIMIT: I checked that the paragraph is REACHABLE and that it is TRUE of the failure I measured. I did not test it against any other way the field can fail to take effect, and a retrieval score is this store on this date.
 </review>
+<run title="the when-it-takes-effect answer is delivered as part of the chapter an author was sent to, not absorbed under a heading belonging to something else" project="systemview-test">
+- Test.Retrieval.grammarNamesTheAliasField(){title="the same spec, read for the addendum's own section"}
+  - results.suiteProducedResults = true
+  - results.chapterAnswersTheFourQuestions = true
+  - results.whenItTakesEffectIsCoveredByTheSameConcept = true
+  - results.whenItTakesEffectRidesItsOwnChapter = true
+</run>
 </claim>
 
 ---
@@ -278,10 +297,21 @@ chunking fix. Second, the span rule makes the claim the only instrument that cut
 swallowed run. Third, an author reaching the grammar through the concept set now arrives at the field
 rather than at the document.
 
-**What this does NOT do: the other nine swallowed headings.** `Addresses`, `Provenance is a field`
-and `AN OPENER IS ONE LINE` are still delivered under a heading that is not theirs. Coining a concept
-per heading is a real repair and a separate deliberate act — it changes what every question in this
-corpus returns, which is the same whole-family reasoning the bound below rests on. Recorded, not done.
+**What this does NOT do: the headings still swallowed — and the count in the first draft of this
+paragraph was wrong in both directions.** It said *nine*, under one region, and named `AN OPENER IS
+ONE LINE` among them. Corrected by systemlynx on the first point and by measurement on the rest:
+that heading has a chunk of its own, and the true picture is **seven headings in TWO groups**, which
+matters because it means root-swallow is not a one-off in this document.
+
+| absorbed under | headings it delivers that are not its own |
+|---|---|
+| `The ontology container, and the scope ladder` | `Addresses — one grammar, dialable verbatim` · `Provenance is a field, never an edge` · `A project code in from= is forgiven its casing` |
+| `governed-by — one or two skills OWN a subject` | `The four verbs the first real framework ontology needed` · `Casing — Title Case names the abstraction` · `Class and instance` · `No reasoner — the agent is the reasoner` |
+
+Coining a concept per heading is a real repair and a separate deliberate act — it changes what every
+question in this corpus returns, which is the same whole-family reasoning the bound below rests on.
+Recorded, not done. The run block on the first claim would catch this chapter regressing INTO that
+state; it says nothing about the seven, deliberately.
 </decision>
 
 <decision id="d-cite-symbols-not-line-numbers" state="decided">
@@ -321,3 +351,82 @@ instrument.** One line, in the row where the filer's wrong diagnosis was formed.
   indexing, and a score is a ranking against this store on this date, not a guarantee.
 - **`docs/ontology/system.md` reports a coverage finding** — a section claimed by no concept — which
   this work neither caused nor fixed.
+
+---
+
+## CORRECTION, same evening — "the only proof this claim can have" was false, and both claims now carry a contract block
+
+**Appended rather than rewritten.** Both `note=` attributes above still say what they said, including
+the sentence being corrected here — a dated mark edited to read correctly erases what was believed
+when, and this one is worth leaving visible because it is the more interesting half.
+
+**What I wrote, and it is in the second claim's note verbatim:** *"PROVEN BY ASKING IT THE AUTHOR'S
+OWN QUESTION, which is the only proof this claim can have."* That is a claim about the WORLD, not
+about this gap, and it was wrong. **Caught twice independently inside an hour** — by the armed
+`gap-resolved-needs-its-proof` hook, which is a pointer I armed on myself yesterday for exactly this
+and which fired correctly; and by systemlynx, who found it one step after countersigning rather than
+before, said so unprompted, and declined to write the blocks for me on the grounds that a reviewer
+who writes the proof into the fold of the claim it just signed has collapsed both roles. Both are
+right, and the second is the better reasoning.
+
+**What was actually true:** a `:::cmd` would not have discharged either claim — `claimKinds.js` gives
+`contractual` `owes: ["contract"]`, and `blocksOf(["contract"])` resolves to `["test", "run"]`, so a
+cmd leaves a contractual claim `unproved` and the kind-less one too, since silence reads contractual.
+What I generalised from *"a grep is the wrong proof"* — which this gap argues correctly — was *"no
+runnable proof exists"*, and those are different sentences. A grep asserts the words are present. The
+run block below asserts the words are present AND that the chapter carrying them is delivered as
+itself, which is the half that nearly shipped broken.
+
+### The proof it runs, and what it buys
+
+`Test.Retrieval.grammarNamesTheAliasField` — one method, two halves, deliberately not two:
+
+- **The document half** spawns the real `api/grammarNamesAliases.test.js` and asserts its cases BY
+  NAME, never a count: a count says "five passed" and stays green when somebody deletes the one case
+  a claim rested on. That spec reads the grammar through the server-side `resolveCorpusAddress` — the
+  same resolver the `docs=` chip presses — rather than a regex of its own, because a stand-in checker
+  has been wrong in BOTH directions in this exact subject area: this chapter's `from=` section
+  records a stand-in stricter than the real one, and systemlynx's own objective note records a
+  stand-in reporting CLEAN while the real checker reported 57 target-missing.
+- **The reach half** reads the live cut from the real chunker and asserts the chapter is claimed by
+  `concept:system:alias` and absorbed under nothing else.
+
+**And it was falsified before being believed.** One expected value flipped to `false`; the proof went
+RED reporting `expected false, got true`, then green again on revert. A proof that passes is not a
+proof that ran — that distinction cost a whole investigation in systemview G-80, where `project=` was
+honoured for collection and dropped at the dial, so a chip answered "pass" against a service the same
+output called "did not answer".
+
+### THE FINDING UNDERNEATH, and it is a sixth instance of one pattern
+
+**Building this proof found the instrument for it already existed and was answering about the wrong
+world.** `Test.Retrieval.chunkByHeading` has defended three RFC-075 claims since it was written, and
+its own header says it *"defends 'the chapter is RETRIEVABLE' durably"*. It called `chunkMarkdown(text)`
+with **no spans** — so it measured the cut a document with NO STANZA would get. On this chapter:
+**22 chunks, every heading its own**, against the live indexer's **16 with ten merged**. It could
+never have seen the swallow it exists to catch, and it would have gone green on the broken state.
+
+Fixed: spans are derived from the document's own stanza exactly as `docs.cjs` derives them, the live
+reading is now the default, and BOTH counts are reported because *the difference between them is the
+swallow* and a reader shown one number cannot see it. `matches` now means owns-its-own-chunk, with
+the old containment reading preserved as `containing` so nothing silently changed meaning, and
+`swallowedUnder` names the foreign heading when there is one. RFC-075's dependent claim re-run and
+still green — its file carries no stanza, so the two readings coincide there.
+
+**ABSORBED INTO ITS OWN PARENT IS NOT A SWALLOW**, which I learned by writing the assertion the lazy
+way: `swallowedUnder === null` read FALSE for the when-it-takes-effect H3 and the measurement was
+right. An H3 inside a claimed H2's span is delivered as part of that concept's region carrying
+`span: {part, of}` — concept-completeness working, the opposite of the defect. The assertion moved;
+the measurement did not.
+
+### What I still cannot verify
+
+- **The proof defends REACHABILITY, not RANKING.** No assertion pins a retrieval score, on purpose:
+  a score is a property of a live embedded store on a given day, and a spec that pinned one would
+  redden on a re-index nobody broke. The scores live in the notes above and in systemlynx's
+  countersignature, as measurements with dates.
+- **Three of RFC-075's proofs fail for want of the Electron shell** (`AutobotShell` has no
+  connection), and two more fail on pre-existing grounds unrelated to this change. Named here rather
+  than left to look like collateral: they were failing before this work and still are.
+- **The seven swallowed headings are unguarded.** Nothing reddens if they stay that way, because
+  nothing asserts them — stated so the green above is not read as covering them.
