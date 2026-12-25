@@ -7,7 +7,7 @@
 **Terms** —
 
 - **`memory`** — what `remember` writes once this lands: a concept carrying `kind="memory"`, required to state **one or more** edges, **collected when its last one goes**, and **graduated into a document or dropped** when it comes up for judgment. What one agent learned, in transit — never a resident. Replaces the note.
-- **fact** — what a memory becomes when it graduates: the same knowledge in a document, reachable by anyone who opens the subject rather than only by somebody who thought to ask. What the system knows, as against what an agent remembers.
+- **fact** — what a cluster of memories becomes when it graduates: the same knowledge SYNTHESIZED into a document's prose rather than held as separate dated observations. Not a reachability difference — memories are in the graph and traversable from either end — but the difference between raw material and what was made of it.
 - **observation** — the current record `remember` writes, and the step already taken: since RFC-092 every gated save lands in the observation store (`obsPlace`, `context.cjs:98`) as one `.md` file per record under `~/.autobot/context/observations/<scope>/`, carrying one declared concept and edges only where a bare concept name happens to appear in its body.
 - **the held set** — the concepts standing for one open run, per run rather than flat.
 - **the curated set** — the concepts an author wrote: a scope's vocabulary, which is meant to be small and non-redundant.
@@ -94,9 +94,11 @@ The fear retention reaches for is thousands of memories drowning fifty-four cura
 
 What CAN tell them apart is whether the subject still exists, which is §2.5's sweep. Nothing in `~/.autobot/context` expires on a clock today and nothing here starts: `retention.cjs` is documents-only — it skips any row whose `kind !== "report"` and never reads the context directory — and the only age mechanism on the remembered half is ranking decay, not deletion (`freshness`, `context.cjs:1102`, floored at 0.7, *"decay sinks the never-asked, it never buries the true"*). That floor is the shape this keeps: age moves a memory DOWN THE RANKING and never out of the store.
 
-**A MEMORY AND A FACT ARE TWO DIFFERENT THINGS, and almost everything below follows from that.** A memory is what ONE agent learned, written the moment it learned it, findable only by somebody who thought to ask for it. A fact is what the SYSTEM knows: it lives in a document, it is reachable by anyone who opens the subject, and nobody has to have guessed the question. The remembered set holds memories. The corpora hold facts. **The fold is the only place a memory turns into a fact**, and every mechanism in this section exists to push records through that door or clear them out of the way.
+**A MEMORY AND A FACT ARE TWO DIFFERENT THINGS, and the difference is NOT reachability.** Anybody can read memories, in both directions, and that is the whole point of §1: a memory is a concept record, so walking the graph to a concept surfaces the memories tied to it, and walking from a memory reaches the concepts it named and through their `docs=` the prose that documents them. Nobody has to guess a question to arrive at one. The route from doctrine to the newest thing learned about it, and back, is the thing this fold buys.
 
-**So a memory going away is the design working, not a loss.** A record that never became a fact was never knowledge the system had — it was one agent's note to itself, and keeping it forever buys a store nobody can read instead of a chapter anybody can. The three bounds are not reluctant housekeeping; they are what stops the remembered half from filling with things that were never going to graduate.
+**The difference is OBSERVATION against SYNTHESIS.** A memory is one dated record by one agent — a data point, true as of when it was written, carrying its own author and its own moment. A fact is what has been established from a cluster of them: written up, reconciled, composed as prose somebody can read straight through. The remembered set holds observations. The corpora hold what was made of them. **The fold is the only place one turns into the other.**
+
+**So a memory going away is the design working, not a loss — and the cost of it NOT going is paid at the traversal.** Once the chapter exists, the individual observations behind it are redundant as records, and they are not inert: an agent walking to that concept now meets twenty data points where one composed chapter belongs, and has to synthesize at read time what somebody already synthesized at write time. That is the real price of a remembered set that never empties — not disk, and not a store nobody can read, but every future traversal of that subject paying for the write-up that never happened.
 
 **AGE OPENS A FORK, AND THE FORK IS GRADUATE OR GO AWAY.** Not delete-or-keep: **there is no third door where a memory simply stays a memory.** Age is the moment a record comes up for judgment, and the judgment has two outcomes — it graduates into a document, or it goes. Being old proves nothing by itself; a record untouched for eight months and one dialed every week for eight months are the same age and are not the same record, which is why a clock cannot answer this and a TTL answers *go away* every time, including for the record with the strongest case behind it.
 
@@ -111,7 +113,7 @@ What CAN tell them apart is whether the subject still exists, which is §2.5's s
 
 **ONE CORRECTION THE DEMAND READING MUST CARRY, or the number lies in the direction that matters.** There is no `how` for *was delivered*. A subscribed memory meets an agent at a moment without being dialed at all, so a count of zero means either *nobody needed it* or *it worked exactly as designed* — the same number with opposite verdicts. Delivery gets a `how` of its own, or a subscribed memory is excluded from the demand reading entirely.
 
-**And graduation is the only way out that keeps anything.** The record does not survive the fork as a record either way: it is folded into the chapter (§3.6) and retired, or it is dropped. What makes that acceptable is the same thing that makes the whole layer safe — what graduates is findable by anyone afterwards, where a memory is findable only by somebody who thought to ask.
+**And graduation is the only way out that keeps anything.** The record does not survive the fork as a record either way: it is folded into the chapter (§3.6) and retired, or it is dropped. What makes that acceptable is that nothing about the ROUTE changes — the concept is still there, its `docs=` now reaches a chapter instead of a scatter of observations, and an agent arriving by the same traversal arrives at something composed rather than at the raw material.
 
 **AND A CONCEPT CARRIES A BOUNDED NUMBER OF MEMORIES — the cap is a CLUE, not a quota.**
 
@@ -130,7 +132,7 @@ That second branch is the one a cap alone would miss, and it is most of the traf
 
 **The three bounds work on three axes and not one is a timer.** The edge drops what stopped having a subject (§2.5). The cap stops any one subject from growing without being written up. The fold crystallizes a cluster into a corpus and retires the originals. Each prevents a different failure, which is why none substitutes for the others.
 
-**Two of them NOMINATE a subject and one ADJUDICATES a record.** The cap and corroboration nominate — too much tied to one concept, or N independent arrivals at one fact — and each says *this has stopped being something an agent remembers and started being something the system knows*. The age fork judges ONE record and answers graduate or go. Nothing promotes itself, and the fold is the only exit that keeps anything: a memory leaves the set as a fact in a document, or it leaves as nothing.
+**Two of them NOMINATE a subject and one ADJUDICATES a record.** The cap and corroboration nominate — too much tied to one concept, or N independent arrivals at one fact — and each says *this has stopped being a scatter of observations and is ready to be written up*. The age fork judges ONE record and answers graduate or go. Nothing promotes itself, and the fold is the only exit that keeps anything: a memory leaves the set folded into a chapter, or it leaves as nothing.
 
 **And the churn is the point rather than a cost.** The cap upshifts and the fork clears, continuously, so the remembered half stays small by moving rather than by being pruned. A set that only ever grew would be a second store; a set that is always emptying upward is a staging layer, which is the only thing it was ever meant to be.
 
@@ -235,8 +237,9 @@ the model, they are what holds it in existence: a memory is a thing learned ABOU
 the last concept it named leaves the store the memory is about nothing and is collected with it. Age
 does not expire it either — age opens a GRADUATE-OR-GO judgment, so the set has no permanent
 residents: every record in it is on its way into a document or on its way out. **A memory is not a
-fact.** A fact is what the system knows, in a document, reachable without anybody guessing the
-question; a memory is what one agent learned, and it becomes a fact by graduating or becomes nothing.
+fact.** A memory is one dated observation by one agent; a fact is what was synthesized from a cluster
+of them into prose. Both are reachable through the graph — that is what the fold buys — and the
+difference is raw material against what was made of it.
 
 **Why:** because the record before it tied itself to the model by GUESSING — a bare concept name
 appearing in the body became an authorless `mentions` edge, folded into the same count as the edges
