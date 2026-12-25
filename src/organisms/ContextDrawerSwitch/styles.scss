@@ -28,6 +28,26 @@
   max-height: min(46vh, 440px);
   border-bottom: 1px solid var(--sv-border);
   background: var(--sv-overlay, var(--sv-surface));
+
+  // THE DRAWER IS ITS OWN STACKING CONTEXT, AND THIS IS THE LINE THAT MAKES THE Z-INDEX RIGHT.
+  //
+  // His report, twice: *"it's hidden behind the work list stuff… maybe the Z index isn't above
+  // it"* and then *"Z indexes are still messed up, cannot see it."* He was right both times.
+  //
+  // This box was `position: static`. A static parent does NOT open a stacking context, so the
+  // variation inside it — `position: absolute` — competed for paint order directly against the
+  // worklist strip, which is its NEXT SIBLING in the DOM. Among positioned elements in one
+  // context, later-in-the-DOM wins, so every run row painted straight over the drawer's content.
+  // No background on this element could fix that: the rows were not behind it to be covered, they
+  // were in front of it.
+  //
+  // `position: relative` + a real `z-index` fixes both halves at once: the drawer paints as ONE
+  // unit above the strip, and its descendants' own z-indexes (`.ctxlit` 40, `.cdc` 60 — page-scale
+  // numbers meant for a full-screen slide-over) are sealed inside here instead of leaking into the
+  // chat's stack. 50 clears everything the band uses (the strip's rows top out in the 40s) and
+  // stays well under the chat shell's own 8500.
+  position: relative;
+  z-index: 50;
   color: var(--sv-text);
   font-size: 11px;
 
@@ -140,6 +160,11 @@
       // The slide-over edge treatments are the page's, not this pane's — the drawer draws its own.
       border-left: 0;
       box-shadow: none;
+      // AND OPAQUE. Each variation paints `--sv-surface`, which is translucent BY DESIGN (0.44 in
+      // light) — correct on the Context page, where what shows through is the page it belongs to.
+      // In here what shows through is the conversation, which is the thing he is trying to read.
+      // His words: *"Still something is still to see through… transparency."*
+      background: var(--sv-overlay, var(--sv-surface));
     }
 
     // NO BACKDROP INSIDE A 440px PANE. A scrim exists to dim the page behind a modal; in here the
@@ -153,6 +178,20 @@
       height: 100%;
       border-left: 0;
       box-shadow: none;
+      background: var(--sv-overlay, var(--sv-surface));
+    }
+
+    // THE INNER SURFACES TOO. `.ctxlit` and `.cdd` each paint `--sv-surface` on panes INSIDE
+    // themselves (a head, a body, a rows pane), and a translucent layer over an opaque one is only
+    // safe while nothing is behind it — which stopped being true the moment these were hosted over
+    // a conversation. Every one of them takes the opaque ground in here.
+    .ctxlit__head,
+    .ctxlit__body,
+    .cdd__head,
+    .cdd__body,
+    .cdc__head,
+    .cdc__body {
+      background: var(--sv-overlay, var(--sv-surface));
     }
   }
 

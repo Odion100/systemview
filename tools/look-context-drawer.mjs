@@ -46,7 +46,14 @@ const bodyFor = (variation) => `
       </div>
       <div class="ctx-drawer-switch__body">${variation}</div>
     </div>
-    <div class="worklist-stub" style="height:120px;background:#eee">worklist rows</div>
+    <!-- THE STRIP AS IT REALLY IS: the drawer's NEXT SIBLING, holding POSITIONED rows. The first
+         version of this stub was a plain static div, which is exactly why this check passed while
+         his window showed the worklist painting straight over the drawer. A static sibling cannot
+         win a paint-order fight; a positioned one can, and the real rows are positioned. -->
+    <div class="worklist-stub" style="height:120px;background:#eee;overflow-y:auto">
+      <div style="position:relative;z-index:40">worklist row A</div>
+      <div style="position:relative;z-index:12">worklist row B</div>
+    </div>
   </div>
   <div class="rest" style="flex:1;background:#f6f6f6">the page behind</div>
 </div>`;
@@ -68,6 +75,27 @@ const PROBE = `(() => {
     variation: box(document.querySelector(".cdc, .cdd, .ctxlit")),
     worklist: box(document.querySelector(".worklist-stub")),
     scrim: scrim ? getComputedStyle(scrim).display : "absent",
+    // WHO IS ACTUALLY PAINTED THERE — the question geometry cannot answer and the one that caught
+    // him out twice. Containment says the boxes overlap correctly; this says what you would SEE.
+    painted: (() => {
+      const drawer = document.querySelector(".ctx-drawer-switch");
+      const b = document.querySelector(".ctx-drawer-switch__body");
+      if (!drawer || !b) return null;
+      const r = b.getBoundingClientRect();
+      return [0.25, 0.5, 0.85].map((fy) => {
+        const x = Math.round(r.x + r.width / 2), y = Math.round(r.y + r.height * fy);
+        const el = document.elementFromPoint(x, y);
+        return { at: [x, y], hit: el ? (String(el.className || "").slice(0, 40) || el.tagName) : "none",
+                 insideDrawer: !!(el && drawer.contains(el)) };
+      });
+    })(),
+    // AND IS WHAT IS PAINTED ACTUALLY OPAQUE — an alpha below 1 anywhere in the stack is a surface
+    // he reads the conversation through.
+    alphas: [".ctx-drawer-switch", ".ctx-drawer-switch__head", ".cdc", ".cdd", ".ctxlit", ".cdc__panel"]
+      .map((sel) => { const el = document.querySelector(sel); if (!el) return null;
+        const bg = getComputedStyle(el).backgroundColor;
+        const m = bg.match(/rgba?\(([^)]+)\)/); const parts = m ? m[1].split(",").map((n) => parseFloat(n)) : [];
+        return { sel, bg, alpha: parts.length === 4 ? parts[3] : 1 }; }).filter(Boolean),
     viewport: { w: innerWidth, h: innerHeight },
   });
 })()`;
@@ -115,9 +143,17 @@ const PROBE = `(() => {
         if (w && s.bottom > w.y + 1) problems.push(`overlaps the worklist below it (variation bottom ${s.bottom} vs worklist top ${w.y})`);
       }
       if (v.scrim !== "absent" && v.scrim !== "none") problems.push(`the scrim is painting (display:${v.scrim})`);
-      const bg = v.drawer && v.drawer.bg;
-      if (!bg || /rgba\(0, 0, 0, 0\)/.test(bg)) problems.push(`the drawer has no background (${bg}) — it will be see-through`);
-      else if (/rgba\([^)]*,\s*0?\.\d+\)/.test(bg)) problems.push(`the drawer background is TRANSLUCENT (${bg}) — his rule: a surface over content takes --sv-overlay`);
+      // PAINT ORDER. If anything outside the drawer is on top at a point inside the drawer's own
+      // body, the drawer is behind it — no background can fix that, and this is the check that was
+      // missing when he reported "the Z index isn't above it" for the second time.
+      (v.painted || []).forEach((p) => {
+        if (!p.insideDrawer) problems.push(`something OUTSIDE the drawer paints at ${p.at} inside its body — "${p.hit}" is on top`);
+      });
+      // TRANSPARENCY. Anything in the stack with alpha < 1 is a surface he reads the chat through.
+      (v.alphas || []).forEach((a) => {
+        if (a.alpha < 1) problems.push(`${a.sel} is TRANSLUCENT (${a.bg}, alpha ${a.alpha}) — he will see through it`);
+      });
+      if (!v.drawer || /rgba\(0, 0, 0, 0\)/.test(v.drawer.bg)) problems.push(`the drawer has no background (${v.drawer && v.drawer.bg}) — it will be see-through`);
       console.log(`\n── ${name} ──\n${JSON.stringify(v, null, 1)}`);
       if (problems.length) { bad += problems.length; problems.forEach((p) => console.log("  ✗", p)); }
       else console.log("  ✓ contained in the body · opaque · no scrim · clear of the worklist");
