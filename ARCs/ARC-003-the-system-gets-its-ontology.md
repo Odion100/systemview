@@ -132,6 +132,10 @@ document, not as tag source, because agents and the user meet it in the window.
 <commit sha="f4c79fd5"/> <commit sha="f82ee4a0"/>
 <commit sha="32bed1a7"/>
 <commit sha="3c1a5aa4"/> <commit sha="88a3d294"/> <commit sha="45c6e4d2"/>
+
+<commit sha="c379e51c"/>
+<commit sha="a4fe7070"/>
+<commit sha="2695f4bd"/>
 </objective>
 
 <objective id="O-dynamic-projection" owner="systemview-test" state="open" needs="O-concept-grammar" note="WAITING, checked 2026-12-25 rather than derived: its need `O-concept-grammar` is BLOCKED, not done, so the resolver answers waiting and this is not startable. The blocker there is his eye on one experiential claim and nothing else, so this objective becomes startable the moment that claim is marked.">
@@ -561,6 +565,8 @@ one is this slot's own, as the proof.
   material present only as observations anchored to concepts — and it renders in the window, where
   he can open and press it
 - the seed loads into the concept store without rework when O-concept-store lands
+
+<commit sha="4e5a9bc9"/>
 </objective>
 
 ## The campaign — the store gets clean
@@ -626,6 +632,9 @@ walkable because a relation's target is an address.
 - no surface here writes to any store
 - no derived staleness score renders before data exists to calibrate one — raw facts in v1
 <commit sha="d1d2f238"/> <commit sha="6089cb57"/> <commit sha="5fd01f4b"/> <commit sha="4001d6b9"/>
+
+<commit sha="1bacba99"/>
+<commit sha="323b8f52"/>
 </objective>
 
 <objective id="O-memory-and-collected-holds" owner="systemview-test" state="blocked" needs="O-concept-store" note="OPENED AND BLOCKED IN THE SAME MOVE, 2026-12-25, because it was reading `open` while three commits already served it — which hid that the work had started. WHAT LANDED: the documentation sweep he asked for, in full (07c203da, a3dbec2f) — RFC-095 rewritten rather than change-logged, ARC-003's own O-loop-context-concepts body rewritten to state delivery at MOMENTS, the stanza menu corrected in six places, work-in-flight.md which had listed what a run carries and omitted the held set entirely, and two skills whose text contradicted the new design (three of the five candidates were a DIFFERENT TENANT and are untouched, correctly — planning, skill-maintenance and web-automation name the manual `domain` loop context, whose content genuinely does change every turn). And the plan itself: RFC-099 written, pushed and registered (1c7adeee), which is what the scattered remainder actually was. Four forks were settled as DECISIONS rather than escalated — d-kind-not-block (the code settled it, not my taste: converging() already filters vectors.raw on kind), d-the-required-edge-has-no-fallback, d-separation-not-expiry (on a verified fact, retention.cjs being documents-only) and d-duplicates-invert-into-corroboration. WHAT BLOCKS IT, and it is exactly one thing: RFC-099 is a DRAFT. Its needs resolve MET (O-concept-store is done) so the resolver calls this startable, and it is not — a draft authorizes nothing, and the slice it gates deletes the per-turn cadence of a claim that is already met AND countersigned, so building it from an unpressed design would be building from my own opinion with a document-shaped alibi. THE SEAM IS NAMED AND READY so the press is the only step: loopContext.cjs:383 is the whole of it, and sessions.cjs:3255 (worklist.compactionBlock, pushed at the compaction.after boundary and emitted as context.injected) is the precedent to copy verbatim. The piece of RFC-099 most worth rejecting is §2 — the required edge gets no fallback, which will refuse real saves in week one; the bet is that a refused save is cheaper than a guessed edge, and if that is wrong then §2, the gate and the notes-shelf fold all change shape together.">
