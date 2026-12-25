@@ -13,7 +13,7 @@ import { renderChatMessage } from "../AgentChat/AgentChat";
 // The board's styles still live in the chat's sheet under `.agent-chat__board-*` — MOVED here they
 // would be a rename of ~60 selectors for zero behaviour; imported here so the tab can stand alone.
 import "../AgentChat/styles.scss";
-import { parseBoard, parseTitle, serializeBoard, DONE, stateOf, REPORT_KINDS } from "./boardFormat";
+import { parseBoard, parseTitle, serializeBoard, DONE, stateOf, REPORT_KINDS, arrivedSince } from "./boardFormat";
 
 const CLASSNAME = "agent-chat";
 
@@ -53,6 +53,20 @@ export default function Board({ projectCode, headerDrag, onClose, onHandToChat, 
   const boardRecRef = useRef(null);
   const boardHostRef = useRef(null); // { rec, into } while the HOST is recording for a board box
   const boardDraftRef = useRef(null);
+  // WHAT THIS PANEL LAST SAW ON DISK — the set of card stamps, and it is what makes a three-way merge
+  // possible at all (G-129 step 5). Replies and statuses already survive an agent writing them mid-edit,
+  // because `saveBoard` re-reads and carries them; a CARD did not, because the save maps over the cards
+  // the PANEL holds and a card it does not hold is simply absent from the output.
+  //
+  // WHY A REFUSAL IS THE WRONG FIX HERE, unlike every other door this lane hardened: the panel is not
+  // a document editor, it is a live surface he types into, and a conflict dialog on a keystroke would
+  // regress the merge that already works. And why carrying every disk card is ALSO wrong: THIS PANEL
+  // DELETES BY OMISSION — `saveBoard(board.filter(x => x.ts !== c.ts))` is how a card is removed — so
+  // carrying the disk's copy back would make his deletions undoable only until his next keystroke.
+  //
+  // The set is what tells those two apart. A disk card this panel ONCE SAW and no longer holds was
+  // DELETED; one it has never seen ARRIVED. Only the second is carried.
+  const seenTs = useRef(null);
   const boardPath = ".systemview/boards/board.md";
   // THE BOARD IS A FILE, SO IT COMES FROM THE SHELL. It used to be read through whichever service
   // happened to be first for this project — which is why his notes vanished the moment a test
@@ -76,11 +90,20 @@ export default function Board({ projectCode, headerDrag, onClose, onHandToChat, 
       try {
         const res = await boardPlugin.readFile({ path: boardPath });
         if (!dead) {
-          setBoard(parseBoard(res.content));
+          const read = parseBoard(res.content);
+          seenTs.current = new Set(read.map((c) => c.ts));
+          setBoard(read);
           setBoardTitle(parseTitle(res.content));
         }
       } catch {
-        if (!dead) setBoard([]); // no board yet is the normal case, not an error
+        // NO BOARD YET IS THE NORMAL CASE, NOT AN ERROR — but it is NOT "I have seen an empty board".
+        // A read that failed leaves the set NULL, which switches the carry below off entirely: with
+        // no knowledge of what was there, every disk card is unclassifiable, and the honest move is to
+        // carry none rather than to guess in either direction.
+        if (!dead) {
+          seenTs.current = null;
+          setBoard([]);
+        }
       }
     })();
     return () => {
@@ -102,6 +125,7 @@ export default function Board({ projectCode, headerDrag, onClose, onHandToChat, 
       // and carry them over rather than trusting what was in memory.
       let keep = {};
       let keepStatus = {};
+      let diskCards = [];
       // A READ THAT NEVER ANSWERED IS NOT AN EMPTY BOARD. The disk only gets to be authoritative
       // about statuses when it actually spoke — otherwise a transient read failure would strip
       // every status on the next save, which is the same mistake as treating a failed listing as a
@@ -110,7 +134,8 @@ export default function Board({ projectCode, headerDrag, onClose, onHandToChat, 
       try {
         const fresh = await boardPlugin.readFile({ path: boardPath });
         diskSpoke = true;
-        parseBoard(fresh.content).forEach((c) => {
+        diskCards = parseBoard(fresh.content);
+        diskCards.forEach((c) => {
           if ((c.replies || []).length) keep[c.ts] = c.replies;
           // A STATUS IS THE AGENT'S HALF TOO, and this is the trap the whole lane turns on: this
           // panel holds the board in memory and writes the WHOLE file, so a status written by an
@@ -144,12 +169,30 @@ export default function Board({ projectCode, headerDrag, onClose, onHandToChat, 
         );
         return { ...c, replies: merged };
       });
+      // AND A CARD AN AGENT ADDED SINCE THIS PANEL READ IS CARRIED, which is the one half of the
+      // merge that was missing. Three cases and the set decides all three:
+      //   · on disk AND held here        → his, already merged above
+      //   · on disk, NOT held, SEEN      → he deleted it. Honour that — the panel deletes by omission
+      //   · on disk, NOT held, NOT SEEN  → an agent wrote it after the read. Carry it
+      // PREPENDED RATHER THAN SORTED IN, and that is not a detail: "ORDER IS HIS. Cards arrive
+      // newest-first, but a board is a thing you arrange — the saved file IS the order, so what you
+      // arrange is what you come back to." Sorting the merged list by stamp would quietly undo every
+      // arrangement he has ever made, which would be a worse bug than the one being fixed. New arrivals
+      // go where new arrivals go: on top, newest first among themselves, and nothing else moves.
+      if (diskSpoke) {
+        const arrived = arrivedSince(cards, diskCards, seenTs.current);
+        if (arrived.length) cards = [...arrived, ...cards];
+      }
       // AN EMPTY BOARD TAKES ITS FILE WITH IT — the same rule the comment sidecars follow, so an
       // emptied board doesn't sit in `.systemview/` pretending to be something. A title alone still
       // counts as something on the board.
       if (!cards.length && !title && boardPlugin.deleteFile)
         await boardPlugin.deleteFile({ path: boardPath });
       else await boardPlugin.writeFile({ path: boardPath, content: serializeBoard(cards, title) });
+      // WHAT WAS JUST WRITTEN IS NOW WHAT THIS PANEL HAS SEEN. Without this the next save would
+      // re-classify a card he deleted a moment ago as an ARRIVAL and carry it back — the deletion
+      // would survive exactly one keystroke, which is the bug wearing the fix's clothes.
+      seenTs.current = new Set(cards.map((c) => c.ts));
       setBoardSaved(true);
       setBoardError("");
     } catch (e) {

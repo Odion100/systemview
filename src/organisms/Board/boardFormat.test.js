@@ -1,4 +1,4 @@
-import { parseBoard, parseTitle, serializeBoard, stateOf, STATES, DONE, REPORT_KINDS } from "./boardFormat";
+import { parseBoard, parseTitle, serializeBoard, stateOf, STATES, DONE, REPORT_KINDS, arrivedSince } from "./boardFormat";
 // THE OTHER IMPLEMENTATION. The window cannot IMPORT from `api/` at build time (CRA's module scope
 // stops at `src/`) and the hub cannot import from `src/` (it is not in the published package), so
 // the format exists twice on purpose — and jest, which is not webpack, can reach both. That is the
@@ -155,5 +155,56 @@ describe("the card's report declaration", () => {
   });
   it("offers the reports chapter's five kinds — the pills and the chapter cannot drift apart", () => {
     expect(REPORT_KINDS).toEqual(["planning", "account", "audit", "brief", "spec"]);
+  });
+});
+
+// THE CARD AN AGENT ADDS WHILE HE IS TYPING (G-129 step 5). The panel writes the whole file, so the
+// three-way merge is the only thing standing between an agent's card and his next keystroke — and the
+// cases that matter are the two that look alike: a card the panel does not hold because he DELETED it,
+// and one it does not hold because it ARRIVED.
+describe("arrivedSince — which disk cards arrived after the panel read", () => {
+  const card = (ts, text = "x") => ({ ts, text });
+
+  it("carries a card the panel has never seen — an agent wrote it after the read", () => {
+    const seen = new Set([1, 2]);
+    const got = arrivedSince([card(1), card(2)], [card(1), card(2), card(3, "from an agent")], seen);
+    expect(got.map((c) => c.ts)).toEqual([3]);
+  });
+
+  it("does NOT carry a card he deleted — the panel deletes by omission, and that must survive", () => {
+    const seen = new Set([1, 2]);
+    // He removed card 2; it is still on disk because the panel has not written yet.
+    const got = arrivedSince([card(1)], [card(1), card(2)], seen);
+    expect(got).toEqual([]);
+  });
+
+  it("tells those two apart in ONE save — a deletion and an arrival at the same time", () => {
+    const seen = new Set([1, 2]);
+    const got = arrivedSince([card(1)], [card(1), card(2), card(9, "new")], seen);
+    expect(got.map((c) => c.ts)).toEqual([9]);
+  });
+
+  it("carries nothing when the panel never read — null is not an empty board", () => {
+    // The read failed, so nothing is classifiable; guessing either way is worse than carrying none.
+    expect(arrivedSince([], [card(1), card(2)], null)).toEqual([]);
+  });
+
+  it("carries nothing when the disk holds only what the panel already has", () => {
+    expect(arrivedSince([card(1), card(2)], [card(1), card(2)], new Set([1, 2]))).toEqual([]);
+  });
+
+  it("orders several arrivals newest-first, and the caller PREPENDS rather than sorting the board", () => {
+    const got = arrivedSince([], [card(5), card(30), card(12)], new Set());
+    expect(got.map((c) => c.ts)).toEqual([30, 12, 5]);
+  });
+
+  it("an empty board the panel genuinely SAW still accepts arrivals", () => {
+    // An empty Set is knowledge; null is the absence of it. The distinction is the whole guard.
+    expect(arrivedSince([], [card(7)], new Set()).map((c) => c.ts)).toEqual([7]);
+  });
+
+  it("survives a malformed card without dropping the good ones", () => {
+    const got = arrivedSince([], [null, card(4), undefined], new Set());
+    expect(got.map((c) => c.ts)).toEqual([4]);
   });
 });

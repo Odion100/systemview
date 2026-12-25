@@ -126,3 +126,35 @@ export const serializeBoard = (cards, title) =>
           .join(""),
     )
     .join("\n")}`;
+
+// WHICH OF THE DISK'S CARDS ARRIVED AFTER THIS PANEL READ — the three-way merge's third case, pure
+// so it can be tested, because the other two live inside a component's save closure and the one card
+// this lane is about was the one nobody could assert anything about (G-129 step 5).
+//
+// The panel holds the whole board in memory and writes the whole file. Replies and statuses already
+// survive an agent writing them mid-edit — `saveBoard` re-reads and carries them. A CARD did not: the
+// save maps over the cards the panel HOLDS, so a card it does not hold is absent from the output and
+// is erased.
+//
+// A REFUSAL IS THE WRONG FIX HERE and that is not laziness: this is a live surface he types into, not
+// a document editor, so a conflict on a keystroke would regress the merge that already works. And
+// carrying every disk card is also wrong, because THIS PANEL DELETES BY OMISSION — removing a card is
+// `saveBoard(board.filter(x => x.ts !== c.ts))` — so the disk's copy coming back would make his
+// deletions last exactly one keystroke.
+//
+// `seen` is what tells the two apart: a card this panel ONCE SAW and no longer holds was DELETED; one
+// it has never seen ARRIVED.
+//
+// A NULL `seen` MEANS THE PANEL NEVER SUCCESSFULLY READ, which is NOT the same as having seen an empty
+// board — with no knowledge of what was there, every disk card is unclassifiable, so the honest answer
+// is to carry none rather than guess in either direction.
+export const arrivedSince = (held = [], disk = [], seen = null) => {
+  if (!seen) return [];
+  const have = new Set((held || []).map((c) => c && c.ts));
+  return (disk || [])
+    .filter((c) => c && !have.has(c.ts) && !seen.has(c.ts))
+    // Newest first among themselves. The CALLER prepends rather than sorting the merged list —
+    // "ORDER IS HIS … the saved file IS the order, so what you arrange is what you come back to",
+    // and re-sorting by stamp would quietly undo every arrangement he has ever made.
+    .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+};
