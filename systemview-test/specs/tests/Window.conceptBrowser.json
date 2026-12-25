@@ -1,0 +1,640 @@
+[
+ {
+  "title": "EVERY CONCEPT THE REGISTRY KNOWS IS REACHABLE ON BOTH READINGS OF THE SET — every concept seated including the ones no edge touches, scopes standing as the structure (rings on the graph, a scope column and its chips on the table), and a relation's `to=` pressed as the ADDRESS it is: the target opens WHATEVER SCOPE IT LIVES IN, in both directions along the ladder, and neither a scope he switched off nor a filter narrow enough to exclude the target can swallow the walk in silence",
+  "namespace": {
+   "serviceId": "Test",
+   "moduleName": "Window",
+   "methodName": "conceptBrowser"
+  },
+  "Before": [],
+  "Main": [
+   {
+    "title": "run BOTH readings of the concept set headlessly and read the NAMED cases out of the result — every reachability fact asserted per reading, so the graph cannot carry a guarantee the table does not, and the cross-scope clause asserted apart from the same-scope walk that cannot fail; plus a measuring read of the LIVE registry's own cross-scope shape, so the hardest clause is not proven green against a world with nothing in it to test (measuring read)",
+    "namespace": {
+     "serviceId": "Test",
+     "moduleName": "Window",
+     "methodName": "conceptBrowser"
+    },
+    "args": [],
+    "savedEvaluations": [
+     {
+      "namespace": "results.suiteProducedResults",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.failed",
+      "expected_type": "number",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.whyNot",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": ""
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.bothReadingsAreOnePressApartAndNeitherIsHidden",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.onlyTheChosenReadingIsOnScreen",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.thePickSurvivesTheWindowSwappingItsOwnBundle",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.aStaleStoredPickFallsBackRatherThanRenderingNothing",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.orrerySeatsEveryConceptIncludingTheUnmoored",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.orreryCountsTheCensusOffTheDoorRatherThanRecountingIt",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.orreryDrawsAScopeAsARingInLadderOrder",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.orreryDrawsAnEdgeThatReachesNothingAsASpurRatherThanHidingIt",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.orreryOpensAConceptWithEveryOneOfTheThirteenFieldsAccountedFor",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tableDrawsOneRowPerConceptUnderColumnsThatMeanOneThing",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tableExpandsToEveryFieldTheDoorShipsUnderTheDoorsOwnNames",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tableMarksAnUnmooredConceptRatherThanLettingItHide",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.hidingAScopeIsAStateHeCanSeeRatherThanAScopeThatDoesNotExist",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.aConceptIsFoundByAnAliasNobodyWouldGuessWasItsId",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theAddressGrammarResolvesAnUnscopedTargetInItsOwnScopeAndCountsTheLadderClimb",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.orreryWalksAnEdgeInwardAcrossTheLadder",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.orreryWalksAnEdgeOutwardAcrossTheLadder",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.orreryHidingAVerbNeverMakesAConceptUnreachable",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tableWalksAnEdgeWithoutLosingTheRowHeCameFrom",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tableWalksAnEdgeOutOfSystemIntoAProjectScope",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.tableWalksAnEdgeFromAnAgentScopeDownIntoSystem",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.aScopeHeSwitchedOffCannotSwallowAWalk",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.aNarrowFilterCannotSwallowAWalk",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theThreeShapesOfBrokenEdgeStayThreeDifferentThings",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.unreadableAndEmptyAreDifferentScreensOnBothReadings",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.noDoorOnThisHubIsItsOwnScreenOnBothReadings",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.bothReadingsCallTheOneReadOnlyDoorAndNothingElse",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.liveRegistryScopes",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 2
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.liveRegistryCrossScopeEdges",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.liveRegistryCrossScopeExample",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "minLength",
+        "value": 1
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.cases",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true
+     }
+    ]
+   }
+  ],
+  "Events": [],
+  "After": []
+ },
+ {
+  "title": "UNMET, AND MEASURED SO THE UNMET-NESS IS CHECKABLE: THE BROWSER DOES NOT DRAW WITH THE GRAMMAR'S RENDERER — nothing under `src/organisms/` or `src/pages/` imports `atoms/Markdown/blocks/Concept` or its card variations, and nothing there hosts the markdown that would let the registry draw one, so the browser's own card (`Bloom.js`) and its own table are what draw; and the claim's DERIVED half carries a DIFFERENT verdict — UNVERIFIABLE rather than unmet, because nothing in the tree declares `derived=` and no concept row carries the key, so there is nothing for it to be false about. Both are transcriptions. This spec rules on neither, and the two verdicts are deliberately not collapsed into one",
+  "namespace": {
+   "serviceId": "Test",
+   "moduleName": "Window",
+   "methodName": "conceptBrowser"
+  },
+  "Before": [],
+  "Main": [
+   {
+    "title": "COUNT THE IMPORTERS OF THE GRAMMAR'S CONCEPT RENDERER ACROSS EVERY SURFACE FILE AND REPORT THE NUMBER — zero is the measured state and this step is the record of it; the one file in `src/` that does reach the renderer is named, so the finding says `the browser does not use it` rather than the false `nobody does`. A number that MOVES in either direction means the claim's mark must be re-walked, which is what makes an unmet claim checkable instead of merely asserted (measuring read)",
+    "namespace": {
+     "serviceId": "Test",
+     "moduleName": "Window",
+     "methodName": "conceptBrowser"
+    },
+    "args": [],
+    "savedEvaluations": [
+     {
+      "namespace": "results.suiteProducedResults",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.failed",
+      "expected_type": "number",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.whyNot",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": ""
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.grammarRendererImportersUnderOrganismsAndPages",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "numEquals",
+        "value": 0
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.grammarRendererImporterList",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": ""
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.markdownHostImportersAmongTheBrowsersFourFiles",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "numEquals",
+        "value": 0
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.everyGrammarRendererImporterInSrc",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": "src/atoms/Markdown/registry.js"
+       }
+      ],
+      "save": true
+     }
+    ]
+   },
+   {
+    "title": "COUNT WHAT THE DERIVED HALF COULD BE FALSE ABOUT, AND REPORT THAT IT IS NOTHING — the document tree holds live authored ontology blocks and not one of them declares `derived=` (fenced examples and inline-code descriptions of the attribute are stripped, because counting prose as a declaration would report the half as verifiable), every row in the live registry carries the one same field set with no `derived` key, and the grammar's own renderer DOES draw a derived ontology distinguishably — so the browser's silence on it is untestable rather than wrong, and that is a different report from the step above (measuring read)",
+    "namespace": {
+     "serviceId": "Test",
+     "moduleName": "Window",
+     "methodName": "conceptBrowser"
+    },
+    "args": [],
+    "savedEvaluations": [
+     {
+      "namespace": "results.suiteProducedResults",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.failed",
+      "expected_type": "number",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.whyNot",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": ""
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.ontologyBlocksInTheDocumentTree",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.ontologyBlocksDeclaringDerivedOutsideAFence",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "numEquals",
+        "value": 0
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.whereDerivedIsDeclared",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": ""
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.registryReadable",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.registryConceptRows",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.registryDistinctFieldSets",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "numEquals",
+        "value": 1
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.registryFieldList",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": "aliases,at,body,docs,from,home,id,label,observations,relations,scope,uses,why"
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.registryRowsCarryingADerivedKey",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "numEquals",
+        "value": 0
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.grammarRendererDrawsDerivedDistinguishably",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.browsersFourFilesMentioningDerived",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "numEquals",
+        "value": 0
+       }
+      ],
+      "save": true
+     }
+    ]
+   }
+  ],
+  "Events": [],
+  "After": []
+ }
+]

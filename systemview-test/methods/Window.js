@@ -516,4 +516,403 @@ module.exports = {
       cases: run.tests || 0,
     };
   },
+
+  // RFC-097 — THE CONCEPT BROWSER, defended across BOTH readings of the set in one run, and the
+  // same door carries the MEASURED STATE of the claim that is NOT met.
+  //
+  // Two claims live on this surface and they do not have the same answer, which is the whole reason
+  // this door returns what it returns:
+  //
+  //   c-every-concept-is-reachable — MET. Asserted per reading (orrery and table), because a claim
+  //   that holds on the graph and not on the table is not met: both are permanent (his ruling,
+  //   2026-12-24 — the constellation went, the table joined) and he reaches the set through
+  //   whichever one his pick last landed on.
+  //
+  //   c-the-browser-draws-with-the-grammar — NOT MET, and the fields below are the MEASUREMENT of
+  //   that rather than an assertion that it holds. They count importers and registry keys and
+  //   report numbers; they decide nothing. The browser draws its own card (`Bloom.js`) and its own
+  //   table, he converged that card by eye over two rounds, and whether it is replaced by the
+  //   grammar's renderer is his call — so this door makes the gap CHECKABLE and leaves the ruling
+  //   where it belongs.
+  //
+  // THE LOAD-BEARING HALF OF REACHABILITY IS CROSS-SCOPE. A relation's `to=` is an ADDRESS, and the
+  // claim's last clause is "whatever scope it lives in". A walk whose target sits in the source's
+  // own scope cannot fail — the row is already drawn, already in the same section, already past
+  // every filter the source is past. So the cross-scope booleans are separate from the walk ones,
+  // in both directions along the ladder, and the two things that can swallow such a walk in silence
+  // (a scope switched off, a filter narrow enough to exclude the target) are their own cases.
+  //
+  // WHY THIS AND NOT `LiveWindow`: that door asserts `theWindowIsOpen`, so hanging a claim on it
+  // manufactures a failing proof every time he navigates away. This is the headless half.
+  async conceptBrowser() {
+    const run = jest("organisms/Concept");
+
+    // ── MEASURING READS — transcription, not judgment ─────────────────────────────────────────
+    // Each one COUNTS something and hands back the number. None of them decides whether the number
+    // is acceptable; that is the spec's title's job and, past that, his.
+    const SURFACE_ROOTS = [path.join(REPO, "src", "organisms"), path.join(REPO, "src", "pages")];
+    const BROWSER_FILES = [
+      "src/organisms/ConceptViewSwitch/ConceptViewSwitch.js",
+      "src/organisms/ConceptOrrery/ConceptOrrery.js",
+      "src/organisms/ConceptOrrery/Bloom.js",
+      "src/organisms/ConceptTable/ConceptTable.js",
+    ];
+    // The grammar's concept renderer and the three card variations registered beside it.
+    const GRAMMAR_IMPORT = /(?:from|require\(|import)\s*\(?\s*["'][^"']*blocks\/(?:Concept|conceptVariant)/;
+    // Reaching the renderer the OTHER legitimate way — hosting the markdown (`atoms/Markdown/Markdown`,
+    // which is how every other surface in this repo mounts it) and letting the registry draw a
+    // `::concept` block. Counted SEPARATELY and matched on the host module's own path, not on the
+    // folder: a pattern matching `atoms/Markdown/` anywhere also matches `atoms/Markdown/blocks/Concept`,
+    // which would make the two numbers move together and destroy the distinction they exist for
+    // (measured in the guard pass: wiring the renderer in moved both from 0 to 1).
+    const MARKDOWN_HOST_IMPORT = /(?:from|require\(|import)\s*\(?\s*["'][^"']*atoms\/Markdown\/Markdown["']/;
+
+    const walk = (dir, out = []) => {
+      let entries = [];
+      try {
+        entries = fs.readdirSync(dir, { withFileTypes: true });
+      } catch {
+        return out;
+      }
+      for (const e of entries) {
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) walk(full, out);
+        else if (e.isFile() && /\.jsx?$/.test(e.name) && !/\.test\.jsx?$/.test(e.name)) out.push(full);
+      }
+      return out;
+    };
+    const rel = (f) => path.relative(REPO, f);
+    const read = (f) => {
+      try {
+        return fs.readFileSync(f, "utf8");
+      } catch {
+        return "";
+      }
+    };
+
+    const surfaceFiles = SURFACE_ROOTS.flatMap((d) => walk(d));
+    const grammarImporters = surfaceFiles.filter((f) => GRAMMAR_IMPORT.test(read(f))).map(rel);
+    const markdownHosts = BROWSER_FILES.filter((f) => MARKDOWN_HOST_IMPORT.test(read(path.join(REPO, f))));
+    // WHO DOES REACH IT — so the finding names the one real importer instead of implying nobody does.
+    const allJs = walk(path.join(REPO, "src"));
+    const everyGrammarImporter = allJs.filter((f) => GRAMMAR_IMPORT.test(read(f))).map(rel).sort();
+
+    // ── the DERIVED half, which is UNVERIFIABLE rather than unmet — a different fact ───────────
+    // Three readings, kept apart on purpose. Collapsing them would turn "there is nothing for this
+    // to be false about" into "this is false", which is a different report about a different world.
+    //
+    //  1. does any ontology block in this tree DECLARE `derived=` (outside a fenced example)
+    //  2. does any concept row in the live registry CARRY a `derived` key
+    //  3. does the grammar's own renderer handle it — because that is the half that DOES work
+    const DOC_ROOTS = ["RFCs", "ARCs", "docs", "reports", "gaps", "meetings", "agents"].map((d) => path.join(REPO, d));
+    let ontologyBlocks = 0;
+    let ontologyDerived = 0;
+    const derivedDeclaredIn = [];
+    const mdFiles = (dir, out = []) => {
+      let entries = [];
+      try {
+        entries = fs.readdirSync(dir, { withFileTypes: true });
+      } catch {
+        return out;
+      }
+      for (const e of entries) {
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) mdFiles(full, out);
+        else if (e.isFile() && /\.md$/.test(e.name)) out.push(full);
+      }
+      return out;
+    };
+    // TWO KINDS OF TEXT ARE NOT A DECLARATION, and both of them say `derived=` in this repo:
+    //
+    //   A FENCED BLOCK IS AN EXAMPLE. RFC-086 and the ontologies report each print a `derived=`
+    //   opener inside a fence to show the shape.
+    //   AN INLINE CODE SPAN IS PROSE. RFC-086 and ARC-003 both describe the attribute mid-sentence
+    //   as `<ontology derived="<source>">`, which is a definition of the attribute and not a use.
+    //
+    // Counting either as a live declaration reports the derived half as VERIFIABLE when nothing in
+    // the tree renders one — which is the opposite of the finding. Measured 2026-12-24: a
+    // line-wise scan that stripped only fences found two, and both were prose.
+    const declarative = (text) =>
+      text
+        .replace(/^[ \t]*```[\s\S]*?^[ \t]*```/gm, "\n")
+        .replace(/^[ \t]*```[\s\S]*$/m, "\n")
+        // AN INLINE SPAN MAY CROSS ONE LINE BREAK and in RFC-086 it does — the opener it describes
+        // is wrapped across two lines inside one pair of backticks. A newline-free span regex misses
+        // exactly that one and reports it as a live declaration.
+        .replace(/`(?:[^`\n]|\n(?!\s*\n)){0,600}`/g, "``");
+    for (const f of DOC_ROOTS.flatMap((d) => mdFiles(d))) {
+      const body = declarative(read(f));
+      ontologyBlocks += (body.match(/<ontology[\s>]/g) || []).length;
+      // `[^>]*` spans newlines, so a multi-line opener that puts `derived=` on its own line counts.
+      const hits = (body.match(/<ontology\b[^>]*\sderived\s*=/g) || []).length;
+      if (hits) {
+        ontologyDerived += hits;
+        derivedDeclaredIn.push(rel(f));
+      }
+    }
+
+    const REGISTRY = path.join(require("os").homedir(), ".autobot", "context", "concepts.json");
+    let registryReadable = false;
+    let rows = [];
+    try {
+      const parsed = JSON.parse(fs.readFileSync(REGISTRY, "utf8"));
+      rows = Array.isArray(parsed) ? parsed : parsed.concepts || [];
+      registryReadable = Array.isArray(rows);
+    } catch {
+      registryReadable = false;
+      rows = [];
+    }
+    const keySets = new Set(rows.map((r) => Object.keys(r).sort().join(",")));
+    const scopesSeen = new Set(rows.map((r) => r.scope));
+    // The live cross-scope edges the claim's last clause is about. A registry with none would make
+    // the reachability claim's hardest half vacuous, exactly the way the derived half is vacuous —
+    // so the number is reported rather than assumed.
+    const addr = /^concept:((?:system|project:[^:]+|agent:[^:]+):)?([a-z0-9][\w-]*)$/;
+    let crossScope = 0;
+    let crossScopeExample = "";
+    for (const r of rows)
+      for (const e of r.relations || []) {
+        const m = addr.exec(String(e.to || ""));
+        if (!m || !m[1]) continue;
+        const target = m[1].replace(/:$/, "");
+        if (target === r.scope) continue;
+        crossScope += 1;
+        if (!crossScopeExample) crossScopeExample = `concept:${r.scope}:${r.id} --${e.verb}--> ${e.to}`;
+      }
+
+    const ontologyRenderer = read(path.join(REPO, "src/atoms/Markdown/blocks/Ontology.js"));
+    // THE ATTRIBUTE, NOT THE ENGLISH WORD. `ConceptOrrery.js` says "every position is derived from
+    // it" about the rotation, which is geometry and has nothing to do with a projected ontology.
+    const browserMentionsDerived = BROWSER_FILES.filter((f) =>
+      /\bderived\s*=|md-ontology--derived/.test(read(path.join(REPO, f))),
+    );
+
+    return {
+      suiteProducedResults: (run.tests || 0) > 0,
+      failed: run.failed || 0,
+      whyNot: run.why || "",
+
+      // ── c-every-concept-is-reachable — the two readings, one press apart ──────────────────────
+      bothReadingsAreOnePressApartAndNeitherIsHidden: passed(run, "BOTH READINGS are one press apart"),
+      onlyTheChosenReadingIsOnScreen: passed(run, "one reading renders at a time, and the pressed one is the one on screen"),
+      thePickSurvivesTheWindowSwappingItsOwnBundle: passed(run, "the pick SURVIVES A REMOUNT"),
+      aStaleStoredPickFallsBackRatherThanRenderingNothing: passed(run, "A STALE STORED PICK FALLS BACK"),
+
+      // ── every concept the registry knows is SEATED, on both readings ──────────────────────────
+      orrerySeatsEveryConceptIncludingTheUnmoored: passed(run, "seats every concept the registry knows, unmoored ones included"),
+      orreryCountsTheCensusOffTheDoorRatherThanRecountingIt: passed(run, "counts the census off the door rather than recounting it"),
+      orreryDrawsAScopeAsARingInLadderOrder: passed(run, "a scope is a ring, drawn in ladder order"),
+      orreryDrawsAnEdgeThatReachesNothingAsASpurRatherThanHidingIt: passed(run, "an edge that reaches nothing is drawn as a spur, never hidden"),
+      orreryOpensAConceptWithEveryOneOfTheThirteenFieldsAccountedFor: passed(run, "pressing a concept moves it to the centre and opens it there, with every field accounted for"),
+      tableDrawsOneRowPerConceptUnderColumnsThatMeanOneThing: passed(run, "IT IS A REGULAR TABLE"),
+      tableExpandsToEveryFieldTheDoorShipsUnderTheDoorsOwnNames: passed(run, "EXPANDING PRINTS EVERY FIELD THE DOOR SHIPS"),
+      tableMarksAnUnmooredConceptRatherThanLettingItHide: passed(run, "a concept nothing points at and that points at nothing is MARKED"),
+      hidingAScopeIsAStateHeCanSeeRatherThanAScopeThatDoesNotExist: passed(run, "hiding a scope is a state he can SEE"),
+      aConceptIsFoundByAnAliasNobodyWouldGuessWasItsId:
+        passed(run, "finds a concept by an alias nobody would guess was its id") &&
+        passed(run, "finds a concept by its alias, not only its id"),
+
+      // ── CROSS-SCOPE REACHABILITY — the load-bearing clause, both directions, both readings ─────
+      theAddressGrammarResolvesAnUnscopedTargetInItsOwnScopeAndCountsTheLadderClimb: passed(run, "resolves an unscoped target in the concept's own scope and counts the ladder climb"),
+      orreryWalksAnEdgeInwardAcrossTheLadder: passed(run, "walks an edge across the ladder — a relation's target is a press away, whatever scope it is in"),
+      orreryWalksAnEdgeOutwardAcrossTheLadder: passed(run, "walks an edge OUTWARD across the ladder"),
+      orreryHidingAVerbNeverMakesAConceptUnreachable: passed(run, "HIDING A VERB NEVER HIDES A CONCEPT"),
+      tableWalksAnEdgeWithoutLosingTheRowHeCameFrom: passed(run, "WALKING AN EDGE OPENS THE TARGET WHERE IT SITS"),
+      tableWalksAnEdgeOutOfSystemIntoAProjectScope: passed(run, "PRESSING AN EDGE OUT OF system LANDS ON THE TARGET IN ITS PROJECT SCOPE"),
+      tableWalksAnEdgeFromAnAgentScopeDownIntoSystem: passed(run, "AND DOWN THE LADDER TOO"),
+      aScopeHeSwitchedOffCannotSwallowAWalk: passed(run, "A SCOPE HE SWITCHED OFF CANNOT SWALLOW A WALK"),
+      aNarrowFilterCannotSwallowAWalk: passed(run, "A NARROW FILTER CANNOT SWALLOW A WALK EITHER"),
+      theThreeShapesOfBrokenEdgeStayThreeDifferentThings:
+        passed(run, "THE THREE SHAPES OF BROKEN EDGE STAY THREE DIFFERENT THINGS") &&
+        passed(run, "builds a walkable graph and keeps the three kinds of broken edge apart"),
+
+      // ── "reachable" must not be satisfied by an empty dial ────────────────────────────────────
+      unreadableAndEmptyAreDifferentScreensOnBothReadings:
+        passed(run, "an unreadable registry reads as unreadable, never as empty") &&
+        passed(run, "a readable but empty registry says so in its own words") &&
+        passed(run, "AN UNREADABLE REGISTRY AND AN EMPTY ONE ARE DIFFERENT SCREENS"),
+      noDoorOnThisHubIsItsOwnScreenOnBothReadings:
+        passed(run, "with no hub at all it says the door is missing") &&
+        passed(run, "NO DOOR ON THIS HUB is its own screen"),
+      bothReadingsCallTheOneReadOnlyDoorAndNothingElse:
+        passed(run, "asks the read-only door and nothing else") && passed(run, "THE SURFACE IS A READER"),
+
+      // ── the live registry really HAS the shape the hard clause is about (measuring read) ───────
+      liveRegistryScopes: scopesSeen.size,
+      liveRegistryCrossScopeEdges: crossScope,
+      liveRegistryCrossScopeExample: crossScopeExample,
+
+      // ── c-the-browser-draws-with-the-grammar — THE MEASUREMENT OF AN UNMET CLAIM ──────────────
+      // The claim says the grammar's own renderer draws a concept in the browser. Nothing in
+      // `src/organisms/` or `src/pages/` imports it, by either road. The number is the finding.
+      grammarRendererImportersUnderOrganismsAndPages: grammarImporters.length,
+      grammarRendererImporterList: grammarImporters.join(", "),
+      markdownHostImportersAmongTheBrowsersFourFiles: markdownHosts.length,
+      everyGrammarRendererImporterInSrc: everyGrammarImporter.join(", "),
+
+      // ── the DERIVED half — UNVERIFIABLE, which is not the same report as unmet ─────────────────
+      ontologyBlocksInTheDocumentTree: ontologyBlocks,
+      ontologyBlocksDeclaringDerivedOutsideAFence: ontologyDerived,
+      whereDerivedIsDeclared: derivedDeclaredIn.join(", "),
+      registryReadable,
+      registryConceptRows: rows.length,
+      registryDistinctFieldSets: keySets.size,
+      registryFieldList: [...keySets][0] || "",
+      registryRowsCarryingADerivedKey: rows.filter((r) => Object.prototype.hasOwnProperty.call(r, "derived")).length,
+      // THE ASYMMETRY, REPORTED RATHER THAN SMOOTHED: the grammar's renderer does handle it.
+      grammarRendererDrawsDerivedDistinguishably: /md-ontology--derived/.test(ontologyRenderer),
+      browsersFourFilesMentioningDerived: browserMentionsDerived.length,
+
+      cases: run.tests || 0,
+    };
+  },
+
+  // RFC-097 slice 4 — THE CHAT'S CONTEXT DRAWER, defended across the seam and all THREE variations
+  // in one run, for `c-the-drawer-is-the-literal-block`.
+  //
+  // THREE THINGS ARE LOAD-BEARING IN THAT CLAIM'S SENTENCE and a weaker spec would miss all three:
+  //
+  //  1. VERBATIM — "same composition, no translation". A surface that prettifies the block fails the
+  //     claim while looking better, so every variation owes: the characters come back exactly, the
+  //     opening tag survives as TEXT, the markdown inside is NOT rendered, blank lines and trailing
+  //     whitespace are content, the gutter is outside the text, and nothing is reflowed BY DEFAULT.
+  //     The last of those is reported per variation rather than once, because it is the one place
+  //     the three disagree (see `variationsThatSoftWrapByDefault` below) and a boolean collapsed
+  //     over three surfaces would hide the disagreement under a majority.
+  //
+  //  2. TWO ROADS, ONE SHAPE. The block arrives either as an ANNOUNCED event (autobot G-120,
+  //     `moment: "loop-context"` — preferred, no tail, answers for a closed session) or from the
+  //     TRANSCRIPT door (`api/loopBlock.js` — the only road for turns recorded before the fix
+  //     armed). Two facts hang on that: an announcement must close the door call ENTIRELY, and the
+  //     views must not be able to tell which road a block came by. The second is why the event
+  //     selector returns the door's own answer shape, and why both roads read `type=`/`source=` off
+  //     the block's OWN opening tag — two readers that parse the tag differently can disagree about
+  //     what a block says about itself, which is a translation the claim forbids.
+  //
+  //  3. "WITH THE SAME LOADED ROWS BESIDE IT" — literally the same component. All three mount
+  //     `LoadedSwitch`, and a variation growing its own rows renderer is the exact drift the claim
+  //     forbids. Asserted by each variation's own suite finding `LoadedSwitch`'s own controls in the
+  //     rendered output, AND counted as a source read, so the sentence is checkable at reading
+  //     distance rather than only by running three suites.
+  //
+  // WHY THIS AND NOT `LiveWindow`: that door asserts `theWindowIsOpen`. This is the headless half.
+  async contextDrawer() {
+    const run = jest("organisms/(ContextDrawer|AgentChat/contextDrawer)");
+
+    // ── MEASURING READS over the three variation files — transcription, deciding nothing ───────
+    const VARIATIONS = [
+      ["literal", "src/organisms/ContextDrawerLiteral/ContextDrawerLiteral.js"],
+      ["composition", "src/organisms/ContextDrawerComposition/ContextDrawerComposition.js"],
+      ["diff", "src/organisms/ContextDrawerDiff/ContextDrawerDiff.js"],
+    ];
+    const src = (f) => {
+      try {
+        return fs.readFileSync(path.join(REPO, f), "utf8");
+      } catch {
+        return "";
+      }
+    };
+    const rowsImporters = VARIATIONS.filter(([, f]) => /LoadedSwitch\/LoadedSwitch/.test(src(f))).map(([k]) => k);
+    // THE ONE PLACE THE THREE DISAGREE. `wrap` is a soft-wrap toggle — the characters are identical
+    // either way, which each suite proves — but which way it LANDS is a per-variation decision, and
+    // "no translation" is close enough to it that the divergence is his to rule on and not a thing
+    // to average away. A file whose toggle has been renamed reads `unknown` rather than `exact`.
+    const wrapDefault = ([, f]) => {
+      const m = /const\s*\[\s*wrap\s*,\s*setWrap\s*\]\s*=\s*useState\(\s*(true|false)\s*\)/.exec(src(f));
+      return m ? (m[1] === "true" ? "wrap" : "exact") : "unknown";
+    };
+    const wrapDefaults = VARIATIONS.map((v) => `${v[0]}=${wrapDefault(v)}`);
+    const softWrappers = VARIATIONS.filter((v) => wrapDefault(v) === "wrap").map((v) => v[0]);
+
+    return {
+      suiteProducedResults: (run.tests || 0) > 0,
+      failed: run.failed || 0,
+      whyNot: run.why || "",
+
+      // ── 1 · VERBATIM — the characters on screen ARE the characters the agent was handed ────────
+      literalRendersTheLoopBlockCharacterForCharacterWithItsOpeningTag: passed(run, "THE LOOP BLOCK IS VERBATIM"),
+      literalRendersNeitherLayersMarkdown: passed(run, "THE MARKDOWN IS NOT RENDERED IN EITHER LAYER"),
+      literalKeepsBlankLinesAndATrailingNewline: passed(run, "blank lines and a TRAILING NEWLINE survive in both layers"),
+      literalGutterCountsLinesAndStaysOutOfTheText: passed(run, "each listing's gutter is a COUNT OF THAT BLOCK'S OWN LINES and is kept out of the text"),
+      compositionReassemblesToTheBlockExactly: passed(run, "THE CHARACTERS COME BACK EXACTLY"),
+      compositionKeepsItsTagsAsTextNeverAsElements: passed(run, "its tags are TEXT, never elements"),
+      compositionRendersNoMarkdown: passed(run, "its markdown is shown as characters and not rendered"),
+      compositionBlankLinesAreBlankRatherThanPaddedWithASpace: passed(run, "the blank lines are blank"),
+      compositionParsesNothingBetweenHimAndTheText: passed(run, "NOTHING PARSES THE BLOCK"),
+      diffLiteralPaneIsByteForByteWhatItWasHanded: passed(run, "THE BLOCK IS THE CHARACTERS"),
+      diffRendersNoMarkdown: passed(run, "markdown in the block stays as markdown characters"),
+      diffGutterIsTheDrawersAndSitsOutsideTheText: passed(run, "the line-number gutter is the DRAWER'S, not the block's"),
+      diffKeepsEveryDerivedNumberInsideAMarkedElementAndNoneLooseInThePane: passed(run, "every derived number sits inside a marked element"),
+      diffLandsOnTheUnmodifiedCharactersRatherThanAComparison: passed(run, "LITERAL IS WHERE HE LANDS"),
+      // no reflow BY DEFAULT, per variation — see `variationsThatSoftWrapByDefault`
+      literalReflowsNothingByDefault: passed(run, "NOTHING IS REFLOWED BY DEFAULT"),
+      diffReflowsNothingByDefault: passed(run, "wrapping is off by default and is a choice"),
+      compositionLandsSoftWrappedAndSaysSoRatherThanBeingFoundOutLater: passed(run, "THIS VARIATION LANDS SOFT-WRAPPED AND THE OTHER TWO LAND EXACT"),
+      foldingALongLineNeverEditsItOnAnyVariation:
+        passed(run, "FOLDING A LONG LINE DOES NOT EDIT IT") &&
+        passed(run, "the gutter stands down when a wrapped line no longer matches a numbered one"),
+      // an ABSENCE is a composition too, and translating one into another is the same failure
+      noneInTailNeverReadsAsThereIsNoLoopContextOnAnyVariation:
+        passed(run, "`none-in-tail` NEVER READS AS 'there is no loop context'") &&
+        passed(run, "NONE-IN-TAIL NEVER READS AS 'THERE IS NO LOOP CONTEXT' — it is 'not in the bytes that were read'") &&
+        passed(run, "NONE-IN-TAIL NEVER READS AS 'THERE IS NO LOOP CONTEXT' — it states the proportion"),
+      aFoundBlockWithNoCharactersIsNamedAsTheContradictionItIs: passed(run, "a `found` WITH NO CHARACTERS is named as the contradiction it is"),
+      aDeclaredCountThatDisagreesWithTheCharactersPresentIsShownAsADisagreement:
+        passed(run, "a count the door DECLARED that disagrees with the characters present is shown as a disagreement") &&
+        passed(run, "a count that disagrees with the characters that arrived says BOTH") &&
+        passed(run, "an event whose own count disagrees with the characters in hand SAYS SO"),
+
+      // ── 2 · TWO ROADS, ONE SHAPE ──────────────────────────────────────────────────────────────
+      theAnnouncedBlockIsSelectedByMomentAndNeverByShape: passed(run, "THE ANNOUNCED LOOP BLOCK IS SELECTED BY MOMENT, NOT BY SHAPE"),
+      neitherSelectorEverAnswersWithTheOthersLayer: passed(run, "NEITHER SELECTOR EVER ANSWERS WITH THE OTHER'S LAYER"),
+      bothRoadsReadTypeAndSourceOffTheBlocksOwnOpeningTag: passed(run, "ARE READ OFF THE BLOCK'S OWN OPENING TAG"),
+      theRunObjectiveAsymmetryIsReportedRatherThanSmoothed: passed(run, "CARRIES A source AND NO type, AND THE ASYMMETRY IS REPORTED RATHER THAN SMOOTHED"),
+      noAnnouncementReturnsNullSoTheFallbackDoorIsStillReachable: passed(run, "NO ANNOUNCEMENT RETURNS null, NEVER an empty found"),
+      anAnnouncedBlockClosesTheDoorCallEntirely: passed(run, "AN ANNOUNCED BLOCK CLOSES THE DOOR"),
+      theAnnouncementIsWhatTheViewsGetWhenBothCouldSpeak: passed(run, "THE ANNOUNCEMENT IS WHAT THE VIEWS GET"),
+      noAnnouncementStillAsksTheDoor: passed(run, "NO ANNOUNCEMENT STILL ASKS THE DOOR"),
+      theShelfAndTheAnnouncementShareAnEventKindAndStayTwoLayers: passed(run, "THE SHELF AND THE ANNOUNCEMENT SHARE AN EVENT KIND AND ARE NOT THE SAME LAYER"),
+      theShelfComesFromTheEventsAndTheLoopBlockFromTheDoor: passed(run, "THE SHELF COMES FROM THE EVENTS AND THE LOOP BLOCK FROM THE DOOR"),
+      theNewestIsTakenByPositionAndNeverByTimestamp: passed(run, "NEWEST BY POSITION, NOT BY ts"),
+      aClosedDrawerTouchesNoDoorAndRendersNothing: passed(run, "A CLOSED DRAWER TOUCHES NO DOOR AND RENDERS NOTHING"),
+      noDoorOnThisHubLandsAsNotToldAndNeverAsNone: passed(run, "NEVER AS `state: none`"),
+      aFailedCallIsUnreadableInTheDoorsOwnVocabulary: passed(run, "A FAILED CALL IS `unreadable`, in the door's own vocabulary"),
+      everyVariationDistinguishesNotToldFromTheDoorAnsweringNone:
+        passed(run, "`loop === null` IS NOT `state: 'none'`") &&
+        passed(run, "UNTOLD is OUR absence, said as one") &&
+        passed(run, "NOT HANDED THE LOOP ANSWER is a different screen from the door answering `none`"),
+      aStateNoVariationRecognisesIsReportedByNameRatherThanInterpreted:
+        passed(run, "a state this window has never heard of is printed BY NAME") &&
+        passed(run, "A STATE THIS WINDOW DOES NOT KNOW IS REPORTED, NOT INTERPRETED") &&
+        passed(run, "a state the drawer does not recognise is reported as that"),
+      theProvenanceOfEachLayerIsOnScreenSoNobodyTakesTheWindowsWordForIt:
+        passed(run, "PROVENANCE IS ON SCREEN for the loop block") &&
+        passed(run, "THE PROVENANCE IS ON SCREEN — the door's own `via`") &&
+        passed(run, "THE PROVENANCE IS ON SCREEN AND IT IS PER LAYER"),
+
+      // ── 3 · THE SAME LOADED ROWS, BESIDE IT — literally the same component ────────────────────
+      literalMountsLoadedSwitchItself: passed(run, "IT IS LITERALLY `LoadedSwitch` THAT MOUNTS"),
+      compositionMountsTheContextViewsOwnRowsComponent: passed(run, "the SAME component the Context view mounts is reused"),
+      diffMountsTheContextViewsOwnRowsComponent: passed(run, "the rows beside the block are the Context view's own component, mounted"),
+      everyVariationHandsTheRowsTheBlocksOwnAgent:
+        passed(run, "THE REAL ROWS MOUNT BESIDE THE BLOCKS and are handed this drawer's agent") &&
+        passed(run, "THE ROWS ARE FOR THE BLOCK'S AGENT"),
+      aVariationWithNoSlotNeverBorrowsTheLastAgentItSaw: passed(run, "an empty or absent slot is not a borrowed one"),
+      theRowsMountOnSilentScreensToo: passed(run, "the rows mount on silent screens too"),
+      oneReadsAndAllThreeReceiveTheSameTwoLayers: passed(run, "ONE READS, ALL THREE RECEIVE"),
+      noVariationWritesAnything:
+        passed(run, "IT WRITES NOTHING — the only door touched while the drawer is open is the rows' read") &&
+        passed(run, "IT READS ONE DOOR AND WRITES NOTHING") &&
+        passed(run, "THE SURFACE IS A READER — the component has no door of its own"),
+
+      // ── the source transcription behind 1 and 3 (measuring read) ──────────────────────────────
+      variationsMountingLoadedSwitch: rowsImporters.length,
+      variationsMountingLoadedSwitchList: rowsImporters.join(", "),
+      wrapDefaultPerVariation: wrapDefaults.join(", "),
+      variationsThatSoftWrapByDefault: softWrappers.length,
+      variationsThatSoftWrapByDefaultList: softWrappers.join(", "),
+
+      cases: run.tests || 0,
+    };
+  },
 };

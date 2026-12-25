@@ -153,6 +153,16 @@ describe("the composed loop-context block — the thing the claim names", () => 
     expect(linesOf("cdc-raw-loop")[4]).toBe("");
   });
 
+  test("THIS VARIATION LANDS SOFT-WRAPPED AND THE OTHER TWO LAND EXACT — the characters are identical either way (the case below proves that), so this records a DIVERGENCE between the three readings for him to rule on, and decides nothing: whether a browser folding a long line counts as the `no translation` the claim forbids is his call, not this suite's", async () => {
+    mount();
+    await settled();
+    // the measured default: `useState(true)`, against `useState(false)` in ContextDrawerLiteral and
+    // ContextDrawerDiff, each pinned by its own suite's no-reflow-by-default case
+    expect(document.querySelector(".cdc__raw--wrap")).toBeTruthy();
+    expect(document.querySelector(".cdc__raw--exact")).toBeNull();
+    expect(screen.getByRole("button", { name: "wrap" })).toHaveAttribute("aria-pressed", "true");
+  });
+
   test("FOLDING A LONG LINE DOES NOT EDIT IT — wrap and exact render the same characters, and the mode is the only thing that changes", async () => {
     mount();
     await settled();

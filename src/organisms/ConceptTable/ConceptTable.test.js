@@ -221,3 +221,98 @@ test("THE SURFACE IS A READER — it calls the one door and nothing else, howeve
   expect(Object.keys(mockAgent)).toEqual(["concepts"]);
   for (const call of mockAgent.concepts.mock.calls) expect(call[0]).toEqual({});
 });
+
+// ── CROSS-SCOPE REACHABILITY — RFC-097 c-every-concept-is-reachable ────────────────────────────
+//
+// The claim's load-bearing clause is the last one: *"pressing a relation's target lands on that
+// concept, WHATEVER SCOPE IT LIVES IN."* The walk case above presses an edge whose target sits in
+// the same scope as its source, and that is the half that cannot fail — the row is already drawn,
+// already in the same section, already past every filter the source row is past. The cases below
+// cross the ladder, in both directions, and pin the two things that can swallow such a walk in
+// silence: a scope he has switched OFF, and a filter narrow enough to exclude the target. A
+// reachable concept that quietly does not arrive is worse than one that was never drawn.
+//
+// The fixture mirrors the live registry's own cross-scope shape (read 2026-12-24: ten qualified
+// cross-scope edges across three scopes, `system:claim --mentions--> concept:project:systemlynx:systemlynx`
+// among them), so the addresses under test are the addresses that exist.
+const LADDER = {
+  ...ANSWER,
+  total: 4,
+  returned: 4,
+  scopes: [
+    { name: "system", concepts: 2 },
+    { name: "project:systemlynx", concepts: 1 },
+    { name: "agent:systemview-test", concepts: 1 },
+  ],
+  concepts: [
+    concept("system", "claim", [
+      edge("mentions", "concept:project:systemlynx:systemlynx", {
+        target: { scope: "project:systemlynx", id: "systemlynx" },
+      }),
+    ]),
+    concept("system", "objective", []),
+    concept("project:systemlynx", "systemlynx", []),
+    concept("agent:systemview-test", "the-hub", [
+      edge("mentions", "concept:system:objective", { target: { scope: "system", id: "objective" } }),
+    ]),
+  ],
+};
+
+const ladder = async () => {
+  serve(LADDER);
+  await ready();
+};
+
+const openRows = () => screen.getAllByRole("row").filter((r) => r.classList.contains("ctbl__row--open"));
+
+// THE SCOPE CHIP, NOT THE CONCEPT OF THE SAME NAME. `project:systemlynx` renders its chip as
+// `systemlynx` and the fixture also holds a concept with that id, so an unscoped accessible-name
+// query matches two controls and the test fails for a reason that has nothing to do with the claim.
+// The collision is left standing deliberately — it is the live registry's own shape.
+const scopeChip = (re) => within(document.querySelector(".ctbl__scopes")).getByRole("button", { name: re });
+
+test("PRESSING AN EDGE OUT OF system LANDS ON THE TARGET IN ITS PROJECT SCOPE — the `to=` is an address and the walk resolves it across the ladder, which is the half a same-scope walk never exercises", async () => {
+  await ladder();
+  fireEvent.click(screen.getByRole("button", { name: /Expand claim/ }));
+  fireEvent.click(screen.getByRole("button", { name: "concept:project:systemlynx:systemlynx" }));
+  await waitFor(() => expect(screen.getByText("the body of systemlynx")).toBeInTheDocument());
+  // and it landed on the row that really lives in the other scope, not on a same-named one here
+  const landed = openRows().find((r) => r.dataset.key === "project:systemlynx/systemlynx");
+  expect(landed).toBeTruthy();
+  expect(within(landed).getAllByRole("cell")[2].textContent.trim()).toBe("systemlynx");
+});
+
+test("AND DOWN THE LADDER TOO — an agent-scoped concept's edge into `system` lands, so reachability is a property of the address and not of which way the edge happens to point", async () => {
+  await ladder();
+  fireEvent.click(screen.getByRole("button", { name: /Expand the-hub/ }));
+  fireEvent.click(screen.getByRole("button", { name: "concept:system:objective" }));
+  await waitFor(() => expect(screen.getByText("the body of objective")).toBeInTheDocument());
+  const landed = openRows().find((r) => r.dataset.key === "system/objective");
+  expect(landed).toBeTruthy();
+  expect(within(landed).getAllByRole("cell")[2].textContent.trim()).toBe("system");
+});
+
+test("A SCOPE HE SWITCHED OFF CANNOT SWALLOW A WALK — pressing an edge into a hidden scope brings that scope back and lands, because an address that resolves and then shows nothing is the one failure a reader cannot see", async () => {
+  await ladder();
+  // switch the target's whole scope off first — the row it names is now not drawn at all
+  fireEvent.click(scopeChip(/^systemlynx/));
+  expect(screen.getAllByRole("row").filter((r) => r.classList.contains("ctbl__row"))).toHaveLength(3);
+
+  fireEvent.click(screen.getByRole("button", { name: /Expand claim/ }));
+  fireEvent.click(screen.getByRole("button", { name: "concept:project:systemlynx:systemlynx" }));
+  await waitFor(() => expect(screen.getByText("the body of systemlynx")).toBeInTheDocument());
+  // the scope chip is pressed again, so the un-hiding is a state he can SEE rather than a one-row exception
+  expect(scopeChip(/^systemlynx/)).toHaveAttribute("aria-pressed", "true");
+});
+
+test("A NARROW FILTER CANNOT SWALLOW A WALK EITHER — the filter is dropped when an address is pressed, so a target excluded by the text in the box still arrives", async () => {
+  await ladder();
+  fireEvent.click(screen.getByRole("button", { name: /Expand claim/ }));
+  // a filter that matches the SOURCE and excludes the target
+  fireEvent.change(screen.getByLabelText("Filter concepts"), { target: { value: "claim" } });
+  expect(screen.queryByText("the body of systemlynx")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "concept:project:systemlynx:systemlynx" }));
+  await waitFor(() => expect(screen.getByText("the body of systemlynx")).toBeInTheDocument());
+  expect(screen.getByLabelText("Filter concepts")).toHaveValue("");
+});

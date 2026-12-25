@@ -1,0 +1,626 @@
+[
+ {
+  "title": "THE DRAWER IS THE LITERAL LOOP-CONTEXT BLOCK — the characters the agent was actually handed are on screen as characters: the opening tag unparsed, the markdown inside unrendered, blank lines and trailing whitespace kept because whitespace is content, the gutter outside the text, and nothing reflowed by default; the block arrives by EITHER ROAD — the session's own announcement (`moment: \"loop-context\"`) or the transcript door — in one answer shape no view can tell apart, and an announcement closes the door call entirely; and `LoadedSwitch` ITSELF is what mounts beside it, not a second copy of the rows. Asserted on ALL THREE readings of the drawer, so the claim is met on whichever one he keeps rather than on a favourite",
+  "namespace": {
+   "serviceId": "Test",
+   "moduleName": "Window",
+   "methodName": "contextDrawer"
+  },
+  "Before": [],
+  "Main": [
+   {
+    "title": "run the seam and all three drawer surfaces headlessly and read the NAMED cases out of the result — verbatimness, the two roads, and the rows, every fact asserted PER SURFACE so one variation cannot carry a guarantee another does not; plus a source transcription of the one place the three disagree, which is whether the pane lands soft-wrapped (measuring read)",
+    "namespace": {
+     "serviceId": "Test",
+     "moduleName": "Window",
+     "methodName": "contextDrawer"
+    },
+    "args": [],
+    "savedEvaluations": [
+     {
+      "namespace": "results.suiteProducedResults",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.failed",
+      "expected_type": "number",
+      "validations": [],
+      "save": true
+     },
+     {
+      "namespace": "results.whyNot",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": ""
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.literalRendersTheLoopBlockCharacterForCharacterWithItsOpeningTag",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.literalRendersNeitherLayersMarkdown",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.literalKeepsBlankLinesAndATrailingNewline",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.literalGutterCountsLinesAndStaysOutOfTheText",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.compositionReassemblesToTheBlockExactly",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.compositionKeepsItsTagsAsTextNeverAsElements",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.compositionRendersNoMarkdown",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.compositionBlankLinesAreBlankRatherThanPaddedWithASpace",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.compositionParsesNothingBetweenHimAndTheText",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.diffLiteralPaneIsByteForByteWhatItWasHanded",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.diffRendersNoMarkdown",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.diffGutterIsTheDrawersAndSitsOutsideTheText",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.diffKeepsEveryDerivedNumberInsideAMarkedElementAndNoneLooseInThePane",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.diffLandsOnTheUnmodifiedCharactersRatherThanAComparison",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.literalReflowsNothingByDefault",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.diffReflowsNothingByDefault",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.compositionLandsSoftWrappedAndSaysSoRatherThanBeingFoundOutLater",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.foldingALongLineNeverEditsItOnAnyVariation",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.noneInTailNeverReadsAsThereIsNoLoopContextOnAnyVariation",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.aFoundBlockWithNoCharactersIsNamedAsTheContradictionItIs",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.aDeclaredCountThatDisagreesWithTheCharactersPresentIsShownAsADisagreement",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theAnnouncedBlockIsSelectedByMomentAndNeverByShape",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.neitherSelectorEverAnswersWithTheOthersLayer",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.bothRoadsReadTypeAndSourceOffTheBlocksOwnOpeningTag",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theRunObjectiveAsymmetryIsReportedRatherThanSmoothed",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.noAnnouncementReturnsNullSoTheFallbackDoorIsStillReachable",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.anAnnouncedBlockClosesTheDoorCallEntirely",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theAnnouncementIsWhatTheViewsGetWhenBothCouldSpeak",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.noAnnouncementStillAsksTheDoor",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theShelfAndTheAnnouncementShareAnEventKindAndStayTwoLayers",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theShelfComesFromTheEventsAndTheLoopBlockFromTheDoor",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theNewestIsTakenByPositionAndNeverByTimestamp",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.aClosedDrawerTouchesNoDoorAndRendersNothing",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.noDoorOnThisHubLandsAsNotToldAndNeverAsNone",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.aFailedCallIsUnreadableInTheDoorsOwnVocabulary",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.everyVariationDistinguishesNotToldFromTheDoorAnsweringNone",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.aStateNoVariationRecognisesIsReportedByNameRatherThanInterpreted",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theProvenanceOfEachLayerIsOnScreenSoNobodyTakesTheWindowsWordForIt",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.literalMountsLoadedSwitchItself",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.compositionMountsTheContextViewsOwnRowsComponent",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.diffMountsTheContextViewsOwnRowsComponent",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.everyVariationHandsTheRowsTheBlocksOwnAgent",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.aVariationWithNoSlotNeverBorrowsTheLastAgentItSaw",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theRowsMountOnSilentScreensToo",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.oneReadsAndAllThreeReceiveTheSameTwoLayers",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.noVariationWritesAnything",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.variationsMountingLoadedSwitch",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "numEquals",
+        "value": 3
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.variationsMountingLoadedSwitchList",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "strEquals",
+        "value": "literal, composition, diff"
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.wrapDefaultPerVariation",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "isLike",
+        "value": "^(?!.*unknown).*$"
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.variationsThatSoftWrapByDefault",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "max",
+        "value": 1
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.variationsThatSoftWrapByDefaultList",
+      "expected_type": "string",
+      "validations": [
+       {
+        "name": "isLike",
+        "value": "^(composition)?$"
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.cases",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true
+     }
+    ]
+   }
+  ],
+  "Events": [],
+  "After": []
+ }
+]

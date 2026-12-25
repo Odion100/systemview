@@ -312,3 +312,54 @@ describe("the legend is draggable, and it can always get home", () => {
     expect(second.container.querySelector(".orrery__legend").style.transform).toBe("translate(0px, 0px)");
   });
 });
+
+// ── CROSS-SCOPE REACHABILITY, THE OTHER DIRECTION AND THROUGH A FILTER ─────────────────────────
+//
+// `walks an edge across the ladder` above presses INWARD — a project concept's `is-a` into
+// `system`. That is one direction of one claim clause, and an implementation that resolved an
+// unscoped `to=` in the concept's own scope and a qualified one only upward would pass it. These
+// press OUTWARD (system → project) and through a verb the reader has switched off, which are the
+// two remaining ways "whatever scope it lives in" can be false while the dial looks right.
+const OUTWARD = [
+  concept("system", "claim", {
+    label: "Claim",
+    relations: [{ verb: "mentions", to: "concept:project:lynx:client", relationship: "the claim names the client" }],
+  }),
+  concept("project:lynx", "client", { label: "Client" }),
+];
+
+const outwardAnswer = {
+  reachable: true,
+  total: OUTWARD.length,
+  returned: OUTWARD.length,
+  scopes: [
+    { name: "system", concepts: 1 },
+    { name: "project:lynx", concepts: 1 },
+  ],
+  fields: FIELDS,
+  concepts: OUTWARD,
+  file: "/home/u/.autobot/context/concepts.json",
+};
+
+it("walks an edge OUTWARD across the ladder — a system concept's qualified target in a project scope is one press away, so reachability is a property of the address and not of which way the edge points", async () => {
+  const { container } = await dial(outwardAnswer);
+  fireEvent.click(container.querySelector('[data-node="system:claim"] .orrery__hit'));
+  await screen.findByText("Claim");
+  fireEvent.click([...container.querySelectorAll(".orrery-bloom__rel")].find((b) => b.textContent.includes("mentions")));
+  await screen.findByText("Client");
+  expect(container.querySelector(".orrery-bloom__addr").textContent).toBe("concept:project:lynx:client");
+});
+
+it("HIDING A VERB NEVER HIDES A CONCEPT — the edge leaves the drawing and stays pressable in the open card, because a reader thinning the graph has not said anything should become unreachable", async () => {
+  const { container } = await dial(outwardAnswer);
+  fireEvent.click([...container.querySelectorAll(".orrery__verb")].find((b) => b.textContent.startsWith("mentions")));
+  expect(container.querySelectorAll("path.orrery__edge")).toHaveLength(0);
+
+  fireEvent.click(container.querySelector('[data-node="system:claim"] .orrery__hit'));
+  await screen.findByText("Claim");
+  const rel = [...container.querySelectorAll(".orrery-bloom__rel")].find((b) => b.textContent.includes("mentions"));
+  expect(rel).toBeTruthy();
+  fireEvent.click(rel);
+  await screen.findByText("Client");
+  expect(container.querySelector(".orrery-bloom__addr").textContent).toBe("concept:project:lynx:client");
+});

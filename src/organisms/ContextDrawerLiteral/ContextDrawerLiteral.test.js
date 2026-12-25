@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import ContextDrawerLiteral from "./ContextDrawerLiteral";
 
 // WHAT THIS SUITE IS FOR.
@@ -459,6 +459,16 @@ test("THE REAL ROWS MOUNT BESIDE THE BLOCKS and are handed this drawer's agent �
   render(<ContextDrawerLiteral agent="systemview-test" block={block()} loop={loopFound()} open />);
   await waitFor(() => expect(mockAgent.loadedRows).toHaveBeenCalled());
   expect(mockAgent.loadedRows.mock.calls[0][0]).toMatchObject({ agent: "systemview-test" });
+});
+
+test("IT IS LITERALLY `LoadedSwitch` THAT MOUNTS — not a copy of the rows, and not a shape of its own: the claim says `the same loaded rows beside it`, and a variation growing its own renderer is exactly the drift that forbids", async () => {
+  const { container } = render(<ContextDrawerLiteral agent="systemview-test" block={block()} loop={loopFound()} open />);
+  await waitFor(() => expect(mockAgent.loadedRows).toHaveBeenCalled());
+  // LoadedSwitch's OWN control group and its OWN variant labels — nothing in this folder draws these
+  const group = screen.getByRole("group", { name: "Loaded-rows variation" });
+  expect(group).toBeInTheDocument();
+  expect(within(group).getByRole("button", { name: "Ledger" })).toBeInTheDocument();
+  expect(container.querySelector(".agent-profile__loaded")).toBeTruthy();
 });
 
 test("IT WRITES NOTHING — the only door touched while the drawer is open is the rows' read, and nothing on it is pressable into a write", async () => {
