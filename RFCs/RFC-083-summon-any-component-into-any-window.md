@@ -14,6 +14,33 @@ DOM in a cross-origin iframe (the isolated-world route was measured shut — no 
 agent per summon, no "every agent" injection. The lease consumer (§3,
 systemview) is unaffected and stays as built. The menu + injection reshape is autobot's to rebuild.
 
+**§2 CORRECTED AGAIN 2026-12-12 by Odion — THE INJECTION IS GONE AND BOTH HIS RULINGS NOW HOLD AT
+ONCE.** The paragraph above is kept because it is what he decided on 2026-12-02, but **it no longer
+describes the mechanism**: an undeclared origin does not get an in-page iframe. His ruling, as autobot
+recorded it in `electron/summon.cjs`:
+
+> *"everything should be able to pop up above the page without being in the page… that proves the
+> hovering agent should be able to pop up above the page on any page."*
+
+So the undeclared path is a **shell-owned `WebContentsView` layered above the tab**, loading the
+transport's frame page directly — never injected, nothing in the host DOM, the page cannot even see
+that it is there (`d-overlay`, autobot `d12fc19`). The first overlay was withdrawn because it belonged
+to the WINDOW and outlived every page (*"I can't get rid of it"*); this one keeps the iframe era's
+**tab-bound lifecycle** whole — hidden off its tab, dead on navigation, dead with the tab's close,
+dismissable from the menu with no help from the component — so the reason for the 2026-12-02
+withdrawal is satisfied by the teardown contract rather than by where the view lives. A declared
+origin is unchanged: in-page, through the bridge it already holds. Isolated-world injection stays
+measured shut.
+
+**Read §2 and §2.2 below with that substitution** — "the iframe" means the shell-owned view, and the
+three seam events, the sizing, the drag deltas and the teardown guarantees are all unchanged by the
+move. **Nothing in §2.2's EXACTLY ONE OF EVERYTHING rule is affected**, and the in-page-chrome
+asymmetry recorded at the foot of the systemview build is still a decision of his to reverse, not a
+defect. *(Carried back 2026-12-25 by systemview-test, thirteen days late: autobot took the decision
+and recorded it in their code, and nobody wrote it into the document that is supposed to BE the state.
+Found by re-reading this RFC off disk against a run brief that still described the iframe — the brief
+was wrong and this document was too. Account:* `reports/2026-12-25-floating-chat-a-refuted-premise.md`*.)*
+
 ## Terms
 
 - **the shell** — autobot's Electron process (`electron/`): it owns every window, the pages they host,
