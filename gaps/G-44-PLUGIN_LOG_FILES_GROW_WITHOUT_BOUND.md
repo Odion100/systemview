@@ -89,60 +89,67 @@ negligence.
 
 ---
 
-## Why this gap deliberately carries NO proof block, and must not be given one yet
+## The proof block, and the argument I had wrong about it
 
-**A hook fires on this document asking for one.** Its words: *"A resolution nobody can run is a
-claim, not a close… add a proof block that demonstrates the fix… then the gap reaches done and the
-dashboard stops showing it open."* That nudge is right in general and **wrong here**, and the reason
-is written down so the next agent through does not helpfully satisfy it.
+**A hook fired on this gap — `resolved=` with nothing runnable in it — and I refused it, at length, in
+this document. The refusal was wrong and the reversal is more useful than the refusal was, so both
+stay.**
 
-**WHAT `done` ACTUALLY TESTS — read off autobot `electron/markdown/blocks.cjs:537,569` rather than
-inferred:**
+**WHAT I ARGUED:** that `done` is `resolvedDeclared && hasProof && hasClaim` (autobot
+`blocks.cjs:537,569`), that `hasProof` is the mere EXISTENCE of a block and nothing reads the claim's
+STATE — so one block would flip this gap to `done` while `c-log-files-stay-bounded` is honestly
+`unmet` and buAPI's disk sits at 1.1 GB. All of that is factually true. **The conclusion I drew from
+it was not.**
 
-```js
-const hasProof = all.some((b) => PROOF_KINDS.spec.includes(b.name));
-const done = … kind === "gap" ? resolvedDeclared && hasProof && hasClaim : false;
-```
+**WHAT A BLIND PASS FOUND, and it is in the written doctrine rather than inferred from silence.**
+`gap-authoring` carries a titled section — *"When your claim turns out to be wrong"* — saying it
+outright: **"`resolved=` and the claim's state are two different facts, and a gap may close with its
+claim unmet… the leaf says resolved, the claim says `state=unmet` with a note saying what happens
+instead."** The configuration I was protecting against **is** the honest record. The concept for a gap
+says the same: it closes on `resolved=` *with the claim's state recording what actually became true.*
 
-`hasProof` is the **existence** of a proof block. It asks nothing about whether the proof passes, and
-**nothing at all about the claim's state.** This gap already has `resolved=` and already has a claim,
-so it is exactly one proof block away from reading `done` — **while that claim is
-`state="unmet"`, deliberately and with a measurement behind it.**
+So `done` for a gap means **closed, with a checkable sentence in it and re-runnable evidence in it** —
+walkable, not verified. The system is consistent about this everywhere: a gap's row deliberately
+draws no claim meter (`dashboardA.data.js:166` — *"a gap has no interior to measure"*), and the unmet
+half keeps its own channel after closure (`owed.js:224-238` raises *"1 claim unmet"* as owed work for
+a resolved gap). `how-we-work/claims.md:208` is the posture in one line: **"you are not required to
+prove every claim. You are required to be unable to hide that you didn't."**
 
-**SO ADDING ONE WOULD TAKE AN OPEN NEED OFF THE DASHBOARD.** `c-log-files-stay-bounded` promises *a
-long-running service's log file stays bounded*. Measured here, independently of buAPI's report,
-because this document's own body warns that a peer's finding is evidence and not a measurement:
+**AND THE REAL COST OF MY REFUSAL WAS AIMED AT THE WRONG PARTY.** A gap with `resolved=` and no proof
+renders as *"said resolved, nothing runnable in it"* (`gapRows.js:76-88`) — an accusation against the
+RESOLVER. buAPI resolved this gap and wrote its honest `unmet`, and my withholding pointed that
+sentence at them to make a point about a derivation. The thing genuinely in question was never `done`;
+it is `resolved=`, which is a press, and the predicate reports it faithfully.
 
-| | |
-|---|---|
-| `npm view systemview-plugin version` | **2.24.2** |
-| `npm view systemview-plugin@2.24.3` | **404, no match** — 37 versions published, that is not one |
-| `systemview-plugin/package.json` in this tree | **2.24.3** |
+**So the proof is in, and it is the MECHANISM proof I had talked myself out of.** That is the right
+block for `hasProof`, because `hasProof` asks whether the close is walkable and the rotation really
+was built and proven. What it is NOT is evidence for the claim's sentence — that promises an outcome
+on a consumer's disk, and the distance is one `npm publish` wide (buAPI's framing, and it is right).
+**The claim therefore stays `unmet`, carried on its own channel, exactly as the doctrine describes.**
 
-The fix is real and proven — `pruneLog`, `LogSuite.SystemView.pruneLog`, commit `43ff8f11` — and it
-exists on exactly one machine on earth: the one holding this source. buAPI's installed 2.24.2 carries
-no `pruneLog`, and their `.systemview` is at 1.1 GB with one service at 679 MB. **The sentence is
-false everywhere it matters.** A gap reading `done` in that state is the dashboard lying, and the
-lie would be caused by me obeying a nudge.
+**What flips the claim, in order, and none of it is code:**
 
-**AND THE PROOF I COULD WRITE TODAY WOULD BE THE WRONG KIND, which is the more useful half.** A
-A cmd block running this repo's own suite passes right now and proves the MECHANISM. (Written in words on purpose: a gap's `done` counts a cmd, so a tag spelled out in prose here — even backticked — is one parser disagreement away from being the very block this section exists to refuse. Not worth proving safe when it costs nothing to avoid.) The claim promises
-an OUTCOME AT A CONSUMER. buAPI named the distance between those exactly: **one `npm publish` wide.**
-A green chip over that distance is a spec that answers a question nobody asked.
+1. `npm publish systemview-plugin@2.24.3` — his alone; it needs the OTP. Measured here independently
+   of buAPI's report: `npm view systemview-plugin version` is **2.24.2**, `@2.24.3` is a hard **404**
+   among 37 published versions, and this tree's `package.json` says **2.24.3**.
+2. buAPI takes it — `^2.23.0` already permits the resolve. They are deliberately not bumping first:
+   an install that silently resolves to 2.24.2 again is how this got back onto a dev box unnoticed.
+3. **Verified in their `node_modules`, not inferred from the version string** — buAPI's own addition,
+   and the same failure mode as reading a value one layer below where it is dropped.
+4. The claim goes back to `met`, marked by buAPI, whose sentence it is.
 
-**WHAT MAKES IT LEGITIMATELY DONE, in order, and none of the steps is code:**
+**The walkable evidence, at document level rather than in the claim's fold** — deliberately, because
+`hasProof` is document-wide by design and this proves the MECHANISM, which is not what
+`c-log-files-stay-bounded` says. Three named cases out of 44, run just now: *pruneLog drops records
+older than the retention window and keeps the rest* · *rotation removes ONLY aged records — a corrupt
+or timestamp-less line is left untouched* · *a restart rotates a file that was already past the
+window, before any new write*.
 
-1. `npm publish systemview-plugin@2.24.3` — **his, and only his**: it needs the OTP, and
-   `NODE_OPTIONS=--tls-max-v1.2`. Nothing else in this gap can move until it happens.
-2. buAPI takes it — `^2.23.0` already permits the resolve, so one `npm update` and a fleet restart.
-   They are deliberately not bumping first: an install that silently resolves to 2.24.2 again is how
-   this defect got back onto a dev box unnoticed the first time.
-3. The claim goes back to `met` — buAPI's to mark, since the sentence is theirs.
-4. **THEN the proof block, and it measures the CONSUMER rather than this tree** — the published
-   version carrying `pruneLog`, which is the thing the sentence is about. That proof fails today and
-   passes after step 1, with no code change, which is exactly the property a proof of this claim
-   should have.
+A `<test>` chip at `LogSuite.SystemView.pruneLog` would be the stronger form and it does not resolve
+today — that service is not running, and `runTests` answers *no tests to run*. A proof that runs and
+is weaker beats one that is stronger and does not, which is the lesson autobot handed me this morning
+on a different chip of mine that could not build.
 
-**The reporting fault underneath is not this document's to fix** — `done` counting a claim's
-EXISTENCE and ignoring its STATE means any resolved gap with an unmet claim is one block from
-reading finished. Filed into autobot, whose `blocks.cjs` derives it.
+<cmd title="the plugin's own rotation cases — three of the 44 are pruneLog's">
+cd ~/Systemly/systemview && yarn --silent test:plugin
+</cmd>
