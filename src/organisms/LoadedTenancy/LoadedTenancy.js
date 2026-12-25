@@ -435,7 +435,7 @@ export default function LoadedTenancy({ agent }) {
           ) : null}
           {counts.alsoHeld ? (
             <span className="lt-census lt-census--absorbed" title="a concept sits in one group, never both">
-              <b>{counts.alsoHeld}</b> absorbed by the held set
+              <b>{counts.alsoHeld}</b> absorbed by the relevant concepts
             </span>
           ) : null}
           {counts.tornDialLines ? (
@@ -619,12 +619,11 @@ export default function LoadedTenancy({ agent }) {
       </div>
 
       <div className="lt-registers">
-        <section className="lt-register lt-register--standing" aria-label="held — the standing half">
+        <section className="lt-register lt-register--standing" aria-label="relevant — the standing half">
           <h4 className="lt-register__head">
-            <span className="lt-register__word">held</span>
+            <span className="lt-register__word">relevant</span>
             <span className="lt-register__reads">
-              the standing half — present in the agent&apos;s composed loop context for as long as its run is open, and it
-              survives a compaction
+              the standing half — it stands for as long as its run is open, and it survives a compaction
               {cliff.at === null ? null : <b className="lt-register__crosses"> — the rule crosses this register and greys nothing in it</b>}
             </span>
           </h4>
@@ -652,7 +651,7 @@ export default function LoadedTenancy({ agent }) {
               extra={
                 counts.alsoHeld ? (
                   <span className="lt-band__note">
-                    {counts.alsoHeld} row{counts.alsoHeld === 1 ? "" : "s"} the held set absorbed
+                    {counts.alsoHeld} row{counts.alsoHeld === 1 ? "" : "s"} the relevant concepts absorbed
                   </span>
                 ) : null
               }

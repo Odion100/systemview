@@ -675,10 +675,10 @@ describe("the ways there is nothing to show are told apart", () => {
     expect(container.querySelector(".lt-census--torn").textContent).toContain("3 torn dial lines");
   });
 
-  it("and the rows the held set absorbed are named, so the two groups never read as additive", async () => {
+  it("and the rows the relevant concepts absorbed are named, so the two groups never read as additive", async () => {
     const { container } = await mount(withCounts({ held: [held("claim", HOUR)], counts: { alsoHeld: 2 } }));
-    expect(container.querySelector(".lt-census--absorbed").textContent).toContain("2 absorbed by the held set");
-    expect(container.querySelector(".lt-band--concepts .lt-band__note").textContent).toContain("2 rows the held set absorbed");
+    expect(container.querySelector(".lt-census--absorbed").textContent).toContain("2 absorbed by the relevant concepts");
+    expect(container.querySelector(".lt-band--concepts .lt-band__note").textContent).toContain("2 rows the relevant concepts absorbed");
   });
 });
 
