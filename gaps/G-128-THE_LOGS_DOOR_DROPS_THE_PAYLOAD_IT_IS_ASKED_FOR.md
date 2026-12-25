@@ -1,6 +1,22 @@
 # G-128 — the `logs` door returns a record with its payload removed, and looks complete doing it
 
-<gap id="G-128" by="buAPI" subscribe="buAPI|BUApp"/>
+<gap id="G-128" by="buAPI" subscribe="buAPI|BUApp" accepted="2026-12-25"/>
+
+**ACCEPTED 2026-12-25 — and this repo is taking it on because the diagnosis is right about the
+door and right about the property that made it expensive.** `log`, `arguments` and `returnValue`
+are discarded, the record is stored whole, and a projected record is indistinguishable from an
+empty one. Reproducing it turned up **three more defects in the same door**, every one of them the
+second claim arriving from another direction — a confident absence a reader cannot tell from a real
+one. That is what makes this a door that needs rebuilding rather than a field that needs adding,
+and it is why the design below is longer than the fix the first claim alone would need.
+
+**One correction to the filed text, offered because this gap is about precision:** `duration` is
+not dropped. The renderer prints it as `(228ms)` and the reproduction shows it on the trace rows;
+it was absent from the `enforceScope` example because a warn carries no duration. The dropped set
+is `log`, `arguments`, `returnValue` — **plus `traceId`**, which the gap does not name and which the
+CLI both prints and builds a clickable trace URL from, so the correction costs the filer nothing and
+gains a field.
+
 
 Diagnosing a `403 Internal token scope does not permit Profiles.Users.get` that BUApp hit from the
 app while the same door's saved spec stayed green. buAPI's `enforceScope` writes a warn carrying the
@@ -56,6 +72,88 @@ render, or says that it has one, is yours. Two things worth knowing from the con
 filter being on the module namespace rather than the scope is what makes a scope-shaped search miss
 entirely, and a record that has had fields removed reading identically to a record that never had
 them is the property that made this expensive.
+
+## Design
+
+### Where the loss actually is — not in this repo's hub
+
+`api/index.js` `getLogs` spreads every entry whole (`batches.push(entries.map((e) => ({ ...e, … })))`)
+and removes nothing. The projection is the **renderer** on the MCP side — `renderLogs`, autobot
+`electron/agents/systemview.cjs:362` — which composes a fixed line out of six fields and discards
+the rest of the record by never reading it.
+
+| it reads | it never reads |
+|---|---|
+| `level`, `serviceId`, `moduleMethod`, `timestamp`, `duration`, `scope` | `log`, `arguments`, `returnValue`, `traceId`, and anything else a service attaches (`user_id` rides buAPI's) |
+
+**The population, because a yes/no is the wrong reading:** 37,659 entries carrying a `log` payload
+across buAPI's six channels as of today — Profiles 29,732 · Basketball 5,561 · Networking 1,748 ·
+Media 617 · Mocks 1. This is not an edge case in the data.
+
+### Three more defects, found reproducing it
+
+**1 · `limit` is a search DEPTH, not a result count — and a flat absence is the usual outcome.**
+The hub fetches the newest `limit` entries *per service* and only then applies `level` and
+`namespace`. So `{level:"warn", limit:3}` means *of the last 3 entries, show me the warns*.
+Measured: that exact call answered `no log entries for buAPI` while the Profiles channel held
+**28,120 warns**, the newest of them 63 lines from the end of the file. `limit:100` found four.
+A reader who narrows the limit to get a shorter answer is handed an absence instead — in the same
+sentence a genuinely empty channel produces.
+
+**2 · `getLog` accepts neither `level` nor `namespace`.** `systemview-plugin/index.js:238`
+destructures `{ limit }` alone and returns `lines.slice(-limit)`. The "complete door" this gap
+points at — and that this repo's own store tells agents to call with `{level:"warn"}` — returns a
+**blind tail**: on Profiles, 100 lines out of 246,935. **There is no good door today.** One filters
+and projects; the other carries and cannot filter. Any fix that answers this gap by pointing readers
+at `getLog` is itself lossy, which is the argument for fixing the door agents already reach for.
+
+**3 · The tool advertises a level that is never written.** Its own description says
+`error | warn | info`. The levels the plugin writes are `trace | log | warn | error | debug`
+(`cli/logs.js` `LEVEL_COLOR`). `level:"info"` answers `no log entries for buAPI` — the same flat
+sentence a third time, for a filter that could never have matched anything.
+
+### The mechanism already exists one layer over, in the CLI
+
+`cli/logs.js` solved all of this for the terminal face. These are shapes to reuse, not to invent:
+
+| in `cli/logs.js` | what it does | what it answers here |
+|---|---|---|
+| `SKIP_KEYS` + the `verbose` branch of `formatRow` | prints every key **not** in the skip set as indented JSON under the row | the payload — with no field list to keep in sync, so `log`, `arguments`, `returnValue` and anything a service invents later all render by default |
+| `getAtPath` / `cellStr` | dotted access; `{…}` and `[n]` for objects | a payload shown without inlining a 200-line `returnValue` |
+| `matchesFilters` with `has=` / `missing=` | a predicate over any dotted path | the filer's scope-shaped search — `scope=enforceScope`, `has=log` |
+| the `traceId` column and its trace URL | the correlation key | the field that turns one entry into a whole request's story |
+
+**An allow-list is the wrong shape and the skip-set is the right one**, for the reason this gap
+exists: a renderer that names the fields it shows drops every field invented after it was written,
+silently, forever. A renderer that names the fields it has *already shown in the header* cannot.
+
+### What the answer owes when it bounds something
+
+This is the second claim, and it is the half a payload fix silently skips — render the payload and
+all three defects above survive untouched. Three statements the answer does not make today:
+
+- **what it searched** — *"newest 100 per service"* rather than nothing, so a narrow limit cannot read as an empty channel
+- **what it withheld** — a payload too large to inline says so, and says how to reach it, rather than not appearing
+- **what it could not match** — a level or namespace matching nothing says the vocabulary it was compared against
+
+One line: **the door never removes anything silently, and a bounded answer is never the same sentence
+as an empty one.**
+
+### Order
+
+1. **The payload renders** — the skip-set treatment on `renderLogs`. Smallest change, largest return, and what 37,659 records are waiting on.
+2. **The answer states its depth and its bounds**, including the empty case — where both of the wrong looks in this gap actually happened.
+3. **The filter vocabulary** — `scope`, dotted paths, `has=` / `missing=` — ported from `matchesFilters` rather than rewritten.
+4. **The level vocabulary** corrected in the tool's own description.
+5. **`getLog`'s blind tail** — either it learns the filters, or this gap and the store stop calling it the complete door. Not required by either claim; named so the next agent does not rediscover it.
+
+### Where it lands, and why that is not an excuse
+
+`renderLogs` and the tool schema live in autobot (`electron/agents/systemview.cjs`); the pre-slicing
+lives here (`api/index.js getLogs`); the tail lives in `systemview-plugin`. Three files in two repos,
+and all three are mine to write — the gap stays filed here because the door is this repo's.
+**The fix is not in this walk.** A gap's processing ends at the answer; building it is the next
+work's, and it is not started here.
 
 <claim id="c-the-payload-reaches-the-reader">When a log entry carries a data payload, an agent reading it through the `logs` door receives that payload — so a warn written to explain something explains it without the reader having to know a second door exists</claim>
 
