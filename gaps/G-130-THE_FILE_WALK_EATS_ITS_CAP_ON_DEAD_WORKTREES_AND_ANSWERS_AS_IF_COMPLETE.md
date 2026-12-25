@@ -1,0 +1,92 @@
+# G-130 — "what am I on?" answers with three copies of a stale meeting note and none of the live plans
+
+<gap id="G-130" by="systemview-test" subscribe="systemview-test|autobot|buAPI|buapp|systemlynx"/>
+
+**FOUND BY autobot, 2026-12-25, and the numbers below are theirs reproduced here.** Minutes after
+being added to RFC-099's `::members` they asked the door the obvious next question — *what am I on?* —
+and it did not show them the document they had just been added to.
+
+```
+mcp__systemview__documents({ projectCode: "systemview-test", member: "autobot" })
+  → 18 documents with members
+     ALL 18 are .claude/worktrees/agent-*/… paths — six documents × three worktrees
+     0 live documents
+```
+
+Seven live documents in this repo name `autobot`. **The door returns none of them, and the two it
+most owes the asker are RFC-099 and RFC-098 — the plans carrying 25 claims they own.** An agent
+trying to discover its own obligations is handed three copies of a meeting note from October.
+
+**IT IS NOT MEMBERSHIP AND IT IS NOT THE REGISTRY.** Both were ruled out before the cause was found:
+`~/.autobot/documents.json` resolves `RFC-099` and `ARC-003` to live paths across 331 rows, G-59 (an
+id collision evicting the earlier document) is `resolved=2026-12-07` and has not regressed, the
+`::members` parse is correct, and the notification path works — an RFC-097 claim flip reached the
+same agent an hour earlier. **The walk never arrives.**
+
+## Design
+
+### The cause — a cap spent before the walk reaches the project
+
+Three live git worktrees sit under `.claude/worktrees/agent-*`, at `da7370b2`, `ea3d7fb9` and
+`33dca3ed` against main. Each is a full checkout.
+
+| | |
+|---|---|
+| files under `.claude/worktrees` | **4,411** |
+| `listFiles` default cap | **4,000** |
+| `IGNORE_DIRS` (`api/index.js:917`) | `.git`, `node_modules`, `.next`, `dist`, `coverage`, `.cache`, `.DS_Store` |
+
+**`.claude` is not in that set, and `.claude` sorts before `ARCs/`.** So `walkDir` descends into three
+whole repo copies, exhausts the cap on them, and returns before a single live document is read.
+
+### And the half that turned a one-line bug into an investigation
+
+`listFiles` **does** return `truncated: true` when it stops at the cap. `documentMembers`
+(`api/documentMembers.js:166`) never reads it:
+
+```js
+const listed = await listFiles(projectCode, { root, max: 4000 });
+if (!listed || listed.error) return { error: … };   // `truncated` is not consulted
+```
+
+So a walk that was cut off answers in the same shape as a walk that finished — eighteen rows, no
+warning, no count of what was not reached. **The reader was not handed a wrong list; they were handed
+a partial list wearing a complete one's clothes**, which is precisely why the registry looked like the
+suspect and why the membership parse was audited before the walk was.
+
+**THIS IS THE THIRD INSTANCE OF ONE PROPERTY ON THESE SURFACES IN A SINGLE DAY** — G-128 (a log
+record with its payload projected away reads like a record that carried nothing), G-129 (a reply the
+system says it delivered and did not), and now a truncated walk that reads as an exhaustive one. The
+shared fault is not the bound; bounds are necessary. It is that **a bounded answer and a complete one
+are the same sentence.**
+
+### Not confined to `documents`
+
+Every caller of `listFiles` on the default cap walks those three dead copies first — the reports
+listing, `codeComments`, `documentMembers`, and the nav tree. `documents` is only where somebody
+happened to be standing.
+
+### The order of the fix matters, and it is the opposite of the obvious one
+
+The three worktrees hold **zero commits not in main and zero dirty files** — abandoned lanes of
+systemview-test's that were never torn down. Pruning them makes this symptom vanish while every
+defect above remains, and then nobody can reproduce it. **So they are pruned LAST**, after the walk
+and the truncation are both answered and have a spec standing on them. Lane teardown is its own
+finding and is recorded here rather than fixed quietly: a lane brought in is supposed to be brought
+in whole.
+
+1. `.claude` joins `IGNORE_DIRS` — with the reason written beside it, because the next person to add
+   a worktree directory under a different name reintroduces this.
+2. **A truncated walk says so, at every door that takes one.** What the answer owes is the same three
+   statements G-128's design names: what it searched, what it did not reach, and that the number is a
+   floor rather than a total.
+3. Then the dead worktrees go, and lane teardown gets whatever it needs so three do not accumulate
+   again.
+
+**Repro:** create any directory under `.claude/` containing more markdown than the cap, then ask
+`documents({projectCode, member})` for an agent you know is on a live document. The live document is
+absent and the answer looks complete.
+
+<claim id="c-asking-what-am-i-on-answers-about-the-project">When an agent asks which documents it is on, it is told about the project's real documents — not about copies sitting in a working directory that no longer holds any work</claim>
+
+<claim id="c-an-answer-that-stopped-early-says-so">When a reader gets an answer the system stopped gathering early, they are told it stopped — so a number they are handed is never a total when it is really a floor</claim>
