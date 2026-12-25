@@ -21,11 +21,16 @@
   // below", never a popup over the band. In flow, bounded, and only the body scrolls: the band
   // lives at the bottom of the chat column and a drawer taller than the space eats the
   // conversation he is reading.
+  // IT TAKES THE BAND. `max-height: min(46vh, 440px)` was copied from `.agent-chat__bandset`,
+  // where it is right — that pane is a short list of toggles sharing the band with the worklist.
+  // This one REPLACES the worklist (the strip goes `--off` while it is open, the same way it does
+  // for the settings pane), so a cap just leaves dead space under it with the band's background
+  // showing through. His report: *"the section doesn't use up its space. And you can see behind it
+  // at the bottom… it needs to use the space."* No cap: it is the band while it is open.
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: min(46vh, 440px);
   border-bottom: 1px solid var(--sv-border);
   background: var(--sv-overlay, var(--sv-surface));
 
@@ -125,7 +130,11 @@
     // `position: fixed`, so the body measured 0 and the pane rendered as a bare tab strip with the
     // worklist directly under it. His read of that was "it's hidden behind the work list stuff…
     // maybe the Z index isn't above it"; there was nothing to be above anything, the box was empty.
-    min-height: 240px;
+    //
+    // A FLOOR, not a fixed size: the body takes whatever the band leaves and never less than this,
+    // so the drawer fills its space and still cannot collapse if something inside leaves the flow
+    // again. Lower than the first attempt's 240 because the drawer now owns the whole band.
+    min-height: 140px;
     // ONE SCROLLER, NOT TWO. He counted them: "there's two scroll balls down here." The layer that
     // is showing owns the whole body and scrolls inside itself; nothing scrolls out here.
     overflow: hidden;

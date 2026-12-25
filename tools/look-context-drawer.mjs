@@ -39,6 +39,14 @@ const CSS = fs.readFileSync(path.join(ROOT, "build/static/css", cssFile), "utf8"
 const bodyFor = (variation) => `
 <div class="page" style="height:900px;display:flex">
   <div class="chat" style="width:420px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid #ccc">
+   <!-- THE BAND, at a fixed height, exactly as .agent-chat__workband is sized by its flex basis.
+        The drawer must FILL it: his report once the transparency was gone was that the pane
+        "doesn't use up its space. And you can see behind it at the bottom." -->
+   <!-- TALLER THAN ANY CAP THE DRAWER MIGHT CARRY — 600px against the 440px it used to have. A
+        stub shorter than the cap cannot expose the cap: measured, the first version was 420px and
+        the fills-the-band check passed with the bug deliberately put back. A stub that cannot fail
+        is the third time that exact mistake has cost a round here. -->
+   <div class="band-stub" style="height:600px;display:flex;flex-direction:column;background:#d8d8d8">
     <div class="ctx-drawer-switch">
       <div class="ctx-drawer-switch__head">
         <div class="ctx-drawer-switch__tabs"><button class="ctx-drawer-switch__tab ctx-drawer-switch__tab--on">Standing</button><button class="ctx-drawer-switch__tab">Loaded</button></div>
@@ -50,10 +58,15 @@ const bodyFor = (variation) => `
          version of this stub was a plain static div, which is exactly why this check passed while
          his window showed the worklist painting straight over the drawer. A static sibling cannot
          win a paint-order fight; a positioned one can, and the real rows are positioned. -->
-    <div class="worklist-stub" style="height:120px;background:#eee;overflow-y:auto">
+    <!-- OFF while the drawer is open — one pane at a time in the band, which is what
+         agent-chat__strip--off does, and what the drawer was never wired to. Kept in the DOM so
+         the paint-order check still has a positioned later sibling to lose to if the drawer ever
+         stops being its own stacking context. -->
+    <div class="worklist-stub" style="height:120px;background:#eee;overflow-y:auto;display:none">
       <div style="position:relative;z-index:40">worklist row A</div>
       <div style="position:relative;z-index:12">worklist row B</div>
     </div>
+   </div>
   </div>
   <div class="rest" style="flex:1;background:#f6f6f6">the page behind</div>
 </div>`;
@@ -74,6 +87,7 @@ const PROBE = `(() => {
     body: box(document.querySelector(".ctx-drawer-switch__body")),
     variation: box(document.querySelector(".cdc, .cdd, .ctxlit")),
     worklist: box(document.querySelector(".worklist-stub")),
+    band: box(document.querySelector(".band-stub")),
     scrim: scrim ? getComputedStyle(scrim).display : "absent",
     // WHO IS ACTUALLY PAINTED THERE — the question geometry cannot answer and the one that caught
     // him out twice. Containment says the boxes overlap correctly; this says what you would SEE.
@@ -140,7 +154,9 @@ const PROBE = `(() => {
         if (s.position === "fixed") problems.push("the variation is position:fixed — it resolves against the viewport, not the drawer");
         if (s.right > b.right + 1 || s.x < b.x - 1) problems.push(`escapes horizontally: ${s.x}..${s.right} vs body ${b.x}..${b.right}`);
         if (s.bottom > b.bottom + 1 || s.y < b.y - 1) problems.push(`escapes vertically: ${s.y}..${s.bottom} vs body ${b.y}..${b.bottom}`);
-        if (w && s.bottom > w.y + 1) problems.push(`overlaps the worklist below it (variation bottom ${s.bottom} vs worklist top ${w.y})`);
+        // Only meaningful while the strip is actually SHOWING. With the drawer open the strip is
+        // `--off`, so a hidden element's zero-box would make this fire on the correct state.
+        if (w && w.w > 0 && w.h > 0 && s.bottom > w.y + 1) problems.push(`overlaps the worklist below it (variation bottom ${s.bottom} vs worklist top ${w.y})`);
       }
       if (v.scrim !== "absent" && v.scrim !== "none") problems.push(`the scrim is painting (display:${v.scrim})`);
       // PAINT ORDER. If anything outside the drawer is on top at a point inside the drawer's own
@@ -154,9 +170,14 @@ const PROBE = `(() => {
         if (a.alpha < 1) problems.push(`${a.sel} is TRANSLUCENT (${a.bg}, alpha ${a.alpha}) — he will see through it`);
       });
       if (!v.drawer || /rgba\(0, 0, 0, 0\)/.test(v.drawer.bg)) problems.push(`the drawer has no background (${v.drawer && v.drawer.bg}) — it will be see-through`);
+      // DOES IT USE THE SPACE. A pane that replaces the worklist and then stops short leaves the
+      // band's own ground showing under it, which is what he saw once it stopped being
+      // transparent. Allow a pixel of rounding and nothing more.
+      if (v.band && v.drawer && v.drawer.bottom < v.band.bottom - 1)
+        problems.push(`the drawer stops ${v.band.bottom - v.drawer.bottom}px short of the band — you can see behind it at the bottom`);
       console.log(`\n── ${name} ──\n${JSON.stringify(v, null, 1)}`);
       if (problems.length) { bad += problems.length; problems.forEach((p) => console.log("  ✗", p)); }
-      else console.log("  ✓ contained in the body · opaque · no scrim · clear of the worklist");
+      else console.log("  ✓ contained · opaque · no scrim · fills the band");
       const shot = await cmd("Page.captureScreenshot", { format: "png" });
       if (shot && shot.data) fs.writeFileSync(`/tmp/drawer-${name}.png`, Buffer.from(shot.data, "base64"));
     }

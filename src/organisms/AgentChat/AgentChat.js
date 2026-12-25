@@ -8065,7 +8065,14 @@ const countdown = (str, now = Date.now()) => {
                 />
               )}
 
-              <div className={`${CLASSNAME}__strip${bandSettings ? ` ${CLASSNAME}__strip--off` : ""}`}>
+              {/* THE STRIP GOES OFF FOR THE DRAWER TOO, not just for the settings pane. One pane
+                  at a time in the band — that was always the rule here and the drawer was simply
+                  never wired to it. His report, 2026-12-25, once the drawer stopped being
+                  transparent and the real fault was visible: *"the section doesn't use up its
+                  space. And you can see behind it at the bottom… It needs to be above everything
+                  here and it needs to use the space."* What he could see behind it was the
+                  worklist, still rendering under a pane that was supposed to have replaced it. */}
+              <div className={`${CLASSNAME}__strip${bandSettings || ctxDrawer ? ` ${CLASSNAME}__strip--off` : ""}`}>
           {/* ONE RENDERER FOR A LANE ROW, flat or nested — the row, its in-place panel, its
               delete. Defined here (not a component) so it closes over every handler the flat strip
               already wired. */}
