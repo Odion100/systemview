@@ -27,7 +27,60 @@
 // fragments are the verdict; `failed` is reported beside them for whoever is reading.
 const path = require("path");
 const fs = require("fs");
-const { spawnSync } = require("child_process");
+const { spawn } = require("child_process");
+
+// EVERY CHILD PROCESS THIS MODULE RUNS GOES THROUGH HERE, AND IT IS DELIBERATELY NOT `spawnSync`.
+//
+// MEASURED 2026-12-25, and it cost two sessions: `spawnSync` blocks THIS SERVICE'S OWN EVENT LOOP
+// for the whole run, so a probe that takes 18s starves the WebSocket the service answers requests
+// on — it dies at ~20s inside `ws/lib/receiver.js` and the caller is told the CHILD failed. The
+// child exits 0 every time; the thing that died was the transport. autobot then measured that
+// asking the probe for its SHORT path did not rescue it either (18.3s, still `ran:false`), which is
+// what proved it structural rather than a tuning problem: a synchronous spawn of ANY multi-second
+// probe cannot answer inside a SystemLynx request, whatever the probe's length.
+//
+// So the duration stops mattering. The loop keeps turning, the socket keeps answering pings, and a
+// long walk is slow instead of fatal. The shape it resolves is `spawnSync`'s on purpose — `status`,
+// `stdout`, `stderr`, `error` — so the readers below did not have to change beyond awaiting it.
+function spawnAsync(cmd, argv, opts = {}) {
+  return new Promise((resolve) => {
+    const cap = opts.maxBuffer || 16 * 1024 * 1024;
+    const ms = opts.timeout || 120000;
+    let out = "";
+    let err = "";
+    let settled = false;
+    let timedOut = false;
+    let child;
+    const finish = (status, error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      // A TIMEOUT MUST NOT READ AS A CLEAN NON-ZERO EXIT. `spawnSync` sets `error` on one, and the
+      // readers below only ever look at `status`, so say it in the stream they DO read.
+      resolve({ status, stdout: out, stderr: err + (timedOut ? `\n(killed after ${ms}ms — it did not finish)` : ""), error });
+    };
+    const timer = setTimeout(() => {
+      timedOut = true;
+      try {
+        child.kill("SIGKILL");
+      } catch {}
+    }, ms);
+    try {
+      child = spawn(cmd, argv, { cwd: opts.cwd, env: opts.env, stdio: ["ignore", "pipe", "pipe"] });
+    } catch (e) {
+      return finish(null, e);
+    }
+    // Truncate at the cap rather than throwing, so a chatty probe still yields its result line.
+    child.stdout.on("data", (d) => {
+      if (out.length < cap) out += d.toString("utf8");
+    });
+    child.stderr.on("data", (d) => {
+      if (err.length < cap) err += d.toString("utf8");
+    });
+    child.on("error", (e) => finish(null, e));
+    child.on("close", (code) => finish(code));
+  });
+}
 
 const REPO = path.resolve(__dirname, "..", "..");
 
@@ -40,20 +93,19 @@ const REPO = path.resolve(__dirname, "..", "..");
 // script that takes 18s starves the service's own WebSocket and it dies at ~20s — and this helper
 // then reports that as "the probe did not complete", which is a working helper answering about the
 // wrong field. A long probe therefore needs a way to be asked for its short path.
-function headlessProof(script, env) {
+async function headlessProof(script, env) {
   if (!fs.existsSync(path.join(REPO, "components.build", "lib.entry.js"))) {
-    const built = spawnSync(path.join(REPO, "node_modules/.bin/yarn"), ["build:components"], {
+    const built = await spawnAsync(path.join(REPO, "node_modules/.bin/yarn"), ["build:components"], {
       cwd: REPO,
-      encoding: "utf8",
+      env: process.env,
       timeout: 180000,
     });
     if (built.status !== 0)
       return { ran: false, why: "build:components failed — " + ((built.stderr || "").slice(-300)) };
   }
-  const res = spawnSync("node", [path.join(REPO, "tools", script)], {
+  const res = await spawnAsync("node", [path.join(REPO, "tools", script)], {
     cwd: REPO,
     env: { ...process.env, ...(env || {}) },
-    encoding: "utf8",
     timeout: 120000,
     maxBuffer: 16 * 1024 * 1024,
   });
@@ -69,11 +121,11 @@ function headlessProof(script, env) {
 // One jest run per method call, over the narrowest pattern that covers the claims asked about.
 // `--json` on stdout, progress on stderr — react-scripts keeps them apart, which is what makes
 // this parseable rather than scraped.
-function jest(pattern) {
-  const res = spawnSync(
+async function jest(pattern) {
+  const res = await spawnAsync(
     path.join(REPO, "node_modules/.bin/react-scripts"),
     ["test", "--watchAll=false", "--json", "--testPathPattern", pattern],
-    { cwd: REPO, env: { ...process.env, CI: "true" }, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 300000 },
+    { cwd: REPO, env: { ...process.env, CI: "true" }, maxBuffer: 64 * 1024 * 1024, timeout: 300000 },
   );
   let report = null;
   try {
@@ -119,10 +171,14 @@ module.exports = {
   // it, 29 checks over the surface he actually looks at were invoked only when an agent remembered
   // the file existed.
   async relevantRegister() {
-    // THE SHORT PATH, and the reason is in `headlessProof`: the full walk is 18.5s and starves this
-    // service's socket; the naming section alone is 2.7s. A human running the file still gets all 29
-    // checks — the flag only narrows what the DOOR asks for.
-    const run = headlessProof("look-concepts-and-cliff.mjs", { SV_LOOK_ONLY: "naming" });
+    // THE SHORT PATH, and its REASON CHANGED once the helper stopped blocking. It was a workaround:
+    // the full walk is 18.5s, `spawnSync` starved this service's socket, and narrowing was the only
+    // way to get under the wire — which autobot then measured does not actually work (18.3s, still
+    // `ran:false`), because the limit was never the duration. The helper is a non-blocking spawn
+    // now and a long walk is merely slow. What remains is the honest reason to keep it: A DOOR ASKS
+    // ONLY FOR WHAT IT ASSERTS. This method asserts the seven naming facts, so it runs section 6
+    // and nothing else, at 3.2s. A human running the file still gets all 29 checks.
+    const run = await headlessProof("look-concepts-and-cliff.mjs", { SV_LOOK_ONLY: "naming" });
     if (!run.ran) return { ran: false, whyNot: run.why || "the probe did not complete" };
     const r = run.result || {};
     return {
@@ -149,7 +205,7 @@ module.exports = {
   // c1, c3 (the window half), c6 (its second sentence), c18 (the bar's render), c19 — the claim row
   // itself: what it draws, what it marks, what it says it owes, and what the bar reports.
   async claimRow() {
-    const run = jest("blocks/Claim\\.test");
+    const run = await jest("blocks/Claim\\.test");
     return {
       suiteProducedResults: (run.tests || 0) > 0,
       failed: run.failed || 0,
@@ -192,7 +248,7 @@ module.exports = {
   // does with each answer a host can give) and the COMPOSITION — a real CmdBlock inside a claim's
   // fold, expanded, run, collapsed mid-run, re-expanded.
   async liveCmdInTheFold() {
-    const run = jest("blocks/(CmdBlock|claimProof)\\.test");
+    const run = await jest("blocks/(CmdBlock|claimProof)\\.test");
     return {
       suiteProducedResults: (run.tests || 0) > 0,
       failed: run.failed || 0,
@@ -221,7 +277,7 @@ module.exports = {
   // cases, including the one that matters most here — was wired to no spec at all. A suite nothing
   // addresses defends nothing; this is the wire.
   async nudgeCog() {
-    const run = jest("AgentChat/nudgeSettings\\.test");
+    const run = await jest("AgentChat/nudgeSettings\\.test");
     return {
       suiteProducedResults: (run.tests || 0) > 0,
       failed: run.failed || 0,
@@ -248,7 +304,7 @@ module.exports = {
   // MOCKS the registry — the live row behind it is Proofs.registryLightsThisDocument, and neither
   // half covers the other.)
   async lifecycleTrail() {
-    const run = jest("blocks/lifecycle\\.test");
+    const run = await jest("blocks/lifecycle\\.test");
     return {
       suiteProducedResults: (run.tests || 0) > 0,
       failed: run.failed || 0,
@@ -269,9 +325,9 @@ module.exports = {
   // from instead of sitting dead, and the LEAF must beat the registry row — which is the defect he
   // found by changing the file and watching the trail not move.
   async lifecyclePress() {
-    const control = jest("blocks/lifecycle\\.test");
-    const law = jest("blocks/lifecycleState\\.test");
-    const writer = jest("Markdown/attrBag\\.test");
+    const control = await jest("blocks/lifecycle\\.test");
+    const law = await jest("blocks/lifecycleState\\.test");
+    const writer = await jest("Markdown/attrBag\\.test");
     return {
       suitesProducedResults:
         (control.tests || 0) > 0 && (law.tests || 0) > 0 && (writer.tests || 0) > 0,
@@ -307,7 +363,7 @@ module.exports = {
   // c-boundary-seals (DOM half) — a component mounts in a shadow root, an attribute applies as a
   // prop, a rich property applies, and the component's styles stay sealed in the shadow.
   async boundarySeals() {
-    const run = jest("components/boundary\\.test");
+    const run = await jest("components/boundary\\.test");
     return {
       suiteProducedResults: (run.tests || 0) > 0,
       failed: run.failed || 0,
@@ -322,7 +378,7 @@ module.exports = {
 
   // c-inside-any-stack — a plain-DOM component (no React) mounts through the identical boundary.
   async boundaryInsideAnyStack() {
-    const run = jest("components/boundary\\.test");
+    const run = await jest("components/boundary\\.test");
     return {
       suiteProducedResults: (run.tests || 0) > 0,
       failed: run.failed || 0,
@@ -340,7 +396,7 @@ module.exports = {
   // c-place-at-target — the mount primitive places a catalogued component at a target: a DOM node, a
   // floating panel anchored to an element (semantic anchor, never coordinates), refusing off target.
   async placeAtTarget() {
-    const run = jest("components/place\\.test");
+    const run = await jest("components/place\\.test");
     return {
       suiteProducedResults: (run.tests || 0) > 0,
       failed: run.failed || 0,
@@ -358,7 +414,7 @@ module.exports = {
   // c-placement-persists — a slot binding survives a reload; re-pointing replaces it; only
   // serializable props persist (a live transport is re-injected on restore, never written).
   async placementPersists() {
-    const run = jest("components/place\\.test");
+    const run = await jest("components/place\\.test");
     return {
       suiteProducedResults: (run.tests || 0) > 0,
       failed: run.failed || 0,
@@ -374,7 +430,7 @@ module.exports = {
   // c-directive-is-a-mount — the ::component markdown directive places through the SAME primitive the
   // mount verb uses, so a directive places exactly as the verb would. Rendering the block is the test.
   async directiveIsAMount() {
-    const run = jest("components/place\\.test");
+    const run = await jest("components/place\\.test");
     return {
       suiteProducedResults: (run.tests || 0) > 0,
       failed: run.failed || 0,
@@ -390,7 +446,7 @@ module.exports = {
   // component source is compiled in-process (the hub's compileComponent, bundled) and the window
   // loads and places it live at a target. A rung-4 door: drives tools/proof-compile-and-place.mjs.
   async compileAndPlace() {
-    const r = headlessProof("proof-compile-and-place.mjs");
+    const r = await headlessProof("proof-compile-and-place.mjs");
     return {
       ran: r.ran === true,
       whyNot: r.why || "",
@@ -406,7 +462,7 @@ module.exports = {
   // The gallery was redesigned to sidebar → stage (every component listed; one mounted at a time,
   // driven by a control per MANIFEST prop) — the case titles below track that contract.
   async gallery() {
-    const run = jest("components/gallery\\.test");
+    const run = await jest("components/gallery\\.test");
     return {
       suiteProducedResults: (run.tests || 0) > 0,
       failed: run.failed || 0,
@@ -423,7 +479,7 @@ module.exports = {
   // c-boundary-seals (reach-in half) — a CSS cascade property jsdom cannot resolve, observed in real
   // Chrome: the host's `.greet` rule does NOT cross into the shadow, and the component's own wins.
   async boundaryReachIn() {
-    const r = headlessProof("proof-boundary-seal.mjs");
+    const r = await headlessProof("proof-boundary-seal.mjs");
     return {
       ran: r.ran === true,
       whyNot: r.why || "",
@@ -476,7 +532,7 @@ module.exports = {
 
   // c-runs-no-framework — the self-contained bundle renders in a page shipping no framework.
   async boundaryRunsNoFramework() {
-    const r = headlessProof("proof-no-framework.mjs");
+    const r = await headlessProof("proof-no-framework.mjs");
     return {
       ran: r.ran === true,
       whyNot: r.why || "",
@@ -503,7 +559,7 @@ module.exports = {
   // nothing about a field it has never been shown, so cost-PRESENT and cost-ABSENT are separate
   // booleans on every surface, and a genuine zero is a third.
   async loadedRows() {
-    const run = jest("organisms/Loaded");
+    const run = await jest("organisms/Loaded");
     return {
       suiteProducedResults: (run.tests || 0) > 0,
       failed: run.failed || 0,
@@ -635,7 +691,7 @@ module.exports = {
   // WHY THIS AND NOT `LiveWindow`: that door asserts `theWindowIsOpen`, so hanging a claim on it
   // manufactures a failing proof every time he navigates away. This is the headless half.
   async conceptBrowser() {
-    const run = jest("organisms/Concept");
+    const run = await jest("organisms/Concept");
 
     // ── MEASURING READS — transcription, not judgment ─────────────────────────────────────────
     // Each one COUNTS something and hands back the number. None of them decides whether the number

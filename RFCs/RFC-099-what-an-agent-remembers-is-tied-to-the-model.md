@@ -351,38 +351,45 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 <claim id="c-no-surface-offers-an-empty-shelf" owner="systemview-test">When he opens a surface that used to show the shelf memory replaced, it is not offering him a drawer that can no longer hold anything</claim>
 
 
-<claim label="When he looks at what an agent is standing on, the window calls it the relevant concepts and shows what is actually there — not a panel named for looping, loading or holding, and not one named for a per-turn block the system stopped composing" id="c-the-window-names-the-layer-it-is-showing" owner="systemview-test" state="met" by="systemview-test|autobot" at="1798214052705" note="MET, AND THE PROOF IS NOW EMBEDDED — it was not, and the mark did not count. Correct by the document's own arithmetic: metClaims is isMarkedMet AND claimProved, so a mark whose fold carries nothing reads MARKED, never met. My evidence was a command I had run and the document did not carry, which is the same thing I spent this morning telling other people about their claims. THE FOLD CARRIES TWO PIECES AND THAT IS DELIBERATE. `Test.Window.relevantRegister` is a real door, newly written, wrapping the browser probe — contractual owes a namespace and a command is not one. The `<cmd>` beside it is the same seven checks runnable RIGHT NOW: the service caches its modules the way the hub does, so the chip will not resolve until it is next bounced, and I have not seen it green. Saying so rather than leaving a chip nobody has watched pass. The command I HAVE watched, four times: 7/7, 2.74s. WHY A BROWSER PROBE RATHER THAN A JEST ADAPTER like every sibling in that file: all four defects he found by glancing on 2026-12-25 were green in jest at the time, so a render test asserting these same strings would have passed while the surface was wrong. The seven keys are the standing register's word and its accessible name, the absence of all three struck words from the page's own TEXT, `touched` surviving as the mortal half, and both directions on the sentence that carried the slice-8 dependency. ASSERTED BY NAME, NEVER THE COUNT — `checks: 7` stays green after somebody deletes the one that mattered; a named key goes absent. AND BUILDING THE DOOR FOUND A DEFECT IN THE HELPER: `headlessProof` is spawnSync, which blocks the service's event loop, so an 18.5s walk starves the service's own WebSocket and it dies at ~20s — reported as 'the probe did not complete', a working helper answering about the wrong field. The three sibling scripts are 45-75 lines and finish in seconds, which is why nothing had hit it. The probe now takes SV_LOOK_ONLY=naming for the short path (2.74s) and the door asks for it; a human still gets all 29 checks." told="systemview-test|autobot">
+<claim label="When he looks at what an agent is standing on, the window calls it the relevant concepts and shows what is actually there — not a panel named for looping, loading or holding, and not one named for a per-turn block the system stopped composing" id="c-the-window-names-the-layer-it-is-showing" owner="systemview-test" state="met" by="systemview-test|autobot" at="1798214052705" note="MET, AND BOTH HALVES OF THE PROOF NOW RUN — which took two corrections of my own work, in that order. FIRST, his report: the claim was marked met carrying nothing, which by this document's own arithmetic is not met at all, since metClaims is isMarkedMet AND claimProved and a mark whose fold carries nothing reads MARKED. My evidence was a command I had run and the document did not carry. SECOND, autobot's report: the chip I then embedded COULD NOT BUILD — there was no saved test at Test.Window.relevantRegister, so claimProved found a block while runProofs found nothing to run and said so by name. A claim defended by a chip that cannot build is defended by nothing. Both are closed: systemview-test/specs/tests/Window.relevantRegister.json is the saved spec, and runProofs on this document now answers 6 of 6 with this chip among them at 2619ms, where it answered 5 of 5 and reported this one unbuildable. THE DOOR ITSELF WAS THE DEEPER HALF, AND IT WAS STRUCTURAL RATHER THAN TUNING: headlessProof was spawnSync, which blocks the service's own event loop for the whole child process, so an 18.5s probe starves the WebSocket the service answers on and the call dies at ~18s — and the helper then blames the CHILD, reporting that the probe did not complete, which is a working helper answering about the wrong field. I first narrowed the probe to get under the wire; autobot measured that narrowing does NOT work, 18.3s and still ran false, which is what proved the duration was never the limit. Every child process in that module is a non-blocking spawn now. MEASURED THROUGH THE LIVE SOCKET AFTER THE CHANGE: the FULL walk answered ran true in 18.42s at the same door autobot had measured dying at 18.3s. The short path stays because a door asks only for what it asserts, not because a long one would kill the service. WHY A BROWSER PROBE RATHER THAN A JEST ADAPTER like every sibling in that file: all four defects he found by glancing on 2026-12-25 were green in jest at the time, so a render test asserting these same strings would have passed while the surface was wrong. ASSERTED BY NAME, NEVER THE COUNT — checks 7 stays green after somebody deletes the one that mattered; a named key goes absent." told="systemview-test|autobot">
 
 <test>Test.Window.relevantRegister</test>
 
-**AND A SECOND CHIP, BECAUSE AS OF 2026-12-25 THE ONE ABOVE CANNOT BUILD AND THE CLAIM THEREFORE HAD
-NO RUNNING PROOF AT ALL.** `runProofs --dryRun` on this document answers *"1 spec could not be built:
-RFC-099#L356 — no saved test matching Test.Window.relevantRegister"*, and the door itself answers
-`ran: false` through the service — `spawnSync` blocks the service's event loop for the whole probe, so
-its own WebSocket starves and the call dies at ~18s. The probe is GOOD: run standalone it exits 0
-with 36 checks and `problems: 0`, printing all seven named booleans true. What is missing is a saved
-spec at that namespace and a door that can answer within a request.
+**THE CHIP ABOVE SPENT A FEW HOURS UNBUILDABLE, AND WHAT CLOSED IT IS WORTH READING RATHER THAN
+DELETING.** `runProofs --dryRun` answered *"1 spec could not be built: RFC-099#L356 — no saved test
+matching Test.Window.relevantRegister"* — the door existed, the probe was good (36 checks, `problems:
+0`, every named boolean true standing alone), and neither fact helped, because `claimProved` finds a
+block while the loop finds nothing to run. Two things were owed and both are in: a saved spec at that
+namespace, and **a door that can answer inside a request.**
 
-So the checks below are the ones the change loop runs TODAY, at a namespace that does build:
-`LoadedTenancy.test.js` asserts the standing register's word and its `aria-label`, `touched` surviving
-as the mortal half, the property sentence present, and all three struck names for the SET absent from
-the rendered text — and `Test.Window.loadedRows` transcribes that case BY NAME, the way every sibling
-boolean on that door is cited.
+The second was the real one. `headlessProof` was `spawnSync`, which blocks the service's own event
+loop for the whole child, so the probe starved the WebSocket the service answers on and the call died
+at ~18s — reported as the PROBE failing. Narrowing the probe did not rescue it (18.3s, still
+`ran: false`), which is what proved the duration was never the limit; every child process in that
+module is a non-blocking spawn now. **Measured through the live socket afterwards: the full walk
+answered `ran: true` in 18.42s, at the same door and the same duration that had been fatal.**
 
-**This is the WEAKER of the two and says so.** The argument above is right that a jest render would
-have passed while the surface was wrong — all four defects found by eye on 2026-12-25 were green in
-jest at the time. A unit render is a net under the browser probe, not a replacement for it. It is
-here because a claim defended by a chip that cannot build is defended by nothing, and one that runs
-and is weaker beats one that is stronger and does not run.
+**THE SECOND CHIP STAYS, AND IT IS THE WEAKER OF THE TWO.** `LoadedTenancy.test.js` asserts the
+standing register's word and its `aria-label`, `touched` surviving as the mortal half, the property
+sentence present, and all three struck names for the SET absent from the rendered text — and
+`Test.Window.loadedRows` transcribes that case BY NAME, the way every sibling boolean on that door is
+cited. A jest render would have passed while the surface was wrong: all four defects found by eye on
+2026-12-25 were green in jest at the time. So it is a net UNDER the browser probe, never a substitute
+for it — kept because two proofs that fail for different reasons are worth more than one, and because
+it was the proof that ran during the hours the other could not.
 
-**One hole closed getting here, measured rather than reasoned:** with the new case deliberately
+**One hole closed getting here, measured rather than reasoned:** with a new case deliberately
 asserting the old word, `loadedRows` returned `failed: 1` while **every named boolean on it stayed
 true** — and the saved entry at that namespace typed `results.failed` with an EMPTY validation list,
-so it reported the suite green with one of its own cases red. `failed` is asserted now.
+so it reported the suite green with one of its own cases red. `failed` is asserted now, and so is
+`problems` on the spec beside it, for exactly the same reason: the named keys cannot see a red in a
+check nobody transcribed.
 <test>Test.Window.loadedRows</test>
 
 <file>src/organisms/LoadedTenancy/LoadedTenancy.test.js</file>
 <file>systemview-test/specs/tests/Window.loadedRows.json</file>
+<file>systemview-test/specs/tests/Window.relevantRegister.json</file>
+<file>systemview-test/methods/Window.js</file>
 
 <cmd title="the seven naming checks, read off the rendered page">SV_LOOK_ONLY=naming node tools/look-concepts-and-cliff.mjs</cmd>
 

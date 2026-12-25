@@ -1,0 +1,136 @@
+[
+ {
+  "title": "THE WINDOW NAMES THE LAYER IT IS SHOWING — read off the RENDERED page in real headless Chrome, not off a jest render: the standing register is called the relevant concepts in its word and in its accessible name, all three struck names for the SET are absent from the page's own text, `touched` survives as the mortal half of the pair, and the standing half states the PROPERTY rather than the slice-8 MECHANISM",
+  "namespace": {
+   "serviceId": "Test",
+   "moduleName": "Window",
+   "methodName": "relevantRegister"
+  },
+  "Before": [],
+  "Main": [
+   {
+    "title": "drive tools/look-concepts-and-cliff.mjs through the door and read the NAMED booleans out of its result line. WHY A BROWSER PROBE AND NOT A JEST ADAPTER like every sibling in this folder: all four defects he found by glancing on 2026-12-25 were green in jest at the time, so a unit render asserting the same strings would have passed while the page was wrong. THIS SPEC EXISTS BECAUSE THE CHIP COULD NOT BUILD — the claim carried `::test{Test.Window.relevantRegister}` with no saved test behind it, so `claimProved` found a block and `runProofs` found nothing to run and said so by name (autobot, 5dd53d26). A claim defended by a chip that cannot build is defended by nothing.",
+    "namespace": {
+     "serviceId": "Test",
+     "moduleName": "Window",
+     "methodName": "relevantRegister"
+    },
+    "args": [],
+    "savedEvaluations": [
+     {
+      "namespace": "results.ran",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.problems",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "numEquals",
+        "value": 0
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.standingRegisterIsNamedRelevant",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.screenReaderHearsRelevant",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.heldSetAppearsNowhere",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.loopAndLoadedContextAppearNowhere",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.mortalRegisterIsStillTouched",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.standingHalfStatesThePropertyNotTheMechanism",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.mechanismSentenceIsGone",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.checksRun",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true
+     }
+    ]
+   }
+  ],
+  "Events": [],
+  "After": []
+ }
+]
