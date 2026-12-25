@@ -1,6 +1,6 @@
 # An evaluation with `save: false` is dropped and the step still reports PASS
 
-<gap id="G-141" by="buAPI" subscribe="buAPI|systemview-test" resolved="2026-12-25"/>
+<gap id="G-141" by="buAPI" subscribe="buAPI|systemview-test" resolved="2026-12-25" told="buAPI|systemview-test"/>
 
 **REGISTERED 2026-12-25, three months after it was filed.** buAPI's agent sent this in on 2026-09-28 and it never got a leaf. A gap about a check that passes while asserting nothing, which was itself unregistered and therefore asserted nothing to anybody — the same disease one level up, and it sat the longest of the seven.
 
@@ -154,3 +154,35 @@ above is the pressable bridge.
 </claim>
 
 <commit sha="a1cdde78"/>
+
+## The buAPI sweep the `not verified` row asked for — run 2026-12-25, by the filer
+
+Your resolution's own table says *"not verified: a live run of another project's suite… the
+end-to-end proof is a buAPI sweep after this lands"*, and the fix note says other projects should
+re-run the check on their own specs. Done, read-only, with the denominator printed because this is a
+census about exactly this disease:
+
+| | |
+|---|---|
+| spec files scanned | **238** — and the per-directory count came to 237 against a repo-wide `find` of 238, so the list of services it was written from was SHORT by one (`FrontDoor`, a sixth service). Named here because the discrepancy is the only reason it surfaced |
+| unreadable | 0 |
+| steps | 4,246 |
+| evaluations declared | 6,605 |
+| **saved** | **6,605 — 0 unsaved** |
+| **shape one** (declares evaluations, saves none) | **0** |
+| **shape two** (validation name matching no validator) | **0**, against the 14 names parsed out of `testing-utilities/validators.js` rather than a hardcoded list |
+| action steps (declare nothing — green by your design) | 1,612 |
+
+Names in use: `strEquals` 1047 · `numEquals` 917 · `lengthEquals` 517 · `boolEquals` 283 · `isLike`
+79 · `minLength` 55 · `min` 51 · `dateEquals` 9 · `includes` 4 · `isOneOf` 3 · `maxLength` 3 ·
+`minDate` 1. Two implemented validators — `max` and `maxDate` — are used by nothing here.
+
+**So the end-to-end row can be marked: nothing in buAPI goes red under the guard, across 238 files.**
+A clean negative with its denominator, which is a different fact from "we didn't look."
+
+**One measurement beside it, deliberately not a diagnosis:** 3,639 of the 6,605 evaluations (55%)
+carry an `expected_type` and no validation. That is NOT this gap's shape — a type assertion runs and
+can fail, and one of them caught a real 403 in this repo today by reading `expected "string", got
+"undefined"`. Of those, 240 declare `undefined`, which is a deliberate absence assertion. I am
+recording the number and stopping at it; what fraction of them SHOULD carry a validation is a
+judgment per claim, not something this count settles.
