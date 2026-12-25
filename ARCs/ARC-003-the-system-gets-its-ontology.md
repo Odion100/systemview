@@ -618,6 +618,68 @@ walkable because a relation's target is an address.
 - no derived staleness score renders before data exists to calibrate one — raw facts in v1
 </objective>
 
+<objective id="O-memory-and-collected-holds" owner="systemview-test" state="open" needs="O-concept-store">
+**what we are building** — the arc's own stated limit, lifted. `O-loop-context-concepts` closed
+saying *"nothing here makes a concept arrive unasked and the held set still cannot populate itself,
+which is this arc's stated limit."* This objective closes it, and in doing so **undoes three things
+earlier objectives in this arc committed to.** Odion's instruction, and it governs how this is
+written: *"it's not about a change log. It's about can agents come after we left and follow up
+behind us and just continue our work."* So the documents get REWRITTEN, not appended to.
+
+**THE UNDO — what earlier objectives decided that this reverses:**
+
+- **`O-loop-context-concepts` put the held set in a block billed EVERY TURN.** It no longer is.
+  Delivery moves to MOMENTS: the compaction boundary, and decision points (worklist movement, the
+  nudge). Between them the held set is searchable and that is enough. The cadence was the expensive
+  half and never the content — measured on this very arc, where four concepts held across ~35
+  minutes of turns changed what the agent did twice.
+- **`O-stanza-practice` said the judgment of what to hold stays the AGENT's**, because an author's
+  guess shows the author's attention instead of the agent's. **It now collects automatically.** The
+  judgment survives but inverts: the agent DROPS what it does not need rather than selecting what it
+  does. Running a skill holds the concepts its foot declares; opening a document holds its stanza's.
+  The mechanism was built under that objective this morning for a weaker reason.
+- **`O-write-gate` refuses a save that names no CONCEPT.** A memory additionally refuses a save that
+  names no EDGE, because an edgeless memory is exactly the note it replaces.
+
+**THE DO:**
+
+- **`memory` replaces the note layer.** Note → observation → memory. It IS a concept — a wrap on the
+  same code, same shape, same ladder — distinguished by what the system must NOT treat identically.
+  Required to carry edges: today a note's only tie to the model is an inferred `mentions` derived
+  from names happening to appear in its body, and that inference is the weakest link in the current
+  design. A memory states the tie instead of having it guessed.
+- **The `remember` verb writes memories.** The retrieval surface loses a shelf with it — `context()`
+  answers notes + docs today, and the notes half folds into the concept layer.
+- **Concept-building survives and moves to the moments.** It stops being a cold-start ritual: at each
+  delivery the agent uses what arrived, drops what it does not need, and coins what is missing.
+
+**requirements** —
+- the differences between a memory and a concept are ENUMERATED, not implied by one phrase: required
+  edges, retention, the gate's refusal, and **duplicate detection inverted** — two memories of one
+  fact at different times are both true, where two concepts are a defect, so the findings pass must
+  not run unchanged over memories or it drowns the real concept duplicates in false ones
+- **the required-edge rule's refusal has a stated answer for arguments-about-mechanisms**, which are
+  a large share of what is remembered today and name things that are not concepts. Refusing them may
+  be the right harsh answer; it is a decision somebody made, not a discovery three weeks in
+- holds are collected from a skill's foot and a document's stanza, and `relationship=` is treated as
+  the PAYLOAD rather than documentation — it is what the agent is told at hold time
+- the cap moves from HOLDING to DELIVERY: hold what the work implies, deliver what the moment
+  carries, and name what was dropped. `MAX_HELD` bounded attention-per-turn and that cost is gone
+- **a pointer is delivered at the compaction boundary even when content is not** — the one thing
+  retrieval cannot recover is knowing you hold anything at all, because the compaction takes your
+  knowledge of what to search for
+- a concept coined mid-work may be held immediately, gated on an edge to something that exists
+- every place in this arc that contradicts the above is REWRITTEN — the five skills naming loop
+  context, the grammar's stanza menu (whose first listed reason is *"concepts held on the run,
+  standing on the far side of a compaction"*), `docs/how-we-work/work-in-flight.md`, and
+  `O-loop-context-concepts`' own body. Guidance is rewritten; an account of what SHIPPED stays true,
+  because a document that lies about the built state is not followable either
+- **SCOPE BOUND, so this is not read as licence to delete the channel:** this objective removes the
+  CONCEPTS tenant from per-turn delivery. The per-turn channel itself is not this arc's to remove —
+  it carries another document's met claim, whose content genuinely changes every turn. Stop paying
+  per-turn for what does not change per-turn; that is the whole of it.
+</objective>
+
 ## What this arc deliberately does not do
 
 - **No slot/face machinery for loop context, and no rendering of the composed block itself** —
