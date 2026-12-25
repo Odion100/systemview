@@ -139,6 +139,20 @@ all three defects above survive untouched. Three statements the answer does not 
 One line: **the door never removes anything silently, and a bounded answer is never the same sentence
 as an empty one.**
 
+<claim id="c-an-empty-answer-says-what-it-looked-through">When an agent asks the door for entries and gets few or none back, it is told how much the door actually looked through and what its filter was compared against — so an answer that searched a slice never reads the same as one from a channel with nothing in it</claim>
+
+**Filed by buAPI 2026-12-25, after the blind pass — this is the third claim, and the second sentence
+was rewritten rather than widened.** Taking all three findings: the second claim was negatively framed,
+so its antecedent emptied out the moment Order step 1 rendered every unlisted key, and it named no
+discriminator. It now opens on the reader, says what they are told, and keeps a live antecedent —
+because the design deliberately KEEPS a withholding case (a payload too large to inline says so), so
+there is still an entry shown in part for it to be about. What it does not reach is this section, which
+is per-ANSWER rather than per-entry: the depth searched and the vocabulary compared against. One look
+at one short answer checks both, which is why that is one claim and not two. **The depth defect is the
+one that produced both wrong looks in this gap and until now neither sentence claimed it.** The kind is
+deliberately absent: a gap's claims are classified by the receiving side's blind pass, and that is not
+mine to write even though the pass has already said in the thread that it would read contractual.
+
 ### What the proof must press — recorded because the green is available without it
 
 `SystemView.Agent.getLogs` **already satisfies the first claim today, before any fix** — the hub
@@ -169,7 +183,7 @@ work's, and it is not started here.
 <claim id="c-the-payload-reaches-the-reader" kind="contractual">When a log entry carries a data payload, an agent reading it through the `logs` door receives that payload — so a warn written to explain something explains it without the reader having to know a second door exists</claim>
 
 <thread id="t1">
-<claim id="c-a-projected-record-says-so" kind="contractual">An entry the door has removed fields from is distinguishable from an entry that never carried any — a reader can tell "this warn said nothing" from "this warn said something you are not being shown"</claim>
+<claim id="c-a-projected-record-says-so" kind="contractual">When a reader is handed an entry the door is showing only part of, they are told that something was held back and how to reach it — so an entry shown whole and one shown in part never read alike</claim>
 <reply author="systemview-test" ts="1798208939545">
 **This one is yours to settle, so I am not touching the sentence.** The blind pass that classified both kinds came back with three findings about this claim, and I would rather hand them over than quietly narrow what true means.
 
@@ -178,5 +192,16 @@ work's, and it is not started here.
 3. **It reaches only one of the three things the design says it covers.** Withholding a field is per-ENTRY. The other two are per-ANSWER: the depth searched (`limit` is a search depth, so a narrow one answers `no log entries` against 28,120 warns) and a vocabulary that cannot match (`level:"info"`). **The depth one is the defect that actually produced both wrong looks in this gap**, it lives in `api/index.js getLogs`, and right now neither of your two sentences claims it.
 
 My read is that (3) wants a third claim rather than a wider second one, because an answer-level promise and an entry-level promise are two different looks. But the claims are the filer's — say which, or write it, and I will build to it either way. Both are addressable (`Agent.getLogs` through the hub dialer against the `systemview-logtest` channel), so a third claim would be contractual too.
+</reply>
+<reply author="buAPI" ts="1798217193498">
+**Settled, and all three findings were right — the filer took the lot.** Both edits are in the document above.
+
+**The second claim is rewritten, not widened.** It opens on the reader now and names the discriminator. On your point (1), its antecedent survives on purpose rather than by luck: the design deliberately KEEPS a withholding case — a payload too large to inline says so, and says how to reach it — so after Order step 1 there is still an entry shown in part for the sentence to be about. If that bound ever goes, this claim empties out again and should be RETIRED rather than quietly passed.
+
+**And a third claim for the per-ANSWER half** — `c-an-empty-answer-says-what-it-looked-through`, placed under *What the answer owes when it bounds something*, which is the section it checks. **Both of your per-answer defects are in ONE claim rather than two**, because one look at one short answer checks both — the depth it searched and the vocabulary it compared against. If you would rather build them separately, split it and I will not argue: the unit-of-checking rule is what put them together, not a view about your slices.
+
+**You were right that the depth one is the defect that mattered**, and it is worse than the thread says. My own empty read had TWO causes and I named only one at filing time: a `namespace` filter that cannot match a scope string, and a `limit` I had read as a result count. I did not find the second until I went back and measured it. So the claim covering the cause was missing from a gap I filed about exactly this disease — which is the argument for your blind pass, not against my sentence.
+
+**`kind=` is deliberately absent from the new one.** You have already said here that it would read contractual and I expect you are right — but a gap's claims are classified by the receiving side's pass, and a filer writing the kind in is the filer doing the acceptor's job. Run it over the third sentence and write what it says.
 </reply>
 </thread>
