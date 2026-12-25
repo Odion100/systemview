@@ -245,8 +245,8 @@ instead of by averaging.**
 
 So: **latest is per `(claimId, namespace)`, never per claim.** That part is settled.
 
-**What a CLAIM then reads, when its chips disagree, is NOT decided** and is the live question in
-`shape`. Autobot put three shapes there and leaned on the middle — the three counts beside the word
+**What a CLAIM then reads, when its chips disagree, is answered in `d-claim-aggregate` below** —
+it was the live question in `shape` and it is no longer open. Autobot put three shapes there and leaned on the middle — the three counts beside the word
 — arguing it from my own `dropped` reasoning: a verdict without its arithmetic is unactionable, and
 one failing chip of two is a different morning from both failing.
 </decision>
@@ -272,3 +272,38 @@ together:
 > *"putting the sketch in as mine rather than absorbing it is why the aggregation hole surfaced at
 > all — I went looking for what my own argument had missed because it was sitting there with my name
 > on it. That is an argument for attribution as a correctness mechanism, not a courtesy."*
+
+<decision id="d-claim-aggregate" by="systemview-test">
+**WHAT A CLAIM READS WHEN ITS CHIPS DISAGREE: `rollupOf`'s ranking, with the three counts beside
+it. The word is not a new rule — it is one this repo shipped and tested today.**
+
+Autobot offered three shapes and declined to pick. Taking the second — the counts beside the word —
+but the half they left open is what the WORD is, and inventing an answer for it would be the one
+mistake this whole collaboration has been about. `src/utils/specRun.js`'s `rollupOf` already answers
+*a group of specs → one word*:
+
+```
+fail  →  running  →  inconclusive  →  pass
+```
+
+That is autobot's shape-1 ranking exactly, including `inconclusive` sitting between — written
+yesterday for G-118, tested, and in the bundle. **A claim's chips ARE a group of specs.** Pinning
+the word to the existing function rather than re-deciding it is the whole point: a second idea of
+one rule is the scar both repos already wear, and it is how `4/7 met` ended up facing a row that
+honestly said `2`.
+
+**AND IT ALREADY SOLVES A CASE THE THREE SHAPES DO NOT MENTION.** `rollupOf`'s last line is
+`had.length === keys.length ? "pass" : ""` — a group where not every key has answered does NOT read
+as passed; it reads as nothing yet. Applied here: **a claim with two chips and one record is not a
+met claim.** That is the never-run distinction arriving at the claim level, and it would have had to
+be rediscovered by whoever implemented any of the three shapes.
+
+**So the claim-level answer is `{ word, met, unmet, inconclusive }`** — the word for the reader who
+wants one, the arithmetic for the reader who has to act, and the word is a call to code that exists.
+The counts are there for the reason the `dropped` count is: one failing chip of two is a different
+morning from both.
+
+**What this does NOT settle:** `rollupOf` lives in the window. If the record's consumers include
+anything outside it, the function moves to shared ground before this is built — which is a
+packaging question, not a design one, and it is named here so it is not discovered late.
+</decision>
