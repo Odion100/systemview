@@ -297,6 +297,35 @@ repeated.
 The drawer is SUMMONED, not always-on — room 1's open questions about an always-on surface (`d6`,
 `d7`) stay his; a drawer he opens answers neither and pre-empts neither.
 
+**ANSWERED 2026-12-25, AND NOT BY ME — THE VERBATIM READING DOES NOT COME BACK, BECAUSE ITS SUBJECT
+STOPS BEING PRODUCED.** `c-the-drawer-is-the-literal-block` was marked unmet with the open design
+question *does the verbatim loop-context reading return anywhere*, deliberately left unsettled rather
+than decided inside a commit that moved a control. **RFC-099 settles it, and it is approved end to
+end** (design verdict and claims-completeness verdict both pressed, serving
+`ARC-003-O-memory-and-collected-holds`):
+
+- **§5's scope bound removes the `concepts` tenant from the per-turn channel.** The characters
+  `ContextDrawerLiteral` rendered *were* that composition. After RFC-099's slice 8 there is no
+  composed concepts block to read verbatim — so this is not a view missing its surface, it is **a
+  view whose subject the system stops making**. Rebuilding it anywhere would be rendering a block
+  nothing composes.
+- **And an approved claim of mine now forbids the obvious mistake.** RFC-099's
+  `c-no-surface-offers-an-empty-shelf` promises that a surface which used to show the folded layer is
+  not offering him a drawer that can no longer hold anything. A re-added verbatim pane over a block
+  nothing produces is precisely that drawer.
+- **The channel itself survives, for `type="domain"` and `type="skill"`** — another document's met
+  claim, and a procedure's own authored standing text, both of which genuinely do change per turn. A
+  verbatim reading of *those* is still a coherent thing to want. It is not what this drawer was for,
+  and nobody has asked for one; if he ever does, it is a new surface with a different subject, not
+  this one returning.
+
+**TWO CONSEQUENCES, so nothing here reads as still pending.** The orphans named in that claim's note
+are **deleted** — `ContextDrawerLiteral/` and `AgentChat/contextDrawer.js`, with their suites, in
+`943cefb8`; the note's account of them is the state at the mark and is no longer current. And the
+coverage finding from the same walk — *no concept on the ladder defines the verbatim composed-block
+layer* — resolves as **do not coin one**: a definition minted for a layer that is being removed is a
+drawer of its own.
+
 <decision label="the announced event is the primary road to the literal block, and the transcript door becomes the fallback" id="d5" owner="systemview-test" state="decided" chose="reading autobot's loop-context moment off the feed the drawer already holds, keeping api/loopBlock.js for turns recorded before that announcement armed" over="keeping the 4MB transcript tail-read as the only road" by="systemview-test">
 Slice 4 shipped reading the CLI transcript, because at build time the composed block was emitted
 nowhere — that absence was filed as autobot G-120, exactly as the data-doors section says to do when
