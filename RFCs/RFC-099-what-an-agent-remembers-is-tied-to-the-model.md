@@ -150,9 +150,23 @@ So memories get their own finding — **CORROBORATION**: *this has been observed
 
 ### 4 · Holds are COLLECTED at a run's birth
 
-A run opening reads the foot of its `source` skill and holds every concept it declares; opening a registered document holds its stanza's. `relationship=` rides the hold as the PAYLOAD — it is what the agent is told at hold time, not documentation about the edge.
+A run opening reads the `<ontology>` BLOCK of whatever its `source` names and holds every concept declared there; opening a registered document holds its block's. `relationship=` rides the hold as the PAYLOAD — it is what the agent is told at hold time, not documentation about the edge.
 
-Nothing here is a system default. His ruling — *"if they get a default, then they won't build their own"* — refuses a set the harness picked; a foot and a stanza are the work declaring its own material, chosen by the agent that opened the thing.
+**THE BLOCK IS A BLOCK AND IT SITS WHEREVER THE AUTHOR PUT IT.** It is `<ontology>`, read by line range like every other block, and nothing here depends on it being last. The authoring skills happen to tell their writers to close with one, which is a convention about writing and not a property of the thing — so the collector FINDS the block, it does not look at the bottom of a file. A reader coming to this design should know it can be anywhere, because the day somebody opens a document with its concepts stated up front, nothing should change.
+
+**WHAT A `source` CAN BE IS A CLOSED LIST, and it is this one** — four prefixes an agent writes and one the system writes — so there is no guessing about where a collection comes from:
+
+| `source` | what it collects from |
+|---|---|
+| `skill:<name>` | the skill document's `<ontology>` block — the concepts that procedure declares |
+| `job:<id>` | the job document's `<ontology>` block, same shape; a job is a procedure that runs unattended |
+| `lane:<branch>` | **nothing of its own.** A branch is not a document and declares no concepts, so a lane collects what the run that DISPATCHED it held, plus any document the lane attaches |
+| `assignment:<name>` | **nothing of its own either** — an assignment has no document. It collects from what is ATTACHED to the run: the arc objective, the RFC, the gap, the report. `attach` is the hook, which is why attaching before the work rather than after it stops being bookkeeping |
+| `correction:<agent>` | written by the `assign` verb, never chosen. Same as an assignment — the attached documents — and the manager's `brief` is what names the subject in prose |
+
+**The two sources that collect NOTHING are the ones worth stating plainly**, because the obvious reading of "a run opening collects its concepts" is that every run gets a set, and two of the five do not. A `lane:` and an `assignment:` are held by what they ATTACH, so an assignment with nothing attached starts empty — correctly, since nobody has said what it is about. That is a gradient and not a gate: the fix is to attach the objective or the plan, which is already owed.
+
+Nothing here is a system default. His ruling — *"if they get a default, then they won't build their own"* — refuses a set the harness picked; a block and a stanza are the work declaring its own material, chosen by the agent that opened the thing.
 
 **The judgment survives and inverts: the agent DROPS.** Selecting from a menu is replaced by pruning a first draft, which is a judgment made against the work actually in front of it rather than against an author's guess at a stranger's attention.
 
@@ -182,7 +196,7 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 3. **THE SWEEP** — collection where a concept is removed (§2.5). It lands BEFORE anything writes a memory, and the order is the point: the sweep is what makes the law in 2 a bargain rather than a trap. An agent asked to tie every record to the model, in a world where nothing collects the records whose subject has left, is being asked to maintain the graph by hand forever. Build it after the first thousand memories and the backlog is the thing you are sweeping.
 4. **`remember` writes memories** — the verb, the doctrine string, and the fold of the notes shelf. After 1–3, never before: a memory written before the filter exists is a memory in the vocabulary, and one written before the sweep exists is a memory nothing will ever collect.
 5. **CORROBORATION** — the memories' own finding, once there are memories to find.
-6. **Collection at a run's birth** — the foot and the stanza read into holds.
+6. **Collection at a run's birth** — the `<ontology>` block found wherever it sits, read into holds, across the five sources in §4.
 7. **Delivery at the moments** — the compaction block, the decision-point block, `MAX_HELD` removed. Last because an agent holding a collected set is what makes the moment worth delivering; reversing 6 and 7 ships a moment that delivers whatever the agent happened to pick by hand.
 8. **The two SystemView surfaces** — and one of the two files §6 names, `src/organisms/AgentChat/contextDrawer.js`, no longer exists: the drawer it fed was deleted on 2026-12-25 when its reading moved to the cliff page, so what remains of that slice is `AgentProfile.js` alone.
 
