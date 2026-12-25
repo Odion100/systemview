@@ -20,15 +20,36 @@
 import React, { useState } from "react";
 import ConceptOrrery from "../ConceptOrrery/ConceptOrrery";
 import ConceptTable from "../ConceptTable/ConceptTable";
+import LoadedTenancy from "../LoadedTenancy/LoadedTenancy";
 
 const KEY = "sv-concept-view";
 
 // Each entry says what the READING is in the label. The keys are `graph` and `table` rather than
 // ordinals, because an ordinal is only meaningful while there is a competition.
+// THE CLIFF IS A THIRD READING, AND IT IS A VIEW RATHER THAN A PANE IN THE DRAWER. His instruction
+// 2026-12-25: *"have another view where you could see those charts that show when it's falling off a
+// cliff."* The drawer is the glance — rows, with each row carrying whether it survives — and the
+// drawing of WHEN things fell off belongs where there is room for an axis.
+//
+// IT IS NOT A NEW CHART. `LoadedTenancy` already draws the cliff as geometry: one age axis, every
+// tenancy against it, and the compaction as a vertical rule dropped through every lane. Building a
+// fourth drawing of the same fact to satisfy the word "chart" would be inventing work; what was
+// actually missing is that it had no NAME and no home except a convergence switcher.
+//
+// AND THE CHOICE BETWEEN THE THREE IS MADE HERE, NOT BY HIM. *"That outweighs everything I said
+// before because it's just annoying trying to choose."* Tenancy is the pick: it is the only one of
+// the three whose whole design is the cliff, and the rule passing unbroken through the standing
+// register is that distinction drawn rather than labelled. Ledger and Lifelines go with the losers.
 export const VIEWS = [
   ["graph", "Orrery", ConceptOrrery],
   ["table", "Table", ConceptTable],
+  ["cliff", "Cliff", LoadedTenancy],
 ];
+
+// THE CLIFF READING IS PER-AGENT AND THE OTHER TWO ARE NOT (RFC-097 d2 — the browser is not
+// per-agent). So it is the one view that can be asked for with nothing to answer about, and
+// "nobody is selected" has to read as itself rather than as an empty chart.
+export const NEEDS_AGENT = new Set(["cliff"]);
 
 export function readPick() {
   try {
@@ -71,7 +92,17 @@ const ConceptViewSwitch = ({ agent = null }) => {
           </button>
         ))}
       </div>
-      <View agent={agent} />
+      {NEEDS_AGENT.has(entry[0]) && !agent ? (
+        <div className="ctx-graph-switch__msg">
+          <strong>No agent selected.</strong>
+          <p>
+            The cliff is read against one agent&apos;s own holds and dials, so there is nothing to draw until one is
+            chosen. The other two readings are over the whole set and do not need one.
+          </p>
+        </div>
+      ) : (
+        <View agent={agent} />
+      )}
     </div>
   );
 };
