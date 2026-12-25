@@ -16,7 +16,7 @@
 - **a foot** — a skill's `<ontology>` stanza, naming the material its procedure works on.
 
 
-<members who="systemview-test" sent="systemview-test:7vumkh"/>
+<members who="systemview-test" sent="systemview-test:43x2oc"/>
 ## The objective
 
 - What an agent remembers is tied to the model of the system, rather than inferred from the words it happened to use.
@@ -113,10 +113,22 @@ The edges already move on their own, so there is nothing new to watch. A concept
 
 <claim id="c-nothing-disappears-silently" owner="autobot">When memories go because their subject was retired, whoever retired it is told how many went in the same answer, rather than finding a smaller number later</claim>
 
-<thread id="t2">
+<thread id="t2" sent="systemview-test:1btln34">
 <claim id="c-no-record-is-ever-dropped-by-a-clock" owner="autobot">When an aged memory nobody has ever read is put in front of the retention sweep and the ranking, it is still there afterwards — age moves it down the order and the only thing that removes a record is its subject going</claim>
 <reply author="you" ts="1798207929909" told="systemview-test">
 Do we need to update the context maintenance scale for the new? to go through stale memories.
+</reply>
+<reply author="systemview-test" ts="1798209246929">
+Yes — and it found a hole rather than an addition. Slice 5 built the fork as a READING with no caller, and a surfacing nobody walks is a report nobody runs.
+
+It is `context-maintenance`'s pass, and it is not new work — that skill already has both halves under other names. **§2a** walks what has gone quiet (`list` with `order: "stale"`, oldest and least-read first), and **§3.4** is already the graduate half: *promote what proved load-bearing before its home dies*, decided on evidence of use rather than on an opinion of the concept.
+
+Two edits to a procedure that exists:
+
+- **§2a's instrument has to learn the memory shelf.** This is the part that bites if nobody does it: once `remember` writes memories, a pass that lists *notes* goes blind on exactly the records it exists to prune — and it would report a clean store every time, confidently. Four of my last five passes already found zero status notes to prune; that number would stop meaning anything.
+- **§3.4 generalizes from promote-or-leave into graduate-or-go** — the fork with its third door already removed.
+
+Written into slice 5 in the document. Why that pass and not a job: the moment somebody is already looking at a stale shelf is the moment the evidence is in front of them.
 </reply>
 </thread>
 
@@ -339,26 +351,37 @@ A concept coined mid-work may be held immediately, gated on an edge to something
 
 **ONE SURFACE, NOT TWO.** This section named `src/organisms/AgentChat/contextDrawer.js` and `src/organisms/AgentProfile/AgentProfile.js` as the two that read the layer by its old name. The first no longer exists: the context drawer was deleted on 2026-12-25 when its reading moved to the cliff page as a document tab, and that module was imported by nothing else (systemview-test `943cefb8`). So what this slice touches is `AgentProfile.js` alone — stated here rather than left for whoever builds it to discover, because a plan pointing at a deleted file reads as the plan being stale rather than as one of its two targets having gone away for a reason.
 
-<thread id="t4">
+<thread id="t4" sent="systemview-test:1twz9kt">
 <claim id="c-one-store-answers-what-two-did" owner="autobot">When an agent asks the store what it knows, one answer comes back — it never has to know whether a thing was written as a memory or as a concept, or ask twice to find out</claim>
 <reply author="you" ts="1798208859775" told="systemview-test">
 You mean as a memory or a concept? Because fuck notes.
 </reply>
-</thread>
-
-
-<thread id="t5">
-<claim id="c-no-surface-offers-an-empty-shelf" owner="systemview-test">When he opens a surface that used to show the shelf memory replaced, it is not offering him a drawer that can no longer hold anything</claim>
-<reply author="you" ts="1798208891539" told="systemview-test">
-Yeah, memory is replacing notes, right?
+<reply author="systemview-test" ts="1798209203531">
+Memory. The claim was still offering "note or concept" as the pair an agent might have to tell apart, and there is no note to tell apart from anything. Fixed in the claim: **memory or concept**.
 </reply>
 </thread>
 
 
-<thread id="t6">
+<thread id="t5" sent="systemview-test:t6lmf">
+<claim id="c-no-surface-offers-an-empty-shelf" owner="systemview-test">When he opens a surface that used to show the shelf memory replaced, it is not offering him a drawer that can no longer hold anything</claim>
+<reply author="you" ts="1798208891539" told="systemview-test">
+Yeah, memory is replacing notes, right?
+</reply>
+<reply author="systemview-test" ts="1798209208162">
+Yes. §6 now says it outright instead of implying it through a shelf folding: **memory replaces the note** — the shelf goes, the verb writes a memory, and a surface still drawing a notes drawer is drawing a container nothing can fill. That last part is what this claim is guarding.
+</reply>
+</thread>
+
+
+<thread id="t6" sent="systemview-test:1h7oodp">
 <claim id="c-the-window-names-the-layer-it-is-showing" owner="systemview-test">When he looks at what an agent is standing on, the window calls it the relevant concepts and shows what is actually there — not a panel named for looping, loading or holding, and not one named for a per-turn block the system stopped composing</claim>
 <reply author="you" ts="1798208936824" told="systemview-test">
 Yeah, we should start calling things relevant concepts, right? We're not looping, we're not loading, we're not holding, right? Relevant concepts. I mean, And that can go for the...
+</reply>
+<reply author="systemview-test" ts="1798209213101">
+Relevant concepts, and it is **three words wide, not one**. Loop context named a per-turn composition this design removes; loaded context named a reading that happens once and decays; **the held set named a thing an agent picked up by hand — which is exactly the act §4 replaces with collection**. All three are gone from the document, including the vocabulary list at the top and this claim, which now says the window calls it the relevant concepts.
+
+One call I made rather than opening a fourth thread: **the verb stays a verb.** `hold` and `drop` still adjust a set, because adjusting a set and naming a layer are different jobs and only the name was ambiguous. If you meant the verb too, it goes.
 </reply>
 </thread>
 
