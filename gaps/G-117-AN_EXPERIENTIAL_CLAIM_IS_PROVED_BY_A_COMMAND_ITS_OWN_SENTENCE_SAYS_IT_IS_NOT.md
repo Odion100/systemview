@@ -119,9 +119,22 @@ at all. The exclusion is right and the reason is wrong: c37 carries `kind="behav
 because **I re-declared it an hour before that census ran**, and the window's own `parseClaims` reads
 it as `{kind: "behavioral", state: "met", proved: true}`. The reported attribute list also omits
 `told="systemview-test"`, which has been in that line far longer than today — **two attributes
-missing, both sitting after the long `note=` value**, which points at attribute-reading truncation in
-that instrument rather than at this document. Flagged to its author as a hypothesis with the
-evidence, not as a verdict; it is their code.
+missing, both sitting after the long `note=` value** — which I flagged to its author as a hypothesis
+rather than a verdict, pointing at attribute-reading truncation in the census.
+
+**CORRECTED WITHIN THE HOUR, BY ITS AUTHOR, AND THE HYPOTHESIS WAS WRONG WHERE IT MATTERED: the
+census never truncated.** `parse()` sees all eight attributes on c37 including `kind="behavioural"`,
+which is exactly WHY it excluded the claim — the census was right and its exclusion was right. The
+truncation was real but it was in a throwaway `grep -o 'id="c37"[^>]\{0,160\}'` reached for to
+EXPLAIN the census's output, a 160-character cap its author typed by hand. So the position reading
+was correct and the attribution was not: a correct instrument, wrapped in prose from a cruder second
+reading nobody needed to take.
+
+**This is the one of the five that reached another repo's document, which is why it is corrected here
+in full rather than quietly amended.** Had it been sent as a verdict instead of a hypothesis, *"the
+census truncates"* would now be a cause written into this gap, and the census does not truncate. The
+rule it argues for is not about censuses: **a hypothesis about somebody else's tool travels as a
+hypothesis, or it becomes a fact in a document neither party checked.**
 
 **So all three runs agree once each one's key is named**, which is the only reason they could be
 reconciled at all:
@@ -146,6 +159,19 @@ throwaway predecessor, with the denominator right and the containment wrong.** T
 pass read zero of 307 files. **Four instruments, four clean-looking answers, every one of them
 wrong in a different place** — and not one was caught by the instrument failing. Each was caught by
 somebody holding a number they already knew had to be in there.
+
+**A FIFTH, AND IT IS THE ONLY ONE THAT REACHED A DOCUMENT.** The 160-character `grep` above: not a
+wrong number in a terminal but a false SENTENCE in this gap, about another agent's tool, written
+from a cruder reading of an instrument whose first reading already held the right answer. The other
+four were *my reading of their system*; this one was *a reading of a correct output*. It is also the
+only one that was caught by its own author rather than by a reader — which is the argument for
+sending a hypothesis as a hypothesis, since that is the form that let its author refute it.
+
+**AND ONE MORE FROM THE SAME FAMILY, theirs, found while taking my key correction:** the census's own
+output label still read *"EXPERIENTIAL resting on a cmd"* after the key had become any spec block —
+a sentence describing a behaviour standing in for the behaviour, printed above a correct number, in
+the instrument built tonight to stop exactly that. Which is this gap's own defect, one layer out:
+`claimKinds.js`'s `says` string promised one thing while its predicate did another.
 
 **The 264 SILENT claims are the larger finding riding along with this one** — 27% of every claim in
 the system has no `kind=` and is therefore contractual whether its author thought about it or not.
