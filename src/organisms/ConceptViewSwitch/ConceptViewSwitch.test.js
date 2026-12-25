@@ -2,73 +2,99 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import ConceptViewSwitch, { readPick, VIEWS, NEEDS_AGENT } from "./ConceptViewSwitch";
 
-// THE TOGGLE IS PERMANENT NOW, so what it owes changed with it. It is no longer "both variations
-// are reachable while he converges" — it is "two readings of one set stay reachable, and neither is
-// a worse version of the other." What is only true HERE: both readings are one press apart, the
-// pick survives the window's own bundle swap, and a reading that throws on mount does not take the
-// other one down with it.
+// WHAT THIS SUITE OWES CHANGED WITH THE DESIGN, so it is rewritten rather than patched. It used to
+// assert THREE readings one press apart with the graph as the landing. His instruction 2026-12-25:
+// *"When you go to the concepts, you arrive at the table. It's not a tab. And then there's an icon
+// that allows you to see it as a graph. That's it."*
 //
-// Both views are stubbed. Rendering the real ones here would be testing them twice and would make
-// this suite red for reasons that have nothing to do with the toggle.
+// So the contract is now: you ARRIVE at the table, the graph is one icon away and back, the cliff is
+// not here at all, and a pick stored before this change does not strand anybody on a blank surface.
+//
+// THE CASES ARE NAMED FOR WHAT THEY DEFEND, not numbered, because the rung-4 adapter asserts them by
+// NAME — a count stays green when the one case a claim rested on is deleted.
+//
+// Both views are stubbed. Rendering the real ones here would test them twice and make this suite red
+// for reasons that have nothing to do with the control.
 jest.mock("../ConceptOrrery/ConceptOrrery", () => () => <div data-testid="v-graph">orrery</div>);
 jest.mock("../ConceptTable/ConceptTable", () => () => <div data-testid="v-table">table</div>);
-jest.mock("../LoadedTenancy/LoadedTenancy", () => (p) => <div data-testid="v-cliff" data-agent={String(p.agent)} />);
 
 beforeEach(() => {
   window.localStorage.clear();
 });
 
-test("THE THREE READINGS are one press apart — how it is connected, what each one holds, and when it fell off; he never has to know the others exist to find them", () => {
+test("YOU ARRIVE AT THE TABLE — with nothing stored, the table is what renders, because the landing is the whole ask and a default of the graph meant the table had to be asked for", () => {
   render(<ConceptViewSwitch />);
-  expect(screen.getByRole("button", { name: "Orrery" })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Table" })).toBeInTheDocument();
-  // THE CLIFF IS THE THIRD, added 2026-12-25 on his instruction — *"have another view where you
-  // could see those charts that show when it's falling off a cliff."* It is a VIEW rather than a
-  // pane in the drawer, because the drawer is the glance and an axis needs room.
-  expect(screen.getByRole("button", { name: "Cliff" })).toBeInTheDocument();
-  expect(VIEWS).toHaveLength(3);
+  expect(screen.getByTestId("v-table")).toBeInTheDocument();
+  expect(screen.queryByTestId("v-graph")).toBeNull();
+  expect(readPick()).toBe("table");
 });
 
-test("THE CONSTELLATION IS GONE — his pick, and a deleted reading must not survive as a dead entry in the toggle", () => {
+test("THERE IS NO TAB BAR — one control, not a row of them; a pair of buttons with one lit is a tab bar in different clothes", () => {
   render(<ConceptViewSwitch />);
-  expect(screen.queryByRole("button", { name: /constellation/i })).toBeNull();
-  expect(VIEWS.map(([k]) => k)).toEqual(["graph", "table", "cliff"]);
+  expect(screen.getAllByRole("button")).toHaveLength(1);
+  expect(screen.queryByRole("button", { name: "Table" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Orrery" })).toBeNull();
 });
 
-test("one reading renders at a time, and the pressed one is the one on screen", () => {
+test("THE ICON GETS YOU THE GRAPH AND GETS YOU BACK — one press each way, so the graph is reachable without the reader knowing a second reading exists", () => {
   render(<ConceptViewSwitch />);
+  const icon = screen.getAllByRole("button")[0];
+
+  fireEvent.click(icon);
   expect(screen.getByTestId("v-graph")).toBeInTheDocument();
   expect(screen.queryByTestId("v-table")).toBeNull();
 
-  fireEvent.click(screen.getByRole("button", { name: "Table" }));
+  fireEvent.click(screen.getAllByRole("button")[0]);
   expect(screen.getByTestId("v-table")).toBeInTheDocument();
   expect(screen.queryByTestId("v-graph")).toBeNull();
 });
 
-test("the pick SURVIVES A REMOUNT — the window self-swaps its own bundle, and a pick held only in state would be lost whenever a build lands", () => {
+test("THE CLIFF IS NOT A READING HERE ANY MORE — it is one agent's tenancy, which is not a property of the concept set, and a deleted reading must not survive as a dead entry", () => {
+  render(<ConceptViewSwitch />);
+  expect(screen.queryByRole("button", { name: /cliff/i })).toBeNull();
+  expect(VIEWS.map(([k]) => k)).toEqual(["table", "graph"]);
+  expect(VIEWS).toHaveLength(2);
+});
+
+test("NOTHING HERE IS PER-AGENT — the set is the set whoever is selected, and the cliff column was the one exception that swallowed that rule", () => {
+  render(<ConceptViewSwitch />);
+  expect(NEEDS_AGENT.size).toBe(0);
+  // Handed an agent anyway — a stale caller must not re-scope anything or render an agent-shaped hole.
+  render(<ConceptViewSwitch agent="mine" />);
+  expect(screen.getAllByTestId("v-table").length).toBeGreaterThan(0);
+  expect(screen.queryByText(/No agent selected/)).toBeNull();
+});
+
+test("the pick SURVIVES A REMOUNT — the window self-swaps its own bundle, and a pick held only in state would be lost whenever a build lands while he is reading", () => {
   const first = render(<ConceptViewSwitch />);
-  fireEvent.click(screen.getByRole("button", { name: "Table" }));
-  expect(window.localStorage.getItem("sv-concept-view")).toBe("table");
+  fireEvent.click(screen.getAllByRole("button")[0]);
+  expect(window.localStorage.getItem("sv-concept-view")).toBe("graph");
   first.unmount();
 
-  render(<ConceptViewSwitch />);
-  expect(screen.getByTestId("v-table")).toBeInTheDocument();
-});
-
-test("the pressed state is readable by a screen reader, not only by colour", () => {
-  render(<ConceptViewSwitch />);
-  expect(screen.getByRole("button", { name: "Orrery" })).toHaveAttribute("aria-pressed", "true");
-  expect(screen.getByRole("button", { name: "Table" })).toHaveAttribute("aria-pressed", "false");
-});
-
-test("A STALE STORED PICK FALLS BACK rather than rendering nothing — the old key held a deleted reading's name, and a surface that goes blank on it reads as a broken browser", () => {
-  window.localStorage.setItem("sv-concept-view", "G1");
-  expect(readPick()).toBe("graph");
   render(<ConceptViewSwitch />);
   expect(screen.getByTestId("v-graph")).toBeInTheDocument();
 });
 
-test("storage being off does not break the toggle — the in-memory pick still holds for the visit", () => {
+test("the control's state is readable by a screen reader, not only by the glyph", () => {
+  render(<ConceptViewSwitch />);
+  expect(screen.getAllByRole("button")[0]).toHaveAttribute("aria-pressed", "false");
+  fireEvent.click(screen.getAllByRole("button")[0]);
+  expect(screen.getAllByRole("button")[0]).toHaveAttribute("aria-pressed", "true");
+});
+
+test("A PICK STORED BEFORE THIS CHANGE FALLS BACK TO THE TABLE — `cliff` named a reading that lives elsewhere now, and whoever last looked at it must get the landing rather than a blank frame", () => {
+  window.localStorage.setItem("sv-concept-view", "cliff");
+  expect(readPick()).toBe("table");
+  render(<ConceptViewSwitch />);
+  expect(screen.getByTestId("v-table")).toBeInTheDocument();
+});
+
+test("a stale pick from any earlier round falls back the same way", () => {
+  window.localStorage.setItem("sv-concept-view", "G1");
+  expect(readPick()).toBe("table");
+});
+
+test("storage being off does not break the control — the in-memory pick still holds for the visit", () => {
   const getItem = jest.spyOn(window.Storage.prototype, "getItem").mockImplementation(() => {
     throw new Error("storage disabled");
   });
@@ -77,47 +103,11 @@ test("storage being off does not break the toggle — the in-memory pick still h
   });
   try {
     render(<ConceptViewSwitch />);
-    expect(screen.getByTestId("v-graph")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Table" }));
     expect(screen.getByTestId("v-table")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button")[0]);
+    expect(screen.getByTestId("v-graph")).toBeInTheDocument();
   } finally {
     getItem.mockRestore();
     setItem.mockRestore();
   }
-});
-
-// ── the cliff view (his instruction, 2026-12-25) ────────────────────────────────────────────────
-//
-// It is the one reading that is PER-AGENT, which the other two deliberately are not (RFC-097 d2 —
-// the browser is over the whole set). So the only thing that can go wrong here and nowhere else is
-// an agent-shaped hole: a chart asked for with nobody selected must say so rather than draw nothing
-// and look like an agent who has loaded nothing.
-
-test("THE CLIFF IS THE PICK OF THE THREE LOADED VARIATIONS — Ledger and Lifelines are not readings, they were candidates", () => {
-  render(<ConceptViewSwitch agent="mine" />);
-  expect(screen.queryByRole("button", { name: /ledger/i })).toBeNull();
-  expect(screen.queryByRole("button", { name: /lifelines/i })).toBeNull();
-});
-
-test("WITH AN AGENT, THE CLIFF DRAWS AND THE AGENT RIDES THROUGH", () => {
-  render(<ConceptViewSwitch agent="mine" />);
-  fireEvent.click(screen.getByRole("button", { name: "Cliff" }));
-  expect(screen.getByTestId("v-cliff").getAttribute("data-agent")).toBe("mine");
-});
-
-test("WITH NO AGENT, THE CLIFF SAYS SO RATHER THAN DRAWING AN EMPTY CHART — 'nobody is selected' is not 'this agent has loaded nothing'", () => {
-  render(<ConceptViewSwitch />);
-  fireEvent.click(screen.getByRole("button", { name: "Cliff" }));
-  expect(screen.queryByTestId("v-cliff")).toBeNull();
-  expect(screen.getByText(/No agent selected/)).toBeInTheDocument();
-});
-
-test("AND THE AGENT-SHAPED HOLE IS ONLY THE CLIFF'S — the other two readings render with no agent, because they are over the whole set", () => {
-  render(<ConceptViewSwitch />);
-  expect(screen.getByTestId("v-graph")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Table" }));
-  expect(screen.getByTestId("v-table")).toBeInTheDocument();
-  expect(NEEDS_AGENT.has("cliff")).toBe(true);
-  expect(NEEDS_AGENT.has("table")).toBe(false);
-  expect(NEEDS_AGENT.has("graph")).toBe(false);
 });

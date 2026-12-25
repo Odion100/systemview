@@ -69,7 +69,11 @@ export function buildRoute(t, fallbackPc, currentSearch) {
     p.delete("rdoc");
     return { pathname: `/specs/${pc}`, search: `?${p.toString()}` };
   }
-  if (t.kind === "board" || t.kind === "links" || t.kind === "cmds") {
+  // `cliff` RIDES THIS BRANCH because it is the same shape — a view OF one agent, addressed by
+  // `?tab=`, differing legitimately between them the way a board does. It is opened from the
+  // context drawer's own icon rather than from a nav, which is why it never needed a route until
+  // now: his design 2026-12-25 — the cliff page is what opens when you click the icon in the drawer.
+  if (t.kind === "board" || t.kind === "links" || t.kind === "cmds" || t.kind === "cliff") {
     p.set("tab", t.kind);
     p.delete("rdoc");
     return { pathname: `/specs/${pc}`, search: `?${p.toString()}` };
@@ -115,6 +119,7 @@ export function labelOfTab(t, pc) {
   }
   if (t.kind === "stats") return `Stats · ${pc}`;
   if (t.kind === "board") return `Board · ${pc}`;
+  if (t.kind === "cliff") return `Cliff · ${pc}`;
   if (t.kind === "links") return `Links · ${pc}`;
   if (t.kind === "cmds") return `Commands · ${pc}`;
   if (t.kind === "logs") return `Logs · ${(t.logs && (t.logs.methodName || t.logs.moduleName || t.logs.serviceId)) || pc}`;
@@ -215,6 +220,9 @@ export function tabForUrl({ urlTab, sService, sModule, sMethod, reportPath, proj
   if (urlTab === "how") return { key: "how", kind: "how" };
   if (urlTab === "start") return { key: startKey(urlStart), kind: "start" };
   if (urlTab === "board") return { key: `board:${projectCode}`, kind: "board", pc };
+  // THE CLIFF PAGE — per AGENT, which on these surfaces is what `projectCode` names, so it is
+  // keyed per project exactly as the board is rather than being one page across all of them.
+  if (urlTab === "cliff") return { key: `cliff:${projectCode}`, kind: "cliff", pc };
   if (urlTab === "stats") return { key: `stats:${projectCode}`, kind: "stats", pc };
   if (urlTab === "reports")
     // A report OPEN gets its own tab, keyed by its path. Bare `tab=reports` is not a picker — his
@@ -241,7 +249,7 @@ export function tabPc(t, fallback) {
   if (t.kind === "dash" || t.kind === "how" || t.kind === "start") return "";
   if (t.pc) return t.pc;
   if (t.kind === "file" && t.file && t.file.projectCode) return t.file.projectCode;
-  const keyed = /^(board|stats|links|cmds):(.+)$/.exec(String(t.key || ""));
+  const keyed = /^(board|stats|links|cmds|cliff):(.+)$/.exec(String(t.key || ""));
   if (keyed) return keyed[2];
   return fallback || "";
 }

@@ -8317,8 +8317,22 @@ const countdown = (str, now = Date.now()) => {
                   pane is a tab in this same area — it is what he is looking at — and the board
                   underneath it is competing for the height he opened the panel to use. It is not
                   hidden state: closing the settings brings it straight back, unchanged, because
-                  the board lives on the host and this is only whether it draws. */}
-              {!bandSettings && (
+                  the board lives on the host and this is only whether it draws.
+
+                  AND THE CONTEXT DRAWER JOINS IT — his report 2026-12-25: *"moving the whiteboard
+                  up, instead of being above the whiteboard and having the whiteboard stay wherever
+                  the fuck it was."* The drawer sets `__strip--off`, which is `display: none`, so
+                  opening it COLLAPSED the strip and slid the worklist and this board upward. The
+                  board was not repositioned by anything deliberate — it was reflowed by a sibling
+                  disappearing, which is the worst kind of move because nothing in the code says it
+                  happens.
+
+                  So the drawer is treated exactly as the settings pane already is: one pane at a
+                  time in this area, and the board stands down for it rather than being carried up
+                  into the space the strip gave back. That also keeps his EARLIER report answered —
+                  *"It needs to be above everything here and it needs to use the space"* — because
+                  the pane now owns the whole area rather than sharing it with a board that moved. */}
+              {!bandSettings && !ctxDrawer && (
                 <Whiteboard text={work.state.whiteboard} onWipe={() => work.wipeWhiteboard()} projectCode={projectCode} chat={chat} />
               )}
             </div>

@@ -47,12 +47,20 @@ const bodyFor = (variation) => `
         the fills-the-band check passed with the bug deliberately put back. A stub that cannot fail
         is the third time that exact mistake has cost a round here. -->
    <div class="band-stub" style="height:600px;display:flex;flex-direction:column;background:#d8d8d8">
-    <div class="ctx-drawer-switch">
-      <div class="ctx-drawer-switch__head">
-        <div class="ctx-drawer-switch__tabs"><button class="ctx-drawer-switch__tab ctx-drawer-switch__tab--on">Standing</button><button class="ctx-drawer-switch__tab">Loaded</button></div>
-        <button class="ctx-drawer-switch__x">x</button>
+    <!-- POSITIONED, because .ctxd is position:absolute with inset:0 and therefore resolves against
+         its nearest positioned ancestor. A static stub would make it resolve against the viewport,
+         which is the ORIGINAL defect this tool was built for, so the stub must not reintroduce it.
+         NOTE: no backticks anywhere in here. This block sits INSIDE a template literal and a
+         backtick in a comment terminates it, which is exactly how this edit broke the first time. -->
+    <div class="ctxd-host" style="position:relative;flex:1 1 auto;min-height:0">
+      <div class="ctxd">
+        <div class="ctxd__head">
+          <div class="ctxd__layers"><div class="ctxd__layer"><div class="ctxd__layer-name">Loaded concepts</div></div><div class="ctxd__layer"><div class="ctxd__layer-name">Loaded context</div></div></div>
+          <button class="ctxd__read">the cliff page</button>
+          <button class="ctxd__x">x</button>
+        </div>
+        <div class="ctxd__body">${variation}</div>
       </div>
-      <div class="ctx-drawer-switch__body">${variation}</div>
     </div>
     <!-- THE STRIP AS IT REALLY IS: the drawer's NEXT SIBLING, holding POSITIONED rows. The first
          version of this stub was a plain static div, which is exactly why this check passed while
@@ -71,29 +79,29 @@ const bodyFor = (variation) => `
   <div class="rest" style="flex:1;background:#f6f6f6">the page behind</div>
 </div>`;
 
+// THERE IS ONE BODY NOW, NOT THREE VARIATIONS. Composition and Changes were deleted on 2026-12-25
+// when the convergence was cancelled, and the ConceptTable glance was deleted the same day when the
+// cliff reading moved to a page of its own. The key is kept so the CLI's `--variation` still
+// resolves rather than erroring at somebody who reads the old header.
 const VARIATIONS = {
   literal: `<aside class="ctxlit"><div class="ctxlit__head">standing</div><div class="ctxlit__body">block</div></aside>`,
-  composition: `<div class="cdc"><div class="cdc__scrim"></div><aside class="cdc__panel"><div>composition</div></aside></div>`,
-  diff: `<aside class="cdd"><div>changes</div></aside>`,
 };
 
 const PROBE = `(() => {
   const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
     return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height),
              right: Math.round(r.right), bottom: Math.round(r.bottom), position: cs.position, bg: cs.backgroundColor }; };
-  const scrim = document.querySelector(".cdc__scrim");
   return JSON.stringify({
-    drawer: box(document.querySelector(".ctx-drawer-switch")),
-    body: box(document.querySelector(".ctx-drawer-switch__body")),
-    variation: box(document.querySelector(".cdc, .cdd, .ctxlit")),
+    drawer: box(document.querySelector(".ctxd")),
+    body: box(document.querySelector(".ctxd__body")),
+    variation: box(document.querySelector(".ctxlit")),
     worklist: box(document.querySelector(".worklist-stub")),
     band: box(document.querySelector(".band-stub")),
-    scrim: scrim ? getComputedStyle(scrim).display : "absent",
     // WHO IS ACTUALLY PAINTED THERE — the question geometry cannot answer and the one that caught
     // him out twice. Containment says the boxes overlap correctly; this says what you would SEE.
     painted: (() => {
-      const drawer = document.querySelector(".ctx-drawer-switch");
-      const b = document.querySelector(".ctx-drawer-switch__body");
+      const drawer = document.querySelector(".ctxd");
+      const b = document.querySelector(".ctxd__body");
       if (!drawer || !b) return null;
       const r = b.getBoundingClientRect();
       return [0.25, 0.5, 0.85].map((fy) => {
@@ -105,7 +113,7 @@ const PROBE = `(() => {
     })(),
     // AND IS WHAT IS PAINTED ACTUALLY OPAQUE — an alpha below 1 anywhere in the stack is a surface
     // he reads the conversation through.
-    alphas: [".ctx-drawer-switch", ".ctx-drawer-switch__head", ".cdc", ".cdd", ".ctxlit", ".cdc__panel"]
+    alphas: [".ctxd", ".ctxd__head", ".ctxlit"]
       .map((sel) => { const el = document.querySelector(sel); if (!el) return null;
         const bg = getComputedStyle(el).backgroundColor;
         const m = bg.match(/rgba?\(([^)]+)\)/); const parts = m ? m[1].split(",").map((n) => parseFloat(n)) : [];
@@ -143,7 +151,7 @@ const PROBE = `(() => {
     for (const [name, markup] of Object.entries(VARIATIONS)) {
       page = bodyFor(markup);
       await cmd("Page.navigate", { url: `http://127.0.0.1:${srvPort}/?v=${name}` });
-      for (let i = 0; i < 30; i++) { if (await evalIn(`!!document.querySelector(".ctx-drawer-switch__body")`)) break; await sleep(200); }
+      for (let i = 0; i < 30; i++) { if (await evalIn(`!!document.querySelector(".ctxd__body")`)) break; await sleep(200); }
       await sleep(250);
       const v = JSON.parse(await evalIn(PROBE));
       const { body: b, variation: s, worklist: w } = v;
@@ -158,7 +166,10 @@ const PROBE = `(() => {
         // `--off`, so a hidden element's zero-box would make this fire on the correct state.
         if (w && w.w > 0 && w.h > 0 && s.bottom > w.y + 1) problems.push(`overlaps the worklist below it (variation bottom ${s.bottom} vs worklist top ${w.y})`);
       }
-      if (v.scrim !== "absent" && v.scrim !== "none") problems.push(`the scrim is painting (display:${v.scrim})`);
+      // THE SCRIM CHECK IS GONE WITH THE SCRIM. It belonged to `.cdc`, the Composition variation,
+      // deleted 2026-12-25 when the convergence was cancelled. Left in place it read
+      // `display:undefined` and reported a problem forever — a check outliving its subject
+      // answers confidently about nothing, which is the whole failure this tool exists to catch.
       // PAINT ORDER. If anything outside the drawer is on top at a point inside the drawer's own
       // body, the drawer is behind it — no background can fix that, and this is the check that was
       // missing when he reported "the Z index isn't above it" for the second time.
@@ -183,6 +194,6 @@ const PROBE = `(() => {
     }
     ws.close();
   } finally { try { chrome.kill(); } catch {} try { server.close(); } catch {} }
-  console.log(bad ? `\nDRAWER: ${bad} problem(s)` : "\nDRAWER: contained, opaque and clear on all three variations");
+  console.log(bad ? `\nDRAWER: ${bad} problem(s)` : "\nDRAWER: contained, opaque, filling the band, and losing no paint-order fight to the strip");
   process.exit(bad ? 2 : 0);
 })();

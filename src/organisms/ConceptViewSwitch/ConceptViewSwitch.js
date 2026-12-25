@@ -1,74 +1,70 @@
-// THE TWO WAYS OF LOOKING AT THE CONCEPT SET — and this stopped being a convergence switch the
-// moment he picked. His ruling, 2026-12-24, after looking at the two graphs in the live window:
-// *"I don't like the constellation one, but I do like the other one. So get rid of the
-// constellations… And then we need to have another view that's just like a table of objects…
-// And then that would be the two options on the concept. You could keep this toggle. Because it's
-// not enough to see the graph. You've got to also see a regular table."*
+// CONCEPTS ARRIVES AT THE TABLE. ONE ICON GIVES YOU THE GRAPH.
 //
-// So this is PERMANENT now, and it is not a variation picker: the two entries are two genuine
-// READINGS of one set, kept side by side because they answer different questions. The orrery
-// answers *how is this connected* — the scope ladder as geometry, edges as the subject. The table
-// answers *what is there, and what does each one hold* — a row per concept, expandable to the whole
-// record. Neither is a worse version of the other, which is why neither is going away.
+// His instruction 2026-12-25, said twice because the first version of this did not do it: *"When you
+// go to the concepts, you arrive at the table. It's not a tab. And then there's an icon that allows
+// you to see it as a graph. That's it."*
 //
-// It still holds no context, no provider and no styles of its own: the two buttons wear
-// `ctx-page__view`, the same class the page's own view tabs wear, so the toggle costs the
-// stylesheet nothing and cannot drift from the tabs above it.
+// ── WHAT THIS FILE USED TO BE, AND WHY EACH PART WENT ─────────────────────────────────────────────
 //
-// The pick rides localStorage so it survives the window's self-swap (App.js replaces the bundle on
-// a quiet moment; a pick held only in memory would be lost whenever a build lands).
+// A THREE-TAB BAR — `Orrery | Table | Cliff` — DEFAULTING TO GRAPH. So the table was not merely one
+// tab among three, it was not even the landing: arriving at Concepts drew the orrery and the table
+// had to be asked for. The tab bar is gone and the table is the surface; the orrery is behind a
+// single control.
+//
+// THE CLIFF WAS THE THIRD TAB AND IT IS NOW A PAGE OF ITS OWN, opened from the context drawer's icon
+// as a document tab (`kind: "cliff"`, `tabRoutes.js`). His reasoning is the one that matters here and
+// it is not about layout: *"Cliff is about what a particular agent has loaded."* It is a reading of
+// ONE AGENT'S tenancy, and this surface is the concept SET — which is why the cliff needed a
+// per-agent guard here that neither of the other readings did, and why that guard reads in
+// retrospect as the design telling us the view was in the wrong place.
+//
+// AND THE TABLE IS AGENT-NEUTRAL AGAIN. It had grown a per-agent CLIFF column, which is the same
+// category error one level in: a concept does not fall off a cliff, an agent's hold on one does.
+// `agent` no longer rides into this component at all.
+//
+// THE PICK STILL RIDES localStorage, and that is not habit — `App.js` swaps the served bundle at a
+// quiet moment, so a pick held only in memory is lost whenever a build lands while he is reading.
 import React, { useState } from "react";
 import ConceptOrrery from "../ConceptOrrery/ConceptOrrery";
 import ConceptTable from "../ConceptTable/ConceptTable";
-import LoadedTenancy from "../LoadedTenancy/LoadedTenancy";
 
 const KEY = "sv-concept-view";
 
-// Each entry says what the READING is in the label. The keys are `graph` and `table` rather than
-// ordinals, because an ordinal is only meaningful while there is a competition.
-// THE CLIFF IS A THIRD READING, AND IT IS A VIEW RATHER THAN A PANE IN THE DRAWER. His instruction
-// 2026-12-25: *"have another view where you could see those charts that show when it's falling off a
-// cliff."* The drawer is the glance — rows, with each row carrying whether it survives — and the
-// drawing of WHEN things fell off belongs where there is room for an axis.
-//
-// IT IS NOT A NEW CHART. `LoadedTenancy` already draws the cliff as geometry: one age axis, every
-// tenancy against it, and the compaction as a vertical rule dropped through every lane. Building a
-// fourth drawing of the same fact to satisfy the word "chart" would be inventing work; what was
-// actually missing is that it had no NAME and no home except a convergence switcher.
-//
-// AND THE CHOICE BETWEEN THE THREE IS MADE HERE, NOT BY HIM. *"That outweighs everything I said
-// before because it's just annoying trying to choose."* Tenancy is the pick: it is the only one of
-// the three whose whole design is the cliff, and the rule passing unbroken through the standing
-// register is that distinction drawn rather than labelled. Ledger and Lifelines go with the losers.
+// TWO READINGS, AND THE TABLE IS FIRST BECAUSE FIRST IS WHAT "YOU ARRIVE AT" MEANS. The keys are
+// `table` and `graph` rather than ordinals: an ordinal is only meaningful while there is a
+// competition, and this stopped being one.
 export const VIEWS = [
-  ["graph", "Orrery", ConceptOrrery],
   ["table", "Table", ConceptTable],
-  ["cliff", "Cliff", LoadedTenancy],
+  ["graph", "Orrery", ConceptOrrery],
 ];
 
-// THE CLIFF READING IS PER-AGENT AND THE OTHER TWO ARE NOT (RFC-097 d2 — the browser is not
-// per-agent). So it is the one view that can be asked for with nothing to answer about, and
-// "nobody is selected" has to read as itself rather than as an empty chart.
-export const NEEDS_AGENT = new Set(["cliff"]);
+// KEPT, AND DELIBERATELY EMPTY. Nothing here needs an agent any more — the one view that did was the
+// cliff, and it left. The export stays because it is the seam that says "some reading might be
+// per-agent", and a caller or a spec asking the question should get an answer rather than a crash;
+// what it must never do again is be non-empty on this surface, because a per-agent reading of the
+// concept SET is the error this change undoes.
+export const NEEDS_AGENT = new Set();
 
+// THE TABLE IS THE DEFAULT, and the fallback for anything unreadable. A stored `cliff` from before
+// this change names a view that no longer lives here, so it resolves to the table rather than to an
+// empty frame — somebody who last looked at the cliff gets the landing, not a blank.
 export function readPick() {
   try {
     const saved = window.localStorage.getItem(KEY);
-    return VIEWS.some(([k]) => k === saved) ? saved : "graph";
+    return VIEWS.some(([k]) => k === saved) ? saved : "table";
   } catch {
-    return "graph";
+    return "table";
   }
 }
 
-// `agent` RIDES THROUGH TO THE TABLE AND NOT TO THE ORRERY. Both read the whole set (RFC-097 d2 —
-// the browser is not per-agent); only the table grew a per-agent CLIFF column, and the orrery has no
-// row to hang one on.
-const ConceptViewSwitch = ({ agent = null }) => {
+const ConceptViewSwitch = () => {
   const [pick, setPick] = useState(readPick);
-  const choose = (k) => {
-    setPick(k);
+  const showingGraph = pick === "graph";
+  const toggle = () => {
+    const next = showingGraph ? "table" : "graph";
+    setPick(next);
     try {
-      window.localStorage.setItem(KEY, k);
+      window.localStorage.setItem(KEY, next);
     } catch {
       /* storage off — the in-memory pick still holds for this visit */
     }
@@ -78,31 +74,21 @@ const ConceptViewSwitch = ({ agent = null }) => {
 
   return (
     <div className="ctx-graph-switch">
-      <div className="ctx-page__views" role="group" aria-label="How to read the concept set">
-        {VIEWS.map(([k, label]) => (
-          <button
-            key={k}
-            type="button"
-            className={`ctx-page__view${pick === k ? " ctx-page__view--on" : ""}`}
-            aria-pressed={pick === k}
-            title={`${k} — ${label}`}
-            onClick={() => choose(k)}
-          >
-            {label}
-          </button>
-        ))}
+      {/* ONE CONTROL, AND IT SAYS WHERE IT TAKES YOU rather than which of two modes is lit. A pair of
+          buttons with one pressed is a tab bar wearing different clothes; what was asked for is an
+          icon that gets you the graph and gets you back. */}
+      <div className="ctx-page__views" role="group" aria-label="Read the concept set as a graph">
+        <button
+          type="button"
+          className={`ctx-page__view${showingGraph ? " ctx-page__view--on" : ""}`}
+          aria-pressed={showingGraph}
+          title={showingGraph ? "Back to the table of concepts" : "See the concept set as a graph"}
+          onClick={toggle}
+        >
+          {showingGraph ? "▦" : "◍"}
+        </button>
       </div>
-      {NEEDS_AGENT.has(entry[0]) && !agent ? (
-        <div className="ctx-graph-switch__msg">
-          <strong>No agent selected.</strong>
-          <p>
-            The cliff is read against one agent&apos;s own holds and dials, so there is nothing to draw until one is
-            chosen. The other two readings are over the whole set and do not need one.
-          </p>
-        </div>
-      ) : (
-        <View agent={agent} />
-      )}
+      <View />
     </div>
   );
 };

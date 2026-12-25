@@ -31,14 +31,16 @@ const signature = (res) =>
     ? "none"
     : [res.reachable, res.total, (res.concepts || []).map((c) => `${c.scope}:${c.id}:${c.at}`).join(",")].join("|");
 
-// `agent` IS OPTIONAL AND DOES NOT RE-SCOPE THE SET — RFC-097 d2 says this browser is deliberately
-// NOT per-agent, and that stands: every concept in the registry is still listed whoever is selected.
-// What the agent buys is the CLIFF COLUMN, which is per-agent by construction (holds and dials are
-// recorded against a slot), and the header says whose it is for exactly that reason. A per-agent
-// fact rendered as a property of the concept is the false-provenance fault this arc already paid
-// for once. With no agent there is no column at all, which is honest: "nobody is selected" and
-// "this concept is loaded by nobody" are different facts.
-const ConceptTable = ({ agent = null, compact = false }) => {
+// THIS TABLE IS AGENT-NEUTRAL, AND IT TAKES NO `agent` AT ALL. RFC-097 d2 says this browser is
+// deliberately NOT per-agent, and the cliff column was the single exception that quietly swallowed
+// the rule: a per-agent fact rendered as a property of the concept is the false-provenance fault
+// this arc had already paid for once, and it came back as a column.
+//
+// The per-agent reading did not lose anything by leaving — it gained a page (`LoadedTenancy`, opened
+// as a `cliff` document tab). "Nobody is selected" and "this concept is loaded by nobody" are still
+// different facts; they are now asked on a surface that is about one agent, where the distinction is
+// the subject rather than an edge case in a column header.
+const ConceptTable = ({ compact = false }) => {
   const [res, setRes] = useState(null);
   const [state, setState] = useState("loading"); // loading | ready | nodoor | failed
   const [open, setOpen] = useState(() => new Set());
@@ -78,48 +80,17 @@ const ConceptTable = ({ agent = null, compact = false }) => {
 
   const all = useMemo(() => (res && Array.isArray(res.concepts) ? res.concepts : []), [res]);
 
-  // ── the cliff, read for the selected agent ──────────────────────────────────────────────────
-  // A SECOND READ, and still only reads. `loadedRows` is the same door LoadedTenancy used; the data
-  // is harvested here rather than left in a surface that is about to be deleted.
-  const [tenancy, setTenancy] = useState(null);
-  useEffect(() => {
-    const hub = getAgent();
-    if (!agent || !hub || typeof hub.loadedRows !== "function") {
-      setTenancy(null);
-      return undefined;
-    }
-    let alive = true;
-    const read = () =>
-      Promise.resolve(hub.loadedRows({ agent }))
-        .then((answer) => {
-          if (!alive || !answer) return;
-          const map = new Map();
-          // HELD FIRST, then touched — a concept sits in ONE group and the door's own census calls
-          // the overlap `alsoHeld`, so standing wins where both records name it.
-          for (const r of answer.touched || [])
-            map.set(`${r.scope}/${r.id}`, {
-              state: r.lost ? "lost" : "touched",
-              detail: r.lost
-                ? "entered before the last compaction — the conversation holding it was replaced by a summary"
-                : `${r.dials || 1} dial(s), most recently by ${r.by || "nobody recorded"}`,
-            });
-          for (const r of answer.held || [])
-            map.set(`${r.scope}/${r.id}`, {
-              state: "standing",
-              detail: `held on ${r.run || "a run"} — holding is how a dial survives a compaction`,
-            });
-          setTenancy(map);
-        })
-        .catch(() => {
-          if (alive) setTenancy(null);
-        });
-    read();
-    const timer = setInterval(read, REREAD_MS);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-    };
-  }, [agent]);
+  // THE CLIFF IS NOT READ HERE ANY MORE, AND THAT IS A CATEGORY CALL RATHER THAN A TIDY-UP.
+  // His instruction 2026-12-25: *"Nobody told you to put Cliff over here. Cliff is about what a
+  // particular agent has loaded."* A concept does not fall off a cliff — an agent's hold on one
+  // does, so the reading belongs to that agent's tenancy and not to a row in the concept set. It
+  // now has a page of its own (`LoadedTenancy`, opened as a `cliff` document tab from the context
+  // drawer's icon), which is where the per-agent `loadedRows` read lives.
+  //
+  // WHAT WENT WITH IT: a second door call on every mount of this table, a 7th column that existed
+  // or did not depending on a selection made elsewhere, and a header that had to name whose record
+  // it was showing. A table of concepts is agent-neutral, which is what RFC-097 d2 said in the
+  // first place — the cliff column was the exception that swallowed the rule.
 
   // IN-DEGREE IS COMPUTED HERE AND NOWHERE ELSE on this surface. The door hands back each concept's
   // OUTBOUND edges; "what points at me" only exists once the whole set is in hand, and it is the
@@ -298,19 +269,13 @@ const ConceptTable = ({ agent = null, compact = false }) => {
             <th scope="col" className="ctbl__num" title="relations pointing AT this concept, counted across the whole set">
               in
             </th>
-            {tenancy ? (
-              <th scope="col" title={`held or dialled by ${agent} — a per-agent record, not a property of the concept`}>
-                loaded by {agent}
-              </th>
-            ) : null}
             <th scope="col">aliases</th>
           </tr>
         </thead>
         <ConceptRows
           rows={rows}
           fields={fields}
-          colSpan={tenancy ? 7 : 6}
-          cliffFor={tenancy ? (key) => tenancy.get(key) || null : null}
+          colSpan={6}
           compact={compact}
           emptyNote={`No concept matches that filter. ${all.length} are loaded — the registry is fine, the filter is narrow.`}
           open={open}

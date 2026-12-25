@@ -13,7 +13,7 @@ import StartSwitch from "../../organisms/StartTab/StartSwitch";
 import DocPanel from "../../organisms/DocPanel/DocPanel";
 import CodePane from "../../organisms/CodePane/CodePane";
 import { getTabs, subscribeTabs, openTab, focusTab, closeTab, fileKey } from "../SystemView/tabsStore";
-import { buildRoute } from "../SystemView/tabRoutes";
+import { buildRoute, tabPc } from "../SystemView/tabRoutes";
 import { fileForDoc } from "./openAs";
 import { langOfPath } from "../SystemView/SystemView";
 import { saveDoc, saveSkill, saveDef, saveHelp, getDef, listSkills, listDocs, listHelp } from "../../utils/hostAgents";
@@ -26,6 +26,7 @@ import HowWeWork from "../../organisms/HowWeWork/HowWeWork";
 import DashboardSwitch from "../../organisms/DashboardSwitch/DashboardSwitch";
 import WorklistPanel from "../../organisms/WorklistPanel/WorklistPanel";
 import ConceptViewSwitch from "../../organisms/ConceptViewSwitch/ConceptViewSwitch";
+import LoadedTenancy from "../../organisms/LoadedTenancy/LoadedTenancy";
 import useWallPanel from "../../organisms/WallPanel/useWallPanel";
 import WallTab from "../../organisms/WallPanel/WallTab";
 import "./styles.scss";
@@ -201,7 +202,15 @@ const Context = ({ params = null }) => {
       // navigated this page away to /specs — which is exactly the complaint that produced the
       // offer-first contract in the first place. Both kinds are one-per-project and both render
       // in this page's document display, so both are hosted.
-      if ((d.kind !== "board" && d.kind !== "how" && d.kind !== "dash") || (d.projectCode && d.projectCode !== projectCode)) return;
+      // `cliff` JOINS THEM for the same reason, and it is the one that most needs hosting: it is
+      // opened from the context drawer, which lives in the chat on THIS page — navigating to
+      // /specs to show it would take him off the page he opened it from, which is the exact
+      // complaint the offer-first contract exists to answer.
+      if (
+        (d.kind !== "board" && d.kind !== "how" && d.kind !== "dash" && d.kind !== "cliff") ||
+        (d.projectCode && d.projectCode !== projectCode)
+      )
+        return;
       d.handled = true;
       openTab(tabsPc, { key: `${d.kind}:${tabsPc}`, kind: d.kind });
       // AND BRING IT TO FRONT — opening a tab you then have to go find is adding, not opening
@@ -387,7 +396,10 @@ const Context = ({ params = null }) => {
                 ruling after looking: the orrery stays, the constellation went, and a plain table
                 joined it, because "it's not enough to see the graph. You've got to also see a
                 regular table." They answer different questions over one set. */}
-            {view === "concepts" && <ConceptViewSwitch agent={agentId} />}
+            {/* NO `agent` — the concept set is not per-agent, and the one reading that was has its
+                own page now (the `cliff` tab above). Passing a selection in here is what grew the
+                cliff column on a table of concepts in the first place. */}
+            {view === "concepts" && <ConceptViewSwitch />}
 
             {/* AGENTS — the DEFINITION surface, standing on its own (RFC: definition vs context
                 split). Hidden-not-unmounted like the profile below, so a tab switch keeps the open
@@ -483,7 +495,7 @@ const Context = ({ params = null }) => {
                 // board joined the renderable kinds with the 14-lane land, but this list wasn't
                 // told — so clicking a board tab navigated to the Code page while the render
                 // branch below sat unreachable (his catch). One list, kept beside the branches.
-                if (t.kind === "file" || t.kind === "agentdoc" || t.kind === "board" || t.kind === "how" || t.kind === "dash" || t.kind === "start") {
+                if (t.kind === "file" || t.kind === "agentdoc" || t.kind === "board" || t.kind === "how" || t.kind === "dash" || t.kind === "start" || t.kind === "cliff") {
                   focusTab(tabsPc, t.key);
                   setActiveKey(t.key);
                   return;
@@ -543,7 +555,21 @@ const Context = ({ params = null }) => {
                 <Board projectCode={tabsPc} chrome="pane" />
               </div>
             )}
-            {activeTab && activeTab.kind !== "file" && activeTab.kind !== "agentdoc" && activeTab.kind !== "board" && (
+            {/* THE CLIFF PAGE, AS A DOCUMENT — his design 2026-12-25: the icon in the context drawer
+                opens this, and the table that used to sit in the drawer is gone because this is
+                where that reading lives now. It is the WHOLE page, mounted unchanged; moving a
+                surface and redesigning it in the same motion is how the asked-for change becomes
+                unmeasurable.
+
+                AGENT-SCOPED, and `tabPc` is what says which — the key is `cliff:<agent>`, so two
+                agents are two tabs rather than one tab that silently re-points when the selection
+                changes underneath it. */}
+            {activeTab && activeTab.kind === "cliff" && (
+              <div className="context-page__howpane">
+                <LoadedTenancy key={activeTab.key} agent={tabPc(activeTab, tabsPc) || agentId} />
+              </div>
+            )}
+            {activeTab && activeTab.kind !== "file" && activeTab.kind !== "agentdoc" && activeTab.kind !== "board" && activeTab.kind !== "cliff" && (
               <div className="ctx-docarea__hint">
                 this tab lives on the Code page —{" "}
                 <button type="button" onClick={() => history.push(buildRoute(activeTab, tabsPc, ""))}>open it there</button>

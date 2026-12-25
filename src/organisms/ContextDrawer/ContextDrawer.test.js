@@ -53,8 +53,11 @@ beforeEach(() => {
   mockAgent = { loopBlock: jest.fn().mockResolvedValue(FOUND) };
 });
 
+// THE BODY IS THE VERBATIM VIEW NOW, ALWAYS — so "settled" waits on that rather than on the table
+// this drawer no longer mounts. His instruction 2026-12-25: *"There's no need for that table that's
+// currently in the drawer"*, because the reading it offered has a page of its own.
 const settled = async () => {
-  await waitFor(() => expect(screen.getByTestId("the-table")).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByTestId("verbatim")).toBeInTheDocument());
 };
 
 // ── what his instruction actually asked for ─────────────────────────────────────────────────────
@@ -82,32 +85,61 @@ test("NO MOMENT TAG IS ON SCREEN — he caught the old one: 'It says injected. I
   expect(text).not.toContain("loop-context");
 });
 
-test("THE GLANCE IS THE ONE TABLE, COMPACT AND AGENT-SCOPED so every row carries its cliff", async () => {
+test("NO TABLE IN THE DRAWER AT ALL — and this is the assertion the change exists for, because what was mounted here was an entire ConceptTable with its own head, search input and thead when the ask had been for its ROWS", async () => {
   render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
   await settled();
-  const t = screen.getByTestId("the-table");
-  expect(t.getAttribute("data-compact")).toBe("true");
-  expect(t.getAttribute("data-agent")).toBe("mine");
-  expect(screen.queryByTestId("verbatim")).toBeNull();
-});
-
-test("THE BOOK IS BEHIND ONE PRESS, and it is a toggle back — 'this is something to glance, not read'", async () => {
-  render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
-  await settled();
-  fireEvent.click(screen.getByRole("button", { name: /read it verbatim/ }));
-  expect(screen.getByTestId("verbatim")).toBeInTheDocument();
   expect(screen.queryByTestId("the-table")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: /back to the glance/ }));
-  expect(screen.getByTestId("the-table")).toBeInTheDocument();
+  expect(screen.queryByRole("table")).toBeNull();
+  expect(screen.queryByRole("searchbox")).toBeNull();
 });
 
-test("EXACTLY ONE CLOSE IN THE WHOLE DRAWER, on both faces — the head owns it and the body is told not to draw one", async () => {
+test("THERE IS NO GLANCE/BOOK TOGGLE LEFT — with the table gone there is no second thing to toggle to, and a control with one position is worse than none", async () => {
+  render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
+  await settled();
+  expect(screen.queryByRole("button", { name: /read it verbatim/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /back to the glance/ })).toBeNull();
+});
+
+test("THE ICON OPENS THE CLIFF PAGE AS A DOCUMENT TAB, OFFERED TO THE HOST FIRST — taking his screen to /specs for a tab he opened from the chat is the exact complaint the offer-first contract exists to answer", async () => {
+  const seen = [];
+  const onKind = (e) => {
+    seen.push(e.detail);
+    e.detail.handled = true; // a host that can draw it says so, and the drawer must not navigate
+  };
+  window.addEventListener("sv:openCenterKind", onKind);
+  const pushed = jest.spyOn(window.history, "pushState");
+  try {
+    render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
+    await settled();
+    fireEvent.click(screen.getByRole("button", { name: /cliff page/i }));
+    expect(seen).toHaveLength(1);
+    expect(seen[0].kind).toBe("cliff");
+    expect(seen[0].projectCode).toBe("mine");
+    expect(pushed).not.toHaveBeenCalled();
+  } finally {
+    window.removeEventListener("sv:openCenterKind", onKind);
+    pushed.mockRestore();
+  }
+});
+
+test("AND ONLY SILENCE NAVIGATES — with nothing hosting the kind, the press still gets him there rather than looking pressed and doing nothing", async () => {
+  const pushed = jest.spyOn(window.history, "pushState").mockImplementation(() => {});
+  try {
+    render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
+    await settled();
+    fireEvent.click(screen.getByRole("button", { name: /cliff page/i }));
+    expect(pushed).toHaveBeenCalled();
+    expect(String(pushed.mock.calls[0][2])).toContain("tab=cliff");
+  } finally {
+    pushed.mockRestore();
+  }
+});
+
+test("EXACTLY ONE CLOSE IN THE WHOLE DRAWER — the head owns it and the body is told not to draw its own; there is one face now, so the old 'on both faces' half went with the toggle", async () => {
   render(<ContextDrawer agent="mine" events={EVENTS} open onClose={() => {}} />);
   await settled();
   expect(screen.getAllByRole("button", { name: /Close context drawer/ })).toHaveLength(1);
-  fireEvent.click(screen.getByRole("button", { name: /read it verbatim/ }));
   expect(screen.getByTestId("verbatim").getAttribute("data-showclose")).toBe("false");
-  expect(screen.getAllByRole("button", { name: /Close context drawer/ })).toHaveLength(1);
 });
 
 // ── carried over: the data layer, which was lifted verbatim ─────────────────────────────────────
@@ -179,7 +211,9 @@ test("A LATE ANSWER FOR A PREVIOUS AGENT IS DISCARDED — the selection can move
 test("THE SHELF AND THE BLOCK ARE TWO LAYERS AND BOTH ARE COUNTED — they share an event kind and are NOT the same artifact", async () => {
   render(<ContextDrawer agent="mine" events={ANNOUNCED} open onClose={() => {}} />);
   await settled();
-  fireEvent.click(screen.getByRole("button", { name: /read it verbatim/ }));
+  // NO PRESS NEEDED ANY MORE — the verbatim view IS the body, so the toggle this case used to click
+  // through is gone. The assertion below is unchanged, which is the point: this case is about the
+  // DATA layer, which was lifted across the redesign untouched.
   const v = screen.getByTestId("verbatim");
   // TWO READS, TWO ARTIFACTS: the shelf is read off the events by `standingBlock`, and the composed
   // block off the `loop-context` announcement in the SAME event stream. Sharing a `kind` is exactly

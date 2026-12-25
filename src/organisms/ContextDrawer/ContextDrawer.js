@@ -38,7 +38,6 @@
 // what the code does, and a surface that described the design would be the same tag-shaped lie in a
 // nicer font.
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import ConceptTable from "../ConceptTable/ConceptTable";
 import ContextDrawerLiteral from "../ContextDrawerLiteral/ContextDrawerLiteral";
 import { standingBlock, loopBlockFromEvents } from "../AgentChat/contextDrawer";
 import { getAgent } from "../../utils/hub";
@@ -60,7 +59,6 @@ const Layer = ({ name, says, figure, tone = "" }) => (
 
 const ContextDrawer = ({ agent = null, session = null, events = null, open = false, onClose }) => {
   const [loop, setLoop] = useState(null);
-  const [reading, setReading] = useState(false);
 
   // ── the data layer, lifted VERBATIM from the switch this replaces ────────────────────────────
   // It was right and it is well covered; what his instruction changed is the PRESENTATION. Carrying
@@ -127,7 +125,7 @@ const ContextDrawer = ({ agent = null, session = null, events = null, open = fal
           <Layer
             name="Loaded concepts"
             figure={<span className="ctxd__count">standing for this run</span>}
-            says="definitions the work put in front of the agent — press a row for the whole record"
+            says="definitions the work put in front of the agent — the cliff page above has the rows"
           />
           <Layer
             name="Loaded context"
@@ -136,13 +134,35 @@ const ContextDrawer = ({ agent = null, session = null, events = null, open = fal
             tone={block && block.state === "unreadable" ? "bad" : ""}
           />
         </div>
+        {/* THE ICON THAT OPENS THE CLIFF PAGE — his design 2026-12-25, and it is the whole reason
+            the table could leave: *"what opens in the tabs in the documents, this cliff page… you
+            can keep the whole page."*
+
+            OFFER FIRST, NAVIGATE ONLY ON SILENCE — the same contract the board and the handbook
+            icons use, and for a reason already paid for: these controls used to navigate the Agents
+            page away to /specs even though its own document display could host them. The drawer
+            lives in the chat on that page, so taking his screen to show a tab he opened from here
+            would be the sharpest version of that complaint. */}
         <button
           type="button"
           className="ctxd__read"
-          aria-pressed={reading}
-          onClick={() => setReading((r) => !r)}
+          title="Open the cliff page — every tenancy against one age axis, with the compaction drawn through it"
+          aria-label="Open the cliff page as a document tab"
+          onClick={() => {
+            const d = { kind: "cliff", projectCode: agent || "" };
+            window.dispatchEvent(new CustomEvent("sv:openCenterKind", { detail: d }));
+            if (d.handled) return;
+            // NOTHING HOSTED IT — say so rather than failing silently. A control that looks pressed
+            // and does nothing is worse than one that is absent, and this window never reloads
+            // itself out from under him, so the fallback is a route the host page can take.
+            const p = new URLSearchParams(window.location.search);
+            ["file", "fproj", "fsvc", "flang", "flines", "fside", "fnav", "ftab", "help", "rdoc", "fmachine"].forEach((k) => p.delete(k));
+            p.set("tab", "cliff");
+            window.history.pushState({}, "", `/specs/${agent || ""}?${p.toString()}`);
+            window.dispatchEvent(new PopStateEvent("popstate"));
+          }}
         >
-          {reading ? "back to the glance" : "read it verbatim"}
+          the cliff page ↗
         </button>
         {/* EXACTLY ONE CLOSE IN THE WHOLE DRAWER — the head owns it, and whatever the body is
             showing is told not to draw its own. */}
@@ -151,24 +171,28 @@ const ContextDrawer = ({ agent = null, session = null, events = null, open = fal
         </button>
       </div>
 
+      {/* THE DRAWER IS THE BLOCKS, AND NOTHING ELSE. His instruction 2026-12-25: *"There's no need
+          for that table that's currently in the drawer"* — because the reading it was offering now
+          has a page of its own, opened by the icon above. What was here was a `reading` toggle
+          between a verbatim view and a compact ConceptTable; with the table gone there is no second
+          thing to toggle to, so the toggle went with it rather than being left as a control with one
+          position.
+
+          AND THE TABLE WAS THE WRONG OBJECT HERE TWICE OVER. It carried its own head, a
+          `type="search"` input and a `<thead>` into a drawer that had been asked for ROWS, and it
+          carried a per-agent CLIFF column on a table of concepts — a category error, because the
+          cliff is a property of one agent's hold, never of a concept. Both are undone by moving the
+          reading out rather than by trimming chrome off a table that did not belong. */}
       <div className="ctxd__body">
-        {reading ? (
-          // THE BOOK, BEHIND A PRESS. The literal view already renders both layers verbatim and is
-          // the one of the three variations worth keeping for exactly this — the characters handed
-          // over, untranslated, which is `d2`'s whole requirement. It is simply not the glance.
-          <ContextDrawerLiteral
-            agent={agent}
-            block={shelf}
-            loop={block}
-            open
-            onClose={onClose}
-            showRows={false}
-            showClose={false}
-          />
-        ) : (
-          // THE GLANCE — the one table, compact, agent-scoped so every row carries its cliff.
-          <ConceptTable agent={agent} compact />
-        )}
+        <ContextDrawerLiteral
+          agent={agent}
+          block={shelf}
+          loop={block}
+          open
+          onClose={onClose}
+          showRows={false}
+          showClose={false}
+        />
       </div>
     </div>
   );
