@@ -185,26 +185,46 @@ the existing address machinery), relations as readable sentences. Rules:
   that mount `kind="leaf"`)
 
 <claim label="When a reader opens a document carrying an ontology, a concept reads as a structured surface — the body, its Why prominent, provenance chips, relations as sentences — not as prose with tags in it" id="c-concept-reads-as-a-card" owner="systemview-test" kind="experiential">
-<walkthrough title="The three concept-card variations, rendered — pick one">
-<walkstep title="What you are looking at">
-All three variations of the concept card, rendered offscreen through the real bundle over
-`docs/ontology/system.md` — the live fourteen-concept system scope, not a fixture. Each renders all
-fourteen cards with zero raw tag text; the switch is the `A B C` control on the ontology header,
-which is deleted along with the losing variations once you pick.
+<walkthrough title="A concept in a document — where to look at one, and what is left">
+<walkstep title="There are no pictures in this walkthrough any more, and that is the point">
+It used to hold three screenshots and tell you to press an `A B C` control on the ontology header.
+**That control is deleted and so are two of the three variations** — you cancelled the convergence
+rather than pressing it, 2026-12-25: *"all of them should be instances of the table that's currently
+in the concepts on the agent's profile page… that outweighs everything I said before because it's
+just annoying trying to choose."*
+
+A walkthrough pointing at a control that no longer exists is worse than one with nothing in it: you
+would press nothing, see nothing happen, and reasonably conclude the surface was broken. The three
+PNGs still sit in `~/.autobot/shots/` and are photographs of code that no longer ships.
 </walkstep>
-<walkstep title="A — the ledger card (current default)">
-<image caption="Variant A: the body first, Why as its own band, provenance as labelled ledger rows.">~/.autobot/shots/concept-card-variant-A.png</image>
+<walkstep title="What a concept in a document is now">
+A **row of the same table** as the Context page's — literally that table's own `ctbl__` classes and
+its own stylesheet, imported rather than copied, so a row in a document cannot drift from a row on
+the page. Click the row, not the arrow, to expand it; the body and the relations are in the
+expansion. The provenance chips ride the row itself.
+
+One column is deliberately **absent**: the `in` count. In-degree only exists once the whole registry
+is in hand, and a stanza knows only its own concepts — a column that always read `0` is worse than
+no column.
 </walkstep>
-<walkstep title="B — the lexicon entry">
-<image caption="Variant B: the headword shape — label and id as a dictionary head, Why as the intent line.">~/.autobot/shots/concept-card-variant-B.png</image>
+<walkstep title="Where to look — eleven documents in this repo carry one">
+Last round's failure was never naming them, so: <file>docs/ontology/system.md</file> is the biggest
+(the live system scope). Then <file>docs/ontology/the-concept-grammar.md</file>,
+<file>agents/ontology.md</file>, <file>ARCs/ARC-003-the-system-gets-its-ontology.md</file>,
+<file>RFCs/RFC-085-the-concept-grammar.md</file> — this document — plus RFC-086, RFC-089, RFC-099,
+the 2026-12-23 ontology meeting and two reports. Twelve more sit in the skills' feet under
+`~/.claude/skills/`.
 </walkstep>
-<walkstep title="C — the third shape">
-<image caption="Variant C: the third of the three-variation convergence.">~/.autobot/shots/concept-card-variant-C.png</image>
-</walkstep>
-<walkstep title="Pressing the pick">
-Flip the switch yourself on any document carrying an ontology — the control rides the header and the
-choice persists across a reload. Name the one you want (or the merge) and the other two are deleted
-with the switch, which is the standing procedure for a three-way UI convergence.
+<walkstep title="What this claim still waits on, and it is only your eye">
+The sentence above asks for a **structured surface** rather than a card specifically, so the shape
+you chose satisfies its wording and seven of this plan's eight claims are met with proofs in their
+folds. What no test and no screenshot can answer is whether the row actually READS — whether the Why
+is prominent enough inside an expansion, and whether your standing bar from round two is cleared:
+*"is this all the possibilities that can show?"* Thirteen concept fields exist and the row shows the
+label, the id and the provenance; the rest are in the expansion or not shown at all.
+
+It is left UNMARKED on purpose. Marking an experiential claim met on my own reading would be putting
+a verdict in your mouth, and this is the last thing standing between `O-concept-grammar` and done.
 </walkstep>
 </walkthrough>
 
@@ -354,6 +374,22 @@ measurement's clothes. I also did not build the pick-commit press into three swi
 using — an unrequested mechanism added mid-convergence is the failure this project has already
 recorded twice. The ask is his to answer in one word; this block is here so the reasoning can be
 walked back if the answer makes it wrong.
+
+**HOW IT ACTUALLY ENDED, 2026-12-25 — not with a pick, and the decision reads better for it.** He
+cancelled all three convergences instead of pressing any of them: the agent profile's table is the
+base everywhere, *"because it's just annoying trying to choose."* So the three switches this block
+names as surfaces he is converging in right now are DELETED — `LoadedSwitch` and
+`ContextDrawerSwitch` with their losing variations (fab82d9e), and the card's `A B C` control with
+variants A and C. `setVariant`, `sv-concept-variant` and the `-at` stamp this decision added are
+gone with them; a reader grepping for those symbols will find nothing, which is why this paragraph
+is here rather than the attributes being edited.
+
+The reasoning stands unchanged and is worth keeping for the next convergence: **a preview toggle
+cannot carry a verdict**, and the refusal to read one off storage was right — the stored letter was
+`A`, and the surface he actually chose was none of the three. Reading the last press as the pick
+would have deleted B and C and shipped a card he had already decided against. The deeper finding —
+that a pick must be a separate act from a preview — is unbuilt and now unowned, because there are
+no convergence switches left to build it into.
 </decision>
 
 <claim label="When an agent asks what a concept, a relation, or an ontology is, the meta-ontology corpus answers with the grammar's own chapters — the vocabulary, the span rule, the address forms, and why provenance is a field" id="c-the-grammar-answers-for-itself" owner="systemview-test" state="met" by="systemview-test" at="1798120777594" note="Asked the corpus cold — 'what is a relation in the concept grammar and what rule governs its why attribute' — and the exact chapter answered at 0.74: the verb directions, relationship= as predicate, and the why= rule (only when the reason lives at neither endpoint) all in the returned chunk. 13 chunks, each law its own heading (docsPlan read before trusting the cuts), indexed permanent for everyone, so the answer reaches any agent unscoped. The vocabulary, span rule, address forms and provenance-is-a-field each hold their own chunk and answer their own phrasing." told="systemview-test">
