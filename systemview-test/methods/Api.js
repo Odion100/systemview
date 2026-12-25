@@ -10,6 +10,84 @@ async function hub() {
 }
 
 module.exports = {
+  // G-129 `c-two-people-answering-one-document-do-not-erase-each-other` — THE COLLISION, DRIVEN
+  // THROUGH THE TWO LIVE DOORS IT ACTUALLY HAPPENED ON.
+  //
+  // WHY THIS EXISTS AT ALL: the claim was marked met carrying NOTHING in its fold, which by the
+  // arithmetic (`metClaims` = isMarkedMet AND claimProved) reads MARKED and never met. Its note
+  // described a real end-to-end measurement through the live doors — and a measurement the document
+  // does not carry is a measurement nobody else can take. That is the same fault reported against
+  // RFC-099's naming claim the same morning, repeated hours later by the person who had just been
+  // told about it.
+  //
+  // IT DRIVES `reply` AND `writeFile`, NOT A SIMPLIFICATION OF THEM. The scenario in the note is an
+  // agent answering through `reply` while the window saves the WHOLE document back from a buffer it
+  // loaded before that reply — two different published hub verbs, which is why the proof presses
+  // both rather than modelling the collision at one of them.
+  //
+  // AND STEP 5 IS THE CLAIM'S ACTUAL SENTENCE. A refusal on its own only proves somebody was
+  // stopped; what the claim promises is that BOTH writers keep their words — so the decisive
+  // assertions are that the agent's reply is still on disk after the refusal, that the press's text
+  // is not, and that the press's edit then applies cleanly on a fresh read. A guard that refused and
+  // lost the reply anyway would pass a conflict-only check and fail this one.
+  async twoWritersKeepTheirWords() {
+    // TWO MODULES, because the two doors live on different ones — `writeFile` is `SystemView`'s and
+    // takes POSITIONAL `(projectCode, opts)`, while `reply` is `Agent`'s and takes ONE OBJECT. Mixing
+    // those two conventions up is its own small trap and it is worth one line to say so here.
+    const { SystemView, Agent } = await createClient().loadService(HUB);
+    const PC = "systemview-test";
+    // Deliberately NO `<report>` leaf — a probe must not register a document into the registry.
+    const REL = ".systemview/g129-two-writers-probe.md";
+    // THE THREAD TAG MUST BE ON ITS OWN LINE. A single-line `<thread id="t1">text</thread>` parses as
+    // no thread at all — `reply` answers `threads: []` and refuses by name, which is at least honest,
+    // but it cost a run to find. Measured here rather than assumed.
+    const body = (mark) =>
+      `# two writers probe\n\n${mark}\n\n<thread id="t1">\na question nobody has answered yet\n</thread>\n`;
+    const out = { ran: true, steps: [] };
+    const step = (k, v) => (out.steps.push(k), (out[k] = v));
+    try {
+      // 1 · the document exists.
+      const made = await SystemView.writeFile(PC, { path: REL, content: body("ORIGINAL") });
+      step("documentWasCreated", !!(made && made.ok));
+
+      // 2 · the window loads it. This buffer is the press's pre-image and it goes stale below.
+      const loaded = await SystemView.readFile(PC, { path: REL });
+      const pressBuffer = (loaded && loaded.content) || "";
+      step("windowLoadedTheDocument", pressBuffer.includes("ORIGINAL"));
+
+      // 3 · an agent answers the thread through the real `reply` door.
+      const replied = await Agent.reply({ projectCode: PC, report: REL, threadId: "t1", text: "the agent's answer", as: "autobot" });
+      step("agentsReplyWasAccepted", !!(replied && replied.ok));
+
+      // 4 · the press saves the whole document from the buffer it loaded BEFORE that reply.
+      const pressed = await SystemView.writeFile(PC, { path: REL, content: pressBuffer.replace("ORIGINAL", "THE PRESS EDIT"), base: pressBuffer });
+      step("thePressWasRefused", !!(pressed && pressed.conflict === true));
+      step("theRefusalIsNotReportedAsOk", !(pressed && pressed.ok === true));
+      step("theRefusalCarriesWhatIsThereNow", typeof (pressed && pressed.current) === "string" && String(pressed.current).includes("the agent's answer"));
+
+      // 5 · THE CLAIM'S OWN SENTENCE — both writers keep their words.
+      const after = await SystemView.readFile(PC, { path: REL });
+      const text = (after && after.content) || "";
+      step("theAgentsWordsSurvivedTheRefusal", text.includes("the agent's answer"));
+      step("thePressesEditWasNotApplied", !text.includes("THE PRESS EDIT") && text.includes("ORIGINAL"));
+
+      // 6 · and the loser can re-apply on a fresh read, which is the other half of "keep their words".
+      const redone = await SystemView.writeFile(PC, { path: REL, content: text.replace("ORIGINAL", "THE PRESS EDIT"), base: text });
+      const final = await SystemView.readFile(PC, { path: REL });
+      const ft = (final && final.content) || "";
+      step("thePressReappliedCleanly", !!(redone && redone.ok));
+      step("andBothWritersWordsAreNowInTheFile", ft.includes("THE PRESS EDIT") && ft.includes("the agent's answer"));
+    } finally {
+      try {
+        await SystemView.deleteFile(PC, { path: REL });
+      } catch {
+        /* a probe that cannot clean up must still report what it measured */
+      }
+    }
+    out.checks = out.steps.length;
+    out.problems = out.steps.filter((k) => out[k] !== true).length;
+    return out;
+  },
   async getProjects() {
     const SystemView = await hub();
     const projects = await SystemView.getProjects();

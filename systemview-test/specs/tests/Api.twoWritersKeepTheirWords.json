@@ -1,0 +1,169 @@
+[
+ {
+  "title": "TWO PEOPLE ANSWERING ONE DOCUMENT DO NOT ERASE EACH OTHER — driven through the two LIVE doors the collision actually happened on: an agent answers a thread through `reply` while the window saves the whole document back from a buffer it loaded before that reply. The press is refused, the agent's words are still on disk afterwards, the press's text is not, and the press then re-applies cleanly on a fresh read",
+  "namespace": {
+   "serviceId": "Test",
+   "moduleName": "Api",
+   "methodName": "twoWritersKeepTheirWords"
+  },
+  "Before": [],
+  "Main": [
+   {
+    "title": "six steps against the running hub, asserted by NAME. STEP 5 IS THE CLAIM'S ACTUAL SENTENCE and is why a conflict-only check would not do: a refusal alone proves somebody was stopped, while the claim promises that BOTH writers keep their words — so the decisive assertions are that the agent's reply survived the refusal, that the press's text was not applied, and that the press's edit then lands on a fresh read. A guard that refused and lost the reply anyway would pass a conflict check and fail this one. THIS SPEC EXISTS BECAUSE THE CLAIM WAS MARKED MET CARRYING NOTHING — its note described a real end-to-end measurement and the document carried no way for anyone else to take it, which is `metClaims` = isMarkedMet AND claimProved reading MARKED rather than met. Reported against RFC-099's naming claim the same morning and repeated here hours later by the person who had just been told.",
+    "namespace": {
+     "serviceId": "Test",
+     "moduleName": "Api",
+     "methodName": "twoWritersKeepTheirWords"
+    },
+    "args": [],
+    "savedEvaluations": [
+     {
+      "namespace": "results.ran",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.documentWasCreated",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.windowLoadedTheDocument",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.agentsReplyWasAccepted",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.thePressWasRefused",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theRefusalIsNotReportedAsOk",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theRefusalCarriesWhatIsThereNow",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.theAgentsWordsSurvivedTheRefusal",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.thePressesEditWasNotApplied",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.thePressReappliedCleanly",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.andBothWritersWordsAreNowInTheFile",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.problems",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "numEquals",
+        "value": 0
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.checks",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "min",
+        "value": 1
+       }
+      ],
+      "save": true
+     }
+    ]
+   }
+  ],
+  "Events": [],
+  "After": []
+ }
+]
