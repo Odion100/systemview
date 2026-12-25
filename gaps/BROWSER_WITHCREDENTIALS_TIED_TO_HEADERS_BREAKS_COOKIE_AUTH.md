@@ -1,5 +1,9 @@
 # Browser ties `withCredentials` to header profiles — cookie-only services can never authenticate
 
+<gap id="G-146" by="systemview-test"/>
+
+**REGISTERED 2026-12-25 AND DELIBERATELY NOT MARKED RESOLVED.** Its own two STATUS blocks are the reason: the chain is implemented as RFC-013 and verified end to end *except* the browser's own network call, which nobody here can assert. A `resolved=` on a document that says in its own words what is left unchecked would be the mark asserting more than the evidence carries — which is the thing half of today's work has been about.
+
 > **STATUS (2026-07-17): fix implemented as RFC-013** (`RFCs/RFC-013-cookie-credentialed-services.md`)
 > — `credentials: true` plugin flag, carried plugin → connect/manifest/getConnection → getProjects →
 > browser marking. UI rebuilt. Pending: host restart + browser verification, then move to `resolved/`.

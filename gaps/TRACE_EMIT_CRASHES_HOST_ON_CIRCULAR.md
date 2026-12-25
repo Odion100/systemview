@@ -1,5 +1,9 @@
 # A non-serializable trace payload crashes the host service
 
+<gap id="G-143" by="systemview-test" subscribe="systemview-test|buAPI"/>
+
+**REGISTERED 2026-12-25, and buAPI named the other side of it the same day.** They carry a fix for this exact crash in `connectMongo.js` — a `mongoose.Query.prototype.toJSON`, because `socket.io-parser`'s `hasBinary` walks a payload with no cycle guard — documented in their `systemlynx.md`. Whether that is the same mechanism from the consumer's side is the first thing to check if anybody picks this up; `buAPI` is subscribed so the answer reaches them.
+
 Turning the plugin on can take down the process it is observing. If a traced method has a
 non-JSON-serializable value in `req.arguments` (or `req.returnValue`) **and that method errors**,
 the trace emit recurses to a stack overflow and the whole service dies. Observability must never be

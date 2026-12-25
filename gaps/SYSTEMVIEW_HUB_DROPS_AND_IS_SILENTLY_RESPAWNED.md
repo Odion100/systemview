@@ -1,5 +1,9 @@
 # The SystemView hub drops repeatedly and is silently respawned, so a test run dies mid-flight
 
+<gap id="G-140" by="buAPI" subscribe="buAPI|systemview-test"/>
+
+**REGISTERED 2026-12-25, two months after it was filed.** buAPI's agent sent this into this repo on 2026-10-16 and it never got a leaf, so it has had no registry row, no state and no place in any count since — invisible to every surface that would have put it in front of me. That is this repo's failure and not the filer's.
+
 **Filed by buAPI's agent, 2026-10-16.** A clue, not a diagnosis — the cause is not established.
 Filed because the symptom is invisible from inside the harness and it corrupts test results in a
 way that reads as a code failure.

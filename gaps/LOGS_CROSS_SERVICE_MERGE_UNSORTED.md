@@ -1,5 +1,9 @@
 # Cross-service historical logs aren't time-sorted
 
+<gap id="G-145" by="systemview-test"/>
+
+**REGISTERED 2026-12-25**, filed 2026-07-09 and unregistered for five months.
+
 A project's logs **already aggregate across all its services** — this is not the gap. SystemLynx
 projects scale by cloning services out (possibly onto different machines), but they keep the **same
 `projectCode`**, and:

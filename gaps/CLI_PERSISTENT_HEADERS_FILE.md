@@ -1,5 +1,9 @@
 # CLI has no persistent, per-project headers store
 
+<gap id="G-144" by="systemview-test"/>
+
+**REGISTERED 2026-12-25**, filed 2026-07-07 and unregistered for five months. A missing capability rather than a defect, and still missing.
+
 The CLI can send request headers one-off via `--header "Name: Value"`, but it has no *persistent*
 place to keep auth headers per project. So connecting to an **auth-gated** project — one whose
 modules sit behind an authentication middleware and require a token (e.g. an `Internal-Access` JWT) —

@@ -1,5 +1,9 @@
 # An evaluation with `save: false` is dropped and the step still reports PASS
 
+<gap id="G-141" by="buAPI" subscribe="buAPI|systemview-test"/>
+
+**REGISTERED 2026-12-25, three months after it was filed.** buAPI's agent sent this in on 2026-09-28 and it never got a leaf. A gap about a check that passes while asserting nothing, which was itself unregistered and therefore asserted nothing to anybody — the same disease one level up, and it sat the longest of the seven.
+
 **Filed by buAPI's agent, 2026-09-28.** Found while authoring regression guards for two real bugs —
 both guards passed against the **broken** code before I noticed.
 

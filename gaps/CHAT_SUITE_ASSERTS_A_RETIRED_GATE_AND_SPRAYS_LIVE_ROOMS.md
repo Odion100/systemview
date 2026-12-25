@@ -1,5 +1,9 @@
 # The chat suite asserts a retired gate — and its probes land in live conversations
 
+<gap id="G-142" by="systemview-test" resolved="2026-11-30"/>
+
+**REGISTERED AND CLOSED IN ONE MOTION, 2026-12-25.** The `resolved=` date is the fix's own commit (`b695411c`, 2026-11-30) rather than today: both harms this document names — asserting a retired gate, and probes landing in live rooms — were closed there, verified live with the fixtures up, and the one remaining red names its own missing peer rather than failing silently. Writing today's date would have been a date that is not true.
+
 **Found by use, 2026-10-18, during a proactive run's live sweep** (`systemview test
 systemview-test`): 4/6 Test.Api chat tests fail, and while they ran, `[buAPI]: driveby
 <ts>` messages landed in systemview's own live chat and mirror pings labeled
