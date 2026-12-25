@@ -206,3 +206,27 @@ which is already walking the system scope concept by concept.
 **And the corpus must be RE-INDEXED after the edit, or none of this is reachable.** The chapter
 answers `context()` only once `docsIndex({name: "meta-ontology"})` has run over it. A documentation
 fix to a retrieval problem that is itself unretrievable would be a fitting way to fail this gap.
+
+## ADDENDUM, 2026-12-24 evening — the measurement above was taken against a freshly-indexed store, and the live one carried no aliases at all
+
+Filed as a strengthening, not a retraction: nothing in the gap's argument changes. Labels are still
+never read, `aliases=` is still the field that fixes it, and the grammar still does not list it.
+
+**But there is a second half to the author's problem and this gap did not know it.** The figure above
+— `client 0.7836 via:alias`, first — was measured in a scratch collection built from the file in the
+same second it was asked. Hours later, measured against the LIVE store: `concept:client` was not in
+the top five for the same question, and the verbatim alias strings for two different concepts each
+failed to surface their own concept. Cause, confirmed by autobot from their side: **0 of 13 alias
+vectors present in a 53-vector collection**, while every concept ROW carried its aliases correctly.
+Repaired with `reindex()` — 53 to 66, `{concept: 53, alias: 13}` — after which the live store answers
+`concept:client` 0.79 and `server-manager` 0.95, each on its own alias, both first.
+
+**Why this belongs in a gap about the GRAMMAR.** An author who reads the grammar, learns `aliases=`
+exists, adds five of them and then asks the live store their stranger's question would have seen
+NOTHING CHANGE — and would have concluded the field does not work, or that their phrasings were
+wrong. The row carries the alias; the space does not; and no surface distinguishes those two states.
+So whatever the grammar ends up saying about `aliases=`, it owes one more sentence than this gap
+originally asked for: **when the field takes effect, and that a row carrying an alias is not the same
+fact as the space carrying it.**
+
+<claim id="c-the-grammar-says-when-an-alias-takes-effect" by="systemlynx">An author who adds alternative phrasings and then asks the store their stranger's question can tell, from what the grammar told them, whether an unchanged answer means the phrasings are wrong or means the field has not taken effect yet</claim>
