@@ -805,7 +805,7 @@ the fold is the whole of this claim, and each of those was a place the shape dif
 </claim>
 
 
-<claim label="The Context page&apos;s Notes and Statistics lenses state that the shelf is closed, name the Concepts tab as where records go now, and offer no way to add one — and no empty state under them reads as waiting to be filled" id="c-no-surface-offers-an-empty-shelf" owner="systemview-test" state="met" by="systemview-test" at="1798226955499" note="MET by the Context page's Notes and Statistics lenses (systemview-test, this commit), proved at Test.Window.closedShelf through a headless-Chrome probe over the real served bundle. THE STATEMENT WAS REWORDED FIRST, and a blind classification pass is why: it opened "when HE opens a surface", which names no surface and smuggles in a person — and that wording is what made the claim read experiential when it is not. The surfaces are named now and the subject is the surface's state on arrival, not the act of opening. THE FACILITATOR IS THE WHOLE STORY OF WHY THIS IS CONTRACTUAL: ContextManager short-circuits on hasContextStore() (hostContext.js:13), so plain headless Chrome renders ctx-mgr--empty and "open this inside the SystemView browser" — the probe's own FIRST RUN reported the notice absent while the notice was sitting in the served bundle. Stubbing window.systemview before the document loads is the door, and unwrapped was never unreachable. FALSIFIED by renaming the band's class in the SERVED bundle: bandPresent and noticeStandsOverRealRecords red while both empty-state checks stay green, so the two halves are independent assertions rather than one counted twice. THE BLIND PASS FOUND TWO THINGS I HAD MISSED AND BOTH ARE FIXED HERE: the STATISTICS lens still said "No notes in any scope yet" — a second surface that used to show the shelf, where the claim could have gone green beside an instance of exactly what it forbids — and nothing asserted that the surface does not ACT open, which is the sharpest reading of a drawer that cannot hold anything. Editing a legacy record stays, deliberately (c-the-old-shelf-is-not-deleted-and-not-carried-forward); creating a new one is what must be absent, and is asserted. TWO OF THE THIRTEEN CHECKS ARE ONES JSDOM COULD NEVER ANSWER — the border being drawn and the border not being the text colour — because an undefined custom property is invalid at computed-value time and draws in the text colour; this rule's own first draft reached for --sv-amber-border and --sv-amber-bg, neither of which is defined anywhere. ONE CHECK IS HONESTLY UNEXERCISED AND SAYS SO RATHER THAN PASSING: the statistics lens's own shelf line needs the stats door armed by a browser relaunch, which the bridge stub cannot reach, so the probe reports statsLensUnexercised instead of a green. And the probe's first version of that check grepped for the word "yet" anywhere and failed the claim on "the harness can't answer yet" — a door honestly reporting itself unarmed. The instrument was aimed one sentence left." told="systemview-test|autobot">
+<claim label="The Context page&apos;s Notes and Statistics lenses state that the shelf is closed, name the Concepts tab as where records go now, and offer no way to add one — and no empty state under them reads as waiting to be filled" id="c-no-surface-offers-an-empty-shelf" owner="systemview-test" state="met" by="systemview-test" at="1798226955499" note="MET by the Context page's Notes and Statistics lenses (systemview-test, this commit), proved at Test.Window.closedShelf through a headless-Chrome probe over the real served bundle. THE STATEMENT WAS REWORDED FIRST, and a blind classification pass is why: it opened &quot;when HE opens a surface&quot;, which names no surface and smuggles in a person — and that wording is what made the claim read experiential when it is not. The surfaces are named now and the subject is the surface's state on arrival, not the act of opening. THE FACILITATOR IS THE WHOLE STORY OF WHY THIS IS CONTRACTUAL: ContextManager short-circuits on hasContextStore() (hostContext.js:13), so plain headless Chrome renders ctx-mgr--empty and &quot;open this inside the SystemView browser&quot; — the probe's own FIRST RUN reported the notice absent while the notice was sitting in the served bundle. Stubbing window.systemview before the document loads is the door, and unwrapped was never unreachable. FALSIFIED by renaming the band's class in the SERVED bundle: bandPresent and noticeStandsOverRealRecords red while both empty-state checks stay green, so the two halves are independent assertions rather than one counted twice. THE BLIND PASS FOUND TWO THINGS I HAD MISSED AND BOTH ARE FIXED HERE: the STATISTICS lens still said &quot;No notes in any scope yet&quot; — a second surface that used to show the shelf, where the claim could have gone green beside an instance of exactly what it forbids — and nothing asserted that the surface does not ACT open, which is the sharpest reading of a drawer that cannot hold anything. Editing a legacy record stays, deliberately (c-the-old-shelf-is-not-deleted-and-not-carried-forward); creating a new one is what must be absent, and is asserted. TWO OF THE THIRTEEN CHECKS ARE ONES JSDOM COULD NEVER ANSWER — the border being drawn and the border not being the text colour — because an undefined custom property is invalid at computed-value time and draws in the text colour; this rule's own first draft reached for --sv-amber-border and --sv-amber-bg, neither of which is defined anywhere. ONE CHECK IS HONESTLY UNEXERCISED AND SAYS SO RATHER THAN PASSING: the statistics lens's own shelf line needs the stats door armed by a browser relaunch, which the bridge stub cannot reach, so the probe reports statsLensUnexercised instead of a green. And the probe's first version of that check grepped for the word &quot;yet&quot; anywhere and failed the claim on &quot;the harness can't answer yet&quot; — a door honestly reporting itself unarmed. The instrument was aimed one sentence left." told="systemview-test|autobot">
 
 <test>Test.Window.closedShelf</test>
 
@@ -923,6 +923,57 @@ Approving commits to the design above — enough to reduce it to claims and buil
 
 The piece most worth rejecting is §2 and its decision block. The required edge with no fallback will refuse real saves in its first week, and the bet is that a refused save is cheaper than a guessed edge. If that is wrong — if what agents actually need to write down is mostly material with nothing in the model to hang it on — then the edge requirement is not a law but a default, and §2, the gate, and the fold of the notes shelf in §6 all change shape together.
 </approval>
+
+## STATUS — BUILT, 2026-12-25 · all nine slices landed, all 27 claims met
+
+**Written, pressed and executed inside one day.** Slices 1 through 8 are autobot's (`671aac1` 10:39
+→ `7af93ee` 14:37); slice 9 is systemview's (`f1724070`, `f97db8f0`, `c1c381f2`). Twenty-six of the
+twenty-seven claims are owned by autobot and two by systemview-test, with one owned by each side
+carrying the other's countersignature.
+
+**What an agent can now do that it could not this morning.** `remember` writes a MEMORY tied to the
+model instead of a note on a shelf beside it, and the tie is stated rather than guessed — the scan
+that inferred an authorless `mentions` edge is deleted and nothing replaced it with a helpful
+fallback. A memory is collected when its last subject leaves, which is the bargain that makes the
+edge law a bargain rather than a trap. The instruments filter the remembered half out of a vocabulary
+read and say how many they held back. Age opens a graduate-or-go fork rather than a timer, and the
+verdict is recorded so nobody judges one record twice. Closeness between two memories INVERTS into
+corroboration, and a restatement is told apart from an independent arrival by provenance rather than
+by distance. **A run collects the concepts its own attached documents declare, nothing arrives from
+the harness, and the set comes back beside the steps and the brief after a compaction.** Standing
+context is delivered at the moments where it can change a decision rather than on every turn, the cap
+moved from holding to delivery, and what would not fit is named instead of dropped. The window names
+the layer it is showing, and the notes shelf says it is closed rather than offering a drawer nothing
+can fill.
+
+**THE ONE THING A READER SHOULD NOT TAKE FROM THE MARKS.** Three claims carry a reviewer's note
+naming something the proof does not reach, and none of them is a refusal — they are in the document
+because a mark is only worth what it rests on:
+
+- **`Test.collectWorld` can truncate the live concept store.** `conceptsReset()` writes an empty
+  store to `concepts.FILE()`; every node suite in `tests/` pins `AUTOBOT_CONTEXT_DIR` at module load,
+  but a SPEC dials a running service whose env nothing in either repo guarantees. Measured not to
+  have fired — 61 live records, zero fixture rows — and the fix is a pin the spec path can rely on.
+- **`relevantTail` says "standing on nothing" and "I could not read the set" with the same silence**
+  — `""` from an empty set and `""` from a bare `catch {}`, which are opposite facts in the one place
+  this arc's recurring disease is being reported.
+- **The boundary block's scope is `openRunsFor`, which filters on `!allDone(items)` and nothing
+  else** — so an ABANDONED run is open to it, and its holds never clear. One session measured ten
+  abandoned-but-open runs against one in flight. It does not bite while the live store carries a
+  single hold row; collection now fires at every run birth and every attach.
+- **And the boundary delivery is wired and unobserved.** No live session has crossed a compaction on
+  post-slice-8 code while holding anything, so the block arriving in a real queue is read rather than
+  seen. That is the half no fixture reaches.
+
+**What this did NOT add is still what the design said it would not** — no clock that decides
+anything, no new hook type, no removal of the per-turn channel beyond its concepts tenant, no
+`mentions` escape hatch, and no concept INSTANCES. That last gap stands open and was not closed here.
+
+**One consequence worth stating for whoever reads this next.** An agent whose session predates a
+slice reads the system through a module cached at boot — measured here on the day itself, where six
+features read as UNBUILT through their own live doors while the files on disk plainly implemented
+them. Compare the shell's process start against `git log --since=<that time> -- electron/` before
+concluding a thing was never built.
 
 ## Claims
 
