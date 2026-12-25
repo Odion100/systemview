@@ -163,13 +163,62 @@ statuses read off the command rather than off a pipeline.
 yet — that is step 2 — so the defect this gap was FILED from is still live at the `reply` door. The
 capability exists; the two doors that lose presses have not been taught to use it.
 
+### Step 2 is BUILT, and proving it INVERTED which claim is reachable
+
+`reply` passes `base: doc.text` and returns a refusal naming what to do, rather than `ok: true`.
+**And forcing the scenario taught me something the design had backwards.**
+
+**THE REAL SCENARIO, end to end through the live doors** — his window loads a document, an agent
+replies into it, then his press writes the whole document back from the buffer it loaded *before*
+that reply. That is what ate `t2`:
+
+| step | result |
+|---|---|
+| 1 · the window loads the document | 483 bytes |
+| 2 · an agent replies into it | `ok: true` |
+| 3 · his press saves from the stale buffer | **`ok: false`, `conflict: true`**, with the refusal |
+| 4 · the agent's reply still in the document | **true** — and his edit was not applied |
+
+**THE INVERSION.** A tight race was tried first — two concurrent `reply` calls on one document — and
+**both succeeded with both replies in the file.** Reading why settled the direction: between
+`Reports.read` and `writeFile` in the reply handler **there is no `await`** (`replyInto` and both
+stamp passes are synchronous), so no other hub request can interleave there. Node gives this handler
+an atomic read-modify-write with respect to every other caller of the hub.
+
+So:
+
+- **`c-two-people-answering-one-document-do-not-erase-each-other` is the DEMONSTRABLE one** and is met
+  by the table above. The blind pass flagged this claim as the one whose antecedent might be empty.
+  It is the one that reproduces.
+- **`c-a-reply-that-did-not-survive-is-not-reported-as-sent` is the one whose antecedent is now hard
+  to reach**, and it is the claim this gap was filed on. It can only fire for a writer OUTSIDE this
+  process editing the file between those two syscalls — a shell `sed`, a git checkout, an agent's
+  Bash — which is real but which I could not force, there being no yield point to aim at. **It stays
+  unmarked.** The capability is wired and the argument for it is one line; what is missing is a
+  demonstration, and a claim marked on a wiring argument is a claim marked on my own say-so.
+- **And the guard that actually saved the reply is the one on `writeFile`, not the argument added
+  here** — because the measured loss was never a race inside `reply`. It was a LATER whole-document
+  write carrying no pre-image at all.
+
 ### Order
 
 
 1. `writeFile` accepts an optional pre-image hash and refuses on mismatch. Optional, so every existing
    caller keeps working while the capability exists.
-2. `reply` and `mark` pass it and surface the refusal — these two first, because both write a PRESS
-   and a lost press is the expensive case.
+2. **`reply` FIRST, and `mark` IS NOT THE URGENT ONE — my own ordering here was wrong, and reading the
+   two writers is what corrected it.** This said *mark first, because a claim mark is a press*. That
+   ordered by CONSEQUENCE and ignored EXPOSURE, and the two point opposite ways:
+
+   | door | the window between its read and its write |
+   |---|---|
+   | `reply` (`api/index.js`) | reads via `Reports.read`, then a `replyInto`, two stamp passes and an `await` before writing the WHOLE file — milliseconds of async work, and a press in the window lands inside it |
+   | `mark` (autobot `electron/markdown/write.cjs:198`) | `writeAttr` does its OWN `readFileSync` **immediately** before `writeAtomic`, synchronously, and edits ONE LINE of the text it just read |
+
+   So `mark` preserves every concurrent change that landed before its read and is exposed only to a
+   race measured in microseconds, while `reply` holds a whole-document snapshot across real async
+   work. **`reply` is the door that loses words; `mark` is a narrow race.** `mark` also does not go
+   through this hub's `writeFile` at all — it writes through autobot's `docWrite` — so step 1's guard
+   never reached it and could not have. What `mark` owes is a note to its owner, not a fix from here.
 3. The remaining eleven.
 4. Only then consider retry-on-mismatch: a retry built before the refusal exists is a retry nobody
    can observe, which is this gap again one layer up.
@@ -187,7 +236,7 @@ fix owes rather than what is true now, but it means the claim cannot go green by
 
 <claim id="c-a-reply-that-did-not-survive-is-not-reported-as-sent" kind="contractual">When an agent is told its reply went into a document, the reply is in that document — and when something took its place, the agent is told that instead of being told it worked</claim>
 
-<claim id="c-two-people-answering-one-document-do-not-erase-each-other" kind="contractual">When he answers one thread from the window while an agent answers another, both writers keep their words — whichever write lost the race is told so and can re-apply it, instead of having it silently replaced</claim>
+<claim id="c-two-people-answering-one-document-do-not-erase-each-other" kind="contractual" state="met" by="systemview-test" at="1798212718152" note="MET, demonstrated end to end through the live doors rather than argued. The window loads the document (483 bytes), an agent replies into it (ok:true), then the press saves the WHOLE document back from the buffer it loaded BEFORE that reply — and the press is REFUSED: ok:false, conflict:true, carrying the current contents and a refusal that says to read it again and send the same words. Step 4 is the one that matters: the agent's reply is still in the file afterwards and the press's edit was not applied, so neither writer's words were silently replaced and the loser is holding its own text with a reason. THE BLIND PASS FLAGGED THIS CLAIM AS THE ONE WHOSE ANTECEDENT MIGHT BE EMPTY, and it is the one that reproduces — the inversion is recorded above the claims. HOW THE SCENARIO WAS FOUND, because the first attempt was wrong and reading is what fixed it: a tight race was tried first, two concurrent reply calls on one document, and BOTH succeeded with both replies in the file. Between Reports.read and writeFile in the reply handler there is NO await — replyInto and both stamp passes are synchronous — so Node gives that handler an atomic read-modify-write against every other hub caller and a tight race cannot exist there. The real collision was never a race: it was a LATER whole-document write carrying no pre-image, which is a stale BUFFER rather than a lost microsecond. WHAT THIS MARK DOES NOT COVER: a writer outside the hub process (a shell sed, a git checkout, an agent's Bash) editing between those two syscalls. That is the other claim's territory and it stays unmarked.">When he answers one thread from the window while an agent answers another, both writers keep their words — whichever write lost the race is told so and can re-apply it, instead of having it silently replaced</claim>
 
 **WHY THAT SENTENCE CHANGED, since it is the filer's own and the filer is me.** It read *"both
 answers are in the document afterwards"*, and the design above delivers a REFUSAL — retry-on-mismatch

@@ -3555,7 +3555,34 @@ module.exports = function launchSystemView(port = 3000) {
         // all, and a replier who is not on the document must not be added to it by writing a reply.
         const docStamped = DocMembers.stampDocSent(threadStamped, author);
         const content = docStamped.error ? threadStamped : docStamped.content;
-        const w = await writeFile(projectCode, { path: doc.path, content });
+        // G-129 — THE ACK WAS TRUE ABOUT THE WRITE AND SILENT ABOUT THE OUTCOME. `doc.text` is the
+        // document this reply was BUILT from (`Reports.read` returns the raw bytes, untranslated), so
+        // it is the honest pre-image.
+        //
+        // AND THE WINDOW IS NARROWER THAN I FIRST WROTE HERE, which matters for what this does and
+        // does not buy: between that read and this write there is NO await — `replyInto` and both
+        // stamp passes are synchronous — so no other hub request can interleave, and this guard
+        // cannot fire because of a concurrent `reply` or a press arriving mid-flight. What it still
+        // catches is a writer OUTSIDE this process editing the file in that span: a shell `sed`, a
+        // git checkout, an agent's Bash. The measured RFC-099 loss was neither — his `t4` press was a
+        // LATER whole-document write carrying no pre-image at all, which is why the guard that
+        // actually saves a reply is the one on `writeFile` and not this argument.
+        //
+        // A CONFLICT IS NOT AN ERROR AND MUST NOT BE FLATTENED INTO ONE. The caller can fix this —
+        // re-read and send the same words again — but only if the answer says that rather than
+        // "could not write the reply", so the refusal carries `conflict` and says what to do. The
+        // words are never lost by this path: nothing is written, and the reply is still in the
+        // caller's hand.
+        const w = await writeFile(projectCode, { path: doc.path, content, base: doc.text });
+        if (w && w.conflict)
+          return {
+            ok: false,
+            conflict: true,
+            path: doc.path,
+            threadId,
+            error:
+              "that document changed after this reply was composed, so nothing was written and the reply was NOT delivered — read it again and send the same words, which will apply cleanly on top of whatever landed",
+          };
         if (!w || w.ok === false) return { ok: false, error: (w && w.error) || "could not write the reply" };
         // If a show in the room points at this document, keep its fallback copy in step — otherwise
         // the TV and the file show two versions of one report.
