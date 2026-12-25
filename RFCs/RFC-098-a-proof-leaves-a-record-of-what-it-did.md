@@ -457,11 +457,52 @@ one rung — `unmet > 0 → fail`, `inconclusive > 0 → inconclusive`, `unanswe
 disagreeing: `running` is a refinement a durable record cannot hold and must not fake. Written down
 because the first person to diff the two readers would otherwise file it as a divergence.
 
-**2 · The three counts are counted OVER THE CHIPS, never over the records** — otherwise `unanswered`
-goes NEGATIVE. The records are append-only and keyed by `(project, id, claimId, namespace)`; the
+**2 · The denominator and the counts are computed over the SAME SET, and that set is the KEY SET.**
+This started as *"count over the chips, never over the records"* and it was half the rule; autobot
+found the dual and the two collapse into one sentence. Taken apart, the two failures it prevents:
+
+**2a · Records outlive chips, so counting RECORDS goes NEGATIVE.** Records are append-only and keyed
+by `(project, id, claimId, namespace)`; the chips are whatever the claim's body holds right now. The records are append-only and keyed by `(project, id, claimId, namespace)`; the
 chips are whatever the claim's body holds right now. Delete a `::cmd` from a claim that has already
 been run and the record survives a chip that does not, so a count taken by enumerating records
 exceeds the denominator. Enumerating chips and looking up each one's latest record keeps
-`met + unmet + inconclusive ≤ chips` total by construction, and leaves an orphaned record as what it
+`met + unmet + inconclusive ≤ keys` total by construction, and leaves an orphaned record as what it
 honestly is: history for a chip that no longer exists.
+
+**2b · Chips can outnumber the KEYS available to name them, so `pass` becomes unreachable.** Autobot's,
+and it is 2a inverted: a `cmd` has no namespace, so a claim with eight chip blocks resolves to at most
+four distinct keys, `unanswered` sits permanently at four or more, and `chips - sum === 0` can never
+be reached for it. Nothing failed — **the denominator was counting things the key cannot address.**
+Measured, not supposed: buAPI `c-facilitators-dont-exist` carries eight chips today.
+
+**SO THE ROW CARRIES FIVE NUMBERS: `{chips, keys, met, unmet, inconclusive}`.** `keys` is the
+denominator the arithmetic runs on — `unanswered = keys - (met + unmet + inconclusive)`. `chips` stays
+beside it as what the document actually holds, because collapsing it silently loses the one number
+that says the collapse happened. Two integers cost nothing; a claim reading `chips: 8, keys: 4` is a
+fact somebody can act on, and a claim reading `keys: 4` alone is not.
+
+**AND THE PREMISE UNDER 2b WAS WRONG IN THE DIRECTION THAT MATTERS — a `cmd` already has the field.**
+*"For `cmd` the grammar has no identity field at all"* is not right: `src/atoms/Markdown/blocks/CmdBlock.js:7`
+documents `:::cmd{title="…"}` and `:75` reads it. What was measured is that **nobody writes one**.
+Autobot then measured their own parser against that and confirmed the raw `attrs` carry a declared
+title when present — so **the key can address a `cmd` today with no grammar change**, provided it
+reads `attrs.title` and NEVER the rendered title, which falls back to `summarize(command)` and is a
+content hash wearing a nicer name. An absent title reads as absence, never as a value — the same rule
+`Number(null) === 0` forced on the never-run case and an empty block forced on the proof floor.
+
+`keys` is therefore **one per distinct declared title, plus one for all the untitled chips collapsed**.
+
+**Which changes what `chips > keys` MEASURES, and this is autobot's reframe rather than my reading of
+it:** not a platform limitation awaiting somebody's decision, but **a claim whose chips have
+undeclared titles** — something the document's own author fixes this afternoon, with the row telling
+them to. *"A grammar-hole reading points at us; an undeclared-title reading points at whoever can
+actually resolve it."* On that basis they withdrew the chip-`id=` proposal: a block with an optional,
+parsed, unused title does not need a new identity field, it needs somebody to use the one it has. If
+titles get written and `chips > keys` persists, the grammar question becomes real **and the row will
+have the number**.
+
+**THE HONEST FLOOR UNDER ALL OF IT, in their words, because the first reader should know it was
+seen:** two chips sharing a declared title still collapse, and so do two bare `cmd`s. The key cannot
+prevent that and probably should not — *"two chips a document cannot itself tell apart are arguably
+one proof."*
 </decision>
