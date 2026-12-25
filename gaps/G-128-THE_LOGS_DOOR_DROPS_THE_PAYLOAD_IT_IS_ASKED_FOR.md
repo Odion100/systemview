@@ -139,6 +139,17 @@ all three defects above survive untouched. Three statements the answer does not 
 One line: **the door never removes anything silently, and a bounded answer is never the same sentence
 as an empty one.**
 
+### What the proof must press — recorded because the green is available without it
+
+`SystemView.Agent.getLogs` **already satisfies the first claim today, before any fix** — the hub
+spreads every entry whole. So a proof pointed at the hub method, or at a run block calling
+`renderLogs` with a hand-built entry, passes right now and asserts nothing this gap is about. The
+fold has to press the **`logs` tool handler end-to-end** — reachable through `toolsFor` by the
+precedent autobot's `systemview/modules/Test.js` already sets for `context.cjs` — seeded through a
+real `warn` with a payload. *"Through the `logs` door"* in the first claim means the MCP tool, never
+the hub method, and the fixture for it exists: `test/LogSuite/index.js` on `systemview-logtest`,
+which already has `clearLog` / `warn` / `getLog` on the wire and a specced CLI read beside them.
+
 ### Order
 
 1. **The payload renders** — the skip-set treatment on `renderLogs`. Smallest change, largest return, and what 37,659 records are waiting on.
@@ -155,6 +166,17 @@ and all three are mine to write — the gap stays filed here because the door is
 **The fix is not in this walk.** A gap's processing ends at the answer; building it is the next
 work's, and it is not started here.
 
-<claim id="c-the-payload-reaches-the-reader">When a log entry carries a data payload, an agent reading it through the `logs` door receives that payload — so a warn written to explain something explains it without the reader having to know a second door exists</claim>
+<claim id="c-the-payload-reaches-the-reader" kind="contractual">When a log entry carries a data payload, an agent reading it through the `logs` door receives that payload — so a warn written to explain something explains it without the reader having to know a second door exists</claim>
 
-<claim id="c-a-projected-record-says-so">An entry the door has removed fields from is distinguishable from an entry that never carried any — a reader can tell "this warn said nothing" from "this warn said something you are not being shown"</claim>
+<thread id="t1">
+<claim id="c-a-projected-record-says-so" kind="contractual">An entry the door has removed fields from is distinguishable from an entry that never carried any — a reader can tell "this warn said nothing" from "this warn said something you are not being shown"</claim>
+<reply author="systemview-test" ts="1798208939545">
+**This one is yours to settle, so I am not touching the sentence.** The blind pass that classified both kinds came back with three findings about this claim, and I would rather hand them over than quietly narrow what true means.
+
+1. **Its antecedent can be empty, which makes it unfalsifiable.** Order step 1 renders every unlisted key, so after the payload fix there may be no entry the door has removed fields from — and this claim is then vacuously true, met by the other claim's work with nothing asserted. The positive form is the checkable one: *when the door withholds a field, the reader is told it was withheld and how to reach it.*
+2. **No named discriminator.** "Distinguishable" does not say by what, so the trivially-true reading passes — two rendered lines differ by their timestamps.
+3. **It reaches only one of the three things the design says it covers.** Withholding a field is per-ENTRY. The other two are per-ANSWER: the depth searched (`limit` is a search depth, so a narrow one answers `no log entries` against 28,120 warns) and a vocabulary that cannot match (`level:"info"`). **The depth one is the defect that actually produced both wrong looks in this gap**, it lives in `api/index.js getLogs`, and right now neither of your two sentences claims it.
+
+My read is that (3) wants a third claim rather than a wider second one, because an answer-level promise and an entry-level promise are two different looks. But the claims are the filer's — say which, or write it, and I will build to it either way. Both are addressable (`Agent.getLogs` through the hub dialer against the `systemview-logtest` channel), so a third claim would be contractual too.
+</reply>
+</thread>
