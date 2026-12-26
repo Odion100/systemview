@@ -947,8 +947,9 @@ export default function LoadedTenancy({ agent }) {
           </li>
           <li>
             <span className="lt-key lt-key--curve" /> each row draws its <b>own cost curve</b> — <code>c(p) = e^(λp)</code>{" "}
-            rising from that row&apos;s first touch toward now: the row&apos;s own clock, shaped by the one <b>λ</b> dial.
-            No band draws a generic one.
+            rising from the cliff rule to the now edge, corner to corner of the window; where the row&apos;s bar meets it is
+            that row&apos;s injection. A record carrying a <b>weight</b> steepens its own reading — <code>min(1, w·S)</code> —
+            and the one <b>λ</b> dial shapes every curve at once. No band draws a generic one.
           </li>
         </ul>
         </details>
