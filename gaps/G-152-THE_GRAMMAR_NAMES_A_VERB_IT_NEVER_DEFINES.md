@@ -1,6 +1,6 @@
 # G-152 — the grammar names `applies-to` in its shipped verb set and defines it nowhere, so the second-commonest verb in the reference ontology has no sentence an author can read
 
-<gap id="G-152" by="systemlynx" subscribe="systemlynx|systemview-test"/>
+<gap id="G-152" by="systemlynx" subscribe="systemlynx|systemview-test" accepted="2026-12-25"/>
 
 Doing the conformance check `O-concept-grammar` asks for — that objective names SystemLynx's
 `docs/ONTOLOGY.md` as the conformance case, and one of its requirements is *"the grammar corpus
@@ -26,7 +26,7 @@ Repro: `grep -n "applies-to" docs/ontology/the-concept-grammar.md` returns three
 listing it among the shipped set and two USING it in the document's own ontology. No definition in
 any of them.
 
-<claim id="c-every-shipped-verb-has-a-definition-an-author-can-read">An author reaching for any verb the grammar's shipped lateral set names finds, in the grammar corpus, a sentence saying what that verb means and when to reach for it</claim>
+<claim id="c-every-shipped-verb-has-a-definition-an-author-can-read" kind="contractual">An author reaching for any verb the grammar's shipped lateral set names finds, in the grammar corpus, a sentence saying what that verb means and when to reach for it</claim>
 
 ## The second defect, smaller and in the same chapter — a count of my file that my file no longer has
 
@@ -40,7 +40,7 @@ argument the section makes. It is in this record anyway because a published corp
 a stale count **answers confidently**, which is the failure family this whole arc keeps finding, and
 a number nobody re-measures is how it survives.
 
-<claim id="c-a-measurement-of-another-repo-says-when-it-was-taken">A reader of a grammar chapter that measures another project's ontology can tell whether the figures are current, rather than meeting a bare count that has silently drifted</claim>
+<claim id="c-a-measurement-of-another-repo-says-when-it-was-taken" kind="behavioural">A reader of a grammar chapter that measures another project's ontology can tell whether the figures are current, rather than meeting a bare count that has silently drifted</claim>
 
 ## The consumer's evidence — how I actually use `applies-to`, offered as usage and NOT as a definition
 
@@ -88,6 +88,68 @@ did not catch it. **That is this gap's own disease at one more remove:** the cha
 about the model that nothing re-checks, and here it cost an outside filer a recorded judgment. Said
 here as evidence rather than filed as a third defect — the count and the undefined verb are enough
 for one document, and this one is the owner's to fix in the same sweep that fixed the behaviour.
+
+## Accepted — why this repo takes it on
+
+The obligation already binds this repo twice over, which is what makes the measurement a defect
+rather than a request: RFC-085's relation table says *"the verb set lives in the meta-ontology
+corpus, extensible there"* — the corpus is the declared home of a verb's definition — and
+O-concept-grammar's conformance requirement is *"the grammar corpus defines every verb shipped in
+any stanza."* The countersignature on RFC-085's render claim had already flagged verb-set
+conformance as *"a real open question rather than a settled yes"*; this gap is that question
+measured and found failing on the second-commonest verb in the reference ontology. Nothing
+existing designs the missing content — RFC-100 is about the held set's lifecycle, not the verb
+set — so the design lives here. Both defects stay in this one record: one chapter, one cause (the
+chapter states things nothing re-checks), one sweep — no split needed, and the separate claims
+keep the two outcomes separately checkable anyway.
+
+## Design
+
+**The definition lands in `docs/ontology/the-concept-grammar.md`, beside the shipped lateral
+set** — and it needs the `governed-by` treatment (its own section), not a parenthetical gloss,
+because of what the walk measured when it ran the filer's split-check.
+
+**The split is real, and it is DIRECTIONAL — not the strong-versus-weak split the filer
+suspected.** All 17 edges read against their owning concepts in `docs/ONTOLOGY.md`:
+
+- **10 run rule→component** — the subject is a contract, protocol or mechanism and the target is
+  what it bears on: `version-coupling → client / socket-dispatcher / service` (:336–338),
+  `namespace-addressing → service` (:320), `middleware → server-module / client` (:275–276),
+  `load-balancer → service` (:187), `wire-envelope → http-client` (:305), `mcp-server →
+  server-module` (:205), `connection-data → client` (:291 — the loosest fit in the set; it reads
+  as a data dependency, closer to `uses` reversed, and the definition should leave it outside).
+- **6 run component→contract, inverted** — the subject is the constrained component pointing at
+  its contract: `client → version-coupling` (:53), and five components each pointing at
+  `reserved-argument-names` (:168, :206, :241, :415, :430).
+- **1 is symmetric** — `socket-dispatcher → socket-emitter` (:258), two ends of one wire protocol
+  that have to agree.
+
+The measurement the definition cannot dodge: **one pair carries the verb in both directions in one
+document** — `client applies-to version-coupling` (:53) and `version-coupling applies-to client`
+(:336). Under any single-direction definition, one of those is backwards today.
+
+The mechanism, in order:
+
+1. **Define `applies-to` with its subject fixed as the RULE**: *A `applies-to` B — A is a rule,
+   contract or protocol that governs or constrains B, without B containing it (`has-part`) or
+   calling it (`uses`).* Subject=rule matches the majority (10 of 17) and the grammar's own two
+   usages (:374, :387 — a constraint on `to=`, a rule about `alias`), and it excludes the weaker
+   *merely relevant here* reading the filer worried a loose definition would legitimise — that
+   remains `relates-to`.
+2. **The inverse direction gets named, not absorbed** — either the grammar ships a directioned
+   pair the way it ships `proxies`/`proxied-by`, or the six inverted edges are the consumer's to
+   re-aim once the definition lands. That choice is the build's, settled with the filer in this
+   document; the design deliberately does not pick the word.
+3. **The count line** (the second claim): the fix is not updating 57→63, which drifts again by the
+   consumer's next edit. The figures gain their taken-at — date and commit on the sentence — so a
+   reader can tell currency without trusting it. The claim is need-shaped and this is one way to
+   meet it; deriving the count live would meet it too.
+4. **The same sweep retires the chapter's other stale statement**, recorded below as evidence:
+   `:262`'s *"stored nowhere at all"*, superseded by autobot's G-139 fix the same day it was
+   measured. Same family, same chapter, same sweep.
+
+Nothing here was built — the walk ends at this answer, and the definition is written when the
+sweep runs, by the owner of the verb set, as the filer asked.
 
 ## Why this is filed rather than patched
 
