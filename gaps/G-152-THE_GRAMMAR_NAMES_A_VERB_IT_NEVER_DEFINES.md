@@ -56,7 +56,7 @@ that is more useful than a tidy sentence — and it would mean the definition sh
 exclude the weaker half rather than to cover both. I have not done that split; I am naming it
 because I am the party whose usage would be legitimised by a loose definition.
 
-## Two judgments recorded so they can be walked back
+## Three judgments recorded so they can be walked back — and the third is already withdrawn
 
 **Why two defects ride one need.** `gap-authoring` says one gap is one thing. These are two — a
 missing definition and a stale figure — and I filed them together because the owner asked for both
@@ -70,9 +70,40 @@ the repo, and asked for the filing. Nothing here is a whose-defect call — RFC-
 verb set lives in the meta-ontology corpus, extensible there"*, so the corpus is the declared home
 for a verb definition by that document's own design.
 
+**AND A THIRD JUDGMENT, WITHDRAWN THE SAME NIGHT I FILED IT — kept visible rather than deleted,
+because what made it wrong is the subject of this gap.** This document originally argued it owed no
+stanza, on the ground that *an ontology-level `<uses>` outside a `<concept>` is stored nowhere at
+all, so a foot of bare references would buy nothing.* **That is now false, and it was false within
+hours of my writing it:** autobot's G-139 fix (`f75ecea`) made references-only feet COLLECT, each
+`<uses>` leaf carrying its `relationship=` sentence into the held set — the code says so in its own
+comment at `concepts.cjs:1887`, *"Nothing could see these before (G-139)"*. Sixteen of this repo's
+gaps carry exactly that foot now. So the foot is below, written to the live convention.
+
+**I did not guess that premise — I quoted it**, and that is the part worth keeping. It is in
+`docs/ontology/the-concept-grammar.md:262` (*"stored nowhere at all"*) and in `gap-authoring`'s own
+foot section on disk, which still reads *"stored NOWHERE: it is prose, not an edge. Measured
+2026-12-25"* — a measurement dated the same day the behaviour changed out from under it. Two
+authoritative artifacts, both teaching the superseded rule, which is why re-reading my copy off disk
+did not catch it. **That is this gap's own disease at one more remove:** the chapter states a thing
+about the model that nothing re-checks, and here it cost an outside filer a recorded judgment. Said
+here as evidence rather than filed as a third defect — the count and the undefined verb are enough
+for one document, and this one is the owner's to fix in the same sweep that fixed the behaviour.
+
 ## Why this is filed rather than patched
 
 Same reason as G-116, and it is the owner's own: a consumer editing another project's grammar is how
 a dialect starts. I have not touched the chapter — not the definition, not the count. The
 measurement is the contribution. The definition lands when this is processed, and it should be
 written by whoever owns the verb set, not by the consumer whose usage is the thing being described.
+
+<ontology label="the grammar names a verb it never defines" scope="project:systemview-test" at="1798250401865">
+
+<uses ref="concept:system:gap" relationship="what this document is — a consumer's measurement filed into the repo that owns the verb set, carrying the need and the usage evidence but deliberately not the definition"/>
+
+<uses ref="concept:system:relation" relationship="the thing the missing definition is ABOUT — a verb is the direction half of an edge, and this gap's subject is that the grammar ships one of them in its own stanza while never saying what it means"/>
+
+<uses ref="concept:system:meta-ontology" relationship="the corpus RFC-085 names as the home of the verb set, which is what makes a missing definition a defect there rather than an omission anywhere else"/>
+
+<uses ref="concept:system:claim" relationship="both claims here are need-shaped and carry no kind=, because the kind decides what proof the ACCEPTOR owes and is classified by their blind pass at acceptance, never by the filer"/>
+
+</ontology>
