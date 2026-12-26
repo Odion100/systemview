@@ -191,7 +191,32 @@ it("an unreadable registry is not an empty one", () => {
 // the footprint was round corner. These pin both halves of the fix, because the tempting
 // regression is to "tidy" the balloon back into a disc for symmetry with the rings.
 describe("the balloon is bigger than the disc it replaced, and the RIM is untouched", () => {
-  test("the readable area grew by more than 3x — a disc's usable area is its INSCRIBED SQUARE, not its box", () => {
+  test("a uses entry is the store's own shape — {ref, relationship} — and the sentence rides the edge", () => {
+  const g = buildGraph({
+    concepts: [
+      concept("system", "memory", {
+        uses: [
+          { ref: "concept:system:press", relationship: "a draft authorizes nothing" },
+          { ref: "not-an-address", relationship: "still carried on the stub" },
+        ],
+      }),
+      concept("system", "press", {}),
+    ],
+  });
+  const uses = g.edges.find((e) => e.verb === "uses");
+  expect(uses).toBeTruthy();
+  expect(uses.to).toBe("system:press");
+  // the author's sentence is the half "press an edge" exists for — it must survive the build
+  expect(uses.relationship).toBe("a draft authorizes nothing");
+  const mem = g.nodes.find((n) => n.id === "memory");
+  const stub = mem.stubs.find((x) => x.verb === "uses");
+  // a dead address never prints [object Object] — the address text and the sentence both stand
+  expect(stub.to).toBe("not-an-address");
+  expect(stub.relationship).toBe("still carried on the stub");
+  expect(stub.kind).toBe("refused");
+});
+
+test("the readable area grew by more than 3x — a disc's usable area is its INSCRIBED SQUARE, not its box", () => {
     const discInscribed = Math.round(GEOM.bloom * 1.33) ** 2; // 277² — what the old bloom could use
     const balloon = GEOM.balloon.w * GEOM.balloon.h; // a balloon spends its whole box
     // TWICE, not four times — it was 660×470 for an hour and he looked at it: *"it's better as a

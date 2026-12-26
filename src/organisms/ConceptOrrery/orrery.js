@@ -155,14 +155,22 @@ export function buildGraph(res) {
     // just say exactly what it is?"* NOTHING ABOUT THE DRAWING CHANGES: the dotted, faded stroke
     // keys on the edge's KIND (`orrery__edge--uses`), never on this word, so the untyped edge still
     // reads as the weaker thing it is.
-    for (const ref of node.uses) {
-      const m = ADDRESS.exec(String(ref).trim());
+    // THE STORE'S SHAPE IS `{ref, relationship}` — measured off the live store 2026-12-25: 4 rows
+    // carried object-shaped uses, 0 carried bare strings, so the String(ref) this loop used to do
+    // was written against a shape that never shipped. Every uses edge drew as a refused
+    // "[object Object]" stub, and the author's sentence — the half "press an edge to read what it
+    // says" exists for — was discarded even when the address would have parsed. Bare strings stay
+    // accepted: a cheaper writer may reasonably send only the address.
+    for (const u of node.uses) {
+      const addr = String((u && typeof u === "object" ? u.ref : u) || "").trim();
+      const relationship = u && typeof u === "object" ? String(u.relationship || "") : "";
+      const m = ADDRESS.exec(addr);
       const target = m ? keyOf(m[1] || node.scope, m[2]) : null;
       if (!target || !byKey.has(target) || target === node.key) {
-        node.stubs.push({ verb: "uses", to: String(ref), relationship: "", why: "", kind: m ? "unresolved" : "refused" });
+        node.stubs.push({ verb: "uses", to: addr || String(u), relationship, why: "", kind: m ? "unresolved" : "refused" });
         continue;
       }
-      push(node.key, target, { verb: "uses", to: String(ref), relationship: "", why: "" }, "uses");
+      push(node.key, target, { verb: "uses", to: addr, relationship, why: "" }, "uses");
     }
   }
 
