@@ -606,14 +606,26 @@ export default function LoadedTenancy({ agent }) {
       /* storage off — the stand-in still works, it just resets next visit */
     }
   }, [pNowDial]);
-  const doorP = res && res.window && Number.isFinite(Number(res.window.p)) ? Number(res.window.p) : null;
+  // ABSENT IS NOT ZERO, FOURTH APPEARANCE ON THIS PAGE — `Number(null)` is 0 and 0 is finite, so
+  // this reader took an UNMEASURED window (`p: null`, the door's honest absence) as a measurement
+  // of zero. The old `doorP > 0` usability gate happened to mask it; the moment delta started
+  // trusting any measurement over the dial, every unmeasured agent snapped to now @ 1%. Null and
+  // undefined are excluded BY NAME before Number is taken — same cure as the pnow seed, delta.js's
+  // num(), and the door comments warned.
+  const doorP =
+    res && res.window && res.window.p !== null && res.window.p !== undefined && Number.isFinite(Number(res.window.p))
+      ? Number(res.window.p)
+      : null;
   // THE READING LOCKS THE DIAL ONLY WHILE IT IS FRESH — G-156's own bound: the figure is only as
   // fresh as the agent's last positioned delivery, and a stale number rendered as `now` is the
   // hand dial back again, invisible this time. Fifteen minutes is the executor's call, recorded
   // here: an active session writes positioned deliveries on collections and boundaries well
   // inside it, and an idle one's old reading should inform, not steer. Past the bound the reading
   // is SHOWN — dated, as what it is — while the dial stays the stand-in.
-  const doorPAt = res && res.window && Number.isFinite(Number(res.window.pAt)) ? Number(res.window.pAt) : null;
+  const doorPAt =
+    res && res.window && res.window.pAt !== null && res.window.pAt !== undefined && Number.isFinite(Number(res.window.pAt))
+      ? Number(res.window.pAt)
+      : null;
   const P_FRESH_MS = 15 * 60 * 1000;
   const doorPFresh = doorPAt !== null && now - doorPAt <= P_FRESH_MS;
   const doorPUsable = doorP !== null && doorP > 0 && doorP < 1 && doorPFresh;
@@ -651,17 +663,24 @@ export default function LoadedTenancy({ agent }) {
   // measurements. When the thresholds are missing the normalized axis stands and the gap is said
   // below, out loud.
   const win = (res && res.window) || null;
+  // IN DELTA THE DIAL NEVER DRIVES THE LINE WHILE A MEASUREMENT EXISTS — his catch, watching the
+  // hand dial's 61% draw past the valve while the ledger said 4%: "the now line is supposed to be
+  // moving… but the now line is all the way at the end." Delta is the measured mode, so now is the
+  // newest MEASUREMENT whatever its age — dated loudly when stale — and the hand dial stands in
+  // only when nothing was ever measured. (The ledger writes p only at delivery moments, which is
+  // why a stale figure exists at all; the live writer is the gap filed at autobot.)
+  const pDeltaNow = doorP !== null ? doorP : pNow;
   const dAxis = useMemo(
     () =>
       draw === "delta" && win
         ? deltaAxis({
             softPct: win.softPct,
             hardPct: win.hardPct,
-            nowPct: pNow * 100,
+            nowPct: pDeltaNow * 100,
             newestPos: res && res.tokensSinceAsOf ? res.tokensSinceAsOf.position : null,
           })
         : null,
-    [draw, win, pNow, res],
+    [draw, win, pDeltaNow, res],
   );
   const shown = dAxis || axis;
 
@@ -824,10 +843,24 @@ export default function LoadedTenancy({ agent }) {
             <span className="lt-lambda__value">{lambda}</span>
           </span>
           ) : null}
-          {/* p_now — where now sits in the window. The door's figure when it ships one (the dial
-              locks); the shared stand-in until then, said as what it is rather than dressed as a
-              measurement. Only rendered when there is a frame for it to position. */}
-          {frame ? (
+          {/* p_now — where now sits in the window. IN DELTA, A MEASUREMENT OWNS THIS and the dial
+              is not rendered at all — his catch: the hand dial's 61% drew the now line past the
+              valve while the ledger held 4%. The figure is shown WITH ITS AGE, stale said in
+              words (G-156's claim, still rendered — the stand-in just stopped being a hand).
+              Everywhere else the dial stands: curve mode's frame, and a delta with no measurement
+              on record at all. */}
+          {frame && draw === "delta" && doorP !== null ? (
+            <span className="lt-lambda lt-pnow">
+              <label title="the newest measured window position — the delivery ledger's own figure; in the measured mode the hand dial never drives the line">
+                now&nbsp;@
+              </label>
+              <span className="lt-lambda__value">{Math.round(doorP * 100)}%</span>
+              <span className={doorPFresh ? "lt-pnow__dated" : "lt-pnow__stale"}>
+                measured {doorPAt !== null ? humanAge(now - doorPAt) : "—"} ago
+                {doorPFresh ? "" : " — stale, nothing fresher on record"}
+              </span>
+            </span>
+          ) : frame ? (
             <span className="lt-lambda lt-pnow">
               <label htmlFor="lt-pnow-dial" title={doorPUsable ? "the door's own window position — the stand-in is locked" : "stand-in until the door ships res.window.p — where now sits between the cliff and the auto-compact boundary"}>
                 now&nbsp;@
@@ -848,8 +881,8 @@ export default function LoadedTenancy({ agent }) {
                 }}
               />
               <span className="lt-lambda__value">{dAxis ? `${Math.round(dAxis.np)}%` : `${Math.round(pNow * 100)}%`}</span>
-              {/* A STALE READING SURFACES AS STALE — G-156's claim, rendered: the ledger's figure
-                  is shown dated while the dial keeps standing in, never rendered as now. */}
+              {/* A STALE READING SURFACES AS STALE — here the dial really is the stand-in, and
+                  the dated figure is said beside it rather than rendered as now. */}
               {doorP !== null && !doorPUsable ? (
                 <span className="lt-pnow__stale">
                   last measured {doorPAt !== null ? humanAge(now - doorPAt) : "—"} ago · {Math.round(doorP * 100)}% — stale, the dial stands in

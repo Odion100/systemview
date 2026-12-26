@@ -147,7 +147,7 @@
 
   &__track {
     position: relative;
-    height: 15px;
+    height: 28px;
   }
 }
 
@@ -160,8 +160,10 @@
   font-variant-numeric: tabular-nums;
   color: var(--sv-text-faint);
 
+  // NOW RIDES ITS OWN ROW — his catch: "the word now is like blocking other words." The moving
+  // tick can land anywhere, including on a threshold's label, so it never shares the line.
   &--now {
-    transform: translateX(-100%);
+    bottom: 15px;
     color: var(--sv-text-strong);
     font-weight: 600;
   }
@@ -850,6 +852,12 @@
 .lt-pnow__stale {
   color: var(--sv-dead, #8a8f98);
   font-style: italic;
+  margin-left: 8px;
+  white-space: nowrap;
+}
+// A FRESH measurement's date — the same words without the warning tone: dated is honest, not sick.
+.lt-pnow__dated {
+  color: var(--sv-text-muted);
   margin-left: 8px;
   white-space: nowrap;
 }

@@ -903,7 +903,9 @@ describe("the delta state draws the real-percent axis", () => {
     expect(old.limits).toEqual(young.limits);
   });
 
-  it("a FRESH ledger reading locks the dial and places now; a STALE one is shown dated while the dial stands in", async () => {
+  it("in delta A MEASUREMENT OWNS NOW — the dial is not rendered, the figure is dated, and a stale one draws WHERE IT WAS MEASURED", async () => {
+    // His catch, live: the hand dial's 61% drew the now line past the valve while the ledger held
+    // 4% — "the now line is supposed to be moving… but the now line is all the way at the end."
     const fresh = withCounts({
       held: [held("claim", 6 * HOUR)],
       cliff: cliffAt(30 * MIN, { cost: COST, costAbsent: null }),
@@ -911,8 +913,9 @@ describe("the delta state draws the real-percent axis", () => {
     });
     const a = await mount(fresh);
     pressDelta(a.container);
-    expect(a.container.querySelector("#lt-pnow-dial").disabled).toBe(true);
+    expect(a.container.querySelector("#lt-pnow-dial")).toBeNull();
     expect(a.container.querySelector(".lt-pnow__stale")).toBeFalsy();
+    expect(a.container.querySelector(".lt-pnow__dated").textContent).toContain("measured 2m ago");
     const nowTick = [...a.container.querySelectorAll(".lt-tick")].find((t) => t.textContent === "now");
     expect(pctOf(nowTick, "left")).toBeCloseTo(x(47), 0);
     a.unmount();
@@ -924,12 +927,21 @@ describe("the delta state draws the real-percent axis", () => {
     });
     const b = await mount(stale);
     pressDelta(b.container);
-    // G-156's claim, rendered: the reading surfaces AS stale — dated, beside a dial still live.
-    expect(b.container.querySelector("#lt-pnow-dial").disabled).toBe(false);
+    // G-156's claim still rendered: the reading surfaces AS stale — but the stand-in is no longer
+    // a hand. The line sits at the stale MEASUREMENT, dated out loud, and no dial draws anything.
+    expect(b.container.querySelector("#lt-pnow-dial")).toBeNull();
     const said = b.container.querySelector(".lt-pnow__stale");
     expect(said).toBeTruthy();
-    expect(said.textContent).toContain("stale, the dial stands in");
-    expect(said.textContent).toContain("3%");
+    expect(said.textContent).toContain("stale, nothing fresher on record");
+    const staleTick = [...b.container.querySelectorAll(".lt-tick")].find((t) => t.textContent === "now");
+    expect(pctOf(staleTick, "left")).toBeCloseTo(x(2.97), 0);
+    b.unmount();
+
+    // And with NOTHING measured, the dial is the honest stand-in — rendered, live, driving the line.
+    const unmeasured = await mount(REAL); // REAL ships window.p null
+    pressDelta(unmeasured.container);
+    expect(unmeasured.container.querySelector("#lt-pnow-dial")).toBeTruthy();
+    expect(unmeasured.container.querySelector("#lt-pnow-dial").disabled).toBe(false);
   });
 
   it("a dial carrying contextTokens plants its FOOT for real — and grows a delta bar from there, like every row", async () => {
