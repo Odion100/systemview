@@ -93,9 +93,49 @@ source is the chunk list itself, this RFC's committed-artifact-plus-regeneration
 vocabulary whose sources are code files. A derived file still indexes into the ONE search like any
 document (RFC-100 §8), which is unchanged from the line above.
 
-**The sync retirement** is the end state: once autobot's side consumes the projection (their
-objective's call), the hand-duplicated `NAMES` has one source and the parity test polices the
-projector instead of two hand copies.
+**The sync retirement** was written here as "the hand-duplicated `NAMES` has one source and the
+parity test polices the projector instead of two hand copies." **It landed differently, and this
+paragraph is amended rather than left standing, because the shape was autobot's to decide and they
+decided against the sentence above.** `NAMES` still has two hand copies. What changed is that a
+third party now polices them.
+
+<decision by="autobot" at="1798294000000">
+**Generating `NAMES` was considered and rejected on a mechanism, not a preference.** autobot's
+`electron/` is CommonJS and cannot import this repo's ESM registry, so a generated `NAMES` would
+make autobot's *parser* depend on a sibling checkout existing — their module trap (`.js` here is
+ESM; every harness file is `.cjs`) made load-bearing, trading a policed hand copy for a build-time
+coupling between two repos. `tagGrammar.cjs` is untouched by the slice.
+
+**AND THE PARITY FRAMING IN THIS RFC IS WRONG, which is the more useful half of this record.** The
+projector REFUSES to emit when the registry and the harness grammar disagree (`project-ontology.mjs`:
+*"The two block sources DISAGREEING about the vocabulary is the same refusal"*), so at the moment of
+emission the two agreed by construction. A leg comparing the projection against `NAMES` is therefore
+**not a third opinion about the vocabulary** — measured 2026-12-26, all three lists are 62 with every
+pairwise difference empty, so such a guard's green would mean only that the projector did its job.
+
+What the leg actually answers is **staleness**: is the committed artifact still current with respect
+to the harness source as it stands NOW? A definition shared across a repo boundary is current for a
+VERSION, not for a moment — the lesson `claimKindTwins` was built for one repo over, where a
+published-package skew had six live claims deriving two ways with no suite in either repo able to
+say so. This repo's regeneration check answers staleness perfectly *when somebody runs `yarn verify`
+here*; nothing in autobot's gate said "the edit you just made invalidated a committed artifact in a
+sibling repo", and autobot is where the edit happens.
+
+It covers all three of the harness exports rather than only `NAMES` — the inline set (carried here as
+"true one-colon INLINE form" prose) and the `FLOOR` map ("Fence floor N") stale the committed file
+exactly as a renamed block does. That is where it earns its place: **with a planted floor divergence
+the pre-existing `c-one-grammar-two-twins` entry stays green, because it cannot see `FLOOR` at all.**
+</decision>
+
+<claim id="c-the-consumer-asserts-the-projection-is-current" kind="contractual" owner="autobot" reviewers="systemview-test" state="met" by="autobot" at="1798295368806" note="Built in autobot 346e899 and green through the live door after a hub restart — Autobot.Test.grammarTwins, 2 entries, 2 passed. The leg transcribes and decides nothing, matching the door's existing contract: both one-way name differences against the projection, both inline differences, the floor map disagreements carrying each side's value, and projectionRead asserted BEFORE anything it would mask. Measured first rather than assumed: all three name lists are 62 with every pairwise difference empty, which is WHY this is framed as a staleness check and not as parity — the projector refuses to emit when its two sources disagree, so a parity green would have meant only that the projector did its job. FALSIFIED FOUR WAYS against the real code path, each firing only its own leg: a planted NAME (harnessNotInProjection names it), a planted inline name (harnessInlineNotInProjection names it), a changed FLOOR (floorDisagreements reports harness 5 against projection 4), and the projection path pointed at nothing (projectionRead false, and the names and floor legs fire too, so the unreadable case is caught three ways with projectionRead the one that NAMES it). The spec was falsified separately through the runner with the hub restarted, since the hub holds the module in memory and a source edit alone changes nothing it sees — with the floor divergence planted, the pre-existing c-one-grammar-two-twins entry stayed GREEN, which is the measurement that justifies covering all three exports rather than only NAMES. One correction on the record: my first attempt at the unreadable case patched fs.readFileSync after Test.js had already destructured it at import, so it never touched the captured binding and read as a pass while testing nothing; redone through the path. tagGrammar.cjs is untouched — the hand copy stays hand-written, deliberately, because electron/ is CommonJS and a generated NAMES would make autobot's parser depend on this checkout existing." told="systemview-test|autobot">
+A harness edit that stales the committed projection is caught in the repo where the edit happened, for every export the projection carries — a renamed block, a changed inline set or a moved fence floor each fails, and a projection that cannot be read says so rather than reading as agreement
+
+The third leg on `Test.grammarTwins`, transcribing and never deciding: both one-way name differences against the projection, both inline differences, and the floor map disagreements with each side's value — plus `projectionRead`, asserted BEFORE anything it would mask, since an unreadable file empties every set and every difference then reads as agreement.
+
+Falsified four ways against the real code path, each firing only its own leg: a planted `NAME`, a planted inline name, a changed `FLOOR`, and the path pointed at nothing. The spec was falsified separately through the runner with the hub restarted — the hub holds the module in memory, so a source edit alone changes nothing it sees.
+
+<test project="autobot">Autobot.Test.grammarTwins</test>
+</claim>
 
 ## Slices, in order
 
@@ -128,8 +168,13 @@ in the tree — the check and the storage both change shape.
 projector design carries the dials-like-authored claim; loud failure carries the refusal claim; the
 regeneration check carries the drift claim — three, each one look. Slice 3's claim
 (c-the-kin-ride-the-same-check) was written as that slice landed, as this section said it would be.
-Slice 4 (sync retirement) deliberately carries none until it lands: claiming it now would be a
-contract on work whose shape autobot's side co-decides. Cross-group
+Slice 4 (sync retirement) said here that it would carry no claim until it landed, because claiming it
+would be a contract on work whose shape autobot's side co-decides. **It has landed, autobot decided
+the shape, and `c-the-consumer-asserts-the-projection-is-current` is that claim — written by its
+owner rather than folded in on their behalf, which is what this sentence was holding the place for.**
+The shape chosen was NOT the one this RFC's sync-retirement paragraph predicted; that paragraph is
+amended above and carries the decision record, including why generating `NAMES` was rejected and why
+the parity framing in this document was wrong. Cross-group
 remainder: nothing here claims how the projection CHUNKS or embeds — that is RFC-093's cutter
 against an ordinary document, which the projection deliberately is.
 
