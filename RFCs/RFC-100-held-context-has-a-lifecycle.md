@@ -75,9 +75,9 @@ At every delivery moment, the budget spends itself in order of **least recently 
 
 ### §6 · The instance — stanzas mint nodes, and nodes resolve
 
-Registering a stanza mints an **instance record** in the concept store: `{kind: "instance", id: <document id>, of: <self-concept address>, scope, home, at, uses: [{ref, relationship}]}` — the document as a node, typed by the self-concept its foot opens with, its references as its edges. The indexer replaces a source's instance the same way it replaces its concepts; the document leaving retires it.
+Registering a stanza mints an **instance record** in the concept store, keyed the way `home=` is already keyed — **resolved project + path**: `{kind: "instance", key: "<project>:<path>", of: <self-concept address>, scope, home, at, docId?, uses: [{ref, relationship}]}` — the document as a node, typed by the self-concept its foot opens with, its references as its edges, the registry id riding as the `docId` attribute where one exists. The indexer replaces a source's instance the same way it replaces its concepts; the document leaving retires it. The path key is what lets a skill mint one — fifteen `SKILL.md` feet carry stanzas and none carry a registry id — and what keeps the instance address from forking a document number the registry guarantees is singular (G-59).
 
-- **Addressable:** `instance:<scope>:<document-id>` resolves through the same resolver; a dial returns the instance with its edges and its type.
+- **Addressable:** `instance:<project>:<path>` resolves through the same resolver; a dial returns the instance with its edges and its type. A registry id resolves too, through `docId` — a secondary lookup, never the key.
 - **Traversable:** `concepts({ref})` on a definition lists its instances; traversal walks instance→concept→instance. "Who references what this gap references" becomes a walk.
 - **The injection unit:** §2 and §5 deliver ABOUT instances — concepts arrive with the document that brought them, because concepts never travel alone here (`via=` was always this, unnamed).
 - **Not precluded:** an instance of `person` with relationship edges is the same record shape; this RFC mints document instances only.
@@ -93,9 +93,11 @@ Registering a stanza mints an **instance record** in the concept store: `{kind: 
 
 **So key the instance the way `home=` is already keyed — the resolved project plus path** (57 of 95 live concept records carry a path-shaped `home` today) — and let the document id ride as an ATTRIBUTE on the instance rather than as its address. Everything §6 promises survives intact: `of:` still types it, `uses:` still carries its edges, traversal still walks instance→concept→instance. What changes is that a skill can have one, and that the address can no longer fork a number the registry guarantees is singular.
 
+**ADOPTED — the author, same night.** §6 above now specifies the path key with `docId` as the riding attribute; the three measurements stand as its justification. This thread is resolved, pre-press.
+
 ## Slices — landing order
 
-1. **The ledger** (§1) — rows gain `deliveredAt[]`, every existing delivery site appends, `held:true` prints it. Reads nothing yet; pure recording, safe first.
+1. **The ledger** (§1) — rows gain `deliveredAt[]`, every existing delivery site appends, `held:true` prints it. Reads nothing yet; pure recording, safe first. Build note from the machinery's owner: `save()` rebuilds hold rows from a hand-named carry list and `all()` builds a fixed row shape, so `deliveredAt[]` must be named in BOTH or it is written and silently dropped — a field of theirs died exactly this way and only its own test caught it.
 2. **Collection delivers** (§2) — attach/skill-open injects asymmetrically and writes the ledger. Needs slice 1's rows.
 3. **Gauge + scheduler** (§3, §4) — the shared equation, λ's home file, moments rank and grade payloads; the empty-set zeroth row replaces nothing (no detector exists to remove). Needs 1–2 for data.
 4. **Two clocks** (§5) — `reabsorbBar` in the same file; the re-absorption payload. Needs 3.
