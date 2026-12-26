@@ -131,11 +131,11 @@ export function deltaAxis({ softPct, hardPct, nowPct, newestPos } = {}) {
     // time factor — so the one honest answer is null, and the consumers that still ask (the curve
     // overlay, hidden in delta) guard on it.
     pct: () => null,
+    // ONLY THE LINES THAT MEAN SOMETHING — his cut: "25% doesn't mean anything. It's 25 DELTA
+    // that means anything, and we already got that [the per-row finish line]. Extra lines make
+    // confusion." So: the origin, the cliff, the valve, and now. Nothing decorative.
     ticks: [
       { label: "0%", pct: x(0) },
-      ...[25, 50]
-        .filter((t) => t < soft - 6 && t < edgePct)
-        .map((t) => ({ label: `${t}%`, pct: x(t) })),
       // THE CLIFF — dotted, through the lanes — and the VALVE with it: two lines, each its own
       // tone, so where a bar stands between them is readable without the ruler. THE PERCENT LEADS
       // AND THE NAME FOLLOWS — his catch, refined twice: the word BEFORE the number pushed the

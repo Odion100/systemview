@@ -848,7 +848,9 @@ describe("the delta state draws the real-percent axis", () => {
     expect(pctOf(boundary, "left")).toBeCloseTo(x(50), 0);
     // …and the valve draws through the lanes too, in its own quieter class — his ask once a bar
     // read past the soft line with nothing marking where the forced stop is.
-    expect(lines).toHaveLength(5); // 0%, 25%, auto-compact, hard valve, now
+    // Only the lines that mean something — his cut: 25% was decoration, the per-row finish line
+    // already carries the 25-DELTA meaning. Origin, cliff, valve, now.
+    expect(lines).toHaveLength(4);
     const hardLine = band.querySelector(".lt-grid__line--hard");
     expect(hardLine).toBeTruthy();
     expect(pctOf(hardLine, "left")).toBeCloseTo(x(60), 0);
