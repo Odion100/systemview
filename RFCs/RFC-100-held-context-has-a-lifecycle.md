@@ -1,0 +1,125 @@
+# RFC-100 — held context has a lifecycle: delivered at collection, tracked per hold, re-absorbed by the clock
+
+<rfc id="RFC-100"/>
+
+<claims/>
+
+**Terms**
+
+- **`hold`** — one concept standing for one run: `{id, scope, run, by, heldAt}` today (autobot `electron/agents/concepts.cjs:1203`)
+- **`delivery`** — a hold's content reaching the agent at a moment (RFC-095's supersession: the compaction boundary, worklist movement, the nudge)
+- **`p`** — window position: context consumed as a fraction of the window, 0 to 1; already instrumented (the usage hooks fire on it)
+- **`S`** — the staleness gauge, 0 to 1 per hold, defined in §3
+- **`λ`** — the gauge's one constant: how much harder distance weighs near the cliff; adjustable, one home
+- **`the instance`** — a document's ontology stanza read as a node: the document AS an instance of its self-concept (a skill's foot is that skill, a gap's foot is that gap)
+
+## The objective
+
+- An agent that takes up work is standing on that work's concepts from the first minute, not from the next boundary.
+- Whether a held concept's content has been in front of the agent — and how long ago — is readable state, not a feeling.
+- Re-delivery spends itself where attention has decayed most, and approaching a compaction never produces a burst of it.
+- A run standing on nothing is told so, with what to do about it, through the same mechanism — not by a second watcher.
+- What a stanza registers is reachable as a node: the document-as-instance, traversable like a definition.
+
+## The problem — what it costs now
+
+**A hold records its birth and nothing after.** The row is `{id, scope, run, by, heldAt}` — no delivery has ever been written down, so "has this agent actually seen what it is standing on, and when" is unanswerable from disk. Staleness judgments are made by vibe or not at all. The memory record solved this for itself with a five-door usage ledger (`lookup, search, traverse, held, delivered`, concepts.cjs:887) precisely because a zero that cannot distinguish *unused* from *delivered-by-design* lies; holds have the same blindness today and no ledger.
+
+**The dead zone between attach and the first moment is the hottest stretch of the run.** Doctrine says attach the work's documents at the front; delivery happens at the NEXT boundary, worklist write, or nudge. An agent attaches an RFC and builds from it immediately — exactly when the rule it does not know it is holding gets broken. Measured cost of the paraphrase this invites: finished work sat unfinished on a summary's wrong word (2026-11-08), and RFC-095's own measurement — four concepts held across 35 minutes changed what the agent did **twice**; everything else the per-turn channel delivered was rent. The two incidents bound the design from both sides: delivery must land where it changes action, and standing cost must stay near zero.
+
+**Runs stand on nothing, invisibly, in bulk.** Twelve of this agent's thirteen open runs tonight carry stale or empty holds; today's own assignment runs ran bare until an unrelated skill happened to instruct an attach. The half-designed remedy was a purpose-built detector (watch worklists for missing collections, inject reminders, scale by skill-call staleness) — a second watcher with its own rules, deleted in planning when the staleness mechanism was seen to cover it as a degenerate case.
+
+**The graph has definitions and no things.** `concepts()` resolves and traverses what things ARE; the stanza that registers a skill or a gap mints no node for the skill or the gap itself. "Which documents stand on this concept" is answerable only through `home=` joins, and "walk from this gap to what it references to who else references that" is not answerable at all. The model's intended future — people, with relationships, asked about by traversal — has nothing to stand on.
+
+## The design
+
+Everything below is autobot's machinery (`electron/agents/concepts.cjs`, the delivery sites that replaced loop-context, `worklist` attach) plus one shared constant. The planning record with the argued decisions is `reports/2026-12-25-held-context-staleness-planning.md`.
+
+### §1 · The ledger — `deliveredAt[]` beside `heldAt`
+
+The hold row gains `deliveredAt: [{at, p, moment}]` — appended by every delivery, never rewritten. `at` is the clock, `p` is window position at delivery (what the gauge reads), `moment` names which door delivered (`collection`, `boundary`, `worklist`, `nudge`, `reabsorb`). Re-collection of the same concept by the same run APPENDS — `heldAt` keeps the first acquaintance; attaching a document twice is two meetings with one concept, and the age of the first is part of the story. `concepts({held:true})` prints the ledger per hold the way memory rows print their doors.
+
+### §2 · Collection is a delivery moment — the first entry is written at attach
+
+Attaching a document (or opening a skill with a foot) already collects; it now also DELIVERS, asymmetrically — **inject what the conversation has not seen**:
+
+| what was collected | payload at collection |
+|---|---|
+| a **referenced** concept (`uses` foot) — body never in the conversation | its clipped block |
+| a **declared** concept — the agent just read the defining document | name + the author's sentence |
+
+The injected block is an INSTRUCTION, not a list — it opens by telling the agent what to do with what it now stands on (review, explore), exact wording the builder's. Every payload row carries the same chrome: the address (re-dialable), the via and the author's `relationship=` sentence, and its gauge. Collection delivery writes the ledger's first entry, so staleness is computable from the run's first minute. The moment obeys the same delivery budget as every other; overflow is named, never silent.
+
+### §3 · The gauge — normalized per hold, one knob
+
+Attention-cost density rises toward the cliff: `c(p) = e^(λp)`. A hold's staleness is its spent fraction of its OWN possible life:
+
+```
+S = (e^(λ·p_now) − e^(λ·p_d)) / (e^λ − e^(λ·p_d))        p_d = position at last delivery
+```
+
+0 to 1 per hold, relative to its own absorption point — so nearing the cliff never inflates every hold together, and an injection storm before a boundary is structurally impossible (the boundary re-delivers anyway). At λ→0 it degrades to the plain relative delta. A boundary crossing reads as S wrapped to 1.
+
+**λ has one home:** `~/.autobot/context/staleness.json` — `{lambda, reabsorbBar}`. The Loaded Context surface draws the curve and carries the dial (the lane's localStorage interim adopts this file through a hub door when this lands); the scheduler reads the same file. One equation, exported once per side, pinned by the same test values (λ=3: p_d .2→.9 ≈ .71, p_d .7→.9 ≈ .56).
+
+### §4 · The scheduler — an unbribable sort, and the zeroth row
+
+At every delivery moment, the budget spends itself in order of **least recently delivered** — the ranking under any rising cost curve, so the order cannot storm and needs no constant. λ shapes the GAUGE: what a row displays, what the budget consults for *how much* to send (a hold near S=0 earns nothing; mid earns name+sentence; high earns the clip), never the order.
+
+**An empty held set is maximal staleness — the same mechanism, a different payload.** No second watcher: a sourced run with zero holds reads S=1 from birth, the existing moments fire as they already do, and the payload is GUIDANCE — you are standing on nothing; attach the documents the work is about, declare `relevant`, build the context — naming WHICH empty it is off the collection layer's own readings (declares-nothing, points-elsewhere, stanza-refused, declared-not-registered; G-139).
+
+### §5 · Two clocks — light touches, then re-absorption
+
+- **The small clock** — S since the LAST delivery — drives §4's graduated touches.
+- **The big clock** — S computed from the INITIAL `heldAt`, **never reset by light touches** — drives FULL RE-ABSORPTION: past `reabsorbBar`, the moment stops topping up and delivers the instance whole (§6) — for a skill, the pointer that says re-read the skill; for a document stanza, the stanza entire. A drip of light touches must not forever defer the full re-read while the paraphrase of the whole rots underneath; only re-absorption writes the big clock.
+
+### §6 · The instance — stanzas mint nodes, and nodes resolve
+
+Registering a stanza mints an **instance record** in the concept store: `{kind: "instance", id: <document id>, of: <self-concept address>, scope, home, at, uses: [{ref, relationship}]}` — the document as a node, typed by the self-concept its foot opens with, its references as its edges. The indexer replaces a source's instance the same way it replaces its concepts; the document leaving retires it.
+
+- **Addressable:** `instance:<scope>:<document-id>` resolves through the same resolver; a dial returns the instance with its edges and its type.
+- **Traversable:** `concepts({ref})` on a definition lists its instances; traversal walks instance→concept→instance. "Who references what this gap references" becomes a walk.
+- **The injection unit:** §2 and §5 deliver ABOUT instances — concepts arrive with the document that brought them, because concepts never travel alone here (`via=` was always this, unnamed).
+- **Not precluded:** an instance of `person` with relationship edges is the same record shape; this RFC mints document instances only.
+
+## Slices — landing order
+
+1. **The ledger** (§1) — rows gain `deliveredAt[]`, every existing delivery site appends, `held:true` prints it. Reads nothing yet; pure recording, safe first.
+2. **Collection delivers** (§2) — attach/skill-open injects asymmetrically and writes the ledger. Needs slice 1's rows.
+3. **Gauge + scheduler** (§3, §4) — the shared equation, λ's home file, moments rank and grade payloads; the empty-set zeroth row replaces nothing (no detector exists to remove). Needs 1–2 for data.
+4. **Two clocks** (§5) — `reabsorbBar` in the same file; the re-absorption payload. Needs 3.
+5. **Instances** (§6) — minting at stanza registration, address form, resolver and traversal. Independent of 2–4; last because it is the largest new surface and nothing above depends on it.
+6. **The window adopts** — the Loaded Context dial writes `staleness.json` through a hub door; per-hold S rendered on the rows the lane built. Needs 3.
+
+## What this does NOT add
+
+- No threshold that triggers injection — the sort and the budget are the whole scheduler; the only bar is `reabsorbBar`, and it selects a payload, not a moment.
+- No coining lifecycle — coined-as-debt / absorbed-by-documents is parked in the planning room, deliberately.
+- No per-concept weights or dialing — named future by him, out of scope.
+- No memories or `docs=` chapters in any payload — subscriptions and dials own those.
+- No second watcher, no reminder machinery, no new moment beyond collection itself.
+
+<approval ask="Approve RFC-100 — held context gets a delivery ledger, a staleness gauge with one knob, collection-time injection, two-clock re-absorption, and resolvable instances?">
+Approving commits to the design above — enough to reduce it to claims and build from it.
+
+The piece most worth rejecting is §6. If instances do not belong in the concept store — if the registry row plus `home=` joins should be grown into the traversal surface instead of minting a second record kind — the address form, the resolver work and the injection unit all change shape, and §§1–5 survive unchanged without it.
+</approval>
+
+## Claims
+
+<approval ask="Is this the complete list of claims for RFC-100?">
+Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
+when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
+is NOT here.
+</approval>
+
+<ontology label="RFC-100 — held context has a lifecycle" scope="project:systemview-test" at="1798250000000">
+
+<uses ref="concept:system:rfc" relationship="what this document is — the design that turns the planning room's seven decisions into buildable slices"/>
+<uses ref="concept:agent:systemview-test:held-set" relationship="the subject — this design gives the held set its ledger, its gauge, and its lifecycle"/>
+<uses ref="concept:agent:systemview-test:working-context" relationship="the decay this design measures: attention-staleness is this layer's mortality happening to held content, now read off the window position"/>
+<uses ref="concept:system:memory" relationship="the precedent for the ledger — the five-door usage record that stops a zero from lying is what deliveredAt[] is for holds"/>
+<uses ref="concept:system:run" relationship="holds ride runs; the empty-set zeroth row is a RUN standing on nothing, told so through its own lifecycle moments"/>
+<uses ref="concept:system:stanza" relationship="the stanza stops being only a declaration: registering one mints the document's own instance node, which is §6 entire"/>
+
+</ontology>
