@@ -787,6 +787,28 @@ describe("one concept held by several runs", () => {
   });
 });
 
+// ── EACH TABLE SCROLLS SEPARATELY — his directive, 2026-12-26 ──────────────────────────────────
+describe("each table scrolls separately", () => {
+  it("every populated band's lanes sit inside their own scroller, with the grid INSIDE the content box", async () => {
+    const { container } = await mount(
+      withCounts({
+        held: [held("claim", 6 * HOUR)],
+        touched: [touched("peer", 26 * MIN)],
+        skills: [skill("rfc-execution", 50 * MIN)],
+      }),
+    );
+    const scrollers = [...container.querySelectorAll(".lt-scroll")];
+    expect(scrollers).toHaveLength(3);
+    for (const s of scrollers) {
+      // one content box per scroller, and the gridline overlay lives in the CONTENT box — were it
+      // a child of the scroller, its absolute height would be one viewport and the lines would end
+      // partway down a scrolled band.
+      expect(s.querySelectorAll(":scope > .lt-lanes")).toHaveLength(1);
+      expect(s.querySelector(".lt-lanes > .lt-grid")).toBeTruthy();
+    }
+  });
+});
+
 // ── THE BOUND: NO ROW CARRIES A DERIVED SCORE — the curve belongs to the axis ─────────────────
 // d-staleness-curve added the window's cost curve WITHOUT touching this bound: rows still take no
 // colour and no number from age, and the forbidden words stay off the surface.
