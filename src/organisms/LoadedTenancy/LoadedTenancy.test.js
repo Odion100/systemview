@@ -643,26 +643,29 @@ describe("the cost curve is drawn over the timeline and λ is his dial", () => {
     },
   });
 
-  const pathIn = (container) => container.querySelector(".lt-grid .lt-curve__path");
+  const pathIn = (container) => container.querySelector(".lt-lane__track .lt-curve__path");
   const pointsOf = (el) =>
     el
       .getAttribute("points")
       .split(" ")
       .map((pair) => pair.split(",").map(Number));
 
-  it("rises from the rule toward now, in every band's own overlay — time and cost run the same way", async () => {
+  it("EVERY ROW draws its own curve from its own entry — no band draws a generic one", async () => {
     const { container } = await mount(WITH_CLIFF);
-    // One path per band that has lanes, exactly like the rule it rises from.
-    expect(container.querySelectorAll(".lt-grid .lt-curve__path")).toHaveLength(3);
-    const pts = pointsOf(pathIn(container));
-    const rule = pctOf(container.querySelector(".lt-grid .lt-cliff__rule"), "left");
-    // The window he is living in STARTED at the compaction rule — the curve starts there, cheap,
-    // and climbs toward the now edge. The first drawing ran backwards (spike beside a past event)
-    // and he read it, correctly, as nonsense; this pin is what keeps it from flipping again.
-    expect(pts[0][0]).toBeCloseTo(rule, 1);
-    expect(pts[pts.length - 1][0]).toBeCloseTo(100, 1);
-    // And the COST RISES toward now: strictly, at every sample (svg y falls as cost climbs).
-    for (let i = 1; i < pts.length; i += 1) expect(pts[i][1]).toBeLessThan(pts[i - 1][1]);
+    // One path per DATED ROW — his ruling and RFC-100 §3's claim — and none in the band overlay.
+    expect(container.querySelectorAll(".lt-lane__track .lt-curve__path")).toHaveLength(3);
+    expect(container.querySelectorAll(".lt-grid .lt-curve__path")).toHaveLength(0);
+    // Each curve starts at ITS OWN row's entry and climbs to the now edge — the row's own clock.
+    container.querySelectorAll(".lt-lane").forEach((laneEl) => {
+      const path = laneEl.querySelector(".lt-curve__path");
+      if (!path) return;
+      const pts = pointsOf(path);
+      const entry = pctOf(laneEl.querySelector(".lt-span"), "left");
+      expect(pts[0][0]).toBeCloseTo(entry, 1);
+      expect(pts[pts.length - 1][0]).toBeCloseTo(100, 1);
+      // And the COST RISES toward now: strictly, at every sample (svg y falls as cost climbs).
+      for (let i = 1; i < pts.length; i += 1) expect(pts[i][1]).toBeLessThan(pts[i - 1][1]);
+    });
   });
 
   it("reads the one exported equation — the midpoint is staleGauge's own value, never a re-typed one", async () => {
@@ -672,9 +675,9 @@ describe("the cost curve is drawn over the timeline and λ is his dial", () => {
     expect(mid[1]).toBeCloseTo(100 - staleGauge(3, 0, 0.5) * 98 - 1, 1);
   });
 
-  it("with no cliff there is no curve, because there is nothing for the cost to rise toward", async () => {
+  it("with no cliff the rows still draw their own clocks — the curve is the row's, not the rule's", async () => {
     const { container } = await mount(); // LIVE carries no cliff
-    expect(container.querySelector(".lt-curve")).toBeFalsy();
+    expect(container.querySelectorAll(".lt-lane__track .lt-curve__path").length).toBeGreaterThan(0);
     // the dial still stands — it is the surface's knob, not the cliff's
     expect(container.querySelector(".lt-lambda__dial")).toBeTruthy();
   });

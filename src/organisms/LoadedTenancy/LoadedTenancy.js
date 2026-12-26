@@ -227,7 +227,7 @@ const Detail = ({ lane, now }) => (
   </dl>
 );
 
-const Lane = ({ lane, ruler, now, open, onToggle }) => {
+const Lane = ({ lane, ruler, now, open, onToggle, lambda }) => {
   const left = lane.undated ? 0 : ruler.pct(lane.startAge);
   const right = ruler.pct(lane.endAge || 0);
   const width = Math.max(0, right - left);
@@ -261,6 +261,11 @@ const Lane = ({ lane, ruler, now, open, onToggle }) => {
         </span>
 
         <span className="lt-lane__track">
+          {/* THE ROW'S OWN CURVE — his ruling, and RFC-100 §3's claim: each row draws its own
+              curve from its own entry toward now; no band draws a generic one. The start is this
+              row's first touch (the big clock runs from first acquaintance); the shape is the one
+              λ dial's; weight steepens it when weights ship (slice 7, w=1 until then). */}
+          {!lane.undated && typeof lambda === "number" ? <CurvePath lambda={lambda} cliffPct={lane.undated ? 0 : ruler.pct(lane.startAge)} /> : null}
           {lane.undated ? (
             <span className="lt-lane__undated">no moment in the record — nothing to place</span>
           ) : (
@@ -332,14 +337,9 @@ const Band = ({ band, ruler, now, paths, openKey, onToggle, extra, cliffPct, lam
                 by a count. It is drawn in EVERY band, including the standing one, because a held
                 span crossing it unbroken is the asymmetry being shown rather than asserted. */}
             {typeof cliffPct === "number" ? <i className="lt-cliff__rule" style={{ left: `${cliffPct}%` }} /> : null}
-            {/* THE COST CURVE (d-staleness-curve), drawn only where there is a cliff to rise
-                toward: c(p) = e^(λp) as its normalized area, from the now edge up to the rule. It
-                rides the same overlay as the rule and the gridlines — one axis, one geometry — and
-                it sits UNDER the lanes, so it prices the distance without obscuring a single row. */}
-            {typeof cliffPct === "number" && typeof lambda === "number" ? <CurvePath lambda={lambda} cliffPct={cliffPct} /> : null}
           </span>
           {band.lanes.map((lane) => (
-            <Lane key={lane.key} lane={lane} ruler={ruler} now={now} open={openKey === lane.key} onToggle={onToggle} />
+            <Lane key={lane.key} lane={lane} ruler={ruler} now={now} open={openKey === lane.key} onToggle={onToggle} lambda={lambda} />
           ))}
         </div>
       ) : null}
@@ -794,9 +794,9 @@ export default function LoadedTenancy({ agent }) {
             standing row crosses it and never greys.
           </li>
           <li>
-            <span className="lt-key lt-key--curve" /> the <b>cost curve</b> is <code>c(p) = e^(λp)</code>, rising from
-            the cliff rule toward now — the window you are living in started at the rule, and the price of distance
-            climbs as it fills, steered by the <b>λ</b> dial. It belongs to the timeline, never to a row.
+            <span className="lt-key lt-key--curve" /> each row draws its <b>own cost curve</b> — <code>c(p) = e^(λp)</code>{" "}
+            rising from that row&apos;s first touch toward now: the row&apos;s own clock, shaped by the one <b>λ</b> dial.
+            No band draws a generic one.
           </li>
         </ul>
         </details>
