@@ -118,10 +118,19 @@ function heldRows({ agent, now }) {
       heldAt: Number(r.heldAt) || null,
       heldForMs: Number(r.heldAt) ? Math.max(0, now - Number(r.heldAt)) : null,
       // WEIGHT RIDES WHEN THE RECORD CARRIES ONE (RFC-100 §3: authored per reference, a rot-speed
-      // multiplier). The collector does not persist it yet, so today this is null on every row —
-      // shipped anyway so the day it lands in the record it reaches the window with no second
-      // change here. Unusable values (torn, zero, negative) ship as null: the row said nothing.
+      // multiplier) — AND THE RECORD CARRIES IT NESTED. The collector persists it at `as[].weight`
+      // per via (conditionally, weight !== 1), and the row-level figure is DERIVED at read time as
+      // the MAX across authors (concepts.cjs:1542 — "if one author says it rots fast, it rots
+      // fast"). This door used to read a top-level `r.weight` the record never writes, which would
+      // have answered null forever no matter what anybody authored — autobot's own G-155 correction
+      // (eff5d72) named that exact shape as the un-ruled-out cause, and it was real, here. So:
+      // mirror their derivation when ANY via authored a weight; honor a top-level figure if one
+      // ever appears; otherwise null — "nobody weighted this" stays distinct from "weighted at 1".
       weight: (() => {
+        const as = Array.isArray(r.as) ? r.as : [];
+        const authoredOf = (x) => (x && Number.isFinite(x.weight) && x.weight > 0 ? x.weight : null);
+        if (as.some((x) => authoredOf(x) !== null))
+          return Math.max(1, ...as.map((x) => authoredOf(x) ?? 1));
         const w = Number(r.weight);
         return Number.isFinite(w) && w > 0 ? w : null;
       })(),

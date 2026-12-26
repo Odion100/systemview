@@ -120,19 +120,32 @@ test("HELD AND TOUCHED ARE THE SAME CONTEXT WITH OPPOSITE FAILURE MODES — so a
   });
 });
 
-test("WEIGHT RIDES THE HELD ROW WHEN THE RECORD CARRIES ONE, AND SHIPS NULL WHEN IT SAID NOTHING — RFC-100 §3's rot-speed multiplier, passed through raw so the window steepens by it the day the collector persists it", () => {
+test("WEIGHT IS DERIVED FROM as[] — THE RECORD NESTS IT PER VIA, AND THE ROW FIGURE IS THE HEAVIEST AUTHORED CLAIM. The door used to read a top-level field the record never writes (autobot's G-155 correction named that exact null-forever shape, and it was real, here)", () => {
   const holds = {
     holds: [
-      { id: "heavy", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, weight: 2 },
-      { id: "plain", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN },
-      { id: "torn", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, weight: "fast" },
-      { id: "zero", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, weight: 0 },
+      // The real shape: `as[].weight`, conditionally spread by the collector (weight !== 1).
+      {
+        id: "heavy", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN,
+        as: [
+          { via: "gap:G-1", relationship: "r", weight: 3 },
+          { via: "rfc:RFC-1", relationship: "r" }, // unweighted sibling defaults to 1 inside the max
+        ],
+      },
+      // No via authored a weight → the record said nothing → null, never a synthesized 1.
+      { id: "plain", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, as: [{ via: "gap:G-1", relationship: "r" }] },
+      // A legacy top-level figure is still honored if one ever appears…
+      { id: "legacy", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, weight: 2 },
+      // …and torn/zero values at either level stay "said nothing".
+      { id: "torn", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, weight: "fast", as: [{ via: "g", relationship: "r", weight: "slow" }] },
+      { id: "zero", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, weight: 0, as: [{ via: "g", relationship: "r", weight: 0 }] },
     ],
   };
   withWorld({ holds, dials: "", runs: {} }, ({ loadedRows }) => {
     const r = loadedRows({ agent: "systemview-test", now: NOW });
     const by = Object.fromEntries(r.held.map((x) => [x.id, x.weight]));
-    assert.strictEqual(by.heavy, 2);
+    // Mirrors concepts.cjs:1542 — max across authors, "if one author says it rots fast, it rots fast".
+    assert.strictEqual(by.heavy, 3);
+    assert.strictEqual(by.legacy, 2);
     // Absent, torn and zero all ship NULL — the row said nothing usable, and null is "said
     // nothing", which the window renders as the identity rather than as a fact to print.
     assert.strictEqual(by.plain, null);
