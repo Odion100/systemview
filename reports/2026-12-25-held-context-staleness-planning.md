@@ -80,6 +80,30 @@ these are the relevant concepts"* — is the step past it.
 
 </decision>
 
+## The gap this closes on the ground — runs that stand on nothing
+
+Thinking out loud, not directives — the landscape as he laid it:
+
+**The detectable hole:** work runs under three shapes — skills, assignments, bare worklists — and
+everything is tracked, so the system can DETECT a worklist being used with no collection behind
+it: no skill foot, no attached document, zero concepts standing. That is the moment to inject —
+remind the agent what it should be standing on, with the reminder's weight scaled by how stale the
+last skill-call is. A skill being rerun in a tight loop (close the list, run it again) reads as
+fresh and earns silence; a bare run opened cold on nothing is the case the injection exists for.
+G-139 already made the empty collection SAY WHY at the attach door; this extends the same honesty
+to the worklist moment itself.
+
+**The assignment hole specifically:** most unheld work runs under `assignment:` — and the
+assignment procedure has no step that attaches the documents the work is about, which is the whole
+collection mechanism ("the documents are what you are actually working on"). The step belongs in
+the assignment skill — attach what you are working on, or declare your concepts (`relevant`) when
+no document carries them yet — and most other skills owe the same beat.
+
+**How-we-work as concepts:** the practice itself should be conceptualized — different parts of
+how-we-work matter to different document kinds (running an RFC stands on the RFC concepts AND the
+code-writing practice), and a skill's foot should be able to stand on them. **Marked future by
+him:** dialing weights on concepts to shape delivery — noted, not designed here.
+
 ## The two staleness axes — offered, not landed
 
 Thinking back at his "some system of when something is considered stale": **stale is two different
@@ -100,6 +124,13 @@ rug moving. The corpora already solve this for chunks: a retrieved chunk prints 
 CHANGED since this was indexed."** The same flag belongs on a delivered held block whose concept
 was re-indexed since `heldAt`.
 
+**His measure, offered mid-read: the window itself.** Staleness read as *when you absorbed the
+context* against *the context-percentage delta since* — how many points of the window have moved
+under you since the delivery. The window is a fixed size, so this unit is less arbitrary than raw
+tokens, and the harness already instruments it: the usage hooks fire on percentage thresholds
+today. A boundary crossing is the delta wrapping to a full reset. Folds cleanly into the sort:
+rank by window-points since last delivery; the "louder line" already exists as pct-gated hooks.
+
 **The inversion that may be the actual design:** the delivery budget at each moment currently has
 no ranking principle. If deliveries are tracked, **the budget can spend itself on the most
 attention-stale holds first** — freshness goes where attention has decayed most, and a concept
@@ -108,8 +139,12 @@ becomes the scheduler.
 
 ## What is still open
 
-- **The staleness thresholds** — turns, tokens, or compaction-crossings, and which numbers. He
-  wants to look at the cliff chart and reason about this; nothing proposed yet.
+- **The staleness unit** — converging on window-percentage-delta since last delivery (his offer),
+  ranked not thresholded; not yet landed as a decision.
+- **The assignment skill's missing beat** — attach the documents the work is about, or declare
+  `relevant` concepts; stated as a need, the edit not yet made.
+- **The worklist-without-collection detection** — where the reminder fires and how the skill-call
+  staleness scales it; mechanism sketched, not designed.
 - **Where does truth-staleness surface** — on delivery (the ⚠ flag), on `held:true` reads, or both?
 - **The outcome fork** — likely an RFC against autobot's machinery (hold rows, loop-context
   moments); not declared yet.
