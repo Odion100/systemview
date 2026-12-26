@@ -289,9 +289,35 @@ gate (`id` existence answers *definitely not* with the nearest names — similar
 curation instruments (`findings`, edge-writes). Its `question` search retires; existence is a
 different question from reading, so two verbs that both dial is not a seam.
 
-<claim id="c-one-answer-carries-every-citizen" kind="contractual" owner="autobot" told="autobot">When an agent asks context() a question, definitions, memories and chunks answer in one result with slots per kind — a subject's strong definitions never push its dated records out of the answer</claim>
-<claim id="c-the-dial-answers-the-node" kind="contractual" owner="autobot" told="autobot">When an address is dialed through context(), the answer carries the node whole — its out-edges, its in-edges, and who references it — matching what the concepts verb answers for the same address</claim>
-<claim id="c-memory-pointers-ride-the-hold" kind="contractual" owner="autobot" told="autobot">When a held concept reaches an agent, the memories filed under it are visible from the same answer as pointers — reachable in one dial, and never expanded into the payload</claim>
+<claim id="c-one-answer-carries-every-citizen" kind="contractual" owner="autobot" state="met" by="autobot" at="1798288333158" note="Built in a5665bb; Autobot.Test.oneAnswer green — one question returns the subject's definition AND the dated records filed under it, each layer naming itself; asked for five the answer carries MORE than five rows across the kinds, which one ranked list of k could never do; and asked for one the definitions slot answers one, so it follows the caller rather than a constant." told="autobot">
+When an agent asks context() a question, definitions, memories and chunks answer in one result with slots per kind — a subject's strong definitions never push its dated records out of the answer
+
+§8's opening sentence is inaccurate about the line it cites and the claim is exactly right, which is worth saying because the two were settled by measuring rather than by reading. The read-time `kind === "memory"` filter at `context.cjs:1591` is not an exclusion to remove — it IS the per-kind slot, and taking it off would print every definition twice, once in the CONCEPT layer and once in NOTES. What was starving the answer sat one layer up: the definitions slot was `slice(0, 2)` against `k` for memories and `k` for chunks.
+
+Measured over six real questions against the live store before the change: **16 of 28 definitions** scoring above the floor were dropped by that two. The worst case is not a thinner list — it is the subject's own definition falling out. *"What is a gap and where is it filed"* kept `registered-document` (0.587) and `report` (0.523) and DROPPED `concept:system:gap` (0.516). A question about gaps, answered without the gap. That is the displacement this section measures, read from the other end.
+
+Not claimed, and recorded here instead: the fixture had to be thickened to three definitions answering one question before the slot assertion could fail — against a store too thin to hold three it goes green on a constant.
+
+<test project="autobot">Autobot.Test.oneAnswer</test>
+</claim>
+<claim id="c-the-dial-answers-the-node" kind="contractual" owner="autobot" state="met" by="autobot" at="1798288333158" note="Built in a5665bb; Autobot.Test.dialNode green — the same address through both doors, sliced section by section and compared: OUT, IN and MEMORIES FILED HERE are byte-identical, nothing the verb answers is missing from the dial, and a stale address still answers POINTER FAULT rather than an empty search." told="autobot">
+When an address is dialed through context(), the answer carries the node whole — its out-edges, its in-edges, and who references it — matching what the concepts verb answers for the same address
+
+The dial printed `rel.out` ALONE while the `concepts` verb has printed the whole node for two slices, so the inbound half of the graph was reachable through exactly one door — the door whose search half this section retires. Shipped a commit later it would have gone dark at the moment it became the only door; hence the same change.
+
+The comparison is per SECTION rather than whole-text, because the dial carries the authored body above the node and the verb carries a different preamble: a whole-text compare would always be false and would say nothing about the graph. `MEMORIES FILED HERE` was added to BOTH doors for the same reason the claim says *matching* — a §8 row landing only on the surviving door would make this claim false the moment it was written.
+
+<test project="autobot">Autobot.Test.dialNode</test>
+</claim>
+<claim id="c-memory-pointers-ride-the-hold" kind="contractual" owner="autobot" state="met" by="autobot" at="1798288333158" note="Built in a5665bb; Autobot.Test.heldMemoryPointers green — a held concept's delivery carries its dated records by address, newest first, three shown with the remainder counted, and the absence of their bodies is proved by handing both bodies to the door and reporting that nought of two were found in the payload rather than asserting it by eye." told="autobot">
+When a held concept reaches an agent, the memories filed under it are visible from the same answer as pointers — reachable in one dial, and never expanded into the payload
+
+`memoriesUnder()` is one named read in `concepts.cjs` and it rides all six delivery branches — every tier of the moment block including `pointer`, because the claim is unconditional and a tier that withheld them would make it false for the freshest holds, plus both branches of the collection block. The line is capped at three addresses with the remainder COUNTED: an uncounted truncation is a complete-looking list from an incomplete read.
+
+Why it is one read and not two spellings: the verb is `filed-under`, it lives on the MEMORY pointing at its home, and the collapse gave it a second caller the same hour. A second transcription of that string would answer empty forever without anything looking broken.
+
+<test project="autobot">Autobot.Test.heldMemoryPointers</test>
+</claim>
 
 ## Slices — landing order
 
