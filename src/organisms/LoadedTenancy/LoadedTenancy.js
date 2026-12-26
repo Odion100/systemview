@@ -799,7 +799,10 @@ export default function LoadedTenancy({ agent }) {
             climbs as it fills, steered by the <b>λ</b> dial. It belongs to the timeline, never to a row.
           </li>
         </ul>
-        <p className="lt-bound">
+        </details>
+        <details className="lt-foot__fold">
+          <summary className="lt-foot__press">the bound</summary>
+          <p className="lt-bound">
           No row carries a derived score. Position is the timestamp rendered and nothing on this surface takes colour from
           age — tone says which record a row came from, whether its run is open, and whether the door marked it{" "}
           <code>lost</code>, all three of which are facts the door shipped. The cliff is the one derived mark on any row,
