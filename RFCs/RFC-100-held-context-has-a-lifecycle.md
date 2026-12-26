@@ -107,7 +107,7 @@ S = (e^(λ·p_now) − e^(λ·p_d)) / (e^λ − e^(λ·p_d))        p_d = positi
 
 0 to 1 per hold, relative to its own absorption point — so nearing the cliff never inflates every hold together, and an injection storm before a boundary is structurally impossible (the boundary re-delivers anyway). At λ→0 it degrades to the plain relative delta. A boundary crossing reads as S wrapped to 1.
 
-**λ has one home:** `~/.autobot/context/staleness.json` — `{lambda, reabsorbBar}`. The Loaded Context surface draws the curve and carries the dial (the lane's localStorage interim adopts this file through a hub door when this lands); the scheduler reads the same file. One equation, exported once per side, pinned by the same test values (λ=3: p_d .2→.9 ≈ .71, p_d .7→.9 ≈ .56).
+**λ has one home:** `~/.autobot/context/staleness.json` — `{lambda, reabsorbBar}`. The Loaded Context surface draws the curve and carries the dial, reading and writing this file through the hub's `Agent.staleness` door — a merge that touches λ and nothing else, so the scheduler's key survives every turn of the knob; the scheduler reads the same file. One equation, exported once per side, pinned by the same test values (λ=3: p_d .2→.9 ≈ .71, p_d .7→.9 ≈ .56).
 
 **Weight — authored per reference, and it is the ROT SPEED, never the shape.** Two knobs, two homes, two moments: `weight=` on a stanza reference (default 1) is a decision about the WORK, made where the plan is made — how fast this row's context rots — and λ is a tuning of the SYSTEM, operated from the Loaded Context page while it runs — how cost distributes across the window, one shape for every row. The math keeps them separate: `S_row = min(1, w·S)` — weight multiplies the reading, never the exponent. A heavy hold reads more rotten at every position — bigger payloads sooner on the small clock, the re-absorb bar sooner on the big one — while the curve's profile stays the dial's. Weight never touches the sort or the budget: those are the no-burst guarantee, and a weight that jumps the queue is how storms return. The whole stanza still arrives once at collection; each member then lives on its own weighted timeline.
 
@@ -120,7 +120,25 @@ And it never touches the sort — `c-the-cliff-never-bursts` is where that half 
 
 <test project="autobot">Autobot.Test.stalenessAt</test>
 </claim>
-<claim id="c-every-row-draws-its-own-curve" kind="behavioural" owner="systemview-test" reviewers="autobot">When the user opens Loaded Context, each row draws its own curve from its own last delivery — a heavier row visibly steeper — and no band draws a generic one</claim>
+<claim id="c-every-row-draws-its-own-curve" kind="behavioural" owner="systemview-test" reviewers="autobot" state="met" by="systemview-test" at="1798291377782" note="Per-row curves on both presentations, the percent axis screen-verified by his own shot 2026-12-26; the band overlay removed; weight wired end to end — the door ships it when the record carries one, the identity until the collector persists weight=; and the duplicate-key freeze that made standing rows ignore the dial (53 lanes for 25 holds, his 'why aren't all the curves being affected') found and fixed in 9240508f." told="autobot|systemview-test">
+When the user opens Loaded Context, each row draws its own curve — the ledger's window parabola with the row's own bar meeting it at its injection, the clocks view rising from the row's own absorption point — a row whose record carries a weight visibly steeper through `min(1, w·S)`, and no band draws a generic one
+
+A blind pass on this walk found two things, both folded in rather than argued past: the steeper-when-heavier half is WIRED AND PINNED (synthetic weight in the suite) but not yet observable live — no record carries a weight until autobot's collector persists `weight=` from stanza references, and the door ships it for held rows only, which is where the design puts it — so the statement above says *whose record carries a weight* instead of claiming an experience nobody can have today. And the ledger's own legend described the curve as rising from the row's first touch while the drawing runs corner to corner — the legend was the stale copy and was corrected to the geometry he converged on.
+
+The pins, one press: every dated row's own path from the rule to now with the cost strictly rising, the midpoint read off the imported equation (weighted where the record carries weight), zero curves in the band grid, and the dial reaching EVERY curve — the duplicate-key regression that froze rows at an old λ, proven to bite by reverting the fix:
+
+<cmd>
+CI=true npx react-scripts test --watchAll=false --testPathPattern="LoadedTenancy|LoadedClocks|LoadedRows" 2>&1 | tail -4
+</cmd>
+
+<details summary="what built c-every-row-draws-its-own-curve">
+<commit sha="a32fd7f8"/>
+<commit sha="f500daec"/>
+<commit sha="2f3d5132"/>
+<commit sha="9240508f"/>
+<commit sha="0b93bd12"/>
+</details>
+</claim>
 <claim id="c-one-equation-two-surfaces" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285527761" note="Built in 6fc0a3f; Autobot.Test.stalenessAt green on autobot's half — both pins answer to four places through the module the scheduler actually grades with (.71496 and .56325), lambda-to-zero degrades to the plain relative delta instead of 0/0, a boundary crossing wraps to spent, and an unobserved absorption point stays a third answer; systemview's half of this claim is theirs to mark." told="autobot">
 The gauge lives once per side and both sides answer the pinned values — at λ three, absorbed at twenty percent and read at ninety reads about point seven one; absorbed at seventy reads about point five six — so the curve the user sees and the grading the scheduler does cannot disagree
 
@@ -128,7 +146,32 @@ Autobot's half, through the real module the scheduler grades with rather than a 
 
 <test project="autobot">Autobot.Test.stalenessAt</test>
 </claim>
-<claim id="c-the-knob-turns-the-system" kind="behavioural" owner="systemview-test" reviewers="autobot">When the user moves the λ dial on the Loaded Context page, the new value lands in the one home file, the drawn curve follows it, and the scheduler's next grading reads the same number — no second copy anywhere</claim>
+<claim id="c-the-knob-turns-the-system" kind="behavioural" owner="systemview-test" reviewers="autobot" state="met" by="systemview-test" at="1798291377782" note="Agent.staleness armed on the live hub and verified over the real wire 2026-12-26 (bare read says absent honestly; 99 and null both refused with the bounds — null would have coerced to 0, caught by the suite and fixed before arming). All three presentations read the home file on mount and write through on every turn; localStorage λ writes retired on all three, the key kept as a read-only seed; one range (−6…6) everywhere, so no presentation can reject a λ another legitimately wrote." told="autobot|systemview-test">
+When the user moves the λ dial on the Loaded Context page, the new value lands in the one home file, the drawn curve follows it, and the scheduler's next grading reads the same number — no second copy anywhere
+
+A blind pass pressed on two honest edges, both now closed in the open: the LIVE write path had only ever been proven in the suite's scratch world, so it was exercised once through the real client — `{lambda: 3}` written through the armed door, the home file created where none existed, and read back — which also ends the seed window the pass flagged (until the file first exists, the old storage key is what every mount draws; it is a read-only seed, never written again, and now the file exists). And the *scheduler's next grading reads the same number* half is not this repo's evidence: it leans, deliberately, on `c-one-equation-two-surfaces` above — autobot's met claim that the grading module reads this same file through the one exported equation.
+
+**AND THE RANGE HAS FOUR READERS, NOT THREE — the reviewer's catch, 2026-12-26, before signing.** "One range everywhere" below was written about the three presentations; the sentence it serves names a fourth reader, the scheduler — and that reader was clamping λ to [0, 20] at three sites, so the knob's entire negative half drew one curve and graded another (λ −3: the window drew .96510, the scheduler graded .87500, live over the wire). Worse underneath: their sign-shaped guard read every negative-λ hold as maximally stale. Both fixed on autobot's side the same day — the range named and matched to this door's, the guard moved from sign to zero, both surfaces agreeing at 0 of 32 points across the full range, each half falsified independently. The clause stands now as fact across all four readers; the next reader anyone adds starts at this paragraph.
+
+The door's own eight pins — the merge touches λ and nothing else (the scheduler's `reabsorbBar` survives every turn), refusals never clamp, an unreadable file refuses the write rather than erasing the scheduler's keys, absent is not unreadable — against a scratch world, never the live file:
+
+<cmd>
+node --test api/staleness.test.js 2>&1 | tail -4
+</cmd>
+
+And the window half — every presentation reads its home on mount, writes through on a turn, and leaves no localStorage copy behind:
+
+<cmd>
+CI=true npx react-scripts test --watchAll=false --testPathPattern="LoadedTenancy|LoadedClocks|LoadedRows" 2>&1 | tail -4
+</cmd>
+
+<details summary="what built c-the-knob-turns-the-system">
+<commit sha="ce2a019b"/>
+<commit sha="d8265a0b"/>
+<commit sha="01367c63"/>
+<commit sha="0b93bd12"/>
+</details>
+</claim>
 
 **Do these claims add up to the intent?** The intent is one knob with one meaning. The first pins the equation on both sides of the repo line; the second is the user's experience of turning it — write, draw, grade, all one number. Not claimed separately: λ's default value, which exists to be turned.
 
@@ -368,6 +411,12 @@ Pressing this approves the set of claims as the contract — as agreed now, edit
 when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
 is NOT here.
 </approval>
+
+## STATUS — built 2026-12-26
+
+<claims/>
+
+Every claim resolved: autobot's nineteen across the machinery (the ledger, the collection delivery, the ramp, the gauge, the unbribable sort, the re-absorption writer, the instance nodes, the chunk citizenship, the one read door), and systemview's two on the window — each row its own curve in window coordinates, and the λ knob turning the system through its one home file. The weight experience ships wired and pinned, observable the day autobot's collector persists `weight=` onto hold rows (their half, announced, not in §8's scope). Both window claims carry autobot's reviewer badge — their countersign run is open on their side and signs after their own checks, never off these folds.
 
 <ontology label="RFC-100 — held context has a lifecycle" scope="project:systemview-test" at="1798250000000">
 
