@@ -242,6 +242,39 @@ and a coined concept is a definition in transit that graduates into a document's
 flagged as the thing to fix. Nothing here is decided; the shape is captured because it rhymes with
 machinery that already exists.
 
+## Reopened 2026-12-26 — the foot points at the DOCTRINE, not only the definition
+
+The room reopened on his return, and the piece connects the three citizens the model now has —
+concepts (definitions), memories (dated observations), chunks (instances): the stanza at a
+document's foot becomes a curated delivery list that can reference PASSAGES beside definitions.
+
+<decision label="A stanza references chunks, and the lifecycle feeds them" id="d-point-at-the-doctrine" owner="odion" state="decided" chose="uses leaves accept corpus addresses; chunk-holds ride the same ledger, gauge and clocks as concept-holds" by="him, directing it into the RFC: 'you don't just point to definitions, you point to the actual doctrine'">
+
+**What drove it:** a foot can only remind an agent of vocabulary today, and the rule broken at
+3am is prose — a bound, a step, a refusal — living in a chunk. `docs=` made passages one dial
+away, and a dial is only turned by an agent that already knows it needs to: the cliff table's own
+row, the failure retrieval cannot fix. His framing: the author PURPOSELY TWEAKS what the foot
+carries — "the important relevant ontologies the agent should be reminded of," now including the
+passages themselves — and the skill's shape (spec-authoring was his example) decides what stays
+in focus for the arc of the work.
+
+**The mechanism, riding what is already approved:** a `<uses>` leaf accepts a corpus address
+(`corpus:<name>:<source>#<heading>`) beside a concept address; collecting one opens a CHUNK-HOLD
+— §7's record, written at authoring time instead of maintenance time (the stanza leaf IS the
+authored edge that persists it). §2's asymmetry extends: a chunk from the attached document
+itself is declared (name only — the agent just read it); a chunk from elsewhere is referenced
+(the clip). The graduated payload: heading on the small clock's light touches, the clip mid, THE
+PASSAGE ENTIRE at re-absorption. The ledger, the gauge, λ, the sort — unchanged, now with two
+kinds of holds in them.
+
+**The bar that keeps it honest:** chunks are heavier than clipped definitions, so the curation
+bar stays the stanza's — the few whose absence causes the mistake — and `relationship=` stays
+mandatory on a chunk ref: the sentence is what lets the next agent prune a pinned passage.
+
+<question id="q-the-chunk-type" options="docs-joined concept, doctrine as floor|always doctrine|always the joined concept" answer="docs-joined concept, doctrine as floor" told="systemview-test">His circling: "chunks are instances of a concept of chunks… or we can call it doctrine… may be it or a part of it." No `doctrine` concept exists on the ladder (checked, definite). The landed read: where a concept's `docs=` claims the passage, the chunk is an instance OF that concept — a passage about claims is claim's own doctrine; where nothing claims it, `doctrine` is the generic type, coined as the how-we-work corpus's self-concept, which it is owed anyway.</question>
+
+</decision>
+
 ## What is still open
 
 **Nothing in this room waits on him.** The items that looked open are execution calls, each with
