@@ -775,3 +775,39 @@ test("window: an unreadable agent override is SAID while the global stands — n
     assert.equal(w.softPct, 50, "the global stands, labelled as possibly contradicted");
   });
 });
+
+// ── A HOLD IS EITHER SHAPE — a concept, or a PINNED PASSAGE (RFC-100 §2) ───────────────────────
+// Measured in his window 2026-12-26: a passage pinned by a gap's foot rendered "(no id)" at the
+// synthesized address `concept::`, because this door read every hold as a concept. The passage row
+// shape is the OWNER's design (chunk, label, how:"passage" — no id, no scope, deliberately), and
+// their own reader was once bitten the same way (concepts.cjs wellFormedHold's comment).
+test("a pinned passage ships as itself — heading for a name, corpus half for a scope, the chunk's own address — never as an empty concept", () => {
+  const holds = {
+    holds: [
+      { id: "claim", scope: "system", run: "r1", by: "mine", heldAt: NOW - 10 * MIN },
+      {
+        chunk: "corpus:how-we-work:claims.md#What a claim is",
+        address: "corpus:how-we-work:claims.md#What a claim is",
+        label: "What a claim is",
+        via: "gap:G-155",
+        how: "passage",
+        relationship: "the sentence the pin carries",
+        run: "r1",
+        by: "mine",
+        heldAt: NOW - 5 * MIN,
+      },
+    ],
+  };
+  withWorld({ holds, dials: "", runs: {} }, ({ loadedRows }) => {
+    const r = loadedRows({ agent: "mine", now: NOW });
+    assert.strictEqual(r.held.length, 2, "the passage is a row, not a dropped one");
+    const p = r.held.find((x) => x.kind === "passage");
+    assert.strictEqual(p.id, "What a claim is");
+    assert.strictEqual(p.scope, "corpus:how-we-work:claims.md");
+    assert.strictEqual(p.address, "corpus:how-we-work:claims.md#What a claim is");
+    assert.strictEqual(p.heldForMs, 5 * MIN);
+    // and the concept row beside it is untouched by the branching
+    const c = r.held.find((x) => x.kind === "concept");
+    assert.strictEqual(c.address, "concept:claim");
+  });
+});

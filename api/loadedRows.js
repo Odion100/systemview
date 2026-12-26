@@ -73,10 +73,26 @@ function heldRows({ agent, now }) {
     .filter((r) => r && typeof r === "object")
     .filter((r) => !agent || String(r.by || "") === agent)
     .map((r) => ({
-      kind: "concept",
-      id: String(r.id || ""),
-      scope: String(r.scope || ""),
-      address: addressOf(String(r.scope || ""), String(r.id || "")),
+      // A HOLD IS EITHER SHAPE — a concept, or a PINNED PASSAGE (RFC-100 §2: a chunk-hold rides
+      // the same ledger). A passage row carries `chunk: "corpus:<name>:<source>#<heading>"` and
+      // NO id and NO scope, by the owner's own design (their reader fought the silent-drop battle
+      // over exactly this — concepts.cjs `wellFormedHold`). Reading every row as a concept shipped
+      // empties, and his window rendered a pinned passage as "(no id)" at address `concept::` —
+      // measured 2026-12-26, the night G-155's foot pinned one. The heading is the name, the
+      // corpus half is the scope, and the address is the chunk's own, never synthesized.
+      ...(r.chunk
+        ? {
+            kind: "passage",
+            id: String(r.label || String(r.chunk).split("#").pop() || ""),
+            scope: String(r.chunk).split("#")[0],
+            address: String(r.chunk),
+          }
+        : {
+            kind: "concept",
+            id: String(r.id || ""),
+            scope: String(r.scope || ""),
+            address: addressOf(String(r.scope || ""), String(r.id || "")),
+          }),
       run: r.run || null,
       by: r.by || null,
       // RAW FACTS, NEVER A SCORE (`d1`/`c-no-score-before-data`): `heldAt` is the moment and
