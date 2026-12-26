@@ -728,6 +728,39 @@ describe("the cost curve is drawn over the timeline and λ is his dial", () => {
   });
 });
 
+// ── ONE CONCEPT HELD BY SEVERAL RUNS IS SEVERAL ROWS — the run is part of the identity ─────────
+// Measured in his window 2026-12-26: the standing band carried 53 lanes for 25 holds, and the
+// leftovers were FROZEN at whatever λ the dial held when their duplicate appeared — his "why
+// aren't all the curves being affected by the top bar?". The cause was the lane key: the held set
+// is PER RUN, so `held/<scope>/<id>` collides the moment two runs hold the same concept, and
+// duplicate React keys leave stale siblings that stop taking prop updates.
+describe("one concept held by several runs", () => {
+  const TWO_RUNS_ONE_CONCEPT = withCounts({
+    held: [
+      held("rfc", 2 * HOUR, { run: "r-planning" }),
+      held("rfc", 1 * HOUR, { run: "r-execution" }),
+      held("cliff-table", 1 * HOUR, { run: "r-execution" }),
+    ],
+  });
+
+  it("renders a row PER HOLD with no React key collision — the run joins the key", async () => {
+    const spy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const { container } = await mount(TWO_RUNS_ONE_CONCEPT);
+    const named = [...container.querySelectorAll(".lt-lane--held .lt-lane__name")].map((n) => n.textContent);
+    expect(named.filter((n) => n === "rfc")).toHaveLength(2);
+    expect(spy.mock.calls.filter((c) => String(c[0]).includes("same key"))).toHaveLength(0);
+    spy.mockRestore();
+  });
+
+  it("and the λ dial reaches EVERY curve — none left frozen at an earlier value", async () => {
+    const { container } = await mount(TWO_RUNS_ONE_CONCEPT);
+    fireEvent.change(container.querySelector("#lt-lambda-dial"), { target: { value: "-2" } });
+    const lambdas = [...container.querySelectorAll(".lt-curve__path")].map((p) => p.getAttribute("data-lambda"));
+    expect(lambdas.length).toBeGreaterThan(0);
+    expect(new Set(lambdas)).toEqual(new Set(["-2"]));
+  });
+});
+
 // ── THE BOUND: NO ROW CARRIES A DERIVED SCORE — the curve belongs to the axis ─────────────────
 // d-staleness-curve added the window's cost curve WITHOUT touching this bound: rows still take no
 // colour and no number from age, and the forbidden words stay off the surface.

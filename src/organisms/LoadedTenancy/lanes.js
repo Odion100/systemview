@@ -35,7 +35,12 @@ function heldLane(r, now) {
       ? clamp0(now - r.heldAt)
       : null;
   return {
-    key: `held/${r.scope}/${r.id}`,
+    // THE RUN IS PART OF THE IDENTITY. The held set is PER RUN — one concept held by four runs is
+    // four rows — so a key of scope+id alone collides the moment two runs hold the same concept.
+    // Duplicate React keys are not cosmetic: measured in his window 2026-12-26, the standing band
+    // carried 53 lanes for 25 holds, the leftovers frozen at whatever λ the dial held when their
+    // duplicate appeared ("why aren't all the curves being affected by the top bar?" — that).
+    key: `held/${r.run || "(no run)"}/${r.scope}/${r.id}`,
     group: "held",
     name: r.id || "(no id)",
     sub: r.scope || "(no scope)",
