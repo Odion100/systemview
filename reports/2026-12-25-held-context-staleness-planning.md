@@ -59,6 +59,27 @@ sentence. But that is a tool RESULT the attaching agent reads once; it is not an
 not delivered as a block, and it is recorded nowhere. His sentence — *"inject the concepts saying:
 these are the relevant concepts"* — is the step past it.
 
+## Landed — the first beat of the lifecycle
+
+<decision label="Inject at collection, asymmetrically — and the ledger opens there" id="d-inject-at-collection" state="decided" chose="inject at the moment of collection, weighted by what the conversation has not seen" over="delivery only at later moments, or every concept arriving at full weight" by="odion" at="1798245860696">
+
+**The fork:** held concepts are delivered at moments — the compaction boundary, worklist movement, the nudge — which leaves a dead zone between ATTACHING a document and the first such moment. That stretch is the hottest of the run: the doctrine says attach at the front, and the agent starts building from the document immediately, which is exactly when a rule it does not know it is holding gets violated. The alternatives were to keep delivery at the existing moments only, or to inject everything collected at full weight.
+
+**What was chosen, and the asymmetry that makes it affordable — inject what the conversation has NOT seen:**
+
+- A **referenced** concept (a `uses` foot): its body was never in the conversation — the document carried only the address and the author's sentence. It arrives as its **clipped block**. These are the common case since G-139 made references collect.
+- A **declared** concept: the agent just read the document that defines it; the body was in attention seconds ago. It arrives as **name and sentence** — injecting the body again is paying twice.
+
+**The block is an instruction, not a list.** It opens by telling the agent what to do with what it now stands on — review these, explore these — rather than merely enumerating; the exact wording is the builder's call at build time.
+
+**Collection becomes a MOMENT in the cliff table's own sense** — the same delivery budget as every other moment, overflow named, never silent. A fifth row in an existing list, not a new category of machinery.
+
+**And the ledger opens at collection:** every injection writes the hold's first `deliveredAt` entry, which is what makes staleness computable from the first minute of a run instead of waiting for a boundary to write a row. **Re-collection APPENDS to the ledger, never resets it** — attaching the same document twice is two acquaintances with one concept, and the age of the first is part of the story.
+
+**The tracking half had no counter-argument:** the hold row already carries `heldAt`; `deliveredAt[]` is the same shape the memory record proved out with its five doors. Without it, staleness is a feeling.
+
+</decision>
+
 ## The two staleness axes — offered, not landed
 
 Thinking back at his "some system of when something is considered stale": **stale is two different
@@ -87,9 +108,6 @@ becomes the scheduler.
 
 ## What is still open
 
-- **Inject at collection — what exactly?** The names + each `relationship=` sentence ("these are
-  the relevant concepts"), or the full clipped blocks? The light version matches his words; the
-  heavy one spends the attention the budget exists to protect.
 - **The staleness thresholds** — turns, tokens, or compaction-crossings, and which numbers. He
   wants to look at the cliff chart and reason about this; nothing proposed yet.
 - **Where does truth-staleness surface** — on delivery (the ⚠ flag), on `held:true` reads, or both?
