@@ -77,6 +77,10 @@ S = (e^(λ·p_now) − e^(λ·p_d)) / (e^λ − e^(λ·p_d))        p_d = positi
 
 **λ has one home:** `~/.autobot/context/staleness.json` — `{lambda, reabsorbBar}`. The Loaded Context surface draws the curve and carries the dial (the lane's localStorage interim adopts this file through a hub door when this lands); the scheduler reads the same file. One equation, exported once per side, pinned by the same test values (λ=3: p_d .2→.9 ≈ .71, p_d .7→.9 ≈ .56).
 
+**Weight — authored per reference, bending the clock and never the queue.** A stanza reference may carry `weight=` (default 1), carried onto the hold; the hold's effective constant is `λ_row = w·λ`. A heavy hold ripens faster — bigger payloads sooner on the small clock, the re-absorb bar sooner on the big one — and its drawn curve is visibly steeper. Weight never touches the sort or the budget: those are the no-burst guarantee, and a weight that jumps the queue is how storms return. The dial stays one λ scaling every row; weight is the author's per-row differentiation, written in the foot where the planning happens. The whole stanza still arrives once at collection; each member then lives on its own weighted timeline.
+
+<claim id="c-weight-ripens-never-reorders" owner="autobot">When a planning author weights a reference, the heavier hold ripens sooner — bigger payloads earlier, the full re-read before lighter peers — while the delivery order and the budget never move</claim>
+<claim id="c-every-row-draws-its-own-curve" owner="systemview-test">When the user opens Loaded Context, each row draws its own curve from its own last delivery — a heavier row visibly steeper — and no band draws a generic one</claim>
 <claim id="c-one-equation-two-surfaces" kind="contractual" owner="autobot">The gauge lives once per side and both sides answer the pinned values — at λ three, absorbed at twenty percent and read at ninety reads about point seven one; absorbed at seventy reads about point five six — so the curve the user sees and the grading the scheduler does cannot disagree</claim>
 <claim id="c-the-knob-turns-the-system" kind="behavioural" owner="systemview-test" reviewers="autobot">When the user moves the λ dial on the Loaded Context page, the new value lands in the one home file, the drawn curve follows it, and the scheduler's next grading reads the same number — no second copy anywhere</claim>
 
@@ -154,13 +158,13 @@ Search returns chunks, and a chunk is a dead end: an address (`corpus:<name>:<so
 4. **Two clocks** (§5) — `reabsorbBar` in the same file; the re-absorption payload. Needs 3.
 5. **Instances** (§6) — minting at stanza registration, address form, resolver and traversal. Independent of 2–4; last of the machinery because it is the largest new surface and nothing above depends on it.
 6. **Chunk instances** (§7) — resolver-synthesized on read; a stored record only where an authored edge lands; maintenance gains the edge write. Needs 5 (the record shape and resolver are §6's).
-7. **The window adopts** — the Loaded Context dial writes `staleness.json` through a hub door; per-hold S rendered on the rows the lane built. Needs 3.
+7. **The window adopts** — the Loaded Context dial writes `staleness.json` through a hub door (a MERGING write: λ is the dial's, `reabsorbBar` the scheduler's); each row draws ITS OWN curve from its own last delivery, weight-steepened, and the band-level generic curve retires — his correction after watching it: the curve only read true where a table held one row, because S was per hold all along. Needs 3.
 
 ## What this does NOT add
 
 - No threshold that triggers injection — the sort and the budget are the whole scheduler; the only bar is `reabsorbBar`, and it selects a payload, not a moment.
 - No coining lifecycle — coined-as-debt / absorbed-by-documents is parked in the planning room, deliberately.
-- No per-concept weights or dialing — named future by him, out of scope.
+- No per-concept UI dialing — `weight=` is AUTHORED in the foot (§3); the window's one dial stays λ, and no surface grows a knob per concept.
 - No memories or `docs=` chapters in any payload — subscriptions and dials own those.
 - No second watcher, no reminder machinery, no new moment beyond collection itself.
 - No note retirement — §7 builds what notes dissolve into; the dissolving is maintenance's pass, after this exists.

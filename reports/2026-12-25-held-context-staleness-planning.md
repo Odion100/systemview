@@ -275,6 +275,42 @@ mandatory on a chunk ref: the sentence is what lets the next agent prune a pinne
 
 </decision>
 
+<decision label="The curve is per row, and weight is authored in the foot" id="d-weight-bends-the-clock" owner="odion" state="decided" chose="each row draws its own curve from its own last delivery; a reference carries weight=, which steepens that hold's own λ — never the sort, never the budget" over="one generic curve per band; a global weight dial; weight that reorders delivery" by="him: 'the curve is per row… each row can have its own weight, defined in the document'">
+
+**What drove it:** he watched the band-level curve and it only read true when a table happened to
+hold one row — because S was always per hold, normalized from its own last delivery, and a generic
+λ-shape per band draws no hold at all. And the per-row curve is what makes weight MEAN something:
+"we can't control the curve overall, but we can control the curve on each row."
+
+**The mechanism:** `weight=` on a stanza reference (default 1), carried onto the hold;
+`λ_row = w·λ`. A heavy hold ripens faster — bigger payloads sooner on the small clock, the
+re-absorb bar sooner on the big one — and its drawn curve is visibly steeper. **What weight never
+touches:** the sort and the budget, which are the no-burst guarantee the floor measurement just
+proved (autobot, c-the-cliff-never-bursts) — a weight that jumps the queue is how storms return.
+The window's λ dial stays the one knob scaling every row; weight is the authored per-row
+differentiation, written where the planning happens. This reverses the not-add line "no
+per-concept weights" — his future, arrived; the dialing half (a per-concept UI dial) stays out.
+
+**The whole stanza still arrives once at collection** — then each member lives on its own
+weighted timeline, which is the sentence he said it in.
+
+</decision>
+
+<decision label="The foot evolves, is reviewed at close, and graduates or dies" id="d-the-foot-is-reviewed-at-close" owner="odion" state="decided" chose="authoring procedures gain a close-step: review the foot against what the work actually leaned on; ephemeral feet die with their documents; what proved load-bearing graduates into durable doctrine" by="him: 'you write the ontologies as you go, but there's a review… over time, as you learn, update the ontologies… these ontologies will naturally clean themselves up, then come back in if they graduate'">
+
+**What drove it:** a foot written only at authoring time is the author's first guess frozen — the
+work itself discovers which references mattered and which parts of the document the next agent
+actually needs pointed at. The review at close is where the guess is corrected by evidence.
+
+**Where it lands:** procedure work, not machinery — rfc-execution's close, report-authoring's
+retention walk, skill-maintenance each gain the step. The cleanup is the retention gradient doing
+what it already does: an expiring report takes its foot with it, and graduation (the fork
+machinery's shape, one tier up) is how a foot's proven references re-enter as durable doctrine —
+the coining-lifecycle thread this room parked, arriving from the other side. Still parked as its
+own design; this decision only names the review step and the gradient's role.
+
+</decision>
+
 ## What is still open
 
 **Nothing in this room waits on him.** The items that looked open are execution calls, each with
