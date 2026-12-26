@@ -219,3 +219,16 @@ under a wrong headline travels as the headline: one investigation produced four 
 measurements beneath a sentence naming the wrong *kind* of cause, and the sentence is what the next
 agent would have acted on. Ask the obvious objection to your own number, then say the category out
 loud and try to kill it with one command.
+
+**And when the finding travels to the OWNER of the code, name the operation that failed — read off
+the stack — never the pattern you think you see across their files.** Your frame becomes their map,
+because they are the one deciding where to cut, and the author of a relayed finding never sees that
+bill. Measured 2026-12-26: a relay said *"the framework retries fetching a dependency and does not
+retry announcing itself"* — every number under it correct, the asymmetry real — and the frame was
+still wrong: it was one operation, a connectionData fetch, retried in one path and not the other,
+and the announce was never in the stack, which the error in hand had printed. The owner's reply:
+*"your framing would have sent me at `Tentacle.register`. That would have been the wrong fix"* — a
+line a ruling of theirs already protected, which only their own survey of the other call sites
+caught. The paragraph above this one already covered the family; the relayer had WRITTEN it, earlier
+the same day, and privately re-derived it twice before the owner pointed back at it — a rule you
+authored is still a rule you must retrieve.
