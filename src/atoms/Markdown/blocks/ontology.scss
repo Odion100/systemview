@@ -154,6 +154,11 @@
   }
   > .md-concept-card {
     margin: 0;
+    /* The ontology-body rule pads every card 8px 10px so DECLARED cards stack inside the
+       container's gutter — but under a band, that padding is the seam: an 8px gap under the band's
+       square corners and a bloom 20px narrower than the strip it belongs to. Measured on the live
+       window over CDP, 2026-12-25: gap 8, lead 1009 vs bloom 989. Flush means zero. */
+    padding: 0;
 
     .orrery-bloom {
       border-radius: 0 0 8px 8px;
