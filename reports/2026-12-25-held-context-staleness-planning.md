@@ -302,8 +302,11 @@ weighted timeline, which is the sentence he said it in.
 individual ones, and the operating page may carry a reset-all — one press snapping every row back
 to the default without touching what the documents authored. And a DIAL of a held concept is a
 delivery: it writes the ledger and resets that hold's bar (landed into RFC-100 §1 as the `dial`
-moment). His bound on the look: when weights arrive they must land seamlessly — the variations
-rail is where a weight-heavy presentation gets tried without costing the one he likes.
+moment). His bound on the look: when weights arrive they must land seamlessly — and he handed the
+seamless solution himself: ROWS ALREADY OPEN ON CLICK, so the weight dial lives INSIDE the opened
+row's detail, and the page at rest changes by nothing. His second look-ruling, same pass: the TOP
+of the page must not read like an article — less explanation, more showing; the legend at the
+bottom is where prose belongs, and the trim rides the rail bring-in.
 
 **And the registers earn different charts, his read:** relevant concepts and loaded skills are
 the TRACKING tables — held, clocked, where per-row curves belong — while loaded context is the
