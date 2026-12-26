@@ -36,7 +36,7 @@ import { bodyDropPlan } from "../CenterTabs/paneDrag";
 import { buildRoute, tabForUrl, floorTab, seedable, startKey, tabPc, cliffKey } from "../../pages/SystemView/tabRoutes";
 import HowWeWork from "../HowWeWork/HowWeWork";
 import DashboardSwitch from "../DashboardSwitch/DashboardSwitch";
-import LoadedTenancy from "../LoadedTenancy/LoadedTenancy";
+import LoadedContextRail from "../LoadedContextRail/LoadedContextRail";
 
 export default function Documentation({
   projectCode,
@@ -716,7 +716,7 @@ export default function Documentation({
                     tab stood in the strip with an empty pane behind it — which is the second half of
                     *"the cliff page is not going away and closing properly"*: the tab was real and
                     the page behind it was never mounted. */}
-                <LoadedTenancy agent={tabPc(t, tabsPc)} />
+                <LoadedContextRail agent={tabPc(t, tabsPc)} />
               </div>
             ))}
         {!hidden && holdsKey(pn, "how") && (
