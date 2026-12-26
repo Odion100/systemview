@@ -767,7 +767,11 @@ export default function LoadedTenancy({ agent }) {
           is a DECISION he made, and a decision that leaves no trace on the surface it shaped gets
           re-litigated by the next person who thinks a traffic light would be nice. */}
       <div className="lt-foot">
-        <ul className="lt-legend">
+        {/* HIDDEN AT REST, EXPANDABLE — his directive, 2026-12-26: "make the text under the legend
+            expandable and hidden." The explanation is one press away instead of a standing wall. */}
+        <details className="lt-foot__fold">
+          <summary className="lt-foot__press">legend</summary>
+          <ul className="lt-legend">
           <li>
             <span className="lt-key lt-key--held" /> a <b>held</b> span runs from the moment it entered to the{" "}
             <b>now edge</b> — it is still in the loop.
@@ -804,6 +808,7 @@ export default function LoadedTenancy({ agent }) {
           it is a property of the axis, not a value any row wears. The door still returns <code>score: null</code>. Read
           at <b>{clockOf(now)}</b>, re-read every {REREAD_MS / 1000}s.
         </p>
+        </details>
       </div>
     </div>
   );

@@ -764,3 +764,17 @@
   opacity: 0.55;
   transform: skewY(-14deg);
 }
+
+// THE FOLDED FOOT — hidden at rest, one press to read. His directive 2026-12-26.
+.lt-foot__fold {
+  > summary.lt-foot__press {
+    cursor: pointer;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sv-text-muted);
+    list-style: revert;
+    padding: 2px 0;
+    &:hover { color: var(--sv-text-strong); }
+  }
+}
