@@ -141,6 +141,9 @@ const LIVE = withCounts({
 // from this surface" is an assertion and not a reading.
 const hubWith = (loadedRows) => ({
   loadedRows,
+  // λ's home (RFC-100 slice 7): the mount reads it, a dial turn writes through it. The default
+  // world is the common one — the file absent, so no λ arrives and the seed stands.
+  staleness: jest.fn().mockResolvedValue({ file: "/h/staleness.json", reachable: true, absent: true }),
   concepts: jest.fn(),
   documentsRegistry: jest.fn(),
   remember: jest.fn(),
@@ -709,22 +712,45 @@ describe("the cost curve is drawn over the timeline and λ is his dial", () => {
     expect(staleGauge(5, 0, 0.5)).toBeLessThan(staleGauge(3, 0, 0.5));
   });
 
-  it("persists λ under `sv-loaded-context-lambda` and reads it back with the fallback shape", async () => {
+  // ── λ'S HOME IS THE FILE, REACHED THROUGH THE DOOR (RFC-100 slice 7) ─────────────────────────
+  it("reads λ from its home on mount — the file's value moves the knob and the curves", async () => {
+    mockAgent = hubWith(jest.fn().mockResolvedValue(WITH_CLIFF));
+    mockAgent.staleness.mockResolvedValue({ lambda: -2.5, reabsorbBar: 0.75, file: "/h/s.json", reachable: true, absent: false });
+    const { container } = render(<LoadedTenancy agent="systemview-test" />);
+    await waitFor(() => expect(container.querySelector("#lt-lambda-dial").value).toBe("-2.5"));
+    expect(mockAgent.staleness).toHaveBeenCalledWith({});
+    expect(pathIn(container).getAttribute("data-lambda")).toBe("-2.5");
+  });
+
+  it("a turn WRITES THROUGH the door — the merge is the hub's — and the localStorage write is retired", async () => {
+    const { container } = await mount(WITH_CLIFF);
+    fireEvent.change(container.querySelector("#lt-lambda-dial"), { target: { value: "4.5" } });
+    expect(mockAgent.staleness).toHaveBeenCalledWith({ lambda: 4.5 });
+    // THE SECOND COPY IS RETIRED: this surface no longer persists λ itself — the scheduler and the
+    // dial read one file, so there is nothing here for them to disagree through.
+    expect(window.localStorage.getItem("sv-loaded-context-lambda")).toBe(null);
+  });
+
+  it("an absent file leaves the SEED standing — stored value until the door says otherwise, torn seed on the default", async () => {
+    // The default staleness world answers absent, with no λ in it — the seed must not be mistaken
+    // for a zero (`Number(JSON.parse(null))` is 0, and 0 is now a legal λ).
+    window.localStorage.setItem("sv-loaded-context-lambda", "4.5");
     const first = await mount(WITH_CLIFF);
-    fireEvent.change(first.container.querySelector(".lt-lambda__dial"), { target: { value: "4.5" } });
-    expect(JSON.parse(window.localStorage.getItem("sv-loaded-context-lambda"))).toBe(4.5);
+    expect(first.container.querySelector("#lt-lambda-dial").value).toBe("4.5");
     first.unmount();
 
-    // A fresh mount meets the turned dial, not the default — the knob stays where he left it.
-    const second = await mount(WITH_CLIFF);
-    expect(second.container.querySelector(".lt-lambda__dial").value).toBe("4.5");
-    expect(pathIn(second.container).getAttribute("data-lambda")).toBe("4.5");
-    second.unmount();
-
-    // A torn stored value lands on the default, never on NaN — the read-with-fallback shape.
     window.localStorage.setItem("sv-loaded-context-lambda", "nonsense");
-    const third = await mount(WITH_CLIFF);
-    expect(third.container.querySelector(".lt-lambda__dial").value).toBe("3");
+    const second = await mount(WITH_CLIFF);
+    expect(second.container.querySelector("#lt-lambda-dial").value).toBe("3");
+  });
+
+  it("a door that refuses or dies leaves the drawn value standing — the dial never snaps back", async () => {
+    const { container } = await mount(WITH_CLIFF);
+    mockAgent.staleness.mockRejectedValue(new Error("hub down"));
+    fireEvent.change(container.querySelector("#lt-lambda-dial"), { target: { value: "-4" } });
+    await act(async () => {});
+    expect(container.querySelector("#lt-lambda-dial").value).toBe("-4");
+    expect(pathIn(container).getAttribute("data-lambda")).toBe("-4");
   });
 });
 
@@ -924,7 +950,9 @@ describe("the surface is a reader", () => {
     expect(laneNamed(container, "claim")).toBeFalsy();
 
     for (const [name, fn] of Object.entries(mockAgent)) {
-      if (name !== "loadedRows") expect(fn).not.toHaveBeenCalled();
+      // `staleness` is the dial's HOME READ (RFC-100 slice 7) — called bare on mount, and its only
+      // write is a turn of the knob, asserted in the dial's own suite. Everything else stays uncalled.
+      if (name !== "loadedRows" && name !== "staleness") expect(fn).not.toHaveBeenCalled();
     }
   });
 

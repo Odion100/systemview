@@ -168,11 +168,11 @@ const LOST_SAYS = {
 // takes this path, which is the whole reason the test is `typeof` and not truthiness.
 const tokens = (n) => (typeof n === "number" && Number.isFinite(n) ? n.toLocaleString("en-US") : "—");
 
-// ── THE CURVE'S ONE KNOB (d-staleness-curve) ─────────────────────────────────────────────────────
-// λ is THIS SURFACE'S OWN DIAL for now: it steers the cost curve drawn over the timeline and
-// nothing else yet. The staleness RFC will wire the SAME λ into the delivery scheduler — the gauge
-// and the drawing already read one function (`staleGauge`) — and the storage key is named for the
-// surface rather than for this component so the scheduler can adopt it as-is.
+// ── THE CURVE'S ONE KNOB (d-staleness-curve → RFC-100 slice 7) ───────────────────────────────────
+// λ's HOME is `~/.autobot/context/staleness.json`, reached through `Agent.staleness`: the mount
+// reads it, every turn write-through-merges it, and the scheduler grades from the same file. The
+// storage key below is only the SEED — the value drawn while the door answers, kept because the
+// sibling presentations (clocks, rows) still read it; it is no longer written from here.
 const LAMBDA_KEY = "sv-loaded-context-lambda";
 const LAMBDA_DEFAULT = 3;
 // The curve bends BOTH WAYS — his ask, 2026-12-26: negative λ is fast-early-then-flat, 0 is the
@@ -378,17 +378,42 @@ export default function LoadedTenancy({ agent }) {
   const [windowIdx, setWindowIdx] = useState(0);
   const [openKey, setOpenKey] = useState(null);
   const [paths, setPaths] = useState(false);
-  // λ — read with the same fallback shape the orrery's legend position uses: a stored value is
-  // taken only when it is a number the dial could actually have produced, and anything else —
-  // storage off, a torn value, an out-of-range one — lands on the default rather than on NaN.
+  // λ — THE DIAL'S HOME IS THE FILE, REACHED THROUGH THE DOOR (RFC-100 slice 7: Agent.staleness).
+  // The drawn value SEEDS from the old storage key so the knob does not jump while the door
+  // answers; the file's λ then stands, and every turn WRITES THROUGH — the hub merges λ (and λ
+  // only) into ~/.autobot/context/staleness.json, the same file the scheduler grades from, so the
+  // curve he sees and the grading the system does cannot disagree. The localStorage WRITE is
+  // retired here: a second copy only this folder ever wrote is the drift this slice exists to end.
+  // (clocks/rows still carry their own reads — their adoption is the next retirement.)
   const [lambda, setLambda] = useState(readLambda);
   useEffect(() => {
-    try {
-      window.localStorage.setItem(LAMBDA_KEY, JSON.stringify(lambda));
-    } catch {
-      /* storage off — the dial still works, it just resets next visit */
+    const hub = getAgent();
+    if (!hub || typeof hub.staleness !== "function") return undefined;
+    let alive = true;
+    Promise.resolve(hub.staleness({}))
+      .then((r) => {
+        // Only a λ the dial could have produced moves the knob — an absent file answers with no
+        // `lambda` at all, and that absence is the seed standing, never a zero.
+        if (!alive || !r || typeof r.lambda !== "number") return;
+        if (Number.isFinite(r.lambda) && r.lambda >= LAMBDA_MIN && r.lambda <= LAMBDA_MAX) setLambda(r.lambda);
+      })
+      .catch(() => {
+        /* hub down — the seeded value stands; the dial still draws */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const turnLambda = useCallback((v) => {
+    setLambda(v);
+    const hub = getAgent();
+    if (hub && typeof hub.staleness === "function") {
+      // Fire-and-forget BY DESIGN: a refusal or a lost write leaves the drawn value standing (the
+      // door's own contract — it never clamps), and the next mount re-reads whatever the file
+      // really holds, which is the honest reconciliation.
+      Promise.resolve(hub.staleness({ lambda: v })).catch(() => {});
     }
-  }, [lambda]);
+  }, []);
 
   // ── THE ONE DOOR ─────────────────────────────────────────────────────────────────────────────
   // `agent` is a slot string and may be null before a selection exists. With no selection the door
@@ -608,9 +633,9 @@ export default function LoadedTenancy({ agent }) {
             records
           </button>
           {/* HIS DIAL (d-staleness-curve). λ is the cost curve's one constant — c(p) = e^(λp) —
-              and turning it redraws the curve live. The knob lives ON this surface because the
-              equation is seen and steered in the same place; the delivery scheduler will read the
-              same λ when the staleness RFC lands, through the storage key named above. */}
+              and turning it redraws the curve live AND writes through the door: the scheduler
+              grades from the same file the turn lands in, so the knob turns the SYSTEM, not a
+              drawing (RFC-100 c-the-knob-turns-the-system). */}
           <span className="lt-lambda" title="λ — the cost curve's steepness: c(p) = e^(λp), rising toward the cliff">
             <label className="lt-lambda__word" htmlFor="lt-lambda-dial">
               λ
@@ -626,7 +651,7 @@ export default function LoadedTenancy({ agent }) {
               aria-label="λ — steepness of the cost curve"
               onChange={(e) => {
                 const v = Number(e.target.value);
-                if (Number.isFinite(v)) setLambda(Math.max(LAMBDA_MIN, Math.min(LAMBDA_MAX, v)));
+                if (Number.isFinite(v)) turnLambda(Math.max(LAMBDA_MIN, Math.min(LAMBDA_MAX, v)));
               }}
             />
             <span className="lt-lambda__value">{lambda}</span>

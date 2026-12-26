@@ -337,12 +337,15 @@ describe("the folder itself", () => {
     .filter((f) => f.endsWith(".js") && !f.endsWith(".test.js"))
     .map((f) => [f, fs.readFileSync(path.join(here, f), "utf8")]);
 
-  it("reaches the hub in exactly one place, and that place is `loadedRows`", () => {
+  it("reaches the hub at exactly two doors — `loadedRows` the read, `staleness` λ's home — and no other", () => {
+    // The bound moved with RFC-100 slice 7: the dial's λ lives in the staleness file and is reached
+    // through `Agent.staleness` (read on mount, write-through on a turn). Two doors is now the
+    // contract; a third appearing here is still the thing this test exists to catch.
     const importers = sources.filter(([, text]) => /utils\/hub/.test(text));
     expect(importers.map(([f]) => f)).toEqual(["LoadedTenancy.js"]);
     const text = importers[0][1];
     const calls = [...text.matchAll(/\bhub\.([A-Za-z]+)\s*\(/g)].map((m) => m[1]);
-    expect([...new Set(calls)]).toEqual(["loadedRows"]);
+    expect([...new Set(calls)].sort()).toEqual(["loadedRows", "staleness"]);
   });
 
   // THE BOUND MOVED WITH THE DECISION. This test used to forbid the words outright — `d1`'s "no
