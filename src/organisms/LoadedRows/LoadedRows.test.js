@@ -130,6 +130,9 @@ const LIVE = withCounts({
 
 const hubWith = (loadedRows) => ({
   loadedRows,
+  // λ's home (RFC-100 slice 7): read on mount, written through on a turn. The default world is the
+  // common one — the file absent, no λ in it, the seed stands.
+  staleness: jest.fn().mockResolvedValue({ file: "/h/staleness.json", reachable: true, absent: true }),
   concepts: jest.fn(),
   documentsRegistry: jest.fn(),
   remember: jest.fn(),
@@ -473,11 +476,11 @@ describe("each row's chip reads staleGauge from its own last delivery", () => {
     }
   });
 
-  it("the dial defaults to λ = 3, is bounded 0.5–6, and re-reads every chip live", async () => {
+  it("the dial defaults to λ = 3, is bounded −6…6 (one range with the ledger — the file is one home), and re-reads every chip live", async () => {
     const { container } = await mount(COMPACTED);
     const dial = container.querySelector(".lr-lambda__dial");
     expect(dial.value).toBe("3");
-    expect(dial.min).toBe("0.5");
+    expect(dial.min).toBe("-6");
     expect(dial.max).toBe("6");
 
     fireEvent.change(dial, { target: { value: "5" } });
@@ -488,17 +491,24 @@ describe("each row's chip reads staleGauge from its own last delivery", () => {
     expect(parseFloat(chip.getAttribute("data-share"))).toBeCloseTo(1 - staleGauge(5, 0, pd), 3);
   });
 
-  it("persists λ under the SURFACE's key — `sv-loaded-context-lambda` — so flipping presentations keeps the knob", async () => {
-    const first = await mount(COMPACTED);
-    fireEvent.change(first.container.querySelector(".lr-lambda__dial"), { target: { value: "4.5" } });
-    expect(JSON.parse(window.localStorage.getItem("sv-loaded-context-lambda"))).toBe(4.5);
+  it("λ's HOME IS THE FILE — read through the door on mount, written through on a turn, the localStorage write retired", async () => {
+    // the file's value moves the knob
+    mockAgent = hubWith(jest.fn().mockResolvedValue(COMPACTED));
+    mockAgent.staleness.mockResolvedValue({ lambda: -2.5, file: "/h/s.json", reachable: true, absent: false });
+    const first = render(<LoadedRows agent="systemview-test" />);
+    await waitFor(() => expect(first.container.querySelector(".lr-lambda__dial").value).toBe("-2.5"));
+    expect(mockAgent.staleness).toHaveBeenCalledWith({});
     first.unmount();
 
+    // a turn writes through, and leaves no second copy behind
     const second = await mount(COMPACTED);
-    expect(second.container.querySelector(".lr-lambda__dial").value).toBe("4.5");
+    fireEvent.change(second.container.querySelector(".lr-lambda__dial"), { target: { value: "4.5" } });
+    expect(mockAgent.staleness).toHaveBeenCalledWith({ lambda: 4.5 });
+    expect(window.localStorage.getItem("sv-loaded-context-lambda")).toBe(null);
     second.unmount();
 
-    // a torn stored value lands on the default, never on NaN
+    // the stored key still SEEDS (the ledger wrote it for weeks), and a torn seed lands on the
+    // default, never on NaN — and an absent one is not zero
     window.localStorage.setItem("sv-loaded-context-lambda", "nonsense");
     const third = await mount(COMPACTED);
     expect(third.container.querySelector(".lr-lambda__dial").value).toBe("3");
@@ -627,7 +637,9 @@ describe("the surface is a reader with three unhappy answers of its own", () => 
     expect(rowNamed(container, "claim")).toBeFalsy();
 
     for (const [name, fn] of Object.entries(mockAgent)) {
-      if (name !== "loadedRows") expect(fn).not.toHaveBeenCalled();
+      // `staleness` is the dial's HOME READ (RFC-100 slice 7) — called bare on mount; its only
+      // write is a turn of the knob, asserted in the dial's own test. Everything else stays uncalled.
+      if (name !== "loadedRows" && name !== "staleness") expect(fn).not.toHaveBeenCalled();
     }
   });
 
@@ -692,12 +704,12 @@ describe("the folder itself", () => {
     .filter((f) => f.endsWith(".js") && !f.endsWith(".test.js"))
     .map((f) => [f, fs.readFileSync(path.join(here, f), "utf8")]);
 
-  it("reaches the hub in exactly one place, and that place is `loadedRows`", () => {
+  it("reaches the hub at exactly two doors — `loadedRows` the read, `staleness` the dial's home (RFC-100 slice 7)", () => {
     const importers = sources.filter(([, text]) => /utils\/hub/.test(text));
     expect(importers.map(([f]) => f)).toEqual(["LoadedRows.js"]);
     const text = importers[0][1];
     const calls = [...text.matchAll(/\bhub\.([A-Za-z]+)\s*\(/g)].map((m) => m[1]);
-    expect([...new Set(calls)]).toEqual(["loadedRows"]);
+    expect([...new Set(calls)].sort()).toEqual(["loadedRows", "staleness"]);
   });
 
   it("re-types the equation nowhere — gauge.js stays its one home, read through the import", () => {

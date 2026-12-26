@@ -129,12 +129,19 @@ const tokens = (n) => (typeof n === "number" && Number.isFinite(n) ? n.toLocaleS
 // the two presentations keeps the knob where he left it, and the scheduler reads one value.
 const LAMBDA_KEY = "sv-loaded-context-lambda";
 const LAMBDA_DEFAULT = 3;
-const LAMBDA_MIN = 0.5;
+// The same range as the ledger's dial — one range everywhere, because the FILE is one home: a
+// floor of 0.5 here would reject a −3 the tenancy dial legitimately wrote, and two presentations
+// would disagree about one number. The gauge handles the whole span natively.
+const LAMBDA_MIN = -6;
 const LAMBDA_MAX = 6;
 
 const readLambda = () => {
   try {
-    const raw = Number(JSON.parse(window.localStorage.getItem(LAMBDA_KEY) || "null"));
+    // ABSENT IS NOT ZERO. `Number(JSON.parse(null))` is 0, and with λ's range now including 0 (it
+    // bends both ways), an empty key would silently read as the linear curve instead of the default.
+    const stored = window.localStorage.getItem(LAMBDA_KEY);
+    if (stored === null) return LAMBDA_DEFAULT;
+    const raw = Number(JSON.parse(stored));
     if (Number.isFinite(raw) && raw >= LAMBDA_MIN && raw <= LAMBDA_MAX) return raw;
   } catch {
     /* storage off — the default stands */
@@ -227,14 +234,32 @@ export default function LoadedRows({ agent }) {
   const [windowIdx, setWindowIdx] = useState(0);
   const [openKey, setOpenKey] = useState(null);
   const [paths, setPaths] = useState(false);
+  // λ's stored value is only the SEED — its home is the staleness file, read through the door on
+  // mount and written through on every turn (RFC-100 slice 7); the localStorage write is retired.
   const [lambda, setLambda] = useState(readLambda);
   useEffect(() => {
-    try {
-      window.localStorage.setItem(LAMBDA_KEY, JSON.stringify(lambda));
-    } catch {
-      /* storage off — the dial still works, it just resets next visit */
+    const hub = getAgent();
+    if (!hub || typeof hub.staleness !== "function") return undefined;
+    let alive = true;
+    Promise.resolve(hub.staleness({}))
+      .then((r) => {
+        if (!alive || !r || typeof r.lambda !== "number") return;
+        if (Number.isFinite(r.lambda) && r.lambda >= LAMBDA_MIN && r.lambda <= LAMBDA_MAX) setLambda(r.lambda);
+      })
+      .catch(() => {
+        /* hub down — the seeded value stands */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const turnLambda = useCallback((v) => {
+    setLambda(v);
+    const hub = getAgent();
+    if (hub && typeof hub.staleness === "function") {
+      Promise.resolve(hub.staleness({ lambda: v })).catch(() => {});
     }
-  }, [lambda]);
+  }, []);
 
   // ── THE ONE DOOR — nothing is asked until there is a slot to ask about. ─────────────────────
   const span = WINDOWS[windowIdx][1];
@@ -416,7 +441,7 @@ export default function LoadedRows({ agent }) {
               aria-label="λ — steepness of the cost curve"
               onChange={(e) => {
                 const v = Number(e.target.value);
-                if (Number.isFinite(v)) setLambda(Math.max(LAMBDA_MIN, Math.min(LAMBDA_MAX, v)));
+                if (Number.isFinite(v)) turnLambda(Math.max(LAMBDA_MIN, Math.min(LAMBDA_MAX, v)));
               }}
             />
             <span className="lr-lambda__value">{lambda}</span>

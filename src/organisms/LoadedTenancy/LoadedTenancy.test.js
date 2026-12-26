@@ -687,6 +687,23 @@ describe("the cost curve is drawn over the timeline and λ is his dial", () => {
     expect(mid[1]).toBeCloseTo(100 - staleGauge(3, 0, 0.5) * 98 - 1, 1);
   });
 
+  it("a HEAVIER ROW IS VISIBLY STEEPER — weight multiplies the reading, min(1, w·S), one convention with the clocks view", async () => {
+    const { container } = await mount(
+      withCounts({
+        held: [held("heavy", 6 * HOUR, { weight: 2 }), held("plain", 6 * HOUR)],
+        cliff: cliffAt(30 * MIN),
+      }),
+    );
+    const curveOf = (name) => laneNamed(container, name).querySelector(".lt-curve__path");
+    expect(curveOf("heavy").getAttribute("data-w")).toBe("2");
+    expect(curveOf("plain").getAttribute("data-w")).toBe("1"); // null weight renders the identity, never a fact
+    const midY = (el) => pointsOf(el)[16][1];
+    // more spent at every position = lower y in svg space — and the midpoint is the imported
+    // equation weighted, never a re-typed formula
+    expect(midY(curveOf("heavy"))).toBeLessThan(midY(curveOf("plain")));
+    expect(midY(curveOf("heavy"))).toBeCloseTo(100 - Math.min(1, 2 * staleGauge(3, 0, 0.5)) * 98 - 1, 1);
+  });
+
   it("with no cliff the rows still draw their own clocks — the curve is the row's, not the rule's", async () => {
     const { container } = await mount(); // LIVE carries no cliff
     expect(container.querySelectorAll(".lt-lane__track .lt-curve__path").length).toBeGreaterThan(0);

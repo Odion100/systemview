@@ -82,6 +82,14 @@ function heldRows({ agent, now }) {
       // judgment about whether the hold is stale — that curve has no data behind it yet.
       heldAt: Number(r.heldAt) || null,
       heldForMs: Number(r.heldAt) ? Math.max(0, now - Number(r.heldAt)) : null,
+      // WEIGHT RIDES WHEN THE RECORD CARRIES ONE (RFC-100 §3: authored per reference, a rot-speed
+      // multiplier). The collector does not persist it yet, so today this is null on every row —
+      // shipped anyway so the day it lands in the record it reaches the window with no second
+      // change here. Unusable values (torn, zero, negative) ship as null: the row said nothing.
+      weight: (() => {
+        const w = Number(r.weight);
+        return Number.isFinite(w) && w > 0 ? w : null;
+      })(),
     }))
     .sort((a, b) => (b.heldAt || 0) - (a.heldAt || 0));
   return { held, reachable, absent };

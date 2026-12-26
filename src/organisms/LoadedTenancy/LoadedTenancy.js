@@ -205,17 +205,23 @@ const readLambda = () => {
 // already behind him — and he read it correctly as nonsense (2026-12-26, "the curve is going
 // vertical… adjacent, compaction"): time goes left to right on this strip, and so must the cost.
 // A light stroke under the lanes — the rows stay the subject.
-const CurvePath = ({ lambda, cliffPct }) => {
+const CurvePath = ({ lambda, cliffPct, weight = 1 }) => {
+  // WEIGHT STEEPENS THE READING, NEVER THE EXPONENT — the same `min(1, w·S)` the clocks view
+  // grades with (clocks.js rowGauge), so "a heavier row visibly steeper" is one convention on both
+  // presentations. w = 1 — the identity — until the record carries one (the door ships `weight`
+  // through now; the collector persisting it is autobot's half).
+  const w = Number.isFinite(Number(weight)) && Number(weight) > 0 ? Number(weight) : 1;
   const pts = [];
   for (let i = 0; i <= 32; i += 1) {
     const p = i / 32;
     const x = cliffPct + p * (100 - cliffPct);
-    const y = 100 - staleGauge(lambda, 0, p) * 98 - 1; // 1% of headroom each side, so neither end clips
+    const s = Math.min(1, w * staleGauge(lambda, 0, p));
+    const y = 100 - s * 98 - 1; // 1% of headroom each side, so neither end clips
     pts.push(`${x.toFixed(2)},${y.toFixed(2)}`);
   }
   return (
     <svg className="lt-curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <polyline className="lt-curve__path" points={pts.join(" ")} data-lambda={lambda} />
+      <polyline className="lt-curve__path" points={pts.join(" ")} data-lambda={lambda} data-w={w} />
     </svg>
   );
 };
@@ -284,9 +290,12 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
               parabola the band used to draw, stretched across EACH ROW — rising from the cliff
               rule to the now edge in the row's own track. Not anchored at the row's entry (that
               crammed every curve into the right sliver of a log axis — measured in his window,
-              four rows all starting at 82.7%). Per-row differentiation arrives as WEIGHT steepens
-              the shape (slice 7, w=1 until then); the domain is the window's, same as it ever was. */}
-          {!lane.undated && typeof lambda === "number" ? <CurvePath lambda={lambda} cliffPct={typeof cliffPct === "number" ? cliffPct : 0} /> : null}
+              four rows all starting at 82.7%). Per-row differentiation is WEIGHT steepening the
+              reading — a heavier row visibly steeper, same convention as the clocks view — when
+              the record carries one; the domain is the window's, same as it ever was. */}
+          {!lane.undated && typeof lambda === "number" ? (
+            <CurvePath lambda={lambda} cliffPct={typeof cliffPct === "number" ? cliffPct : 0} weight={lane.row && lane.row.weight != null ? lane.row.weight : 1} />
+          ) : null}
           {lane.undated ? (
             <span className="lt-lane__undated">no moment in the record — nothing to place</span>
           ) : (

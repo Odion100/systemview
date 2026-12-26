@@ -105,6 +105,27 @@ test("HELD AND TOUCHED ARE THE SAME CONTEXT WITH OPPOSITE FAILURE MODES — so a
   });
 });
 
+test("WEIGHT RIDES THE HELD ROW WHEN THE RECORD CARRIES ONE, AND SHIPS NULL WHEN IT SAID NOTHING — RFC-100 §3's rot-speed multiplier, passed through raw so the window steepens by it the day the collector persists it", () => {
+  const holds = {
+    holds: [
+      { id: "heavy", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, weight: 2 },
+      { id: "plain", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN },
+      { id: "torn", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, weight: "fast" },
+      { id: "zero", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, weight: 0 },
+    ],
+  };
+  withWorld({ holds, dials: "", runs: {} }, ({ loadedRows }) => {
+    const r = loadedRows({ agent: "systemview-test", now: NOW });
+    const by = Object.fromEntries(r.held.map((x) => [x.id, x.weight]));
+    assert.strictEqual(by.heavy, 2);
+    // Absent, torn and zero all ship NULL — the row said nothing usable, and null is "said
+    // nothing", which the window renders as the identity rather than as a fact to print.
+    assert.strictEqual(by.plain, null);
+    assert.strictEqual(by.torn, null);
+    assert.strictEqual(by.zero, null);
+  });
+});
+
 test("a re-dial REFRESHES a row rather than adding one — and the row says it was refreshed, which is one of the four raw facts the decision names", () => {
   withWorld({ holds: HOLDS, dials: DIALS, runs: RUNS }, ({ loadedRows }) => {
     const row = loadedRows({ agent: "systemview-test", now: NOW }).touched.find((x) => x.id === "run");

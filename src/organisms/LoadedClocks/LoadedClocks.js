@@ -135,7 +135,11 @@ const tokens = (n) => (typeof n === "number" && Number.isFinite(n) ? n.toLocaleS
 // the ledger does not export it, and this folder does not edit that one.)
 const LAMBDA_KEY = "sv-loaded-context-lambda";
 const LAMBDA_DEFAULT = 3;
-const LAMBDA_MIN = 0.5;
+// The same range as the ledger's dial — the curve bends both ways (negative λ is
+// fast-early-then-flat, 0 the linear limit), and the gauge handles the whole span natively. One
+// range everywhere, because the FILE is one home: a floor of 0.5 here would reject a −3 the
+// tenancy dial legitimately wrote, and the two presentations would disagree about one number.
+const LAMBDA_MIN = -6;
 const LAMBDA_MAX = 6;
 
 // p_now — THIS PRESENTATION'S OWN STAND-IN, named for the surface like λ's so whatever adopts it
@@ -148,7 +152,12 @@ const PNOW_MAX = 0.95;
 
 const readStored = (key, fallback, min, max) => {
   try {
-    const raw = Number(JSON.parse(window.localStorage.getItem(key) || "null"));
+    // ABSENT IS NOT ZERO. `Number(JSON.parse(null))` is 0, and with λ's range now including 0 (it
+    // bends both ways), an empty key would silently read as the linear curve instead of the
+    // default — the same fault the ledger's readLambda already paid for.
+    const stored = window.localStorage.getItem(key);
+    if (stored === null) return fallback;
+    const raw = Number(JSON.parse(stored));
     if (Number.isFinite(raw) && raw >= min && raw <= max) return raw;
   } catch {
     /* storage off — the default stands */
@@ -323,15 +332,33 @@ export default function LoadedClocks({ agent }) {
   const [paths, setPaths] = useState(false);
   // Both dials read with the same fallback shape: a stored value is taken only when it is a number
   // the dial could have produced; storage off, torn or out-of-range lands on the default, never NaN.
+  // λ's stored value is only the SEED — its home is the staleness file, read through the door below
+  // and written through on every turn (RFC-100 slice 7); the localStorage write is retired.
   const [lambda, setLambda] = useState(() => readStored(LAMBDA_KEY, LAMBDA_DEFAULT, LAMBDA_MIN, LAMBDA_MAX));
   const [pNowDial, setPNowDial] = useState(() => readStored(PNOW_KEY, PNOW_DEFAULT, PNOW_MIN, PNOW_MAX));
   useEffect(() => {
-    try {
-      window.localStorage.setItem(LAMBDA_KEY, JSON.stringify(lambda));
-    } catch {
-      /* storage off — the dial still works, it just resets next visit */
+    const hub = getAgent();
+    if (!hub || typeof hub.staleness !== "function") return undefined;
+    let alive = true;
+    Promise.resolve(hub.staleness({}))
+      .then((r) => {
+        if (!alive || !r || typeof r.lambda !== "number") return;
+        if (Number.isFinite(r.lambda) && r.lambda >= LAMBDA_MIN && r.lambda <= LAMBDA_MAX) setLambda(r.lambda);
+      })
+      .catch(() => {
+        /* hub down — the seeded value stands */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const turnLambda = useCallback((v) => {
+    setLambda(v);
+    const hub = getAgent();
+    if (hub && typeof hub.staleness === "function") {
+      Promise.resolve(hub.staleness({ lambda: v })).catch(() => {});
     }
-  }, [lambda]);
+  }, []);
   useEffect(() => {
     try {
       window.localStorage.setItem(PNOW_KEY, JSON.stringify(pNowDial));
@@ -502,8 +529,9 @@ export default function LoadedClocks({ agent }) {
             records
           </button>
           {/* λ — the rot curve's one shape knob, c(p) = e^(λp). Turning it redraws EVERY row's own
-              curve live, because the shape is the system's and never a row's (RFC-100 §3). Same
-              storage key as the tenancy ledger, so the dial survives the presentation flip. */}
+              curve live, because the shape is the system's and never a row's (RFC-100 §3) — and
+              WRITES THROUGH to the one home file, the same file the scheduler grades from and the
+              tenancy ledger's dial writes (RFC-100 c-the-knob-turns-the-system). */}
           <span className="lc-dial" title="λ — the cost curve's steepness: c(p) = e^(λp). One shape for every row; weight only scales a row's reading">
             <label className="lc-dial__word" htmlFor="lc-lambda-dial">
               λ
@@ -519,7 +547,7 @@ export default function LoadedClocks({ agent }) {
               aria-label="λ — steepness of the cost curve"
               onChange={(e) => {
                 const v = Number(e.target.value);
-                if (Number.isFinite(v)) setLambda(Math.max(LAMBDA_MIN, Math.min(LAMBDA_MAX, v)));
+                if (Number.isFinite(v)) turnLambda(Math.max(LAMBDA_MIN, Math.min(LAMBDA_MAX, v)));
               }}
             />
             <span className="lc-dial__value">{lambda}</span>
