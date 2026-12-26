@@ -60,6 +60,9 @@ module.exports = function ({
   // buAPI RFC-048 §4.9 / G-47: records older than this many days are rotated OUT of the .logs file.
   // The read-side `limit` only ever bounded the VIEW; this bounds the file on disk.
   logRetention = 14,
+  // The file's SIZE bound, beside the age bound — because age rotation alone let a file reach
+  // 682MB and then could not run at all (the self-lock above readTailLines). Bytes; floor 8MB.
+  maxLogBytes,
 }) {
   return function (App, system) {
     // one folder for everything SystemView writes into the project.
@@ -80,6 +83,10 @@ module.exports = function ({
     //    a cheap append is the whole reason the format is append-only) and once at startup, so even
     //    a long-idle file is bounded with no new traffic. --
     const LOG_MAX_AGE_MS = Math.max(1, Number(logRetention) || 14) * 24 * 60 * 60 * 1000;
+    // Size bound DEFAULTS WELL UNDER the ~512MiB string ceiling, because the age pass below still
+    // reads the file whole and must always be able to — the size pass runs first to guarantee it.
+    const LOG_MAX_BYTES = Math.max(8 * 1024 * 1024, Number(maxLogBytes) || 128 * 1024 * 1024);
+    const LOG_KEEP_BYTES = Math.floor(LOG_MAX_BYTES / 2);
     const PRUNE_EVERY = 500; // appends between prunes…
     const PRUNE_INTERVAL_MS = 6 * 60 * 60 * 1000; // …or this long, whichever comes first
     let appendsSincePrune = 0;
@@ -142,7 +149,18 @@ module.exports = function ({
     function pruneLog() {
       let kept = 0;
       let removed = 0;
+      let truncatedBytes = 0;
       try {
+        // SIZE FIRST, because the age pass needs the file in hand and a file past the string
+        // ceiling cannot be had: keep the newest half-bound of bytes and let the age pass run on
+        // what remains. The dropped records are never read — that is the point — so they are
+        // reported as bytes, not counted as records.
+        const sizeNow = fs.existsSync(LOG_FILE) ? fs.statSync(LOG_FILE).size : 0;
+        if (sizeNow > LOG_MAX_BYTES) {
+          const tail = readTailLines(LOG_KEEP_BYTES);
+          fs.writeFileSync(LOG_FILE, tail.length ? tail.join("\n") + "\n" : "");
+          truncatedBytes = sizeNow - fs.statSync(LOG_FILE).size;
+        }
         const cutoff = Date.now() - LOG_MAX_AGE_MS;
         const raw = fs.readFileSync(LOG_FILE, "utf8").split("\n");
         const out = [];
@@ -168,7 +186,7 @@ module.exports = function ({
       } catch {}
       appendsSincePrune = 0;
       lastPruneAt = Date.now();
-      return { kept, removed };
+      return { kept, removed, truncatedBytes };
     }
 
     // THE ONE APPEND SEAM every level routes through, so rotation hangs off a single place. The
@@ -235,16 +253,63 @@ module.exports = function ({
       safeEmit(this, record, "debug");
     }
 
-    function getLog({ limit: requestedLimit } = {}) {
+    // THE TAIL IS READ AS BYTES, NEVER THE FILE AS A STRING. Node refuses to build a string past
+    // ~512MiB (buffer.constants.MAX_STRING_LENGTH = 536,870,888), and this file grows without
+    // asking anybody — measured 2026-12-26 on buAPI's Basketball: 682.6MB, the one service over
+    // the ceiling and the only one answering empty. readFileSync threw, the catch swallowed it,
+    // and every read path reported an empty buffer while rotation — which opened with the same
+    // readFileSync — died of the same throw first, so past the ceiling the file could only grow.
+    // Self-locking. A tail read is immune to file size by construction: open, stat, read the last
+    // N bytes, drop the first partial line.
+    function readTailLines(maxBytes) {
+      const fd = fs.openSync(LOG_FILE, "r");
       try {
-        const lines = fs
-          .readFileSync(LOG_FILE, "utf8")
-          .split("\n")
-          .filter(Boolean)
-          .map((line) => JSON.parse(line));
-        return lines.slice(-(requestedLimit || limit));
-      } catch {
-        return [];
+        const size = fs.fstatSync(fd).size;
+        const want = Math.min(size, maxBytes);
+        if (!want) return [];
+        const buf = Buffer.alloc(want);
+        fs.readSync(fd, buf, 0, want, size - want);
+        let text = buf.toString("utf8");
+        if (want < size) {
+          const nl = text.indexOf("\n");
+          text = nl === -1 ? "" : text.slice(nl + 1);
+        }
+        return text.split("\n").filter(Boolean);
+      } finally {
+        fs.closeSync(fd);
+      }
+    }
+
+    // A READ THAT GIVES UP SAYS SO. For a night, "no entries" and "the reader threw" were one
+    // answer — four correct-looking empty reads over a file that held the rows — and an empty
+    // array from a failed read is a log that lies. Total failure answers ONE synthetic entry
+    // naming itself; a torn line is skipped alone, never taken as grounds to answer nothing.
+    function getLog({ limit: requestedLimit } = {}) {
+      const n = requestedLimit || limit;
+      try {
+        if (!fs.existsSync(LOG_FILE)) return [];
+        const budget = Math.min(64 * 1024 * 1024, Math.max(1024 * 1024, n * 32 * 1024));
+        const entries = [];
+        for (const line of readTailLines(budget)) {
+          try {
+            entries.push(JSON.parse(line));
+          } catch {}
+        }
+        return entries.slice(-n);
+      } catch (e) {
+        return [
+          {
+            timestamp: new Date().toISOString(),
+            projectCode,
+            serviceId,
+            module: "SystemView",
+            moduleMethod: "SystemView.getLog",
+            traceId: "internal",
+            level: "error",
+            scope: "log-read-failed",
+            log: { error: String((e && e.message) || e) },
+          },
+        ];
       }
     }
 
