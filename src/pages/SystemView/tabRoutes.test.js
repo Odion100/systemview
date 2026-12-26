@@ -89,6 +89,14 @@ describe("labelOfTab", () => {
     expect(labelOfTab({ kind: "cmds" }, "pc")).toBe("Commands · pc");
   });
 
+  // THE RENAME THE PLANNING ROOM LANDED (2026-12-25, the held-context staleness room): the surface
+  // is named for what it shows — the agent's loaded context — and not for the one rule drawn across
+  // it. The KIND stays `cliff` on purpose: it is a routing key the URL and the pane guards compare,
+  // and renaming the key would break every `tab=cliff` link he has, for a word he never reads.
+  it("names the cliff kind `Loaded Context`, because the cliff is one mark on the page and not the page", () => {
+    expect(labelOfTab({ kind: "cliff" }, "systemview-test")).toBe("Loaded Context · systemview-test");
+  });
+
   it("names an agentdoc by its own label — the door-backed documents keep their names", () => {
     expect(labelOfTab({ kind: "agentdoc", adoc: { label: "def prompt" } }, "pc")).toBe("def prompt");
     expect(labelOfTab({ kind: "agentdoc" }, "pc")).toBe("agent doc");
