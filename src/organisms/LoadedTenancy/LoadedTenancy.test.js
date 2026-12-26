@@ -838,7 +838,7 @@ describe("the delta state draws the real-percent axis", () => {
     const { container } = await mount(REAL);
     pressDelta(container);
     const ticks = [...container.querySelectorAll(".lt-tick")].map((t) => t.textContent);
-    expect(ticks).toContain("auto-compact · 50%");
+    expect(ticks).toContain("50%"); // the cliff tick wears only its percent — the words pushed it off its place
     expect(ticks).toContain("hard valve · 60%");
     // The boundary line through the lanes is the SOFT line, drawn inside the axis — passable.
     const band = container.querySelector(".lt-band--held .lt-grid");
@@ -944,6 +944,25 @@ describe("the delta state draws the real-percent axis", () => {
     expect(unmeasured.container.querySelector("#lt-pnow-dial").disabled).toBe(false);
   });
 
+  it("a CLOSED run froze at its close — no growth, like a lost row; an open one is still living and grows", async () => {
+    // His catch on the first live delta: closed runs were drawing full 25-point bars — "the bar
+    // was supposed to be the length when the run was closed." Where it froze is a position the
+    // run record does not carry yet (G-159), so the frozen bar stands at its foot, honest and
+    // blunt, rather than wearing a length nothing measured.
+    const { container } = await mount(
+      withCounts({
+        skills: [skill("walked-out", 55 * MIN, { open: false }), skill("alive", 55 * MIN, { open: true })],
+        cliff: cliffAt(30 * MIN, { cost: COST, costAbsent: null }),
+        window: { p: null, softPct: 50, hardPct: 60, reachable: true, absent: false, override: "none" },
+      }),
+    );
+    pressDelta(container);
+    const closed = spanIn(laneNamed(container, "walked-out"));
+    expect(pctOf(closed, "width")).toBe(0);
+    const open = spanIn(laneNamed(container, "alive"));
+    expect(pctOf(open, "width")).toBeCloseTo((25 / 62) * 100, 0); // origin stand-in foot, capped growth
+  });
+
   it("a dial carrying contextTokens plants its FOOT for real — and grows a delta bar from there, like every row", async () => {
     const { container } = await mount(REAL);
     pressDelta(container);
@@ -997,6 +1016,10 @@ describe("the delta state draws the real-percent axis", () => {
     // heavy's finish (40 + 25 = 65) lies PAST the drawable edge (62) — an off-axis line is NOT
     // drawn, because clamping it to the edge would place a static mark somewhere it is not.
     expect(limitOf("heavy")).toBeNull();
+    // A WEIGHTED BAR WEARS ITS OWN TINT — his ask, because position alone cannot say weight:
+    // behind now means light OR fully rotted. The weight-1 row stays the band's own colour.
+    expect(spanIn(laneNamed(container, "heavy")).className).toContain("lt-span--weighted");
+    expect(spanIn(laneNamed(container, "placed")).className).not.toContain("lt-span--weighted");
     // And none of this exists in the curve state — the states are separate on purpose.
     fireEvent.click([...container.querySelectorAll(".lt-draw .lt-win")].find((b) => b.textContent === "curve"));
     expect(container.querySelectorAll(".lt-lane__limit")).toHaveLength(0);
@@ -1016,7 +1039,7 @@ describe("the delta state draws the real-percent axis", () => {
     const note = container.querySelector(".lt-record--empty");
     expect(note).toBeTruthy();
     expect(note.textContent).toContain("no window record");
-    expect([...container.querySelectorAll(".lt-tick")].map((t) => t.textContent)).not.toContain("auto-compact · 50%");
+    expect([...container.querySelectorAll(".lt-tick")].map((t) => t.textContent)).not.toContain("hard valve · 60%");
   });
 });
 

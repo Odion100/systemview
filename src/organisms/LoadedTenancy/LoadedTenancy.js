@@ -308,12 +308,19 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
   let headX;
   let limitX = null;
   let footStandIn = false;
+  // A CLOSED RUN FROZE AT ITS CLOSE — his catch, reading the first live delta: "the bar was
+  // supposed to be the length when the run was closed." Nothing closed is gaining context, so a
+  // closed run grows exactly as much as a lost row: not at all. Where it froze is a position the
+  // run record does not yet carry (G-159 asks autobot for open/close stamps, readable now that
+  // the window file exists) — until then the frozen bar stands at its foot rather than wearing a
+  // length nothing measured.
+  const frozen = lane.lost || (lane.group === "skill" && lane.row && lane.row.open === false);
   if (ruler.delta && !lane.undated) {
     const fq0 = ruler.footQ({ p: posP, tokens: tok });
     footStandIn = fq0 === null;
     const fq = fq0 === null ? 0 : fq0;
     footX = ruler.x(fq);
-    headX = ruler.x(ruler.headQ(fq, lane.lost ? 0 : laneWeight));
+    headX = ruler.x(ruler.headQ(fq, frozen ? 0 : laneWeight));
     // A lost row gets no finish line — its clock stopped at the cliff and a finish line on a dead
     // bar is decoration. And a finish line PAST THE DRAWABLE EDGE is not drawn at all: clamping it
     // to the edge would place a mark somewhere it is not, which is the one thing a static line
@@ -378,7 +385,14 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
             <span
               className={`lt-span lt-span--${lane.group}${lane.reachesNow ? " lt-span--now" : ""}${
                 lane.hasSpan ? "" : " lt-span--point"
-              }${lane.lost ? " lt-span--lost" : ""}${ruler.mirror ? " lt-span--rtl" : ""}`}
+              }${lane.lost ? " lt-span--lost" : ""}${ruler.mirror ? " lt-span--rtl" : ""}${
+                // A WEIGHTED BAR WEARS ITS OWN TINT — his ask: "some type of indication on the
+                // bar, something subtle, maybe just the color change" — because position alone
+                // cannot say it: behind now means light OR fully rotted, and only the tint plus
+                // the finish line disambiguate. The number itself is one expand away.
+                ruler.delta && Number(laneWeight) > 0 && Number(laneWeight) !== 1 ? " lt-span--weighted" : ""
+              }`}
+              data-w={ruler.delta && Number(laneWeight) !== 1 ? laneWeight : undefined}
               style={style}
               data-start-age={lane.startAge}
               data-end-age={lane.endAge}
@@ -1145,7 +1159,9 @@ export default function LoadedTenancy({ agent }) {
               <li>
                 a bar grows <b>only when the window grows</b> — <code>weight × gain</code>: weight 2 grows 2% per real 1%,
                 under 1 grows slower. <b>No clock moves anything.</b> Without weight the heads align with <b>now</b>; a
-                weighted bar runs ahead of it — the bar is rot-distance, not position.
+                weighted bar runs ahead of it and <b>wears its own tint</b> — the bar is rot-distance, not position, and a
+                head sitting ON its finish line is fully rotted whatever its weight. A <b>closed</b> run froze at its
+                close: no growth, like a lost row.
               </li>
               <li>
                 <span className="lt-key lt-key--cliff-dotted" /> the <b>dotted line</b> is the agent&apos;s own

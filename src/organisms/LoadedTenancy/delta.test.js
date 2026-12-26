@@ -90,7 +90,9 @@ describe("deltaAxis — the real-percent frame", () => {
     const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 40 });
     const byLabel = Object.fromEntries(a.ticks.map((t) => [t.label, t]));
     expect(byLabel["0%"].pct).toBe(100); // the origin tick rides the mirror too
-    expect(byLabel["auto-compact · 50%"].boundary).toBe(true);
+    // The cliff tick wears only its percent — the words pushed the label off its true place.
+    expect(byLabel["50%"].boundary).toBe(true);
+    expect(byLabel["50%"].pct).toBeCloseTo(a.x(50), 5);
     expect(byLabel["hard valve · 60%"].hard).toBe(true);
     expect(byLabel["hard valve · 60%"].rulerOnly).toBeUndefined();
     expect(byLabel.now.pct).toBeCloseTo(a.x(40), 5);

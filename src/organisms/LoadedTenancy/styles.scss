@@ -785,6 +785,13 @@
   border-left: 1px dashed var(--sv-dead);
 }
 
+// A WEIGHTED BAR'S TINT — subtle on purpose ("maybe just the color change"): the hue leans away
+// from the band's own blue so a weighted row reads different at a glance, and the amount is not
+// encoded in the colour — the finish line and the expand carry the number.
+.lt-span--weighted {
+  filter: hue-rotate(28deg) saturate(1.25);
+}
+
 // THE DELTA LEGEND'S KEYS — the same marks the chart draws, each colour read twice.
 .lt-key--cliff-dotted {
   width: 0;

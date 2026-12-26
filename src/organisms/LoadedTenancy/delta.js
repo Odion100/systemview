@@ -137,8 +137,10 @@ export function deltaAxis({ softPct, hardPct, nowPct, newestPos } = {}) {
         .filter((t) => t < soft - 6 && t < edgePct)
         .map((t) => ({ label: `${t}%`, pct: x(t) })),
       // THE CLIFF — dotted, through the lanes — and the VALVE with it: two lines, each its own
-      // tone, so where a bar stands between them is readable without the ruler.
-      { label: `auto-compact · ${soft}%`, pct: x(soft), boundary: true },
+      // tone, so where a bar stands between them is readable without the ruler. The cliff tick
+      // wears ONLY its percent — his catch: "the word 50% has auto compaction next to it, which
+      // pushes it from what actually is." The red and the dots say which line this is.
+      { label: `${soft}%`, pct: x(soft), boundary: true },
       { label: `hard valve · ${hard}%`, pct: x(hard), hard: true },
       { label: "now", pct: x(np), now: true },
     ],
