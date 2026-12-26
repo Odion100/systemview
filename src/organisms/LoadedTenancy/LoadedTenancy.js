@@ -227,7 +227,7 @@ const Detail = ({ lane, now }) => (
   </dl>
 );
 
-const Lane = ({ lane, ruler, now, open, onToggle, lambda }) => {
+const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
   const left = lane.undated ? 0 : ruler.pct(lane.startAge);
   const right = ruler.pct(lane.endAge || 0);
   const width = Math.max(0, right - left);
@@ -261,11 +261,13 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda }) => {
         </span>
 
         <span className="lt-lane__track">
-          {/* THE ROW'S OWN CURVE — his ruling, and RFC-100 §3's claim: each row draws its own
-              curve from its own entry toward now; no band draws a generic one. The start is this
-              row's first touch (the big clock runs from first acquaintance); the shape is the one
-              λ dial's; weight steepens it when weights ship (slice 7, w=1 until then). */}
-          {!lane.undated && typeof lambda === "number" ? <CurvePath lambda={lambda} cliffPct={lane.undated ? 0 : ruler.pct(lane.startAge)} /> : null}
+          {/* THE ROW'S CURVE — his ruling, said fifteen times and finally heard right: the SAME
+              parabola the band used to draw, stretched across EACH ROW — rising from the cliff
+              rule to the now edge in the row's own track. Not anchored at the row's entry (that
+              crammed every curve into the right sliver of a log axis — measured in his window,
+              four rows all starting at 82.7%). Per-row differentiation arrives as WEIGHT steepens
+              the shape (slice 7, w=1 until then); the domain is the window's, same as it ever was. */}
+          {!lane.undated && typeof lambda === "number" ? <CurvePath lambda={lambda} cliffPct={typeof cliffPct === "number" ? cliffPct : 0} /> : null}
           {lane.undated ? (
             <span className="lt-lane__undated">no moment in the record — nothing to place</span>
           ) : (
@@ -339,7 +341,7 @@ const Band = ({ band, ruler, now, paths, openKey, onToggle, extra, cliffPct, lam
             {typeof cliffPct === "number" ? <i className="lt-cliff__rule" style={{ left: `${cliffPct}%` }} /> : null}
           </span>
           {band.lanes.map((lane) => (
-            <Lane key={lane.key} lane={lane} ruler={ruler} now={now} open={openKey === lane.key} onToggle={onToggle} lambda={lambda} />
+            <Lane key={lane.key} lane={lane} ruler={ruler} now={now} open={openKey === lane.key} onToggle={onToggle} lambda={lambda} cliffPct={cliffPct} />
           ))}
         </div>
       ) : null}

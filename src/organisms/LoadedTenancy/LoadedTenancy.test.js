@@ -650,18 +650,19 @@ describe("the cost curve is drawn over the timeline and λ is his dial", () => {
       .split(" ")
       .map((pair) => pair.split(",").map(Number));
 
-  it("EVERY ROW draws its own curve from its own entry — no band draws a generic one", async () => {
+  it("EVERY ROW draws the parabola across its own track — rule to now, no band generic", async () => {
     const { container } = await mount(WITH_CLIFF);
-    // One path per DATED ROW — his ruling and RFC-100 §3's claim — and none in the band overlay.
+    // One path per DATED ROW — his ruling, the SAME curve the band used to draw, per row — and
+    // none in the band overlay. Anchoring at the row's entry was measured wrong in his window
+    // (four rows crammed at 82.7%): the domain is the WINDOW's, rule to now, in every track.
     expect(container.querySelectorAll(".lt-lane__track .lt-curve__path")).toHaveLength(3);
     expect(container.querySelectorAll(".lt-grid .lt-curve__path")).toHaveLength(0);
-    // Each curve starts at ITS OWN row's entry and climbs to the now edge — the row's own clock.
+    const rule = pctOf(container.querySelector(".lt-grid .lt-cliff__rule"), "left");
     container.querySelectorAll(".lt-lane").forEach((laneEl) => {
       const path = laneEl.querySelector(".lt-curve__path");
       if (!path) return;
       const pts = pointsOf(path);
-      const entry = pctOf(laneEl.querySelector(".lt-span"), "left");
-      expect(pts[0][0]).toBeCloseTo(entry, 1);
+      expect(pts[0][0]).toBeCloseTo(rule, 1);
       expect(pts[pts.length - 1][0]).toBeCloseTo(100, 1);
       // And the COST RISES toward now: strictly, at every sample (svg y falls as cost climbs).
       for (let i = 1; i < pts.length; i += 1) expect(pts[i][1]).toBeLessThan(pts[i - 1][1]);
