@@ -181,6 +181,19 @@ addresses**: a relation's `to=` is a click that lands on the target concept's ro
 it lives in. Aliases show on the row — several names, one door. A `derived=` ontology reads
 distinguishably, exactly as it does in a document.
 
+**The table splits by CITIZEN — his ruling, 2026-12-26: "not everything is the concept.
+There's definitions now, there's chunks."** Since RFC-099 made memories concept records and
+RFC-100 §7 made chunks nameless instances, one undifferentiated list lies about what the set is.
+The browser shows three parts, each read on its own terms: **definitions** (the authored
+vocabulary — labels and aliases on the row, the pairwise charts' only population), **memories**
+(dated records with their five-door demand ledgers — the raw material, filtered out of the
+instruments by default and shown here as their own part, never mixed into the vocabulary),
+and **chunked instances** (passages of doctrine, skills and RFCs — addressable, walkable from,
+and never pulled into the charts, §7's bound). A reader arriving at the table expecting
+definitions meets definitions — the other citizens are present, labeled, and apart.
+
+<claim id="c-the-table-splits-by-citizen" owner="systemview-test" kind="behavioural">When he opens the concept table, definitions, memories and chunked instances read as three parts — a definition row carries its labels and aliases, a memory row its dated demand, an instance row its address — and no part's population inflates another's</claim>
+
 ### The data doors
 
 The hub (`api/`) gains read-only endpoints over records autobot's objectives already promise:
