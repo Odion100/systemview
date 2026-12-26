@@ -39,6 +39,11 @@ Everything below is autobot's machinery (`electron/agents/concepts.cjs`, the del
 
 The hold row gains `deliveredAt: [{at, p, moment}]` — appended by every delivery, never rewritten. `at` is the clock, `p` is window position at delivery (what the gauge reads), `moment` names which door delivered (`collection`, `boundary`, `worklist`, `nudge`, `reabsorb`). Re-collection of the same concept by the same run APPENDS — `heldAt` keeps the first acquaintance; attaching a document twice is two meetings with one concept, and the age of the first is part of the story. `concepts({held:true})` prints the ledger per hold the way memory rows print their doors.
 
+<claim id="c-every-delivery-is-on-the-record" kind="contractual" owner="autobot">When an agent asks what its run is standing on, each hold answers with its meetings — when it was delivered, through which door, and how far into the window — not only its birthday</claim>
+<claim id="c-a-second-meeting-never-erases-the-first" kind="contractual" owner="autobot">When a run collects the same concept again, the hold's history grows by one entry and the first acquaintance keeps its date</claim>
+
+**Do these claims add up to the intent?** §1's intent is that whether-and-when content was in front of the agent becomes readable state. The first claim buys the read; the second buys the record's honesty under re-collection, which is the one write path that could quietly rewrite history. Not claimed: the row's exact field shape (below the level a spec speaks at) and the save()/all() both-lists build note (the owner's own test, named in slice 1).
+
 ### §2 · Collection is a delivery moment — the first entry is written at attach
 
 Attaching a document (or opening a skill with a foot) already collects; it now also DELIVERS, asymmetrically — **inject what the conversation has not seen**:
@@ -49,6 +54,11 @@ Attaching a document (or opening a skill with a foot) already collects; it now a
 | a **declared** concept — the agent just read the defining document | name + the author's sentence |
 
 The injected block is an INSTRUCTION, not a list — it opens by telling the agent what to do with what it now stands on (review, explore), exact wording the builder's. Every payload row carries the same chrome: the address (re-dialable), the via and the author's `relationship=` sentence, and its gauge. Collection delivery writes the ledger's first entry, so staleness is computable from the run's first minute. The moment obeys the same delivery budget as every other; overflow is named, never silent.
+
+<claim id="c-attaching-stands-you-on-the-work-now" kind="contractual" owner="autobot">Upon attaching a document or opening a skill with a foot, the agent is handed what it now stands on in the same turn — a referenced concept as its clipped block, a declared one as its name and the author's sentence — and the hold's ledger starts then, not at the next boundary</claim>
+<claim id="c-overflow-is-named" kind="contractual" owner="autobot">When a collection brings more than the moment's budget carries, the agent is told by name what was left out — never a silent truncation</claim>
+
+**Do these claims add up to the intent?** The intent is closing the dead zone between attach and the first boundary — the hottest stretch of the run. The first claim is that closure plus the asymmetry (seen content never re-sent whole); the second keeps the budget honest at this new moment. Not claimed: the injected instruction's exact wording, which the design leaves to the builder on purpose.
 
 ### §3 · The gauge — normalized per hold, one knob
 
@@ -62,16 +72,30 @@ S = (e^(λ·p_now) − e^(λ·p_d)) / (e^λ − e^(λ·p_d))        p_d = positi
 
 **λ has one home:** `~/.autobot/context/staleness.json` — `{lambda, reabsorbBar}`. The Loaded Context surface draws the curve and carries the dial (the lane's localStorage interim adopts this file through a hub door when this lands); the scheduler reads the same file. One equation, exported once per side, pinned by the same test values (λ=3: p_d .2→.9 ≈ .71, p_d .7→.9 ≈ .56).
 
+<claim id="c-one-equation-two-surfaces" kind="contractual" owner="autobot">The gauge lives once per side and both sides answer the pinned values — at λ three, absorbed at twenty percent and read at ninety reads about point seven one; absorbed at seventy reads about point five six — so the curve the user sees and the grading the scheduler does cannot disagree</claim>
+<claim id="c-the-knob-turns-the-system" kind="behavioural" owner="systemview-test" reviewers="autobot">When the user moves the λ dial on the Loaded Context page, the new value lands in the one home file, the drawn curve follows it, and the scheduler's next grading reads the same number — no second copy anywhere</claim>
+
+**Do these claims add up to the intent?** The intent is one knob with one meaning. The first pins the equation on both sides of the repo line; the second is the user's experience of turning it — write, draw, grade, all one number. Not claimed separately: λ's default value, which exists to be turned.
+
 ### §4 · The scheduler — an unbribable sort, and the zeroth row
 
 At every delivery moment, the budget spends itself in order of **least recently delivered** — the ranking under any rising cost curve, so the order cannot storm and needs no constant. λ shapes the GAUGE: what a row displays, what the budget consults for *how much* to send (a hold near S=0 earns nothing; mid earns name+sentence; high earns the clip), never the order.
 
 **An empty held set is maximal staleness — the same mechanism, a different payload.** No second watcher: a sourced run with zero holds reads S=1 from birth, the existing moments fire as they already do, and the payload is GUIDANCE — you are standing on nothing; attach the documents the work is about, declare `relevant`, build the context — naming WHICH empty it is off the collection layer's own readings (declares-nothing, points-elsewhere, stanza-refused, declared-not-registered; G-139).
 
+<claim id="c-the-cliff-never-bursts" kind="contractual" owner="autobot">While the window nears a compaction, delivery keeps its order and its ramp — a hold delivered recently earns nothing even at the cliff's edge, and the boundary is never preceded by a burst of re-injection</claim>
+<claim id="c-standing-on-nothing-is-said" kind="contractual" owner="autobot">When a sourced run holds nothing, the agent is told it is standing on nothing at the moments that already fire — with which empty it is and what to do about it — and collecting real holds is what ends the telling</claim>
+
+**Do these claims add up to the intent?** The intent is graduated delivery with no storm and no second watcher. The first is his lifecycle said from the agent's side — a little more as attention decays, never a panic at the cliff, because the boundary re-delivers anyway. The second is the zeroth row: the empty set riding the same mechanism as the stalest possible hold. Not claimed: the sort's implementation (least-recently-delivered is the design's derivation, checked through the no-burst behaviour it guarantees).
+
 ### §5 · Two clocks — light touches, then re-absorption
 
 - **The small clock** — S since the LAST delivery — drives §4's graduated touches.
 - **The big clock** — S computed from the INITIAL `heldAt`, **never reset by light touches** — drives FULL RE-ABSORPTION: past `reabsorbBar`, the moment stops topping up and delivers the instance whole (§6) — for a skill, the pointer that says re-read the skill; for a document stanza, the stanza entire. A drip of light touches must not forever defer the full re-read while the paraphrase of the whole rots underneath; only re-absorption writes the big clock.
+
+<claim id="c-drips-never-replace-the-whole" kind="contractual" owner="autobot">While light touches keep a hold's small clock fresh, the big clock still runs from first acquaintance — past the bar the agent gets the thing whole, a skill as its re-read pointer, a document as its stanza entire — and only that full delivery resets it</claim>
+
+**Do these claims add up to the intent?** One claim because it is one lie seen at once: a drip that forever defers the full re-read while the paraphrase rots. The claim carries both clocks, the bar, and the reset in a single check — deliver light touches, watch the big clock keep running, cross the bar, get the whole.
 
 ### §6 · The instance — stanzas mint nodes, and nodes resolve
 
@@ -82,6 +106,11 @@ Registering a stanza mints an **instance record** in the concept store, keyed th
 - **The injection unit:** §2 and §5 deliver ABOUT instances — concepts arrive with the document that brought them, because concepts never travel alone here (`via=` was always this, unnamed).
 - **Not precluded:** an instance of `person` with relationship edges is the same record shape; this RFC mints document instances only.
 
+<claim id="c-a-stanza-is-a-node-you-can-dial" kind="contractual" owner="autobot">Upon a document with a foot registering, dialing its instance address answers with the document as a node — typed by its self-concept, carrying its references as edges — and a skill's foot answers the same way despite having no registry row</claim>
+<claim id="c-references-become-walkable" kind="contractual" owner="autobot">When a definition is dialed, the documents that reference it are listed as its instances, and the walk continues through them — who else references what this gap references is answerable without opening a file</claim>
+<claim id="c-a-renumber-orphans-nothing" kind="contractual" owner="autobot">When a document's registry id changes or is contested, its instance address stands — the path is the key and the id only an attribute — so nothing pointing at the instance breaks</claim>
+
+**Do these claims add up to the intent?** The intent is that what a stanza registers is reachable and traversable as a node. Dial, walk, and survive-a-renumber are the three separate looks: existence with type and edges, the graph answering the homeless question autobot measured, and the adopted key doing the one job the document id could not. Not claimed: the record's internal shape, and the `person` future — explicitly not minted here.
 
 **THE KEY IS THE PART TO CHANGE, AND IT IS NOT THE RECORD — autobot, 2026-12-26.** The approval block asks whether instances belong in the store at all. They do, and the reason is measurable in the store rather than arguable: a document's DECLARED concepts are already durable through the `home=` join, but what a document POINTS AT is not. `collectFor` re-reads the file on every collection (`declarationOf(n.abs)`, `concepts.cjs:1694`) and persists the result only as per-run hold rows keyed `{id, scope, run, by}` — which clear when the run closes. So *"walk from this gap to what it references"* has no durable record behind it anywhere, and neither the registry row nor a `home=` join can grow one. §6 is storing a fact with no existing home. Build it.
 
@@ -104,6 +133,12 @@ Search returns chunks, and a chunk is a dead end: an address (`corpus:<name>:<so
 - **Citizenship bounds**, his own and load-bearing: excluded from pairwise findings and from the orrery, resolvable only by address or by walking from something, the vector stays the docs index's existing one — nothing re-embeds.
 - **Direction:** stored once, read both ways — every dial prints OUT and IN, so `used-by` is the free reverse read, and reciprocal authoring stays refused as a second copy of one fact.
 - **What this opens, named because it is the point:** with memories on concepts (RFC-099) and edges on chunks, the NOTES SHELF has no remaining job of its own — a note dissolves into the edge or the memory that carries its sentence. The retirement itself is a maintenance pass, not this RFC's slice; this RFC builds the place notes dissolve INTO.
+
+<claim id="c-a-search-hit-can-be-walked-from" kind="contractual" owner="autobot">When a chunk is dialed, the answer says where it sits — the next passage, the previous one, its heading, and the concept it documents — with nothing having been stored for it</claim>
+<claim id="c-an-edge-written-on-a-passage-keeps" kind="contractual" owner="autobot">When an agent writes an edge on a chunk, the next reader who dials that chunk meets the edge and its sentence — and chunks nobody wrote on still store nothing</claim>
+<claim id="c-chunks-never-crowd-the-charts" kind="contractual" owner="autobot">A reader of the concept charts and the findings pass never meets a chunk in them — a chunk instance answers only by address, or by walking from something that names it</claim>
+
+**Do these claims add up to the intent?** The intent is that a search hit stops being a dead end, authored edges get a durable place, and none of it pollutes the concept layer. Walk-from-derived, write-and-keep, never-crowd are the three looks, and the second one carries the storage rule (persist only where authorship happened) from both sides. Not claimed: note retirement — the not-add list holds it out on purpose.
 
 ## Slices — landing order
 
@@ -131,6 +166,12 @@ The piece most worth rejecting is §6. If instances do not belong in the concept
 </approval>
 
 ## Claims
+
+**The walk behind the press, section by section.** §1 carries two claims (the read, and honesty under re-collection); §2 two (the dead zone closed with the asymmetry, the budget's overflow named); §3 two (one equation pinned on both sides, the knob's single meaning — the one claim systemview owns); §4 two (no burst at the cliff, the empty set told); §5 one (the drip never replaces the whole — one lie seen at once); §6 three (dial the node, walk the references, survive a renumber); §7 three (walk from a search hit, an authored edge keeps, chunks never crowd the charts). The Terms, objective, problem and slices sections state and order; they decide nothing checkable of their own. Fifteen total, each one look.
+
+**What no single group buys, said here where the whole set is judged:** nothing claims the system's overall token economy — that the ramp plus re-absorption costs less attention than today's boundary-only delivery. That is the design's bet, measurable only in use, and a claim on it would be unmarkable for months; the planning room carries the measured costs it rests on.
+
+**And one honesty bound on every proof here: met is not delivered.** The machinery rides four processes with four ages — a suite is fresh per run, a saved spec rides the hub, the MCP doors ride the shell, npm serves the registry — so a claim can be honestly met the day its commit lands and not be live at any given door until that door's host restarts. Proofs in these folds say met-at-commit; none of them testify that a running process has it.
 
 <approval ask="Is this the complete list of claims for RFC-100?">
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
