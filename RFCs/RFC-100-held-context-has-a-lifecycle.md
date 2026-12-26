@@ -173,7 +173,7 @@ The piece most worth rejecting is §6. If instances do not belong in the concept
 
 **And one honesty bound on every proof here: met is not delivered.** The machinery rides four processes with four ages — a suite is fresh per run, a saved spec rides the hub, the MCP doors ride the shell, npm serves the registry — so a claim can be honestly met the day its commit lands and not be live at any given door until that door's host restarts. Proofs in these folds say met-at-commit; none of them testify that a running process has it.
 
-<approval ask="Is this the complete list of claims for RFC-100?">
+<approval ask="Is this the complete list of claims for RFC-100?" verdict="approved">
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
 when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
 is NOT here.
