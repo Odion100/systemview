@@ -1,6 +1,7 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import LoadedTenancy from "./LoadedTenancy";
+import { staleGauge } from "./gauge";
 
 // WHAT THIS SURFACE OWES, AS OPPOSED TO WHAT THE DOOR OWES.
 //
@@ -162,6 +163,8 @@ const pctOf = (el, prop) => parseFloat((el.getAttribute("style") || "").match(ne
 
 afterEach(() => {
   jest.useRealTimers();
+  // The λ dial persists itself — a value one test turned must not become another test's default.
+  window.localStorage.clear();
 });
 
 // ── the ledger, on the data that actually exists ──────────────────────────────────────────────
@@ -182,39 +185,30 @@ describe("the ledger on the lopsided records he has today", () => {
     expect(mortal.textContent).toContain("the mortal half");
   });
 
-  // CLAIM `c-the-window-names-the-layer-it-is-showing` — ADDED 2026-12-25, AND THE CLAIM WAS MARKED
-  // MET WITHOUT IT. The mark's own account named a `tools/*.mjs` probe for its seven checks, and a
-  // script somebody runs is a `:::cmd` — the behavioural tier. This claim carries no `kind=`, so it
-  // reads CONTRACTUAL, which owes a test or a run and explicitly excludes a cmd. The evidence was
-  // real and simply never became something the change loop re-runs, which is the exact failure
-  // `metClaims` exists to stop: marked is not met.
+  // THE NAMES THE PLANNING ROOM LANDED (2026-12-25, the window-half tasks block), superseding
+  // `c-the-window-names-the-layer-it-is-showing`'s wording while keeping its discipline: every
+  // register is named in the word AND in the label a screen reader hears, because a register named
+  // only in a visual span is named for some readers only.
   //
-  // THE NEGATIVE HALF IS THE LOAD-BEARING ONE, and it is three PHRASES rather than three words. The
-  // page is still headed "Loaded" and still says "holding is how a dial survives a compaction" —
-  // neither is the layer being NAMED for loading or holding. What was struck is the three names for
-  // the SET: "the held set", "loop context", "loaded context". Asserting the bare words would go red
-  // on correct prose, which is the worthless-translation failure one tier down.
+  // The standing half reads RELEVANT CONTEXT — `relevant` is the verb the hold machinery already
+  // uses (`relevant:` on a worklist) and `context` is what the thing IS. The mortal concepts half
+  // reads CONTEXT, bare: it is the same substance without the standing. The struck names for the
+  // SET stay struck — the TAB now reads "Loaded Context" (tabRoutes.js, where tabs are named), but
+  // nothing INSIDE the surface calls the layer that.
   //
-  // AND THE PROPERTY-NOT-MECHANISM SENTENCE IS WHY THIS IS MARKABLE BEFORE SLICE 8. The standing
-  // half states what is TRUE of the layer — it stands while the run is open and survives a
-  // compaction — and no longer how it is delivered. "composed loop context" goes false the moment
-  // delivery moves to the moments, so both directions are asserted here: the property present, the
-  // mechanism absent. A commit that changes the cadence cannot falsify a sentence that never named it.
-  it("names the standing half RELEVANT and says what is true of it, carrying none of the three struck names for the set", async () => {
+  // AND THE PROPERTY-NOT-MECHANISM SENTENCE SURVIVES THE RENAME: the standing half states what is
+  // TRUE of the layer — it stands while the run is open and survives a compaction — never how it is
+  // delivered, so a commit that changes the delivery cadence cannot falsify it.
+  it("names the standing half RELEVANT CONTEXT and the mortal half CONTEXT, carrying none of the struck names for the set", async () => {
     const { container } = await mount();
     const standing = container.querySelector(".lt-register--standing");
     const mortal = container.querySelector(".lt-register--mortal");
 
-    // What he is standing on is CALLED the relevant half — in the word and in the label a screen
-    // reader hears, because a register named only in a visual span is named for some readers only.
-    expect(standing.querySelector(".lt-register__word").textContent).toBe("relevant");
-    expect(standing.getAttribute("aria-label")).toBe("relevant — the standing half");
+    expect(standing.querySelector(".lt-register__word").textContent).toBe("relevant context");
+    expect(standing.getAttribute("aria-label")).toBe("relevant context — the standing half");
 
-    // The mortal half is STILL `touched`, which is the decision rather than an omission: the pair's
-    // axis is SURVIVAL, not subject, so renaming only the standing half is correct and a case
-    // demanding both would assert the opposite of what was decided.
-    expect(mortal.querySelector(".lt-register__word").textContent).toBe("touched");
-    expect(mortal.getAttribute("aria-label")).toBe("touched — the mortal half");
+    expect(mortal.querySelector(".lt-register__word").textContent).toBe("context");
+    expect(mortal.getAttribute("aria-label")).toBe("context — the mortal half");
 
     // THE PROPERTY, not the mechanism — true today and true after delivery moves to the moments.
     expect(standing.textContent).toContain("it stands for as long as its run is open, and it survives a compaction");
@@ -222,6 +216,35 @@ describe("the ledger on the lopsided records he has today", () => {
     const page = container.querySelector(".lt").textContent;
     for (const struck of ["the held set", "loop context", "loaded context", "composed loop context"])
       expect(page).not.toContain(struck);
+  });
+
+  // THE SKILLS LEFT THE MORTAL REGISTER (the tasks block's third rename). A skill run is not a
+  // dialed concept — it is a procedure absorbed whole, whose run record survives the compaction
+  // that kills its prose — and filing it under the concepts' head made two kinds of thing read as
+  // one. It is now its own group, LOADED SKILLS, standing directly beside relevant context; what a
+  // skill ROW shows did not change, which the facts assertions below pin.
+  it("stands the skills in their own `loaded skills` group, beside relevant context and OUTSIDE the context register", async () => {
+    const { container } = await mount();
+    const skills = container.querySelector(".lt-register--skills");
+    expect(skills).toBeTruthy();
+    expect(skills.getAttribute("aria-label")).toBe("loaded skills");
+    expect(skills.querySelector(".lt-register__word").textContent).toBe("loaded skills");
+
+    // The skills band moved WITH its group — in the new register, out of the mortal one.
+    expect(skills.querySelector(".lt-band--skills")).toBeTruthy();
+    expect(container.querySelector(".lt-register--mortal .lt-band--skills")).toBeFalsy();
+    expect(container.querySelector(".lt-register--mortal .lt-band--concepts")).toBeTruthy();
+
+    // DIRECTLY ADJACENT to relevant context — the two groups that survive a compaction stand
+    // together, and nothing sits between them.
+    expect(container.querySelector(".lt-register--standing").nextElementSibling).toBe(skills);
+
+    // And a skill row says exactly what it said before the move: the rename moved rendering,
+    // never content.
+    expect(skills.querySelectorAll(".lt-lane")).toHaveLength(4);
+    expect(laneNamed(container, "rfc-execution").textContent).toContain("open — still being walked");
+    expect(laneNamed(container, "rfc-execution").textContent).toContain("3/7 steps");
+    expect(laneNamed(container, "gap-processing").textContent).toContain("closed");
   });
 
   it("renders both registers and every band even when two of the three are near empty", async () => {
@@ -601,7 +624,99 @@ describe("no cliff is three different answers", () => {
   });
 });
 
-// ── THE BOUND: NO DERIVED STALENESS SCORE ─────────────────────────────────────────────────────
+// ── THE CURVE AND HIS DIAL (d-staleness-curve, 2026-12-25) ────────────────────────────────────
+// The planning room landed one equation — c(p) = e^(λp), normalized per hold — and this surface is
+// where it is SEEN and STEERED in the same place: the curve drawn over the timeline the chart
+// already has, the λ dial beside it. The overlay reads `staleGauge`, the one exported function;
+// these tests pin that it reads it rather than re-typing it.
+describe("the cost curve is drawn over the timeline and λ is his dial", () => {
+  const WITH_CLIFF = withCounts({
+    held: [held("claim", 6 * HOUR)],
+    touched: [touched("before", 50 * MIN, { lost: true })],
+    skills: [skill("rfc-execution", 55 * MIN, { open: true, lost: true })],
+    cliff: cliffAt(30 * MIN),
+    sources: {
+      holds: { file: "/h", reachable: true, absent: false },
+      dials: { file: "/d", reachable: true, absent: false, torn: 0 },
+      runs: { dir: "/r", reachable: true, absent: false },
+      compactions: { dir: "/l", reachable: true, absent: false },
+    },
+  });
+
+  const pathIn = (container) => container.querySelector(".lt-grid .lt-curve__path");
+  const pointsOf = (el) =>
+    el
+      .getAttribute("points")
+      .split(" ")
+      .map((pair) => pair.split(",").map(Number));
+
+  it("rises from the now edge to the rule, in every band's own overlay — one axis, one geometry", async () => {
+    const { container } = await mount(WITH_CLIFF);
+    // One path per band that has lanes, exactly like the rule it rises toward.
+    expect(container.querySelectorAll(".lt-grid .lt-curve__path")).toHaveLength(3);
+    const pts = pointsOf(pathIn(container));
+    const rule = pctOf(container.querySelector(".lt-grid .lt-cliff__rule"), "left");
+    // It starts at the now edge and lands ON the cliff mark — the mark the chart already draws.
+    expect(pts[0][0]).toBeCloseTo(100, 1);
+    expect(pts[pts.length - 1][0]).toBeCloseTo(rule, 1);
+    // And the COST RISES toward the cliff: strictly, at every sample (svg y falls as cost climbs).
+    for (let i = 1; i < pts.length; i += 1) expect(pts[i][1]).toBeLessThan(pts[i - 1][1]);
+  });
+
+  it("reads the one exported equation — the midpoint is staleGauge's own value, never a re-typed one", async () => {
+    const { container } = await mount(WITH_CLIFF);
+    const pts = pointsOf(pathIn(container));
+    const mid = pts[16]; // p = 16/32 = 0.5
+    expect(mid[1]).toBeCloseTo(100 - staleGauge(3, 0, 0.5) * 98 - 1, 1);
+  });
+
+  it("with no cliff there is no curve, because there is nothing for the cost to rise toward", async () => {
+    const { container } = await mount(); // LIVE carries no cliff
+    expect(container.querySelector(".lt-curve")).toBeFalsy();
+    // the dial still stands — it is the surface's knob, not the cliff's
+    expect(container.querySelector(".lt-lambda__dial")).toBeTruthy();
+  });
+
+  it("the dial defaults to λ = 3, is bounded 0.5–6, and redraws the curve live", async () => {
+    const { container } = await mount(WITH_CLIFF);
+    const dial = container.querySelector(".lt-lambda__dial");
+    expect(dial.value).toBe("3");
+    expect(dial.min).toBe("0.5");
+    expect(dial.max).toBe("6");
+    expect(container.querySelector(".lt-lambda__value").textContent).toBe("3");
+
+    const before = pathIn(container).getAttribute("points");
+    fireEvent.change(dial, { target: { value: "5" } });
+    expect(pathIn(container).getAttribute("data-lambda")).toBe("5");
+    expect(pathIn(container).getAttribute("points")).not.toBe(before);
+    // Steeper is a SHAPE, checkable: at the halfway point a λ=5 curve has spent less of its height
+    // than λ=3 had — the cost concentrates toward the cliff as λ grows.
+    expect(pointsOf(pathIn(container))[16][1]).toBeCloseTo(100 - staleGauge(5, 0, 0.5) * 98 - 1, 1);
+    expect(staleGauge(5, 0, 0.5)).toBeLessThan(staleGauge(3, 0, 0.5));
+  });
+
+  it("persists λ under `sv-loaded-context-lambda` and reads it back with the fallback shape", async () => {
+    const first = await mount(WITH_CLIFF);
+    fireEvent.change(first.container.querySelector(".lt-lambda__dial"), { target: { value: "4.5" } });
+    expect(JSON.parse(window.localStorage.getItem("sv-loaded-context-lambda"))).toBe(4.5);
+    first.unmount();
+
+    // A fresh mount meets the turned dial, not the default — the knob stays where he left it.
+    const second = await mount(WITH_CLIFF);
+    expect(second.container.querySelector(".lt-lambda__dial").value).toBe("4.5");
+    expect(pathIn(second.container).getAttribute("data-lambda")).toBe("4.5");
+    second.unmount();
+
+    // A torn stored value lands on the default, never on NaN — the read-with-fallback shape.
+    window.localStorage.setItem("sv-loaded-context-lambda", "nonsense");
+    const third = await mount(WITH_CLIFF);
+    expect(third.container.querySelector(".lt-lambda__dial").value).toBe("3");
+  });
+});
+
+// ── THE BOUND: NO ROW CARRIES A DERIVED SCORE — the curve belongs to the axis ─────────────────
+// d-staleness-curve added the window's cost curve WITHOUT touching this bound: rows still take no
+// colour and no number from age, and the forbidden words stay off the surface.
 describe("no row carries a derived score", () => {
   it("nothing in the rendered surface places a row on a curve", async () => {
     const { container } = await mount();

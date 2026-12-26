@@ -32,8 +32,8 @@ const ContextCog = ({ agent = "" }) => (
     <button
       type="button"
       className="agent-chat__bandcog-btn"
-      title="the cliff page — what this agent is holding, what it has touched, and where its last compaction fell"
-      aria-label="Open the cliff page"
+      title="Loaded Context — what this agent is holding, what it has touched, and where its last compaction fell"
+      aria-label="Open the Loaded Context page"
       onClick={() => {
         const d = { kind: "cliff", projectCode: agent || "" };
         window.dispatchEvent(new CustomEvent("sv:openCenterKind", { detail: d }));

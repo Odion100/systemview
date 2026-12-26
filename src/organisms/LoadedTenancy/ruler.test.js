@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { makeRuler, humanAge, clockOf, MINUTE, HOUR, DAY, WEEK } from "./ruler";
 import { buildBands, cliffMark, recordState } from "./lanes";
+import { staleGauge } from "./gauge";
 
 // THE RULER IS THE ONLY MEASUREMENT THIS SURFACE MAKES, so it is the one place a score could hide:
 // a threshold, a band, a value that stops being monotonic. These claims are that it is a map and
@@ -242,6 +243,51 @@ describe("the cliff is normalised without either absence being flattened", () =>
   });
 });
 
+// ── THE GAUGE (d-staleness-curve) — the planning room's numbers, pinned ───────────────────────
+// S = (e^(λ·p_now) − e^(λ·p_d)) / (e^λ − e^(λ·p_d)), each hold's spent fraction of ITS OWN
+// possible life. The two worked examples below are the DECISION's own: they are what "stale" and
+// "moderate, no scream" were calibrated against, so a change that moves them is a change to the
+// agreement and not a refactor.
+describe("the per-hold staleness gauge is the planning room's equation, exactly", () => {
+  it("absorbed at 20%, read at 90%: S ≈ 0.71 at λ=3 — stale", () => {
+    expect(staleGauge(3, 0.2, 0.9)).toBeCloseTo(0.715, 3);
+    expect(Math.round(staleGauge(3, 0.2, 0.9) * 100) / 100).toBe(0.71);
+  });
+
+  it("absorbed at 70%, read at 90%: S ≈ 0.56 at λ=3 — moderate, no scream", () => {
+    expect(staleGauge(3, 0.7, 0.9)).toBeCloseTo(0.563, 3);
+    expect(Math.round(staleGauge(3, 0.7, 0.9) * 100) / 100).toBe(0.56);
+  });
+
+  // THE DEGENERATE LIMIT THE DECISION NAMES: at λ→0 the exponential flattens and the gauge is the
+  // plain relative delta (p_now − p_d)/(1 − p_d). Checked numerically at λ=0.0001 AND analytically
+  // at λ=0, because the two paths through the function must agree.
+  it("degrades toward the plain relative delta as λ → 0", () => {
+    const delta = (0.9 - 0.2) / (1 - 0.2); // 0.875
+    expect(staleGauge(0.0001, 0.2, 0.9)).toBeCloseTo(delta, 4);
+    expect(staleGauge(0, 0.2, 0.9)).toBeCloseTo(delta, 10);
+    expect(staleGauge(0.0001, 0.7, 0.9)).toBeCloseTo((0.9 - 0.7) / (1 - 0.7), 4);
+  });
+
+  it("is 0 at the absorption point and 1 at the boundary — a 0-to-1 per hold, never past either end", () => {
+    expect(staleGauge(3, 0.2, 0.2)).toBe(0);
+    expect(staleGauge(3, 0.2, 1)).toBeCloseTo(1, 10);
+    // delivered "after" now, or absorbed at the boundary itself — fully fresh, never NaN
+    expect(staleGauge(3, 0.9, 0.2)).toBe(0);
+    expect(staleGauge(3, 1, 1)).toBe(0);
+  });
+
+  it("the normalization is PER HOLD — the same distance costs more the later it starts, but never storms to 1", () => {
+    // the same 0.2-wide delta, read at three absorption points: monotonic in urgency, all bounded
+    const early = staleGauge(3, 0.1, 0.3);
+    const mid = staleGauge(3, 0.5, 0.7);
+    const late = staleGauge(3, 0.8, 1); // the whole remaining life — exactly 1
+    expect(early).toBeLessThan(mid);
+    expect(late).toBeCloseTo(1, 10);
+    expect(mid).toBeLessThan(1);
+  });
+});
+
 // ── `lost` IS COPIED, NEVER COMPUTED ──────────────────────────────────────────────────────────
 // The lane layer must not own the comparison. If it ever compared a row's age to the cliff itself,
 // tone would be varying with age again through the back door — so the only input is the boolean.
@@ -299,10 +345,18 @@ describe("the folder itself", () => {
     expect([...new Set(calls)]).toEqual(["loadedRows"]);
   });
 
-  it("names no score, no threshold and no curve anywhere in its code", () => {
+  // THE BOUND MOVED WITH THE DECISION. This test used to forbid the words outright — `d1`'s "no
+  // score before data". d-staleness-curve (2026-12-25) landed the curve, so the bound is now about
+  // WHERE the equation lives: gauge.js is its one home, every other file reads it through the
+  // import, and nothing anywhere re-types the formula. `Math.exp` is the tell — a second
+  // exponential in this folder is a second spelling of the equation, which is where the surface's
+  // curve and the scheduler's gauge would start to drift.
+  it("writes the staleness equation in exactly one place — gauge.js — and no thresholds anywhere", () => {
     for (const [f, text] of sources) {
       const code = text.replace(/\/\/[^\n]*/g, ""); // the comments explain the bound; the code must not break it
-      expect([f, /stale|freshness|\bdecay\b|threshold/i.test(code)]).toEqual([f, false]);
+      expect([f, /Math\.exp|Math\.E\b/.test(code)]).toEqual([f, f === "gauge.js"]);
+      // the gauge is a reading, never a verdict: nothing in this folder compares it to a cutoff
+      expect([f, /threshold/i.test(code)]).toEqual([f, false]);
     }
   });
 });

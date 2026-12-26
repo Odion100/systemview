@@ -123,7 +123,11 @@ export function labelOfTab(t, pc) {
   }
   if (t.kind === "stats") return `Stats · ${pc}`;
   if (t.kind === "board") return `Board · ${pc}`;
-  if (t.kind === "cliff") return `Cliff · ${pc}`;
+  // THE SURFACE IS NAMED FOR WHAT IT SHOWS, NOT FOR ONE MARK ON IT. The planning room's rename
+  // (reports/2026-12-25-held-context-staleness-planning.md, the window-half tasks block): the tab
+  // reads "Loaded Context" — the cliff is one rule across that context, not the page's name. The
+  // KIND stays `cliff` because it is a key in routes, URLs and pane guards, not a word he reads.
+  if (t.kind === "cliff") return `Loaded Context · ${pc}`;
   if (t.kind === "links") return `Links · ${pc}`;
   if (t.kind === "cmds") return `Commands · ${pc}`;
   if (t.kind === "logs") return `Logs · ${(t.logs && (t.logs.methodName || t.logs.moduleName || t.logs.serviceId)) || pc}`;
