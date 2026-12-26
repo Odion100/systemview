@@ -351,6 +351,12 @@ when the document exists.
 - **The window half** — the tasks block above, dispatched to lanes.
 - **Coining's lifecycle** — the one genuinely open thread: coined-as-debt, absorbed-and-superseded
   by documents, the memory fork's shape one tier up. Parked; lands later or rides the RFC.
+- **Is worklist-movement really a moment?** — his doubt, 2026-12-26: it may be an idea from
+  before the curve was ironed out, and with the gauge pacing delivery the moment set may be
+  slimmer than RFC-095's inheritance. Unlanded — the moment stays until a ruling — and the
+  direction he did set: SOME OF THESE BECOME CONFIGURABLE FROM THE CONTROL PANEL, which is the
+  Loaded Context page — moment toggles beside the λ dial, because the tuning era is experiments
+  and the operating page is where experiments belong.
 - **Does a FULL-BODY dial satisfy the big clock?** — his reading, 2026-12-26, offered as musing
   and parked as exactly that: an agent that grabs its concepts on its own may never owe the hard
   re-read. True for the small clock by design (self-maintenance is the property). The big clock is
