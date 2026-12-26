@@ -98,13 +98,27 @@ these are the relevant concepts"* — is the step past it.
 
 **The fork:** how stale a held concept's last delivery is. Linear delta treats 20 window-points the same at 40% and at 85%; his call is that it must NOT — the same distance matters more as the window approaches compaction, because the boundary is where the paraphrase replaces the reasoning.
 
-**The shape that falls out, and it has exactly one constant.** Let attention-cost density rise exponentially with window position: `c(p) = e^(λp)`. A hold delivered at position `p_d`, read when the window is at `p_now`, carries
+**The shape that falls out, and it has exactly one constant — NORMALIZED PER HOLD, his catch.**
+Attention-cost density rises exponentially with window position: `c(p) = e^(λp)`. A raw area
+between delivery and now would inflate every hold together as the window nears the cliff — a burst
+of injections right before a boundary that re-delivers everything anyway. So the gauge is each
+hold's spent fraction of ITS OWN possible life, relative to where it was absorbed:
 
 ```
-staleness = ∫ c(p) dp from p_d to p_now  =  (e^(λ·p_now) − e^(λ·p_d)) / λ
+S = ∫c from p_delivered to p_now  ÷  ∫c from p_delivered to 1
+  = (e^(λ·p_now) − e^(λ·p_d)) / (e^λ − e^(λ·p_d))      — 0 to 1, per hold
 ```
 
-— the AREA under the curve between absorption and now. Twenty points crossed near the cliff weigh far more than the same twenty crossed early, which is his requirement stated as geometry. One knob: λ. At λ→0 the whole thing degrades to the plain linear delta, so the dial's bottom is the simple system and turning it up buys cliff-aversion. The scheduler stays a SORT (rank holds by this number at every delivery moment — no threshold anywhere); the loud line, if ever wanted, is a pct-gated hook reading the same number.
+Absorbed at 20%, read at 90%: S ≈ 0.71 (λ=3) — stale. Absorbed at 70%, read at 90%: S ≈ 0.56 —
+moderate, no scream. Near the cliff nothing jumps to 1 by position alone, so walking toward
+compaction never triggers an injection storm — the delta is RELATIVE, starting point to ending
+point, which is the requirement in his words.
+
+**And the SORT never needed the curve at all** — at any moment, least-recently-delivered is the
+ranking under any rising cost density; order cannot storm either. What λ shapes is the GAUGE: the
+0-to-1 a row displays, a loud line reads, and the budget uses to decide how much to spend — never
+the order. The dial steers urgency; the sort stays unbribable. At λ→0 the gauge degrades to the
+plain relative delta `(p_now − p_d)/(1 − p_d)`.
 
 **Where the knob lives:** the Loaded Context surface — the curve drawn into the timeline the chart already has (the ruler with its cliff mark), and the dial beside it, so the equation is seen and steered in the same place. One equation, one home; the delivery scheduler reads the same λ.
 
