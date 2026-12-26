@@ -618,10 +618,16 @@ export default function LoadedTenancy({ agent }) {
         ) : null}
       </div>
 
+      {/* THE THREE REGISTERS — renamed by the planning room (the window-half tasks block,
+          2026-12-25): the standing half reads RELEVANT CONTEXT, the mortal concepts half reads
+          CONTEXT, and the skills moved OUT of the mortal register into LOADED SKILLS, standing
+          directly beside relevant context. A skill run is not a dialed concept — it is a procedure
+          absorbed whole, with a run record that survives what its prose does not — and filing it
+          under the same head as the dials made the two read as one kind of thing. */}
       <div className="lt-registers">
-        <section className="lt-register lt-register--standing" aria-label="relevant — the standing half">
+        <section className="lt-register lt-register--standing" aria-label="relevant context — the standing half">
           <h4 className="lt-register__head">
-            <span className="lt-register__word">relevant</span>
+            <span className="lt-register__word">relevant context</span>
             <span className="lt-register__reads">
               the standing half — it stands for as long as its run is open, and it survives a compaction
               {cliff.at === null ? null : <b className="lt-register__crosses"> — the rule crosses this register and greys nothing in it</b>}
@@ -632,11 +638,23 @@ export default function LoadedTenancy({ agent }) {
           ) : null}
         </section>
 
-        <section className="lt-register lt-register--mortal" aria-label="touched — the mortal half">
+        <section className="lt-register lt-register--skills" aria-label="loaded skills">
           <h4 className="lt-register__head">
-            <span className="lt-register__word">touched</span>
+            <span className="lt-register__word">loaded skills</span>
             <span className="lt-register__reads">
-              the mortal half — what was dialed as concept or absorbed as procedure, living inside one conversation
+              procedures absorbed whole — an open run is still being walked; its record resumes a compaction, its prose does not
+            </span>
+          </h4>
+          {skills ? (
+            <Band band={skills} ruler={ruler} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} />
+          ) : null}
+        </section>
+
+        <section className="lt-register lt-register--mortal" aria-label="context — the mortal half">
+          <h4 className="lt-register__head">
+            <span className="lt-register__word">context</span>
+            <span className="lt-register__reads">
+              the mortal half — what was dialed as concept, living inside one conversation
             </span>
           </h4>
           {concepts ? (
@@ -656,9 +674,6 @@ export default function LoadedTenancy({ agent }) {
                 ) : null
               }
             />
-          ) : null}
-          {skills ? (
-            <Band band={skills} ruler={ruler} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} />
           ) : null}
         </section>
       </div>
@@ -690,14 +705,20 @@ export default function LoadedTenancy({ agent }) {
             Mortal rows left of it are greyed: the record of them survives, the conversation that held them does not. A
             standing row crosses it and never greys.
           </li>
+          <li>
+            <span className="lt-key lt-key--curve" /> the <b>cost curve</b> is <code>c(p) = e^(λp)</code>, rising from
+            the now edge toward the cliff — the price of distance, steered by the <b>λ</b> dial. It belongs to the
+            timeline, never to a row.
+          </li>
         </ul>
         <p className="lt-bound">
           No row carries a derived score. Position is the timestamp rendered and nothing on this surface takes colour from
           age — tone says which record a row came from, whether its run is open, and whether the door marked it{" "}
-          <code>lost</code>, all three of which are facts the door shipped. The cliff is the one derived mark the design
-          allows, and it is derived in the door against the call ledger rather than here against a clock. The door returns{" "}
-          <code>score: null</code>, and this surface is the first thing producing the data a curve would need. Read at{" "}
-          <b>{clockOf(now)}</b>, re-read every {REREAD_MS / 1000}s.
+          <code>lost</code>, all three of which are facts the door shipped. The cliff is the one derived mark on any row,
+          and it is derived in the door against the call ledger rather than here against a clock. The one curve drawn here
+          is the window&apos;s own cost density — <code>c(p) = e^(λp)</code>, the equation the planning room landed — and
+          it is a property of the axis, not a value any row wears. The door still returns <code>score: null</code>. Read
+          at <b>{clockOf(now)}</b>, re-read every {REREAD_MS / 1000}s.
         </p>
       </div>
     </div>

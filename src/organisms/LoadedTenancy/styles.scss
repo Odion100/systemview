@@ -201,10 +201,13 @@
     color: var(--sv-text-muted);
   }
 
-  // The two registers are told apart by a rail, not by a wash — a filled background behind one half
+  // The registers are told apart by a rail, not by a wash — a filled background behind one half
   // would compete with the spans, which are the only things here that are allowed to carry meaning.
+  // The skills rail wears `--sv-blue` because that is the run records' tone everywhere on this
+  // surface; pulling the group out of the mortal register did not change which record feeds it.
   &--standing .lt-register__word { border-left: 3px solid var(--sv-indigo); padding-left: 7px; }
-  &--mortal .lt-register__word { border-left: 3px solid var(--sv-blue); padding-left: 7px; }
+  &--skills .lt-register__word { border-left: 3px solid var(--sv-blue); padding-left: 7px; }
+  &--mortal .lt-register__word { border-left: 3px solid var(--sv-amber); padding-left: 7px; }
 }
 
 .lt-band {
