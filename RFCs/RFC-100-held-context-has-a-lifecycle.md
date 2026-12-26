@@ -129,6 +129,7 @@ is NOT here.
 <ontology label="RFC-100 — held context has a lifecycle" scope="project:systemview-test" at="1798250000000">
 
 <uses ref="concept:system:rfc" relationship="what this document is — the design that turns the planning room's seven decisions into buildable slices"/>
+<uses ref="concept:agent:systemview-test:cliff-table" relationship="the ground this design derives from — the gauge, the ledger and the two clocks are this table's compaction row given arithmetic, so whoever executes a slice must be standing on the table itself, not a paraphrase of it"/>
 <uses ref="concept:agent:systemview-test:held-set" relationship="the subject — this design gives the held set its ledger, its gauge, and its lifecycle"/>
 <uses ref="concept:agent:systemview-test:working-context" relationship="the decay this design measures: attention-staleness is this layer's mortality happening to held content, now read off the window position"/>
 <uses ref="concept:system:memory" relationship="the precedent for the ledger — the five-door usage record that stops a zero from lying is what deliveredAt[] is for holds"/>
