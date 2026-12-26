@@ -367,6 +367,34 @@ The tuning era is experiments, and the operating page is where experiments belon
 deliver is his knob, beside the curve it interacts with.
 </decision>
 
+<decision label="One read door — the search collapses into context(); concepts keeps what is not search" id="d-one-read-door" owner="odion" state="decided" chose="context() is the ONE search over every citizen — the read-time kind filter comes off, the answer reserves PER-KIND SLOTS (definitions / memories / chunks), and an address dial through it answers the NODE view (OUT, IN, REFERENCED BY); concepts keeps standing (held/hold/drop), the coining gate's definite no, findings and edge-writes" by="him: 'maybe just searching the regular context will get you what you want… the relevant concepts — what you're holding right now — will tell you how to search', then 'once I approve an RFC… you're gonna amend it freely… you should be updating our RFC'">
+**The ground:** §6–§7 make every citizen concept-shaped, so two search doors over one graph was a
+seam with no cut under it — and labels-first is the same convergence as the answer form.
+
+**Autobot measured it twice, same day, and both numbers shaped the design.** First: there is
+already ONE INDEX — both searches hit `concepts.COLLECTION()`, and `context.cjs:1591` filters
+definitions OUT at read time, so the collapse is deleting a filter clause; nothing re-embeds, and
+§7's chart bound is structurally safe (`converging()` filters on the kind field separately, never
+through the search path). Second: merging naively DISPLACES — six questions run both ways, **17
+of 30 memory hits pushed out of the top five, one question losing all five**, and the displacement
+is systematic: it tracks concept coverage, so the best-defined subjects lose every dated gotcha
+exactly where the answer looks most authoritative. That is what makes per-kind slots a
+requirement, not a tuning — every answer already labels its layer, so the structure exists.
+
+**The node view lands WITH the collapse, never after:** `context()`'s dial prints OUT edges only
+today — IN and REFERENCED BY are assembly from calls already in that file (`relations(at)`,
+`instances.about`) — and shipping the collapse without them makes the only remaining read door go
+quiet on *who points at this*.
+
+**And his same-day extension — memories ride the edges:** tie memories to the work's concepts
+(the maintenance step already landed) and post-compaction the collection hands back the concepts
+with their memories one edge away in the node view — search slots protect the SEARCH door,
+edges carry the dated records through the STANDING door, and both directions already exist
+because an edge is stored once and read both ways. One measurement rides the amendment: autobot's
+crowding check stays beside it. → lands as the RFC-100 amendment, announced to the marking pass
+before the file is touched.
+</decision>
+
 ## What is still open
 
 - **Is worklist-movement really a moment?** — his doubt, 2026-12-26: it may be an idea from
