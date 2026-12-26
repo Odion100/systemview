@@ -59,7 +59,7 @@ A foot references PASSAGES beside definitions — his landing, reopening the roo
 
 The injected block is an INSTRUCTION, not a list — it opens by telling the agent what to do with what it now stands on (review, explore), exact wording the builder's. Every payload row carries the same chrome: the address (re-dialable), the via and the author's `relationship=` sentence, and its gauge. Collection delivery writes the ledger's first entry, so staleness is computable from the run's first minute. The moment obeys the same delivery budget as every other; overflow is named, never silent.
 
-<claim id="c-a-pinned-passage-comes-back" owner="autobot">When a document's foot references a passage, attaching the document holds it — and the agent is re-met with it as attention decays: the heading as a light touch, the clip mid, the passage entire at re-absorption</claim>
+<claim id="c-a-pinned-passage-comes-back" kind="contractual" owner="autobot">When a document's foot references a passage, attaching the document holds it — and the agent is re-met with it as attention decays: the heading as a light touch, the clip mid, the passage entire at re-absorption</claim>
 <claim id="c-attaching-stands-you-on-the-work-now" kind="contractual" owner="autobot">Upon attaching a document or opening a skill with a foot, the agent is handed what it now stands on in the same turn — a referenced concept as its clipped block, a declared one as its name and the author's sentence — and the hold's ledger starts then, not at the next boundary</claim>
 <claim id="c-overflow-is-named" kind="contractual" owner="autobot">When a collection brings more than the moment's budget carries, the agent is told by name what was left out — never a silent truncation</claim>
 
