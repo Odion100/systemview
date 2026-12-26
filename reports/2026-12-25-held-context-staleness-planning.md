@@ -395,6 +395,20 @@ crowding check stays beside it. → lands as the RFC-100 amendment, announced to
 before the file is touched.
 </decision>
 
+<decision label="The ledger's axis is PERCENT of context, and the line ahead is the boundary" id="d-the-axis-is-percent" owner="odion" state="decided" chose="the Loaded Context axis converts from log-time to percent-of-window: 0% at the cliff, the auto-compact boundary at the far edge, now where the session actually sits; each row's bar is ITS OWN DELTA — absorption point to now, resetting on delivery; each row's curve is its own gauge from its own p_d; λ extends so the curve can bend both ways" by="him, third telling: 'if the chart said percentage like I told you… that should line up with our auto-compaction line' and 'the bar expresses your delta from the context at injection up to the compaction line… one hour doesn't make any sense'">
+**Why the time axis could never be fixed by any λ:** the gauge lives in window coordinates —
+delta from each row's own absorption position toward the boundary — and it was being drawn in
+log-time, where the live hour is squeezed into the right fifth. Every curve crossed every bar
+early; flattening the dial to 0.5 was the only way it stopped lying, which was the tell that the
+SPACE was wrong, not the shape. **And the line drawn today is the LAST cliff, behind the session;
+the line the page is about is the boundary AHEAD** — on the percent axis the cliff is the left
+edge and the auto-compact threshold is what every bar grows toward. Dependency named, not hidden:
+the records carry time, not token position (autobot G-122), so the geometry builds against the
+declared stand-in mapping and snaps to true p the day per-entry positions ship. The cost strip
+already proves the door knows window sizes at the cliff (551,617 → 30,214 measured on his own
+session).
+</decision>
+
 ## What is still open
 
 - **Is worklist-movement really a moment?** — his doubt, 2026-12-26: it may be an idea from

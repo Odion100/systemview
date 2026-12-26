@@ -262,9 +262,14 @@ The bound is enforced in a second place independently: the pairwise pass filters
 freely"* — from the room's `d-one-read-door`, with both of autobot's measurements in hand.
 
 **One search.** §6–§7 made every citizen concept-shaped, and there is already one index: both
-searches hit `concepts.COLLECTION()`, with definitions filtered OUT of `context()`'s answer at
-read time (`context.cjs:1591`). The filter comes off. Nothing re-embeds, and the §7 chart bound is
-untouched because `converging()` filters on the kind field itself, never through the search path.
+searches hit `concepts.COLLECTION()`. The kind filter at `context.cjs:1591` is not an exclusion to
+remove — it IS the per-kind slot machinery: definitions have answered in `context()`'s CONCEPT
+layer since RFC-092. What starved the answer was the definitions slot hard-capped at two — over
+six live questions, 16 of 28 definitions above the floor were dropped by that cap, worst case the
+subject's own definition (*"what is a gap"* answered without `concept:system:gap`, 0.516, above
+floor). Honestly-sized per-kind slots replace the cap; nothing re-embeds, and the §7 chart bound
+is untouched because `converging()` filters on the kind field itself, never through the search
+path.
 
 **Per-kind slots, because a naive merge displaces.** Measured over six live questions run both
 ways: 17 of 30 memory hits pushed out of the top five, one question losing all five — and the
