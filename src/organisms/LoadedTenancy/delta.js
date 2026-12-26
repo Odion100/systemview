@@ -37,7 +37,17 @@
 // a dialed concept's foot is REAL where the dial carries `contextTokens` (G-122), placed as its
 // share of the newest reading. A row with neither is a stand-in at the origin, named as one.
 
-export const BASE_DELTA_PCT = 25; // his number: "a good delta of 25 in a 50-point window"
+export const BASE_DELTA_PCT = 25; // his default: "a good delta of 25 in a 50-point window"
+
+// HIS KNOB (2026-12-26, watching the weight fixtures): "I should be able to control what the
+// delta is… if I could right now, I could bring it down to two just to see if they all fire."
+// The base is a PARAMETER of the frame with 25 as its default — one number, clamped to a band a
+// chart can draw, because a hand-typed 500 would push every finish line off the axis and read as
+// the lines being broken.
+export const clampBaseDelta = (v) => {
+  const n = num(v);
+  return n !== null && n >= 1 && n <= 50 ? n : BASE_DELTA_PCT;
+};
 
 // ABSENT IS NOT ZERO, BY NAME — `Number(null)` is 0 and 0 is a REAL reading here (a token position
 // of 0 is the very start of the window), so null and undefined are excluded before the Number is
@@ -53,9 +63,10 @@ const num = (v) => {
 /** The REAL window growth at which a weighted bar reaches the finish line — arithmetic for the
  *  facts and titles, NOT geometry: the drawn line stays at BASE_DELTA_PCT from the foot and the
  *  WEIGHT is in the bar's speed, so a weight-2 bar arrives there at 12.5 real points. */
-export function maxDeltaOf(weight) {
+export function maxDeltaOf(weight, base = BASE_DELTA_PCT) {
   const w = num(weight);
-  return w !== null && w > 0 ? BASE_DELTA_PCT / w : BASE_DELTA_PCT;
+  const b = clampBaseDelta(base);
+  return w !== null && w > 0 ? b / w : b;
 }
 
 /**
@@ -68,10 +79,13 @@ export function maxDeltaOf(weight) {
  *                  number; every bar's head derives from it, which is the alignment he asked for
  * @param newestPos the newest token position on record — the denominator that places a dial row
  */
-export function deltaAxis({ softPct, hardPct, nowPct, newestPos } = {}) {
+export function deltaAxis({ softPct, hardPct, nowPct, newestPos, baseDelta } = {}) {
   const soft = num(softPct);
   const hard = num(hardPct);
   if (soft === null || hard === null || soft <= 0 || hard <= 0) return null;
+  // The finish distance — his knob, defaulting to 25. Every cap and every finish line below reads
+  // THIS, so turning the dial moves the whole geometry together or not at all.
+  const base = clampBaseDelta(baseDelta);
   const edgePct = Math.max(hard, soft) + 2; // room past the valve, so an overshoot draws
   const np = Math.min(edgePct - 1, Math.max(1, num(nowPct) === null ? 1 : num(nowPct)));
   // `len` is a DISTANCE in track percent; `x` is a POSITION, mirrored — zero on the right.
@@ -105,14 +119,14 @@ export function deltaAxis({ softPct, hardPct, nowPct, newestPos } = {}) {
     // trap's cousin: zero meaning something and being treated as unsaid.
     const speed = w === null ? 1 : Math.max(0, w);
     const real = Math.max(0, np - f);
-    return f + Math.min(speed * real, BASE_DELTA_PCT);
+    return f + Math.min(speed * real, base);
   };
 
-  // THE FINISH LINE — static, the same distance from every foot: BASE_DELTA_PCT window points.
-  // Weight never moves it; weight decides how fast the bar arrives.
+  // THE FINISH LINE — static, the same distance from every foot: `base` window points (his dial,
+  // default 25). Weight never moves it; weight decides how fast the bar arrives.
   const finishQ = (foot) => {
     const f = num(foot);
-    return f === null ? null : f + BASE_DELTA_PCT;
+    return f === null ? null : f + base;
   };
 
   return {
@@ -122,6 +136,7 @@ export function deltaAxis({ softPct, hardPct, nowPct, newestPos } = {}) {
     edgePct,
     soft,
     hard,
+    base,
     np,
     nowX: x(np),
     x,

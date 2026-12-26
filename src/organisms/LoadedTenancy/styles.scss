@@ -335,6 +335,17 @@
 }
 
 // ── λ — THE CURVE'S ONE KNOB ──────────────────────────────────────────────────────────────────
+// HIS MAX-DELTA KNOB — rides the lambda dial's frame; the number input is its own shape.
+.lt-mdelta input {
+  width: 52px;
+  font-size: 12px;
+  background: transparent;
+  color: var(--sv-text);
+  border: 1px solid var(--sv-border, rgba(127, 127, 127, 0.35));
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
 .lt-lambda {
   display: inline-flex;
   align-items: center;

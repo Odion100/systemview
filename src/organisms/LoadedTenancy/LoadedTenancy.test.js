@@ -834,6 +834,32 @@ describe("the delta state draws the real-percent axis", () => {
   // zero on the right, the bar growing leftward into the compaction lines.
   const x = (q) => 100 - (q / 62) * 100;
 
+  it("the max-delta dial is HIS knob — delta-only, persisted, and turning it moves cap and finish line together", async () => {
+    // "I should be able to control what the delta is… bring it down to two just to see if they
+    // all fire." The dial reads Δ, lives only where it IS the geometry, and the whole frame
+    // follows it: the dialed base caps the heavy bar's head and re-places the finish line.
+    const { container, unmount } = await mount(REAL);
+    expect(container.querySelector("#lt-mdelta-dial")).toBeNull(); // curve mode reads no Δ
+    pressDelta(container);
+    const dial = container.querySelector("#lt-mdelta-dial");
+    expect(dial).toBeTruthy();
+    expect(Number(dial.value)).toBe(25);
+    fireEvent.change(dial, { target: { value: "2" } });
+    expect(window.localStorage.getItem("sv-loaded-context-max-delta")).toBe("2");
+    // Only the POSITIONED row wears a finish line in this world (stand-in feet hang none — the
+    // born-on-now rule), and its mark carries the knob's arithmetic: the dialed 2 at weight 1.
+    const limit = container.querySelector(".lt-lane__limit");
+    expect(limit).toBeTruthy();
+    expect(limit.getAttribute("data-max-delta")).toBe("2");
+    unmount();
+    // And it persists: a fresh mount in delta opens at the dialed value, like the drawing itself.
+    const again = await mount(REAL);
+    pressDelta(again.container);
+    expect(Number(again.container.querySelector("#lt-mdelta-dial").value)).toBe(2);
+    window.localStorage.removeItem("sv-loaded-context-max-delta");
+    again.unmount();
+  });
+
   it("the cliff is the agent's auto-compaction line, named with its real percent — and the valve stays off the lanes", async () => {
     const { container } = await mount(REAL);
     pressDelta(container);

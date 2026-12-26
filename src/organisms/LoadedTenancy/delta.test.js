@@ -2,7 +2,7 @@
 // arithmetic so the surface tests can check it as rendering. Second convergence same day: NO TIME
 // FACTOR ("there is no time factor") — nothing here consumes an age, so these pins hold whatever
 // the clock does, by construction.
-import { deltaAxis, maxDeltaOf, BASE_DELTA_PCT } from "./delta";
+import { deltaAxis, maxDeltaOf, BASE_DELTA_PCT, clampBaseDelta } from "./delta";
 
 describe("deltaAxis — the real-percent frame", () => {
   it("refuses to exist without real thresholds — a percent axis with invented ones is testimony", () => {
@@ -115,5 +115,30 @@ describe("maxDeltaOf — the arrival arithmetic", () => {
     expect(maxDeltaOf(null)).toBe(25);
     expect(maxDeltaOf("fast")).toBe(25);
     expect(maxDeltaOf(0)).toBe(25);
+  });
+});
+
+describe("the max-delta knob — his dial on the finish distance", () => {
+  // "I should be able to control what the delta is… bring it down to two just to see if they all
+  // fire." The base is a parameter with 25 as its default: every cap and every finish line reads
+  // the one number, so the dial moves the whole geometry together or not at all.
+  it("caps the head and places the finish line at the dialed base", () => {
+    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 50, baseDelta: 2 });
+    expect(a.base).toBe(2);
+    expect(a.headQ(40, 1)).toBe(42); // 10 real points of gain, capped at the dialed 2
+    expect(a.headQ(40, 2)).toBe(42); // the fast one fired too — same cap
+    expect(a.finishQ(40)).toBe(42);
+  });
+  it("defaults to 25 and refuses junk by falling back, never by exploding the axis", () => {
+    expect(deltaAxis({ softPct: 50, hardPct: 60, nowPct: 50 }).base).toBe(25);
+    expect(deltaAxis({ softPct: 50, hardPct: 60, nowPct: 50, baseDelta: 500 }).base).toBe(25);
+    expect(deltaAxis({ softPct: 50, hardPct: 60, nowPct: 50, baseDelta: "junk" }).base).toBe(25);
+    expect(clampBaseDelta(2)).toBe(2);
+    expect(clampBaseDelta(0)).toBe(25);
+  });
+  it("maxDeltaOf scales off the dialed base — arrival arithmetic follows the knob", () => {
+    expect(maxDeltaOf(2, 10)).toBe(5);
+    expect(maxDeltaOf(0.5, 10)).toBe(20);
+    expect(maxDeltaOf(1, "junk")).toBe(25);
   });
 });

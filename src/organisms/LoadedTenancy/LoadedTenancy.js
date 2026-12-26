@@ -74,7 +74,7 @@ import { pctStyle } from "../../atoms/meterWidth";
 import { buildBands, cliffMark, recordState } from "./lanes";
 import { makeRuler, humanAge, clockOf, MOMENT_KEYS, DURATION_KEYS, HOUR, DAY } from "./ruler";
 import { staleGauge } from "./gauge";
-import { deltaAxis, maxDeltaOf, BASE_DELTA_PCT } from "./delta";
+import { deltaAxis, maxDeltaOf, BASE_DELTA_PCT, clampBaseDelta } from "./delta";
 import { windowFrame } from "../LoadedClocks/clocks";
 import "./styles.scss";
 
@@ -191,6 +191,9 @@ const LAMBDA_MAX = 6;
 // both, and λ keeps its home in the staleness file either way (the scheduler still grades from it —
 // this surface just stops showing a dial nothing on screen reads while the curve is off).
 const DRAW_KEY = "sv-loaded-context-draw";
+// HIS KNOB — the max delta, the finish distance in window points (default 25). "I should be able
+// to control what the delta is… bring it down to two just to see if they all fire."
+const MAX_DELTA_KEY = "sv-loaded-context-max-delta";
 const readDraw = () => {
   try {
     return window.localStorage.getItem(DRAW_KEY) === "delta" ? "delta" : "curve";
@@ -348,7 +351,7 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
       // which is the old honest floor.
       const headQv = frozen
         ? closeP !== null && fq0 !== null
-          ? fq + Math.min(Math.max(0, closeP - fq), BASE_DELTA_PCT)
+          ? fq + Math.min(Math.max(0, closeP - fq), ruler.base || BASE_DELTA_PCT)
           : fq
         : ruler.headQ(fq, laneWeight);
       headX = ruler.x(headQv);
@@ -451,9 +454,9 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
             <i
               className="lt-lane__limit"
               style={{ left: `${limitX}%` }}
-              data-max-delta={maxDeltaOf(laneWeight)}
+              data-max-delta={maxDeltaOf(laneWeight, ruler.base)}
               data-w={laneWeight}
-              title={`the finish line — ${BASE_DELTA_PCT} window-points from the foot, same for every row; at weight ${laneWeight} the bar arrives there after ${maxDeltaOf(laneWeight)} real points`}
+              title={`the finish line — ${ruler.base || BASE_DELTA_PCT} window-points from the foot, same for every row; at weight ${laneWeight} the bar arrives there after ${maxDeltaOf(laneWeight, ruler.base)} real points`}
             />
           ) : null}
         </span>
@@ -553,6 +556,25 @@ export default function LoadedTenancy({ agent }) {
       window.localStorage.setItem(DRAW_KEY, v);
     } catch {
       /* storage off — the press still draws, it just resets next visit */
+    }
+  }, []);
+  // THE MAX-DELTA DIAL — his knob on the finish distance, persisted like the drawing. Clamped by
+  // the frame itself (delta.js clampBaseDelta), so a junk value falls back to 25 rather than
+  // pushing every finish line off the axis.
+  const [maxDelta, setMaxDelta] = useState(() => {
+    try {
+      return clampBaseDelta(window.localStorage.getItem(MAX_DELTA_KEY));
+    } catch {
+      return BASE_DELTA_PCT;
+    }
+  });
+  const turnMaxDelta = useCallback((v) => {
+    const b = clampBaseDelta(v);
+    setMaxDelta(b);
+    try {
+      window.localStorage.setItem(MAX_DELTA_KEY, String(b));
+    } catch {
+      /* storage off — the turn still draws, it just resets next visit */
     }
   }, []);
   useEffect(() => {
@@ -734,9 +756,10 @@ export default function LoadedTenancy({ agent }) {
             hardPct: win.hardPct,
             nowPct: pDeltaNow * 100,
             newestPos: res && res.tokensSinceAsOf ? res.tokensSinceAsOf.position : null,
+            baseDelta: maxDelta,
           })
         : null,
-    [draw, win, pDeltaNow, res],
+    [draw, win, pDeltaNow, res, maxDelta],
   );
   const shown = dAxis || axis;
 
@@ -877,6 +900,27 @@ export default function LoadedTenancy({ agent }) {
               drawing (RFC-100 c-the-knob-turns-the-system). Shown only while the curve is: in
               delta mode nothing on screen reads λ, and a dial that visibly does nothing teaches a
               reader to ignore dials. The file keeps its value and the scheduler keeps grading. */}
+          {/* HIS MAX-DELTA KNOB — the finish distance in window points, default 25. Shown only in
+              delta, where it is the geometry: every finish line sits base-from-foot and every bar
+              caps there, so turning it moves the whole frame together. "Bring it down to two just
+              to see if they all fire" is a legitimate thing to do to a chart. */}
+          {draw === "delta" ? (
+            <span className="lt-lambda lt-mdelta" title="Δ max — the finish distance: every row's line sits this many window-points from its foot, and every bar caps there">
+              <label className="lt-lambda__word" htmlFor="lt-mdelta-dial">
+                Δ
+              </label>
+              <input
+                id="lt-mdelta-dial"
+                type="number"
+                min={1}
+                max={50}
+                step={1}
+                value={maxDelta}
+                onChange={(e) => turnMaxDelta(e.target.value)}
+                aria-label="max delta — the finish distance in window points"
+              />
+            </span>
+          ) : null}
           {draw === "curve" ? (
           <span className="lt-lambda" title="λ — the cost curve's steepness: c(p) = e^(λp), rising toward the cliff">
             <label className="lt-lambda__word" htmlFor="lt-lambda-dial">
