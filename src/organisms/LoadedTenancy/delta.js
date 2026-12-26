@@ -114,11 +114,12 @@ export function deltaAxis({ softPct, hardPct, nowPct, cliffAgoMs, newestPos } = 
       ...[25, 50]
         .filter((t) => t < soft - 6 && t < edgePct)
         .map((t) => ({ label: `${t}%`, pct: x(t) })),
-      // THE CLIFF — the one line through the lanes besides each row's own mark.
+      // THE CLIFF — through the lanes, and the VALVE with it: his ask once the bars went past the
+      // soft line ("you could also draw a line for the hard line — you're at 47% and based on the
+      // line it's way past 50"). Two lines, each its own tone, so where a bar stands between them
+      // is readable without the ruler.
       { label: `auto-compact · ${soft}%`, pct: x(soft), boundary: true },
-      // The valve is a RULER fact, not a lane line — he wants the lanes quiet: "you don't want to
-      // have the lines looking crazy."
-      { label: `hard valve · ${hard}%`, pct: x(hard), rulerOnly: true },
+      { label: `hard valve · ${hard}%`, pct: x(hard), hard: true },
       { label: "now", pct: x(np), now: true },
     ],
   };

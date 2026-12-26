@@ -288,10 +288,17 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
   // both ends — otherwise the time-share stand-in on one end and the real reading on the other
   // would stretch a span the record does not have.
   const startTok = lane.group === "concept" && lane.row && lane.row.dials === 1 ? tok : null;
+  // A HELD ROW WITH A POSITIONED DELIVERY HAS A REAL FOOT — `pos.p` is the window position of its
+  // latest positioned delivery (the boundary replant included), a fraction of the raw window the
+  // delta axis can place DIRECTLY, no stand-in and no scaling through `now`. G-155's acceptance
+  // measured it on 11 of 11 live rows; this is the read that turns the feet from drawings into
+  // measurements. Rows without one keep the time-share stand-in.
+  const posP =
+    lane.row && lane.row.pos && Number.isFinite(Number(lane.row.pos.p)) ? Math.min(1, Math.max(0, Number(lane.row.pos.p))) : null;
   // ON THE MIRRORED DELTA AXIS the foot maps RIGHT of the head — the bar grows leftward — so the
   // drawn rect is min/|diff| of the two ends rather than assuming foot-left. On the unmirrored
   // axes min/abs degrade to exactly the old arithmetic.
-  const footX = lane.undated ? 0 : posOf(lane.startAge, startTok);
+  const footX = lane.undated ? 0 : ruler.delta && posP !== null ? ruler.x(posP * 100) : posOf(lane.startAge, startTok);
   const headX = posOf(lane.endAge || 0, tok);
   const left = Math.min(footX, headX);
   const width = Math.abs(headX - footX);
@@ -425,7 +432,7 @@ const Band = ({ band, ruler, now, paths, openKey, onToggle, extra, cliffPct, lam
             {ruler.ticks.filter((t) => !t.rulerOnly).map((t) => (
               <i
                 key={t.label}
-                className={`lt-grid__line${t.now ? " lt-grid__line--now" : ""}${t.boundary ? " lt-grid__line--boundary" : ""}`}
+                className={`lt-grid__line${t.now ? " lt-grid__line--now" : ""}${t.boundary ? " lt-grid__line--boundary" : ""}${t.hard ? " lt-grid__line--hard" : ""}`}
                 style={{ left: `${t.pct}%` }}
               />
             ))}
@@ -578,7 +585,16 @@ export default function LoadedTenancy({ agent }) {
     }
   }, [pNowDial]);
   const doorP = res && res.window && Number.isFinite(Number(res.window.p)) ? Number(res.window.p) : null;
-  const doorPUsable = doorP !== null && doorP > 0 && doorP < 1;
+  // THE READING LOCKS THE DIAL ONLY WHILE IT IS FRESH — G-156's own bound: the figure is only as
+  // fresh as the agent's last positioned delivery, and a stale number rendered as `now` is the
+  // hand dial back again, invisible this time. Fifteen minutes is the executor's call, recorded
+  // here: an active session writes positioned deliveries on collections and boundaries well
+  // inside it, and an idle one's old reading should inform, not steer. Past the bound the reading
+  // is SHOWN — dated, as what it is — while the dial stays the stand-in.
+  const doorPAt = res && res.window && Number.isFinite(Number(res.window.pAt)) ? Number(res.window.pAt) : null;
+  const P_FRESH_MS = 15 * 60 * 1000;
+  const doorPFresh = doorPAt !== null && now - doorPAt <= P_FRESH_MS;
+  const doorPUsable = doorP !== null && doorP > 0 && doorP < 1 && doorPFresh;
   const pNow = doorPUsable ? doorP : pNowDial;
   const frame = useMemo(() => windowFrame(cliff, now, pNow), [cliff, now, pNow]);
   // The axis the lanes consume — shape-compatible with the ruler ({pct, ticks}), so every band
@@ -809,6 +825,13 @@ export default function LoadedTenancy({ agent }) {
                 }}
               />
               <span className="lt-lambda__value">{dAxis ? `${Math.round(dAxis.np)}%` : `${Math.round(pNow * 100)}%`}</span>
+              {/* A STALE READING SURFACES AS STALE — G-156's claim, rendered: the ledger's figure
+                  is shown dated while the dial keeps standing in, never rendered as now. */}
+              {doorP !== null && !doorPUsable ? (
+                <span className="lt-pnow__stale">
+                  last measured {doorPAt !== null ? humanAge(now - doorPAt) : "—"} ago · {Math.round(doorP * 100)}% — stale, the dial stands in
+                </span>
+              ) : null}
             </span>
           ) : null}
         </div>

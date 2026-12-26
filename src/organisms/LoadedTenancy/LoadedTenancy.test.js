@@ -846,10 +846,61 @@ describe("the delta state draws the real-percent axis", () => {
     const boundary = band.querySelector(".lt-grid__line--boundary");
     expect(boundary).toBeTruthy();
     expect(pctOf(boundary, "left")).toBeCloseTo(x(50), 0);
-    // …and the rulerOnly valve drew NO line through the lanes: one fewer line than the ruler's
-    // ticks, and none of them at the valve's own position.
-    expect(lines).toHaveLength(4); // 0%, 25%, auto-compact, now — the valve filtered
-    expect(lines.map((l) => Math.round(pctOf(l, "left")))).not.toContain(Math.round(x(60)));
+    // …and the valve draws through the lanes too, in its own quieter class — his ask once a bar
+    // read past the soft line with nothing marking where the forced stop is.
+    expect(lines).toHaveLength(5); // 0%, 25%, auto-compact, hard valve, now
+    const hardLine = band.querySelector(".lt-grid__line--hard");
+    expect(hardLine).toBeTruthy();
+    expect(pctOf(hardLine, "left")).toBeCloseTo(x(60), 0);
+  });
+
+  it("a held row with a POSITIONED delivery plants its foot there — the ledger's own p, no stand-in", async () => {
+    const { container } = await mount(
+      withCounts({
+        held: [
+          held("placed", 6 * HOUR, { pos: { p: 0.3, at: NOW - 10 * MIN, moment: "boundary" }, deliveries: 12 }),
+          held("unplaced", 6 * HOUR), // no ledger → the time-share stand-in keeps it at the origin
+        ],
+        cliff: cliffAt(30 * MIN, { cost: COST, costAbsent: null }),
+        window: { p: null, softPct: 50, hardPct: 60, reachable: true, absent: false, override: "none" },
+      }),
+    );
+    pressDelta(container);
+    const placed = spanIn(laneNamed(container, "placed"));
+    // Foot at the ledger's 30%, head at now (dial 50) — mirrored, the rect runs x(50)..x(30).
+    expect(pctOf(placed, "left")).toBeCloseTo(x(50), 0);
+    expect(pctOf(placed, "width")).toBeCloseTo((20 / 62) * 100, 0);
+    const unplaced = spanIn(laneNamed(container, "unplaced"));
+    expect(pctOf(unplaced, "width")).toBeCloseTo((50 / 62) * 100, 0);
+  });
+
+  it("a FRESH ledger reading locks the dial and places now; a STALE one is shown dated while the dial stands in", async () => {
+    const fresh = withCounts({
+      held: [held("claim", 6 * HOUR)],
+      cliff: cliffAt(30 * MIN, { cost: COST, costAbsent: null }),
+      window: { p: 0.47, pAt: NOW - 2 * MIN, pMoment: "collection", softPct: 50, hardPct: 60, reachable: true, absent: false, override: "none" },
+    });
+    const a = await mount(fresh);
+    pressDelta(a.container);
+    expect(a.container.querySelector("#lt-pnow-dial").disabled).toBe(true);
+    expect(a.container.querySelector(".lt-pnow__stale")).toBeFalsy();
+    const nowTick = [...a.container.querySelectorAll(".lt-tick")].find((t) => t.textContent === "now");
+    expect(pctOf(nowTick, "left")).toBeCloseTo(x(47), 0);
+    a.unmount();
+
+    const stale = withCounts({
+      held: [held("claim", 6 * HOUR)],
+      cliff: cliffAt(30 * MIN, { cost: COST, costAbsent: null }),
+      window: { p: 0.0297, pAt: NOW - 84 * MIN, pMoment: "boundary", softPct: 50, hardPct: 60, reachable: true, absent: false, override: "none" },
+    });
+    const b = await mount(stale);
+    pressDelta(b.container);
+    // G-156's claim, rendered: the reading surfaces AS stale — dated, beside a dial still live.
+    expect(b.container.querySelector("#lt-pnow-dial").disabled).toBe(false);
+    const said = b.container.querySelector(".lt-pnow__stale");
+    expect(said).toBeTruthy();
+    expect(said.textContent).toContain("stale, the dial stands in");
+    expect(said.textContent).toContain("3%");
   });
 
   it("a dial carrying contextTokens is placed for REAL — now's position scaled by its share of the newest reading", async () => {

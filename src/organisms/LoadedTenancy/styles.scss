@@ -820,6 +820,20 @@
   opacity: 0.5;
   width: 2px;
 }
+// THE HARD VALVE — his ask: drawn through the lanes beside the cliff, in a quieter weight so the
+// two compaction lines read apart at a glance.
+.lt-grid__line--hard {
+  background: var(--sv-red, #b5543a);
+  opacity: 0.25;
+  width: 2px;
+}
+.lt-tick--hard,
+.lt-pnow__stale {
+  color: var(--sv-dead, #8a8f98);
+  font-style: italic;
+  margin-left: 8px;
+  white-space: nowrap;
+}
 .lt-pnow {
   margin-left: 10px;
   label { cursor: help; }

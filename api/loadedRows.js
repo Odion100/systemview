@@ -67,6 +67,23 @@ function readHolds() {
   return { rows, reachable: true, absent: false };
 }
 
+// The newest delivery that actually CARRIES a position. `p` is read with the same discipline as
+// every position in this file: present-by-name and finite, where 0 is a real reading (the very
+// start of a window) and null is "no reader was at that door".
+function latestPositioned(deliveredAt) {
+  if (!Array.isArray(deliveredAt)) return null;
+  let best = null;
+  for (const d of deliveredAt) {
+    if (!d || typeof d !== "object") continue;
+    if (d.p === null || d.p === undefined) continue;
+    const p = Number(d.p);
+    if (!Number.isFinite(p)) continue;
+    const at = Number(d.at) || 0;
+    if (!best || at >= best.at) best = { p, at, moment: String(d.moment || "") || null };
+  }
+  return best;
+}
+
 function heldRows({ agent, now }) {
   const { rows, reachable, absent } = readHolds();
   const held = rows
@@ -108,6 +125,15 @@ function heldRows({ agent, now }) {
         const w = Number(r.weight);
         return Number.isFinite(w) && w > 0 ? w : null;
       })(),
+      // THE ROW'S OWN POSITION — G-155/G-156's acceptance measured it already on disk: RFC-100
+      // §1's delivery ledger rides every hold row as `deliveredAt: [{at, p, moment}]`, where `p`
+      // is window position at that delivery and `moment: "boundary"` is the replant. The foot a
+      // chart wants is the LATEST POSITIONED entry — where the hold last re-entered the window.
+      // THE TRAP THE ACCEPTANCE NAMED AT SCALE: 97.7% of live entries carry `p: null` (the nudge
+      // moment holds no usage reader), so this takes the newest NON-NULL and never coerces —
+      // `|| 0` here would report "entered at the very start" for a hold nothing ever measured.
+      pos: latestPositioned(r.deliveredAt),
+      deliveries: Array.isArray(r.deliveredAt) ? r.deliveredAt.length : 0,
     }))
     .sort((a, b) => (b.heldAt || 0) - (a.heldAt || 0));
   return { held, reachable, absent };
@@ -646,9 +672,29 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
       c.newestPos === null
         ? null
         : { position: c.newestPos, at: c.newestPosAt, source: "the newest token position on record for this agent" },
-    // THE WINDOW — the agent's own auto-compaction thresholds (config, real) and the live position
-    // (null until something durable records one). See `windowOf` for both halves of that sentence.
-    window: windowOf({ agent: slot }),
+    // THE WINDOW — the agent's own auto-compaction thresholds (config, real) and the position
+    // G-156's acceptance measured on disk: the delivery ledger's own `p`, derived here because
+    // this door already opens that file. The newest POSITIONED delivery across the agent's held
+    // rows — never `|| 0`, because 97.7% of live entries are honestly null (the nudge moment
+    // holds no usage reader) and a coerced null reads as an empty window on a nearly-full one.
+    // `pAt`/`pMoment` ship beside it from the first line: the figure is only as fresh as the
+    // agent's last positioned delivery, and a reader that cannot judge that is the hand dial
+    // back again, invisible this time. An agent holding nothing ships no `p` at all — absent,
+    // not zero, said rather than smoothed.
+    window: (() => {
+      const w = windowOf({ agent: slot });
+      let newest = null;
+      // Per AGENT only — with no slot the held rows span every agent, and "the newest reading
+      // across everybody" is a position of nobody's window.
+      for (const row of slot ? h.held : []) if (row.pos && (newest === null || row.pos.at >= newest.at)) newest = row.pos;
+      if (newest) {
+        w.p = newest.p;
+        w.pAt = newest.at;
+        w.pMoment = newest.moment;
+        w.pSource = "the agent's own delivery ledger — the newest positioned delivery on its held rows";
+      }
+      return w;
+    })(),
     sources: {
       holds: { file: HOLDS(), reachable: h.reachable, absent: h.absent },
       dials: { file: DIALS(), reachable: c.reachable, absent: c.absent, torn: c.torn },

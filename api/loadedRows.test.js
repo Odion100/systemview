@@ -811,3 +811,41 @@ test("a pinned passage ships as itself — heading for a name, corpus half for a
     assert.strictEqual(c.address, "concept:claim");
   });
 });
+
+// ── THE POSITION IS ALREADY ON DISK — G-155/G-156's acceptance, read rather than re-derived ─────
+// RFC-100 §1's delivery ledger rides every hold row as `deliveredAt: [{at, p, moment}]`. The trap
+// the acceptance measured at scale: 97.7% of live entries carry `p: null` (the nudge moment holds
+// no usage reader), so the read takes the newest NON-NULL and never coerces — `|| 0` would report
+// an empty window for a nearly-full agent. Zero stays a REAL reading: the very start of a window.
+test("a held row ships its latest POSITIONED delivery, and the window derives now from the newest across the rows — per agent, absent when nothing places it", () => {
+  const holds = {
+    holds: [
+      {
+        id: "a", scope: "system", run: "r1", by: "mine", heldAt: NOW - 60 * MIN,
+        deliveredAt: [
+          { at: NOW - 50 * MIN, p: 0.21, moment: "collection" },
+          { at: NOW - 30 * MIN, p: null, moment: "nudge" },
+          { at: NOW - 20 * MIN, p: 0.44, moment: "boundary" },
+          { at: NOW - 5 * MIN, p: null, moment: "nudge" }, // newest, and honestly unpositioned
+        ],
+      },
+      { id: "b", scope: "system", run: "r1", by: "mine", heldAt: NOW - 40 * MIN, deliveredAt: [{ at: NOW - 40 * MIN, p: 0, moment: "collection" }] },
+      { id: "c", scope: "system", run: "r1", by: "mine", heldAt: NOW - 10 * MIN },
+      { id: "d", scope: "system", run: "r9", by: "other", heldAt: NOW - 1 * MIN, deliveredAt: [{ at: NOW - 1 * MIN, p: 0.9, moment: "collection" }] },
+    ],
+  };
+  withWorld({ holds, compaction: { softPct: 50, hardPct: 60 } }, (m) => {
+    const r = m.loadedRows({ agent: "mine", now: NOW });
+    const by = Object.fromEntries(r.held.map((x) => [x.id, x]));
+    assert.deepStrictEqual(by.a.pos, { p: 0.44, at: NOW - 20 * MIN, moment: "boundary" }, "newest NON-NULL wins — the nudge nulls are skipped, not coerced");
+    assert.strictEqual(by.a.deliveries, 4);
+    assert.deepStrictEqual(by.b.pos, { p: 0, at: NOW - 40 * MIN, moment: "collection" }, "zero is a real reading — the start of a window");
+    assert.strictEqual(by.c.pos, null, "no ledger is ABSENT, not zero");
+    // the window's now: the newest positioned delivery across THIS agent's rows — never another's
+    assert.strictEqual(r.window.p, 0.44);
+    assert.strictEqual(r.window.pAt, NOW - 20 * MIN);
+    assert.strictEqual(r.window.pMoment, "boundary");
+    // no agent selected → held rows span everybody, and a position of nobody's window is refused
+    assert.strictEqual(m.loadedRows({ now: NOW }).window.p, null);
+  });
+});

@@ -67,8 +67,10 @@ describe("deltaAxis — the real-percent frame", () => {
     const byLabel = Object.fromEntries(a.ticks.map((t) => [t.label, t]));
     expect(byLabel["0%"].pct).toBe(100); // the origin tick rides the mirror too
     expect(byLabel["auto-compact · 50%"].boundary).toBe(true);
-    expect(byLabel["auto-compact · 50%"].rulerOnly).toBeUndefined();
-    expect(byLabel["hard valve · 60%"].rulerOnly).toBe(true);
+    // The valve draws through the lanes too — his ask, once a bar read past the soft line: two
+    // compaction lines, each its own tone, where a bar stands between them readable at a glance.
+    expect(byLabel["hard valve · 60%"].hard).toBe(true);
+    expect(byLabel["hard valve · 60%"].rulerOnly).toBeUndefined();
     expect(byLabel.now.pct).toBeCloseTo(a.x(40), 5);
   });
 
