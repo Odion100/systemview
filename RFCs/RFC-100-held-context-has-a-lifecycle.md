@@ -256,6 +256,43 @@ The bound is enforced in a second place independently: the pairwise pass filters
 
 **Do these claims add up to the intent?** The intent is that a search hit stops being a dead end, authored edges get a durable place, and none of it pollutes the concept layer. Walk-from-derived, write-and-keep, never-crowd are the three looks, and the second one carries the storage rule (persist only where authorship happened) from both sides. Not claimed: note retirement — the not-add list holds it out on purpose.
 
+### §8 · One read door — the search collapses into context(); concepts keeps what is not search
+
+**Amended 2026-12-26 under the standing press** — *"once I approve an RFC… you're gonna amend it
+freely"* — from the room's `d-one-read-door`, with both of autobot's measurements in hand.
+
+**One search.** §6–§7 made every citizen concept-shaped, and there is already one index: both
+searches hit `concepts.COLLECTION()`, with definitions filtered OUT of `context()`'s answer at
+read time (`context.cjs:1591`). The filter comes off. Nothing re-embeds, and the §7 chart bound is
+untouched because `converging()` filters on the kind field itself, never through the search path.
+
+**Per-kind slots, because a naive merge displaces.** Measured over six live questions run both
+ways: 17 of 30 memory hits pushed out of the top five, one question losing all five — and the
+displacement is systematic, tracking concept coverage, so the best-defined subjects lose every
+dated gotcha exactly where the answer reads most authoritative. The answer therefore reserves
+slots per kind — definitions / memories / chunks — rather than ranking one list of k. Every
+answer already labels which layer answered; the structure exists.
+
+**The node view lands WITH the collapse, in the same change.** `context()`'s address dial prints
+out-edges only today; in-edges and REFERENCED BY join it (assembly from `relations(at)` and
+`instances.about`, both already in the file). Shipped separately, the only remaining read door
+goes quiet on *who points at this* at the exact moment it becomes the only door.
+
+**Memories ride the edges — as pointers, never payloads.** A memory is tied to the work's
+concepts (the maintenance tie-step), so a held concept's node view lists the memories filed under
+it: post-compaction the collection hands back the concepts and the dated records are one dial
+away. Search slots protect the search door; edges carry the gotchas through the standing door.
+The not-add list's "no memory bodies in any payload" stands — what rides is the pointer.
+
+**`concepts` keeps what is not search:** the standing surface (`held`/`hold`/`drop`), the coining
+gate (`id` existence answers *definitely not* with the nearest names — similarity cannot), the
+curation instruments (`findings`, edge-writes). Its `question` search retires; existence is a
+different question from reading, so two verbs that both dial is not a seam.
+
+<claim id="c-one-answer-carries-every-citizen" kind="contractual" owner="autobot" told="autobot">When an agent asks context() a question, definitions, memories and chunks answer in one result with slots per kind — a subject's strong definitions never push its dated records out of the answer</claim>
+<claim id="c-the-dial-answers-the-node" kind="contractual" owner="autobot" told="autobot">When an address is dialed through context(), the answer carries the node whole — its out-edges, its in-edges, and who references it — matching what the concepts verb answers for the same address</claim>
+<claim id="c-memory-pointers-ride-the-hold" kind="contractual" owner="autobot" told="autobot">When a held concept reaches an agent, the memories filed under it are visible from the same answer as pointers — reachable in one dial, and never expanded into the payload</claim>
+
 ## Slices — landing order
 
 1. **The ledger** (§1) — rows gain `deliveredAt[]`, every existing delivery site appends, `held:true` prints it. Reads nothing yet; pure recording, safe first. Build note from the machinery's owner: `save()` rebuilds hold rows from a hand-named carry list and `all()` builds a fixed row shape, so `deliveredAt[]` must be named in BOTH or it is written and silently dropped — a field of theirs died exactly this way and only its own test caught it.
@@ -265,6 +302,7 @@ The bound is enforced in a second place independently: the pairwise pass filters
 5. **Instances** (§6) — minting at stanza registration, address form, resolver and traversal. Independent of 2–4; last of the machinery because it is the largest new surface and nothing above depends on it.
 6. **Chunk instances** (§7) — resolver-synthesized on read; a stored record only where an authored edge lands; maintenance gains the edge write. Needs 5 (the record shape and resolver are §6's).
 7. **The window adopts** — the Loaded Context dial writes `staleness.json` through a hub door (a MERGING write: λ is the dial's, `reabsorbBar` the scheduler's); each row draws ITS OWN curve from its own last delivery, weight-steepened, and the band-level generic curve retires — his correction after watching it: the curve only read true where a table held one row, because S was per hold all along. Needs 3.
+8. **One read door** (§8) — the kind filter comes off `context()` search, per-kind slots in the answer, and the node view on the dial — all in ONE change, because the collapse without the node view darkens the inbound graph through the only door left. Needs 6 (chunks answer in the one result). The crowding measurement rides beside it.
 
 ## What this does NOT add
 
@@ -283,7 +321,7 @@ The piece most worth rejecting is §6. If instances do not belong in the concept
 
 ## Claims
 
-**The walk behind the press, section by section.** §1 carries two claims (the read, and honesty under re-collection); §2 two (the dead zone closed with the asymmetry, the budget's overflow named); §3 two (one equation pinned on both sides, the knob's single meaning — the one claim systemview owns); §4 two (no burst at the cliff, the empty set told); §5 one (the drip never replaces the whole — one lie seen at once); §6 three (dial the node, walk the references, survive a renumber); §7 three (walk from a search hit, an authored edge keeps, chunks never crowd the charts). The Terms, objective, problem and slices sections state and order; they decide nothing checkable of their own. Fifteen total, each one look.
+**The walk behind the press, section by section.** §1 carries two claims (the read, and honesty under re-collection); §2 three (the dead zone closed with the asymmetry, the standing handed over at attach, the budget's overflow named); §3 four (weight ripens never reorders, every row its own curve, one equation pinned on both sides, the knob's single meaning — the two behavioural ones systemview's); §4 two (no burst at the cliff, the empty set told); §5 one (the drip never replaces the whole — one lie seen at once); §6 three (dial the node, walk the references, survive a renumber); §7 three (walk from a search hit, an authored edge keeps, chunks never crowd the charts); §8 three (one answer carries every citizen, the dial answers the node, memory pointers ride the hold — the 2026-12-26 amendment's). The Terms, objective, problem and slices sections state and order; they decide nothing checkable of their own. Twenty-one total, each one look.
 
 **What no single group buys, said here where the whole set is judged:** nothing claims the system's overall token economy — that the ramp plus re-absorption costs less attention than today's boundary-only delivery. That is the design's bet, measurable only in use, and a claim on it would be unmarkable for months; the planning room carries the measured costs it rests on.
 
