@@ -650,16 +650,18 @@ describe("the cost curve is drawn over the timeline and λ is his dial", () => {
       .split(" ")
       .map((pair) => pair.split(",").map(Number));
 
-  it("rises from the now edge to the rule, in every band's own overlay — one axis, one geometry", async () => {
+  it("rises from the rule toward now, in every band's own overlay — time and cost run the same way", async () => {
     const { container } = await mount(WITH_CLIFF);
-    // One path per band that has lanes, exactly like the rule it rises toward.
+    // One path per band that has lanes, exactly like the rule it rises from.
     expect(container.querySelectorAll(".lt-grid .lt-curve__path")).toHaveLength(3);
     const pts = pointsOf(pathIn(container));
     const rule = pctOf(container.querySelector(".lt-grid .lt-cliff__rule"), "left");
-    // It starts at the now edge and lands ON the cliff mark — the mark the chart already draws.
-    expect(pts[0][0]).toBeCloseTo(100, 1);
-    expect(pts[pts.length - 1][0]).toBeCloseTo(rule, 1);
-    // And the COST RISES toward the cliff: strictly, at every sample (svg y falls as cost climbs).
+    // The window he is living in STARTED at the compaction rule — the curve starts there, cheap,
+    // and climbs toward the now edge. The first drawing ran backwards (spike beside a past event)
+    // and he read it, correctly, as nonsense; this pin is what keeps it from flipping again.
+    expect(pts[0][0]).toBeCloseTo(rule, 1);
+    expect(pts[pts.length - 1][0]).toBeCloseTo(100, 1);
+    // And the COST RISES toward now: strictly, at every sample (svg y falls as cost climbs).
     for (let i = 1; i < pts.length; i += 1) expect(pts[i][1]).toBeLessThan(pts[i - 1][1]);
   });
 

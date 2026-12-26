@@ -182,17 +182,20 @@ const readLambda = () => {
   return LAMBDA_DEFAULT;
 };
 
-// THE CURVE, drawn over a band's lanes — the cost of distance, rising from the now edge toward the
-// cliff mark. What is drawn is `staleGauge(λ, 0, p)`: the normalized area under c(p) = e^(λp) from
-// the now edge to p, which IS the density normalized to the band's height — the overlay reads the
-// one exported function and never re-types the formula. `p` runs 0 at the now edge (x = 100) to 1
-// at the cliff mark (x = cliffPct): the window positions the gauge speaks in, mapped onto the one
-// axis this surface already has. A light stroke under the lanes — the rows stay the subject.
+// THE CURVE, drawn over a band's lanes — the cost of window-distance travelled SINCE the last
+// compaction, rising from the cliff rule toward now. What is drawn is `staleGauge(λ, 0, p)`: the
+// normalized area under c(p) = e^(λp), read off the one exported function, never re-typed. The
+// WINDOW HE IS LIVING IN started at the rule — fresh and cheap there — and fills toward the next
+// boundary, which lies ahead of the strip's right edge; so p runs 0 AT THE RULE (x = cliffPct) to
+// 1 at the now edge. The first drawing ran this backwards — zero at now, the spike beside an event
+// already behind him — and he read it correctly as nonsense (2026-12-26, "the curve is going
+// vertical… adjacent, compaction"): time goes left to right on this strip, and so must the cost.
+// A light stroke under the lanes — the rows stay the subject.
 const CurvePath = ({ lambda, cliffPct }) => {
   const pts = [];
   for (let i = 0; i <= 32; i += 1) {
     const p = i / 32;
-    const x = 100 - p * (100 - cliffPct);
+    const x = cliffPct + p * (100 - cliffPct);
     const y = 100 - staleGauge(lambda, 0, p) * 98 - 1; // 1% of headroom each side, so neither end clips
     pts.push(`${x.toFixed(2)},${y.toFixed(2)}`);
   }
