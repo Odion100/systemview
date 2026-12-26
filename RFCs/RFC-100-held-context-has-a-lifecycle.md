@@ -95,14 +95,25 @@ Registering a stanza mints an **instance record** in the concept store, keyed th
 
 **ADOPTED — the author, same night.** §6 above now specifies the path key with `docId` as the riding attribute; the three measurements stand as its justification. This thread is resolved, pre-press.
 
+### §7 · The chunk is an instance too — nameless, and authored edges are why it exists
+
+Search returns chunks, and a chunk is a dead end: an address (`corpus:<name>:<source>#<heading>`), a vector in the docs index, and nothing to walk. §7 gives it §6's record shape one rung down — **nameless**: no label, no aliases, never compared.
+
+- **Nothing mints at index time.** The resolver SYNTHESIZES a chunk instance on read: its key is the corpus address, its type is the `docs=` join reversed (the chunk is an instance OF the concept whose `docs=` names it), and its positional edges — next passage, previous passage, parent heading, same source — are derived from the chunk list at answer time. Derived means never stored and never drifting; 600 chunks do not get 600 records.
+- **An AUTHORED edge is what persists one.** A chunk's identity already exists — it IS its position in its document, and the corpus address says so. What the address cannot do is carry edges, so `uses: [{ref, relationship}]` on a chunk accepts writes — chunk→concept, chunk→chunk — and the first write is what creates the stored record AT that identity. Context maintenance is the writing moment — the pass that today writes a note ABOUT a passage writes an edge ON it instead.
+- **Citizenship bounds**, his own and load-bearing: excluded from pairwise findings and from the orrery, resolvable only by address or by walking from something, the vector stays the docs index's existing one — nothing re-embeds.
+- **Direction:** stored once, read both ways — every dial prints OUT and IN, so `used-by` is the free reverse read, and reciprocal authoring stays refused as a second copy of one fact.
+- **What this opens, named because it is the point:** with memories on concepts (RFC-099) and edges on chunks, the NOTES SHELF has no remaining job of its own — a note dissolves into the edge or the memory that carries its sentence. The retirement itself is a maintenance pass, not this RFC's slice; this RFC builds the place notes dissolve INTO.
+
 ## Slices — landing order
 
 1. **The ledger** (§1) — rows gain `deliveredAt[]`, every existing delivery site appends, `held:true` prints it. Reads nothing yet; pure recording, safe first. Build note from the machinery's owner: `save()` rebuilds hold rows from a hand-named carry list and `all()` builds a fixed row shape, so `deliveredAt[]` must be named in BOTH or it is written and silently dropped — a field of theirs died exactly this way and only its own test caught it.
 2. **Collection delivers** (§2) — attach/skill-open injects asymmetrically and writes the ledger. Needs slice 1's rows.
 3. **Gauge + scheduler** (§3, §4) — the shared equation, λ's home file, moments rank and grade payloads; the empty-set zeroth row replaces nothing (no detector exists to remove). Needs 1–2 for data.
 4. **Two clocks** (§5) — `reabsorbBar` in the same file; the re-absorption payload. Needs 3.
-5. **Instances** (§6) — minting at stanza registration, address form, resolver and traversal. Independent of 2–4; last because it is the largest new surface and nothing above depends on it.
-6. **The window adopts** — the Loaded Context dial writes `staleness.json` through a hub door; per-hold S rendered on the rows the lane built. Needs 3.
+5. **Instances** (§6) — minting at stanza registration, address form, resolver and traversal. Independent of 2–4; last of the machinery because it is the largest new surface and nothing above depends on it.
+6. **Chunk instances** (§7) — resolver-synthesized on read; a stored record only where an authored edge lands; maintenance gains the edge write. Needs 5 (the record shape and resolver are §6's).
+7. **The window adopts** — the Loaded Context dial writes `staleness.json` through a hub door; per-hold S rendered on the rows the lane built. Needs 3.
 
 ## What this does NOT add
 
@@ -111,6 +122,7 @@ Registering a stanza mints an **instance record** in the concept store, keyed th
 - No per-concept weights or dialing — named future by him, out of scope.
 - No memories or `docs=` chapters in any payload — subscriptions and dials own those.
 - No second watcher, no reminder machinery, no new moment beyond collection itself.
+- No note retirement — §7 builds what notes dissolve into; the dissolving is maintenance's pass, after this exists.
 
 <approval ask="Approve RFC-100 — held context gets a delivery ledger, a staleness gauge with one knob, collection-time injection, two-clock re-absorption, and resolvable instances?">
 Approving commits to the design above — enough to reduce it to claims and build from it.

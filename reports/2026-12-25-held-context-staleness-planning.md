@@ -264,17 +264,18 @@ when the document exists.
   reversed, typing the chunk as an instance OF the concept it documents, which turns a search hit
   from a dead end into a place you can walk from. His own bound is the load-bearing part: never
   pulled into the charts or the definitions — instance citizenship, excluded from pairwise reads
-  the way aliases are, or 600 chunks drown 95 concepts. The third rung under §6's document
-  instances: same record shape, a corpus address as the key. Unlanded; slots behind §6 and moves
-  nothing in RFC-100. **His second half, same read: derived edges are not enough — "I need the
-  ability to put more edges on it."** Authored edges are what force the record to exist (a pure
-  projection stores nothing; an authored edge needs identity to hang on), and context maintenance
-  is the writing moment — which is also the road to his standing want that NOTES GO AWAY: a note
-  about a passage dissolves into an edge ON the passage carrying its sentence, the way RFC-099
-  dissolved notes into memories. On direction: stored once, read both ways (every dial prints OUT
-  and IN), reciprocal authoring is a second copy of one fact — proven this week when systemlynx
-  dropped theirs — and a named inverse is earned only where the reverse sentence differs
-  (proxies/proxied-by; G-152's open choice).
+  the way aliases are, or 600 chunks drown 95 concepts. **LANDED — his call mid-read, and it is
+  RFC-100 §7 now**, because "if it doesn't end up in the RFC, it would never get done." His second
+  half is the design's spine: derived edges are not enough — "I need the ability to put more edges
+  on it" — and his correction sharpened the mechanism: a chunk's IDENTITY already exists (it is its
+  position in its document, the address says so); what an authored edge forces is a stored record
+  AT that identity, since the address alone carries no edges. Context maintenance is the writing
+  moment, and it is the road to his standing want that NOTES GO AWAY: a note about a passage
+  dissolves into an edge ON the passage, the way RFC-099 dissolved notes into memories — §7 builds
+  what notes dissolve into; the dissolving is maintenance's own later pass. On direction: stored
+  once, read both ways (every dial prints OUT and IN), reciprocal authoring is a second copy of one
+  fact — proven this week when systemlynx dropped theirs — and a named inverse is earned only where
+  the reverse sentence differs (proxies/proxied-by; G-152's open choice).
 
 <ontology label="The held-context lifecycle — inject, track, derive stale" scope="project:systemview-test" at="1798243200000">
 
