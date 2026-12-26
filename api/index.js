@@ -3661,6 +3661,11 @@ module.exports = function launchSystemView(port = 3000) {
       // derived staleness score reaches the window (`d1` — the inputs render as themselves until
       // there is data to calibrate a curve).
       loadedRows: async ({ agent, since } = {}) => require("./loadedRows").loadedRows({ agent, since }),
+      // RFC-100 slice 7 — THE λ DIAL'S HOME. Read with no args; `{lambda}` MERGE-writes λ only
+      // (reabsorbBar is the scheduler's; the merge is the contract), atomically, with refusals
+      // said rather than clamped. The window's drawn curve and the scheduler's grading read one
+      // number because they read one file.
+      staleness: async ({ lambda } = {}) => require("./staleness").staleness({ lambda }),
       // RFC-097 slice 4 — THE COMPOSED LOOP-CONTEXT BLOCK, VERBATIM. `d2` is explicit that he
       // watches the LITERAL block rather than a dashboard rendered beside it, so this answers with
       // the exact characters the agent received and never a recomposition: three of the four parts
