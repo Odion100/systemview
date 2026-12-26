@@ -31,7 +31,7 @@ One of the 4 names with a true one-colon INLINE form (`:ui[…]`) — its own co
 </concept>
 
 <concept id="block-file" label="file">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `file` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 One of the 4 names with a true one-colon INLINE form (`:file[…]`) — its own component IS the chip, where every other registered name mid-sentence gets the generic one.
 
@@ -39,13 +39,13 @@ One of the 4 names with a true one-colon INLINE form (`:file[…]`) — its own 
 </concept>
 
 <concept id="block-diff" label="diff">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `diff` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-help" label="help">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `help` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
@@ -57,13 +57,13 @@ embeds — live things inside prose
 </concept>
 
 <concept id="block-test" label="test">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `test` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-image" label="image">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `image` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
@@ -76,7 +76,7 @@ membership itself, not a view of one kept somewhere else.
 </concept>
 
 <concept id="block-run" label="run">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `run` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
@@ -91,19 +91,19 @@ Opt-in only — a ```bash fence never becomes a button.
 </concept>
 
 <concept id="block-load" label="load">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `load` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-topology" label="topology">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `topology` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-logs" label="logs">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `logs` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
@@ -144,6 +144,7 @@ reads. There is no issue store behind either: the block IS the record, so pressi
 objective's state writes into the file.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
+<relation verb="renders" to="concept:arc" relationship="the block that draws (and registers) the document kind sharing its name — the authored concept is the kind's practice; this is its rendered face" />
 </concept>
 
 <concept id="block-rfc" label="rfc">
@@ -152,24 +153,27 @@ SAYS so at the top, wherever it lives; the folder it sits in stopped meaning any
 only — the components render it and press nothing.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
+<relation verb="renders" to="concept:rfc" relationship="the block that draws (and registers) the document kind sharing its name — the authored concept is the kind's practice; this is its rendered face" />
 </concept>
 
 <concept id="block-report" label="report">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `report` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 One of the 4 names with a true one-colon INLINE form (`:report[…]`) — its own component IS the chip, where every other registered name mid-sentence gets the generic one.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
+<relation verb="renders" to="concept:report" relationship="the block that draws (and registers) the document kind sharing its name — the authored concept is the kind's practice; this is its rendered face" />
 </concept>
 
 <concept id="block-gap" label="gap">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `gap` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
+<relation verb="renders" to="concept:gap" relationship="the block that draws (and registers) the document kind sharing its name — the authored concept is the kind's practice; this is its rendered face" />
 </concept>
 
 <concept id="block-objective" label="objective">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `objective` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
@@ -212,7 +216,7 @@ written before the rename still render; everything current says objectives.
 </concept>
 
 <concept id="block-progress" label="progress">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `progress` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
@@ -227,7 +231,7 @@ recounts them, so the status at the top of a document is derived, never typed. S
 </concept>
 
 <concept id="block-claims" label="claims">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `claims` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
@@ -274,13 +278,13 @@ self-parses its body, so `task`/`group` here are only the stray-fallback faces.
 </concept>
 
 <concept id="block-task" label="task">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `task` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-group" label="group">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `group` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
@@ -296,25 +300,25 @@ so the drawing can never flatten a loop into a line. The container self-parses i
 </concept>
 
 <concept id="block-state" label="state">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `state` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-edge" label="edge">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `edge` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-lap" label="lap">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `lap` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-decisions" label="decisions">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `decisions` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
@@ -354,7 +358,7 @@ while `:::cmd`s, `::file` chips and `:::callout`s live inside each one. See bloc
 </concept>
 
 <concept id="block-step" label="step">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `step` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
@@ -374,7 +378,7 @@ one more than its steps — the same rule instructions/step nest by.
 </concept>
 
 <concept id="block-walkstep" label="walkstep">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `walkstep` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
@@ -389,7 +393,7 @@ names the component; the attribute bag is its props (props=<json> for rich props
 </concept>
 
 <concept id="block-callout" label="callout">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `callout` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
@@ -404,43 +408,43 @@ their pull. See blocks/Glance.js for why an empty field is muted rather than hid
 </concept>
 
 <concept id="block-details" label="details">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `details` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-columns" label="columns">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `columns` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-col" label="col">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `col` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-tabs" label="tabs">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `tabs` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-tab" label="tab">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `tab` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-carousel" label="carousel">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `carousel` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-slide" label="slide">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `slide` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
@@ -458,19 +462,19 @@ these four render it; autobot's store, cutter and gate build against the same na
 </concept>
 
 <concept id="block-concept" label="concept">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `concept` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-relation" label="relation">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `relation` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
 
 <concept id="block-uses" label="uses">
-Registered in the window's block registry with no doc comment of its own — this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
+The `uses` block — registered in the window's block registry with no doc comment of its own; this minimal body is the projection saying so, not a description. The component is the authority on what it draws.
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>

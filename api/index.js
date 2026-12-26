@@ -4222,6 +4222,85 @@ module.exports = function launchSystemView(port = 3000) {
               readAt: Date.now(),
             };
           },
+          // RFC-086 — THE PROJECTOR'S DOOR, a rung-4 wrapper (spec-authoring): the ontology
+          // projector is a node CLI, not a service, so this transcribes one invocation of the real
+          // tool — `node tools/project-ontology.mjs <args>` with the SV_PROJECT_* overrides the
+          // tool itself defines — and hands back exactly what the process said. It decides nothing:
+          // code, stdout and stderr come back verbatim, and every judgment lives in the saved spec
+          // where a reader can see it. The env whitelist is the one bound — this door runs the
+          // projector, never an arbitrary command with an environment of the caller's choosing.
+          projectorRun({ args = [], env = {} } = {}) {
+            const { execFileSync } = require("child_process");
+            const root = path.resolve(__dirname, "..");
+            const script = path.join(root, "tools/project-ontology.mjs");
+            const ALLOWED = ["SV_PROJECT_REGISTRY", "SV_PROJECT_GRAMMAR", "SV_PROJECT_BLOCKS", "SV_PROJECT_CAPS"];
+            const extra = {};
+            for (const k of Object.keys(env || {})) {
+              if (!ALLOWED.includes(k)) return { ok: false, error: `env key refused: ${k} — this door honours only ${ALLOWED.join(", ")}` };
+              extra[k] = String(env[k]);
+            }
+            const FLAGS = ["--stdout", "--check", "blocks", "documents", "capabilities"];
+            const argv = (Array.isArray(args) ? args : []).map(String);
+            const bad = argv.find((a) => !FLAGS.includes(a));
+            if (bad) return { ok: false, error: `arg refused: ${bad} — this door takes only ${FLAGS.join(", ")}` };
+            try {
+              const out = execFileSync("node", [script, ...argv], {
+                env: { ...process.env, ...extra },
+                encoding: "utf8",
+                timeout: 30000,
+              });
+              return { ok: true, code: 0, out, err: "" };
+            } catch (e) {
+              return {
+                ok: true, // the DOOR worked; the tool refusing is the answer, not an error
+                code: e.status == null ? -1 : e.status,
+                out: String(e.stdout || ""),
+                err: String(e.stderr || ""),
+              };
+            }
+          },
+          // (world) RFC-086 — FIXTURE RECIPES for the projector specs: each kind writes one broken
+          // or altered source into a fresh tmp directory and returns its path. World-building only —
+          // no assertion ever reads this door's answer beyond taking the path; the proof reads
+          // projectorRun's. "missing" returns a path nothing created, which is the one recipe that
+          // writes nothing at all.
+          projectorFixture({ kind = "" } = {}) {
+            const os = require("os");
+            const root = path.resolve(__dirname, "..");
+            const dir = fsGit.mkdtempSync(path.join(os.tmpdir(), "sv-projector-spec-"));
+            const put = (name, content) => {
+              const file = path.join(dir, name);
+              fsGit.writeFileSync(file, content);
+              return { ok: true, kind, path: file };
+            };
+            if (kind === "missing") return { ok: true, kind, path: path.join(dir, "does-not-exist.cjs") };
+            if (kind === "junk") return put("junk.cjs", "this is not javascript {{{");
+            if (kind === "renamed-grammar") return put("renamed.cjs", "module.exports = { BLOCK_NAMES: ['claim'] };");
+            if (kind === "renamed-blocks") return put("renamed.cjs", "module.exports = { LEAVES: {} };");
+            if (kind === "renamed-caps") return put("renamed.cjs", "module.exports = { TABLE: {} };");
+            if (kind === "tiny-registry")
+              return put("tiny-registry.js", "export const BLOCKS = {\n  ns: { Component: 1 },\n  ui: { Component: 1 },\n};\n");
+            if (kind === "short-grammar") {
+              // the real vocabulary minus one name — reads the real registry so the fixture tracks it
+              const src = fsGit.readFileSync(path.join(root, "src/atoms/Markdown/registry.js"), "utf8");
+              const names = [...new Set([...src.matchAll(/^  ([a-z][a-z0-9]*): \{/gm)].map((m) => m[1]))].filter((n) => n !== "claim");
+              return put(
+                "short-grammar.cjs",
+                `module.exports = { NAMES: ${JSON.stringify(names)}, INLINE_NAMES: new Set(["report","file","ns","ui"]), FLOOR: { thread: 4 } };`
+              );
+            }
+            if (kind === "altered-registry") {
+              // the real registry with one doc comment changed — valid, parity-clean, different output
+              const src = fsGit.readFileSync(path.join(root, "src/atoms/Markdown/registry.js"), "utf8");
+              return put("altered-registry.js", src.replace("links — navigate, don't describe", "links — navigate, don't describe (spec drift)"));
+            }
+            if (kind === "altered-caps") {
+              // the real grant table plus one appended namespace — valid CJS, different projection
+              const src = fsGit.readFileSync(path.join(require("os").homedir(), "autobot/electron/apps/capabilities.cjs"), "utf8");
+              return put("altered-caps.cjs", `${src}\nmodule.exports.GRANTS.dictation["zzz-spec-namespace"] = "*";\n`);
+            }
+            return { ok: false, error: `unknown fixture kind: ${kind}` };
+          },
         },
       }),
     )

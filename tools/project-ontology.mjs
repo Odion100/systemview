@@ -133,12 +133,16 @@ export function readCapabilities(file) {
 
 // ─── the blocks projection ───────────────────────────────────────────────────────────────────────
 
-const MINIMAL_BODY =
-  "Registered in the window's block registry with no doc comment of its own — this minimal body is " +
-  "the projection saying so, not a description. The component is the authority on what it draws.";
+// Each stub body NAMES ITS OWN BLOCK — measured 2026-12-26: 31 byte-identical stubs read as 465
+// duplicate-suspect pairs at 1.000 in the findings pass, drowning the real findings. A body that
+// says which absence it reports is unique by construction and still honest about being an absence.
+const minimalBody = (name) =>
+  `The \`${name}\` block — registered in the window's block registry with no doc comment of its ` +
+  "own; this minimal body is the projection saying so, not a description. The component is the " +
+  "authority on what it draws.";
 
-function blockConcept({ name, comment }, grammar) {
-  const parts = [comment || MINIMAL_BODY];
+function blockConcept({ name, comment }, grammar, registration) {
+  const parts = [comment || minimalBody(name)];
   if (grammar.INLINE_NAMES.has(name))
     parts.push(
       `One of the ${grammar.INLINE_NAMES.size} names with a true one-colon INLINE form (\`:${name}[…]\`) — ` +
@@ -149,16 +153,27 @@ function blockConcept({ name, comment }, grammar) {
       `Fence floor ${grammar.FLOOR[name]} — the colon form of this container never narrows below it, ` +
         "so what is written into it later still fits inside."
     );
+  const edges = [
+    `<relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />`,
+  ];
+  // THE NAME COLLISION SAID OUT LOUD, where the source knows it: `block-rfc` and `rfc` share a head
+  // and genuinely differ — the authored concept is the DOCUMENT KIND, this is its rendered face.
+  // REGISTRATION is the one source that states the connection mechanically, so only those four
+  // blocks carry the edge; the other same-head pairs are the authored side's to declare.
+  if (registration && registration[name])
+    edges.push(
+      `<relation verb="renders" to="concept:${registration[name].kind}" relationship="the block that draws (and registers) the document kind sharing its name — the authored concept is the kind's practice; this is its rendered face" />`
+    );
   return [
     `<concept id="block-${name}" label="${name}">`,
     parts.join("\n\n"),
     "",
-    `<relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />`,
+    ...edges,
     `</concept>`,
   ].join("\n");
 }
 
-export function projectBlocks({ registry, grammar }) {
+export function projectBlocks({ registry, grammar, registration }) {
   const a = [...new Set(registry.map((e) => e.name))].sort();
   const b = [...new Set(grammar.NAMES)].sort();
   if (a.join("|") !== b.join("|")) {
@@ -187,7 +202,7 @@ export function projectBlocks({ registry, grammar }) {
     "",
     "",
   ];
-  return `${head.join("\n")}${registry.map((e) => blockConcept(e, grammar)).join("\n\n")}\n\n</ontology>\n`;
+  return `${head.join("\n")}${registry.map((e) => blockConcept(e, grammar, registration)).join("\n\n")}\n\n</ontology>\n`;
 }
 
 // ─── the document-leaves projection ──────────────────────────────────────────────────────────────
@@ -291,9 +306,14 @@ export function projectCapabilities({ GRANTS }) {
 // Every projection is BUILT before anything is WRITTEN — one dead source refuses the whole run.
 export function buildProjections() {
   const src = SOURCES();
+  const docKinds = readDocKinds(src.blocks);
   return {
-    blocks: projectBlocks({ registry: readRegistry(src.registry), grammar: readGrammar(src.grammar) }),
-    documents: projectDocuments(readDocKinds(src.blocks)),
+    blocks: projectBlocks({
+      registry: readRegistry(src.registry),
+      grammar: readGrammar(src.grammar),
+      registration: docKinds.REGISTRATION,
+    }),
+    documents: projectDocuments(docKinds),
     capabilities: projectCapabilities(readCapabilities(src.capabilities)),
   };
 }

@@ -1,0 +1,546 @@
+[
+  {
+    "title": "A DEAD SOURCE REFUSES BY NAME AND EMITS NOTHING PARTIAL (RFC-086 c-a-dead-source-refuses): the projector pointed at a missing registry exits non-zero, stderr names the exact path and says 'projection refused', and stdout is EMPTY — a reader never meets a projection of half a registry. Fixtures live in OS tmp (fresh mkdtemp per run), so there is no residue an After would clear",
+    "namespace": {
+      "serviceId": "Hub",
+      "moduleName": "Plugin",
+      "methodName": "projectorRun"
+    },
+    "Before": [
+      {
+        "title": "(world) a path to a registry that does not exist — nothing is written for this recipe",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorFixture"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": { "kind": "missing" },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": []
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.path",
+            "expected_type": "string",
+            "validations": [{ "name": "minLength", "value": 1 }],
+            "save": true
+          }
+        ]
+      },
+      {
+        "title": "(world) a grammar file that is not javascript — the unparseable recipe",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorFixture"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": { "kind": "junk" },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": []
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.path",
+            "expected_type": "string",
+            "validations": [{ "name": "minLength", "value": 1 }],
+            "save": true
+          }
+        ]
+      },
+      {
+        "title": "(world) a grammar whose exports were RENAMED — valid javascript, dead source",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorFixture"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": { "kind": "renamed-grammar" },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": []
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.path",
+            "expected_type": "string",
+            "validations": [{ "name": "minLength", "value": 1 }],
+            "save": true
+          }
+        ]
+      }
+    ],
+    "Main": [
+      {
+        "title": "a MISSING registry: exit 1, stderr says 'projection refused' and names the exact fixture path, stdout EMPTY — nothing partial reached a reader",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorRun"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": {
+              "args": ["--stdout"],
+              "env": { "SV_PROJECT_REGISTRY": "tv(beforeTest.Action1.results.path)" }
+            },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": [
+              {
+                "target_namespace": "tv(beforeTest.Action1.results.path)",
+                "source_map": ["input", "env", "SV_PROJECT_REGISTRY"],
+                "source_index": 0
+              }
+            ]
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.code",
+            "expected_type": "number",
+            "validations": [{ "name": "numEquals", "value": 1 }],
+            "save": true
+          },
+          {
+            "namespace": "results.out",
+            "expected_type": "string",
+            "validations": [{ "name": "strEquals", "value": "" }],
+            "save": true
+          },
+          {
+            "namespace": "results.err",
+            "expected_type": "string",
+            "validations": [
+              { "name": "isLike", "value": "projection refused" },
+              { "name": "isLike", "value": "does-not-exist\\.cjs: missing" }
+            ],
+            "save": true
+          }
+        ]
+      },
+      {
+        "title": "an UNPARSEABLE grammar: exit 1, the refusal says 'unparseable', stdout EMPTY",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorRun"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": {
+              "args": ["--stdout"],
+              "env": { "SV_PROJECT_GRAMMAR": "tv(beforeTest.Action2.results.path)" }
+            },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": [
+              {
+                "target_namespace": "tv(beforeTest.Action2.results.path)",
+                "source_map": ["input", "env", "SV_PROJECT_GRAMMAR"],
+                "source_index": 0
+              }
+            ]
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.code",
+            "expected_type": "number",
+            "validations": [{ "name": "numEquals", "value": 1 }],
+            "save": true
+          },
+          {
+            "namespace": "results.out",
+            "expected_type": "string",
+            "validations": [{ "name": "strEquals", "value": "" }],
+            "save": true
+          },
+          {
+            "namespace": "results.err",
+            "expected_type": "string",
+            "validations": [
+              { "name": "isLike", "value": "projection refused" },
+              { "name": "isLike", "value": "unparseable" }
+            ],
+            "save": true
+          }
+        ]
+      },
+      {
+        "title": "RENAMED exports are a dead source, not an empty vocabulary: the refusal names the missing NAMES export",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorRun"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": {
+              "args": ["--stdout"],
+              "env": { "SV_PROJECT_GRAMMAR": "tv(beforeTest.Action3.results.path)" }
+            },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": [
+              {
+                "target_namespace": "tv(beforeTest.Action3.results.path)",
+                "source_map": ["input", "env", "SV_PROJECT_GRAMMAR"],
+                "source_index": 0
+              }
+            ]
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.code",
+            "expected_type": "number",
+            "validations": [{ "name": "numEquals", "value": 1 }],
+            "save": true
+          },
+          {
+            "namespace": "results.err",
+            "expected_type": "string",
+            "validations": [
+              { "name": "isLike", "value": "projection refused" },
+              { "name": "isLike", "value": "exports no NAMES list" }
+            ],
+            "save": true
+          }
+        ]
+      }
+    ],
+    "After": []
+  },
+  {
+    "title": "DRIFT FAILS THE CHECK NAMING THE FILE (RFC-086 c-drift-fails-the-check): the committed projection against a world whose registry moved — the check exits 1, stderr opens with DRIFT, names derived-blocks.md, and carries the remedy; against the true world the same check reads clean",
+    "namespace": {
+      "serviceId": "Hub",
+      "moduleName": "Plugin",
+      "methodName": "projectorRun"
+    },
+    "Before": [
+      {
+        "title": "(world) the real registry with one doc comment changed — valid, parity-clean, different projection",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorFixture"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": { "kind": "altered-registry" },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": []
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.path",
+            "expected_type": "string",
+            "validations": [{ "name": "minLength", "value": 1 }],
+            "save": true
+          }
+        ]
+      }
+    ],
+    "Main": [
+      {
+        "title": "the TRUE world first: --check against the committed files reads clean, exit 0",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorRun"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": { "args": ["--check"] },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": []
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.code",
+            "expected_type": "number",
+            "validations": [{ "name": "numEquals", "value": 0 }],
+            "save": true
+          },
+          {
+            "namespace": "results.out",
+            "expected_type": "string",
+            "validations": [{ "name": "isLike", "value": "^clean" }],
+            "save": true
+          },
+          {
+            "namespace": "results.err",
+            "expected_type": "string",
+            "validations": [{ "name": "strEquals", "value": "" }],
+            "save": true
+          }
+        ]
+      },
+      {
+        "title": "THE DRIFT: a registry change nobody regenerated after — exit 1, stderr opens 'DRIFT — docs/ontology/derived-blocks.md' and carries the remedy line",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorRun"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": {
+              "args": ["--check"],
+              "env": { "SV_PROJECT_REGISTRY": "tv(beforeTest.Action1.results.path)" }
+            },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": [
+              {
+                "target_namespace": "tv(beforeTest.Action1.results.path)",
+                "source_map": ["input", "env", "SV_PROJECT_REGISTRY"],
+                "source_index": 0
+              }
+            ]
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.code",
+            "expected_type": "number",
+            "validations": [{ "name": "numEquals", "value": 1 }],
+            "save": true
+          },
+          {
+            "namespace": "results.err",
+            "expected_type": "string",
+            "validations": [
+              { "name": "isLike", "value": "^DRIFT — docs/ontology/derived-blocks\\.md" },
+              { "name": "isLike", "value": "run: node tools/project-ontology\\.mjs" }
+            ],
+            "save": true
+          }
+        ]
+      }
+    ],
+    "After": []
+  },
+  {
+    "title": "THE KIN RIDE THE SAME MECHANISM (RFC-086 c-the-kin-ride-the-same-check): a dead blocks or capabilities source refuses the WHOLE run exactly as the blocks sources do — stdout empty, nothing partial — and a kin's drift fails the same check naming its OWN file, derived-capabilities.md",
+    "namespace": {
+      "serviceId": "Hub",
+      "moduleName": "Plugin",
+      "methodName": "projectorRun"
+    },
+    "Before": [
+      {
+        "title": "(world) a path to a blocks table that does not exist",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorFixture"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": { "kind": "missing" },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": []
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.path",
+            "expected_type": "string",
+            "validations": [{ "name": "minLength", "value": 1 }],
+            "save": true
+          }
+        ]
+      },
+      {
+        "title": "(world) the real grant table plus one appended namespace — valid CJS, different projection",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorFixture"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": { "kind": "altered-caps" },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": []
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.path",
+            "expected_type": "string",
+            "validations": [{ "name": "minLength", "value": 1 }],
+            "save": true
+          }
+        ]
+      }
+    ],
+    "Main": [
+      {
+        "title": "a dead BLOCKS source refuses the whole run — even the projections whose sources were fine emit NOTHING",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorRun"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": {
+              "args": ["--stdout"],
+              "env": { "SV_PROJECT_BLOCKS": "tv(beforeTest.Action1.results.path)" }
+            },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": [
+              {
+                "target_namespace": "tv(beforeTest.Action1.results.path)",
+                "source_map": ["input", "env", "SV_PROJECT_BLOCKS"],
+                "source_index": 0
+              }
+            ]
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.code",
+            "expected_type": "number",
+            "validations": [{ "name": "numEquals", "value": 1 }],
+            "save": true
+          },
+          {
+            "namespace": "results.out",
+            "expected_type": "string",
+            "validations": [{ "name": "strEquals", "value": "" }],
+            "save": true
+          },
+          {
+            "namespace": "results.err",
+            "expected_type": "string",
+            "validations": [{ "name": "isLike", "value": "projection refused" }],
+            "save": true
+          }
+        ]
+      },
+      {
+        "title": "a dead CAPABILITIES source refuses the whole run the same way",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorRun"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": {
+              "args": ["--stdout"],
+              "env": { "SV_PROJECT_CAPS": "tv(beforeTest.Action1.results.path)" }
+            },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": [
+              {
+                "target_namespace": "tv(beforeTest.Action1.results.path)",
+                "source_map": ["input", "env", "SV_PROJECT_CAPS"],
+                "source_index": 0
+              }
+            ]
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.code",
+            "expected_type": "number",
+            "validations": [{ "name": "numEquals", "value": 1 }],
+            "save": true
+          },
+          {
+            "namespace": "results.out",
+            "expected_type": "string",
+            "validations": [{ "name": "strEquals", "value": "" }],
+            "save": true
+          },
+          {
+            "namespace": "results.err",
+            "expected_type": "string",
+            "validations": [{ "name": "isLike", "value": "projection refused" }],
+            "save": true
+          }
+        ]
+      },
+      {
+        "title": "a KIN's drift names its OWN file: the altered grant table fails --check opening 'DRIFT — docs/ontology/derived-capabilities.md' — the blocks and documents projections stay clean, so the first named file is the capabilities' own",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorRun"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": {
+              "args": ["--check"],
+              "env": { "SV_PROJECT_CAPS": "tv(beforeTest.Action2.results.path)" }
+            },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": [
+              {
+                "target_namespace": "tv(beforeTest.Action2.results.path)",
+                "source_map": ["input", "env", "SV_PROJECT_CAPS"],
+                "source_index": 0
+              }
+            ]
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.code",
+            "expected_type": "number",
+            "validations": [{ "name": "numEquals", "value": 1 }],
+            "save": true
+          },
+          {
+            "namespace": "results.err",
+            "expected_type": "string",
+            "validations": [
+              { "name": "isLike", "value": "^DRIFT — docs/ontology/derived-capabilities\\.md" }
+            ],
+            "save": true
+          }
+        ]
+      }
+    ],
+    "After": []
+  }
+]
