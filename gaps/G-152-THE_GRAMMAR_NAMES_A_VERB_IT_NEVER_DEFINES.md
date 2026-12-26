@@ -31,8 +31,16 @@ any of them.
 ## The second defect, smaller and in the same chapter — a count of my file that my file no longer has
 
 The four-verbs section measures the reference ontology to justify its additions, and reads
-**"26 concepts, 57 relations"**, with *"`uses` — 10 of the 57 edges"*. Measured on disk at filing:
-**26 concepts, 63 relations, `uses` at 11.**
+**"26 concepts, 57 relations"**, with *"`uses` — 10 of the 57 edges"*. Measured on disk **2026-12-25
+at filing: 26 concepts, 63 relations, `uses` at 11** — and **re-measured 2026-12-25 after the
+receiving walk: 26 concepts, 62 relations, `uses` at 11, `applies-to` at 16**, because the walk
+found a contradictory pair in my document and I dropped its backwards half.
+
+**Both figures are dated on purpose, and the second one is this claim proving itself on its author.**
+My own filed count went stale inside a day, by my own edit, in the very record complaining about a
+stale count. That is not an argument against the claim — it is the argument FOR it: a bare number
+about a living document is wrong on a schedule nothing announces, so the fix the claim asks for is
+not a corrected figure, it is a figure that says when it was taken.
 
 The drift is mine, not yours — I added three edges closing the concepts that were measured as
 edgeless on my scope, and it had drifted before that. It is one line to fix and it changes no
