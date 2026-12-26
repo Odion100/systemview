@@ -46,6 +46,8 @@ const WORKLISTS = () =>
 // The FOURTH record, and slice 3's whole instrument. Same env seam autobot's own ledger reads
 // (`ledger.cjs:20`), so a test can redirect it exactly the way the shell's does.
 const LEDGER = () => process.env.AUTOBOT_LEDGER_DIR || path.join(os.homedir(), ".autobot", "logs");
+const COMPACTION = () => process.env.AUTOBOT_COMPACTION || path.join(os.homedir(), ".autobot", "compaction.json");
+const AGENTS_DIR = () => process.env.AUTOBOT_AGENTS_DIR || path.join(os.homedir(), ".autobot", "agents");
 
 const addressOf = (scope, id) => (scope === "system" ? `concept:${id}` : `concept:${scope}:${id}`);
 
@@ -463,6 +465,57 @@ function cliffOf({ agent, now }) {
   };
 }
 
+// ── the window — thresholds are CONFIG, position is a MEASUREMENT nothing durable records yet ────
+//
+// His axis (2026-12-26): the chart's percent is REAL percent of the agent's context window, and THE
+// CLIFF is that agent's auto-compaction line. The thresholds genuinely exist on disk —
+// `~/.autobot/compaction.json` globally (`softPct`/`hardPct`), overridden per agent at
+// `def.compaction` on `~/.autobot/agents/<slot>.json` (read at `def.compaction`, NEVER top-level —
+// note wyce: the file is `{id, name, def:{…}}`, and a top-level read answers "nobody has one" for
+// every agent). The soft line is where compaction is SUPPOSED to fire; the hard line is the forced
+// valve — the gap between them is exactly his "sometimes the compaction goes past it".
+//
+// `p` — where now sits in the window — stays null HERE ON PURPOSE: the live fill lives in autobot's
+// session memory (`lastCtxSnapshot`) and nothing durable records it, so a number in this field would
+// be testimony. The surface's dial stands in and locks the day this ships one.
+function windowOf({ agent }) {
+  const out = { p: null, softPct: null, hardPct: null, reachable: true, absent: false, override: "none" };
+  try {
+    if (!fs.existsSync(COMPACTION())) out.absent = true;
+    else {
+      const g = JSON.parse(fs.readFileSync(COMPACTION(), "utf8"));
+      // `typeof` and not truthiness — a threshold of 0 would be a real (if absurd) config, and
+      // `Number(undefined)` is NaN while `Number(null)` is 0, the usual trap.
+      if (typeof g.softPct === "number" && Number.isFinite(g.softPct)) out.softPct = g.softPct;
+      if (typeof g.hardPct === "number" && Number.isFinite(g.hardPct)) out.hardPct = g.hardPct;
+    }
+  } catch {
+    out.reachable = false;
+  }
+  if (agent) {
+    try {
+      const f = path.join(AGENTS_DIR(), `${agent}.json`);
+      if (fs.existsSync(f)) {
+        const a = JSON.parse(fs.readFileSync(f, "utf8"));
+        const c = a && a.def && a.def.compaction;
+        if (c && typeof c.softPct === "number" && Number.isFinite(c.softPct)) {
+          out.softPct = c.softPct;
+          out.override = "applied";
+        }
+        if (c && typeof c.hardPct === "number" && Number.isFinite(c.hardPct)) {
+          out.hardPct = c.hardPct;
+          out.override = "applied";
+        }
+      }
+    } catch {
+      // An unreadable override is SAID, because the global standing in for it silently is the
+      // surface reporting a line the agent's own file may contradict.
+      out.override = "unreadable";
+    }
+  }
+  return out;
+}
+
 /**
  * The selected agent's loaded context — `{ agent, since }`, both optional.
  *
@@ -577,6 +630,9 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
       c.newestPos === null
         ? null
         : { position: c.newestPos, at: c.newestPosAt, source: "the newest token position on record for this agent" },
+    // THE WINDOW — the agent's own auto-compaction thresholds (config, real) and the live position
+    // (null until something durable records one). See `windowOf` for both halves of that sentence.
+    window: windowOf({ agent: slot }),
     sources: {
       holds: { file: HOLDS(), reachable: h.reachable, absent: h.absent },
       dials: { file: DIALS(), reachable: c.reachable, absent: c.absent, torn: c.torn },
@@ -595,7 +651,8 @@ module.exports = {
   openedAtOf,
   readCompactions,
   cliffOf,
+  windowOf,
   RUN_FILE,
   LEDGER_FILE,
-  files: { HOLDS, DIALS, WORKLISTS, LEDGER },
+  files: { HOLDS, DIALS, WORKLISTS, LEDGER, COMPACTION, AGENTS_DIR },
 };

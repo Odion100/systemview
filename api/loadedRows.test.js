@@ -16,13 +16,24 @@ const load = () => {
 // A whole scratch world: a holds file, a dial log, a worklists directory. Pinned by env so the
 // live store is never touched and never read — a test that falls through to ~/.autobot would pass
 // or fail on whatever this machine happened to be doing.
-const withWorld = ({ holds, dials, runs = {}, ledger }, fn) => {
+const withWorld = ({ holds, dials, runs = {}, ledger, compaction, agents }, fn) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "loaded-rows-"));
   const ctx = path.join(dir, "context");
   const wl = path.join(dir, "worklists");
   const logs = path.join(dir, "logs");
+  const agentsDir = path.join(dir, "agents");
   fs.mkdirSync(ctx);
   fs.mkdirSync(wl);
+  // The window halves — the global thresholds file and the agent defs directory. Left undefined
+  // they stay ABSENT in the scratch world, and the env is pinned regardless so no test ever reads
+  // the live machine's compaction settings and passes on whatever this box is configured to do.
+  if (compaction !== undefined)
+    fs.writeFileSync(path.join(dir, "compaction.json"), typeof compaction === "string" ? compaction : JSON.stringify(compaction));
+  if (agents !== undefined) {
+    fs.mkdirSync(agentsDir);
+    for (const [name, body] of Object.entries(agents))
+      fs.writeFileSync(path.join(agentsDir, name), typeof body === "string" ? body : JSON.stringify(body));
+  }
   // `ledger: undefined` leaves the directory ABSENT, which is a different world from an empty one
   // and is exactly what one of the checks below is about.
   if (ledger !== undefined) {
@@ -39,11 +50,15 @@ const withWorld = ({ holds, dials, runs = {}, ledger }, fn) => {
     AUTOBOT_DIALS: process.env.AUTOBOT_DIALS,
     AUTOBOT_WORKLISTS_DIR: process.env.AUTOBOT_WORKLISTS_DIR,
     AUTOBOT_LEDGER_DIR: process.env.AUTOBOT_LEDGER_DIR,
+    AUTOBOT_COMPACTION: process.env.AUTOBOT_COMPACTION,
+    AUTOBOT_AGENTS_DIR: process.env.AUTOBOT_AGENTS_DIR,
   };
   process.env.AUTOBOT_HOLDS = path.join(ctx, "concept-holds.json");
   process.env.AUTOBOT_DIALS = path.join(ctx, "concept-usage.jsonl");
   process.env.AUTOBOT_WORKLISTS_DIR = wl;
   process.env.AUTOBOT_LEDGER_DIR = logs;
+  process.env.AUTOBOT_COMPACTION = path.join(dir, "compaction.json");
+  process.env.AUTOBOT_AGENTS_DIR = agentsDir;
   try {
     return fn(load());
   } finally {
@@ -702,5 +717,61 @@ test("THE TWO PREDICATES ARE OPPOSITE ON PURPOSE — a torn row carrying `sessio
     assert.equal(by["genuine-zero"].contextTokens, 0);
     assert.equal(by["genuine-zero"].tokensSince, 8000, "the whole conversation has gone past a first-turn dial");
     assert.equal(by["genuine-zero"].tokensSinceAbsent, null, "a zero reading owes no excuse");
+  });
+});
+
+// ── THE WINDOW — his axis, 2026-12-26: thresholds are CONFIG and real, position is not yet ──────
+// The chart's percent becomes REAL percent of the agent's window, and THE CLIFF is that agent's
+// auto-compaction line — so the door ships softPct/hardPct off the files that actually hold them,
+// and `p` stays null because nothing durable records the live fill (a number there would be
+// testimony, the one thing this family of doors never gives).
+test("window: the global thresholds are read, and p is null because nothing durable records it", () => {
+  withWorld({ compaction: { on: true, softPct: 50, hardPct: 60 } }, (m) => {
+    const w = m.loadedRows({ agent: "mine", now: 9000 }).window;
+    assert.equal(w.softPct, 50);
+    assert.equal(w.hardPct, 60);
+    assert.equal(w.p, null, "the live fill is unmeasured — a dial stands in at the surface until a record exists");
+    assert.equal(w.override, "none");
+    assert.equal(w.reachable, true);
+    assert.equal(w.absent, false);
+  });
+});
+
+test("window: the agent's def.compaction overrides the globals — read at def level, never top-level", () => {
+  withWorld(
+    {
+      compaction: { softPct: 50, hardPct: 60 },
+      // The trap note wyce measured: the file is {id, def:{…}} — a top-level compaction key must
+      // NOT be honoured, or every real agent file reads as having no override.
+      agents: { "mine.json": { id: "mine", compaction: { softPct: 10 }, def: { compaction: { softPct: 40, hardPct: 55 } } } },
+    },
+    (m) => {
+      const w = m.loadedRows({ agent: "mine", now: 9000 }).window;
+      assert.equal(w.softPct, 40, "def.compaction wins over the global");
+      assert.equal(w.hardPct, 55);
+      assert.equal(w.override, "applied");
+    },
+  );
+});
+
+test("window: absent config is absent, junk config is unreadable, and neither invents a threshold", () => {
+  withWorld({}, (m) => {
+    const w = m.windowOf({ agent: "mine" });
+    assert.equal(w.absent, true);
+    assert.equal(w.softPct, null);
+    assert.equal(w.hardPct, null);
+  });
+  withWorld({ compaction: "{not json" }, (m) => {
+    const w = m.windowOf({ agent: "mine" });
+    assert.equal(w.reachable, false, "unreadable is a different fact from absent");
+    assert.equal(w.softPct, null);
+  });
+});
+
+test("window: an unreadable agent override is SAID while the global stands — never silently papered over", () => {
+  withWorld({ compaction: { softPct: 50, hardPct: 60 }, agents: { "mine.json": "{torn" } }, (m) => {
+    const w = m.windowOf({ agent: "mine" });
+    assert.equal(w.override, "unreadable");
+    assert.equal(w.softPct, 50, "the global stands, labelled as possibly contradicted");
   });
 });

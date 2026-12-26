@@ -74,6 +74,7 @@ import { pctStyle } from "../../atoms/meterWidth";
 import { buildBands, cliffMark, recordState } from "./lanes";
 import { makeRuler, humanAge, clockOf, MOMENT_KEYS, DURATION_KEYS, HOUR, DAY } from "./ruler";
 import { staleGauge } from "./gauge";
+import { deltaAxis, maxDeltaOf, BASE_DELTA_PCT } from "./delta";
 import { windowFrame } from "../LoadedClocks/clocks";
 import "./styles.scss";
 
@@ -270,9 +271,35 @@ const Detail = ({ lane, now }) => (
 );
 
 const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
-  const left = lane.undated ? 0 : ruler.pct(lane.startAge);
-  const right = ruler.pct(lane.endAge || 0);
+  // THE REAL FOOT WHERE THE RECORD CARRIES ONE. A dial row ships `contextTokens` — the window
+  // position of its LATEST dial (G-122, latest-wins upstream), which is exactly his re-dial rule:
+  // "if it's re-dialed, the bar restarts wherever the current percentage of our context is." On
+  // the delta axis that position is real; rows without one ride the time-share stand-in.
+  const tok =
+    lane.row && typeof lane.row.contextTokens === "number" && Number.isFinite(lane.row.contextTokens)
+      ? lane.row.contextTokens
+      : null;
+  const posOf = (age, t) => {
+    if (!ruler.posOf) return ruler.pct(age);
+    const p = ruler.posOf(age, t);
+    return p === null ? 0 : p;
+  };
+  // A SINGLE-DIAL ROW STAYS A POINT: its only dial IS the latest, so the token position belongs to
+  // both ends — otherwise the time-share stand-in on one end and the real reading on the other
+  // would stretch a span the record does not have.
+  const startTok = lane.group === "concept" && lane.row && lane.row.dials === 1 ? tok : null;
+  const left = lane.undated ? 0 : posOf(lane.startAge, startTok);
+  const right = posOf(lane.endAge || 0, tok);
   const width = Math.max(0, right - left);
+  // THE ROW'S OWN MAX-DELTA MARK — delta state only. Foot + base ÷ weight, visible before the bar
+  // gets there: "even before the bar hits that delta, we can see what it is going to be." A
+  // concept's foot is its latest dial (the replant); a held or skill row's is its entry. A lost
+  // row gets none — its clock stopped at the cliff and a finish line on a dead bar is decoration.
+  const laneWeight = lane.row && lane.row.weight != null ? lane.row.weight : 1;
+  const limitX =
+    ruler.delta && !lane.undated && !lane.lost
+      ? Math.min(100, (lane.group === "concept" ? right : left) + ruler.x(maxDeltaOf(laneWeight)))
+      : null;
   // THE SEGMENT FLOOR IS `atoms/meterWidth`'s, not one invented here — a span that exists must be
   // visible. Measured on the live records: a run that opened 1h27m ago and closed 1h23m ago is
   // 0.46% of the track, which is under three pixels and says nothing about something that is not
@@ -330,6 +357,15 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
               {lane.reachesNow ? <i className="lt-span__edge" /> : <i className="lt-span__last" />}
             </span>
           )}
+          {limitX !== null ? (
+            <i
+              className="lt-lane__limit"
+              style={{ left: `${limitX}%` }}
+              data-max-delta={maxDeltaOf(laneWeight)}
+              data-w={laneWeight}
+              title={`this row's max delta — ${BASE_DELTA_PCT} window-points ÷ weight ${laneWeight}`}
+            />
+          ) : null}
         </span>
 
         <span className="lt-lane__facts">
@@ -379,7 +415,9 @@ const Band = ({ band, ruler, now, paths, openKey, onToggle, extra, cliffPct, lam
            their full height again and the page is the one scroller. */
         <div className="lt-lanes">
           <span className="lt-grid" aria-hidden="true">
-            {ruler.ticks.map((t) => (
+            {/* A `rulerOnly` tick (the hard valve) names itself on the ruler and draws NO line
+                through the lanes — "you don't want to have the lines looking crazy." */}
+            {ruler.ticks.filter((t) => !t.rulerOnly).map((t) => (
               <i
                 key={t.label}
                 className={`lt-grid__line${t.now ? " lt-grid__line--now" : ""}${t.boundary ? " lt-grid__line--boundary" : ""}`}
@@ -516,7 +554,12 @@ export default function LoadedTenancy({ agent }) {
   // (same key, same bounds, same lock-when-the-door-speaks as the clocks view).
   const [pNowDial, setPNowDial] = useState(() => {
     try {
-      const v = Number(JSON.parse(window.localStorage.getItem(PNOW_KEY)));
+      // ABSENT IS NOT ZERO — the same trap readLambda already names: `Number(JSON.parse(null))` is
+      // 0, which clamps to PNOW_MIN, so a fresh browser seeded the dial at 5% instead of the
+      // default. Found 2026-12-26 by the delta suite expecting now @ 50 and reading now @ 5.
+      const stored = window.localStorage.getItem(PNOW_KEY);
+      if (stored === null) return PNOW_DEFAULT;
+      const v = Number(JSON.parse(stored));
       return Number.isFinite(v) ? Math.max(PNOW_MIN, Math.min(PNOW_MAX, v)) : PNOW_DEFAULT;
     } catch {
       return PNOW_DEFAULT;
@@ -557,11 +600,32 @@ export default function LoadedTenancy({ agent }) {
       ],
     };
   }, [frame, ruler]);
+  // ── THE DELTA AXIS — real percent, his design (delta state only) ─────────────────────────────
+  // The thresholds are the door's (config, real); the cliff drawn through the lanes is the
+  // AUTO-COMPACTION LINE AHEAD, one per chart; now is the dial until the door measures; feet are
+  // real where a row carries `contextTokens` and time-share stand-ins where it does not. When the
+  // thresholds are missing the normalized axis stands and the gap is said below, out loud.
+  const win = (res && res.window) || null;
+  const dAxis = useMemo(
+    () =>
+      draw === "delta" && win
+        ? deltaAxis({
+            softPct: win.softPct,
+            hardPct: win.hardPct,
+            nowPct: pNow * 100,
+            cliffAgoMs: cliff.agoMs,
+            newestPos: res && res.tokensSinceAsOf ? res.tokensSinceAsOf.position : null,
+          })
+        : null,
+    [draw, win, pNow, cliff.agoMs, res],
+  );
+  const shown = dAxis || axis;
+
   const counts = (res && res.counts) || { held: 0, touched: 0, skills: 0, alsoHeld: 0, tornDialLines: 0, lost: 0 };
   const held = bands.find((b) => b.id === "held");
   const concepts = bands.find((b) => b.id === "concepts");
   const skills = bands.find((b) => b.id === "skills");
-  const cliffPct = cliff.at === null ? null : axis.pct(cliff.agoMs);
+  const cliffPct = cliff.at === null ? null : shown.pct(cliff.agoMs);
   // THE TRAP THIS SURFACE WOULD OTHERWISE SET. With a `since` floor NEWER than the compaction, every
   // row in the answer entered after the cliff, so nothing greys — and a reader who has just been
   // told the grey is the re-dial list would read "nothing was lost" off a window he chose. That is
@@ -739,7 +803,7 @@ export default function LoadedTenancy({ agent }) {
                   if (Number.isFinite(v)) setPNowDial(Math.max(PNOW_MIN, Math.min(PNOW_MAX, v)));
                 }}
               />
-              <span className="lt-lambda__value">{Math.round(pNow * 100)}%</span>
+              <span className="lt-lambda__value">{dAxis ? `${Math.round(dAxis.np)}%` : `${Math.round(pNow * 100)}%`}</span>
             </span>
           ) : null}
         </div>
@@ -751,9 +815,9 @@ export default function LoadedTenancy({ agent }) {
           page is about is the one AHEAD, not the one behind. Without a frame it falls back to
           named durations, because inventing a window with no anchor would be testifying. */}
       <div className="lt-ruler">
-        <span className="lt-ruler__gutter">{axis.window ? "% of the window" : "age at entry"}</span>
+        <span className="lt-ruler__gutter">{shown.window ? "% of the window" : "age at entry"}</span>
         <span className="lt-ruler__track">
-          {axis.ticks
+          {shown.ticks
             .slice()
             .reverse()
             .map((t) => (
@@ -768,6 +832,23 @@ export default function LoadedTenancy({ agent }) {
         </span>
         <span className="lt-ruler__gutter lt-ruler__gutter--right">the raw facts</span>
       </div>
+
+      {/* DELTA ASKED FOR, THE LINES MISSING — the real-percent axis needs the agent's own
+          auto-compaction line, and drawing one without it would be testimony. Said, not papered. */}
+      {draw === "delta" && !dAxis ? (
+        <p className="lt-record lt-record--empty" role="note">
+          The delta axis places the cliff at this agent&apos;s REAL auto-compaction line, and this answer carries no
+          softPct/hardPct to place it with —{" "}
+          {win === null
+            ? "the door shipped no window record (an older hub answer)."
+            : win.reachable === false
+              ? "the compaction config could not be read."
+              : win.absent
+                ? "no compaction config exists on this machine."
+                : "the config carries no softPct/hardPct."}{" "}
+          What is drawn below is the normalized stand-in axis instead.
+        </p>
+      ) : null}
 
       {/* THE CLIFF — on the axis, because that is what it is: a moment, drawn where the moment
           falls. It sits between the ruler and the registers so the rule reads as descending from
@@ -914,7 +995,7 @@ export default function LoadedTenancy({ agent }) {
             </span>
           </h4>
           {held ? (
-            <Band band={held} ruler={axis} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={draw === "curve" ? lambda : null} />
+            <Band band={held} ruler={shown} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={draw === "curve" ? lambda : null} />
           ) : null}
         </section>
 
@@ -926,7 +1007,7 @@ export default function LoadedTenancy({ agent }) {
             </span>
           </h4>
           {skills ? (
-            <Band band={skills} ruler={axis} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={draw === "curve" ? lambda : null} />
+            <Band band={skills} ruler={shown} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={draw === "curve" ? lambda : null} />
           ) : null}
         </section>
 
@@ -940,7 +1021,7 @@ export default function LoadedTenancy({ agent }) {
           {concepts ? (
             <Band
               band={concepts}
-              ruler={axis}
+              ruler={shown}
               now={now}
               paths={paths}
               openKey={openKey}

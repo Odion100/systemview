@@ -795,3 +795,18 @@
   margin-left: 10px;
   label { cursor: help; }
 }
+
+// THE ROW'S OWN MAX-DELTA MARK (delta state) — one per row, where this row's delta runs out,
+// visible before the bar gets there. Deliberately quieter than the cliff and in its own colour:
+// the cliff is the chart's one full-height line, these live only inside their rows.
+.lt-lane__limit {
+  position: absolute;
+  top: 18%;
+  bottom: 18%;
+  width: 0;
+  // --sv-blue, not a coined token — the theme police rejects a var nothing defines, and blue is
+  // already the theme's cool accent against the cliff's red.
+  border-left: 2px dotted var(--sv-blue, #3e7d8a);
+  opacity: 0.55;
+  pointer-events: none;
+}

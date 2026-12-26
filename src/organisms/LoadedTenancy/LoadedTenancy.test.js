@@ -812,6 +812,82 @@ describe("the drawing switch — curve or simple delta", () => {
   });
 });
 
+// ── THE DELTA STATE'S REAL AXIS — his design, 2026-12-26 ────────────────────────────────────────
+// Real percent of the agent's window: 0% is the empty window, THE CLIFF is the agent's own
+// auto-compaction line (one per chart, config off the door), bars can pass it (the hard valve is
+// the ruler's fact, not a lane line), feet are real where a dial carries `contextTokens`, and
+// every live row wears its own max-delta mark — foot + 25 ÷ weight — visible before the bar gets
+// there. The arithmetic is delta.test.js's; what is pinned here is that the surface renders it.
+describe("the delta state draws the real-percent axis", () => {
+  const pressDelta = (container) =>
+    fireEvent.click([...container.querySelectorAll(".lt-draw .lt-win")].find((b) => b.textContent === "delta"));
+
+  const REAL = withCounts({
+    held: [held("claim", 6 * HOUR), held("heavy", 6 * HOUR, { weight: 2 })],
+    touched: [touched("fresh-dial", 10 * MIN, { contextTokens: 450000 })],
+    skills: [skill("rfc-execution", 55 * MIN, { open: true })],
+    cliff: cliffAt(30 * MIN, { cost: COST, costAbsent: null }),
+    window: { p: null, softPct: 50, hardPct: 60, reachable: true, absent: false, override: "none" },
+    tokensSinceAsOf: { position: 500000, at: NOW - 2 * MIN, source: "the newest token position on record for this agent" },
+  });
+  // The frame REAL produces at the default dial (now @ 50%): edge = 62, x(q) = q/62·100.
+  const x = (q) => (q / 62) * 100;
+
+  it("the cliff is the agent's auto-compaction line, named with its real percent — and the valve stays off the lanes", async () => {
+    const { container } = await mount(REAL);
+    pressDelta(container);
+    const ticks = [...container.querySelectorAll(".lt-tick")].map((t) => t.textContent);
+    expect(ticks).toContain("auto-compact · 50%");
+    expect(ticks).toContain("hard valve · 60%");
+    // The boundary line through the lanes is the SOFT line, drawn inside the axis — passable.
+    const band = container.querySelector(".lt-band--held .lt-grid");
+    const lines = [...band.querySelectorAll(".lt-grid__line")];
+    const boundary = band.querySelector(".lt-grid__line--boundary");
+    expect(boundary).toBeTruthy();
+    expect(pctOf(boundary, "left")).toBeCloseTo(x(50), 0);
+    // …and the rulerOnly valve drew NO line through the lanes: every line is a named tick's.
+    expect(lines.map((l) => pctOf(l, "left")).every((p) => p < 99)).toBe(true);
+  });
+
+  it("a dial carrying contextTokens is placed for REAL — now's position scaled by its share of the newest reading", async () => {
+    const { container } = await mount(REAL);
+    pressDelta(container);
+    const span = spanIn(laneNamed(container, "fresh-dial"));
+    // 450k/500k · now(50) = 45 window-points; a single dial is a POINT, so both ends sit there.
+    expect(pctOf(span, "left")).toBeCloseTo(x(45), 0);
+  });
+
+  it("every live row wears its own max-delta mark — foot + 25 ÷ weight, a heavier row's closer", async () => {
+    const { container } = await mount(REAL);
+    pressDelta(container);
+    const limitOf = (name) => laneNamed(container, name).querySelector(".lt-lane__limit");
+    // Both holds predate the cliff → feet at the origin; the marks are pure delta from there.
+    expect(pctOf(limitOf("claim"), "left")).toBeCloseTo(x(25), 0);
+    expect(pctOf(limitOf("heavy"), "left")).toBeCloseTo(x(12.5), 0);
+    expect(limitOf("heavy").getAttribute("data-max-delta")).toBe("12.5");
+    // And none of this exists in the curve state — the states are separate on purpose.
+    fireEvent.click([...container.querySelectorAll(".lt-draw .lt-win")].find((b) => b.textContent === "curve"));
+    expect(container.querySelectorAll(".lt-lane__limit")).toHaveLength(0);
+  });
+
+  it("a fresh browser seeds now @ the DEFAULT, not the floor — `Number(JSON.parse(null))` is 0 and 0 clamps to 5%", async () => {
+    // The λ reader was cured of this trap on the day the range gained 0; the p_now reader had the
+    // identical bug from birth and every fresh visitor's dial read 5%. Caught by this suite's own
+    // placement arithmetic expecting now @ 50.
+    const { container } = await mount(REAL);
+    expect(container.querySelector("#lt-pnow-dial").value).toBe("0.5");
+  });
+
+  it("delta without thresholds SAYS so and stands on the old axis — never drawing an invented percent", async () => {
+    const { container } = await mount(); // LIVE ships no window record
+    pressDelta(container);
+    const note = container.querySelector(".lt-record--empty");
+    expect(note).toBeTruthy();
+    expect(note.textContent).toContain("no window record");
+    expect([...container.querySelectorAll(".lt-tick")].map((t) => t.textContent)).not.toContain("auto-compact · 50%");
+  });
+});
+
 // ── ONE CONCEPT HELD BY SEVERAL RUNS IS SEVERAL ROWS — the run is part of the identity ─────────
 // Measured in his window 2026-12-26: the standing band carried 53 lanes for 25 holds, and the
 // leftovers were FROZEN at whatever λ the dial held when their duplicate appeared — his "why
