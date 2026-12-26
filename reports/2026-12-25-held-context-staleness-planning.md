@@ -282,14 +282,18 @@ hold one row — because S was always per hold, normalized from its own last del
 λ-shape per band draws no hold at all. And the per-row curve is what makes weight MEAN something:
 "we can't control the curve overall, but we can control the curve on each row."
 
-**The mechanism:** `weight=` on a stanza reference (default 1), carried onto the hold;
-`λ_row = w·λ`. A heavy hold ripens faster — bigger payloads sooner on the small clock, the
-re-absorb bar sooner on the big one — and its drawn curve is visibly steeper. **What weight never
-touches:** the sort and the budget, which are the no-burst guarantee the floor measurement just
-proved (autobot, c-the-cliff-never-bursts) — a weight that jumps the queue is how storms return.
-The window's λ dial stays the one knob scaling every row; weight is the authored per-row
-differentiation, written where the planning happens. This reverses the not-add line "no
-per-concept weights" — his future, arrived; the dialing half (a per-concept UI dial) stays out.
+**The mechanism — two knobs, two homes, his split:** weight is the ROT SPEED and λ is the SHAPE,
+and they are controlled from different places because they are different kinds of decision.
+`weight=` on a stanza reference (default 1) is authored where the plan is made — a decision about
+the work — and multiplies the reading, never the exponent: `S_row = min(1, w·S)`. A heavy hold
+reads more rotten at every position — bigger payloads sooner, the re-absorb bar sooner — while
+the curve's profile stays the λ dial's, operated from the Loaded Context page while the system
+runs. (The first landing wrote `λ_row = w·λ`, which fused speed into shape; he caught it —
+"the curve is really controlled by this operating page.") **What weight never touches:** the
+sort and the budget, which are the no-burst guarantee the floor measurement just proved —
+a weight that jumps the queue is how storms return. This reverses the not-add line "no
+per-concept weights" — his future, arrived; the dialing half (a per-concept UI dial) stays out,
+though the operating page is where per-row overrides would live if they ever earn their way in.
 
 **The whole stanza still arrives once at collection** — then each member lives on its own
 weighted timeline, which is the sentence he said it in.
