@@ -663,6 +663,97 @@ like when it was marked" and rots silently; the cmd answers *now*. The best fold
 each. And a proof screenshot never points at `~/.autobot/shots/` — that folder prunes itself, so
 the pointer dies in days. Copy it into the repo beside the document that claims it.
 
+## What a GREEN proof does not cover — four axes, and the question to ask on each
+
+**A green proof pays a NARROWER sentence than the claim it is attached to, and the gap is invisible
+from inside the fold.** The proof ran, the assertions held, the chip is green — and the claim can
+still be false, because the proof answered a question adjacent to the one the sentence asked. This
+is not sloppiness and it does not look like sloppiness; every case below was a careful proof written
+by somebody who understood the claim. What separates them is that four different things can narrow
+silently, and each has a question that catches it before the mark goes down.
+
+### WHEN — a green proof answers for the process that HOSTS it
+
+**A green proof answers for the process that hosts it, at the age that process loaded the module.**
+The ages belong to processes, not to verbs, and they differ wildly inside one evening: a node suite
+is a fresh process reading the tree off disk, the only place "fresh per run" is literally true;
+a saved spec through `runTests` is hosted by the long-lived hub, which holds whatever it loaded when
+it last booted; the MCP doors are the shell, and every session is its child; and a published package
+serves the registry's answer, never your tree's — *committed is not delivered*. One measured evening
+had four processes at four ages, and the reading **expired in both directions inside forty-five
+minutes**: "every door is behind" became false when the shell restarted, then went stale the other
+way as five more commits landed after that boot.
+
+And a boot time is not the whole answer either. Where a module is reached by a LAZY `require` inside
+a handler, it is first loaded from disk at its first CALL in that process — which can be long after
+boot — so a module nobody has called is not stale, it is *unloaded*, and it will arrive current. A
+commit timestamp two minutes AFTER a boot still showed up in the next reply, with nothing restarting.
+So the honest form is a commit time against the time that module was first required in that process,
+nothing outside the process can observe a first-require, and **boot time is a lower bound on
+staleness rather than a verdict.**
+
+> **Ask: which process hosts this proof, and had it loaded this module before the fix landed?** A
+> missing field, a missing edge, an unrestarted door and an unloaded module read IDENTICALLY from the
+> caller's side. Only a different surface separates them — `git log -S` on the file, the process
+> table against the commit, one grep for whether the reach is lazy at all, and the door's own answer,
+> which remains the thing that settles it.
+
+### WHAT — the door's subject may not be the sentence's subject
+
+**A proof door can be pointed, by design and for good reasons, at something the claim does not
+name.** The clearest case is a test surface deliberately pinned away from live state: a single
+`process.env` assignment at module
+load pinned an entire long-lived service process — every door on it, not only the test ones — to a
+scratch store, so no door on that service can ever testify about the user's real store. That is a
+guard working correctly, and it still means a claim of the form *the scheduler reads the value the
+dial wrote into the one home file* cannot be paid by those doors at all. What they can pay is the
+equation and the contract with values passed explicitly; the live half is a separate measurement and
+belongs in the fold as one.
+
+> **Ask: is the thing this door reads the thing the sentence names?** When it is not, the claim
+> needs a second piece of evidence rather than a stronger assertion on the first.
+
+### WHO WROTE THE EVIDENCE — the fixture can BE the missing production caller
+
+**When a spec writes the record whose existence is the claim, the proof is green and the feature is
+unreachable** — and nothing in the suite can report it, because the fixture is standing exactly where
+the absent caller should be. A mechanism once sat in the enum, in the threshold, in the tier
+computation and in the origin scan — and in no writer anywhere across the whole codebase; the only
+record of its kind in existence had been typed into the test. The claim was marked met and the proof was green. **The tell is a spec that
+writes state it is about to assert on** — and setting up a world is legitimate, so the two are
+indistinguishable in a `Before` block by shape alone.
+
+> **Ask of each fixture write: could production ever produce this row, and is there a check that says
+> so?** The repair is to compose through the real path, let the real door record it, and then assert
+> the CONSEQUENCE as well as the record — a tier assertion alone still passes against a fix that sets
+> the field and does nothing else.
+
+### HOW MUCH OF THE INPUT — pinned points prove a formula, not a range
+
+**A claim that two implementations agree, or that a function is correct, is paid by the inputs the
+proof actually walks.** Two pinned points can agree exactly and say nothing about the travel between
+or beyond them: one contractual claim that two surfaces could not disagree was marked met on two pins
+that both sat at the same knob value, where the two sides agreed to five decimal places — while the
+entire negative half of that knob's declared range drew one number and graded another, live, for
+weeks. And a clamp makes this
+worse than it looks, because **a bound hides the branch it excludes**: widening the range exposed a
+guard that had been testing a sign where it meant to test zero, which would have parked every reading
+in the excluded half at maximum. The clamp was the only thing keeping unreachable-and-wrong code from
+becoming reachable-and-wrong.
+
+> **Ask: does the input the proof walks cover the range the thing DECLARES?** Assert the declared
+> bounds by name on both sides, especially where a bound is retyped across a repo line with no shared
+> package — it drifts the moment one side widens. And when you widen a bound, test the branch the old
+> bound was excluding; asserting the new bound alone proves only that the number changed.
+
+### None of these is an argument for a weaker mark
+
+**A narrow proof still beats no proof.** A claim whose proof is narrow is still better than a claim
+with none, and `unmet` remains the valuable outcome rather than the embarrassing one. What these four
+argue is that **the mark's `note=` should say which of them it did not close** — a proof's scope is
+part of its evidence, and a reviewer reading a fold has no other way to learn where the green stops. That is the same obligation a countersignature carries, one section down: a signature that does
+not say what it does *not* cover leaves a reader to assume it covered everything.
+
 ## A failing proof, and a delegated one
 
 **A failing proof on a met claim is a finding, not an unmark.** It says the world moved under a mark
