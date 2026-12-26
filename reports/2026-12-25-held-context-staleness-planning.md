@@ -165,16 +165,25 @@ yet. This is the biggest new piece the RFC owes; explicitly NOT designed in this
 
 ## The gap this closes on the ground — runs that stand on nothing
 
-Thinking out loud, not directives — the landscape as he laid it:
+<decision label="An empty held set IS maximal staleness — one mechanism, a different payload" id="d-empty-is-maximally-stale" state="decided" chose="no separate detector: a run with zero holds reads as stale-from-birth on the same gauge, and the same delivery moments fire — the payload is GUIDANCE (attach what you are working on, build your context) instead of content" over="purpose-built detection of worklist-without-skill with its own reminder machinery" by="odion" at="1798249280672">
 
-**The detectable hole:** work runs under three shapes — skills, assignments, bare worklists — and
-everything is tracked, so the system can DETECT a worklist being used with no collection behind
-it: no skill foot, no attached document, zero concepts standing. That is the moment to inject —
-remind the agent what it should be standing on, with the reminder's weight scaled by how stale the
-last skill-call is. A skill being rerun in a tight loop (close the list, run it again) reads as
-fresh and earns silence; a bare run opened cold on nothing is the case the injection exists for.
-G-139 already made the empty collection SAY WHY at the attach door; this extends the same honesty
-to the worklist moment itself.
+**His simplification, and it deletes a mechanism this room had half-designed.** The earlier sketch
+was a detector: notice a worklist being used with no collection behind it, inject a reminder,
+scale it by skill-call staleness. His better move: the staleness machinery already covers it as
+the DEGENERATE CASE — no concepts means no context, which is the gauge pegged at maximum from
+birth. The worklist's own lifecycle moments fire as they already do; nothing new watches anything.
+
+**What changes is only the payload.** A stale HOLD re-delivers content — the clips, the instance.
+An EMPTY set has nothing to re-deliver, so the injection is INSTRUCTION: you are running an
+assignment and standing on nothing — attach the documents the work is about, declare `relevant`,
+build the context — pointing at the concept-building procedure rather than carrying content. The
+payload table gains a zeroth row; the mechanism gains nothing, which is the point.
+
+**G-139's empty-says-why slots straight in:** the injection can say WHICH empty this is — nothing
+attached, references unresolved, a refused scope — because the collection layer already
+discriminates them.
+
+</decision>
 
 **The assignment hole specifically:** most unheld work runs under `assignment:` — and the
 assignment procedure has no step that attaches the documents the work is about, which is the whole
@@ -220,12 +229,25 @@ attention-stale holds first** — freshness goes where attention has decayed mos
 delivered last turn is not re-delivered at the next moment. Staleness stops being a judgment and
 becomes the scheduler.
 
+
+## Coining, thought through aloud — not landed
+
+He walked the whole arc and deliberately left it standing: all concepts SHOULD come from
+documentation — hand-coining is how edgeless orphans with no home happen — and yet coining must
+stay allowed; the resolution he circled is that a COINED concept is born carrying a DEBT: it is
+provisional until a document absorbs it, and when one does, the coined record is superseded
+automatically by the document's declaration. The parallel already in the system: this is the
+memory fork one layer up — a memory is a record in transit that graduates into a chapter or drops,
+and a coined concept is a definition in transit that graduates into a document's stanza or gets
+flagged as the thing to fix. Nothing here is decided; the shape is captured because it rhymes with
+machinery that already exists.
+
 ## What is still open
 
 - **The assignment skill's missing beat** — attach the documents the work is about, or declare
   `relevant` concepts; stated as a need, the edit not yet made.
-- **The worklist-without-collection detection** — where the reminder fires and how the skill-call
-  staleness scales it; mechanism sketched, not designed.
+- **Coining's lifecycle** — coined-as-debt, absorbed-and-superseded by documents; circled, not
+  landed, and parallel to the memory fork.
 - **Where does truth-staleness surface** — on delivery (the ⚠ flag), on `held:true` reads, or both?
 - **The big clock's bar** — where full re-absorption triggers on the λ dial; his second stop.
 - **The curve's λ default** — the dial's starting value; pick by drawing it over a real session's
