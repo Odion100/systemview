@@ -854,12 +854,12 @@ describe("the delta state draws the real-percent axis", () => {
     expect(pctOf(hardLine, "left")).toBeCloseTo(x(60), 0);
   });
 
-  it("a held row with a POSITIONED delivery plants its foot there — the ledger's own p, no stand-in", async () => {
+  it("a held row with a POSITIONED delivery plants its foot there — the ledger's own p; an unplaced row is a NAMED stand-in, capped like any bar", async () => {
     const { container } = await mount(
       withCounts({
         held: [
           held("placed", 6 * HOUR, { pos: { p: 0.3, at: NOW - 10 * MIN, moment: "boundary" }, deliveries: 12 }),
-          held("unplaced", 6 * HOUR), // no ledger → the time-share stand-in keeps it at the origin
+          held("unplaced", 6 * HOUR), // no position in the record → the origin, SAID as a stand-in
         ],
         cliff: cliffAt(30 * MIN, { cost: COST, costAbsent: null }),
         window: { p: null, softPct: 50, hardPct: 60, reachable: true, absent: false, override: "none" },
@@ -867,11 +867,40 @@ describe("the delta state draws the real-percent axis", () => {
     );
     pressDelta(container);
     const placed = spanIn(laneNamed(container, "placed"));
-    // Foot at the ledger's 30%, head at now (dial 50) — mirrored, the rect runs x(50)..x(30).
+    // Foot at the ledger's 30%, unweighted head aligned with now (dial 50) — mirrored, x(50)..x(30).
     expect(pctOf(placed, "left")).toBeCloseTo(x(50), 0);
     expect(pctOf(placed, "width")).toBeCloseTo((20 / 62) * 100, 0);
+    expect(placed.getAttribute("data-foot-standin")).toBeNull();
+    // The unplaced row plants at the origin AND SAYS SO — and its bar still obeys the cap: 25
+    // displayed points, never a wall-to-wall stretch (the live-window symptom that opened G-156).
     const unplaced = spanIn(laneNamed(container, "unplaced"));
-    expect(pctOf(unplaced, "width")).toBeCloseTo((50 / 62) * 100, 0);
+    expect(unplaced.getAttribute("data-foot-standin")).toBe("yes");
+    expect(pctOf(unplaced, "width")).toBeCloseTo((25 / 62) * 100, 0);
+  });
+
+  it("NOTHING MOVES WITH THE CLOCK — his ruling: two mounts an age apart draw byte-identical bars", async () => {
+    // The first delta build carried a time-share stand-in and bars DRIFTED at zero context gain —
+    // the motion he saw and refused: "I feel like things will move even when you're not gaining
+    // context." Same records, cliff 30 minutes old versus 5 hours old: every span identical.
+    const geometry = async (cliffAge) => {
+      const m = await mount(
+        withCounts({
+          held: [held("claim", 6 * HOUR), held("placed", 6 * HOUR, { pos: { p: 0.3, at: NOW - 10 * MIN, moment: "boundary" } })],
+          skills: [skill("rfc-execution", 55 * MIN, { open: true })],
+          cliff: cliffAt(cliffAge, { cost: COST, costAbsent: null }),
+          window: { p: null, softPct: 50, hardPct: 60, reachable: true, absent: false, override: "none" },
+        }),
+      );
+      pressDelta(m.container);
+      const spans = [...m.container.querySelectorAll(".lt-span")].map((s) => `${s.style.left}|${s.style.width}`);
+      const limits = [...m.container.querySelectorAll(".lt-lane__limit")].map((l) => l.style.left);
+      m.unmount();
+      return { spans, limits };
+    };
+    const young = await geometry(30 * MIN);
+    const old = await geometry(5 * HOUR);
+    expect(old.spans).toEqual(young.spans);
+    expect(old.limits).toEqual(young.limits);
   });
 
   it("a FRESH ledger reading locks the dial and places now; a STALE one is shown dated while the dial stands in", async () => {
@@ -903,34 +932,59 @@ describe("the delta state draws the real-percent axis", () => {
     expect(said.textContent).toContain("3%");
   });
 
-  it("a dial carrying contextTokens is placed for REAL — now's position scaled by its share of the newest reading", async () => {
+  it("a dial carrying contextTokens plants its FOOT for real — and grows a delta bar from there, like every row", async () => {
     const { container } = await mount(REAL);
     pressDelta(container);
     const span = spanIn(laneNamed(container, "fresh-dial"));
-    // 450k/500k · now(50) = 45 window-points; a single dial is a POINT, so both ends sit there.
-    expect(pctOf(span, "left")).toBeCloseTo(x(45), 0);
+    // 450k/500k · now(50) = 45 window-points; the bar is the 5-point delta since that dial —
+    // head aligned with now, mirrored, so the rect runs x(50)..x(45).
+    expect(pctOf(span, "left")).toBeCloseTo(x(50), 0);
+    expect(pctOf(span, "width")).toBeCloseTo((5 / 62) * 100, 0);
   });
 
-  it("a held bar runs from its foot at the RIGHT to now at the LEFT — the width the live window measured as zero", async () => {
+  it("a held bar runs from its foot at the RIGHT leftward — and the CAP holds it at 25 displayed points", async () => {
     // The regression this suite owed: it pinned feet and marks and never a bar's WIDTH, so the
     // Number(null) collapse (every tokenless now-end reading as the origin) shipped unseen.
     const { container } = await mount(REAL);
     pressDelta(container);
     const span = spanIn(laneNamed(container, "claim"));
     expect(span.className).toContain("lt-span--rtl");
-    // Foot pre-cliff → origin x(0)=100; head at now → x(50). Drawn rect: left at now, width the delta.
-    expect(pctOf(span, "left")).toBeCloseTo(x(50), 0);
-    expect(pctOf(span, "width")).toBeCloseTo((50 / 62) * 100, 0);
+    // No position on the record → the foot stands in at the origin; the head is the CAPPED delta —
+    // "the bar will only go to the delta that we say is the max" — so 25 points, not now's 50.
+    expect(pctOf(span, "left")).toBeCloseTo(x(25), 0);
+    expect(pctOf(span, "width")).toBeCloseTo((25 / 62) * 100, 0);
   });
 
-  it("every live row wears its own max-delta mark — foot + 25 ÷ weight, a heavier row's closer", async () => {
-    const { container } = await mount(REAL);
+  it("WEIGHT IS THE BAR'S SPEED AND THE FINISH LINE NEVER MOVES — a weighted bar runs ahead of now toward a static line", async () => {
+    // His flip, second conversation: the first build pulled the line down by weight (25 ÷ w); now
+    // the line is STATIC at 25 from every foot and the weight is in the bar — "each bar is growing
+    // 1% per delta… a weight of 2, 2%. That just controls how fast the bar grows." And the
+    // consequence he pressed: "if it has weight, the bars would get ahead of the now."
+    const { container } = await mount(
+      withCounts({
+        held: [
+          held("placed", 6 * HOUR, { pos: { p: 0.3, at: NOW - 10 * MIN, moment: "boundary" } }),
+          held("heavy", 6 * HOUR, { pos: { p: 0.4, at: NOW - 10 * MIN, moment: "boundary" }, weight: 2 }),
+        ],
+        cliff: cliffAt(30 * MIN, { cost: COST, costAbsent: null }),
+        window: { p: null, softPct: 50, hardPct: 60, reachable: true, absent: false, override: "none" },
+      }),
+    );
     pressDelta(container);
+    // Unweighted: foot 30, head aligned with now (50).
+    const placed = spanIn(laneNamed(container, "placed"));
+    expect(pctOf(placed, "left")).toBeCloseTo(x(50), 0);
+    // Weight 2: foot 40, real gain 10, displayed 20 — the head at 60 runs AHEAD of now's 50.
+    const heavy = spanIn(laneNamed(container, "heavy"));
+    expect(pctOf(heavy, "left")).toBeCloseTo(x(60), 0);
+    expect(pctOf(heavy, "width")).toBeCloseTo((20 / 62) * 100, 0);
+    // THE LINES ARE STATIC: the finish line sits 25 from the foot — weight moved it NOWHERE.
     const limitOf = (name) => laneNamed(container, name).querySelector(".lt-lane__limit");
-    // Both holds predate the cliff → feet at the origin; the marks are pure delta from there.
-    expect(pctOf(limitOf("claim"), "left")).toBeCloseTo(x(25), 0);
-    expect(pctOf(limitOf("heavy"), "left")).toBeCloseTo(x(12.5), 0);
-    expect(limitOf("heavy").getAttribute("data-max-delta")).toBe("12.5");
+    expect(pctOf(limitOf("placed"), "left")).toBeCloseTo(x(55), 0);
+    expect(limitOf("placed").getAttribute("data-max-delta")).toBe("25");
+    // heavy's finish (40 + 25 = 65) lies PAST the drawable edge (62) — an off-axis line is NOT
+    // drawn, because clamping it to the edge would place a static mark somewhere it is not.
+    expect(limitOf("heavy")).toBeNull();
     // And none of this exists in the curve state — the states are separate on purpose.
     fireEvent.click([...container.querySelectorAll(".lt-draw .lt-win")].find((b) => b.textContent === "curve"));
     expect(container.querySelectorAll(".lt-lane__limit")).toHaveLength(0);

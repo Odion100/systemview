@@ -295,23 +295,43 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
   // measurements. Rows without one keep the time-share stand-in.
   const posP =
     lane.row && lane.row.pos && Number.isFinite(Number(lane.row.pos.p)) ? Math.min(1, Math.max(0, Number(lane.row.pos.p))) : null;
+  const laneWeight = lane.row && lane.row.weight != null ? lane.row.weight : 1;
+  // ── THE DELTA GEOMETRY — his rulings, 2026-12-26, second conversation ──────────────────────────
+  // NO TIME FACTOR: the foot is a MEASUREMENT (a held row's ledger position, a dial's token share)
+  // or a stand-in at the origin that says so — never an age. The head is the foot plus the WEIGHTED
+  // delta since entry, driven by the ONE now source the top bar reads, so without weight the bars
+  // align with the now line and with weight they run ahead of it — "that just confirms the logic."
+  // A LOST row froze at the cliff: it draws as a point at its foot (weight 0 = no growth), because
+  // nothing dead is gaining context. The finish line is STATIC at BASE_DELTA_PCT from the foot —
+  // weight never moves it; weight decides how fast the bar arrives (w × gain, so 2 grows 2%/1%).
+  let footX;
+  let headX;
+  let limitX = null;
+  let footStandIn = false;
+  if (ruler.delta && !lane.undated) {
+    const fq0 = ruler.footQ({ p: posP, tokens: tok });
+    footStandIn = fq0 === null;
+    const fq = fq0 === null ? 0 : fq0;
+    footX = ruler.x(fq);
+    headX = ruler.x(ruler.headQ(fq, lane.lost ? 0 : laneWeight));
+    // A lost row gets no finish line — its clock stopped at the cliff and a finish line on a dead
+    // bar is decoration. And a finish line PAST THE DRAWABLE EDGE is not drawn at all: clamping it
+    // to the edge would place a mark somewhere it is not, which is the one thing a static line
+    // must never do.
+    if (!lane.lost) {
+      const finQ = ruler.finishQ(fq);
+      limitX = finQ !== null && finQ <= ruler.edgePct ? ruler.x(finQ) : null;
+    }
+  } else {
+    // The time ruler and the normalized window frame, unchanged — their geometry is theirs.
+    footX = lane.undated ? 0 : posOf(lane.startAge, startTok);
+    headX = posOf(lane.endAge || 0, tok);
+  }
   // ON THE MIRRORED DELTA AXIS the foot maps RIGHT of the head — the bar grows leftward — so the
   // drawn rect is min/|diff| of the two ends rather than assuming foot-left. On the unmirrored
   // axes min/abs degrade to exactly the old arithmetic.
-  const footX = lane.undated ? 0 : ruler.delta && posP !== null ? ruler.x(posP * 100) : posOf(lane.startAge, startTok);
-  const headX = posOf(lane.endAge || 0, tok);
   const left = Math.min(footX, headX);
   const width = Math.abs(headX - footX);
-  // THE ROW'S OWN MAX-DELTA MARK — delta state only. Foot + base ÷ weight, visible before the bar
-  // gets there: "even before the bar hits that delta, we can see what it is going to be." A
-  // concept's foot is its latest dial (the replant); a held or skill row's is its entry. A lost
-  // row gets none — its clock stopped at the cliff and a finish line on a dead bar is decoration.
-  const laneWeight = lane.row && lane.row.weight != null ? lane.row.weight : 1;
-  // Leftward from the foot, because the axis is mirrored — the finish line sits toward the cliff.
-  const limitX =
-    ruler.delta && !lane.undated && !lane.lost
-      ? Math.max(0, (lane.group === "concept" ? headX : footX) - ruler.len(maxDeltaOf(laneWeight)))
-      : null;
   // THE SEGMENT FLOOR IS `atoms/meterWidth`'s, not one invented here — a span that exists must be
   // visible. Measured on the live records: a run that opened 1h27m ago and closed 1h23m ago is
   // 0.46% of the track, which is under three pixels and says nothing about something that is not
@@ -364,6 +384,8 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
               data-end-age={lane.endAge}
               data-reaches-now={lane.reachesNow ? "yes" : "no"}
               data-lost={lostAttr}
+              data-foot-standin={footStandIn ? "yes" : undefined}
+              title={footStandIn ? "no position in this row's record — the foot stands in at the origin; the bar still moves only on measurement" : undefined}
             >
               <i className="lt-span__entry" />
               {lane.reachesNow ? <i className="lt-span__edge" /> : <i className="lt-span__last" />}
@@ -375,7 +397,7 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
               style={{ left: `${limitX}%` }}
               data-max-delta={maxDeltaOf(laneWeight)}
               data-w={laneWeight}
-              title={`this row's max delta — ${BASE_DELTA_PCT} window-points ÷ weight ${laneWeight}`}
+              title={`the finish line — ${BASE_DELTA_PCT} window-points from the foot, same for every row; at weight ${laneWeight} the bar arrives there after ${maxDeltaOf(laneWeight)} real points`}
             />
           ) : null}
         </span>
@@ -623,9 +645,11 @@ export default function LoadedTenancy({ agent }) {
   }, [frame, ruler]);
   // ── THE DELTA AXIS — real percent, his design (delta state only) ─────────────────────────────
   // The thresholds are the door's (config, real); the cliff drawn through the lanes is the
-  // AUTO-COMPACTION LINE AHEAD, one per chart; now is the dial until the door measures; feet are
-  // real where a row carries `contextTokens` and time-share stand-ins where it does not. When the
-  // thresholds are missing the normalized axis stands and the gap is said below, out loud.
+  // AUTO-COMPACTION LINE AHEAD, dotted, one per chart; now is the ONE source (the top bar's own
+  // number — the door's measurement when fresh, the dial otherwise) and every bar's head derives
+  // from it. NO TIME FACTOR — his ruling: nothing here consumes an age, so nothing moves between
+  // measurements. When the thresholds are missing the normalized axis stands and the gap is said
+  // below, out loud.
   const win = (res && res.window) || null;
   const dAxis = useMemo(
     () =>
@@ -634,11 +658,10 @@ export default function LoadedTenancy({ agent }) {
             softPct: win.softPct,
             hardPct: win.hardPct,
             nowPct: pNow * 100,
-            cliffAgoMs: cliff.agoMs,
             newestPos: res && res.tokensSinceAsOf ? res.tokensSinceAsOf.position : null,
           })
         : null,
-    [draw, win, pNow, cliff.agoMs, res],
+    [draw, win, pNow, res],
   );
   const shown = dAxis || axis;
 
@@ -1077,7 +1100,36 @@ export default function LoadedTenancy({ agent }) {
             expandable and hidden." The explanation is one press away instead of a standing wall. */}
         <details className="lt-foot__fold">
           <summary className="lt-foot__press">legend</summary>
-          <ul className="lt-legend">
+          {/* THE LEGEND FOLLOWS THE MODE — his catch: it described the curve's lines whichever
+              state was drawing. Each list says what is actually on screen, nothing else. */}
+          {draw === "delta" ? (
+            <ul className="lt-legend">
+              <li>
+                <span className="lt-key lt-key--held" /> the <b>T is the base</b> — the bar&apos;s foot, planted where the
+                record entered the window (a re-dial or a boundary re-delivery <b>replants</b> it). The tip points at the
+                cliff.
+              </li>
+              <li>
+                a bar grows <b>only when the window grows</b> — <code>weight × gain</code>: weight 2 grows 2% per real 1%,
+                under 1 grows slower. <b>No clock moves anything.</b> Without weight the heads align with <b>now</b>; a
+                weighted bar runs ahead of it — the bar is rot-distance, not position.
+              </li>
+              <li>
+                <span className="lt-key lt-key--cliff-dotted" /> the <b>dotted line</b> is the agent&apos;s own
+                auto-compaction line, off its config — a bar can pass it. The quiet red line is the <b>hard valve</b>.
+              </li>
+              <li>
+                <span className="lt-key lt-key--limit" /> every row&apos;s <b>finish line</b> sits {BASE_DELTA_PCT}{" "}
+                window-points from its foot — the same distance for all; a weighted bar just arrives sooner
+                ({BASE_DELTA_PCT} ÷ weight real points).
+              </li>
+              <li>
+                a <b>lost</b> row froze at the cliff: a point at its foot, no growth, no finish line. A row whose record
+                carries <b>no position</b> plants at the origin and says so — it is the one stand-in on this chart.
+              </li>
+            </ul>
+          ) : (
+            <ul className="lt-legend">
           <li>
             <span className="lt-key lt-key--held" /> a <b>held</b> span runs from the moment it entered to the{" "}
             <b>now edge</b> — it is still in the loop.
@@ -1106,6 +1158,7 @@ export default function LoadedTenancy({ agent }) {
             and the one <b>λ</b> dial shapes every curve at once. No band draws a generic one.
           </li>
         </ul>
+          )}
         </details>
         <details className="lt-foot__fold">
           <summary className="lt-foot__press">the bound</summary>

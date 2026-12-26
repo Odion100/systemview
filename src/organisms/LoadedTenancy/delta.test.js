@@ -1,8 +1,8 @@
 // THE DELTA FRAME's own pins — the geometry his design converged on 2026-12-26, checked as
-// arithmetic so the surface tests can check it as rendering.
+// arithmetic so the surface tests can check it as rendering. Second convergence same day: NO TIME
+// FACTOR ("there is no time factor") — nothing here consumes an age, so these pins hold whatever
+// the clock does, by construction.
 import { deltaAxis, maxDeltaOf, BASE_DELTA_PCT } from "./delta";
-
-const MIN = 60000;
 
 describe("deltaAxis — the real-percent frame", () => {
   it("refuses to exist without real thresholds — a percent axis with invented ones is testimony", () => {
@@ -13,7 +13,7 @@ describe("deltaAxis — the real-percent frame", () => {
   });
 
   it("runs RIGHT TO LEFT past the valve — zero on the right edge, the far edge past hard on the left", () => {
-    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 40, cliffAgoMs: 30 * MIN });
+    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 40 });
     expect(a.edgePct).toBe(62);
     expect(a.mirror).toBe(true);
     // His direction: "why is zero still on the fucking left side" — it is not, any more.
@@ -22,65 +22,87 @@ describe("deltaAxis — the real-percent frame", () => {
     expect(a.x(50)).toBeCloseTo(100 - (50 / 62) * 100, 5);
     // The cliff is the SOFT line and the bars can pass it: soft maps inside the axis, not at the edge.
     expect(a.x(a.soft)).toBeGreaterThan(0);
-    // `len` is the unmirrored distance — what a bar's width and a max-delta offset are made of.
+    // `len` is the unmirrored distance — what a bar's width is made of.
     expect(a.len(25)).toBeCloseTo((25 / 62) * 100, 5);
   });
 
-  it("a tokenless moment beside a NEWEST reading is ABSENT, not token-zero — the Number(null) regression", () => {
-    // The live-world bug, measured in his window: with `newestPos` on the answer, every tokenless
-    // span end read as `Number(null) === 0` → "token position 0" → the origin, and every bar
-    // collapsed to width 0. The suite missed it because its tokenless case omitted newestPos.
-    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 50, cliffAgoMs: 30 * MIN, newestPos: 500000 });
-    expect(a.posOf(0, null)).toBeCloseTo(a.nowX, 5);
-    expect(a.posOf(null, null)).toBeNull();
-    // …while a GENUINE zero reading is a real position: the very start of the window.
-    expect(a.posOf(0, 0)).toBe(a.x(0));
+  it("holds NO time mapping at all — his ruling: there is no time factor", () => {
+    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 50, newestPos: 500000 });
+    // The ruler shape-compat answers null for any age: the frame cannot place a moment by its
+    // clock, because nothing on this chart moves between measurements.
+    expect(a.pct(0)).toBeNull();
+    expect(a.pct(10 * 60000)).toBeNull();
+    expect(a.posOf).toBeUndefined();
   });
 
-  it("places a tokened moment for REAL — now's position scaled by the row's share of the newest reading", () => {
-    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 50, cliffAgoMs: 30 * MIN, newestPos: 500000 });
-    // 450k of 500k → 90% of now's 50% → 45 window-points.
-    expect(a.posOf(10 * MIN, 450000)).toBeCloseTo(a.x(45), 5);
-    // The real reading wins over the age beside it — the age is not consulted at all.
-    expect(a.posOf(0, 450000)).toBeCloseTo(a.x(45), 5);
+  it("plants a foot from a MEASUREMENT or not at all — ledger position first, token share second, null when the record says nothing", () => {
+    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 50, newestPos: 500000 });
+    // A held row's ledger position is a raw-window fraction, placed directly.
+    expect(a.footQ({ p: 0.3 })).toBeCloseTo(30, 5);
+    // …and it wins over a token reading when both exist.
+    expect(a.footQ({ p: 0.3, tokens: 450000 })).toBeCloseTo(30, 5);
+    // A dial's tokens place as its share of the newest reading: 450k of 500k → 90% of now's 50.
+    expect(a.footQ({ tokens: 450000 })).toBeCloseTo(45, 5);
+    // The Number(null) regression, third of its family: a GENUINE zero is a real place…
+    expect(a.footQ({ p: 0 })).toBe(0);
+    // …and absence is absence — never token-position-0, never the origin by default.
+    expect(a.footQ({})).toBeNull();
+    expect(a.footQ({ p: null, tokens: null })).toBeNull();
+    // Tokens with no newest reading are no better than nothing.
+    const bare = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 50 });
+    expect(bare.footQ({ tokens: 450000 })).toBeNull();
   });
 
-  it("stands in by time-share where no tokens are on record, and clamps pre-cliff moments to the origin", () => {
-    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 50, cliffAgoMs: 30 * MIN });
-    // A third of the elapsed window remains → two thirds travelled → 2/3 of now's 50 points.
-    expect(a.posOf(10 * MIN, null)).toBeCloseTo(a.x(50 * (2 / 3)), 5);
-    // Before the cliff: the boundary re-delivered what survived it, so window-life begins at 0.
-    expect(a.posOf(6 * 60 * MIN, null)).toBe(a.x(0));
-    // Age zero IS now, span or no span.
-    expect(a.posOf(0, null)).toBeCloseTo(a.nowX, 5);
+  it("grows the head by WEIGHT × the real gain, capped at the finish distance — weight is the bar's speed, never the line's place", () => {
+    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 50 });
+    // Unweighted, the head aligns with now — "if there's no weight, the now would align with the bars."
+    expect(a.headQ(30, 1)).toBeCloseTo(50, 5);
+    expect(a.headQ(30, null)).toBeCloseTo(50, 5);
+    // Weight 2 grows 2% per real 1% — and runs AHEAD of now: "the bars would get ahead of the now.
+    // Okay, that just confirms the logic."
+    expect(a.headQ(40, 2)).toBeCloseTo(60, 5);
+    // Under 1 grows slower.
+    expect(a.headQ(30, 0.5)).toBeCloseTo(40, 5);
+    // The cap: the bar only goes to the delta we say is the max — 25 points displayed.
+    expect(a.headQ(10, 2)).toBeCloseTo(35, 5);
+    expect(a.headQ(10, 1)).toBeCloseTo(35, 5); // real gain 40 also caps at 25
+    // A foot ahead of now has gained nothing: the bar is a point, never negative.
+    expect(a.headQ(55, 2)).toBeCloseTo(55, 5);
+    // An EXPLICIT zero is FROZEN — the lost row — not "unsaid": zero means something here.
+    expect(a.headQ(30, 0)).toBeCloseTo(30, 5);
   });
 
-  it("an aged, tokenless moment with NO cliff anchor is UNPLACEABLE — null, never a confident spot", () => {
-    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 50, cliffAgoMs: null });
-    expect(a.posOf(10 * MIN, null)).toBeNull();
-    expect(a.posOf(0, null)).toBeCloseTo(a.nowX, 5);
-    expect(a.posOf(10 * MIN, 400000)).toBeNull(); // tokens without a newest reading are no better
+  it("draws every finish line at the SAME static distance — 25 from the foot; maxDeltaOf is the arrival arithmetic, not geometry", () => {
+    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 50 });
+    expect(a.finishQ(30)).toBe(55);
+    expect(a.finishQ(0)).toBe(BASE_DELTA_PCT);
+    expect(a.finishQ(null)).toBeNull();
+    // The weighted bar ARRIVES at the static line exactly when the real gain is 25 ÷ w: before
+    // that gain it is short of the line, at it the head touches, and past it the cap holds.
+    const before = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 40 });
+    expect(before.headQ(30, 2)).toBeLessThan(before.finishQ(30));
+    const atArrival = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 30 + maxDeltaOf(2) });
+    expect(atArrival.headQ(30, 2)).toBeCloseTo(atArrival.finishQ(30), 5);
+    expect(a.headQ(30, 2)).toBeCloseTo(a.finishQ(30), 5); // np 50: past arrival, capped AT the line
   });
 
-  it("names its marks: the cliff is a boundary line through the lanes, the hard valve is rulerOnly", () => {
-    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 40, cliffAgoMs: 30 * MIN });
+  it("names its marks: the cliff is a boundary line through the lanes, the hard valve beside it", () => {
+    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 40 });
     const byLabel = Object.fromEntries(a.ticks.map((t) => [t.label, t]));
     expect(byLabel["0%"].pct).toBe(100); // the origin tick rides the mirror too
     expect(byLabel["auto-compact · 50%"].boundary).toBe(true);
-    // The valve draws through the lanes too — his ask, once a bar read past the soft line: two
-    // compaction lines, each its own tone, where a bar stands between them readable at a glance.
     expect(byLabel["hard valve · 60%"].hard).toBe(true);
     expect(byLabel["hard valve · 60%"].rulerOnly).toBeUndefined();
     expect(byLabel.now.pct).toBeCloseTo(a.x(40), 5);
   });
 
   it("clamps now inside the axis — the dial can say 95 and the frame answers with the truth it can hold", () => {
-    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 95, cliffAgoMs: 30 * MIN });
+    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 95 });
     expect(a.np).toBe(61); // edge − 1
   });
 });
 
-describe("maxDeltaOf — base pulled down by weight", () => {
+describe("maxDeltaOf — the arrival arithmetic", () => {
   it("is the base at the identity, halves at weight 2, and treats an unusable weight as unsaid", () => {
     expect(BASE_DELTA_PCT).toBe(25);
     expect(maxDeltaOf(1)).toBe(25);

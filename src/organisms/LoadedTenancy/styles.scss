@@ -783,6 +783,23 @@
   border-left: 1px dashed var(--sv-dead);
 }
 
+// THE DELTA LEGEND'S KEYS — the same marks the chart draws, each colour read twice.
+.lt-key--cliff-dotted {
+  width: 0;
+  height: 13px;
+  border-radius: 0;
+  background: transparent;
+  border-left: 2px dotted var(--sv-red, #b5543a);
+  opacity: 0.6;
+}
+.lt-key--limit {
+  width: 0;
+  height: 13px;
+  border-radius: 0;
+  background: transparent;
+  border-left: 1px dotted var(--sv-blue);
+}
+
 // THE CURVE'S KEY — a rising edge in the same faint tone the overlay draws with, so the legend
 // swatch and the thing it explains are one colour read twice.
 .lt-key--curve {
@@ -815,9 +832,11 @@
   color: var(--sv-red, #b5543a);
   font-weight: 600;
 }
+// THE CLIFF IS A DOTTED LINE — his ruling, second conversation: "that's why the cliff is supposed
+// to be a dotted line." The grid line is a div, so the dots are a repeating gradient, not a border.
 .lt-grid__line--boundary {
-  background: var(--sv-red, #b5543a);
-  opacity: 0.5;
+  background: repeating-linear-gradient(to bottom, var(--sv-red, #b5543a) 0 4px, transparent 4px 8px);
+  opacity: 0.55;
   width: 2px;
 }
 // THE HARD VALVE — his ask: drawn through the lanes beside the cliff, in a quieter weight so the
