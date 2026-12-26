@@ -40,7 +40,25 @@ because concepts are scoped."*
 
 Two surfaces, both on the Context page (`src/pages/Context/Context.js`) — the agents page, his
 placement: *"it's going to need to be in the agent's profile section."* Both read records through
-the hub; neither writes to any store.
+the hub.
+
+<decision label="This surface is CONTEXT CONTROL — the owner's ruling, and the read-only bound is dead" id="d-this-is-context-control" owner="systemview-test" state="decided" chose="controls belong on this surface" over="the readers-only bound this design shipped under" by="Odion">
+His words, 2026-12-26, with the page open: *"This is context control, because this is where I can
+control when the stale context gets stale and whatever happens with stale context."* That is the
+surface's identity: the place the staleness of loaded context is READ **and TURNED** — and the
+first control was already here before the ruling named it, because RFC-100's λ dial writes through
+`Agent.staleness` to the same file the delivery scheduler grades from. The ruling makes that the
+pattern rather than the exception: a control that turns the system belongs on this surface, beside
+the reading it turns.
+
+What does NOT change: the readings stay readings. A row is still the record rendered — no control
+edits a record's own facts, and the no-derived-score bound (`d1`) is untouched; controlling when
+stale means turning λ, the delta, the thresholds' consumption — the dials of the staleness
+machinery — never painting a verdict onto a row. And `c-the-surfaces-never-write` below remains a
+true, proved record of what THIS RFC built: the three readings themselves write nothing, and the
+proof that brackets them still runs. Controls added under this ruling arrive as their own doors
+with their own proofs, the way λ did.
+</decision>
 
 ### The loaded rows — the Context view gains the agent's context record
 
@@ -488,9 +506,14 @@ the live window.
 No slot or face machinery for loop context, and no ALWAYS-ON surface — the drawer renders the
 literal composed block when he opens it; room 1's always-on questions (`d6`, `d7`) stay his and
 nothing here pre-empts them. No derived staleness score (the decision
-above). No writes to any store — both surfaces are readers. No new autobot machinery beyond what
+above). No new autobot machinery beyond what
 RFC-091 and RFC-095 already promise. No concept editing — the documents stay where concepts are
 authored and pressed.
+
+The READINGS write nothing — that bound stands and stays proved below. The SURFACE is not bound to
+read-only: it is context control (`d-this-is-context-control`, the owner's ruling), and controls
+that turn the staleness machinery land on it as their own doors with their own proofs, λ being the
+first.
 
 <approval ask="Approve RFC-097 — the loaded rows per agent, and the concepts browser as a fifth view?" verdict="approved">
 Approving commits to the design above — enough to reduce it to claims and build from it.
