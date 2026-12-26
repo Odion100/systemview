@@ -204,8 +204,8 @@ describe("the ledger on the lopsided records he has today", () => {
     const standing = container.querySelector(".lt-register--standing");
     const mortal = container.querySelector(".lt-register--mortal");
 
-    expect(standing.querySelector(".lt-register__word").textContent).toBe("relevant context");
-    expect(standing.getAttribute("aria-label")).toBe("relevant context — the standing half");
+    expect(standing.querySelector(".lt-register__word").textContent).toBe("relevant concepts");
+    expect(standing.getAttribute("aria-label")).toBe("relevant concepts — the standing half");
 
     expect(mortal.querySelector(".lt-register__word").textContent).toBe("context");
     expect(mortal.getAttribute("aria-label")).toBe("context — the mortal half");
@@ -221,9 +221,9 @@ describe("the ledger on the lopsided records he has today", () => {
   // THE SKILLS LEFT THE MORTAL REGISTER (the tasks block's third rename). A skill run is not a
   // dialed concept — it is a procedure absorbed whole, whose run record survives the compaction
   // that kills its prose — and filing it under the concepts' head made two kinds of thing read as
-  // one. It is now its own group, LOADED SKILLS, standing directly beside relevant context; what a
+  // one. It is now its own group, LOADED SKILLS, standing directly beside relevant concepts; what a
   // skill ROW shows did not change, which the facts assertions below pin.
-  it("stands the skills in their own `loaded skills` group, beside relevant context and OUTSIDE the context register", async () => {
+  it("stands the skills in their own `loaded skills` group, beside relevant concepts and OUTSIDE the context register", async () => {
     const { container } = await mount();
     const skills = container.querySelector(".lt-register--skills");
     expect(skills).toBeTruthy();
@@ -235,7 +235,7 @@ describe("the ledger on the lopsided records he has today", () => {
     expect(container.querySelector(".lt-register--mortal .lt-band--skills")).toBeFalsy();
     expect(container.querySelector(".lt-register--mortal .lt-band--concepts")).toBeTruthy();
 
-    // DIRECTLY ADJACENT to relevant context — the two groups that survive a compaction stand
+    // DIRECTLY ADJACENT to relevant concepts — the two groups that survive a compaction stand
     // together, and nothing sits between them.
     expect(container.querySelector(".lt-register--standing").nextElementSibling).toBe(skills);
 

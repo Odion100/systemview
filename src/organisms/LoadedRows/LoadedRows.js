@@ -14,7 +14,7 @@
 // one axis, spans reaching (or not reaching) the now edge. This surface argues by ORDER: every
 // hold, dial and skill run is ONE ROW in ONE list, sorted by age at entry with the newest on top,
 // so the eye sweeps everything the agent is standing on in a single pass. The registers' identities
-// stay legible — each row wears its register's word (`relevant context`, `loaded skills`,
+// stay legible — each row wears its register's word (`relevant concepts`, `loaded skills`,
 // `context`) as a chip — but nothing is split into bands to be read twice.
 //
 // THE CLIFF IS A DIVIDER IN THE SORT ORDER. The compaction is an event with an age, and in a list
@@ -56,7 +56,7 @@ const WINDOWS = [
 // THE REGISTER EACH ROW BELONGS TO — the words are his, and each row wears its own so the identity
 // survives the interleave. Keyed by the lane's `group`, which is the record it came from.
 const GROUP = {
-  held: { word: "relevant context", reads: "standing — it survives a compaction" },
+  held: { word: "relevant concepts", reads: "standing — it survives a compaction" },
   skill: { word: "loaded skills", reads: "a procedure absorbed whole — its record resumes, its prose does not" },
   concept: { word: "context", reads: "mortal — dialed, living inside one conversation" },
 };
@@ -67,7 +67,7 @@ const GROUP = {
 // to carry it.
 const REGISTER = {
   held: {
-    word: "relevant context",
+    word: "relevant concepts",
     record: "~/.autobot/context/concept-holds.json",
     recordName: "the holds file",
     unit: "hold",

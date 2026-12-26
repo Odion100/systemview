@@ -709,13 +709,13 @@ export default function LoadedTenancy({ agent }) {
       {/* THE THREE REGISTERS — renamed by the planning room (the window-half tasks block,
           2026-12-25): the standing half reads RELEVANT CONTEXT, the mortal concepts half reads
           CONTEXT, and the skills moved OUT of the mortal register into LOADED SKILLS, standing
-          directly beside relevant context. A skill run is not a dialed concept — it is a procedure
+          directly beside relevant concepts. A skill run is not a dialed concept — it is a procedure
           absorbed whole, with a run record that survives what its prose does not — and filing it
           under the same head as the dials made the two read as one kind of thing. */}
       <div className="lt-registers">
-        <section className="lt-register lt-register--standing" aria-label="relevant context — the standing half">
+        <section className="lt-register lt-register--standing" aria-label="relevant concepts — the standing half">
           <h4 className="lt-register__head">
-            <span className="lt-register__word">relevant context</span>
+            <span className="lt-register__word">relevant concepts</span>
             <span className="lt-register__reads">
               the standing half — it stands for as long as its run is open, and it survives a compaction
               {cliff.at === null ? null : <b className="lt-register__crosses"> — the rule crosses this register and greys nothing in it</b>}

@@ -298,6 +298,18 @@ though the operating page is where per-row overrides would live if they ever ear
 **The whole stanza still arrives once at collection** — then each member lives on its own
 weighted timeline, which is the sentence he said it in.
 
+**Refined on his next pass, 2026-12-26:** the page-level λ is the DEFAULT curve, rows keep their
+individual ones, and the operating page may carry a reset-all — one press snapping every row back
+to the default without touching what the documents authored. And a DIAL of a held concept is a
+delivery: it writes the ledger and resets that hold's bar (landed into RFC-100 §1 as the `dial`
+moment). His bound on the look: when weights arrive they must land seamlessly — the variations
+rail is where a weight-heavy presentation gets tried without costing the one he likes.
+
+**And the registers earn different charts, his read:** relevant concepts and loaded skills are
+the TRACKING tables — held, clocked, where per-row curves belong — while loaded context is the
+raw list of what the conversation has read: its decay IS the conversation, so it lists rather
+than tracks. The cliff table's two columns, drawn as two chart kinds.
+
 </decision>
 
 <decision label="The foot evolves, is reviewed at close, and graduates or dies" id="d-the-foot-is-reviewed-at-close" owner="odion" state="decided" chose="authoring procedures gain a close-step: review the foot against what the work actually leaned on; ephemeral feet die with their documents; what proved load-bearing graduates into durable doctrine" by="him: 'you write the ontologies as you go, but there's a review… over time, as you learn, update the ontologies… these ontologies will naturally clean themselves up, then come back in if they graduate'">

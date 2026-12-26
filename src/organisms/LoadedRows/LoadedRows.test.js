@@ -178,7 +178,7 @@ describe("every register shares one list on one age-at-entry order", () => {
       }),
     );
     const chip = (name) => rowNamed(container, name).querySelector(".lr-chip").textContent;
-    expect(chip("claim")).toBe("relevant context");
+    expect(chip("claim")).toBe("relevant concepts");
     expect(chip("rfc-execution")).toBe("loaded skills");
     expect(chip("peer-session")).toBe("context");
     // and none of the struck names for the set appears anywhere on the surface
@@ -514,7 +514,7 @@ describe("an interleaved list still answers for each record by name", () => {
     expect(note.textContent).toContain("a hold rides a worklist");
     // and the registers are named in his words even with no row of theirs in the list
     const words = [...container.querySelectorAll(".lr-source .lr-chip")].map((c) => c.textContent);
-    expect(words).toEqual(["relevant context", "loaded skills", "context"]);
+    expect(words).toEqual(["relevant concepts", "loaded skills", "context"]);
   });
 
   it("unreadable, readable-and-empty and absent read as three different things", async () => {
