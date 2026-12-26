@@ -1,0 +1,111 @@
+<report id="held-context-staleness" as="planning" retain="permanent"/>
+<members who="systemview-test"/>
+
+# The held-context lifecycle — inject at collection, track every delivery, derive stale
+
+<glance>
+- **agent** — systemview-test
+- **run** — skill:planning, opened 2026-12-25 late evening
+- **agenda** — a system for when held context is considered STALE, and for injecting concepts at the moment they are collected — his opening, same evening G-139 landed references-collection
+- **outcome** — not known yet; likely an RFC (the machinery is autobot's `concepts.cjs` / loop-context; the design argued here)
+</glance>
+
+<decisions/>
+
+## His opening position — quoted, rough, from voice
+
+> *"We automatically collecting context. So that held context, we need to inject it when we collect
+> it the first time, right?"*
+
+> *"I like to look at the cliff chart and I want to come up with some system of when something is
+> considered stale."*
+
+> *"Since I can see when a concept was collected, when a held concept is held, that's when it's
+> going to be injected and that's tracked. That needs to be tracked, just like the other ones."*
+
+> *"It should probably inject the concepts saying, you know: these are the relevant concepts."*
+
+## What exists today — the ground, measured not recalled
+
+**The cliff table** is concept-building §4's two-column table — the one artifact this whole
+conversation stands on:
+
+| | HELD — standing | LOADED — working context |
+|---|---|---|
+| meets you | at MOMENTS — the compaction boundary, decision points | once, when you read it |
+| between moments | searchable, and that is enough | gone from attention, re-dialable by address |
+| costs | a slot in what each moment DELIVERS | nothing after the read |
+| depth | a clipped block; the full body one dial away | the whole span |
+| a compaction | **SURVIVES** — recomposed from run state | **DELETED** — a paraphrase remains |
+| ends | with the run, or when you drop it | as the conversation moves past it |
+
+**Dial and re-dial** (his question, answered in chat the same turn): a *dial* is a full address —
+`concept:system:claim`, `corpus:how-we-work:claims.md#What a claim is` — handed to the retrieval
+layer, which returns the content it names VERBATIM; a dead address answers POINTER FAULT rather
+than empty, so a stale pointer cannot pass as "nothing found". A *re-dial* is doing it again after
+the loaded copy died — the conversation moved past it, or a compaction deleted it. The pointer is
+what survives; the content is re-buyable for one dial. That is the whole reason the LOADED column
+is allowed to be mortal.
+
+**What a hold row records today** — read off autobot `electron/agents/concepts.cjs:1203`, not
+recalled: `{id, scope, run, by, heldAt}`. So **collection IS tracked** (`heldAt`, per hold, per
+run — `concepts({held:true})` already prints how long each has stood). **Delivery is NOT**: nothing
+records whether a hold was ever actually delivered to a moment, or when, or how often.
+
+**The precedent he is pointing at** ("just like the other ones"): a MEMORY tracks its five doors —
+`lookup, search, traverse, held, delivered` (concepts.cjs:887) — precisely so a subscribed record's
+zero search-count is not read as no-demand. A hold has the `heldAt` half and nothing else.
+
+**And the injection he is describing half-exists since tonight.** G-139's fix makes the ATTACH
+REPLY name what was collected — the referenced concepts, each carrying the author's `relationship=`
+sentence. But that is a tool RESULT the attaching agent reads once; it is not an injection, it is
+not delivered as a block, and it is recorded nowhere. His sentence — *"inject the concepts saying:
+these are the relevant concepts"* — is the step past it.
+
+## The two staleness axes — offered, not landed
+
+Thinking back at his "some system of when something is considered stale": **stale is two different
+facts wearing one word**, and the cliff table's two columns are exactly the two.
+
+**Attention-stale** — *when did this last enter the conversation.* A held concept delivered 40,000
+tokens ago is one the agent is now paraphrasing from memory, confidently — the LOADED column's
+decay happening to a HELD concept's content. Cure: re-delivery at the next moment. Derivable only
+if deliveries are tracked, which is his point: `deliveredAt[]` on the hold row makes
+attention-staleness a subtraction instead of a feeling. The signals that exist to subtract from:
+turns or tokens since last delivery, and compactions since last delivery (a boundary crossing is
+the hardest reset — the summary keeps the topic and drops the constraint).
+
+**Truth-stale** — *has the body changed under the hold.* The hold took an address, never the words
+(`concepts.cjs:1203` says exactly this, on purpose) — so when the source document's stanza is
+re-indexed, the hold silently points at NEW content, which is usually correct and occasionally the
+rug moving. The corpora already solve this for chunks: a retrieved chunk prints **"⚠ the file has
+CHANGED since this was indexed."** The same flag belongs on a delivered held block whose concept
+was re-indexed since `heldAt`.
+
+**The inversion that may be the actual design:** the delivery budget at each moment currently has
+no ranking principle. If deliveries are tracked, **the budget can spend itself on the most
+attention-stale holds first** — freshness goes where attention has decayed most, and a concept
+delivered last turn is not re-delivered at the next moment. Staleness stops being a judgment and
+becomes the scheduler.
+
+## What is still open
+
+- **Inject at collection — what exactly?** The names + each `relationship=` sentence ("these are
+  the relevant concepts"), or the full clipped blocks? The light version matches his words; the
+  heavy one spends the attention the budget exists to protect.
+- **The staleness thresholds** — turns, tokens, or compaction-crossings, and which numbers. He
+  wants to look at the cliff chart and reason about this; nothing proposed yet.
+- **Where does truth-staleness surface** — on delivery (the ⚠ flag), on `held:true` reads, or both?
+- **The outcome fork** — likely an RFC against autobot's machinery (hold rows, loop-context
+  moments); not declared yet.
+- **Does `heldAt` survive re-collection?** If attaching the same document twice rewrites the hold
+  row, the age resets and staleness lies. Unmeasured.
+
+<ontology label="The held-context lifecycle — inject, track, derive stale" scope="project:systemview-test" at="1798243200000">
+
+<uses ref="concept:system:planning-session" relationship="what this document is — the room where the staleness system is being argued before any RFC exists"/>
+<uses ref="concept:agent:systemview-test:held-set" relationship="the subject — this planning exists to give the held set a delivery ledger and a staleness reading"/>
+<uses ref="concept:agent:systemview-test:working-context" relationship="the other column of the cliff table — attention-staleness is this layer's decay happening to held content"/>
+<uses ref="concept:system:memory" relationship="the precedent he named: a memory's five-door ledger is what a hold's delivery tracking should look like"/>
+
+</ontology>
