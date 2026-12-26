@@ -257,10 +257,12 @@ function capabilityConcept(name, spec) {
         .join("; ")
     : null;
   const body = grants
-    ? `Asked for by name in an app's manifest; granted, it maps to ${grants}. A capability missing ` +
-      `from the table is ABSENT, not denied — the gate hands over only what this row names.`
-    : `Asked for by name in an app's manifest; maps no systemview namespace — what it hands over ` +
-      `is delivered outside the namespace table, and the grant is still a grant.`;
+    ? `The \`${name}\` capability — asked for by exactly that word in an app's manifest; granted, it ` +
+      `maps to ${grants}. A capability missing from the table is ABSENT, not denied — the gate hands ` +
+      `over only what this row names.`
+    : `The \`${name}\` capability — asked for by exactly that word in an app's manifest; maps no ` +
+      `systemview namespace — what it hands over is delivered outside the namespace table, and the ` +
+      `grant is still a grant.`;
   return [`<concept id="${capId(name)}" label="${name}">`, body, `</concept>`].join("\n");
 }
 
