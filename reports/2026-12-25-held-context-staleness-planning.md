@@ -337,39 +337,42 @@ own design; this decision only names the review step and the gradient's role.
 
 </decision>
 
+## Reopened 2026-12-26 — the agent chooses what it reads, and retrieval flows through what you hold
+
+<decision label="context() answers with labels; the agent dials what it reads" id="d-labels-first" owner="odion" state="decided" chose="labels-first: one answer carries the labels of concept-citizens — chunk headings, concept names — and the agent dials the ones it reads whole" by="him, twice, uncontested: 'you get to see what they actually read, not what they searched', then the recall argument">
+**What drove it: attribution and recall.** The dial is attributable — the ledger already splits
+`search` from `lookup`, so deliveredAt starts meaning MET and the gauge inherits honest inputs.
+And labels are cheap: one answer carries MANY more candidates than bodies ever could — a wide
+shallow set ranks better than a narrow deep one, so the menu beats the guess on coverage, not
+just on attribution. The cost he named: multiple calls. The risk weighed against it: an agent
+that skims labels and acts on label text is acting on a paraphrase — the cliff failure
+manufactured by its own cure — which is what the shape question decides.
+
+<question id="q-pure-or-hybrid" options="pure labels|top hit whole, the rest labels" told="systemview-test">The hybrid puts the body exactly where ranker confidence is highest and the choice where it drops; pure keeps the attribution clean on every read. systemview leans pure.</question>
+</decision>
+
+<decision label="Retrieval is required on an open run, and it flows through the held set" id="d-retrieval-through-the-held-set" owner="odion" state="decided" chose="the held set is door 0 on any open run — its labels, docs= and edges are where reading starts; an empty sourced set routes to concept-building before any search; the concept-body search leaves the door order" by="his press, 2026-12-26: 'I agree'">
+His words: *"if you have an open run, context retrieval is required, and it all needs to be
+flowing through your relevant concepts if you have them. If you don't have any relevant concepts,
+you definitely need context retrieval."* Half was already pressed arithmetic — RFC-100 §4's
+empty-set zeroth row reads S=1, and c-standing-on-nothing-is-said is the enforcement moment — so
+what landed here is the doctrine half, and the context-retrieval skill is rewritten to carry it.
+The bound kept in the landing: the held set AIMS the search and never WALLS it — a filter scoped
+to what you hold cannot find the rule you don't know you're breaking, the cliff table's own
+argument — and requiredness is arithmetic + nudge, never a ceremony gate on run-open.
+</decision>
+
+<decision label="Moment toggles live on the Loaded Context page" id="d-moment-toggles-on-the-control-panel" owner="odion" state="decided" chose="experiment-era moment switches become controls on the operating page, beside the λ dial" by="him: 'some of these configurable from my control panel, which is the loaded context'">
+The tuning era is experiments, and the operating page is where experiments belong — which moments
+deliver is his knob, beside the curve it interacts with.
+</decision>
+
 ## What is still open
 
-**Nothing in this room waits on him.** This room's outcome is RFC-100, pressed twice (design and
-claims) and EXECUTING — autobot the machinery slices, the window half shipped as the Loaded
-Context rail. What remains below is the live edge only.
-
-- **Coining's lifecycle — LANDED, as d-the-foot-is-reviewed-at-close's own reach.** His
-  graduation sentence pressed the lifecycle whole: a coined concept is a definition in transit —
-  provisional until a document's stanza absorbs it (the indexer's wholesale-replace already does
-  the superseding), reviewed at the close, graduating into doctrine or dying with its document —
-  the memory fork one tier up, on machinery that exists.
-- **Labels-first search — the agent chooses what it reads** — his opener, 2026-12-26, wanted as
-  a discussion: `context()` returns LABELS (chunk headings, concept names — now real, since
-  labels and aliases landed) and the agent dials the ones it wants whole. The win he named: you
-  see what they actually READ, not what they searched — and the ledger already splits those
-  doors (`search` vs `lookup`), so deliveredAt starts meaning MET and the gauge inherits honest
-  inputs. The cost he named: multiple calls. The risk mine: an agent that skims labels and acts
-  on label text is acting on a paraphrase — the cliff failure manufactured by its own cure. The
-  hybrid on the table: top hit whole, the rest labels — choice exactly where ranker confidence
-  drops. His recall argument, next pass: labels are cheap, so one answer can carry MANY more
-  candidates than bodies ever could, and a wide shallow set ranks better than a narrow deep one
-  — the menu beats the guess on coverage, not just on attribution. **The DIRECTION is LANDED —
-  he argued it twice, uncontested: `context()` answers with labels, the agent dials what it
-  reads, you see what they READ, and deliveredAt starts meaning MET.** It is also the answer
-  form the one-read-door collapse below wants. OPEN inside it: only the SHAPE — pure labels, or
-  the hybrid (top hit whole, the rest labels); systemview leans pure.
 - **Is worklist-movement really a moment?** — his doubt, 2026-12-26: it may be an idea from
   before the curve was ironed out, and with the gauge pacing delivery the moment set may be
-  slimmer than RFC-095's inheritance. The doubt itself stays OPEN by his own framing ("just me
-  talking") — the moment stands until a ruling. **What IS landed in it: the toggles' home** —
-  SOME OF THESE BECOME CONFIGURABLE FROM THE CONTROL PANEL, which is the Loaded Context page —
-  moment toggles beside the λ dial, because the tuning era is experiments and the operating page
-  is where experiments belong.
+  slimmer than RFC-095's inheritance. Open by his own framing ("just me talking") — the moment
+  stands until a ruling.
 - **Does a FULL-BODY dial satisfy the big clock?** — his reading, 2026-12-26, offered as musing
   and parked as exactly that: an agent that grabs its concepts on its own may never owe the hard
   re-read. True for the small clock by design (self-maintenance is the property). The big clock is
@@ -377,25 +380,6 @@ Context rail. What remains below is the live edge only.
   whole body, so per-concept big-clock credit for full-body dials is a defensible refinement; the
   document-level re-absorption stays deaf regardless, since one concept dialed is not the stanza
   re-read. As pressed the design chooses redundancy over staleness. Unlanded.
-- **Chunks as nameless instances** — his, 2026-12-26, mid-read of the RFC: search returns chunks,
-  so wrap the chunk like a concept — no name, just edges and attributes. Next-passage /
-  previous-passage / parent-heading are POSITIONAL, derivable at answer time from the chunk list
-  (a projection, never stored — the dynamic-projection shape); the one authored edge is `docs=`
-  reversed, typing the chunk as an instance OF the concept it documents, which turns a search hit
-  from a dead end into a place you can walk from. His own bound is the load-bearing part: never
-  pulled into the charts or the definitions — instance citizenship, excluded from pairwise reads
-  the way aliases are, or 600 chunks drown 95 concepts. **LANDED — his call mid-read, and it is
-  RFC-100 §7 now**, because "if it doesn't end up in the RFC, it would never get done." His second
-  half is the design's spine: derived edges are not enough — "I need the ability to put more edges
-  on it" — and his correction sharpened the mechanism: a chunk's IDENTITY already exists (it is its
-  position in its document, the address says so); what an authored edge forces is a stored record
-  AT that identity, since the address alone carries no edges. Context maintenance is the writing
-  moment, and it is the road to his standing want that NOTES GO AWAY: a note about a passage
-  dissolves into an edge ON the passage, the way RFC-099 dissolved notes into memories — §7 builds
-  what notes dissolve into; the dissolving is maintenance's own later pass. On direction: stored
-  once, read both ways (every dial prints OUT and IN), reciprocal authoring is a second copy of one
-  fact — proven this week when systemlynx dropped theirs — and a named inverse is earned only where
-  the reverse sentence differs (proxies/proxied-by; G-152's open choice).
 - **One read door — do the two MCPs collapse?** — his, 2026-12-26, on the far side of watching a
   retrieval run: "if everything has been wrapped like a concept, even chunks, then maybe just
   searching the regular context will get you what you want… where we get the benefits is that the
@@ -426,23 +410,6 @@ Context rail. What remains below is the live edge only.
   memory about it are close by construction — run the same questions both ways and read what
   falls off the bottom. OPEN on his press — the cut is now defined and cheap; it lands as an
   RFC-100 amendment with autobot's crowding number beside it.
-- **Context retrieval becomes REQUIRED on an open run** — his, same breath: "if you have an open
-  run, context retrieval is required, and it all needs to be flowing through your relevant
-  concepts if you have them. If you don't have any relevant concepts, you definitely need context
-  retrieval." Half of this is already pressed arithmetic: RFC-100 §4's empty-set zeroth row reads
-  S=1 — a run standing on nothing is already the loudest row — and c-standing-on-nothing-is-said
-  is the enforcement moment, built. The unpressed half is DOCTRINE: the retrieval skill today
-  scopes its run to the cold start; this ruling would rewrite it so every open run READS through
-  its held set first (their docs=, their edges, their labels as the starting addresses), and
-  holding nothing routes you to the build before the search. The bound to keep while landing it:
-  the held set AIMS the search and never WALLS it — a filter scoped to what you hold cannot find
-  the rule you don't know you're breaking, which is the cliff table's own argument; bias, not
-  filter. And requiredness lands as arithmetic + nudge, never a ceremony gate on run-open.
-  **LANDED — his press, 2026-12-26 ("I agree"), and the skill is rewritten:** door 0 is the held
-  set on any open run (an empty sourced set routes to concept-building before any search), the
-  concept-body search left the door order — it remains only concept-building's assembling move for
-  the cold no-run subject — and the aim-not-wall bound is stated in the doors and the done-when.
-  The one-read-door collapse above stays OPEN pending autobot's read on the cut.
 
 <ontology label="The held-context lifecycle — inject, track, derive stale" scope="project:systemview-test" at="1798243200000">
 
