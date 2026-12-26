@@ -1,0 +1,649 @@
+// LOADED, READ AS CLOCKS — the sibling presentation's stylesheet.
+//
+// EVERY COLOUR IS A THEME TOKEN, same bound as the tenancy ledger: no hex, no local palette. Tone
+// is carried by the same three door-shipped facts — which RECORD a row came from (`--sv-indigo`
+// the holds file, `--sv-blue` the run records, `--sv-amber` the dial log), OPEN or closed, and
+// LOST (greyed to `--sv-text-faint`). The gauge READING changes a number and a curve's height and
+// is never allowed to pick a colour — a ramp keyed to S would be a verdict wearing paint, and the
+// reading is a reading.
+//
+// `--lc-*` are this component's own layout variables, deliberately not `--sv-` names: the label /
+// clock / facts columns have to line up between the frame strip and every row, and one number in
+// one place is the only way that stays true.
+
+.lc {
+  --lc-label: 188px;
+  --lc-facts: 236px;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--sv-text);
+  font-size: 12px;
+
+  &--msg {
+    gap: 6px;
+    padding: 26px 22px;
+    max-width: 72ch;
+
+    b { color: var(--sv-text-strong); font-size: 13px; }
+    p { margin: 6px 0 0; line-height: 1.55; color: var(--sv-text-muted); }
+    code { font-family: monospace; color: var(--sv-text); }
+  }
+
+  &--failed b { color: var(--sv-danger); }
+  &--loading { color: var(--sv-text-muted); }
+}
+
+// ── the head ──────────────────────────────────────────────────────────────────────────────────
+.lc-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 10px 12px 9px;
+  border-bottom: 1px solid var(--sv-border);
+
+  &__word {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+  }
+
+  &__loaded {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sv-text-strong);
+  }
+
+  &__agent {
+    font-family: monospace;
+    font-size: 12px;
+    padding: 1px 7px;
+    border-radius: 3px;
+    color: var(--sv-text);
+    background: var(--sv-inset);
+    border: 1px solid var(--sv-border-soft);
+  }
+
+  &__census {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    color: var(--sv-text-muted);
+  }
+
+  &__controls {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+.lc-census {
+  b { color: var(--sv-text-strong); font-weight: 600; }
+
+  &--held b { color: var(--sv-indigo); }
+  &--touched b { color: var(--sv-blue); }
+  &--lost b { color: var(--sv-dead); }
+  &--freed b { color: var(--sv-dead); font-variant-numeric: tabular-nums; }
+  &--torn { color: var(--sv-amber-text); }
+  &--absorbed { color: var(--sv-text-faint); }
+}
+
+.lc-windows {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  &__word {
+    color: var(--sv-text-faint);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 10px;
+    cursor: help;
+  }
+}
+
+.lc-win {
+  padding: 2px 8px;
+  font-size: 11px;
+  font-family: inherit;
+  color: var(--sv-text-muted);
+  background: transparent;
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 3px;
+  cursor: pointer;
+
+  &:hover { background: var(--sv-hover); color: var(--sv-text); }
+
+  &--on {
+    color: var(--sv-text-strong);
+    border-color: var(--sv-blue);
+    background: var(--sv-inset);
+  }
+
+  &--wide { letter-spacing: 0.04em; }
+}
+
+// ── the two dials ─────────────────────────────────────────────────────────────────────────────
+.lc-dial {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &__word {
+    font-size: 11px;
+    color: var(--sv-text-muted);
+    cursor: help;
+    white-space: nowrap;
+  }
+
+  &__input {
+    width: 86px;
+    accent-color: var(--sv-dead);
+
+    &--pnow { accent-color: var(--sv-blue); }
+    &:disabled { opacity: 0.55; cursor: not-allowed; }
+  }
+
+  &__value {
+    min-width: 3.4ch;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--sv-text);
+  }
+}
+
+// ── THE WINDOW FRAME — the one geometry, stated before it is used ─────────────────────────────
+.lc-frame {
+  padding: 6px 12px 7px;
+  border-bottom: 1px solid var(--sv-border-soft);
+
+  &__line {
+    display: grid;
+    grid-template-columns: var(--lc-label) 1fr var(--lc-facts);
+    align-items: center;
+  }
+
+  &__word {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sv-dead);
+  }
+
+  &__track {
+    position: relative;
+    height: 20px;
+    display: flex;
+    align-items: center;
+  }
+
+  // The cliff IS the left edge — the event mark drawn as the frame itself.
+  &__cliff {
+    position: absolute;
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    color: var(--sv-dead);
+    white-space: nowrap;
+  }
+
+  &__mark {
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    transform: rotate(45deg);
+    background: var(--sv-dead);
+  }
+
+  &__now {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+
+    b {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--sv-text-strong);
+    }
+  }
+
+  &__needle {
+    width: 0;
+    height: 100%;
+    border-left: 1px solid var(--sv-text-strong);
+  }
+
+  &__boundary {
+    position: absolute;
+    right: 0;
+    font-size: 10px;
+    font-style: italic;
+    color: var(--sv-text-faint);
+    white-space: nowrap;
+  }
+
+  &__none {
+    font-size: 10px;
+    font-style: italic;
+    color: var(--sv-text-faint);
+  }
+
+  &__record {
+    font-size: 10px;
+    text-align: right;
+    color: var(--sv-text-faint);
+    cursor: help;
+  }
+
+  &__reads,
+  &__cost,
+  &__floor {
+    margin: 4px 0 0;
+    max-width: 104ch;
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--sv-text-muted);
+
+    b { color: var(--sv-text); font-weight: 600; }
+    code { font-family: monospace; color: var(--sv-text); }
+    i { color: var(--sv-text); font-style: italic; }
+  }
+
+  &__cost {
+    color: var(--sv-text-faint);
+    i { color: var(--sv-text-muted); }
+    b { font-variant-numeric: tabular-nums; }
+  }
+
+  &__floor {
+    padding-left: 7px;
+    border-left: 2px solid var(--sv-amber);
+    color: var(--sv-amber-text);
+
+    b { color: var(--sv-amber-text); }
+  }
+}
+
+// ── the four things a record can be saying ────────────────────────────────────────────────────
+.lc-record {
+  margin: 4px 0;
+  padding: 7px 9px;
+  max-width: 88ch;
+  line-height: 1.5;
+  font-size: 11px;
+  border-radius: 3px;
+  border: 1px solid var(--sv-border-soft);
+  background: var(--sv-inset);
+  color: var(--sv-text-muted);
+
+  &--absent { border-style: dashed; }
+  &--empty { border-left: 2px solid var(--sv-border); }
+
+  &--unreadable,
+  &--unknown {
+    border-color: var(--sv-danger);
+    border-left-width: 3px;
+    color: var(--sv-text);
+  }
+
+  &--untold {
+    border-style: dashed;
+    border-left: 2px solid var(--sv-dead);
+  }
+}
+
+// ── the registers and bands ───────────────────────────────────────────────────────────────────
+.lc-registers {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 6px;
+}
+
+.lc-register {
+  border-top: 1px solid var(--sv-border-soft);
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
+    padding: 9px 12px 5px;
+    font-weight: 400;
+  }
+
+  &__word {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sv-text-strong);
+  }
+
+  &__reads {
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--sv-text-muted);
+  }
+
+  &--standing .lc-register__word { border-left: 3px solid var(--sv-indigo); padding-left: 7px; }
+  &--skills .lc-register__word { border-left: 3px solid var(--sv-blue); padding-left: 7px; }
+  &--mortal .lc-register__word { border-left: 3px solid var(--sv-amber); padding-left: 7px; }
+}
+
+.lc-band {
+  padding: 0 12px 10px;
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 6px 0 4px;
+  }
+
+  &__word {
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--sv-text);
+  }
+
+  &__count { font-size: 11px; color: var(--sv-text-muted); }
+  &__record { font-size: 10px; color: var(--sv-text-faint); cursor: help; }
+  &__note { font-size: 10px; color: var(--sv-text-faint); margin-left: auto; }
+
+  &__path {
+    display: block;
+    font-family: monospace;
+    font-size: 10px;
+    color: var(--sv-text-faint);
+    padding: 2px 0 4px;
+    word-break: break-all;
+  }
+}
+
+// ── the rows: one clock face each ─────────────────────────────────────────────────────────────
+.lc-row {
+  position: relative;
+
+  &__press {
+    display: grid;
+    grid-template-columns: var(--lc-label) 1fr var(--lc-facts);
+    align-items: center;
+    width: 100%;
+    padding: 0;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 2px;
+    cursor: pointer;
+
+    &:hover { background: var(--sv-hover); }
+    &:focus-visible { outline: 1px solid var(--sv-blue); outline-offset: -1px; }
+  }
+
+  &__label {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 5px 10px 5px 0;
+    min-width: 0;
+  }
+
+  &__name {
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--sv-text-strong);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__sub {
+    font-size: 10px;
+    color: var(--sv-text-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__clock {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    // A soft left-and-right border says "this strip is the window" without washing the curve.
+    border-left: 1px dashed var(--sv-dead);
+    border-right: 1px solid var(--sv-border-soft);
+    padding: 2px 0;
+  }
+
+  &__reading {
+    position: absolute;
+    right: 4px;
+    top: 1px;
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sv-text);
+    background: transparent;
+  }
+
+  &__stopped,
+  &__unframed {
+    font-size: 10px;
+    font-style: italic;
+    color: var(--sv-text-faint);
+    padding-left: 6px;
+  }
+
+  &__stopped { color: var(--sv-dead); }
+
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px 8px;
+    padding: 5px 0 5px 10px;
+    text-align: right;
+  }
+
+  &--open > .lc-row__press { background: var(--sv-inset); }
+}
+
+.lc-fact {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sv-text-muted);
+  white-space: nowrap;
+
+  &:first-child { color: var(--sv-text); }
+
+  &--lost {
+    color: var(--sv-dead);
+    font-style: italic;
+  }
+}
+
+// ── the clock face ────────────────────────────────────────────────────────────────────────────
+// The curve's STROKE takes the row's record tone — the same three colours the whole surface
+// family uses — and the reading never picks one: a tall amber curve and a short amber curve are
+// the same kind of thing at two moments, which is exactly what a clock is.
+.lc-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+
+  &__curve {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+
+    &--ahead {
+      stroke-opacity: 0.28;
+      stroke-dasharray: 3 3;
+    }
+  }
+
+  &__needle {
+    stroke: var(--sv-border);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &__bar {
+    stroke: var(--sv-dead);
+    stroke-opacity: 0.5;
+    stroke-width: 1px;
+    stroke-dasharray: 2 3;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.lc-row--held .lc-row__clock { color: var(--sv-indigo); }
+.lc-row--skill .lc-row__clock { color: var(--sv-blue); }
+.lc-row--concept .lc-row__clock { color: var(--sv-amber); }
+
+// ── a lost row: the clock is stopped ──────────────────────────────────────────────────────────
+// Greyed off the door's `lost` boolean and nothing else. No curve is drawn (the component holds
+// that), and everything else the row was saying is still said — what was lost is the conversation,
+// not the record.
+.lc-row--lost {
+  .lc-row__name,
+  .lc-row__sub,
+  .lc-fact,
+  .lc-fact:first-child { color: var(--sv-text-faint); }
+
+  .lc-row__clock { color: var(--sv-text-faint); }
+  .lc-fact--lost { color: var(--sv-dead); }
+}
+
+// ── the detail: the row object's own keys, printed ────────────────────────────────────────────
+.lc-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2px 20px;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  background: var(--sv-inset);
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 3px;
+
+  &__pair {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  dt {
+    flex: 0 0 86px;
+    font-family: monospace;
+    font-size: 10px;
+    color: var(--sv-text-faint);
+  }
+
+  dd {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--sv-text);
+    word-break: break-word;
+  }
+}
+
+// ── the legend, and the bounds written where they were obeyed ─────────────────────────────────
+.lc-foot {
+  border-top: 1px solid var(--sv-border);
+  padding: 9px 12px 12px;
+}
+
+.lc-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0 0 7px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--sv-text-muted);
+  }
+
+  b { color: var(--sv-text); font-weight: 600; }
+  code { font-family: monospace; color: var(--sv-text); }
+}
+
+.lc-key {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 13px;
+
+  &--frame {
+    border-left: 1px dashed var(--sv-dead);
+    border-right: 1px solid var(--sv-border);
+  }
+
+  &--curve {
+    border-bottom: 1px solid var(--sv-blue);
+    border-left: 1px solid var(--sv-blue);
+    transform: skewY(-14deg);
+    opacity: 0.8;
+  }
+
+  &--weight {
+    border-bottom: 2px solid var(--sv-blue);
+    border-left: 2px solid var(--sv-blue);
+    transform: skewY(-24deg);
+    opacity: 0.8;
+  }
+
+  &--stopped {
+    height: 0;
+    border-top: 2px solid var(--sv-text-faint);
+  }
+
+  &--order {
+    height: 0;
+    border-top: 1px dotted var(--sv-text-faint);
+  }
+}
+
+.lc-bound {
+  margin: 0;
+  max-width: 100ch;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--sv-text-faint);
+
+  code { font-family: monospace; color: var(--sv-text-muted); }
+  b { color: var(--sv-text-muted); font-weight: 500; }
+}
