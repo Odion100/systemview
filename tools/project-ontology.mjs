@@ -74,8 +74,8 @@ export function readRegistry(file) {
     refuse(file, e.code === "ENOENT" ? "missing" : e.message);
   }
   const lines = src.split("\n");
-  const ENTRY = /^  ([a-z][a-z0-9]*): \{/;
-  const COMMENT = /^  \/\/ ?(.*)$/;
+  const ENTRY = /^ {2}([a-z][a-z0-9]*): \{/;
+  const COMMENT = /^ {2}\/\/ ?(.*)$/;
   const entries = [];
   for (let n = 0; n < lines.length; n += 1) {
     const m = ENTRY.exec(lines[n]);

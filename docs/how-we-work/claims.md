@@ -452,26 +452,25 @@ where `no spec` means it genuinely is not met yet.
 declaring DOWN is allowed, and the strict default is what stops a claim claiming UP by saying
 nothing.
 
+### Contractual means TWO SEPARATE PROCESSES — his ruling
+
+*"How could it be contractual? ... Contract is between two separate processes."* — reviewing RFC-74,
+2026-12-26. A contract is an INTERFACE:
+what a client gets back when it asks a server — browser to hub, runner to service, process to
+process. A claim about one process's own in-memory behavior — a package's resolver, an engine's
+trigger math, a CLI's refusal — is BEHAVIOURAL however SDK-shaped it looks, and its natural spec is
+an ordinary unit test in the repo's gate. Measured the day of the ruling, in both directions: three
+RFC-74 claims about pure resolver math moved contractual→behavioural, and three RFC-086 claims about
+a script's own refusals were declared down the same way — while a claim whose proof is a door on a
+service reached over the wire stayed contractual, because what it asserts IS an interface's answer.
+The subject decides, not the proof: a behavioural claim backed by a spec through a wrapped door is
+still behavioural, just better defended.
+
 **THE KINDS ARE ORDERED, AND THE ORDER IS HOW ONE IS CHOSEN: start at the top and descend only when
 the tier above is IMPOSSIBLE.** Could a test or run answer it — is there a door, or one you could
 wrap? Then contractual, and it stays contractual while the spec is merely UNWRITTEN, because
 unwritten is not unreachable. Could any program answer it by a command somebody runs? Then
 behavioural. Otherwise a person's eye settles it and it is experiential.
-
-**AND REACHABLE MEANS ADDRESSABLE — the step turns on this and it is the one an author gets wrong.**
-A `<test>` names a NAMESPACE on a running service, never a file path, and a `<run>` is a sequence
-of live calls. So the question is not *could a test be written for this*, it is **is there a door to
-call, or one I could wrap**. A repo whose claims are about what a screen shows, with no service
-behind them, has no contractual door until somebody builds one — and building a testing layer
-nobody asked for is not reachability. Measured on one client RFC: reading step 1 as *could a test be
-written* produced sixteen contractual of twenty-one; asked what each would ADDRESS, eleven moved
-back down.
-
-**A door is not only a method.** A spec's Events section subscribes to what a service emits — a step
-whose method is `on`, asserting the payload — so a claim about something being ANNOUNCED is
-addressable. And a facilitator you could write is a door: a function that drives a surface the
-system cannot dial directly is still a real client of it. Unwrapped is not unreachable, the same way
-unwritten is not.
 
 **AND THE REASON THE LOWER TIERS EXIST IS THAT FORCING A PROOF A CLAIM CANNOT CARRY PRODUCES A
 WORTHLESS TRANSLATION** — *"the dashed badge reads as an invitation"* can be made to pass
@@ -546,6 +545,34 @@ an honest absence. So the bar reads *"6/12 spec'd"* and never *"proved"*: **pres
 enforceable, substance is a reviewer's call.** A claim that asserts behaviour, reads met, and has
 nothing addressable behind it is a commitment defended by nobody — which is what `settled` has to
 mean something against.
+
+### "No door exists" is a claim to CHECK, not a fact to assert
+
+**The party answering is the party with an interest in the answer being no.** Measured twice in one hour (2026-12-26): one
+repo's door was already standing (its test module `createRequire`s the harness modules and dials
+them over the live namespace), and a second repo answered "none" off the REGISTRY — a fact about
+registration, not about the code — then overturned its own answer on a grep. Step 1's question is
+about the TREE and one grep answers it; read the registry only to learn whether a door that exists
+is also connected. These two rules are one step read twice: contractual needs an interface, so go
+and look at whether one exists or could be wrapped before declaring down. **And a wrapped door must
+be STANDING** — one that lives in a hand-started process reads unresolvable from every seat but its
+author's; mount it on the project's long-lived service or put the same check in the repo's gate,
+ideally both from one implementation.
+
+**AND REACHABLE MEANS ADDRESSABLE — the step turns on this and it is the one an author gets wrong.**
+A `<test>` names a NAMESPACE on a running service, never a file path, and a `<run>` is a sequence
+of live calls. So the question is not *could a test be written for this*, it is **is there a door to
+call, or one I could wrap**. A repo whose claims are about what a screen shows, with no service
+behind them, has no contractual door until somebody builds one — and building a testing layer
+nobody asked for is not reachability. Measured on one client RFC: reading step 1 as *could a test be
+written* produced sixteen contractual of twenty-one; asked what each would ADDRESS, eleven moved
+back down.
+
+**A door is not only a method.** A spec's Events section subscribes to what a service emits — a step
+whose method is `on`, asserting the payload — so a claim about something being ANNOUNCED is
+addressable. And a facilitator you could write is a door: a function that drives a surface the
+system cannot dial directly is still a real client of it. Unwrapped is not unreachable, the same way
+unwritten is not.
 
 ## Who writes the living spec
 

@@ -17,7 +17,9 @@
         "args": [
           {
             "name": "arg1",
-            "input": { "kind": "missing" },
+            "input": {
+              "kind": "missing"
+            },
             "input_type": "object",
             "data_type": "",
             "targetValues": []
@@ -27,7 +29,12 @@
           {
             "namespace": "results.path",
             "expected_type": "string",
-            "validations": [{ "name": "minLength", "value": 1 }],
+            "validations": [
+              {
+                "name": "minLength",
+                "value": 1
+              }
+            ],
             "save": true
           }
         ]
@@ -42,7 +49,9 @@
         "args": [
           {
             "name": "arg1",
-            "input": { "kind": "junk" },
+            "input": {
+              "kind": "junk"
+            },
             "input_type": "object",
             "data_type": "",
             "targetValues": []
@@ -52,7 +61,12 @@
           {
             "namespace": "results.path",
             "expected_type": "string",
-            "validations": [{ "name": "minLength", "value": 1 }],
+            "validations": [
+              {
+                "name": "minLength",
+                "value": 1
+              }
+            ],
             "save": true
           }
         ]
@@ -67,7 +81,9 @@
         "args": [
           {
             "name": "arg1",
-            "input": { "kind": "renamed-grammar" },
+            "input": {
+              "kind": "renamed-grammar"
+            },
             "input_type": "object",
             "data_type": "",
             "targetValues": []
@@ -77,7 +93,12 @@
           {
             "namespace": "results.path",
             "expected_type": "string",
-            "validations": [{ "name": "minLength", "value": 1 }],
+            "validations": [
+              {
+                "name": "minLength",
+                "value": 1
+              }
+            ],
             "save": true
           }
         ]
@@ -95,15 +116,23 @@
           {
             "name": "arg1",
             "input": {
-              "args": ["--stdout"],
-              "env": { "SV_PROJECT_REGISTRY": "tv(beforeTest.Action1.results.path)" }
+              "args": [
+                "--stdout"
+              ],
+              "env": {
+                "SV_PROJECT_REGISTRY": "tv(beforeTest.Action1.results.path)"
+              }
             },
             "input_type": "object",
             "data_type": "",
             "targetValues": [
               {
                 "target_namespace": "tv(beforeTest.Action1.results.path)",
-                "source_map": ["input", "env", "SV_PROJECT_REGISTRY"],
+                "source_map": [
+                  "input",
+                  "env",
+                  "SV_PROJECT_REGISTRY"
+                ],
                 "source_index": 0
               }
             ]
@@ -113,21 +142,37 @@
           {
             "namespace": "results.code",
             "expected_type": "number",
-            "validations": [{ "name": "numEquals", "value": 1 }],
+            "validations": [
+              {
+                "name": "numEquals",
+                "value": 1
+              }
+            ],
             "save": true
           },
           {
             "namespace": "results.out",
             "expected_type": "string",
-            "validations": [{ "name": "strEquals", "value": "" }],
+            "validations": [
+              {
+                "name": "strEquals",
+                "value": ""
+              }
+            ],
             "save": true
           },
           {
             "namespace": "results.err",
             "expected_type": "string",
             "validations": [
-              { "name": "isLike", "value": "projection refused" },
-              { "name": "isLike", "value": "does-not-exist\\.cjs: missing" }
+              {
+                "name": "isLike",
+                "value": "projection refused"
+              },
+              {
+                "name": "isLike",
+                "value": "does-not-exist\\.cjs: missing"
+              }
             ],
             "save": true
           }
@@ -144,15 +189,23 @@
           {
             "name": "arg1",
             "input": {
-              "args": ["--stdout"],
-              "env": { "SV_PROJECT_GRAMMAR": "tv(beforeTest.Action2.results.path)" }
+              "args": [
+                "--stdout"
+              ],
+              "env": {
+                "SV_PROJECT_GRAMMAR": "tv(beforeTest.Action2.results.path)"
+              }
             },
             "input_type": "object",
             "data_type": "",
             "targetValues": [
               {
                 "target_namespace": "tv(beforeTest.Action2.results.path)",
-                "source_map": ["input", "env", "SV_PROJECT_GRAMMAR"],
+                "source_map": [
+                  "input",
+                  "env",
+                  "SV_PROJECT_GRAMMAR"
+                ],
                 "source_index": 0
               }
             ]
@@ -162,21 +215,37 @@
           {
             "namespace": "results.code",
             "expected_type": "number",
-            "validations": [{ "name": "numEquals", "value": 1 }],
+            "validations": [
+              {
+                "name": "numEquals",
+                "value": 1
+              }
+            ],
             "save": true
           },
           {
             "namespace": "results.out",
             "expected_type": "string",
-            "validations": [{ "name": "strEquals", "value": "" }],
+            "validations": [
+              {
+                "name": "strEquals",
+                "value": ""
+              }
+            ],
             "save": true
           },
           {
             "namespace": "results.err",
             "expected_type": "string",
             "validations": [
-              { "name": "isLike", "value": "projection refused" },
-              { "name": "isLike", "value": "unparseable" }
+              {
+                "name": "isLike",
+                "value": "projection refused"
+              },
+              {
+                "name": "isLike",
+                "value": "unparseable"
+              }
             ],
             "save": true
           }
@@ -193,15 +262,23 @@
           {
             "name": "arg1",
             "input": {
-              "args": ["--stdout"],
-              "env": { "SV_PROJECT_GRAMMAR": "tv(beforeTest.Action3.results.path)" }
+              "args": [
+                "--stdout"
+              ],
+              "env": {
+                "SV_PROJECT_GRAMMAR": "tv(beforeTest.Action3.results.path)"
+              }
             },
             "input_type": "object",
             "data_type": "",
             "targetValues": [
               {
                 "target_namespace": "tv(beforeTest.Action3.results.path)",
-                "source_map": ["input", "env", "SV_PROJECT_GRAMMAR"],
+                "source_map": [
+                  "input",
+                  "env",
+                  "SV_PROJECT_GRAMMAR"
+                ],
                 "source_index": 0
               }
             ]
@@ -211,15 +288,37 @@
           {
             "namespace": "results.code",
             "expected_type": "number",
-            "validations": [{ "name": "numEquals", "value": 1 }],
+            "validations": [
+              {
+                "name": "numEquals",
+                "value": 1
+              }
+            ],
+            "save": true
+          },
+          {
+            "namespace": "results.out",
+            "expected_type": "string",
+            "validations": [
+              {
+                "name": "strEquals",
+                "value": ""
+              }
+            ],
             "save": true
           },
           {
             "namespace": "results.err",
             "expected_type": "string",
             "validations": [
-              { "name": "isLike", "value": "projection refused" },
-              { "name": "isLike", "value": "exports no NAMES list" }
+              {
+                "name": "isLike",
+                "value": "projection refused"
+              },
+              {
+                "name": "isLike",
+                "value": "exports no NAMES list"
+              }
             ],
             "save": true
           }
@@ -246,7 +345,9 @@
         "args": [
           {
             "name": "arg1",
-            "input": { "kind": "altered-registry" },
+            "input": {
+              "kind": "altered-registry"
+            },
             "input_type": "object",
             "data_type": "",
             "targetValues": []
@@ -256,7 +357,12 @@
           {
             "namespace": "results.path",
             "expected_type": "string",
-            "validations": [{ "name": "minLength", "value": 1 }],
+            "validations": [
+              {
+                "name": "minLength",
+                "value": 1
+              }
+            ],
             "save": true
           }
         ]
@@ -273,7 +379,11 @@
         "args": [
           {
             "name": "arg1",
-            "input": { "args": ["--check"] },
+            "input": {
+              "args": [
+                "--check"
+              ]
+            },
             "input_type": "object",
             "data_type": "",
             "targetValues": []
@@ -283,19 +393,34 @@
           {
             "namespace": "results.code",
             "expected_type": "number",
-            "validations": [{ "name": "numEquals", "value": 0 }],
+            "validations": [
+              {
+                "name": "numEquals",
+                "value": 0
+              }
+            ],
             "save": true
           },
           {
             "namespace": "results.out",
             "expected_type": "string",
-            "validations": [{ "name": "isLike", "value": "^clean" }],
+            "validations": [
+              {
+                "name": "isLike",
+                "value": "^clean"
+              }
+            ],
             "save": true
           },
           {
             "namespace": "results.err",
             "expected_type": "string",
-            "validations": [{ "name": "strEquals", "value": "" }],
+            "validations": [
+              {
+                "name": "strEquals",
+                "value": ""
+              }
+            ],
             "save": true
           }
         ]
@@ -311,15 +436,23 @@
           {
             "name": "arg1",
             "input": {
-              "args": ["--check"],
-              "env": { "SV_PROJECT_REGISTRY": "tv(beforeTest.Action1.results.path)" }
+              "args": [
+                "--check"
+              ],
+              "env": {
+                "SV_PROJECT_REGISTRY": "tv(beforeTest.Action1.results.path)"
+              }
             },
             "input_type": "object",
             "data_type": "",
             "targetValues": [
               {
                 "target_namespace": "tv(beforeTest.Action1.results.path)",
-                "source_map": ["input", "env", "SV_PROJECT_REGISTRY"],
+                "source_map": [
+                  "input",
+                  "env",
+                  "SV_PROJECT_REGISTRY"
+                ],
                 "source_index": 0
               }
             ]
@@ -329,15 +462,26 @@
           {
             "namespace": "results.code",
             "expected_type": "number",
-            "validations": [{ "name": "numEquals", "value": 1 }],
+            "validations": [
+              {
+                "name": "numEquals",
+                "value": 1
+              }
+            ],
             "save": true
           },
           {
             "namespace": "results.err",
             "expected_type": "string",
             "validations": [
-              { "name": "isLike", "value": "^DRIFT — docs/ontology/derived-blocks\\.md" },
-              { "name": "isLike", "value": "run: node tools/project-ontology\\.mjs" }
+              {
+                "name": "isLike",
+                "value": "^DRIFT — docs/ontology/derived-blocks\\.md"
+              },
+              {
+                "name": "isLike",
+                "value": "run: node tools/project-ontology\\.mjs"
+              }
             ],
             "save": true
           }
@@ -347,7 +491,7 @@
     "After": []
   },
   {
-    "title": "THE KIN RIDE THE SAME MECHANISM (RFC-086 c-the-kin-ride-the-same-check): a dead blocks or capabilities source refuses the WHOLE run exactly as the blocks sources do — stdout empty, nothing partial — and a kin's drift fails the same check naming its OWN file, derived-capabilities.md",
+    "title": "THE KIN RIDE THE SAME MECHANISM (RFC-086 c-the-kin-ride-the-same-check): a dead blocks or capabilities source refuses the WHOLE run exactly as the two block-vocabulary sources do — stdout empty, nothing partial — and EACH kin's drift fails the same check naming its OWN file: the altered grant table names derived-capabilities.md, the altered registration table names derived-documents.md",
     "namespace": {
       "serviceId": "Hub",
       "moduleName": "Plugin",
@@ -364,7 +508,9 @@
         "args": [
           {
             "name": "arg1",
-            "input": { "kind": "missing" },
+            "input": {
+              "kind": "missing"
+            },
             "input_type": "object",
             "data_type": "",
             "targetValues": []
@@ -374,7 +520,12 @@
           {
             "namespace": "results.path",
             "expected_type": "string",
-            "validations": [{ "name": "minLength", "value": 1 }],
+            "validations": [
+              {
+                "name": "minLength",
+                "value": 1
+              }
+            ],
             "save": true
           }
         ]
@@ -389,7 +540,9 @@
         "args": [
           {
             "name": "arg1",
-            "input": { "kind": "altered-caps" },
+            "input": {
+              "kind": "altered-caps"
+            },
             "input_type": "object",
             "data_type": "",
             "targetValues": []
@@ -399,7 +552,44 @@
           {
             "namespace": "results.path",
             "expected_type": "string",
-            "validations": [{ "name": "minLength", "value": 1 }],
+            "validations": [
+              {
+                "name": "minLength",
+                "value": 1
+              }
+            ],
+            "save": true
+          }
+        ]
+      },
+      {
+        "title": "(world) the real registration table plus one appended carried scalar — valid CJS, changes only the documents projection",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorFixture"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": {
+              "kind": "altered-blocks"
+            },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": []
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.path",
+            "expected_type": "string",
+            "validations": [
+              {
+                "name": "minLength",
+                "value": 1
+              }
+            ],
             "save": true
           }
         ]
@@ -417,15 +607,23 @@
           {
             "name": "arg1",
             "input": {
-              "args": ["--stdout"],
-              "env": { "SV_PROJECT_BLOCKS": "tv(beforeTest.Action1.results.path)" }
+              "args": [
+                "--stdout"
+              ],
+              "env": {
+                "SV_PROJECT_BLOCKS": "tv(beforeTest.Action1.results.path)"
+              }
             },
             "input_type": "object",
             "data_type": "",
             "targetValues": [
               {
                 "target_namespace": "tv(beforeTest.Action1.results.path)",
-                "source_map": ["input", "env", "SV_PROJECT_BLOCKS"],
+                "source_map": [
+                  "input",
+                  "env",
+                  "SV_PROJECT_BLOCKS"
+                ],
                 "source_index": 0
               }
             ]
@@ -435,19 +633,34 @@
           {
             "namespace": "results.code",
             "expected_type": "number",
-            "validations": [{ "name": "numEquals", "value": 1 }],
+            "validations": [
+              {
+                "name": "numEquals",
+                "value": 1
+              }
+            ],
             "save": true
           },
           {
             "namespace": "results.out",
             "expected_type": "string",
-            "validations": [{ "name": "strEquals", "value": "" }],
+            "validations": [
+              {
+                "name": "strEquals",
+                "value": ""
+              }
+            ],
             "save": true
           },
           {
             "namespace": "results.err",
             "expected_type": "string",
-            "validations": [{ "name": "isLike", "value": "projection refused" }],
+            "validations": [
+              {
+                "name": "isLike",
+                "value": "projection refused"
+              }
+            ],
             "save": true
           }
         ]
@@ -463,15 +676,23 @@
           {
             "name": "arg1",
             "input": {
-              "args": ["--stdout"],
-              "env": { "SV_PROJECT_CAPS": "tv(beforeTest.Action1.results.path)" }
+              "args": [
+                "--stdout"
+              ],
+              "env": {
+                "SV_PROJECT_CAPS": "tv(beforeTest.Action1.results.path)"
+              }
             },
             "input_type": "object",
             "data_type": "",
             "targetValues": [
               {
                 "target_namespace": "tv(beforeTest.Action1.results.path)",
-                "source_map": ["input", "env", "SV_PROJECT_CAPS"],
+                "source_map": [
+                  "input",
+                  "env",
+                  "SV_PROJECT_CAPS"
+                ],
                 "source_index": 0
               }
             ]
@@ -481,19 +702,34 @@
           {
             "namespace": "results.code",
             "expected_type": "number",
-            "validations": [{ "name": "numEquals", "value": 1 }],
+            "validations": [
+              {
+                "name": "numEquals",
+                "value": 1
+              }
+            ],
             "save": true
           },
           {
             "namespace": "results.out",
             "expected_type": "string",
-            "validations": [{ "name": "strEquals", "value": "" }],
+            "validations": [
+              {
+                "name": "strEquals",
+                "value": ""
+              }
+            ],
             "save": true
           },
           {
             "namespace": "results.err",
             "expected_type": "string",
-            "validations": [{ "name": "isLike", "value": "projection refused" }],
+            "validations": [
+              {
+                "name": "isLike",
+                "value": "projection refused"
+              }
+            ],
             "save": true
           }
         ]
@@ -509,15 +745,23 @@
           {
             "name": "arg1",
             "input": {
-              "args": ["--check"],
-              "env": { "SV_PROJECT_CAPS": "tv(beforeTest.Action2.results.path)" }
+              "args": [
+                "--check"
+              ],
+              "env": {
+                "SV_PROJECT_CAPS": "tv(beforeTest.Action2.results.path)"
+              }
             },
             "input_type": "object",
             "data_type": "",
             "targetValues": [
               {
                 "target_namespace": "tv(beforeTest.Action2.results.path)",
-                "source_map": ["input", "env", "SV_PROJECT_CAPS"],
+                "source_map": [
+                  "input",
+                  "env",
+                  "SV_PROJECT_CAPS"
+                ],
                 "source_index": 0
               }
             ]
@@ -527,14 +771,80 @@
           {
             "namespace": "results.code",
             "expected_type": "number",
-            "validations": [{ "name": "numEquals", "value": 1 }],
+            "validations": [
+              {
+                "name": "numEquals",
+                "value": 1
+              }
+            ],
             "save": true
           },
           {
             "namespace": "results.err",
             "expected_type": "string",
             "validations": [
-              { "name": "isLike", "value": "^DRIFT — docs/ontology/derived-capabilities\\.md" }
+              {
+                "name": "isLike",
+                "value": "^DRIFT — docs/ontology/derived-capabilities\\.md"
+              }
+            ],
+            "save": true
+          }
+        ]
+      },
+      {
+        "title": "the OTHER kin's drift also names its OWN file: the altered registration table fails --check opening 'DRIFT — docs/ontology/derived-documents.md' — so drift-names-its-own-file is seen directly for BOTH kins, not inferred from one",
+        "namespace": {
+          "serviceId": "Hub",
+          "moduleName": "Plugin",
+          "methodName": "projectorRun"
+        },
+        "args": [
+          {
+            "name": "arg1",
+            "input": {
+              "args": [
+                "--check"
+              ],
+              "env": {
+                "SV_PROJECT_BLOCKS": "tv(beforeTest.Action3.results.path)"
+              }
+            },
+            "input_type": "object",
+            "data_type": "",
+            "targetValues": [
+              {
+                "target_namespace": "tv(beforeTest.Action3.results.path)",
+                "source_map": [
+                  "input",
+                  "env",
+                  "SV_PROJECT_BLOCKS"
+                ],
+                "source_index": 0
+              }
+            ]
+          }
+        ],
+        "savedEvaluations": [
+          {
+            "namespace": "results.code",
+            "expected_type": "number",
+            "validations": [
+              {
+                "name": "numEquals",
+                "value": 1
+              }
+            ],
+            "save": true
+          },
+          {
+            "namespace": "results.err",
+            "expected_type": "string",
+            "validations": [
+              {
+                "name": "isLike",
+                "value": "^DRIFT — docs/ontology/derived-documents\\.md"
+              }
             ],
             "save": true
           }

@@ -34,7 +34,12 @@ doc-maintenance's pass. It reads:
 - `src/atoms/Markdown/registry.js` — the registered names, their components, their doc comments
   (the comment above an entry becomes the concept's body; a comment-less entry gets the minimal
   body and the projection says so)
-- `~/autobot/electron/markdown/tagGrammar.cjs` — container/leaf/inline nesting and attributes
+- `~/autobot/electron/markdown/tagGrammar.cjs` — what the harness grammar actually EXPORTS: the
+  `NAMES` list (parity-checked against the registry before a byte is emitted), the four-name
+  `INLINE_NAMES` set, and the per-kind `FLOOR` map. Container/leaf/inline is POSITIONAL in this
+  grammar — decided by how a block is written, held in no table — so the projection carries the
+  grammar's data and does not invent a kinds column (the same correction slice 3 records for
+  `deriveState`: logic is not projectable wearing `derived=` honestly)
 
 and emits **`docs/ontology/derived-blocks.md`**: one `<ontology scope="system" label="Interactive
 markdown" derived="src/atoms/Markdown/registry.js|electron/markdown/tagGrammar.cjs">` holding one
@@ -42,7 +47,20 @@ markdown" derived="src/atoms/Markdown/registry.js|electron/markdown/tagGrammar.c
 file is committed, renders in the window like any document, and indexes with the meta-ontology
 corpus — projected concepts are addressable and retrievable exactly like authored ones.
 
-<claim id="c-projected-dials-like-authored" owner="systemview-test">When an agent dials a projected concept's address, it answers exactly like an authored one — same address grammar, same corpus, the reader only told apart by derived=</claim>
+<claim label="When an agent dials a projected concept's address, it answers exactly like an authored one — same address grammar, same shape, same kind, the is-a edge landing on the authored parent" id="c-projected-dials-like-authored" owner="systemview-test" state="met" by="systemview-test" at="1798296101578" note="Verified at BOTH altitudes. LIVE: after docsIndex on the meta-ontology corpus, concepts({ref: concept:system:block-ns}) answers with the body, the is-a edge resolving to concept:system:block, and the same address grammar as any authored concept — read by hand this session, and the authored parent now shows all 62 projected children on its IN list. SPEC: Autobot.Test.conceptsAt (rfc086-projection entry, autobot b10961c) builds a scratch store from the two REAL committed files — the authored system.md and the projected derived-blocks.md — and dials both citizens through the same doors: same shape, same kind=concept, both resolving through the same resolveRef, the projected is-a landing on the authored parent. Seen RED by tampering the projected id in the committed file (the projected-concept step failed alone), restored, green. The derived= distinction rides the ontology container per RFC-085 and is not re-proven here, as the design paragraph says." told="systemview-test">
+
+The spec builds a scratch store from the two REAL committed files and dials both citizens — the authored `registered-document` and the projected `block-ns` — through the same `conceptsAt` and `conceptsResolve` doors: same shape, same `kind=concept`, same address grammar, the projected `is-a` landing on the authored parent. Falsified by tampering the projected id in the committed file: the projected-concept step failed alone.
+
+The blind pass (2026-12-26) caught the statement claiming two halves the spec never touches, and the statement is amended in the open rather than the mark softened: "same corpus" is LIVE-VERIFIED only — the derived files index with the meta-ontology corpus and projected concepts have since answered ordinary `context()` searches, a hand-read a stranger cannot re-run — and "the reader only told apart by `derived=`" was never this claim's to prove; the design paragraph already assigns the rendering distinction to RFC-085.
+
+<test project="autobot">Autobot.Test.conceptsAt</test>
+</claim>
+
+<details summary="what built c-projected-dials-like-authored">
+<commit sha="97ae7ce8"/>
+<commit sha="a71d43b9"/>
+<commit sha="461a0dd3"/>
+</details>
 
 **Do these claims add up to the intent?** The artifact's intent is one grammar, one store, no second
 class of concept. One dial answers it. The rendering distinction (derived= wears its source) is
@@ -51,7 +69,19 @@ RFC-085's claim and is not re-claimed here.
 **Failures are loud.** A missing or unparseable source throws with the source named; the projector
 never emits a partial file. A renamed source breaks the projection at the next run, not silently.
 
-<claim id="c-a-dead-source-refuses" owner="systemview-test">When a projection's source is missing, renamed, or unparseable, the projector refuses naming the source and emits nothing partial — a reader never meets a projection of half a registry</claim>
+<claim label="When a projection's source is missing, renamed, or unparseable, the projector refuses naming the source and emits nothing partial — a reader never meets a projection of half a registry" id="c-a-dead-source-refuses" owner="systemview-test" state="met" by="systemview-test" at="1798296609743" note="Every dead-source shape pinned twice — jest in the gate (missing, unparseable, renamed exports, moved shape, disagreeing sources) and the saved spec through the live hub door — and after the blind pass (2026-12-26) EVERY refusal pin asserts stdout EMPTY: the pass caught the renamed-exports spec step and four jest tests asserting code+stderr only while this note claimed 'each', so the assertions were added rather than the note softened. The WRITE path is now exercised too: default mode with a dead source leaves all three committed files byte-identical, asserted directly rather than inferred from tmp+rename. Seen RED by deleting refuse() — the refusal steps failed alone. Declared kind=behavioural under his ruling of 2026-12-26 (a contract is between two separate processes; the projector is one process's own behavior); the spec-grade proof stands anyway." kind="behavioural" told="systemview-test">
+
+Pinned twice: the jest gate (`src/shared/projectOntology.test.js`, runs in `yarn verify`) and the saved spec's first entry — missing names the exact path, unparseable says unparseable, renamed exports name the missing list, stdout asserted EMPTY on every one (the blind pass caught five pins asserting code+stderr only while the note said "each"; the assertions were added rather than the note softened). The WRITE path is exercised directly: default mode against a dead source leaves all three committed files byte-identical. Falsified by deleting `refuse()`: the refusal steps failed alone, raw TypeErrors where the named refusal should be. Declared `kind=behavioural` under his ruling (2026-12-26, relayed off BUApp's RFC-74 review): a contract is between two separate processes, and the projector is one process's own behavior — the spec-grade proof stands anyway.
+
+<test>Hub.Plugin.projectorRun</test>
+<cmd>CI=true npx react-scripts test --testPathPattern=projectOntology --watchAll=false</cmd>
+</claim>
+
+<details summary="what built c-a-dead-source-refuses">
+<commit sha="97ae7ce8"/>
+<commit sha="5ae8672c"/>
+<commit sha="461a0dd3"/>
+</details>
 
 **Do these claims add up to the intent?** Loud failure's intent is that a projection can never lie
 by omission — the two ways it could (partial emit, silent rename) are one refusal, one look at the
@@ -61,7 +91,18 @@ thrown run.
 and diffs against the committed artifact. A hand edit to the projected file fails it; a registry
 change without regeneration fails it. The check is the drift detector, the same shape as parity.
 
-<claim id="c-drift-fails-the-check" owner="systemview-test">When the committed projection disagrees with regeneration — a hand edit, or a registry change nobody re-ran — the check fails naming the file, so a stale projection cannot sit quietly</claim>
+<claim label="When the committed projection disagrees with regeneration — a hand edit, or a registry change nobody re-ran — the check fails naming the file, so a stale projection cannot sit quietly" id="c-drift-fails-the-check" owner="systemview-test" state="met" by="systemview-test" at="1798296118525" note="Both drift directions are one diff and both fail NAMING THE FILE AND THE REMEDY. Jest (the gate): the committed artifact diffed against an in-memory re-run, the failure message carrying the file and 'Remedy: node tools/project-ontology.mjs'; proven to bite by tampering the committed file (2 tests red, restored). Saved spec (Hub.Plugin.projectorRun entry 2): --check against the true world reads clean exit 0; against a world whose registry moved (the real registry with one comment changed — valid, parity-clean, different output) it exits 1 with stderr opening 'DRIFT — docs/ontology/derived-blocks.md' and the remedy line. Seen RED by deleting the drift exit — the drift step failed alone (code 0, empty stderr) — restored, green. Declared kind=behavioural under his two-processes ruling; spec-grade proof stands anyway." told="systemview-test" kind="behavioural">
+
+Both drift directions are one diff. The jest gate diffs the committed artifact against an in-memory re-run, failing with the file and the remedy named (proven to bite by tampering the committed file). The saved spec's second entry runs `--check` twice: clean exit 0 against the true world, exit 1 opening `DRIFT — docs/ontology/derived-blocks.md` against a world whose registry moved. Falsified by deleting the drift exit: the drift step failed alone. Declared `kind=behavioural` under the two-processes ruling; spec-grade proof stands anyway.
+
+<test>Hub.Plugin.projectorRun</test>
+<cmd>node tools/project-ontology.mjs --check</cmd>
+</claim>
+
+<details summary="what built c-drift-fails-the-check">
+<commit sha="5ae8672c"/>
+<commit sha="461a0dd3"/>
+</details>
 
 **Do these claims add up to the intent?** The check's intent is that drift is caught by a suite, not
 by an agent noticing — both drift directions are one diff, one claim. The later targets (document
@@ -79,7 +120,17 @@ concepts' prose. And no authored `capability` concept exists on the ladder, so t
 concepts carry no `is-a` edge — a projection authors nothing, and the file states the absence
 rather than quietly filling it.
 
-<claim id="c-the-kin-ride-the-same-check" owner="systemview-test">When a later target projects — the registration leaves off the host's table, the capability grants off the shell's — it rides the same projector, refuses the same way on a dead source, and its drift fails the same regeneration check naming its own file</claim>
+<claim label="When a later target projects — the registration leaves off the host's table, the capability grants off the shell's — it rides the same projector, refuses the same way on a dead source, and its drift fails the same regeneration check naming its own file" id="c-the-kin-ride-the-same-check" owner="systemview-test" state="met" by="systemview-test" at="1798296619054" note="No new machinery, proven as parity on both axes and — after the blind pass (2026-12-26) — for BOTH kins directly: a dead BLOCKS or CAPABILITIES source refuses the WHOLE run (exit 1, projection refused, stdout EMPTY), the altered grant table fails --check opening DRIFT — docs/ontology/derived-capabilities.md, and the altered registration table fails it opening DRIFT — docs/ontology/derived-documents.md. The pass caught the documents kin's drift being inferred from the capabilities case rather than seen; the step was added and watched red-shape via the same guard-deletion family. One naming accident said out loud: SV_PROJECT_BLOCKS points at blocks.cjs, the DOCUMENTS projection's source — 'the block-vocabulary sources' means registry.js+tagGrammar.cjs. Declared kind=behavioural under the two-processes ruling; spec-grade proof stands anyway." kind="behavioural" told="systemview-test">
+
+Parity proven on both axes, and for BOTH kins directly: a dead BLOCKS or CAPABILITIES source refuses the WHOLE run exactly as the two block-vocabulary sources do (even the projections whose sources were fine emit nothing), the altered grant table fails `--check` opening `DRIFT — docs/ontology/derived-capabilities.md`, and the altered registration table fails it opening `DRIFT — docs/ontology/derived-documents.md` (the blind pass caught the documents case being inferred; the step was added). One naming accident said out loud: `SV_PROJECT_BLOCKS` points at `blocks.cjs`, the DOCUMENTS projection's source — "the block-vocabulary sources" means `registry.js`+`tagGrammar.cjs`. Falsified twice — `refuse()` deleted and the drift exit deleted — each firing only its own steps. Declared `kind=behavioural` under the two-processes ruling; spec-grade proof stands anyway.
+
+<test>Hub.Plugin.projectorRun</test>
+</claim>
+
+<details summary="what built c-the-kin-ride-the-same-check">
+<commit sha="b167bda6"/>
+<commit sha="461a0dd3"/>
+</details>
 
 **Do these claims add up to the intent?** Slice 3's intent is NO NEW MACHINERY — the kin are more
 readers, never a second mechanism — and one claim over refusal-parity and check-parity is that
@@ -135,6 +186,10 @@ The third leg on `Test.grammarTwins`, transcribing and never deciding: both one-
 Falsified four ways against the real code path, each firing only its own leg: a planted `NAME`, a planted inline name, a changed `FLOOR`, and the path pointed at nothing. The spec was falsified separately through the runner with the hub restarted — the hub holds the module in memory, so a source edit alone changes nothing it sees.
 
 <test project="autobot">Autobot.Test.grammarTwins</test>
+
+<review by="systemview-test" at="1798296300000">
+COUNTERSIGNED AS THE NAMED REVIEWER, having RUN the spec rather than read the fold: Autobot.Test.grammarTwins, 2 entries, green through the live wire — twice this session, the second time inside runProofs on this very document, so the chip resolves and runs from where a reader stands. I also verified the decision record's premise against the code it describes, which is MINE: the projector does refuse when its two block sources disagree (projectBlocks' parity refusal), so their correction — that a NAMES-vs-projection leg is a STALENESS check and never a third opinion on the vocabulary — is true of the mechanism as built, not just argued. And the staleness direction is real from my side too: my regeneration check runs only when somebody runs this repo's verify, while the edit that stales the projection happens in their repo — the leg sits where the edit happens, which is the half my RFC's original sync-retirement sentence missed. WHAT THIS SIGNATURE DOES NOT COVER: I did not replay their four falsifications — the planted name, the planted inline, the moved floor and the unreadable projection rest on their note's account; I read the account and its one recorded correction (the destructured-readFileSync false pass, redone honestly) and found it specific enough to trust, but I watched none of those four go red myself.
+</review>
 </claim>
 
 ## Slices, in order
@@ -183,3 +238,22 @@ Pressing this approves the set of claims as the contract — as agreed now, edit
 when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
 is NOT here.
 </approval>
+
+## STATUS — built 2026-12-26
+
+<claims/>
+
+All four slices landed, the fourth in autobot's shape rather than this document's original sentence —
+the amendment and its decision record sit in the sync-retirement section. Three systemview claims
+were declared `kind=behavioural` during the walk under his same-day ruling (a contract is between two
+separate processes; the projector is one process's own behavior), each still carrying spec-grade
+proof. A blind pass caught four things and each was fixed in the WORLD before the words: the dial
+claim's statement shed two halves its spec never touched, five refusal pins gained the stdout-empty
+assertion the note had claimed, the documents kin's drift is now seen directly rather than inferred,
+and the write path is asserted to touch no file on a dead source. The stale tagGrammar sentence in
+the design was rewritten true (the file exports NAMES/INLINE_NAMES/FLOOR; container/leaf/inline is
+positional, held in no table). Peer findings landed in the mechanism the same day: each minimal stub
+body names its own block (31 byte-identical bodies had read as 465 duplicate-suspect pairs at 1.000),
+and the four registration-kind blocks carry a mechanical `renders` edge to the document kind sharing
+their name — the half of the 18 name collisions the projector's own sources can state; the remaining
+same-head pairs are the authored side's to declare.

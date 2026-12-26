@@ -98,8 +98,9 @@ describe("a dead source refuses, naming the source, and emits nothing partial", 
   it("an UNPARSEABLE grammar refuses rather than projecting a vocabulary with no second source", () => {
     const junk = path.join(dir, "junk.cjs");
     fs.writeFileSync(junk, "this is not javascript {{{");
-    const { err, code } = run(["--stdout"], { SV_PROJECT_GRAMMAR: junk });
+    const { out, err, code } = run(["--stdout"], { SV_PROJECT_GRAMMAR: junk });
     expect(code).not.toBe(0);
+    expect(out).toBe(""); // nothing partial — the stdout half of "emits nothing" asserted, not assumed
     expect(err).toContain("projection refused");
     expect(err).toContain("unparseable");
   });
@@ -111,8 +112,9 @@ describe("a dead source refuses, naming the source, and emits nothing partial", 
   ])("a source whose exports were RENAMED (%s) is a dead source, not an empty vocabulary", (envKey, js, word) => {
     const renamed = path.join(dir, "renamed.cjs");
     fs.writeFileSync(renamed, js);
-    const { err, code } = run(["--stdout"], { [envKey]: renamed });
+    const { out, err, code } = run(["--stdout"], { [envKey]: renamed });
     expect(code).not.toBe(0);
+    expect(out).toBe("");
     expect(err).toContain("projection refused");
     expect(err).toContain(word);
   });
@@ -120,17 +122,31 @@ describe("a dead source refuses, naming the source, and emits nothing partial", 
   it("a registry whose SHAPE moved refuses loudly instead of projecting a shrunken vocabulary", () => {
     const tiny = path.join(dir, "tiny-registry.js");
     fs.writeFileSync(tiny, "export const BLOCKS = {\n  ns: { Component: 1 },\n  ui: { Component: 1 },\n};\n");
-    const { err, code } = run(["--stdout"], { SV_PROJECT_REGISTRY: tiny });
+    const { out, err, code } = run(["--stdout"], { SV_PROJECT_REGISTRY: tiny });
     expect(code).not.toBe(0);
+    expect(out).toBe("");
     expect(err).toContain("projection refused");
     expect(err).toContain("shape moved");
+  });
+
+  it("the WRITE mode with a dead source touches no file — the committed projections are byte-identical before and after", () => {
+    // Every other pin runs --stdout; the mode a reader actually meets WRITES into docs/ontology/.
+    // Build-before-write plus tmp+rename is the mechanism; this asserts the consequence directly.
+    const before = Object.values(TARGETS).map((rel) => fs.readFileSync(path.join(ROOT, rel), "utf8"));
+    const gone = path.join(dir, "no-such-grammar.cjs");
+    const { out, err, code } = run([], { SV_PROJECT_GRAMMAR: gone });
+    expect(code).not.toBe(0);
+    expect(out).toBe("");
+    expect(err).toContain("projection refused");
+    const after = Object.values(TARGETS).map((rel) => fs.readFileSync(path.join(ROOT, rel), "utf8"));
+    expect(after).toEqual(before);
   });
 
   it("the two block sources DISAGREEING refuses naming the odd names out — either side alone would lie by omission", () => {
     // The real registry against a grammar missing one name: the fixture reads the true names off
     // the registry SOURCE with the parity test's own regex, so this pin tracks the vocabulary.
     const src = fs.readFileSync(path.join(ROOT, "src/atoms/Markdown/registry.js"), "utf8");
-    const names = [...new Set([...src.matchAll(/^  ([a-z][a-z0-9]*): \{/gm)].map((m) => m[1]))];
+    const names = [...new Set([...src.matchAll(/^ {2}([a-z][a-z0-9]*): \{/gm)].map((m) => m[1]))];
     expect(names.length).toBeGreaterThan(30);
     const short = names.filter((n) => n !== "claim");
     const fixture = path.join(dir, "short-grammar.cjs");
@@ -138,8 +154,9 @@ describe("a dead source refuses, naming the source, and emits nothing partial", 
       fixture,
       `module.exports = { NAMES: ${JSON.stringify(short)}, INLINE_NAMES: new Set(["report","file","ns","ui"]), FLOOR: { thread: 4 } };`
     );
-    const { err, code } = run(["--stdout"], { SV_PROJECT_GRAMMAR: fixture });
+    const { out, err, code } = run(["--stdout"], { SV_PROJECT_GRAMMAR: fixture });
     expect(code).not.toBe(0);
+    expect(out).toBe("");
     expect(err).toContain("projection refused");
     expect(err).toContain("disagree");
     expect(err).toContain("claim");

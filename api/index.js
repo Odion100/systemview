@@ -4283,7 +4283,7 @@ module.exports = function launchSystemView(port = 3000) {
             if (kind === "short-grammar") {
               // the real vocabulary minus one name — reads the real registry so the fixture tracks it
               const src = fsGit.readFileSync(path.join(root, "src/atoms/Markdown/registry.js"), "utf8");
-              const names = [...new Set([...src.matchAll(/^  ([a-z][a-z0-9]*): \{/gm)].map((m) => m[1]))].filter((n) => n !== "claim");
+              const names = [...new Set([...src.matchAll(/^ {2}([a-z][a-z0-9]*): \{/gm)].map((m) => m[1]))].filter((n) => n !== "claim");
               return put(
                 "short-grammar.cjs",
                 `module.exports = { NAMES: ${JSON.stringify(names)}, INLINE_NAMES: new Set(["report","file","ns","ui"]), FLOOR: { thread: 4 } };`
@@ -4298,6 +4298,18 @@ module.exports = function launchSystemView(port = 3000) {
               // the real grant table plus one appended namespace — valid CJS, different projection
               const src = fsGit.readFileSync(path.join(require("os").homedir(), "autobot/electron/apps/capabilities.cjs"), "utf8");
               return put("altered-caps.cjs", `${src}\nmodule.exports.GRANTS.dictation["zzz-spec-namespace"] = "*";\n`);
+            }
+            if (kind === "altered-blocks") {
+              // the real registration table plus one appended carried scalar — and it REQUIRES the
+              // real module from its home rather than copying the source, because blocks.cjs has
+              // dependencies a copy in tmp cannot resolve. Changes ONLY the documents projection,
+              // so a drift here must name derived-documents.md.
+              const real = path.join(require("os").homedir(), "autobot/electron/markdown/blocks.cjs");
+              return put(
+                "altered-blocks.cjs",
+                `const real = require(${JSON.stringify(real)});\n` +
+                  `module.exports = { ...real, REGISTRATION: { ...real.REGISTRATION, gap: { ...real.REGISTRATION.gap, carry: ["by", "zzzspecdrift"] } } };\n`
+              );
             }
             return { ok: false, error: `unknown fixture kind: ${kind}` };
           },
