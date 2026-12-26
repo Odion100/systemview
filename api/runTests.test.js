@@ -81,10 +81,14 @@ test("the deadline is per spec: its own timeoutMs wins, anything unusable falls 
 
 test("the timeout says the cause and names the step, in the unit a reader thinks in", () => {
   const f = timeoutFailure(60000, "the step");
-  assert.match(f.message, /^timed out after 60s — the method never answered/);
+  // THE MESSAGE NAMES THE DEADLINE, NEVER A HANG — the runner cannot tell a hang from a slow
+  // step, and "never answered" sent a reader hunting a product hang that was a 90s round robin
+  // (buAPI, 2026-12-26). The knob rides in the sentence, at the point somebody hits it.
+  assert.match(f.message, /^exceeded the 60s deadline — the method had not answered/);
+  assert.match(f.message, /timeoutMs/, "the per-spec knob is named where the failure is read");
   assert.equal(f.step, "the step");
   assert.equal(f.timedOut, true);
-  assert.match(timeoutFailure(250).message, /after 250ms/);
+  assert.match(timeoutFailure(250).message, /the 250ms deadline/);
   assert.equal(timeoutFailure(250).step, null);
 });
 
@@ -104,7 +108,7 @@ test("a hung spec fails with the timeout, asserts nothing, and the run continues
   assert.equal(hung.passed, false);
   assert.equal(hung.assertions, 0, "nothing answered, so nothing was asserted");
   assert.equal(hung.failures.length, 1, "the timeout is the ONLY failure — no undefined comparisons");
-  assert.match(hung.failures[0].message, /timed out after 25ms/);
+  assert.match(hung.failures[0].message, /exceeded the 25ms deadline/);
   assert.equal(hung.namespace, "T.M.hangs", "and the row still names what hung");
   assert.ok(!next.timedOut, "the second spec ran on its own terms");
 });
@@ -116,7 +120,7 @@ test("a spec's own timeoutMs beats the run's", async () => {
     timeoutMs: 60000,
     runOne: hangs,
   });
-  assert.match(out.rows[0].failures[0].message, /timed out after 20ms/);
+  assert.match(out.rows[0].failures[0].message, /exceeded the 20ms deadline/);
 });
 
 // A RUN WHERE THREE METHODS NEVER ANSWERED IS A DIFFERENT MORNING from one with three wrong

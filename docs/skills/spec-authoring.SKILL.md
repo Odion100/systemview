@@ -493,8 +493,11 @@ Three environment facts that each cost an hour if you meet them cold:
 - **Every field coming back `undefined` means the method never ran** — a missing fixture, not twenty
   broken assertions. Return the precondition as a field (`{ fixturesRunning: false, why: "…" }`) and
   assert on it, so a red says which fixture and what to run.
-- **Never write a step that can block forever** — there is no per-test deadline, so a method that
-  hangs hangs the whole run with no failing line.
+- **Never write a step that can block forever, and know which runner you are under** — the hub
+  engine (runTests/runProofs/MCP) deadlines every test at 60s (raise one spec with `timeoutMs`, the
+  run with `SV_TEST_TIMEOUT_MS`); the CLI has no deadline, so a hang there eats the whole run with
+  no failing line. A hub timeout is a clock, not a hang — a bounded-but-slow step needs its
+  `timeoutMs` said, or one runner reports it broken forever (measured, buAPI 2026-12-26).
 
 ## Done when
 

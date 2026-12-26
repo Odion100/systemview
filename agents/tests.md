@@ -350,10 +350,19 @@ strings and arrays, so `minLength 2` becomes `min 2` on `path.length` — the sa
 ambiguity removed, and `.length` resolves for both. **And `>` / `<` are deliberately absent**, in
 both forms: faking them with `value±1` is wrong for anything non-integer.
 
-**AND THERE IS NO PER-TEST DEADLINE.** A method that genuinely hangs hangs the whole run with no
-message and no failing line — so never write a step that can block forever (an unbounded wait, a
-poll with no ceiling, a door that may never answer). A spec that times out is debuggable; a run that
-hangs looks like a runner that is broken.
+**AND THE TWO RUNNERS TREAT TIME DIFFERENTLY — know which one you are under, because they fail in
+opposite directions.** The hub engine (`runTests`, `runProofs`, the MCP, document `:::run` blocks)
+puts a **60-second deadline on every test**: a step that exceeds it fails with "exceeded the 60s
+deadline", the run continues, and nothing the method would have returned is asserted. A
+slow-but-finite step — a long integration sequence inside one call — raises its own ceiling with
+`timeoutMs` on the spec, or `SV_TEST_TIMEOUT_MS` moves the whole run's. **The CLI (`systemview
+test …`) has no deadline at all**: a method that genuinely hangs hangs the whole run with no
+message and no failing line. So never write a step that can block forever (an unbounded wait, a
+poll with no ceiling, a door that may never answer) — and never read a hub-runner timeout as a
+hang: it is a clock, and the measured failure it caused (buAPI, 2026-12-26: a bounded 90s round
+robin read as "the method never answered") is why this paragraph names both surfaces. A suite the
+CLI passes and the hub runner times out is not broken under either — it is missing its
+`timeoutMs`.
 
 ## Shared actions — purpose, and the procedure
 

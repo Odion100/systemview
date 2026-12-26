@@ -263,12 +263,18 @@ const saysMs = (ms) => (ms >= 1000 && ms % 1000 === 0 ? `${ms / 1000}s` : `${ms}
  * answered, so every comparison on the step is against `undefined`, and printing them is what made
  * a hang look like a broken assertion. One sentence that names the real cause beats twelve that
  * name a symptom of it.
+ *
+ * AND THE SENTENCE NAMES THE DEADLINE, NEVER A HANG — the runner cannot tell them apart. "The
+ * method never answered" cost a peer an afternoon (buAPI, 2026-12-26): a bounded 60–90s step read
+ * as a product hang, and the knob that would have cleared it (`timeoutMs` on the spec) was the
+ * last thing anyone looked for because the message asserted a fact the runner does not have. Say
+ * what was measured — the deadline passed — and hand the reader the knob at the point of failure.
  */
 const timeoutFailure = (ms, step) => ({
   phase: "run",
   step: step || null,
   timedOut: true,
-  message: `timed out after ${saysMs(ms)} — the method never answered, so nothing it would have returned was asserted`,
+  message: `exceeded the ${saysMs(ms)} deadline — the method had not answered when the runner stopped waiting, so nothing it would have returned was asserted. A slow-but-finite step raises it with its own timeoutMs; SV_TEST_TIMEOUT_MS moves the whole run`,
 });
 
 /**
