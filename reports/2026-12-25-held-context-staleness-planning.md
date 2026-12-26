@@ -236,17 +236,18 @@ delivered last turn is not re-delivered at the next moment. Staleness stops bein
 becomes the scheduler.
 
 
-## Coining, thought through aloud — not landed
+## Coining — landed as the foot's own lifecycle
 
-He walked the whole arc and deliberately left it standing: all concepts SHOULD come from
-documentation — hand-coining is how edgeless orphans with no home happen — and yet coining must
-stay allowed; the resolution he circled is that a COINED concept is born carrying a DEBT: it is
-provisional until a document absorbs it, and when one does, the coined record is superseded
-automatically by the document's declaration. The parallel already in the system: this is the
-memory fork one layer up — a memory is a record in transit that graduates into a chapter or drops,
-and a coined concept is a definition in transit that graduates into a document's stanza or gets
-flagged as the thing to fix. Nothing here is decided; the shape is captured because it rhymes with
-machinery that already exists.
+All concepts SHOULD come from documentation — hand-coining is how edgeless orphans with no home
+happen — and yet coining must stay allowed; the resolution: a COINED concept is born carrying a
+DEBT. It is provisional until a document absorbs it, and when one does, the coined record is
+superseded by the document's declaration — the indexer's wholesale-replace already does this. The
+parallel already in the system: the memory fork one layer up — a memory is a record in transit
+that graduates into a chapter or drops, and a coined concept is a definition in transit that
+graduates into a document's stanza or gets flagged as the thing to fix. **This is
+d-the-foot-is-reviewed-at-close applied to the coined record** — his graduation sentence ("these
+ontologies will naturally clean themselves up, then come back in if they graduate") presses the
+lifecycle at both tiers, and it runs on machinery that exists.
 
 ## Reopened 2026-12-26 — the foot points at the DOCTRINE, not only the definition
 
@@ -338,19 +339,15 @@ own design; this decision only names the review step and the gradient's role.
 
 ## What is still open
 
-**Nothing in this room waits on him.** The items that looked open are execution calls, each with
-an owner: λ ships at a sane mid-curve default BECAUSE the dial exists to be turned (asking for a
-default pre-turns his knob); the big clock's bar is the same dial's second stop; the ⚠
-truth-flag shows wherever the hold shows. His next press is the ordinary one — the RFC's verdict,
-when the document exists.
+**Nothing in this room waits on him.** This room's outcome is RFC-100, pressed twice (design and
+claims) and EXECUTING — autobot the machinery slices, the window half shipped as the Loaded
+Context rail. What remains below is the live edge only.
 
-- **The RFC** — the machinery half whole: the hold ledger, inject-at-collection, the instance
-  unit on two clocks, the gauge and scheduler, empty-as-maximal, and instance RESOLVABILITY as
-  its biggest new design piece. Authored from this room, argued with autobot (their
-  `concepts.cjs` / loop-context), RFC-099's precedent for where it lives.
-- **The window half** — the tasks block above, dispatched to lanes.
-- **Coining's lifecycle** — the one genuinely open thread: coined-as-debt, absorbed-and-superseded
-  by documents, the memory fork's shape one tier up. Parked; lands later or rides the RFC.
+- **Coining's lifecycle — LANDED, as d-the-foot-is-reviewed-at-close's own reach.** His
+  graduation sentence pressed the lifecycle whole: a coined concept is a definition in transit —
+  provisional until a document's stanza absorbs it (the indexer's wholesale-replace already does
+  the superseding), reviewed at the close, graduating into doctrine or dying with its document —
+  the memory fork one tier up, on machinery that exists.
 - **Labels-first search — the agent chooses what it reads** — his opener, 2026-12-26, wanted as
   a discussion: `context()` returns LABELS (chunk headings, concept names — now real, since
   labels and aliases landed) and the agent dials the ones it wants whole. The win he named: you
@@ -361,14 +358,18 @@ when the document exists.
   hybrid on the table: top hit whole, the rest labels — choice exactly where ranker confidence
   drops. His recall argument, next pass: labels are cheap, so one answer can carry MANY more
   candidates than bodies ever could, and a wide shallow set ranks better than a narrow deep one
-  — the menu beats the guess on coverage, not just on attribution. OPEN — a conversation to
-  have, not a landing.
+  — the menu beats the guess on coverage, not just on attribution. **The DIRECTION is LANDED —
+  he argued it twice, uncontested: `context()` answers with labels, the agent dials what it
+  reads, you see what they READ, and deliveredAt starts meaning MET.** It is also the answer
+  form the one-read-door collapse below wants. OPEN inside it: only the SHAPE — pure labels, or
+  the hybrid (top hit whole, the rest labels); systemview leans pure.
 - **Is worklist-movement really a moment?** — his doubt, 2026-12-26: it may be an idea from
   before the curve was ironed out, and with the gauge pacing delivery the moment set may be
-  slimmer than RFC-095's inheritance. Unlanded — the moment stays until a ruling — and the
-  direction he did set: SOME OF THESE BECOME CONFIGURABLE FROM THE CONTROL PANEL, which is the
-  Loaded Context page — moment toggles beside the λ dial, because the tuning era is experiments
-  and the operating page is where experiments belong.
+  slimmer than RFC-095's inheritance. The doubt itself stays OPEN by his own framing ("just me
+  talking") — the moment stands until a ruling. **What IS landed in it: the toggles' home** —
+  SOME OF THESE BECOME CONFIGURABLE FROM THE CONTROL PANEL, which is the Loaded Context page —
+  moment toggles beside the λ dial, because the tuning era is experiments and the operating page
+  is where experiments belong.
 - **Does a FULL-BODY dial satisfy the big clock?** — his reading, 2026-12-26, offered as musing
   and parked as exactly that: an agent that grabs its concepts on its own may never owe the hard
   re-read. True for the small clock by design (self-maintenance is the property). The big clock is
@@ -410,8 +411,21 @@ when the document exists.
   today does NOT index definition bodies, so "move some things over" is real: one index of all
   three citizens, chunks staying out of the charts per §7's bound. His collection argument closes
   door 2 of the retrieval skill: the work already hands you your concepts, so finding-a-concept-
-  by-search stops being a door and becomes a label in the one answer. OPEN — the cut (what moves,
-  what stays on the standing verb) is a conversation, then likely an RFC amendment or its own.
+  by-search stops being a door and becomes a label in the one answer. **Autobot measured it
+  against the code same-day, and the cut got cheaper:** there is already ONE INDEX — both
+  searches hit `concepts.COLLECTION()`, and `context.cjs:1591` filters definitions OUT at read
+  time, so "move things over" is deleting a filter clause, nothing re-embeds. §7's bound is
+  structurally safe (`converging()` filters on the kind field separately, never through the
+  search path). The node view is the half that must land WITH the collapse: `context()`'s dial
+  prints OUT edges only — IN and REFERENCED BY are absent today, and both are assembly from calls
+  already in that file (`relations(at)`, `instances.about`) — otherwise the only remaining door
+  goes quiet on *who points at this* at the exact moment it becomes the only door. `concepts`
+  keeps existence (the coining gate's definite no), standing, and curation — existence is a
+  different question from reading, so two verbs that both dial is not a seam. One measurement
+  owed before ship: `k*4`/FLOOR were tuned with definitions filtered out, and a definition and a
+  memory about it are close by construction — run the same questions both ways and read what
+  falls off the bottom. OPEN on his press — the cut is now defined and cheap; it lands as an
+  RFC-100 amendment with autobot's crowding number beside it.
 - **Context retrieval becomes REQUIRED on an open run** — his, same breath: "if you have an open
   run, context retrieval is required, and it all needs to be flowing through your relevant
   concepts if you have them. If you don't have any relevant concepts, you definitely need context
