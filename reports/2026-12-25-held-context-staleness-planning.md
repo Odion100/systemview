@@ -266,7 +266,15 @@ when the document exists.
   pulled into the charts or the definitions — instance citizenship, excluded from pairwise reads
   the way aliases are, or 600 chunks drown 95 concepts. The third rung under §6's document
   instances: same record shape, a corpus address as the key. Unlanded; slots behind §6 and moves
-  nothing in RFC-100.
+  nothing in RFC-100. **His second half, same read: derived edges are not enough — "I need the
+  ability to put more edges on it."** Authored edges are what force the record to exist (a pure
+  projection stores nothing; an authored edge needs identity to hang on), and context maintenance
+  is the writing moment — which is also the road to his standing want that NOTES GO AWAY: a note
+  about a passage dissolves into an edge ON the passage carrying its sentence, the way RFC-099
+  dissolved notes into memories. On direction: stored once, read both ways (every dial prints OUT
+  and IN), reciprocal authoring is a second copy of one fact — proven this week when systemlynx
+  dropped theirs — and a named inverse is earned only where the reverse sentence differs
+  (proxies/proxied-by; G-152's open choice).
 
 <ontology label="The held-context lifecycle — inject, track, derive stale" scope="project:systemview-test" at="1798243200000">
 
