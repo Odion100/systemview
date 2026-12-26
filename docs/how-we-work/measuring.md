@@ -24,11 +24,24 @@ expansion aborts on one absent path prints `0` — not a crash, a *zero*. Measur
 across three agents inside three days, every instance producing a total that was wrong and read as
 right.
 
-**And that number was wrong in this very chapter for its first hour.** It was written as "six" —
-copied from a record whose own summary line had said six for a day while the edges beneath it
-already named nine. The disease in the record of the disease, reproduced one layer up by the person
-folding it. It is left here as the example rather than quietly corrected, because it is the cheapest
-possible demonstration that a stale count survives every reading that does not go and re-derive it.
+The other five are worth stating because **the generality is the evidence** — this is not one bad
+command, it is a shape that recurs wherever a population and a count meet:
+
+- A join assembling file paths resolved **6 of 26** carriers and skipped 20 that all existed, because
+  the base it joined against was corpus-relative while the join assumed repo-relative. Reading those
+  20 as "nothing authored" would have deleted authored work.
+- A command block whose own grep pattern matched the block's own text reported **1** where the truth
+  was **0** — a command that counted itself. Line-anchoring the pattern is what stops this: a real
+  block starts a line and a mention inside prose never does.
+- A single-line pattern run over multi-line arrays carried **~148** in a knowledge store for weeks
+  when the truth was **353**, so the undercount was quoted as a measurement by everyone downstream.
+- Ten documentation pages were committed and **published nowhere** — most of the service corpora had
+  last been indexed before the commit that wrote them, and two had no corpus at all. The repository
+  read as documented; the retrieval layer answered as though the work had never happened.
+- And the sharpest, because the author of the rule was the author of the violation: that same commit
+  wrote five pages and **the rule landed on three of them**. Each of the three said it applied to
+  every method on its page — so nothing about any of them read incomplete. It was found by a
+  CONSUMER, reading somebody else's concept whose control case rested on that very declaration.
 
 ### 2 · The QUESTION you asked
 
@@ -193,6 +206,13 @@ believable is the one saying what it does not**: *the suite passed, and that num
 about this change, because no suite exercises this path.* If a sweep bounded its own coverage —
 top-N, no retries, sampling, a cap — say so where the number is reported. Silent truncation reads as
 "covered everything" when it did not, and the reader cannot recover the difference.
+
+**The count at the top of this chapter was itself stale for its first hour.** It said "six",
+copied from a record whose own summary line had said six for a day while the edges beneath it
+already named nine — the disease in the record of the disease, reproduced one layer up by the person
+folding it. It is recorded here rather than quietly corrected, because it is the cheapest available
+demonstration that a stale count survives every reading that does not go and re-derive it. The
+chapter's own section headings did it twice: a list of four sat under a heading that said three.
 
 This is also the honest close to a measurement that was right and framed wrong. A correct number
 under a wrong headline travels as the headline: one investigation produced four accurate file
