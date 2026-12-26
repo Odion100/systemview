@@ -26,6 +26,26 @@ discussion level shit, no choices of exactly this sort of implementation, this s
 So an RFC names the files, the shapes, the algorithm, the order things land in. A document that
 argues a position without committing to how it is built is a **report** — valuable, and not this.
 
+## A pressed RFC is a LIVING SPEC — amended freely, blocked by nothing
+
+The press is spent at approval, and it authorizes the design's whole life — not each edit after
+it. His words, twice in one morning: *"once I approve an RFC, there's nothing to block it. You're
+gonna amend it freely"* and *"RFCs don't need a second approval. The point is a living spec that
+leaves evidence of what we did, not gating shit."*
+
+So the document and the work adapt to each other in the open. The **objective** is the one fixed
+point; while it holds, the prose, the spec and the code all move toward it, and when they move the
+RFC is **rewritten true** — no change logs, no second approval block, no stopping for a press.
+What keeps this honest is not a gate but the **evidence trail**: claims record what became true
+(editable in the open when the design moves, unmet the valuable outcome), decisions left open by
+the plan are made while building and recorded where they can be walked back, and a wrong call is
+found and fixed later — which is the system working, not a reason to have waited.
+
+The two failures this chapter exists to kill: **re-gating** (a second approval manufactured for an
+amendment, a slice stopped "for review") and its mirror, **freezing** — treating the pressed text
+as untouchable while the code drifts away from it, until the spec is archaeology. A living spec is
+neither: it is the current truth of an authorized design, and the press behind it never runs out.
+
 ## Where an RFC lives, and what it is not
 
 `RFCs/` in the project it concerns, one file, `RFC-NNN-kebab-title.md`, **committed**. It is a
@@ -173,3 +193,16 @@ the count beside it is **derived off the marks, never typed** — the how is `rf
 doctrine is the honesty: where a claim was not met, STATUS says which and what happens instead. An
 RFC that quietly reads "built" over a failed claim is the same lie the missing status sections
 told, with more confidence.
+
+<ontology scope="system" label="RFCs — a design you can check later" at="1798288759000">
+
+<concept id="living-spec" label="a living spec" docs="corpus:how-we-work:rfcs.md#A pressed RFC is a LIVING SPEC — amended freely, blocked by nothing" from="systemview-test:RFC-100">
+A pressed design whose press never runs out: approved once, then amended freely as the work and the document adapt to each other in the open — no second approval, no re-gating, no freezing. The objective is the fixed point; claims are the evidence trail that replaces the gate; decisions the plan left open are made while building and recorded where they can be walked back.
+
+**Why:** because the alternative is one of two failures — an amendment manufactured into a new approval (the babysitting he is not building), or a pressed text treated as untouchable while the code drifts until the spec is archaeology.
+
+<relation verb="applies-to" to="concept:rfc" relationship="the rule is about pressed RFCs: the verdict authorizes the design's whole life, and the document stays the current truth of it" />
+<relation verb="uses" to="concept:claim" relationship="claims are what make gatelessness safe — the contract is editable in the open and unmet is the valuable outcome, so evidence replaces approval" />
+</concept>
+
+</ontology>
