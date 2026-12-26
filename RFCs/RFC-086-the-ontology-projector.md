@@ -68,9 +68,22 @@ by an agent noticing — both drift directions are one diff, one claim. The late
 kinds, capability tables) ride the same projector and check; they earn claims when their slices
 land, which the slice order already states.
 
-**Same mechanism, later targets:** document kinds and states (the leaves the parser reads), and the
-capability tables `tests/app-contract.js` guards. Each is one more reader in the projector, one more
-derived file, no new machinery.
+**Same mechanism, later targets:** document kinds (the registration leaves the parser reads, off the
+host's own `REGISTRATION`/`FIRING` tables in `electron/markdown/blocks.cjs`) and the capability
+tables (`GRANTS` in `electron/apps/capabilities.cjs`, the table `tests/app-contract.js` guards).
+Each is one more reader in the projector, one more derived file, no new machinery. Two corrections
+the build made in the open: the kinds' STATES are logic (`deriveState`), not a table — projecting a
+hand-written interpretation of code would wear `derived=` falsely, so the leaves project their data
+(identity attribute, relation, carried scalars, firing answer) and the states stay the authored
+concepts' prose. And no authored `capability` concept exists on the ladder, so the capability
+concepts carry no `is-a` edge — a projection authors nothing, and the file states the absence
+rather than quietly filling it.
+
+<claim id="c-the-kin-ride-the-same-check" owner="systemview-test">When a later target projects — the registration leaves off the host's table, the capability grants off the shell's — it rides the same projector, refuses the same way on a dead source, and its drift fails the same regeneration check naming its own file</claim>
+
+**Do these claims add up to the intent?** Slice 3's intent is NO NEW MACHINERY — the kin are more
+readers, never a second mechanism — and one claim over refusal-parity and check-parity is that
+intent made checkable. What each projection says is its own file's business.
 
 **The principle's first live instance already ships elsewhere, and it is not this RFC's mechanism:**
 RFC-100 §7's positional chunk edges (next-passage, previous-passage, parent-heading) are
@@ -113,9 +126,10 @@ in the tree — the check and the storage both change shape.
 
 **The accounting, section by section.** Objective and problem: aim and cost, nothing checkable. The
 projector design carries the dials-like-authored claim; loud failure carries the refusal claim; the
-regeneration check carries the drift claim — three, each one look. Slices 3 and 4 (later targets,
-sync retirement) deliberately carry none yet: their claims are written when those slices land, and
-claiming them now would be a contract on work whose shape autobot's side co-decides. Cross-group
+regeneration check carries the drift claim — three, each one look. Slice 3's claim
+(c-the-kin-ride-the-same-check) was written as that slice landed, as this section said it would be.
+Slice 4 (sync retirement) deliberately carries none until it lands: claiming it now would be a
+contract on work whose shape autobot's side co-decides. Cross-group
 remainder: nothing here claims how the projection CHUNKS or embeds — that is RFC-093's cutter
 against an ordinary document, which the projection deliberately is.
 

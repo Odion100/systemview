@@ -1,31 +1,35 @@
 #!/usr/bin/env node
 // THE ONTOLOGY PROJECTOR — RFC-086. Derived concepts that cannot drift: this script reads what the
-// code already knows and emits docs/ontology/derived-blocks.md, one <concept id="block-<name>"> per
-// registered block. Hand-written by nobody; regenerated here, policed by the regeneration check
-// beside the parity test (src/shared/projectOntology.test.js).
+// code already knows and emits the derived ontologies under docs/ontology/, hand-written by nobody,
+// policed by the regeneration check beside the parity test (src/shared/projectOntology.test.js).
 //
-// THE TWO SOURCES, and why these two:
-//   - src/atoms/Markdown/registry.js — the registered names and their doc comments. Read off the
-//     SOURCE, never imported: the registry drags the whole react-markdown render tree with it (the
-//     parity test's own reason, src/shared/tagGrammar.test.js). The contiguous `//` lines directly
-//     above an entry are its doc comment and become the concept's body; a comment-less entry gets
-//     the minimal body and the projection says so.
-//   - ~/autobot/electron/markdown/tagGrammar.cjs — the host's half of the vocabulary: NAMES (the
-//     duplicated list the parity test polices), INLINE_NAMES (the four whose own component is the
-//     chip), FLOOR (per-kind fence widths). Plain CJS, so it is require()d and read as code.
+// THREE PROJECTIONS, one mechanism (RFC-086 slices 1 and 3):
+//   derived-blocks.md        — one <concept id="block-<name>"> per registered markdown block.
+//     Sources: src/atoms/Markdown/registry.js (names + doc comments, read off the SOURCE — importing
+//     it drags the whole react-markdown render tree in; the parity test's own reason) and autobot's
+//     electron/markdown/tagGrammar.cjs (NAMES — parity-checked against the registry before a byte is
+//     emitted — INLINE_NAMES, FLOOR; plain CJS, require()d and read as code).
+//   derived-documents.md     — one <concept id="leaf-<kind>"> per registration leaf.
+//     Source: electron/markdown/blocks.cjs (REGISTRATION — the identity attribute, the relation,
+//     the carried scalars — and FIRING, the per-kind firing answer).
+//   derived-capabilities.md  — one <concept id="capability-<name>"> per app capability.
+//     Source: electron/apps/capabilities.cjs (GRANTS — what each capability maps to, namespace by
+//     namespace). These carry no is-a edge: no authored `capability` concept exists on the ladder,
+//     and a projection AUTHORS NOTHING (the RFC's bound), so the absence is stated rather than filled.
 //
 // FAILURES ARE LOUD — the RFC's second claim. A missing, renamed or unparseable source refuses
-// naming the source and emits NOTHING: the whole document is built in memory before one byte is
-// written, and the write is tmp+rename, so a reader never meets a projection of half a registry.
-// The two sources DISAGREEING about the vocabulary is the same refusal — emitting either half
-// would lie by omission, and the parity test owns saying which side moved.
+// naming the source and emits NOTHING: every document is built whole in memory before one byte is
+// written, and each write is tmp+rename, so a reader never meets a projection of half a registry.
+// One dead source refuses the whole run — the sources live side by side on this machine, and a run
+// that emits two files and skips a third is a projection lying by omission about its own coverage.
+// The two block sources DISAGREEING about the vocabulary is the same refusal.
 //
-// DETERMINISTIC ON PURPOSE. No timestamps, no environment, registry order preserved — the same
+// DETERMINISTIC ON PURPOSE. No timestamps, no environment, source order preserved — the same
 // sources always emit the same bytes, which is the property the regeneration check diffs on.
 //
-// Usage:  node tools/project-ontology.mjs            write docs/ontology/derived-blocks.md
-//         node tools/project-ontology.mjs --stdout   print the projection, write nothing
-//         node tools/project-ontology.mjs --check    diff against the committed file; exit 1 on drift
+// Usage:  node tools/project-ontology.mjs            write all derived files
+//         node tools/project-ontology.mjs --stdout   print the projections, write nothing
+//         node tools/project-ontology.mjs --check    diff committed files; exit 1 naming any drift
 
 import fs from "node:fs";
 import path from "node:path";
@@ -42,20 +46,26 @@ export const SOURCES = () => ({
   registry: process.env.SV_PROJECT_REGISTRY || path.join(ROOT, "src/atoms/Markdown/registry.js"),
   grammar:
     process.env.SV_PROJECT_GRAMMAR || path.join(os.homedir(), "autobot/electron/markdown/tagGrammar.cjs"),
+  blocks: process.env.SV_PROJECT_BLOCKS || path.join(os.homedir(), "autobot/electron/markdown/blocks.cjs"),
+  capabilities:
+    process.env.SV_PROJECT_CAPS || path.join(os.homedir(), "autobot/electron/apps/capabilities.cjs"),
 });
-export const TARGET = path.join(ROOT, "docs/ontology/derived-blocks.md");
 
-// The derived= value is the RFC's, verbatim — repo-relative names, not absolute paths, because the
-// attribute tells a READER where the projection came from and a home directory is nobody's address.
-const DERIVED = "src/atoms/Markdown/registry.js|electron/markdown/tagGrammar.cjs";
+export const TARGETS = {
+  blocks: path.join(ROOT, "docs/ontology/derived-blocks.md"),
+  documents: path.join(ROOT, "docs/ontology/derived-documents.md"),
+  capabilities: path.join(ROOT, "docs/ontology/derived-capabilities.md"),
+};
 
 function refuse(source, why) {
   throw new Error(`projection refused — ${source}: ${why}. Nothing was emitted.`);
 }
 
-// The registry, read off its source. Entry shape pinned by the parity test's own regex; fewer than
-// 30 matches means the shape moved and this reader stopped seeing it — which must refuse loudly,
-// never emit a near-empty projection that reads as "the vocabulary shrank".
+// ─── readers — one per source, each refusing by name ─────────────────────────────────────────────
+
+// The window registry, read off its source. Entry shape pinned by the parity test's own regex;
+// fewer than 30 matches means the shape moved and this reader stopped seeing it — which must refuse
+// loudly, never emit a near-empty projection that reads as "the vocabulary shrank".
 export function readRegistry(file) {
   let src;
   try {
@@ -83,29 +93,51 @@ export function readRegistry(file) {
   return entries;
 }
 
-// The grammar, read as code. require() throwing IS the unparseable case; missing exports are the
-// renamed-export case — both refuse by name rather than projecting a vocabulary with no second source.
-export function readGrammar(file) {
+// A CJS source read as code. require() throwing IS the unparseable case; missing exports are the
+// renamed-export case — both refuse by name rather than projecting a vocabulary with no source.
+function requireSource(file, what) {
   if (!fs.existsSync(file)) refuse(file, "missing");
-  let g;
   try {
-    g = requireCjs(file);
+    return requireCjs(file);
   } catch (e) {
     refuse(file, `unparseable (${e.message})`);
   }
-  const { NAMES, INLINE_NAMES, FLOOR } = g || {};
+}
+
+export function readGrammar(file) {
+  const g = requireSource(file) || {};
+  const { NAMES, INLINE_NAMES, FLOOR } = g;
   if (!Array.isArray(NAMES) || NAMES.length === 0) refuse(file, "exports no NAMES list");
   if (!(INLINE_NAMES instanceof Set)) refuse(file, "exports no INLINE_NAMES set");
   return { NAMES, INLINE_NAMES, FLOOR: FLOOR || {} };
 }
 
+export function readDocKinds(file) {
+  const g = requireSource(file) || {};
+  const { REGISTRATION, FIRING } = g;
+  if (!REGISTRATION || typeof REGISTRATION !== "object" || !Object.keys(REGISTRATION).length)
+    refuse(file, "exports no REGISTRATION table");
+  for (const [name, def] of Object.entries(REGISTRATION)) {
+    if (!def || !def.kind || !def.id) refuse(file, `REGISTRATION.${name} carries no kind/id — the table's shape moved`);
+  }
+  return { REGISTRATION, FIRING: FIRING || {} };
+}
+
+export function readCapabilities(file) {
+  const g = requireSource(file) || {};
+  const { GRANTS } = g;
+  if (!GRANTS || typeof GRANTS !== "object" || !Object.keys(GRANTS).length)
+    refuse(file, "exports no GRANTS table");
+  return { GRANTS };
+}
+
+// ─── the blocks projection ───────────────────────────────────────────────────────────────────────
+
 const MINIMAL_BODY =
   "Registered in the window's block registry with no doc comment of its own — this minimal body is " +
   "the projection saying so, not a description. The component is the authority on what it draws.";
 
-// One projected concept. The body is the registry's own words; the grammar's facts append as their
-// own short paragraphs so a reader can tell which source said what.
-function conceptOf({ name, comment }, grammar) {
+function blockConcept({ name, comment }, grammar) {
   const parts = [comment || MINIMAL_BODY];
   if (grammar.INLINE_NAMES.has(name))
     parts.push(
@@ -126,11 +158,8 @@ function conceptOf({ name, comment }, grammar) {
   ].join("\n");
 }
 
-// The whole document, in memory, deterministic. Parity between the two sources is checked HERE as
-// well as in the suite: a projector that picks a side when its sources disagree emits a half-truth.
-export function project({ registry, grammar }) {
-  const regNames = registry.map((e) => e.name);
-  const a = [...new Set(regNames)].sort();
+export function projectBlocks({ registry, grammar }) {
+  const a = [...new Set(registry.map((e) => e.name))].sort();
   const b = [...new Set(grammar.NAMES)].sort();
   if (a.join("|") !== b.join("|")) {
     const onlyReg = a.filter((x) => !b.includes(x));
@@ -149,7 +178,7 @@ export function project({ registry, grammar }) {
     "and the regeneration check (`src/shared/projectOntology.test.js`) fails naming this file until",
     "somebody re-runs the projector. Regenerate: `node tools/project-ontology.mjs`.",
     "",
-    `<ontology scope="system" label="Interactive markdown" derived="${DERIVED}">`,
+    `<ontology scope="system" label="Interactive markdown" derived="src/atoms/Markdown/registry.js|electron/markdown/tagGrammar.cjs">`,
     "",
     "One concept per registered block — the names off the window registry, the inline set and the",
     "fence floors off the host grammar, the two sources parity-checked before a byte is emitted. The",
@@ -158,13 +187,113 @@ export function project({ registry, grammar }) {
     "",
     "",
   ];
-  const body = registry.map((e) => conceptOf(e, grammar)).join("\n\n");
+  return `${head.join("\n")}${registry.map((e) => blockConcept(e, grammar)).join("\n\n")}\n\n</ontology>\n`;
+}
+
+// ─── the document-leaves projection ──────────────────────────────────────────────────────────────
+
+function leafConcept(name, def, firing) {
+  const parts = [
+    `The \`${name}\` registration leaf — \`<${name} ${def.id}="…"/>\` on its own line, anywhere in a ` +
+      `document, is what registers that document as kind \`${def.kind}\`. The identity attribute is ` +
+      `\`${def.id}=\`; the folder the file sits in means nothing.`,
+  ];
+  if (def.relation)
+    parts.push(
+      `It may carry \`${def.relation}=\` — the one relation the registry row keeps: naming an ` +
+        `objective address attaches this document to it as a plan.`
+    );
+  if (def.carry && def.carry.length)
+    parts.push(
+      `Carried verbatim onto the registry row: ${def.carry.map((c) => `\`${c}=\``).join(", ")}.`
+    );
+  if (firing && firing.answer)
+    parts.push(
+      `A firing leaf: when it carries \`${firing.answer}=\`, the document's audience is told.`
+    );
+  return [
+    `<concept id="leaf-${name}" label="${name} leaf">`,
+    parts.join("\n\n"),
+    "",
+    `<relation verb="is-a" to="concept:block-${name}" relationship="the leaf form of this block is the one that registers" />`,
+    `<relation verb="registers" to="concept:${def.kind}" relationship="the authored concept carries the practice of this kind; this leaf carries the mechanics that make a file one" />`,
+    `</concept>`,
+  ].join("\n");
+}
+
+export function projectDocuments({ REGISTRATION, FIRING }) {
+  const head = [
+    "# Registered documents — the leaves the parser reads, projected",
+    "",
+    "This file is PROJECTED — hand-written by nobody; see `tools/project-ontology.mjs` and the",
+    "regeneration check. The source is the host's own registration table: which block names register",
+    "a document, under which identity attribute, carrying which relation and which scalars. What each",
+    "KIND means is the authored concepts' business (`concept:rfc`, `concept:arc`, `concept:gap`,",
+    "`concept:report`); this projection carries the mechanics the parser actually reads.",
+    "",
+    `<ontology scope="system" label="Registered-document leaves" derived="electron/markdown/blocks.cjs">`,
+    "",
+    "",
+  ];
+  const body = Object.entries(REGISTRATION)
+    .map(([name, def]) => leafConcept(name, def, FIRING[name]))
+    .join("\n\n");
   return `${head.join("\n")}${body}\n\n</ontology>\n`;
 }
 
-export function buildProjection() {
+// ─── the capabilities projection ─────────────────────────────────────────────────────────────────
+
+const capId = (name) => `capability-${name.replace(/[^a-z0-9-]/gi, "-")}`;
+
+function capabilityConcept(name, spec) {
+  const namespaces = Object.entries(spec);
+  const grants = namespaces.length
+    ? namespaces
+        .map(([ns, members]) =>
+          members === "*"
+            ? `the whole \`${ns}\` namespace`
+            : `\`${ns}\` (${members.join(", ")})`
+        )
+        .join("; ")
+    : null;
+  const body = grants
+    ? `Asked for by name in an app's manifest; granted, it maps to ${grants}. A capability missing ` +
+      `from the table is ABSENT, not denied — the gate hands over only what this row names.`
+    : `Asked for by name in an app's manifest; maps no systemview namespace — what it hands over ` +
+      `is delivered outside the namespace table, and the grant is still a grant.`;
+  return [`<concept id="${capId(name)}" label="${name}">`, body, `</concept>`].join("\n");
+}
+
+export function projectCapabilities({ GRANTS }) {
+  const head = [
+    "# App capabilities — the grant table, projected",
+    "",
+    "This file is PROJECTED — hand-written by nobody; see `tools/project-ontology.mjs` and the",
+    "regeneration check. The source is the shell's own grant table: every word an app's manifest may",
+    "ask for, and the namespaces each one hands over. These concepts carry NO `is-a` edge on purpose:",
+    "no authored `capability` concept exists on the ladder yet, and a projection authors nothing —",
+    "the absence is stated here rather than quietly filled.",
+    "",
+    `<ontology scope="system" label="App capabilities" derived="electron/apps/capabilities.cjs">`,
+    "",
+    "",
+  ];
+  const body = Object.entries(GRANTS)
+    .map(([name, spec]) => capabilityConcept(name, spec))
+    .join("\n\n");
+  return `${head.join("\n")}${body}\n\n</ontology>\n`;
+}
+
+// ─── the run ─────────────────────────────────────────────────────────────────────────────────────
+
+// Every projection is BUILT before anything is WRITTEN — one dead source refuses the whole run.
+export function buildProjections() {
   const src = SOURCES();
-  return project({ registry: readRegistry(src.registry), grammar: readGrammar(src.grammar) });
+  return {
+    blocks: projectBlocks({ registry: readRegistry(src.registry), grammar: readGrammar(src.grammar) }),
+    documents: projectDocuments(readDocKinds(src.blocks)),
+    capabilities: projectCapabilities(readCapabilities(src.capabilities)),
+  };
 }
 
 // tmp+rename so a crash mid-write can never leave half a projection where the whole one was.
@@ -176,23 +305,31 @@ function writeAtomic(file, text) {
 
 const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (invokedDirectly) {
-  const text = buildProjection();
-  if (process.argv.includes("--stdout")) {
-    process.stdout.write(text);
+  const texts = buildProjections();
+  const stdoutAt = process.argv.indexOf("--stdout");
+  if (stdoutAt > -1) {
+    // `--stdout <target>` prints one projection; bare `--stdout` prints them all in TARGETS order.
+    const key = process.argv[stdoutAt + 1];
+    if (key && !TARGETS[key]) refuse(key, `not a projection target (${Object.keys(TARGETS).join(", ")})`);
+    process.stdout.write(key ? texts[key] : Object.keys(TARGETS).map((k) => texts[k]).join(""));
   } else if (process.argv.includes("--check")) {
-    const committed = fs.existsSync(TARGET) ? fs.readFileSync(TARGET, "utf8") : null;
-    if (committed === text) {
-      console.log(`clean — ${path.relative(ROOT, TARGET)} matches regeneration`);
-    } else {
+    let drifted = false;
+    for (const [key, file] of Object.entries(TARGETS)) {
+      const committed = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+      if (committed === texts[key]) continue;
+      drifted = true;
       console.error(
         committed == null
-          ? `DRIFT — ${path.relative(ROOT, TARGET)} does not exist; run: node tools/project-ontology.mjs`
-          : `DRIFT — ${path.relative(ROOT, TARGET)} disagrees with regeneration; run: node tools/project-ontology.mjs`
+          ? `DRIFT — ${path.relative(ROOT, file)} does not exist; run: node tools/project-ontology.mjs`
+          : `DRIFT — ${path.relative(ROOT, file)} disagrees with regeneration; run: node tools/project-ontology.mjs`
       );
-      process.exit(1);
     }
+    if (drifted) process.exit(1);
+    console.log("clean — every derived ontology matches regeneration");
   } else {
-    writeAtomic(TARGET, text);
-    console.log(`projected ${path.relative(ROOT, TARGET)}`);
+    for (const [key, file] of Object.entries(TARGETS)) {
+      writeAtomic(file, texts[key]);
+      console.log(`projected ${path.relative(ROOT, file)}`);
+    }
   }
 }
