@@ -3439,10 +3439,18 @@ module.exports = function launchSystemView(port = 3000) {
         const { mergeLog } = require("./logMerge");
         const services = getServices(projectCode) || [];
         const batches = [];
+        // A FILTERED READ MUST NOT BE A FILTERED VIEW OF THE TAIL. getLog answers the file's last
+        // `limit` entries, so filtering AFTER that fetch scopes the question to whatever the tail
+        // happens to hold — and auto-traces dominate every busy service's tail, so "namespace:
+        // Stats" answered empty while the Stats rows sat 200 lines up the same file. Measured by
+        // buAPI 2026-12-26: four filtered reads, all empty, over a file that held the rows. When a
+        // filter is present, fetch deep and let the filter do the narrowing; the merge still caps
+        // the final answer at `limit`.
+        const fetchLimit = level || namespace ? Math.max(2000, Number(limit) || 100) : limit;
         for (const s of services) {
           try {
             const svc = Client.createService(s.system.connectionData);
-            let entries = (await svc.SystemView.getLog({ limit })) || [];
+            let entries = (await svc.SystemView.getLog({ limit: fetchLimit })) || [];
             if (level) entries = entries.filter((e) => e.level === level);
             if (namespace)
               entries = entries.filter((e) =>
