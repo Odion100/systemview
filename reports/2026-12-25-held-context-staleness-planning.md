@@ -12,18 +12,15 @@
 
 <decisions/>
 
-## His opening position — quoted, rough, from voice
+## The opening position — his intent, restated
 
-> *"We automatically collecting context. So that held context, we need to inject it when we collect
-> it the first time, right?"*
-
-> *"I like to look at the cliff chart and I want to come up with some system of when something is
-> considered stale."*
-
-> *"Since I can see when a concept was collected, when a held concept is held, that's when it's
-> going to be injected and that's tracked. That needs to be tracked, just like the other ones."*
-
-> *"It should probably inject the concepts saying, you know: these are the relevant concepts."*
+Held context is collected automatically now, so the lifecycle has a missing first beat: the
+concepts a run collects should be **injected at the moment of collection** — the agent meets what
+it now stands on, as a "these are the relevant concepts" block — rather than only at later
+moments. And that injection must be **tracked on the hold**, the way the other records track their
+use: a memory has a five-door ledger, a note has read counts, a hold should carry its deliveries.
+From there he wants a **worked-out system for staleness** — derived from the cliff table rather
+than intuited — and the math kept simple enough to reason about.
 
 ## What exists today — the ground, measured not recalled
 
