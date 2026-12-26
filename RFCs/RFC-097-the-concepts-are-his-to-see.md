@@ -192,7 +192,21 @@ and **chunked instances** (passages of doctrine, skills and RFCs — addressable
 and never pulled into the charts, §7's bound). A reader arriving at the table expecting
 definitions meets definitions — the other citizens are present, labeled, and apart.
 
-<claim id="c-the-table-splits-by-citizen" owner="systemview-test" kind="behavioural">When he opens the concept table, definitions, memories and chunked instances read as three parts — a definition row carries its labels and aliases, a memory row its dated demand, an instance row its address — and no part's population inflates another's</claim>
+<claim id="c-the-table-splits-by-citizen" owner="systemview-test" kind="behavioural" state="met" by="systemview-test" at="1798291377782" note="Built f5858e5c, measured first: 56 of 129 live rows were memories and the head said '129 concepts'. Three parts with their own headings and counts; a memory row carries its date and author, a chunk row its address, a definition its aliases; the head line counts each citizen apart; an empty chunk part says WHY it is empty (expected until somebody writes on a passage); and a kind the table was never taught gets its OWN part rather than quietly joining the definitions. The door ships kind/by/pointer now — 13 fields became 16, deliberately, with the count pin updated in the open." told="systemview-test">
+When he opens the concept table, definitions, memories and chunked instances read as three parts — a definition row carries its labels and aliases, a memory row its dated demand, an instance row its address — and no part's population inflates another's
+
+The pins, one press — the three parts with counts apart, the citizen columns, the honest empty chunk part, and the unknown-kind guard; plus the door's own pin that `kind` travels and a kindless row ships null rather than guessing:
+
+<cmd>
+CI=true npx react-scripts test --watchAll=false --testPathPattern="ConceptTable" 2>&1 | tail -4 && node --test api/conceptRegistry.test.js 2>&1 | tail -4
+</cmd>
+
+One honest bound, said rather than implied: the dated DEMAND on a memory row is its date and author — the five-door reached-counts live in autobot's usage ledger, which this registry door does not carry; the day that record rides the answer, the column deepens without the split changing.
+
+<details summary="what built c-the-table-splits-by-citizen">
+<commit sha="f5858e5c"/>
+</details>
+</claim>
 
 ### The data doors
 
