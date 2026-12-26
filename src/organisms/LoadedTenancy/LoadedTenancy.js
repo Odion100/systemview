@@ -373,14 +373,11 @@ const Band = ({ band, ruler, now, paths, openKey, onToggle, extra, cliffPct, lam
       ) : null}
 
       {band.lanes.length ? (
-        /* EACH TABLE SCROLLS SEPARATELY — his directive, 2026-12-26. The scroller is a WRAPPER on
-           purpose: the gridline overlay is absolute top/bottom inside .lt-lanes, and an absolute
-           child of the scrolling box itself would only ever be one viewport tall — lines would end
-           partway down a scrolled band. With the cap on the wrapper, .lt-lanes stays the full
-           content box and the grid spans every row. (No `> .lt-lanes` selector exists to break —
-           checked before wrapping, per the kept-pane lesson.) */
-        <div className="lt-scroll">
-          <div className="lt-lanes">
+        /* ONE TABLE, PAGE-SCROLLED — his reversal, 2026-12-26, of his own same-day directive:
+           the per-band scrollers broke scrolling for him ("I'm not able to scroll when these
+           tables are multiple scrollable — put them back to how they were"). The bands flow at
+           their full height again and the page is the one scroller. */
+        <div className="lt-lanes">
           <span className="lt-grid" aria-hidden="true">
             {ruler.ticks.map((t) => (
               <i
@@ -399,7 +396,6 @@ const Band = ({ band, ruler, now, paths, openKey, onToggle, extra, cliffPct, lam
           {band.lanes.map((lane) => (
             <Lane key={lane.key} lane={lane} ruler={ruler} now={now} open={openKey === lane.key} onToggle={onToggle} lambda={lambda} cliffPct={cliffPct} />
           ))}
-          </div>
         </div>
       ) : null}
     </div>

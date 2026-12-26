@@ -845,9 +845,12 @@ describe("one concept held by several runs", () => {
   });
 });
 
-// ── EACH TABLE SCROLLS SEPARATELY — his directive, 2026-12-26 ──────────────────────────────────
-describe("each table scrolls separately", () => {
-  it("every populated band's lanes sit inside their own scroller, with the grid INSIDE the content box", async () => {
+// ── ONE TABLE, PAGE-SCROLLED — his reversal, 2026-12-26 ────────────────────────────────────────
+// The per-band scrollers (his own directive earlier the same day) broke scrolling for him: "I'm
+// not able to scroll when these tables are multiple scrollable — put them back to how they were,
+// all one table." The bands flow at their full height and the page is the one scroller.
+describe("the bands sit in one table again", () => {
+  it("no band wraps its lanes in a scroller, and the grid overlay stays inside the content box", async () => {
     const { container } = await mount(
       withCounts({
         held: [held("claim", 6 * HOUR)],
@@ -855,15 +858,9 @@ describe("each table scrolls separately", () => {
         skills: [skill("rfc-execution", 50 * MIN)],
       }),
     );
-    const scrollers = [...container.querySelectorAll(".lt-scroll")];
-    expect(scrollers).toHaveLength(3);
-    for (const s of scrollers) {
-      // one content box per scroller, and the gridline overlay lives in the CONTENT box — were it
-      // a child of the scroller, its absolute height would be one viewport and the lines would end
-      // partway down a scrolled band.
-      expect(s.querySelectorAll(":scope > .lt-lanes")).toHaveLength(1);
-      expect(s.querySelector(".lt-lanes > .lt-grid")).toBeTruthy();
-    }
+    expect(container.querySelectorAll(".lt-scroll")).toHaveLength(0);
+    expect(container.querySelectorAll(".lt-band .lt-lanes")).toHaveLength(3);
+    for (const lanes of container.querySelectorAll(".lt-lanes")) expect(lanes.querySelector(":scope > .lt-grid")).toBeTruthy();
   });
 });
 

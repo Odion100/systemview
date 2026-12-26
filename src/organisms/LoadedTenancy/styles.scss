@@ -272,17 +272,8 @@
 }
 
 // ── the lanes ─────────────────────────────────────────────────────────────────────────────────
-// EACH TABLE SCROLLS SEPARATELY — his directive, 2026-12-26. The cap sits on a WRAPPER rather than
-// on .lt-lanes itself because the gridline overlay is absolute top/bottom INSIDE .lt-lanes: were
-// .lt-lanes the scroller, the overlay's height would be one viewport of it, and the gridlines
-// would end partway down a scrolled band. With the wrapper scrolling, .lt-lanes stays the full
-// content box and the grid spans every row. A band shorter than the cap shows no scrollbar.
-.lt-scroll {
-  max-height: 40vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
+// ONE TABLE, PAGE-SCROLLED — his reversal 2026-12-26 of the same-day per-band scrollers, which
+// broke scrolling for him. The bands flow at full height; the page is the one scroller.
 // No horizontal padding here, ON PURPOSE: the gridline overlay is positioned with the same
 // `--lt-label`/`--lt-facts` as the lane grid's columns, and a padding box that is not the content
 // box puts every gridline out by the padding.
