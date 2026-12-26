@@ -1,0 +1,524 @@
+// LOADED, AS ROWS — the interleaved list's stylesheet.
+//
+// EVERY COLOUR IS A THEME TOKEN, exactly as on the tenancy ledger, and for the same two reasons:
+// no value the theme already owns is re-invented here, and no tone varies with age or with a gauge
+// value. Tone is carried by three facts the door ships — which RECORD a row came from (`--sv-indigo`
+// the holds file, `--sv-blue` the run records, `--sv-amber` the dial log), whether a run is OPEN,
+// and whether the door marked the row LOST (greyed to `--sv-text-faint`). The per-row gauge chip is
+// drawn in `--sv-dead` at low opacity for EVERY row whatever its value reads — a colour ramp on the
+// reading would be a traffic light with the number taken off.
+//
+// `--lr-*` are this component's own layout variables: the list is one grid repeated per row, and
+// the header strip above it uses the same columns, so one set of numbers in one place is the only
+// way the columns stay lined up.
+
+.lr {
+  --lr-chip: 118px;
+  --lr-who: minmax(150px, 1.2fr);
+  --lr-age: 62px;
+  --lr-gauge: 96px;
+  --lr-facts: minmax(220px, 1.6fr);
+
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--sv-text);
+  font-size: 12px;
+
+  &--msg {
+    gap: 6px;
+    padding: 26px 22px;
+    max-width: 72ch;
+
+    b { color: var(--sv-text-strong); font-size: 13px; }
+    p { margin: 6px 0 0; line-height: 1.55; color: var(--sv-text-muted); }
+    code { font-family: monospace; color: var(--sv-text); }
+  }
+
+  &--failed b { color: var(--sv-danger); }
+  &--loading { color: var(--sv-text-muted); }
+}
+
+// ── the head ──────────────────────────────────────────────────────────────────────────────────
+.lr-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 10px 12px 9px;
+  border-bottom: 1px solid var(--sv-border);
+
+  &__word {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+  }
+
+  &__loaded {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sv-text-strong);
+  }
+
+  &__agent {
+    font-family: monospace;
+    font-size: 12px;
+    padding: 1px 7px;
+    border-radius: 3px;
+    color: var(--sv-text);
+    background: var(--sv-inset);
+    border: 1px solid var(--sv-border-soft);
+  }
+
+  &__census {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    color: var(--sv-text-muted);
+  }
+
+  &__controls {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.lr-census {
+  b { color: var(--sv-text-strong); font-weight: 600; }
+
+  &--held b { color: var(--sv-indigo); }
+  &--touched b { color: var(--sv-blue); }
+  &--lost b { color: var(--sv-dead); }
+  &--freed b { color: var(--sv-dead); font-variant-numeric: tabular-nums; }
+  &--torn { color: var(--sv-amber-text); }
+  &--absorbed { color: var(--sv-text-faint); }
+}
+
+.lr-windows {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  &__word {
+    color: var(--sv-text-faint);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 10px;
+    cursor: help;
+  }
+}
+
+.lr-win {
+  padding: 2px 8px;
+  font-size: 11px;
+  font-family: inherit;
+  color: var(--sv-text-muted);
+  background: transparent;
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 3px;
+  cursor: pointer;
+
+  &:hover { background: var(--sv-hover); color: var(--sv-text); }
+
+  &--on {
+    color: var(--sv-text-strong);
+    border-color: var(--sv-blue);
+    background: var(--sv-inset);
+  }
+
+  &--wide { letter-spacing: 0.04em; }
+}
+
+.lr-lambda {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &__word {
+    font-size: 12px;
+    color: var(--sv-text-muted);
+    cursor: help;
+  }
+
+  &__dial {
+    width: 86px;
+    accent-color: var(--sv-dead);
+  }
+
+  &__value {
+    min-width: 2.2ch;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--sv-text);
+  }
+}
+
+// ── the register chip — the identity each row wears through the interleave ─────────────────────
+.lr-chip {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--sv-text-muted);
+  border: 1px solid var(--sv-border-soft);
+  border-left-width: 3px;
+
+  &--held { border-left-color: var(--sv-indigo); }
+  &--skill { border-left-color: var(--sv-blue); }
+  &--concept { border-left-color: var(--sv-amber); }
+}
+
+// ── the sources strip — three registers, four answers each, kept apart ─────────────────────────
+.lr-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 12px 6px;
+  border-bottom: 1px solid var(--sv-border-soft);
+}
+
+.lr-source {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+
+  &__count { font-size: 11px; color: var(--sv-text-muted); }
+  &__record { font-size: 10px; color: var(--sv-text-faint); cursor: help; }
+
+  &__path {
+    flex-basis: 100%;
+    font-family: monospace;
+    font-size: 10px;
+    color: var(--sv-text-faint);
+    word-break: break-all;
+  }
+}
+
+// The four things a record can be saying — and they are not each other. Same shapes as the ledger:
+// absent is ordinary and dashed, empty carries a quiet rail, unreadable and unknown are the loud ones.
+.lr-record {
+  flex-basis: 100%;
+  margin: 2px 0;
+  padding: 7px 9px;
+  max-width: 88ch;
+  line-height: 1.5;
+  font-size: 11px;
+  border-radius: 3px;
+  border: 1px solid var(--sv-border-soft);
+  background: var(--sv-inset);
+  color: var(--sv-text-muted);
+
+  &--absent { border-style: dashed; }
+  &--empty { border-left: 2px solid var(--sv-border); }
+
+  &--unreadable,
+  &--unknown {
+    border-color: var(--sv-danger);
+    border-left-width: 3px;
+    color: var(--sv-text);
+  }
+
+  &--untold {
+    border-style: dashed;
+    border-left: 2px solid var(--sv-dead);
+  }
+}
+
+// ── the list ──────────────────────────────────────────────────────────────────────────────────
+.lr-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 12px 8px;
+
+  &__head {
+    display: grid;
+    grid-template-columns: var(--lr-chip) var(--lr-who) var(--lr-age) var(--lr-gauge) var(--lr-facts);
+    gap: 0 10px;
+    padding: 7px 0 3px;
+    position: sticky;
+    top: 0;
+    background: var(--sv-bg, inherit);
+  }
+
+  &__col {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sv-text-faint);
+
+    &--age { text-align: right; }
+    &--right { text-align: right; }
+  }
+
+  &__none {
+    margin: 8px 0;
+    font-size: 11px;
+    color: var(--sv-text-muted);
+  }
+}
+
+.lr-row {
+  &__press {
+    display: grid;
+    grid-template-columns: var(--lr-chip) var(--lr-who) var(--lr-age) var(--lr-gauge) var(--lr-facts);
+    gap: 0 10px;
+    align-items: center;
+    width: 100%;
+    padding: 3px 0;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 2px;
+    cursor: pointer;
+
+    &:hover { background: var(--sv-hover); }
+    &:focus-visible { outline: 1px solid var(--sv-blue); outline-offset: -1px; }
+  }
+
+  &__who {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  &__name {
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--sv-text-strong);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__sub {
+    font-size: 10px;
+    color: var(--sv-text-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__age {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    color: var(--sv-text);
+  }
+
+  &__gauge { min-width: 0; }
+
+  &__facts {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px 8px;
+    text-align: right;
+  }
+
+  // FLUSH TO NOW — the standing/mortal distinction, carried per row: a small cap on the right edge
+  // of the facts column, only where `open`/`heldAt` say the row is still in the loop.
+  &__edge {
+    flex: 0 0 auto;
+    width: 3px;
+    height: 13px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+
+  &--held .lr-row__edge { color: var(--sv-indigo); }
+  &--skill .lr-row__edge { color: var(--sv-blue); }
+
+  &--open > .lr-row__press { background: var(--sv-inset); }
+}
+
+.lr-fact {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sv-text-muted);
+  white-space: nowrap;
+
+  &:first-child { color: var(--sv-text); }
+
+  &--lost {
+    color: var(--sv-dead);
+    font-style: italic;
+  }
+}
+
+// ── A LOST ROW — greyed off the door's `lost` boolean and nothing else. The row keeps every other
+// fact it was making: what was lost is the conversation, not the record.
+.lr-row--lost {
+  .lr-row__name,
+  .lr-row__sub,
+  .lr-row__age,
+  .lr-fact { color: var(--sv-text-faint); }
+
+  .lr-fact--lost { color: var(--sv-dead); }
+  .lr-chip { color: var(--sv-text-faint); }
+}
+
+// ── THE DIVIDER — the compaction, drawn where its moment falls in the sort order. `--sv-dead` and
+// dashed, exactly as the ledger's rule: a boundary, not a tenancy, and never a gridline.
+.lr-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+
+  &__rule {
+    flex: 1;
+    border-top: 1px dashed var(--sv-dead);
+  }
+
+  &__word {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sv-dead);
+  }
+
+  &__ago {
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--sv-dead);
+  }
+
+  &__reads {
+    font-size: 10px;
+    color: var(--sv-text-faint);
+  }
+}
+
+// ── THE GAUGE CHIP — one row's reading off staleGauge, in ONE tone for every row. The sparkline is
+// the row's own trajectory; the number is the λ-weighted share accrued since its delivery.
+.lr-gauge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  &__spark {
+    width: 56px;
+    height: 14px;
+    overflow: visible;
+  }
+
+  &__path {
+    fill: none;
+    stroke: var(--sv-dead);
+    stroke-opacity: 0.38;
+    stroke-width: 1.25px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &__share {
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sv-text-muted);
+  }
+}
+
+// ── the undated rows — said to be unplaceable, never slotted ──────────────────────────────────
+.lr-undated {
+  margin-top: 8px;
+  border-top: 1px solid var(--sv-border-soft);
+
+  &__word {
+    margin: 6px 0 2px;
+    max-width: 96ch;
+    font-size: 10px;
+    font-style: italic;
+    color: var(--sv-amber-text);
+  }
+}
+
+// ── the cliff's account, and the foot ─────────────────────────────────────────────────────────
+.lr-cliff {
+  padding: 4px 12px 7px;
+  border-top: 1px solid var(--sv-border-soft);
+
+  &__line {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  &__word {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sv-dead);
+  }
+
+  &__none {
+    font-size: 10px;
+    font-style: italic;
+    color: var(--sv-text-faint);
+  }
+
+  &__record {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--sv-text-faint);
+    cursor: help;
+  }
+
+  &__reads,
+  &__cost,
+  &__floor {
+    margin: 4px 0 0;
+    max-width: 104ch;
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--sv-text-muted);
+
+    b { color: var(--sv-text); font-weight: 600; }
+    code { font-family: monospace; color: var(--sv-text); }
+    i { color: var(--sv-text); font-style: italic; }
+  }
+
+  &__cost {
+    color: var(--sv-text-faint);
+    i { color: var(--sv-text-muted); }
+    b { font-variant-numeric: tabular-nums; }
+  }
+
+  &__floor {
+    padding-left: 7px;
+    border-left: 2px solid var(--sv-amber);
+    color: var(--sv-amber-text);
+
+    b { color: var(--sv-amber-text); }
+  }
+}
+
+.lr-foot {
+  border-top: 1px solid var(--sv-border);
+  padding: 9px 12px 12px;
+}
+
+.lr-bound {
+  margin: 0;
+  max-width: 100ch;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--sv-text-faint);
+
+  code { font-family: monospace; color: var(--sv-text-muted); }
+  b { color: var(--sv-text-muted); font-weight: 500; }
+}
