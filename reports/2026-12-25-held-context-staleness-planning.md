@@ -359,7 +359,10 @@ when the document exists.
   inputs. The cost he named: multiple calls. The risk mine: an agent that skims labels and acts
   on label text is acting on a paraphrase — the cliff failure manufactured by its own cure. The
   hybrid on the table: top hit whole, the rest labels — choice exactly where ranker confidence
-  drops. OPEN — a conversation to have, not a landing.
+  drops. His recall argument, next pass: labels are cheap, so one answer can carry MANY more
+  candidates than bodies ever could, and a wide shallow set ranks better than a narrow deep one
+  — the menu beats the guess on coverage, not just on attribution. OPEN — a conversation to
+  have, not a landing.
 - **Is worklist-movement really a moment?** — his doubt, 2026-12-26: it may be an idea from
   before the curve was ironed out, and with the gauge pacing delivery the moment set may be
   slimmer than RFC-095's inheritance. Unlanded — the moment stays until a ruling — and the
