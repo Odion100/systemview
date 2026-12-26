@@ -7,7 +7,7 @@
 - **agent** — systemview-test
 - **run** — skill:planning, opened 2026-12-25 late evening
 - **agenda** — a system for when held context is considered STALE, and for injecting concepts at the moment they are collected — his opening, same evening G-139 landed references-collection
-- **outcome** — not known yet; likely an RFC (the machinery is autobot's `concepts.cjs` / loop-context; the design argued here)
+- **outcome** — TWO, declared: the machinery half (hold ledger, injection at collection, the staleness scheduler) converges here and hands to an RFC against autobot's `concepts.cjs`/loop-context; the WINDOW half (the Loaded Context surface) is plan-and-execute directly — the tasks block below tracks it, subagents carry the table work
 </glance>
 
 <decisions/>
@@ -59,6 +59,20 @@ sentence. But that is a tool RESULT the attaching agent reads once; it is not an
 not delivered as a block, and it is recorded nowhere. His sentence — *"inject the concepts saying:
 these are the relevant concepts"* — is the step past it.
 
+
+<tasks label="The window half — the Loaded Context surface (LoadedTenancy)">
+<group label="Names and structure">
+<task at="1798247654936">The tab says **Loaded Context** — wherever the surface is named</task>
+<task at="1798247654936">The standing register reads **relevant context** (today: "relevant — the standing half")</task>
+<task at="1798247654936">Skills pulled OUT of the touched register into their own **loaded skills** group, placed beside relevant context</task>
+<task at="1798247654936">The touched register reads **context** (today: "touched — the mortal half")</task>
+</group>
+<group label="The curve">
+<task at="1798247654936">The staleness curve DRAWN into the existing lanes/ruler timeline — the cost rises toward the cliff the chart already marks (`cliffPct`)</task>
+<task at="1798247654936">The curve's one knob (λ) controllable FROM the Loaded Context surface — his dial; the equation lives in one place both halves read</task>
+</group>
+</tasks>
+
 ## Landed — the first beat of the lifecycle
 
 <decision label="Inject at collection, asymmetrically — and the ledger opens there" id="d-inject-at-collection" state="decided" chose="inject at the moment of collection, weighted by what the conversation has not seen" over="delivery only at later moments, or every concept arriving at full weight" by="odion" at="1798245860696">
@@ -77,6 +91,24 @@ these are the relevant concepts"* — is the step past it.
 **And the ledger opens at collection:** every injection writes the hold's first `deliveredAt` entry, which is what makes staleness computable from the first minute of a run instead of waiting for a boundary to write a row. **Re-collection APPENDS to the ledger, never resets it** — attaching the same document twice is two acquaintances with one concept, and the age of the first is part of the story.
 
 **The tracking half had no counter-argument:** the hold row already carries `heldAt`; `deliveredAt[]` is the same shape the memory record proved out with its five doors. Without it, staleness is a feeling.
+
+</decision>
+
+<decision label="Staleness is the area under an exponential cost curve — one knob, his dial" id="d-staleness-curve" state="decided" chose="window-percentage delta, weighted non-linearly so distance costs more near the cliff — exponential; ranked, never thresholded; the knob lives on the Loaded Context surface" over="linear token/percentage delta, or hand-tuned thresholds" by="odion" at="1798247654936">
+
+**The fork:** how stale a held concept's last delivery is. Linear delta treats 20 window-points the same at 40% and at 85%; his call is that it must NOT — the same distance matters more as the window approaches compaction, because the boundary is where the paraphrase replaces the reasoning.
+
+**The shape that falls out, and it has exactly one constant.** Let attention-cost density rise exponentially with window position: `c(p) = e^(λp)`. A hold delivered at position `p_d`, read when the window is at `p_now`, carries
+
+```
+staleness = ∫ c(p) dp from p_d to p_now  =  (e^(λ·p_now) − e^(λ·p_d)) / λ
+```
+
+— the AREA under the curve between absorption and now. Twenty points crossed near the cliff weigh far more than the same twenty crossed early, which is his requirement stated as geometry. One knob: λ. At λ→0 the whole thing degrades to the plain linear delta, so the dial's bottom is the simple system and turning it up buys cliff-aversion. The scheduler stays a SORT (rank holds by this number at every delivery moment — no threshold anywhere); the loud line, if ever wanted, is a pct-gated hook reading the same number.
+
+**Where the knob lives:** the Loaded Context surface — the curve drawn into the timeline the chart already has (the ruler with its cliff mark), and the dial beside it, so the equation is seen and steered in the same place. One equation, one home; the delivery scheduler reads the same λ.
+
+**A boundary crossing** reads as the delta wrapping to full — the strongest possible staleness — which is consistent with what the boundary already does (recompose and re-deliver the held set).
 
 </decision>
 
@@ -139,15 +171,13 @@ becomes the scheduler.
 
 ## What is still open
 
-- **The staleness unit** — converging on window-percentage-delta since last delivery (his offer),
-  ranked not thresholded; not yet landed as a decision.
 - **The assignment skill's missing beat** — attach the documents the work is about, or declare
   `relevant` concepts; stated as a need, the edit not yet made.
 - **The worklist-without-collection detection** — where the reminder fires and how the skill-call
   staleness scales it; mechanism sketched, not designed.
 - **Where does truth-staleness surface** — on delivery (the ⚠ flag), on `held:true` reads, or both?
-- **The outcome fork** — likely an RFC against autobot's machinery (hold rows, loop-context
-  moments); not declared yet.
+- **The curve's λ default** — the dial's starting value; pick by drawing it over a real session's
+  delivery ledger once one exists.
 - **Does `heldAt` survive re-collection?** If attaching the same document twice rewrites the hold
   row, the age resets and staleness lies. Unmeasured.
 
