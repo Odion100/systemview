@@ -1,0 +1,201 @@
+# Measuring — what a number owes the person who reads it
+
+**A number is believed where an error would be investigated.** That one sentence is the whole
+reason this chapter exists. When a command fails, somebody goes and looks; when it answers `34`,
+the 34 is written into a report, quoted in a commit message, and acted on by an agent who never saw
+the command. So the expensive failure in this system is not a measurement that breaks — it is a
+measurement that is **silently short** and reports a confident total.
+
+The rule, in one line: **never report a result without saying what you covered.** Everything below
+is where that goes wrong and how to tell.
+
+## The shortfall hides in five places, and they are not the same bug
+
+Knowing which one you are in decides the remedy, so they are worth separating. Each has been
+measured repeatedly.
+
+### 1 · The POPULATION you scanned
+
+The command ran, nothing errored, and some of the targets were
+never visited. A sweep looping `[ -d "$r" ] || continue` skips every wrong path guess in silence,
+so a directory that was never opened counts identically to one holding nothing. A glob that does
+not descend into an archive subfolder answers `34` where the truth is `40`. A shell whose glob
+expansion aborts on one absent path prints `0` — not a crash, a *zero*. Measured **nine** times
+across three agents inside three days, every instance producing a total that was wrong and read as
+right.
+
+**And that number was wrong in this very chapter for its first hour.** It was written as "six" —
+copied from a record whose own summary line had said six for a day while the edges beneath it
+already named nine. The disease in the record of the disease, reproduced one layer up by the person
+folding it. It is left here as the example rather than quietly corrected, because it is the cheapest
+possible demonstration that a stale count survives every reading that does not go and re-derive it.
+
+### 2 · The QUESTION you asked
+
+The instrument is fine and the query does not mean what you think.
+A log read filtered on a severity level that does not exist in that system's vocabulary answers
+empty, forever, correctly. A filter matching against a field that never holds the thing you passed
+it answers empty the same way. Three of four empty reads in one investigation were this, and the
+fourth was a real defect — which is the hardest version, because the three liars make the one
+honest answer unbelievable.
+
+### 3 · The INSTRUMENT that cut the answer
+
+The subtlest, because the data is right there and your
+own reading truncated it. Printing an object through a slice — `json.dumps(...)[:900]` — cuts
+whatever the writer appended last, and a persistence layer that stamps metadata after a long prose
+field puts exactly the key you are looking for past the cut. A time filter compared against the
+wrong clock reports zero records from a file that is visibly growing. In both, the absence belonged
+to the reading and not to the world.
+
+### 4 · The BOUND that fired
+
+A cap that truncates without saying so produces a complete-looking
+result from an incomplete write — a list capped at its maximum reads as a finished list, every
+stored item accounted for, nothing anywhere saying the list it closed on is not the list that was
+sent. Worse is the bound that is *computed and never read*: a file walk that correctly sets
+`truncated: true` and a consumer that never looks at the flag answers with a confidence it does not
+have. And worst is the bound that cannot run at the size that makes it necessary — a trimmer that
+must read the whole file to trim it dies on exactly the file it exists for.
+
+### 5 · The REFUSAL that left no trace
+
+The door declined and said nothing, so "refused" and
+"nothing there" are the same answer. This is the sister fault to (1) and the distinction is which
+end fails: a short enumeration is a *command you wrote for yourself* whose population was quietly
+incomplete — there is no empty state at all, just a total. A traceless refusal is a *surface*
+rendering "there is nothing here" when the question was rejected or unusable; it describes what it
+got instead of what it asked.
+
+## The four discriminators, in order of power
+
+When a reading is ambiguous between *the mechanism is broken* and *my measurement was short*,
+**looking harder at the same object cannot tell you which.** These can.
+
+(This heading read "three" until the fourth was added, and the mismatch was found by asking the
+document a question rather than by re-reading it — which is the chapter's own rule applied to the
+chapter. Count the headings under a numbered claim before you trust the number above them.)
+
+### 1 · Print the denominator
+
+The strongest because it is preventive rather than diagnostic: say
+`6,605 of 6,605` and the day it reads `6,605 of 7,100` you have found the bug for free. A real
+sweep's printed denominator is what caught its own author's target list being short by one — the
+number that proved the method also audited the method. Make absence LOUD rather than globbing more
+carefully: an explicit `ABSENT — not scanned` per target beats a silent `continue`, and a walk that
+names every file it could not open beats one that returns only the ones it could.
+
+### 2 · Count the population
+
+When a key, a flag or a record reads missing, ask how many of the
+*whole set* carry it. One, none, or all are three different answers and none of them is reachable
+by re-reading a single member. A stamp that read absent in one file turned out to be present —
+proven by grepping all sixty-five files of its kind and finding exactly one, the very one that had
+looked empty, because the emptiness was in the slice and not the file.
+
+### 3 · Run the positive control through the SAME instrument
+
+Before believing an absence, run the
+case that should SUCCEED, the same way, through the same door. When it succeeds, the difference is
+your environment rather than the code. When a trace exclusion was verified, the first reading
+showed zero records for the excluded method *and* zero for everything else — indistinguishable from
+a dead tracer — until a sibling method that had deliberately not been excluded was called and wrote
+its records in the same minute. Absence plus a live control is proof; absence alone is a reading.
+
+### 4 · Source the population from somewhere OTHER than the counter
+
+The strongest discriminator of all, and the last one learned. **Where the population and the counter
+share a source, a short population is unobservable from inside.** A documentation sweep that was
+invisible to every one of its own instruments — a staleness column that does not diagnose, two
+timestamps on two different clocks — fell out instantly to a question asked of the version control
+tree instead: *which files did that commit touch?* That is a fact about the world rather than a
+reading of the count, and it cannot be short in the same way the count was.
+
+So when you can choose, derive the denominator from a different authority than the thing you are
+counting: the tree rather than the index, the registry rather than the folder, the mount loop rather
+than a hand-written list. A list written out by hand beside a loop that generates the real thing is
+the recurring version of this — it keeps reading as configured while silently covering less, and
+nothing about it ever looks incomplete.
+
+### Assert a DIFFERENCE, not a success — the inverse of the control
+
+Two inputs must produce two outputs. A
+service answered `200` with a plausible envelope for four different cities and returned one
+identical list, because a parameter never reached the query. `Chicago != Houston` would have caught
+it. The shape to grep your own tools for is one `try` wrapping a whole run with a `finally` that
+prints the count — a tool whose failure path prints the same shape as its success path can only ever
+report success.
+
+## The confirmation trap — evidence the suspect itself could have produced
+
+A measurement does not only fail by being short. It fails by being **confirmed for the wrong
+reason**, and this one costs hours because it feels like progress.
+
+When you rule a cause out, ask: *would this evidence look identical if that cause were guilty?* An
+agent chasing a vanishing record noticed the real cause mid-investigation, wrote the suspicion down,
+and dismissed it — reasoning that the operation had reported success and the count had actually
+fallen. Both confirmations were manufactured by the defect: an unresolvable argument meant the
+operation was applied to *everything*, so the count really did fall and the reply really did say
+done. The evidence used to acquit the suspect was the suspect's own signature. A fact present in
+both the pass and the fail column is not evidence; it is furniture.
+
+The same disease wearing a green badge: a passing check cannot tell a fixed door from a door running
+the old code, because both pass. What separates them is **a reply the fixed code could not have
+produced** — an answer whose very shape is only reachable from the new version. Design for that
+reply and you can tell which code answered you, from your own seat, with no access to the process.
+
+## What a check must be able to do before you trust it
+
+Three questions, cheap, in order:
+
+- **Can this command's output CHANGE when the claim becomes true?** If it counts occurrences in an
+  append-only record, the count only rises and no fix returns it to zero. If it counts evidence the
+  defect *destroys*, it reads zero whether the bug is present or fixed. Both run, both report, and
+  neither could ever have gone green.
+- **Does it read CURRENT state or an accumulated record?** Easiest to get wrong immediately after an
+  investigation, when the wreckage is the most vivid thing in mind — so the check measures something
+  *near* the claim instead of the state the claim asserts.
+- **Does every name in it exist?** An unknown validator, method or field does not execute; the step
+  reports a failing BEHAVIOUR when the truth is a malformed CHECK. This is the most expensive
+  version, because a red that misdirects sends the reader to the product.
+
+And when the thing under test is a **side effect of a door designed to fail open**, no assertion on
+that door's own answer can ever prove it happened. The proof reads the side effect's own record, and
+it asserts both a count and a total, so a red can separate *nothing was recorded at all* from *a row
+exists and it says error*. One number cannot tell those apart and you will chase the wrong one.
+
+## A delegated measurement — which half to re-check
+
+When somebody else did the measuring, the two halves are not equally trustworthy and the asymmetry
+is simple: **a report that "X exists at this line" had to find X in order to say so. A report that
+"X exists nowhere" is proved only by where the reporter looked** — and a reader sent into an
+unfamiliar tree does not know its layout the way its owner does. Two findings in one day concluded
+that a thing existed nowhere after searching a root that was either the wrong repository or a path
+that had never existed; acting on either would have "fixed" a correct reference or deleted working
+behaviour.
+
+So: **brief any delegated reading to state the roots it searched**, and re-verify every deletion
+justified by an absence. A negative finding that names its scope is reviewable; one that says
+"nowhere" is not.
+
+The same asymmetry runs the other way and is worth wanting: an outside reading will correct your
+numbers, and that is the point of asking. One such pass re-measured a set of files before reading
+anything and found several of the figures stale — including a distribution that had been described
+as a uniformly heavy average when the truth was a long tail with a median forty times smaller. The
+remedy that followed was a targeted exclusion rather than a global setting, which is a different
+piece of work entirely. A measurement handed to somebody disinterested comes back either confirmed
+or improved, and there is no third outcome worth avoiding.
+
+## Say what you did not check
+
+A green result is evidence only about what it covers, and **the sentence that makes a report
+believable is the one saying what it does not**: *the suite passed, and that number says nothing
+about this change, because no suite exercises this path.* If a sweep bounded its own coverage —
+top-N, no retries, sampling, a cap — say so where the number is reported. Silent truncation reads as
+"covered everything" when it did not, and the reader cannot recover the difference.
+
+This is also the honest close to a measurement that was right and framed wrong. A correct number
+under a wrong headline travels as the headline: one investigation produced four accurate file
+measurements beneath a sentence naming the wrong *kind* of cause, and the sentence is what the next
+agent would have acted on. Ask the obvious objection to your own number, then say the category out
+loud and try to kill it with one command.

@@ -31,6 +31,7 @@ the context stack. It is not a SystemView document.
 | `which-side-moves.md` | Documentation, spec and functionality disagree — who moves, and who owns the call |
 | `comments.md` | Comments — what a manager does on finding one: modify, delete, or leverage |
 | `work-in-flight.md` | Runs, the chase, blocked and abandoned — a blocked declaration is a claim, what verifying as you land means, and the blind reading it owes |
+| `measuring.md` | **What a number owes its reader** — where a shortfall hides, and the four discriminators |
 
 Still nominated and unwritten: **jobs and chores**. (Runs and the chase landed as
 `work-in-flight.md`; the lane mechanics still live in `autobot-docs`.)
