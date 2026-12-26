@@ -700,11 +700,36 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
       // Per AGENT only — with no slot the held rows span every agent, and "the newest reading
       // across everybody" is a position of nobody's window.
       for (const row of slot ? h.held : []) if (row.pos && (newest === null || row.pos.at >= newest.at)) newest = row.pos;
+      // THE WINDOW FILE — G-157's writer: `<slot>.window.json` beside the agent definition,
+      // overwritten on every usage event, `{tokens, window, at}`. Whichever reading is NEWER wins —
+      // the file while a session is speaking, the ledger when only deliveries exist — because the
+      // ledger alone is NON-MONOTONE: a closing run deletes its rows' deliveries, so the figure
+      // regressed 24% → 4% at the exact moment work finished (measured 2026-12-26, his window).
+      // THE UNITS TRAP, autobot's own catch: the file's `pct` is a ROUNDED INTEGER while `p` is a
+      // fraction — a hundred times apart in this very code path — so the fraction is DERIVED from
+      // tokens/window and `pct` is never read. Zero tokens is a REAL reading (a fresh window);
+      // an absent, torn, or windowless file says nothing and the ledger answers, absence absent.
+      if (slot) {
+        try {
+          const raw = JSON.parse(fs.readFileSync(path.join(AGENTS_DIR(), `${slot}.window.json`), "utf8"));
+          const has = (v) => v !== null && v !== undefined && Number.isFinite(Number(v));
+          const t = raw && has(raw.tokens) ? Number(raw.tokens) : null;
+          const win = raw && has(raw.window) ? Number(raw.window) : null;
+          const at = raw && has(raw.at) ? Number(raw.at) : null;
+          if (t !== null && t >= 0 && win !== null && win > 0 && at !== null && (newest === null || at >= newest.at))
+            newest = { p: Math.min(1, t / win), at, moment: "usage" };
+        } catch {
+          /* no file, or a torn one — the record said nothing; the ledger answers */
+        }
+      }
       if (newest) {
         w.p = newest.p;
         w.pAt = newest.at;
         w.pMoment = newest.moment;
-        w.pSource = "the agent's own delivery ledger — the newest positioned delivery on its held rows";
+        w.pSource =
+          newest.moment === "usage"
+            ? "the agent's own window file — stamped on every usage event (G-157), fraction derived from tokens/window"
+            : "the agent's own delivery ledger — the newest positioned delivery on its held rows";
       }
       return w;
     })(),

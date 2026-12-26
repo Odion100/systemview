@@ -870,3 +870,49 @@ test("a held row ships its latest POSITIONED delivery, and the window derives no
     assert.strictEqual(m.loadedRows({ now: NOW }).window.p, null);
   });
 });
+
+test("THE WINDOW FILE WINS WHEN NEWER — G-157: the usage figure is derived from tokens/window (never the rounded pct), the ledger answers when the file is older, absent or torn, and zero tokens is a real reading", () => {
+  const holds = {
+    holds: [
+      { id: "a", scope: "system", run: "r1", by: "mine", heldAt: NOW - 60 * MIN, deliveredAt: [{ at: NOW - 53 * MIN, p: 0.04, moment: "boundary" }] },
+    ],
+  };
+  // The live symptom this derives from: the ledger said 4% at 53 minutes old while the session
+  // stood at 43% — and the ledger alone is NON-MONOTONE, because a closing run deletes its rows'
+  // deliveries. The file is the one record that survives every run close.
+  const file = (body) => ({ "mine.window.json": body });
+  withWorld(
+    { holds, compaction: { softPct: 50, hardPct: 60 }, agents: file({ tokens: 430000, window: 1000000, at: NOW - 1 * MIN, pct: 43 }) },
+    (m) => {
+      const w = m.loadedRows({ agent: "mine", now: NOW }).window;
+      assert.strictEqual(w.p, 0.43, "fraction DERIVED from tokens/window — pct is a rounded integer and is never read");
+      assert.strictEqual(w.pAt, NOW - 1 * MIN);
+      assert.strictEqual(w.pMoment, "usage");
+    },
+  );
+  // An OLDER file loses to a newer positioned delivery — whichever reading is newest wins.
+  withWorld(
+    { holds, compaction: { softPct: 50, hardPct: 60 }, agents: file({ tokens: 430000, window: 1000000, at: NOW - 90 * MIN }) },
+    (m) => {
+      const w = m.loadedRows({ agent: "mine", now: NOW }).window;
+      assert.strictEqual(w.p, 0.04);
+      assert.strictEqual(w.pMoment, "boundary");
+    },
+  );
+  // Torn, windowless, or token-less files said nothing — the ledger answers, nothing is invented.
+  withWorld({ holds, compaction: { softPct: 50, hardPct: 60 }, agents: file("{{torn") }, (m) => {
+    assert.strictEqual(m.loadedRows({ agent: "mine", now: NOW }).window.pMoment, "boundary");
+  });
+  withWorld({ holds, compaction: { softPct: 50, hardPct: 60 }, agents: file({ pct: 43, at: NOW - 1 * MIN }) }, (m) => {
+    assert.strictEqual(m.loadedRows({ agent: "mine", now: NOW }).window.pMoment, "boundary", "a pct with no tokens/window is NOT a reading — the integer is never trusted");
+  });
+  // Zero tokens is a REAL reading — a fresh window reads 0, never absent.
+  withWorld(
+    { holds: { holds: [] }, compaction: { softPct: 50, hardPct: 60 }, agents: file({ tokens: 0, window: 1000000, at: NOW - 1 * MIN }) },
+    (m) => {
+      const w = m.loadedRows({ agent: "mine", now: NOW }).window;
+      assert.strictEqual(w.p, 0);
+      assert.strictEqual(w.pMoment, "usage");
+    },
+  );
+});
