@@ -39,8 +39,20 @@ Everything below is autobot's machinery (`electron/agents/concepts.cjs`, the del
 
 The hold row gains `deliveredAt: [{at, p, moment}]` — appended by every delivery, never rewritten. `at` is the clock, `p` is window position at delivery (what the gauge reads), `moment` names which door delivered (`collection`, `boundary`, `worklist`, `nudge`, `reabsorb`, `dial`) — and `dial` is his ruling made mechanism: an agent dialing a concept it already holds has just had the content in front of it, so the dial writes the ledger like any delivery and the hold's bar resets. The usage log already records the dial; the ledger entry is the same event landing on the hold row. Re-collection of the same concept by the same run APPENDS — `heldAt` keeps the first acquaintance; attaching a document twice is two meetings with one concept, and the age of the first is part of the story. `concepts({held:true})` prints the ledger per hold the way memory rows print their doors.
 
-<claim id="c-every-delivery-is-on-the-record" kind="contractual" owner="autobot">When an agent asks what its run is standing on, each hold answers with its meetings — when it was delivered, through which door, and how far into the window — not only its birthday</claim>
-<claim id="c-a-second-meeting-never-erases-the-first" kind="contractual" owner="autobot">When a run collects the same concept again, the hold's history grows by one entry and the first acquaintance keeps its date</claim>
+<claim id="c-every-delivery-is-on-the-record" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285550915" note="Built in f8c7f7a and extended by the dial delta in 751d3de; Autobot.Test.heldLedger green — each hold answers with its meetings rather than only its birthday: the door that delivered it, the window position it was delivered at, heldAt untouched by any of it, and a delivery to a hold dropped mid-composition recording nothing rather than erroring." told="autobot">
+When an agent asks what its run is standing on, each hold answers with its meetings — when it was delivered, through which door, and how far into the window — not only its birthday
+
+The hold answers with its meetings, not only its birthday: the door that delivered it, the window position it was delivered at, and `heldAt` untouched by any of it. A delivery to a hold that was dropped mid-composition is not an error and records nothing.
+
+<test project="autobot">Autobot.Test.heldLedger</test>
+</claim>
+<claim id="c-a-second-meeting-never-erases-the-first" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285546637" note="Built in f8c7f7a; Autobot.Test.heldLedger green — two meetings early and late in one window grow the ledger to two while the FIRST keeps its own position and its own door, and taking the same hold again answers `already` rather than minting a second row, so nothing was duplicated to make room for the entry." told="autobot">
+When a run collects the same concept again, the hold's history grows by one entry and the first acquaintance keeps its date
+
+Two meetings, early and late in one window: the ledger grows to two and the FIRST keeps its own position and its own door. Taking the same hold again answers `already` rather than minting a second row, so nothing was duplicated to make room for the entry.
+
+<test project="autobot">Autobot.Test.heldLedger</test>
+</claim>
 
 **Do these claims add up to the intent?** §1's intent is that whether-and-when content was in front of the agent becomes readable state. The first claim buys the read; the second buys the record's honesty under re-collection, which is the one write path that could quietly rewrite history. Not claimed: the row's exact field shape (below the level a spec speaks at) and the save()/all() both-lists build note (the owner's own test, named in slice 1).
 
@@ -59,9 +71,29 @@ A foot references PASSAGES beside definitions — his landing, reopening the roo
 
 The injected block is an INSTRUCTION, not a list — it opens by telling the agent what to do with what it now stands on (review, explore), exact wording the builder's. Every payload row carries the same chrome: the address (re-dialable), the via and the author's `relationship=` sentence, and its gauge. Collection delivery writes the ledger's first entry, so staleness is computable from the run's first minute. The moment obeys the same delivery budget as every other; overflow is named, never silent.
 
-<claim id="c-a-pinned-passage-comes-back" kind="contractual" owner="autobot">When a document's foot references a passage, attaching the document holds it — and the agent is re-met with it as attention decays: the heading as a light touch, the clip mid, the passage entire at re-absorption</claim>
-<claim id="c-attaching-stands-you-on-the-work-now" kind="contractual" owner="autobot">Upon attaching a document or opening a skill with a foot, the agent is handed what it now stands on in the same turn — a referenced concept as its clipped block, a declared one as its name and the author's sentence — and the hold's ledger starts then, not at the next boundary</claim>
-<claim id="c-overflow-is-named" kind="contractual" owner="autobot">When a collection brings more than the moment's budget carries, the agent is told by name what was left out — never a silent truncation</claim>
+<claim id="c-a-pinned-passage-comes-back" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285542931" note="Built in 2527321; Autobot.Test.heldOrder green with the ramp walked BOTH ways — absorbed at the window's start the chapter arrives clipped at p .9 (530 chars), the same ledger read at p .93 crosses the big clock's bar and it comes back entire (2309), and one light touch at p .85 puts it back to the heading (187) at the very position it was clipped at." told="autobot">
+When a document's foot references a passage, attaching the document holds it — and the agent is re-met with it as attention decays: the heading as a light touch, the clip mid, the passage entire at re-absorption
+
+The ramp walked in BOTH directions, which is what makes it evidence rather than one lucky reading. Absorbed at the window's start the chapter arrives CLIPPED at p .9 (530 chars); the SAME ledger read at p .93 crosses the big clock's bar and it comes back ENTIRE (2309); one light touch at p .85 puts it back to the HEADING (187) at the very position it was clipped at.
+
+The pinning shape is a foot-level `<uses>`, outside any concept — inside one it is consumed as that concept's own edge and reaches the collection's reference loop not at all.
+
+<test project="autobot">Autobot.Test.heldOrder</test>
+</claim>
+<claim id="c-attaching-stands-you-on-the-work-now" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285539273" note="Built in 80f1b27; Autobot.Test.collectAttach green — the attach hands the block over in the same turn and the hold's ledger starts THERE naming `collection` as the door that made it, not at the next boundary, with the asymmetry in the same answer: a referenced concept arrives with its body, a declared one by name." told="autobot">
+Upon attaching a document or opening a skill with a foot, the agent is handed what it now stands on in the same turn — a referenced concept as its clipped block, a declared one as its name and the author's sentence — and the hold's ledger starts then, not at the next boundary
+
+The attach hands the block over in the same turn and the hold's ledger starts THERE, naming `collection` as the door that made it — not at the next boundary. The asymmetry is in the same answer: a referenced concept arrives with its body, a declared one by name, because the agent has just read the document that defines it.
+
+<test project="autobot">Autobot.Test.collectAttach</test>
+</claim>
+<claim id="c-overflow-is-named" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285535872" note="Built in 80f1b27; Autobot.Test.heldOrder green — at a budget far too small the composition still names by address what the run is standing on, and at a budget that carries everything nothing is reported missing; the two readings together are what make the first one evidence, since one alone cannot tell a named overflow from a composer that names everything." told="autobot">
+When a collection brings more than the moment's budget carries, the agent is told by name what was left out — never a silent truncation
+
+At a budget far too small for the set the composition still names by address what the run is standing on, and at a budget that carries everything nothing is reported missing. The two readings together are what make the first one evidence — one alone cannot tell a named overflow from a composer that names everything.
+
+<test project="autobot">Autobot.Test.heldOrder</test>
+</claim>
 
 **Do these claims add up to the intent?** The intent is closing the dead zone between attach and the first boundary — the hottest stretch of the run. The first claim is that closure plus the asymmetry (seen content never re-sent whole); the second keeps the budget honest at this new moment. Not claimed: the injected instruction's exact wording, which the design leaves to the builder on purpose.
 
@@ -79,9 +111,23 @@ S = (e^(λ·p_now) − e^(λ·p_d)) / (e^λ − e^(λ·p_d))        p_d = positi
 
 **Weight — authored per reference, and it is the ROT SPEED, never the shape.** Two knobs, two homes, two moments: `weight=` on a stanza reference (default 1) is a decision about the WORK, made where the plan is made — how fast this row's context rots — and λ is a tuning of the SYSTEM, operated from the Loaded Context page while it runs — how cost distributes across the window, one shape for every row. The math keeps them separate: `S_row = min(1, w·S)` — weight multiplies the reading, never the exponent. A heavy hold reads more rotten at every position — bigger payloads sooner on the small clock, the re-absorb bar sooner on the big one — while the curve's profile stays the dial's. Weight never touches the sort or the budget: those are the no-burst guarantee, and a weight that jumps the queue is how storms return. The whole stanza still arrives once at collection; each member then lives on its own weighted timeline.
 
-<claim id="c-weight-ripens-never-reorders" kind="contractual" owner="autobot">When a planning author weights a reference, the heavier hold ripens sooner — bigger payloads earlier, the full re-read before lighter peers — while the delivery order and the budget never move</claim>
+<claim id="c-weight-ripens-never-reorders" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285531974" note="Built in 7f6a267 against the CORRECTED formula; Autobot.Test.stalenessAt green — off one identical ledger weight 1 reads .5632 and earns a sentence, weight 2 reads 1 and earns the clip, weight 0.5 reads .2816 and earns a pointer, and the bound is the claim because at weight 10 it is still 1; the never-reorders half is proven next door by a composition whose clock and gauge orders are opposite." told="autobot">
+When a planning author weights a reference, the heavier hold ripens sooner — bigger payloads earlier, the full re-read before lighter peers — while the delivery order and the budget never move
+
+`S_row = min(1, w·S)` against the corrected formula — the weight multiplies the READING and never the exponent, so λ stays one shape for every row. Off one identical ledger: weight 1 reads .5632 and earns a sentence, weight 2 reads 1 and earns the clip, weight 0.5 reads .2816 and earns a pointer. The BOUND is the claim: at weight 10 it is still 1, because a weight cannot make a hold more than spent.
+
+And it never touches the sort — `c-the-cliff-never-bursts` is where that half is proven, by a composition whose clock order and gauge order are deliberately opposite.
+
+<test project="autobot">Autobot.Test.stalenessAt</test>
+</claim>
 <claim id="c-every-row-draws-its-own-curve" kind="behavioural" owner="systemview-test" reviewers="autobot">When the user opens Loaded Context, each row draws its own curve from its own last delivery — a heavier row visibly steeper — and no band draws a generic one</claim>
-<claim id="c-one-equation-two-surfaces" kind="contractual" owner="autobot">The gauge lives once per side and both sides answer the pinned values — at λ three, absorbed at twenty percent and read at ninety reads about point seven one; absorbed at seventy reads about point five six — so the curve the user sees and the grading the scheduler does cannot disagree</claim>
+<claim id="c-one-equation-two-surfaces" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285527761" note="Built in 6fc0a3f; Autobot.Test.stalenessAt green on autobot's half — both pins answer to four places through the module the scheduler actually grades with (.71496 and .56325), lambda-to-zero degrades to the plain relative delta instead of 0/0, a boundary crossing wraps to spent, and an unobserved absorption point stays a third answer; systemview's half of this claim is theirs to mark." told="autobot">
+The gauge lives once per side and both sides answer the pinned values — at λ three, absorbed at twenty percent and read at ninety reads about point seven one; absorbed at seventy reads about point five six — so the curve the user sees and the grading the scheduler does cannot disagree
+
+Autobot's half, through the real module the scheduler grades with rather than a number retyped here: both pins answer to four places, λ→0 degrades to the plain relative delta instead of 0/0, a boundary crossing wraps to spent, and an unobserved absorption point stays a third answer.
+
+<test project="autobot">Autobot.Test.stalenessAt</test>
+</claim>
 <claim id="c-the-knob-turns-the-system" kind="behavioural" owner="systemview-test" reviewers="autobot">When the user moves the λ dial on the Loaded Context page, the new value lands in the one home file, the drawn curve follows it, and the scheduler's next grading reads the same number — no second copy anywhere</claim>
 
 **Do these claims add up to the intent?** The intent is one knob with one meaning. The first pins the equation on both sides of the repo line; the second is the user's experience of turning it — write, draw, grade, all one number. Not claimed separately: λ's default value, which exists to be turned.
@@ -92,8 +138,24 @@ At every delivery moment, the budget spends itself in order of **least recently 
 
 **An empty held set is maximal staleness — the same mechanism, a different payload.** No second watcher: a sourced run with zero holds reads S=1 from birth, the existing moments fire as they already do, and the payload is GUIDANCE — you are standing on nothing; attach the documents the work is about, declare `relevant`, build the context — naming WHICH empty it is off the collection layer's own readings (declares-nothing, points-elsewhere, stanza-refused, declared-not-registered; G-139).
 
-<claim id="c-the-cliff-never-bursts" kind="contractual" owner="autobot">While the window nears a compaction, the agent never gets a burst of re-injection — the budget stays the budget and the least recently delivered still go first, however high the gauges read in the window's last stretch</claim>
-<claim id="c-standing-on-nothing-is-said" kind="contractual" owner="autobot">When a sourced run holds nothing, the agent is told it is standing on nothing at the moments that already fire — with which empty it is and what to do about it — and collecting real holds is what ends the telling</claim>
+<claim id="c-the-cliff-never-bursts" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285523416" note="Built in 68e8ea1; Autobot.Test.heldOrder green — and the FLOOR MEASUREMENT is in the fold rather than denied: at λ3, p .99 the readings run .49 to .97 and the whole set grades top tier, so what holds the guarantee is the CLOCK sort, proven by three holds whose clock and gauge orders are deliberately opposite (delivered 1000/5000/9000, absorbed .88/.50/.10) composing oldest-first while the gauges run .90 to .97." told="autobot">
+While the window nears a compaction, the agent never gets a burst of re-injection — the budget stays the budget and the least recently delivered still go first, however high the gauges read in the window's last stretch
+
+**THE GAUGE DOES RISE AT THE CLIFF, AND THIS PROOF SAYS SO RATHER THAN DENYING IT.** Measured at λ3, p .99: readings run .49 to .97 and the whole set grades top tier — a hold absorbed four points before the cliff still reads .7878. So a proof resting on *the readings stay low* would be asserting something false, and the wording of this claim was corrected before the build on that measurement.
+
+What holds the guarantee is that the ORDER is a CLOCK sort. Three holds are composed whose clock order and gauge order are deliberately opposite — delivered at 1000/5000/9000, absorbed at .88/.50/.10 — and the composition comes out oldest-first while the gauges run .90 → .96 → .97. A gauge sort would have inverted it exactly. The spread the gauge DOES buy lives mid-window, where one set spans all three tiers off its own absorption points.
+
+The door exists because of this claim: an implementation that sorted by S would look exactly like §4 from the outside, so the order had to be readable rather than inferred from the tiers.
+
+<test project="autobot">Autobot.Test.heldOrder</test>
+</claim>
+<claim id="c-standing-on-nothing-is-said" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285519058" note="Built in 68e8ea1; Autobot.Test.heldOrder green — a sourced run holding nothing is told so on the composed text an agent actually meets, told WHICH empty it is, and handed the move that ends the telling rather than only the diagnosis." told="autobot">
+When a sourced run holds nothing, the agent is told it is standing on nothing at the moments that already fire — with which empty it is and what to do about it — and collecting real holds is what ends the telling
+
+A sourced run holding nothing is told so, told WHICH empty it is, and handed the move that ends the telling rather than only the diagnosis. Asserted on the composed text an agent actually meets, not on a count.
+
+<test project="autobot">Autobot.Test.heldOrder</test>
+</claim>
 
 **Do these claims add up to the intent?** The intent is graduated delivery with no storm and no second watcher. The first is his lifecycle said from the agent's side — a little more as attention decays, never a panic at the cliff, because the boundary re-delivers anyway. The no-burst guarantee rests on the sort and the budget, deliberately not on a low gauge: in a window's last stretch every hold's S reads high by construction — a hold absorbed at 97% has spent most of its three-percent life (measured at λ three, read at .99: absorbed .97 reads .66) — and what the per-hold normalization buys there is the SPREAD that keeps the ordering honest, not a floor. The second claim is the zeroth row: the empty set riding the same mechanism as the stalest possible hold.
 
@@ -102,7 +164,13 @@ At every delivery moment, the budget spends itself in order of **least recently 
 - **The small clock** — S since the LAST delivery — drives §4's graduated touches.
 - **The big clock** — S computed from the INITIAL `heldAt`, **never reset by light touches** — drives FULL RE-ABSORPTION: past `reabsorbBar`, the moment stops topping up and delivers the instance whole (§6) — for a skill, the pointer that says re-read the skill; for a document stanza, the stanza entire. A drip of light touches must not forever defer the full re-read while the paraphrase of the whole rots underneath; only re-absorption writes the big clock.
 
-<claim id="c-drips-never-replace-the-whole" kind="contractual" owner="autobot">While light touches keep a hold's small clock fresh, the big clock still runs from first acquaintance — past the bar the agent gets the thing whole, a skill as its re-read pointer, a document as its stanza entire — and only that full delivery resets it</claim>
+<claim id="c-drips-never-replace-the-whole" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285515625" note="Built in 25e7c50; Autobot.Test.heldLedger green — three light touches keep the small clock fresh while the big clock's origin stays at first acquaintance (.02, four deliveries later, reabsorbedAt still null), past the bar at p .91 the agent is told it was topped up without reading it whole and handed the thing entire, and only a `reabsorb` entry moves the origin." told="autobot">
+While light touches keep a hold's small clock fresh, the big clock still runs from first acquaintance — past the bar the agent gets the thing whole, a skill as its re-read pointer, a document as its stanza entire — and only that full delivery resets it
+
+Three light touches keep the small clock fresh while the big clock's origin stays exactly where it started — first acquaintance at .02, four deliveries later, `reabsorbedAt` still null. Past the bar at p .91 the agent is told it has been topped up *without reading it whole* and handed the thing entire. And only a `reabsorb` entry moves the origin, which is the one moment a drip can never stand in for.
+
+<test project="autobot">Autobot.Test.heldLedger</test>
+</claim>
 
 **Do these claims add up to the intent?** One claim because it is one lie seen at once: a drip that forever defers the full re-read while the paraphrase rots. The claim carries both clocks, the bar, and the reset in a single check — deliver light touches, watch the big clock keep running, cross the bar, get the whole.
 
@@ -115,9 +183,27 @@ Registering a stanza mints an **instance record** in the concept store, keyed th
 - **The injection unit:** §2 and §5 deliver ABOUT instances — concepts arrive with the document that brought them, because concepts never travel alone here (`via=` was always this, unnamed).
 - **Not precluded:** an instance of `person` with relationship edges is the same record shape; this RFC mints document instances only.
 
-<claim id="c-a-stanza-is-a-node-you-can-dial" kind="contractual" owner="autobot">Upon a document with a foot registering, dialing its instance address answers with the document as a node — typed by its self-concept, carrying its references as edges — and a skill's foot answers the same way despite having no registry row</claim>
-<claim id="c-references-become-walkable" kind="contractual" owner="autobot">When a definition is dialed, the documents that reference it are listed as its instances, and the walk continues through them — who else references what this gap references is answerable without opening a file</claim>
-<claim id="c-a-renumber-orphans-nothing" kind="contractual" owner="autobot">When a document's registry id changes or is contested, its instance address stands — the path is the key and the id only an attribute — so nothing pointing at the instance breaks</claim>
+<claim id="c-a-stanza-is-a-node-you-can-dial" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285511935" note="Built in 653cc3a; Autobot.Test.instanceResolve green — the address dials to the document as a node typed by what its foot declared it IS, read off the node itself because about() answers for a concept address and not for an instance's own typing, and a SKILL's foot answers identically with no registry row, which is the half proving the path is the key." told="autobot">
+Upon a document with a foot registering, dialing its instance address answers with the document as a node — typed by its self-concept, carrying its references as edges — and a skill's foot answers the same way despite having no registry row
+
+The address dials and answers with the document as a node, typed by what its foot declared it IS — read off the node itself, because `about()` answers for a CONCEPT address and not for an instance's own typing. And a SKILL's foot answers identically with no registry row anywhere, which is the half that proves the path is the key: registration was never what made it dialable.
+
+<test project="autobot">Autobot.Test.instanceResolve</test>
+</claim>
+<claim id="c-references-become-walkable" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285508315" note="Built in 653cc3a; Autobot.Test.instanceAbout green — standing at the definition, both referencing documents come back as its instances and the walk continues because one of them dials as a node in its own right; two referencing documents rather than one on purpose, since a single hit cannot tell a list from a lucky join." told="autobot">
+When a definition is dialed, the documents that reference it are listed as its instances, and the walk continues through them — who else references what this gap references is answerable without opening a file
+
+Standing at the definition, both documents that reference it come back as its instances — and the walk continues, because one of them dials as a node in its own right. Two referencing documents rather than one on purpose: a single hit cannot tell a list from a lucky join.
+
+<test project="autobot">Autobot.Test.instanceAbout</test>
+</claim>
+<claim id="c-a-renumber-orphans-nothing" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285504845" note="Built in 653cc3a; Autobot.Test.instanceKey green — the key is derived from the PATH with no id in it anywhere, the same file re-registering under a different number leaves the address unmoved, and the concept still lists the document afterwards so nothing pointing at the instance was orphaned by the renumber." told="autobot">
+When a document's registry id changes or is contested, its instance address stands — the path is the key and the id only an attribute — so nothing pointing at the instance breaks
+
+The key is derived from the PATH with no id in it anywhere. The same file then re-registers under a different number — which is what a collision forces — and the address is unmoved: a pointer written before the renumber still resolves, and the concept still lists the document, so nothing pointing at the instance was orphaned.
+
+<test project="autobot">Autobot.Test.instanceKey</test>
+</claim>
 
 **Do these claims add up to the intent?** The intent is that what a stanza registers is reachable and traversable as a node. Dial, walk, and survive-a-renumber are the three separate looks: existence with type and edges, the graph answering the homeless question autobot measured, and the adopted key doing the one job the document id could not. Not claimed: the record's internal shape, and the `person` future — explicitly not minted here.
 
@@ -144,9 +230,29 @@ Search returns chunks, and a chunk is a dead end: an address (`corpus:<name>:<so
 - **Direction:** stored once, read both ways — every dial prints OUT and IN, so `used-by` is the free reverse read, and reciprocal authoring stays refused as a second copy of one fact.
 - **What this opens, named because it is the point:** with memories on concepts (RFC-099) and edges on chunks, the NOTES SHELF has no remaining job of its own — a note dissolves into the edge or the memory that carries its sentence. The retirement itself is a maintenance pass, not this RFC's slice; this RFC builds the place notes dissolve INTO.
 
-<claim id="c-a-search-hit-can-be-walked-from" kind="contractual" owner="autobot">When a chunk is dialed, the answer says where it sits — the next passage, the previous one, its heading, and the concept it documents — with nothing having been stored for it</claim>
-<claim id="c-an-edge-written-on-a-passage-keeps" kind="contractual" owner="autobot">When an agent writes an edge on a chunk, the next reader who dials that chunk meets the edge and its sentence — and chunks nobody wrote on still store nothing</claim>
-<claim id="c-chunks-never-crowd-the-charts" kind="contractual" owner="autobot">A reader of the concept charts and the findings pass never meets a chunk in them — a chunk instance answers only by address, or by walking from something that names it</claim>
+<claim id="c-a-search-hit-can-be-walked-from" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285501365" note="Built in d77c263; Autobot.Test.chunkDial green — a passage dials, its address parses into corpus/source/heading with its position derived and nothing stored for it, and a malformed address is refused by shape rather than answered emptily so a dead pointer cannot read like a passage with no neighbours." told="autobot">
+When a chunk is dialed, the answer says where it sits — the next passage, the previous one, its heading, and the concept it documents — with nothing having been stored for it
+
+A passage dials, its address parses into corpus, source and heading, and NOTHING IS STORED FOR IT — which is why the position has to be derived rather than read. A malformed address is refused by shape rather than answered emptily, because an address resolving to nothing must not read like a passage with no neighbours.
+
+<test project="autobot">Autobot.Test.chunkDial</test>
+</claim>
+<claim id="c-an-edge-written-on-a-passage-keeps" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285497719" note="Built in d77c263; Autobot.Test.chunkEdge green — before anybody writes on it the passage stores nothing, the authored edge is what makes a record exist at all, the next dial meets both the edge and the agent's own sentence, and the reverse reads off the target for free because it is stored once." told="autobot">
+When an agent writes an edge on a chunk, the next reader who dials that chunk meets the edge and its sentence — and chunks nobody wrote on still store nothing
+
+Before anybody writes on it the passage stores nothing; the agent writes an edge in its own words and the next dial meets both the edge and the sentence — the write is what made a record exist at all. Read from the other end for free: stored once, so the reverse appears on the target without a second copy.
+
+<test project="autobot">Autobot.Test.chunkEdge</test>
+</claim>
+<claim id="c-chunks-never-crowd-the-charts" kind="contractual" owner="autobot" state="met" by="autobot" at="1798285489809" note="Built in d77c263; Autobot.Test.chunkCrowding green — a stored chunk row exists while the charts enumerate three concepts and no chunk appears in the enumeration or the pairwise pass, and the same passage still answers by address, which is the half that tells absent-from-the-charts apart from absent-from-the-store; the bound is enforced twice over because converging() filters on `kind` itself and never reads the search path." told="autobot">
+A reader of the concept charts and the findings pass never meets a chunk in them — a chunk instance answers only by address, or by walking from something that names it
+
+The POPULATIONS side by side, because an absence assertion is satisfied by nothing-happening exactly as well as by the guard working. A stored chunk row exists, the charts enumerate three concepts, and no chunk appears in the enumeration or in the pairwise pass — while the same passage still answers BY ADDRESS, which is the half that tells absent-from-the-charts apart from absent-from-the-store.
+
+The bound is enforced in a second place independently: the pairwise pass filters on `kind` itself, so it never reads the search path at all.
+
+<test project="autobot">Autobot.Test.chunkCrowding</test>
+</claim>
 
 **Do these claims add up to the intent?** The intent is that a search hit stops being a dead end, authored edges get a durable place, and none of it pollutes the concept layer. Walk-from-derived, write-and-keep, never-crowd are the three looks, and the second one carries the storage rule (persist only where authorship happened) from both sides. Not claimed: note retirement — the not-add list holds it out on purpose.
 
