@@ -126,15 +126,19 @@ suspected.** All 17 edges read against their owning concepts in `docs/ONTOLOGY.m
   `load-balancer → service` (:187), `wire-envelope → http-client` (:305), `mcp-server →
   server-module` (:205), `connection-data → client` (:291 — the loosest fit in the set; it reads
   as a data dependency, closer to `uses` reversed, and the definition should leave it outside).
-- **6 run component→contract, inverted** — the subject is the constrained component pointing at
-  its contract: `client → version-coupling` (:53), and five components each pointing at
-  `reserved-argument-names` (:168, :206, :241, :415, :430).
+- **5 run component→contract, inverted — and the set is UNIFORM**: five components each pointing
+  at the same contract, `reserved-argument-names` (:168, :206, :241, :415, :430). One contract,
+  one shape — exactly the case where a directioned pair earns itself the way `proxies`/`proxied-by`
+  did, rather than five edges re-aimed by hand. The filer holds them un-re-aimed until the word
+  exists.
 - **1 is symmetric** — `socket-dispatcher → socket-emitter` (:258), two ends of one wire protocol
   that have to agree.
 
-The measurement the definition cannot dodge: **one pair carries the verb in both directions in one
-document** — `client applies-to version-coupling` (:53) and `version-coupling applies-to client`
-(:336). Under any single-direction definition, one of those is backwards today.
+The walk also measured **one pair carrying the verb in both directions in one document** —
+`client applies-to version-coupling` beside `version-coupling applies-to client` — wrong under any
+single-direction definition. The filer dropped the backwards half the same night (`c97711a`,
+proofs 10/10 green), which fixes the instance and not the cause: the definition is what prevents
+the next one.
 
 The mechanism, in order:
 
@@ -145,13 +149,16 @@ The mechanism, in order:
    *merely relevant here* reading the filer worried a loose definition would legitimise — that
    remains `relates-to`.
 2. **The inverse direction gets named, not absorbed** — either the grammar ships a directioned
-   pair the way it ships `proxies`/`proxied-by`, or the six inverted edges are the consumer's to
+   pair the way it ships `proxies`/`proxied-by`, or the inverted edges are the consumer's to
    re-aim once the definition lands. That choice is the build's, settled with the filer in this
-   document; the design deliberately does not pick the word.
-3. **The count line** (the second claim): the fix is not updating 57→63, which drifts again by the
-   consumer's next edit. The figures gain their taken-at — date and commit on the sentence — so a
-   reader can tell currency without trusting it. The claim is need-shaped and this is one way to
-   meet it; deriving the count live would meet it too.
+   document; the design deliberately does not pick the word — though the uniformity of the five
+   (one contract, one shape) weighs toward the pair.
+3. **The count line** (the second claim): the fix is never a fresher number, which drifts again by
+   the consumer's next edit — it already has, twice, inside this gap's own life (63 at filing, 62
+   after the walk). The figures gain their taken-at — date and commit on the sentence — so a reader
+   can tell currency without trusting it. The claim is need-shaped and this is one way to meet it;
+   deriving the count live would meet it too. This document is itself the behavioural proof's first
+   case: the filer's own figure went stale within a day and was repaired by dating, not refreshing.
 4. **The same sweep retires the chapter's other stale statement**, recorded below as evidence:
    `:262`'s *"stored nowhere at all"*, superseded by autobot's G-139 fix the same day it was
    measured. Same family, same chapter, same sweep.
