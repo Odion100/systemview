@@ -257,6 +257,16 @@ when the document exists.
 - **The window half** — the tasks block above, dispatched to lanes.
 - **Coining's lifecycle** — the one genuinely open thread: coined-as-debt, absorbed-and-superseded
   by documents, the memory fork's shape one tier up. Parked; lands later or rides the RFC.
+- **Chunks as nameless instances** — his, 2026-12-26, mid-read of the RFC: search returns chunks,
+  so wrap the chunk like a concept — no name, just edges and attributes. Next-passage /
+  previous-passage / parent-heading are POSITIONAL, derivable at answer time from the chunk list
+  (a projection, never stored — the dynamic-projection shape); the one authored edge is `docs=`
+  reversed, typing the chunk as an instance OF the concept it documents, which turns a search hit
+  from a dead end into a place you can walk from. His own bound is the load-bearing part: never
+  pulled into the charts or the definitions — instance citizenship, excluded from pairwise reads
+  the way aliases are, or 600 chunks drown 95 concepts. The third rung under §6's document
+  instances: same record shape, a corpus address as the key. Unlanded; slots behind §6 and moves
+  nothing in RFC-100.
 
 <ontology label="The held-context lifecycle — inject, track, derive stale" scope="project:systemview-test" at="1798243200000">
 
