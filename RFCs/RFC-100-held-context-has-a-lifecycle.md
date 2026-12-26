@@ -124,7 +124,7 @@ Search returns chunks, and a chunk is a dead end: an address (`corpus:<name>:<so
 - No second watcher, no reminder machinery, no new moment beyond collection itself.
 - No note retirement — §7 builds what notes dissolve into; the dissolving is maintenance's pass, after this exists.
 
-<approval ask="Approve RFC-100 — held context gets a delivery ledger, a staleness gauge with one knob, collection-time injection, two-clock re-absorption, and resolvable instances?">
+<approval ask="Approve RFC-100 — held context gets a delivery ledger, a staleness gauge with one knob, collection-time injection, two-clock re-absorption, and resolvable instances?" verdict="approved">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is §6. If instances do not belong in the concept store — if the registry row plus `home=` joins should be grown into the traversal surface instead of minting a second record kind — the address form, the resolver work and the injection unit all change shape, and §§1–5 survive unchanged without it.
