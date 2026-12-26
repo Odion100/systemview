@@ -126,6 +126,43 @@ plain relative delta `(p_now − p_d)/(1 − p_d)`.
 
 </decision>
 
+<decision label="The unit of injection is the INSTANCE — the ontology block as the document's own node — on a two-clock cycle" id="d-inject-the-instance" state="decided" chose="inject the ontology (the document-as-instance) as the anchor unit: light touches between, full re-absorption when the delta from INITIAL absorption crosses the bar" over="injecting loose concepts on one clock" by="odion" at="1798248418005">
+
+**The reframe that settles the payload question.** The ontology block at a document's foot is not
+a bag of concept references — it is an INSTANCE of a concept: a skill's foot is that skill as a
+node (an instance of `concept:system:skill`), a gap's foot is that gap as a node, and the stanza's
+opening self-concept line has been saying exactly this all along without the model treating it as
+one. The concepts inside need no definitions attached — the ontology resolves its definitions from
+what its block references. Concepts never arrive alone in this system; they come WITH documents —
+the collection already works that way (holds ride ATTACHED documents; `via=` already names which
+document brought each concept). So injecting loose concepts was always a torn-off corner of the
+real unit.
+
+**The two-clock cycle, which is the lifecycle stated properly:**
+
+- **The small clock** — delta since the LAST delivery — drives the light touches between:
+  names, the author's sentence, the clipped block, graduated by the per-hold gauge already landed.
+- **The big clock** — delta since the INITIAL absorption, never reset by light touches — drives
+  FULL RE-ABSORPTION: past the bar, the system stops topping up and says re-absorb the whole
+  thing — the skill itself, the stanza whole. A light touch cannot cure a very large delta from
+  the initial read; only the document can.
+
+Same gauge shape on both clocks; the bar on the big one is the second stop on the same λ dial.
+
+**What this does NOT change:** the asymmetry at collection, the per-hold normalized gauge, the
+unbribable sort — they all survive; the instance is what they deliver ABOUT.
+
+</decision>
+
+## The unresolved half he flagged — instances must be RESOLVABLE
+
+Registering a stanza should register an INSTANCE — a node in the graph typed by its self-concept,
+its `uses` references as its edges — and navigation must be able to traverse instances, not only
+definitions. Today `concepts()` walks definitions; the registry rows exist but are not nodes.
+The test case he named for where this goes: PEOPLE — "who is this person, who knows whom" is
+answered by walking instances through their relationships, the exact move the model cannot make
+yet. This is the biggest new piece the RFC owes; explicitly NOT designed in this room.
+
 ## The gap this closes on the ground — runs that stand on nothing
 
 Thinking out loud, not directives — the landscape as he laid it:
@@ -190,6 +227,7 @@ becomes the scheduler.
 - **The worklist-without-collection detection** — where the reminder fires and how the skill-call
   staleness scales it; mechanism sketched, not designed.
 - **Where does truth-staleness surface** — on delivery (the ⚠ flag), on `held:true` reads, or both?
+- **The big clock's bar** — where full re-absorption triggers on the λ dial; his second stop.
 - **The curve's λ default** — the dial's starting value; pick by drawing it over a real session's
   delivery ledger once one exists.
 - **Does `heldAt` survive re-collection?** If attaching the same document twice rewrites the hold
