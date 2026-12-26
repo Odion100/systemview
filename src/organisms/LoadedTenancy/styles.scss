@@ -778,3 +778,18 @@
     &:hover { color: var(--sv-text-strong); }
   }
 }
+
+// ── WINDOW MODE — the percent axis's own marks ─────────────────────────────────────────────────
+.lt-tick--boundary {
+  color: var(--sv-red, #b5543a);
+  font-weight: 600;
+}
+.lt-grid__line--boundary {
+  background: var(--sv-red, #b5543a);
+  opacity: 0.5;
+  width: 2px;
+}
+.lt-pnow {
+  margin-left: 10px;
+  label { cursor: help; }
+}

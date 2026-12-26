@@ -74,6 +74,7 @@ import { pctStyle } from "../../atoms/meterWidth";
 import { buildBands, cliffMark, recordState } from "./lanes";
 import { makeRuler, humanAge, clockOf, MOMENT_KEYS, DURATION_KEYS, HOUR, DAY } from "./ruler";
 import { staleGauge } from "./gauge";
+import { windowFrame } from "../LoadedClocks/clocks";
 import "./styles.scss";
 
 // All three records are written continuously while an agent works, and they are small. A stale copy
@@ -88,6 +89,16 @@ const WINDOWS = [
   ["6h", 6 * HOUR],
   ["1h", HOUR],
 ];
+
+// p_now — the SHARED stand-in (same key, default and bounds as the clocks presentation, which
+// named it for the surface so whatever adopts it later adopts it as-is). The door does not ship
+// window position yet; the moment `res.window.p` arrives, the door's figure is used and the dial
+// locks. The literal is duplicated the way LAMBDA_KEY already is between the two folders — each
+// suite pins its own copy against the shared name.
+const PNOW_KEY = "sv-loaded-context-pnow";
+const PNOW_DEFAULT = 0.5;
+const PNOW_MIN = 0.05;
+const PNOW_MAX = 0.95;
 
 const BAND = {
   held: {
@@ -164,12 +175,20 @@ const tokens = (n) => (typeof n === "number" && Number.isFinite(n) ? n.toLocaleS
 // surface rather than for this component so the scheduler can adopt it as-is.
 const LAMBDA_KEY = "sv-loaded-context-lambda";
 const LAMBDA_DEFAULT = 3;
-const LAMBDA_MIN = 0.5;
+// The curve bends BOTH WAYS — his ask, 2026-12-26: negative λ is fast-early-then-flat, 0 is the
+// plain linear delta (the gauge's own λ→0 limit), positive is flat-then-dive. One equation, the
+// whole range; the dial just stopped hiding half of it.
+const LAMBDA_MIN = -6;
 const LAMBDA_MAX = 6;
 
 const readLambda = () => {
   try {
-    const raw = Number(JSON.parse(window.localStorage.getItem(LAMBDA_KEY) || "null"));
+    // ABSENT IS NOT ZERO. `Number(JSON.parse(null))` is 0, and with a range that now includes 0
+    // (λ bends both ways), an empty storage key would silently read as the linear curve instead
+    // of the default — caught by the suite's own equation pin the day the range widened.
+    const stored = window.localStorage.getItem(LAMBDA_KEY);
+    if (stored === null) return LAMBDA_DEFAULT;
+    const raw = Number(JSON.parse(stored));
     if (Number.isFinite(raw) && raw >= LAMBDA_MIN && raw <= LAMBDA_MAX) return raw;
   } catch {
     /* storage off — the default stands */
@@ -331,7 +350,11 @@ const Band = ({ band, ruler, now, paths, openKey, onToggle, extra, cliffPct, lam
         <div className="lt-lanes">
           <span className="lt-grid" aria-hidden="true">
             {ruler.ticks.map((t) => (
-              <i key={t.label} className={`lt-grid__line${t.now ? " lt-grid__line--now" : ""}`} style={{ left: `${t.pct}%` }} />
+              <i
+                key={t.label}
+                className={`lt-grid__line${t.now ? " lt-grid__line--now" : ""}${t.boundary ? " lt-grid__line--boundary" : ""}`}
+                style={{ left: `${t.pct}%` }}
+              />
             ))}
             {/* THE RULE, dropped through this band's lanes at the compaction's own age. It is a
                 separate class from the gridlines ON PURPOSE: a gridline is a named duration and
@@ -415,11 +438,64 @@ export default function LoadedTenancy({ agent }) {
   const toggle = useCallback((key) => setOpenKey((k) => (k === key ? null : key)), []);
 
   const now = res ? Number(res.now) || Date.now() : Date.now();
+
+  // ── WINDOW COORDINATES — the axis is PERCENT OF CONTEXT, his third telling ──────────────────
+  // "If the chart said percentage like I told you… that should line up with our auto-compaction
+  // line. The bar expresses your delta from the context at injection up to the compaction line —
+  // one hour doesn't make any sense." The gauge lives in window space (RFC-100 §3) and this
+  // surface was drawing it in log-time, where no λ could make the curve read true. With a cliff
+  // to anchor p = 0, the axis converts: the BOUNDARY AHEAD is the right edge, now sits between
+  // at p_now, and every row's bar is its own delta. The frame is clocks.js's — one geometry,
+  // both presentations — and p_now is the shared stand-in until the door ships `res.window.p`
+  // (same key, same bounds, same lock-when-the-door-speaks as the clocks view).
+  const [pNowDial, setPNowDial] = useState(() => {
+    try {
+      const v = Number(JSON.parse(window.localStorage.getItem(PNOW_KEY)));
+      return Number.isFinite(v) ? Math.max(PNOW_MIN, Math.min(PNOW_MAX, v)) : PNOW_DEFAULT;
+    } catch {
+      return PNOW_DEFAULT;
+    }
+  });
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(PNOW_KEY, JSON.stringify(pNowDial));
+    } catch {
+      /* storage off — the stand-in still works, it just resets next visit */
+    }
+  }, [pNowDial]);
+  const doorP = res && res.window && Number.isFinite(Number(res.window.p)) ? Number(res.window.p) : null;
+  const doorPUsable = doorP !== null && doorP > 0 && doorP < 1;
+  const pNow = doorPUsable ? doorP : pNowDial;
+  const frame = useMemo(() => windowFrame(cliff, now, pNow), [cliff, now, pNow]);
+  // The axis the lanes consume — shape-compatible with the ruler ({pct, ticks}), so every band
+  // and lane reads one object whichever space is live. Window ticks are PERCENTS; `pct` maps an
+  // age through the frame (pre-cliff clamps to 0 — the boundary re-delivered what survived it,
+  // so a standing row's window-life began at the rule). No frame → the time ruler, unchanged.
+  const axis = useMemo(() => {
+    if (!frame) return ruler;
+    const nowX = frame.pNow * 100;
+    return {
+      window: true,
+      nowX,
+      pct: (ageMs) => {
+        const p = frame.toPd(ageMs);
+        return (p === null ? 0 : p) * 100;
+      },
+      ticks: [
+        { label: "the cliff · 0%", pct: 0 },
+        { label: "25%", pct: 25 },
+        { label: "50%", pct: 50 },
+        { label: "75%", pct: 75 },
+        { label: "now", pct: nowX, now: true },
+        { label: "auto-compact", pct: 100, boundary: true },
+      ],
+    };
+  }, [frame, ruler]);
   const counts = (res && res.counts) || { held: 0, touched: 0, skills: 0, alsoHeld: 0, tornDialLines: 0, lost: 0 };
   const held = bands.find((b) => b.id === "held");
   const concepts = bands.find((b) => b.id === "concepts");
   const skills = bands.find((b) => b.id === "skills");
-  const cliffPct = cliff.at === null ? null : ruler.pct(cliff.agoMs);
+  const cliffPct = cliff.at === null ? null : axis.pct(cliff.agoMs);
   // THE TRAP THIS SURFACE WOULD OTHERWISE SET. With a `since` floor NEWER than the compaction, every
   // row in the answer entered after the cliff, so nothing greys — and a reader who has just been
   // told the grey is the re-dial list would read "nothing was lost" off a window he chose. That is
@@ -555,20 +631,52 @@ export default function LoadedTenancy({ agent }) {
             />
             <span className="lt-lambda__value">{lambda}</span>
           </span>
+          {/* p_now — where now sits in the window. The door's figure when it ships one (the dial
+              locks); the shared stand-in until then, said as what it is rather than dressed as a
+              measurement. Only rendered when there is a frame for it to position. */}
+          {frame ? (
+            <span className="lt-lambda lt-pnow">
+              <label htmlFor="lt-pnow-dial" title={doorPUsable ? "the door's own window position — the stand-in is locked" : "stand-in until the door ships res.window.p — where now sits between the cliff and the auto-compact boundary"}>
+                now&nbsp;@
+              </label>
+              <input
+                id="lt-pnow-dial"
+                className="lt-lambda__dial"
+                type="range"
+                min={PNOW_MIN}
+                max={PNOW_MAX}
+                step="0.05"
+                value={pNow}
+                disabled={doorPUsable}
+                aria-label="p_now — where now sits in the context window"
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  if (Number.isFinite(v)) setPNowDial(Math.max(PNOW_MIN, Math.min(PNOW_MAX, v)));
+                }}
+              />
+              <span className="lt-lambda__value">{Math.round(pNow * 100)}%</span>
+            </span>
+          ) : null}
         </div>
       </div>
 
-      {/* THE RULER — one axis for every lane below it, so the two halves are compared and not just
-          listed. Every tick is a named duration; there is no unlabelled gradation to read a scale
-          into. Now is the right edge. */}
+      {/* THE RULER — one axis for every lane below it. With a cliff to anchor the frame it reads
+          PERCENT OF THE CONTEXT WINDOW (his third telling): 0% is the cliff, the auto-compact
+          boundary is the far edge, and now sits between them at p_now — so the dotted line the
+          page is about is the one AHEAD, not the one behind. Without a frame it falls back to
+          named durations, because inventing a window with no anchor would be testifying. */}
       <div className="lt-ruler">
-        <span className="lt-ruler__gutter">age at entry</span>
+        <span className="lt-ruler__gutter">{axis.window ? "% of the window" : "age at entry"}</span>
         <span className="lt-ruler__track">
-          {ruler.ticks
+          {axis.ticks
             .slice()
             .reverse()
             .map((t) => (
-              <span key={t.label} className={`lt-tick${t.now ? " lt-tick--now" : ""}`} style={{ left: `${t.pct}%` }}>
+              <span
+                key={t.label}
+                className={`lt-tick${t.now ? " lt-tick--now" : ""}${t.boundary ? " lt-tick--boundary" : ""}`}
+                style={{ left: `${t.pct}%` }}
+              >
                 {t.label}
               </span>
             ))}
@@ -719,7 +827,7 @@ export default function LoadedTenancy({ agent }) {
             </span>
           </h4>
           {held ? (
-            <Band band={held} ruler={ruler} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={lambda} />
+            <Band band={held} ruler={axis} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={lambda} />
           ) : null}
         </section>
 
@@ -731,7 +839,7 @@ export default function LoadedTenancy({ agent }) {
             </span>
           </h4>
           {skills ? (
-            <Band band={skills} ruler={ruler} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={lambda} />
+            <Band band={skills} ruler={axis} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={lambda} />
           ) : null}
         </section>
 
@@ -745,7 +853,7 @@ export default function LoadedTenancy({ agent }) {
           {concepts ? (
             <Band
               band={concepts}
-              ruler={ruler}
+              ruler={axis}
               now={now}
               paths={paths}
               openKey={openKey}

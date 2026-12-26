@@ -394,11 +394,16 @@ describe("the cliff is a rule across the ledger, and the grey is what it cost", 
     }
   });
 
-  it("and the rule falls exactly where the greying divides — left of it is grey, right of it is not", async () => {
+  it("and the rule falls exactly where the greying divides — at it is grey, right of it is not", async () => {
     const { container } = await mount(COMPACTED);
     const rule = pctOf(container.querySelector(".lt-grid .lt-cliff__rule"), "left");
     const at = (name) => pctOf(spanIn(laneNamed(container, name)), "left");
-    expect(at("before")).toBeLessThan(rule);
+    // WINDOW SPACE: the cliff IS the left edge (p = 0), and a pre-cliff entry sits AT it — "a
+    // fact rather than a clamp artifact: the boundary re-delivers what survives it, so a
+    // standing row's window-life began at the rule whatever its first acquaintance says"
+    // (clocks.js's own doctrine, now this axis's too). The grey is still the door's `lost`.
+    expect(rule).toBe(0);
+    expect(at("before")).toBe(rule);
     expect(at("after")).toBeGreaterThan(rule);
     expect(spanIn(laneNamed(container, "before")).getAttribute("data-lost")).toBe("yes");
     expect(spanIn(laneNamed(container, "after")).getAttribute("data-lost")).toBe("no");
@@ -544,15 +549,18 @@ describe("the cliff is a rule across the ledger, and the grey is what it cost", 
     expect(container.querySelector(".lt-cliff .lt-band__path").textContent).toBe("/l");
   });
 
-  // A compaction older than every row would otherwise clamp to the left edge and read as off the
-  // end of the chart — the same mistake the ruler refuses to make with the oldest row.
-  it("widens the axis to hold a cliff older than anything on screen, rather than pinning it", async () => {
+  // WINDOW SPACE: the cliff is not ON the chart — it IS the chart's left edge. However old the
+  // compaction, the window it opened starts at 0%, and every row on screen sits to the right of
+  // it by construction. (The widen-the-axis behaviour this pin used to hold belongs to the
+  // time-axis fallback, which only draws when there is no cliff — and with no cliff there is no
+  // rule to place.)
+  it("the cliff is the left edge whatever its age — rows sit inside the window it opened", async () => {
     const { container } = await mount(
       withCounts({ touched: [touched("after", 4 * MIN, { lost: false })], cliff: cliffAt(3 * DAY) }),
     );
     const rule = pctOf(container.querySelector(".lt-grid .lt-cliff__rule"), "left");
-    expect(rule).toBeGreaterThan(0);
-    expect(rule).toBeLessThan(pctOf(spanIn(laneNamed(container, "after")), "left"));
+    expect(rule).toBe(0);
+    expect(pctOf(spanIn(laneNamed(container, "after")), "left")).toBeGreaterThan(rule);
   });
 
   it("and says so when the `since` floor is newer than the cliff, because then nothing CAN grey", async () => {
@@ -683,11 +691,11 @@ describe("the cost curve is drawn over the timeline and λ is his dial", () => {
     expect(container.querySelector(".lt-lambda__dial")).toBeTruthy();
   });
 
-  it("the dial defaults to λ = 3, is bounded 0.5–6, and redraws the curve live", async () => {
+  it("the dial defaults to λ = 3, is bounded −6…6 (it bends both ways), and redraws the curve live", async () => {
     const { container } = await mount(WITH_CLIFF);
-    const dial = container.querySelector(".lt-lambda__dial");
+    const dial = container.querySelector("#lt-lambda-dial");
     expect(dial.value).toBe("3");
-    expect(dial.min).toBe("0.5");
+    expect(dial.min).toBe("-6");
     expect(dial.max).toBe("6");
     expect(container.querySelector(".lt-lambda__value").textContent).toBe("3");
 
