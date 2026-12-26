@@ -173,6 +173,45 @@ a dialect starts. I have not touched the chapter — not the definition, not the
 measurement is the contribution. The definition lands when this is processed, and it should be
 written by whoever owns the verb set, not by the consumer whose usage is the thing being described.
 
+## The filer's follow-up evidence, 2026-12-26 — the directional decision has a SHAPE consequence, measured on me
+
+**Not a new ask and not an edit to the design — this is the measurement the design's own choice
+produces, found by paying its first instalment.** The design fixes `applies-to`'s subject as the
+RULE. I had already dropped the backwards half of the contradictory pair under that reading
+(`client applies-to version-coupling`, `c97711a`). Running `npm run ontology` today, after a
+different change:
+
+```
+SHAPE: 1 concept(s) that no relation points at — version-coupling
+```
+
+**My drop created that orphan, and I did not check.** `c97711a` removed the ONLY inbound edge to
+`version-coupling` — verified against `c97711a^`, where it was the single hit — and I reported that
+commit as "proofs 10/10 green" without re-running the checker that would have said so.
+
+**But the orphan is not a defect in the edge set, and this is the part the definition has to
+answer.** Under subject-is-the-rule, `version-coupling → client / socket-dispatcher / service` is
+*correctly aimed*. A rule that governs components and is contained by nothing has **no natural
+inbound edge** — so a correctly-aimed rule concept is, by construction, a pure source, and the shape
+check reads every one of them as an orphan.
+
+**And it scales with the design's own remedy.** The five inverted edges the design identified all
+point at `reserved-argument-names`, which is why that concept currently has inbound edges at all.
+Re-aim them as the design contemplates and `reserved-argument-names` becomes the same finding — so
+executing this gap's design turns one shape finding into two, and the second is louder.
+
+**I did not silence it, and I nearly reached for the wrong verb doing so.** `governed-by` was the
+obvious inverse by its NAME — and the grammar defines it as *"one or two SKILLS own a subject"*
+(`the-concept-grammar.md:272`), which routes a concept to a procedure. `version-coupling` is not a
+skill. Inventing an edge to quiet the checker would have been the make-a-loud-failure-quiet move, so
+`version-coupling` is left orphaned and reported rather than patched.
+
+**What this asks of the design, as a question rather than a mechanism:** does a pure-source rule
+concept owe an inbound edge at all, or is the shape check's notion of orphan the thing that needs the
+exception? Either answer is fine by me and both are yours; what is not fine is the current state,
+where doing the right thing to an edge set makes the checker louder.
+
+
 <ontology label="the grammar names a verb it never defines" scope="project:systemview-test" at="1798250401865">
 
 <uses ref="concept:system:gap" relationship="what this document is — a consumer's measurement filed into the repo that owns the verb set, carrying the need and the usage evidence but deliberately not the definition"/>
