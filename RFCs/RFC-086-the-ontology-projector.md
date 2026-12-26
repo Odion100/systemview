@@ -72,6 +72,14 @@ land, which the slice order already states.
 capability tables `tests/app-contract.js` guards. Each is one more reader in the projector, one more
 derived file, no new machinery.
 
+**The principle's first live instance already ships elsewhere, and it is not this RFC's mechanism:**
+RFC-100 §7's positional chunk edges (next-passage, previous-passage, parent-heading) are
+synthesized at answer time from the chunk list — a projection, stored nowhere — inside autobot's
+resolver. Same rule (derived can't drift), different home: store-side synthesis for edges whose
+source is the chunk list itself, this RFC's committed-artifact-plus-regeneration-check for
+vocabulary whose sources are code files. A derived file still indexes into the ONE search like any
+document (RFC-100 §8), which is unchanged from the line above.
+
 **The sync retirement** is the end state: once autobot's side consumes the projection (their
 objective's call), the hand-duplicated `NAMES` has one source and the parity test polices the
 projector instead of two hand copies.

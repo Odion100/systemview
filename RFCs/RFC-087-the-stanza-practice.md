@@ -10,7 +10,7 @@
 - **`lookup-first`** — at coinage: reference the concept that exists, never redefine it; coining is the fallback
 - **`governed-by`** — the edge from a subject concept to the one-or-two skills that OWN procedures on it
 - **`concept-building step`** — the instructed step where an agent builds its context driven by the concepts: walks a skill's references, holds what it judges it needs, and loads the further context their pointers name
-- **`held`** — the standing layer the step produces: concept blocks riding LOOP CONTEXT every turn while the run is open (RFC-095), until dropped
+- **`held`** — the standing layer the step produces: concepts standing FOR THE RUN, delivered at moments (collection, the boundary, the nudge, re-absorption — RFC-100's lifecycle), searchable between them, until dropped; the budget is on what each moment delivers, never on holding
 - **`loaded prose`** — the absorbed layer: what the pointers delivered into the conversation — working context, decaying, gone at a compaction, which is why the held layer exists
 
 ## The objective
@@ -33,24 +33,34 @@ proves the grammar on real documents while the machinery is built.
 
 All in `~/.claude/skills/`, each a named section so the diff is the spec:
 
-1. **Five authoring skills gain the same two instructions** — `planning`, `rfc-authoring`,
+1. **Five authoring skills gain the same instructions** — `planning`, `rfc-authoring`,
    `report-authoring`, `gap-authoring`, `arc-authoring`: (a) the document ends with its stanza,
-   opening with the self-concept, local concepts only where genuinely new; (b) LOOKUP-FIRST at
-   every coinage — dial the concept set (until the `concepts` verb exists: `context()` + the
-   meta-ontology corpus), reference what exists by address, coin only on a true miss. One shared
-   wording, placed in each skill where its document-closing steps already live. The wording
-   carries the WHY as a compressed menu with its pointer into the meta-ontology's reasons chapter —
-   an author chooses what to set up BY REASON (a frame to return to · a node in the graph · the
-   cuts · attention · routing), and the exemption is in the same breath: an ephemeral document may
-   skip the stanza deliberately — a report that expires unpointed owes nothing. And `planning`
-   alone gains a third instruction — THE ROOM HOLDS ITS CONCEPTS: as a room coins or references a
-   concept, the agent holds it on the room's run, so the room's conceptual frame rides loop context
-   while the room is open. The payoff is the compaction mid-room: held state is recomposed from the
-   run, so the returning agent comes back with the room's concepts standing — explorable, followed
-   outward into their neighbours — instead of holding a paraphrase of an argument it can no longer
-   walk. The room closing drops the frame on its own (a hold rides a run, RFC-095).
+   opening with the self-concept, local concepts only where genuinely new — and a reference
+   points at DEFINITIONS and at DOCTRINE both: `<uses>` takes a corpus address
+   (`corpus:<name>:<source>#<heading>`) beside a concept address, so the author curates which
+   passages the agent is re-met with along the work's arc (RFC-100 §2's chunk rows), and a
+   reference may carry `weight=` — the rot speed of that row, authored where the plan is made
+   (RFC-100 §3); (b) LOOKUP-FIRST at every coinage — `concepts({id})` answers definitely and
+   names the nearest existing ids; reference what exists by address, coin only on a true miss;
+   (c) THE FOOT IS REVIEWED AT CLOSE — the document-closing steps include reading the foot
+   against what the work actually leaned on: a coined concept is a definition in transit that a
+   document's stanza absorbs or that dies with its document, and what proved load-bearing
+   graduates into durable doctrine (his graduation ruling, the planning room's
+   `d-the-foot-is-reviewed-at-close`). One shared wording, placed in each skill where its
+   document-closing steps already live. The wording carries the WHY as a compressed menu with
+   its pointer into the meta-ontology's reasons chapter — an author chooses what to set up BY
+   REASON (a frame to return to · a node in the graph · the cuts · attention · routing), and the
+   exemption is in the same breath: an ephemeral document may skip the stanza deliberately — a
+   report that expires unpointed owes nothing. And `planning` alone keeps its third instruction
+   with the mechanism now real — THE ROOM STANDS ON ITS CONCEPTS: attaching the room's document
+   COLLECTS its stanza's references onto the run (G-139), so the agent holds BY HAND only what
+   the room coined mid-flight. The payoff is the compaction mid-room: held state is recomposed
+   from the run, so the returning agent comes back with the room's concepts standing —
+   explorable, followed outward into their neighbours — instead of holding a paraphrase of an
+   argument it can no longer walk. The room closing drops the frame on its own.
 
-<claim id="c-a-room-holds-its-frame" owner="systemview-test">When a planning room coins or references a concept, the agent holds it on the room's run — a compaction mid-room returns with the room's frame still standing in loop context, and the room closing drops it on its own</claim>
+<claim id="c-a-room-holds-its-frame" owner="systemview-test">When a planning room coins or references a concept, it stands on the room's run — a compaction mid-room returns with the room's frame still standing, and the room closing drops it on its own</claim>
+<claim id="c-the-foot-is-reviewed-at-close" owner="systemview-test" kind="behavioural">When a document closes under any of the five authoring skills, the procedure has its author read the foot against what the work leaned on — references the work never stood on come off, what it stood on uncredited goes in, and a coined concept either graduates toward doctrine or dies with its document</claim>
 2. **`skill-authoring`'s template gains the three-part foot**, and TEACHES THE REASONS — a skill
    author chooses the foot's shape knowing what each piece buys (which uses from the menu this
    skill's ontology serves), not by filling a format: local concepts (rare) ·
