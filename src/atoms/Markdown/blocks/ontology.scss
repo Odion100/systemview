@@ -109,3 +109,54 @@
 
   & + .md-concept-card { border-top: 1px solid var(--sv-block-border); }
 }
+
+/* THE USES LEAF — the document's half of a reference: the address it reaches for and the author's
+   sentence saying why. It never had a stylesheet, so for two months it rendered as bare text —
+   which read as "broken" the moment it stood between two resolved cards (his catch, 2026-12-25:
+   "in between each concept, it has plain text… that just doesn't fit"). The tone is the untyped
+   edge's own (--orr-weak), because this IS that edge, written in prose. */
+.md-uses {
+  display: block;
+  margin: 10px 0;
+  padding: 6px 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--sv-text-muted);
+  background: var(--sv-block);
+  border: 1px solid var(--sv-block-border);
+  border-left: 2px solid var(--orr-weak);
+  border-radius: 8px;
+
+  .md-uses__label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--orr-weak);
+    margin-right: 2px;
+  }
+  .md-relation__target {
+    color: var(--sv-text);
+  }
+  .md-relation__predicate {
+    color: var(--sv-text-muted);
+  }
+}
+
+/* RESOLVED — the lead is a BAND on top of the card, one visual unit: shared border, shared radius,
+   no seam. The card below keeps every rule it has; only its top corners and top margin yield. */
+.md-uses--resolved {
+  margin: 10px 0;
+
+  > .md-uses {
+    margin: 0;
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+  }
+  > .md-concept-card {
+    margin: 0;
+
+    .orrery-bloom {
+      border-radius: 0 0 8px 8px;
+    }
+  }
+}

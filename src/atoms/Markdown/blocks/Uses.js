@@ -134,7 +134,7 @@ const Uses = ({ attrs = {} }) => {
   if (!node) return lead;
 
   return (
-    <div className="md-uses md-uses--resolved">
+    <div className="md-uses--resolved">
       {lead}
       <div className="md-concept-card" data-concept={node.id || undefined}>
         <Bloom node={node} tape={tape} onPeek={setPeek} onAddress={onAddress} pressOnly />
