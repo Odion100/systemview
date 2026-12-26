@@ -71,6 +71,12 @@ these are the relevant concepts"* — is the step past it.
 <task at="1798247654936">The staleness curve DRAWN into the existing lanes/ruler timeline — the cost rises toward the cliff the chart already marks (`cliffPct`)</task>
 <task at="1798247654936">The curve's one knob (λ) controllable FROM the Loaded Context surface — his dial; the equation lives in one place both halves read</task>
 </group>
+<group label="Reopened round — 2026-12-26">
+<task at="1798294000000">The variations rail on Loaded Context — rows-first in, clocks-first rebuilding, switcher persisted, tenancy default</task>
+<task at="1798294000000">Trim the base page's top — shows, never explains; the bottom legend keeps the prose</task>
+<task at="1798294000000">The CONCEPT TABLE splits by citizen — definitions, memories, and chunked instances (doctrine/skills/RFCs with heading labels + aliases) are three different kinds and one flat table flattens the distinction the model earned</task>
+<task at="1798294000000" became="~/.claude/skills/context-maintenance SKILL §3">context-maintenance gains the tie-to-the-run step — notes' relations aim at the run's own held concepts and attached documents first, so recall walks the work's edges back</task>
+</group>
 </tasks>
 
 ## Landed — the first beat of the lifecycle
