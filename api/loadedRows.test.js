@@ -133,6 +133,12 @@ test("WEIGHT IS DERIVED FROM as[] — THE RECORD NESTS IT PER VIA, AND THE ROW F
       },
       // No via authored a weight → the record said nothing → null, never a synthesized 1.
       { id: "plain", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, as: [{ via: "gap:G-1", relationship: "r" }] },
+      // A SOLE sub-unit author reaches the row — the max(1,…) floor would have eaten it, and every
+      // weight this suite asserted used to sit above 1, which is exactly how a floor hides under green.
+      { id: "slow", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, as: [{ via: "gap:G-1", relationship: "r", weight: 0.5 }] },
+      // …but a WEIGHTLESS author asserts the default, so 0.5 beside one reads 1 — max across authors
+      // stands ("if one author says it rots fast, it rots fast"), without a phantom author seeded in.
+      { id: "slowAndBare", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, as: [{ via: "gap:G-1", relationship: "r", weight: 0.5 }, { via: "rfc:RFC-1", relationship: "r" }] },
       // A legacy top-level figure is still honored if one ever appears…
       { id: "legacy", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, weight: 2 },
       // …and torn/zero values at either level stay "said nothing".
@@ -143,9 +149,11 @@ test("WEIGHT IS DERIVED FROM as[] — THE RECORD NESTS IT PER VIA, AND THE ROW F
   withWorld({ holds, dials: "", runs: {} }, ({ loadedRows }) => {
     const r = loadedRows({ agent: "systemview-test", now: NOW });
     const by = Object.fromEntries(r.held.map((x) => [x.id, x.weight]));
-    // Mirrors concepts.cjs:1542 — max across authors, "if one author says it rots fast, it rots fast".
+    // Mirrors concepts.cjs post-23d538b — max across authors, NO floor; band is the parse's [0.1,10].
     assert.strictEqual(by.heavy, 3);
     assert.strictEqual(by.legacy, 2);
+    assert.strictEqual(by.slow, 0.5, "a sole sub-unit author must reach the row — the floor ate this");
+    assert.strictEqual(by.slowAndBare, 1, "a weightless author asserts the default; max stands");
     // Absent, torn and zero all ship NULL — the row said nothing usable, and null is "said
     // nothing", which the window renders as the identity rather than as a fact to print.
     assert.strictEqual(by.plain, null);

@@ -129,8 +129,12 @@ function heldRows({ agent, now }) {
       weight: (() => {
         const as = Array.isArray(r.as) ? r.as : [];
         const authoredOf = (x) => (x && Number.isFinite(x.weight) && x.weight > 0 ? x.weight : null);
+        // NO FLOOR (autobot 23d538b, their ruling on my thread question): a sole author's 0.5 is a
+        // pressed, proven value (RFC-100 c-weight-ripens-never-reorders) and the old max(1, …) seed
+        // made it unreachable from any real row. A WEIGHTLESS author still asserts the default — so
+        // 0.5 beside a bare author reads 1 (max stands), and a SOLE 0.5 finally reads 0.5.
         if (as.some((x) => authoredOf(x) !== null))
-          return Math.max(1, ...as.map((x) => authoredOf(x) ?? 1));
+          return Math.max(...as.map((x) => authoredOf(x) ?? 1));
         const w = Number(r.weight);
         return Number.isFinite(w) && w > 0 ? w : null;
       })(),
