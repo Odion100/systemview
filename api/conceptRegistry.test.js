@@ -72,7 +72,29 @@ test("every field in the record travels — including the ones that are EMPTY, b
     assert.strictEqual(c.at, 1798130539687);
     assert.strictEqual(c.home, "system.md");
     assert.strictEqual(c.scope, "system");
-    assert.strictEqual(FIELDS.length, 13, "thirteen fields — change this deliberately, never by accident");
+    // 13 became 16 deliberately: `kind`, `by` and `pointer` joined for the citizen split
+    // (c-the-table-splits-by-citizen) — RFC-099's records carried them and the door dropped them.
+    assert.strictEqual(FIELDS.length, 16, "sixteen fields — change this deliberately, never by accident");
+  });
+});
+
+test("THE CITIZEN TRAVELS — kind, by and pointer ship, and a kindless row ships kind null, so a memory can never read as a definition downstream", () => {
+  const rows = [
+    { id: "claim", scope: "system", label: "claim", body: "a definition" },
+    { id: "old-row", scope: "system", label: "old", body: "written before kind existed" },
+    { id: "a-lesson", scope: "system", kind: "memory", by: "systemview-test", pointer: "RFCs/RFC-100.md", at: 5, body: "a dated thing somebody learned" },
+    { id: "a-passage", scope: "system", kind: "chunk", body: "an edge written on a passage" },
+  ];
+  withRegistry(rows, ({ conceptRegistry }) => {
+    const r = conceptRegistry({});
+    const by = Object.fromEntries(r.concepts.map((c) => [c.id, c]));
+    assert.strictEqual(by["claim"].kind, null); // the field exists and the row said nothing
+    assert.strictEqual(by["old-row"].kind, null);
+    assert.strictEqual(by["a-lesson"].kind, "memory");
+    assert.strictEqual(by["a-lesson"].by, "systemview-test");
+    assert.strictEqual(by["a-lesson"].pointer, "RFCs/RFC-100.md");
+    assert.strictEqual(by["a-passage"].kind, "chunk");
+    assert.ok(r.fields.includes("kind"), "the field list offers what the records carry");
   });
 });
 

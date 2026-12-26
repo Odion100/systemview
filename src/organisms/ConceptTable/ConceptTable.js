@@ -132,6 +132,27 @@ const ConceptTable = ({ compact = false }) => {
       });
   }, [all, query, hiddenScopes, index]);
 
+  // ── THE CITIZEN SPLIT (RFC-097 c-the-table-splits-by-citizen) ────────────────────────────────
+  // The store holds three kinds of record under one roof (RFC-099): DEFINITIONS (kind "concept",
+  // or silence — the rows written before kind existed), MEMORIES (dated things somebody learned),
+  // and CHUNK RECORDS (minted the moment an edge is authored on a passage). One flat list made
+  // every memory read as a definition — measured on the live store: 56 of 129 rows were memories
+  // and the head said "129 concepts". A kind this table does not know gets its OWN part rather
+  // than quietly joining the definitions, because an unknown citizen inflating a count is the
+  // exact fault the split exists to end.
+  const parts = useMemo(() => {
+    const citizenOf = (c) => (c.kind === "memory" ? "memory" : c.kind === "chunk" ? "chunk" : c.kind === null || c.kind === undefined || c.kind === "concept" ? "definition" : String(c.kind));
+    const by = new Map();
+    for (const r of rows) {
+      const k = citizenOf(r.c);
+      if (!by.has(k)) by.set(k, []);
+      by.get(k).push(r);
+    }
+    const known = ["definition", "memory", "chunk"];
+    const extras = [...by.keys()].filter((k) => !known.includes(k)).sort();
+    return [...known, ...extras].map((k) => ({ part: k, rows: by.get(k) || [] }));
+  }, [rows]);
+
   const toggle = (key) =>
     setOpen((prev) => {
       const next = new Set(prev);
@@ -207,11 +228,67 @@ const ConceptTable = ({ compact = false }) => {
   const scopes = (res && res.scopes) || [];
   const fields = (res && res.fields) || [];
 
+  // The head counts are the REGISTRY's populations, never the filter's — censusOf reads the whole
+  // answer so a narrow filter cannot make a citizen look extinct.
+  const censusOf = (part) =>
+    all.filter((c) =>
+      part === "memory"
+        ? c.kind === "memory"
+        : part === "chunk"
+          ? c.kind === "chunk"
+          : part === "definition"
+            ? c.kind === null || c.kind === undefined || c.kind === "concept"
+            : String(c.kind) === part,
+    ).length;
+
+  // What each part IS, said on the part — and the empty sentence is the part's own fact, not a
+  // generic blank. The chunk part in particular is EXPECTED empty until somebody writes on a
+  // passage, and "none yet" must not read like a filter ate them.
+  const PART = {
+    definition: {
+      word: "definitions",
+      reads: "what a thing IS — labels, aliases, edges",
+      empty: "No definition matches. The registry is fine — the filter or the scope chips are narrow.",
+      trail: null, // the default trailing column: aliases
+    },
+    memory: {
+      word: "memories",
+      reads: "dated things somebody learned, filed under the concepts they touch",
+      empty: "No memory matches — a memory is written the moment an agent learns something a future session would rediscover.",
+      trail: {
+        head: "when · by",
+        cell: (c) => (
+          <span className="ctbl__dated">
+            {Number.isFinite(Number(c.at)) && c.at ? <code>{new Date(Number(c.at)).toISOString().slice(0, 10)}</code> : <span className="ctbl__empty">undated</span>}
+            {c.by ? <code className="ctbl__by">{String(c.by)}</code> : null}
+          </span>
+        ),
+      },
+    },
+    chunk: {
+      word: "chunk records",
+      reads: "passages somebody wrote an edge on — a chunk stores nothing until then",
+      empty: "No passage has been written on — a chunk record exists from the first authored edge, and none carries one yet.",
+      trail: {
+        head: "address",
+        cell: (c) => <code className="ctbl__addr">{String(c.pointer || (c.docs || [])[0] || c.id)}</code>,
+      },
+    },
+  };
+  const partCopy = (part) =>
+    PART[part] || {
+      word: `${part} records`,
+      reads: "a kind this table was never taught — shown apart so it cannot inflate another part's count",
+      empty: "none match",
+      trail: null,
+    };
+
   return (
     <div className="ctbl">
       <div className="ctbl__head">
         <div className="ctbl__counts">
-          <strong>{res.total}</strong> concepts · <strong>{scopes.length}</strong> scopes
+          <strong>{censusOf("definition")}</strong> definitions · <strong>{censusOf("memory")}</strong> memories ·{" "}
+          <strong>{censusOf("chunk")}</strong> chunk records · <strong>{scopes.length}</strong> scopes
           {rows.length !== all.length ? (
             <>
               {" "}
@@ -257,34 +334,48 @@ const ConceptTable = ({ compact = false }) => {
         </div>
       </div>
 
-      <table className="ctbl__table">
-        <thead>
-          <tr>
-            <th scope="col" className="ctbl__th-x" aria-label="expand" />
-            <th scope="col">concept</th>
-            <th scope="col">scope</th>
-            <th scope="col" className="ctbl__num" title="relations this concept declares">
-              out
-            </th>
-            <th scope="col" className="ctbl__num" title="relations pointing AT this concept, counted across the whole set">
-              in
-            </th>
-            <th scope="col">aliases</th>
-          </tr>
-        </thead>
-        <ConceptRows
-          rows={rows}
-          fields={fields}
-          colSpan={6}
-          compact={compact}
-          emptyNote={`No concept matches that filter. ${all.length} are loaded — the registry is fine, the filter is narrow.`}
-          open={open}
-          onToggle={toggle}
-          onWalk={walk}
-          resolves={(t) => index.byKey.has(`${t.scope}/${t.id}`)}
-          rowRefs={rowRefs}
-        />
-      </table>
+      {parts.map(({ part, rows: partRows }) => {
+        const copy = partCopy(part);
+        const trail = copy.trail;
+        return (
+          <section key={part} className={`ctbl__part ctbl__part--${part}`}>
+            <h4 className="ctbl__part-head">
+              <span className="ctbl__part-word">{copy.word}</span>
+              <span className="ctbl__part-count">{partRows.length}</span>
+              <span className="ctbl__part-reads">{copy.reads}</span>
+            </h4>
+            <table className="ctbl__table">
+              <thead>
+                <tr>
+                  <th scope="col" className="ctbl__th-x" aria-label="expand" />
+                  <th scope="col">{part === "memory" ? "memory" : part === "chunk" ? "record" : "concept"}</th>
+                  <th scope="col">scope</th>
+                  <th scope="col" className="ctbl__num" title="relations this record declares">
+                    out
+                  </th>
+                  <th scope="col" className="ctbl__num" title="relations pointing AT this record, counted across the whole set">
+                    in
+                  </th>
+                  <th scope="col">{trail ? trail.head : "aliases"}</th>
+                </tr>
+              </thead>
+              <ConceptRows
+                rows={partRows}
+                fields={fields}
+                colSpan={6}
+                compact={compact}
+                trail={trail}
+                emptyNote={copy.empty}
+                open={open}
+                onToggle={toggle}
+                onWalk={walk}
+                resolves={(t) => index.byKey.has(`${t.scope}/${t.id}`)}
+                rowRefs={rowRefs}
+              />
+            </table>
+          </section>
+        );
+      })}
     </div>
   );
 };

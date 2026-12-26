@@ -74,14 +74,18 @@ beforeEach(() => {
   serve(ANSWER);
 });
 
+// THE CITIZEN SPLIT (c-the-table-splits-by-citizen) made this surface THREE tables — definitions,
+// memories, chunk records — so the single-table queries scope to the definitions part, which is
+// where every kindless fixture row lands (silence means definition).
+const defTable = () => document.querySelector(".ctbl__part--definition table");
 const ready = async () => {
   render(<ConceptTable />);
-  await waitFor(() => expect(screen.getByRole("table")).toBeInTheDocument());
+  await waitFor(() => expect(defTable()).toBeInTheDocument());
 };
 
 test("IT IS A REGULAR TABLE — a header whose columns mean the same thing all the way down, one row per concept", async () => {
   await ready();
-  const heads = screen.getAllByRole("columnheader").map((h) => h.textContent.trim());
+  const heads = within(defTable()).getAllByRole("columnheader").map((h) => h.textContent.trim());
   // NO TIME COLUMN — his instruction 2026-12-25, *"all the times, the two sets of times"*. Asserted
   // as the exact list rather than as a contains, so adding one back fails here.
   expect(heads).toEqual(["", "concept", "scope", "out", "in", "aliases"]);
@@ -178,7 +182,7 @@ test("the filter narrows rows and SAYS SO, and an empty result blames the filter
   expect(screen.getAllByRole("row").filter((r) => r.classList.contains("ctbl__row"))).toHaveLength(1);
 
   fireEvent.change(screen.getByLabelText("Filter concepts"), { target: { value: "zzz-nothing" } });
-  expect(screen.getByText(/the registry is fine, the filter is narrow/)).toBeInTheDocument();
+  expect(screen.getByText(/The registry is fine — the filter or the scope chips are narrow/)).toBeInTheDocument();
 });
 
 test("hiding a scope is a state he can SEE — a hidden scope must not look like a scope that does not exist", async () => {
@@ -420,7 +424,7 @@ const servingWithTenancyDoorOpen = () => {
 test("THE TABLE NEVER ASKS FOR ONE AGENT'S TENANCY — the door answers, and this surface does not call it, because the set is not per-agent", async () => {
   servingWithTenancyDoorOpen();
   render(<ConceptTable />);
-  await waitFor(() => expect(screen.getByRole("table")).toBeInTheDocument());
+  await waitFor(() => expect(defTable()).toBeInTheDocument());
   expect(mockAgent.concepts).toHaveBeenCalled();
   expect(mockAgent.loadedRows).not.toHaveBeenCalled();
 });
@@ -428,8 +432,8 @@ test("THE TABLE NEVER ASKS FOR ONE AGENT'S TENANCY — the door answers, and thi
 test("THERE IS NO CLIFF COLUMN AND NO PER-AGENT HEADER — the columns mean the same thing for every reader", async () => {
   servingWithTenancyDoorOpen();
   render(<ConceptTable />);
-  await waitFor(() => expect(screen.getByRole("table")).toBeInTheDocument());
-  const heads = screen.getAllByRole("columnheader").map((h) => h.textContent.trim());
+  await waitFor(() => expect(defTable()).toBeInTheDocument());
+  const heads = within(defTable()).getAllByRole("columnheader").map((h) => h.textContent.trim());
   expect(heads).toEqual(["", "concept", "scope", "out", "in", "aliases"]);
   expect(document.querySelector(".ctbl__cliff")).toBeNull();
   expect(screen.queryByText(/loaded by/i)).toBeNull();
@@ -438,7 +442,7 @@ test("THERE IS NO CLIFF COLUMN AND NO PER-AGENT HEADER — the columns mean the 
 test("A CALLER THAT STILL PASSES AN AGENT CANNOT RE-SCOPE THE SET OR BRING THE COLUMN BACK — a stale prop must change nothing rather than half-work", async () => {
   servingWithTenancyDoorOpen();
   render(<ConceptTable agent="systemview-test" />);
-  await waitFor(() => expect(screen.getByRole("table")).toBeInTheDocument());
+  await waitFor(() => expect(defTable()).toBeInTheDocument());
   expect(screen.getAllByRole("row").filter((r) => r.classList.contains("ctbl__row"))).toHaveLength(3);
   expect(mockAgent.loadedRows).not.toHaveBeenCalled();
   expect(document.querySelector(".ctbl__cliff")).toBeNull();
@@ -457,15 +461,92 @@ test("A CALLER THAT STILL PASSES AN AGENT CANNOT RE-SCOPE THE SET OR BRING THE C
 test("COMPACT CHANGES NOTHING NOW, AND NEITHER SHAPE CARRIES A TENANCY CELL — the prop only ever shaped the cliff, which has left", async () => {
   servingWithTenancyDoorOpen();
   const plain = render(<ConceptTable />);
-  await waitFor(() => expect(screen.getByRole("table")).toBeInTheDocument());
-  const heads = () => screen.getAllByRole("columnheader").map((h) => h.textContent.trim());
+  await waitFor(() => expect(defTable()).toBeInTheDocument());
+  const heads = () => within(defTable()).getAllByRole("columnheader").map((h) => h.textContent.trim());
   const plainHeads = heads();
   expect(document.querySelector(".ctbl__ten")).toBeNull();
   plain.unmount();
 
   render(<ConceptTable compact />);
-  await waitFor(() => expect(screen.getByRole("table")).toBeInTheDocument());
+  await waitFor(() => expect(defTable()).toBeInTheDocument());
   expect(heads()).toEqual(plainHeads);
   expect(document.querySelector(".ctbl__ten")).toBeNull();
   expect(document.querySelector(".ctbl__cliff")).toBeNull();
+});
+
+// ── THE CITIZEN SPLIT — c-the-table-splits-by-citizen (RFC-097) ────────────────────────────────
+// The store holds three kinds of record under one roof (RFC-099), and one flat list made every
+// memory read as a definition — measured live: 56 of 129 rows were memories and the head said
+// "129 concepts". These pins are the claim: three parts, each row carrying its own nature's
+// fields, and no part's population inflating another's.
+describe("the table splits by citizen", () => {
+  const KINDED = {
+    ...ANSWER,
+    total: 5,
+    returned: 5,
+    concepts: [
+      ARC, // kindless — written before kind existed; silence means definition
+      concept("system", "claim", [], { kind: "concept" }),
+      concept("system", "a-lesson", [], { kind: "memory", by: "systemview-test", at: 1798200000000, pointer: "RFCs/RFC-100.md" }),
+      concept("system", "another-lesson", [], { kind: "memory", by: "autobot", at: null }),
+      concept("system", "a-passage", [], { kind: "chunk", pointer: "corpus:how-we-work:claims.md#What a claim is" }),
+    ],
+  };
+
+  it("renders three parts with their own headings, and the head counts each population apart", async () => {
+    serve(KINDED);
+    render(<ConceptTable />);
+    await waitFor(() => expect(defTable()).toBeInTheDocument());
+    const parts = [...document.querySelectorAll(".ctbl__part")];
+    expect(parts.map((p) => p.querySelector(".ctbl__part-word").textContent)).toEqual([
+      "definitions",
+      "memories",
+      "chunk records",
+    ]);
+    expect(parts.map((p) => p.querySelector(".ctbl__part-count").textContent)).toEqual(["2", "2", "1"]);
+    // the head line counts each citizen apart — a memory can never inflate the definitions count
+    const head = document.querySelector(".ctbl__counts").textContent;
+    expect(head).toContain("2 definitions");
+    expect(head).toContain("2 memories");
+    expect(head).toContain("1 chunk records");
+  });
+
+  it("a memory row carries its date and author where a definition carries aliases; a chunk row its address", async () => {
+    serve(KINDED);
+    render(<ConceptTable />);
+    await waitFor(() => expect(defTable()).toBeInTheDocument());
+    const memPart = document.querySelector(".ctbl__part--memory");
+    expect(within(memPart).getAllByRole("columnheader").map((h) => h.textContent.trim())).toContain("when · by");
+    const lesson = within(memPart).getAllByText("a-lesson")[0].closest("tr");
+    expect(within(lesson).getByText("2026-12-25")).toBeInTheDocument();
+    expect(within(lesson).getByText("systemview-test")).toBeInTheDocument();
+    // an undated memory says so rather than inventing a moment
+    const undated = within(memPart).getAllByText("another-lesson")[0].closest("tr");
+    expect(within(undated).getByText("undated")).toBeInTheDocument();
+
+    const chunkPart = document.querySelector(".ctbl__part--chunk");
+    expect(within(chunkPart).getByText("corpus:how-we-work:claims.md#What a claim is")).toBeInTheDocument();
+  });
+
+  it("an empty chunk part says WHY it is empty — expected until somebody writes on a passage — and never reads as a filter result", async () => {
+    serve(ANSWER); // no chunk rows at all
+    render(<ConceptTable />);
+    await waitFor(() => expect(defTable()).toBeInTheDocument());
+    const chunkPart = document.querySelector(".ctbl__part--chunk");
+    expect(within(chunkPart).getByText(/No passage has been written on/)).toBeInTheDocument();
+  });
+
+  it("a kind this table was never taught gets its OWN part rather than quietly joining the definitions", async () => {
+    serve({
+      ...ANSWER,
+      concepts: [...ANSWER.concepts, concept("system", "a-stranger", [], { kind: "prophecy" })],
+    });
+    render(<ConceptTable />);
+    await waitFor(() => expect(defTable()).toBeInTheDocument());
+    const strange = document.querySelector(".ctbl__part--prophecy");
+    expect(strange).toBeTruthy();
+    expect(within(strange).getAllByText("a-stranger").length).toBeGreaterThan(0);
+    // and the definitions count did not grow
+    expect(document.querySelector(".ctbl__part--definition .ctbl__part-count").textContent).toBe("3");
+  });
 });

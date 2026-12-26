@@ -100,6 +100,10 @@ const ConceptRows = ({
   compact = false,
   colSpan = 7,
   emptyNote = null,
+  // THE TRAILING COLUMN IS THE CITIZEN'S OWN (c-the-table-splits-by-citizen): a definition row
+  // carries its aliases, a memory row its date and author, a chunk row its address. `trail` is
+  // {head, cell(c)}; null keeps the default aliases column, so the existing callers change nothing.
+  trail = null,
   open,
   onToggle,
   onWalk,
@@ -218,7 +222,9 @@ const ConceptRows = ({
               </td>
             ) : null}
             <td className="ctbl__aliases">
-              {(c.aliases || []).length ? (
+              {trail ? (
+                trail.cell(c)
+              ) : (c.aliases || []).length ? (
                 (c.aliases || []).map((a) => (
                   <code key={a} className="ctbl__alias">
                     {a}

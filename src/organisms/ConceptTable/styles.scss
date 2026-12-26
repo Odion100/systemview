@@ -363,3 +363,54 @@
     }
   }
 }
+
+// ── THE CITIZEN PARTS (c-the-table-splits-by-citizen) ───────────────────────────────────────────
+// Three tables under one head: definitions, memories, chunk records. The part head is quiet — the
+// rows stay the subject — and each part's count sits beside its word so no population can read as
+// another's.
+.ctbl__part {
+  margin-top: 14px;
+
+  &-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 4px;
+    padding: 6px 2px 2px;
+    font-weight: 400;
+    border-top: 1px solid var(--sv-border-soft);
+  }
+
+  &-word {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sv-text-strong);
+  }
+
+  &-count {
+    font-size: 11px;
+    font-family: monospace;
+    color: var(--sv-text-muted);
+  }
+
+  &-reads {
+    font-size: 10.5px;
+    color: var(--sv-text-faint);
+  }
+}
+
+.ctbl__dated {
+  display: inline-flex;
+  gap: 8px;
+  align-items: baseline;
+
+  code { font-size: 11px; }
+  .ctbl__by { color: var(--sv-text-muted); }
+}
+
+.ctbl__addr {
+  font-size: 11px;
+  word-break: break-all;
+}

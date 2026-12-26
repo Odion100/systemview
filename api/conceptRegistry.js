@@ -43,6 +43,15 @@ function read() {
 const FIELDS = [
   "id",
   "scope",
+  // THE CITIZEN — RFC-097 c-the-table-splits-by-citizen. The store holds three kinds of record
+  // under one roof (RFC-099): definitions (kind "concept", or silence — the old rows wrote none),
+  // memories (kind "memory", dated things somebody learned), and chunk records (kind "chunk",
+  // minted the moment an edge is authored on a passage). A door that dropped `kind` made every
+  // memory read as a definition — measured on the live store the day this was added: 56 of 129
+  // rows were memories and the table counted "129 concepts".
+  "kind",
+  "by",
+  "pointer",
   "label",
   "body",
   "why",
