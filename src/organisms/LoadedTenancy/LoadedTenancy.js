@@ -315,18 +315,54 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
   // the window file exists) — until then the frozen bar stands at its foot rather than wearing a
   // length nothing measured.
   const frozen = lane.lost || (lane.group === "skill" && lane.row && lane.row.open === false);
+  // G-159 — THE CLOSE POSITION, when the record carries one: where the window stood when the run
+  // closed, as a 0..1 fraction off the door. Excluded-by-name before Number(), fifth member of
+  // that family on this page.
+  const closeP = (() => {
+    const v = lane.row ? lane.row.closeP : null;
+    if (v === null || v === undefined) return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) * 100 : null;
+  })();
+  let unplaced = false;
   if (ruler.delta && !lane.undated) {
     const fq0 = ruler.footQ({ p: posP, tokens: tok });
     footStandIn = fq0 === null;
-    const fq = fq0 === null ? 0 : fq0;
-    footX = ruler.x(fq);
-    headX = ruler.x(ruler.headQ(fq, frozen ? 0 : laneWeight));
+    // A BAR IS BORN ON THE NOW LINE — his rule, read off BUApp's chart (G-159): "you're lined up
+    // with now when you first start, and then you start growing and you follow now." So the
+    // stand-in for an unmeasured OPEN row is a width-zero mark AT NOW, which is exactly what a
+    // just-born bar is — never a 25-point bar footed at the empty window, the lie he caught (an
+    // agent at 55% wearing a full rot history one minute old). An unmeasured CLOSED row has no
+    // honest place at all unless its close was stamped: it is UNPLACED, and absence is said
+    // instead of drawn.
+    let fq;
+    if (fq0 !== null) fq = fq0;
+    else if (!frozen) fq = ruler.np;
+    else fq = closeP; // a frozen row's last honest position, when the close was stamped
+    unplaced = fq === null || fq === undefined;
+    if (!unplaced) {
+      footX = ruler.x(fq);
+      // A CLOSED RUN KEEPS THE LENGTH IT HAD AT ITS CLOSE — his catch, now drawable because the
+      // record carries the position (G-159's closePos): head = the close reading, capped at the
+      // finish distance like any head. Without a stamp the frozen bar stays a point at its foot,
+      // which is the old honest floor.
+      const headQv = frozen
+        ? closeP !== null && fq0 !== null
+          ? fq + Math.min(Math.max(0, closeP - fq), BASE_DELTA_PCT)
+          : fq
+        : ruler.headQ(fq, laneWeight);
+      headX = ruler.x(headQv);
+    } else {
+      footX = ruler.x(ruler.np);
+      headX = footX; // geometry unused — the span is not drawn for an unplaced row
+    }
     // A lost row gets no finish line — its clock stopped at the cliff and a finish line on a dead
-    // bar is decoration. And a finish line PAST THE DRAWABLE EDGE is not drawn at all: clamping it
-    // to the edge would place a mark somewhere it is not, which is the one thing a static line
-    // must never do.
-    if (!lane.lost) {
-      const finQ = ruler.finishQ(fq);
+    // bar is decoration. A STAND-IN foot gets none either: the finish is foot+25 and a presumed
+    // foot would hang a static line on an unmeasured place. And a finish line PAST THE DRAWABLE
+    // EDGE is not drawn at all: clamping it to the edge would place a mark somewhere it is not,
+    // which is the one thing a static line must never do.
+    if (!lane.lost && !footStandIn) {
+      const finQ = ruler.finishQ(fq0);
       limitX = finQ !== null && finQ <= ruler.edgePct ? ruler.x(finQ) : null;
     }
   } else {
@@ -381,6 +417,12 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
           ) : null}
           {lane.undated ? (
             <span className="lt-lane__undated">no moment in the record — nothing to place</span>
+          ) : unplaced ? (
+            // G-159 — a closed run with no position stamped at either end. Absence stated beats a
+            // bar drawn somewhere it never stood.
+            <span className="lt-lane__undated" data-unplaced="yes">
+              closed with no position on record — nothing to place
+            </span>
           ) : (
             <span
               className={`lt-span lt-span--${lane.group}${lane.reachesNow ? " lt-span--now" : ""}${
@@ -399,7 +441,7 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
               data-reaches-now={lane.reachesNow ? "yes" : "no"}
               data-lost={lostAttr}
               data-foot-standin={footStandIn ? "yes" : undefined}
-              title={footStandIn ? "no position in this row's record — the foot stands in at the origin; the bar still moves only on measurement" : undefined}
+              title={footStandIn ? "no birth position in this row's record (G-159) — drawn at now, where a just-born bar stands; it grows from here as the window grows" : undefined}
             >
               <i className="lt-span__entry" />
               {lane.reachesNow ? <i className="lt-span__edge" /> : <i className="lt-span__last" />}

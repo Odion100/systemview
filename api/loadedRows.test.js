@@ -187,6 +187,57 @@ test("A SKILL ROWS BESIDE THE CONCEPTS, off the RUNS — the record RFC-097's Te
   });
 });
 
+// ── G-159 — a run is born and closed at a POSITION, and the door derives it raw ────────────────
+test("A SKILL RUN'S BIRTH AND CLOSE POSITIONS ride the row, derived from raw tokens/window — the stored pct is never read", () => {
+  const stamped = {
+    [runName(NOW - 5 * MIN)]: {
+      source: "skill:born-mid-window",
+      session: "session:systemview-test:abc-123",
+      items: [{ state: "done" }],
+      // pct deliberately WRONG (a rounded integer, the units trap): a door that reads it ships 55
+      // where the fraction is 0.55 — the same hundred-times-apart lie G-157's door dodged.
+      openPos: { tokens: 110_000, window: 200_000, at: NOW - 5 * MIN, pct: 55 },
+      closePos: { tokens: 160_000, window: 200_000, at: NOW - 1 * MIN, pct: 80 },
+    },
+  };
+  withWorld({ holds: HOLDS, dials: DIALS, runs: stamped }, ({ loadedRows }) => {
+    const s = loadedRows({ agent: "systemview-test", now: NOW }).skills[0];
+    assert.ok(s.pos, "the birth position rides as pos — the same field a held row's ledger position wears");
+    assert.ok(Math.abs(s.pos.p - 0.55) < 1e-9, "fraction DERIVED from tokens/window, never the rounded pct");
+    assert.strictEqual(s.pos.at, NOW - 5 * MIN, "the stamp keeps its own clock");
+    assert.ok(Math.abs(s.closeP - 0.8) < 1e-9, "the close position rides beside it — the length the bar keeps");
+  });
+});
+
+test("AN UNSTAMPED RUN ANSWERS NULL POSITIONS — absent is not zero, and a torn or windowless stamp is an absence", () => {
+  const runs = {
+    [runName(NOW - 5 * MIN)]: {
+      source: "skill:unstamped",
+      session: "session:systemview-test:abc-123",
+      items: [{ state: "active" }],
+    },
+    [runName(NOW - 6 * MIN)]: {
+      source: "skill:windowless",
+      session: "session:systemview-test:abc-123",
+      items: [{ state: "active" }],
+      openPos: { tokens: 50_000, window: 0, at: NOW },
+    },
+    [runName(NOW - 7 * MIN)]: {
+      source: "skill:born-at-zero",
+      session: "session:systemview-test:abc-123",
+      items: [{ state: "active" }],
+      openPos: { tokens: 0, window: 200_000, at: NOW },
+    },
+  };
+  withWorld({ holds: HOLDS, dials: DIALS, runs }, ({ loadedRows }) => {
+    const by = Object.fromEntries(loadedRows({ agent: "systemview-test", now: NOW }).skills.map((s) => [s.name, s]));
+    assert.strictEqual(by.unstamped.pos, null, "no stamp, no position — the chart renders UNPLACED or born-on-now, never a foot at the empty window");
+    assert.strictEqual(by.unstamped.closeP, null);
+    assert.strictEqual(by.windowless.pos, null, "a windowless reading cannot place a fraction");
+    assert.ok(by["born-at-zero"].pos && by["born-at-zero"].pos.p === 0, "zero tokens is a REAL reading — a run genuinely born at the empty window says 0, not null");
+  });
+});
+
 test("THE OPEN TIME IS READ OFF THE RUN ID, not off updatedAt — a run opened this morning and touched a minute ago must not read one minute old", () => {
   withWorld({ holds: HOLDS, dials: DIALS, runs: RUNS }, ({ loadedRows, openedAtOf }) => {
     const s = loadedRows({ agent: "systemview-test", now: NOW }).skills[0];

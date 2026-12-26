@@ -13,7 +13,8 @@
 //     first delta build carried a time-share stand-in (age against the cliff span) and it made bars
 //     and their lines DRIFT with the wall clock at zero context gain — the exact motion he saw and
 //     refused. Nothing in this frame consumes an age. A row the record cannot place is a STAND-IN
-//     at the origin and says so; it does not quietly ride a clock.
+//     ON THE NOW LINE and says so (G-159: "you're lined up with now when you first start") — a
+//     width-zero mark where a just-born bar stands, never a fabricated span from the origin.
 //   · THE FRAME IS STATIC; ONLY BARS MOVE, AND ONLY ON A MEASUREMENT. The grid (0%, the cliff, the
 //     valve) is config. The per-row finish line sits at a fixed distance from the foot. The now
 //     line and every bar's head move when a reading lands — never between readings.
@@ -79,9 +80,10 @@ export function deltaAxis({ softPct, hardPct, nowPct, newestPos } = {}) {
   const newest = num(newestPos);
 
   // THE FOOT, in window points, from a MEASUREMENT or not at all. `p` is a ledger position (a
-  // fraction of the raw window — held rows); `tokens` is a dial's reading placed as its share of
-  // the newest reading (concept rows). No measurement → null: the caller draws the stand-in at the
-  // origin AND SAYS SO — nothing here consumes an age, because there is no time factor.
+  // fraction of the raw window — held rows, and since G-159 a run's birth stamp); `tokens` is a
+  // dial's reading placed as its share of the newest reading (concept rows). No measurement →
+  // null: the caller draws the stand-in ON THE NOW LINE for a living row and SAYS SO, and states
+  // absence for a closed one — nothing here consumes an age, because there is no time factor.
   const footQ = ({ p, tokens } = {}) => {
     const pf = num(p);
     if (pf !== null) return Math.max(0, Math.min(1, pf)) * 100;

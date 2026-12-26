@@ -873,11 +873,13 @@ describe("the delta state draws the real-percent axis", () => {
     expect(pctOf(placed, "left")).toBeCloseTo(x(50), 0);
     expect(pctOf(placed, "width")).toBeCloseTo((20 / 62) * 100, 0);
     expect(placed.getAttribute("data-foot-standin")).toBeNull();
-    // The unplaced row plants at the origin AND SAYS SO — and its bar still obeys the cap: 25
-    // displayed points, never a wall-to-wall stretch (the live-window symptom that opened G-156).
+    // The unplaced row is BORN ON THE NOW LINE and SAYS SO (G-159's rule, replacing the origin
+    // stand-in): a width-zero mark at now, not a 25-point span nothing measured — the same lie in
+    // held clothing that the skill bar wore on BUApp's chart.
     const unplaced = spanIn(laneNamed(container, "unplaced"));
     expect(unplaced.getAttribute("data-foot-standin")).toBe("yes");
-    expect(pctOf(unplaced, "width")).toBeCloseTo((25 / 62) * 100, 0);
+    expect(pctOf(unplaced, "left")).toBeCloseTo(x(50), 0);
+    expect(pctOf(unplaced, "width")).toBe(0);
   });
 
   it("NOTHING MOVES WITH THE CLOCK — his ruling: two mounts an age apart draw byte-identical bars", async () => {
@@ -949,23 +951,47 @@ describe("the delta state draws the real-percent axis", () => {
     expect(unmeasured.container.querySelector("#lt-pnow-dial").disabled).toBe(false);
   });
 
-  it("a CLOSED run froze at its close — no growth, like a lost row; an open one is still living and grows", async () => {
+  it("a CLOSED run keeps the length it closed at when the record says where; unstamped it is UNPLACED, and an open unstamped run is BORN ON THE NOW LINE", async () => {
     // His catch on the first live delta: closed runs were drawing full 25-point bars — "the bar
-    // was supposed to be the length when the run was closed." Where it froze is a position the
-    // run record does not carry yet (G-159), so the frozen bar stands at its foot, honest and
-    // blunt, rather than wearing a length nothing measured.
+    // was supposed to be the length when the run was closed." And his second catch, on BUApp's
+    // chart (G-159): a one-minute-old run footed at the empty window for an agent at 55% — "it's
+    // supposed to start wherever they are now when you first start; you're lined up with now and
+    // then you start growing." So: a stamped run foots at its birth position and a closed one
+    // keeps its measured length; an unstamped OPEN run is a width-zero mark AT NOW; an unstamped
+    // CLOSED run has no honest place at all and SAYS so instead of drawing.
     const { container } = await mount(
       withCounts({
-        skills: [skill("walked-out", 55 * MIN, { open: false }), skill("alive", 55 * MIN, { open: true })],
+        skills: [
+          skill("walked-out", 55 * MIN, { open: false }),
+          skill("alive", 55 * MIN, { open: true }),
+          skill("measured-whole", 55 * MIN, { open: false, pos: { p: 0.3, at: NOW - 50 * MIN }, closeP: 0.42 }),
+          skill("born-mid-window", 10 * MIN, { open: true, pos: { p: 0.45, at: NOW - 10 * MIN } }),
+        ],
         cliff: cliffAt(30 * MIN, { cost: COST, costAbsent: null }),
         window: { p: null, softPct: 50, hardPct: 60, reachable: true, absent: false, override: "none" },
       }),
     );
     pressDelta(container);
-    const closed = spanIn(laneNamed(container, "walked-out"));
-    expect(pctOf(closed, "width")).toBe(0);
+    // Closed, unstamped: absence stated, never drawn — no span, the words instead.
+    const lane = laneNamed(container, "walked-out");
+    expect(spanIn(lane)).toBeFalsy();
+    expect(lane.textContent).toContain("closed with no position on record");
+    // Open, unstamped: born on the now line — a width-zero mark at now (50), not a 25-point bar
+    // footed at the origin. It wears the stand-in attribute so the presumption is legible.
     const open = spanIn(laneNamed(container, "alive"));
-    expect(pctOf(open, "width")).toBeCloseTo((25 / 62) * 100, 0); // origin stand-in foot, capped growth
+    expect(pctOf(open, "left")).toBeCloseTo(x(50), 0);
+    expect(pctOf(open, "width")).toBe(0);
+    expect(open.getAttribute("data-foot-standin")).toBe("yes");
+    // Closed with BOTH stamps: foot at its birth (30), head at its close (42) — the bar keeps the
+    // length it had when the run closed, exactly his sentence.
+    const whole = spanIn(laneNamed(container, "measured-whole"));
+    expect(pctOf(whole, "left")).toBeCloseTo(x(42), 0);
+    expect(pctOf(whole, "width")).toBeCloseTo((12 / 62) * 100, 0);
+    // Open with a birth stamp: foot REAL at 45, head following now (50) — lined up and growing.
+    const born = spanIn(laneNamed(container, "born-mid-window"));
+    expect(pctOf(born, "left")).toBeCloseTo(x(50), 0);
+    expect(pctOf(born, "width")).toBeCloseTo((5 / 62) * 100, 0);
+    expect(born.getAttribute("data-foot-standin")).toBeNull();
   });
 
   it("a dial carrying contextTokens plants its FOOT for real — and grows a delta bar from there, like every row", async () => {
@@ -978,17 +1004,19 @@ describe("the delta state draws the real-percent axis", () => {
     expect(pctOf(span, "width")).toBeCloseTo((5 / 62) * 100, 0);
   });
 
-  it("a held bar runs from its foot at the RIGHT leftward — and the CAP holds it at 25 displayed points", async () => {
+  it("an unmeasured held row is born on the now line — a mark at now, never a fabricated span", async () => {
     // The regression this suite owed: it pinned feet and marks and never a bar's WIDTH, so the
     // Number(null) collapse (every tokenless now-end reading as the origin) shipped unseen.
     const { container } = await mount(REAL);
     pressDelta(container);
     const span = spanIn(laneNamed(container, "claim"));
     expect(span.className).toContain("lt-span--rtl");
-    // No position on the record → the foot stands in at the origin; the head is the CAPPED delta —
-    // "the bar will only go to the delta that we say is the max" — so 25 points, not now's 50.
-    expect(pctOf(span, "left")).toBeCloseTo(x(25), 0);
-    expect(pctOf(span, "width")).toBeCloseTo((25 / 62) * 100, 0);
+    // No position on the record → BORN ON THE NOW LINE (G-159's rule, replacing the origin
+    // stand-in that drew a 25-point history nothing measured): a width-zero mark at now, wearing
+    // the stand-in attribute, growing from here as the window grows.
+    expect(pctOf(span, "left")).toBeCloseTo(x(50), 0);
+    expect(pctOf(span, "width")).toBe(0);
+    expect(span.getAttribute("data-foot-standin")).toBe("yes");
   });
 
   it("WEIGHT IS THE BAR'S SPEED AND THE FINISH LINE NEVER MOVES — a weighted bar runs ahead of now toward a static line", async () => {

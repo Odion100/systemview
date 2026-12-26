@@ -377,6 +377,22 @@ function touchedSkills({ agent, since, now }) {
     const openedAt = openedAtOf(name);
     if (since && (openedAt || 0) < since) continue;
     const items = Array.isArray(run && run.items) ? run.items : [];
+    // G-159 — WHERE THE WINDOW STOOD at the run's open and close, when the record carries the
+    // stamps. The fraction is DERIVED from raw tokens/window here, never read off a stored
+    // percentage — the same units trap the G-157 door dodged (a rounded pct is a hundred times
+    // apart from a fraction, and somebody always trusts it). Absent, torn or windowless stamps
+    // answer null, because absent is not zero: a null foot renders as born-on-now, a zero foot
+    // claims the empty window.
+    const fracOf = (stamp) => {
+      if (!stamp || typeof stamp !== "object") return null;
+      if (stamp.tokens === null || stamp.tokens === undefined) return null;
+      const t = Number(stamp.tokens);
+      const w = Number(stamp.window);
+      if (!Number.isFinite(t) || t < 0 || !(w > 0)) return null;
+      return { p: Math.min(1, t / w), at: Number.isFinite(Number(stamp.at)) ? Number(stamp.at) : null };
+    };
+    const openPos = fracOf(run && run.openPos);
+    const closePos = fracOf(run && run.closePos);
     skills.push({
       kind: "skill",
       name: source.slice("skill:".length),
@@ -384,6 +400,10 @@ function touchedSkills({ agent, since, now }) {
       run: name.replace(/^run-|\.json$/g, ""),
       by: slot,
       session: session || null,
+      // The birth position rides as `pos` — the same field a held row's ledger position wears, so
+      // the chart's one foot-reader places both without a second path. The close rides beside it.
+      pos: openPos ? { p: openPos.p, at: openPos.at } : null,
+      closeP: closePos ? closePos.p : null,
       openedAt,
       updatedAt: Number(run && run.updatedAt) || null,
       ageMs: openedAt ? Math.max(0, now - openedAt) : null,
