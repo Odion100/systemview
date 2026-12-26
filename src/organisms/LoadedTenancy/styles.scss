@@ -498,14 +498,34 @@
   &--concept &__last { width: 8px; height: 8px; margin-top: -4px; right: -4px; }
   &--concept &__entry { width: 4px; height: 4px; margin-top: -2px; left: -2px; }
 
-  // RIGHT-TO-LEFT (the delta axis) — the bar grows leftward into the compaction lines, so the
-  // entry marks the span's RIGHT end and the now edge is its LEFT. His read of the first build's
-  // caps: "the T is pointing in the right direction for me — what's wrong is the chart."
-  &--rtl &__entry { left: auto; right: -3px; }
-  &--rtl &__edge { right: auto; left: -1px; }
+  // RIGHT-TO-LEFT (the delta axis) — the bar grows leftward into the compaction lines, and HIS
+  // GRAMMAR FOR THE CAPS, which the first mirror got backwards: "the T at the bottom of the bar
+  // represents the BASE… the T with a thing sticking out makes like an arrow." The T — the tall
+  // flush cap — is the BASE and sits at the FOOT (the right end, toward 0%); the far end is the
+  // TIP, a dot at wherever the bar has reached. Base, shaft, tip: an arrow pointing at the cliff.
+  &--rtl &__entry {
+    left: auto;
+    right: -1px;
+    top: -4px;
+    bottom: -4px;
+    width: 3px;
+    height: auto;
+    margin-top: 0;
+    border-radius: 1px;
+  }
+  &--rtl &__edge {
+    right: auto;
+    left: -3px;
+    top: 50%;
+    bottom: auto;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 50%;
+  }
   &--rtl &__last { right: auto; left: -3px; }
   &--concept#{&}--rtl &__last { right: auto; left: -4px; }
-  &--concept#{&}--rtl &__entry { left: auto; right: -2px; }
+  &--concept#{&}--rtl &__entry { left: auto; right: -2px; top: -3px; bottom: -3px; width: 2px; height: auto; margin-top: 0; }
 }
 
 // ── the detail: the row object's own keys, printed ────────────────────────────────────────────
