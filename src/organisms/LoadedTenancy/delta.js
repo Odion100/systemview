@@ -137,12 +137,15 @@ export function deltaAxis({ softPct, hardPct, nowPct, newestPos } = {}) {
         .filter((t) => t < soft - 6 && t < edgePct)
         .map((t) => ({ label: `${t}%`, pct: x(t) })),
       // THE CLIFF — dotted, through the lanes — and the VALVE with it: two lines, each its own
-      // tone, so where a bar stands between them is readable without the ruler. The cliff tick
-      // wears ONLY its percent — his catch: "the word 50% has auto compaction next to it, which
-      // pushes it from what actually is." The red and the dots say which line this is.
-      { label: `${soft}%`, pct: x(soft), boundary: true },
-      { label: `hard valve · ${hard}%`, pct: x(hard), hard: true },
-      { label: "now", pct: x(np), now: true },
+      // tone, so where a bar stands between them is readable without the ruler. THE PERCENT LEADS
+      // AND THE NAME FOLLOWS — his catch, refined twice: the word BEFORE the number pushed the
+      // number off its mark; trailing, the percent stays where the line is and the name rides
+      // behind it. These two ticks anchor at the mark instead of centering, for the same reason.
+      { label: `${soft}% · auto-compact`, pct: x(soft), boundary: true },
+      { label: `${hard}% · hard valve`, pct: x(hard), hard: true },
+      // The moving tick says its PERCENTAGE, not the word — his ask: bold, wearing the same tone
+      // as the line it labels, so the pair reads as one thing wherever it lands.
+      { label: `${Math.round(np)}%`, pct: x(np), now: true },
     ],
   };
 }

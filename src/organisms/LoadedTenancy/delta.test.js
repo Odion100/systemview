@@ -90,12 +90,15 @@ describe("deltaAxis — the real-percent frame", () => {
     const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 40 });
     const byLabel = Object.fromEntries(a.ticks.map((t) => [t.label, t]));
     expect(byLabel["0%"].pct).toBe(100); // the origin tick rides the mirror too
-    // The cliff tick wears only its percent — the words pushed the label off its true place.
-    expect(byLabel["50%"].boundary).toBe(true);
-    expect(byLabel["50%"].pct).toBeCloseTo(a.x(50), 5);
-    expect(byLabel["hard valve · 60%"].hard).toBe(true);
-    expect(byLabel["hard valve · 60%"].rulerOnly).toBeUndefined();
-    expect(byLabel.now.pct).toBeCloseTo(a.x(40), 5);
+    // THE PERCENT LEADS AND THE NAME FOLLOWS — the word before the number pushed it off its mark.
+    expect(byLabel["50% · auto-compact"].boundary).toBe(true);
+    expect(byLabel["50% · auto-compact"].pct).toBeCloseTo(a.x(50), 5);
+    expect(byLabel["60% · hard valve"].hard).toBe(true);
+    expect(byLabel["60% · hard valve"].rulerOnly).toBeUndefined();
+    // The moving tick says its percentage — the word "now" is gone from the delta frame.
+    const nowTick = a.ticks.find((t) => t.now);
+    expect(nowTick.label).toBe("40%");
+    expect(nowTick.pct).toBeCloseTo(a.x(40), 5);
   });
 
   it("clamps now inside the axis — the dial can say 95 and the frame answers with the truth it can hold", () => {

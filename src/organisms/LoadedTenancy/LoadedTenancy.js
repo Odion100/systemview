@@ -920,8 +920,8 @@ export default function LoadedTenancy({ agent }) {
             .reverse()
             .map((t) => (
               <span
-                key={t.label}
-                className={`lt-tick${t.now ? " lt-tick--now" : ""}${t.boundary ? " lt-tick--boundary" : ""}`}
+                key={`${t.label}${t.now ? "·now" : ""}`}
+                className={`lt-tick${t.now ? " lt-tick--now" : ""}${t.boundary ? " lt-tick--boundary" : ""}${t.hard ? " lt-tick--hard" : ""}`}
                 style={{ left: `${t.pct}%` }}
               >
                 {t.label}

@@ -167,6 +167,14 @@
     color: var(--sv-text-strong);
     font-weight: 600;
   }
+
+  // THE THRESHOLD TICKS ANCHOR AT THE MARK — percent first, name trailing — so the number sits
+  // exactly where the line is instead of being pushed off it by its own words (his catch).
+  &--boundary,
+  &--hard {
+    transform: none;
+    margin-left: 3px;
+  }
 }
 
 // ── the two registers ─────────────────────────────────────────────────────────────────────────
@@ -299,7 +307,9 @@
     width: 1px;
     background: var(--sv-border-soft);
 
-    &--now { background: var(--sv-border); }
+    // The now line and its tick share one token — the tick says the percentage in bold and the
+    // line wears the same tone, so the pair reads as one thing wherever it lands.
+    &--now { background: var(--sv-text-strong); opacity: 0.5; }
   }
 }
 
@@ -855,7 +865,11 @@
   opacity: 0.25;
   width: 2px;
 }
-.lt-tick--hard,
+.lt-tick--hard {
+  color: var(--sv-dead, #8a8f98);
+  font-style: italic;
+  white-space: nowrap;
+}
 .lt-pnow__stale {
   color: var(--sv-dead, #8a8f98);
   font-style: italic;

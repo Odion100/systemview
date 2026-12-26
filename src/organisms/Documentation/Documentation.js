@@ -264,7 +264,12 @@ export default function Documentation({
           (t.kind === "stats" && tab === "stats") ||
           (t.kind === "how" && tab === "how") ||
           (t.kind === "dash" && tab === "dash") ||
-          (t.kind === "cliff" && tab === "cliff") ||
+          // THE KEY, NOT THE KIND — the start tabs' own lesson, arriving at the cliff strip: a
+          // Loaded Context tab exists per AGENT, they all share the name, and kind-only matching
+          // lit every one of them whenever any was active (his catch: "the tabs all show as if
+          // they're all selected because they have the same name"). `cliffKey` is the same one
+          // definition the pane's showsKey already compares, so the strip and the pane agree.
+          (t.kind === "cliff" && tab === "cliff" && t.key === cliffKey(tabsPc)) ||
           // THE KEY, NOT THE KIND. Matching on kind alone made every start tab active at once —
           // two of them in a strip were both lit and neither could be clicked onto, and a split
           // showed the same tab selected on both sides. `startKey` is the one definition of which
@@ -274,7 +279,7 @@ export default function Documentation({
           ((t.kind === "links" || t.kind === "cmds") && tab === t.kind) ||
           (t.kind === "logs" && tab === "logs" && t.key === `logs:${sService || ""}.${sModule || ""}.${sMethod || ""}`) ||
           (t.kind === "report" && tab === "reports" && (t.report ? t.report.path === reportPath : !reportPath))),
-    [fileLens, codeFile, onFloor, tab, reportPath, sService, sModule, sMethod, urlStart]);
+    [fileLens, codeFile, onFloor, tab, reportPath, sService, sModule, sMethod, urlStart, tabsPc]);
   // WHEN THE SIDE CHANGES, THE URL FOLLOWS IT.
   //
   // The URL names the document being looked at, and with a split standing that can only mean the

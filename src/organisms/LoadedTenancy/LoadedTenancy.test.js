@@ -838,8 +838,8 @@ describe("the delta state draws the real-percent axis", () => {
     const { container } = await mount(REAL);
     pressDelta(container);
     const ticks = [...container.querySelectorAll(".lt-tick")].map((t) => t.textContent);
-    expect(ticks).toContain("50%"); // the cliff tick wears only its percent — the words pushed it off its place
-    expect(ticks).toContain("hard valve · 60%");
+    expect(ticks).toContain("50% · auto-compact"); // percent first, name trailing — the number stays on its mark
+    expect(ticks).toContain("60% · hard valve");
     // The boundary line through the lanes is the SOFT line, drawn inside the axis — passable.
     const band = container.querySelector(".lt-band--held .lt-grid");
     const lines = [...band.querySelectorAll(".lt-grid__line")];
@@ -916,7 +916,9 @@ describe("the delta state draws the real-percent axis", () => {
     expect(a.container.querySelector("#lt-pnow-dial")).toBeNull();
     expect(a.container.querySelector(".lt-pnow__stale")).toBeFalsy();
     expect(a.container.querySelector(".lt-pnow__dated").textContent).toContain("measured 2m ago");
-    const nowTick = [...a.container.querySelectorAll(".lt-tick")].find((t) => t.textContent === "now");
+    // The moving tick says its PERCENTAGE — his ask — in the line's own tone, never the word.
+    const nowTick = a.container.querySelector(".lt-tick--now");
+    expect(nowTick.textContent).toBe("47%");
     expect(pctOf(nowTick, "left")).toBeCloseTo(x(47), 0);
     a.unmount();
 
@@ -933,7 +935,8 @@ describe("the delta state draws the real-percent axis", () => {
     const said = b.container.querySelector(".lt-pnow__stale");
     expect(said).toBeTruthy();
     expect(said.textContent).toContain("stale, nothing fresher on record");
-    const staleTick = [...b.container.querySelectorAll(".lt-tick")].find((t) => t.textContent === "now");
+    const staleTick = b.container.querySelector(".lt-tick--now");
+    expect(staleTick.textContent).toBe("3%");
     expect(pctOf(staleTick, "left")).toBeCloseTo(x(2.97), 0);
     b.unmount();
 
@@ -1039,7 +1042,7 @@ describe("the delta state draws the real-percent axis", () => {
     const note = container.querySelector(".lt-record--empty");
     expect(note).toBeTruthy();
     expect(note.textContent).toContain("no window record");
-    expect([...container.querySelectorAll(".lt-tick")].map((t) => t.textContent)).not.toContain("hard valve · 60%");
+    expect([...container.querySelectorAll(".lt-tick")].map((t) => t.textContent)).not.toContain("60% · hard valve");
   });
 });
 
