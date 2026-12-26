@@ -423,7 +423,12 @@ when the document exists.
   holding nothing routes you to the build before the search. The bound to keep while landing it:
   the held set AIMS the search and never WALLS it — a filter scoped to what you hold cannot find
   the rule you don't know you're breaking, which is the cliff table's own argument; bias, not
-  filter. And requiredness lands as arithmetic + nudge, never a ceremony gate on run-open. OPEN.
+  filter. And requiredness lands as arithmetic + nudge, never a ceremony gate on run-open.
+  **LANDED — his press, 2026-12-26 ("I agree"), and the skill is rewritten:** door 0 is the held
+  set on any open run (an empty sourced set routes to concept-building before any search), the
+  concept-body search left the door order — it remains only concept-building's assembling move for
+  the cold no-run subject — and the aim-not-wall bound is stated in the doors and the done-when.
+  The one-read-door collapse above stays OPEN pending autobot's read on the cut.
 
 <ontology label="The held-context lifecycle — inject, track, derive stale" scope="project:systemview-test" at="1798243200000">
 
