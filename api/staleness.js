@@ -50,7 +50,10 @@ function staleness({ lambda } = {}) {
     const r = readFile();
     return { ...r.data, file: FILE, reachable: r.reachable, absent: r.absent };
   }
-  const v = Number(lambda);
+  // A NUMBER, not a thing Number() can be talked into. `Number(null)` is 0 — finite, in range —
+  // so coercion would turn "no value" into the one λ nobody chose, the same absent-is-not-zero
+  // fault the window's readLambda already paid for. Strings stay refused for the same reason.
+  const v = typeof lambda === "number" ? lambda : NaN;
   if (!Number.isFinite(v) || v < LAMBDA_MIN || v > LAMBDA_MAX) {
     return { refused: `λ must be a number in [${LAMBDA_MIN}, ${LAMBDA_MAX}] — got ${JSON.stringify(lambda)}`, file: FILE };
   }
