@@ -248,6 +248,18 @@ describe("the ledger on the lopsided records he has today", () => {
     expect(laneNamed(container, "gap-processing").textContent).toContain("closed");
   });
 
+  it("an ABANDONED run wears the honest word, never 'still being walked'", async () => {
+    // His catch on his own band: the only skill row it could show was a 22-day-old abandoned run
+    // reading 'open — still being walked'. Abandoned is declared, not inferred — the door ships
+    // it off the status grammar — and it outranks open in the fact line.
+    const { container } = await mount(
+      withCounts({ skills: [skill("left-where-it-stopped", 55 * MIN, { open: true, abandoned: true })] }),
+    );
+    const lane = laneNamed(container, "left-where-it-stopped");
+    expect(lane.textContent).toContain("abandoned — left where it stopped");
+    expect(lane.textContent).not.toContain("still being walked");
+  });
+
   it("renders both registers and every band even when two of the three are near empty", async () => {
     const { container } = await mount();
     expect(container.querySelector(".lt-register--standing")).toBeTruthy();

@@ -107,7 +107,11 @@ function skillLane(r, now) {
     // flush to the now edge IS that sentence.
     lost: !!r.lost,
     facts: [
-      r.open ? "open — still being walked" : "closed",
+      // ABANDONED BEFORE OPEN — a declared-abandoned run is "not all done" forever, and calling
+      // it "still being walked" is the lie the owner caught on his own band (a 22-day-old
+      // abandoned run wearing the open label). The honest word first; open only when nothing
+      // was declared.
+      r.abandoned ? "abandoned — left where it stopped" : r.open ? "open — still being walked" : "closed",
       r.total ? `${r.done}/${r.total} steps` : "no steps",
       opened === null ? "run id carries no open moment" : `opened ${humanAge(opened)} ago`,
       written === null ? null : `last written ${humanAge(written)} ago`,

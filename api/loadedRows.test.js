@@ -187,6 +187,29 @@ test("A SKILL ROWS BESIDE THE CONCEPTS, off the RUNS — the record RFC-097's Te
   });
 });
 
+test("AN ABANDONED RUN SAYS SO — `open` alone called a 22-day-old abandoned run 'still being walked'", () => {
+  const runs = {
+    [runName(NOW - 5 * MIN)]: {
+      source: "skill:left-where-it-stopped",
+      session: "session:systemview-test:abc-123",
+      items: [{ state: "done" }, { state: "pending" }],
+      status: { ts: NOW - 4 * MIN, text: "abandoned — waiting on his word", tone: "note" },
+    },
+    [runName(NOW - 6 * MIN)]: {
+      source: "skill:genuinely-walking",
+      session: "session:systemview-test:abc-123",
+      items: [{ state: "active" }],
+      status: { ts: NOW - 4 * MIN, text: "not abandoned, just slow", tone: "note" },
+    },
+  };
+  withWorld({ holds: HOLDS, dials: DIALS, runs }, ({ loadedRows }) => {
+    const by = Object.fromEntries(loadedRows({ agent: "systemview-test", now: NOW }).skills.map((s) => [s.name, s]));
+    assert.strictEqual(by["left-where-it-stopped"].abandoned, true, "the declaration's own grammar — the status STARTS with the word");
+    assert.strictEqual(by["left-where-it-stopped"].open, true, "open stays the raw not-all-done fact; the surface chooses the honest word");
+    assert.strictEqual(by["genuinely-walking"].abandoned, false, "a mention mid-sentence is not a declaration");
+  });
+});
+
 // ── G-159 — a run is born and closed at a POSITION, and the door derives it raw ────────────────
 test("A SKILL RUN'S BIRTH AND CLOSE POSITIONS ride the row, derived from raw tokens/window — the stored pct is never read", () => {
   const stamped = {

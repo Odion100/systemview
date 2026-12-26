@@ -413,6 +413,12 @@ function touchedSkills({ agent, since, now }) {
       done: items.filter((i) => i && i.state === "done").length,
       total: items.length,
       open: items.length > 0 && items.some((i) => i && i.state !== "done"),
+      // ABANDONED IS NOT OPEN, and the door has to say so or the surface lies: `open` here is
+      // only "not all done", so a run abandoned 22 days ago read "open — still being walked"
+      // forever (measured on the owner's own window, 2026-12-26 — the only skill row his band
+      // could show was exactly that). The declaration's own grammar is the chaser's: the status
+      // text starts with the word.
+      abandoned: !!(run && run.status && typeof run.status === "object" && /^\s*abandoned/i.test(String(run.status.text || ""))),
     });
   }
   skills.sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0));
