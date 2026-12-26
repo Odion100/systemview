@@ -177,7 +177,7 @@ describe("the ledger on the lopsided records he has today", () => {
   // them two readings of ONE context rather than two features that happen to share a page.
   it("stands both registers under the ONE surface word, each saying its own nature in words — held and touched are two readings of one context, not two features", async () => {
     const { container } = await mount();
-    expect(container.querySelector(".lt-head__loaded").textContent).toBe("Loaded");
+    expect(container.querySelector(".lt-head__loaded").textContent).toBe("Loaded context");
     const standing = container.querySelector(".lt-register--standing");
     const mortal = container.querySelector(".lt-register--mortal");
     // Both INSIDE the one surface the word heads, not siblings of it.
@@ -188,21 +188,19 @@ describe("the ledger on the lopsided records he has today", () => {
     expect(mortal.textContent).toContain("the mortal half");
   });
 
-  // THE NAMES THE PLANNING ROOM LANDED (2026-12-25, the window-half tasks block), superseding
-  // `c-the-window-names-the-layer-it-is-showing`'s wording while keeping its discipline: every
-  // register is named in the word AND in the label a screen reader hears, because a register named
-  // only in a visual span is named for some readers only.
-  //
-  // The standing half reads RELEVANT CONTEXT — `relevant` is the verb the hold machinery already
-  // uses (`relevant:` on a worklist) and `context` is what the thing IS. The mortal concepts half
-  // reads CONTEXT, bare: it is the same substance without the standing. The struck names for the
-  // SET stay struck — the TAB now reads "Loaded Context" (tabRoutes.js, where tabs are named), but
-  // nothing INSIDE the surface calls the layer that.
+  // THE NAMES THE PLANNING ROOM LANDED (2026-12-25, the window-half tasks block), the mortal half
+  // RENAMED BY HIS WORD 2026-12-26: it reads LOADED CONTEXT — "context in the table below is
+  // showing everything that's loaded over time; the other ones are actually being tracked: skills,
+  // relevant concepts" — and the page head reads LOADED CONTEXT with it. That amendment un-struck
+  // "loaded context" from the 2025-12-25 struck list; the other struck names for the set stay
+  // struck. The discipline is unchanged: every register is named in the word AND in the label a
+  // screen reader hears, because a register named only in a visual span is named for some readers
+  // only.
   //
   // AND THE PROPERTY-NOT-MECHANISM SENTENCE SURVIVES THE RENAME: the standing half states what is
   // TRUE of the layer — it stands while the run is open and survives a compaction — never how it is
   // delivered, so a commit that changes the delivery cadence cannot falsify it.
-  it("names the standing half RELEVANT CONTEXT and the mortal half CONTEXT, carrying none of the struck names for the set", async () => {
+  it("names the standing half RELEVANT CONTEXT and the mortal half LOADED CONTEXT, carrying none of the still-struck names", async () => {
     const { container } = await mount();
     const standing = container.querySelector(".lt-register--standing");
     const mortal = container.querySelector(".lt-register--mortal");
@@ -210,14 +208,14 @@ describe("the ledger on the lopsided records he has today", () => {
     expect(standing.querySelector(".lt-register__word").textContent).toBe("relevant concepts");
     expect(standing.getAttribute("aria-label")).toBe("relevant concepts — the standing half");
 
-    expect(mortal.querySelector(".lt-register__word").textContent).toBe("context");
-    expect(mortal.getAttribute("aria-label")).toBe("context — the mortal half");
+    expect(mortal.querySelector(".lt-register__word").textContent).toBe("loaded context");
+    expect(mortal.getAttribute("aria-label")).toBe("loaded context — the mortal half");
 
     // THE PROPERTY, not the mechanism — true today and true after delivery moves to the moments.
     expect(standing.textContent).toContain("it stands for as long as its run is open, and it survives a compaction");
 
     const page = container.querySelector(".lt").textContent;
-    for (const struck of ["the held set", "loop context", "loaded context", "composed loop context"])
+    for (const struck of ["the held set", "loop context", "composed loop context"])
       expect(page).not.toContain(struck);
   });
 
@@ -768,6 +766,49 @@ describe("the cost curve is drawn over the timeline and λ is his dial", () => {
     await act(async () => {});
     expect(container.querySelector("#lt-lambda-dial").value).toBe("-4");
     expect(pathIn(container).getAttribute("data-lambda")).toBe("-4");
+  });
+});
+
+// ── THE DRAWING SWITCH — his ask, 2026-12-26 ────────────────────────────────────────────────────
+// "You can switch from a curve to a simple delta by just in the UI — boom, switch — and then the
+// parabola goes away. That way I can still have this working and then work on the parabola later."
+// The switch decides what is DRAWN and nothing else: delta is the bar alone — the window-distance
+// itself — and curve lays the parabola over the same bars. λ leaves the screen with the curve,
+// because a dial nothing visible reads teaches a reader to ignore dials; its home file keeps its
+// value and the scheduler keeps grading from it.
+describe("the drawing switch — curve or simple delta", () => {
+  const press = (container, word) =>
+    fireEvent.click([...container.querySelectorAll(".lt-draw .lt-win")].find((b) => b.textContent === word));
+
+  it("defaults to curve; pressing delta takes every parabola and the λ dial off while the bars stand", async () => {
+    const { container } = await mount();
+    const curveBtn = [...container.querySelectorAll(".lt-draw .lt-win")].find((b) => b.textContent === "curve");
+    expect(curveBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelectorAll(".lt-curve__path").length).toBeGreaterThan(0);
+    const bars = container.querySelectorAll(".lt-span").length;
+    expect(bars).toBeGreaterThan(0);
+
+    press(container, "delta");
+    expect(container.querySelectorAll(".lt-curve__path")).toHaveLength(0);
+    expect(container.querySelector("#lt-lambda-dial")).toBeFalsy();
+    // THE GEOMETRY DOES NOT MOVE WITH THE DRAWING — same bars, same count, nothing greyed or grown.
+    expect(container.querySelectorAll(".lt-span")).toHaveLength(bars);
+  });
+
+  it("the press persists — a window left in delta opens in delta, and curve brings the parabola back", async () => {
+    const first = await mount();
+    press(first.container, "delta");
+    expect(window.localStorage.getItem("sv-loaded-context-draw")).toBe("delta");
+    first.unmount();
+
+    const second = await mount();
+    const deltaBtn = [...second.container.querySelectorAll(".lt-draw .lt-win")].find((b) => b.textContent === "delta");
+    expect(deltaBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(second.container.querySelectorAll(".lt-curve__path")).toHaveLength(0);
+
+    press(second.container, "curve");
+    expect(second.container.querySelectorAll(".lt-curve__path").length).toBeGreaterThan(0);
+    expect(second.container.querySelector("#lt-lambda-dial")).toBeTruthy();
   });
 });
 

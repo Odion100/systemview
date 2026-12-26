@@ -181,6 +181,23 @@ const LAMBDA_DEFAULT = 3;
 const LAMBDA_MIN = -6;
 const LAMBDA_MAX = 6;
 
+// ── THE DRAWING SWITCH — his ask, 2026-12-26 ─────────────────────────────────────────────────────
+// "We could keep the curve. You can switch from a curve to a simple delta by just in the UI — boom,
+// switch — and then the parabola goes away. That way I can still have this working and then work on
+// the parabola later." Two drawings of ONE geometry: DELTA is the bar alone — entry to now, the
+// window-distance itself — and CURVE lays c(p) = e^(λp) over the same bars. The switch decides what
+// is DRAWN and nothing else: the axis, the bars, the cliff rule and the greying are identical in
+// both, and λ keeps its home in the staleness file either way (the scheduler still grades from it —
+// this surface just stops showing a dial nothing on screen reads while the curve is off).
+const DRAW_KEY = "sv-loaded-context-draw";
+const readDraw = () => {
+  try {
+    return window.localStorage.getItem(DRAW_KEY) === "delta" ? "delta" : "curve";
+  } catch {
+    return "curve";
+  }
+};
+
 const readLambda = () => {
   try {
     // ABSENT IS NOT ZERO. `Number(JSON.parse(null))` is 0, and with a range that now includes 0
@@ -403,6 +420,17 @@ export default function LoadedTenancy({ agent }) {
   // retired here: a second copy only this folder ever wrote is the drift this slice exists to end.
   // (clocks/rows still carry their own reads — their adoption is the next retirement.)
   const [lambda, setLambda] = useState(readLambda);
+  // THE DRAWING — delta (bars alone) or curve (the parabola over them). Persisted so the window he
+  // left in delta opens in delta; the geometry underneath never varies with it.
+  const [draw, setDraw] = useState(readDraw);
+  const turnDraw = useCallback((v) => {
+    setDraw(v);
+    try {
+      window.localStorage.setItem(DRAW_KEY, v);
+    } catch {
+      /* storage off — the press still draws, it just resets next visit */
+    }
+  }, []);
   useEffect(() => {
     const hub = getAgent();
     if (!hub || typeof hub.staleness !== "function") return undefined;
@@ -583,7 +611,7 @@ export default function LoadedTenancy({ agent }) {
           recounted here, so the strip cannot disagree with the lanes under it. */}
       <div className="lt-head">
         <div className="lt-head__word">
-          <span className="lt-head__loaded">Loaded</span>
+          <span className="lt-head__loaded">Loaded context</span>
           <span className="lt-head__agent">{res.agent || agent}</span>
         </div>
 
@@ -649,10 +677,28 @@ export default function LoadedTenancy({ agent }) {
           >
             records
           </button>
+          {/* THE DRAWING SWITCH — delta is the bar alone, curve lays the parabola over it. What is
+              drawn is the only thing that changes hands here. */}
+          <span className="lt-windows lt-draw" role="group" aria-label="the drawing — the bar alone, or the cost curve over it">
+            {["curve", "delta"].map((d) => (
+              <button
+                key={d}
+                type="button"
+                className={`lt-win${draw === d ? " lt-win--on" : ""}`}
+                aria-pressed={draw === d}
+                onClick={() => turnDraw(d)}
+              >
+                {d}
+              </button>
+            ))}
+          </span>
           {/* HIS DIAL (d-staleness-curve). λ is the cost curve's one constant — c(p) = e^(λp) —
               and turning it redraws the curve live AND writes through the door: the scheduler
               grades from the same file the turn lands in, so the knob turns the SYSTEM, not a
-              drawing (RFC-100 c-the-knob-turns-the-system). */}
+              drawing (RFC-100 c-the-knob-turns-the-system). Shown only while the curve is: in
+              delta mode nothing on screen reads λ, and a dial that visibly does nothing teaches a
+              reader to ignore dials. The file keeps its value and the scheduler keeps grading. */}
+          {draw === "curve" ? (
           <span className="lt-lambda" title="λ — the cost curve's steepness: c(p) = e^(λp), rising toward the cliff">
             <label className="lt-lambda__word" htmlFor="lt-lambda-dial">
               λ
@@ -673,6 +719,7 @@ export default function LoadedTenancy({ agent }) {
             />
             <span className="lt-lambda__value">{lambda}</span>
           </span>
+          ) : null}
           {/* p_now — where now sits in the window. The door's figure when it ships one (the dial
               locks); the shared stand-in until then, said as what it is rather than dressed as a
               measurement. Only rendered when there is a frame for it to position. */}
@@ -853,12 +900,14 @@ export default function LoadedTenancy({ agent }) {
         ) : null}
       </div>
 
-      {/* THE THREE REGISTERS — renamed by the planning room (the window-half tasks block,
-          2026-12-25): the standing half reads RELEVANT CONTEXT, the mortal concepts half reads
-          CONTEXT, and the skills moved OUT of the mortal register into LOADED SKILLS, standing
-          directly beside relevant concepts. A skill run is not a dialed concept — it is a procedure
-          absorbed whole, with a run record that survives what its prose does not — and filing it
-          under the same head as the dials made the two read as one kind of thing. */}
+      {/* THE THREE REGISTERS — named by the planning room (2026-12-25), the mortal half renamed by
+          his word 2026-12-26: it reads LOADED CONTEXT, because "context in the table below is
+          showing everything that's loaded over time — the other ones are actually being tracked:
+          skills, relevant concepts." That amendment un-struck the name the 2025-12-25 room had
+          struck for the SET; it is sanctioned here as this register's head and the page's. The
+          skills stay OUT of the mortal register in LOADED SKILLS, beside relevant concepts: a
+          skill run is not a dialed concept — it is a procedure absorbed whole, with a run record
+          that survives what its prose does not. */}
       <div className="lt-registers">
         <section className="lt-register lt-register--standing" aria-label="relevant concepts — the standing half">
           <h4 className="lt-register__head">
@@ -869,7 +918,7 @@ export default function LoadedTenancy({ agent }) {
             </span>
           </h4>
           {held ? (
-            <Band band={held} ruler={axis} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={lambda} />
+            <Band band={held} ruler={axis} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={draw === "curve" ? lambda : null} />
           ) : null}
         </section>
 
@@ -881,13 +930,13 @@ export default function LoadedTenancy({ agent }) {
             </span>
           </h4>
           {skills ? (
-            <Band band={skills} ruler={axis} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={lambda} />
+            <Band band={skills} ruler={axis} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={draw === "curve" ? lambda : null} />
           ) : null}
         </section>
 
-        <section className="lt-register lt-register--mortal" aria-label="context — the mortal half">
+        <section className="lt-register lt-register--mortal" aria-label="loaded context — the mortal half">
           <h4 className="lt-register__head">
-            <span className="lt-register__word">context</span>
+            <span className="lt-register__word">loaded context</span>
             <span className="lt-register__reads">
               the mortal half — what was dialed as concept, living inside one conversation
             </span>
@@ -901,7 +950,7 @@ export default function LoadedTenancy({ agent }) {
               openKey={openKey}
               onToggle={toggle}
               cliffPct={cliffPct}
-              lambda={lambda}
+              lambda={draw === "curve" ? lambda : null}
               extra={
                 counts.alsoHeld ? (
                   <span className="lt-band__note">
