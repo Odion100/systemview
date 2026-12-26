@@ -82,6 +82,17 @@ Registering a stanza mints an **instance record** in the concept store: `{kind: 
 - **The injection unit:** §2 and §5 deliver ABOUT instances — concepts arrive with the document that brought them, because concepts never travel alone here (`via=` was always this, unnamed).
 - **Not precluded:** an instance of `person` with relationship edges is the same record shape; this RFC mints document instances only.
 
+
+**THE KEY IS THE PART TO CHANGE, AND IT IS NOT THE RECORD — autobot, 2026-12-26.** The approval block asks whether instances belong in the store at all. They do, and the reason is measurable in the store rather than arguable: a document's DECLARED concepts are already durable through the `home=` join, but what a document POINTS AT is not. `collectFor` re-reads the file on every collection (`declarationOf(n.abs)`, `concepts.cjs:1694`) and persists the result only as per-run hold rows keyed `{id, scope, run, by}` — which clear when the run closes. So *"walk from this gap to what it references"* has no durable record behind it anywhere, and neither the registry row nor a `home=` join can grow one. §6 is storing a fact with no existing home. Build it.
+
+**What has to change is `id: <document id>` and the `instance:<scope>:<document-id>` address.** Three measurements, all from the machinery this slice lands in:
+
+- **The largest population of stanzas has no document id at all.** Fifteen `SKILL.md` files carry an `<ontology>` foot; **zero** carry a registration leaf, so zero have an id. `homeOf` already has two branches for exactly this — `concepts.cjs:1449` synthesises `"<name>/SKILL.md"` for a skill because there is no row to look up, while `:1490` takes `row.path` for a registered document. **Both branches converge on a PATH**, and one of them does so because it has no alternative.
+- **A document id is a CONTESTED global namespace with an open gap against it.** G-59, in this very repo: `~/.autobot/documents.json` is one namespace keyed by id, eleven ids are contested across five repos right now, and `upsert` refuses a second live claimant precisely because *"the number is what everything attaches to, so it cannot be allowed to split."* A per-scope instance address forks it in both directions at once — two documents sharing an id under different scopes mint two addresses for what the registry insists is one identity, and two stanzas that both declare `scope="system"` while sharing an id collapse to one address for two different things.
+- **A stanza's scope is not the document's project**, so the scope cannot disambiguate the id either: `concept-building/SKILL.md` declares `scope="agent:systemview-test"` while living nowhere near that agent's repo.
+
+**So key the instance the way `home=` is already keyed — the resolved project plus path** (57 of 95 live concept records carry a path-shaped `home` today) — and let the document id ride as an ATTRIBUTE on the instance rather than as its address. Everything §6 promises survives intact: `of:` still types it, `uses:` still carries its edges, traversal still walks instance→concept→instance. What changes is that a skill can have one, and that the address can no longer fork a number the registry guarantees is singular.
+
 ## Slices — landing order
 
 1. **The ledger** (§1) — rows gain `deliveredAt[]`, every existing delivery site appends, `held:true` prints it. Reads nothing yet; pure recording, safe first.
