@@ -395,6 +395,35 @@ when the document exists.
   once, read both ways (every dial prints OUT and IN), reciprocal authoring is a second copy of one
   fact — proven this week when systemlynx dropped theirs — and a named inverse is earned only where
   the reverse sentence differs (proxies/proxied-by; G-152's open choice).
+- **One read door — do the two MCPs collapse?** — his, 2026-12-26, on the far side of watching a
+  retrieval run: "if everything has been wrapped like a concept, even chunks, then maybe just
+  searching the regular context will get you what you want… where we get the benefits is that the
+  relevant concepts — what you're holding right now — will tell you how to search. You don't need
+  to search THROUGH concepts." The ground under it: §6–§7 make every citizen concept-shaped
+  (definitions, memories, chunk instances), so two search doors over one graph is a seam with no
+  cut under it — and labels-first (the open thread above) is the same convergence from the other
+  side, one answer carrying labels of concept-citizens, each dialable by address. The shape on the
+  table, not landed: `concepts` stops being a SEARCH door and keeps what is NOT search — the
+  standing surface (held / hold / drop) and the curation surface (findings, edge-writes, the
+  id-existence refusal that gates coining, which similarity cannot answer because a search misses
+  by phrasing while coining needs a definite no). All READING flows through `context()` — which
+  today does NOT index definition bodies, so "move some things over" is real: one index of all
+  three citizens, chunks staying out of the charts per §7's bound. His collection argument closes
+  door 2 of the retrieval skill: the work already hands you your concepts, so finding-a-concept-
+  by-search stops being a door and becomes a label in the one answer. OPEN — the cut (what moves,
+  what stays on the standing verb) is a conversation, then likely an RFC amendment or its own.
+- **Context retrieval becomes REQUIRED on an open run** — his, same breath: "if you have an open
+  run, context retrieval is required, and it all needs to be flowing through your relevant
+  concepts if you have them. If you don't have any relevant concepts, you definitely need context
+  retrieval." Half of this is already pressed arithmetic: RFC-100 §4's empty-set zeroth row reads
+  S=1 — a run standing on nothing is already the loudest row — and c-standing-on-nothing-is-said
+  is the enforcement moment, built. The unpressed half is DOCTRINE: the retrieval skill today
+  scopes its run to the cold start; this ruling would rewrite it so every open run READS through
+  its held set first (their docs=, their edges, their labels as the starting addresses), and
+  holding nothing routes you to the build before the search. The bound to keep while landing it:
+  the held set AIMS the search and never WALLS it — a filter scoped to what you hold cannot find
+  the rule you don't know you're breaking, which is the cliff table's own argument; bias, not
+  filter. And requiredness lands as arithmetic + nudge, never a ceremony gate on run-open. OPEN.
 
 <ontology label="The held-context lifecycle — inject, track, derive stale" scope="project:systemview-test" at="1798243200000">
 
