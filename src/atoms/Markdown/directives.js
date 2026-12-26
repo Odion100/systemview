@@ -67,6 +67,22 @@ export default function remarkSvBlocks() {
       // grown a body). Lifted here, removed from the children.
       const labelChild = dtype === "container" ? labelChildOf(node) : null;
       if (labelChild) node.children = node.children.slice(1);
+      // A TAG-FORM CLAIM CARRIES ITS STATEMENT AS ITS FIRST PARAGRAPH — the tag spelling has no
+      // bracket syntax, so the sentence has nowhere else to live (`<claim …>` statement, blank
+      // line, walk, test — RFC-100's sixteen marked claims are all written this way). Lift it the
+      // same way the bracketed label lifts, or every marked tag claim renders "NO STATEMENT —
+      // its sentence was lost or never written" over a document carrying the sentence plainly —
+      // his report, 2026-12-26, on every marked claim in RFC-100. CLAIM ONLY, and only a true
+      // paragraph: a container whose body opens with a proof block (`:::cmd` first) still reads
+      // as missing its statement, loudly, because it is.
+      let statementChild = null;
+      if (dtype === "container" && !labelChild && node.name === "claim") {
+        const first = (node.children || [])[0];
+        if (first && first.type === "paragraph") {
+          statementChild = first;
+          node.children = node.children.slice(1);
+        }
+      }
       data.hName = "svblock";
       data.hProperties = {
         dname: node.name || "",
@@ -74,7 +90,10 @@ export default function remarkSvBlocks() {
         // hast property values must be primitives — the attribute bag rides as JSON and is parsed
         // back inside SvBlock.
         dattrs: JSON.stringify(node.attributes || {}),
-        dlabel: dtype === "container" ? (labelChild ? labelOf(labelChild) : "") : labelOf(node),
+        dlabel:
+          dtype === "container"
+            ? (labelChild ? labelOf(labelChild) : statementChild ? labelOf(statementChild) : "")
+            : labelOf(node),
         // The source line this directive sits on — how an INPUT block (::question, ::slider) writes
         // its answer back into the document it came from.
         dline: (node.position && node.position.start && node.position.start.line) || 0,
