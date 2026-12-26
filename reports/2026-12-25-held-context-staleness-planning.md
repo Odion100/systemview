@@ -244,16 +244,19 @@ machinery that already exists.
 
 ## What is still open
 
-- **The assignment skill's missing beat** — attach the documents the work is about, or declare
-  `relevant` concepts; stated as a need, the edit not yet made.
-- **Coining's lifecycle** — coined-as-debt, absorbed-and-superseded by documents; circled, not
-  landed, and parallel to the memory fork.
-- **Where does truth-staleness surface** — on delivery (the ⚠ flag), on `held:true` reads, or both?
-- **The big clock's bar** — where full re-absorption triggers on the λ dial; his second stop.
-- **The curve's λ default** — the dial's starting value; pick by drawing it over a real session's
-  delivery ledger once one exists.
-- **Does `heldAt` survive re-collection?** If attaching the same document twice rewrites the hold
-  row, the age resets and staleness lies. Unmeasured.
+**Nothing in this room waits on him.** The items that looked open are execution calls, each with
+an owner: λ ships at a sane mid-curve default BECAUSE the dial exists to be turned (asking for a
+default pre-turns his knob); the big clock's bar is the same dial's second stop; the ⚠
+truth-flag shows wherever the hold shows. His next press is the ordinary one — the RFC's verdict,
+when the document exists.
+
+- **The RFC** — the machinery half whole: the hold ledger, inject-at-collection, the instance
+  unit on two clocks, the gauge and scheduler, empty-as-maximal, and instance RESOLVABILITY as
+  its biggest new design piece. Authored from this room, argued with autobot (their
+  `concepts.cjs` / loop-context), RFC-099's precedent for where it lives.
+- **The window half** — the tasks block above, dispatched to lanes.
+- **Coining's lifecycle** — the one genuinely open thread: coined-as-debt, absorbed-and-superseded
+  by documents, the memory fork's shape one tier up. Parked; lands later or rides the RFC.
 
 <ontology label="The held-context lifecycle — inject, track, derive stale" scope="project:systemview-test" at="1798243200000">
 
