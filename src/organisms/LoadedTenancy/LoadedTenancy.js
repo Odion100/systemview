@@ -148,13 +148,8 @@ const LOST_SAYS = {
   skill: "lost at the cliff — the run resumes, its prose does not",
 };
 
-// WHY IT COMPACTED, WHICH THE NUMBERS CANNOT SAY. A compaction he asked for and one the valve
-// forced are the same event shape and two different facts about his session, so the word is printed
-// in its own terms rather than left as a raw token nobody outside autobot can expand.
-const TRIGGER_SAYS = {
-  manual: "asked for, not forced — this one was deliberate",
-  auto: "forced — the valve compacted when the window filled",
-};
+// WHY IT COMPACTED is now one word in the facts line (his trim, 2026-12-26: the top shows, the
+// legend explains) — manual or auto, printed bare; what each means is the legend's to say.
 
 // A TOKEN COUNT, GROUPED. The locale is pinned rather than left to the host so the surface, his
 // screenshot and the suite all read the same number. `null` is the door not having said, and it
@@ -606,26 +601,26 @@ export default function LoadedTenancy({ agent }) {
           <code className="lt-band__path">{res.sources.compactions.dir}</code>
         ) : null}
 
+        {/* THE TOP SHOWS; THE LEGEND EXPLAINS — his ruling, 2026-12-26: "I don't like that it
+            reads like an article… less explanation and more just showing." The doctrine sentences
+            that lived here (mortal-greys, standing-crosses, the re-dial list) were already the
+            bottom legend's, word for word, so the top keeps only the facts a glance wants. */}
         {cliff.at !== null ? (
           <p className="lt-cliff__reads">
-            This agent last compacted at <b>{clockOf(cliff.at)}</b>
+            last compacted <b>{clockOf(cliff.at)}</b>
             {cliff.session ? (
               <>
-                , in session <code>{cliff.session}</code>
+                {" "}
+                · session <code>{cliff.session}</code>
               </>
-            ) : (
-              <> in a session the row did not name</>
-            )}
-            . Every <b>mortal</b> row that entered to the left of the rule was in the conversation a summary replaced —
-            it is greyed, and the grey rows are the re-dial list. The <b>standing</b> rows cross the rule untouched,
-            because holding is how a dial survives a compaction: they carry no <code>lost</code> field to be true.{" "}
-            {cliff.count} mark{cliff.count === 1 ? "" : "s"} in the retained window
+            ) : null}{" "}
+            · {cliff.count} mark{cliff.count === 1 ? "" : "s"} retained
             {cliff.trackedSince ? (
               <>
-                , which reaches back to <b>{cliff.trackedSince}</b>
+                {" "}
+                · back to <b>{cliff.trackedSince}</b>
               </>
             ) : null}
-            .
           </p>
         ) : null}
 
@@ -690,15 +685,15 @@ export default function LoadedTenancy({ agent }) {
               </>
             ) : (
               <>
-                <b>{tokens(cliff.cost.preTokens)}</b> before it, <b>{tokens(cliff.cost.postTokens)}</b> after it, and{" "}
-                <b>{tokens(cliff.cost.freed)}</b> freed. The difference is given BESIDE the two numbers it came from and
-                never instead of them, so the subtraction can be redone against the record rather than taken on trust.{" "}
+                <b>{tokens(cliff.cost.preTokens)}</b> before · <b>{tokens(cliff.cost.postTokens)}</b> after ·{" "}
+                <b>{tokens(cliff.cost.freed)}</b> freed
                 {cliff.cost.trigger ? (
                   <>
-                    It was <b>{cliff.cost.trigger}</b> — {TRIGGER_SAYS[cliff.cost.trigger]}.
+                    {" "}
+                    · <b>{cliff.cost.trigger}</b>
                   </>
                 ) : (
-                  <>The row named no trigger, so whether it was asked for or forced is not something this says.</>
+                  <> · no trigger named</>
                 )}
               </>
             )}
@@ -796,8 +791,8 @@ export default function LoadedTenancy({ agent }) {
           </li>
           <li>
             <span className="lt-key lt-key--curve" /> the <b>cost curve</b> is <code>c(p) = e^(λp)</code>, rising from
-            the now edge toward the cliff — the price of distance, steered by the <b>λ</b> dial. It belongs to the
-            timeline, never to a row.
+            the cliff rule toward now — the window you are living in started at the rule, and the price of distance
+            climbs as it fills, steered by the <b>λ</b> dial. It belongs to the timeline, never to a row.
           </li>
         </ul>
         <p className="lt-bound">

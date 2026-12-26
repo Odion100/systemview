@@ -1,0 +1,28 @@
+/* THE RAIL — small on purpose: three words above the page, the chosen one inked. It must read as
+   chrome, not as content: the presentations are the page, the rail only names which. */
+.lcr {
+  &__rail {
+    display: flex;
+    gap: 2px;
+    padding: 6px 10px 0;
+  }
+
+  &__tab {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 10px;
+    border: 1px solid transparent;
+    border-radius: 6px 6px 0 0;
+    background: transparent;
+    color: var(--sv-text-muted);
+    cursor: pointer;
+
+    &--on {
+      color: var(--sv-text-strong);
+      background: var(--sv-block);
+      border-color: var(--sv-block-border);
+      border-bottom-color: transparent;
+    }
+  }
+}

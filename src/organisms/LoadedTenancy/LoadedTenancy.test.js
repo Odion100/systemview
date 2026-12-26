@@ -481,12 +481,13 @@ describe("the cliff is a rule across the ledger, and the grey is what it cost", 
     expect(cost).toContain("164,231");
     expect(cost).toContain("18,044");
     expect(cost).toContain("146,187");
-    expect(cost).toContain("before it");
-    expect(cost).toContain("after it");
+    // his trim, 2026-12-26: the top SHOWS — facts separated by dots, no article. The doctrine
+    // sentences live in the legend now, so the pin here is the facts and their adjacency only.
+    expect(cost).toContain("before");
+    expect(cost).toContain("after");
     expect(cost).toContain("freed");
     // the trigger is a different fact about the same event and is not dropped
     expect(cost).toContain("manual");
-    expect(cost).toContain("asked for, not forced");
     expect(cost).not.toContain("not on this row");
   });
 
@@ -514,24 +515,23 @@ describe("the cliff is a rule across the ledger, and the grey is what it cost", 
       }),
     );
     const cost = container.querySelector(".lt-cliff__cost").textContent;
-    expect(cost).toContain("0 before it");
-    expect(cost).toContain("0 after it");
+    expect(cost).toContain("0 before");
+    expect(cost).toContain("0 after");
     expect(cost).toContain("0 freed");
     expect(cost).not.toContain("not on this row");
     // and no em-dash standing where a figure belongs — that is what an unsaid field looks like
-    expect(cost).not.toMatch(/—\s*(before it|after it|freed)/);
+    expect(cost).not.toMatch(/—\s*(before|after|freed)/);
     // the census says zero out loud too, rather than vanishing
     expect(container.querySelector(".lt-census--freed").textContent).toContain("0 tokens freed");
     // and the other trigger reads as the other fact
     expect(cost).toContain("auto");
-    expect(cost).toContain("the valve compacted when the window filled");
   });
 
   it("says when and in which session, because the mark is attributable", async () => {
     const { container } = await mount(COMPACTED);
     const reads = container.querySelector(".lt-cliff__reads").textContent;
     expect(reads).toContain("7225a2d7");
-    expect(reads).toContain("34 marks in the retained window");
+    expect(reads).toContain("34 marks retained");
     expect(reads).toContain("2026-12-10");
     expect(container.querySelector(".lt-cliff__at").textContent).toContain("30m ago");
   });

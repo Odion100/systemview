@@ -27,7 +27,7 @@ import HowWeWork from "../../organisms/HowWeWork/HowWeWork";
 import DashboardSwitch from "../../organisms/DashboardSwitch/DashboardSwitch";
 import WorklistPanel from "../../organisms/WorklistPanel/WorklistPanel";
 import ConceptViewSwitch, { ConceptViewToggle, readPick, writePick } from "../../organisms/ConceptViewSwitch/ConceptViewSwitch";
-import LoadedTenancy from "../../organisms/LoadedTenancy/LoadedTenancy";
+import LoadedContextRail from "../../organisms/LoadedContextRail/LoadedContextRail";
 import useWallPanel from "../../organisms/WallPanel/useWallPanel";
 import WallTab from "../../organisms/WallPanel/WallTab";
 import "./styles.scss";
@@ -589,7 +589,7 @@ const Context = ({ params = null }) => {
                 changes underneath it. */}
             {activeTab && activeTab.kind === "cliff" && (
               <div className="context-page__howpane">
-                <LoadedTenancy key={activeTab.key} agent={tabPc(activeTab, tabsPc) || agentId} />
+                <LoadedContextRail key={activeTab.key} agent={tabPc(activeTab, tabsPc) || agentId} />
               </div>
             )}
             {activeTab && activeTab.kind !== "file" && activeTab.kind !== "agentdoc" && activeTab.kind !== "board" && activeTab.kind !== "cliff" && (
