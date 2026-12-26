@@ -351,6 +351,15 @@ when the document exists.
 - **The window half** — the tasks block above, dispatched to lanes.
 - **Coining's lifecycle** — the one genuinely open thread: coined-as-debt, absorbed-and-superseded
   by documents, the memory fork's shape one tier up. Parked; lands later or rides the RFC.
+- **Labels-first search — the agent chooses what it reads** — his opener, 2026-12-26, wanted as
+  a discussion: `context()` returns LABELS (chunk headings, concept names — now real, since
+  labels and aliases landed) and the agent dials the ones it wants whole. The win he named: you
+  see what they actually READ, not what they searched — and the ledger already splits those
+  doors (`search` vs `lookup`), so deliveredAt starts meaning MET and the gauge inherits honest
+  inputs. The cost he named: multiple calls. The risk mine: an agent that skims labels and acts
+  on label text is acting on a paraphrase — the cliff failure manufactured by its own cure. The
+  hybrid on the table: top hit whole, the rest labels — choice exactly where ranker confidence
+  drops. OPEN — a conversation to have, not a landing.
 - **Is worklist-movement really a moment?** — his doubt, 2026-12-26: it may be an idea from
   before the curve was ironed out, and with the gauge pacing delivery the moment set may be
   slimmer than RFC-095's inheritance. Unlanded — the moment stays until a ruling — and the
