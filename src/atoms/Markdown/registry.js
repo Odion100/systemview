@@ -92,6 +92,7 @@ export const BLOCKS = {
   //
   // `registry.dupes.test.js` reads this source and fails on any repeated key, so the next one
   // cannot hide in a warning class nobody reads.
+
   // embeds — live things inside prose
   chart: { Component: ChartEmbed },
   test: { Component: TestEmbed },
