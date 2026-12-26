@@ -103,7 +103,7 @@ becomes the scheduler.
 
 <ontology label="The held-context lifecycle — inject, track, derive stale" scope="project:systemview-test" at="1798243200000">
 
-<uses ref="concept:system:planning-session" relationship="what this document is — the room where the staleness system is being argued before any RFC exists"/>
+<uses ref="concept:system:report" relationship="what this document is — a planning-kind report: the room where the staleness system is argued before any RFC exists"/>
 <uses ref="concept:agent:systemview-test:held-set" relationship="the subject — this planning exists to give the held set a delivery ledger and a staleness reading"/>
 <uses ref="concept:agent:systemview-test:working-context" relationship="the other column of the cliff table — attention-staleness is this layer's decay happening to held content"/>
 <uses ref="concept:system:memory" relationship="the precedent he named: a memory's five-door ledger is what a hold's delivery tracking should look like"/>
