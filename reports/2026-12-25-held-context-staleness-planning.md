@@ -351,6 +351,13 @@ when the document exists.
 - **The window half** — the tasks block above, dispatched to lanes.
 - **Coining's lifecycle** — the one genuinely open thread: coined-as-debt, absorbed-and-superseded
   by documents, the memory fork's shape one tier up. Parked; lands later or rides the RFC.
+- **Does a FULL-BODY dial satisfy the big clock?** — his reading, 2026-12-26, offered as musing
+  and parked as exactly that: an agent that grabs its concepts on its own may never owe the hard
+  re-read. True for the small clock by design (self-maintenance is the property). The big clock is
+  deaf to dials on purpose — a question-dial returns a clip — but an ADDRESS-dial returns the
+  whole body, so per-concept big-clock credit for full-body dials is a defensible refinement; the
+  document-level re-absorption stays deaf regardless, since one concept dialed is not the stanza
+  re-read. As pressed the design chooses redundancy over staleness. Unlanded.
 - **Chunks as nameless instances** — his, 2026-12-26, mid-read of the RFC: search returns chunks,
   so wrap the chunk like a concept — no name, just edges and attributes. Next-passage /
   previous-passage / parent-heading are POSITIONAL, derivable at answer time from the chunk list
