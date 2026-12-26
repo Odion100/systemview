@@ -830,8 +830,9 @@ describe("the delta state draws the real-percent axis", () => {
     window: { p: null, softPct: 50, hardPct: 60, reachable: true, absent: false, override: "none" },
     tokensSinceAsOf: { position: 500000, at: NOW - 2 * MIN, source: "the newest token position on record for this agent" },
   });
-  // The frame REAL produces at the default dial (now @ 50%): edge = 62, x(q) = q/62·100.
-  const x = (q) => (q / 62) * 100;
+  // The frame REAL produces at the default dial (now @ 50%): edge = 62, MIRRORED — his direction,
+  // zero on the right, the bar growing leftward into the compaction lines.
+  const x = (q) => 100 - (q / 62) * 100;
 
   it("the cliff is the agent's auto-compaction line, named with its real percent — and the valve stays off the lanes", async () => {
     const { container } = await mount(REAL);
@@ -845,8 +846,10 @@ describe("the delta state draws the real-percent axis", () => {
     const boundary = band.querySelector(".lt-grid__line--boundary");
     expect(boundary).toBeTruthy();
     expect(pctOf(boundary, "left")).toBeCloseTo(x(50), 0);
-    // …and the rulerOnly valve drew NO line through the lanes: every line is a named tick's.
-    expect(lines.map((l) => pctOf(l, "left")).every((p) => p < 99)).toBe(true);
+    // …and the rulerOnly valve drew NO line through the lanes: one fewer line than the ruler's
+    // ticks, and none of them at the valve's own position.
+    expect(lines).toHaveLength(4); // 0%, 25%, auto-compact, now — the valve filtered
+    expect(lines.map((l) => Math.round(pctOf(l, "left")))).not.toContain(Math.round(x(60)));
   });
 
   it("a dial carrying contextTokens is placed for REAL — now's position scaled by its share of the newest reading", async () => {
@@ -855,6 +858,18 @@ describe("the delta state draws the real-percent axis", () => {
     const span = spanIn(laneNamed(container, "fresh-dial"));
     // 450k/500k · now(50) = 45 window-points; a single dial is a POINT, so both ends sit there.
     expect(pctOf(span, "left")).toBeCloseTo(x(45), 0);
+  });
+
+  it("a held bar runs from its foot at the RIGHT to now at the LEFT — the width the live window measured as zero", async () => {
+    // The regression this suite owed: it pinned feet and marks and never a bar's WIDTH, so the
+    // Number(null) collapse (every tokenless now-end reading as the origin) shipped unseen.
+    const { container } = await mount(REAL);
+    pressDelta(container);
+    const span = spanIn(laneNamed(container, "claim"));
+    expect(span.className).toContain("lt-span--rtl");
+    // Foot pre-cliff → origin x(0)=100; head at now → x(50). Drawn rect: left at now, width the delta.
+    expect(pctOf(span, "left")).toBeCloseTo(x(50), 0);
+    expect(pctOf(span, "width")).toBeCloseTo((50 / 62) * 100, 0);
   });
 
   it("every live row wears its own max-delta mark — foot + 25 ÷ weight, a heavier row's closer", async () => {

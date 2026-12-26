@@ -3,10 +3,14 @@
 // His design, converged in conversation 2026-12-26 (it took three rounds, and the rounds are the
 // reason this header is explicit):
 //
-//   · 0% on the left is the EMPTY WINDOW, not the last compaction. Post-compaction the feet crowd
-//     wherever the window actually restarts — "in most cases you'll be at like 10 to 20%" — and
-//     nothing here pins them to zero: "nobody's bar actually starts at zero unless it was born
-//     there."
+//   · THE AXIS RUNS RIGHT TO LEFT. 0% — the empty window — is the RIGHT edge, and the bar grows
+//     LEFTWARD toward the compaction lines: "the foot of the bar is on the right side, growing,
+//     moving left towards a compaction… why is zero still on the fucking left side." The first
+//     build ran it left-to-right to match the age ruler and he refused it on sight; one
+//     time-direction across surfaces was my argument, this chart is a COUNTDOWN and the countdown
+//     won. Post-compaction the feet crowd wherever the window actually restarts — "in most cases
+//     you'll be at like 10 to 20%" — nothing pins them to zero: "nobody's bar actually starts at
+//     zero unless it was born there."
 //   · THE CLIFF IS THE AGENT'S AUTO-COMPACTION LINE — `softPct`, config the door reads off the real
 //     files. One line per chart; it differs per AGENT, never per row. "Cliff, compaction, who gives
 //     a fuck — no confusion": there is no second vocabulary here.
@@ -27,7 +31,15 @@
 
 export const BASE_DELTA_PCT = 25; // his number: "a good delta of 25 in a 50-point window"
 
+// ABSENT IS NOT ZERO, BY NAME — `Number(null)` is 0 and 0 is a REAL reading here (a token position
+// of 0 is the very start of the window), so null and undefined are excluded before the Number is
+// taken. Typed wrong the first time and caught in his window, not in the suite: a tokenless span
+// end read as "token position 0" the moment a newest reading existed, and every bar's now-end
+// collapsed to the origin. Third appearance of this exact trap on this page in one night — the
+// pnow seed, the door's readers, and this — which is why it is a named function with the warning
+// ON it rather than an inline cast.
 const num = (v) => {
+  if (v === null || v === undefined) return null;
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
 };
@@ -54,7 +66,11 @@ export function deltaAxis({ softPct, hardPct, nowPct, cliffAgoMs, newestPos } = 
   if (soft === null || hard === null || soft <= 0 || hard <= 0) return null;
   const edgePct = Math.max(hard, soft) + 2; // room past the valve, so an overshoot draws
   const np = Math.min(edgePct - 1, Math.max(1, num(nowPct) === null ? 1 : num(nowPct)));
-  const x = (q) => Math.max(0, Math.min(100, (q / edgePct) * 100));
+  // THE AXIS RUNS RIGHT TO LEFT — his direction, said three times and finally heard: "zero
+  // percentage" on the RIGHT, the bar growing LEFTWARD into the compaction lines. `len` is a
+  // distance in track percent; `x` is a POSITION, mirrored.
+  const len = (q) => Math.max(0, Math.min(100, (q / edgePct) * 100));
+  const x = (q) => 100 - len(q);
   const span = num(cliffAgoMs);
   const newest = num(newestPos);
 
@@ -79,12 +95,14 @@ export function deltaAxis({ softPct, hardPct, nowPct, cliffAgoMs, newestPos } = 
   return {
     window: true,
     delta: true,
+    mirror: true,
     edgePct,
     soft,
     hard,
     np,
     nowX: x(np),
     x,
+    len,
     posOf,
     // Shape-compat with the ruler: a bare age maps through the stand-in, 0 lands on now.
     pct: (ageMs) => {
@@ -92,7 +110,7 @@ export function deltaAxis({ softPct, hardPct, nowPct, cliffAgoMs, newestPos } = 
       return p === null ? 0 : p;
     },
     ticks: [
-      { label: "0%", pct: 0 },
+      { label: "0%", pct: x(0) },
       ...[25, 50]
         .filter((t) => t < soft - 6 && t < edgePct)
         .map((t) => ({ label: `${t}%`, pct: x(t) })),

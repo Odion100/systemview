@@ -288,17 +288,22 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
   // both ends — otherwise the time-share stand-in on one end and the real reading on the other
   // would stretch a span the record does not have.
   const startTok = lane.group === "concept" && lane.row && lane.row.dials === 1 ? tok : null;
-  const left = lane.undated ? 0 : posOf(lane.startAge, startTok);
-  const right = posOf(lane.endAge || 0, tok);
-  const width = Math.max(0, right - left);
+  // ON THE MIRRORED DELTA AXIS the foot maps RIGHT of the head — the bar grows leftward — so the
+  // drawn rect is min/|diff| of the two ends rather than assuming foot-left. On the unmirrored
+  // axes min/abs degrade to exactly the old arithmetic.
+  const footX = lane.undated ? 0 : posOf(lane.startAge, startTok);
+  const headX = posOf(lane.endAge || 0, tok);
+  const left = Math.min(footX, headX);
+  const width = Math.abs(headX - footX);
   // THE ROW'S OWN MAX-DELTA MARK — delta state only. Foot + base ÷ weight, visible before the bar
   // gets there: "even before the bar hits that delta, we can see what it is going to be." A
   // concept's foot is its latest dial (the replant); a held or skill row's is its entry. A lost
   // row gets none — its clock stopped at the cliff and a finish line on a dead bar is decoration.
   const laneWeight = lane.row && lane.row.weight != null ? lane.row.weight : 1;
+  // Leftward from the foot, because the axis is mirrored — the finish line sits toward the cliff.
   const limitX =
     ruler.delta && !lane.undated && !lane.lost
-      ? Math.min(100, (lane.group === "concept" ? right : left) + ruler.x(maxDeltaOf(laneWeight)))
+      ? Math.max(0, (lane.group === "concept" ? headX : footX) - ruler.len(maxDeltaOf(laneWeight)))
       : null;
   // THE SEGMENT FLOOR IS `atoms/meterWidth`'s, not one invented here — a span that exists must be
   // visible. Measured on the live records: a run that opened 1h27m ago and closed 1h23m ago is
@@ -346,7 +351,7 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
             <span
               className={`lt-span lt-span--${lane.group}${lane.reachesNow ? " lt-span--now" : ""}${
                 lane.hasSpan ? "" : " lt-span--point"
-              }${lane.lost ? " lt-span--lost" : ""}`}
+              }${lane.lost ? " lt-span--lost" : ""}${ruler.mirror ? " lt-span--rtl" : ""}`}
               style={style}
               data-start-age={lane.startAge}
               data-end-age={lane.endAge}

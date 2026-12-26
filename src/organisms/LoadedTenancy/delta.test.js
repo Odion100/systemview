@@ -12,13 +12,29 @@ describe("deltaAxis — the real-percent frame", () => {
     expect(deltaAxis({ softPct: 0, hardPct: 60 })).toBeNull();
   });
 
-  it("runs past the valve — edge = hard + 2, so an overshoot draws instead of clipping", () => {
+  it("runs RIGHT TO LEFT past the valve — zero on the right edge, the far edge past hard on the left", () => {
     const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 40, cliffAgoMs: 30 * MIN });
     expect(a.edgePct).toBe(62);
-    expect(a.x(62)).toBe(100);
-    expect(a.x(50)).toBeCloseTo((50 / 62) * 100, 5);
-    // The cliff is the SOFT line and the bars can pass it: soft maps inside the axis, not at 100.
-    expect(a.x(a.soft)).toBeLessThan(100);
+    expect(a.mirror).toBe(true);
+    // His direction: "why is zero still on the fucking left side" — it is not, any more.
+    expect(a.x(0)).toBe(100);
+    expect(a.x(62)).toBe(0);
+    expect(a.x(50)).toBeCloseTo(100 - (50 / 62) * 100, 5);
+    // The cliff is the SOFT line and the bars can pass it: soft maps inside the axis, not at the edge.
+    expect(a.x(a.soft)).toBeGreaterThan(0);
+    // `len` is the unmirrored distance — what a bar's width and a max-delta offset are made of.
+    expect(a.len(25)).toBeCloseTo((25 / 62) * 100, 5);
+  });
+
+  it("a tokenless moment beside a NEWEST reading is ABSENT, not token-zero — the Number(null) regression", () => {
+    // The live-world bug, measured in his window: with `newestPos` on the answer, every tokenless
+    // span end read as `Number(null) === 0` → "token position 0" → the origin, and every bar
+    // collapsed to width 0. The suite missed it because its tokenless case omitted newestPos.
+    const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 50, cliffAgoMs: 30 * MIN, newestPos: 500000 });
+    expect(a.posOf(0, null)).toBeCloseTo(a.nowX, 5);
+    expect(a.posOf(null, null)).toBeNull();
+    // …while a GENUINE zero reading is a real position: the very start of the window.
+    expect(a.posOf(0, 0)).toBe(a.x(0));
   });
 
   it("places a tokened moment for REAL — now's position scaled by the row's share of the newest reading", () => {
@@ -49,6 +65,7 @@ describe("deltaAxis — the real-percent frame", () => {
   it("names its marks: the cliff is a boundary line through the lanes, the hard valve is rulerOnly", () => {
     const a = deltaAxis({ softPct: 50, hardPct: 60, nowPct: 40, cliffAgoMs: 30 * MIN });
     const byLabel = Object.fromEntries(a.ticks.map((t) => [t.label, t]));
+    expect(byLabel["0%"].pct).toBe(100); // the origin tick rides the mirror too
     expect(byLabel["auto-compact · 50%"].boundary).toBe(true);
     expect(byLabel["auto-compact · 50%"].rulerOnly).toBeUndefined();
     expect(byLabel["hard valve · 60%"].rulerOnly).toBe(true);

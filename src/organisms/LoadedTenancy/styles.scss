@@ -497,6 +497,15 @@
 
   &--concept &__last { width: 8px; height: 8px; margin-top: -4px; right: -4px; }
   &--concept &__entry { width: 4px; height: 4px; margin-top: -2px; left: -2px; }
+
+  // RIGHT-TO-LEFT (the delta axis) — the bar grows leftward into the compaction lines, so the
+  // entry marks the span's RIGHT end and the now edge is its LEFT. His read of the first build's
+  // caps: "the T is pointing in the right direction for me — what's wrong is the chart."
+  &--rtl &__entry { left: auto; right: -3px; }
+  &--rtl &__edge { right: auto; left: -1px; }
+  &--rtl &__last { right: auto; left: -3px; }
+  &--concept#{&}--rtl &__last { right: auto; left: -4px; }
+  &--concept#{&}--rtl &__entry { left: auto; right: -2px; }
 }
 
 // ── the detail: the row object's own keys, printed ────────────────────────────────────────────
