@@ -100,6 +100,19 @@ And the seam was left open on purpose. `sessions.cjs`, on an agent definition's 
 `command/args` over stdio is literally `ssh host command`. **A remote node's tools can reach an
 agent today with no harness change** — it is an entry in a definition.
 
+**AND NOTHING GATES THAT SEAM — which is the same sentence read as a security finding.** "No
+harness change" means no harness check either: a remote node's tools reach an agent through a
+definition entry, and once they are in the list they are indistinguishable from the agent's own.
+The ACTING channel is wide open by construction, and the TALKING channel being separate is exactly
+what makes that survivable — a visitor may talk to an agent while the agent is forbidden to act on
+what it was told.
+
+**Enforcing that split is the worklist's job, and it is being planned** in
+<file project="autobot">reports/2026-12-27-the-worklist-as-control-and-security-planning.md</file>:
+an agent that cannot make a gated call without a run it did not authorize for itself. The two
+channels above are what that document's scope is drawn around — talking is free, acting is
+credentialed — so the finding here is where the mechanism gets its shape.
+
 **AND IT IS A SHELL — his point, argued against while sitting in one.** 2026-12-23: *"I think
 you're running a shell right now."* He is right. `Bash` is a persistent shell session, the working
 directory carries between calls, and this agent runs commands in it continuously. So a shell on
