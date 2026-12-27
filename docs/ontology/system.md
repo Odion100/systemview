@@ -48,6 +48,7 @@ valuable outcome, never the embarrassing one.
 check pressable, so trust rests on what re-runs rather than on what was said.
 
 <relation verb="uses" to="concept:press" relationship="a mark IS a press — the state is written from the surface the reader was standing on, and never typed in beside it" />
+<relation verb="rendered-by" to="concept:block-claim" relationship="the window's pressable half — `::claim[…]` draws this and writes the mark back into its own line. The edge is declared HERE because the block's side is projected (its edges regenerate from the registry), and the projector's rule is that same-head pairs are the authored side's to connect — measured 0.008 apart before either side said what the other was" />
 </concept>
 
 <concept id="report" label="report" docs="corpus:how-we-work:reports.md#A report is a document that goes away">
