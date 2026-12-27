@@ -91,7 +91,9 @@ function skillLane(r, now) {
   // An open run's right end IS now; a closed one's is its last write, never past its own opening.
   const end = r.open ? 0 : written === null ? opened : Math.min(written, opened === null ? written : opened);
   return {
-    key: `skill/${r.run}`,
+    // A PRUNED ROW HAS NO RUN ID — keying it `skill/null` would collide every pruned row into one
+    // React identity (the frozen-row trap, note 55h0); the close moment is the identity that survives.
+    key: `skill/${r.run || `${r.source}@${r.closedAt || "?"}`}`,
     group: "skill",
     name: r.name || "(unnamed skill)",
     sub: r.run ? `run ${r.run}` : "(no run id)",
@@ -112,8 +114,10 @@ function skillLane(r, now) {
       // abandoned run wearing the open label). The honest word first; open only when nothing
       // was declared.
       r.abandoned ? "abandoned — left where it stopped" : r.open ? "open — still being walked" : "closed",
-      r.total ? `${r.done}/${r.total} steps` : "no steps",
-      opened === null ? "run id carries no open moment" : `opened ${humanAge(opened)} ago`,
+      // A PRUNED RUN'S ROW IS THIN AND SAYS WHY — retention retired the record and the closes
+      // sidecar kept the moment; inventing "0/0 steps" for it would read as an empty procedure.
+      r.pruned ? "the record was retired — only the close survives" : r.total ? `${r.done}/${r.total} steps` : "no steps",
+      opened === null ? (r.pruned ? null : "run id carries no open moment") : `opened ${humanAge(opened)} ago`,
       written === null ? null : `last written ${humanAge(written)} ago`,
     ].filter(Boolean),
     row: r,

@@ -990,3 +990,67 @@ test("THE WINDOW FILE WINS WHEN NEWER — G-157: the usage figure is derived fro
     },
   );
 });
+
+// ── THE CLOSES SIDECAR — a pruned run's close still answers ──────────────────────────────────────
+// Retention prunes a closed run's file; `.chore-closes.json` keeps the close. Without the sidecar
+// read, finished work vanished from the band the day retention swept it — his report ("why aren't
+// the loaded skills showing properly") was a band whose only row was a 22-day-old abandoned run.
+
+test("A CLOSED RUN WHOSE FILE WAS PRUNED STILL HAS A ROW — the sidecar's close, honestly thin: nothing invented, pruned said", () => {
+  const closedAt = NOW - 25 * MIN;
+  withWorld({
+    runs: {
+      ".chore-closes.json": JSON.stringify({
+        "skill:planning": { mine: [closedAt] },
+        "job:not-a-skill": { mine: [closedAt] }, // the band is skills — a job's close is not its row
+        "skill:planning-elsewhere": { theirs: [closedAt] }, // another slot's history is not this agent's
+      }),
+    },
+  }, (m) => {
+    const rows = m.loadedRows({ agent: "mine", now: NOW }).skills;
+    assert.equal(rows.length, 1, JSON.stringify(rows));
+    const row = rows[0];
+    assert.equal(row.pruned, true);
+    assert.equal(row.name, "planning");
+    assert.equal(row.by, "mine");
+    assert.equal(row.closedAt, closedAt);
+    assert.equal(row.open, false);
+    assert.equal(row.abandoned, false);
+    assert.equal(row.pos, null, "a pruned row must not invent a foot");
+    assert.equal(row.closeP, null, "nor a close position — the sidecar does not carry one");
+    assert.equal(row.total, 0, "no steps invented");
+    assert.equal(row.run, null, "no run id survives the prune, and none is minted");
+  });
+});
+
+test("ONE CLOSE, ONE ROW — a surviving file's close is matched by updatedAt per (source, slot), and another skill's close at the same moment is NOT hidden by it", () => {
+  const closeMs = NOW - 20 * MIN;
+  withWorld({
+    runs: {
+      [runName(NOW - 30 * MIN)]: { source: "skill:planning", session: "session:mine:s1", items: [{ state: "done" }], updatedAt: closeMs },
+      ".chore-closes.json": JSON.stringify({
+        "skill:planning": { mine: [closeMs + 30_000] }, // within tolerance of the surviving file's close
+        "skill:elsewhere": { mine: [closeMs + 30_000] }, // same moment, different source — must still row
+      }),
+    },
+  }, (m) => {
+    const rows = m.loadedRows({ agent: "mine", now: NOW }).skills;
+    assert.equal(rows.filter((s) => s.source === "skill:planning").length, 1, "the surviving file's close grew a twin row");
+    const other = rows.filter((s) => s.source === "skill:elsewhere");
+    assert.equal(other.length, 1, "a tolerance match against the wrong source hid another skill's close");
+    assert.equal(other[0].pruned, true);
+  });
+});
+
+test("a torn sidecar is no history, not an error — the files still answer and nothing throws", () => {
+  withWorld({
+    runs: {
+      [runName(NOW - 20 * MIN)]: { source: "skill:planning", session: "session:mine:s1", items: [{ state: "active" }], updatedAt: NOW - MIN },
+      ".chore-closes.json": "{torn json",
+    },
+  }, (m) => {
+    const rows = m.loadedRows({ agent: "mine", now: NOW }).skills;
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].pruned, undefined);
+  });
+});

@@ -421,7 +421,67 @@ function touchedSkills({ agent, since, now }) {
       abandoned: !!(run && run.status && typeof run.status === "object" && /^\s*abandoned/i.test(String(run.status.text || ""))),
     });
   }
-  skills.sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0));
+  // ── THE CLOSES SIDECAR — a pruned run's close still answers ────────────────────────────────────
+  // Retention prunes a closed run's FILE while the chore sidecar (`.chore-closes.json`, shape
+  // `{source: {slot: [closeMs…]}}`) keeps every close. Without this read a closed skill run
+  // VANISHES from the band the day retention sweeps it — finished work rendering as work that never
+  // happened, which is how the band answered with one 22-day-old abandoned row as its whole
+  // history (his report, 2026-12-26: "why aren't the loaded skills showing properly").
+  //
+  // ONE CLOSE, ONE ROW. A close whose run file still exists is already a row above, so it is
+  // matched and skipped: the all-done write IS the close, so a surviving closed run's `updatedAt`
+  // sits within seconds of its sidecar entry. Matched per (source, slot) — a tolerance match
+  // against the whole set would let one skill's close hide another's. The leftovers become rows
+  // that say exactly what survives — the source, the slot, the moment — and nothing else: no
+  // invented steps, no position, `pruned: true` so the surface can say why the row is thin.
+  let closes = {};
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(WORKLISTS(), ".chore-closes.json"), "utf8"));
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) closes = raw;
+  } catch {
+    closes = {}; // no sidecar is no history, not an error — the files above still answer
+  }
+  const CLOSE_TOL = 90 * 1000;
+  const closedAtOf = new Map(); // "source|slot" → [updatedAt of surviving closed runs]
+  for (const s of skills) {
+    if (s.open || s.abandoned || !s.updatedAt) continue;
+    const k = `${s.source}|${s.by}`;
+    if (!closedAtOf.has(k)) closedAtOf.set(k, []);
+    closedAtOf.get(k).push(s.updatedAt);
+  }
+  for (const [source, bySlot] of Object.entries(closes)) {
+    if (!source.startsWith("skill:")) continue;
+    for (const [slot, times] of Object.entries(bySlot && typeof bySlot === "object" ? bySlot : {})) {
+      if (agent && slot !== agent) continue;
+      const survivors = closedAtOf.get(`${source}|${slot}`) || [];
+      for (const t of Array.isArray(times) ? times : []) {
+        const ms = Number(t);
+        if (!Number.isFinite(ms) || ms <= 0) continue;
+        if (since && ms < since) continue;
+        if (survivors.some((u) => Math.abs(u - ms) <= CLOSE_TOL)) continue;
+        skills.push({
+          kind: "skill",
+          name: source.slice("skill:".length),
+          source,
+          run: null,
+          by: slot,
+          session: null,
+          pos: null,
+          closeP: null,
+          openedAt: null,
+          updatedAt: ms,
+          ageMs: null,
+          done: 0,
+          total: 0,
+          open: false,
+          abandoned: false,
+          pruned: true,
+          closedAt: ms,
+        });
+      }
+    }
+  }
+  skills.sort((a, b) => (b.openedAt || b.closedAt || 0) - (a.openedAt || a.closedAt || 0));
   return { skills, reachable: true, absent: false };
 }
 
