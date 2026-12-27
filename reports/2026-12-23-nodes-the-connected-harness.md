@@ -17,7 +17,8 @@ This is the plan for it — the room for the direction that replaced the mesh. I
 agents: it is how an organization runs, develops and distributes its own software.
 
 *(This room converged under the working title "Nodes — the connected harness" until the name
-landed, 2026-12-27 — `n19`.)*
+landed, 2026-12-27 — `n19`. The vision itself was built bottom-up: nodes came first, as practical
+engineering, and the OOS frame was recognized in what had already taken shape — not imposed on it.)*
 
 > **Absolute path:** `/Users/odionedwards/Systemly/systemview/reports/2026-12-23-nodes-the-connected-harness.md`
 
@@ -881,6 +882,20 @@ the page into SystemView. How we work is there, it navigates the page into Syste
 could optionally not show depending on the state of the system."* Conditional visibility is right
 and is the honesty rule again. The risk is only that doors accumulate: a mundane state that is
 mostly launcher has stopped being a view. His call, left as he said it.
+</decision>
+
+<decision label="The proving slice is the SMALLEST DEMONSTRATION that the OOS is more than its parts — and he already named it" id="n21" owner="systemview-test" state="decided" chose="the arc cuts its first slices against one demonstration: from the new-tab node view, reach another node and act on it — his own sentence, 'go put the basketball game on computer five' — one gesture crossing both surfaces (the node view to navigate, the reached node's own doors to act)" over="shipping node mechanisms piecemeal with no single moment that shows the organization-as-computer thesis working" by="systemview-test">
+Folded from the 2026-12-27 OOS meeting notes (`meetings/`), whose best question was *"what is the
+smallest demonstration that communicates why the OOS is more than the sum of its subsystems?"* The
+room had eighteen decisions and no proving criterion; his household example was already the demo,
+unnamed. Recorded by me as capture, walkable back if the arc wants a different first proof.
+</decision>
+
+<decision label="Outbound-only nodes are REAL and need a rendezvous — a node behind a router must still be reachable" id="n22" owner="systemview-test" state="decided" chose="the node layer must serve machines that can dial OUT but cannot receive: such a node keeps an outbound connection standing to a reachable point (a rendezvous — adjacent to n4's distribution node but a distinct requirement), and reaches arriving at it ride that standing connection back" over="assuming every node is addressable (false for most home machines behind NAT)|treating reachability per node as a deployment chore rather than a designed mechanism" by="systemview-test">
+Folded from the SSH tunneling notes (`meetings/`), whose reverse-forwarding section surfaced what
+the room was silent on. The transport that implements it is the node layer's choice per topology
+(`n20`); the REQUIREMENT is what this records: a node that cannot be dialed is still a member, or
+half the household's machines are not in the household.
 </decision>
 
 ## What is still open
