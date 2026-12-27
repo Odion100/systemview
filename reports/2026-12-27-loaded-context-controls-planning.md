@@ -1,6 +1,6 @@
 # The Loaded Context controls — what each one says and is for
 
-<report id="loaded-context-controls-planning" as="planning" retain="30d" by="systemview-test"/>
+<report id="loaded-context-controls-planning" as="planning" retain="permanent" by="systemview-test"/>
 
 <glance>
 - **agent** — systemview-test
@@ -9,7 +9,7 @@
 - **outcome** — plan-and-execute directly; the tasks block at the top is the guide
 - **landed** — the explainer row replaces the paths toggle · curve goes and tokens takes its seat · the expiry window runs LOW rather than off · the Context page goes GENERAL and the per-agent readings move to the agents page
 - **still open** — nothing of his; the documentation and notes tabs are deferred, which is not the same thing
-- **live** — nothing built yet; this document is the plan
+- **live** — RFC-102 carries the decisions; this report keeps the argument that produced them
 </glance>
 
 <decisions/>
@@ -179,6 +179,6 @@ open.
 <ontology label="The Loaded Context controls" scope="project:systemview-test" at="1798390308197">
 
 <uses ref="concept:system:report" relationship="what this document IS — a planning conversation held in a report of kind planning, 30d, converged turn by turn and then executed from its own tasks block. It stands as the self-concept because `planning-session` is coined on no rung yet, which the planning skill's own foot says out loud"/>
-<uses ref="concept:agent:systemview-test:cliff-table" relationship="the surface every control on this page draws — what survives a compaction and what does not, which is why COST is the honest third part of the explainer row"/>
+<uses ref="concept:agent:systemview-test:cliff-table" relationship="the surface every control on this page draws — what survives a compaction and what does not. It is this table drawn live, which is what the explainer row has to make legible: what a control IS, and how it applies"/>
 
 </ontology>
