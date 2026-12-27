@@ -857,18 +857,29 @@ describe("the delta state draws the real-percent axis", () => {
     expect(dial).toBeTruthy();
     expect(Number(dial.value)).toBe(25);
     fireEvent.change(dial, { target: { value: "2" } });
-    expect(window.localStorage.getItem("sv-loaded-context-max-delta")).toBe("2");
+    // THE TURN WRITES THROUGH THE DOOR (2026-12-26 — Δ's home is the file, λ's shape one field
+    // over): the hub merges maxDelta into staleness.json, the same file the fire evaluator reads,
+    // so the Δ he dials is the Δ that fires. The localStorage WRITE is retired — asserting its
+    // absence is the pin on the retirement, because the old copy was the knob lying (he set Δ=11
+    // and the shell graded on nothing).
+    expect(mockAgent.staleness).toHaveBeenCalledWith({ maxDelta: 2 });
+    expect(window.localStorage.getItem("sv-loaded-context-max-delta")).toBe(null);
     // Only the POSITIONED row wears a finish line in this world (stand-in feet hang none — the
     // born-on-now rule), and its mark carries the knob's arithmetic: the dialed 2 at weight 1.
     const limit = container.querySelector(".lt-lane__limit");
     expect(limit).toBeTruthy();
     expect(limit.getAttribute("data-max-delta")).toBe("2");
     unmount();
-    // And it persists: a fresh mount in delta opens at the dialed value, like the drawing itself.
-    const again = await mount(REAL);
+    // And it persists THROUGH THE FILE: a fresh mount adopts the door's maxDelta, exactly as λ is
+    // adopted — only a value the dial could have produced moves the knob.
+    // (wired by hand because mount() builds a fresh mockAgent — the door must answer Δ=2 at the
+    // moment the mount effect asks, exactly the λ adoption test's shape)
+    mockAgent = hubWith(jest.fn().mockResolvedValue(REAL));
+    mockAgent.staleness.mockResolvedValue({ maxDelta: 2, file: "/h/s.json", reachable: true, absent: false });
+    const again = render(<LoadedTenancy agent="systemview-test" />);
+    await waitFor(() => expect(again.container.querySelector(".lt-ruler")).toBeTruthy());
     pressDelta(again.container);
-    expect(Number(again.container.querySelector("#lt-mdelta-dial").value)).toBe(2);
-    window.localStorage.removeItem("sv-loaded-context-max-delta");
+    await waitFor(() => expect(Number(again.container.querySelector("#lt-mdelta-dial").value)).toBe(2));
     again.unmount();
   });
 

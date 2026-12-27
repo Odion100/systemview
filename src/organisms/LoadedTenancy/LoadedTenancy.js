@@ -558,9 +558,14 @@ export default function LoadedTenancy({ agent }) {
       /* storage off — the press still draws, it just resets next visit */
     }
   }, []);
-  // THE MAX-DELTA DIAL — his knob on the finish distance, persisted like the drawing. Clamped by
-  // the frame itself (delta.js clampBaseDelta), so a junk value falls back to 25 rather than
-  // pushing every finish line off the axis.
+  // THE MAX-DELTA DIAL — his knob on the finish distance, and SINCE 2026-12-26 ITS HOME IS THE
+  // FILE, exactly λ's shape one field over: the old localStorage copy was the knob lying — he set
+  // Δ=11 expecting the ×2 fixture to fire and the shell graded on nothing, because the value never
+  // left this browser. The drawn value SEEDS from the old storage key so the knob does not jump
+  // while the door answers; the file's Δ then stands, and every turn WRITES THROUGH — the hub
+  // merges maxDelta (and maxDelta only) into ~/.autobot/context/staleness.json, the same file the
+  // fire evaluator reads, so the Δ he dials is the Δ that fires. The localStorage WRITE is retired
+  // here for the same reason λ's was: a second copy only this folder ever wrote is drift.
   const [maxDelta, setMaxDelta] = useState(() => {
     try {
       return clampBaseDelta(window.localStorage.getItem(MAX_DELTA_KEY));
@@ -571,10 +576,11 @@ export default function LoadedTenancy({ agent }) {
   const turnMaxDelta = useCallback((v) => {
     const b = clampBaseDelta(v);
     setMaxDelta(b);
-    try {
-      window.localStorage.setItem(MAX_DELTA_KEY, String(b));
-    } catch {
-      /* storage off — the turn still draws, it just resets next visit */
+    const hub = getAgent();
+    if (hub && typeof hub.staleness === "function") {
+      // Fire-and-forget, the door's own contract: a refusal leaves the drawn value standing and
+      // the next mount re-reads whatever the file really holds.
+      Promise.resolve(hub.staleness({ maxDelta: b })).catch(() => {});
     }
   }, []);
   useEffect(() => {
@@ -585,8 +591,11 @@ export default function LoadedTenancy({ agent }) {
       .then((r) => {
         // Only a λ the dial could have produced moves the knob — an absent file answers with no
         // `lambda` at all, and that absence is the seed standing, never a zero.
-        if (!alive || !r || typeof r.lambda !== "number") return;
-        if (Number.isFinite(r.lambda) && r.lambda >= LAMBDA_MIN && r.lambda <= LAMBDA_MAX) setLambda(r.lambda);
+        if (!alive || !r) return;
+        if (typeof r.lambda === "number" && Number.isFinite(r.lambda) && r.lambda >= LAMBDA_MIN && r.lambda <= LAMBDA_MAX) setLambda(r.lambda);
+        // Δ adopts the same way — only a value the dial could have produced moves the knob; an
+        // absent field is the seed standing, never a reset to 25.
+        if (typeof r.maxDelta === "number" && Number.isFinite(r.maxDelta) && r.maxDelta >= 1 && r.maxDelta <= 50) setMaxDelta(clampBaseDelta(r.maxDelta));
       })
       .catch(() => {
         /* hub down — the seeded value stands; the dial still draws */

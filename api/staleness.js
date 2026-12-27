@@ -26,6 +26,12 @@ const FILE = process.env.SV_STALENESS_FILE || path.join(os.homedir(), ".autobot"
 const LAMBDA_MIN = -6;
 const LAMBDA_MAX = 6;
 
+// Δ — his fire distance (2026-12-26: "I should be able to control what the delta is"). The band is
+// the dial's own (`clampBaseDelta`, delta.js: 1..50) — retyped here the way λ's bounds are, kept in
+// step by the api suite. Window-percent points a held row drifts past its foot before it fires.
+const DELTA_MIN = 1;
+const DELTA_MAX = 50;
+
 const readFile = () => {
   try {
     const raw = fs.readFileSync(FILE, "utf8");
@@ -45,17 +51,25 @@ const readFile = () => {
  * `{ lambda }`: validate, merge into the current file touching ONLY `lambda`, write atomically,
  * and answer with the state the file now holds.
  */
-function staleness({ lambda } = {}) {
-  if (lambda === undefined) {
+function staleness({ lambda, maxDelta } = {}) {
+  if (lambda === undefined && maxDelta === undefined) {
     const r = readFile();
     return { ...r.data, file: FILE, reachable: r.reachable, absent: r.absent };
   }
   // A NUMBER, not a thing Number() can be talked into. `Number(null)` is 0 — finite, in range —
   // so coercion would turn "no value" into the one λ nobody chose, the same absent-is-not-zero
   // fault the window's readLambda already paid for. Strings stay refused for the same reason.
-  const v = typeof lambda === "number" ? lambda : NaN;
-  if (!Number.isFinite(v) || v < LAMBDA_MIN || v > LAMBDA_MAX) {
-    return { refused: `λ must be a number in [${LAMBDA_MIN}, ${LAMBDA_MAX}] — got ${JSON.stringify(lambda)}`, file: FILE };
+  if (lambda !== undefined) {
+    const v = typeof lambda === "number" ? lambda : NaN;
+    if (!Number.isFinite(v) || v < LAMBDA_MIN || v > LAMBDA_MAX) {
+      return { refused: `λ must be a number in [${LAMBDA_MIN}, ${LAMBDA_MAX}] — got ${JSON.stringify(lambda)}`, file: FILE };
+    }
+  }
+  if (maxDelta !== undefined) {
+    const d = typeof maxDelta === "number" ? maxDelta : NaN;
+    if (!Number.isFinite(d) || d < DELTA_MIN || d > DELTA_MAX) {
+      return { refused: `Δ must be a number in [${DELTA_MIN}, ${DELTA_MAX}] — got ${JSON.stringify(maxDelta)}`, file: FILE };
+    }
   }
   const r = readFile();
   if (!r.reachable) {
@@ -63,7 +77,7 @@ function staleness({ lambda } = {}) {
     // thing the merge contract exists to prevent. Refuse instead; the dial keeps its drawn value.
     return { refused: "the staleness file exists but could not be read — writing over it would erase the scheduler's keys", file: FILE };
   }
-  const next = { ...r.data, lambda: v };
+  const next = { ...r.data, ...(lambda !== undefined ? { lambda } : {}), ...(maxDelta !== undefined ? { maxDelta } : {}) };
   const tmp = `${FILE}.tmp-${process.pid}`;
   fs.mkdirSync(path.dirname(FILE), { recursive: true });
   fs.writeFileSync(tmp, `${JSON.stringify(next, null, 2)}\n`);
@@ -71,4 +85,4 @@ function staleness({ lambda } = {}) {
   return { ...next, file: FILE, reachable: true, absent: false };
 }
 
-module.exports = { staleness, FILE, LAMBDA_MIN, LAMBDA_MAX };
+module.exports = { staleness, FILE, LAMBDA_MIN, LAMBDA_MAX, DELTA_MIN, DELTA_MAX };

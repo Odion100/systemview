@@ -103,3 +103,45 @@ test("a file holding a non-object is unreadable, not empty — an array of λs i
     assert.equal(r.absent, false);
   });
 });
+
+// ── Δ — HIS FIRE DISTANCE JOINS THE DOOR (2026-12-26: "I should be able to control what the delta is") ──
+// The knob was localStorage-only and the shell graded on nothing; these pins are what make the dial
+// and the fire evaluator read one number.
+
+test("a Δ write merges maxDelta and nothing else — the scheduler's and the dial's keys both survive", () => {
+  withWorld({ lambda: 2.5, reabsorbBar: 0.6 }, ({ staleness }, file) => {
+    const r = staleness({ maxDelta: 6 });
+    assert.equal(r.maxDelta, 6);
+    const disk = JSON.parse(fs.readFileSync(file, "utf8"));
+    assert.deepEqual(disk, { lambda: 2.5, reabsorbBar: 0.6, maxDelta: 6 });
+  });
+});
+
+test("a λ write leaves Δ standing — three owners, no write erases another's field", () => {
+  withWorld({ maxDelta: 11, reabsorbBar: 0.6 }, ({ staleness }, file) => {
+    staleness({ lambda: 1 });
+    assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), { maxDelta: 11, reabsorbBar: 0.6, lambda: 1 });
+  });
+});
+
+test("out-of-range and non-numeric Δ are REFUSED with the bounds said — never clamped silently", () => {
+  withWorld({ maxDelta: 25 }, ({ staleness }, file) => {
+    for (const bad of [0, 51, -3, "6", null, NaN]) {
+      const r = staleness({ maxDelta: bad });
+      assert.ok(r.refused, `Δ=${JSON.stringify(bad)} was not refused`);
+      assert.match(r.refused, /\[1, 50\]/);
+    }
+    assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), { maxDelta: 25 }); // untouched
+  });
+});
+
+test("the dial's own edges are writable — 1 and 50 are values, not refusals, and both ride one call with λ", () => {
+  withWorld(undefined, ({ staleness }, file) => {
+    assert.equal(staleness({ maxDelta: 1 }).maxDelta, 1);
+    assert.equal(staleness({ maxDelta: 50 }).maxDelta, 50);
+    const both = staleness({ lambda: -6, maxDelta: 2 });
+    assert.equal(both.lambda, -6);
+    assert.equal(both.maxDelta, 2);
+    assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), { maxDelta: 2, lambda: -6 });
+  });
+});
