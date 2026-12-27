@@ -700,6 +700,44 @@ behind us and just continue our work."* So the documents get REWRITTEN, not appe
 <commit sha="07c203da"/> <commit sha="1c7adeee"/> <commit sha="a3dbec2f"/>
 </objective>
 
+<objective id="O-the-mortal-store" owner="systemview-test" state="doing" needs="O-memory-and-collected-holds" note="OPENED 2026-12-27 on his ruling in conversation: no stored context is safe that is not in a document. RFC-101 is its plan, draft, awaiting his press.">
+**what we are building** — the last exit the store does not have. `O-memory-and-collected-holds`
+gave a memory an anchor (collected when its last tie leaves) and a judged fork (graduate or go),
+and deliberately refused a clock: *"a memory is never dropped for being old."* That refusal was
+right about AGE and it left the store growing whenever nobody sat down to judge it — measured
+2026-12-27 at 244 records, 127 of them with no reach on record through any door.
+
+**His ruling, which this objective exists to carry:** *"they should probably be deleted by time. I
+should be able to control that in the UI... if I see them getting crazy with them, I can speed up
+how quick they get deleted. No stored context is safe that's not in a document. Coin concepts,
+memories, they could get deleted. And coin concepts should follow the same procedure as memories as
+far as needing to anchor to something."*
+
+**THE UNDO:** `O-memory-and-collected-holds` decided that the only thing which removes a record is
+its subject going, and proved it (`c-no-record-is-ever-dropped-by-a-clock`, met, autobot). That
+sentence becomes false here and the slice that makes it false owes the amendment in the open — the
+claim rewritten to what becomes true, its proof rewritten with it, RFC-099's §2.5 and §3.5
+rewritten rather than annotated.
+
+**THE DO:**
+- **Silence removes, age does not.** The clock runs from LAST REACH off the demand ledger the fork
+  already reads, so a record anybody touches keeps itself alive and only the untouched expire.
+- **A coin states its anchors**, at the same bar a memory does, and is collected the same way — the
+  scope-minted coin is today the one write with neither an anchor requirement nor a death.
+- **The rate is his**, a fourth field in `staleness.json` through the hub door the λ dial already
+  uses, drawn on the Loaded Context surface, with `0` a real position meaning no clock.
+
+**requirements** —
+- the sweep REFUSES while the demand ledger is younger than the window, and says so — an unguarded
+  first run would read "never reached" off a log that did not exist yet and take most of the store
+- what it collects is reported by count and address, inheriting `c-nothing-disappears-silently`
+  rather than carving an exception to it
+- documents and what a document DECLARES are untouched: that is the safe layer, and the only escape
+  from the clock is graduating into it
+
+<file>RFCs/RFC-101-the-store-expires-what-nothing-reaches.md</file>
+</objective>
+
 ## What this arc deliberately does not do
 
 - **No slot/face machinery for loop context, and no rendering of the composed block itself** —
