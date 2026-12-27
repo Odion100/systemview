@@ -470,9 +470,9 @@ A name that lets a stranger re-derive the vision is carrying the design, not dec
 What came back, kept because it is the category stated cleanly: *"A traditional OS manages the
 resources of a computer. An OOS manages the distributed resources of an entire environment…
 Instead of the organization operating a collection of computers, the collection of computers
-operates as one organizational system."* And the abstraction claim: not replacing Windows, Linux
-or macOS — **a layer above them**, which is `n11`'s shape (the shell is the only download;
-everything it runs is content) said as positioning.
+operates as one organizational system."* And the abstraction claim: not replacing any machine's
+own operating system — **a layer above all of them**, whatever the device runs — which is `n11`'s
+shape (the shell is the only download; everything it runs is content) said as positioning.
 
 **Two of the reflection's clauses were already this room's decisions, which is the corroboration:**
 *"an organization doesn't necessarily mean a corporation — a household is an organization too"* is
