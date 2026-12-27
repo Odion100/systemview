@@ -584,7 +584,11 @@ export default function LoadedTenancy({ agent }) {
       return;
     }
     const el = headRef.current.querySelector(`[data-control="${why}"]`);
-    const row = headRef.current.querySelector(".lt-why");
+    // THE SLOT, NOT THE ROW'S OWN CLASS. `.lt-why` is variation A's class name; measuring against
+    // it meant the caret silently stopped drawing the moment another variation was selected — a
+    // fault that renders as "no caret" rather than as an error. The slot is the same element in
+    // every variation, which is the whole reason it exists.
+    const row = headRef.current.querySelector(".lt-why-slot");
     if (!el || !row) {
       setCaretX(null);
       return;
@@ -924,7 +928,7 @@ export default function LoadedTenancy({ agent }) {
             className={`lt-win lt-win--wide lt-why-press${paths ? " lt-win--on lt-why-press--on" : ""}`}
             aria-pressed={paths}
             aria-expanded={paths}
-            aria-controls="lt-why"
+            aria-controls="lt-why-slot"
             onClick={() => pressWhy("records")}
           >
             records
@@ -1068,6 +1072,7 @@ export default function LoadedTenancy({ agent }) {
             and dense, and a full-width line is the only place a sentence about reach gets a
             readable measure. The caret is what ties it to one control; the DOM order is what ties
             it to one control for a reader who never sees the caret. */}
+        <div className="lt-why-slot" id="lt-why-slot">
         {why ? (
           <WhyRow
             id={why}
@@ -1088,6 +1093,7 @@ export default function LoadedTenancy({ agent }) {
             }}
           />
         ) : null}
+        </div>
       </div>
 
       {/* THE RULER — one axis for every lane below it. With a cliff to anchor the frame it reads

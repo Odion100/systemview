@@ -128,3 +128,18 @@
 
   &.lt-win--on { border-color: var(--sv-blue); }
 }
+
+// THE SLOT the caret is measured against — the same element under every variation, which is
+// what stops the measurement from being tied to one variation's class name. It carries no box of
+// its own; the row inside it is the thing that is seen.
+// A REAL BOX, NOT `display: contents` — a contents box generates no geometry at all, so
+// `getBoundingClientRect()` on it returns zeros and the caret would be measured against the
+// viewport origin. It is a full-width flex item (both heads are wrap-flex) and carries nothing
+// else; the row inside it keeps its own measure and right-alignment.
+.lt-why-slot {
+  flex: 1 0 100%;
+  min-width: 0;
+
+  // The row no longer needs to claim the line for itself — its container does.
+  > .lt-why { flex: initial; }
+}

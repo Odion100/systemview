@@ -18,8 +18,8 @@ export const Row   = ({ id, facts, caretX, onClose }) => …
   it. A second press on the same word closes the row.
 - **`Row`** is the row itself, rendered once, as the head's last child — full width, because the
   rail is right-aligned and dense and a sentence about reach needs a readable measure.
-- **`id`** is one of the rail's control keys: `since` · `records` · `draw` · `mdelta` · `lambda` ·
-  `pnow`. A variation that has nothing to say for an id returns `null` and the row does not open.
+- **`id`** is one of the rail's control keys: `since` · `records` · `mdelta` · `lambda` ·
+  `pnow` on the ROWS rail, and `since` · `records` · `lambda` · `expiry` · `pnow` on the CLOCKS rail. A variation that has nothing to say for an id returns `null` and the row does not open.
 - **`facts`** is the live reading the row states. It is passed in rather than re-read, so a row can
   never disagree with the rail above it:
 
@@ -32,12 +32,19 @@ export const Row   = ({ id, facts, caretX, onClose }) => …
   | `maxDelta` | Δ, the finish distance in window points |
   | `lambda` | λ, the cost curve's steepness |
   | `doorP`, `doorPAt`, `doorPFresh`, `doorPUsable` | the measured window position, its age, and whether the hand dial is locked |
+  | `expiryWindow`, `windowKnown` | the store's clock in days, and whether the hub answered at all (clocks rail only) |
   | `now` | the render's own clock, for ages |
 
 - **`caretX`** is a measured pixel offset from the ROW's left edge to the centre of the pressed
   control, or `null`. Null draws no caret: a pointer aimed at nothing is worse than no pointer.
 - **`onClose`** dismisses the row. A variation may ignore it — pressing the word again always
   closes.
+
+**BOTH RAILS, because the page has two views and his complaint was literally about being on the
+wrong one.** `LoadedTenancy` draws the rows and `LoadedClocks` draws the clocks; they are siblings
+behind a switch, each with its own rail, and a row that only exists on one of them answers "where is
+my control" with the same silence that produced the question. The `expiry` dial — the one the
+planning decision named — lives on the CLOCKS rail and nowhere else.
 
 **`records` keeps its job.** The press that opens its row is the same press that reveals the paths,
 so the toggle and its explanation are one press rather than two things to find.

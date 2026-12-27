@@ -61,7 +61,7 @@ export const Press = ({ id, open, onPress, className = "", title, children }) =>
     data-control={id}
     className={`${className} lt-why-press${open ? " lt-why-press--on" : ""}`}
     aria-expanded={!!open}
-    aria-controls="lt-why"
+    aria-controls="lt-why-slot"
     title={title}
     onClick={() => onPress(id)}
   >
@@ -106,6 +106,25 @@ export const Row = ({ id, facts, caretX }) => {
           <code>concept-usage.jsonl</code>, <code>worklists/</code> and the day&apos;s call ledger are one copy per machine,
           written by every agent on it. The rows above are <code>{slot}</code>&apos;s slice of them, filtered by the door and
           not by anything here.
+        </p>
+      </Shell>
+    );
+
+  if (id === "expiry")
+    return (
+      <Shell id="expiry" name="expires" reach="system" caretX={caretX}>
+        <p className="lt-why__is">
+          THE STORE&apos;S CLOCK, not this page&apos;s curve — how many days a record may go unreached before the sweep takes
+          it. Currently{" "}
+          <b>{f.windowKnown === false ? "unknown — the hub has not answered" : f.expiryWindow === 0 ? "off" : `${f.expiryWindow} days`}</b>.
+          Zero is drawn as <b>off</b> because that is what it means, and an unanswered door is drawn as <b>?</b> rather than
+          as a confident zero: a clock nobody can read must never look switched off.
+        </p>
+        <p className="lt-why__lives">
+          <span className="lt-why__k">reaches</span>
+          <code>~/.autobot/context/staleness.json</code> — <b>one file, no agent anywhere in the path</b>, read by every
+          shell on this machine and by the sweep that does the deleting. Turning it while looking at <code>{slot}</code>
+          changes it for every agent, and only a registered document is safe from the clock.
         </p>
       </Shell>
     );

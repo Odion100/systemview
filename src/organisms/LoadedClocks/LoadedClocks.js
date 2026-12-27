@@ -42,11 +42,12 @@
 // stands in for its last walk. The re-absorb bar (§5's `reabsorbBar`) is drawn across every strip
 // ONLY when the door ships one — a bar nobody shipped would be this surface inventing the one
 // threshold the design keeps out of it.
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getAgent } from "../../utils/hub";
 import { buildBands, cliffMark, recordState } from "../LoadedTenancy/lanes";
 import { humanAge, clockOf, MOMENT_KEYS, DURATION_KEYS, HOUR, DAY } from "../LoadedTenancy/ruler";
 import { windowFrame, lastMet, firstMet, weightOf, rowGauge, clockOrder, curvePoints } from "./clocks";
+import { useExplainerVariant } from "../LoadedTenancy/explainers";
 import "./styles.scss";
 
 // The records are written continuously while an agent works; a stale copy is how a surface stops
@@ -342,8 +343,42 @@ export default function LoadedClocks({ agent }) {
   const [res, setRes] = useState(null);
   const [state, setState] = useState("loading"); // loading | ready | nodoor | failed
   const [windowIdx, setWindowIdx] = useState(0);
+  // ── THE EXPLAINER ROW, ON THIS RAIL TOO ──────────────────────────────────────────────────────
+  // The two views are siblings behind a switch, each with its own rail, and `expires` — the one
+  // dial the planning decision actually named as system-wide — lives HERE and nowhere else. A row
+  // that only existed on the rows rail would answer "where is my control" with the same silence
+  // that produced the question.
+  const [why, setWhy] = useState(null);
+  const pressWhy = useCallback((k) => setWhy((w) => (w === k ? null : k)), []);
+  const closeWhy = useCallback(() => setWhy(null), []);
   const [openKey, setOpenKey] = useState(null);
-  const [paths, setPaths] = useState(false);
+  // RECORDS KEEPS ITS JOB AND GAINS THE ROW — one press, both halves.
+  const paths = why === "records";
+  const { variant, turn: turnVariant, keys: variantKeys, explainer, many: manyVariants } = useExplainerVariant();
+  const WhyPress = explainer.Press;
+  const WhyRow = explainer.Row;
+  const headRef = useRef(null);
+  const [caretX, setCaretX] = useState(null);
+  useLayoutEffect(() => {
+    if (!why || !headRef.current) {
+      setCaretX(null);
+      return;
+    }
+    const el = headRef.current.querySelector(`[data-control="${why}"]`);
+    // THE SLOT, NOT THE ROW'S OWN CLASS. `.lt-why` is variation A's class name; measuring against
+    // it meant the caret silently stopped drawing the moment another variation was selected — a
+    // fault that renders as "no caret" rather than as an error. The slot is the same element in
+    // every variation, which is the whole reason it exists.
+    const row = headRef.current.querySelector(".lt-why-slot");
+    if (!el || !row) {
+      setCaretX(null);
+      return;
+    }
+    const base = row.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    const x = box.left - base.left + box.width / 2;
+    setCaretX(Number.isFinite(x) && x > 0 ? Math.round(x) : null);
+  }, [why, variant]);
   // Both dials read with the same fallback shape: a stored value is taken only when it is a number
   // the dial could have produced; storage off, torn or out-of-range lands on the default, never NaN.
   // λ's stored value is only the SEED — its home is the staleness file, read through the door below
@@ -511,7 +546,7 @@ export default function LoadedClocks({ agent }) {
     <div className="lc">
       {/* THE HEAD — the surface word, the slot, the census the DOOR shipped (never recounted here),
           and the two dials. */}
-      <div className="lc-head">
+      <div className="lc-head" ref={headRef}>
         <div className="lc-head__word">
           <span className="lc-head__loaded">Loaded</span>
           <span className="lc-head__agent">{res.agent || agent}</span>
@@ -550,12 +585,9 @@ export default function LoadedClocks({ agent }) {
 
         <div className="lc-head__controls">
           <span className="lc-windows" role="group" aria-label="since — a floor on the touched halves">
-            <span
-              className="lc-windows__word"
-              title="the door's `since` is a floor on the touched halves only — a hold is standing or it is not, so no floor applies to it"
-            >
+            <WhyPress id="since" open={why === "since"} onPress={pressWhy} className="lc-windows__word" title="what the since floor is, and how far it reaches">
               since
-            </span>
+            </WhyPress>
             {WINDOWS.map(([label], i) => (
               <button
                 key={label}
@@ -568,7 +600,15 @@ export default function LoadedClocks({ agent }) {
               </button>
             ))}
           </span>
-          <button type="button" className={`lc-win lc-win--wide${paths ? " lc-win--on" : ""}`} aria-pressed={paths} onClick={() => setPaths((p) => !p)}>
+          <button
+            type="button"
+            data-control="records"
+            className={`lc-win lc-win--wide lt-why-press${paths ? " lc-win--on lt-why-press--on" : ""}`}
+            aria-pressed={paths}
+            aria-expanded={paths}
+            aria-controls="lt-why-slot"
+            onClick={() => pressWhy("records")}
+          >
             records
           </button>
           {/* λ — the rot curve's one shape knob, c(p) = e^(λp). Turning it redraws EVERY row's own
@@ -576,9 +616,9 @@ export default function LoadedClocks({ agent }) {
               WRITES THROUGH to the one home file, the same file the scheduler grades from and the
               tenancy ledger's dial writes (RFC-100 c-the-knob-turns-the-system). */}
           <span className="lc-dial" title="λ — the cost curve's steepness: c(p) = e^(λp). One shape for every row; weight only scales a row's reading">
-            <label className="lc-dial__word" htmlFor="lc-lambda-dial">
+            <WhyPress id="lambda" open={why === "lambda"} onPress={pressWhy} className="lc-dial__word" title="what λ is, and how far it reaches">
               λ
-            </label>
+            </WhyPress>
             <input
               id="lc-lambda-dial"
               className="lc-dial__input lc-dial__input--lambda"
@@ -607,9 +647,9 @@ export default function LoadedClocks({ agent }) {
                 : "the store's clock — the hub has not answered, so this is not the file's value"
             }
           >
-            <label className="lc-dial__word" htmlFor="lc-window-dial">
+            <WhyPress id="expiry" open={why === "expiry"} onPress={pressWhy} className="lc-dial__word" title="what the store's clock is, and how far it reaches">
               expires
-            </label>
+            </WhyPress>
             <input
               id="lc-window-dial"
               className="lc-dial__input lc-dial__input--window"
@@ -639,9 +679,9 @@ export default function LoadedClocks({ agent }) {
                 : "now — where now sits in the window, 0 to 1. The door does not ship window position yet; this dial stands in until it does"
             }
           >
-            <label className="lc-dial__word" htmlFor="lc-pnow-dial">
+            <WhyPress id="pnow" open={why === "pnow"} onPress={pressWhy} className="lc-dial__word" title="what this dial is, and how far it reaches">
               now at
-            </label>
+            </WhyPress>
             <input
               id="lc-pnow-dial"
               className="lc-dial__input lc-dial__input--pnow"
@@ -659,6 +699,48 @@ export default function LoadedClocks({ agent }) {
             />
             <span className="lc-dial__value">{pNow.toFixed(2)}</span>
           </span>
+          {manyVariants ? (
+            <span className="lc-windows lt-variants" role="group" aria-label="explainer row — which variation is on screen">
+              {variantKeys.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  className={`lc-win${variant === k ? " lc-win--on" : ""}`}
+                  aria-pressed={variant === k}
+                  onClick={() => turnVariant(k)}
+                >
+                  {k}
+                </button>
+              ))}
+            </span>
+          ) : null}
+        </div>
+
+        {/* THE ROW, under this rail too — same module, same anatomy, so a reader who learned it on
+            the rows view does not learn it again here. */}
+        <div className="lt-why-slot" id="lt-why-slot">
+        {why ? (
+          <WhyRow
+            id={why}
+            caretX={caretX}
+            onClose={closeWhy}
+            facts={{
+              slot: res.agent || agent,
+              windowLabel: WINDOWS[windowIdx][0],
+              paths,
+              draw: "curve",
+              lambda,
+              expiryWindow,
+              windowKnown,
+              doorP,
+              // NO doorPAt / doorPFresh HERE — this surface never derived them. The row's measured
+              // branch is the rows rail's; here `draw: "curve"` is what it actually is, so the row
+              // states the stand-in truthfully rather than naming an age nothing on this page knows.
+              doorPUsable,
+              now,
+            }}
+          />
+        ) : null}
         </div>
       </div>
 
