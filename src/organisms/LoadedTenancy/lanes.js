@@ -28,6 +28,49 @@ import { humanAge } from "./ruler";
 
 const clamp0 = (n) => (Number.isFinite(n) ? Math.max(0, n) : null);
 
+// ── WHAT A HELD ROW SAYS BESIDE ITS AGE — RFC-102 §F ─────────────────────────────────────────────
+//
+// WEIGHT, AND "NOBODY WEIGHTED THIS" AS A DIFFERENT ANSWER FROM 1. Weight is the one number that
+// explains why two rows of the same age drift at different rates, so without it on the row the
+// drift is unreadable from the surface built to show it. The door ships `null` when no author wrote
+// one — distinct from a weight of 1 on purpose — and a row must not draw a figure nobody authored.
+const weightFact = (r) => {
+  const w = Number(r.weight);
+  if (!Number.isFinite(w) || w <= 0) return "no weight authored";
+  return w === 1 ? "weight 1" : `weight ${w}`;
+};
+
+// WHERE IT CAME FROM, WHICH IS NOT WHICH RUN. Every row on one run reads the same `run` string —
+// nine rows, nine `skill:rfc-execution` — so that column answers nothing. The VIA is what differs:
+// a concept arrives from the procedure's own foot or from the document the run attached, and both
+// have been stored on the hold since G-139 with nothing reading them.
+//
+// A ROW REACHED BY TWO VIAS NAMES BOTH. That plural is what makes §D's fold safe: one concept
+// collected by two routes folds to one row and still answers where it came from, so the fold stops
+// the double delivery without losing anything.
+const originFact = (r) => {
+  const vias = (Array.isArray(r.as) ? r.as : []).map((x) => x && x.via).filter(Boolean);
+  if (!vias.length) return null;
+  const seen = [...new Set(vias)];
+  // The run's own procedure is named as that rather than echoed as a string the row already carries.
+  const named = seen.map((v) => (v === r.run ? "this run's own procedure" : v));
+  return `from ${named.join(" and ")}`;
+};
+
+// A MARK AT NOW IS EITHER FRESHLY HELD OR A STAND-IN, AND THE TWO READ IDENTICALLY. G-159's rule is
+// right — a row with no measured position plants at now, because the alternative is lying at the
+// origin — and G-161 §3 measured the consequence: the rows most likely to look freshly-held are
+// exactly the ones that were never delivered at all, which is the inverse of the truth. The chain
+// is budget overflow → delivered by ADDRESS, not by body → nothing measures a position → draws at
+// now. So the row discloses which of the two it is instead of leaving it to be inferred from its
+// neighbours.
+const standingInFact = (r) => {
+  if (r.pos) return null;
+  const n = Number(r.deliveries) || 0;
+  if (!n) return "never delivered — shown by address only, so nothing has measured it";
+  return `delivered ${n}×, never at a measured moment — this mark stands in`;
+};
+
 function heldLane(r, now) {
   const start = Number.isFinite(r.heldForMs) && r.heldForMs !== null
     ? clamp0(r.heldForMs)
@@ -53,8 +96,11 @@ function heldLane(r, now) {
     undated: start === null,
     facts: [
       start === null ? "no entry moment recorded" : `held ${humanAge(start)}`,
+      weightFact(r),
+      originFact(r),
       r.run ? `run ${r.run}` : "no run on the hold",
-    ],
+      standingInFact(r),
+    ].filter(Boolean),
     row: r,
   };
 }

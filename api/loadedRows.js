@@ -147,6 +147,28 @@ function heldRows({ agent, now }) {
       // `|| 0` here would report "entered at the very start" for a hold nothing ever measured.
       pos: latestPositioned(r.deliveredAt),
       deliveries: Array.isArray(r.deliveredAt) ? r.deliveredAt.length : 0,
+      // WHERE THE ROW CAME FROM — RFC-102 §F. Every row on one run reads the same `run` string, so
+      // that column carries no information at all: nine rows, nine `skill:rfc-execution`. What
+      // DIFFERS is the VIA — `claim` arrived from the procedure's own foot, `cliff-table` from the
+      // document the run attached — and the collector has stored it on the hold as
+      // `as: [{ via, relationship }]` since G-139 without anything ever reading it.
+      //
+      // IT SHIPS AS AN ARRAY AND NOT AS ONE VIA, because the plural is the fact: one concept
+      // reached through two routes is ONE row (§D) and it has to be able to name both, or folding
+      // the rows would lose exactly the information the fold is safe because of.
+      //
+      // The `relationship` sentence rides with each via — it is the thing the agent was actually
+      // told, which §F2 draws in the expansion. Raw, never summarized: the door reports and the
+      // surface decides what fits.
+      as: (Array.isArray(r.as) ? r.as : [])
+        .filter((x) => x && (x.via || x.relationship))
+        .map((x) => ({
+          via: x.via ? String(x.via) : null,
+          relationship: x.relationship ? String(x.relationship) : null,
+          // Per-via weight, as AUTHORED — the row-level figure above is the max across authors, so
+          // the two disagree legitimately and a reader asking "who said it rots fast" needs this one.
+          weight: Number.isFinite(x.weight) && x.weight > 0 ? x.weight : null,
+        })),
     }))
     .sort((a, b) => (b.heldAt || 0) - (a.heldAt || 0));
   return { held, reachable, absent };

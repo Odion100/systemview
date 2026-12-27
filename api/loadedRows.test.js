@@ -1054,3 +1054,50 @@ test("a torn sidecar is no history, not an error — the files still answer and 
     assert.equal(rows[0].pruned, undefined);
   });
 });
+
+// RFC-102 §F — THE VIA SHIPS, because the `run` column answers nothing.
+//
+// Measured on one live run: nine rows, nine `skill:rfc-execution`. What differs is the VIA, which
+// the collector has written onto every hold as `as: [{ via, relationship }]` since G-139 with
+// nothing on either side reading it. The door's job is to report it RAW — the array, the sentence
+// each via wrote, and the weight that via authored — and leave what fits to the surface.
+test("A HELD ROW SHIPS ITS VIAS — the route it came by, the sentence each route wrote, and the weight that route authored, as an ARRAY because one concept reached twice is one row that has to name both", () => {
+  const holds = {
+    holds: [
+      {
+        id: "rfc", scope: "system", run: "skill:rfc-execution", by: "systemview-test", heldAt: NOW - 30 * MIN,
+        as: [
+          { via: "rfc:RFC-102", relationship: "what this document is", weight: 2 },
+          { via: "skill:rfc-execution", relationship: "the document being executed" },
+        ],
+      },
+      // A hold with no `as` at all is the older shape and must answer an EMPTY LIST, never undefined:
+      // the surface decides between "no via recorded" and "a via I can name", and it cannot do that
+      // against a field that sometimes is not there.
+      { id: "bare", scope: "system", run: "skill:rfc-execution", by: "systemview-test", heldAt: NOW - 30 * MIN },
+      // Junk entries are dropped rather than shipped as nulls with nothing in them.
+      { id: "junk", scope: "system", run: "r1", by: "systemview-test", heldAt: NOW - 30 * MIN, as: [{}, null, { via: "gap:G-1" }, { relationship: "no via, still a sentence" }] },
+    ],
+  };
+  withWorld({ holds, dials: "", runs: {} }, ({ loadedRows }) => {
+    const r = loadedRows({ agent: "systemview-test", now: NOW });
+    const by = Object.fromEntries(r.held.map((x) => [x.id, x]));
+    assert.equal(r.held.length, 3, "the population is the three holds, so a dropped row cannot hide");
+
+    assert.deepEqual(by.rfc.as, [
+      { via: "rfc:RFC-102", relationship: "what this document is", weight: 2 },
+      { via: "skill:rfc-execution", relationship: "the document being executed", weight: null },
+    ]);
+    // The ROW weight is still the max across authors; the per-via figure is what each one claimed.
+    assert.equal(by.rfc.weight, 2);
+
+    assert.deepEqual(by.bare.as, [], "an older hold answers an empty list, never undefined");
+
+    // Two survive: a via with no sentence, and a sentence with no via. An entry with neither is not
+    // a route and not a statement, so it is nothing.
+    assert.deepEqual(by.junk.as, [
+      { via: "gap:G-1", relationship: null, weight: null },
+      { via: null, relationship: "no via, still a sentence", weight: null },
+    ]);
+  });
+});
