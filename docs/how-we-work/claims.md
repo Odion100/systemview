@@ -683,6 +683,30 @@ a `<file>` link at the lines it tests, and let the cmd follow. The anchor is a L
 (his reversal, round one, same day it was proposed): embedding the mechanism puts a wall of code in
 the fold — the unit-test trap wearing a viewer. The chip points; the reader presses if they care.
 
+### A claim whose verb names a CHANGE owes a proof that visits BOTH moments
+
+**A claim whose verb names a difference between two moments owes a proof that visits both.** One
+read after the act is a snapshot, and a snapshot cannot tell a CHANGE from a STARTING CONDITION.
+The shape is **read → act → read → check-the-displaced**: the world holds one of the thing, the
+proof reads what a user gets now, performs the act the claim names, reads again, and confirms what
+was displaced is still reachable.
+
+**And the act belongs in the probe sequence, not in setup.** "When somebody posts…" is the claim's
+TRIGGER. A trigger buried in `Before` is a claim whose subject never happens inside its own proof —
+what belongs in `Before` is only the state the trigger acts upon.
+
+**The verbs that should make you look:** takes over, replaces, supersedes, becomes, is promoted,
+now shows, moves to, falls back to, expires.
+
+**Prove each read separately, with mutations that fail DIFFERENTLY.** That pair is what shows the
+added read is a baseline rather than a restatement of the one after it. Measured (buAPI
+`c-a-game-plays-its-latest-official-post`, 2026-12-26 — green for weeks with both posts created in
+setup and one read after, caught by Odion reading the steps: *"you didn't call it for the first
+before you called it the second time"*): flipping the sort left READ 1 passing (sort direction
+cannot matter with one document) and reddened only READ 2 — so READ 2 is the discriminator;
+breaking the type filter reddened BOTH to null — so READ 1 is live and not vacuous. A read that
+could only ever come back one way would have survived the second mutation.
+
 ## A screenshot is a moment; a command is a re-check
 
 **A screenshot is a MOMENT; a command is a RE-CHECK.** The screenshot says "this is what it looked
