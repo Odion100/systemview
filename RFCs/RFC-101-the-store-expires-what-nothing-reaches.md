@@ -44,17 +44,39 @@ The input exists and needs no new instrumentation: `demandOn({id, scope})` alrea
 
 **Any door counts, `delivered` included.** A subscribed memory that meets an agent at every compaction is never looked up and is working every day; counting only pull-doors would expire exactly the records the system chose to push. This is the piece most worth rejecting and the approval block says so.
 
+<claim id="c-silence-takes-a-record-and-any-reach-keeps-it" kind="contractual" owner="autobot">
+When an agent asks the store for what it holds after the sweep has run, a record nothing has reached for longer than the window is gone — and one reached inside that window is still there, whether somebody looked it up, searched it, walked to it, held it, or it was delivered to them at a moment without being asked for.
+</claim>
+
+**Do these claims add up to the intent?** The intent of §3.1 is that demand keeps a record alive and silence kills it, with age deciding nothing — and one look at a store holding both kinds of record answers all of it, which is why it is one claim and not three. The clause most likely to be wrong is inside it on purpose: a record reached ONLY by delivery is the case the approval block names as worth rejecting, so it is checked by the same look rather than left to be argued about later. What this claim does not cover is the sweep's own refusal and the account it gives, which are `3.4`'s.
+
+**And its proof owes a row per door, not one count** — the sentence names five, so a single green can pass while one of them is wired wrong. Each of `lookup`, `search`, `traverse`, `held` and `delivered` gets its own reach written by its own real writer, and its own surviving record afterwards.
+
 ### 3.2 · A coin states its anchors, like a memory
 
 `remember({coin: true})` refuses a mint that states no edge, in the same shape as the edgeless-memory refusal (RFC-092's gate, RFC-099's edge requirement): the nearest existing concepts, and what it would take. The bar is the one already set for memories — one or more, `relates-to` is a real answer — and the test is the author's own: *would you have coined it if you could not tie it to anything?*
 
 A coin is then collected when its last anchor leaves, exactly as a memory is, and stands under the same clock as everything else in the store.
 
+<claim id="c-a-coin-must-say-what-it-is-about" kind="contractual" owner="autobot">
+When an agent mints a new concept without saying what it is about, it is refused and shown the nearest concepts that already exist — never handed an empty drawer with its name on it.
+<thread id="t1">
+</thread>
+</claim>
+
+**Do these claims add up to the intent?** §3.2 asks for two things and only one of them is new: the refusal at the write, and collection when the last anchor leaves. The second rides the path RFC-099 already proved for memories (`c-a-memory-goes-when-its-last-subject-goes`, met), so claiming it again would be a second contract over one mechanism — this claim takes the half that does not exist yet. The deliberate remainder: nothing here claims a coin is good, only that it is tied to something, because whether a concept was worth minting is a judgment no check can make.
+
 ### 3.3 · Only a document is safe
 
 Expiry and collection apply to **store records**: memories, and concepts minted into a scope. They do not apply to a concept a document DECLARES — that one has a home which already owns its life (`home=`, retired wholesale when the document's source is re-indexed), and it is safe because it is in a document.
 
 So the escape is graduation and there is no other: a record whose content belongs to the system goes into a document's prose or stanza, through `fork`'s graduate verdict, and what stays behind in the store is on a clock. The judged path is unchanged; the clock is the default fate of the unjudged.
+
+<claim id="c-a-document-s-concepts-are-not-on-the-clock" kind="contractual" owner="autobot">
+While a document declares a concept, an agent dialing that concept gets it back however long it has been since anybody reached for it — the clock never takes what a document is holding.
+</claim>
+
+**Do these claims add up to the intent?** This is the sentence the whole design rests on — *only a document is safe* — and it is the one a mistake would be most expensive in, because a sweep that reached a document's concepts would delete the system's own vocabulary while every surface still pointed at it. One dial after a sweep answers it. The other half of §3.3, that graduation is the only escape, needs no claim of its own: it is true by construction once this one holds and `fork` is unchanged.
 
 ### 3.4 · The sweep, and the guard that stops it eating the store on its first run
 
@@ -66,6 +88,16 @@ For each store record: `last = demandOn(record).last ?? record.at`; if `now − 
 
 **It reports what it took**, in the arrival's own answer, by count and address. RFC-099's `c-nothing-disappears-silently` is a met claim about collection and this inherits it rather than carving an exception.
 
+<claim id="c-the-sweep-refuses-an-evidence-horizon-shorter-than-its-window" kind="contractual" owner="autobot">
+When the record of what has been reached does not go back as far as the window, an agent arriving finds the store untouched and is told the sweep stood down and why — rather than finding it swept on evidence that did not exist yet.
+</claim>
+
+<claim id="c-nothing-goes-without-being-named" kind="contractual" owner="autobot">
+When the sweep does take records, the agent whose arrival ran it is told how many went and which ones, in that same arrival — never a smaller store discovered later.
+</claim>
+
+**Do these claims add up to the intent?** These two are the safety half of the design and they fail in opposite directions, which is why they are not one: the first is about a sweep that should not run, the second about one that did. Together they make the destructive act accountable — it cannot fire on evidence it does not have, and it cannot take anything quietly. What is deliberately unclaimed is WHERE the sweep runs: riding session arrival rather than a timer is a mechanism, and a timer that behaved identically would satisfy everything agreed here.
+
 ### 3.5 · The dial is his, in the window
 
 The window becomes a fourth field in `~/.autobot/context/staleness.json` (`electron/agents/staleness.cjs`, `DEFAULTS`), written through the hub door that already writes that file (`api/staleness.js`) and drawn on the Loaded Context surface beside λ — the path RFC-100 slice 7 built and proved.
@@ -73,6 +105,12 @@ The window becomes a fourth field in `~/.autobot/context/staleness.json` (`elect
 **`0` is a real position and it means no clock** — he can stop expiry entirely from the same control that speeds it up.
 
 The bounds are retyped at both ends of the repo line, as λ's are, and pinned by a test at each end. That header's own measured failure is the reason: the window drew λ at −6 while the scheduler graded it at 0 for a day, invisibly, because one side clamped a range the other side allowed.
+
+<claim id="c-he-sets-the-rate-and-can-stop-it" kind="contractual" owner="systemview-test" reviewers="autobot">
+When he turns the window on the Loaded Context page, the next sweep expires on the number he set — and with it at zero nothing expires at all, so he can stop the clock from the same control that speeds it up.
+</claim>
+
+**Do these claims add up to the intent?** The intent of §3.5 is that the rate is HIS, and the only way to check that is to turn the dial and watch the sweep obey it — which is what this claim asks for, in one look that crosses the repo line the dial actually spans. Zero is in the same sentence rather than beside it because "I can stop this" is the half of control that matters most and would otherwise go unchecked. It is reviewed by autobot because the setting is written by one repo and read by the other, which is exactly where the λ dial drifted invisibly for a day.
 
 ### 3.6 · What this reverses, in the open
 
@@ -95,13 +133,37 @@ Until this document is approved, that claim is authoritative and the store has n
 - **No change to `fork`.** The judged path keeps its verdicts; this is what happens to records nobody judged.
 - **Nothing about the corpora.** They are documents.
 
-<approval ask="Approve RFC-101 — the store expires what nothing reaches, and only a document is safe?">
+<approval ask="Approve RFC-101 — the store expires what nothing reaches, and only a document is safe?" verdict="approved">
 Approving commits to the design above — enough to reduce it to claims and build from it. It reverses a met claim in RFC-099 (§3.6) deliberately and in the open.
 
 The piece most worth rejecting is §3.1's last paragraph: **that `delivered` counts as a reach.** If a subscription is not evidence that a record is wanted — if a thing somebody shelved once should still have to earn its life by being pulled — then delivery stops resetting the clock, and every subscribed record becomes mortal on the same terms as the rest. The clock, the sweep and the dial are unchanged by that choice; what changes is which records survive it.
 </approval>
 
 ## Claims
+
+Six, each written beneath the section it checks rather than collected here: `3.1` the clock, `3.2`
+the coin's refusal, `3.3` what a document keeps, `3.4` the guard and the account, `3.5` the dial.
+Each section carries its own reading of whether its claims add up to its intent, with what they
+deliberately leave out.
+
+**All six are `contractual`, and the kinds were decided by a blind pass rather than by the author** —
+handed the bare statements, this plan and both codebases, told to retrieve the classification law
+itself rather than take my word for it, and given no verdict of mine to anchor on. It descended none
+of them, on one fact rather than six judgments: autobot's store is not an unreachable internal but a
+hosted service, `Autobot.Test.*`, whose wrappers pin scratch dirs over the real `concepts.cjs`,
+`context.cjs` and `staleness.cjs` — so the sweep, the refusal and the ledger all have addresses, and
+the window's half of the dial sits behind a hub door that already has a suite. Where the sweep's own
+wrapper is merely unwritten, the pass held the line that unwritten is not unreachable.
+
+**It differed from a precedent on purpose, and the difference is recorded here rather than buried:**
+RFC-100's λ dial claim is `behavioural`, and this document's dial claim is not. The doors that were
+missing then exist now — the hub write-through, the control's own assertion, the read side, and a
+wrapped precedent for a real press on the served bundle. What no door settles is whether the drawn
+dial *looks* right, which is why that is not what the claim says.
+
+Two findings it returned on the prose, both fixed before this press: claim 5 did not name the surface
+it is checked on while `3.4` named a different one, and `3.4` still carried unedited dictation in its
+body.
 
 <approval ask="Is this the complete list of claims for RFC-101?">
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open when the design moves. A behaviour missing from it is one we agreed not to check, so read for what is NOT here.
