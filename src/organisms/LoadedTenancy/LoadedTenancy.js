@@ -68,7 +68,7 @@
 // twenty days ago and still open. A surface that only looks right when full is wrong on the day it
 // ships, so the empty bands are built first-class: each band states which of the four things its
 // record is saying, in its own words, and an empty band with a reason is a finished band.
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getAgent } from "../../utils/hub";
 import { pctStyle } from "../../atoms/meterWidth";
 import { buildBands, cliffMark, recordState } from "./lanes";
@@ -76,6 +76,7 @@ import { makeRuler, humanAge, clockOf, MOMENT_KEYS, DURATION_KEYS, HOUR, DAY } f
 import { staleGauge } from "./gauge";
 import { deltaAxis, maxDeltaOf, BASE_DELTA_PCT, clampBaseDelta } from "./delta";
 import { windowFrame } from "../LoadedClocks/clocks";
+import { useExplainerVariant } from "./explainers";
 import "./styles.scss";
 
 // All three records are written continuously while an agent works, and they are small. A stale copy
@@ -538,7 +539,21 @@ export default function LoadedTenancy({ agent }) {
   const [state, setState] = useState("loading"); // loading | ready | nodoor | failed
   const [windowIdx, setWindowIdx] = useState(0);
   const [openKey, setOpenKey] = useState(null);
-  const [paths, setPaths] = useState(false);
+  // ── THE EXPLAINER ROW'S ONE PIECE OF STATE — which control's row is open, or null ─────────────
+  // One at a time, so the rail can never show two answers to one question, and a second press on
+  // the same name closes it: the control explains itself and then gets out of the way.
+  const [why, setWhy] = useState(null);
+  const pressWhy = useCallback((k) => setWhy((w) => (w === k ? null : k)), []);
+  const closeWhy = useCallback(() => setWhy(null), []);
+  // RECORDS KEEPS ITS JOB AND GAINS THE ROW. The paths it reveals under each band ARE the answer to
+  // how far this page reaches — four machine-wide files, sliced to one agent by the door — so the
+  // toggle and its explainer are one press rather than two things to find.
+  const paths = why === "records";
+  // WHICH VARIATION IS ON SCREEN. Three were built independently and are switchable so he converges
+  // by eye; on his pick the losers are deleted and the switch goes with them.
+  const { variant, turn: turnVariant, keys: variantKeys, explainer, many: manyVariants } = useExplainerVariant();
+  const WhyPress = explainer.Press;
+  const WhyRow = explainer.Row;
   // λ — THE DIAL'S HOME IS THE FILE, REACHED THROUGH THE DOOR (RFC-100 slice 7: Agent.staleness).
   // The drawn value SEEDS from the old storage key so the knob does not jump while the door
   // answers; the file's λ then stands, and every turn WRITES THROUGH — the hub merges λ (and λ
@@ -558,6 +573,29 @@ export default function LoadedTenancy({ agent }) {
       /* storage off — the press still draws, it just resets next visit */
     }
   }, []);
+  // WHERE THE CARET POINTS. Measured after layout from the pressed control's own box, because the
+  // row is a full-width line and the control is somewhere along a dense right-aligned rail. No box
+  // yet (or no control, or no row) → no caret, and the row still reads.
+  const headRef = useRef(null);
+  const [caretX, setCaretX] = useState(null);
+  useLayoutEffect(() => {
+    if (!why || !headRef.current) {
+      setCaretX(null);
+      return;
+    }
+    const el = headRef.current.querySelector(`[data-control="${why}"]`);
+    const row = headRef.current.querySelector(".lt-why");
+    if (!el || !row) {
+      setCaretX(null);
+      return;
+    }
+    // Measured against the ROW, not the head: the row is capped at a readable measure, so a pixel
+    // counted from the head's left edge would aim the caret at empty air.
+    const base = row.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    const x = box.left - base.left + box.width / 2;
+    setCaretX(Number.isFinite(x) && x > 0 ? Math.round(x) : null);
+  }, [why, variant, draw]);
   // THE MAX-DELTA DIAL — his knob on the finish distance, and SINCE 2026-12-26 ITS HOME IS THE
   // FILE, exactly λ's shape one field over: the old localStorage copy was the knob lying — he set
   // Δ=11 expecting the ×2 fixture to fire and the shell graded on nothing, because the value never
@@ -820,7 +858,7 @@ export default function LoadedTenancy({ agent }) {
     <div className="lt">
       {/* THE HEAD — the surface word, the slot, and the census the DOOR shipped rather than one
           recounted here, so the strip cannot disagree with the lanes under it. */}
-      <div className="lt-head">
+      <div className="lt-head" ref={headRef}>
         <div className="lt-head__word">
           <span className="lt-head__loaded">Loaded context</span>
           <span className="lt-head__agent">{res.agent || agent}</span>
@@ -865,9 +903,9 @@ export default function LoadedTenancy({ agent }) {
 
         <div className="lt-head__controls">
           <span className="lt-windows" role="group" aria-label="since — a floor on the touched halves">
-            <span className="lt-windows__word" title="the door's `since` is a floor on the touched halves only — a hold is standing or it is not, so no floor applies to it">
+            <WhyPress id="since" open={why === "since"} onPress={pressWhy} className="lt-windows__word" title="what the since floor is, and how far it reaches">
               since
-            </span>
+            </WhyPress>
             {WINDOWS.map(([label], i) => (
               <button
                 key={label}
@@ -882,9 +920,12 @@ export default function LoadedTenancy({ agent }) {
           </span>
           <button
             type="button"
-            className={`lt-win lt-win--wide${paths ? " lt-win--on" : ""}`}
+            data-control="records"
+            className={`lt-win lt-win--wide lt-why-press${paths ? " lt-win--on lt-why-press--on" : ""}`}
             aria-pressed={paths}
-            onClick={() => setPaths((p) => !p)}
+            aria-expanded={paths}
+            aria-controls="lt-why"
+            onClick={() => pressWhy("records")}
           >
             records
           </button>
@@ -915,9 +956,9 @@ export default function LoadedTenancy({ agent }) {
               to see if they all fire" is a legitimate thing to do to a chart. */}
           {draw === "delta" ? (
             <span className="lt-lambda lt-mdelta" title="Δ max — the finish distance: every row's line sits this many window-points from its foot, and every bar caps there">
-              <label className="lt-lambda__word" htmlFor="lt-mdelta-dial">
+              <WhyPress id="mdelta" open={why === "mdelta"} onPress={pressWhy} className="lt-lambda__word" title="what Δ is, and how far it reaches">
                 Δ
-              </label>
+              </WhyPress>
               <input
                 id="lt-mdelta-dial"
                 type="number"
@@ -932,9 +973,9 @@ export default function LoadedTenancy({ agent }) {
           ) : null}
           {draw === "curve" ? (
           <span className="lt-lambda" title="λ — the cost curve's steepness: c(p) = e^(λp), rising toward the cliff">
-            <label className="lt-lambda__word" htmlFor="lt-lambda-dial">
+            <WhyPress id="lambda" open={why === "lambda"} onPress={pressWhy} className="lt-lambda__word" title="what λ is, and how far it reaches">
               λ
-            </label>
+            </WhyPress>
             <input
               id="lt-lambda-dial"
               className="lt-lambda__dial"
@@ -960,9 +1001,9 @@ export default function LoadedTenancy({ agent }) {
               on record at all. */}
           {frame && draw === "delta" && doorP !== null ? (
             <span className="lt-lambda lt-pnow">
-              <label title="the newest measured window position — the delivery ledger's own figure; in the measured mode the hand dial never drives the line">
+              <WhyPress id="pnow" open={why === "pnow"} onPress={pressWhy} className="lt-lambda__word" title="what the now reading is, and whose it is">
                 now&nbsp;@
-              </label>
+              </WhyPress>
               <span className="lt-lambda__value">{Math.round(doorP * 100)}%</span>
               <span className={doorPFresh ? "lt-pnow__dated" : "lt-pnow__stale"}>
                 measured {doorPAt !== null ? humanAge(now - doorPAt) : "—"} ago
@@ -971,9 +1012,9 @@ export default function LoadedTenancy({ agent }) {
             </span>
           ) : frame ? (
             <span className="lt-lambda lt-pnow">
-              <label htmlFor="lt-pnow-dial" title={doorPUsable ? "the door's own window position — the stand-in is locked" : "stand-in until the door ships res.window.p — where now sits between the cliff and the auto-compact boundary"}>
+              <WhyPress id="pnow" open={why === "pnow"} onPress={pressWhy} className="lt-lambda__word" title={doorPUsable ? "the door's own window position — the stand-in is locked" : "what this dial is, and how far it reaches"}>
                 now&nbsp;@
-              </label>
+              </WhyPress>
               <input
                 id="lt-pnow-dial"
                 className="lt-lambda__dial"
@@ -999,7 +1040,54 @@ export default function LoadedTenancy({ agent }) {
               ) : null}
             </span>
           ) : null}
+
+          {/* THE CONVERGENCE SWITCH — three variations of the explainer row, built independently,
+              on screen switchable so he converges by eye rather than from a description. It renders
+              ONLY while more than one is registered, and it goes the moment he picks: a toggle with
+              one position is a control that teaches nothing, and a variation left behind is dead
+              code wearing a feature's name. */}
+          {manyVariants ? (
+            <span className="lt-windows lt-variants" role="group" aria-label="explainer row — which variation is on screen">
+              {variantKeys.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  className={`lt-win${variant === k ? " lt-win--on" : ""}`}
+                  aria-pressed={variant === k}
+                  onClick={() => turnVariant(k)}
+                >
+                  {k}
+                </button>
+              ))}
+            </span>
+          ) : null}
         </div>
+
+        {/* THE ROW, DIRECTLY UNDER THE RAIL AND CARETED AT THE CONTROL THAT OPENED IT. It is the
+            head's last child rather than a child of the rail on purpose: the rail is right-aligned
+            and dense, and a full-width line is the only place a sentence about reach gets a
+            readable measure. The caret is what ties it to one control; the DOM order is what ties
+            it to one control for a reader who never sees the caret. */}
+        {why ? (
+          <WhyRow
+            id={why}
+            caretX={caretX}
+            onClose={closeWhy}
+            facts={{
+              slot: res.agent || agent,
+              windowLabel: WINDOWS[windowIdx][0],
+              paths,
+              draw,
+              maxDelta,
+              lambda,
+              doorP,
+              doorPAt,
+              doorPFresh,
+              doorPUsable,
+              now,
+            }}
+          />
+        ) : null}
       </div>
 
       {/* THE RULER — one axis for every lane below it. With a cliff to anchor the frame it reads

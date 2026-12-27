@@ -1,0 +1,130 @@
+// ── VARIATION A · THE REACH CHIP ───────────────────────────────────────────────────────────────
+//
+// Deleted with its module the moment he picks another variation — which is why it is a partial
+// and not a block appended to the rail's own stylesheet.
+//
+// is the loudest thing in the row because it is the fact the row exists to carry — Δ writes one
+// file that every shell on this machine reads, and nothing about a small dial on a rail says so.
+//
+// TONE IS THE REACH AND NOTHING ELSE. `--sv-amber-text` is already this stylesheet's warning tone
+// (the torn dial lines wear it) and it is the only reach that changes anything outside this
+// window; `--sv-blue` is already the per-agent tone of the run records; and a view-scoped or
+// browser-scoped control is deliberately the quietest thing here. No reach takes its colour from
+// how long the row has been open or from anything else that moves.
+.lt-why {
+  flex: 1 0 100%;
+  position: relative;
+  margin: 8px 0 0;
+  padding: 9px 12px 10px;
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 4px;
+  background: var(--sv-inset);
+  color: var(--sv-text-muted);
+  line-height: 1.55;
+  max-width: 96ch;
+  margin-left: auto;
+
+  p { margin: 5px 0 0; }
+  b { color: var(--sv-text-strong); font-weight: 600; }
+  i { color: var(--sv-text-faint); font-style: italic; }
+  code {
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--sv-text);
+  }
+
+  // THE CARET — a plain rotated square poking out of the top border, left at a measured pixel.
+  // It is drawn only when a measurement exists, so it can never point at the wrong control.
+  &__caret {
+    position: absolute;
+    top: -5px;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    transform: rotate(45deg);
+    background: var(--sv-inset);
+    border-left: 1px solid var(--sv-border-soft);
+    border-top: 1px solid var(--sv-border-soft);
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin: 0;
+  }
+
+  &__name {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sv-text-strong);
+  }
+
+  // THE CHIP. Outlined in its own reach's colour, never filled — a filled badge on a rail of
+  // outlined controls would read as a state something is in rather than a fact about a dial.
+  &__reach {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 1px 7px;
+    border-radius: 3px;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+
+    &--system { color: var(--sv-amber-text); }
+    &--agent { color: var(--sv-blue); }
+    &--browser,
+    &--view { color: var(--sv-text-faint); }
+  }
+
+  &__scope { font-size: 11px; color: var(--sv-text-faint); }
+
+  // "reaches" — the same word in the same place in every row, so the second question can be found
+  // without reading the first answer.
+  &__k {
+    display: inline-block;
+    margin-right: 8px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sv-text-faint);
+  }
+
+  // The one row that changes the machine is also the one row with an edge on it.
+  &--system { border-left: 2px solid var(--sv-amber-text); }
+  &--agent { border-left: 2px solid var(--sv-blue); }
+}
+
+// THE PRESS — the control's own name, which keeps looking like a name. It picks up a dotted
+// underline so it reads as answerable, and nothing else: a rail of buttons would make the readings
+// look like dials.
+// (It resets button CHROME only — never type. Each control's own class already owns its size and
+// tracking, and a reset here would quietly flatten the rail's typography from the bottom of the
+// file, where the cascade lets it win.)
+.lt-why-press {
+  padding: 0;
+  font-family: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dotted var(--sv-border);
+  cursor: pointer;
+
+  &:hover { color: var(--sv-text); border-bottom-color: var(--sv-text-muted); }
+
+  &--on {
+    color: var(--sv-text-strong);
+    border-bottom-style: solid;
+    border-bottom-color: var(--sv-text-muted);
+  }
+}
+
+// `records` is a button already and must not grow a second border out of the press rule.
+.lt-win.lt-why-press {
+  border: 1px solid var(--sv-border-soft);
+
+  &.lt-win--on { border-color: var(--sv-blue); }
+}

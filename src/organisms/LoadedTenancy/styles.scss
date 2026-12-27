@@ -912,3 +912,9 @@
   opacity: 0.55;
   pointer-events: none;
 }
+
+@import "./explainers/explainerA";
+
+// THE CONVERGENCE SWITCH — the same chrome as the `since` buttons, because it is the same kind of
+// thing: a view toggle. It is temporary and goes with the losers.
+.lt-variants { margin-left: 6px; }
