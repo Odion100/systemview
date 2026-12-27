@@ -1,4 +1,4 @@
-import { directiveLabelAndBag } from "./attrBag";
+import { directiveLabelAndBag, directiveBag } from "./attrBag";
 import { unfenced } from "./unfenced";
 
 // DECISIONS — THE RECORD OF A CHOICE, AND DELIBERATELY NOT AN APPROVAL.
@@ -37,11 +37,31 @@ import { unfenced } from "./unfenced";
 // QUOTE-AWARE, NOT A CHARACTER CLASS — a `}` inside a quoted attribute used to make the whole
 // line stop matching, so a decision whose body quoted one vanished from the roll-up. Same defect
 // the claims bar carried; one walker now, in attrBag.
-const decisionOpener = (line) => directiveLabelAndBag(line, "decision");
+// AND A LABEL IS OPTIONAL IN TAG FORM, WHICH IS THE SAME DEFECT ONE SURFACE OVER. `<decision>`
+// and `<question>` carry their text as a body, converting to `:::decision{…}` with nothing
+// between the name and the bag — and the label-requiring walker returns null on every one.
+// Measured 2026-12-27 over the 164 markdown documents in this repo: 174 openers carry a label,
+// TEN do not, across six documents (RFC-080, RFC-086, RFC-090, RFC-098, the test-panel-rework
+// report and G-116). Smaller than the claims case — those documents undercount rather than read
+// zero — and the same lie. Found while fixing the claims bar; kept as its own change so each
+// one's evidence stands on its own.
+// THREE SHAPES, and the third is not hypothetical: RFC-090 carries a bare `<decision>` with no
+// attributes at all, which converts to `:::decision` — no label AND no bag. A fork somebody wrote
+// down before answering anything is exactly the one the roll-up most needs to count.
+const openerOf = (line, name) => {
+  const labelled = directiveLabelAndBag(line, name);
+  if (labelled) return labelled;
+  const bag = directiveBag(line, name);
+  if (bag) return { fence: bag.fence, statement: "", attrs: bag.attrs };
+  const bare = new RegExp(`^\\s*(:{2,})${name}\\s*$`).exec(line);
+  return bare ? { fence: bare[1], statement: "", attrs: "" } : null;
+};
+
+const decisionOpener = (line) => openerOf(line, "decision");
 
 // THE PICKS INSIDE — `:::question` blocks nested in a decision container, each a fork still open
 // until its press writes `answer=`. They are what the decision's CURRENT state derives from.
-const questionOpener = (line) => directiveLabelAndBag(line, "question");
+const questionOpener = (line) => openerOf(line, "question");
 
 /**
  * The question blocks inside one decision container: from the line after the opener to the fence
