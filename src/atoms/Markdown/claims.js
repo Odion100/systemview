@@ -1,5 +1,5 @@
 import { unfenced } from "./unfenced";
-import { directiveLabelAndBag } from "./attrBag";
+import { directiveLabelAndBag, directiveBag } from "./attrBag";
 // THE KIND VOCABULARY IS NOT THIS FILE'S — it is shared with the HOST, which derives the registry
 // row for the same document with no window open. It used to be mirrored here by hand, and the two
 // drifted: this bar read `4/7 met` while the row honestly said `2`. One definition now, in a module
@@ -34,7 +34,56 @@ import { normalizeKind as sharedNormalizeKind, kindOf, proofRe, CONTRACT_RE, KIN
 // THE OPENER IS READ WITH THE QUOTE-AWARE WALKER, NEVER A CHARACTER CLASS — see
 // `directiveLabelAndBag`. A `[^}]*` bag cannot cross a `}`, so a claim whose note quoted one went
 // invisible to this parser and the window drew `no spec` over a fold that held its `::test`.
-const claimOpener = (line) => directiveLabelAndBag(line, "claim");
+//
+// AND A CLAIM NEED NOT HAVE A LABEL AT ALL — the tag spelling has no bracket syntax, so
+// `<claim id=…>` puts its sentence in the BODY's first paragraph and converts to `::::claim{…}`
+// with nothing between the name and the bag. `directiveLabelAndBag` requires the `[`, so every
+// one of those returned null and this scanner saw NO CLAIMS AT ALL.
+//
+// HIS REPORT, 2026-12-27, on RFC-101 reading "no claims in this document yet" over seven of them.
+// Measured across the 19 RFCs in this repo carrying claim tags: **three documents read zero** —
+// RFC-087 (11 claims), RFC-100 (21) and RFC-101 (7) — 39 claims invisible to the bar while the
+// host's registry row derived all of them correctly from the same bytes. The split is total and
+// it is the label: the documents that parsed had a label on every opener (RFC-075 29/29,
+// RFC-099 27/27), the documents that read zero had one on none.
+//
+// THE RENDERER WAS ALREADY FIXED FOR THIS AND THE SCANNER WAS NOT — `directives.js` lifts a
+// container claim's first paragraph onto `dlabel` (2026-12-26, his report on RFC-100's claims
+// drawing "NO STATEMENT"). So the picture on screen was right and the count above it was zero:
+// the same defect, fixed in one half. The lift below is deliberately the SAME rule as that one —
+// claim only, first child only, and only a true paragraph — because a scanner that reads the
+// document more cleverly than the renderer makes the bar disagree with the picture, which is the
+// failure `jammed` exists to avoid repeating.
+const BARE_CLAIM = /^\s*:{2,}claim\s*$/;
+const claimOpener = (line) => {
+  const labelled = directiveLabelAndBag(line, "claim");
+  if (labelled) return labelled;
+  // `::::claim{…}` — a bag and no label. The walker that reads the bag is the same quote-aware
+  // one, so a note quoting a `}` is no more dangerous here than above.
+  const bagged = directiveBag(line, "claim");
+  if (bagged) return { fence: bagged.fence, statement: "", attrs: bagged.attrs };
+  // `::::claim` with neither — a claim nobody has marked yet. It carries no id and no state, and
+  // it is still a claim: counting it is what makes `unchecked` honest.
+  const bare = BARE_CLAIM.exec(line);
+  return bare ? { fence: (/^\s*(:+)/.exec(line) || ["", ""])[1], statement: "", attrs: "" } : null;
+};
+
+// THE STATEMENT A BODIED CLAIM CARRIES IN ITS FIRST PARAGRAPH, lifted exactly as `directives.js`
+// lifts it for the renderer: the first thing in the body, only when it is a true paragraph. A
+// claim whose body opens with a proof block still reads as having no statement — loudly, because
+// it has none — and that is the renderer's behaviour too, not a shortfall of this scan.
+const liftedStatement = (body) => {
+  let i = 0;
+  while (i < body.length && !body[i].trim()) i += 1;
+  if (i >= body.length) return "";
+  if (/^\s*:{2,}\s*[a-zA-Z]/.test(body[i])) return ""; // a block, not a sentence
+  const para = [];
+  for (let j = i; j < body.length && body[j].trim(); j += 1) {
+    if (/^\s*:{2,}\s*[a-zA-Z]/.test(body[j])) break;
+    para.push(body[j].trim());
+  }
+  return para.join(" ").trim();
+};
 
 export const STATES = ["met", "unmet"];
 
@@ -154,7 +203,9 @@ export function parseClaims(source) {
     out.push({
       n: out.length + 1,
       line: i + 1,
-      statement: m.statement.trim(),
+      // The bracketed label when there is one; otherwise the body's first paragraph, lifted the
+      // same way the renderer lifts it — so the row and the card never disagree about the sentence.
+      statement: m.statement.trim() || liftedStatement(body),
       id: attrOf(attrs, "id"),
       state,
       kind,
