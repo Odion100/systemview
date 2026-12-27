@@ -451,6 +451,30 @@ positioned absolutely over it with a solid fill. The count is not deleted — he
 will mean something — it stops being painted across the identity it is attached to.
 </decision>
 
+<decision label="The CATEGORY has a name — Organization Operating System (OOS). Stellar is the product; OOS is what kind of thing it is" id="n19" owner="you" state="decided" chose="OOS names the class of software this room designs: the unit of computing moves from the individual machine to the organization — computers become nodes, applications become capabilities, humans become participants with roles, agents become the mobile execution layer, organizational knowledge becomes shared persistent context" over="describing the thing by its parts (a connected harness, an AI-enabled IDE, a browser with agents) with no name for what the whole IS" by="you">
+Landed 2026-12-27, and the name passed the strongest test a name can: he said it to an AI assistant
+**without explaining it**, and the listener reconstructed this room's design down to its details —
+nodes, capabilities, participants, mobile agents, shared context, physical devices as extensions.
+A name that lets a stranger re-derive the vision is carrying the design, not decorating it.
+
+What came back, kept because it is the category stated cleanly: *"A traditional OS manages the
+resources of a computer. An OOS manages the distributed resources of an entire environment…
+Instead of the organization operating a collection of computers, the collection of computers
+operates as one organizational system."* And the abstraction claim: not replacing Windows, Linux
+or macOS — **a layer above them**, which is `n11`'s shape (the shell is the only download;
+everything it runs is content) said as positioning.
+
+**Two of the reflection's clauses were already this room's decisions, which is the corroboration:**
+*"an organization doesn't necessarily mean a corporation — a household is an organization too"* is
+`n14` verbatim in spirit (one house and one business are the same mechanism), and *"the browser as
+the starting point"* is `n5`'s inventory. The name did not add requirements; it compressed the
+ones already pressed.
+
+**How the names relate:** Stellar (`n7`) is the PRODUCT — what the thing is called. OOS is the
+CATEGORY — what kind of thing it is. "Stellar is an organization operating system" is the sentence
+both names exist to make sayable.
+</decision>
+
 <decision label="The new-tab page is the NODE VIEW — the orbiting stars are real nodes, pressable, and they say whether you have access" id="n8" owner="you" state="decided" chose="the new-tab page becomes a navigable depiction of the business: Stellar at centre, its applications around it, other NODES orbiting in the distance — each pressable into its applications, each showing whether you have access before you ask" over="the orbiting nodes as background art only|a separate nodes screen elsewhere in the shell" by="you">
 His words: *"look at the new tab page on the browser that I use. Stellar's like a star, two other
 stars around it. And look how we have these connected nodes of these different applications
