@@ -1,11 +1,11 @@
-# The Loaded Context controls — what each one says, costs and is for
+# The Loaded Context controls — what each one says and is for
 
 <report id="loaded-context-controls-planning" as="planning" retain="30d" by="systemview-test"/>
 
 <glance>
 - **agent** — systemview-test
 - **run** — `skill:planning`
-- **subject** — the cliff page's controls: what each one says, what it costs, and what it is for
+- **subject** — the cliff page's controls: what each one says, and what it is for
 - **outcome** — plan-and-execute directly; the tasks block at the top is the guide
 - **landed** — the explainer row replaces the paths toggle · curve goes and tokens takes its seat · the expiry window runs LOW rather than off, and says it is system-wide
 - **still open** — one strip or a row per control · what Δ holds · whether the worklist should check for work with no open run
@@ -26,7 +26,7 @@ block below is the guide.
 
 <group label="The explainer row">
 <task at="1798390308197" from="d-the-row-replaces-the-paths-toggle">Replace the `records` toggle's body — it stops revealing file paths and starts opening the explainer row</task>
-<task at="1798390308197" from="d-the-row-replaces-the-paths-toggle">Write the row's three parts for every control on the rail: what it is, what it costs, how it applies</task>
+<task at="1798390308197" from="d-the-row-replaces-the-paths-toggle">Write the row for every control on the rail — what it is, and how it applies. The middle term is unsettled; see the question on the decision</task>
 </group>
 
 <group label="Curve out, tokens in">
@@ -70,13 +70,13 @@ a page keyed `cliff:<agent>`.
 
 **The idea is yours and it is better than what I was about to do.** I had just told you the expiry
 dial needed a label saying it was system-wide. A tooltip is the weak form of exactly this: it
-explains at the control, but only to a mouse, only one at a time, and never about cost.
+explains at the control, but only to a mouse, and only one at a time.
 
-**What the row says, in three parts.** *What it is* — the dial's subject in a sentence. *What it
-costs* — the honest word for this page, because everything on it has a price: a delivery slot,
-attention at a moment, a cliff it does or does not survive. *How it applies* — scope and reach,
-which is where the expiry window gets to say **system-wide, not this agent's** without a second
-surface being invented to hold that fact.
+**What the row says — and only two of the three parts are his.** *What it is* — the control's
+subject in a sentence. *How it applies* — scope and reach, which is where the expiry window gets
+to say **system-wide, not this agent's** without a second surface being invented to hold that
+fact. The MIDDLE term is unsettled and is recorded that way because the transcript garbled it and
+I filled the gap in with "price", then argued for it as though he had said it. He had not.
 
 **It is the same move as the cog.** ◎ goes straight to the cliff page — no drawer, no link, one
 press. Explanation beside the thing rather than a surface away. The paths toggle is the opposite:
@@ -85,6 +85,8 @@ a control whose name points somewhere other than where it goes.
 **What is lost:** the file paths. They were the only thing that button did, and they were debugging
 output on a page that is not for debugging. If they are wanted back they belong behind something
 that says `paths`.
+
+<question id="q-the-middle-term" options="what it costs|something else he said|only two parts" answer="">What is the row's middle part? He said "what it is and that had a prize and how it applies" — the first and last are clear, the middle did not survive the transcript. Not to be filled in by inference a second time.</question>
 
 <question id="q-one-row-or-many" options="one strip that swaps|a row per control" answer="">Does the row belong to the control you pressed, or is there one strip under the rail that always explains whatever you last touched? Cheap to decide now, expensive once every control has grown its own.</question>
 
