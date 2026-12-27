@@ -601,6 +601,43 @@ module.exports = {
   // false sentence, because no fixture had a compaction cost at all. A green consumer suite says
   // nothing about a field it has never been shown, so cost-PRESENT and cost-ABSENT are separate
   // booleans on every surface, and a genuine zero is a third.
+  // ── RFC-101 §3.5 — THE STORE'S EXPIRY DIAL, the page half of `c-he-sets-the-rate-and-can-stop-it`.
+  //
+  // IT EXISTS BECAUSE A BLIND PASS NAMED ITS ABSENCE. That claim's fold held three run blocks proving
+  // the hub door and the sweep, and cited this suite in its `note=` with no chip pointing at it — an
+  // account of a proof rather than the proof, which is the recorded failure that makes a claim feel
+  // more finished the richer its note is.
+  //
+  // NAMED BOOLEANS, NEVER A COUNT, the same rule every sibling here follows: `checks: 6` stays green
+  // after somebody deletes the one case that mattered, where a named key goes ABSENT and `=== true`
+  // catches it.
+  //
+  // AND THE THREE STATES ARE WHAT IT ASSERTS, because they are what a destructive control must never
+  // confuse: a clock set to a number, a clock switched off, and a clock nobody could read. The last
+  // is the one that matters most — an unreachable clock drawn as "off" reads as safe.
+  async storeClockDial() {
+    const run = await jest("organisms/LoadedClocks");
+    const passed = (name) => run.cases && run.cases[name] === "passed";
+    return {
+      suiteProducedResults: (run.tests || 0) > 0,
+      failed: run.failed || 0,
+      whyNot: run.why || "",
+
+      // the file's number is what it draws — no seeded guess, because this dial deletes
+      drawsTheFilesNumber: passed("draws the window the FILE holds, in days — not a seeded guess"),
+      // zero is legible as OFF rather than as a 0 to interpret
+      zeroReadsOff: passed("ZERO READS 'off', because that is what it means — not a 0 he has to interpret"),
+      // the door answering with no window key is known-and-off, a different fact from silence
+      absentKeyIsKnownAndOff: passed("an ABSENT window key still reads as known-and-off — the door answered, the field just isn't set yet"),
+      // AND THE ONE THAT MATTERS MOST — an unreachable clock must not look stopped
+      unreachableDrawsQuestionNotOff: passed("A HUB THAT DID NOT ANSWER DRAWS '?', NEVER A CONFIDENT OFF — an unreadable clock must not look stopped"),
+      // turning it reaches the file the sweep reads, in whole days
+      turningWritesThrough: passed("turning it WRITES THROUGH to the file the sweep reads, in whole days"),
+      // and the floor IS the off position, reachable from the control that speeds it up
+      floorIsTheOffPosition: passed("the dial's own floor is the OFF position — he can stop the clock from the control that speeds it"),
+    };
+  },
+
   async loadedRows() {
     const run = await jest("organisms/Loaded");
     return {

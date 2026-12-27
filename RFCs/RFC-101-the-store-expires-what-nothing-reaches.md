@@ -44,7 +44,7 @@ The input exists and needs no new instrumentation: `demandOn({id, scope})` alrea
 
 **Any door counts, `delivered` included.** A subscribed memory that meets an agent at every compaction is never looked up and is working every day; counting only pull-doors would expire exactly the records the system chose to push. This is the piece most worth rejecting and the approval block says so.
 
-<claim id="c-silence-takes-a-record-and-any-reach-keeps-it" kind="contractual" owner="autobot" state="met" by="autobot" at="1798400000000" note="MET. Built in a75f548 (concepts.cjs expiring/sweepExpired). The clock reads demandOn().last and falls back to the record's own at, so AGE decides nothing: the world below holds seven records of one age and the sweep takes exactly one. THE FIVE DOORS ARE THE POINT and the single count is what proves all of them — five records each reached through exactly one door (lookup, search, traverse, held, delivered) plus one silent record plus one a document declares; expired reads 1 and names the silent one, so a door that failed to count would show up as 2 or more. THE PER-DOOR ISOLATION IS ALSO HELD SEPARATELY, in tests/expiry.js, which rebuilds the world once per door so each has its own store and no door can ride another's green — that is the row-per-door the authoring pass asked for, and it is in autobot's gate rather than only here. And delivered is asserted by name because it is the clause the approval block says is most worth rejecting: a subscribed record meets an agent without ever being looked up, and counting pull-doors alone would expire exactly what the system chose to push. BOUND: the gate's store is scratch per hub process, so this buys the module's behaviour through the real doors and not the live store's." told="autobot|systemview-test">
+<claim id="c-silence-takes-a-record-and-any-reach-keeps-it" kind="contractual" owner="autobot" state="met" by="autobot" at="1798387861000" note="MET. Built in a75f548 (concepts.cjs expiring/sweepExpired). The clock reads demandOn().last and falls back to the record's own at, so AGE decides nothing: the world below holds seven records of one age and the sweep takes exactly one. THE FIVE DOORS ARE THE POINT and the single count is what proves all of them — five records each reached through exactly one door (lookup, search, traverse, held, delivered) plus one silent record plus one a document declares; expired reads 1 and names the silent one, so a door that failed to count would show up as 2 or more. THE PER-DOOR ISOLATION IS ALSO HELD SEPARATELY, in tests/expiry.js, which rebuilds the world once per door so each has its own store and no door can ride another's green — that is the row-per-door the authoring pass asked for, and it is in autobot's gate rather than only here. And delivered is asserted by name because it is the clause the approval block says is most worth rejecting: a subscribed record meets an agent without ever being looked up, and counting pull-doors alone would expire exactly what the system chose to push. BOUND: the gate's store is scratch per hub process, so this buys the module's behaviour through the real doors and not the live store's." told="autobot|systemview-test">
 When an agent asks the store for what it holds after the sweep has run, a record nothing has reached for longer than the window is gone — and one reached inside that window is still there, whether somebody looked it up, searched it, walked to it, held it, or it was delivered to them at a moment without being asked for.
 
 <run project="autobot" title="one age, seven records, five doors — the sweep takes only the silent one">
@@ -76,11 +76,19 @@ When an agent asks the store for what it holds after the sweep has run, a record
   - results.ok = true
 - Autobot.Test.conceptsLogDial({"id":"by-delivered","scope":"agent:spec-gate","how":"delivered","by":"spec","at":1798227200000}){title="one DELIVERY — never looked up, and it must still count"}
   - results.ok = true
-- Autobot.Test.expiringAt({"windowDays":30,"now":1798400000000}){title="the verdict — exactly one record is silent past the window, and it is the one nothing reached"}
+- Autobot.Test.expirySweep({"windowDays":30,"now":1798400000000}){title="THE SWEEP, not the decider — the sentence says 'after the sweep has run', and a verdict removes nothing"}
   - results.ran = true
+  - results.wrote = true
   - results.count = 1
   - results.expired[0].id = silent
   - results.expired[0].kind = memory
+- Autobot.Test.gateDoorList({"limit":50}){title="AND THE STORE'S OWN ANSWER TO AN AGENT ASKING WHAT IT HOLDS — the published door, which is the sentence's actual subject"}
+  - results.isError = false
+  - results.text ~ by-delivered
+- Autobot.Test.conceptsExists({"id":"silent","scope":"agent:spec-gate"}){title="the silent one is really gone from the store, not merely named in a verdict"}
+  - results.found = false
+- Autobot.Test.conceptsExists({"id":"by-delivered","scope":"agent:spec-gate"}){title="and the record kept ONLY by a delivery is still there — the clause most worth rejecting, read off the store"}
+  - results.found = true
 </run>
 </claim>
 
@@ -94,7 +102,7 @@ When an agent asks the store for what it holds after the sweep has run, a record
 
 A coin is then collected when its last anchor leaves, exactly as a memory is, and stands under the same clock as everything else in the store.
 
-<claim id="c-a-coin-must-say-what-it-is-about" kind="contractual" owner="autobot" state="met" by="autobot" at="1798400000000" note="MET, and what it closed was a LEAK rather than an absent bar. The mint ran forty lines above the memory's edge law, so an edgeless coin:true MINTED THE CONCEPT AND THEN REFUSED THE SAVE — the agent told no, the store keeping a drawer with its name on it, on the refusal path where nobody looks. Measured through this door before the fix (refused law=edge, the concept standing in the rows after) and after (refused law=coin-anchor, nothing minted). The run below asserts the ORDER, which is the whole fix: refused AND not present. A SELF-EDGE IS NOT AN ANCHOR and that is asserted separately because the suite's own fixture was doing it — it stated an edge back to the concept being coined, which satisfies a law that only COUNTS edges while saying nothing about what the coin is about; that fixture is how the rule met a real instance on its first run. The kept control is in the same world so the refusal reads as a floor and not a wall. BOUND: scratch store per hub process." told="autobot|systemview-test">
+<claim id="c-a-coin-must-say-what-it-is-about" kind="contractual" owner="autobot" state="met" by="autobot" at="1798387922000" note="MET, and what it closed was a LEAK rather than an absent bar. The mint ran forty lines above the memory's edge law, so an edgeless coin:true MINTED THE CONCEPT AND THEN REFUSED THE SAVE — the agent told no, the store keeping a drawer with its name on it, on the refusal path where nobody looks. Measured through this door before the fix (refused law=edge, the concept standing in the rows after) and after (refused law=coin-anchor, nothing minted). The run below asserts the ORDER, which is the whole fix: refused AND not present. A SELF-EDGE IS NOT AN ANCHOR and that is asserted separately because the suite's own fixture was doing it — it stated an edge back to the concept being coined, which satisfies a law that only COUNTS edges while saying nothing about what the coin is about; that fixture is how the rule met a real instance on its first run. The kept control is in the same world so the refusal reads as a floor and not a wall. BOUND: scratch store per hub process." told="autobot|systemview-test">
 When an agent mints a new concept without saying what it is about, it is refused and shown the nearest concepts that already exist — never handed an empty drawer with its name on it.
 <thread id="t1">
 </thread>
@@ -104,9 +112,10 @@ When an agent mints a new concept without saying what it is about, it is refused
   - results.concepts = 0
 - Autobot.Test.conceptsDeclare({"id":"real-anchor","scope":"agent:spec-gate","label":"real anchor","body":"a concept that already exists, so nearest has something true to say and a coin has something to be about"}){title="the world — one existing concept"}
   - results.ok = true
-- Autobot.Test.gateRemember({"text":"An observation stating no edges at all, naming a concept that does not exist.","title":"would be drawer","concept":"would-be-drawer","coin":true}){title="the refusal — and it names the anchor law, not the memory's edge law"}
+- Autobot.Test.gateRemember({"text":"An observation stating no edges at all, naming a concept that does not exist.","title":"would be drawer","concept":"would-be-drawer","coin":true}){title="the refusal — it names the anchor law, AND it shows the nearest concepts that already exist, which is the second half of the sentence and was going unasserted in a world built for it"}
   - results.refused = true
   - results.law = coin-anchor
+  - results.nearest[0].id = real-anchor
 - Autobot.Test.conceptsExists({"id":"would-be-drawer","scope":"agent:spec-gate"}){title="THE ORDER IS THE FIX — the refused mint left nothing behind"}
   - results.found = false
 - Autobot.Test.gateRemember({"text":"An observation whose only stated edge points back at the concept being coined.","title":"self drawer","concept":"self-drawer","coin":true,"relations":[{"verb":"relates-to","to":"concept:self-drawer"}]}){title="a self-edge satisfies a law that only counts — it is not an anchor"}
@@ -137,7 +146,7 @@ Expiry and collection apply to **store records**: memories, and concepts minted 
 
 So the escape is graduation and there is no other: a record whose content belongs to the system goes into a document's prose or stanza, through `fork`'s graduate verdict, and what stays behind in the store is on a clock. The judged path is unchanged; the clock is the default fate of the unjudged.
 
-<claim id="c-a-document-s-concepts-are-not-on-the-clock" kind="contractual" owner="autobot" state="met" by="autobot" at="1798400000000" note="MET. `home` is the whole predicate and it already existed — replaceFrom stamps the declaring document's path on every concept a document declares, so this needed no new field: 143 of the 158 concepts in the live store carry one and are untouchable, and the 15 without are the governed set. THE DISCRIMINATOR IS THE POINT and the run carries it: a scope-minted TWIN under identical silence, same age, same ledger, which DOES go. Without that twin the assertion is satisfied by a sweep that never ran, and 'a document held it' could not be told from 'nothing happened' — which is exactly how this claim would read true while being unimplemented. The dial afterwards is through the store's own door, so what is asserted is that an agent asking for the concept GETS IT, not merely that a row survived in a file." told="autobot|systemview-test">
+<claim id="c-a-document-s-concepts-are-not-on-the-clock" kind="contractual" owner="autobot" state="met" by="autobot" at="1798387983000" note="MET. `home` is the whole predicate and it already existed — replaceFrom stamps the declaring document's path on every concept a document declares, so this needed no new field: 143 of the 158 concepts in the live store carry one and are untouchable, and the 15 without are the governed set. THE DISCRIMINATOR IS THE POINT and the run carries it: a scope-minted TWIN under identical silence, same age, same ledger, which DOES go. Without that twin the assertion is satisfied by a sweep that never ran, and 'a document held it' could not be told from 'nothing happened' — which is exactly how this claim would read true while being unimplemented. The dial afterwards is through the store's own door, so what is asserted is that an agent asking for the concept GETS IT, not merely that a row survived in a file." told="autobot|systemview-test">
 While a document declares a concept, an agent dialing that concept gets it back however long it has been since anybody reached for it — the clock never takes what a document is holding.
 
 <run project="autobot" title="a document's concept survives what takes its scope-minted twin">
@@ -173,8 +182,8 @@ For each store record: `last = demandOn(record).last ?? record.at`; if `now − 
 
 **It reports what it took**, in the arrival's own answer, by count and address. RFC-099's `c-nothing-disappears-silently` is a met claim about collection and this inherits it rather than carving an exception.
 
-<claim id="c-the-sweep-refuses-an-evidence-horizon-shorter-than-its-window" kind="contractual" owner="autobot" state="met" by="autobot" at="1798400000000" note="MET. TWO ABSENCES THAT FAIL DIFFERENTLY, both asserted: an EMPTY ledger (a fresh install, where a horizon of nothing must read as no evidence and not as nothing-was-reached) and a SHORT one (today's real case — the live ledger spans 2.7 days where the window will be weeks). Either alone leaves the other open, and the empty case is the one that would have taken most of the store on a first arrival. The refusal says how far the evidence actually goes back, so the reason is readable rather than inferable. AND THE GUARD IS PROVEN TO LIFT, which is the control that stops the two refusals passing against a sweep that simply never runs: the same world with evidence outrunning the question runs and takes the record. The store-untouched half is asserted by count rather than by trusting the verdict's own word." told="autobot|systemview-test">
-When the record of what has been reached does not go back as far as the window, an agent arriving finds the store untouched and is told the sweep stood down and why — rather than finding it swept on evidence that did not exist yet.
+<claim id="c-the-sweep-refuses-an-evidence-horizon-shorter-than-its-window" kind="contractual" owner="autobot" state="met" by="autobot" at="1798387800000" note="MET, AND THE SENTENCE WAS NARROWED FIRST — it said 'an agent ARRIVING finds … and IS TOLD', and a blind pass on this document found nothing delivers either: the arrival calls sweepDocuments().catch(() => {}) and discards the result, so no agent is told anything. The delivery is now its own claim below and is UNMET; this one keeps what the runs actually prove. TWO ABSENCES THAT FAIL DIFFERENTLY, both asserted: an EMPTY ledger (a fresh install, where a horizon of nothing must read as no evidence and not as nothing-was-reached) and a SHORT one (today's real case — the live ledger spans 2.7 days where the window will be weeks). Either alone leaves the other open, and the empty case is the one that would have taken most of the store on a first arrival. The refusal says how far the evidence actually goes back, so the reason is readable rather than inferable. AND THE GUARD IS PROVEN TO LIFT, which is the control that stops the two refusals passing against a sweep that simply never runs: the same world with evidence outrunning the question runs and takes the record. The store-untouched half is asserted by count rather than by trusting the verdict's own word." told="autobot|systemview-test">
+When the record of what has been reached does not go back as far as the window, the store is left untouched and the sweep's own answer says it stood down and how far back the evidence actually goes — rather than sweeping on evidence that did not exist yet.
 
 <run project="autobot" title="an empty ledger and a short one both refuse — and the guard lifts when the evidence is long enough">
 - Autobot.Test.conceptsReset({}){title="a fresh scratch store"}
@@ -204,8 +213,8 @@ When the record of what has been reached does not go back as far as the window, 
 </run>
 </claim>
 
-<claim id="c-nothing-goes-without-being-named" kind="contractual" owner="autobot" state="met" by="autobot" at="1798400000000" note="MET. The count and the ADDRESSES ride the sweep's own answer, which is what sessions.cjs hands back on the arrival that ran it — so the telling is in the same breath as the taking rather than a second lookup somebody has to think to do. Asserted on the address rather than only the count, because a number alone is not a thing anybody can walk back to; each row also carries how long it had been silent, which is the evidence for the removal rather than an assertion of it. AND THE FAILURE IS SAID RATHER THAN SWALLOWED — the call site wraps the sweep and, on a throw, hands back ran:false with the error on it; a bare catch there would read downstream as 'nothing expired', which is the same shape as a clean sweep and the one state a destructive feature must never have. That path was a real defect while building: concepts was not a module-level binding in sessions.cjs, so the first wiring threw a ReferenceError straight into a catch and the sweep would have silently never run." told="autobot|systemview-test">
-When the sweep does take records, the agent whose arrival ran it is told how many went and which ones, in that same arrival — never a smaller store discovered later.
+<claim id="c-nothing-goes-without-being-named" kind="contractual" owner="autobot" state="met" by="autobot" at="1798387800000" note="MET, AND THE SENTENCE WAS CORRECTED BECAUSE IT READ FALSE COLD. It said the agent whose arrival ran the sweep 'is told … in that same arrival'. A blind pass traced the chain: sweepDocuments returns { parsed, unchanged, expiry } and its one production call site is sweepDocuments().catch(() => {}) — the report is handed back to a discard, and a grep across autobot's electron/ and systemview's api/, src/ and cli/ finds no consumer of .expiry anywhere. No agent was ever told. My own note said 'which is what sessions.cjs hands back on the arrival that ran it', which was exactly half the chain. What is true and now contracted: the answer NAMES what it took, and the removal is RECORDED — store-sweeps.jsonl, one line per run of the clock, refusals included, written after the write so it can never claim a removal that did not land. The delivery to an arriving agent is its own claim below, unmet, with a gap filed. Asserted on the address rather than only the count, because a number alone is not a thing anybody can walk back to; each row also carries how long it had been silent, which is the evidence for the removal rather than an assertion of it. AND THE FAILURE IS SAID RATHER THAN SWALLOWED — the call site wraps the sweep and, on a throw, hands back ran:false with the error on it; a bare catch there would read downstream as 'nothing expired', which is the same shape as a clean sweep and the one state a destructive feature must never have. That path was a real defect while building: concepts was not a module-level binding in sessions.cjs, so the first wiring threw a ReferenceError straight into a catch and the sweep would have silently never run." told="autobot|systemview-test">
+When the sweep does take records, its own answer names how many went and which ones by address, and the removal is written to a record anybody can read afterwards — never a smaller store with no account of what left it.
 
 <run project="autobot" title="the sweep's own answer carries the count and the addresses">
 - Autobot.Test.conceptsReset({}){title="a fresh scratch store"}
@@ -228,7 +237,13 @@ When the sweep does take records, the agent whose arrival ran it is told how man
 </run>
 </claim>
 
+<claim id="c-an-arriving-agent-is-told-what-the-sweep-took" kind="contractual" owner="autobot" state="unmet" by="systemview-test" at="1798387800000" note="NOT MET, and it is the largest hole in this design. §3.4 says the sweep 'reports what it took, in the arrival's own answer'. WHAT HAPPENS INSTEAD: sweepExpired composes the report, sweepDocuments carries it out as { parsed, unchanged, expiry }, and the arrival drops it — sweepDocuments().catch(() => {}) at sessions.cjs, with no consumer of .expiry anywhere in either repo. So a record can leave and no agent ever learns it from the system; the only way to find out is to read store-sweeps.jsonl, which this slice added and which is a record rather than a telling. WHY IT IS NOT BUILT RATHER THAN HALF-BUILT: the delivery is a real design decision the plan states in one sentence and does not design — which moment it rides (session-start composes from subscriptions and returns early when there are none), what budget it takes, and how it survives a compaction. Wiring a new block into every session's arrival at the end of this build is the kind of change that should be designed, not improvised. THE RISK IT CARRIES TODAY IS LOW AND MUST NOT STAY THAT WAY: the window ships at 0, so nothing is being swept at all — this debt has to be paid BEFORE the clock is ever turned on, because the first thing it protects against is a removal nobody saw. Filed as autobot G-160." told="autobot|systemview-test">
+When the sweep takes records on an agent's arrival, that agent is told what went in the arrival itself — never left to discover a smaller store, or to go and read a log to find out.
+</claim>
+
 **Do these claims add up to the intent?** These two are the safety half of the design and they fail in opposite directions, which is why they are not one: the first is about a sweep that should not run, the second about one that did. Together they make the destructive act accountable — it cannot fire on evidence it does not have, and it cannot take anything quietly. What is deliberately unclaimed is WHERE the sweep runs: riding session arrival rather than a timer is a mechanism, and a timer that behaved identically would satisfy everything agreed here.
+
+**AND A THIRD CLAIM JOINED THEM AFTER THE COMPLETENESS PRESS, which is a visible edit to an approved contract and is said as one rather than slipped in.** Both sentences above originally promised that an agent ARRIVING IS TOLD. A blind pass on the marks traced that promise and found nothing delivering it — the arrival discards the sweep's report. Rather than mark two claims met on the half that was provable and leave the promise standing in their text, the text moved to what is true and the promise became its own claim, unmet, with what happens instead written into it. That is three claims where the press approved two; the alternative was a contract that read complete while the behaviour it named did not exist.
 
 ### 3.5 · The dial is his, in the window
 
@@ -238,8 +253,10 @@ The window becomes a fourth field in `~/.autobot/context/staleness.json` (`elect
 
 The bounds are retyped at both ends of the repo line, as λ's are, and pinned by a test at each end. That header's own measured failure is the reason: the window drew λ at −6 while the scheduler graded it at 0 for a day, invisibly, because one side clamped a range the other side allowed.
 
-<claim id="c-he-sets-the-rate-and-can-stop-it" kind="contractual" owner="systemview-test" reviewers="autobot" state="met" by="systemview-test" at="1798400000000" note="MET, and it crosses the repo line, which is why it is asserted in three places rather than one. THE DOOR: the hub's staleness door takes the window as a fourth field, merge-written and atomic, refusing a fraction or an out-of-range value loudly instead of clamping — the run below writes 45 and reads it back, then writes 0 and reads that back, through the published door. THE OBEDIENCE: the same numbers handed to the sweep, where 45 takes the silent record and 0 takes nothing — so 'the next sweep expires on the number he set' is asserted against the sweep and not only against the file. THE CONTROL AT BOTH ENDS: the bounds are retyped on each side and pinned BY NAME in both suites (api/staleness.test.js here, tests/staleness.js there), because the door reaches that repo as prose rather than as a package and widening one side alone re-opens exactly the drift that drew the lambda dial at -6 while the scheduler graded it at 0 for a day. AND THE DIAL ITSELF: thirteen jest assertions on LoadedClocks keep the three states apart — a clock set to a number, a clock switched off, and a clock nobody could read, which draws '?' and never a confident 'off'. WHAT NO DOOR SETTLES is whether the drawn dial LOOKS right, and this claim deliberately does not say that." told="autobot|systemview-test">
+<claim id="c-he-sets-the-rate-and-can-stop-it" kind="contractual" owner="systemview-test" reviewers="autobot" state="met" by="systemview-test" at="1798387800000" note="MET, and it crosses the repo line, which is why it is asserted in four places rather than one. TWO CORRECTIONS A BLIND PASS FORCED, both in this note: it used to credit the hub door with 'writes 45 and reads it back', which the OTHER side of the repo line actually does — the hub door's own run is titled A READ ONLY, because that door resolves against his live staleness.json and a proof writing it would turn his real clock. And it cited the LoadedClocks suite with NO CHIP POINTING AT IT, which is an account of a proof rather than the proof; the chip is there now. THE DOOR: the hub's staleness door takes the window as a fourth field, merge-written and atomic, refusing a fraction or an out-of-range value loudly instead of clamping — read, and both refusals asserted, through the published door. THE OBEDIENCE: the same numbers handed to the sweep, where 45 takes the silent record and 0 takes nothing — so 'the next sweep expires on the number he set' is asserted against the sweep and not only against the file. THE CONTROL AT BOTH ENDS: the bounds are retyped on each side and pinned BY NAME in both suites (api/staleness.test.js here, tests/staleness.js there), because the door reaches that repo as prose rather than as a package and widening one side alone re-opens exactly the drift that drew the lambda dial at -6 while the scheduler graded it at 0 for a day. THE JOIN: a run below calls the door that READS THE WINDOW OFF THE FILE and hands what it finds to the sweep — the production line — because every other step passes the number as an argument, and a sweep hard-wired to the default would have satisfied all of them while ignoring the dial entirely. AND THE DIAL ITSELF: the LoadedClocks suite keeps the three states apart — a clock set to a number, a clock switched off, and a clock nobody could read, which draws '?' and never a confident 'off' — reachable as a door rather than only as a file. WHAT NO DOOR SETTLES is whether the drawn dial LOOKS right, and this claim deliberately does not say that." told="autobot|systemview-test">
 When he turns the window on the Loaded Context page, the next sweep expires on the number he set — and with it at zero nothing expires at all, so he can stop the clock from the same control that speeds it up.
+
+<test>Window.storeClockDial</test>
 
 <run title="the door the page calls answers for the window — and a fraction is refused, not rounded">
 - Hub.Agent.staleness({}){title="A READ ONLY. This door resolves against his LIVE staleness.json, so a run block that WROTE it would turn his real clock under a running system — the trap that door's own header records. The write-through is pinned in api/staleness.test.js against SV_STALENESS_FILE, and through the gate's scratch knob below."}
@@ -278,6 +295,13 @@ When he turns the window on the Loaded Context page, the next sweep expires on t
   - results.ran = true
   - results.count = 0
 - Autobot.Test.expiringAt({"windowDays":45,"now":1798400000000}){title="at 45 it is outside, and goes — one world, three numbers, three different answers"}
+  - results.ran = true
+  - results.count = 1
+  - results.expired[0].id = ninety-days-silent
+- Autobot.Test.stalenessTurn({"window":45}){title="now set the dial to 45 and let the sweep go and FIND it, rather than being handed it"}
+  - results.nowReads.window = 45
+- Autobot.Test.expirySweepAtKnob({"now":1798400000000}){title="THE JOIN — the sweep reads the window off the file. Every step above passes the number as an argument, so a clock hard-wired to the default would pass them all; this is the only step that would catch it."}
+  - results.readFromFile = 45
   - results.ran = true
   - results.count = 1
   - results.expired[0].id = ninety-days-silent
@@ -352,14 +376,46 @@ Pressing this approves the set of claims as the contract — as agreed now, edit
 
 <claims/>
 
-All three slices landed and all six claims are marked met, each with a spec in its own fold; the eight
-run blocks pass through the live doors (`runProofs` on this document, 8 of 8), and the standing guards
-are in autobot's gate as `smoke:expiry` and in the two `staleness` suites either side of the repo line.
+All three slices landed. **Six of seven claims are met**, each with a spec in its own fold — nine
+specs, 9 of 9 through the live doors (`runProofs` on this document), with the standing guards in
+autobot's gate as `smoke:expiry` and in the two `staleness` suites either side of the repo line. The
+seventh is **unmet on purpose** and is the honest state of this design.
 
-**THE CLOCK SHIPS OFF.** `window` defaults to 0, which means nothing expires until he turns the dial.
-That was a call the plan left open and it is recorded in `staleness.cjs` beside the field: the feature
-DELETES, and a destructive default nobody chose is the one kind worth refusing to write. The horizon
-guard is a second belt, not a substitute — it protects the first arrivals after he turns it on.
+**A BLIND PASS ON THESE MARKS FOUND FIVE OF SIX SHORT, AND IT WAS RIGHT.** The pattern it named is
+worth keeping in the record because it is not obvious from any one claim: *every run reached the module
+and stopped one layer short of its sentence's subject.* The marks were careful, well-controlled specs
+of something **adjacent** to what was claimed.
+
+- `c-silence-takes-a-record-and-any-reach-keeps-it` proved the **decider** and not the sweep — nothing
+  was removed and nothing was read back, while the sentence says "after the sweep has run … is gone".
+  It now runs `expirySweep` and reads the store's own answer through the published `list` door.
+- `c-a-coin-must-say-what-it-is-about` built a world specifically so `nearest` would have something
+  true to say, and then never asserted it. It does now.
+- `c-he-sets-the-rate-and-can-stop-it` cited the LoadedClocks suite in its note **with no chip pointing
+  at it** — an account of a proof rather than the proof, which is exactly the failure that makes a claim
+  feel more finished the richer its note is. And nothing exercised the production join: every step
+  handed the sweep its number, so a clock hard-wired to the default would have passed all of them. Both
+  closed — a saved spec at `Window.storeClockDial`, and a door that reads the window off the file.
+- **And two claims promised that an agent is TOLD, with nothing delivering it.** See below.
+
+**THE ONE UNMET CLAIM IS THE LARGEST HOLE AND IT IS NAMED RATHER THAN SOFTENED.** §3.4 says the sweep
+reports what it took "in the arrival's own answer". It does not: `sweepDocuments` carries the report out
+and the arrival drops it on the floor — `sweepDocuments().catch(() => {})` — with no consumer of
+`.expiry` anywhere in either repo. Both of §3.4's claims said "is told"; both now say what is true (the
+answer NAMES what it took, and the removal is RECORDED in `store-sweeps.jsonl`, refusals included), and
+the promise became `c-an-arriving-agent-is-told-what-the-sweep-took`, unmet, with what happens instead
+written into it and filed as autobot **G-160**. That is seven claims where the completeness press
+approved six — a visible edit to an approved contract, said out loud in `3.4`'s own evaluation.
+
+**THE CLOCK SHIPS OFF, and that is what makes the unmet claim survivable.** `window` defaults to 0, so
+nothing is swept and nothing is lost silently today. **G-160 has to be answered before the clock is
+turned on for the first time**, because the first thing the telling protects against is a removal
+nobody saw.
+
+**THE DEFAULT WAS A CALL THE PLAN LEFT OPEN** and it is recorded in `staleness.cjs` beside the field:
+the feature DELETES, and a destructive default nobody chose is the one kind worth refusing to write.
+The horizon guard is a second belt, not a substitute — it protects the first arrivals after he turns it
+on, which is a different failure from shipping it already running.
 
 **WHAT THE BUILD FOUND THAT THE DESIGN DID NOT KNOW:** §3.2 was not an absent bar but an active leak.
 The mint ran forty lines above the memory's edge law, so an edgeless `coin:true` minted the concept

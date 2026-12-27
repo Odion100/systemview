@@ -1,0 +1,112 @@
+[
+ {
+  "title": "THE STORE'S EXPIRY DIAL KEEPS ITS THREE STATES APART — a clock set to a number, a clock switched off, and a clock nobody could read, which draws '?' and never a confident 'off'",
+  "namespace": {
+   "serviceId": "Test",
+   "moduleName": "Window",
+   "methodName": "storeClockDial"
+  },
+  "Before": [],
+  "Main": [
+   {
+    "title": "run the LoadedClocks surface headlessly and read the NAMED cases out of the result. NAMES, NEVER A COUNT — the rule every sibling adapter here follows: `checks: 6` stays green after somebody deletes the one case that mattered, where a named key goes ABSENT and `=== true` catches it. And `failed` is asserted rather than merely reported, because a suite can be green in this adapter's own booleans while one of its cases is red.",
+    "namespace": {
+     "serviceId": "Test",
+     "moduleName": "Window",
+     "methodName": "storeClockDial"
+    },
+    "args": [],
+    "savedEvaluations": [
+     {
+      "namespace": "results.suiteProducedResults",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.failed",
+      "expected_type": "number",
+      "validations": [
+       {
+        "name": "numEquals",
+        "value": 0
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.drawsTheFilesNumber",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.zeroReadsOff",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.absentKeyIsKnownAndOff",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.unreachableDrawsQuestionNotOff",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.turningWritesThrough",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     },
+     {
+      "namespace": "results.floorIsTheOffPosition",
+      "expected_type": "boolean",
+      "validations": [
+       {
+        "name": "boolEquals",
+        "value": true
+       }
+      ],
+      "save": true
+     }
+    ]
+   }
+  ]
+ }
+]
