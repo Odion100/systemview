@@ -923,6 +923,11 @@ regenerates the PNGs on transparent, dark and light grounds).
   window at all.
 - **What MARKS a commit as a platform release.** `n11` promotes what already ran; nothing yet says
   which commit that is. A tag, a pressed decision in a document, a green gate — unargued.
+- **The connection wears a color.** His note, flagged separate on 2026-12-27 while judging the
+  node-view candidates: *"when we go into an application on a different node, the tab and the
+  browser would probably be a different color — green and red and brown orange — depending on
+  the connection or whatever."* The browser chrome tinted by whose node you are inside and what
+  the connection is — unargued, parked here so it is not re-invented.
 - **Write contention across nodes, which is all that survives of the split worry.** Not context —
   `n3` closed that. Two agents writing the same files is the ordinary delegation hazard, and the
   existing answer (disjoint files, or a worktree each) has never been tried across a node
