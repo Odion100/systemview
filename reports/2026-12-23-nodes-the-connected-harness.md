@@ -7,8 +7,9 @@
 resources of one computer, Stellar OS manages the distributed resources of a whole organization —
 every install is a node, nodes reach each other over ordinary secure infrastructure, applications
 become capabilities, humans become participants with roles, agents are the mobile execution layer
-(**an agent moves its presence rather than its computation**), and organizational knowledge is
-shared, persistent context. Spoken to a deployment it is the **Stellar Business Operating System
+(**an agent can move its presence OR its computation** — reach any screen without moving, hand the
+session off to run on another node, or split; three verbs, his design, costed separately in the
+placement section), and organizational knowledge is shared, persistent context. Spoken to a deployment it is the **Stellar Business Operating System
 (BOS)** or the **Stellar Home Operating System (HOS)** — one mechanism, said in the register of
 the room it runs.
 
