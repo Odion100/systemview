@@ -8,7 +8,7 @@
 - **subject** — the cliff page's controls: what each one says, and what it is for
 - **outcome** — plan-and-execute directly; the tasks block at the top is the guide
 - **landed** — the explainer row replaces the paths toggle · curve goes and tokens takes its seat · the expiry window runs LOW rather than off · the Context page goes GENERAL and the per-agent readings move to the agents page
-- **still open** — one strip or a row per control · the row's middle term · what Δ holds · what happens to the documentation and notes tabs
+- **still open** — the row's middle term · what Δ holds · what happens to the documentation and notes tabs
 - **live** — nothing built yet; this document is the plan
 </glance>
 
@@ -89,7 +89,7 @@ that says `paths`.
 
 <question id="q-the-middle-term" options="what it costs|something else he said|only two parts" answer="">What is the row's middle part? He said "what it is and that had a prize and how it applies" — the first and last are clear, the middle did not survive the transcript. Not to be filled in by inference a second time.</question>
 
-<question id="q-one-row-or-many" options="one strip that swaps|a row per control" answer="">Does the row belong to the control you pressed, or is there one strip under the rail that always explains whatever you last touched? Cheap to decide now, expensive once every control has grown its own.</question>
+<question id="q-one-row-or-many" options="a row under the control you pressed|one strip under the rail" answer="a row under the control you pressed">He said it in the first sentence — "you click it and then right underneath pops up" — which is the control you pressed, not a strip somewhere else. The strip was my invention, offered as a fork that his own description had already closed, and then argued for off a cost that turned out to be a misreading of him. Settled back to what he said.</question>
 
 </decision>
 
@@ -155,9 +155,10 @@ reached through one agent's chat and drawn on a page keyed `cliff:<agent>`. On a
 page it is simply where it belongs, and the reason it was hard to find stops existing instead of
 being signposted. Two complaints, one answer.
 
-**What this costs:** the explainer row has to work in two hosts, because controls end up on both
-pages. That is an argument for one strip per surface rather than a row bolted to each control —
-it bears on the open question above rather than settling it.
+**One control reachable from more than one page is a FEATURE, not a cost** — his correction, and
+it is the same principle as the cog: you reach the thing from where you already are. So a dial
+appearing on both the general page and an agent's is good, and nothing about the split argues for
+one row shape over another.
 
 </decision>
 
