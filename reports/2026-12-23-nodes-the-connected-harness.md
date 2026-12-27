@@ -898,6 +898,22 @@ the room was silent on. The transport that implements it is the node layer's cho
 half the household's machines are not in the household.
 </decision>
 
+<decision label="A node's ORBITS are its applications, a locked node hides the count and shows the node — and the orbited mark is the second Stellar logo" id="n23" owner="you" state="decided" chose="the depiction rule for a node anywhere it is drawn: its orbits literally represent its applications (a pip per application riding them), and the access gradient is drawn in that geometry — a locked node keeps its orbits with NOTHING on them, so you see the node and never its count; and the IDENTITY: there are two Stellar logos — the bare mark, and the node icon (the mark wearing orbits with pips), with the distance miniatures kept as graphics for the websites" over="nodes as bare glints with text labels carrying the meaning|hiding a locked node outright|one logo" by="you">
+His words, judging the first candidates (2026-12-27): *"I like how the nodes have orbits, and
+the orbits can literally represent the applications — running on it, or that want to be
+unlocked, so you don't see how many applications I have [when it's] locked to you, but you're
+gonna see it."* And on the mark: *"the icon with the orbits around it, that whole thing — that's
+a full stellar logo, because it has the middle, but it also shows the nodes… the one that's
+already the logo and the corner icon — those are the two logos. But the distance ones can be
+nice graphics as well, captured alone to eventually put on the websites."*
+
+This is `n8`'s access gradient given its drawing: access is read off geometry before any word —
+orbits populated, orbits thinned, orbits empty — and the emptiness is the honesty, because a
+locked node's application count is exactly what access would have bought. The logos and the
+site graphics live in autobot `brand/` (`stellar-logos.html` is the geometry, `capture.cjs`
+regenerates the PNGs on transparent, dark and light grounds).
+</decision>
+
 ## What is still open
 
 - **Where an agent SESSION belongs** — one entry on `n15`'s catalogue, named here because it is the
