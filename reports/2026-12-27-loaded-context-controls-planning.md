@@ -107,8 +107,6 @@ place it always would have.
 `postTokens` and `freed`, and `LoadedRows` prints them today. Nothing has to be invented to put a
 real number where a parked one was.
 
-<question id="q-points-versus-tokens" options="Δ holds tokens|Δ holds points" answer="Δ holds tokens">Landed on the reading rather than left hanging: Δ holds WORK, measured in tokens, and points were the distance unit it replaces. The reason it is tokens and not points is the one measurement already taken — a window point costs ~10k tokens at 1M and ~2k at 200k, so a point means five different amounts of work depending on the model, and a distance that changes meaning is not a distance. One word corrects this if the reading is wrong.</question>
-
 </decision>
 
 <decision label="The expiry window runs LOW, not off" id="d-the-expiry-window-is-system-wide" owner="odion" state="decided" chose="a low window, expiring aggressively, raised later as trust grows" over="leave it at 0 until G-160 lands">
