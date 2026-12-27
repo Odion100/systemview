@@ -25,7 +25,7 @@
         "savedEvaluations": [
           { "namespace": "results.state", "expected_type": "string", "validations": [{ "name": "strEquals", "value": "found" }], "save": true },
           { "namespace": "results.block", "expected_type": "object", "validations": [], "save": true },
-          { "namespace": "results.block.text", "expected_type": "string", "validations": [{ "name": "minLength", "value": 1 }, { "name": "isLike", "value": "^<(loop-context|run-objective)" }], "save": true },
+          { "namespace": "results.block.text", "expected_type": "string", "validations": [{ "name": "minLength", "value": 1 }, { "name": "isLike", "value": "^<(loop-context|relevant-concepts|run-objective)" }], "save": true },
           { "namespace": "results.block.chars", "expected_type": "number", "validations": [{ "name": "numEquals", "value": "tv(test.main[1].results.block.text.length)" }], "save": true },
           { "namespace": "results.block.type", "expected_type": "string", "validations": [{ "name": "minLength", "value": 1 }], "save": true },
           { "namespace": "results.block.source", "expected_type": "string", "validations": [{ "name": "minLength", "value": 1 }], "save": true },

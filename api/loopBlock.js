@@ -73,7 +73,10 @@ const PROJECTS_DIR = () =>
 // Matched as a PREFIX on the content block's own text rather than by a regex over the whole
 // transcript: these characters appear inside quoted prose all over a conversation, and a block is
 // identified by what it IS, not by what mentions it.
-const LOOP_OPENERS = ["<loop-context", "<run-objective"];
+// `<relevant-concepts` joined them 2026-12-26 (his rename: the held-set and collection blocks are
+// moment-delivered relevant concepts, not a looped context — the tag now says what the block IS;
+// `domain` and `skill` blocks still loop per turn and keep the old tag).
+const LOOP_OPENERS = ["<loop-context", "<relevant-concepts", "<run-objective"];
 
 // TAIL-READ, because these files reach gigabytes. 4MB is what autobot's own transcript reader uses
 // and it holds far more turns than any drawer shows. A block older than the tail is reported as
@@ -180,7 +183,10 @@ function newestLoopBlock(file) {
         chars: b.text.length,
         at: Date.parse(rec.timestamp) || null,
         type: attr("type"),
-        source: attr("source"),
+        // `<relevant-concepts run="skill:x">` names its run with `run=` where the older tags say
+        // `source=` — same fact, read off whichever attribute the opener carries. Never invented:
+        // a tag with neither stays null.
+        source: attr("source") || attr("run"),
       };
     }
   }

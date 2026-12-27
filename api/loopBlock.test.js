@@ -130,6 +130,24 @@ test("THE NEWEST WINS ACROSS BOTH OPENERS — a run reminder arriving after a he
   });
 });
 
+// ── THE THIRD OPENER (his rename, 2026-12-26) — the held-set and collection blocks say what they ARE ──
+//
+// "We're not looping the context anymore… it should just say relevant concepts." The composer's
+// moment-delivered blocks now open `<relevant-concepts`; the per-turn domain/skill blocks keep
+// `<loop-context` because those genuinely still loop. A door that knew only the old pair would
+// report the commonest standing block of all as an absence.
+const RELEVANT_ONLY =
+  '<relevant-concepts run="skill:rfc-authoring" relevant="4">\n- concept:system:rfc — a design argued out before the code\n</relevant-concepts>';
+
+test("A RELEVANT-CONCEPTS BLOCK IS A STANDING BLOCK — the renamed held-set tag is found, verbatim, with run= read off its own opener", () => {
+  withWorld({ sessions: SESSIONS, lines: [userWithLoop(LOOP_A), userWithLoop(RELEVANT_ONLY)].join("\n") + "\n" }, (m) => {
+    const r = m.loopBlock({ agent: "mine" });
+    assert.equal(r.state, "found", "the renamed tag is not an absence");
+    assert.equal(r.block.text, RELEVANT_ONLY, "verbatim — the newest composition wins across all three openers");
+    assert.equal(r.block.source, "skill:rfc-authoring", "`run=` names the run the same way `source=` does");
+  });
+});
+
 test("`<run-objective>` MENTIONED IN PROSE IS STILL NOT A BLOCK — widening the openers must not widen what counts as delivery", () => {
   const lines = [
     JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text: `I will grep for ${OBJECTIVE_ONLY}` }] } }),
