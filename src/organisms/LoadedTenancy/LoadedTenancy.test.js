@@ -1025,6 +1025,46 @@ describe("the bands sit in one table again", () => {
 // ── THE BOUND: NO ROW CARRIES A DERIVED SCORE — the curve belongs to the axis ─────────────────
 // d-staleness-curve added the window's cost curve WITHOUT touching this bound: rows still take no
 // colour and no number from age, and the forbidden words stay off the surface.
+// ── §G · THE NARROWING RULE IS WIRED TO SOMETHING THAT EXISTS ────────────────────────────────
+// THE DEFECT THIS EXISTS FOR, and it shipped: the container query was scoped to `.lt-rail,
+// .lt-windows` while NOTHING in src/ rendered `.lt-rail`. The rule was inert for every control on
+// the rail, `yarn verify` was green, and the bundle swapped — because a container query cannot
+// evaluate in jsdom, so there was no behavioural test to fail, and a dead selector breaks nothing.
+// Two independent builds found it by reading; no suite could have.
+//
+// So this guard does NOT assert the behaviour (jsdom cannot see it). It asserts the WIRING — that
+// the element the stylesheet declares the container context on is really in the DOM, and really
+// contains the labels the rule hides. That is the half a test can hold, and it is the half that
+// was wrong.
+describe("the narrowing rule is attached to a real element", () => {
+  const fs = require("fs");
+  const path = require("path");
+
+  it("every selector the container context is declared on is rendered, and holds the labels", async () => {
+    const css = fs.readFileSync(path.join(__dirname, "styles.scss"), "utf8");
+    // the selector list attached to the block that DECLARES the container context
+    const m = /([^{}]+)\{[^{}]*container-type:\s*inline-size/.exec(css);
+    expect(m).toBeTruthy();
+    const declaredOn = (m[1].match(/\.[a-z-]+/g) || []).filter((v, i, a) => a.indexOf(v) === i);
+    expect(declaredOn.length).toBeGreaterThan(0);
+    expect(css).toContain("container-name");
+
+    const { container } = await mount();
+    // PRINT THE POPULATION rather than the finding — a guard that silently checks one selector
+    // would have passed on `.lt-windows` alone, which is exactly how the dead one survived.
+    const found = declaredOn.map((sel) => [sel, container.querySelectorAll(sel).length]);
+    // eslint-disable-next-line no-console
+    console.log("container context declared on:", JSON.stringify(found));
+    for (const [sel, n] of found) expect([sel, n > 0]).toEqual([sel, true]);
+
+    // and the rule must have something to hide — a live container with no labels inside it is the
+    // same inert rule wearing a different selector
+    const rail = container.querySelector(".lt-rail");
+    expect(rail).toBeTruthy();
+    expect(rail.querySelectorAll(".lt-lambda__word").length).toBeGreaterThan(0);
+  });
+});
+
 describe("no row carries a derived score", () => {
   it("nothing in the rendered surface places a row on a curve", async () => {
     const { container } = await mount();

@@ -806,7 +806,7 @@ export default function LoadedTenancy({ agent }) {
           ) : null}
         </div>
 
-        <div className="lt-head__controls">
+        <div className="lt-head__controls lt-rail">
           <span className="lt-windows" role="group" aria-label="since — a floor on the touched halves">
             <span className="lt-windows__word" title="the door's `since` is a floor on the touched halves only — a hold is standing or it is not, so no floor applies to it">
               since
