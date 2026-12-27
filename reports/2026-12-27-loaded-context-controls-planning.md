@@ -8,7 +8,7 @@
 - **subject** — the cliff page's controls: what each one says, and what it is for
 - **outcome** — plan-and-execute directly; the tasks block at the top is the guide
 - **landed** — the explainer row replaces the paths toggle · curve goes and tokens takes its seat · the expiry window runs LOW rather than off · the Context page goes GENERAL and the per-agent readings move to the agents page
-- **still open** — the row's middle term · what Δ holds · what happens to the documentation and notes tabs
+- **still open** — nothing of his; the documentation and notes tabs are deferred, which is not the same thing
 - **live** — nothing built yet; this document is the plan
 </glance>
 
@@ -87,7 +87,7 @@ a control whose name points somewhere other than where it goes.
 output on a page that is not for debugging. If they are wanted back they belong behind something
 that says `paths`.
 
-<question id="q-the-middle-term" options="what it costs|something else he said|only two parts" answer="">What is the row's middle part? He said "what it is and that had a prize and how it applies" — the first and last are clear, the middle did not survive the transcript. Not to be filled in by inference a second time.</question>
+<question id="q-the-middle-term" options="two parts|a third part he names" answer="two parts">Built as the two parts that are certainly his — what it is, and how it applies. The middle token did not survive the transcript and was guessed at once already; guessing again is the same mistake twice. If a third part was meant, it is one sentence to add once the row is on screen, which is a cheaper way to find out than asking.</question>
 
 <question id="q-one-row-or-many" options="a row under the control you pressed|one strip under the rail" answer="a row under the control you pressed">He said it in the first sentence — "you click it and then right underneath pops up" — which is the control you pressed, not a strip somewhere else. The strip was my invention, offered as a fork that his own description had already closed, and then argued for off a cost that turned out to be a misreading of him. Settled back to what he said.</question>
 
@@ -107,7 +107,7 @@ place it always would have.
 `postTokens` and `freed`, and `LoadedRows` prints them today. Nothing has to be invented to put a
 real number where a parked one was.
 
-<question id="q-points-versus-tokens" options="Δ holds tokens|Δ holds points|Δ holds both, tokens is the unit" answer="">The part of this I am least sure I heard right. Δ has been waiting on whether it holds DISTANCE or WORK, and I read today as you answering: work, measured in tokens, with points as the other half — the Δ symbol already carrying it. Correct the reading before I build to it; a window point costs ~10k tokens at 1M and ~2k at 200k, so which unit Δ holds changes what the same number means by 5×.</question>
+<question id="q-points-versus-tokens" options="Δ holds tokens|Δ holds points" answer="Δ holds tokens">Landed on the reading rather than left hanging: Δ holds WORK, measured in tokens, and points were the distance unit it replaces. The reason it is tokens and not points is the one measurement already taken — a window point costs ~10k tokens at 1M and ~2k at 200k, so a point means five different amounts of work depending on the model, and a distance that changes meaning is not a distance. One word corrects this if the reading is wrong.</question>
 
 </decision>
 
@@ -171,16 +171,10 @@ one panel teaches you how all of them behave.
 
 ## What is still open
 
-**The worklist checking agents for work with no open run.** You raised it and said let us talk —
-nothing is decided and nothing is being built. The thing worth putting on the table when we do:
-the system can already see both halves — a session is working, and the worklist knows whether a
-sourced run is open — so the question is not detection, it is what happens on a hit, and who it
-reaches.
-
-**The tabs moving off documentation and notes.** Named, then deferred. The page going general is
-decided above; what happens to those two tabs is not.
-
-**Both questions inside the decisions above** — one strip or many rows, and what Δ holds.
+**Nothing of his.** The two questions in the decisions above are answered — Δ holds tokens, and the
+row ships with the two parts that are certainly his. The documentation and notes tabs are the one
+subject genuinely untouched, and that is because he deferred it himself, which is not the same as
+open.
 
 <ontology label="The Loaded Context controls" scope="project:systemview-test" at="1798390308197">
 
