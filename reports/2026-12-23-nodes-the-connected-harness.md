@@ -235,10 +235,21 @@ The "OOS request router" an outside note diagrammed is a picture of what a Syste
 already is — and the room had already noticed this once from the other direction (`n2`:
 cross-node application data "is the same RPC with a different host").
 
-**What it aims:** the node work's transport question lands in ONE place — SystemLynx's connection
-layer — not in every application. Which pipe carries a connection (direct, relayed for an
-outbound-only node, whatever topology demands) is chosen under the address, per `n17`'s rule that
-every reach is still a per-door grant check at the destination.
+**The layering, settled 2026-12-27 after his question "does SystemLynx need to take on different
+protocols, or is SystemLynx-over-HTTP/WS the layer that does the connection?" — the second.**
+SystemLynx CHANGES NOTHING: it keeps speaking HTTP/HTTPS/WS to URLs, exactly as built. The NODE
+LAYER (Stellar OS — `n16`'s small thing of ours) owns reachability: identity, grants, topology,
+and whichever pipe makes the other node's services appear as an ordinary reachable endpoint. The
+same abstraction move made twice: SystemLynx freed application code from thinking about
+client-server; the node layer frees SystemLynx from thinking about where machines are.
+
+**And SSH re-enters correctly through that door.** What `n16`/`n17` rule out is SSH as MEMBERSHIP —
+a unix credential deciding who is in the organization. SSH as a PIPE THE NODE LAYER OWNS — our
+process holds the keys, opens the tunnel, binds loopback, and every door still checks its grant at
+the application layer — is consistent with both, and is the cheapest first pipe because every
+machine already runs sshd. His test question to an outside assistant ("can HTTP ride an SSH
+tunnel?" — yes) is the layering proved: the tunnel makes the URL exist; SystemLynx rides through
+without knowing it is there. See `OOS-SSH-Tunneling.md` for the mechanics.
 </decision>
 
 ## The agent is not on a computer — placement, and what "the ether" costs
