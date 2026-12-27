@@ -223,6 +223,24 @@ false pair. **What it leaves:** nothing urgent. The case he actually named — *
 to the same data, like documents"* — is documents, and documents are already covered.
 </decision>
 
+<decision label="The transport seam already has a name — SystemLynx IS the capability layer, and nodes extend its connection rather than inventing a protocol" id="n20" owner="you" state="decided" chose="SystemLynx is the OOS capability layer: every service method is already an address (Service.Module.method) independent of where the thing runs, so node-crossing is the connection layer underneath learning a new pipe — every service ever written rides across unchanged" over="a new node-to-node protocol beside SystemLynx|adopting transport-independence as a fresh principle from an outside meeting note" by="you">
+His landing, 2026-12-27, reading an outside agent's recommendation to *"keep the application
+protocol independent of the transport mechanism"*: **"that's the whole namesake of SystemLynx…
+I started off small but my whole point was to abstract that away."** The recommendation is the
+founding premise of a subsystem that already exists — the name is literally the links.
+
+**What it makes literal:** `n19`'s "applications become capabilities" stops being a metaphor. A
+SystemLynx service IS a capability with an address; the caller has never known where it runs.
+The "OOS request router" an outside note diagrammed is a picture of what a SystemLynx client
+already is — and the room had already noticed this once from the other direction (`n2`:
+cross-node application data "is the same RPC with a different host").
+
+**What it aims:** the node work's transport question lands in ONE place — SystemLynx's connection
+layer — not in every application. Which pipe carries a connection (direct, relayed for an
+outbound-only node, whatever topology demands) is chosen under the address, per `n17`'s rule that
+every reach is still a per-door grant check at the destination.
+</decision>
+
 ## The agent is not on a computer — placement, and what "the ether" costs
 
 **His addition, and it is bigger than visiting:**
