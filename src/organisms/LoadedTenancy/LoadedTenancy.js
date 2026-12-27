@@ -395,7 +395,15 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
   // nothing is the one thing this surface must never do.
   const lostAttr = lane.lost === undefined ? undefined : lane.lost ? "yes" : "no";
   return (
-    <div className={`lt-lane lt-lane--${lane.group}${open ? " lt-lane--open" : ""}${lane.lost ? " lt-lane--lost" : ""}`}>
+    /* `--faded` is the greyed tail behind a live skill row (RFC-102 §E) — a procedure that has
+       been here before, which is a different statement from `--lost`, where the conversation
+       carrying the skill's prose was replaced. A row can be neither, either, or both. */
+    <div
+      className={`lt-lane lt-lane--${lane.group}${open ? " lt-lane--open" : ""}${lane.lost ? " lt-lane--lost" : ""}${
+        lane.faded ? " lt-lane--faded" : ""
+      }`}
+      data-behind={lane.behind ? String(lane.behind) : undefined}
+    >
       <button
         type="button"
         className="lt-lane__press"

@@ -504,7 +504,48 @@ function touchedSkills({ agent, since, now }) {
     }
   }
   skills.sort((a, b) => (b.openedAt || b.closedAt || 0) - (a.openedAt || a.closedAt || 0));
-  return { skills, reachable: true, absent: false };
+
+  // ── ONE LIVE ROW PER SKILL, A SHORT GREYED TAIL, AND THE REST OFF THE PAGE — RFC-102 §E ────────
+  //
+  // THIS PANEL ANSWERS WHAT IS LOADED, WHICH IS A QUESTION ABOUT THE PRESENT. A row per historical
+  // invocation answers a question nobody asked and buries the few live ones under hundreds of dead
+  // ones: measured 2026-12-27, 240 rows, nearly all reading `lost`. His words — "they should be
+  // updating their row, there shouldn't be multiple rows with the same skill. I'm not tracking
+  // skill calls here" — and "don't fucking flood the page with old shit."
+  //
+  // HISTORY IS BOUNDED, NOT DELETED. A greyed row or two behind the live one reads as a procedure
+  // that has been here before; a hundred of them is the same information with the page buried under
+  // it. So the tail is capped per skill and the rest falls off — nothing archived, nothing
+  // paginated, no control added to hide them, because a list nobody scrolls to the bottom of has
+  // already failed at being readable at a glance.
+  //
+  // AND WHAT FELL OFF IS COUNTED, because a log that omits is a log that lies. The door reports
+  // `dropped` per skill and in total; a surface that draws the rows without saying how many it is
+  // not drawing would be the same silent truncation this fold exists to replace.
+  //
+  // THE LIVE ROW IS THE LATEST RUN, NOT THE OPEN ONE. An open run is usually the newest and will
+  // usually win on its own, but picking "the open one" would make a skill whose run was abandoned
+  // last week outrank the one walked this morning — which is exactly the row that was wrong on his
+  // window (a 22-day-old abandoned run standing as a skill's whole history).
+  const TAIL = 2;
+  const perSkill = new Map();
+  const kept = [];
+  let dropped = 0;
+  for (const s of skills) {
+    const k = `${s.source}|${s.by}`;
+    const n = perSkill.get(k) || 0;
+    perSkill.set(k, n + 1);
+    if (n === 0) kept.push({ ...s, live: true, behind: 0 });
+    else if (n <= TAIL) kept.push({ ...s, live: false, behind: n });
+    else dropped += 1;
+  }
+  // Per-skill drop counts ride on the LIVE row, so the surface can say "and 37 older runs" where
+  // the reader is already looking rather than in a footer about the panel as a whole.
+  const droppedOf = new Map();
+  for (const [k, n] of perSkill) droppedOf.set(k, Math.max(0, n - 1 - TAIL));
+  for (const row of kept) if (row.live) row.dropped = droppedOf.get(`${row.source}|${row.by}`) || 0;
+
+  return { skills: kept, reachable: true, absent: false, dropped };
 }
 
 // ── the cliff · compaction marks ───────────────────────────────────────────────────────────────
@@ -783,6 +824,11 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
       // as one; the ZERO CASE is also the honest answer for an agent with no cliff at all, which is
       // why `cliff.at` is what distinguishes them and not this number.
       lost: touched.filter((r) => r.lost).length + skills.filter((r) => r.lost).length,
+      // WHAT THE SKILLS FOLD LEFT OFF THE PAGE — RFC-102 §E. The panel draws one live row per skill
+      // with a short greyed tail; everything older falls off, and this is the number that stops the
+      // fall-off being a silent truncation. A page that quietly showed 12 of 240 would read as
+      // "twelve runs" to the only person who could tell it was wrong.
+      skillRunsDropped: s.dropped || 0,
     },
     // THE ENDPOINT EVERY `tokensSince` IS MEASURED TO, named rather than implied. A distance with an
     // unstated endpoint is a number his eye would trust more than it deserves, and this door reads

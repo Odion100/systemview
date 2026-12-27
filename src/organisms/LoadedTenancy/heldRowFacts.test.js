@@ -123,3 +123,50 @@ describe("the facts list stays readable", () => {
     expect(factsOf({ heldAt: null, heldForMs: null })).toContain("no entry moment recorded");
   });
 });
+
+// RFC-102 §E — THE SKILLS PANEL ANSWERS WHAT IS LOADED, NOT HOW MANY TIMES IT WAS CALLED.
+describe("a loaded skill has one live row and a bounded tail", () => {
+  const skill = (over = {}) => ({
+    kind: "skill",
+    name: "rfc-execution",
+    source: "skill:rfc-execution",
+    run: "rmy6daqev07",
+    by: "systemview-test",
+    openedAt: NOW - 50 * MIN,
+    updatedAt: NOW - 5 * MIN,
+    ageMs: 50 * MIN,
+    done: 4,
+    total: 8,
+    open: true,
+    behind: 0,
+    ...over,
+  });
+  const laneOf = (over) => {
+    const { bands } = buildBands(answer([]) && { ...answer([]), skills: [skill(over)] });
+    return bands.find((b) => b.id === "skills").lanes[0];
+  };
+
+  it("the live row is not faded and the tail is", () => {
+    expect(laneOf({ behind: 0 }).faded).toBe(false);
+    expect(laneOf({ behind: 1 }).faded).toBe(true);
+    expect(laneOf({ behind: 2 }).faded).toBe(true);
+  });
+
+  it("a row with no `behind` at all is live rather than faded", () => {
+    // The older door shape ships neither field. Defaulting that to faded would grey every row on
+    // a hub that has not restarted yet — a surface lying about what it is drawing.
+    const lane = laneOf({ behind: undefined });
+    expect(lane.behind).toBe(0);
+    expect(lane.faded).toBe(false);
+  });
+
+  it("THE LIVE ROW SAYS WHAT FELL OFF, where he is already looking", () => {
+    expect(laneOf({ dropped: 9 }).facts).toContain("9 older runs not shown");
+    expect(laneOf({ dropped: 1 }).facts).toContain("1 older run not shown");
+  });
+
+  it("says nothing when nothing fell off — a declared zero is noise", () => {
+    expect(laneOf({ dropped: 0 }).facts.some((f) => /not shown/.test(f))).toBe(false);
+    expect(laneOf({}).facts.some((f) => /not shown/.test(f))).toBe(false);
+  });
+});

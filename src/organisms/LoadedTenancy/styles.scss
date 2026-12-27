@@ -913,6 +913,16 @@
   pointer-events: none;
 }
 
+// THE GREYED TAIL behind a live skill row (RFC-102 §E) — "this procedure has been here before",
+// which is why it is a fade and not a second colour: a tinted history row would compete with the
+// live one for the eye, and the whole point of the fold is that the live one is what he is reading.
+// Deeper rows fade further, so the tail reads as a tail rather than as two equal greys.
+.lt-lane--faded {
+  opacity: 0.45;
+
+  &[data-behind="2"] { opacity: 0.3; }
+}
+
 @import "./explainers/explainerA";
 @import "./explainers/explainerB";
 @import "./explainers/explainerC";

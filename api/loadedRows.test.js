@@ -1101,3 +1101,57 @@ test("A HELD ROW SHIPS ITS VIAS — the route it came by, the sentence each rout
     ]);
   });
 });
+
+// RFC-102 §E — ONE LIVE ROW PER SKILL, A SHORT GREYED TAIL, AND WHAT FELL OFF SAID OUT LOUD.
+//
+// Measured on the live records 2026-12-27: 240 skill rows, nearly all reading `lost`. His words —
+// "there shouldn't be multiple rows with the same skill, I'm not tracking skill calls here" — and
+// "don't fucking flood the page with old shit." The panel answers what is LOADED, a question about
+// the present; a row per historical invocation answers a different question and buries the live
+// ones.
+test("A SKILL HAS ONE LIVE ROW AND A SHORT GREYED TAIL — the older runs fall off the page entirely, and the number that fell off is reported rather than silently truncated", () => {
+  // Twelve runs of one skill and two of another, newest first by id. The id's first 8 chars are the
+  // open moment in base 36, which is how the door dates a run — so the fixture builds real names
+  // rather than asserting against whatever order a directory listing happens to give.
+  const runAt = (ms, tag) => `run-r${ms.toString(36)}${tag}.json`;
+  const body = (source, i) => ({
+    source,
+    session: `session:systemview-test:s${i}`,
+    items: [{ text: "one", state: "done" }],
+    updatedAt: NOW,
+  });
+  const runs = {};
+  for (let i = 0; i < 12; i += 1) runs[runAt(NOW - i * 60 * MIN, "aa")] = body("skill:rfc-execution", i);
+  for (let i = 0; i < 2; i += 1) runs[runAt(NOW - i * 60 * MIN, "bb")] = body("skill:planning", i);
+
+  withWorld({ holds: { holds: [] }, dials: "", runs }, ({ loadedRows }) => {
+    const r = loadedRows({ agent: "systemview-test", now: NOW });
+    const rows = r.skills.filter((x) => x.kind === "skill");
+
+    // THE POPULATION FIRST — 14 runs on disk, so the fold is visible as a fold and not as a
+    // fixture that only ever had five rows in it.
+    assert.equal(Object.keys(runs).length, 14, "the fixture really does carry fourteen runs");
+
+    const rfc = rows.filter((x) => x.name === "rfc-execution");
+    const plan = rows.filter((x) => x.name === "planning");
+    // One live + a tail of two, for the skill with twelve runs behind it.
+    assert.equal(rfc.length, 3, "twelve runs of one skill draw three rows");
+    assert.deepEqual(rfc.map((x) => x.behind), [0, 1, 2]);
+    assert.equal(rfc.filter((x) => x.live).length, 1, "exactly one live row");
+    // The LIVE row is the LATEST run — not whichever the directory listed first.
+    assert.equal(rfc[0].openedAt, NOW, "the live row is the newest run");
+    assert.ok(rfc[1].openedAt < rfc[0].openedAt && rfc[2].openedAt < rfc[1].openedAt, "the tail is in age order behind it");
+
+    // A skill with fewer runs than the cap is untouched and drops nothing.
+    assert.equal(plan.length, 2);
+    assert.equal(plan[0].dropped, 0, "nothing fell off a skill that fits");
+
+    // WHAT FELL OFF IS COUNTED, on the live row and in the census. 12 − 1 − 2 = 9.
+    assert.equal(rfc[0].dropped, 9, "the live row carries its own skill's drop count");
+    assert.equal(r.counts.skillRunsDropped, 9, "and the census says it for the panel as a whole");
+
+    // And the count the surface draws agrees with the rows under it, which is the thing a fold
+    // breaks first: a census counting the pre-fold set would read 14 over 5 drawn rows.
+    assert.equal(r.counts.skills, rows.length);
+  });
+});

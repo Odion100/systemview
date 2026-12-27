@@ -154,7 +154,17 @@ function skillLane(r, now) {
     // true because the skill's prose was in the conversation the summary replaced. The grey span
     // flush to the now edge IS that sentence.
     lost: !!r.lost,
+    // RFC-102 §E — THE LIVE ROW AND THE GREYED TAIL BEHIND IT. The panel answers what is loaded,
+    // which is a question about the present: one live row per skill, a couple of greyed ones behind
+    // it reading as "this procedure has been here before", and the rest off the page. `behind` is
+    // the distance from the live row, so 0 IS live and the surface needs no second flag to test.
+    behind: Number(r.behind) || 0,
+    faded: Number(r.behind) > 0,
     facts: [
+      // WHAT FELL OFF, SAID WHERE HE IS LOOKING. The fold is a truncation, and a truncation nobody
+      // declares reads as "this is all of them" — so the live row carries its own skill's count
+      // rather than leaving it to a footer about the panel as a whole.
+      Number(r.dropped) > 0 ? `${r.dropped} older ${r.dropped === 1 ? "run" : "runs"} not shown` : null,
       // ABANDONED BEFORE OPEN — a declared-abandoned run is "not all done" forever, and calling
       // it "still being walked" is the lie the owner caught on his own band (a 22-day-old
       // abandoned run wearing the open label). The honest word first; open only when nothing
