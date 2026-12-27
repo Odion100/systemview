@@ -1,0 +1,159 @@
+# The Loaded Context controls — what each one says, costs and is for
+
+<report id="loaded-context-controls-planning" as="planning" retain="30d" by="systemview-test"/>
+
+<glance>
+- **agent** — systemview-test
+- **run** — `skill:planning`
+- **subject** — the cliff page's controls: what each one says, what it costs, and what it is for
+- **outcome** — plan-and-execute directly; the tasks block at the top is the guide
+- **landed** — the explainer row replaces the paths toggle · curve goes and tokens takes its seat · the expiry window runs LOW rather than off, and says it is system-wide
+- **still open** — one strip or a row per control · what Δ holds · whether the worklist should check for work with no open run
+- **live** — nothing built yet; this document is the plan
+</glance>
+
+<decisions/>
+
+The cliff page has accumulated controls faster than it has accumulated meanings. A dial called
+`records` shows file paths. A curve nothing consumes still takes a knob. A system-wide number sits
+on a per-agent page. And the one you went looking for today could not be found at all.
+
+**The outcome is PLAN-AND-EXECUTE DIRECTLY.** Nothing here needs a design argued before it is
+built — the mechanisms are small and the judgment is all in what the surface should SAY. The tasks
+block below is the guide.
+
+<tasks label="The work">
+
+<group label="The explainer row">
+<task at="1798390308197" from="d-the-row-replaces-the-paths-toggle">Replace the `records` toggle's body — it stops revealing file paths and starts opening the explainer row</task>
+<task at="1798390308197" from="d-the-row-replaces-the-paths-toggle">Write the row's three parts for every control on the rail: what it is, what it costs, how it applies</task>
+</group>
+
+<group label="Curve out, tokens in">
+<task at="1798390308197" from="d-curve-goes-tokens-takes-its-place">Remove the λ curve knob from the surface — the equation stays in `gauge.js`, the dial goes</task>
+<task at="1798390308197" from="d-curve-goes-tokens-takes-its-place">Put tokens where it was, reading the door's real counts rather than a stand-in</task>
+</group>
+
+<group label="Findability">
+<task at="1798390308197" from="d-the-expiry-window-is-system-wide">Say on the expiry dial's own face that the number is system-wide, not this agent's</task>
+<task at="1798390308197">Make the rail's three views findable — today the dial is on `clocks` and `records` is on `rows`, and nothing on either says the other exists</task>
+</group>
+
+<group label="Responsive panels">
+<task at="1798390308197">Drop the labels before the readings as the panel narrows — the numbers survive, the words go first</task>
+</group>
+
+</tasks>
+
+## What is actually there, before changing any of it
+
+**The rail has three views and nothing announces them.** `ledger`, `rows`, `clocks` — one
+localStorage key, `sv-loaded-context-view`, remembering whichever you last pressed. The `expires`
+dial lives on `clocks`. The `records` button lives on `rows`. So "where is my control" has a
+literal answer — a view you were not on — and the surface offers no way to learn that without
+pressing all three.
+
+**`records` does not show records.** It flips a `paths` flag, which reveals the file path behind
+each chip. The word promises the things; what it delivers is where they sit on disk, which is the
+least interesting true fact about them.
+
+**The λ curve is a knob over an equation nothing consumes.** `c(p) = e^(λp)`, one shape for every
+row, stored under the surface's key so the ledger, the list "and one day the scheduler" all read
+one value. That day has not come. Meanwhile real token counts DO flow — `LoadedRows` already reads
+`cliff.cost.preTokens`, `postTokens` and `freed` off the door and prints them.
+
+**The expiry window is one file.** `~/.autobot/context/staleness.json`, no agent anywhere in the
+path, read by every shell. The dial that writes it is reached through one agent's chat and sits on
+a page keyed `cliff:<agent>`.
+
+<decision label="The explainer row replaces the paths toggle" id="d-the-row-replaces-the-paths-toggle" owner="systemview-test" state="decided" chose="press a control, a row opens under it saying what it is, what it costs and how it applies" over="keep the paths toggle|put the explanation in tooltips|a separate legend">
+
+**The idea is yours and it is better than what I was about to do.** I had just told you the expiry
+dial needed a label saying it was system-wide. A tooltip is the weak form of exactly this: it
+explains at the control, but only to a mouse, only one at a time, and never about cost.
+
+**What the row says, in three parts.** *What it is* — the dial's subject in a sentence. *What it
+costs* — the honest word for this page, because everything on it has a price: a delivery slot,
+attention at a moment, a cliff it does or does not survive. *How it applies* — scope and reach,
+which is where the expiry window gets to say **system-wide, not this agent's** without a second
+surface being invented to hold that fact.
+
+**It is the same move as the cog.** ◎ goes straight to the cliff page — no drawer, no link, one
+press. Explanation beside the thing rather than a surface away. The paths toggle is the opposite:
+a control whose name points somewhere other than where it goes.
+
+**What is lost:** the file paths. They were the only thing that button did, and they were debugging
+output on a page that is not for debugging. If they are wanted back they belong behind something
+that says `paths`.
+
+<question id="q-one-row-or-many" options="one strip that swaps|a row per control" answer="">Does the row belong to the control you pressed, or is there one strip under the rail that always explains whatever you last touched? Cheap to decide now, expensive once every control has grown its own.</question>
+
+</decision>
+
+<decision label="Curve goes; tokens takes its place" id="d-curve-goes-tokens-takes-its-place" owner="systemview-test" state="decided" chose="remove the λ dial from the surface, put tokens in that position" over="keep λ parked until the scheduler arrives">
+
+**λ is parked and parked things should not hold a seat.** The knob redraws every row live, which
+makes it feel load-bearing; nothing downstream reads it. A control that changes a picture and
+nothing else teaches a reader that the picture is the point.
+
+**The equation is not being deleted — the dial is.** `gauge.js` keeps `c(p) = e^(λp)`; the surface
+stops importing a hand to turn it. When the scheduler arrives it reads the value from the same
+place it always would have.
+
+**Tokens is the replacement because the data is already arriving.** The door ships `preTokens`,
+`postTokens` and `freed`, and `LoadedRows` prints them today. Nothing has to be invented to put a
+real number where a parked one was.
+
+<question id="q-points-versus-tokens" options="Δ holds tokens|Δ holds points|Δ holds both, tokens is the unit" answer="">The part of this I am least sure I heard right. Δ has been waiting on whether it holds DISTANCE or WORK, and I read today as you answering: work, measured in tokens, with points as the other half — the Δ symbol already carrying it. Correct the reading before I build to it; a window point costs ~10k tokens at 1M and ~2k at 200k, so which unit Δ holds changes what the same number means by 5×.</question>
+
+</decision>
+
+<decision label="The expiry window runs LOW, not off" id="d-the-expiry-window-is-system-wide" owner="odion" state="decided" chose="a low window, expiring aggressively, raised later as trust grows" over="leave it at 0 until G-160 lands">
+
+**Your reasoning beats the advice I gave.** I said keep it at zero until the arrival can tell an
+agent what was taken. You said the opposite and you are right: a LOW number expires aggressively,
+and aggressive expiry is what makes heavy saving safe. Write freely, and whatever nothing reaches
+goes. Zero means the store only ever grows, which is the opposite of the thing being built.
+
+**The number is a trust dial, not a tuning dial.** It is low because the maintenance process has
+not earned the benefit of the doubt yet — the clock does the work a pass would otherwise be
+trusted to do. It goes up as that trust is earned, which makes the number a readable statement
+about the system rather than a performance setting.
+
+**And it is system-wide, which the surface currently hides.** One file, every shell. The dial being
+reached through one agent's chat means turning it while looking at one agent silently changes it
+for all of them. The explainer row above is where that gets said.
+
+**What this does not settle:** G-160 — the arrival composes the sweep's report and drops it, so a
+record can leave with nothing telling anyone. With a low window and heavy saving that matters
+more, not less. It is mine, it is not a reason to hold the clock at zero, and it should land early.
+
+</decision>
+
+## Responsive panels
+
+You resize these. The readings are the point and the words around them are not, so as a panel
+narrows the labels go before the numbers — the percentage keeps its figure and loses its name,
+rather than the whole row wrapping or clipping. The same rule everywhere on the rail, so narrowing
+one panel teaches you how all of them behave.
+
+## What is still open
+
+**The worklist checking agents for work with no open run.** You raised it and said let us talk —
+nothing is decided and nothing is being built. The thing worth putting on the table when we do:
+the system can already see both halves — a session is working, and the worklist knows whether a
+sourced run is open — so the question is not detection, it is what happens on a hit, and who it
+reaches.
+
+**The Context page becoming general, and the tabs moving off documentation and notes.** You named
+it, then said you had never actually said it and it is for later. Recorded so it survives; not
+planned here.
+
+**Both questions inside the decisions above** — one strip or many rows, and what Δ holds.
+
+<ontology label="The Loaded Context controls" scope="project:systemview-test" at="1798390308197">
+
+<uses ref="concept:system:report" relationship="what this document IS — a planning conversation held in a report of kind planning, 30d, converged turn by turn and then executed from its own tasks block. It stands as the self-concept because `planning-session` is coined on no rung yet, which the planning skill's own foot says out loud"/>
+<uses ref="concept:agent:systemview-test:cliff-table" relationship="the surface every control on this page draws — what survives a compaction and what does not, which is why COST is the honest third part of the explainer row"/>
+
+</ontology>
