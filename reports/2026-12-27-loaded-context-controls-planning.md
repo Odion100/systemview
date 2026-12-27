@@ -7,8 +7,8 @@
 - **run** — `skill:planning`
 - **subject** — the cliff page's controls: what each one says, and what it is for
 - **outcome** — plan-and-execute directly; the tasks block at the top is the guide
-- **landed** — the explainer row replaces the paths toggle · curve goes and tokens takes its seat · the expiry window runs LOW rather than off · the Context page goes GENERAL and the per-agent readings move to the agents page
-- **still open** — nothing of his; the documentation and notes tabs are deferred, which is not the same thing
+- **landed** — the explainer row replaces the paths toggle · curve goes and tokens takes its seat (decided; build parked) · the expiry window runs LOW rather than off · the Context page goes GENERAL and the per-agent readings move to the agents page
+- **still open** — nothing of his is undecided; curve-out-tokens-in is DECIDED and parked on timing, and the documentation and notes tabs are deferred, which is a third thing again
 - **live** — RFC-102 carries the decisions; this report keeps the argument that produced them
 </glance>
 
@@ -93,7 +93,17 @@ that says `paths`.
 
 </decision>
 
-<decision label="Curve goes; tokens takes its place" id="d-curve-goes-tokens-takes-its-place" owner="systemview-test" state="decided" chose="remove the λ dial from the surface, put tokens in that position" over="keep λ parked until the scheduler arrives">
+<decision label="Curve goes; tokens takes its place" id="d-curve-goes-tokens-takes-its-place" owner="odion" state="decided" chose="remove the λ dial from the surface, put tokens in that position" over="keep λ parked until the scheduler arrives">
+
+**DECIDED, AND NOT YET — those are two different things and I collapsed them.** His words
+2026-12-27: *"that was clearly decided… I literally remember landing [it]… that was a clear
+deliberate question you asked me."* The decision stands as his. What he ALSO said was *"let's not
+do it for now"* — a hold on the TIMING, which I read as doubt about the decision and then recorded
+as openness he never expressed. Manufacturing openness is fabrication's twin and this is a clean
+instance of it.
+
+**So: landed, and not scheduled.** It is not built, and it is not built because he parked when,
+not because he is undecided about what.
 
 **λ is parked and parked things should not hold a seat.** The knob redraws every row live, which
 makes it feel load-bearing; nothing downstream reads it. A control that changes a picture and
