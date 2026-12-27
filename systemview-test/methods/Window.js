@@ -992,4 +992,58 @@ module.exports = {
       cases: run.tests || 0,
     };
   },
+
+  // RFC-102 §A — c-a-control-explains-itself-where-it-sits AND
+  // c-the-expiry-row-says-the-window-is-system-wide.
+  //
+  // ONE DOOR FOR TWO RAILS, because the claim spans both and a spec that only ran one of them would
+  // go green while the other said nothing. `LoadedTenancy` draws the rows view and `LoadedClocks`
+  // draws the clocks view; they are siblings behind a switch, and the dial the second claim NAMES —
+  // `expires` — has only ever been on the clocks one. A spec pointed at the tenancy suite alone was
+  // exactly the mistake the claims walk caught in the build: it would have read met off the Δ row,
+  // which is a different dial writing a different field of the same file.
+  //
+  // WHAT IT PINS IS THE POPULATION, NOT A PRESENCE. The two rail cases assert the WHOLE set of
+  // pressable controls, so a press appearing (the over-build he corrected on 2026-12-27) or
+  // vanishing fails by name. `sinceIsALabelAgain` and the two `recordsIsThePathsToggle` keys are his
+  // correction held in place: a row on a control that cannot surprise anybody is the thing this
+  // claim must never go green over again.
+  //
+  // AND IT WALKS ALL THREE VARIATIONS, because they are live behind a switch until he picks one. A
+  // spec that proved only the selected one would go red the day he flips the switch and green again
+  // when he flips it back, which is a spec reporting on a preference.
+  async explainerRow() {
+    const run = await jest("explainers/explainerRow|LoadedClocks\\.test");
+    return {
+      suiteProducedResults: (run.tests || 0) > 0,
+      failed: run.failed || 0,
+      whyNot: run.why || "",
+
+      // THE ROWS RAIL — Δ in delta, λ in curve, and the whole set asserted rather than one member
+      rowsRailIsOnlyTheFileWritingDials: passed(run, "THE POPULATION IS THE DIALS THAT WRITE THE ONE FILE"),
+      deltaRowOpensUnderItsOwnControl: passed(run, "pressing Δ opens ITS row, in the slot under the head"),
+      deltaRowSaysSystemWideAndNamesTheFile: passed(run, "the Δ row carries the fact the row exists for — one file, every shell"),
+      aSecondPressCloses: passed(run, "a second press closes it"),
+      askingMovesNothing: passed(run, "asking a control calls no door and moves no value"),
+
+      // HIS CORRECTION, PINNED — the controls that cannot surprise anybody carry no row
+      sinceIsALabelAgain: passed(run, "`since` is a label again, not a button"),
+      recordsIsThePathsToggleOnTheRowsRail: passed(run, "`records` IS THE PATHS TOGGLE AND OPENS NO ROW"),
+      recordsIsThePathsToggleOnTheClocksRail: passed(run, "`records` is the paths toggle and opens no row"),
+
+      // THE CLOCKS RAIL — where `expires` actually lives, which is the second claim's whole subject
+      clocksRailIsOnlyTheFileWritingDials: passed(run, "THE POPULATION IS THE TWO DIALS THAT WRITE THE ONE FILE"),
+      expiryRowSaysSystemWideAndNamesTheFile: passed(run, "THE EXPIRY ROW SAYS THE WINDOW IS SYSTEM-WIDE, and names the one file"),
+      clocksOneRowAtATime: passed(run, "one row at a time, and a second press closes it"),
+      clocksAskingWritesNothing: passed(run, "asking a control moves no value and writes nothing"),
+
+      // THE SWITCH, AND EVERY VARIATION BEHIND IT
+      switchHasOnePositionPerRegisteredVariation: passed(run, "the switch carries one position per REGISTERED variation, read off the registry"),
+      variationAOpensAndCloses: passed(run, "A — Δ in delta, λ in curve"),
+      variationBOpensAndCloses: passed(run, "B — Δ in delta, λ in curve"),
+      variationCOpensAndCloses: passed(run, "C — Δ in delta, λ in curve"),
+
+      cases: run.tests || 0,
+    };
+  },
 };
