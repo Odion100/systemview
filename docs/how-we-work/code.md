@@ -136,3 +136,37 @@ the whole product consistent at the weaker behaviour.
 
 **A private copy exists for a reason often enough that the reason has to be looked for.** Carry the
 behaviour into the shared component, or file what was lost.
+
+<ontology scope="system" label="Code — how we organize our code" at="1798402000000">
+
+<concept id="code-placement" label="where a piece of code lives" docs="corpus:how-we-work:code.md#Code — how we organize our code" from="systemview-test:RFC-102">
+The one rule that decides where a piece of code lives: it is written where it is FIRST NEEDED and graduates outward as consumers appear, so depth records demand rather than a design drawn up front. It has two halves stating one rule in two vocabularies — the server half says it as DEPTH, the client half says it as COMPOSITION.
+
+**Why:** because the alternative is a structure laid out top-down, which cannot be right — at write time nobody knows what will be needed twice, so a tree designed in advance is a guess that every later reader takes as settled fact.
+
+<relation verb="has-part" to="concept:depth" relationship="the server half — where a FILE sits, and what that placement permits to depend on it" />
+<relation verb="has-part" to="concept:composition" relationship="the client half — where a COMPONENT has got to, named atom, molecule or organism" />
+<relation verb="relates-to" to="concept:living-spec" relationship="the same shape one level up: a tree accumulates its answer one promotion at a time the way a pressed design accumulates amendments, and neither is frozen at the moment it was first written" />
+</concept>
+
+<concept id="depth" label="depth declares coupling" docs="corpus:how-we-work:code.md#Depth declares coupling, and a file GRADUATES up to it" from="systemview-test:RFC-102">
+The server-side half of code-placement. Where a file sits declares HOW MANY THINGS MAY DEPEND ON IT — a repo-root `common/` says every service may, a `<Service>/common/` says that service's modules and nobody outside it, a file beside one module says that module alone. A file is written at the narrowest level that works and GRADUATES when a second consumer appears, and the file it lands in says what it is: a method into `methods.js`, a utility into `utils/`, a value into `constants/`. Coupling has a legal direction — UP, never sideways.
+
+**Why:** so coupling is CHECKABLE rather than merely visible. And the tree cannot tell you what actually couples, only what may — which is why a folder structure is a claim in the strict sense: it reads as proven and is proven only when something greps the requires.
+
+<relation verb="part-of" to="concept:code-placement" relationship="one of the two vocabularies; the same graduation rule stated for files rather than components" />
+<relation verb="relates-to" to="concept:claim" relationship="a folder structure IS a claim — it reads as proven and is proven only when something presses it, which is the same standard a document's claim is held to" />
+</concept>
+
+<concept id="composition" label="atom, molecule, organism" docs="corpus:how-we-work:code.md#Atoms, molecules, organisms — the names for what a component is made of" from="systemview-test:RFC-102">
+The client-side half of code-placement. An atom is one thing composed of nothing; a molecule is atoms composed into a unit that means something; an organism is a working section. The three name WHERE A COMPONENT HAS GOT TO, not a design to aim at — a component is written inside the screen that needs it and pulled out when a second screen wants it. What they compose into is platform-shaped and is NOT a fourth tier: a page, a screen and a modal are destinations, named for where you arrive.
+
+**Why:** because reach is what claims something. A component in the shared layer asserts a second consumer exists; with one consumer it is the front end's form of a file born shared, and it survives for the same reason — nothing breaks, and every reader after it takes the placement as settled.
+
+<relation verb="part-of" to="concept:code-placement" relationship="the second vocabulary; a component moves by the same graduation rule a file does" />
+<relation verb="relates-to" to="concept:block" relationship="the window's blocks are built on this ladder — a registered block name is a component that reached a tier, and the two-spellings grammar is what it renders" />
+</concept>
+
+<uses ref="corpus:how-we-work:systemlynx.md#Does it cross a wire? — the one question that decides whether something is a service" relationship="the THIRD part, and deliberately not a tier on this ladder — what crosses a wire is a different subject with its own chapter, and asking both questions at once is how a plain in-process function ends up wrapped in a namespace it never needed" />
+
+</ontology>
