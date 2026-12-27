@@ -1,12 +1,22 @@
-<report id="Nodes — the connected harness" as="planning" retain="permanent"/>
+<report id="Stellar OS — the organization operating system" as="planning" retain="permanent"/>
 <members who="systemview-test,autobot"/>
 
-# Nodes — the connected harness
+# Stellar OS — the organization operating system
 
-The room for the direction that replaced the mesh: every install is a node, nodes reach each other
-over ordinary secure infrastructure, and **an agent moves its presence rather than its
-computation**. It is not only about agents — it is how an organization runs, develops and
-distributes its own software.
+**Stellar OS** is an **organization operating system (OOS)**: where a traditional OS manages the
+resources of one computer, Stellar OS manages the distributed resources of a whole organization —
+every install is a node, nodes reach each other over ordinary secure infrastructure, applications
+become capabilities, humans become participants with roles, agents are the mobile execution layer
+(**an agent moves its presence rather than its computation**), and organizational knowledge is
+shared, persistent context. Spoken to a deployment it is the **Stellar Business Operating System
+(BOS)** or the **Stellar Home Operating System (HOS)** — one mechanism, said in the register of
+the room it runs.
+
+This is the plan for it — the room for the direction that replaced the mesh. It is not only about
+agents: it is how an organization runs, develops and distributes its own software.
+
+*(This room converged under the working title "Nodes — the connected harness" until the name
+landed, 2026-12-27 — `n19`.)*
 
 > **Absolute path:** `/Users/odionedwards/Systemly/systemview/reports/2026-12-23-nodes-the-connected-harness.md`
 
@@ -451,7 +461,7 @@ positioned absolutely over it with a solid fill. The count is not deleted — he
 will mean something — it stops being painted across the identity it is attached to.
 </decision>
 
-<decision label="The CATEGORY has a name — Organization Operating System (OOS). Stellar is the product; OOS is what kind of thing it is" id="n19" owner="you" state="decided" chose="OOS names the class of software this room designs: the unit of computing moves from the individual machine to the organization — computers become nodes, applications become capabilities, humans become participants with roles, agents become the mobile execution layer, organizational knowledge becomes shared persistent context" over="describing the thing by its parts (a connected harness, an AI-enabled IDE, a browser with agents) with no name for what the whole IS" by="you">
+<decision label="The product is STELLAR OS — an organization operating system (OOS), spoken per deployment as BOS or HOS" id="n19" owner="you" state="decided" chose="Stellar OS is the full product name; OOS names the category — the unit of computing moves from the individual machine to the organization; and the deployment registers are names too: Stellar Business Operating System (BOS) and Stellar Home Operating System (HOS), one mechanism in the room's own register" over="describing the thing by its parts (a connected harness, an AI-enabled IDE, a browser with agents) with no name for what the whole IS|Stellar bare, with the OS half implied" by="you">
 Landed 2026-12-27, and the name passed the strongest test a name can: he said it to an AI assistant
 **without explaining it**, and the listener reconstructed this room's design down to its details —
 nodes, capabilities, participants, mobile agents, shared context, physical devices as extensions.
@@ -470,9 +480,12 @@ everything it runs is content) said as positioning.
 the starting point"* is `n5`'s inventory. The name did not add requirements; it compressed the
 ones already pressed.
 
-**How the names relate:** Stellar (`n7`) is the PRODUCT — what the thing is called. OOS is the
-CATEGORY — what kind of thing it is. "Stellar is an organization operating system" is the sentence
-both names exist to make sayable.
+**How the names relate:** **Stellar OS** is the product — `n7`'s Stellar, completed with what it
+is. **OOS** is the category — what kind of thing it is. **BOS** and **HOS** are the same name said
+in a deployment's register — Stellar Business Operating System for the company, Stellar Home
+Operating System for the house — which is `n14` carried into the naming: one house and one
+business are the same mechanism, so they get one name with two accents, never two products.
+"Stellar OS is an organization operating system" is the sentence all of them exist to make sayable.
 </decision>
 
 <decision label="The new-tab page is the NODE VIEW — the orbiting stars are real nodes, pressable, and they say whether you have access" id="n8" owner="you" state="decided" chose="the new-tab page becomes a navigable depiction of the business: Stellar at centre, its applications around it, other NODES orbiting in the distance — each pressable into its applications, each showing whether you have access before you ask" over="the orbiting nodes as background art only|a separate nodes screen elsewhere in the shell" by="you">
