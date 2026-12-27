@@ -432,11 +432,21 @@ appearance and no claim here pretends one does.
 **ONE KNOWN ARTIFACT, said rather than left to be found.** This document parses to about fifty phantom
 text directives — `spec-gate`, `anchor`, `true` — because every `word:word` in a block body is read as
 a directive and the run blocks here are full of scope addresses (`agent:spec-gate`,
-`concept:agent:spec-gate:anchor`). That is autobot **G-82**, already filed and pre-existing: RFC-076
-carries ten of them and RFC-099 five. Nothing is LOST — `lostBlocks` is empty, the six claims derive
-`met 6 / spec'd 6`, and `runProofs` builds and runs all eight blocks with their assertions. It is
-noted here because this document has more instances than any sibling, so if G-82's fix changes how
-they render, this is the file to look at first.
+`concept:agent:spec-gate:anchor`). That is autobot **G-84** — *a colon-name in a `:::cmd` body is
+eaten as a directive* — already filed and accepted, and the same cause: remark reads the `:name` half
+as a text directive and mints a sibling. (This paragraph said **G-82** when it was first written, which
+is buAPI's email-verification gap and nothing to do with parsing; corrected here rather than left for a
+reader to chase.) Pre-existing and not new to this document: RFC-076 carries ten phantoms and RFC-099
+five. Nothing is LOST — `lostBlocks` is empty, the claims derive, and `runProofs` builds and runs
+every block with its assertions.
+
+**AND THE ESCAPE DOES NOT EXIST HERE, which is why these stay.** Backticking the token removes a phantom
+in PROSE; inside a run block's JSON a backtick would alter the argument, so the scope addresses in these
+folds (`agent:spec-gate`, `concept:agent:spec-gate:anchor`) cannot be escaped without changing what
+the spec sends. G-84's own design section names the real fix — the collector taking the raw source lines
+between the fences, as a fenced code block already does — and says the same question applies to `run`,
+whose body is a spec rather than prose. This document is the loudest instance of that, so it is the file
+to read when that lands.
 
 **RFC-099 is amended rather than change-logged** (§3.6). Its argument stands and is what makes this
 admissible: it said a record untouched for eight months and one dialed every week are the same age and
