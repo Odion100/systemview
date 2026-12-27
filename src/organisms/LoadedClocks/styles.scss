@@ -149,11 +149,17 @@
     accent-color: var(--sv-dead);
 
     &--pnow { accent-color: var(--sv-blue); }
+    // THE STORE CLOCK WEARS A WARNING COLOUR (RFC-101 §3.5) — this is the only dial on the strip that
+    // DELETES, and the three beside it merely redraw a curve. Reading identically to them is how a
+    // destructive control gets turned casually.
+    &--window { accent-color: var(--sv-amber); }
     &:disabled { opacity: 0.55; cursor: not-allowed; }
   }
 
   &__value {
-    min-width: 3.4ch;
+    // 4.2ch, not 3.4 — the window reads "off" and "365d", and the widest value on the strip decides
+    // this number or the row re-flows as he drags.
+    min-width: 4.2ch;
     font-size: 11px;
     font-variant-numeric: tabular-nums;
     color: var(--sv-text);

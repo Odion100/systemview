@@ -145,3 +145,54 @@ test("the dial's own edges are writable — 1 and 50 are values, not refusals, a
     assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), { maxDelta: 2, lambda: -6 });
   });
 });
+
+// ── RFC-101 §3.5 — THE WINDOW IS THE FOURTH OWNER, AND ZERO IS A VALUE ─────────────────────────────
+
+test("a window write merges and nothing else moves — four owners now, and no write erases another's", () => {
+  withWorld({ lambda: 2, maxDelta: 11, reabsorbBar: 0.6 }, ({ staleness }, file) => {
+    staleness({ window: 30 });
+    assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), { lambda: 2, maxDelta: 11, reabsorbBar: 0.6, window: 30 });
+    // And the reverse direction: turning another dial must leave the window standing. This is the
+    // assertion that catches a reader gaining a field the merge never learned about — silent, and it
+    // reads exactly like a dial that did not save.
+    staleness({ lambda: -1 });
+    assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).window, 30, "turning λ erased the window");
+  });
+});
+
+test("ZERO IS A VALUE AND IT MEANS NO CLOCK — his off switch is reachable from the dial that owns it", () => {
+  withWorld({ window: 45 }, ({ staleness }, file) => {
+    const r = staleness({ window: 0 });
+    assert.ok(!r.refused, `zero was refused: ${r.refused || ""}`);
+    assert.equal(r.window, 0);
+    assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).window, 0, "the off position did not reach the file the sweep reads");
+  });
+});
+
+test("a non-integer, out-of-range or non-numeric window is REFUSED with the bounds said", () => {
+  withWorld({ window: 30 }, ({ staleness }, file) => {
+    // 30.5 is in the list on purpose: the field is WHOLE DAYS, and a fractional day accepted here
+    // would be rounded on the other side of the repo line — the window drawing one number while the
+    // sweep uses another, which is the exact drift λ already paid for.
+    for (const bad of [-1, 366, 30.5, "30", null, NaN, true]) {
+      const r = staleness({ window: bad });
+      assert.ok(r.refused, `window=${JSON.stringify(bad)} was not refused`);
+      assert.match(r.refused, /\[0, 365\]/);
+    }
+    assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), { window: 30 }); // untouched
+  });
+});
+
+test("the window's bounds are the SCHEDULER'S — pinned by name at this end of the repo line", () => {
+  // The other end retypes these in autobot's `electron/agents/staleness.cjs` (WINDOW_MIN/WINDOW_MAX)
+  // and pins them in `tests/staleness.js`. Neither side imports the other — the door reaches that
+  // repo as prose — so widening one alone re-opens the drift that drew λ at −6 while the scheduler
+  // graded it at 0 for a day. Asserted by name so the number cannot move here unnoticed.
+  const { WINDOW_MIN, WINDOW_MAX } = require("./staleness");
+  assert.equal(WINDOW_MIN, 0, "the window's floor is no longer zero — the off position has gone");
+  assert.equal(WINDOW_MAX, 365, "the window's ceiling no longer matches the scheduler's");
+  withWorld(undefined, ({ staleness }) => {
+    assert.equal(staleness({ window: WINDOW_MIN }).window, WINDOW_MIN, "the floor is not writable");
+    assert.equal(staleness({ window: WINDOW_MAX }).window, WINDOW_MAX, "the ceiling is not writable");
+  });
+});

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, waitFor } from "@testing-library/react";
+import { render, waitFor, fireEvent } from "@testing-library/react";
 import LoadedClocks from "./LoadedClocks";
 import { staleGauge } from "../LoadedTenancy/gauge";
 
@@ -159,4 +159,71 @@ it("reaches the hub exactly once, through loadedRows, and never writes", async (
   await mount();
   expect(mockAgent.loadedRows).toHaveBeenCalled();
   for (const k of ["concepts", "remember", "hold", "drop"]) expect(mockAgent[k]).not.toHaveBeenCalled();
+});
+
+// ── RFC-101 §3.5 — THE STORE'S CLOCK, AND THE THREE THINGS IT MUST NEVER CONFUSE ───────────────────
+//
+// This dial deletes, so the states that look alike are the whole risk: a clock switched OFF, a clock
+// nobody could read, and a clock set to a number. Drawn identically, the third gets turned casually
+// and the second reads as the first.
+
+const mountWithStaleness = async (stalenessImpl) => {
+  mockAgent = { ...hubWith(jest.fn().mockResolvedValue(FRAMED)), staleness: stalenessImpl };
+  const r = render(<LoadedClocks agent="systemview-test" />);
+  await waitFor(() => expect(r.container.querySelector(".lc-registers")).toBeTruthy());
+  return r;
+};
+
+it("draws the window the FILE holds, in days — not a seeded guess", async () => {
+  const { container } = await mountWithStaleness(jest.fn().mockResolvedValue({ lambda: 3, window: 45, reachable: true }));
+  await waitFor(() => expect(container.querySelector(".lc-dial__value", { selector: ".lc-dial--window .lc-dial__value" })).toBeTruthy());
+  expect(container.querySelector("#lc-window-dial").value).toBe("45");
+  expect(container.querySelector(".lc-dial--window .lc-dial__value").textContent).toBe("45d");
+});
+
+it("ZERO READS 'off', because that is what it means — not a 0 he has to interpret", async () => {
+  const { container } = await mountWithStaleness(jest.fn().mockResolvedValue({ lambda: 3, window: 0, reachable: true }));
+  await waitFor(() => expect(container.querySelector(".lc-dial--window .lc-dial__value").textContent).toBe("off"));
+  expect(container.querySelector("#lc-window-dial").value).toBe("0");
+});
+
+it("an ABSENT window key still reads as known-and-off — the door answered, the field just isn't set yet", async () => {
+  const { container } = await mountWithStaleness(jest.fn().mockResolvedValue({ lambda: 3, reachable: true, absent: false }));
+  await waitFor(() => expect(container.querySelector(".lc-dial--window .lc-dial__value").textContent).toBe("off"));
+});
+
+it("A HUB THAT DID NOT ANSWER DRAWS '?', NEVER A CONFIDENT OFF — an unreadable clock must not look stopped", async () => {
+  const { container } = await mountWithStaleness(jest.fn().mockRejectedValue(new Error("hub down")));
+  await waitFor(() => expect(container.querySelector(".lc-dial--window")).toBeTruthy());
+  expect(container.querySelector(".lc-dial--window .lc-dial__value").textContent).toBe("?");
+  // And with no staleness door at all — the older hub — it is the same answer rather than a crash.
+  const bare = await mount();
+  expect(bare.container.querySelector(".lc-dial--window .lc-dial__value").textContent).toBe("?");
+});
+
+it("turning it WRITES THROUGH to the file the sweep reads, in whole days", async () => {
+  const door = jest.fn().mockResolvedValue({ lambda: 3, window: 10, reachable: true });
+  const { container } = await mountWithStaleness(door);
+  await waitFor(() => expect(container.querySelector("#lc-window-dial").value).toBe("10"));
+  door.mockClear();
+  // fireEvent.change, NOT a hand-dispatched "input" — React listens through its own synthetic system
+  // and a raw dispatch sets the DOM value while onChange never runs, so the assertion fails with the
+  // control looking correct. (Measured here: 0 calls, the dial drawn at the new number.)
+  const input = container.querySelector("#lc-window-dial");
+  fireEvent.change(input, { target: { value: "90" } });
+  await waitFor(() => expect(door).toHaveBeenCalledWith({ window: 90 }));
+  expect(container.querySelector(".lc-dial--window .lc-dial__value").textContent).toBe("90d");
+});
+
+it("the dial's own floor is the OFF position — he can stop the clock from the control that speeds it", async () => {
+  const door = jest.fn().mockResolvedValue({ lambda: 3, window: 60, reachable: true });
+  const { container } = await mountWithStaleness(door);
+  await waitFor(() => expect(container.querySelector("#lc-window-dial").value).toBe("60"));
+  const input = container.querySelector("#lc-window-dial");
+  expect(input.getAttribute("min")).toBe("0");
+  expect(input.getAttribute("max")).toBe("365");
+  door.mockClear();
+  fireEvent.change(input, { target: { value: "0" } });
+  await waitFor(() => expect(door).toHaveBeenCalledWith({ window: 0 }));
+  expect(container.querySelector(".lc-dial--window .lc-dial__value").textContent).toBe("off");
 });

@@ -3665,7 +3665,10 @@ module.exports = function launchSystemView(port = 3000) {
       // (reabsorbBar is the scheduler's; the merge is the contract), atomically, with refusals
       // said rather than clamped. The window's drawn curve and the scheduler's grading read one
       // number because they read one file.
-      staleness: async ({ lambda, maxDelta } = {}) => require("./staleness").staleness({ lambda, maxDelta }),
+      // RFC-101 §3.5 — `window` is the fourth field, named explicitly rather than spread, for the same
+      // reason the other three are: a spread here would forward any key a caller invented straight
+      // into the file the scheduler reads.
+      staleness: async ({ lambda, maxDelta, window } = {}) => require("./staleness").staleness({ lambda, maxDelta, window }),
       // RFC-097 slice 4 — THE COMPOSED LOOP-CONTEXT BLOCK, VERBATIM. `d2` is explicit that he
       // watches the LITERAL block rather than a dashboard rendered beside it, so this answers with
       // the exact characters the agent received and never a recomposition: three of the four parts

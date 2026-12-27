@@ -142,6 +142,20 @@ const LAMBDA_DEFAULT = 3;
 const LAMBDA_MIN = -6;
 const LAMBDA_MAX = 6;
 
+// THE WINDOW — RFC-101 §3.5, the STORE's clock rather than this page's curve, in whole days. It sits
+// beside λ because they are read together and nowhere else: λ shapes what a loaded row COSTS, the
+// window decides how long an unreached record LIVES, and he turns both from the same strip.
+//
+// ZERO IS A POSITION, NOT AN ABSENCE. It means no clock, which is why the floor is 0 and why the
+// value is drawn as the word "off" rather than as a 0 somebody has to interpret — "I can stop this"
+// is the half of control that matters most and it should be legible without a tooltip.
+//
+// Bounds retyped from the door (api/staleness.js WINDOW_MIN/WINDOW_MAX) the way λ's are, and pinned
+// at both ends by the suites — never imported, because the other end of this is another repo.
+const WINDOW_MIN = 0;
+const WINDOW_MAX = 365;
+const WINDOW_DEFAULT = 0;
+
 // p_now — THIS PRESENTATION'S OWN STAND-IN, named for the surface like λ's so whatever adopts it
 // later adopts it as-is. It exists because the door ships no window position yet; the moment
 // `res.window.p` arrives, the door's figure is used and the dial locks.
@@ -336,14 +350,31 @@ export default function LoadedClocks({ agent }) {
   // and written through on every turn (RFC-100 slice 7); the localStorage write is retired.
   const [lambda, setLambda] = useState(() => readStored(LAMBDA_KEY, LAMBDA_DEFAULT, LAMBDA_MIN, LAMBDA_MAX));
   const [pNowDial, setPNowDial] = useState(() => readStored(PNOW_KEY, PNOW_DEFAULT, PNOW_MIN, PNOW_MAX));
+  // THE WINDOW HAS NO STORED SEED, deliberately, where λ has one. λ is this page's own shape and a
+  // seeded guess costs nothing if the hub is down — the curve just draws at 3 until the door answers.
+  // The window DELETES, so a seed here would draw a clock the file may not hold: the dial would read
+  // "30 days" to him while the store expired nothing, or worse, read a number he never set. With the
+  // hub down it draws OFF and says so, which is the only honest thing an unreachable clock can say.
+  const [expiryWindow, setExpiryWindow] = useState(WINDOW_DEFAULT);
+  const [windowKnown, setWindowKnown] = useState(false);
   useEffect(() => {
     const hub = getAgent();
     if (!hub || typeof hub.staleness !== "function") return undefined;
     let alive = true;
     Promise.resolve(hub.staleness({}))
       .then((r) => {
-        if (!alive || !r || typeof r.lambda !== "number") return;
-        if (Number.isFinite(r.lambda) && r.lambda >= LAMBDA_MIN && r.lambda <= LAMBDA_MAX) setLambda(r.lambda);
+        if (!alive || !r) return;
+        if (typeof r.lambda === "number" && Number.isFinite(r.lambda) && r.lambda >= LAMBDA_MIN && r.lambda <= LAMBDA_MAX) setLambda(r.lambda);
+        // THE FILE IS THE WINDOW'S ONLY SOURCE. An ABSENT key is a real answer and it is zero — the
+        // field ships off — but it is recorded as KNOWN either way, because "the door answered and
+        // the clock is off" and "the door never answered" must not draw the same.
+        if (typeof r.window === "number" && Number.isFinite(r.window) && r.window >= WINDOW_MIN && r.window <= WINDOW_MAX) {
+          setExpiryWindow(Math.round(r.window));
+          setWindowKnown(true);
+        } else if (r.reachable !== false) {
+          setExpiryWindow(WINDOW_DEFAULT);
+          setWindowKnown(true);
+        }
       })
       .catch(() => {
         /* hub down — the seeded value stands */
@@ -357,6 +388,18 @@ export default function LoadedClocks({ agent }) {
     const hub = getAgent();
     if (hub && typeof hub.staleness === "function") {
       Promise.resolve(hub.staleness({ lambda: v })).catch(() => {});
+    }
+  }, []);
+  // RFC-101 §3.5 — the window writes through the same door, and the value it sends is what the sweep
+  // will read on the next arrival. Whole days only: the door refuses a fraction, so rounding here is
+  // the dial keeping to its own contract rather than leaning on the refusal.
+  const turnWindow = useCallback((v) => {
+    const w = Math.max(WINDOW_MIN, Math.min(WINDOW_MAX, Math.round(v)));
+    setExpiryWindow(w);
+    setWindowKnown(true);
+    const hub = getAgent();
+    if (hub && typeof hub.staleness === "function") {
+      Promise.resolve(hub.staleness({ window: w })).catch(() => {});
     }
   }, []);
   useEffect(() => {
@@ -551,6 +594,39 @@ export default function LoadedClocks({ agent }) {
               }}
             />
             <span className="lc-dial__value">{lambda}</span>
+          </span>
+          {/* THE STORE'S CLOCK — RFC-101 §3.5. Not this page's curve: how many days a record may go
+              unreached before the sweep takes it, written through to the file the sweep reads. Zero
+              is drawn as "off" because that is what it means, and an unanswered door is drawn as "?"
+              rather than as a confident zero — a clock nobody can read must never look switched off. */}
+          <span
+            className="lc-dial lc-dial--window"
+            title={
+              windowKnown
+                ? "the store's clock — days a record may go unreached before it is swept. 0 means no clock; only a document is safe from it"
+                : "the store's clock — the hub has not answered, so this is not the file's value"
+            }
+          >
+            <label className="lc-dial__word" htmlFor="lc-window-dial">
+              expires
+            </label>
+            <input
+              id="lc-window-dial"
+              className="lc-dial__input lc-dial__input--window"
+              type="range"
+              min={WINDOW_MIN}
+              max={WINDOW_MAX}
+              step="1"
+              value={expiryWindow}
+              aria-label="the store's expiry window, in days — 0 means no clock"
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                if (Number.isFinite(v)) turnWindow(v);
+              }}
+            />
+            <span className="lc-dial__value">
+              {!windowKnown ? "?" : expiryWindow === 0 ? "off" : `${expiryWindow}d`}
+            </span>
           </span>
           {/* p_now — where now sits in the window. A STAND-IN, said so on its face: the door ships
               no window position yet, and the moment it does (`res.window.p`) the dial locks and the
