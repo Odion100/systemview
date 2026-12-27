@@ -7,8 +7,8 @@
 - **run** — `skill:planning`
 - **subject** — the cliff page's controls: what each one says, and what it is for
 - **outcome** — plan-and-execute directly; the tasks block at the top is the guide
-- **landed** — the explainer row replaces the paths toggle · curve goes and tokens takes its seat · the expiry window runs LOW rather than off, and says it is system-wide
-- **still open** — one strip or a row per control · what Δ holds · whether the worklist should check for work with no open run
+- **landed** — the explainer row replaces the paths toggle · curve goes and tokens takes its seat · the expiry window runs LOW rather than off · the Context page goes GENERAL and the per-agent readings move to the agents page
+- **still open** — one strip or a row per control · the row's middle term · what Δ holds · what happens to the documentation and notes tabs
 - **live** — nothing built yet; this document is the plan
 </glance>
 
@@ -36,7 +36,8 @@ block below is the guide.
 
 <group label="Findability">
 <task at="1798390308197" from="d-the-expiry-window-is-system-wide">Say on the expiry dial's own face that the number is system-wide, not this agent's</task>
-<task at="1798390308197">Make the rail's three views findable — today the dial is on `clocks` and `records` is on `rows`, and nothing on either says the other exists</task>
+<task at="1798390308197" from="d-context-general-readings-to-agents">Split the page: the store's general controls stay on Context, the per-agent readings move to the agents page</task>
+<task at="1798390308197">Make the rail's views findable — today the dial is on `clocks` and `records` is on `rows`, and nothing on either says the other exists</task>
 </group>
 
 <group label="Responsive panels">
@@ -132,6 +133,34 @@ more, not less. It is mine, it is not a reason to hold the clock at zero, and it
 
 </decision>
 
+<decision label="The Context page becomes general; the per-agent readings move to the agents page" id="d-context-general-readings-to-agents" owner="odion" state="decided" chose="general store on Context, this-agent's loaded context on the agents page" over="leave the cliff readings on a general Context page|keep Context per-agent">
+
+**His move, and his own objection is the design.** The Context page should be general — and the
+thing stopping him is that it carries good per-agent work: the calculations, the explanations, the
+bars showing how much context is loaded. Those are not general, so a general page cannot hold
+them. They go to the agents page, where the agent they describe already is.
+
+**The split is clean once it is asked for, and the page has been carrying both without saying so:**
+
+| general — the STORE | per-agent — this agent's CONTEXT |
+|---|---|
+| the expiry window, one file for every shell | what is loaded right now, and what it cost |
+| the corpora, and who carries each | the cliff table for this agent |
+| the concept set | the held set and the delivery ledger |
+| λ, one shape for every row | the bars, the calculations, the explanations |
+
+**And this answers "where is my control" rather than merely tidying.** The expiry dial is a
+SYSTEM-WIDE number — `~/.autobot/context/staleness.json`, no agent in the path — that today is
+reached through one agent's chat and drawn on a page keyed `cliff:<agent>`. On a general Context
+page it is simply where it belongs, and the reason it was hard to find stops existing instead of
+being signposted. Two complaints, one answer.
+
+**What this costs:** the explainer row has to work in two hosts, because controls end up on both
+pages. That is an argument for one strip per surface rather than a row bolted to each control —
+it bears on the open question above rather than settling it.
+
+</decision>
+
 ## Responsive panels
 
 You resize these. The readings are the point and the words around them are not, so as a panel
@@ -147,9 +176,8 @@ the system can already see both halves — a session is working, and the worklis
 sourced run is open — so the question is not detection, it is what happens on a hit, and who it
 reaches.
 
-**The Context page becoming general, and the tabs moving off documentation and notes.** You named
-it, then said you had never actually said it and it is for later. Recorded so it survives; not
-planned here.
+**The tabs moving off documentation and notes.** Named, then deferred. The page going general is
+decided above; what happens to those two tabs is not.
 
 **Both questions inside the decisions above** — one strip or many rows, and what Δ holds.
 
