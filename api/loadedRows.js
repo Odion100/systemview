@@ -803,7 +803,12 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
           const win = raw && has(raw.window) ? Number(raw.window) : null;
           const at = raw && has(raw.at) ? Number(raw.at) : null;
           if (t !== null && t >= 0 && win !== null && win > 0 && at !== null && (newest === null || at >= newest.at))
-            newest = { p: Math.min(1, t / win), at, moment: "usage" };
+            // THE RAW COUNTS RIDE ALONG, not only the fraction derived from them (RFC-102 §B). The
+            // rail draws tokens where the λ dial used to sit, and a surface cannot un-derive a
+            // fraction back into a count — `p` alone cannot say 40,817 of 200,000. Carried only on
+            // the usage reading, because the ledger's positioned deliveries genuinely have no token
+            // figure behind them: absent stays absent rather than being invented from p.
+            newest = { p: Math.min(1, t / win), at, moment: "usage", tokens: t, window: win };
         } catch {
           /* no file, or a torn one — the record said nothing; the ledger answers */
         }
@@ -812,6 +817,8 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
         w.p = newest.p;
         w.pAt = newest.at;
         w.pMoment = newest.moment;
+        w.pTokens = newest.tokens !== undefined ? newest.tokens : null;
+        w.pWindow = newest.window !== undefined ? newest.window : null;
         w.pSource =
           newest.moment === "usage"
             ? "the agent's own window file — stamped on every usage event (G-157), fraction derived from tokens/window"

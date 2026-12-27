@@ -912,3 +912,43 @@
   opacity: 0.55;
   pointer-events: none;
 }
+
+// ── G · THE PANEL SURVIVES BEING NARROWED (RFC-102 §G) ────────────────────────────────────────
+// THE READINGS ARE THE POINT AND THE WORDS AROUND THEM ARE NOT. As the rail narrows the LABEL
+// goes and the FIGURE stays — the percentage keeps its number and loses its name — rather than
+// the row wrapping or a figure clipping. One rule across the whole rail, so narrowing one panel
+// teaches how all of them behave.
+//
+// A CONTAINER QUERY, not a viewport media query: the rail narrows when its PANE narrows, which
+// happens at any viewport width he drags a divider at. `container-type: inline-size` on the rail
+// is what makes the children able to ask.
+.lt-rail,
+.lt-windows {
+  container-type: inline-size;
+  container-name: ltrail;
+}
+
+@container ltrail (max-width: 520px) {
+  // the words go first — every label on the rail, by one rule
+  .lt-lambda__word,
+  .lt-tokens__of {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  // and the figures keep their room rather than being squeezed into a wrap
+  .lt-lambda__value {
+    white-space: nowrap;
+  }
+}
+
+@container ltrail (max-width: 360px) {
+  // the dated asides are the next to go — they are sentences, not readings
+  .lt-pnow__dated,
+  .lt-pnow__stale {
+    display: none;
+  }
+}

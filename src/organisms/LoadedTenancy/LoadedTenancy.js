@@ -73,7 +73,6 @@ import { getAgent } from "../../utils/hub";
 import { pctStyle } from "../../atoms/meterWidth";
 import { buildBands, cliffMark, recordState } from "./lanes";
 import { makeRuler, humanAge, clockOf, MOMENT_KEYS, DURATION_KEYS, HOUR, DAY } from "./ruler";
-import { staleGauge } from "./gauge";
 import { deltaAxis, maxDeltaOf, BASE_DELTA_PCT, clampBaseDelta } from "./delta";
 import { windowFrame } from "../LoadedClocks/clocks";
 import "./styles.scss";
@@ -94,7 +93,7 @@ const WINDOWS = [
 // p_now — the SHARED stand-in (same key, default and bounds as the clocks presentation, which
 // named it for the surface so whatever adopts it later adopts it as-is). The door does not ship
 // window position yet; the moment `res.window.p` arrives, the door's figure is used and the dial
-// locks. The literal is duplicated the way LAMBDA_KEY already is between the two folders — each
+// locks. The literal is duplicated between the two folders — each
 // suite pins its own copy against the shared name.
 const PNOW_KEY = "sv-loaded-context-pnow";
 const PNOW_DEFAULT = 0.5;
@@ -174,13 +173,9 @@ const tokens = (n) => (typeof n === "number" && Number.isFinite(n) ? n.toLocaleS
 // reads it, every turn write-through-merges it, and the scheduler grades from the same file. The
 // storage key below is only the SEED — the value drawn while the door answers, kept because the
 // sibling presentations (clocks, rows) still read it; it is no longer written from here.
-const LAMBDA_KEY = "sv-loaded-context-lambda";
-const LAMBDA_DEFAULT = 3;
 // The curve bends BOTH WAYS — his ask, 2026-12-26: negative λ is fast-early-then-flat, 0 is the
 // plain linear delta (the gauge's own λ→0 limit), positive is flat-then-dive. One equation, the
 // whole range; the dial just stopped hiding half of it.
-const LAMBDA_MIN = -6;
-const LAMBDA_MAX = 6;
 
 // ── THE DRAWING SWITCH — his ask, 2026-12-26 ─────────────────────────────────────────────────────
 // "We could keep the curve. You can switch from a curve to a simple delta by just in the UI — boom,
@@ -190,32 +185,10 @@ const LAMBDA_MAX = 6;
 // is DRAWN and nothing else: the axis, the bars, the cliff rule and the greying are identical in
 // both, and λ keeps its home in the staleness file either way (the scheduler still grades from it —
 // this surface just stops showing a dial nothing on screen reads while the curve is off).
-const DRAW_KEY = "sv-loaded-context-draw";
 // HIS KNOB — the max delta, the finish distance in window points (default 25). "I should be able
 // to control what the delta is… bring it down to two just to see if they all fire."
 const MAX_DELTA_KEY = "sv-loaded-context-max-delta";
-const readDraw = () => {
-  try {
-    return window.localStorage.getItem(DRAW_KEY) === "delta" ? "delta" : "curve";
-  } catch {
-    return "curve";
-  }
-};
 
-const readLambda = () => {
-  try {
-    // ABSENT IS NOT ZERO. `Number(JSON.parse(null))` is 0, and with a range that now includes 0
-    // (λ bends both ways), an empty storage key would silently read as the linear curve instead
-    // of the default — caught by the suite's own equation pin the day the range widened.
-    const stored = window.localStorage.getItem(LAMBDA_KEY);
-    if (stored === null) return LAMBDA_DEFAULT;
-    const raw = Number(JSON.parse(stored));
-    if (Number.isFinite(raw) && raw >= LAMBDA_MIN && raw <= LAMBDA_MAX) return raw;
-  } catch {
-    /* storage off — the default stands */
-  }
-  return LAMBDA_DEFAULT;
-};
 
 // THE CURVE, drawn over a band's lanes — the cost of window-distance travelled SINCE the last
 // compaction, rising from the cliff rule toward now. What is drawn is `staleGauge(λ, 0, p)`: the
@@ -226,26 +199,6 @@ const readLambda = () => {
 // already behind him — and he read it correctly as nonsense (2026-12-26, "the curve is going
 // vertical… adjacent, compaction"): time goes left to right on this strip, and so must the cost.
 // A light stroke under the lanes — the rows stay the subject.
-const CurvePath = ({ lambda, cliffPct, weight = 1 }) => {
-  // WEIGHT STEEPENS THE READING, NEVER THE EXPONENT — the same `min(1, w·S)` the clocks view
-  // grades with (clocks.js rowGauge), so "a heavier row visibly steeper" is one convention on both
-  // presentations. w = 1 — the identity — until the record carries one (the door ships `weight`
-  // through now; the collector persisting it is autobot's half).
-  const w = Number.isFinite(Number(weight)) && Number(weight) > 0 ? Number(weight) : 1;
-  const pts = [];
-  for (let i = 0; i <= 32; i += 1) {
-    const p = i / 32;
-    const x = cliffPct + p * (100 - cliffPct);
-    const s = Math.min(1, w * staleGauge(lambda, 0, p));
-    const y = 100 - s * 98 - 1; // 1% of headroom each side, so neither end clips
-    pts.push(`${x.toFixed(2)},${y.toFixed(2)}`);
-  }
-  return (
-    <svg className="lt-curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <polyline className="lt-curve__path" points={pts.join(" ")} data-lambda={lambda} data-w={w} />
-    </svg>
-  );
-};
 
 const valueOf = (key, v, now) => {
   if (v === null || v === undefined || v === "") return "—";
@@ -273,7 +226,7 @@ const Detail = ({ lane, now }) => (
   </dl>
 );
 
-const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
+const Lane = ({ lane, ruler, now, open, onToggle, cliffPct }) => {
   // THE REAL FOOT WHERE THE RECORD CARRIES ONE. A dial row ships `contextTokens` — the window
   // position of its LATEST dial (G-122, latest-wins upstream), which is exactly his re-dial rule:
   // "if it's re-dialed, the bar restarts wherever the current percentage of our context is." On
@@ -415,9 +368,6 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
               four rows all starting at 82.7%). Per-row differentiation is WEIGHT steepening the
               reading — a heavier row visibly steeper, same convention as the clocks view — when
               the record carries one; the domain is the window's, same as it ever was. */}
-          {!lane.undated && typeof lambda === "number" ? (
-            <CurvePath lambda={lambda} cliffPct={typeof cliffPct === "number" ? cliffPct : 0} weight={lane.row && lane.row.weight != null ? lane.row.weight : 1} />
-          ) : null}
           {lane.undated ? (
             <span className="lt-lane__undated">no moment in the record — nothing to place</span>
           ) : unplaced ? (
@@ -475,7 +425,7 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
   );
 };
 
-const Band = ({ band, ruler, now, paths, openKey, onToggle, extra, cliffPct, lambda }) => {
+const Band = ({ band, ruler, now, paths, openKey, onToggle, extra, cliffPct }) => {
   const copy = BAND[band.id];
   const state = recordState(band.source, band.lanes.length);
   return (
@@ -525,7 +475,7 @@ const Band = ({ band, ruler, now, paths, openKey, onToggle, extra, cliffPct, lam
             {typeof cliffPct === "number" ? <i className="lt-cliff__rule" style={{ left: `${cliffPct}%` }} /> : null}
           </span>
           {band.lanes.map((lane) => (
-            <Lane key={lane.key} lane={lane} ruler={ruler} now={now} open={openKey === lane.key} onToggle={onToggle} lambda={lambda} cliffPct={cliffPct} />
+            <Lane key={lane.key} lane={lane} ruler={ruler} now={now} open={openKey === lane.key} onToggle={onToggle} cliffPct={cliffPct} />
           ))}
         </div>
       ) : null}
@@ -546,18 +496,12 @@ export default function LoadedTenancy({ agent }) {
   // curve he sees and the grading the system does cannot disagree. The localStorage WRITE is
   // retired here: a second copy only this folder ever wrote is the drift this slice exists to end.
   // (clocks/rows still carry their own reads — their adoption is the next retirement.)
-  const [lambda, setLambda] = useState(readLambda);
   // THE DRAWING — delta (bars alone) or curve (the parabola over them). Persisted so the window he
   // left in delta opens in delta; the geometry underneath never varies with it.
-  const [draw, setDraw] = useState(readDraw);
-  const turnDraw = useCallback((v) => {
-    setDraw(v);
-    try {
-      window.localStorage.setItem(DRAW_KEY, v);
-    } catch {
-      /* storage off — the press still draws, it just resets next visit */
-    }
-  }, []);
+  // ONE DRAWING, SO NO SWITCH (RFC-102 §B). Curve was the default mode and the λ dial lived only
+  // inside it; both are gone and the bars are the drawing. Kept as a named constant rather than
+  // inlined at each reader, so the delta-only branches still read as the choice they resolve.
+  const draw = "delta";
   // THE MAX-DELTA DIAL — his knob on the finish distance, and SINCE 2026-12-26 ITS HOME IS THE
   // FILE, exactly λ's shape one field over: the old localStorage copy was the knob lying — he set
   // Δ=11 expecting the ×2 fixture to fire and the shell graded on nothing, because the value never
@@ -589,10 +533,7 @@ export default function LoadedTenancy({ agent }) {
     let alive = true;
     Promise.resolve(hub.staleness({}))
       .then((r) => {
-        // Only a λ the dial could have produced moves the knob — an absent file answers with no
-        // `lambda` at all, and that absence is the seed standing, never a zero.
         if (!alive || !r) return;
-        if (typeof r.lambda === "number" && Number.isFinite(r.lambda) && r.lambda >= LAMBDA_MIN && r.lambda <= LAMBDA_MAX) setLambda(r.lambda);
         // Δ adopts the same way — only a value the dial could have produced moves the knob; an
         // absent field is the seed standing, never a reset to 25.
         if (typeof r.maxDelta === "number" && Number.isFinite(r.maxDelta) && r.maxDelta >= 1 && r.maxDelta <= 50) setMaxDelta(clampBaseDelta(r.maxDelta));
@@ -603,16 +544,6 @@ export default function LoadedTenancy({ agent }) {
     return () => {
       alive = false;
     };
-  }, []);
-  const turnLambda = useCallback((v) => {
-    setLambda(v);
-    const hub = getAgent();
-    if (hub && typeof hub.staleness === "function") {
-      // Fire-and-forget BY DESIGN: a refusal or a lost write leaves the drawn value standing (the
-      // door's own contract — it never clamps), and the next mount re-reads whatever the file
-      // really holds, which is the honest reconciliation.
-      Promise.resolve(hub.staleness({ lambda: v })).catch(() => {});
-    }
   }, []);
 
   // ── THE ONE DOOR ─────────────────────────────────────────────────────────────────────────────
@@ -712,6 +643,18 @@ export default function LoadedTenancy({ agent }) {
   const doorPAt =
     res && res.window && res.window.pAt !== null && res.window.pAt !== undefined && Number.isFinite(Number(res.window.pAt))
       ? Number(res.window.pAt)
+      : null;
+  // THE RAW COUNTS, where the λ dial used to sit (RFC-102 §B). Carried by the door only on a usage
+  // reading — a positioned delivery has no token figure behind it, so absent stays absent rather
+  // than being invented by multiplying p back out. Same null-before-Number discipline as doorP:
+  // zero tokens is a real reading of a fresh window.
+  const doorTokens =
+    res && res.window && res.window.pTokens !== null && res.window.pTokens !== undefined && Number.isFinite(Number(res.window.pTokens))
+      ? Number(res.window.pTokens)
+      : null;
+  const doorWindow =
+    res && res.window && res.window.pWindow !== null && res.window.pWindow !== undefined && Number.isFinite(Number(res.window.pWindow))
+      ? Number(res.window.pWindow)
       : null;
   const P_FRESH_MS = 15 * 60 * 1000;
   const doorPFresh = doorPAt !== null && now - doorPAt <= P_FRESH_MS;
@@ -888,21 +831,6 @@ export default function LoadedTenancy({ agent }) {
           >
             records
           </button>
-          {/* THE DRAWING SWITCH — delta is the bar alone, curve lays the parabola over it. What is
-              drawn is the only thing that changes hands here. */}
-          <span className="lt-windows lt-draw" role="group" aria-label="the drawing — the bar alone, or the cost curve over it">
-            {["curve", "delta"].map((d) => (
-              <button
-                key={d}
-                type="button"
-                className={`lt-win${draw === d ? " lt-win--on" : ""}`}
-                aria-pressed={draw === d}
-                onClick={() => turnDraw(d)}
-              >
-                {d}
-              </button>
-            ))}
-          </span>
           {/* HIS DIAL (d-staleness-curve). λ is the cost curve's one constant — c(p) = e^(λp) —
               and turning it redraws the curve live AND writes through the door: the scheduler
               grades from the same file the turn lands in, so the knob turns the SYSTEM, not a
@@ -930,27 +858,14 @@ export default function LoadedTenancy({ agent }) {
               />
             </span>
           ) : null}
-          {draw === "curve" ? (
-          <span className="lt-lambda" title="λ — the cost curve's steepness: c(p) = e^(λp), rising toward the cliff">
-            <label className="lt-lambda__word" htmlFor="lt-lambda-dial">
-              λ
-            </label>
-            <input
-              id="lt-lambda-dial"
-              className="lt-lambda__dial"
-              type="range"
-              min={LAMBDA_MIN}
-              max={LAMBDA_MAX}
-              step="0.5"
-              value={lambda}
-              aria-label="λ — steepness of the cost curve"
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                if (Number.isFinite(v)) turnLambda(Math.max(LAMBDA_MIN, Math.min(LAMBDA_MAX, v)));
-              }}
-            />
-            <span className="lt-lambda__value">{lambda}</span>
-          </span>
+          {/* TOKENS — the seat the λ dial had. A real count off the door, never a shape anybody
+              turns: what is loaded right now, and the window it is loaded into. */}
+          {doorTokens !== null ? (
+            <span className="lt-lambda lt-tokens" title="tokens loaded right now — the agent's own window file, stamped on every usage event; the figure the fraction beside it is derived from">
+              <label className="lt-lambda__word">tokens</label>
+              <span className="lt-lambda__value">{tokens(doorTokens)}</span>
+              {doorWindow !== null && doorWindow > 0 ? <span className="lt-tokens__of">of {tokens(doorWindow)}</span> : null}
+            </span>
           ) : null}
           {/* p_now — where now sits in the window. IN DELTA, A MEASUREMENT OWNS THIS and the dial
               is not rendered at all — his catch: the hand dial's 61% drew the now line past the
@@ -1188,7 +1103,7 @@ export default function LoadedTenancy({ agent }) {
             </span>
           </h4>
           {held ? (
-            <Band band={held} ruler={shown} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={draw === "curve" ? lambda : null} />
+            <Band band={held} ruler={shown} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} />
           ) : null}
         </section>
 
@@ -1200,7 +1115,7 @@ export default function LoadedTenancy({ agent }) {
             </span>
           </h4>
           {skills ? (
-            <Band band={skills} ruler={shown} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={draw === "curve" ? lambda : null} />
+            <Band band={skills} ruler={shown} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} />
           ) : null}
         </section>
 
@@ -1220,7 +1135,6 @@ export default function LoadedTenancy({ agent }) {
               openKey={openKey}
               onToggle={toggle}
               cliffPct={cliffPct}
-              lambda={draw === "curve" ? lambda : null}
               extra={
                 counts.alsoHeld ? (
                   <span className="lt-band__note">
@@ -1310,9 +1224,9 @@ export default function LoadedTenancy({ agent }) {
           No row carries a derived score. Position is the timestamp rendered and nothing on this surface takes colour from
           age — tone says which record a row came from, whether its run is open, and whether the door marked it{" "}
           <code>lost</code>, all three of which are facts the door shipped. The cliff is the one derived mark on any row,
-          and it is derived in the door against the call ledger rather than here against a clock. The one curve drawn here
-          is the window&apos;s own cost density — <code>c(p) = e^(λp)</code>, the equation the planning room landed — and
-          it is a property of the axis, not a value any row wears. The door still returns <code>score: null</code>. Read
+          and it is derived in the door against the call ledger rather than here against a clock. No curve is drawn here at
+          all any more — the cost density <code>c(p) = e^(λp)</code> still lives in the gauge the scheduler will read,
+          but nothing on this surface lays it over a row and there is no hand to turn it. The door still returns <code>score: null</code>. Read
           at <b>{clockOf(now)}</b>, re-read every {REREAD_MS / 1000}s.
         </p>
         </details>

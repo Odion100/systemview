@@ -269,7 +269,15 @@ describe("the folder itself", () => {
     expect(view).toMatch(/from "\.\.\/LoadedTenancy\/ruler"/);
   });
 
-  it("shares the λ storage key with the tenancy ledger, so his dial survives the presentation flip", () => {
+  // CLOCKS IS THE ONLY SURFACE THAT STILL CARRIES λ, and that is the point rather than an accident
+  // (RFC-102 §B). This used to assert the two folders SHARED the key so one dial survived the
+  // presentation flip. The tenancy rail no longer has a λ dial at all: it never consumed λ
+  // downstream — it drew a picture with it — while clocks grades every row through rowGauge, so
+  // the knob left the surface that only drew it and stayed on the one it is an input to.
+  //
+  // The assertion that matters now is the INVERSE: clocks owns the key, and the tenancy folder has
+  // no second spelling of it to drift against.
+  it("owns the λ storage key alone — the tenancy rail no longer carries one to drift from", () => {
     const keyOf = (text) => {
       const m = text.match(/LAMBDA_KEY = "([^"]+)"/);
       return m && m[1];
@@ -277,6 +285,6 @@ describe("the folder itself", () => {
     const mine = keyOf(sources.find(([f]) => f === "LoadedClocks.js")[1]);
     const theirs = keyOf(fs.readFileSync(path.join(here, "..", "LoadedTenancy", "LoadedTenancy.js"), "utf8"));
     expect(mine).toBe("sv-loaded-context-lambda");
-    expect(mine).toBe(theirs);
+    expect(theirs).toBeNull();
   });
 });

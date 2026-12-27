@@ -1,7 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import LoadedTenancy from "./LoadedTenancy";
-import { staleGauge } from "./gauge";
 
 // WHAT THIS SURFACE OWES, AS OPPOSED TO WHAT THE DOOR OWES.
 //
@@ -650,136 +649,6 @@ describe("no cliff is three different answers", () => {
 // where it is SEEN and STEERED in the same place: the curve drawn over the timeline the chart
 // already has, the λ dial beside it. The overlay reads `staleGauge`, the one exported function;
 // these tests pin that it reads it rather than re-typing it.
-describe("the cost curve is drawn over the timeline and λ is his dial", () => {
-  const WITH_CLIFF = withCounts({
-    held: [held("claim", 6 * HOUR)],
-    touched: [touched("before", 50 * MIN, { lost: true })],
-    skills: [skill("rfc-execution", 55 * MIN, { open: true, lost: true })],
-    cliff: cliffAt(30 * MIN),
-    sources: {
-      holds: { file: "/h", reachable: true, absent: false },
-      dials: { file: "/d", reachable: true, absent: false, torn: 0 },
-      runs: { dir: "/r", reachable: true, absent: false },
-      compactions: { dir: "/l", reachable: true, absent: false },
-    },
-  });
-
-  const pathIn = (container) => container.querySelector(".lt-lane__track .lt-curve__path");
-  const pointsOf = (el) =>
-    el
-      .getAttribute("points")
-      .split(" ")
-      .map((pair) => pair.split(",").map(Number));
-
-  it("EVERY ROW draws the parabola across its own track — rule to now, no band generic", async () => {
-    const { container } = await mount(WITH_CLIFF);
-    // One path per DATED ROW — his ruling, the SAME curve the band used to draw, per row — and
-    // none in the band overlay. Anchoring at the row's entry was measured wrong in his window
-    // (four rows crammed at 82.7%): the domain is the WINDOW's, rule to now, in every track.
-    expect(container.querySelectorAll(".lt-lane__track .lt-curve__path")).toHaveLength(3);
-    expect(container.querySelectorAll(".lt-grid .lt-curve__path")).toHaveLength(0);
-    const rule = pctOf(container.querySelector(".lt-grid .lt-cliff__rule"), "left");
-    container.querySelectorAll(".lt-lane").forEach((laneEl) => {
-      const path = laneEl.querySelector(".lt-curve__path");
-      if (!path) return;
-      const pts = pointsOf(path);
-      expect(pts[0][0]).toBeCloseTo(rule, 1);
-      expect(pts[pts.length - 1][0]).toBeCloseTo(100, 1);
-      // And the COST RISES toward now: strictly, at every sample (svg y falls as cost climbs).
-      for (let i = 1; i < pts.length; i += 1) expect(pts[i][1]).toBeLessThan(pts[i - 1][1]);
-    });
-  });
-
-  it("reads the one exported equation — the midpoint is staleGauge's own value, never a re-typed one", async () => {
-    const { container } = await mount(WITH_CLIFF);
-    const pts = pointsOf(pathIn(container));
-    const mid = pts[16]; // p = 16/32 = 0.5
-    expect(mid[1]).toBeCloseTo(100 - staleGauge(3, 0, 0.5) * 98 - 1, 1);
-  });
-
-  it("a HEAVIER ROW IS VISIBLY STEEPER — weight multiplies the reading, min(1, w·S), one convention with the clocks view", async () => {
-    const { container } = await mount(
-      withCounts({
-        held: [held("heavy", 6 * HOUR, { weight: 2 }), held("plain", 6 * HOUR)],
-        cliff: cliffAt(30 * MIN),
-      }),
-    );
-    const curveOf = (name) => laneNamed(container, name).querySelector(".lt-curve__path");
-    expect(curveOf("heavy").getAttribute("data-w")).toBe("2");
-    expect(curveOf("plain").getAttribute("data-w")).toBe("1"); // null weight renders the identity, never a fact
-    const midY = (el) => pointsOf(el)[16][1];
-    // more spent at every position = lower y in svg space — and the midpoint is the imported
-    // equation weighted, never a re-typed formula
-    expect(midY(curveOf("heavy"))).toBeLessThan(midY(curveOf("plain")));
-    expect(midY(curveOf("heavy"))).toBeCloseTo(100 - Math.min(1, 2 * staleGauge(3, 0, 0.5)) * 98 - 1, 1);
-  });
-
-  it("with no cliff the rows still draw their own clocks — the curve is the row's, not the rule's", async () => {
-    const { container } = await mount(); // LIVE carries no cliff
-    expect(container.querySelectorAll(".lt-lane__track .lt-curve__path").length).toBeGreaterThan(0);
-    // the dial still stands — it is the surface's knob, not the cliff's
-    expect(container.querySelector(".lt-lambda__dial")).toBeTruthy();
-  });
-
-  it("the dial defaults to λ = 3, is bounded −6…6 (it bends both ways), and redraws the curve live", async () => {
-    const { container } = await mount(WITH_CLIFF);
-    const dial = container.querySelector("#lt-lambda-dial");
-    expect(dial.value).toBe("3");
-    expect(dial.min).toBe("-6");
-    expect(dial.max).toBe("6");
-    expect(container.querySelector(".lt-lambda__value").textContent).toBe("3");
-
-    const before = pathIn(container).getAttribute("points");
-    fireEvent.change(dial, { target: { value: "5" } });
-    expect(pathIn(container).getAttribute("data-lambda")).toBe("5");
-    expect(pathIn(container).getAttribute("points")).not.toBe(before);
-    // Steeper is a SHAPE, checkable: at the halfway point a λ=5 curve has spent less of its height
-    // than λ=3 had — the cost concentrates toward the cliff as λ grows.
-    expect(pointsOf(pathIn(container))[16][1]).toBeCloseTo(100 - staleGauge(5, 0, 0.5) * 98 - 1, 1);
-    expect(staleGauge(5, 0, 0.5)).toBeLessThan(staleGauge(3, 0, 0.5));
-  });
-
-  // ── λ'S HOME IS THE FILE, REACHED THROUGH THE DOOR (RFC-100 slice 7) ─────────────────────────
-  it("reads λ from its home on mount — the file's value moves the knob and the curves", async () => {
-    mockAgent = hubWith(jest.fn().mockResolvedValue(WITH_CLIFF));
-    mockAgent.staleness.mockResolvedValue({ lambda: -2.5, reabsorbBar: 0.75, file: "/h/s.json", reachable: true, absent: false });
-    const { container } = render(<LoadedTenancy agent="systemview-test" />);
-    await waitFor(() => expect(container.querySelector("#lt-lambda-dial").value).toBe("-2.5"));
-    expect(mockAgent.staleness).toHaveBeenCalledWith({});
-    expect(pathIn(container).getAttribute("data-lambda")).toBe("-2.5");
-  });
-
-  it("a turn WRITES THROUGH the door — the merge is the hub's — and the localStorage write is retired", async () => {
-    const { container } = await mount(WITH_CLIFF);
-    fireEvent.change(container.querySelector("#lt-lambda-dial"), { target: { value: "4.5" } });
-    expect(mockAgent.staleness).toHaveBeenCalledWith({ lambda: 4.5 });
-    // THE SECOND COPY IS RETIRED: this surface no longer persists λ itself — the scheduler and the
-    // dial read one file, so there is nothing here for them to disagree through.
-    expect(window.localStorage.getItem("sv-loaded-context-lambda")).toBe(null);
-  });
-
-  it("an absent file leaves the SEED standing — stored value until the door says otherwise, torn seed on the default", async () => {
-    // The default staleness world answers absent, with no λ in it — the seed must not be mistaken
-    // for a zero (`Number(JSON.parse(null))` is 0, and 0 is now a legal λ).
-    window.localStorage.setItem("sv-loaded-context-lambda", "4.5");
-    const first = await mount(WITH_CLIFF);
-    expect(first.container.querySelector("#lt-lambda-dial").value).toBe("4.5");
-    first.unmount();
-
-    window.localStorage.setItem("sv-loaded-context-lambda", "nonsense");
-    const second = await mount(WITH_CLIFF);
-    expect(second.container.querySelector("#lt-lambda-dial").value).toBe("3");
-  });
-
-  it("a door that refuses or dies leaves the drawn value standing — the dial never snaps back", async () => {
-    const { container } = await mount(WITH_CLIFF);
-    mockAgent.staleness.mockRejectedValue(new Error("hub down"));
-    fireEvent.change(container.querySelector("#lt-lambda-dial"), { target: { value: "-4" } });
-    await act(async () => {});
-    expect(container.querySelector("#lt-lambda-dial").value).toBe("-4");
-    expect(pathIn(container).getAttribute("data-lambda")).toBe("-4");
-  });
-});
 
 // ── THE DRAWING SWITCH — his ask, 2026-12-26 ────────────────────────────────────────────────────
 // "You can switch from a curve to a simple delta by just in the UI — boom, switch — and then the
@@ -788,41 +657,6 @@ describe("the cost curve is drawn over the timeline and λ is his dial", () => {
 // itself — and curve lays the parabola over the same bars. λ leaves the screen with the curve,
 // because a dial nothing visible reads teaches a reader to ignore dials; its home file keeps its
 // value and the scheduler keeps grading from it.
-describe("the drawing switch — curve or simple delta", () => {
-  const press = (container, word) =>
-    fireEvent.click([...container.querySelectorAll(".lt-draw .lt-win")].find((b) => b.textContent === word));
-
-  it("defaults to curve; pressing delta takes every parabola and the λ dial off while the bars stand", async () => {
-    const { container } = await mount();
-    const curveBtn = [...container.querySelectorAll(".lt-draw .lt-win")].find((b) => b.textContent === "curve");
-    expect(curveBtn.getAttribute("aria-pressed")).toBe("true");
-    expect(container.querySelectorAll(".lt-curve__path").length).toBeGreaterThan(0);
-    const bars = container.querySelectorAll(".lt-span").length;
-    expect(bars).toBeGreaterThan(0);
-
-    press(container, "delta");
-    expect(container.querySelectorAll(".lt-curve__path")).toHaveLength(0);
-    expect(container.querySelector("#lt-lambda-dial")).toBeFalsy();
-    // THE GEOMETRY DOES NOT MOVE WITH THE DRAWING — same bars, same count, nothing greyed or grown.
-    expect(container.querySelectorAll(".lt-span")).toHaveLength(bars);
-  });
-
-  it("the press persists — a window left in delta opens in delta, and curve brings the parabola back", async () => {
-    const first = await mount();
-    press(first.container, "delta");
-    expect(window.localStorage.getItem("sv-loaded-context-draw")).toBe("delta");
-    first.unmount();
-
-    const second = await mount();
-    const deltaBtn = [...second.container.querySelectorAll(".lt-draw .lt-win")].find((b) => b.textContent === "delta");
-    expect(deltaBtn.getAttribute("aria-pressed")).toBe("true");
-    expect(second.container.querySelectorAll(".lt-curve__path")).toHaveLength(0);
-
-    press(second.container, "curve");
-    expect(second.container.querySelectorAll(".lt-curve__path").length).toBeGreaterThan(0);
-    expect(second.container.querySelector("#lt-lambda-dial")).toBeTruthy();
-  });
-});
 
 // ── THE DELTA STATE'S REAL AXIS — his design, 2026-12-26 ────────────────────────────────────────
 // Real percent of the agent's window: 0% is the empty window, THE CLIFF is the agent's own
@@ -831,8 +665,11 @@ describe("the drawing switch — curve or simple delta", () => {
 // every live row wears its own max-delta mark — foot + 25 ÷ weight — visible before the bar gets
 // there. The arithmetic is delta.test.js's; what is pinned here is that the surface renders it.
 describe("the delta state draws the real-percent axis", () => {
-  const pressDelta = (container) =>
-    fireEvent.click([...container.querySelectorAll(".lt-draw .lt-win")].find((b) => b.textContent === "delta"));
+  // DELTA IS THE ONLY DRAWING NOW (RFC-102 §B) — curve and its λ dial are gone, so there is no
+  // switch to press and no mode to enter. Kept as a no-op rather than deleted from every call
+  // site: the calls record that these assertions are ABOUT the delta drawing, which is still the
+  // thing being pinned, and a sweep that removed them would lose that.
+  const pressDelta = () => {};
 
   const REAL = withCounts({
     held: [held("claim", 6 * HOUR), held("heavy", 6 * HOUR, { weight: 2 })],
@@ -851,7 +688,8 @@ describe("the delta state draws the real-percent axis", () => {
     // all fire." The dial reads Δ, lives only where it IS the geometry, and the whole frame
     // follows it: the dialed base caps the heavy bar's head and re-places the finish line.
     const { container, unmount } = await mount(REAL);
-    expect(container.querySelector("#lt-mdelta-dial")).toBeNull(); // curve mode reads no Δ
+    // (the old precondition here asserted Δ was ABSENT until delta was pressed — curve mode read
+    // no Δ. There is no curve mode now, so Δ stands from mount; RFC-102 §B.)
     pressDelta(container);
     const dial = container.querySelector("#lt-mdelta-dial");
     expect(dial).toBeTruthy();
@@ -1102,9 +940,11 @@ describe("the delta state draws the real-percent axis", () => {
     // behind now means light OR fully rotted. The weight-1 row stays the band's own colour.
     expect(spanIn(laneNamed(container, "heavy")).className).toContain("lt-span--weighted");
     expect(spanIn(laneNamed(container, "placed")).className).not.toContain("lt-span--weighted");
-    // And none of this exists in the curve state — the states are separate on purpose.
-    fireEvent.click([...container.querySelectorAll(".lt-draw .lt-win")].find((b) => b.textContent === "curve"));
-    expect(container.querySelectorAll(".lt-lane__limit")).toHaveLength(0);
+    // (this used to switch to curve and assert the finish lines vanished — the two states were
+    // separate on purpose. RFC-102 §B removed the curve state, so there is nothing to switch to
+    // and the limits are simply always drawn. What the assertion protected — that a limit belongs
+    // to the delta drawing — is now structural rather than conditional.)
+    expect(container.querySelectorAll(".lt-lane__limit").length).toBeGreaterThan(0);
   });
 
   it("a fresh browser seeds now @ the DEFAULT, not the floor — `Number(JSON.parse(null))` is 0 and 0 clamps to 5%", async () => {
@@ -1149,12 +989,17 @@ describe("one concept held by several runs", () => {
     spy.mockRestore();
   });
 
-  it("and the λ dial reaches EVERY curve — none left frozen at an earlier value", async () => {
+  // RFC-102 §B — CURVE IS OFF THE SURFACE. The guard asserts the ABSENCE of three things at once,
+  // because removing a knob and leaving its drawing, or removing both and leaving the switch, each
+  // look fine in isolation. The equation is NOT asserted absent: it stays in gauge.js by design,
+  // and gauge.test.js is where it is pinned.
+  it("draws no curve, offers no λ dial, and has no drawing switch left to press", async () => {
     const { container } = await mount(TWO_RUNS_ONE_CONCEPT);
-    fireEvent.change(container.querySelector("#lt-lambda-dial"), { target: { value: "-2" } });
-    const lambdas = [...container.querySelectorAll(".lt-curve__path")].map((p) => p.getAttribute("data-lambda"));
-    expect(lambdas.length).toBeGreaterThan(0);
-    expect(new Set(lambdas)).toEqual(new Set(["-2"]));
+    expect(container.querySelector("#lt-lambda-dial")).toBeNull();
+    expect(container.querySelector(".lt-curve__path")).toBeNull();
+    expect(container.querySelector(".lt-draw")).toBeNull();
+    // and the rows themselves still drew — an empty surface would pass all three above
+    expect(container.querySelectorAll(".lt-lane").length).toBeGreaterThan(0);
   });
 });
 
@@ -1189,8 +1034,19 @@ describe("no row carries a derived score", () => {
     for (const word of ["stale", "staleness", "fresh", "freshness", "decay", "decaying", "expired", "healthy", "warning"]) {
       expect([word, new RegExp(`\\b${word}\\b`).test(text)]).toEqual([word, false]);
     }
-    expect(text).not.toMatch(/\d+\s*%/);
-    expect(text).toContain("refreshed"); // and the fact itself is still said, in the door's own word
+    // SCOPED TO THE ROWS, which is what this describe is named for. It used to assert no percent
+    // anywhere on the surface and passed only because CURVE was the default drawing — the delta
+    // legend has always explained itself in percentages ("weight 2 grows 2% per real 1%"), and
+    // RFC-102 §B making delta the only drawing is what exposed the guard as aimed at the page.
+    // Explanatory prose is not a row's score; a figure on a LANE would be.
+    for (const lane of container.querySelectorAll(".lt-lane")) {
+      expect([lane.className, /\d+\s*%/.test(lane.textContent)]).toEqual([lane.className, false]);
+    }
+    // (this used to also assert the word "refreshed" was on the page. It was never coming from a
+    // row — the default mount has no refreshed row at all — it came from the CURVE legend's prose,
+    // so RFC-102 §B took it with the legend. The fact that a refresh is said in words is pinned
+    // where it belongs, on a mount that actually has one: "the refresh is said in words as well as
+    // drawn" above. Re-asserting it here would have been a guard pointed at legend copy.)
   });
 
   // THE MUTATION THAT WOULD MATTER. A colour ramp is a score with the number taken off, so the test
