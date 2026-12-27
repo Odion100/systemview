@@ -222,10 +222,14 @@ The `progress` block — registered in the window's block registry with no doc c
 </concept>
 
 <concept id="block-claim" label="claim">
-CLAIMS — a statement somebody can check, and the mark written back into its line. `::claim[…]`
-is the numbered claim an RFC used to end in, made pressable: met / not met / unchecked, each
-mark carrying who, when and — required — a statement of what was done and seen. `::claims`
-recounts them, so the status at the top of a document is derived, never typed. See claims.js.
+THE RENDERED CONTROL FOR A CLAIM — the window's half, never the claim itself: a CLAIM is a
+statement somebody can check (concept:system:claim, the thing, independent of any surface),
+and `::claim[…]` is the PRESS that writes its mark back into its own line — met / not met /
+unchecked, each mark carrying who, when and — required — a statement of what was done and
+seen. `::claims` recounts them, so the status at the top of a document is derived, never
+typed. See claims.js. (The distinction is stated here deliberately — the instrument measured
+these two bodies 0.008 apart because this one used to restate the definition instead of
+naming what the block IS.)
 
 <relation verb="is-a" to="concept:block" relationship="one of the registered block names the window renders" />
 </concept>
