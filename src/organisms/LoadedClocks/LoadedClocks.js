@@ -352,8 +352,7 @@ export default function LoadedClocks({ agent }) {
   const pressWhy = useCallback((k) => setWhy((w) => (w === k ? null : k)), []);
   const closeWhy = useCallback(() => setWhy(null), []);
   const [openKey, setOpenKey] = useState(null);
-  // RECORDS KEEPS ITS JOB AND GAINS THE ROW — one press, both halves.
-  const paths = why === "records";
+  const [paths, setPaths] = useState(false);
   const { variant, turn: turnVariant, keys: variantKeys, explainer, many: manyVariants } = useExplainerVariant();
   const WhyPress = explainer.Press;
   const WhyRow = explainer.Row;
@@ -585,9 +584,12 @@ export default function LoadedClocks({ agent }) {
 
         <div className="lc-head__controls">
           <span className="lc-windows" role="group" aria-label="since — a floor on the touched halves">
-            <WhyPress id="since" open={why === "since"} onPress={pressWhy} className="lc-windows__word" title="what the since floor is, and how far it reaches">
+            <span
+              className="lc-windows__word"
+              title="the door's `since` is a floor on the touched halves only — a hold is standing or it is not, so no floor applies to it"
+            >
               since
-            </WhyPress>
+            </span>
             {WINDOWS.map(([label], i) => (
               <button
                 key={label}
@@ -600,15 +602,9 @@ export default function LoadedClocks({ agent }) {
               </button>
             ))}
           </span>
-          <button
-            type="button"
-            data-control="records"
-            className={`lc-win lc-win--wide lt-why-press${paths ? " lc-win--on lt-why-press--on" : ""}`}
-            aria-pressed={paths}
-            aria-expanded={paths}
-            aria-controls="lt-why-slot"
-            onClick={() => pressWhy("records")}
-          >
+          {/* `records` IS NOT AN EXPLAINER PRESS — his correction, 2026-12-27. It keeps the paths
+              toggle it has always been until he says what the control his word promises is. */}
+          <button type="button" className={`lc-win lc-win--wide${paths ? " lc-win--on" : ""}`} aria-pressed={paths} onClick={() => setPaths((v) => !v)}>
             records
           </button>
           {/* λ — the rot curve's one shape knob, c(p) = e^(λp). Turning it redraws EVERY row's own
@@ -679,9 +675,9 @@ export default function LoadedClocks({ agent }) {
                 : "now — where now sits in the window, 0 to 1. The door does not ship window position yet; this dial stands in until it does"
             }
           >
-            <WhyPress id="pnow" open={why === "pnow"} onPress={pressWhy} className="lc-dial__word" title="what this dial is, and how far it reaches">
+            <label className="lc-dial__word" htmlFor="lc-pnow-dial">
               now at
-            </WhyPress>
+            </label>
             <input
               id="lc-pnow-dial"
               className="lc-dial__input lc-dial__input--pnow"

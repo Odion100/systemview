@@ -1,6 +1,7 @@
 import React from "react";
 import { render, fireEvent, waitFor } from "@testing-library/react";
 import LoadedTenancy from "../LoadedTenancy";
+import { EXPLAINERS } from "./index";
 
 // THE WIRING, NOT THE PROSE.
 //
@@ -98,36 +99,52 @@ beforeEach(() => {
   }
 });
 
-describe("a control on the rail explains itself", () => {
-  it("every named control on the rail carries a press — and the POPULATION is these four in delta", async () => {
+describe("a control whose reach can surprise says so on its own face", () => {
+  it("THE POPULATION IS THE DIALS THAT WRITE THE ONE FILE — Δ in delta, λ in curve, and nothing else", async () => {
     const { container } = await mount();
     drawTo(container, "delta");
-    // Four, not five: λ is only offered in curve, which the next case checks. Asserting the whole
-    // set rather than four individual truthy lookups is what makes this fail if one goes missing.
-    expect(presses(container).sort()).toEqual(["mdelta", "pnow", "records", "since"]);
-  });
-
-  it("λ's press appears in curve, where λ itself is", async () => {
-    const { container } = await mount();
+    // His correction, 2026-12-27: a row on `since` and a row on `records` do the same thing, and
+    // neither was the ask. What is left is the two controls that write
+    // ~/.autobot/context/staleness.json — the only reach on this rail that can surprise anybody.
+    expect(presses(container).sort()).toEqual(["mdelta"]);
     drawTo(container, "curve");
-    expect(presses(container).sort()).toEqual(["lambda", "pnow", "records", "since"]);
+    expect(presses(container).sort()).toEqual(["lambda"]);
   });
 
-  it("no row is open until something is pressed", async () => {
+  it("`records` IS THE PATHS TOGGLE AND OPENS NO ROW", async () => {
     const { container } = await mount();
-    expect(container.querySelector("#lt-why")).toBeNull();
-    expect(container.querySelector(".lt-band__path")).toBeNull();
+    const btn = [...container.querySelectorAll(".lt-win--wide")].find((b) => b.textContent.trim() === "records");
+    expect(btn).toBeTruthy();
+    expect(btn.getAttribute("data-control")).toBeNull();
+    expect(container.querySelectorAll(".lt-band__path").length).toBe(0);
+    fireEvent.click(btn);
+    expect(container.querySelectorAll(".lt-band__path").length).toBeGreaterThanOrEqual(3);
+    // The row stays shut — that is the whole of the correction, asserted rather than described.
+    expect(container.querySelector(".lt-why-slot").firstElementChild).toBeNull();
+    fireEvent.click(btn);
+    expect(container.querySelectorAll(".lt-band__path").length).toBe(0);
   });
 
-  it("pressing a control opens THAT control's row, under the head", async () => {
+  it("`since` is a label again, not a button", async () => {
+    const { container } = await mount();
+    const word = container.querySelector(".lt-windows__word");
+    expect(word).toBeTruthy();
+    expect(word.tagName).toBe("SPAN");
+  });
+
+  it("no row is open until a dial is pressed", async () => {
+    const { container } = await mount();
+    expect(container.querySelector(".lt-why-slot").firstElementChild).toBeNull();
+  });
+
+  it("pressing Δ opens ITS row, in the slot under the head", async () => {
     const { container } = await mount();
     drawTo(container, "delta");
     fireEvent.click(pressOf(container, "mdelta"));
-    const row = container.querySelector("#lt-why");
+    const slot = container.querySelector(".lt-why-slot");
+    const row = slot.firstElementChild;
     expect(row).toBeTruthy();
     expect(row.getAttribute("data-why")).toBe("mdelta");
-    // In the head, after the rail — the DOM order is what ties the row to its control for a reader
-    // who never sees the caret.
     expect(container.querySelector(".lt-head").contains(row)).toBe(true);
     expect(pressOf(container, "mdelta").getAttribute("aria-expanded")).toBe("true");
   });
@@ -136,42 +153,17 @@ describe("a control on the rail explains itself", () => {
     const { container } = await mount();
     drawTo(container, "delta");
     fireEvent.click(pressOf(container, "mdelta"));
-    const row = container.querySelector("#lt-why");
-    // Not the wording — the two facts. Reach, and the file it is reached through.
+    const row = container.querySelector(".lt-why-slot").firstElementChild;
     expect(row.getAttribute("data-reach")).toBe("system");
     expect(row.textContent).toMatch(/staleness\.json/);
   });
 
-  it("RECORDS KEEPS ITS JOB — the one press both opens the row and reveals the files", async () => {
-    const { container } = await mount();
-    expect(container.querySelector(".lt-band__path")).toBeNull();
-    fireEvent.click(pressOf(container, "records"));
-    expect(container.querySelector("#lt-why").getAttribute("data-why")).toBe("records");
-    // THE SET, not the first one. `querySelector` hands back whichever path happens to be first in
-    // the document, which is a different band's — a reading that passes while pointing at the wrong
-    // thing. Four records, four paths, and the one this band was drawn from must be among them.
-    const paths = [...container.querySelectorAll(".lt-band__path")].map((e) => e.textContent);
-    expect(paths.length).toBeGreaterThanOrEqual(3);
-    expect(paths.join(" ")).toContain("concept-usage.jsonl");
-  });
-
-  it("a second press on the same name closes it, and takes the paths with it", async () => {
-    const { container } = await mount();
-    fireEvent.click(pressOf(container, "records"));
-    fireEvent.click(pressOf(container, "records"));
-    expect(container.querySelector("#lt-why")).toBeNull();
-    expect(container.querySelector(".lt-band__path")).toBeNull();
-  });
-
-  it("one row at a time — a second control replaces the first rather than stacking", async () => {
+  it("a second press closes it", async () => {
     const { container } = await mount();
     drawTo(container, "delta");
-    fireEvent.click(pressOf(container, "records"));
-    fireEvent.click(pressOf(container, "since"));
-    expect(container.querySelectorAll("#lt-why").length).toBe(1);
-    expect(container.querySelector("#lt-why").getAttribute("data-why")).toBe("since");
-    // records' other half goes with it — the paths were records' answer, not the rail's state.
-    expect(container.querySelector(".lt-band__path")).toBeNull();
+    fireEvent.click(pressOf(container, "mdelta"));
+    fireEvent.click(pressOf(container, "mdelta"));
+    expect(container.querySelector(".lt-why-slot").firstElementChild).toBeNull();
   });
 
   it("asking a control calls no door and moves no value", async () => {
@@ -186,8 +178,32 @@ describe("a control on the rail explains itself", () => {
     expect(container.querySelector("#lt-mdelta-dial").value).toBe(before);
   });
 
-  it("with one variation registered there is no switch — a toggle with one position teaches nothing", async () => {
+  it("the switch carries one position per REGISTERED variation, read off the registry", async () => {
     const { container } = await mount();
-    expect(container.querySelector(".lt-variants")).toBeNull();
+    const sw = container.querySelector(".lt-variants");
+    expect(sw).toBeTruthy();
+    expect([...sw.querySelectorAll("button")].map((b) => b.textContent.trim())).toEqual(Object.keys(EXPLAINERS));
+  });
+
+  // EVERY VARIATION RUNS BEFORE HE LOOKS AT ANY OF THEM.
+  describe("each registered variation opens and closes a row on the dial it is pressed on", () => {
+    Object.keys(EXPLAINERS).forEach((key) => {
+      it(`${key} — Δ in delta, λ in curve`, async () => {
+        const { container } = await mount();
+        fireEvent.click([...container.querySelectorAll(".lt-variants button")].find((b) => b.textContent.trim() === key));
+        const slot = container.querySelector(".lt-why-slot");
+        expect(slot).toBeTruthy();
+        [["delta", "mdelta"], ["curve", "lambda"]].forEach(([mode, id]) => {
+          drawTo(container, mode);
+          fireEvent.click(pressOf(container, id));
+          const row = slot.firstElementChild;
+          expect(row).toBeTruthy();
+          const said = row.getAttribute("data-why") || row.getAttribute("data-ctl") || row.getAttribute("data-control");
+          expect(said).toBe(id);
+          fireEvent.click(pressOf(container, id));
+          expect(slot.firstElementChild).toBeNull();
+        });
+      });
+    });
   });
 });

@@ -1,0 +1,213 @@
+// ── VARIATION B · THE REACH BADGE AND THE ADDRESS ──────────────────────────────────────────────
+//
+// Deleted with its module the moment he picks another variation — which is why it is a partial and
+// not a block appended to the rail's own stylesheet. EVERYTHING B SHIPS WEARS THE `lt-reach` PREFIX
+// for the same reason: one grep deletes the losing variation whole, and nothing here can reach a
+// class another variation draws.
+//
+// Every control on the rail looks like every other and two of them — Δ and λ — write a file every
+// shell on the machine reads. The rail could not say that, so this is where it says it: a small
+// press beside each control, TINTED BY REACH, and one row under the rail carrying the sentence and
+// the address.
+//
+// THE TINT IS THE ONLY THING THAT VARIES, and it varies with a CLOSED SET of five reaches shipped
+// from the module — never with a state, a value or an age. `--sv-amber-text` is the theme's
+// warning-without-failure token and system-wide is exactly that: not broken, not local either.
+
+// THE CONTROL AND ITS PRESS, held together so the glyph cannot wrap away from the word it belongs
+// to. (B's `.lt-ctl` from the original build, renamed into the prefix — see above. The press itself
+// is `.lt-reach-press` for the same reason: a bare `.lt-reach` is a name another variation also
+// reaches for, and a global one of those would reach INTO it.)
+.lt-reach-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lt-reach-press {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  flex: none;
+  // a serif italic `i` reads as a glyph rather than as a letter cut off a word
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 10px;
+  font-style: italic;
+  line-height: 1;
+  color: var(--sv-text-faint);
+  background: transparent;
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 50%;
+  cursor: help;
+
+  &:hover {
+    color: var(--sv-text-strong);
+    background: var(--sv-hover);
+  }
+
+  // SYSTEM-WIDE WEARS THE WARNING TONE AT REST — the whole point is that it is visible BEFORE the
+  // press, because a press is what you do after you have wondered, and nobody wonders about a dial
+  // that looks exactly like the four beside it.
+  &--system {
+    color: var(--sv-amber-text);
+    border-color: var(--sv-amber);
+
+    &:hover {
+      color: var(--sv-amber-text);
+    }
+  }
+
+  &--on {
+    color: var(--sv-text-strong);
+    border-color: var(--sv-blue);
+    background: var(--sv-inset);
+  }
+
+  &--system#{&}--on {
+    border-color: var(--sv-amber);
+    color: var(--sv-amber-text);
+  }
+}
+
+.lt-reachrow {
+  position: relative;
+  flex: 1 0 100%; // its own line, the head's full width — a paragraph needs the room
+  margin: 0; // the head's own row-gap sets the distance; a margin on top of it double-counts
+  padding: 9px 11px;
+  border: 1px solid var(--sv-border-soft);
+  border-left: 3px solid var(--sv-border);
+  border-radius: 4px;
+  background: var(--sv-inset);
+  max-width: 96ch;
+
+  // THE CARET, pointing at the press that opened it. `--lt-caret` is measured in the window off the
+  // real DOM and the element is not rendered at all without a measurement, so the caret can never
+  // aim at a position nothing stands behind; the fallback below only keeps the rule honest if a
+  // host ever draws it unmeasured.
+  &__caret {
+    position: absolute;
+    top: -5px;
+    left: calc(var(--lt-caret, 14px) - 5px);
+    width: 9px;
+    height: 9px;
+    background: var(--sv-inset);
+    border-left: 1px solid var(--sv-border-soft);
+    border-top: 1px solid var(--sv-border-soft);
+    transform: rotate(45deg);
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  &__word {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sv-text-strong);
+  }
+
+  // THE BADGE IS THE HEADLINE. It is the one thing a reader is meant to take away without reading
+  // the prose, so it is the loudest thing in the row and it carries the reach word verbatim.
+  &__badge {
+    padding: 1px 7px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 3px;
+    border: 1px solid var(--sv-border-soft);
+    color: var(--sv-text-muted);
+
+    &--system {
+      color: var(--sv-amber-text);
+      border-color: var(--sv-amber);
+      font-weight: 600;
+    }
+
+    &--agent {
+      color: var(--sv-indigo);
+      border-color: var(--sv-indigo);
+    }
+
+    &--browser {
+      color: var(--sv-blue);
+      border-color: var(--sv-blue);
+    }
+
+    &--reading {
+      color: var(--sv-text-faint);
+    }
+  }
+
+  &__close {
+    margin-left: auto;
+    padding: 0 4px;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1;
+    color: var(--sv-text-faint);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--sv-text-strong);
+    }
+  }
+
+  &__what,
+  &__reach,
+  &__where {
+    margin: 6px 0 0;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--sv-text-muted);
+  }
+
+  &__what {
+    code {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--sv-text);
+    }
+
+    b {
+      color: var(--sv-text-strong);
+      font-weight: 600;
+    }
+  }
+
+  // The reach sentence is the one this row exists for, so it does not sit at the same weight.
+  &__reach {
+    color: var(--sv-text);
+  }
+
+  &__where {
+    font-size: 11px;
+    color: var(--sv-text-faint);
+
+    code {
+      font-family: monospace;
+      color: var(--sv-text-muted);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__where-word {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 10px;
+  }
+
+  // AND THE WHOLE ROW LEANS WARM WHEN THE ANSWER IS SYSTEM-WIDE — the left rule restates the badge
+  // for a reader who has the head half out of view.
+  &--system {
+    border-left-color: var(--sv-amber);
+  }
+}

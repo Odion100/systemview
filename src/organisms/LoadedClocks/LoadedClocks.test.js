@@ -234,51 +234,51 @@ it("the dial's own floor is the OFF position — he can stop the clock from the 
 // the EXPIRY dial, and the expiry dial has never been on the rows rail — it is here, on the clocks
 // view, which is the literal answer to "where is my control". A row built only on the other surface
 // leaves that claim unmet while reading as built.
-describe("a control on the clocks rail explains itself", () => {
+describe("a control whose reach can surprise says so on its own face — the clocks rail", () => {
   const pressIds = (c) => [...c.querySelectorAll("[data-control]")].map((e) => e.getAttribute("data-control")).sort();
   const press = (c, id) => c.querySelector(`[data-control="${id}"]`);
 
-  it("the POPULATION is these five — the whole rail, including expires", async () => {
+  it("THE POPULATION IS THE TWO DIALS THAT WRITE THE ONE FILE — expires and λ", async () => {
     const { container } = await mount();
-    expect(pressIds(container)).toEqual(["expiry", "lambda", "pnow", "records", "since"]);
+    // `since` and `records` had rows and his correction took them off: a floor on a read and a
+    // toggle over a view cannot bite anybody. What is left writes ~/.autobot/context/staleness.json.
+    expect(pressIds(container)).toEqual(["expiry", "lambda"]);
   });
 
   it("THE EXPIRY ROW SAYS THE WINDOW IS SYSTEM-WIDE, and names the one file", async () => {
     const { container } = await mount();
     fireEvent.click(press(container, "expiry"));
-    const row = container.querySelector("#lt-why");
+    const row = container.querySelector(".lt-why-slot").firstElementChild;
     expect(row).toBeTruthy();
     expect(row.getAttribute("data-why")).toBe("expiry");
-    // The two facts, not the wording: the reach, and the file it is reached through.
     expect(row.getAttribute("data-reach")).toBe("system");
     expect(row.textContent).toMatch(/staleness\.json/);
   });
 
-  it("records keeps its job here too — one press opens the row and reveals the files", async () => {
+  it("`records` is the paths toggle and opens no row", async () => {
     const { container } = await mount();
-    expect(container.querySelector(".lc-band__path, .lt-band__path")).toBeNull();
-    fireEvent.click(press(container, "records"));
-    expect(container.querySelector("#lt-why").getAttribute("data-why")).toBe("records");
-    expect(container.querySelectorAll(".lc-band__path, .lt-band__path").length).toBeGreaterThan(0);
+    const btn = [...container.querySelectorAll(".lc-win--wide")].find((b) => b.textContent.trim() === "records");
+    expect(btn).toBeTruthy();
+    expect(btn.getAttribute("data-control")).toBeNull();
+    fireEvent.click(btn);
+    expect(container.querySelector(".lt-why-slot").firstElementChild).toBeNull();
   });
 
   it("one row at a time, and a second press closes it", async () => {
     const { container } = await mount();
+    const slot = container.querySelector(".lt-why-slot");
     fireEvent.click(press(container, "expiry"));
     fireEvent.click(press(container, "lambda"));
-    expect(container.querySelectorAll("#lt-why").length).toBe(1);
-    expect(container.querySelector("#lt-why").getAttribute("data-why")).toBe("lambda");
+    expect(slot.children.length).toBe(1);
+    expect(slot.firstElementChild.getAttribute("data-why")).toBe("lambda");
     fireEvent.click(press(container, "lambda"));
-    expect(container.querySelector("#lt-why")).toBeNull();
+    expect(slot.firstElementChild).toBeNull();
   });
 
   it("asking a control moves no value and writes nothing", async () => {
     const { container } = await mount();
     const before = container.querySelector("#lc-window-dial").value;
     const lam = container.querySelector("#lc-lambda-dial").value;
-    // EVERY verb on the mock except the one read door. `staleness` is deliberately not in this
-    // file's hub, so naming it directly read `undefined.mockClear` — the mock is the population,
-    // not my memory of it.
     const writes = Object.entries(mockAgent).filter(([k]) => k !== "loadedRows");
     expect(writes.length).toBeGreaterThan(0);
     writes.forEach(([, fn]) => fn.mockClear());

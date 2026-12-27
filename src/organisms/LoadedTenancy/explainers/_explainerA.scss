@@ -123,10 +123,13 @@
 }
 
 // `records` is a button already and must not grow a second border out of the press rule.
-.lt-win.lt-why-press {
+.lt-win.lt-why-press,
+.lc-win.lt-why-press {
   border: 1px solid var(--sv-border-soft);
 
-  &.lt-win--on { border-color: var(--sv-blue); }
+  // Keyed off the PRESS's own open class, not the rail's `--on`: `records` is routed through the
+  // variation's Press now, so the rail no longer sets `--on` on it and the two states are one.
+  &.lt-why-press--on { border-color: var(--sv-blue); }
 }
 
 // THE SLOT the caret is measured against — the same element under every variation, which is

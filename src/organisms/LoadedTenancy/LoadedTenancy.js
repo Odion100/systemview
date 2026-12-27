@@ -545,10 +545,7 @@ export default function LoadedTenancy({ agent }) {
   const [why, setWhy] = useState(null);
   const pressWhy = useCallback((k) => setWhy((w) => (w === k ? null : k)), []);
   const closeWhy = useCallback(() => setWhy(null), []);
-  // RECORDS KEEPS ITS JOB AND GAINS THE ROW. The paths it reveals under each band ARE the answer to
-  // how far this page reaches — four machine-wide files, sliced to one agent by the door — so the
-  // toggle and its explainer are one press rather than two things to find.
-  const paths = why === "records";
+  const [paths, setPaths] = useState(false);
   // WHICH VARIATION IS ON SCREEN. Three were built independently and are switchable so he converges
   // by eye; on his pick the losers are deleted and the switch goes with them.
   const { variant, turn: turnVariant, keys: variantKeys, explainer, many: manyVariants } = useExplainerVariant();
@@ -907,9 +904,9 @@ export default function LoadedTenancy({ agent }) {
 
         <div className="lt-head__controls">
           <span className="lt-windows" role="group" aria-label="since — a floor on the touched halves">
-            <WhyPress id="since" open={why === "since"} onPress={pressWhy} className="lt-windows__word" title="what the since floor is, and how far it reaches">
+            <span className="lt-windows__word" title="the door's `since` is a floor on the touched halves only — a hold is standing or it is not, so no floor applies to it">
               since
-            </WhyPress>
+            </span>
             {WINDOWS.map(([label], i) => (
               <button
                 key={label}
@@ -922,14 +919,14 @@ export default function LoadedTenancy({ agent }) {
               </button>
             ))}
           </span>
+          {/* `records` IS NOT AN EXPLAINER PRESS. His correction, 2026-12-27: a row on it does the
+              same thing the row on `since` did, and neither was the ask. It keeps the paths toggle
+              it has always been until he says what the control his word promises actually is. */}
           <button
             type="button"
-            data-control="records"
-            className={`lt-win lt-win--wide lt-why-press${paths ? " lt-win--on lt-why-press--on" : ""}`}
+            className={`lt-win lt-win--wide${paths ? " lt-win--on" : ""}`}
             aria-pressed={paths}
-            aria-expanded={paths}
-            aria-controls="lt-why-slot"
-            onClick={() => pressWhy("records")}
+            onClick={() => setPaths((v) => !v)}
           >
             records
           </button>
@@ -1005,9 +1002,9 @@ export default function LoadedTenancy({ agent }) {
               on record at all. */}
           {frame && draw === "delta" && doorP !== null ? (
             <span className="lt-lambda lt-pnow">
-              <WhyPress id="pnow" open={why === "pnow"} onPress={pressWhy} className="lt-lambda__word" title="what the now reading is, and whose it is">
+              <label title="the newest measured window position — the delivery ledger's own figure; in the measured mode the hand dial never drives the line">
                 now&nbsp;@
-              </WhyPress>
+              </label>
               <span className="lt-lambda__value">{Math.round(doorP * 100)}%</span>
               <span className={doorPFresh ? "lt-pnow__dated" : "lt-pnow__stale"}>
                 measured {doorPAt !== null ? humanAge(now - doorPAt) : "—"} ago
@@ -1016,9 +1013,9 @@ export default function LoadedTenancy({ agent }) {
             </span>
           ) : frame ? (
             <span className="lt-lambda lt-pnow">
-              <WhyPress id="pnow" open={why === "pnow"} onPress={pressWhy} className="lt-lambda__word" title={doorPUsable ? "the door's own window position — the stand-in is locked" : "what this dial is, and how far it reaches"}>
+              <label htmlFor="lt-pnow-dial" title={doorPUsable ? "the door's own window position — the stand-in is locked" : "stand-in until the door ships res.window.p — where now sits between the cliff and the auto-compact boundary"}>
                 now&nbsp;@
-              </WhyPress>
+              </label>
               <input
                 id="lt-pnow-dial"
                 className="lt-lambda__dial"

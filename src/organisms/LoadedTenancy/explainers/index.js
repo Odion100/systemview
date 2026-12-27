@@ -1,5 +1,7 @@
 import { useCallback, useState } from "react";
 import ExplainerA from "./ExplainerA";
+import ExplainerB from "./ExplainerB";
+import ExplainerC from "./ExplainerC";
 
 // ── THE CONVERGENCE SWITCH ───────────────────────────────────────────────────────────────────────
 //
@@ -11,7 +13,7 @@ import ExplainerA from "./ExplainerA";
 // in this object is a variation that has not landed yet rather than one that is broken. With one
 // registered the switch does not render at all: a toggle with a single position is a control that
 // teaches nothing.
-export const EXPLAINERS = { A: ExplainerA };
+export const EXPLAINERS = { A: ExplainerA, B: ExplainerB, C: ExplainerC };
 
 export const VARIANT_KEY = "sv-lt-explainer-variant";
 

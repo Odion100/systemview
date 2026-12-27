@@ -1,0 +1,203 @@
+// ── VARIATION C · TWO PARTS, AND THE ADDRESS PRINTED UNDER THEM ────────────────────────────────
+//
+// Deleted with its module the moment he picks another variation — which is why it is a partial and
+// not a block appended to the rail's own stylesheet.
+//
+// His shape, 2026-12-27: press a control, a row opens directly underneath it. The row is a ROW and
+// not a popover — it takes space in the head's flow and pushes the chart down, because explaining a
+// control by covering the chart that control draws answers one question by hiding the other.
+//
+// EVERY RULE HERE IS A DESCENDANT OF `.lt-explain` OR CARRIES ITS PREFIX. C's own words for its own
+// parts (`lt-reach`, the ask badge) are kept, but none of them is a free-standing global: three
+// variations share one window, and a variation that styles a name another one might also choose is
+// a variation that cannot be judged on its own.
+.lt-explain {
+  // Full width of the head, so the row is a ROW — a line of its own under the rail, never a card
+  // floating over the ruler.
+  flex: 0 0 100%;
+  position: relative;
+  margin: 9px 0 1px;
+  padding: 9px 12px 10px;
+  max-width: 96ch;
+  background: var(--sv-inset);
+  border: 1px solid var(--sv-border-soft);
+  border-radius: 4px;
+
+  // THE CARET, measured against the press that opened the row — "directly underneath that control"
+  // made true of the pixels and not only of the DOM. It is rendered only when a measurement
+  // exists, so it can never point at the wrong control; where nothing was laid out the row names
+  // its control in words and in `data-ctl` instead.
+  &__caret {
+    position: absolute;
+    top: -5px;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    background: var(--sv-inset);
+    border-left: 1px solid var(--sv-border-soft);
+    border-top: 1px solid var(--sv-border-soft);
+    transform: rotate(45deg);
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 5px;
+  }
+
+  &__name {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sv-text-strong);
+  }
+
+  &__close {
+    margin-left: auto;
+    padding: 0 3px;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--sv-text-faint);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+
+    &:hover { color: var(--sv-text); }
+    &:focus-visible { outline: 1px solid var(--sv-blue); outline-offset: 1px; }
+  }
+
+  // THE TWO PARTS, and the second one is labelled where the first is not: "what it is" reads as
+  // itself, where "how it applies" is the part a reader has never been offered before and would
+  // otherwise skim as more of the first.
+  &__is {
+    margin: 0 0 6px;
+    line-height: 1.55;
+    color: var(--sv-text);
+  }
+
+  &__applies {
+    margin: 0 0 6px;
+    line-height: 1.55;
+    color: var(--sv-text-muted);
+
+    code {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--sv-text);
+    }
+  }
+
+  &__term {
+    margin-right: 5px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sv-text-faint);
+  }
+
+  // The consequence sentence — only a control whose hand lands in this machine's one file has one,
+  // and it is the whole reason this row was built.
+  &__also {
+    color: var(--sv-amber-text);
+    font-weight: 500;
+  }
+
+  // THE ADDRESS, LAST. The reach above is a claim; this is where it can be checked, which is why it
+  // is a monospace chip and not another sentence.
+  &__where {
+    display: inline-block;
+    padding: 1px 6px;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--sv-text);
+    background: var(--sv-hover);
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 3px;
+  }
+
+  // HOW FAR IT REACHES, as a chip — the four answers this surface can give, each NAMED rather than
+  // coloured-and-left-to-guess.
+  .lt-reach {
+    padding: 1px 7px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sv-text-muted);
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 3px;
+
+    &--system {
+      color: var(--sv-amber-text);
+      border-color: var(--sv-amber);
+    }
+
+    &--agent {
+      color: var(--sv-blue);
+      border-color: var(--sv-blue);
+    }
+
+    &--view,
+    &--browser { color: var(--sv-text-faint); }
+  }
+
+  // THE SYSTEM-WIDE ROW IS MARKED ON ITS EDGE, not by a tone that varies by degree: a reach is
+  // either this machine's or it is not, and the amber rail says which without asking the reader to
+  // rank four colours.
+  &[data-reach="system"] { border-left: 3px solid var(--sv-amber); }
+}
+
+// THE PRESS — the control's own word, with C's 14px `?` riding beside it. The badge is uniform
+// across the controls that dial and the ones that are pure readings, so "this can be asked" is one
+// shape and not five.
+// (It resets button CHROME only — never type. Each control's own class already owns its size and
+// tracking, and a reset here would quietly flatten the rail's typography from the bottom of the
+// file, where the cascade lets it win.)
+.lt-explain-press {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  font-family: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+
+  &__ask {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    font-size: 9px;
+    font-style: normal;
+    line-height: 1;
+    color: var(--sv-text-faint);
+    border: 1px solid var(--sv-border-soft);
+    border-radius: 50%;
+  }
+
+  &:hover .lt-explain-press__ask { color: var(--sv-text); border-color: var(--sv-blue); }
+  &:focus-visible { outline: 1px solid var(--sv-blue); outline-offset: 1px; }
+
+  &--on {
+    color: var(--sv-text-strong);
+
+    .lt-explain-press__ask {
+      color: var(--sv-text-strong);
+      border-color: var(--sv-blue);
+      background: var(--sv-inset);
+    }
+  }
+}
+
+// `records` is a button on the rail already and must not grow a second border out of the press
+// rule — it keeps its own box and only gains the badge.
+.lt-win.lt-explain-press {
+  border: 1px solid var(--sv-border-soft);
+
+  &.lt-win--on { border-color: var(--sv-blue); }
+}

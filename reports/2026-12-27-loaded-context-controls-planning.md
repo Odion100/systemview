@@ -7,8 +7,8 @@
 - **run** — `skill:planning`
 - **subject** — the cliff page's controls: what each one says, and what it is for
 - **outcome** — plan-and-execute directly; the tasks block at the top is the guide
-- **landed** — the explainer row replaces the paths toggle · curve goes and tokens takes its seat (decided; build parked) · the expiry window runs LOW rather than off · the Context page goes GENERAL and the per-agent readings move to the agents page
-- **still open** — nothing of his is undecided; curve-out-tokens-in is DECIDED and parked on timing, and the documentation and notes tabs are deferred, which is a third thing again
+- **landed** — the row goes on the two dials whose reach is system-wide · curve goes and tokens takes its seat (decided; build parked) · the expiry window runs LOW rather than off · the Context page goes GENERAL and the per-agent readings move to the agents page
+- **still open** — what the `records` control becomes; curve-out-tokens-in is DECIDED and parked on timing, and the documentation and notes tabs are deferred, which is a third thing again
 - **live** — RFC-102 carries the decisions; this report keeps the argument that produced them
 </glance>
 
@@ -25,8 +25,8 @@ block below is the guide.
 <tasks label="The work">
 
 <group label="The explainer row">
-<task at="1798390308197" from="d-the-row-replaces-the-paths-toggle">Replace the `records` toggle's body — it stops revealing file paths and starts opening the explainer row</task>
-<task at="1798390308197" from="d-the-row-replaces-the-paths-toggle">Write the row for every control on the rail — what it is, and how it applies. The middle term is unsettled; see the question on the decision</task>
+<task at="1798390308197" from="d-the-row-replaces-the-paths-toggle" state="done" by="systemview-test" became="0be339e3">Write the row for Δ and for `expires` — the two dials that write a number every shell reads — on both rails, from one module</task>
+<task at="1798390308197" from="d-the-row-replaces-the-paths-toggle">Give `records` the control its word promises — what that is, is his to say</task>
 </group>
 
 <group label="Curve out, tokens in">
@@ -67,11 +67,20 @@ one value. That day has not come. Meanwhile real token counts DO flow — `Loade
 path, read by every shell. The dial that writes it is reached through one agent's chat and sits on
 a page keyed `cliff:<agent>`.
 
-<decision label="The explainer row replaces the paths toggle" id="d-the-row-replaces-the-paths-toggle" owner="systemview-test" state="decided" chose="press a control, a row opens under it saying what it is, what it costs and how it applies" over="keep the paths toggle|put the explanation in tooltips|a separate legend">
+<decision label="A control whose reach can surprise says so on its own face" id="d-the-row-replaces-the-paths-toggle" owner="systemview-test" state="decided" chose="a row under Δ and expires saying what the control is and that its reach is system-wide" over="keep the paths toggle|put the explanation in tooltips|a separate legend|a row under every control on the rail">
 
 **The idea is yours and it is better than what I was about to do.** I had just told you the expiry
 dial needed a label saying it was system-wide. A tooltip is the weak form of exactly this: it
 explains at the control, but only to a mouse, and only one at a time.
+
+**THE ROW IS FOR A REACH SURPRISE, AND ONLY TWO CONTROLS HAVE ONE.** Δ and `expires` write
+`maxDelta` and `window` into `~/.autobot/context/staleness.json` — one file, no agent in its path,
+every shell reading it and the sweep grading from it. Turning one while looking at one agent
+changes it for all of them, and nothing about a small dial on a rail says so. His correction,
+2026-12-27, after the row was built onto every word on the rail: *"Why is there a since thing and
+suddenly records do the same thing that since does, both unnecessary and not my ask?"* A floor on a
+read and a toggle over a view cannot bite anybody, and a row on them teaches a reader that the loud
+row and the quiet one are the same kind of thing — which spends the one thing the loud row has.
 
 **What the row says — and only two of the three parts are his.** *What it is* — the control's
 subject in a sentence. *How it applies* — scope and reach, which is where the expiry window gets
@@ -83,9 +92,10 @@ I filled the gap in with "price", then argued for it as though he had said it. H
 press. Explanation beside the thing rather than a surface away. The paths toggle is the opposite:
 a control whose name points somewhere other than where it goes.
 
-**What is lost:** the file paths. They were the only thing that button did, and they were debugging
-output on a page that is not for debugging. If they are wanted back they belong behind something
-that says `paths`.
+**`records` is still owed the control its word promises.** It has named the four records since the
+page was built and delivered their file paths instead — debugging output on a page that is not for
+debugging. What it becomes is open and is his; the paths, if wanted, belong behind something that
+says `paths`.
 
 <question id="q-the-middle-term" options="two parts|a third part he names" answer="two parts">Built as the two parts that are certainly his — what it is, and how it applies. The middle token did not survive the transcript and was guessed at once already; guessing again is the same mistake twice. If a third part was meant, it is one sentence to add once the row is on screen, which is a cheaper way to find out than asking.</question>
 
