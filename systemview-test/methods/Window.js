@@ -1131,6 +1131,20 @@ module.exports = {
       censusDeclaresWhatWasNotDrawn: passed(win, "sums the door's two drop counts into one quiet line"),
       aDeclaredZeroIsNotDrawn: passed(win, "says nothing when the bands drew everything"),
       olderDoorDrawsNoUndefined: passed(win, "an older door shipping neither field draws no line rather than the word undefined"),
+
+      // §8 — WHAT THE SKILL ROW SAYS, which is a different subject from the three fields the DOOR
+      // ships. The blind pass's finding 2: `c-a-skills-row-says-whether-a-skill-was-loaded-or-only-
+      // claimed` promises a procedure run FROM MEMORY does not READ the same as one just taken up,
+      // and every check that existed asserted either the door's fields or this band's geometry.
+      // These are the sentences themselves, named individually — a count here would go green the day
+      // somebody deletes the one case the claim rests on.
+      loadedAndClaimedDoNotReadTheSame: passed(win, "LOADED AND CLAIMED-ONLY DO NOT READ THE SAME"),
+      theRowSaysHowLongAgoItLoaded: passed(win, "the row says HOW LONG AGO it loaded"),
+      // ORDER, not presence: §8 says the actionable fact leads, and a row holding every correct fact
+      // in the wrong order is the regression a presence check cannot see.
+      theSharpCaseLeads: passed(win, "THE SHARP CASE LEADS"),
+      anOlderFileIsSilent: passed(win, "A FILE OLDER THAN THE LOAD IS SILENT"),
+      anUnreadableLedgerIsSaidNotBlank: passed(win, "AN UNREADABLE LEDGER IS SAID, NOT LEFT BLANK"),
       tailIsFadedAndLiveIsNot: passed(win, "the live row is not faded and the tail is"),
       dropIsDeclaredOnTheLiveRow: passed(win, "THE LIVE ROW SAYS WHAT FELL OFF"),
       olderDoorShapeReadsLive: passed(win, "a row with no `behind` at all is live rather than faded"),

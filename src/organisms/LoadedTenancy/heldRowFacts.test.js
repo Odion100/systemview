@@ -146,6 +146,59 @@ describe("a loaded skill has one live row and a bounded tail", () => {
     return bands.find((b) => b.id === "skills").lanes[0];
   };
 
+  // ── RFC-102 §8 · WHAT THE ROW SAYS, which is the claim's actual sentence ───────────────────────
+  //
+  // THE BLIND PASS'S FINDING 2, answered here. `c-a-skills-row-says-whether-a-skill-was-loaded-or-
+  // only-claimed` promises that a procedure run FROM MEMORY "does not read the same as one just
+  // taken up" — a statement about the words on the row. Everything that existed asserted the
+  // adjacent subject: the DOOR's three fields (api/skillLoads.test.js, and the live-rows half of
+  // Test.Api.skillLoadedOrClaimed) and this band's GEOMETRY (ruler.test.js — reachesNow, startAge,
+  // lost). Not one of the four sentences `skillLane` builds was asserted anywhere, so the mapping
+  // from field to sentence — which is the whole of what he reads — was free to invert silently.
+  //
+  // Asserted on `facts` rather than by mounting, because the derivation IS the subject: the door
+  // ships the two moments and refuses to compare them (`d1` / c-no-score-before-data), so this
+  // comparison is the window's own and belongs where the window makes it.
+
+  it("LOADED AND CLAIMED-ONLY DO NOT READ THE SAME — the claim's own sentence, as two row texts", () => {
+    const loaded = laneOf({ claimedOnly: false, loadAgeMs: 12 * MIN, loadCalls: 1 }).facts.join(" | ");
+    const claimed = laneOf({ claimedOnly: true }).facts.join(" | ");
+    expect(loaded).toMatch(/skill loaded .* ago/);
+    expect(loaded).not.toMatch(/no load in the ledger's window/);
+    expect(claimed).toMatch(/claimed by a run; no load in the ledger's window/);
+    expect(claimed).not.toMatch(/skill loaded/);
+    // The two states produce DIFFERENT text — the assertion the sentence actually makes, and the one
+    // a pair of per-state checks would both pass while the rows read identically.
+    expect(loaded).not.toEqual(claimed);
+  });
+
+  it("the row says HOW LONG AGO it loaded, and counts repeat loads only when there were some", () => {
+    expect(laneOf({ claimedOnly: false, loadAgeMs: 2 * 60 * MIN, loadCalls: 1 }).facts.join(" | ")).not.toMatch(/loads/);
+    expect(laneOf({ claimedOnly: false, loadAgeMs: 2 * 60 * MIN, loadCalls: 3 }).facts.join(" | ")).toMatch(/· 3 loads/);
+  });
+
+  it("THE SHARP CASE LEADS — a file written after the copy loaded says so, and says to reload", () => {
+    const facts = laneOf({ loadedAt: NOW - 3 * 60 * MIN, fileWrittenAt: NOW - 60 * MIN, claimedOnly: false, loadAgeMs: 3 * 60 * MIN }).facts;
+    const moved = facts.findIndex((f) => /the file moved .* after this copy loaded — reload it/.test(f));
+    const loadedLine = facts.findIndex((f) => /skill loaded/.test(f));
+    expect(moved).toBeGreaterThanOrEqual(0);
+    // ORDER IS THE ASSERTION, not merely presence: §8 says the actionable one leads, and a row that
+    // buries it under "skill loaded 3h ago" has the same facts and the wrong emphasis.
+    expect(moved).toBeLessThan(loadedLine);
+  });
+
+  it("A FILE OLDER THAN THE LOAD IS SILENT — the reload line is not a decoration on every row", () => {
+    const facts = laneOf({ loadedAt: NOW - 60 * MIN, fileWrittenAt: NOW - 3 * 60 * MIN, claimedOnly: false, loadAgeMs: 60 * MIN }).facts.join(" | ");
+    expect(facts).not.toMatch(/reload it/);
+  });
+
+  it("AN UNREADABLE LEDGER IS SAID, NOT LEFT BLANK — and it is not an accusation", () => {
+    const facts = laneOf({ claimedOnly: null }).facts.join(" | ");
+    expect(facts).toMatch(/the call ledger could not be read — loaded-or-claimed is unknown/);
+    // The distinction §8 is explicit about: a missing instrument must never read as a missing load.
+    expect(facts).not.toMatch(/no load in the ledger's window/);
+  });
+
   it("the live row is not faded and the tail is", () => {
     expect(laneOf({ behind: 0 }).faded).toBe(false);
     expect(laneOf({ behind: 1 }).faded).toBe(true);
