@@ -1197,6 +1197,17 @@ module.exports = {
       theRailSurvivesTheRoundTrip: r.rail_survives_the_round_trip === true,
       itComesBackOnThePresentationHeLeft: r.clocks_pick_survives === true,
 
+      // c-one-dial-two-pages-one-value — the READ half, settled live on both faces at once. The
+      // WRITE half is a cmd he presses, which is what the behavioural declaration is for: turning
+      // this dial from a probe would turn the sweep's real clock on his machine, because
+      // `api/staleness.js` resolves its file eagerly at require time and no fixture can redirect it.
+      bothFacesAgree: r.both_faces_agree === true,
+      bothFacesMatchTheOneFile: r.both_faces_match_the_file === true,
+      // AND THE COMPARISON IS OF VALUES, NOT OF TWO SHRUGS. An unreachable door draws "?" on both
+      // faces, which would make the two agree while saying nothing — the one failure a system-wide
+      // delete dial cannot afford to read as "off".
+      neitherFaceIsAQuestionMark: r.neither_face_is_a_question_mark === true,
+
       // The store clock's own contract with the one file every shell reads
       clockReadsTheWindowOffTheDoor: passed(clock, "reads the window off the door and draws it in days"),
       clockWritesWindowAndNothingElse: passed(clock, "turning it writes `window` and ONLY `window`"),

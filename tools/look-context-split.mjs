@@ -14,6 +14,9 @@
 // boot and ONE page load, and moves between views by clicking rather than by navigating.
 import { spawn } from "child_process";
 import net from "net";
+import fs from "fs";
+import os from "os";
+import path from "path";
 import { createRequire } from "module";
 
 const require = createRequire(import.meta.url);
@@ -134,6 +137,7 @@ try {
     "the dial is a real range over the door's own band, 0 to 365");
   check("corpora_reachable_on_context", await ask("!!document.querySelector('.ctx-mgr')"),
     "the universal store — the notes and the corpora behind its lens — is here");
+  const storeFace = String(await ask("(document.querySelector('.store-clock__value')||{}).textContent || ''")).trim();
   // THE ABSENCES, WHICH ARE THE HALF THE CLAIM IS ACTUALLY ABOUT. The page keeps the Agents view
   // mounted and HIDDEN rather than destroying it (a tab is state you keep), so "not here" has to be
   // asked as not-drawn rather than not-in-the-DOM — offsetParent is null for a display:none subtree.
@@ -160,6 +164,35 @@ try {
     "the rail is drawn again, not rebuilt from an empty door");
   check("clocks_pick_survives", await ask("!!document.querySelector('.lc-dial--window')"),
     "and it came back on the presentation he left it on");
+
+  console.log("\n5 · ONE DIAL, TWO PAGES, ONE VALUE — read off both faces and off the file itself");
+  // A PURE READ, DELIBERATELY. Turning the dial here would turn the SWEEP's real clock on his
+  // machine — `api/staleness.js` resolves its file eagerly at require time, so no fixture can
+  // redirect it and a probe that writes is a probe that deletes his records on its own schedule.
+  // That is exactly why this claim was declared behavioural: the write half is a cmd he presses.
+  // What a read CAN settle is that both faces are showing the same one file, which is the half an
+  // agent should never be asked to take on trust.
+  const railFace = String(await ask("(document.querySelector('.lc-dial--window .lc-dial__value')||{}).textContent || ''")).trim();
+  let fileWindow = "absent";
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(os.homedir(), ".autobot", "context", "staleness.json"), "utf8"));
+    fileWindow = Object.prototype.hasOwnProperty.call(raw, "window") ? String(raw.window) : "absent";
+  } catch { fileWindow = "unreadable"; }
+  // The two faces render the same number in the same words — "off" for no clock, "Nd" otherwise —
+  // so they are comparable as strings without either side being asked to format like the other.
+  const expected = fileWindow === "absent" ? "off" : fileWindow === "0" ? "off" : `${fileWindow}d`;
+  check("both_faces_agree",
+    storeFace !== "" && storeFace === railFace,
+    `the general page and the rail show the same value (store "${storeFace}" · rail "${railFace}")`);
+  check("both_faces_match_the_file",
+    storeFace === expected && railFace === expected,
+    `and it is what the one file says (window ${fileWindow} → "${expected}")`);
+  // AND NEITHER IS A CONFIDENT GUESS. An unreachable door must draw "?" and not "off" — the two are
+  // the same picture of a clock nobody can read if this is ever got wrong, which is the one failure
+  // mode a system-wide delete dial cannot afford.
+  check("neither_face_is_a_question_mark",
+    storeFace !== "?" && railFace !== "?",
+    "both read a door that actually answered, so this comparison is of values and not of two shrugs");
 
   // THE LINE `headlessProof` PARSES — this script is a DOOR as well as a report, so a claim can name
   // it and an agent can run it without remembering it exists. `checks` is the count for a human; the

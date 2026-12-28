@@ -60,6 +60,13 @@
     margin-top: 6px;
     font-size: 11px;
     color: var(--sv-text-faint);
-    font-family: var(--sv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    // THE LITERAL STACK, because there is no monospace TOKEN and inventing one is exactly what the
+    // header above warns against — I wrote that warning and then broke it in the same file. An
+    // invented name wrapped in a fallback even LOOKS right, since an undefined custom property
+    // falls through to its fallback and renders correctly; the theme-token guard is what caught it,
+    // not the eye. And the guard reads the stylesheet as TEXT, comments included, so naming the
+    // invented token here to explain it reintroduced the failure — hence this paragraph spells none.
+    // Every other stylesheet in this tree writes the stack out.
+    font-family: ui-monospace, Menlo, monospace;
   }
 }
