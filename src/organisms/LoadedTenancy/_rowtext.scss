@@ -1,0 +1,96 @@
+// THE TEXT INSIDE AN EXPANDED ROW — RFC-102 §F2. Quiet chrome, the words carrying the weight; the
+// same dialect the detail list beside it speaks.
+//
+// EVERY TOKEN HERE IS ONE THAT EXISTS (src/sass/theme.scss) and the suite checks it by reading these
+// files as TEXT — comments included — so an invented name does not become safe by being explained.
+.rowtext {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--sv-text);
+
+  &--waiting,
+  &--unreachable,
+  &--absent {
+    font-size: 11.5px;
+    font-style: italic;
+    color: var(--sv-text-faint);
+  }
+
+  &__label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    color: var(--sv-text-faint);
+    margin-bottom: 3px;
+  }
+
+  &__body {
+    font-size: 12.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    // THE WORDS ARE THE POINT, so the body gets a readable measure rather than the panel's full
+    // width — a 1400px line of prose is a line nobody finishes.
+    max-width: 78ch;
+
+    // CLIPPED, NOT TRUNCATED — the text is all there and the control below reaches it. A clamp with
+    // no control is the failure this section exists to fix, one level down.
+    &--clipped {
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+
+  &__more {
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+    cursor: pointer;
+    background: none;
+    border: 1px solid var(--sv-border);
+    border-radius: 3px;
+    color: var(--sv-text-faint);
+
+    &:hover {
+      color: var(--sv-text-strong);
+      border-color: var(--sv-text-faint);
+    }
+  }
+
+  &__vias {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__via {
+    padding-left: 8px;
+    border-left: 2px solid var(--sv-border);
+  }
+
+  &__vianame {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px;
+    color: var(--sv-text-faint);
+  }
+
+  &__viatext {
+    font-size: 12px;
+  }
+
+  &__from {
+    font-size: 11px;
+    color: var(--sv-text-faint);
+    font-style: italic;
+
+    code {
+      font-family: ui-monospace, Menlo, monospace;
+      font-style: normal;
+    }
+  }
+}

@@ -37,6 +37,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { getAgent } from "../../utils/hub";
 import { cliffMark, recordState } from "../LoadedTenancy/lanes";
+import RowText from "../LoadedTenancy/RowText";
 import { humanAge, clockOf, MOMENT_KEYS, DURATION_KEYS, HOUR, DAY } from "../LoadedTenancy/ruler";
 import { interleave, deliveryAge, gaugeReading, trajectory } from "./rows";
 import "./styles.scss";
@@ -184,7 +185,7 @@ const GaugeChip = ({ lambda, reading }) => (
   </span>
 );
 
-const Row = ({ lane, now, lambda, cliffAgoMs, open, onToggle }) => {
+const Row = ({ lane, now, lambda, cliffAgoMs, open, onToggle, agent }) => {
   const g = GROUP[lane.group];
   const says = lane.lost ? LOST_SAYS[lane.group] : null;
   // A HELD LANE CARRIES NO `lost` AND SO CARRIES NO ATTRIBUTE — undefined, never "no".
@@ -223,7 +224,14 @@ const Row = ({ lane, now, lambda, cliffAgoMs, open, onToggle }) => {
           {lane.reachesNow ? <i className="lr-row__edge" title="flush to now — still in the loop" /> : null}
         </span>
       </button>
-      {open ? <Detail lane={lane} now={now} /> : null}
+      {open ? (
+        <>
+          <Detail lane={lane} now={now} />
+          {/* §F2 — the text the agent got, beside the detail rather than inside it (the detail is
+              the row's own keys, and a guard pins that). */}
+          {lane.row && lane.row.kind === "concept" ? <RowText row={lane.row} agent={agent} /> : null}
+        </>
+      ) : null}
     </div>
   );
 };
@@ -356,7 +364,7 @@ export default function LoadedRows({ agent }) {
     );
 
   const rowEl = (lane) => (
-    <Row key={lane.key} lane={lane} now={now} lambda={lambda} cliffAgoMs={cliff.agoMs} open={openKey === lane.key} onToggle={toggle} />
+    <Row key={lane.key} lane={lane} now={now} lambda={lambda} cliffAgoMs={cliff.agoMs} open={openKey === lane.key} onToggle={toggle} agent={agent} />
   );
 
   return (

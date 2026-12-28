@@ -337,15 +337,26 @@ describe("the folder itself", () => {
     .filter((f) => f.endsWith(".js") && !f.endsWith(".test.js"))
     .map((f) => [f, fs.readFileSync(path.join(here, f), "utf8")]);
 
-  it("reaches the hub at exactly two doors — `loadedRows` the read, `staleness` λ's home — and no other", () => {
-    // The bound moved with RFC-100 slice 7: the dial's λ lives in the staleness file and is reached
-    // through `Agent.staleness` (read on mount, write-through on a turn). Two doors is now the
-    // contract; a third appearing here is still the thing this test exists to catch.
+  it("reaches the hub at exactly three doors — `loadedRows`, `staleness`, `concepts` — each in ONE file, and no other", () => {
+    // THE BOUND HAS MOVED TWICE AND BOTH MOVES WERE DELIBERATE, so the count is a contract rather
+    // than a ceiling. RFC-100 slice 7 added `staleness`: the dial's λ lives in that file and is
+    // reached through `Agent.staleness` (read on mount, write-through on a turn). RFC-102 §F2 adds
+    // `concepts`: the row's TEXT is not on the row — measured against the running hub 2026-12-27,
+    // `loadedRows` ships zero body/text/prose fields — so the body comes from `Agent.concepts({})`,
+    // a read-only door this page already used for the concept views. A FOURTH appearing here is
+    // still exactly the thing this test exists to catch.
+    //
+    // AND THE PER-FILE SPLIT IS THE HALF THAT MATTERS NOW THAT THERE ARE TWO IMPORTERS. One file
+    // reaching three doors would be a component that knows too much; three doors across two files,
+    // each owning its own, is the shape. Asserting the MAP rather than a total is what makes that
+    // readable — a count going to three says nothing about which file grew.
     const importers = sources.filter(([, text]) => /utils\/hub/.test(text));
-    expect(importers.map(([f]) => f)).toEqual(["LoadedTenancy.js"]);
-    const text = importers[0][1];
-    const calls = [...text.matchAll(/\bhub\.([A-Za-z]+)\s*\(/g)].map((m) => m[1]);
-    expect([...new Set(calls)].sort()).toEqual(["loadedRows", "staleness"]);
+    const doorsOf = (text) => [...new Set([...text.matchAll(/\bhub\.([A-Za-z]+)\s*\(/g)].map((m) => m[1]))].sort();
+    const map = Object.fromEntries(importers.map(([f, text]) => [f, doorsOf(text)]));
+    expect(map).toEqual({
+      "LoadedTenancy.js": ["loadedRows", "staleness"],
+      "RowText.js": ["concepts"],
+    });
   });
 
   // THE BOUND MOVED WITH THE DECISION. This test used to forbid the words outright — `d1`'s "no

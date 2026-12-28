@@ -72,6 +72,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { getAgent } from "../../utils/hub";
 import { pctStyle } from "../../atoms/meterWidth";
 import { buildBands, cliffMark, recordState } from "./lanes";
+import RowText from "./RowText";
 import { makeRuler, humanAge, clockOf, MOMENT_KEYS, DURATION_KEYS, HOUR, DAY } from "./ruler";
 import { staleGauge } from "./gauge";
 import { deltaAxis, maxDeltaOf, BASE_DELTA_PCT, clampBaseDelta } from "./delta";
@@ -274,7 +275,7 @@ const Detail = ({ lane, now }) => (
   </dl>
 );
 
-const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
+const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct, agent }) => {
   // THE REAL FOOT WHERE THE RECORD CARRIES ONE. A dial row ships `contextTokens` — the window
   // position of its LATEST dial (G-122, latest-wins upstream), which is exactly his re-dial rule:
   // "if it's re-dialed, the bar restarts wherever the current percentage of our context is." On
@@ -479,12 +480,21 @@ const Lane = ({ lane, ruler, now, open, onToggle, lambda, cliffPct }) => {
           {says ? <span className="lt-fact lt-fact--lost">{says}</span> : null}
         </span>
       </button>
-      {open ? <Detail lane={lane} now={now} /> : null}
+      {open ? (
+        <>
+          <Detail lane={lane} now={now} />
+          {/* §F2 — WHAT THE AGENT ACTUALLY GOT, beside the detail and never folded into it. The
+              detail prints the ROW'S OWN KEYS and two guards pin that property; the body is not on
+              the row, it is on a concept one door away, so injecting it would break both guards and
+              tell the reader a lie about where the text came from. */}
+          {lane.row && lane.row.kind === "concept" ? <RowText row={lane.row} agent={agent} /> : null}
+        </>
+      ) : null}
     </div>
   );
 };
 
-const Band = ({ band, ruler, now, paths, openKey, onToggle, extra, cliffPct, lambda }) => {
+const Band = ({ band, ruler, now, paths, openKey, onToggle, extra, cliffPct, lambda, agent }) => {
   const copy = BAND[band.id];
   const state = recordState(band.source, band.lanes.length);
   return (
@@ -534,7 +544,7 @@ const Band = ({ band, ruler, now, paths, openKey, onToggle, extra, cliffPct, lam
             {typeof cliffPct === "number" ? <i className="lt-cliff__rule" style={{ left: `${cliffPct}%` }} /> : null}
           </span>
           {band.lanes.map((lane) => (
-            <Lane key={lane.key} lane={lane} ruler={ruler} now={now} open={openKey === lane.key} onToggle={onToggle} lambda={lambda} cliffPct={cliffPct} />
+            <Lane key={lane.key} lane={lane} ruler={ruler} now={now} open={openKey === lane.key} onToggle={onToggle} lambda={lambda} cliffPct={cliffPct} agent={agent} />
           ))}
         </div>
       ) : null}
@@ -1296,7 +1306,7 @@ export default function LoadedTenancy({ agent }) {
             </span>
           </h4>
           {held ? (
-            <Band band={held} ruler={shown} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={draw === "curve" ? lambda : null} />
+            <Band band={held} ruler={shown} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={draw === "curve" ? lambda : null} agent={agent} />
           ) : null}
         </section>
 
@@ -1308,7 +1318,7 @@ export default function LoadedTenancy({ agent }) {
             </span>
           </h4>
           {skills ? (
-            <Band band={skills} ruler={shown} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={draw === "curve" ? lambda : null} />
+            <Band band={skills} ruler={shown} now={now} paths={paths} openKey={openKey} onToggle={toggle} cliffPct={cliffPct} lambda={draw === "curve" ? lambda : null} agent={agent} />
           ) : null}
         </section>
 
@@ -1329,6 +1339,7 @@ export default function LoadedTenancy({ agent }) {
               onToggle={toggle}
               cliffPct={cliffPct}
               lambda={draw === "curve" ? lambda : null}
+              agent={agent}
               extra={
                 counts.alsoHeld ? (
                   <span className="lt-band__note">

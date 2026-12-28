@@ -45,6 +45,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getAgent } from "../../utils/hub";
 import { buildBands, cliffMark, recordState } from "../LoadedTenancy/lanes";
+import RowText from "../LoadedTenancy/RowText";
 import { humanAge, clockOf, MOMENT_KEYS, DURATION_KEYS, HOUR, DAY } from "../LoadedTenancy/ruler";
 import { windowFrame, lastMet, firstMet, weightOf, rowGauge, clockOrder, curvePoints } from "./clocks";
 import { useExplainerVariant } from "../LoadedTenancy/explainers";
@@ -229,7 +230,7 @@ const ClockFace = ({ frame, lambda, pd, weight, s, bar }) => {
   );
 };
 
-const Row = ({ lane, frame, lambda, now, bar, open, onToggle }) => {
+const Row = ({ lane, frame, lambda, now, bar, open, onToggle, agent }) => {
   const last = lastMet(lane, now);
   const first = firstMet(lane);
   const weight = weightOf(lane.row);
@@ -295,12 +296,19 @@ const Row = ({ lane, frame, lambda, now, bar, open, onToggle }) => {
           {says ? <span className="lc-fact lc-fact--lost">{says}</span> : null}
         </span>
       </button>
-      {open ? <Detail lane={lane} now={now} /> : null}
+      {open ? (
+        <>
+          <Detail lane={lane} now={now} />
+          {/* §F2 — the text the agent got, beside the detail rather than inside it (the detail is
+              the row's own keys, and a guard pins that). */}
+          {lane.row && lane.row.kind === "concept" ? <RowText row={lane.row} agent={agent} /> : null}
+        </>
+      ) : null}
     </div>
   );
 };
 
-const Band = ({ band, frame, lambda, now, bar, paths, openKey, onToggle, extra }) => {
+const Band = ({ band, frame, lambda, now, bar, paths, openKey, onToggle, extra, agent }) => {
   const copy = BAND[band.id];
   const state = recordState(band.source, band.lanes.length);
   // THE SORT IS THE SCHEDULER'S (RFC-100 §4): least recently delivered first — the order the budget
@@ -331,7 +339,7 @@ const Band = ({ band, frame, lambda, now, bar, paths, openKey, onToggle, extra }
       {ordered.length ? (
         <div className="lc-rows">
           {ordered.map((lane) => (
-            <Row key={lane.key} lane={lane} frame={frame} lambda={lambda} now={now} bar={bar} open={openKey === lane.key} onToggle={onToggle} />
+            <Row key={lane.key} lane={lane} frame={frame} lambda={lambda} now={now} bar={bar} open={openKey === lane.key} onToggle={onToggle} agent={agent} />
           ))}
         </div>
       ) : null}
@@ -881,7 +889,7 @@ export default function LoadedClocks({ agent }) {
             </span>
           </h4>
           {held ? (
-            <Band band={held} frame={frame} lambda={lambda} now={now} bar={bar} paths={paths} openKey={openKey} onToggle={toggle} />
+            <Band band={held} frame={frame} lambda={lambda} now={now} bar={bar} paths={paths} openKey={openKey} onToggle={toggle} agent={agent} />
           ) : null}
         </section>
 
@@ -893,7 +901,7 @@ export default function LoadedClocks({ agent }) {
             </span>
           </h4>
           {skills ? (
-            <Band band={skills} frame={frame} lambda={lambda} now={now} bar={bar} paths={paths} openKey={openKey} onToggle={toggle} />
+            <Band band={skills} frame={frame} lambda={lambda} now={now} bar={bar} paths={paths} openKey={openKey} onToggle={toggle} agent={agent} />
           ) : null}
         </section>
 
@@ -912,6 +920,7 @@ export default function LoadedClocks({ agent }) {
               paths={paths}
               openKey={openKey}
               onToggle={toggle}
+              agent={agent}
               extra={
                 counts.alsoHeld ? (
                   <span className="lc-band__note">

@@ -198,6 +198,54 @@ try {
   // it and an agent can run it without remembering it exists. `checks` is the count for a human; the
   // named keys are what the spec asserts, because deleting a check must make its key ABSENT rather
   // than make a total smaller.
+  console.log("\n6 · §F2 — PRESSING A HELD ROW SHOWS THE TEXT THE AGENT GOT");
+  // Back on the Agents view, on the LEDGER presentation (where a held lane is pressable), expand the
+  // first held lane and read what appears. The claims say "when he PRESSES a held row, he READS" —
+  // the subject is the rendered row, which is why this is here and not only in jest.
+  await ask("(()=>{const b=[...document.querySelectorAll('.lcr__tab')].find(e=>e.textContent.trim()==='ledger'); if(b) b.click(); return !!b;})()");
+  await sleep(800);
+  const pressed = await ask(`(()=>{
+    const l=[...document.querySelectorAll('.lt-lane')];
+    for (const e of l) { const b=e.querySelector('button,[role="button"]'); if(b){ b.click(); return true; } }
+    return false;
+  })()`);
+  await sleep(1400);
+  check("a_held_row_opens", pressed === true, "a held lane expands when pressed");
+  const textBlocks = await ask("document.querySelectorAll('.rowtext').length");
+  check("row_shows_the_text_block", textBlocks > 0, `the expanded row carries a text block (${textBlocks})`);
+  // THE WORDS, NOT A NAME. An expanded row that merely has the block is not the claim — the claim is
+  // that the CONCEPT'S OWN BODY is on screen, so this asserts real prose length rather than presence.
+  const bodyLen = await ask("(()=>{const e=document.querySelector('.rowtext__body'); return e ? e.textContent.trim().length : 0;})()");
+  check("row_shows_real_prose", bodyLen > 40, `and the body is real prose, not a label (${bodyLen} chars)`);
+  // AND IT IS NOT ONE OF THE HONEST-FAILURE STATES. "did not answer" and "holds nothing" are correct
+  // things to draw and would both satisfy a presence check, so they are excluded by name — otherwise
+  // this whole section greens on a page that is telling the reader it has nothing.
+  const rowtextText = await ask("(document.querySelector('.rowtext')||{}).textContent || ''");
+  check("row_text_is_not_an_excuse",
+    !/did not answer|holds nothing at this address|reading the concept set/i.test(rowtextText),
+    "the block is showing TEXT, not one of its own honest absence states");
+
+  console.log("\n7 · §F2 — LONG TEXT OPENS AGAIN, IN PLACE");
+  const clipped = await ask("document.querySelectorAll('.rowtext__body--clipped').length");
+  const moreBtns = await ask("document.querySelectorAll('.rowtext__more').length");
+  // A CLIPPED BODY WITHOUT A CONTROL IS THE DEFECT THIS SECTION FIXES, so the invariant is asserted
+  // in BOTH directions rather than only looking for a button: every clipped body has a control, and
+  // a page whose bodies all fit legitimately shows neither.
+  check("clipped_bodies_all_have_a_control", clipped === 0 || moreBtns >= clipped,
+    `every clipped body carries a control to reach the rest (clipped ${clipped}, controls ${moreBtns})`);
+  if (moreBtns > 0) {
+    const before = await ask("document.querySelectorAll('.rowtext__body--clipped').length");
+    await ask("document.querySelector('.rowtext__more').click()");
+    await sleep(500);
+    const after = await ask("document.querySelectorAll('.rowtext__body--clipped').length");
+    check("the_second_expansion_opens_in_place", after < before,
+      `pressing it unclips the text where it sits (${before} clipped -> ${after})`);
+  } else {
+    // NO SILENT CAP: say that the case was not exercised rather than letting its key be absent and
+    // read as covered.
+    console.log("  ·   no body on this page is long enough to clip — the in-place expansion was NOT exercised live");
+  }
+
   console.log(`\nresult: ${JSON.stringify({ ...named, checks: Object.keys(named).length, problems: problems.length })}`);
   if (problems.length) {
     console.log(`\n${problems.length} PROBLEM(S):`);

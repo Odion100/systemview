@@ -1222,4 +1222,65 @@ module.exports = {
       clockCases: clock.tests || 0,
     };
   },
+
+  // RFC-102 §F2 — a held row expands to the TEXT the agent got, and long text expands again in place.
+  //
+  // THREE LAYERS, AND THE REASON IS THE ONE THIS RFC ALREADY PAID FOR ONCE. `conceptText` is the pure
+  // join and is asserted as a function. `RowText` is what he SEES and is asserted by mounting. And the
+  // live page is asserted in a browser, because the claims say "when he PRESSES a held row he READS"
+  // — §F's proofs stopped at a module's return value against exactly that wording earlier in this
+  // same document, so the lesson is spent here rather than paid for twice.
+  //
+  // THE PREMISE IN §F2 WAS TWO-THIRDS WRONG AND THE DOOR IS WHY IT IS KNOWN. The section asserted the
+  // surface "already knows all three"; measured against the running hub 2026-12-27, `loadedRows`
+  // ships the via sentences and ZERO body/text/prose. The body is one door away —
+  // `Agent.concepts({})`, which this page already called — so this is a JOIN, and the join needs a
+  // LADDER WALK: exact-address matching resolves 2 of 10 live rows, the bare ids the other 8.
+  async rowText() {
+    const probe = await headlessProof("look-context-split.mjs");
+    const unit = await jest("conceptText|rowText");
+    const r = (probe.ran && probe.result) || {};
+    return {
+      probeRan: probe.ran === true,
+      unitProducedResults: (unit.tests || 0) > 0,
+      unitFailed: unit.failed || 0,
+      whyNot: [probe.ran ? null : probe.why || "the probe did not complete", unit.why].filter(Boolean).join(" · "),
+
+      // c-a-row-expands-to-the-text-the-agent-got — read off the live page
+      aHeldRowOpens: r.a_held_row_opens === true,
+      theRowShowsATextBlock: r.row_shows_the_text_block === true,
+      andItIsRealProseNotALabel: r.row_shows_real_prose === true,
+      // THE BLOCK'S OWN HONEST-ABSENCE STATES ARE EXCLUDED BY NAME. "did not answer" and "holds
+      // nothing at this address" are correct things to draw and would both satisfy a presence check,
+      // so without this the section greens on a page telling the reader it has nothing.
+      andNotOneOfItsOwnAbsenceStates: r.row_text_is_not_an_excuse === true,
+
+      // c-long-text-in-a-row-expands-rather-than-truncating
+      everyClippedBodyHasAControl: r.clipped_bodies_all_have_a_control === true,
+      theSecondExpansionOpensInPlace: r.the_second_expansion_opens_in_place === true,
+
+      // The join itself — the ladder walk is the whole risk and an exact-match join would have
+      // shipped looking correct while answering for a fifth of the rows.
+      bareIdResolvesUpTheLadder: passed(unit, "A BARE ID RESOLVES UP THE LADDER"),
+      theLadderPrefersTheNearestRung: passed(unit, "the ladder prefers the agent's own concept"),
+      anotherAgentsConceptIsLast: passed(unit, "ANOTHER AGENT'S CONCEPT IS LAST"),
+      aWrongScopeDoesNotFallBack: passed(unit, "DOES NOT FALL BACK TO THE LADDER"),
+      absentIsNullNotAnEmptyBody: passed(unit, "ABSENT IS NULL"),
+      viasComeOffTheRowNotTheConcept: passed(unit, "THE VIAS COME OFF THE ROW"),
+
+      // What he reads, asserted by mounting rather than by the resolver's return value
+      heReadsTheConceptsOwnWords: passed(unit, "HE READS THE CONCEPT'S OWN WORDS"),
+      heReadsEachRoutesSentence: passed(unit, "AND THE SENTENCE EACH ROUTE WROTE ABOUT IT"),
+      longTextClipsAndOpensInPlace: passed(unit, "LONG TEXT CLIPS AND OPENS AGAIN IN PLACE"),
+      shortTextGetsNoControl: passed(unit, "SHORT TEXT GETS NO CONTROL"),
+      aLadderResolutionSaysSo: passed(unit, "A LADDER RESOLUTION SAYS SO"),
+      anUnansweredDoorSaysSo: passed(unit, "AN UNANSWERED DOOR SAYS SO"),
+      theDoorIsReadOncePerPage: passed(unit, "THE DOOR IS READ ONCE FOR THE WHOLE PAGE"),
+      aFailedReadDoesNotPoisonTheCache: passed(unit, "A FAILED READ DOES NOT POISON THE CACHE"),
+
+      probeChecks: r.checks || 0,
+      probeProblems: r.problems,
+      unitCases: unit.tests || 0,
+    };
+  },
 };
