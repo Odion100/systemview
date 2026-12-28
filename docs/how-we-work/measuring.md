@@ -223,6 +223,36 @@ remedy that followed was a targeted exclusion rather than a global setting, whic
 piece of work entirely. A measurement handed to somebody disinterested comes back either confirmed
 or improved, and there is no third outcome worth avoiding.
 
+
+### The HEDGE is where a delegated number does its damage — `19+` reads as careful and asserts a floor nobody measured
+
+The section above is about a delegated ABSENCE. This is about a delegated COUNT, and the tell is a
+hedge: `19+`, `~20`, `at least a dozen`, `19 or so`. A hedge on your own measurement is honest — it
+says the population was bounded and names the bound. **A hedge on a number somebody else handed you
+is the opposite: it converts an unverified figure into a floor, and the floor is the part that gets
+acted on.**
+
+Measured 2026-12-28 on buAPI's G-169. The gap's scope section read *"`{ type: Profile }` appears on
+19 paths across Media, Basketball, Profiles and Networking"*, and its design deferred the real fix to
+an RFC *"because it touches 19+ paths across four services."* The number came from a subagent's
+report and was passed on with a plus sign. One grep with its denominator —
+`grep -rn 'type: Profile\b' --include='*.js' .` — returned **17 wrapped declarations, 3 comment
+lines, and one site that already does it correctly**. Its own author's account, which is why it is
+quotable rather than inferred: *"the most load-bearing number in my gap and I did not count it… the
+shape that reads as careful while asserting a bound nobody measured."*
+
+> **A hedge points one way.** `19+` is not vague, it is a CLAIM that the figure is at least 19 — so
+> it is false at 17, wrong in precisely the direction the plus sign appears to guard. A number you
+> did not measure gets no decoration: write *"reported as 19 by a delegated read, not counted here"*,
+> or count it.
+
+**And the cost is not the two digits.** That number was the whole argument for deferring the fix to
+its own RFC, and a count is what a reader uses to size work they cannot see. Re-counted at 17 — with
+one of the sites already carrying the correct declaration eight lines from a broken one in the same
+file — the deferral survived but its reasoning changed completely: the RFC stopped being about
+discovering a mechanism and became about ordering, a coexistence window, and seventeen suites going
+green. **A carried number does not just risk being wrong; it decides the shape of the work built on
+top of it.**
 ## Say what you did not check
 
 A green result is evidence only about what it covers, and **the sentence that makes a report
