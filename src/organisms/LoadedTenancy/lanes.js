@@ -28,6 +28,52 @@ import { humanAge } from "./ruler";
 
 const clamp0 = (n) => (Number.isFinite(n) ? Math.max(0, n) : null);
 
+// ONE CONCEPT, ONE LANE — merging what an older door shipped per run. The merge rules mirror the
+// door's exactly (earliest acquaintance, newest position, summed deliveries, heaviest weight,
+// every route) so the two paths cannot disagree about one row; keeping them in step is the price
+// of having the rule in two places, and the alternative is a surface that draws a collision.
+const foldHolds = (rows) => {
+  const by = new Map();
+  for (const r of rows || []) {
+    if (!r || typeof r !== "object") continue;
+    const key = r.address || `${r.scope}/${r.id}`;
+    const seen = by.get(key);
+    const runs = Array.isArray(r.runs) && r.runs.length ? r.runs : r.run ? [r.run] : [];
+    if (!seen) {
+      // THE DOOR'S OWN RECORD, UNTOUCHED, when there is nothing to merge — which is the ordinary
+      // case, since the door folds already. Two guards in this folder exist to catch a surface
+      // quietly reshaping the record it was handed ("the detail prints the row object's own keys"),
+      // and they caught this fold adding `runs` and `as` to rows that needed neither. A merge
+      // genuinely has to produce a new shape; a singleton does not, so it is passed through.
+      by.set(key, r);
+      continue;
+    }
+    // From here a merge is really happening, so the row becomes a new object rather than mutating
+    // the door's — the caller's array is not ours to write into.
+    if (!Object.prototype.hasOwnProperty.call(seen, "__merged")) {
+      const base = { ...seen, runs: Array.isArray(seen.runs) && seen.runs.length ? [...seen.runs] : seen.run ? [seen.run] : [], as: [...(seen.as || [])], __merged: true };
+      by.set(key, base);
+    }
+    const merged = by.get(key);
+    for (const x of runs) if (!merged.runs.includes(x)) merged.runs.push(x);
+    for (const a of r.as || []) if (!merged.as.some((y) => y.via === a.via && y.relationship === a.relationship)) merged.as.push(a);
+    if (Number.isFinite(r.heldAt) && r.heldAt && (!merged.heldAt || r.heldAt < merged.heldAt)) {
+      merged.heldAt = r.heldAt;
+      merged.heldForMs = r.heldForMs;
+    }
+    if (r.pos && (!merged.pos || (r.pos.at || 0) > (merged.pos.at || 0))) merged.pos = r.pos;
+    merged.deliveries = (Number(merged.deliveries) || 0) + (Number(r.deliveries) || 0);
+    if (Number.isFinite(r.weight) && r.weight > 0 && !(Number(merged.weight) >= r.weight)) merged.weight = r.weight;
+  }
+  // `__merged` is bookkeeping for this function and never leaves it — a flag in the record would be
+  // exactly the quiet reshaping the guards above are about.
+  return [...by.values()].map((r) => {
+    if (!r.__merged) return r;
+    const { __merged, ...rest } = r;
+    return rest;
+  });
+};
+
 // ── WHAT A HELD ROW SAYS BESIDE ITS AGE — RFC-102 §F ─────────────────────────────────────────────
 //
 // WEIGHT, AND "NOBODY WEIGHTED THIS" AS A DIFFERENT ANSWER FROM 1. Weight is the one number that
@@ -57,6 +103,18 @@ const originFact = (r) => {
   return `from ${named.join(" and ")}`;
 };
 
+// EVERY RUN HOLDING IT, because the row is now one per concept and the owners are plural (RFC-102
+// §D: ownership stays plural, the row goes singular). Saying "run X" on a row two runs own would
+// name one owner and hide the other — and the plural is also what makes "released when the LAST run
+// closes" readable from the row, since a closing run drops off the list and the row stands until
+// the list is empty.
+const runsFact = (r) => {
+  const runs = Array.isArray(r.runs) && r.runs.length ? r.runs : r.run ? [r.run] : [];
+  if (!runs.length) return "no run on the hold";
+  if (runs.length === 1) return `run ${runs[0]}`;
+  return `held by ${runs.length} runs: ${runs.join(", ")}`;
+};
+
 // A MARK AT NOW IS EITHER FRESHLY HELD OR A STAND-IN, AND THE TWO READ IDENTICALLY. G-159's rule is
 // right — a row with no measured position plants at now, because the alternative is lying at the
 // origin — and G-161 §3 measured the consequence: the rows most likely to look freshly-held are
@@ -78,12 +136,14 @@ function heldLane(r, now) {
       ? clamp0(now - r.heldAt)
       : null;
   return {
-    // THE RUN IS PART OF THE IDENTITY. The held set is PER RUN — one concept held by four runs is
-    // four rows — so a key of scope+id alone collides the moment two runs hold the same concept.
-    // Duplicate React keys are not cosmetic: measured in his window 2026-12-26, the standing band
-    // carried 53 lanes for 25 holds, the leftovers frozen at whatever λ the dial held when their
-    // duplicate appeared ("why aren't all the curves being affected by the top bar?" — that).
-    key: `held/${r.run || "(no run)"}/${r.scope}/${r.id}`,
+    // THE CONCEPT IS THE IDENTITY, because the door folds per-run store rows into one row per
+    // concept now (RFC-102 §D). The run used to be part of the key for a real reason — a per-run
+    // set collides on scope+id the moment two runs hold one concept, and duplicate React keys are
+    // not cosmetic: measured in his window 2026-12-26, the standing band carried 53 lanes for 25
+    // holds, the leftovers frozen at whatever λ the dial held when their duplicate appeared ("why
+    // aren't all the curves being affected by the top bar?" — that). The fold removes the collision
+    // at its source, so the address is the key and a concept can no longer appear twice.
+    key: `held/${r.address || `${r.scope}/${r.id}`}`,
     group: "held",
     name: r.id || "(no id)",
     sub: r.scope || "(no scope)",
@@ -98,7 +158,7 @@ function heldLane(r, now) {
       start === null ? "no entry moment recorded" : `held ${humanAge(start)}`,
       weightFact(r),
       originFact(r),
-      r.run ? `run ${r.run}` : "no run on the hold",
+      runsFact(r),
       standingInFact(r),
     ].filter(Boolean),
     row: r,
@@ -190,7 +250,14 @@ export function buildBands(res) {
   const bands = [
     {
       id: "held",
-      lanes: (res.held || []).map((r) => heldLane(r, now)),
+      // FOLDED HERE TOO, AND NOT ONLY AT THE DOOR (RFC-102 §D). The door returns one row per
+      // concept with `runs` plural — but a window is served by whatever hub is running, and this
+      // repo's hub is a plain node process with no reloader, so a bundle can legitimately meet an
+      // api/ half it predates. Unfolded rows share an address, the address is the React key, and
+      // duplicate keys are not cosmetic: measured in his window 2026-12-26, the standing band drew
+      // 53 lanes for 25 holds with the leftovers frozen at an earlier λ. Folding at the surface
+      // makes that impossible whatever answers the door.
+      lanes: foldHolds(res.held || []).map((r) => heldLane(r, now)),
       source: (res.sources && res.sources.holds) || null,
       count: res.counts ? res.counts.held : (res.held || []).length,
     },

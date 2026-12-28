@@ -1155,3 +1155,81 @@ test("A SKILL HAS ONE LIVE ROW AND A SHORT GREYED TAIL — the older runs fall o
     assert.equal(r.counts.skills, rows.length);
   });
 });
+
+// RFC-102 §D (the RUN axis) — ONE CONCEPT IS ONE ROW, OWNED BY EVERY RUN THAT COLLECTED IT.
+//
+// The store keeps per-run rows and that stays: RFC-095 settled it, and a hold has to clear when its
+// OWN run closes. §D says "ownership stays plural; the row and the delivery go singular" — so this
+// is about the ROW this door produces, not about the store's keying.
+//
+// Measured 2026-12-27 (G-161 §1): `stanza`, `run` and `rfc` each held by skill:planning AND
+// skill:rfc-authoring — three concepts, six rows, deliveries: 2 apiece.
+test("TWO RUNS HOLDING ONE CONCEPT ARE ONE ROW OWNED BY BOTH — the first acquaintance keeps its date, the ROT clock takes the newest delivery, and the deliveries SUM because the budget really was spent twice", () => {
+  const holds = {
+    holds: [
+      {
+        id: "rfc", scope: "system", run: "skill:planning", by: "systemview-test", heldAt: NOW - 90 * MIN,
+        as: [{ via: "rfc:RFC-102", relationship: "what the document is" }],
+        deliveredAt: [{ at: NOW - 80 * MIN, p: 0.1, moment: "collection" }],
+      },
+      {
+        id: "rfc", scope: "system", run: "skill:rfc-authoring", by: "systemview-test", heldAt: NOW - 30 * MIN,
+        as: [{ via: "skill:rfc-authoring", relationship: "what the procedure executes", weight: 2 }],
+        deliveredAt: [{ at: NOW - 10 * MIN, p: 0.4, moment: "dial" }],
+      },
+      // A control that must NOT fold into it — same id, different scope is a different concept.
+      { id: "rfc", scope: "project:x", run: "skill:planning", by: "systemview-test", heldAt: NOW - 20 * MIN },
+    ],
+  };
+  withWorld({ holds, dials: "", runs: {} }, ({ loadedRows }) => {
+    const r = loadedRows({ agent: "systemview-test", now: NOW });
+    assert.equal(r.held.length, 2, "three store rows fold to two concepts, and the scope control did not merge");
+
+    const row = r.held.find((x) => x.address === "concept:rfc");
+    assert.ok(row, `the system-scoped row is missing: ${JSON.stringify(r.held.map((x) => x.address))}`);
+
+    // EVERY OWNER NAMED — which is what makes "released when the LAST run closes" readable: one run
+    // closing takes its store row, this row survives on the other, and it goes when the last does.
+    assert.deepEqual(row.runs.sort(), ["skill:planning", "skill:rfc-authoring"]);
+
+    // THE FIRST ACQUAINTANCE KEEPS ITS DATE (RFC-099 c-a-second-meeting-never-erases-the-first).
+    assert.equal(row.heldAt, NOW - 90 * MIN, "the fold took the newer run's date and lost the first meeting");
+
+    // THE ROT CLOCK IS THE OTHER WAY — the newest positioned delivery, which is the clock §D means
+    // by "restarts its clock". Two different clocks, and that is why they move in opposite directions.
+    assert.equal(row.pos.at, NOW - 10 * MIN);
+    assert.equal(row.pos.p, 0.4);
+
+    // THE COST IS NOT HIDDEN. Folding deliveries to 1 would conceal the double spend the fold exists
+    // to stop paying, which would make this change unmeasurable from the outside.
+    assert.equal(row.deliveries, 2);
+
+    // One author said it rots fast, so it rots fast — the same rule as the per-via derivation.
+    assert.equal(row.weight, 2);
+
+    // BOTH SENTENCES SURVIVE, one per route, so the fold loses nothing a reader was owed.
+    assert.equal(row.as.length, 2);
+    assert.deepEqual(row.as.map((a) => a.via).sort(), ["rfc:RFC-102", "skill:rfc-authoring"]);
+  });
+});
+
+test("...and when ONE of the two runs closes, the row is still standing — it goes only when the last owner does", () => {
+  // Closing a run is `releaseRun` removing THAT run's store rows. Simulated here as the file the
+  // door would then read, because the door's claim is about what survives in the row, not about who
+  // did the removing — and a test that re-implemented releaseRun would be asserting its own copy.
+  const after = (rows) => {
+    let out;
+    withWorld({ holds: { holds: rows }, dials: "", runs: {} }, ({ loadedRows }) => {
+      out = loadedRows({ agent: "systemview-test", now: NOW });
+    });
+    return out.held;
+  };
+  const planning = { id: "rfc", scope: "system", run: "skill:planning", by: "systemview-test", heldAt: NOW - 90 * MIN };
+  const authoring = { id: "rfc", scope: "system", run: "skill:rfc-authoring", by: "systemview-test", heldAt: NOW - 30 * MIN };
+
+  assert.equal(after([planning, authoring]).length, 1, "both open: one row");
+  const one = after([planning]);
+  assert.equal(one.length, 1, "one closed: the row is STILL STANDING");
+  assert.deepEqual(one[0].runs, ["skill:planning"], "and it names only the owner that is left");
+  assert.equal(after([]).length, 0, "the last one closed: the row is gone, not greyed");
+});

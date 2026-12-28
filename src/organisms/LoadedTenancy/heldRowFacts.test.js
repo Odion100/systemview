@@ -170,3 +170,40 @@ describe("a loaded skill has one live row and a bounded tail", () => {
     expect(laneOf({}).facts.some((f) => /not shown/.test(f))).toBe(false);
   });
 });
+
+// RFC-102 §D (the RUN axis) — the row is one per concept and its owners are plural.
+describe("a held row names every run holding it", () => {
+  const facts = (over) => {
+    const { bands } = buildBands(answer([held(over)]));
+    return bands.find((b) => b.id === "held").lanes[0].facts;
+  };
+  const keyOf = (over) => {
+    const { bands } = buildBands(answer([held(over)]));
+    return bands.find((b) => b.id === "held").lanes[0].key;
+  };
+
+  it("one owner reads as one run", () => {
+    expect(facts({ runs: ["skill:rfc-execution"] })).toContain("run skill:rfc-execution");
+  });
+
+  it("TWO OWNERS ARE BOTH NAMED — naming one would hide the other", () => {
+    expect(facts({ runs: ["skill:planning", "skill:rfc-authoring"] })).toContain(
+      "held by 2 runs: skill:planning, skill:rfc-authoring",
+    );
+  });
+
+  it("falls back to the scalar the older door shipped", () => {
+    expect(facts({ runs: undefined, run: "skill:planning" })).toContain("run skill:planning");
+  });
+
+  it("says so when nothing owns it", () => {
+    expect(facts({ runs: [], run: null })).toContain("no run on the hold");
+  });
+
+  it("THE KEY IS THE CONCEPT, so one concept can no longer draw twice", () => {
+    // The run used to be in the key because the set was per run; the fold removed the collision at
+    // its source. A key still carrying the run would re-split exactly what the door just merged.
+    expect(keyOf({ runs: ["a", "b"] })).toBe("held/concept:system:run");
+    expect(keyOf({ runs: ["a", "b"] })).toBe(keyOf({ runs: ["c"] }));
+  });
+});

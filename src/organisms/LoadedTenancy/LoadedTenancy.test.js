@@ -1140,11 +1140,23 @@ describe("one concept held by several runs", () => {
     ],
   });
 
-  it("renders a row PER HOLD with no React key collision — the run joins the key", async () => {
+  // THIS ASSERTION WAS DELIBERATELY RETIRED AND REPLACED, not worked around. It used to pin "a row
+  // PER HOLD, the run joins the key" — the per-run set drawn as it was stored. RFC-102 §D reverses
+  // the DISPLAY half of that ("ownership stays plural; the row and the delivery go singular"), so
+  // two runs holding one concept is now one row that names both owners. Keeping the old pin green
+  // would have meant declining the section.
+  //
+  // THE KEY-COLLISION HALF OF IT STILL MATTERS AND IS ASSERTED HARDER: the fixture feeds UNFOLDED
+  // rows straight to the component, which is exactly what a window served by a hub that predates
+  // the door's fold receives — and a collision there is the measured 53-lanes-for-25-holds bug.
+  it("TWO RUNS HOLDING ONE CONCEPT ARE ONE ROW NAMING BOTH — and unfolded input still cannot collide a key", async () => {
     const spy = jest.spyOn(console, "error").mockImplementation(() => {});
     const { container } = await mount(TWO_RUNS_ONE_CONCEPT);
     const named = [...container.querySelectorAll(".lt-lane--held .lt-lane__name")].map((n) => n.textContent);
-    expect(named.filter((n) => n === "rfc")).toHaveLength(2);
+    expect(named.filter((n) => n === "rfc")).toHaveLength(1);
+    // The population, so "one row" cannot pass by the band having rendered nothing at all.
+    expect(named.sort()).toEqual(["cliff-table", "rfc"]);
+    expect(container.textContent).toContain("held by 2 runs: r-planning, r-execution");
     expect(spy.mock.calls.filter((c) => String(c[0]).includes("same key"))).toHaveLength(0);
     spy.mockRestore();
   });

@@ -171,7 +171,62 @@ function heldRows({ agent, now }) {
         })),
     }))
     .sort((a, b) => (b.heldAt || 0) - (a.heldAt || 0));
-  return { held, reachable, absent };
+
+  // ── ONE CONCEPT IS ONE ROW — RFC-102 §D, THE RUN AXIS ──────────────────────────────────────────
+  //
+  // THE STORE KEEPS PER-RUN ROWS AND THAT IS CORRECT: RFC-095 settled it ("per run, not flat — an
+  // agent with two procedures open is working from two sets") because a hold has to clear when ITS
+  // OWN run closes, and ownership is what the store is for. §D does not reverse that — it says
+  // "ownership stays plural; the row and the delivery go singular", and ownership is the store while
+  // the row is THIS DOOR and the delivery is the composer. So the fold lives here, where the thing
+  // being produced is the row he reads, and the store's keying is untouched.
+  //
+  // MEASURED 2026-12-27 (G-161 §1): `stanza`, `run` and `rfc` each held by `skill:planning` AND
+  // `skill:rfc-authoring` — three concepts, six rows, and `deliveries: 2` apiece. His reading, and
+  // it is the fix: "shouldn't it replace the existing one and start it over on its timer? It's just
+  // going to be injected again."
+  //
+  // WHAT THE FOLD KEEPS AND WHY EACH ONE:
+  //   runs       — EVERY owner, so "released when the LAST run closes" is readable from the row:
+  //                one run closing drops its store row, the folded row survives on the other, and
+  //                the row vanishes only when the last owner goes. Nothing extra is needed for that
+  //                claim; it falls out of folding a per-run store.
+  //   heldAt     — the EARLIEST. The first acquaintance keeps its date (RFC-099
+  //                `c-a-second-meeting-never-erases-the-first`), so "held 2h" is how long this
+  //                agent has had the concept and not how long its newest run has.
+  //   pos        — the LATEST positioned. This is the clock §D means by "restarts its clock": the
+  //                rot reading runs from the last DELIVERY, so a second collection restarting it is
+  //                exactly what folding on the newest position does. Two different clocks, which is
+  //                why heldAt going the other way is not a contradiction.
+  //   deliveries — the SUM, because the budget really was spent that many times. Folding it to 1
+  //                would hide the cost the fold exists to stop paying.
+  //   weight     — the MAX, mirroring the per-via rule one level down: if one author says it rots
+  //                fast, it rots fast.
+  const foldHeld = (list) => {
+    const by = new Map();
+    for (const r of list) {
+      const seen = by.get(r.address);
+      if (!seen) {
+        by.set(r.address, { ...r, runs: r.run ? [r.run] : [] });
+        continue;
+      }
+      if (r.run && !seen.runs.includes(r.run)) seen.runs.push(r.run);
+      if (r.heldAt && (!seen.heldAt || r.heldAt < seen.heldAt)) {
+        seen.heldAt = r.heldAt;
+        seen.heldForMs = r.heldForMs;
+      }
+      if (r.pos && (!seen.pos || (r.pos.at || 0) > (seen.pos.at || 0))) seen.pos = r.pos;
+      seen.deliveries = (seen.deliveries || 0) + (r.deliveries || 0);
+      if (r.weight !== null && (seen.weight === null || r.weight > seen.weight)) seen.weight = r.weight;
+      for (const a of r.as || []) if (!seen.as.some((x) => x.via === a.via && x.relationship === a.relationship)) seen.as.push(a);
+      // `run` stays the NEWEST owner rather than becoming a joined string: the window wants a list
+      // it can render as it likes, and a scalar that has quietly become prose is the field every
+      // reader downstream gets wrong once.
+      if ((r.heldAt || 0) > (seen.heldAt || 0)) seen.run = r.run;
+    }
+    return [...by.values()];
+  };
+  return { held: foldHeld(held), reachable, absent };
 }
 
 // ── touched · concepts ─────────────────────────────────────────────────────────────────────────
