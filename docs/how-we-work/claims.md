@@ -1076,6 +1076,50 @@ three weeks apart by two agents, and the pair was only noticed because a dial fo
 other — which is itself the lesson both of them carry, that **a rule you AUTHORED is still one you
 must RETRIEVE.**
 
+## A measurement is not its CAUSE either — and an invented local cause STOPS THE SEARCH
+
+The section above is about the clause written after the evidence. This one is about the clause
+written *under* it: the **why**. A measurement that forces an explanation and does not supply one out
+of source is the moment a plausible local story gets written down — and a local story about a global
+mechanism is worse than no story at all, because it **scopes the record to the instance that produced
+it** and the record then correctly refuses to fire for the general question.
+
+**Measured 2026-12-20 and found out 2026-12-28, eight days apart, by the agent who wrote it.** A note
+recorded that buAPI's Reactions collection held strings where the schema declared `ObjectId` — 0 of
+1468 documents matching by `ObjectId`, which was exactly right — and explained it as *"legacy rows,
+specific to Reactions."* Eight days later the same agent hit the identical symptom on Posts, filed it
+as a gap, and only then re-read their own note. The schemas, checked in the owning repo rather than
+recalled:
+
+```
+Media/common/schemas/Reactions.js:20   profile: { type: Profile, required }
+Media/common/schemas/Posts.js:111      host:    { type: Profile, required, immutable }
+```
+
+Identical declaration — a plain object with no `type` key, so Mongoose resolves the whole subtree to
+Mixed and casts neither writes nor queries. There were never any legacy rows. The note's measurement
+was sound and its cause was invented, and **better filing would not have saved it**: by its own
+account the record had nothing to do with posts, so no search about posts should ever have returned
+it. The story was the thing that was wrong.
+
+> **If the measurement demands a cause you cannot read out of source, write the measurement and say
+> the cause is not established.** *"0 of 1468 matched by ObjectId, cause not established"* is the
+> record that gets searched into on day eight. *"Legacy rows in Reactions"* is the record that ends
+> the inquiry it should have started.
+
+**SO THERE ARE THREE IN THIS FAMILY AND THEY FAIL AT THREE DIFFERENT WORDS, which is why none of them
+substitutes for the others:** `measuring.md#Say what you did not check` is the **headline** — a wrong
+label on what was counted. The section above is the **consequence** — an unobserved clause about the
+world, drawn from correct evidence. This one is the **cause** — a scope-narrowing explanation offered
+where none was known. Same instinct each time, and the remedy for one does nothing for the other two.
+The cause is the dangerous one to get wrong precisely because a cause is what makes a note *feel*
+finished, and a finished note is not revisited.
+
+**And the symptom the three share is deniable from the inside:** a note with an invented cause reads
+as a thorough note. Nothing about it looks thin. The only tell is the one this instance turned on —
+**go back and check your own record against source before you rely on it**, which is the same rule as
+*a rule you AUTHORED is still one you must RETRIEVE*, applied to a measurement rather than a rule.
+
 ## A failing proof, and a delegated one
 
 **A failing proof on a met claim is a finding, not an unmark.** It says the world moved under a mark
