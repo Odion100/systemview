@@ -160,7 +160,7 @@ nothing; repairing the skill that writes them fixes the fifth job too.
 **`agent-authoring` is the one that reaches furthest per word.** An agent doc is loaded on EVERY turn
 of every session — the only layer in this inventory with no retrieval step between it and attention.
 
-### 2 · The two procedures that put context in front of an agent — 2 rows
+### 2 · The procedures that decide what an agent stands on — 3 rows
 
 These are what tier 1's step *invokes* and what every session *meets*. Repairing them before the
 families means every later row's step actually does something.
@@ -169,10 +169,18 @@ families means every later row's step actually does something.
 |---|---|---|---|---|---|
 | <file>~/.claude/skills/concept-building/SKILL.md</file> | skill | ✓ | ✓ | 0 refs, 3 declared | none |
 | <file>~/.claude/skills/context-retrieval/SKILL.md</file> | skill | — | ✓ | 0 | `context-retrieval` (compaction.after), `context-retrieval-cold` (session.started, cold) |
+| <file>~/.claude/skills/assignment/SKILL.md</file> | skill | ✓ | ✓ | 3 | none |
 
 `concept-building` is invoked by the `build-the-context` step in **twelve** other skills — so it is
 twelve rows wide before anybody edits it. `context-retrieval` is the most-fired skill in the set and
 declares no reading list of its own.
+
+**`assignment` was moved here out of tier 6 — my call, on his fact rather than his instruction**
+(*"the assignment is an important skill because it runs on anything"*). It is the skill for work that
+arrives with NO document, which makes it the only procedure where `d-the-document-starts-the-run` is
+the whole instruction instead of a fallback — and the one whose runs most often stand on nothing,
+measured on this plan's own sibling run. Recorded rather than done quietly, so the tier order stays
+reviewable: if it belongs back in execution-and-dispatch, say so.
 
 ### 3 · The passes that keep the context layer true — 4 rows
 
@@ -220,7 +228,7 @@ exists.
 | <file>~/.claude/skills/spec-authoring/SKILL.md</file> | skill | ✓ | — | 6 | none |
 | <file>~/.claude/skills/walkthrough-authoring/SKILL.md</file> | skill | ✓ | — | 8 | none |
 
-### 6 · Execution and dispatch — 5 rows
+### 6 · Execution and dispatch — 4 rows
 
 What happens after a document exists: the work gets built, handed out, or answered.
 
@@ -228,7 +236,6 @@ What happens after a document exists: the work gets built, handed out, or answer
 |---|---|---|---|---|---|
 | <file>~/.claude/skills/rfc-execution/SKILL.md</file> | skill | ✓ | — | 12 | none |
 | <file>~/.claude/skills/arc-dispatch/SKILL.md</file> | skill | ✓ | ✓ | 3 | none |
-| <file>~/.claude/skills/assignment/SKILL.md</file> | skill | ✓ | ✓ | 3 | none |
 | <file>~/.claude/skills/delegation/SKILL.md</file> | skill | ✓ | ✓ | 3 | none |
 | <file>~/.claude/skills/gap-processing/SKILL.md</file> | skill | — | — | 0 | `gap-arrived-needs-processing`, `gap-accepted-needs-its-design` |
 
@@ -391,6 +398,71 @@ as a cost field that measures one repo and reads as authoritative. The honest mi
 ANSWER is recorded beside the score, so a third party can audit whether the self-grading was candid;
 the weight then rests on something re-readable rather than on an agent's verdict about itself. Not
 settled here.
+
+</decision>
+
+## The document is STARTED at the beginning, not written at the end
+
+**His reframe, 2026-12-28, and it is the one that makes the ontology step possible at all:**
+*"Instead of saying the report should be written at the end, the report should be started in the
+beginning. When writing any document like a report, one of the things they're going to do is [name]
+what the relevant concepts are that affect it."*
+
+<decision label="The run's document is opened FIRST, and naming its concepts is one of its opening acts" id="d-the-document-starts-the-run" state="decided" chose="open the document at the run's start; identifying relevant concepts is an opening act, not a closing one" over="write the report at the end as an account / attach whatever document already exists and nothing more" by="odion">
+
+**This is the same mechanism every skill's §4 already describes, arriving from the other direction.**
+That section says to attach the work's own documents AT THE FRONT, *"because attaching is what puts
+the run on that document's concepts, so a run that attaches its plan on arrival stands on its
+vocabulary for its whole life while one that attaches at the end stood on nothing until it
+finished."* His sentence completes it: when there IS no document to attach, you OPEN one — and the
+report is the thing that collects.
+
+**Measured, in this session, on this very plan's sibling run.** `assignment:context-surfaces-disagree-with-the-state`
+ran for a full day and stood on NOTHING the entire time. The harness said so at every moment, and the
+honest account written into its own brief was that there was no arc, RFC or gap the work was about —
+it began as a question in chat and the documents it produced were commits. A report opened at the
+start would have had a foot, the foot would have collected, and the run would have stood on its own
+vocabulary from its first step instead of from its last.
+
+**So `assignment` is the load-bearing case, not an edge one.** His words: *"the assignment is an
+important skill because it runs on anything."* A run on an RFC already has a document; a run on a gap
+already has one. `assignment` is the skill for work that arrives with no document at all, which makes
+it the only place where "open one" is the whole of the instruction rather than a fallback.
+
+**EXPIRY IS WHAT MAKES WRITING CHEAP, and the same principle is already doing this job elsewhere.**
+Reports retire — opened or not, the clock runs, and past its window a report is removed because an old
+account stops telling the truth. He wants MORE reports written, and those two only look contradictory:
+a record that retires itself can be written freely, because writing it is not a claim on anybody's
+future attention. That is the identical argument he made for coining — *"coins go away as well, that's
+good"* — and it means **mint-in-a-report** is a complete pipeline with no new mechanism: mint while
+working, the report expires, and maintenance decides per concept whether it graduates toward doctrine
+or dies with its document. The `fork` verb already does exactly that.
+
+**A free consequence of opening the document first, which nothing currently gets.** The glance's
+`agenda` field — *what the sitting set out to do* — is written at the END today, where it describes
+what happened and therefore cannot be wrong. Written at the OPEN it becomes a declaration, and the
+distance between it and what actually landed is a measurement nobody has to invent an instrument for.
+
+</decision>
+
+<decision label="The concept procedure does NOT have to be flawless, because context arrives from two independent sources" id="d-two-sources" state="decided" chose="the agent's own search AND the skills' own injection, treated as redundant halves — so a rough agent-side procedure is acceptable" over="one authoritative procedure the agent must execute correctly / author-curated context only" by="odion">
+
+**His point, and it is the thing that makes this buildable rather than perfect:** *"I don't think
+that it needs to be flawless either… but it's not only them building concepts, it's also us injecting
+context from the skills around them."* An RFC needs `how-we-work` code and the chapters about the
+particular thing being built; the agent may also search existing context against it.
+
+**What the redundancy actually buys, stated so the design can lean on it.** The agent's own search
+covers what it knows to ask about. The skill's foot covers what it does NOT — the rule nobody
+searches for because they do not know they are breaking it. Neither half is sufficient and the
+failure modes do not overlap, which is precisely why a sloppy agent-side procedure is tolerable: the
+holes it leaves are the ones the other half is shaped to fill.
+
+**THE GAP THIS LEAVES, and it is not the one the lookup-first rule covers.** Lookup-first is a refusal
+aimed at the STORE — it stops a second definition of a thing that already exists somewhere. The
+duplication risk here is against what the agent is ALREADY HOLDING: a skill's foot collects a concept
+at the run's open, and nothing tells the agent that before it mints its own name for the same idea in
+the document's foot. The two sources do not currently talk to each other.
 
 </decision>
 
