@@ -42,10 +42,20 @@ literal text rather than silently swallowing everything after it.
 
 ## How a document registers
 
-Write the leaf and save — that is all. Every write that the harness can see (an agent's Edit/Write
-or Bash, his save in the window through `files:write`) causes one parse; a registration leaf at the
-top upserts `{ id, kind, path, project }` into `~/.autobot/documents.json`. A report filed through
-`show()` gets its `<report/>` leaf written for it — no skill has to remember.
+Write the leaf and save — that is all: a registration leaf upserts `{ id, kind, path, project }`
+into `~/.autobot/documents.json` on the next parse. **But a parse has to be CAUSED, and the two
+causes do not reach the same places.** `Edit` and `Write` NAME the path they touch, so they reach
+any repo on the machine. A `Bash` write — a heredoc, a `sed`, a python script, a `git checkout` —
+names nothing, so it rests entirely on an `fs.watch` over a LIVE session's own worktree, and his
+save in the window arrives through `files:write`. The uncovered case is narrow and real: **a shell
+write into ANOTHER repo with no session live in it registers nowhere**, and reads afterwards as a
+document nobody filed. Measured 2026-12-28 — a python rewrite of an autobot RFC, issued from a
+systemview session, re-parsed within seconds because an autobot session was live to see it; with
+that session closed nothing would have, and neither half would have said so.
+
+A report is a plain file carrying its own `<report/>` leaf. The `show()` verb that used to write
+that leaf for you is **retired** — there is no function left in the tree — so a report whose leaf
+you forgot is a file written to nobody.
 
 The registry is a **lookup, never an authority**: delete the file and it rebuilds from the
 documents. Beside identity each row carries a derived `state` (done-ness, verdict, objective
