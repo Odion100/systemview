@@ -283,6 +283,117 @@ different triggers, which is one rule caught at three moments rather than duplic
 | <file>~/.autobot/hooks/probe-run-abandoned-reaches-a-third-party.md</file> | `run.abandoned` | work-manager's bare-commit note |
 | four standing subscriptions | `post-compaction` | four behavioural memories, mine alone |
 
+## The doctrine — two engines
+
+**This is the frame the whole walk is measured against, and it arrived after the table was built.**
+His statement, 2026-12-28: the system context tells every agent that we work by the WORKLIST. That
+is now half true. *"The truth is we work by the worklist and ontologies. Those are two engines."*
+
+Everything below follows from reading those two as co-equal. The table above measures each procedure
+against the worklist engine — does it have a run, a milestone, a chase clock. The second engine has
+no equivalent column anywhere, in any procedure, which is why eighteen rows read blank: they are not
+failing a standard, there is no standard yet for them to fail.
+
+<decision label="The worklist and the ontology are TWO ENGINES, and the system context names only one" id="d-two-engines" state="decided" chose="ontologies are a co-equal engine; the system context is rewritten to say so" over="ontologies as a feature of the worklist engine / a convention skills adopt individually" by="odion">
+
+**What the system context says today** is that work is held by a run: a worklist with a `source`,
+nudged until it closes, ending two ways. True, complete, and silent about the other half — that an
+agent also works from a SET OF CONCEPTS it holds, mints and drops, which survives a compaction the
+conversation does not.
+
+**Read as one engine, the ontology is a nice-to-have** — a foot some skills happen to carry, a
+`docs=` pointer somebody might dial. Read as two, the absences in the table above stop being
+untidiness and become a missing half: a procedure with a run and no ontology is an engine firing on
+one cylinder, and sixteen of thirty-six are in exactly that state.
+
+**The practical consequence, and it is the reason this is a decision rather than an observation:**
+the worklist engine propagated because every skill carries the SAME copy-pasted execution block.
+That is the mechanism that made it universal — not persuasion, not a convention, a block of text
+every author pastes. The ontology engine has no such block. Until it has one it will stay a thing
+that twelve careful skills do and twenty-four do not.
+
+**What this commits to:** the system context is rewritten, and every skill gains a second
+copy-pasteable block. It is not a claim that the two engines are equally BUILT — the ontology half
+is younger and its instruments are thinner — only that they are equally LOAD-BEARING, and that a
+document describing how we work must name both.
+
+</decision>
+
+<decision label="Every skill carries a copy-pasteable ONTOLOGY STEP, the way it carries the worklist block" id="d-the-ontology-step" state="decided" chose="one standard block, pasted into every skill — mint the concepts this work needs, link the ones it leans on" over="per-skill bespoke instructions / a pointer to concept-building alone / leaving it to the foot" by="odion">
+
+**His words:** *"There needs to be a step, just like we have the worklist step, that can just be
+copied and pasted into every skill. Build ontology of important concepts. Build and link to them"* —
+mint new ones AND link to existing ones.
+
+**Why a pasted block rather than a pointer, which is the live tension with this system's own
+pointer-first instinct.** `concept-building` already exists and already owns the walk, and the
+standing rule is that a procedure points at it rather than restating it. That rule is right for the
+WALK and wrong for the ASK: a pointer tells an agent where the procedure lives, and this block has to
+tell it that the procedure applies AT ALL. The worklist block is the proof — it is restated in full in
+every skill, deliberately, and that restatement is why no agent has to be told runs exist.
+
+**It differs by area and that is expected, not a problem.** An RFC's ontology step is not a gap's —
+one is minting the vocabulary a design will be executed against, the other is naming what one bug
+touches. The BLOCK is standard; what each skill asks for on top of it is the skill's own.
+
+**What minting freely costs, and why it is safe:** a coined concept is a definition in transit. It
+dies with its document unless maintenance graduates it — his own point, *"coins go away as well,
+that's good."* That is precisely what makes "mint your own" cheap enough to instruct: the author is
+not making a permanent claim on the shared vocabulary, and timidity about coining has no upside.
+Lookup-first still holds as the refusal it already is — reference what exists, never redefine it.
+
+</decision>
+
+## The survey — the first instrument that measures whether context LANDED
+
+**Everything in this system measures DELIVERY.** The ledger counts what was composed into a prompt,
+the gauge counts what is standing, `hold.fired` counts a row whose drift crossed Δ, and a memory row
+prints which of five doors reached it. Not one of them can tell whether the agent UNDERSTOOD what it
+was handed. The survey is the first thing that can.
+
+<decision label="A stale hold ASKS rather than TELLS — the survey, and the weight becomes measured instead of authored" id="d-the-survey" state="decided" chose="the fire delivers LABELS and asks; the agent answers, is shown the body, self-scores, submits; the submission moves the weight — +1 on a failure, −0.1 on a success" over="re-delivering the body unasked (today's behaviour) / telling the agent to go look it up / a human-graded check" by="odion">
+
+**What fires today.** A held row whose weighted drift crosses Δ re-delivers itself — the carrier
+hands the body back whether or not anything hooks it. The agent is told, in effect, *this has gone
+stale, here it is again.* His objection: *"I don't want to just tell you to go look up content."* A
+re-delivery is a free pass; nothing is learned about whether the agent needed it.
+
+**The survey instead.** The fire delivers the concept **labels**, and asks: do you remember what is
+important about these? The agent answers from what it is holding, the stored body is then revealed,
+and the agent sees where it was wrong. Then it SUBMITS. His framing: *"you just survey yourself… and
+then you see where you're wrong, and then you submit the survey."*
+
+**Why answer-then-reveal is the whole design and not a nicety.** An agent shown the body first cannot
+help but reproduce it, and the check measures nothing. Answering blind is the only ordering where the
+answer is evidence. This is the same discipline as a red proof: the value is in watching the specific
+thing fail.
+
+**The weight moves, and this is the structural change.** `weight` is AUTHORED today —
+`concepts.cjs:1680` says so in the code, *"NO weight here, on purpose — weight is authored where the…"* —
+and the effective value is the heaviest claim any author made, clamped to `[0.1, 10]`, multiplying
+drift in `w × drift × 100 ≥ Δ`. The survey makes it MEASURED: **+1 for a failure, −0.1 for a
+success.**
+
+**That asymmetry is right and worth naming.** Fast rise, slow decay: one wrong answer pushes a
+concept to the front of the queue, and it takes ten correct ones to walk that back. It is the correct
+shape because the costs are not symmetric — being reminded of something you already knew costs a few
+hundred characters, while acting on a rule you half-remember is the failure the whole held-set
+mechanism exists to prevent. It also fits the existing clamp with no mechanism change: 0.1 is already
+the floor and 10 the ceiling, so the scheme lands inside the range the code already enforces.
+
+**A SURVEY CONTEXT as a reusable method, not a one-off.** His read: *"this should probably be a
+survey context that can be a method that could be used for many things."* Ask-blind, reveal, self-score,
+submit, and move a number on the result — nothing in that shape is specific to concepts.
+
+**THE FORK THIS LEAVES OPEN, and it is a real one: who grades.** If the agent scores its own answer
+against the revealed body, the weight becomes a number the agent writes about itself — the same fault
+as a cost field that measures one repo and reads as authoritative. The honest minimum is that the
+ANSWER is recorded beside the score, so a third party can audit whether the self-grading was candid;
+the weight then rests on something re-readable rather than on an agent's verdict about itself. Not
+settled here.
+
+</decision>
+
 ## What the table already says before we walk it
 
 **Half the set declares nothing.** Eighteen of thirty-six procedures carry no foot and no step.
@@ -303,6 +414,38 @@ cannot see. Until that resolves, a hook is armed on a moment that genuinely happ
 agent an address that answers nothing.
 
 ## What is still open
+
+**WHAT DECIDES THAT A CONCEPT IS IMPORTANT — he named this as the open question and it is the
+hinge of the whole doctrine.** *"The question is, what are those procedures of deciding what is
+important context?"*
+
+**A candidate worth arguing with, because it inverts the question rather than answering it:
+importance is not decided at write time, it is MEASURED by the survey.** Every attempt to decide it
+up front is a prediction — the author guessing which concepts a future agent will need — and this
+system has a measured record of authors guessing badly at exactly that: `rfc-execution` points at
+twelve addresses with no evidence any of them was load-bearing, and the foot-reviewed-at-close rule
+exists because a foot written at open is *"the author's guess wearing the work's name."*
+
+If the survey moves the weight, the system learns which concepts were actually load-bearing from
+whether agents could answer about them. The author's job then shrinks to something cheap and
+checkable — **name what this work actually leaned on** — instead of something expensive and
+unverifiable: predict what matters. Minting stays generous because coins expire; linking stays
+generous because the weight sorts it out afterwards.
+
+**What that does not answer, and why it is still open:** the survey only measures concepts an agent
+already HOLDS. Nothing in it reaches a concept that should have been linked and was not, which is the
+more expensive failure — the rule you do not know you are breaking. So the survey is a good
+instrument for pruning and a blind one for coverage, and the deciding procedure may still owe a
+second half aimed at absence.
+
+**WHO GRADES THE SURVEY.** Carried in `d-the-survey` rather than repeated: a self-scored answer makes
+the weight a number the agent writes about itself. Recording the answer beside the score is the
+honest minimum; whether that is enough is not settled.
+
+**WEIGHT IS MAX-ACROSS-AUTHORS TODAY, and a measured weight breaks that rule.** `concepts.cjs:1749`
+takes the heaviest claim any author made, which is coherent while weight is a CLAIM. A survey score is
+an observation, not a claim, and observations do not combine by taking the loudest. Unresolved whether
+a measured weight is per-agent, per-concept-globally, or a second number beside the authored one.
 
 **The vocabulary the search surface uses.** `context()` returns `LAYER: NOTES` for a bucket that
 holds both memories and legacy file notes. His position, 2026-12-28: notes are obsolete, the three
