@@ -11,7 +11,7 @@
 - corrections: none
 - decisions: none yet — the outcome fork is declared below, which is a statement of shape rather than a settled fork
 - live: the table — 32 skills, 4 jobs, 27 hooks and 4 subscriptions, grouped by what each declares
-- checked: every count read off the files and off `hooksList`/`jobsList`/`subscriptions`, not recalled; one pointer (`skill:take-the-watch`) does not resolve and is named rather than quietly dropped
+- checked: every count read off the files and off `hooksList`/`jobsList`/`subscriptions`, not recalled; all 45 file chips asserted to exist on disk at write time rather than constructed from a naming convention; one pointer (`skill:take-the-watch`) does not resolve and is named rather than quietly dropped
 </glance>
 
 **The context layer got good enough to build on, and the procedures have not caught up.** Thirty-two
@@ -131,6 +131,11 @@ queue, and that is a reason to reorder rather than a flaw in the order.
 Columns: `foot` is an `<ontology>` stanza, `step` is the `build-the-context` milestone, `refs` is how
 many addresses the foot points at. Tiers run in walk order; rows inside a tier are a family.
 
+**Every row's first cell is its file** — press it to open the procedure. A skill lives at
+`~/.claude/skills/<name>/SKILL.md`, a job at `~/.autobot/jobs/<name>/job.md`, a hook at
+`~/.autobot/hooks/<name>.md`; all three are outside every project root, so a chip resolves them as
+MACHINE ADDRESSES — openable and linkable, just not enriched with git history or tests.
+
 ### 1 · The tools that write the other procedures — 3 rows
 
 Nothing else is worth touching first. Every repair below is an edit these three skills are supposed
@@ -139,9 +144,9 @@ a job document, an agent doc. Two of the three declare nothing themselves.
 
 | procedure | kind | foot | step | refs | hooks that fire into it |
 |---|---|---|---|---|---|
-| `skill-authoring` | skill | ✓ | ✓ | 5 | none |
-| `job-authoring` | skill | — | — | 0 | none |
-| `agent-authoring` | skill | — | — | 0 | none |
+| <file>~/.claude/skills/skill-authoring/SKILL.md</file> | skill | ✓ | ✓ | 5 | none |
+| <file>~/.claude/skills/job-authoring/SKILL.md</file> | skill | — | — | 0 | none |
+| <file>~/.claude/skills/agent-authoring/SKILL.md</file> | skill | — | — | 0 | none |
 
 **`skill-authoring` is the single highest-leverage file in the system and it is first for a reason
 that is already measured.** Its TEMPLATE propagates — the 2026-12-28 sweep found one wrong sentence
@@ -162,8 +167,8 @@ families means every later row's step actually does something.
 
 | procedure | kind | foot | step | refs | hooks that fire into it |
 |---|---|---|---|---|---|
-| `concept-building` | skill | ✓ | ✓ | 0 refs, 3 declared | none |
-| `context-retrieval` | skill | — | ✓ | 0 | `context-retrieval` (compaction.after), `context-retrieval-cold` (session.started, cold) |
+| <file>~/.claude/skills/concept-building/SKILL.md</file> | skill | ✓ | ✓ | 0 refs, 3 declared | none |
+| <file>~/.claude/skills/context-retrieval/SKILL.md</file> | skill | — | ✓ | 0 | `context-retrieval` (compaction.after), `context-retrieval-cold` (session.started, cold) |
 
 `concept-building` is invoked by the `build-the-context` step in **twelve** other skills — so it is
 twelve rows wide before anybody edits it. `context-retrieval` is the most-fired skill in the set and
@@ -176,10 +181,10 @@ and three of the four are the only procedures with a declared chase clock.
 
 | procedure | kind | foot | step | refs | hooks that fire into it |
 |---|---|---|---|---|---|
-| `context-maintenance` | skill | ✓ | — | 4 | `context-maintenance` (usage, 2pts from the line) |
-| `doc-maintenance` | skill | — | — | 0 | `doc-maintenance-cadence` (idle, weekly) |
-| `skill-maintenance` | skill | ✓ | ✓ | 3 | `closed-run-is-a-skill-candidate` (run.finished) |
-| `study` | skill | ✓ | ✓ | 3 | `study` (session.started, cold) |
+| <file>~/.claude/skills/context-maintenance/SKILL.md</file> | skill | ✓ | — | 4 | `context-maintenance` (usage, 2pts from the line) |
+| <file>~/.claude/skills/doc-maintenance/SKILL.md</file> | skill | — | — | 0 | `doc-maintenance-cadence` (idle, weekly) |
+| <file>~/.claude/skills/skill-maintenance/SKILL.md</file> | skill | ✓ | ✓ | 3 | `closed-run-is-a-skill-candidate` (run.finished) |
+| <file>~/.claude/skills/study/SKILL.md</file> | skill | ✓ | ✓ | 3 | `study` (session.started, cold) |
 
 `doc-maintenance` owns the corpora every `docs=` pointer resolves into, fires weekly at idle into an
 agent that may be cold, and declares nothing.
@@ -192,10 +197,10 @@ clock.**
 
 | procedure | kind | foot | step | refs | hooks that fire into it |
 |---|---|---|---|---|---|
-| `work-audit` | job | — | — | 0 | `work-audit` (idle), `claim-mark-landed`, `run-abandoned-reading` |
-| `arc-development` | job | — | — | 0 | `arc-development` (idle) |
-| `proactive-development` | job | — | — | 0 | `proactive-development` (idle) |
-| `jobs-path-check` | job | — | — | 0 | `run-the-path-check` (user.prompt) |
+| <file>~/.autobot/jobs/work-audit/job.md</file> | job | — | — | 0 | `work-audit` (idle), `claim-mark-landed`, `run-abandoned-reading` |
+| <file>~/.autobot/jobs/arc-development/job.md</file> | job | — | — | 0 | `arc-development` (idle) |
+| <file>~/.autobot/jobs/proactive-development/job.md</file> | job | — | — | 0 | `proactive-development` (idle) |
+| <file>~/.autobot/jobs/jobs-path-check/job.md</file> | job | — | — | 0 | `run-the-path-check` (user.prompt) |
 
 ### 5 · Document authoring — 8 rows
 
@@ -206,14 +211,14 @@ exists.
 
 | procedure | kind | foot | step | refs | hooks that fire into it |
 |---|---|---|---|---|---|
-| `planning` | skill | ✓ | ✓ | 7 | none |
-| `rfc-authoring` | skill | ✓ | ✓ | 6 | none |
-| `arc-authoring` | skill | ✓ | ✓ | 6 | none |
-| `report-authoring` | skill | ✓ | ✓ | 6 | none |
-| `gap-authoring` | skill | ✓ | ✓ | 6 | `gap-write-needs-its-procedure` (carried by buapp) |
-| `claim-authoring` | skill | ✓ | — | 7 | none |
-| `spec-authoring` | skill | ✓ | — | 6 | none |
-| `walkthrough-authoring` | skill | ✓ | — | 8 | none |
+| <file>~/.claude/skills/planning/SKILL.md</file> | skill | ✓ | ✓ | 7 | none |
+| <file>~/.claude/skills/rfc-authoring/SKILL.md</file> | skill | ✓ | ✓ | 6 | none |
+| <file>~/.claude/skills/arc-authoring/SKILL.md</file> | skill | ✓ | ✓ | 6 | none |
+| <file>~/.claude/skills/report-authoring/SKILL.md</file> | skill | ✓ | ✓ | 6 | none |
+| <file>~/.claude/skills/gap-authoring/SKILL.md</file> | skill | ✓ | ✓ | 6 | `gap-write-needs-its-procedure` (carried by buapp) |
+| <file>~/.claude/skills/claim-authoring/SKILL.md</file> | skill | ✓ | — | 7 | none |
+| <file>~/.claude/skills/spec-authoring/SKILL.md</file> | skill | ✓ | — | 6 | none |
+| <file>~/.claude/skills/walkthrough-authoring/SKILL.md</file> | skill | ✓ | — | 8 | none |
 
 ### 6 · Execution and dispatch — 5 rows
 
@@ -221,11 +226,11 @@ What happens after a document exists: the work gets built, handed out, or answer
 
 | procedure | kind | foot | step | refs | hooks that fire into it |
 |---|---|---|---|---|---|
-| `rfc-execution` | skill | ✓ | — | 12 | none |
-| `arc-dispatch` | skill | ✓ | ✓ | 3 | none |
-| `assignment` | skill | ✓ | ✓ | 3 | none |
-| `delegation` | skill | ✓ | ✓ | 3 | none |
-| `gap-processing` | skill | — | — | 0 | `gap-arrived-needs-processing`, `gap-accepted-needs-its-design` |
+| <file>~/.claude/skills/rfc-execution/SKILL.md</file> | skill | ✓ | — | 12 | none |
+| <file>~/.claude/skills/arc-dispatch/SKILL.md</file> | skill | ✓ | ✓ | 3 | none |
+| <file>~/.claude/skills/assignment/SKILL.md</file> | skill | ✓ | ✓ | 3 | none |
+| <file>~/.claude/skills/delegation/SKILL.md</file> | skill | ✓ | ✓ | 3 | none |
+| <file>~/.claude/skills/gap-processing/SKILL.md</file> | skill | — | — | 0 | `gap-arrived-needs-processing`, `gap-accepted-needs-its-design` |
 
 `rfc-execution` points at twelve addresses and never asks anybody to walk one — and it is the
 longest-running procedure here, spanning hours and at least one compaction, which is where the step
@@ -239,12 +244,12 @@ nothing, and the one exception is a hook rather than a foot.
 
 | procedure | kind | foot | step | refs | hooks that fire into it |
 |---|---|---|---|---|---|
-| `spec-maintenance` | skill | — | — | 0 | `approved-rfc-lost-its-verdict` (document.changed) |
-| `spec-auditing` | skill | — | — | 0 | none |
-| `code-audit` | skill | — | — | 0 | none |
-| `system-audit` | skill | — | — | 0 | none |
-| `codebase-refinement` | skill | — | — | 0 | none |
-| `perf-triage` | skill | — | — | 0 | `perf-hot-triage` (perf.hot) |
+| <file>~/.claude/skills/spec-maintenance/SKILL.md</file> | skill | — | — | 0 | `approved-rfc-lost-its-verdict` (document.changed) |
+| <file>~/.claude/skills/spec-auditing/SKILL.md</file> | skill | — | — | 0 | none |
+| <file>~/.claude/skills/code-audit/SKILL.md</file> | skill | — | — | 0 | none |
+| <file>~/.claude/skills/system-audit/SKILL.md</file> | skill | — | — | 0 | none |
+| <file>~/.claude/skills/codebase-refinement/SKILL.md</file> | skill | — | — | 0 | none |
+| <file>~/.claude/skills/perf-triage/SKILL.md</file> | skill | — | — | 0 | `perf-hot-triage` (perf.hot) |
 
 ### 8 · Project-specific — 4 rows
 
@@ -253,10 +258,10 @@ tiers 1–3 settle is what they should be repaired with.
 
 | procedure | kind | foot | step | refs | hooks that fire into it |
 |---|---|---|---|---|---|
-| `component-authoring` | skill | — | — | 0 | none |
-| `component-migration` | skill | — | — | 0 | none |
-| `web-automation` | skill | — | — | 0 | none — the only `## Loop context` section in the set |
-| `how-we-work-tour` | skill | — | — | 0 | none |
+| <file>~/.claude/skills/component-authoring/SKILL.md</file> | skill | — | — | 0 | none |
+| <file>~/.claude/skills/component-migration/SKILL.md</file> | skill | — | — | 0 | none |
+| <file>~/.claude/skills/web-automation/SKILL.md</file> | skill | — | — | 0 | none — the only `## Loop context` section in the set |
+| <file>~/.claude/skills/how-we-work-tour/SKILL.md</file> | skill | — | — | 0 | none |
 
 ### 9 · The procedures that are not documents — 6, plus the subscriptions
 
@@ -267,15 +272,15 @@ different triggers, which is one rule caught at three moments rather than duplic
 
 | what fires | at what moment | the memory it injects |
 |---|---|---|
-| `commit-chip-must-resolve` | `assistant.text` matching a commit chip | the commit-chip note |
-| `commit-chip-invented-repo-attribute` | `assistant.text` matching `repo=` | same note, second trigger |
-| `foreign-repo-commit-owes-project` | `tool.call` on an autobot commit | same note, third trigger |
-| `commit-message-through-the-shell` | `tool.call` with a backtick in `-m` | the backtick-in-commit note |
-| `document-id-before-the-leaf` | `tool.call` writing a document id | the check-the-registry note |
-| `project-code-systemview-does-not-exist` | `tool.call` with `projectCode: systemview` | the project-code note |
-| `gap-resolved-needs-its-proof` | `document.changed`, resolved without proof | the gap-proof note |
-| `automation-describing` | `tool.call` on `Automation.save` | the automation-holds note |
-| `probe-run-abandoned-reaches-a-third-party` | `run.abandoned` | work-manager's bare-commit note |
+| <file>~/.autobot/hooks/commit-chip-must-resolve.md</file> | `assistant.text` matching a commit chip | the commit-chip note |
+| <file>~/.autobot/hooks/commit-chip-invented-repo-attribute.md</file> | `assistant.text` matching `repo=` | same note, second trigger |
+| <file>~/.autobot/hooks/foreign-repo-commit-owes-project.md</file> | `tool.call` on an autobot commit | same note, third trigger |
+| <file>~/.autobot/hooks/commit-message-through-the-shell.md</file> | `tool.call` with a backtick in `-m` | the backtick-in-commit note |
+| <file>~/.autobot/hooks/document-id-before-the-leaf.md</file> | `tool.call` writing a document id | the check-the-registry note |
+| <file>~/.autobot/hooks/project-code-systemview-does-not-exist.md</file> | `tool.call` with `projectCode: systemview` | the project-code note |
+| <file>~/.autobot/hooks/gap-resolved-needs-its-proof.md</file> | `document.changed`, resolved without proof | the gap-proof note |
+| <file>~/.autobot/hooks/automation-describing.md</file> | `tool.call` on `Automation.save` | the automation-holds note |
+| <file>~/.autobot/hooks/probe-run-abandoned-reaches-a-third-party.md</file> | `run.abandoned` | work-manager's bare-commit note |
 | four standing subscriptions | `post-compaction` | four behavioural memories, mine alone |
 
 ## What the table already says before we walk it
