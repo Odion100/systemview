@@ -857,7 +857,30 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
       ? { tokensSinceAbsent: r.tokensSince === null ? whyNoPosition(at, r.sessioned) : null }
       : {}),
   });
-  const touched = touchedLive.map((r) => mark(r, r.at));
+  // ── THE TOUCHED BAND IS THE TAIL, AND A TAIL IS SHORT — RFC-102 §E ─────────────────────────────
+  //
+  // THE TWO BANDS ALREADY ARE THE SHAPE §E ASKS FOR. `touchedLive` excludes everything currently
+  // held, so the held band is what is STANDING and this one is only ever concepts that were dialed
+  // and let go. That makes it the greyed tail by construction, and the rule reduces to one thing:
+  // keep the newest, declare what fell off. There is no live-or-not judgment to make about a dial —
+  // which is the question that looked open from the claim's wording and dissolves on reading what
+  // the bands hold.
+  //
+  // MEASURED 2026-12-27 off the restarted door: 143 rows. His words are "don't fucking flood the
+  // page with old shit" and "readable at a glance", and 143 is past glanceable by an order of
+  // magnitude.
+  //
+  // THE CAP IS A NUMBER AND SOMEBODY HAS TO CHOOSE IT. Twelve: enough that a working session's
+  // concepts are all there, few enough to read without scrolling past the band to reach the one
+  // below. It is not tunable and there is no control to press — a control to un-hide them is the
+  // thing §E rules out, and `since` already widens the whole read deliberately.
+  //
+  // SAFE TO SLICE because `c.touched` is sorted by `at` descending where it is built, so the cap
+  // takes the NEWEST and not an arbitrary twelve. A cap over an unsorted list would be a different
+  // feature wearing this one's name.
+  const TOUCHED_TAIL = 12;
+  const touchedDropped = Math.max(0, touchedLive.length - TOUCHED_TAIL);
+  const touched = touchedLive.slice(0, TOUCHED_TAIL).map((r) => mark(r, r.at));
   const skills = s.skills.map((r) => mark(r, r.openedAt));
 
   return {
@@ -872,7 +895,13 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
       held: h.held.length,
       touched: touched.length,
       skills: skills.length,
-      alsoHeld: c.touched.length - touched.length,
+      // HOW MANY DIALED CONCEPTS ARE ALSO HELD — derived from the HELD FILTER and not from the
+      // drawn length. It used to read `c.touched.length - touched.length`, which was the same
+      // number right up until the tail above started capping the band: with 15 dials, one of them
+      // held and 12 drawn, it answered 3. A census field computed off a length that something else
+      // later started trimming is the quietest kind of wrong — nothing throws and the number stays
+      // plausible. Caught by the guard asserting a held concept is not in the tail at all.
+      alsoHeld: c.touched.length - touchedLive.length,
       tornDialLines: c.torn,
       // WHAT THE COMPACTION COST, AS A COUNT — the number the grey is there to make visible, said
       // out loud so a reader does not have to count rows to get it. Zero is a real answer and prints
@@ -884,6 +913,11 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
       // fall-off being a silent truncation. A page that quietly showed 12 of 240 would read as
       // "twelve runs" to the only person who could tell it was wrong.
       skillRunsDropped: s.dropped || 0,
+      // AND WHAT THE TOUCHED TAIL LEFT OFF — the same bargain, for the same reason: a band that
+      // quietly drew 12 of 143 would read as "twelve concepts" to the only person who could tell it
+      // was wrong. `counts.touched` stays the number of rows DRAWN so the census cannot disagree
+      // with the band under it, and this is the number that says the census is a slice.
+      touchedDropped,
     },
     // THE ENDPOINT EVERY `tokensSince` IS MEASURED TO, named rather than implied. A distance with an
     // unstated endpoint is a number his eye would trust more than it deserves, and this door reads

@@ -1114,6 +1114,16 @@ module.exports = {
 
       // §E — the panel answers what is loaded, and declares what it dropped
       doorFoldsTheSkillRows: okDoor("A SKILL HAS ONE LIVE ROW AND A SHORT GREYED TAIL"),
+      touchedBandIsBounded: okDoor("THE TOUCHED BAND KEEPS THE NEWEST TWELVE AND SAYS HOW MANY IT DROPPED"),
+      aBandThatFitsDropsNothing: okDoor("a band that fits drops nothing and says zero"),
+      // THE GUARD THAT CAUGHT A BUG IN THIS VERY CHANGE: `alsoHeld` was derived from the DRAWN
+      // length, so capping the band made the census answer 3 where it meant 1. A held concept must
+      // never be reachable by the cap, and the census must not be computed off a length something
+      // else trims later.
+      theCapCannotReachAHeldRow: okDoor("a HELD concept is not in the tail at all"),
+      censusDeclaresWhatWasNotDrawn: passed(win, "sums the door's two drop counts into one quiet line"),
+      aDeclaredZeroIsNotDrawn: passed(win, "says nothing when the bands drew everything"),
+      olderDoorDrawsNoUndefined: passed(win, "an older door shipping neither field draws no line rather than the word undefined"),
       tailIsFadedAndLiveIsNot: passed(win, "the live row is not faded and the tail is"),
       dropIsDeclaredOnTheLiveRow: passed(win, "THE LIVE ROW SAYS WHAT FELL OFF"),
       olderDoorShapeReadsLive: passed(win, "a row with no `behind` at all is live rather than faded"),

@@ -1170,6 +1170,37 @@ describe("one concept held by several runs", () => {
   });
 });
 
+// ── RFC-102 §E — THE PAGE SAYS WHAT IT IS NOT DRAWING ─────────────────────────────────────────
+// The bands draw what is standing plus a bounded tail. A bound nobody declares reads as "this is
+// all of them" to the one person who could tell it was wrong, so the census carries the number.
+describe("the census declares the rows the bands did not draw", () => {
+  it("sums the door's two drop counts into one quiet line", async () => {
+    const { container } = await mount(
+      withCounts({
+        touched: [touched("peer-session", 26 * MIN)],
+        counts: { touchedDropped: 131, skillRunsDropped: 665 },
+      }),
+    );
+    const line = container.querySelector(".lt-census--dropped");
+    expect(line).toBeTruthy();
+    expect(line.textContent).toMatch(/796 older rows not drawn/);
+  });
+
+  it("says nothing when the bands drew everything — a declared zero is noise", async () => {
+    const { container } = await mount(withCounts({ touched: [touched("peer-session", 26 * MIN)] }));
+    expect(container.querySelector(".lt-census--dropped")).toBeNull();
+  });
+
+  it("an older door shipping neither field draws no line rather than the word undefined", async () => {
+    const payload = withCounts({ touched: [touched("peer-session", 26 * MIN)] });
+    delete payload.counts.touchedDropped;
+    delete payload.counts.skillRunsDropped;
+    const { container } = await mount(payload);
+    expect(container.textContent).not.toMatch(/undefined/);
+    expect(container.querySelector(".lt-census--dropped")).toBeNull();
+  });
+});
+
 // ── ONE TABLE, PAGE-SCROLLED — his reversal, 2026-12-26 ────────────────────────────────────────
 // The per-band scrollers (his own directive earlier the same day) broke scrolling for him: "I'm
 // not able to scroll when these tables are multiple scrollable — put them back to how they were,

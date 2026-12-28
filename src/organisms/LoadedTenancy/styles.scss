@@ -930,3 +930,8 @@
 // THE CONVERGENCE SWITCH — the same chrome as the `since` buttons, because it is the same kind of
 // thing: a view toggle. It is temporary and goes with the losers.
 .lt-variants { margin-left: 6px; }
+
+// THE DROP, SAID IN THE CENSUS — the bands draw a bounded tail and this is the number that stops
+// the bound being a silent truncation. Quiet, because it is a fact about the page rather than a
+// warning: nothing is wrong, and nothing is hidden behind a control either.
+.lt-census--dropped { color: var(--sv-text-faint); }

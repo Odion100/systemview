@@ -499,7 +499,7 @@ export default function LoadedClocks({ agent }) {
   const shippedBar = res && res.staleness && Number.isFinite(Number(res.staleness.reabsorbBar)) ? Number(res.staleness.reabsorbBar) : null;
   const bar = shippedBar !== null && shippedBar > 0 && shippedBar <= 1 ? shippedBar : null;
 
-  const counts = (res && res.counts) || { held: 0, touched: 0, skills: 0, alsoHeld: 0, tornDialLines: 0, lost: 0 };
+  const counts = (res && res.counts) || { held: 0, touched: 0, skills: 0, alsoHeld: 0, tornDialLines: 0, lost: 0, touchedDropped: 0, skillRunsDropped: 0 };
   const held = bands.find((b) => b.id === "held");
   const concepts = bands.find((b) => b.id === "concepts");
   const skills = bands.find((b) => b.id === "skills");
@@ -573,6 +573,15 @@ export default function LoadedClocks({ agent }) {
           {counts.alsoHeld ? (
             <span className="lc-census lc-census--absorbed" title="a concept sits in one group, never both">
               <b>{counts.alsoHeld}</b> absorbed by the relevant concepts
+            </span>
+          ) : null}
+          {counts.touchedDropped || counts.skillRunsDropped ? (
+            <span
+              className="lc-census lc-census--dropped"
+              title="the bands draw what is standing and a short tail behind it; these older rows are off the page, not hidden behind a control"
+            >
+              <b>{(counts.touchedDropped || 0) + (counts.skillRunsDropped || 0)}</b> older row
+              {(counts.touchedDropped || 0) + (counts.skillRunsDropped || 0) === 1 ? "" : "s"} not drawn
             </span>
           ) : null}
           {counts.tornDialLines ? (

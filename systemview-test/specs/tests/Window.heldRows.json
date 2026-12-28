@@ -1,6 +1,6 @@
 [
   {
-    "title": "RFC-102 slice 2 \u2014 a held row says its weight, where it came from and whether its mark is a stand-in; one concept is one row owned by every run that collected it; and a loaded skill is one live row with a bounded tail that declares what it dropped",
+    "title": "RFC-102 slice 2 \u2014 a held row says its weight, where it came from and whether its mark is a stand-in; one concept is one row owned by every run that collected it; and a loaded skill is one live row with a bounded tail that declares what it dropped; and the touched band is a bounded tail whose drop the census declares",
     "namespace": {
       "serviceId": "Test",
       "moduleName": "Window",
@@ -207,6 +207,72 @@
           },
           {
             "namespace": "results.olderDoorShapeReadsLive",
+            "expected_type": "boolean",
+            "validations": [
+              {
+                "name": "boolEquals",
+                "value": true
+              }
+            ],
+            "save": true
+          },
+          {
+            "namespace": "results.touchedBandIsBounded",
+            "expected_type": "boolean",
+            "validations": [
+              {
+                "name": "boolEquals",
+                "value": true
+              }
+            ],
+            "save": true
+          },
+          {
+            "namespace": "results.aBandThatFitsDropsNothing",
+            "expected_type": "boolean",
+            "validations": [
+              {
+                "name": "boolEquals",
+                "value": true
+              }
+            ],
+            "save": true
+          },
+          {
+            "namespace": "results.theCapCannotReachAHeldRow",
+            "expected_type": "boolean",
+            "validations": [
+              {
+                "name": "boolEquals",
+                "value": true
+              }
+            ],
+            "save": true
+          },
+          {
+            "namespace": "results.censusDeclaresWhatWasNotDrawn",
+            "expected_type": "boolean",
+            "validations": [
+              {
+                "name": "boolEquals",
+                "value": true
+              }
+            ],
+            "save": true
+          },
+          {
+            "namespace": "results.aDeclaredZeroIsNotDrawn",
+            "expected_type": "boolean",
+            "validations": [
+              {
+                "name": "boolEquals",
+                "value": true
+              }
+            ],
+            "save": true
+          },
+          {
+            "namespace": "results.olderDoorDrawsNoUndefined",
             "expected_type": "boolean",
             "validations": [
               {

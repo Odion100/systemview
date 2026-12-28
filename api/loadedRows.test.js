@@ -1233,3 +1233,59 @@ test("...and when ONE of the two runs closes, the row is still standing — it g
   assert.deepEqual(one[0].runs, ["skill:planning"], "and it names only the owner that is left");
   assert.equal(after([]).length, 0, "the last one closed: the row is gone, not greyed");
 });
+
+// RFC-102 §E — THE TOUCHED BAND IS THE TAIL, AND A TAIL IS SHORT.
+//
+// The two bands already are the shape §E asks for: `touchedLive` excludes everything currently
+// held, so the held band is what is STANDING and this one is only ever concepts dialed and let go.
+// There is no live-or-not judgment to make about a dial. Measured 2026-12-27: 143 rows drawn.
+test("THE TOUCHED BAND KEEPS THE NEWEST TWELVE AND SAYS HOW MANY IT DROPPED — the census counts the rows DRAWN, so it can never disagree with the band under it", () => {
+  // Twenty dials, newest first by `at`, so "kept the newest" is checkable rather than assumed.
+  const dials = Array.from({ length: 20 }, (_, i) =>
+    JSON.stringify({ id: `c${String(i).padStart(2, "0")}`, scope: "system", by: "systemview-test", at: NOW - i * MIN, how: "traverse" }),
+  ).join("\n");
+
+  withWorld({ holds: { holds: [] }, dials, runs: {} }, ({ loadedRows }) => {
+    const r = loadedRows({ agent: "systemview-test", now: NOW });
+    // THE POPULATION, so a cap cannot pass by the fixture having been thin.
+    assert.equal(dials.split("\n").length, 20, "the fixture really does carry twenty dials");
+
+    assert.equal(r.touched.length, 12, "the band is capped");
+    assert.equal(r.counts.touched, 12, "the census counts the rows DRAWN, not the pre-cap set");
+    assert.equal(r.counts.touchedDropped, 8, "and says how many it did not draw");
+
+    // THE NEWEST, not an arbitrary twelve — c00 is the most recent and c11 the twelfth.
+    assert.equal(r.touched[0].id, "c00");
+    assert.equal(r.touched[11].id, "c11");
+    assert.ok(!r.touched.some((x) => x.id === "c12"), "a row past the cap was drawn anyway");
+  });
+});
+
+test("...and a band that fits drops nothing and says zero rather than staying silent", () => {
+  const dials = Array.from({ length: 3 }, (_, i) =>
+    JSON.stringify({ id: `k${i}`, scope: "system", by: "systemview-test", at: NOW - i * MIN, how: "traverse" }),
+  ).join("\n");
+  withWorld({ holds: { holds: [] }, dials, runs: {} }, ({ loadedRows }) => {
+    const r = loadedRows({ agent: "systemview-test", now: NOW });
+    assert.equal(r.touched.length, 3);
+    assert.equal(r.counts.touchedDropped, 0, "zero is a real answer and prints as one");
+  });
+});
+
+test("...and a HELD concept is not in the tail at all, so the cap can never push a standing row off the page", () => {
+  // The tail is history by construction — `touchedLive` excludes anything held. If that stopped
+  // being true, a cap of twelve could silently drop a concept the agent is standing on, which is
+  // the one failure this bound must not be able to cause.
+  const dials = Array.from({ length: 15 }, (_, i) =>
+    JSON.stringify({ id: `h${String(i).padStart(2, "0")}`, scope: "system", by: "systemview-test", at: NOW - i * MIN, how: "traverse" }),
+  ).join("\n");
+  const holds = { holds: [{ id: "h14", scope: "system", run: "skill:rfc-execution", by: "systemview-test", heldAt: NOW - 60 * MIN }] };
+  withWorld({ holds, dials, runs: {} }, ({ loadedRows }) => {
+    const r = loadedRows({ agent: "systemview-test", now: NOW });
+    // h14 is the OLDEST dial — past the cap — and is held, so it must appear in `held` and nowhere
+    // in `touched`, rather than being dropped by the tail's slice.
+    assert.ok(r.held.some((x) => x.id === "h14"), "the held row vanished");
+    assert.ok(!r.touched.some((x) => x.id === "h14"), "a held concept was also drawn as history");
+    assert.equal(r.counts.alsoHeld, 1, "and the census names it as held-and-dialed");
+  });
+});
