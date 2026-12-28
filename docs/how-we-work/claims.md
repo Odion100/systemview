@@ -761,6 +761,36 @@ a `<file>` link at the lines it tests, and let the cmd follow. The anchor is a L
 (his reversal, round one, same day it was proposed): embedding the mechanism puts a wall of code in
 the fold — the unit-test trap wearing a viewer. The chip points; the reader presses if they care.
 
+### A claim about an ABSENCE owes a control — and if a GATE produces the absence, a 2×2
+
+**Proving that something does NOT happen is the easiest green to fake, because a refusal arrives for
+many reasons and they all look alike.** The base guard is to run the case that should SUCCEED the
+same way first: when it does, any difference is your environment rather than the code.
+
+**One positive case is not enough when the absence is produced by a GATE with terms** — *"unless it
+brings a session"*, *"whatever its environment says"*, *"only when"*. A condition has terms, and one
+positive case exercises one of them. The control is a **2×2: the suspected cause ON and OFF, across
+BOTH environments, in ONE harness, with nothing else moving.**
+
+```
+local + forged header → RECOGNIZED      local + none → refused
+deployed + forged     → refused         deployed + none → refused
+```
+
+Four readings, three facts, none of them available from a single row: the inversion is real, the
+deployed refusal is attributable to the gate's OTHER term rather than to an unreachable host or a
+broken probe, and the header buys nothing where the gate holds. **A single positive case proves your
+probe works; the 2×2 proves which term is doing the refusing** — which is what the claim was about.
+
+Measured by three near-misses in one evening on one question, each a refusal read as a finding: a
+command whose optional leg skipped quietly and exited 0 anyway; a probe that carried a session cookie
+and so said nothing about the header it was testing; and the same instrument in the other direction,
+returning the *expected-looking* answer for the wrong reason and nearly retiring a live defect. **Two
+agents, opposite wrong conclusions, same instrument, same night.**
+
+> **Ask: could this refusal have arrived for a reason that has nothing to do with my claim?** If yes,
+> you owe the row that rules it out — and if the sentence names a condition, you owe all four.
+
 ### A claim whose verb names a CHANGE owes a proof that visits BOTH moments
 
 **A claim whose verb names a difference between two moments owes a proof that visits both.** One
