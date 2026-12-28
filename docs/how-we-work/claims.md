@@ -761,6 +761,19 @@ dial wrote into the one home file* cannot be paid by those doors at all. What th
 equation and the contract with values passed explicitly; the live half is a separate measurement and
 belongs in the fold as one.
 
+**AND THE TELL IS GRAMMATICAL, WHICH IS WHAT MAKES IT CHECKABLE WITHOUT RUNNING ANYTHING: the final
+assertion names a MODULE'S RETURN VALUE where the claim names a person, a store, or a screen.**
+Measured 2026-12-27, when a blind pass found five of six proofs on one RFC had reached the module and
+stopped one layer short. *"After the sweep has run, the record is gone"* was proved by the decider,
+which removes nothing. A claim about a page was proved by two service-side runs. *"He sets the rate"*
+was proved by HANDING the sweep the number instead of letting it read the file — a clock hard-wired to
+its default would have passed. Every run was green and every one was about something adjacent.
+
+It recurred in the next document along, which is why the tell is worth more than the instances: claims
+reading *"he sees"* were proved against a band-builder's return value, caught only because a concept
+fired. Compare the SUBJECT of the claim's sentence against the subject of the last assertion in the
+fold. If one is a person and the other is a function, the fold is one layer short however green it is.
+
 > **Ask: is the thing this door reads the thing the sentence names?** When it is not, the claim
 > needs a second piece of evidence rather than a stronger assertion on the first.
 
@@ -890,6 +903,18 @@ and leaves nothing behind if it is wrong.
 rule already existed — `context-maintenance` §3 says *write the measurement and stop at it* — but a
 skill is loaded when its pass runs, so a rule living only there is absent at every write between
 passes, which is where all five instances above happened.
+
+**AND THIS SECTION, THE FIVE AXES ABOVE IT, AND THE COUNTERSIGNATURE RULE BESIDE IT ARE ONE FAMILY
+WITH ONE ROOT.** Three agents hit it from three directions in a single evening — premises asserted
+from code that had been read rather than measured, a countersignature that went beyond the author on
+one half of an "and", and consequences inferred from correct observations. The common root is not
+carelessness, and naming it is what makes the family memorable instead of a list:
+
+> **Reading, signing and inferring all FEEL like checking, and only one of the three leaves an
+> address somebody else can re-run.**
+
+That is the question to put to any piece of evidence before it is written down, and it is why *write
+the measurement, with its address* is the whole discipline rather than merely good manners.
 
 **AND IT IS THE NEAR TWIN OF A MEASURING RULE, SO HERE IS WHY THEY ARE TWO.**
 `measuring.md#Say what you did not check` is about mis-naming **what was measured** — the headline
