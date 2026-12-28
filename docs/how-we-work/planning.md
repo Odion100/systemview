@@ -458,7 +458,7 @@ and both of the slices below depend on this one landing first.
 **requirements**
 
 - an arc attachment round-trips on a run record
-- `attach` is refused on a closed run, so the order is part of the contract
+- `attach` does NOT refuse on a closed run — it lands on your most-recently-touched other open run, so the order is part of the contract
 </objective>
 
 <objective id="O2" owner="autobot" state="open" needs="ARC-004-O1">

@@ -43,8 +43,9 @@ every item on it is done — nothing else marks it complete.
    somebody else can check off never reaches done, so the procedure could never complete.
 4. **Attach what the run produced BEFORE the write that finishes it** — `attach({kind, ref})`, by
    address, never a path. The write that marks the last item done CLOSES the run, and `attach` is
-   refused on a closed one, so the order is not style: attach late and the run is a finished
-   procedure pointing at nothing.
+   NOT refused on a closed one — it silently lands on your most-recently-touched OTHER open run,
+   filing the account against the wrong procedure. A refusal would at least stop you; this does
+   not, which is why the order is not style.
 5. **A run ends exactly two ways.** Every item done — or `attach` the account and then
    `status("abandoned — <why>")`. There is no third. A status of "blocked" does not stop the
    nudging, and neither does stopping quietly: an open run is nudged until it closes or is
