@@ -9,7 +9,7 @@ measurement that is **silently short** and reports a confident total.
 The rule, in one line: **never report a result without saying what you covered.** Everything below
 is where that goes wrong and how to tell.
 
-## The shortfall hides in five places, and they are not the same bug
+## The shortfall hides in six places, and they are not the same bug
 
 Knowing which one you are in decides the remedy, so they are worth separating. Each has been
 measured repeatedly.
@@ -79,6 +79,30 @@ end fails: a short enumeration is a *command you wrote for yourself* whose popul
 incomplete — there is no empty state at all, just a total. A traceless refusal is a *surface*
 rendering "there is nothing here" when the question was rejected or unusable; it describes what it
 got instead of what it asked.
+
+### 6 · The POPULATION that went short AFTER the count was written
+
+The shortfall above is a sweep that never visited a target. This one is its mirror: the sweep was
+right when it was written and something downstream started trimming what it reads. A count whose population is *whatever array is in scope here* rather than a
+population it NAMES is correct until somebody adds a `.slice()` three lines above it — and then it
+is a lie that throws nothing, stays plausible, and is invisible to every green suite. The expression
+does not change, so a reviewer reading the diff sees a trim and not a broken count.
+
+Measured 2026-12-27 on one surface, THREE TIMES FROM ONE CHANGE. Bounding two bands of a page broke
+three census fields that each read a drawn-rows array: one answered **3** where it meant **1**; and
+`lost` — the number the grey on that page EXISTS to make visible, what the last compaction cost —
+shipped **205** when the figure over the whole population was **1000**, hiding 795.
+
+**The remedy is two rules, because the fields answer different questions.** A count ABOUT THE PAGE —
+how many rows are drawn — must come from the drawn array, so a census can never disagree with the
+band under it. A count ABOUT THE WORLD — what the compaction cost, how many are also held — must
+come from the population it names, never from the slice. Say which of the two a field is, in a
+comment, where it is derived; the arithmetic cannot tell them apart and neither can the next reader.
+
+**And fixing one instance is not finding them.** The first of the three was caught by a guard, fixed,
+and its siblings were not swept for — the one left standing was the most load-bearing field on the
+surface. When a trim is introduced, read every `.length` and every `.filter(` in that function
+before moving on.
 
 ## The four discriminators, in order of power
 
