@@ -260,27 +260,3 @@ describe("a held row names every run holding it", () => {
     expect(keyOf({ runs: ["a", "b"] })).toBe(keyOf({ runs: ["c"] }));
   });
 });
-
-// RFC-102 §E — THE PAGE SAYS WHAT IT IS NOT DRAWING.
-describe("the census declares the bounded tail", () => {
-  const mountWith = (counts) => {
-    const payload = { ...answer([]), counts: { held: 0, touched: 0, skills: 0, alsoHeld: 0, tornDialLines: 0, lost: 0, ...counts } };
-    return payload;
-  };
-
-  it("the door's two drop counts are summed into one line the reader meets", () => {
-    // Asserted against the DOOR's shape rather than the rendered DOM here, because the band this
-    // line sits in needs a full mount; the rendered half is pinned in LoadedTenancy.test.js. What
-    // this guards is that both fields exist and are additive rather than one shadowing the other.
-    const p = mountWith({ touchedDropped: 131, skillRunsDropped: 665 });
-    expect(p.counts.touchedDropped + p.counts.skillRunsDropped).toBe(796);
-  });
-
-  it("a census with neither field reads zero rather than undefined", () => {
-    const p = mountWith({});
-    expect(p.counts.touchedDropped).toBeUndefined();
-    // …which is exactly why the component defaults them; a template interpolating undefined would
-    // draw the word "undefined" at him rather than nothing.
-    expect((p.counts.touchedDropped || 0) + (p.counts.skillRunsDropped || 0)).toBe(0);
-  });
-});

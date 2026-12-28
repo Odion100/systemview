@@ -12,16 +12,29 @@
 // THREE RECORDS, THREE FILES, AND THEY ARE NOT INTERCHANGEABLE:
 //   ~/.autobot/context/concept-holds.json   — the held set (autobot concepts.cjs, `heldSets`)
 //   ~/.autobot/context/concept-usage.jsonl  — the dial log, one line per dial, O_APPEND
-//   ~/.autobot/worklists/run-<id>.json      — the runs, whose `source: "skill:<name>"` IS the
-//                                             record of a skill taken up
+//   ~/.autobot/worklists/run-<id>.json      — the runs, whose `source: "skill:<name>"` is an agent's
+//                                             own CLAIM to have taken a skill up
+//   ~/.autobot/logs/calls-*.jsonl           — the call ledger, which records the `Skill` INVOCATION
+//                                             by name, per agent: the only record that is evidence
 //   ~/.autobot/logs/calls-YYYY-MM-DD.jsonl  — the call ledger, whose `kind: "compaction"` rows are
 //                                             the cliff: the moment a conversation lost what it held
 //
-// THAT LAST ONE IS THE POINT OF THIS DOOR RATHER THAN A CONVENIENCE. RFC-097's Terms promised the
-// touched group includes "a skill absorbed", and for a while the only record it named was the dial
-// log — which carries concept dials ALONE. The term promised skills and no instrument stood behind
-// it. The runs are the instrument: taking up a skill opens a run under `skill:<name>`, so the
-// record already exists and nothing new has to be written for the claim to be true.
+// AND THE RUNS ARE NOT THE INSTRUMENT — THIS HEADER SAID THEY WERE, AND THAT WAS THE DEFECT §8 OF
+// RFC-102 EXISTS TO CORRECT. The old wording read "the runs are the instrument: taking up a skill
+// opens a run under `skill:<name>`, so the record already exists" — but a run's source is a string
+// THE AGENT TYPED, so reading a skill as loaded because a run names it is believing testimony about
+// the agent from the agent. An agent that writes `source: "skill:x"` without ever invoking x drew a
+// row here saying it had loaded one.
+//
+// THE LEDGER IS THE INSTRUMENT and it was already being written: `ledger.cjs` classifies the Skill
+// call and records the skill by name, per agent, with a timestamp, and its own comment says that is
+// the only place the difference becomes visible. The runs still decide which rows EXIST — the rows
+// come from the runs — and the ledger decides which of them count as LOADED. Both records, two
+// different questions, and conflating them is what made the weaker one invisible.
+//
+// (The correction landed at the point of use in §8 and this opening header kept stating the
+// superseded version for three weeks — found by RFC-102's blind pass, finding 12. A header that
+// contradicts the code beneath it is read first and trusted most.)
 //
 // READ UNCACHED EVERY TIME, for the reason the sibling doors give: the files are small, a stale copy
 // is how a surface stops reflecting a live session with nobody able to work out why, and all three
