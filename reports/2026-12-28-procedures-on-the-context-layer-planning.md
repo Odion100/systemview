@@ -42,6 +42,8 @@ would have retired the guide mid-walk. Reversible: change the attribute if the w
 
 <tasks label="The work">
 <group label="Walked rows">
+<task at="1798501403024" from="d-two-engines">Rewrite the system context's `## Context — the store` section to the three kinds, holding, and minting — draft in tier 0, his to cut before it is written</task>
+<task at="1798501403024" from="d-two-engines">Correct the `How we work` surfaces bullet: a run carries milestones, armed hooks, loop context, the concepts it HOLDS, and its chase clock — it names the first and last only</task>
 </group>
 </tasks>
 
@@ -135,6 +137,66 @@ many addresses the foot points at. Tiers run in walk order; rows inside a tier a
 `~/.claude/skills/<name>/SKILL.md`, a job at `~/.autobot/jobs/<name>/job.md`, a hook at
 `~/.autobot/hooks/<name>.md`; all three are outside every project root, so a chip resolves them as
 MACHINE ADDRESSES — openable and linkable, just not enriched with git history or tests.
+
+## Tier 0 · The system context — what every agent loads every turn
+
+<file>~/.autobot/system-context.md</file>
+
+**It is 158 lines, it is loaded on every turn of every session, and it has no retrieval step between
+it and attention.** That makes it the only artifact in this inventory more reaching than an agent
+doc, and the reason it sits ABOVE tier 1: whatever it says is what every agent believes before it
+opens a single skill.
+
+**What it says about the second engine today: nothing — and the section that should BE the second
+engine describes a filing cabinet.** `## Context — the store` is fifteen lines of exactly one model:
+
+- *"Two shelves, one pipeline… NOTES are fresh and cheap… the CORPORA are crystallized knowledge."*
+  Two kinds, where the search door now answers THREE.
+- `remember(text, scope, subscribe)` and *"one concept per note"* — the obsolete word, and the one
+  he named on 2026-12-28: notes are obsolete, the kinds are chunks, concepts and memories.
+- **Concepts appear nowhere.** Not as a layer, not as a thing to dial, not as a set with edges.
+- **Holding appears nowhere.** No held set, no collection, no dropping, nothing about what survives a
+  compaction and what a paraphrase replaces.
+- **Minting appears nowhere.** A document's foot, `<uses>`, coining — none of it.
+
+So an agent reading this file learns that context is a store it SEARCHES and WRITES TO. Passive, on
+both verbs. Every active thing — standing on a set, pruning it, minting into a document, being
+surveyed on what it holds — is invisible at the one layer that reaches every agent unconditionally.
+
+### Suggested replacement for `## Context — the store` — mine, for him to cut
+
+Same length as what it replaces, because this layer's cost is attention. Offered rather than written:
+the system context is the one file where a wrong sentence reaches every agent before anybody can
+catch it.
+
+> **## Context — the two engines**
+>
+> - **THREE kinds, one door.** `context()` answers from all of them and labels each: CONCEPTS (what
+>   the system formally says a thing IS, with its edges and its pointers), MEMORIES (dated things
+>   somebody learned) and CHUNKS (the embedded handbooks). Hand it a full address instead of a
+>   question and it DIALS — the content verbatim, and for a concept the whole node around it.
+> - **About to derive how something works** — from the code, a library, the harness, or by
+>   experiment — ask first. The store holds *how* and *why*; *where* things are and *what they say
+>   right now* is state, so grep it rather than recall it.
+> - **The moment you learn something a future session would rediscover**, `remember` writes a
+>   MEMORY: one dated observation, filed under the concept it is about, and REQUIRED to say what it
+>   touches. A record about nothing cannot be found and cannot be collected when its subject goes.
+> - **You STAND ON a set of concepts for the run you are in.** The work COLLECTS them — a skill's
+>   foot, a document's stanza — and your judgment arrives as a DROP, not a pick. They are delivered
+>   at moments and searchable between them, and they are the half that SURVIVES a compaction;
+>   everything you merely read is deleted and a paraphrase remains.
+> - **When you write a document, you MINT what the work needs and LINK what it leans on** — the foot
+>   is what collects, so a document that names its concepts stands the next reader on them. Minting
+>   is cheap because a coined concept expires with its document unless maintenance graduates it.
+>   Reference what exists; never redefine it.
+> - **Some context ARRIVES rather than being asked for, and it was chosen deliberately.** Read an
+>   injected block as the most considered thing you hold — and still verify anything it claims about
+>   code or trees, because it is a record and not the world.
+
+**And one line in `How we work` owes the same correction** — the surfaces bullet names the BOARD, a
+SKILL, a JOB, a RUN and LANES, and stops. A run carries what its skill declared: its milestones, its
+armed hooks, its loop context, **the concepts it holds**, and its own chase clock. The bullet names
+the first and the last of those and omits the middle.
 
 ### 1 · The tools that write the other procedures — 3 rows
 
