@@ -600,7 +600,10 @@ function touchedSkills({ agent, since, now }) {
   for (const [k, n] of perSkill) droppedOf.set(k, Math.max(0, n - 1 - TAIL));
   for (const row of kept) if (row.live) row.dropped = droppedOf.get(`${row.source}|${row.by}`) || 0;
 
-  return { skills: kept, reachable: true, absent: false, dropped };
+  // `all` IS THE PRE-FOLD POPULATION, handed back so a census can be counted over what EXISTS
+  // rather than over what is drawn. Without it the only countable set is `kept`, and any field
+  // derived from `kept` silently becomes a statement about twelve rows instead of eight hundred.
+  return { skills: kept, all: skills, reachable: true, absent: false, dropped };
 }
 
 // ── the cliff · compaction marks ───────────────────────────────────────────────────────────────
@@ -880,8 +883,14 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
   // feature wearing this one's name.
   const TOUCHED_TAIL = 12;
   const touchedDropped = Math.max(0, touchedLive.length - TOUCHED_TAIL);
-  const touched = touchedLive.slice(0, TOUCHED_TAIL).map((r) => mark(r, r.at));
+  // MARKED FIRST, SLICED SECOND. The cliff mark is what makes a row `lost`, and the census below
+  // counts the lost ones — so marking after the slice would make that count a statement about the
+  // twelve rows drawn instead of the whole population. Same shape as the `alsoHeld` bug this cap
+  // introduced an hour earlier, one field over, and I did not check for it the first time.
+  const touchedAll = touchedLive.map((r) => mark(r, r.at));
+  const touched = touchedAll.slice(0, TOUCHED_TAIL);
   const skills = s.skills.map((r) => mark(r, r.openedAt));
+  const skillsAll = (s.all || s.skills).map((r) => mark(r, r.openedAt));
 
   return {
     agent: slot,
@@ -907,7 +916,14 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
       // out loud so a reader does not have to count rows to get it. Zero is a real answer and prints
       // as one; the ZERO CASE is also the honest answer for an agent with no cliff at all, which is
       // why `cliff.at` is what distinguishes them and not this number.
-      lost: touched.filter((r) => r.lost).length + skills.filter((r) => r.lost).length,
+      // COUNTED OVER THE WHOLE POPULATION, NEVER OVER THE ROWS DRAWN. This is the number the grey
+      // exists to make visible — what the last compaction cost — and both bands now bound what they
+      // draw, so counting the drawn rows would report a fraction of the cost as the cost. Measured
+      // 2026-12-27 before the fix: it shipped 205 while 131 dropped touched rows and 665 dropped
+      // skill rows were not examined at all. `counts.touched` and `counts.skills` stay the DRAWN
+      // numbers, deliberately, so the census cannot disagree with the bands under it; `lost` is the
+      // one field that is about the world rather than about the page, and it says so here.
+      lost: touchedAll.filter((r) => r.lost).length + skillsAll.filter((r) => r.lost).length,
       // WHAT THE SKILLS FOLD LEFT OFF THE PAGE — RFC-102 §E. The panel draws one live row per skill
       // with a short greyed tail; everything older falls off, and this is the number that stops the
       // fall-off being a silent truncation. A page that quietly showed 12 of 240 would read as

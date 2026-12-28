@@ -1289,3 +1289,48 @@ test("...and a HELD concept is not in the tail at all, so the cap can never push
     assert.equal(r.counts.alsoHeld, 1, "and the census names it as held-and-dialed");
   });
 });
+
+// THE CENSUS'S `lost` IS ABOUT THE WORLD, NOT ABOUT THE PAGE.
+//
+// Found by re-reading the cliff-table concept, not by a failing test: the grey on this surface
+// exists to make visible what the last compaction cost, and both bands now BOUND what they draw. A
+// count taken over the drawn rows reports a fraction of the cost as the cost. Measured 2026-12-27
+// before the fix: `lost` shipped 205 while 131 dropped touched rows and 665 dropped skill rows were
+// never examined. Same shape as the `alsoHeld` bug this cap introduced an hour earlier, one field
+// over — which is the reason this guard exists rather than a comment.
+test("`lost` COUNTS THE WHOLE POPULATION even though the bands draw a bounded tail — the drawn counts stay drawn, and the cost stays the cost", () => {
+  // 20 dials, ALL of them older than the cliff, so every one is lost. The band draws 12.
+  const dials = Array.from({ length: 20 }, (_, i) =>
+    JSON.stringify({ id: `d${String(i).padStart(2, "0")}`, scope: "system", by: "systemview-test", at: NOW - (120 + i) * MIN, how: "traverse" }),
+  ).join("\n");
+  // 10 runs of one skill, all opened before the cliff: the fold draws 3.
+  const runAt = (ms) => `run-r${ms.toString(36)}zz.json`;
+  const runs = {};
+  for (let i = 0; i < 10; i += 1)
+    runs[runAt(NOW - (200 + i) * MIN)] = {
+      source: "skill:rfc-execution",
+      session: `session:systemview-test:s${i}`,
+      items: [{ text: "one", state: "done" }],
+      updatedAt: NOW - (150 + i) * MIN,
+    };
+  // A compaction 60 minutes ago is the edge everything above entered before. Built with THIS SUITE'S
+  // OWN helpers rather than a hand-written row: my first attempt used `at:` where the ledger writes
+  // `ts:`, which read back as `cliff.at: 0` — a cliff at the epoch, so nothing was lost and the
+  // assertion failed for a reason that had nothing to do with the door. The guard caught my fixture.
+  const ledger = { "calls-2026-12-27.jsonl": dayFile([ledgerRow(NOW - 60 * MIN, "systemview-test")]) };
+
+  withWorld({ holds: { holds: [] }, dials, runs, ledger }, ({ loadedRows }) => {
+    const r = loadedRows({ agent: "systemview-test", now: NOW });
+    assert.ok(r.cliff && r.cliff.at, `the fixture needs a cliff for anything to be lost: ${JSON.stringify(r.cliff)}`);
+
+    // THE DRAWN COUNTS STAY DRAWN — the census must never disagree with the bands under it.
+    assert.equal(r.counts.touched, r.touched.length);
+    assert.equal(r.counts.skills, r.skills.length);
+    assert.equal(r.counts.touched, 12, "the touched band is still bounded");
+
+    // AND THE COST IS THE COST. 20 dials + 10 skill runs, every one before the cliff.
+    const drawnLost = r.touched.filter((x) => x.lost).length + r.skills.filter((x) => x.lost).length;
+    assert.ok(r.counts.lost > drawnLost, `lost (${r.counts.lost}) must exceed what is drawn (${drawnLost}) or it is counting the slice`);
+    assert.equal(r.counts.lost, 30, "every dial and every run entered before the cliff");
+  });
+});
