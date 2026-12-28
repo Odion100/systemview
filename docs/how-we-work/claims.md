@@ -845,6 +845,52 @@ argue is that **the mark's `note=` should say which of them it did not close** �
 part of its evidence, and a reviewer reading a fold has no other way to learn where the green stops. That is the same obligation a countersignature carries, one section down: a signature that does
 not say what it does *not* cover leaves a reader to assume it covered everything.
 
+## A measurement is not its consequence — and being right about the measurement is what makes the consequence convincing
+
+**The evidence is correct and independently verifiable; the sentence written from it asserts
+something nobody observed.** This is the failure mode that survives every check above, because the
+checks ask whether the proof is sound and this one's proof *is* sound. What narrows is the step
+AFTER the evidence — the clause that says what the measurement MEANS for the world beyond it — and a
+correct measurement is exactly what makes that clause persuasive to the next reader.
+
+Measured four times in one session, 2026-12-27, each already in writing before somebody caught it.
+Three of the four reached a document, a board card or another agent before being withdrawn:
+
+| what was measured, correctly | what was asserted, unobserved |
+|---|---|
+| a validator throws on this input | *"a crash today"* — nothing in the repo mints that input; the path is latent |
+| my ad-hoc script leaked a password | *"a repo defect"* — all fourteen in-repo callers invoke the guard; the script omitted it |
+| a note exists with this title | *"so it pre-existed"* — the peer had written it minutes earlier; one dial shows the date |
+| the door answered 401 | *"wrong credentials"* — the request body carried no arguments, so it refused an empty ask |
+
+> **Ask: what would I have to OBSERVE for this consequence to hold, and did I observe it?**
+> It is almost always one grep or one dial away.
+
+**It is NOT the absence guard wearing different clothes.** "On an absence, run the positive case
+first" is for things that were not found; three of the four above were PRESENCES — a thing observed,
+with a consequence inferred about the world around it. The direction of the mistake is opposite and
+the check is different.
+
+**AND AN INFERENCE OUTLIVES ITS MEASUREMENT, WHICH IS WHERE THE REAL COST IS.** A measurement
+travels with its address and can be re-run; a written consequence travels as a FINDING and is acted
+on by readers who cannot see what it rested on. Measured the same day, from the other end: a stored
+convention asserted that a commit in repo A serving a document registered in repo B *"always reads
+dangling"* — an inference drawn once from a true observation. It was false; the resolver reads the
+global registry. And it had hardened into advice (*"do not weaken a correct trailer over it"*), so
+when a genuinely malformed trailer turned up in a dangling list that day, the doctrine was standing
+by to excuse it. One unobserved consequence, written down, became the cover for a real fault two
+weeks later.
+
+So the discipline is simply: **write the measurement, with its address, and stop there.** If the
+consequence matters it comes back — somebody asks, or you hit it a second time, and then it is a
+measurement too. Say the theory out loud in the chat instead, where it can be contradicted cheaply
+and leaves nothing behind if it is wrong.
+
+**This belongs in a chapter rather than in a procedure, and placement is the whole argument.** The
+rule already existed — `context-maintenance` §3 says *write the measurement and stop at it* — but a
+skill is loaded when its pass runs, so a rule living only there is absent at every write between
+passes, which is where all five instances above happened.
+
 ## A failing proof, and a delegated one
 
 **A failing proof on a met claim is a finding, not an unmark.** It says the world moved under a mark
