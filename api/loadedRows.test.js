@@ -1334,3 +1334,61 @@ test("`lost` COUNTS THE WHOLE POPULATION even though the bands draw a bounded ta
     assert.equal(r.counts.lost, 30, "every dial and every run entered before the cliff");
   });
 });
+
+// ── THE AGENT IS MATCHED CASE-INSENSITIVELY, AND A ROW IS PER AGENT ────────────────────────────
+//
+// Measured 2026-12-28, reported from the OUTSIDE first: BUApp said it held five concepts and the
+// window showed none. A stored hold disagrees with itself about casing — the writer puts
+// `by: "buapp"` while the same record's `session` carries `session:BUApp:…`, which is also the code
+// the window passes — so a case-sensitive `===` answered zero for every capitalized slot. It stood
+// because every agent anybody routinely looks at is already lowercase, so the comparison was only
+// exercised where it could not fail. Proved against the live store: agent "BUApp" → 0 held rows,
+// agent "buapp" → 7.
+//
+// The second half is the fold key: keyed on the address alone, an unfiltered read merged two
+// AGENTS' rows for one concept into a single row with the earliest heldAt, the summed deliveries
+// and whichever `by` landed first.
+const HOLD = (id, by, run) => ({
+  id,
+  scope: "system",
+  run,
+  by,
+  session: `session:${by === "buapp" ? "BUApp" : by}:s-${by}`,
+  via: ["v"],
+  as: [{ via: "v", relationship: "r" }],
+  at: NOW - 60_000,
+});
+
+test("a capitalized agent slot finds its own holds", () => {
+  const holds = {
+    holds: [HOLD("claim", "buapp", "assignment:a"), HOLD("gap", "buapp", "assignment:a"), HOLD("claim", "systemview-test", "skill:rfc-execution")],
+    drops: [],
+  };
+  withWorld({ holds, dials: "", runs: {} }, ({ loadedRows }) => {
+    // THE POPULATION FIRST, so a pass cannot be a fixture that never had the rows in it.
+    const all = loadedRows({ now: NOW }).held;
+    assert.equal(all.length, 3, "the fixture really does carry three distinct agent+concept holds");
+
+    // THE REGISTERED CODE is what the window passes — capitals and all.
+    const registered = loadedRows({ agent: "BUApp", now: NOW }).held;
+    assert.equal(registered.length, 2, "BUApp (as registered) must find its own two holds");
+    assert.ok(registered.every((r) => String(r.by).toLowerCase() === "buapp"), "and only its own");
+
+    // One agent, one answer, however it is spelled.
+    assert.equal(loadedRows({ agent: "buapp", now: NOW }).held.length, 2, "both spellings of one agent agree");
+    assert.equal(loadedRows({ agent: "systemview-test", now: NOW }).held.length, 1, "the other agent is unaffected");
+  });
+});
+
+test("one concept held by two agents stays two rows", () => {
+  const holds = {
+    holds: [HOLD("claim", "buapp", "assignment:a"), HOLD("claim", "systemview-test", "skill:rfc-execution")],
+    drops: [],
+  };
+  withWorld({ holds, dials: "", runs: {} }, ({ loadedRows }) => {
+    const claims = loadedRows({ now: NOW }).held.filter((r) => r.id === "claim");
+    assert.equal(claims.length, 2, "two agents holding one concept are two rows, never one merged row");
+    const owners = claims.map((r) => String(r.by).toLowerCase()).sort();
+    assert.deepEqual(owners, ["buapp", "systemview-test"], "and each row keeps its own owner");
+  });
+});

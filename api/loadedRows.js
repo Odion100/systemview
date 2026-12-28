@@ -49,6 +49,18 @@ const LEDGER = () => process.env.AUTOBOT_LEDGER_DIR || path.join(os.homedir(), "
 const COMPACTION = () => process.env.AUTOBOT_COMPACTION || path.join(os.homedir(), ".autobot", "compaction.json");
 const AGENTS_DIR = () => process.env.AUTOBOT_AGENTS_DIR || path.join(os.homedir(), ".autobot", "agents");
 
+// ONE AGENT, HOWEVER IT IS SPELLED. A stored hold disagrees with ITSELF about casing: the writer
+// puts `by: "buapp"` in lowercase while the same record's `session` carries the registry's real
+// code (`session:BUApp:…`), which is also what the window passes. A case-sensitive `===` therefore
+// answered ZERO for every capitalized slot — measured 2026-12-28 on BUApp, who reported five
+// concepts held while the surface showed none, and on buAPI. It stood this long because every
+// agent anybody routinely looks at (`autobot`, `systemlynx`, `systemview-test`) is already
+// lowercase, so the comparison was only ever exercised where it could not fail.
+//
+// Normalizing at the READ rather than the write is deliberate: it repairs the rows already on disk,
+// which a writer fix cannot reach.
+const sameAgent = (a, b) => String(a == null ? "" : a).toLowerCase() === String(b == null ? "" : b).toLowerCase();
+
 const addressOf = (scope, id) => (scope === "system" ? `concept:${id}` : `concept:${scope}:${id}`);
 
 // ── held ───────────────────────────────────────────────────────────────────────────────────────
@@ -88,7 +100,7 @@ function heldRows({ agent, now }) {
   const { rows, reachable, absent } = readHolds();
   const held = rows
     .filter((r) => r && typeof r === "object")
-    .filter((r) => !agent || String(r.by || "") === agent)
+    .filter((r) => !agent || sameAgent(r.by, agent))
     .map((r) => ({
       // A HOLD IS EITHER SHAPE — a concept, or a PINNED PASSAGE (RFC-100 §2: a chunk-hold rides
       // the same ledger). A passage row carries `chunk: "corpus:<name>:<source>#<heading>"` and
@@ -202,12 +214,19 @@ function heldRows({ agent, now }) {
   //                would hide the cost the fold exists to stop paying.
   //   weight     — the MAX, mirroring the per-via rule one level down: if one author says it rots
   //                fast, it rots fast.
+  // THE KEY CARRIES THE AGENT. This fold exists to merge ONE agent's per-run rows (G-161 §1: the
+  // same concept held by two of its own procedures is one row on one timer). Keyed on the address
+  // alone it also merged ACROSS agents on any unfiltered read — two agents holding one concept
+  // became a single row with the earliest heldAt, the SUMMED deliveries, and whichever `by` landed
+  // first, which is two agents' context reported as one. The address is the concept; the owner is
+  // the agent; the row is the pair.
   const foldHeld = (list) => {
     const by = new Map();
     for (const r of list) {
-      const seen = by.get(r.address);
+      const key = `${String(r.by == null ? "" : r.by).toLowerCase()}\u0000${r.address}`;
+      const seen = by.get(key);
       if (!seen) {
-        by.set(r.address, { ...r, runs: r.run ? [r.run] : [] });
+        by.set(key, { ...r, runs: r.run ? [r.run] : [] });
         continue;
       }
       if (r.run && !seen.runs.includes(r.run)) seen.runs.push(r.run);
@@ -339,7 +358,7 @@ function touchedConcepts({ agent, since, now }) {
   let newestPos = null;
   let newestPosAt = null;
   for (const r of rows) {
-    if (agent && String((r && r.by) || "") !== agent) continue;
+    if (agent && !sameAgent(r && r.by, agent)) continue;
     const pos = tokenPos(r);
     const at = Number(r && r.ts) || 0;
     if (pos === null) continue;
@@ -351,7 +370,7 @@ function touchedConcepts({ agent, since, now }) {
   for (const r of rows) {
     const by = String((r && r.by) || "");
     const at = Number(r && r.ts) || 0;
-    if (agent && by !== agent) continue;
+    if (agent && !sameAgent(by, agent)) continue;
     if (since && at < since) continue;
     const id = String((r && r.id) || "");
     const scope = String((r && r.scope) || "");
@@ -483,7 +502,7 @@ function touchedSkills({ agent, since, now, loads = null }) {
     // The owner is `session:<slot>:<id>` or `run:<id>`; the SESSION field is what names the agent.
     const session = String((run && run.session) || "");
     const slot = session.split(":")[1] || null;
-    if (agent && slot !== agent) continue;
+    if (agent && !sameAgent(slot, agent)) continue;
     const openedAt = openedAtOf(name);
     if (since && (openedAt || 0) < since) continue;
     const items = Array.isArray(run && run.items) ? run.items : [];
@@ -566,7 +585,7 @@ function touchedSkills({ agent, since, now, loads = null }) {
   for (const [source, bySlot] of Object.entries(closes)) {
     if (!source.startsWith("skill:")) continue;
     for (const [slot, times] of Object.entries(bySlot && typeof bySlot === "object" ? bySlot : {})) {
-      if (agent && slot !== agent) continue;
+      if (agent && !sameAgent(slot, agent)) continue;
       const survivors = closedAtOf.get(`${source}|${slot}`) || [];
       for (const t of Array.isArray(times) ? times : []) {
         const ms = Number(t);
@@ -712,7 +731,7 @@ function readSkillLoads({ agent }) {
       let o;
       try { o = JSON.parse(t); } catch { continue; }
       if (!o || o.kind !== "skill" || !o.name || o.name === "?") continue;
-      if (agent && String(o.agent || "") !== agent) continue;
+      if (agent && !sameAgent(o.agent, agent)) continue;
       const at = Number(o.ts) || 0;
       const e = loads[o.name] || { at: 0, calls: 0 };
       e.calls += 1;
@@ -767,7 +786,7 @@ function readCompactions({ agent }) {
         continue;
       }
       if (!o || o.kind !== "compaction") continue;
-      if (agent && String(o.agent || "") !== agent) continue;
+      if (agent && !sameAgent(o.agent, agent)) continue;
       marks.push({
         at: Number(o.ts) || 0,
         agent: o.agent || null,
