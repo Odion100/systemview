@@ -89,99 +89,187 @@ read; the step without a foot sends the agent searching for a reading list that 
 looking for it. Twenty-seven exist; eleven name a skill, five name a job, and **ten inject a note
 directly** — which is the fourth kind of procedure and the one that has no document at all.
 
-## The table
+## The table — ordered by what it UNLOCKS
 
-Ordered worst-first, because that is the order worth walking. `foot` and `step` are present/absent;
-`refs` is how many addresses the foot points at.
+**His ordering principle, 2026-12-28, and it replaces the worst-first one this document opened
+with:** group what is related, and put first the rows that decide the rest — *"we know a skill
+authoring, if we get skill authoring and those high-level things done first we could actually use it
+as we go."* So the walk starts with the procedures that WRITE procedures. Fix those and every row
+below is repaired by running a tool rather than by hand-editing a file, and the repair is correct by
+construction instead of correct by remembering.
 
-### Group 1 — nothing at all (14 skills, 4 jobs)
+<decision label="The walk is ordered by LEVERAGE, not by how broken a row is" id="d-ordered-by-leverage" state="decided" chose="group by family and order by what each tier unlocks — the procedure-writing tools first" over="worst-first by how little a row declares / alphabetical / hook-fired first" by="odion">
 
-These run with no declared context. An agent invoking one holds exactly what it was already
-holding, and the procedure never says what it needs.
+**The document opened ordered worst-first** — eighteen bare procedures at the top, the best-equipped
+twelve at the bottom. That ordering answers *where is the damage* and it is the wrong question for a
+walk, because it repairs thirty-six files one at a time and finishes with the tools that were
+supposed to do the repairing.
+
+**His correction names the better question: what does fixing this row make cheaper?** *"We know a
+skill authoring — if we get skill authoring and those high-level things done first we could actually
+use it as we go."* That is the whole argument. `skill-authoring`'s template already propagates to
+every skill written after it, measured rather than supposed: one wrong sentence in that template sat
+in 29 skills on 2026-12-28 *because every new skill inherited it*. The same mechanism that spread the
+error spreads the correction.
+
+**What it costs, said plainly:** the worst rows wait. `gap-processing` keeps arriving at an agent
+declaring nothing, and the four unattended jobs stay bare until tier 4. That is accepted on the
+grounds that a bad row repaired by hand in tier 1 would be repaired AGAIN in tier 4 once the tool is
+right — the hand-repair is work thrown away, and the delay is the price of not throwing it away.
+
+**The tie-break inside a tier is family, not severity** — related rows share a shape, and a shape
+settled once applies to every member. Eight document-authoring skills are one conversation, not
+eight.
+
+**What would have changed this:** a row that is actively costing something measurable right now
+rather than potentially. None of the bare rows has a measured failure against it — they are
+arguments from mechanism, not from incidents. If one produces a real incident mid-walk it jumps the
+queue, and that is a reason to reorder rather than a flaw in the order.
+
+</decision>
+
+Columns: `foot` is an `<ontology>` stanza, `step` is the `build-the-context` milestone, `refs` is how
+many addresses the foot points at. Tiers run in walk order; rows inside a tier are a family.
+
+### 1 · The tools that write the other procedures — 3 rows
+
+Nothing else is worth touching first. Every repair below is an edit these three skills are supposed
+to make, and **all three of the things they produce are always-loaded or unattended** — a skill file,
+a job document, an agent doc. Two of the three declare nothing themselves.
 
 | procedure | kind | foot | step | refs | hooks that fire into it |
 |---|---|---|---|---|---|
-| `agent-authoring` | skill | — | — | 0 | none |
-| `code-audit` | skill | — | — | 0 | none |
-| `codebase-refinement` | skill | — | — | 0 | none |
-| `component-authoring` | skill | — | — | 0 | none |
-| `component-migration` | skill | — | — | 0 | none |
-| `doc-maintenance` | skill | — | — | 0 | `doc-maintenance-cadence` (idle, weekly) |
-| `gap-processing` | skill | — | — | 0 | `gap-arrived-needs-processing`, `gap-accepted-needs-its-design` |
-| `how-we-work-tour` | skill | — | — | 0 | none |
+| `skill-authoring` | skill | ✓ | ✓ | 5 | none |
 | `job-authoring` | skill | — | — | 0 | none |
-| `perf-triage` | skill | — | — | 0 | `perf-hot-triage` (perf.hot) |
-| `spec-auditing` | skill | — | — | 0 | none |
-| `spec-maintenance` | skill | — | — | 0 | `approved-rfc-lost-its-verdict` |
-| `system-audit` | skill | — | — | 0 | none |
-| `web-automation` | skill | — | — | 0 | none — carries a `## Loop context` section instead |
-| `work-audit` | job | — | — | 0 | `work-audit`, `claim-mark-landed`, `run-abandoned-reading` |
+| `agent-authoring` | skill | — | — | 0 | none |
+
+**`skill-authoring` is the single highest-leverage file in the system and it is first for a reason
+that is already measured.** Its TEMPLATE propagates — the 2026-12-28 sweep found one wrong sentence
+sitting in 29 skills plus this skill's own template, *"which is why every new skill inherited it."*
+Whatever the template says about the five declarations is what thirty-two files will say next month.
+
+**`job-authoring` unlocks tier 4 entirely.** All four jobs declare nothing, and they are the only
+procedures that run with no human reading over them. Repairing the four by hand teaches the system
+nothing; repairing the skill that writes them fixes the fifth job too.
+
+**`agent-authoring` is the one that reaches furthest per word.** An agent doc is loaded on EVERY turn
+of every session — the only layer in this inventory with no retrieval step between it and attention.
+
+### 2 · The two procedures that put context in front of an agent — 2 rows
+
+These are what tier 1's step *invokes* and what every session *meets*. Repairing them before the
+families means every later row's step actually does something.
+
+| procedure | kind | foot | step | refs | hooks that fire into it |
+|---|---|---|---|---|---|
+| `concept-building` | skill | ✓ | ✓ | 0 refs, 3 declared | none |
+| `context-retrieval` | skill | — | ✓ | 0 | `context-retrieval` (compaction.after), `context-retrieval-cold` (session.started, cold) |
+
+`concept-building` is invoked by the `build-the-context` step in **twelve** other skills — so it is
+twelve rows wide before anybody edits it. `context-retrieval` is the most-fired skill in the set and
+declares no reading list of its own.
+
+### 3 · The passes that keep the context layer true — 4 rows
+
+One family: they fire on their own clocks, they curate or produce the layer everything else reads,
+and three of the four are the only procedures with a declared chase clock.
+
+| procedure | kind | foot | step | refs | hooks that fire into it |
+|---|---|---|---|---|---|
+| `context-maintenance` | skill | ✓ | — | 4 | `context-maintenance` (usage, 2pts from the line) |
+| `doc-maintenance` | skill | — | — | 0 | `doc-maintenance-cadence` (idle, weekly) |
+| `skill-maintenance` | skill | ✓ | ✓ | 3 | `closed-run-is-a-skill-candidate` (run.finished) |
+| `study` | skill | ✓ | ✓ | 3 | `study` (session.started, cold) |
+
+`doc-maintenance` owns the corpora every `docs=` pointer resolves into, fires weekly at idle into an
+agent that may be cold, and declares nothing.
+
+### 4 · The four jobs — 4 rows, gated on tier 1
+
+Walk these only after `job-authoring`. They are the whole unattended surface: given rather than
+chosen, run with nobody reading over them, and **not one declares a concept, a step or a chase
+clock.**
+
+| procedure | kind | foot | step | refs | hooks that fire into it |
+|---|---|---|---|---|---|
+| `work-audit` | job | — | — | 0 | `work-audit` (idle), `claim-mark-landed`, `run-abandoned-reading` |
 | `arc-development` | job | — | — | 0 | `arc-development` (idle) |
 | `proactive-development` | job | — | — | 0 | `proactive-development` (idle) |
 | `jobs-path-check` | job | — | — | 0 | `run-the-path-check` (user.prompt) |
 
-**The sharpest rows here are the ones with hooks.** `gap-processing` is put in front of an agent
-automatically the moment a gap arrives in its repo — and arrives declaring nothing, so the agent
-meets somebody else's bug report holding whatever it was doing. `doc-maintenance` fires weekly at
-idle into an agent that may be cold. All four jobs run UNATTENDED, which is the case where holding
-nothing costs most, because there is no human in the loop to notice a wrong assumption.
+### 5 · Document authoring — 8 rows
 
-### Group 2 — a foot, no step (5)
-
-These collect concepts and never require the agent to read them. The collection happens; whether
-anybody looks is luck.
-
-| procedure | kind | foot | step | refs | hooks that fire into it |
-|---|---|---|---|---|---|
-| `rfc-execution` | skill | ✓ | — | 12 | none |
-| `walkthrough-authoring` | skill | ✓ | — | 8 | none |
-| `claim-authoring` | skill | ✓ | — | 7 | none |
-| `spec-authoring` | skill | ✓ | — | 6 | none |
-| `context-maintenance` | skill | ✓ | — | 4 | `context-maintenance` (usage, 2pts from the line) |
-
-`rfc-execution` points at twelve addresses and never asks the agent to walk one. It is also the
-longest-running procedure in the set — an RFC execution spans hours and a compaction — which makes
-it the row where the step would pay the most.
-
-### Group 3 — a foot and the step (12)
+One family with one shape: each takes a conversation or a verdict and writes a registered document,
+and each ends by instructing a foot. Six of the eight are already the best-equipped rows in the set,
+which makes this the tier where the question is whether a foot is CURATED rather than whether it
+exists.
 
 | procedure | kind | foot | step | refs | hooks that fire into it |
 |---|---|---|---|---|---|
 | `planning` | skill | ✓ | ✓ | 7 | none |
-| `arc-authoring` | skill | ✓ | ✓ | 6 | none |
-| `gap-authoring` | skill | ✓ | ✓ | 6 | `gap-write-needs-its-procedure` (buapp carries it) |
-| `report-authoring` | skill | ✓ | ✓ | 6 | none |
 | `rfc-authoring` | skill | ✓ | ✓ | 6 | none |
-| `skill-authoring` | skill | ✓ | ✓ | 5 | none |
-| `arc-dispatch` | skill | ✓ | ✓ | 3 | none |
-| `assignment` | skill | ✓ | ✓ | 3 | none |
-| `delegation` | skill | ✓ | ✓ | 3 | none |
-| `skill-maintenance` | skill | ✓ | ✓ | 3 | `closed-run-is-a-skill-candidate` (run.finished) |
-| `study` | skill | ✓ | ✓ | 3 | `study` (session.started, cold) |
-| `concept-building` | skill | ✓ | ✓ | 0 refs, 3 declared | none |
+| `arc-authoring` | skill | ✓ | ✓ | 6 | none |
+| `report-authoring` | skill | ✓ | ✓ | 6 | none |
+| `gap-authoring` | skill | ✓ | ✓ | 6 | `gap-write-needs-its-procedure` (carried by buapp) |
+| `claim-authoring` | skill | ✓ | — | 7 | none |
+| `spec-authoring` | skill | ✓ | — | 6 | none |
+| `walkthrough-authoring` | skill | ✓ | — | 8 | none |
 
-### Group 4 — the step, no foot (1)
+### 6 · Execution and dispatch — 5 rows
+
+What happens after a document exists: the work gets built, handed out, or answered.
 
 | procedure | kind | foot | step | refs | hooks that fire into it |
 |---|---|---|---|---|---|
-| `context-retrieval` | skill | — | ✓ | 0 | `context-retrieval` (compaction.after), `context-retrieval-cold` (session.started) |
+| `rfc-execution` | skill | ✓ | — | 12 | none |
+| `arc-dispatch` | skill | ✓ | ✓ | 3 | none |
+| `assignment` | skill | ✓ | ✓ | 3 | none |
+| `delegation` | skill | ✓ | ✓ | 3 | none |
+| `gap-processing` | skill | — | — | 0 | `gap-arrived-needs-processing`, `gap-accepted-needs-its-design` |
 
-**This is the one that should be hardest to explain.** The skill that teaches retrieval requires the
-build-the-context step and declares no reading list of its own, and it is the most-fired skill in the
-set — two hooks, one on every cold start and one on every compaction. Every agent in the system meets
-this file more than any other procedure, and it points at nothing.
+`rfc-execution` points at twelve addresses and never asks anybody to walk one — and it is the
+longest-running procedure here, spanning hours and at least one compaction, which is where the step
+would pay most. `delegation` decides what a SUBAGENT holds, which makes it the only row in this tier
+that reaches agents other than its own.
 
-### Group 5 — the procedures that are not documents
+### 7 · Audit and review — 6 rows
 
-Ten hooks carry CONTENT rather than a pointer: the agent is handed a memory at a moment, with no
-file to open and no run to hold it. These are real procedures by effect — they change what an agent
-does — and nothing in the system lists them as procedures.
+A family by method: each reads something somebody else made and reports findings. Five of six declare
+nothing, and the one exception is a hook rather than a foot.
+
+| procedure | kind | foot | step | refs | hooks that fire into it |
+|---|---|---|---|---|---|
+| `spec-maintenance` | skill | — | — | 0 | `approved-rfc-lost-its-verdict` (document.changed) |
+| `spec-auditing` | skill | — | — | 0 | none |
+| `code-audit` | skill | — | — | 0 | none |
+| `system-audit` | skill | — | — | 0 | none |
+| `codebase-refinement` | skill | — | — | 0 | none |
+| `perf-triage` | skill | — | — | 0 | `perf-hot-triage` (perf.hot) |
+
+### 8 · Project-specific — 4 rows
+
+Last on purpose: these answer to one project's surfaces rather than to the system's shape, so what
+tiers 1–3 settle is what they should be repaired with.
+
+| procedure | kind | foot | step | refs | hooks that fire into it |
+|---|---|---|---|---|---|
+| `component-authoring` | skill | — | — | 0 | none |
+| `component-migration` | skill | — | — | 0 | none |
+| `web-automation` | skill | — | — | 0 | none — the only `## Loop context` section in the set |
+| `how-we-work-tour` | skill | — | — | 0 | none |
+
+### 9 · The procedures that are not documents — 6, plus the subscriptions
+
+Ten hooks carry CONTENT rather than a pointer: a memory is handed to the agent at a moment, with no
+file to open and no run to hold it. They are procedures by effect and nothing lists them as
+procedures. Ten hooks, **six distinct memories** — three of them fire one commit-chip rule from three
+different triggers, which is one rule caught at three moments rather than duplication to clean up.
 
 | what fires | at what moment | the memory it injects |
 |---|---|---|
 | `commit-chip-must-resolve` | `assistant.text` matching a commit chip | the commit-chip note |
-| `commit-chip-invented-repo-attribute` | `assistant.text` matching `repo=` | the same note, different trigger |
-| `foreign-repo-commit-owes-project` | `tool.call` on an autobot commit | the same note, a third trigger |
+| `commit-chip-invented-repo-attribute` | `assistant.text` matching `repo=` | same note, second trigger |
+| `foreign-repo-commit-owes-project` | `tool.call` on an autobot commit | same note, third trigger |
 | `commit-message-through-the-shell` | `tool.call` with a backtick in `-m` | the backtick-in-commit note |
 | `document-id-before-the-leaf` | `tool.call` writing a document id | the check-the-registry note |
 | `project-code-systemview-does-not-exist` | `tool.call` with `projectCode: systemview` | the project-code note |
@@ -189,10 +277,6 @@ does — and nothing in the system lists them as procedures.
 | `automation-describing` | `tool.call` on `Automation.save` | the automation-holds note |
 | `probe-run-abandoned-reaches-a-third-party` | `run.abandoned` | work-manager's bare-commit note |
 | four standing subscriptions | `post-compaction` | four behavioural memories, mine alone |
-
-**Three hooks inject the same note from three different triggers.** That is not duplication to clean
-up — it is one rule that needs catching at three distinct moments, which is the pattern working.
-What it does mean is that the ten rows above are **six actual procedures**, and nothing says so.
 
 ## What the table already says before we walk it
 
