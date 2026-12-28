@@ -53,6 +53,13 @@ document nobody filed. Measured 2026-12-28 — a python rewrite of an autobot RF
 systemview session, re-parsed within seconds because an autobot session was live to see it; with
 that session closed nothing would have, and neither half would have said so.
 
+**Two checks, and they cost one call each.** BEFORE filing into another repo: does it have a live
+session? `roster` says — and a repo with no agent is exactly where a document most needs to
+survive until somebody opens one, so that is the case for `Write`. AFTER any write: the row's
+`state.parsed` in `~/.autobot/documents.json` against the file's mtime, both in ms — `parsed >
+mtime` means the registry has seen your edit. That check outlives any claim about which writes
+count, including this paragraph.
+
 A report is a plain file carrying its own `<report/>` leaf. The `show()` verb that used to write
 that leaf for you is **retired** — there is no function left in the tree — so a report whose leaf
 you forgot is a file written to nobody.
