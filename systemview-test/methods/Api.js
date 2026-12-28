@@ -541,4 +541,73 @@ module.exports = {
       newestKept: newestKept === null ? false : newestKept,
     };
   },
+
+  // RFC-102 §8 — WAS THE SKILL LOADED, OR ONLY CLAIMED? The surface half's door.
+  //
+  // WHY A DOOR AND NOT THE `:::cmd` I FIRST WROTE: work-manager's correction, 2026-12-28, measured
+  // with my own `claimProved` — a cmd is EVIDENCE, never the spec. Both §8 claims were marked met
+  // with statement-only folds, and the failure was selected for care: the notes ran to 2,500
+  // characters describing suites and red proofs, which reads as more finished than a chip, which is
+  // exactly why no chip got written. Unproved is counted apart from met, so the document's face said
+  // nothing.
+  //
+  // IT RUNS THE REAL SUITE and asserts the NAMED cases, never a count — the rule this repo's other
+  // runners state: a count goes green when somebody deletes the one case a claim rested on; a name
+  // says the claim lost its defence BY NAME. "No named cases" is a FAILURE, not silence, because a
+  // runner that never started must never read as a clean suite.
+  async skillLoadedOrClaimed() {
+    const { spawnSync } = require("child_process");
+    const path = require("path");
+    const REPO = path.join(__dirname, "..", "..");
+    const res = spawnSync(process.execPath, ["--test", "api/skillLoads.test.js"], {
+      cwd: REPO,
+      env: { ...process.env, CI: "true" },
+      encoding: "utf8",
+      maxBuffer: 32 * 1024 * 1024,
+      timeout: 120000,
+    });
+    const cases = {};
+    for (const line of String(res.stdout || "").split("\n")) {
+      const m = /^\s*(not ok|ok)\s+\d+\s+-\s+(.+?)\s*$/.exec(line);
+      if (m) cases[m[2]] = m[1] === "ok" ? "passed" : "failed";
+    }
+    const total = Object.keys(cases).length;
+    const passed = (fragment) =>
+      Object.entries(cases).some(([name, st]) => name.includes(fragment) && st === "passed");
+    const failed = Object.values(cases).filter((st) => st === "failed").length;
+
+    // AND THE LIVE DOOR BESIDE THE SUITE, because the claim is about what a ROW carries and the suite
+    // drives a pinned fixture. This reads the real hub's own answer for this agent.
+    let live = { ok: false, why: "not read" };
+    try {
+      delete require.cache[require.resolve(path.join(REPO, "api/loadedRows.js"))];
+      const rows = require(path.join(REPO, "api/loadedRows.js")).loadedRows({ agent: "systemview-test" }).skills || [];
+      live = {
+        ok: rows.length > 0,
+        rows: rows.length,
+        everyRowCarriesTheFields: rows.every((r) => "claimedOnly" in r && "loadedAt" in r && "fileWrittenAt" in r),
+        // d1 / c-no-score-before-data — the door ships the INPUTS; the window says what it sees.
+        noVerdictField: rows.every((r) => !Object.keys(r).some((k) => /stale|score|freshness|decay/i.test(k))),
+        someRowWasActuallyLoaded: rows.some((r) => r.claimedOnly === false && Number(r.loadedAt) > 0),
+      };
+    } catch (e) {
+      live = { ok: false, why: String((e && e.message) || e).slice(0, 200) };
+    }
+
+    return {
+      suiteRan: total > 0,
+      suiteFailed: failed,
+      whyNot: total ? null : (res.stderr || (res.error && res.error.message) || "no TAP from node --test").slice(-300),
+      // the named cases, each one a sentence the claim rests on
+      onlyThisAgentsNamedSkillRowsCount: passed("only `kind:skill` rows with a real name"),
+      everyRowCarriesTheThreeFields: passed("carries the three §8 fields"),
+      anUnreadableLedgerIsUnknownNotAnAccusation: passed("reads as UNKNOWN, never as 'claimed only'"),
+      stalenessUsesTheLatestLoad: passed("uses the LATEST load"),
+      // the live reading
+      liveDoorAnswered: live.ok === true,
+      liveRowsCarryTheFields: live.everyRowCarriesTheFields === true,
+      liveRowsCarryNoVerdict: live.noVerdictField === true,
+      liveShowsARealLoad: live.someRowWasActuallyLoaded === true,
+    };
+  },
 };

@@ -429,7 +429,40 @@ function openedAtOf(name) {
   return Number.isFinite(ms) && ms > 0 ? ms : null;
 }
 
-function touchedSkills({ agent, since, now }) {
+// THE THREE FIELDS EVERY SKILL ROW GAINS — one definition, because two push sites build these rows
+// and a field attached at one of them would make the panel's answer depend on which path a row took.
+// `null` throughout when the ledger could not be read: `claimedOnly` must never read TRUE because
+// nothing was readable, which would accuse every row at once.
+// AND IT SHIPS THE INPUTS, NEVER THE VERDICT — `d1` / c-no-score-before-data, enforced by this door's
+// own test, which caught the first version of these fields carrying a boolean named `stale`. The rule
+// is the house doctrine: SURFACES READ STATE, THEY NEVER TESTIFY. So the row carries the two moments
+// — when the copy was loaded, when the file was last written — and the window says what it sees. A
+// duration between two recorded moments is a measurement and stays (`ageMs` already ships on the same
+// rows for the same reason); a boolean verdict is a judgment and does not.
+function loadFields(loads, name, now) {
+  if (!loads) return { loadedAt: null, loadCalls: null, claimedOnly: null, behindMs: null, fileWrittenAt: null, loadAgeMs: null };
+  const e = loads[name];
+  if (!e || !e.at) {
+    // THE CLAIM WITH NO EVIDENCE — a run under this skill, and the ledger never saw it load. This is
+    // the state the door's old header made invisible, and it is not an accusation on its own: the
+    // ledger retains 14 days, so a procedure loaded three weeks ago reads here exactly like one
+    // never loaded. The surface shows the state; §8 is explicit that absence is NOT a trigger.
+    return { loadedAt: null, loadCalls: 0, claimedOnly: true, behindMs: null, fileWrittenAt: null, loadAgeMs: null };
+  }
+  const mt = Number(e.mtime) || 0;
+  return {
+    loadedAt: e.at,
+    loadCalls: e.calls,
+    claimedOnly: false,
+    loadAgeMs: Math.max(0, Number(now) - e.at),
+    // THE FILE'S OWN MOMENT, shipped as itself: with both stamps on the row the window can say "the
+    // file moved after this copy loaded" from what it reads, instead of being told.
+    fileWrittenAt: mt || null,
+    behindMs: mt ? Math.max(0, mt - e.at) : null,
+  };
+}
+
+function touchedSkills({ agent, since, now, loads = null }) {
   let names;
   try {
     names = fs.readdirSync(WORKLISTS());
@@ -496,6 +529,10 @@ function touchedSkills({ agent, since, now }) {
       // could show was exactly that). The declaration's own grammar is the chaser's: the status
       // text starts with the word.
       abandoned: !!(run && run.status && typeof run.status === "object" && /^\s*abandoned/i.test(String(run.status.text || ""))),
+      // RFC-102 §8 — the EVIDENCE beside the testimony. See readSkillLoads: the run is the agent's
+      // own typed claim that a procedure is being followed; these three say whether the skill was
+      // ever actually loaded, how long ago, and whether its file has moved since.
+      ...loadFields(loads, source.slice("skill:".length), now),
     });
   }
   // ── THE CLOSES SIDECAR — a pruned run's close still answers ────────────────────────────────────
@@ -538,6 +575,7 @@ function touchedSkills({ agent, since, now }) {
         if (survivors.some((u) => Math.abs(u - ms) <= CLOSE_TOL)) continue;
         skills.push({
           kind: "skill",
+          ...loadFields(loads, source.slice("skill:".length), now),
           name: source.slice("skill:".length),
           source,
           run: null,
@@ -623,6 +661,79 @@ function touchedSkills({ agent, since, now }) {
 // tell those apart, and it rides the answer for that reason alone. The ledger's own sweeper takes
 // the same position (`"dropping a whole day is honest in a way that truncating a file is not"`).
 const LEDGER_FILE = /^calls-(\d{4}-\d{2}-\d{2})\.jsonl$/;
+
+// ── RFC-102 §8 · WAS THE SKILL LOADED, OR ONLY CLAIMED? ───────────────────────────────────────────
+//
+// THIS DOOR'S OWN HEADER WAS THE DEFECT. It says the runs are the instrument — *the runs, whose
+// `source: "skill:<name>"` IS the record of a skill taken up* — and that sentence is testimony, not
+// evidence: an agent that writes `source: "skill:rfc-execution"` without ever invoking the skill
+// draws a row here saying it loaded one.
+//
+// THE REAL INSTRUMENT WAS ALREADY BEING WRITTEN AND NOTHING READ IT. autobot's `ledger.cjs`
+// classifies the `Skill` tool call and records the skill BY NAME, per agent, with a timestamp — and
+// its own comment says *a skill that never fires looks exactly like a skill that was never needed;
+// this is the only place the difference becomes visible*. Two files in one system, opposite answers
+// about where the truth lives. This reads the one that is evidence.
+//
+// TWO FACTS, DRAWN SEPARATELY. A run under `skill:<name>` says a PROCEDURE IS BEING FOLLOWED; a
+// ledger row says a skill was LOADED. Conflated, the weaker one becomes invisible — so each row now
+// carries both, and `claimedOnly` is the case where a run claims a procedure the ledger never saw.
+//
+// AND THE SHARP CASE IS STALENESS, NOT ABSENCE: `behindMs` is how long after the load the skill's
+// FILE was written. That is the reading that separates *followed from a copy that has since been
+// countermanded* from *followed from a copy that is merely old* — three states where the panel
+// previously had one. `null`, never 0, when either end is unknown: "not behind" and "cannot tell"
+// are different answers.
+const SKILL_DIRS = () => [
+  process.env.AUTOBOT_SKILLS_DIR || path.join(os.homedir(), ".claude", "skills"),
+];
+
+function readSkillLoads({ agent }) {
+  let names;
+  try {
+    names = fs.readdirSync(LEDGER()).filter((n) => LEDGER_FILE.test(n)).sort();
+  } catch (e) {
+    return { loads: {}, reachable: !!(e && e.code === "ENOENT"), absent: !!(e && e.code === "ENOENT") };
+  }
+  const loads = {};
+  for (const name of names) {
+    let text;
+    try {
+      text = fs.readFileSync(path.join(LEDGER(), name), "utf8");
+    } catch {
+      continue; // one unreadable day is not an unreadable ledger
+    }
+    for (const line of text.split("\n")) {
+      const t = line.trim();
+      if (!t) continue;
+      // The same cheap prefilter readCompactions uses, and for the same measured reason: these files
+      // carry tens of thousands of rows and a polled surface pays the parse on every tick.
+      if (t.indexOf('"kind":"skill"') === -1) continue;
+      let o;
+      try { o = JSON.parse(t); } catch { continue; }
+      if (!o || o.kind !== "skill" || !o.name || o.name === "?") continue;
+      if (agent && String(o.agent || "") !== agent) continue;
+      const at = Number(o.ts) || 0;
+      const e = loads[o.name] || { at: 0, calls: 0 };
+      e.calls += 1;
+      if (at > e.at) e.at = at;
+      loads[o.name] = e;
+    }
+  }
+  // THE FILE'S OWN CLOCK, read once per skill the ledger actually saw rather than per row. Absent
+  // rather than 0 when the file cannot be found — a skill resolving somewhere this hub cannot see is
+  // "cannot tell", and writing 0 would make every such row read as freshly loaded.
+  for (const [name, e] of Object.entries(loads)) {
+    e.mtime = null;
+    for (const dir of SKILL_DIRS()) {
+      try {
+        e.mtime = Math.floor(fs.statSync(path.join(dir, name, "SKILL.md")).mtimeMs);
+        break;
+      } catch {}
+    }
+  }
+  return { loads, reachable: true, absent: false };
+}
 
 function readCompactions({ agent }) {
   let names;
@@ -795,7 +906,22 @@ function loadedRows({ agent, since, now = Date.now() } = {}) {
 
   const h = heldRows({ agent: slot, now });
   const c = touchedConcepts({ agent: slot, since: floor, now });
-  const s = touchedSkills({ agent: slot, since: floor, now });
+  // RFC-102 §8 — read ONCE and handed down, rather than per row: the ledger is tens of thousands of
+  // lines and this surface is polled.
+  const skillLoads = readSkillLoads({ agent: slot });
+  // ABSENT IS NOT EMPTY HERE, and this door's siblings draw that line the other way for a reason that
+  // does not hold for §8. For the compaction marks, a missing log directory honestly means "nothing
+  // has ever compacted on this machine". For a LOAD it means no such thing: the absence of the
+  // instrument is not evidence about the agent, and treating `{}` as a real reading would mark every
+  // row `claimedOnly: true` — accusing every procedure at once on the strength of a missing folder.
+  // So both absent AND unreadable hand down null, which the row renders as "unknown".
+  // Caught by its own test the moment that test stopped passing vacuously.
+  const s = touchedSkills({
+    agent: slot,
+    since: floor,
+    now,
+    loads: skillLoads.reachable && !skillLoads.absent ? skillLoads.loads : null,
+  });
   const k = cliffOf({ agent: slot, now });
 
   // THE HELD SET IS SUBTRACTED FROM TOUCHED, because a concept is in one group or the other and

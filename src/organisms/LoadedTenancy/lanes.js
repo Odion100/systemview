@@ -235,6 +235,33 @@ function skillLane(r, now) {
       r.pruned ? "the record was retired — only the close survives" : r.total ? `${r.done}/${r.total} steps` : "no steps",
       opened === null ? (r.pruned ? null : "run id carries no open moment") : `opened ${humanAge(opened)} ago`,
       written === null ? null : `last written ${humanAge(written)} ago`,
+      // ── RFC-102 §8 · LOADED, OR ONLY CLAIMED ──
+      //
+      // EVERY FACT ABOVE THIS LINE COMES OFF THE RUN, which is the agent's own typed string — so the
+      // whole row was testimony that a procedure had been taken up. These two come off the LEDGER,
+      // which records the `Skill` tool call by name. Two facts, drawn separately, because conflated
+      // the weaker one is invisible: an agent that writes `source: "skill:x"` without ever invoking
+      // x used to draw a row here saying it loaded one.
+      //
+      // THE SHARP CASE FIRST. "behind the file" means the skill's FILE was written AFTER the copy
+      // was loaded — the procedure moved under the agent, which is the case that costs a wrong
+      // instruction rather than a vague one. It leads because it is the one worth acting on.
+      // THE WINDOW DERIVES THIS, because the DOOR must not (`d1` / c-no-score-before-data: surfaces read
+      // state, they never testify, and the door's own test rejects a field named `stale`). Both
+      // moments ride the row — when the copy was loaded, when the file was last written — and the
+      // comparison happens here, where saying what you see is the job.
+      Number(r.fileWrittenAt) > 0 && Number(r.loadedAt) > 0 && Number(r.fileWrittenAt) > Number(r.loadedAt)
+        ? `the file moved ${humanAge(Number(r.fileWrittenAt) - Number(r.loadedAt))} after this copy loaded — reload it`
+        : null,
+      // THEN WHETHER IT WAS LOADED AT ALL. `claimedOnly` is deliberately NOT an accusation: the
+      // ledger retains 14 days, so a procedure loaded three weeks ago reads identically to one never
+      // loaded, and §8 is explicit that absence is not a trigger. The row says what the records can
+      // support and no more.
+      r.claimedOnly === true ? "claimed by a run; no load in the ledger's window" : null,
+      r.claimedOnly === false && Number(r.loadAgeMs) >= 0 ? `skill loaded ${humanAge(r.loadAgeMs)} ago${Number(r.loadCalls) > 1 ? ` · ${r.loadCalls} loads` : ""}` : null,
+      // AND WHEN THE LEDGER ITSELF COULD NOT BE READ, said rather than left blank — a missing fact
+      // and an unreadable instrument look the same on a row, and only one of them is about the agent.
+      r.claimedOnly === null ? "the call ledger could not be read — loaded-or-claimed is unknown" : null,
     ].filter(Boolean),
     row: r,
   };
