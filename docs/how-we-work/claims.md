@@ -643,22 +643,49 @@ instance registers like any other.
 Ask the hub rather than reasoning about it: `projects` lists every connected project with the URL
 each service actually resolves to. One real reading, 2026-12-27 — `buAPI` resolving four services to
 `127.0.0.1`, and `bu1` resolving the same four to `https://ballersunited.global`, both connected at
-once. The runner honours the distinction rather than guessing: a four-segment namespace parses its
-first segment as a projectCode, a run block takes `attrs.project || scope.projectCode`, and it
-filters the connected services on it — the comment beside the old `connectedServices[0]` fallback
-calls that fallback "the confident-wrong", which is the whole hazard in a phrase.
+once. So `probe` with a `project:` prefix dials the deployed host by name, and it reports whether
+the call went out **anonymous** — no Cookie, no Authorization — which is often the exact condition a
+hardening claim is about.
 
-So `project:Service.Module.method` is a live door at the deployed host, and a probe against one
-reports whether the call went out **anonymous** — no Cookie, no Authorization — which is often the
-exact condition a hardening claim is about.
+**BUT SEPARATE WHAT CAN BE INVESTIGATED FROM WHAT A DOCUMENT CAN PROVE, BECAUSE THEY ARE NOT THE SAME
+REACH, AND THE SECOND ONE IS NARROWER TODAY.** A `probe` is a hand-dial and honours the project. A
+`<run>` BLOCK CURRENTLY DOES NOT, and it fails in the worst available way — **silently, as a green
+against the wrong host.** Measured 2026-12-27 and confirmed in the source: the block computes
+`attrs.project || scope.projectCode` and filters the connected services on it, but that filtered list
+is used only to FETCH SAVED ACTIONS; the executor is handed the **unfiltered** `connectedServices`
+(one line down from the filter that exists). So `project=` is honoured for COLLECTION — the block is
+found, `dryRun` lists it correctly, the steps execute for real with real timings — and dropped at the
+DIAL, where a bare `Service.Module.method` resolves against every connected project and lands on
+whichever matched first, normally the local one.
 
-Measured by getting it wrong and being corrected inside the hour: a claim about a request arriving
-from outside at a deployed host was classified down to behavioural *because the host was said to be
-unaddressable*. The tier survived the argument; **the reason did not.** The honest blocker was
-narrower and had nothing to do with reach — a run step inherits the headers of the SERVICE
-REGISTRATION (one `loadServiceWithHeaders` call, no per-step header path), so a claim about *any
-header the caller likes* cannot VARY that header inside a run. **The refusal was addressable; the
-variation was not.**
+The discriminator that proved it is worth copying, because *"it dialed the wrong host"* is a
+conclusion and not a reading: **call a method that exists in local source and does NOT exist on the
+deployed build.** If it answers at all, you have your answer. Dropping the project prefix and seeing
+*identical* output is the second half — that rules out the namespace parse and leaves the dial.
+
+> **So: a claim whose subject is the deployed instance cannot currently be paid by a `<run>` block,
+> and writing one anyway buys a green that means nothing.** That is a runner defect rather than a
+> property of claims, and it may be fixed by the time you read this — **check before relying on
+> either answer**, and if it is fixed, this paragraph is the thing to delete.
+
+Measured by getting it wrong in BOTH directions inside two hours, which is why the distinction is
+stated this hard. First: a claim about a request arriving from outside at a deployed host was
+classified down to behavioural *because the host was said to be unaddressable* — false, and the
+filer refuted it by hand-dialing it. Then the filer wrote the contractual half as a `<run>` block
+against the deployed project, **pressed it, and the press refuted their own argument** — every
+assertion failed with `error.status: undefined`, because no sessionless call to that host fails to
+refuse and the call had never gone there.
+
+**The honest blocker, which both wrong readings were circling:** a run step inherits the headers of
+the SERVICE REGISTRATION (one `loadServiceWithHeaders` call, no per-step header path), so a claim
+about *any header the caller likes* cannot VARY that header inside a run — and, until the dial is
+pinned, cannot reach the host either. **The refusal was addressable by hand; neither the variation
+nor the fold was.**
+
+**And the thing that made the refutation land within the hour instead of on a reader months later was
+a sentence in the fold saying the block had NOT been pressed from that seat and that the first press
+was owed.** An unpressed proof that admits it is unpressed is doing its job; one that stays quiet is
+how a green against the wrong host becomes a countersigned claim.
 
 > **Ask: before writing "no live door exists at the deployed instance", has anybody run `projects`?**
 > Unreachable and unregistered are different facts, and only one of them is yours to fix. The
