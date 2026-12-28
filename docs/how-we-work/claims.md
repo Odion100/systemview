@@ -714,7 +714,7 @@ like when it was marked" and rots silently; the cmd answers *now*. The best fold
 each. And a proof screenshot never points at `~/.autobot/shots/` — that folder prunes itself, so
 the pointer dies in days. Copy it into the repo beside the document that claims it.
 
-## What a GREEN proof does not cover — five axes, and the question to ask on each
+## What a GREEN proof does not cover — six axes, and the question to ask on each
 
 **A green proof pays a NARROWER sentence than the claim it is attached to, and the gap is invisible
 from inside the fold.** The proof ran, the assertions held, the chip is green — and the claim can
@@ -850,10 +850,53 @@ author on one half reads as a review that went beyond the author, full stop.
 > halves you reached and which you did not, because the next reader cannot tell from a signature
 > alone.
 
+### HOW MANY CLAIMS SHARE THE PROOF — one command paying two claims pays the easier one
+
+**The axis above asks how many outcomes one claim asserts. This is its mirror: how many CLAIMS lean
+on one piece of evidence — and when two do, the shared proof almost always pays one of them
+completely and the other partly, with nothing in the fold saying which.** Both folds render the same
+chip, so both read equally defended, and the weaker half is invisible from either side.
+
+It is worst for a `<cmd>`, because a command can degrade. A `<test>` chip either runs its namespace
+or does not; a shell script can skip a leg, print a reassuring line, and exit 0.
+
+Measured 2026-12-27 on buAPI G-63. Two claims — *a request carrying any Origin header it likes is
+treated as signed out unless it brings a real session*, and *a deployed instance cannot issue the
+shared dev session at all, whatever its environment says* — both embedded the same `<cmd>` pressing
+one script. The script had two legs paying different sentences: four HTTP probes runnable from any
+seat, and an `ssh` read of the deployed box's environment file. The second leg was written
+`ssh … 2>/dev/null || echo "(box read skipped — the four probes above stand alone)"`, and the script
+exited 0 either way.
+
+So from a seat without `ssh`, the command printed four green refusals, exited 0, and read as a full
+pass of BOTH claims — when nothing had witnessed the live box carrying the wrong variable *and
+refusing anyway*, which is the entire content of the second claim. **The reassurance was the
+dangerous part**: "the four probes above stand alone" is true of the first claim and false of the
+second, and it told every future reader not to look.
+
+> **Ask: does any other claim point at this same proof — and does the proof say which of them each
+> part of it pays?** When one command serves two claims, each leg names its claim id, and the exit
+> code distinguishes *every leg ran* from *the optional leg was skipped*. A proof that cannot report
+> which half it paid defaults to claiming both.
+
+Two notes from the repair, each general past the case. **The skip must be LOUD and must be in the
+exit code**, not only in the prose — the repaired script exits 2 for a failed probe and 3 for
+"claim A verified, claim B not verified from this seat", and both paths were exercised rather than
+assumed, because an exit code nobody has run is itself an unchecked claim. And **filter remote output
+where the verdict is computed**: the box's login shell sourced a version manager, so `Now using node
+v22.22.2` landed in the variable the verdict's `case` matched against — it matched the right branch
+anyway, which is luck wearing a pass.
+
+**This axis is also what finds the kind error**, which is how it surfaced: a `<cmd>` fold is only
+ever *behavioural* evidence, so two claims sharing one are two claims that must both be behavioural
+or one of them is mis-declared. Both of these carried no `kind=` at all — silence reads contractual,
+contractual is not paid by a `<cmd>`, and the gap read resolved for three days on two claims that
+could not count.
+
 ### None of these is an argument for a weaker mark
 
 **A narrow proof still beats no proof.** A claim whose proof is narrow is still better than a claim
-with none, and `unmet` remains the valuable outcome rather than the embarrassing one. What these four
+with none, and `unmet` remains the valuable outcome rather than the embarrassing one. What they all
 argue is that **the mark's `note=` should say which of them it did not close** — a proof's scope is
 part of its evidence, and a reviewer reading a fold has no other way to learn where the green stops. That is the same obligation a countersignature carries, one section down: a signature that does
 not say what it does *not* cover leaves a reader to assume it covered everything.
