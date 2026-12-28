@@ -48,6 +48,52 @@ so one old excuse cannot cover every future stall. A run that keeps being re-aba
 whose hook keeps re-giving it — the honest fixes are to stand the hook down or do the job, never
 to re-apply the word.
 
+## A closed run is a MEASURED SAMPLE of what run-worthy work looks like
+
+**When a run closes, what it cost is recorded with it** — the files it changed, the commits it
+made, the turns it took, the time it ran. Both endings are sampled, the all-done close and the
+declared abandonment, and the abandoned one matters most: it is where work that was never worth a
+run shows its true size. The stamps go down at the two moments nothing else can recover — a BASE at
+the run's birth (the repo, its HEAD, the session's turn spend) because by the close there is nothing
+left to subtract from, and the COST once, on the write that ends it.
+
+**This population is free and unimpeachable.** Nobody was asked anything, so there was nothing to
+shade — which is the whole reason a number derived off it beats a number somebody set.
+
+Three things it is easy to get wrong, each paid for once:
+
+- **Files are the UNION of committed and still-in-the-tree.** Committed-only reads zero for a run
+  that changed ten files and has not committed — the shape of most runs at the moment they are
+  abandoned, which is exactly the sample being thrown away.
+- **Absence is a state, per field.** A directory that is not a git repo has no measurable file
+  cost, and writing `0` there puts a fabricated sample into the population. *Never measured* and
+  *measured as zero* are different facts, and `Number(null)` is **finite zero** — so the guard has
+  to be a type check, not arithmetic.
+- **Nothing backfills.** Every run closed before the stamps existed reads `cost: null`. That is the
+  honest answer, and it is why a population starts accumulating from the day it is built rather
+  than claiming a history nobody measured.
+
+## A line derived off that population is never STORED, and it is per agent
+
+It carries what amounts to a reputation, and one system-wide number cannot do that because the premise is that
+agents differ. A read of it returns the number **with the population it came off and the percentile
+taken**: a derived number nobody can ask for is indistinguishable from a stored one, so the read is
+what makes the rule observable instead of asserted. It is a low percentile of the tail and not the
+minimum — the low tail is contaminated by a careful agent opening a run for a one-file change,
+which is evidence about the agent rather than about the file, so a raw minimum collapses to one and
+takes the line with it. **An agent with no measured closed runs has no line at all**, and a caller
+reading that asks nothing.
+
+## When something is ASKED off that line, the answer is the product
+
+An agent asked about its own skipped run
+is the weakest available witness — *that was just an errand* costs it nothing — so its claim is
+recorded as a claim and the **follow-through** is what scores: answered and then a run opened is a
+catch nobody had to adjudicate; answered with nothing following is a clean no, and evidence the line
+sits too low. A silence is its own row — not a clean no, because nothing was claimed, and not
+missing, because the asking happened. And a silence followed by a run is still a catch, or saying
+nothing would pay better than answering.
+
 ## A run is a MODE — its skill declares what it carries
 
 A run sourced `skill:` or `job:` is more than a checklist: the harness reads the skill's own
