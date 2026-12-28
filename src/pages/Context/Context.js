@@ -28,6 +28,7 @@ import DashboardSwitch from "../../organisms/DashboardSwitch/DashboardSwitch";
 import WorklistPanel from "../../organisms/WorklistPanel/WorklistPanel";
 import ConceptViewSwitch, { ConceptViewToggle, readPick, writePick } from "../../organisms/ConceptViewSwitch/ConceptViewSwitch";
 import LoadedContextRail from "../../organisms/LoadedContextRail/LoadedContextRail";
+import StoreClock from "../../organisms/StoreClock/StoreClock";
 import useWallPanel from "../../organisms/WallPanel/useWallPanel";
 import WallTab from "../../organisms/WallPanel/WallTab";
 import "./styles.scss";
@@ -428,6 +429,13 @@ const Context = ({ params = null }) => {
                 split). Hidden-not-unmounted like the profile below, so a tab switch keeps the open
                 dossier and its dirty edits. It opens docs and skills through the SAME side panel the
                 profile uses — one doc-opener for the whole page. */}
+            {/* AGENTS — the agent, WHOLE: what it IS and what it is CARRYING. RFC-102 §C split the
+                page on GENERAL vs PER-AGENT rather than on definition vs context, because the thing
+                that made a control unfindable was a system-wide number sitting on a per-agent
+                surface. Everything about ONE agent is here, where the agent already is; everything
+                about the store is on Context.
+                Hidden-not-unmounted like the profile always was, so a tab switch keeps the open
+                dossier and its dirty edits. */}
             <div style={view === "agents" ? undefined : { display: "none" }}>
               <StudioSwitch pick={studio} onPick={pickStudio} />
               {/* KEYED ON THE PICK, so a flip remounts instead of handing C the dossier B had open.
@@ -442,38 +450,67 @@ const Context = ({ params = null }) => {
                   <TemplateStudioB projectCode={projectCode} onOpenDoc={openAgentDoc} selected={agentId} onSelect={pickAgent} />
                 )}
               </div>
+              {/* WHAT THIS AGENT IS FED AND HOW IT IS OBSERVED — the pills, recorded and live
+                  sessions, knowledge counts, resolved subscriptions. It was on the Context tab and
+                  moved here unchanged: moving a surface and redesigning it in the same motion is
+                  how the asked-for change becomes unmeasurable. */}
+              <AgentProfile
+                projectCode={projectCode}
+                urlAgent={seed.agent}
+                urlDoc={seed.doc}
+                selected={agentId}
+                onSelect={(id) => {
+                  pickAgent(id);
+                  // tabs STAND across agent switches now — each doc carries its own agentId, so
+                  // saving still lands on the right agent; closing is the tab's ✕, not a side effect
+                  setUrl((p) => {
+                    if (id) p.set("agent", id);
+                    else {
+                      p.delete("agent");
+                      p.delete("doc");
+                    }
+                  });
+                }}
+                onOpenDoc={openAgentDoc}
+                onFilterScope={(scope, note) => {
+                  setFocus((f) => ({ scope, note: note || null, n: (f ? f.n : 0) + 1 }));
+                  setUrl((p) => p.set("scope", scope));
+                }}
+              />
+              {/* THIS AGENT'S LOADED CONTEXT, DRAWN FROM THE PAGE'S OWN ADDRESS — RFC-102 §C's
+                  sharp half. The rail has only ever been a `cliff:<agent>` centre tab, and the two
+                  document hosts do not even draw the same thing for it: Documentation mounts
+                  `LoadedTenancy` bare, so the ledger|rows|clocks switch does not exist on /specs and
+                  the `expires` dial (clocks only) was reachable by NO url anywhere. Measured in
+                  headless Chrome against the served bundle 2026-12-27, which also refuted the RFC's
+                  own sentence that nothing reached a cliff tab by url — `/specs/<agent>?tab=cliff`
+                  has always landed with the tab open and ten dials drawn.
+                  Here the agent IS the address: `?view=agents&agent=<slot>` restores the reading
+                  with no press, and the tab stays exactly where it was for anyone who prefers it.
+                  KEYED BY THE AGENT, so switching selection is a new reading rather than one
+                  instance re-pointing underneath its own loaded rows. */}
+              {agentId ? (
+                <div className="ctx-loaded">
+                  <div className="ctx-store__head">
+                    Loaded context
+                    <span className="ctx-store__note">what {agentId} is holding, what it has touched, and where its last compaction fell</span>
+                  </div>
+                  <LoadedContextRail key={agentId} agent={agentId} />
+                </div>
+              ) : null}
             </div>
 
-            {/* CONTEXT — the per-agent context (the pills, recorded/live sessions, knowledge counts,
-                resolved subscriptions) and, below it, the universal store. Definition lives on the
-                Agents tab now; this tab is what an agent is FED and how it is observed.
-                HIDDEN, NOT UNMOUNTED: gating on `view` with a conditional threw the profile away on
-                every tab switch, and remounting re-read the MOUNT-TIME url seed — the doc he had
-                closed reopened every time. A tab is state you keep, not a component you destroy. */}
+            {/* CONTEXT — THE STORE, and nothing about one agent. RFC-102 §C: the expiry window is
+                one file for every shell, the corpora and who carries each, the concept set (its own
+                view beside this one since RFC-097 d2). The per-agent readings that used to sit here
+                are on Agents now.
+                HIDDEN, NOT UNMOUNTED for the same reason the profile is: gating on `view` with a
+                conditional threw the panel away on every tab switch and remounting re-read the
+                MOUNT-TIME url seed. A tab is state you keep, not a component you destroy. */}
             <div style={view === "context" ? undefined : { display: "none" }}>
-            <AgentProfile
-              projectCode={projectCode}
-              urlAgent={seed.agent}
-              urlDoc={seed.doc}
-              selected={agentId}
-              onSelect={(id) => {
-                pickAgent(id);
-                // tabs STAND across agent switches now — each doc carries its own agentId, so
-                // saving still lands on the right agent; closing is the tab's ✕, not a side effect
-                setUrl((p) => {
-                  if (id) p.set("agent", id);
-                  else {
-                    p.delete("agent");
-                    p.delete("doc");
-                  }
-                });
-              }}
-              onOpenDoc={openAgentDoc}
-              onFilterScope={(scope, note) => {
-                setFocus((f) => ({ scope, note: note || null, n: (f ? f.n : 0) + 1 }));
-                setUrl((p) => p.set("scope", scope));
-              }}
-            />
+            {/* THE ONE GENERAL CONTROL THIS SPLIT MOVES. Same number the clocks rail turns, same
+                door, so there is one value and no copy to keep in step. */}
+            <StoreClock />
             {/* SEPARATE SECTION, close but distinguished (his call): a rule and its own label —
                 this store searches universally, across every scope, not just the selected agent. */}
             <div className="ctx-store">

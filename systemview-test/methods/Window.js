@@ -1139,4 +1139,76 @@ module.exports = {
       windowCases: win.tests || 0,
     };
   },
+
+  // RFC-102 §C — THE PAGE SPLIT: the Context page goes general, the per-agent readings go to the
+  // Agents page, and both restore from their own address.
+  //
+  // TWO DOORS, BECAUSE THE CLAIMS SIT AT TWO ALTITUDES. The store clock is a leaf and mounts in
+  // jest, so its contract with the staleness door is asserted there. The SPLIT is a property of the
+  // Context PAGE, which cannot be mounted in jest at all — it reaches the markdown renderer, which
+  // is ESM — so that half is read off a real rendered page in headless Chrome. Asserting the split
+  // from the leaf's suite would be the stopped-one-layer-short failure this run has already paid
+  // for once: the claims say what HE FINDS when he opens a page, and a module's return value is
+  // not that sentence.
+  //
+  // THE PREMISE THE RFC CARRIED WAS WRONG AND THE PROBE IS WHY IT IS KNOWN. §C said nothing could
+  // reach a cliff tab by url; `/specs/<agent>?tab=cliff` has always landed with the tab open and
+  // ten dials drawn. The true gap was sharper — the Context page has no url→tab planner, and the
+  // two document hosts draw DIFFERENT COMPONENTS for one tab kind, so the clocks rail (and with it
+  // the `expires` dial) was reachable by no url anywhere. `clocks_reachable_from_address` is the
+  // check that would go red if that regressed.
+  async contextSplit() {
+    const probe = await headlessProof("look-context-split.mjs");
+    const clock = await jest("StoreClock");
+    const r = (probe.ran && probe.result) || {};
+    return {
+      probeRan: probe.ran === true,
+      clockProducedResults: (clock.tests || 0) > 0,
+      clockFailed: clock.failed || 0,
+      whyNot: [probe.ran ? null : probe.why || "the probe did not complete", clock.why].filter(Boolean).join(" · "),
+
+      // c-an-agents-own-context-is-on-the-agents-page — reached from the address, not by pressing in
+      agentsViewRestoresFromTheUrl: r.agents_view_from_url === true,
+      theRailIsOnTheAgentsPage: r.rail_on_agents_view === true,
+      allThreePresentationsAreReachableThere: r.rail_has_its_switch === true,
+      theRailDrewRealRowsOffTheDoor: r.rail_drew_rows === true,
+      theDossierIsThereToo: r.profile_on_agents_view === true,
+      theReadingIsOfTheAddressedAgent: r.rail_names_the_addressed_agent === true,
+      // The dial that started this: reachable from an ADDRESS now, where before it was behind a
+      // press into a tab on a host that does not even draw the switch.
+      theExpiryDialIsReachableFromTheAddress: r.clocks_reachable_from_address === true,
+
+      // c-the-context-page-holds-the-store-and-not-one-agents-readings
+      theStoreClockIsOnTheContextPage: r.store_clock_on_context === true,
+      itSaysItsReachOnItsOwnFace: r.store_clock_says_its_reach === true,
+      itIsARealDialOverTheDoorsBand: r.store_clock_is_a_real_dial === true,
+      theUniversalStoreIsThere: r.corpora_reachable_on_context === true,
+      // THE ABSENCES ARE THE HALF THE CLAIM IS ACTUALLY ABOUT — "and none of one agent's own
+      // readings" — and they are asserted as UNDRAWN rather than as deleted.
+      noDossierOnTheContextPage: r.no_profile_on_context === true,
+      noRailOnTheContextPage: r.no_rail_on_context === true,
+      // AND THOSE TWO ARE NOT TRIVIALLY TRUE. Both nodes are still mounted at that moment, so an
+      // existence check would pass and prove nothing; this is what shows the pair above is reading
+      // what he SEES. It also goes red the day somebody "fixes" the split by unmounting, which
+      // replays the mount-time url seed and reopens closed documents.
+      theAbsencesAreUndrawnNotDeleted: r.absences_are_undrawn_not_deleted === true,
+
+      // A tab is state he keeps — going away and coming back is not a rebuild
+      theRailSurvivesTheRoundTrip: r.rail_survives_the_round_trip === true,
+      itComesBackOnThePresentationHeLeft: r.clocks_pick_survives === true,
+
+      // The store clock's own contract with the one file every shell reads
+      clockReadsTheWindowOffTheDoor: passed(clock, "reads the window off the door and draws it in days"),
+      clockWritesWindowAndNothingElse: passed(clock, "turning it writes `window` and ONLY `window`"),
+      zeroIsDrawnAsOff: passed(clock, "ZERO IS A POSITION"),
+      anUnansweredDoorDrawsAQuestionMark: passed(clock, "AN UNANSWERED DOOR DRAWS ?"),
+      itCanBeTurnedOffFromThisPage: passed(clock, "it can be turned OFF from this page"),
+      theBandIsTheDoorsBand: passed(clock, "the dial's range is the door's range"),
+      noExplainerRowOnAControlThatCannotBite: passed(clock, "NO EXPLAINER ROW"),
+
+      probeChecks: r.checks || 0,
+      probeProblems: r.problems,
+      clockCases: clock.tests || 0,
+    };
+  },
 };

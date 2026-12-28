@@ -44,6 +44,16 @@
   font-style: italic;
 }
 
+// THIS AGENT'S LOADED CONTEXT, on the Agents tab (RFC-102 §C). Same rule-and-label treatment the
+// store section gets, for the same reason: it stands alone under the dossier and the reader has to
+// be able to tell where one subject ends and the next begins. It reuses `.ctx-store__head` rather
+// than growing a second head class — one voice for a section label on this page.
+.ctx-loaded {
+  border-top: 1px solid var(--sv-border);
+  margin-top: 10px;
+  padding-top: 12px;
+}
+
 // AgentNav open state — the agents-only body on non-Specs pages (Specs has the file navigator here).
 .nav-panel__agents-only {
   padding: 10px;
