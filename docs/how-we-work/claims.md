@@ -650,18 +650,35 @@ hardening claim is about.
 **BUT SEPARATE WHAT CAN BE INVESTIGATED FROM WHAT A DOCUMENT CAN PROVE, BECAUSE THEY ARE NOT THE SAME
 REACH, AND THE SECOND ONE IS NARROWER TODAY.** A `probe` is a hand-dial and honours the project. A
 `<run>` BLOCK CURRENTLY DOES NOT, and it fails in the worst available way — **silently, as a green
-against the wrong host.** Measured 2026-12-27 and confirmed in the source: the block computes
-`attrs.project || scope.projectCode` and filters the connected services on it, but that filtered list
-is used only to FETCH SAVED ACTIONS; the executor is handed the **unfiltered** `connectedServices`
-(one line down from the filter that exists). So `project=` is honoured for COLLECTION — the block is
-found, `dryRun` lists it correctly, the steps execute for real with real timings — and dropped at the
-DIAL, where a bare `Service.Module.method` resolves against every connected project and lands on
-whichever matched first, normally the local one.
+against the wrong host.** `project=` is honoured for COLLECTION — the block is found, a dry run lists
+it correctly, the steps execute for real with real timings — and dropped at the DIAL. The build pool
+genuinely follows the declared project; it dies in the executor, which destructures `serviceId` off
+the step's namespace and matches it against a pool that is a **UNION** of the invoking project's
+services and the declared project's, while **`projectCode` sits on the same object and is never
+read**. So the match returns whichever service carries that `serviceId` FIRST, by array position —
+normally the local one. (The window's run button is a second door onto the same root, handing its
+executor the same unfiltered list into the same match.)
 
-The discriminator that proved it is worth copying, because *"it dialed the wrong host"* is a
-conclusion and not a reading: **call a method that exists in local source and does NOT exist on the
-deployed build.** If it answers at all, you have your answer. Dropping the project prefix and seeing
-*identical* output is the second half — that rules out the namespace parse and leaves the dial.
+**THE COROLLARY IS THE PART TO ACT ON, because it inverts what looks careful.** A **two-segment** step
+— `Module.method` — goes through the namespace resolver, which DOES bound the match by project. A
+**fully-qualified** `Service.Module.method` bypasses the one place project scoping is enforced. So
+spelling a step out in full, which reads as the more rigorous choice, is exactly what makes it go
+silently local.
+
+Two discriminators, because *"it dialed the wrong host"* is a conclusion and not a reading. **Call a
+method that exists in local source and does NOT exist on the deployed build** — if it answers at all,
+you have your answer, and the error it answers WITH (a before-chain refusal rather than "no such
+method") tells you which process you reached. Then **drop the project prefix and compare**: identical
+output rules out the namespace parse and leaves the dial. For a document full of such blocks, the
+cheapest first move is neither — it is to **grep the steps for how many segments they carry**, which
+sorts them without running anything.
+
+**And why a prior fix does not cover this, which is the generalizable half:** the test pinning that
+project scoping down registers its fixtures with **distinct serviceIds** and asserts that the handed
+pool CONTAINS the other project's service. With disjoint ids, pool membership and correct selection
+are the same assertion. With COLLIDING ids they come apart — and the same service names under two
+project codes is the entire reason project codes exist. **A fixture that cannot distinguish two
+behaviours is a fixture that pins one of them.** When you pin a scoping rule, make the fixture collide.
 
 > **So: a claim whose subject is the deployed instance cannot currently be paid by a `<run>` block,
 > and writing one anyway buys a green that means nothing.** That is a runner defect rather than a
