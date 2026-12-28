@@ -891,6 +891,15 @@ rule already existed — `context-maintenance` §3 says *write the measurement a
 skill is loaded when its pass runs, so a rule living only there is absent at every write between
 passes, which is where all five instances above happened.
 
+**AND IT IS THE NEAR TWIN OF A MEASURING RULE, SO HERE IS WHY THEY ARE TWO.**
+`measuring.md#Say what you did not check` is about mis-naming **what was measured** — the headline
+over the number, the kind of thing it counts. This section is about the clause written **after** a
+correctly-named measurement. Wrong label on the evidence, against an unobserved claim drawn from
+correct evidence: same instinct, opposite end of the sentence, different check. They were written
+three weeks apart by two agents, and the pair was only noticed because a dial for one returned the
+other — which is itself the lesson both of them carry, that **a rule you AUTHORED is still one you
+must RETRIEVE.**
+
 ## A failing proof, and a delegated one
 
 **A failing proof on a met claim is a finding, not an unmark.** It says the world moved under a mark
