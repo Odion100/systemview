@@ -51,6 +51,40 @@ the first case where the two readings separate.
 The comment in `proofs.js` asserting *"a serviceId is never matched across projects"* is true of the
 build pool and false of the dial, which is why this is hard to find by reading.
 
+### The forged Origin the executor attaches, and why this is a refusal rather than a session
+
+`Test.class.js:140`, the statement immediately after the `find`:
+
+```js
+this.connection[serviceId] = (client || Client).createService(connectionData);
+this.connection[serviceId].setHeaders({ Origin: `http://localhost:${3000}`, ...(extraHeaders || {}) });
+```
+
+**Every connection the executor makes carries a hard-coded `Origin: http://localhost:3000`**, before
+any cookie or saved session is considered. On a local box that is a dev origin, and buAPI mints the
+shared dev session from it — so a step is authenticated by the header alone. That is deliberate and
+correct for a local project; it is how the runner gets a session on a dev box.
+
+**It is a sharper mechanism for this seam than the header merge**, because it needs no saved session
+to exist. Measured here, four calls, no `signIn` anywhere and `set-cookie` deliberately never
+captured, so the ONLY credential offered is the Origin:
+
+| | forged `Origin: http://localhost:3000` | no Origin |
+|---|---|---|
+| local `127.0.0.1:4100` | **recognized** | 401 |
+| deployed `ballersunited.global:4100` | 401 | 401 |
+
+So on a union pool the runner ships a forged localhost Origin **at a production host**, and the only
+reason the bottom-left cell is a refusal rather than a session is the deployed box serving real TLS —
+buAPI's own `isDevOrigin` requiring `development` AND no certs. **The guard makes this a wrong-host
+green instead of a wrong-host *authenticated* green against production.** A deployed instance that
+ever served plain HTTP, or that an operator pointed at a cert-less origin, would hand this runner a
+session.
+
+`...(extraHeaders || {})` spreads AFTER the literal, so a caller-supplied Origin already wins — which
+is likely the cheapest half of a fix: let the pool entry say which Origin belongs to it rather than
+assuming localhost for every host in it.
+
 **Corollary worth having:** the explicit `Service.` segment is what made it silent. A two-segment step
 (`Users.isRecognized`) goes through `resolveNamespace`, which *does* bound the match by projectCode,
 and `reactToMessage` would have come back as a named problem — "no connected service in bu1 has…".
