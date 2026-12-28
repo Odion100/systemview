@@ -50,8 +50,13 @@ not stop it, and neither does a status of "blocked", however well that status re
 waiting on the human IS the abandoned path: say what it waits on and from whom, and reopen it later
 by writing the list again under the same source. Two consequences worth knowing before you need
 them: `set` REPLACES the whole list, so resend every item or lose the ones you omit; and `attach` is
-**refused on a closed run**, so it must land before the write that finishes the list — attach late
-and you have a completed procedure pointing at nothing. The full mechanism, including how movement
+**not refused on a closed run** — it silently lands on your most-recently-touched OTHER open run,
+filing the account against the wrong procedure. Measured 2026-12-28 off `runToActOn`, which prefers
+the live run slot and otherwise picks the newest run from `openRunsFor`, and `openRunsFor` filters
+out all-done lists — so a closed run can never be the one chosen. The fallthrough is deliberate and
+earns its keep (a run opened before a shell restart must still be accountable, or the second ending
+is unreachable by the one event that needs it), but it means a late attach does not error. A refusal
+would at least stop you; this does not, which is why the order is part of the contract. The full mechanism, including how movement
 spends an abandoned declaration, is `context("what stops a worklist run being nudged")`.
 
 ## Lanes — work on its own branch, with a row on the screen
