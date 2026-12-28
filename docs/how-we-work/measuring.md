@@ -104,6 +104,27 @@ and its siblings were not swept for — the one left standing was the most load-
 surface. When a trim is introduced, read every `.length` and every `.filter(` in that function
 before moving on.
 
+**THE OTHER WAY A POPULATION GOES SHORT IS IN TIME, NOT IN CODE: A TEARDOWN BETWEEN THE WRITE AND THE
+READ.** No slice, no trim, nothing wrong with the expression — the records simply existed when the
+thing under test ran and were gone when you went to count them. It is nastier than the slice because
+there is no suspicious line to find in a diff, and because **a deleted population and a broken writer
+hand you the identical number**: zero.
+
+Measured 2026-12-28, one step from shipping as a finding. The question was whether four methods write
+an audit-log row. A suite was driven through one of them, the games were queried, every one came back
+with an empty log — a clean, confident zero, exactly the shape the suspected bug would produce. **The
+suite's own `After` block had deleted those games**, and the records being read instead were seeded
+straight into the database, bypassing the methods under test entirely. The fixture destroyed the
+evidence it was built to produce, and the reading looked the same either way.
+
+> **Two questions, before "what does this prove": does the thing I measured still EXIST, and did it
+> ever travel the path I think it did?**
+
+Both are one query. And the general case is worth more than the instance: any measurement whose
+subject is created and destroyed by the same harness is measuring the harness's lifecycle as much as
+the system — so for a count that must outlive its run, write the subject through a door that does not
+clean up after itself, or read it before the teardown rather than after.
+
 ## The four discriminators, in order of power
 
 When a reading is ambiguous between *the mechanism is broken* and *my measurement was short*,
