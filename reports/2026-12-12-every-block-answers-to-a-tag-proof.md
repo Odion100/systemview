@@ -1,4 +1,4 @@
-<report id="Every block answers to a tag — the dropped-in proof" as="account" retain="7d"/>
+<report id="Every block answers to a tag — the dropped-in proof" as="account" retain="7d" retired="2026-12-28" retiredAs="expired"/>
 
 # Every block answers to a tag — the dropped-in proof
 

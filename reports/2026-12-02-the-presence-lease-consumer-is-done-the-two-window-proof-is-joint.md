@@ -1,4 +1,4 @@
-<report id="The presence-lease consumer is done; the two-window proof is joint and waits on autobot" as="account" retain="7d"/>
+<report id="The presence-lease consumer is done; the two-window proof is joint and waits on autobot" as="account" retain="7d" retired="2026-12-28" retiredAs="expired"/>
 
 <glance>
 - **agent** — systemview-test
