@@ -1170,6 +1170,58 @@ describe("one concept held by several runs", () => {
   });
 });
 
+// ── RFC-102 §F — WHAT HE ACTUALLY SEES ON A HELD ROW ──────────────────────────────────────────
+//
+// THE PROOFS FOR §F STOPPED ONE LAYER SHORT AND THIS IS THE LAYER. Its three claims all say "he
+// SEES" or "he READS it from the row itself" — the subject is the RENDERED ROW — and every guard I
+// wrote for them asserted the `facts` array coming out of `buildBands`. Green, adjacent, and about
+// a module's return value where the sentence names a screen (concept nfb8, measured on RFC-101: 5
+// of 6 proofs reached the module and stopped there). The facts-array guards stay — they pin the
+// contract between the door's row and whatever draws it — and these mount the component over the
+// same rows and read the DOM.
+describe("a held row shows him its weight, its origin and its stand-in — on screen", () => {
+  const ROW = withCounts({
+    held: [
+      held("rfc", 2 * HOUR, {
+        run: "skill:rfc-execution",
+        runs: ["skill:rfc-execution", "skill:planning"],
+        weight: 2,
+        as: [{ via: "rfc:RFC-102", relationship: "what the document is" }, { via: "skill:rfc-execution", relationship: "what the procedure executes" }],
+        pos: null,
+        deliveries: 0,
+      }),
+    ],
+  });
+
+  it("the three facts are RENDERED in the row, not merely computed for it", async () => {
+    const { container } = await mount(ROW);
+    const lane = laneNamed(container, "rfc");
+    expect(lane).toBeTruthy();
+    const text = lane.querySelector(".lt-lane__facts").textContent;
+    expect(text).toContain("weight 2");
+    expect(text).toContain("from rfc:RFC-102 and this run's own procedure");
+    expect(text).toContain("never delivered — shown by address only");
+    expect(text).toContain("held by 2 runs");
+  });
+
+  it("and they reach a screen reader too, on the row's own control", async () => {
+    // The facts are drawn as small type beside the bar; the press carries them joined. A sighted
+    // reader and a screen reader must not get different answers about the same row.
+    const { container } = await mount(ROW);
+    const label = laneNamed(container, "rfc").querySelector(".lt-lane__press").getAttribute("aria-label");
+    expect(label).toContain("weight 2");
+    expect(label).toContain("from rfc:RFC-102");
+    expect(label).toContain("never delivered");
+  });
+
+  it("an unauthored weight renders the words, never a figure", async () => {
+    const { container } = await mount(withCounts({ held: [held("claim", 2 * HOUR, { weight: null })] }));
+    const text = laneNamed(container, "claim").querySelector(".lt-lane__facts").textContent;
+    expect(text).toContain("no weight authored");
+    expect(text).not.toMatch(/weight 1\b/);
+  });
+});
+
 // ── RFC-102 §E — THE PAGE SAYS WHAT IT IS NOT DRAWING ─────────────────────────────────────────
 // The bands draw what is standing plus a bounded tail. A bound nobody declares reads as "this is
 // all of them" to the one person who could tell it was wrong, so the census carries the number.

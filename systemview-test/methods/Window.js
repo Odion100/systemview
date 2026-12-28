@@ -1103,6 +1103,13 @@ module.exports = {
       rowNamesEveryRoute: passed(win, "ONE ROW NAMES BOTH ROUTES"),
       unauthoredWeightSaysSo: passed(win, "SAYS SO rather than drawing a figure when nobody authored one"),
       standingInIsDisclosed: passed(win, "NEVER DELIVERED — the budget showed it by address"),
+      // THE LAYER THE FIRST PASS STOPPED SHORT OF. §F's claims say "he SEES" and "he READS it from
+      // the row itself" — the subject is the RENDERED row — and every guard above asserts the
+      // `facts` array coming out of buildBands, which is a module's return value. Green, adjacent,
+      // and not the sentence. These three mount the component and read the DOM.
+      factsAreRenderedOnTheRow: passed(win, "the three facts are RENDERED in the row, not merely computed for it"),
+      factsReachAScreenReader: passed(win, "and they reach a screen reader too, on the row's own control"),
+      unauthoredWeightRendersTheWords: passed(win, "an unauthored weight renders the words, never a figure"),
       deliveredButUnmeasuredIsADifferentAnswer: passed(win, "delivered but never at a measured moment is a DIFFERENT answer"),
 
       // §D, the run axis — ownership plural, row and clock singular
