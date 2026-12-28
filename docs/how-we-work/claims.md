@@ -714,13 +714,13 @@ like when it was marked" and rots silently; the cmd answers *now*. The best fold
 each. And a proof screenshot never points at `~/.autobot/shots/` — that folder prunes itself, so
 the pointer dies in days. Copy it into the repo beside the document that claims it.
 
-## What a GREEN proof does not cover — four axes, and the question to ask on each
+## What a GREEN proof does not cover — five axes, and the question to ask on each
 
 **A green proof pays a NARROWER sentence than the claim it is attached to, and the gap is invisible
 from inside the fold.** The proof ran, the assertions held, the chip is green — and the claim can
 still be false, because the proof answered a question adjacent to the one the sentence asked. This
 is not sloppiness and it does not look like sloppiness; every case below was a careful proof written
-by somebody who understood the claim. What separates them is that four different things can narrow
+by somebody who understood the claim. What separates them is that five different things can narrow
 silently, and each has a question that catches it before the mark goes down.
 
 ### WHEN — a green proof answers for the process that HOSTS it
@@ -792,10 +792,50 @@ guard that had been testing a sign where it meant to test zero, which would have
 in the excluded half at maximum. The clamp was the only thing keeping unreachable-and-wrong code from
 becoming reachable-and-wrong.
 
+**AND THE "RANGE" IS OFTEN A SHAPE OF THE WORLD RATHER THAN A NUMBER.** A setup that arranges the
+precondition an assertion needs has quietly chosen which world the claim is checked in — and the
+world it chose is usually the one where the mechanism under test has something to do. A conversation
+suite sent twelve messages *"so the archived page has rows"*: twelve specifically to push rows past a
+ten-message roll-down, so the door being asserted on would have something to answer with. Every
+conversation with fewer than ten messages — which is every new conversation, and the common case for
+a freshly shared link — has no archive at all, and no step ever asked what a stranger sees there. The
+suite was green and the subject was never reached.
+
 > **Ask: does the input the proof walks cover the range the thing DECLARES?** Assert the declared
 > bounds by name on both sides, especially where a bound is retyped across a repo line with no shared
 > package — it drifts the moment one side widens. And when you widen a bound, test the branch the old
-> bound was excluding; asserting the new bound alone proves only that the number changed.
+> bound was excluding; asserting the new bound alone proves only that the number changed. Where the
+> range is a world rather than a number, ask what the SETUP had to arrange for the assertion to mean
+> anything, and whether the claim is still true in the world where that arrangement is absent.
+
+### HOW MANY OUTCOMES — a sentence joined by "and" is two claims, and one proof greens both
+
+**A claim whose sentence joins two outcomes is two claims wearing one id, and a proof that pays
+either half renders the whole thing green.** The join is almost always an honest one — the two
+outcomes really are one idea, and separating them would read as pedantry — which is exactly why this
+narrows without anybody noticing: the fold is full, the chips pass, and the half nobody checked is
+indistinguishable from the half somebody checked hard.
+
+Measured 2026-12-27 on *"when a stranger opens a shared conversation, every message arrives with its
+sender's name and face resolved — **and** sending a message still requires signing in, whatever door
+they try."* Reads resolved; writes refused. Two outcomes, two mechanisms, one id, marked met and
+countersigned. The writes half was true and well proven. The reads half was false for the newest
+messages in every conversation, and stayed false through a signature on each side for three days.
+
+**AND THE COUNTERSIGNATURE IS WHERE THIS BITES HARDEST, because a partial one looks MORE thorough
+than a complete one.** The second signer's job is to bring a mind the author did not have, so a good
+countersign arrives with its own fixture and often proves something the author's suite did not reach.
+That is what happened here: the reviewer swept for write doors the suite never named, found that
+`add`/`edit`/`join`/`leave` answer *no such method* rather than merely refusing — strictly stronger
+than what was asked — and wrote it up. All of it was the SPEAKS half. For the READS half they checked
+that the read doors **answer**, not that the answers **carry names**. A review that goes beyond the
+author on one half reads as a review that went beyond the author, full stop.
+
+> **Ask: how many outcomes does this sentence actually assert, and does the fold pay each one?**
+> Count the verbs before designing the check. If an "and" joins two different things happening, the
+> fold owes two pieces of evidence — and if you are the second signature, say in the review which
+> halves you reached and which you did not, because the next reader cannot tell from a signature
+> alone.
 
 ### None of these is an argument for a weaker mark
 
