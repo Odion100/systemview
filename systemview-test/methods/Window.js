@@ -153,6 +153,33 @@ async function jest(pattern) {
 const passed = (run, fragment) =>
   Object.entries(run.cases).some(([name, status]) => name.includes(fragment) && status === "passed");
 
+// TWO RUNNERS, BECAUSE SLICE 2 SPANS BOTH HALVES. The window's guards are jest; the door's are
+// `api/` specs under `node --test`, whose non-TTY reporter is TAP. `ok <n> - <name>` is the one
+// line shape that has not moved across Node versions here. Modelled on `Retrieval.js`'s adapter
+// rather than invented — same parse, same "no named cases is not nothing failed" rule.
+//
+// IT GOES THROUGH `spawnAsync` LIKE EVERYTHING ELSE IN THIS FILE. A synchronous spawn blocks this
+// service's own event loop, the WebSocket dies at ~20s, and the caller is told the CHILD failed
+// while the child exits 0 — the measurement at the top of this file.
+async function apiTest(relFile) {
+  const res = await spawnAsync(process.execPath, ["--test", relFile], {
+    cwd: REPO,
+    env: { ...process.env, CI: "true" },
+    maxBuffer: 32 * 1024 * 1024,
+    timeout: 180000,
+  });
+  const cases = {};
+  for (const line of String(res.stdout || "").split("\n")) {
+    const m = /^\s*(not ok|ok)\s+\d+\s+-\s+(.+?)\s*$/.exec(line);
+    if (m) cases[m[2]] = m[1] === "ok" ? "passed" : "failed";
+  }
+  const total = Object.keys(cases).length;
+  if (!total)
+    return { ok: false, why: (res.stderr || (res.error && res.error.message) || "no TAP from node --test").slice(-400), cases: {} };
+  const failed = Object.values(cases).filter((x) => x === "failed").length;
+  return { ok: failed === 0, tests: total, failed, cases };
+}
+
 module.exports = {
   // RFC-099 `c-the-window-names-the-layer-it-is-showing` — THE NAMING, READ OFF THE RENDERED PAGE.
   //
@@ -1044,6 +1071,55 @@ module.exports = {
       variationCOpensAndCloses: passed(run, "C — Δ in delta, λ in curve"),
 
       cases: run.tests || 0,
+    };
+  },
+
+  // RFC-102 SLICE 2 — §D, §E and §F, which is one door because they are one row.
+  //
+  // THE TWO HALVES ARE SEPARATE RUNNERS AND BOTH ARE ASSERTED. The door's rules (what `as` carries,
+  // the run-axis fold, the skills fold, what the census declares) live in `api/loadedRows.test.js`
+  // under node --test; what the ROW SAYS lives in jest. A spec over either half alone would go green
+  // while the other said nothing, and the whole finding in §F is that the surface and the door were
+  // holding opposite halves of one answer.
+  //
+  // THE SURFACE FOLD IS NOT REDUNDANT WITH THE DOOR'S AND IS ASSERTED ON ITS OWN. This repo's hub is
+  // a plain node process with no reloader, so a window can legitimately be served a bundle whose
+  // api/ half has not restarted — and an unfolded row collides a React key, which is the measured
+  // 53-lanes-for-25-holds bug. `surfaceFoldsUnfoldedInput` is that path.
+  async heldRows() {
+    const door = await apiTest("api/loadedRows.test.js");
+    const win = await jest("LoadedTenancy|LoadedClocks|heldRowFacts");
+    const okDoor = (f) => Object.entries(door.cases).some(([n, st]) => n.includes(f) && st === "passed");
+    return {
+      doorProducedResults: (door.tests || 0) > 0,
+      windowProducedResults: (win.tests || 0) > 0,
+      doorFailed: door.failed || 0,
+      windowFailed: win.failed || 0,
+      whyNot: [door.why, win.why].filter(Boolean).join(" · "),
+
+      // §F — the three things a row was leaving to inference
+      doorShipsTheVias: okDoor("A HELD ROW SHIPS ITS VIAS"),
+      rowNamesWhereItCameFrom: passed(win, "names the document when the via is not the run's own procedure"),
+      rowNamesEveryRoute: passed(win, "ONE ROW NAMES BOTH ROUTES"),
+      unauthoredWeightSaysSo: passed(win, "SAYS SO rather than drawing a figure when nobody authored one"),
+      standingInIsDisclosed: passed(win, "NEVER DELIVERED — the budget showed it by address"),
+      deliveredButUnmeasuredIsADifferentAnswer: passed(win, "delivered but never at a measured moment is a DIFFERENT answer"),
+
+      // §D, the run axis — ownership plural, row and clock singular
+      doorFoldsTheRunAxis: okDoor("TWO RUNS HOLDING ONE CONCEPT ARE ONE ROW OWNED BY BOTH"),
+      rowStandsUntilTheLastOwnerCloses: okDoor("the row is still standing"),
+      rowNamesEveryOwner: passed(win, "TWO OWNERS ARE BOTH NAMED"),
+      oneConceptCannotDrawTwice: passed(win, "THE KEY IS THE CONCEPT"),
+      surfaceFoldsUnfoldedInput: passed(win, "unfolded input still cannot collide a key"),
+
+      // §E — the panel answers what is loaded, and declares what it dropped
+      doorFoldsTheSkillRows: okDoor("A SKILL HAS ONE LIVE ROW AND A SHORT GREYED TAIL"),
+      tailIsFadedAndLiveIsNot: passed(win, "the live row is not faded and the tail is"),
+      dropIsDeclaredOnTheLiveRow: passed(win, "THE LIVE ROW SAYS WHAT FELL OFF"),
+      olderDoorShapeReadsLive: passed(win, "a row with no `behind` at all is live rather than faded"),
+
+      doorCases: door.tests || 0,
+      windowCases: win.tests || 0,
     };
   },
 };
