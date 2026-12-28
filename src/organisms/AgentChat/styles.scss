@@ -5566,6 +5566,22 @@ $sv-board-states: (
   }
 }
 
+// THE CHASE RAN OUT — the chip that makes his 2026-12-28 stop-at-the-top legal. A run the chaser
+// has given up on shows NO countdown, which is visually identical to a run it simply is not
+// pointing at right now — and that identity is exactly why the stop was reverted the first time it
+// shipped. Amber, not red: nothing is wrong with the run, and nothing is excused either; the work
+// is still owed and still open. Solid border, because unlike "abandoned — no account" this is a
+// fact about the CHASER rather than an unfulfilled invitation.
+.agent-chat__worklist-chasestopped {
+  flex: none;
+  font-size: 10px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, #d9a441 55%, var(--sv-border));
+  border-radius: 999px;
+  color: color-mix(in srgb, #d9a441 75%, var(--sv-text-muted));
+  white-space: nowrap;
+}
+
 // WHAT THE RUN POINTS AT — attachments at the top of the expanded list (his: "it should be at the
 // top when I expand, a link to it"). A report chip opens; other kinds name themselves.
 .agent-chat__worklist-attachments {

@@ -29,8 +29,13 @@ travels with it.
 ## A run ends exactly two ways
 
 **Every item done — or declared abandoned with its account attached.** There is no third. A status
-of "blocked" does not stop the chase, and neither does stopping quietly: an open run is nudged
-until it closes or is declared.
+of "blocked" does not end a run, and neither does stopping quietly.
+
+**The CHASE has a top; the RUN does not.** Since 2026-12-28 the nudging stops after `giveUpAfter`
+unanswered nudges — the last one says it is the last — and the row then reads *chased ×N · chase
+stopped*. That is not a third ending: the run stays open, stays unfinished, and still owes one of
+the two above. It stops being woken, and starts wearing the fact that nobody answered. Movement on
+the list — a real change, not a rewrite — resets the count and the chase returns.
 
 The abandoned path is two things together, never either alone: the word — a status **starting**
 with "abandoned", a declaration rather than a mention — and a **report** attached. Only a report

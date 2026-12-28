@@ -84,7 +84,7 @@ export const FIELDS = [
     // (The key keeps its old spelling — his nudge.json already carries it; only the MEANING moved:
     // the last nudge of a cycle is the final notice, then the count wraps and nudging continues
     // until the run closes or is declared abandoned with its account attached.)
-    help: "nudges per cycle — the last is the final notice, then it wraps and continues; nudging only stops when the run closes or is abandoned with a report attached. 0 never nudges",
+    help: "the TOP — how many unanswered nudges a run gets before the chasing stops (his ruling, 2026-12-28). The last one says it is the last; after it the row reads \u201cchased \u00d7N, no movement\u201d and nothing fires again. The run is not excused \u2014 it stays open and still owes an ending. Real movement on the list resets the count and the chase returns; rewriting it unchanged does not. 0 never nudges",
   },
   {
     key: "ctxCeilingPct",
@@ -240,13 +240,16 @@ export function summaryOf(settings, choices = SOURCE_CHOICES) {
   // hides the one setting here that destroys something.
   const keep = s.keepHours ? ` · keeps closed runs ${s.keepHours}h` : "";
   if (!s.on) return `nudge — off${keep}`;
-  if (!s.giveUpAfter) return `nudge — off (cycle length 0)${keep}`;
+  if (!s.giveUpAfter) return `nudge — off (top of 0)${keep}`;
   const which = (s.sources || []).length
     ? (s.sources || []).map((k) => ((Array.isArray(choices) && choices.length ? choices : SOURCE_CHOICES).find((c) => c.key === k) || { label: k }).label).join(" + ")
     : "nothing";
   // "nothing" is said out loud rather than hidden: an empty source list is a real way to turn this
   // off, and a panel that renders it as "on" would be lying about a configuration he set.
-  return `nudge — ${which} after ${s.idleMin}m quiet, every ${s.cooldownMin}m, cycles of ${s.giveUpAfter}${keep}`;
+  // "stops after N" and not "cycles of N" — his ruling, 2026-12-28: the chase has a TOP now, and
+  // the cycle no longer wraps. A summary still saying "cycles of 3" would describe the behaviour
+  // that ruling replaced, which is the same class of lie the comment above is about.
+  return `nudge — ${which} after ${s.idleMin}m quiet, every ${s.cooldownMin}m, stops after ${s.giveUpAfter}${keep}`;
 }
 
 /** Is this settings object one the panel can render at all? Absence is a state, not an error. */

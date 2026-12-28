@@ -68,11 +68,12 @@ describe("sources are prefixes the harness actually matches", () => {
 
 describe("the summary says the real state, including the states that read as broken", () => {
   it("names what counts, the wait, the cadence and the limit", () => {
-    // "cycles of 3", not "3×" — the limit stopped being a limit (his redesign): the third nudge is
-    // the cycle's final notice, then the count wraps and nudging continues until the run earns an
-    // ending. A summary still reading "3×" would describe the retired silent-timeout behaviour.
+    // "stops after 3" — his ruling, 2026-12-28: the chase has a TOP again ("10 times, first cycle,
+    // boom"), reversing the wrapping cycle. The stop is legal only because it is LOUD: the last
+    // nudge says it is the last and the row then reads "chased ×N · chase stopped", which is what
+    // the first, silent version of this limit lacked. The run itself is not ended by it.
     expect(summaryOf(S)).toBe(
-      "nudge — jobs + skills + corrections after 20m quiet, every 30m, cycles of 3 · keeps closed runs 12h",
+      "nudge — jobs + skills + corrections after 20m quiet, every 30m, stops after 3 · keeps closed runs 12h",
     );
   });
 
@@ -150,7 +151,7 @@ describe("retention is a worklist setting, and the panel says so", () => {
   // the moment nudging is switched off — the janitor does not care whether anything nudges.
   it("the summary says the retention window even when the nudge is off", () => {
     expect(summaryOf({ ...S, on: false })).toBe("nudge — off · keeps closed runs 12h");
-    expect(summaryOf({ ...S, giveUpAfter: 0 })).toBe("nudge — off (cycle length 0) · keeps closed runs 12h");
+    expect(summaryOf({ ...S, giveUpAfter: 0 })).toBe("nudge — off (top of 0) · keeps closed runs 12h");
     expect(summaryOf(S)).toContain("keeps closed runs 12h");
   });
 

@@ -66,6 +66,7 @@ import { useAppDark } from "../../atoms/appTheme";
 import { hostFiles } from "../../utils/hostFiles";
 // eslint-disable-next-line import/no-cycle
 import Board from "../Board/Board";
+import { chaseStopped, chaseCountOf } from "./chaseStopped";
 import { bandTabs, tabOfSource, bandLabel, bandHead, withDefaultList, showsPlan, stillShown, listKey, readBandTab, writeBand, TAB_KEY, DEFAULT_LIST_KEY } from "./bandTabs";
 // AS runNowLine, NOT nowLine — this file already has a local `nowLine` deep inside the panel (the
 // live-speech line), and an import shadowed by a const 5,000 lines later is legal JavaScript and a
@@ -675,6 +676,10 @@ function useNudgeEta({ source = "", runKey = "", projectCode = "", off = false }
   // shrinks toward the nudge needs to know the whole it is a fraction of. Same number for both the
   // selector path and the older eligibility path, because the nudge's window is idleMin either way.
   const [windowSec, setWindowSec] = useState(null);
+  // THE CYCLE LENGTH, carried out of the same read the countdown already does. The row needs it to
+  // tell a run the chaser has GIVEN UP ON from one it is simply not pointing at right now: both
+  // show no countdown, and only one of them means nothing will ever fire again.
+  const [giveUpAfter, setGiveUpAfter] = useState(null);
   useEffect(() => {
     if (off || !source) return undefined;
     let alive = true;
@@ -687,6 +692,7 @@ function useNudgeEta({ source = "", runKey = "", projectCode = "", off = false }
       quietSince = Number((r.quiet || {})[projectCode]) || 0;
       pick = r.picks ? r.picks[projectCode] || null : undefined;
       setWindowSec(cfg && cfg.idleMin ? cfg.idleMin * 60 : null);
+      setGiveUpAfter(cfg && Number(cfg.giveUpAfter) > 0 ? Number(cfg.giveUpAfter) : null);
     };
     const tick = () => {
       if (!alive) return;
@@ -716,7 +722,7 @@ function useNudgeEta({ source = "", runKey = "", projectCode = "", off = false }
       clearInterval(t);
     };
   }, [source, runKey, off, projectCode]);
-  return { eta, windowSec };
+  return { eta, windowSec, giveUpAfter };
 }
 
 // THE DRAWER-HEADER NUDGE — his ask, 2026-11-29: a nudge about to happen, visible on the band's
@@ -799,7 +805,7 @@ function useSubagentIdleMin() {
   return mins;
 }
 
-function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", status = null, attachments = null, brief = "", onDelete = null, muted = false, onMute = null, mutes = "run", updatedAt = 0, startedAt = 0 }) {
+function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", status = null, attachments = null, brief = "", onDelete = null, muted = false, onMute = null, mutes = "run", updatedAt = 0, startedAt = 0, nudges = null }) {
   const [open, setOpen] = useState(false);
   const done0 = (items || []).filter((t) => t.state === "done").length;
   const complete0 = items && items.length ? done0 === items.length : true;
@@ -811,7 +817,13 @@ function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", 
   // A MUTED LIST SHOWS NO COUNTDOWN, because there is nothing coming. A clock still ticking beside
   // a muted row would be the surface contradicting the record — the exact failure the whole nudge
   // vocabulary is built to avoid.
-  const { eta, windowSec: nudgeWindow } = useNudgeEta({ source, runKey, projectCode, off: complete0 || muted || (abandoned && accounted) });
+  const { eta, windowSec: nudgeWindow, giveUpAfter } = useNudgeEta({ source, runKey, projectCode, off: complete0 || muted || (abandoned && accounted) });
+  // THE CHASE RAN OUT — his ruling, 2026-12-28: the nudging stops at the top of the cycle. The only
+  // reason that ruling is safe is this chip, and the rule it draws from lives in chaseStopped.js
+  // with the reasoning (the first stop shipped SILENT and was reverted for it). One definition,
+  // read by the row and by its test.
+  const chaseCount = chaseCountOf(nudges);
+  const chaseIsStopped = chaseStopped({ nudges, giveUpAfter, complete: complete0, muted, abandoned, accounted });
   // His 🗑 — deletes the RECORD (the × beside it only clears the view). Done deletes plain;
   // not-done arms into the confirm. See useRunDelete.
   const runDel = useRunDelete({
@@ -894,6 +906,14 @@ function WorkList({ items, onClear, source = "", projectCode = "", runKey = "", 
             title="this run carries a brief from whoever opened it — open the row to read it"
           >
             ❝
+          </span>
+        ) : null}
+        {chaseIsStopped ? (
+          <span
+            className={`${CLASSNAME}__worklist-chasestopped`}
+            title={`the chaser raised this run ${chaseCount} times and the list never moved, so the nudging stopped at the top of the cycle. The run is NOT excused — it stays open and still owes one of its two endings (every item done, or abandoned with a report attached). Move the list for real and the chase comes back.`}
+          >
+            {`chased ×${chaseCount} · chase stopped`}
           </span>
         ) : null}
         {eta != null ? (
@@ -6324,6 +6344,11 @@ const countdown = (str, now = Date.now()) => {
         // toggle drew un-muted whatever the disk said, which is a control reporting its own state
         // wrongly. Same class as `save()`'s hand-carried passengers, one layer up.
         muted: r.muted || null,
+        // HOW MANY TIMES THE CHASER RAISED THIS RUN WITH NOBODY ANSWERING — named here for the
+        // reason the comment above gives (explicit projection: a field nobody lists is a field the
+        // row does not have). It is what lets the row say a chase STOPPED rather than simply going
+        // quiet, which is the whole condition on his 2026-12-28 ruling that it may stop at all.
+        nudges: r.nudges || null,
         // WHEN THIS RUN LAST MOVED — the timestamp the drawer's fold shows. Named here because this
         // is an explicit projection; the disk row carries it (save() stamps it), a live todo event
         // does not, so it is preserved from the record below exactly as status and muted are.
@@ -6355,6 +6380,11 @@ const countdown = (str, now = Date.now()) => {
           // un-mute a row the instant the agent ticked an item — the same moment the record itself
           // was built to survive.
           muted: prior ? prior.muted : null,
+          // THE COUNT RIDES THE RECORD, like the mute — and preserving it here is not cosmetic:
+          // a live `todo` event is exactly what fires while an agent is answering the chase, and
+          // dropping the count there would draw a chased run as never-chased at the one moment
+          // somebody is looking at it.
+          nudges: prior ? prior.nudges : null,
           // A live todo event carries items only — the last-moved stamp lives on the disk record,
           // preserved here like status/attachments/muted. (It will be a beat behind the live tick,
           // which is correct: "last moved" means the record moved, not that the view repainted.)
@@ -8266,6 +8296,7 @@ const countdown = (str, now = Date.now()) => {
                         projectCode={projectCode}
                         status={plan.status || null}
                         attachments={plan.attachments || null}
+                        nudges={plan.nudges || null}
                         brief={plan.brief || ""}
                         onClear={() => setClearedLists((c) => ({ ...c, [plan.key]: JSON.stringify(plan.items) }))}
                         updatedAt={plan.updatedAt || 0}
@@ -8326,6 +8357,7 @@ const countdown = (str, now = Date.now()) => {
                         projectCode={projectCode}
                         status={l.status || null}
                         attachments={l.attachments || null}
+                        nudges={l.nudges || null}
                         brief={l.brief || ""}
                         updatedAt={l.updatedAt || 0}
                         startedAt={l.startedAt || 0}
