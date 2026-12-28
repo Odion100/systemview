@@ -167,9 +167,12 @@ process, a database client), return an object, and assert on it. The saved examp
 // shown above the live block, the same way the service doc teaches :::run.
 const reportTemplate = (projectCode, serviceId) => `# Example report — how reports work
 
+<report id="example-report-how-reports-work" by="${projectCode}" as="account" retain="7d"/>
+
 > A report is a full markdown document on the **Stage** tab: write-ups, plans, reviews, findings.
-> It lives in \`.systemview/\` and is listed in \`.systemview/reports.index.json\`. This one is the
-> scaffold's example — copy its shapes, then delete it.
+> It lives in \`reports/\` and registers itself by the \`<report>\` leaf on its own first line —
+> the folder it sits in means nothing, the leaf is what registers it. This one is the scaffold's
+> example — copy its shapes, then delete it.
 
 ## Embed the code you're talking about
 
@@ -198,9 +201,16 @@ is the assertions:
 
 ## Adding a report
 
-Write a markdown file at \`.systemview/report.${projectCode}.<Name>.md\`, then add
-\`{ "name", "path", "ts" }\` to the \`"${projectCode}"\` list in \`.systemview/reports.index.json\`
-(read-modify-write — never clobber other entries). The full block vocabulary is in the UI help
+Write a markdown file at \`reports/<Name>.md\` whose first line carries the leaf:
+
+\`\`\`markdown
+<report id="<a short name>" by="${projectCode}" as="account" retain="7d"/>
+\`\`\`
+
+That leaf is what registers it — there is no index to append to and no folder that confers
+anything. \`as\` says what kind of write-up it is (\`account\`, \`planning\`), and \`retain\`
+carries its window (\`7d\`, \`30d\`, \`permanent\`): a report EXPIRES, and expiring is what it is
+for. The full block vocabulary is in the UI help
 (the ? next to any title) — saved tests (\`::test[Tests.example]\`), diffs, columns, threads.
 `;
 
@@ -245,27 +255,23 @@ module.exports = async function initProject({ uiUrl, Client, rl: sharedRl = null
   if (writeIfMissing(path.join(dir, "specs", "docs", "Tests.example.md"), methodDocTemplate(projectCode)))
     wrote.push(`${projectCode}/specs/docs/Tests.example.md`);
 
-  // The example report — written into .systemview/ and indexed, so the Stage tab starts with a
-  // working document agents can copy the shapes from. Read-modify-write on the index (the index
-  // rule the report itself teaches).
+  // The example report — written into `reports/`, which is where reports live, and registering
+  // itself by the `<report>` leaf on its own first line.
+  //
+  // THIS USED TO SEED `.systemview/report.<code>.<Name>.md` AND APPEND TO
+  // `.systemview/reports.index.json`, and the template it wrote taught agents to do the same. Both
+  // were retired when the leaf became what registers a document — 122 of 146 registered reports
+  // now sit in `reports/` and only 9 are left in `.systemview/` — so every project initialized
+  // since then got a seeded example in the wrong place plus written instructions to keep putting
+  // them there. His catch, 2026-12-28: agents were not making this mistake, they were being told
+  // to. `.systemview/` itself stays — it holds chats, boards, service manifests, logs, stats,
+  // code-comments, history and runs — it just is not where a report goes.
   {
-    const svDirEarly = manifestDir();
-    fs.mkdirSync(svDirEarly, { recursive: true });
-    const reportPath = path.join(svDirEarly, `report.${projectCode}.Example-report-how-reports-work.md`);
+    const reportsDir = path.join(process.cwd(), "reports");
+    fs.mkdirSync(reportsDir, { recursive: true });
+    const reportPath = path.join(reportsDir, "Example-report-how-reports-work.md");
     if (writeIfMissing(reportPath, reportTemplate(projectCode, serviceId))) {
       wrote.push(path.relative(process.cwd(), reportPath));
-      const indexPath = path.join(svDirEarly, "reports.index.json");
-      let index = {};
-      try {
-        index = JSON.parse(fs.readFileSync(indexPath, "utf8")) || {};
-      } catch {}
-      const list = Array.isArray(index[projectCode]) ? index[projectCode] : [];
-      const relReport = path.relative(process.cwd(), reportPath);
-      if (!list.some((r) => r && r.path === relReport)) {
-        list.push({ name: "Example report — how reports work", path: relReport, ts: Date.now() });
-        index[projectCode] = list;
-        fs.writeFileSync(indexPath, JSON.stringify(index, null, 1), "utf8");
-      }
     }
   }
 
@@ -311,3 +317,8 @@ module.exports = async function initProject({ uiUrl, Client, rl: sharedRl = null
   }
   return 0;
 };
+
+// Exposed for the guard below it — the template is what TEACHES the convention, so it is the
+// thing worth pinning: an initializer that seeds the example into the wrong place also writes
+// instructions telling every agent after it to do the same.
+module.exports.reportTemplate = reportTemplate;
