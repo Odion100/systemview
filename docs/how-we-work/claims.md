@@ -631,6 +631,40 @@ file it saves to; `context("the test block")` for the label grammar that points 
   counterparts per language capturing callable methods directly; not having that yet is not the
   same as having no door.
 
+### The DEPLOYED host is a route too — it is a PROJECT, and it may already be registered
+
+**A claim about what a deployed instance does is not automatically out of a spec's reach, and
+assuming it is will push a whole family of production claims down a tier on a false premise.** The
+reflex is to read a namespace as `{serviceId, moduleName, methodName}`, notice there is nowhere to
+put a hostname, and conclude the only addressable instance is the developer's own box. **The host is
+not a field on the namespace — it is the PROJECT the service is registered under**, and a deployed
+instance registers like any other.
+
+Ask the hub rather than reasoning about it: `projects` lists every connected project with the URL
+each service actually resolves to. One real reading, 2026-12-27 — `buAPI` resolving four services to
+`127.0.0.1`, and `bu1` resolving the same four to `https://ballersunited.global`, both connected at
+once. The runner honours the distinction rather than guessing: a four-segment namespace parses its
+first segment as a projectCode, a run block takes `attrs.project || scope.projectCode`, and it
+filters the connected services on it — the comment beside the old `connectedServices[0]` fallback
+calls that fallback "the confident-wrong", which is the whole hazard in a phrase.
+
+So `project:Service.Module.method` is a live door at the deployed host, and a probe against one
+reports whether the call went out **anonymous** — no Cookie, no Authorization — which is often the
+exact condition a hardening claim is about.
+
+Measured by getting it wrong and being corrected inside the hour: a claim about a request arriving
+from outside at a deployed host was classified down to behavioural *because the host was said to be
+unaddressable*. The tier survived the argument; **the reason did not.** The honest blocker was
+narrower and had nothing to do with reach — a run step inherits the headers of the SERVICE
+REGISTRATION (one `loadServiceWithHeaders` call, no per-step header path), so a claim about *any
+header the caller likes* cannot VARY that header inside a run. **The refusal was addressable; the
+variation was not.**
+
+> **Ask: before writing "no live door exists at the deployed instance", has anybody run `projects`?**
+> Unreachable and unregistered are different facts, and only one of them is yours to fix. The
+> sibling section below — *"No door exists" is a claim to CHECK, not a fact to assert* — is the same
+> rule one level up; this is what it looks like when the missing door is a HOST.
+
 ### Name every wrapper `Test`, and keep the door dumb
 
 Three conventions, one idea — **a wrapper should be COUNTABLE and should not THINK: name every
