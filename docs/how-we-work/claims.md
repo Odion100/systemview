@@ -259,6 +259,25 @@ not otherwise tell is that the sentence above the mark can still move — and no
 when its claim is reworded. A document with no approvals at all is not provisional and never was: a
 spec report's claims are never pressed by anybody, so its marks are as final as they will ever be.
 
+**AND A CLAIM THAT GAINS A FOLD IS REWRITTEN ON SAVE — THE STATEMENT MOVES INTO `label=`, AHEAD OF
+`id=`.** Write a multi-line claim the natural way — the sentence as the opening body text, the proof
+under it — and it does not stay that way on disk. The statement is lifted out into a `label="…"`
+attribute placed FIRST, so the body is purely the fold. That is the right shape and it is also
+invisible: it happens between your write and your next read.
+
+Two things follow, and the first bites tooling. **Any check that greps `<claim id=` misses exactly
+the claims that carry proofs**, which is the inverse of what such a check is for — the unproved
+one-liners all match and the proved ones do not. Match `<claim\s[^>]*>` and pull `id=` out of the
+tag. Measured 2026-12-28 on BUApp's RFC-103: a nesting check reported 13 of 16 claims and
+*"3 walkthroughs outside a claim fold"*, which reads as a corrupt document; re-run
+attribute-order-agnostically it was 16 of 16 closing correctly with zero orphans. The git record is
+unambiguous — the pre-edit blob held 15 claims, every one `<claim id=`, no `label=` anywhere, and
+the commit written minutes later carried `label=` first on exactly the three that had gained folds.
+
+The second bites authors. **The statement now lives in the attribute**, so a later reword edits
+`label=`. Re-typing the sentence into the body makes two copies of it, and the rendered claim shows
+the one you did not edit.
+
 ## Leaving the proof — the check made pressable
 
 **A proof is a claim's check made pressable** (RFC-075). A mark's `note=` is a sentence about work
