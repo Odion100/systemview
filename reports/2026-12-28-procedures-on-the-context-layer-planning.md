@@ -1,4 +1,4 @@
-<report id="Procedures on the context layer — teaching every skill, job and hook to use concepts and context control" as="planning" retain="30d"/>
+<report id="Procedures on the context layer — teaching every skill, job and hook to use concepts and context control" as="planning" retain="permanent"/>
 
 # Procedures on the context layer
 
@@ -19,6 +19,16 @@ skills, four jobs, twenty-seven hooks and four standing subscriptions decide wha
 this system is holding at the moment it acts — and most of them declare nothing about it. This
 document is the table that makes that walkable: one row per procedure, what context it carries, what
 fires into it, and where it lives. He walks it one row at a time; the work happens as we go.
+
+**WHY THIS ONE DOES NOT EXPIRE, since a report expiring is what a report is FOR.** It was written
+`retain="30d"` and that was wrong, caught 2026-12-29 when the report concept fired against it. The
+distinction is the OUTCOME, not the kind: a planning report aimed at an arc or an RFC retires when
+that document is written — the plan GRADUATES, and the window is how long it has to. A planning
+report whose outcome is **execute-directly** has nothing to graduate into. The plan is the artifact,
+its `<tasks>` block is live work, and the table below is the surface being walked — so the window
+would have taken the guide out from under the work it governs, around 2027-01-27, with nine tiers
+still queued. Its sibling (`2026-12-27-loaded-context-controls-planning.md`, the same outcome) was
+already `permanent`, which is the precedent rather than an exception.
 
 <decisions/>
 
