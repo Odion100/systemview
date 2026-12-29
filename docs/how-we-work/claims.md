@@ -810,6 +810,42 @@ agents, opposite wrong conclusions, same instrument, same night.**
 > **Ask: could this refusal have arrived for a reason that has nothing to do with my claim?** If yes,
 > you owe the row that rules it out — and if the sentence names a condition, you owe all four.
 
+### A control run a DIFFERENT WAY from the failing case can only come back clean
+
+**This one is about the control itself rather than about the absence.** Everything above tells you to
+run one; this tells you what goes wrong when you do. The control is sincere, it passes, and it was
+never on the same path — so it proves something true that nobody doubted, and the document records
+it as having settled the question. Ask of every control: **is this the SAME call, with the SAME
+credential, by the SAME route, as the thing that failed?** One differing term and it answers a
+question nobody asked.
+
+**Measured, and it survived five months.** A gap filed 2026-07-18 reported an internal call refused
+on a scope its token plainly carried. It closed itself on a live check: the same method, called with
+the same service token, returns an empty result rather than a refusal — so the token is fine, and the
+gap was written off as a transient of that week's rollout. The failing case was that call **carrying
+a forwarded user identity**; the control was that call **bare**. The real defect — the presenting
+service's scope persisted onto the user's own stored session row, where it then overrode the token —
+rides the forwarded-identity branch and only that branch, because that is where the stored row is
+merged in. A bare call cannot touch it. The control proved the token was fine, which was never in
+doubt; the document read as resolved for five months; and the same symptom was re-attributed to the
+same wrong cause twice more in that time, costing an afternoon on the third.
+
+> The tell is not in the control's result, which looks correct, but in the **diff between the two
+> invocations**. Write them side by side before you believe either. If you cannot state the failing
+> call and the control as the same sentence with one term changed, you have two experiments and no
+> control.
+
+### The 2×2 also works FORWARD — as an instrument, not only as a guard
+
+The same four cells that
+rule out a false absence will establish a fact nobody has measured, when the alternative is reading
+it off a config file. To settle which environment a deployed host was running: an anonymous call to
+a method that is exempt only in development answered 200, and an anonymous call to a non-exempt
+method on the same host answered 401. The 401 is the control — it proves the chain is live and
+refusing, so the 200 must be the exemption firing. The exemption has exactly two terms, and the
+caller excluded one of them by construction. One reading of each cell turned a plausible inference
+into a measurement a claim could rest on.
+
 ### A claim whose verb names a CHANGE owes a proof that visits BOTH moments
 
 **A claim whose verb names a difference between two moments owes a proof that visits both.** One
