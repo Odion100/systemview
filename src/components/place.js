@@ -121,7 +121,7 @@ export async function loadAndPlace({ js, component, props, target }) {
 // or a SEMANTIC address resolved the same way the spotlight resolves what an agent points at (a
 // region name like "scratchpad", a {selector}, a {namespace}) — never raw coordinates, so it lands
 // right at any window size and refuses honestly when the anchor does not resolve to an element. The panel is
-// a fixed container positioned beside the anchor, flipped above when it would fall off the bottom
+// a fixed container positioned BELOW the anchor (r.bottom + 6), flipped above when it would fall off the bottom
 // and clamped to the viewport (the same positioning the colour picker uses), repositioned on scroll
 // and resize. unplace() removes the panel AND its listeners.
 export function placeFloating({ component, props, anchor, size }) {
