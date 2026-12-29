@@ -812,14 +812,18 @@ agents, opposite wrong conclusions, same instrument, same night.**
 
 ### A control run a DIFFERENT WAY from the failing case can only come back clean
 
-**This one is about the control itself rather than about the absence.** Everything above tells you to
-run one; this tells you what goes wrong when you do. The control is sincere, it passes, and it was
-never on the same path — so it proves something true that nobody doubted, and the document records
-it as having settled the question. Ask of every control: **is this the SAME call, with the SAME
-credential, by the SAME route, as the thing that failed?** One differing term and it answers a
-question nobody asked.
+Above tells you to run one; this is what goes wrong when you do. The control is sincere, it passes,
+and it was never on the same path — so it proves what nobody doubted, and the document reads as
+settled.
 
-**Measured, and it survived five months.** A gap filed 2026-07-18 reported an internal call refused
+> **Same call, same credential, same route as the thing that failed?** One differing term and it
+> answers a question nobody asked. The tell is not the control's result, which looks correct — it is
+> the **diff between the two invocations**. If you cannot state the failing call and the control as
+> one sentence with one term changed, you have two experiments and no control.
+
+### The five-month case — a gap that closed itself with the wrong control
+
+**Measured.** A gap filed 2026-07-18 reported an internal call refused
 on a scope its token plainly carried. It closed itself on a live check: the same method, called with
 the same service token, returns an empty result rather than a refusal — so the token is fine, and the
 gap was written off as a transient of that week's rollout. The failing case was that call **carrying
@@ -829,11 +833,6 @@ rides the forwarded-identity branch and only that branch, because that is where 
 merged in. A bare call cannot touch it. The control proved the token was fine, which was never in
 doubt; the document read as resolved for five months; and the same symptom was re-attributed to the
 same wrong cause twice more in that time, costing an afternoon on the third.
-
-> The tell is not in the control's result, which looks correct, but in the **diff between the two
-> invocations**. Write them side by side before you believe either. If you cannot state the failing
-> call and the control as the same sentence with one term changed, you have two experiments and no
-> control.
 
 ### The 2×2 also works FORWARD — as an instrument, not only as a guard
 
