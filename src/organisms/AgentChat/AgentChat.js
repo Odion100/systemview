@@ -1170,6 +1170,12 @@ function WorkbandHead({ open, segs = [], onToggle, onPick, projectCode = "" }) {
           </React.Fragment>
         ))}
       </span>
+      {/* THE ◎ ON THE HEAD — his ask, 2026-12-29. It was at the end of the tab row, which only
+          exists while the band is OPEN, so a reading about what the agent is holding cost a drawer
+          press to reach. The head is the part that is always on screen, and it already carries the
+          nudge bar for the same reason. It is pinned here, before the bar and the chevron, and it
+          stops its own click so opening the reading never also moves the band. */}
+      <ContextCog agent={projectCode} place="head" />
       {nudgeEta != null && nudgeWindow ? (
         <span
           className={`agent-chat__workband-nudge${nudgeEta > 0 && nudgeEta <= 10 ? " agent-chat__workband-nudge--soon" : ""}`}
@@ -8120,7 +8126,6 @@ const countdown = (str, now = Date.now()) => {
                       pinned beside it and never moves. Everything in the drawer is a list of steps
                       with an owner and a completion state, so the thing that configures the nudge
                       belongs where the lists are. */}
-                  <ContextCog agent={projectCode} />
                   <NudgeCog open={bandSettings} onToggle={setBandSettings} />
                 </div>
               )}

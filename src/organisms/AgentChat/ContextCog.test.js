@@ -87,3 +87,45 @@ test("with no agent the fallback still lands on a document host rather than nowh
     expect(new URLSearchParams(window.location.search).get("tab")).toBe("cliff");
   });
 });
+
+// ON THE HEAD — his ask, 2026-12-29. The head is the band's toggle, so the one thing that can go
+// wrong here is a press that opens the reading AND moves the band under him. That is what these
+// two guard; the placement itself is one class and not worth a test.
+test("ON THE HEAD IT DOES NOT TOGGLE THE DRAWER — the header is its own toggle, so the press must die at the button", () => {
+  const toggles = [];
+  render(
+    <div onClick={() => toggles.push(1)} role="presentation">
+      <ContextCog agent="buAPI" place="head" />
+    </div>
+  );
+  const seen = [];
+  const onKind = (e) => seen.push(e.detail);
+  window.addEventListener("sv:openCenterKind", onKind);
+  try {
+    fireEvent.click(screen.getByRole("button"));
+    expect(seen).toHaveLength(1); // the reading was offered
+    expect(toggles).toHaveLength(0); // and the band did not move
+  } finally {
+    window.removeEventListener("sv:openCenterKind", onKind);
+  }
+});
+
+test("the row variant stops its click too — a guard armed in only one placement is one the next move re-breaks", () => {
+  const toggles = [];
+  render(
+    <div onClick={() => toggles.push(1)} role="presentation">
+      <ContextCog agent="buAPI" />
+    </div>
+  );
+  fireEvent.click(screen.getByRole("button"));
+  expect(toggles).toHaveLength(0);
+});
+
+test("the head wears the head's box, not the tab row's — the two rows size their children differently", () => {
+  const { container, rerender } = render(<ContextCog agent="buAPI" place="head" />);
+  expect(container.querySelector(".agent-chat__workband-cog-btn")).not.toBeNull();
+  expect(container.querySelector(".agent-chat__bandcog-btn")).toBeNull();
+  rerender(<ContextCog agent="buAPI" />);
+  expect(container.querySelector(".agent-chat__bandcog-btn")).not.toBeNull();
+  expect(container.querySelector(".agent-chat__workband-cog-btn")).toBeNull();
+});

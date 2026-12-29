@@ -3812,6 +3812,33 @@ $sv-board-states: (
   cursor: pointer;
   &:hover { background: var(--sv-hover); color: var(--sv-text); }
 }
+// THE ◎ ON THE BAND HEAD (his ask, 2026-12-29) — between the counts and the nudge bar, so the
+// Loaded Context reading is one press from anywhere instead of one press behind an open drawer.
+// SIZED FOR THIS ROW, NOT THE TAB ROW. The tab-row variant stretches to put its underline on the
+// tabs' line and runs a 15px glyph against 11px words; the head is an 11px baseline-aligned line
+// whose other children are a 4px bar and a chevron, so a stretched 15px box would stand a head
+// taller than the row it rides and drag the baseline with it. `align-self: center` because the head
+// aligns on BASELINE and a glyph has no useful one here.
+.agent-chat__workband-cog {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  flex: none;
+}
+.agent-chat__workband-cog-btn {
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--sv-text-faint);
+  padding: 0 2px;
+  cursor: pointer;
+  // THE HEAD ITSELF LIGHTS ON HOVER, so a glyph that only brightened with it would read as part of
+  // the row rather than as its own target. It goes one step further than the head does.
+  &:hover { color: var(--sv-indigo); }
+}
+
 // THE NUDGE COUNTDOWN ON THE BAND HEAD (his ask, 2026-11-29) — between the counts and the chevron,
 // a thin bar that drains toward the project's next nudge and goes hot red in the last ~10s, so a
 // nudge about to fire is seen on the drawer's own header without opening it. Width steps on the 1s
