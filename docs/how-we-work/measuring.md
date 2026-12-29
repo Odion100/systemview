@@ -184,6 +184,38 @@ it. The shape to grep your own tools for is one `try` wrapping a whole run with 
 prints the count — a tool whose failure path prints the same shape as its success path can only ever
 report success.
 
+### Assert the floor on the SET YOU CLAIM ABOUT — an empty population reports a confident PASS
+
+#1 is about a population that went short and produced a confident NUMBER. This is the same defect one
+step later: **an empty population produces a confident PASS**, which is the worse of the two. A red
+gets looked at within the hour; a vacuous green is cited as evidence the behaviour works, and grows
+more load-bearing the longer it stands.
+
+A check of the form *"none of them is wrong"* passes on an empty page. `hanging === 0`,
+`torn === 0`, `srcless === 0` are all trivially true of nothing.
+
+**And the half a careful author gets wrong is not "assert a floor" — they usually did.** The floor has
+to cover **the same population as the assertion**. Measured in BUWeb, 2026-12-29: `check-face-fallback.mjs`
+waited on `document.querySelectorAll('.gr').length > 0` and the wait SUCCEEDED — the game rows were
+there. Its assertions were about `img.pt-face`. One population waited on, a different one asserted
+about, and nothing comparing them. A guard aimed one set left of the claim is the working-instrument
+failure wearing a guard's clothes.
+
+The second confirmed instance carries its own disproof in its output: `check-no-torn-images.mjs:55`
+is `ok = out.srcless === 0 && out.broken === 0` — a pass with zero images — and **the very next line
+logs `${out.images} images`**. The number that falsifies the pass is printed beside it on every run
+and nothing asserts on it.
+
+**The population, stated because this is a chapter about counting:** 52 `check-*.mjs` · 26 contain at
+least one zero-satisfied assertion · 17 of those assert no positive floor anywhere · **2 of 17
+confirmed by reading** · the same-population test on the other 15 **not scanned**, because it is a
+read and not a grep.
+
+**The remedy that does not move a denominator.** "Not judged" has to be expressible, or the only way
+to report an unasserted case is to drop it and let the suite read smaller. BUWeb's `tally().blocked`
+in `cdp.mjs` is the worked example: a third outcome beside pass and fail, so a check that could not
+reach its population says so without the total changing underneath it.
+
 ## The confirmation trap — evidence the suspect itself could have produced
 
 A measurement does not only fail by being short. It fails by being **confirmed for the wrong
