@@ -43,13 +43,6 @@ the tasks block is the tracker, and the document stays open until the table is w
 Any single row that turns out to need a mechanism change rather than a file edit graduates to its
 own RFC at that moment, and this document points at it.
 
-**`retain="30d"`, against the doctrine's 7d for a planning report, and the reason is recorded here
-rather than left to be found.** The seven-day window is written for *a design conversation, before
-there is a plan* — a document whose job ends when the argument does. This one's job starts there:
-it is the GUIDE for a walk of thirty-six rows taken at his pace, which is closer to the `spec` row's
-30d. The retention clock was revived on 2026-12-28 and now genuinely expires things, so a 7d window
-would have retired the guide mid-walk. Reversible: change the attribute if the walk finishes early.
-
 <tasks label="The work">
 <group label="Walked rows">
 <task at="1798501403024" from="d-two-engines">Rewrite the system context's `## Context — the store` section to the three kinds, holding, and minting — draft in tier 0, his to cut before it is written</task>
@@ -594,6 +587,12 @@ already HOLDS. Nothing in it reaches a concept that should have been linked and 
 more expensive failure — the rule you do not know you are breaking. So the survey is a good
 instrument for pruning and a blind one for coverage, and the deciding procedure may still owe a
 second half aimed at absence.
+
+**WHETHER A MEMORY IS INJECTED OR LEFT FINDABLE — and the candidate is that CONFIDENCE decides it, not importance.** His framing, 2026-12-28: *"we got to work out whether we should inject it… sometimes they're confident."* Open rather than landed, because he named it as unworked and moved on.
+
+The candidate, stated so it can be argued with: **a memory you would go looking for is fine left findable; a memory that contradicts something you are CERTAIN of has to arrive uninvited** — because certainty is the exact state that suppresses the search. Importance is the wrong axis for this question, and the previous entry is why: importance can be measured after the fact by the survey, while confidence is a property of the moment the memory is needed, and nothing measures it afterwards at all.
+
+The evidence is mine and it is dated. On 2026-12-29 I edited a correct pointer out of a document while confident it was stale, and then filed the lesson from it as a findable-only memory — which is useless at the one moment it would matter, because the next agent in that state will not ask. **What this does not answer:** nothing in the system reads confidence, so the trigger would have to be a proxy (a contradiction detected between a held concept and a write, an edit to a pointer, a declaration the walk refutes), and which proxy is a design question this plan has not opened.
 
 **WHO GRADES THE SURVEY.** Carried in `d-the-survey` rather than repeated: a self-scored answer makes
 the weight a number the agent writes about itself. Recording the answer beside the score is the
