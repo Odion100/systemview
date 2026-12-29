@@ -55,6 +55,26 @@ Worth noting because it is adjacent and already yours: **G-54** says the session
 every service origin, accepted 2026-12-07. This is not that. G-54 is about a session that exists
 failing to travel; this is about a session that cannot be established at all.
 
+## The obvious mechanism is unsafe, which this gap did not know when it was filed
+
+**`.systemview/session.json` holds ONE cookie per service, shared by every seat on the box** — learned
+from buAPI 2026-12-29, who warned by hand before running their `Storage.*` specs because a `signIn` in
+their run re-binds the row another session's steps are standing on.
+
+So *"make `probe` keep the cookie `signIn` hands back"* — the one-line fix this gap's title invites — is
+**actively harmful**: one agent authenticating would overwrite an identity another agent is mid-run
+against, and the victim sees an auth-shaped failure in work that has nothing to do with it. That is
+worth knowing before anybody picks this up, rather than discovering it by reddening somebody's suite.
+
+**And it is a live hazard on its own, independent of this gap.** Two sessions sharing one identity row
+means either can silently become the other. Today it is managed by one agent messaging another to ask
+for a window, which works exactly as long as everybody remembers to ask.
+
+**Which makes the real shape of this gap narrower and clearer than filed:** a session has to be held
+somewhere scoped to the CALLER — per agent session, per seat, however you cut it — and the shared file
+is the thing that cannot be where it lives. That is a design constraint rather than a design, and it is
+still yours.
+
 ## The outcomes a fix is checked against
 
 The mechanism is yours — whether `probe` keeps a jar per service host, per project, or per agent
@@ -70,6 +90,8 @@ does not make.
   arrive, rather than receiving the method's honest answer about `undefined`.
 - While a probe is carrying a session, its footer names whose it is, so a call made as the wrong actor
   is visible in the answer rather than inferred later.
+- When two agents on one box are both working against the same service, neither one's sign-in changes
+  who the other is — a session is held per caller, and no seat can silently become another.
 
 ## Repro
 
