@@ -206,15 +206,31 @@ is `ok = out.srcless === 0 && out.broken === 0` — a pass with zero images — 
 logs `${out.images} images`**. The number that falsifies the pass is printed beside it on every run
 and nothing asserts on it.
 
-**The population, stated because this is a chapter about counting:** 52 `check-*.mjs` · 26 contain at
-least one zero-satisfied assertion · 17 of those assert no positive floor anywhere · **2 of 17
-confirmed by reading** · the same-population test on the other 15 **not scanned**, because it is a
-read and not a grep.
+**The population, stated because this is a chapter about counting — and corrected once already, which
+is the method demonstrating itself:** 52 `check-*.mjs` · a grep found 26 with a zero-satisfied
+assertion and 17 with no apparent floor · **the read found 4** — the grep's other 13 were loop
+indices, substring tests, setup constants, and **legitimate absence assertions**, which is the
+category that inflates every count of this defect: *"no confirmation dialog stands between a
+keystroke and the record"* (`dialogs === 0`) is correct whether the page holds zero elements or a
+hundred, because **there is no population whose emptiness would make it trivial**. The defect needs
+one, and a grep cannot tell the two apart.
 
-**The remedy that does not move a denominator.** "Not judged" has to be expressible, or the only way
-to report an unasserted case is to drop it and let the suite read smaller. BUWeb's `tally().blocked`
-in `cdp.mjs` is the worked example: a third outcome beside pass and fail, so a check that could not
-reach its population says so without the total changing underneath it.
+### The vacuous pass lives where the population is fragile — all four real cases were IMAGE checks
+
+**That coincidence is the finding inside the finding.**
+An image assertion is naturally *"none of them is broken"*, and its population — pictures on a page —
+is precisely the one most likely to be empty when a page half-renders or the data behind it moves.
+The shape and the fragile population coincide. The sharpest instance: `check-games-a`'s own comment
+reads *"the first run of this page drew 50 torn pages and every check passed, because every one of
+those images had a perfectly good `src` attribute"* — the sibling lesson, written down, with its
+other half (zero crests also passes) left open directly underneath it. One of the four hid the count
+in its LABEL rather than its predicate: it printed "(0 images, 0 broken)" and passed.
+
+**The remedy for an EMPTY population is one expression, and it was already in the tree:**
+`check-near-you:155` — `tiles.length > 0 && bad.length === 0`. The floor and the claim over ONE
+population, one line, no harness. **The remedy for an UNREACHABLE population is different and kept
+distinct:** BUWeb's `tally().blocked` in `cdp.mjs`, a third outcome beside pass and fail, so a check
+that could not get to its population says so without the denominator moving underneath the suite.
 
 ## The confirmation trap — evidence the suspect itself could have produced
 
