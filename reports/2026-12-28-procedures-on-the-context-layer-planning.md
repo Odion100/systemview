@@ -43,6 +43,7 @@ would have retired the guide mid-walk. Reversible: change the attribute if the w
 <tasks label="The work">
 <group label="Walked rows">
 <task at="1798501403024" from="d-two-engines">Rewrite the system context's `## Context — the store` section to the three kinds, holding, and minting — draft in tier 0, his to cut before it is written</task>
+<task at="1798501403024" from="d-two-engines">Add the TWO ENGINES bullet to `How we work` — the run holds what is being done, the ontology holds what it is about; that section already names the worklist engine and is the only place the pair can be stated</task>
 <task at="1798501403024" from="d-two-engines">Correct the `How we work` surfaces bullet: a run carries milestones, armed hooks, loop context, the concepts it HOLDS, and its chase clock — it names the first and last only</task>
 </group>
 </tasks>
@@ -169,7 +170,7 @@ Same length as what it replaces, because this layer's cost is attention. Offered
 the system context is the one file where a wrong sentence reaches every agent before anybody can
 catch it.
 
-> **## Context — the two engines**
+> **## Context — the ontology you stand on**
 >
 > - **THREE kinds, one door.** `context()` answers from all of them and labels each: CONCEPTS (what
 >   the system formally says a thing IS, with its edges and its pointers), MEMORIES (dated things
@@ -193,10 +194,22 @@ catch it.
 >   injected block as the most considered thing you hold — and still verify anything it claims about
 >   code or trees, because it is a record and not the world.
 
-**And one line in `How we work` owes the same correction** — the surfaces bullet names the BOARD, a
+### And `How we work` is where TWO ENGINES belongs — not in the context section
+
+The two engines are the **worklist** and the **ontology**. The context section is one of them, so a
+heading there claiming both is incoherent; `How we work` is the section that already names the
+worklist engine and therefore the only place the pair can be stated. One bullet, added there:
+
+> - **TWO ENGINES carry the work, and a procedure declares both.** A RUN holds what is being DONE —
+>   a worklist with a `source`, nudged until it closes. An ONTOLOGY holds what the work is ABOUT —
+>   the concepts the run stands on, collected from the procedure's own foot and from every document
+>   it opens. A run with no ontology is chased and aimed at nothing; an ontology with no run is held
+>   by nothing. Everything below is written for both.
+
+**And the surfaces bullet in that same section owes a smaller correction** — it names the BOARD, a
 SKILL, a JOB, a RUN and LANES, and stops. A run carries what its skill declared: its milestones, its
-armed hooks, its loop context, **the concepts it holds**, and its own chase clock. The bullet names
-the first and the last of those and omits the middle.
+armed hooks, its loop context, **the concepts it holds**, and its own chase clock. The bullet has the
+first and the last of those and omits the middle three.
 
 ### 1 · The tools that write the other procedures — 3 rows
 
