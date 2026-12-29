@@ -141,6 +141,18 @@ has it. So the instrument is the history, in two calls:
   assuming a particular fix is missing from it. Read the deployed sha off the box's own status door,
   never off a note.
 
+### BUILT is only one of the two ways a premise expires — the other is that the mechanism INVERTED
+
+The second is that the mechanism the gap ARGUES FROM changed under it — then the defect is neither
+fixed nor live, it has INVERTED, and the title no longer names it. **The tell is that the document
+quotes code**, so re-read any line a gap quotes before designing against it. Measured on buAPI's
+G-89: it quotes the storage adapter choosing `local` unless a variable names otherwise, and argues
+the whole gap from that fallback; the line was inverted twelve days later so the default became
+`r2`, and what is live now is one service alone
+TYPING `local` while three default away from it — the mirror image. This one owes neither a mark
+nor a design but an UPDATE section carrying today's measurements, which makes three outcomes the
+receiving walk can reach rather than two.
+
 ## What a document's BODY owes — the philosophy, never the sequence of how you got there
 
 The leaves above decide what a document IS. This is what its prose owes, and it applies to all four
