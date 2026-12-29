@@ -638,5 +638,6 @@ or something else.
 <uses ref="concept:agent:systemview-test:held-set" relationship="what a foot collects, and therefore what the table's context columns are actually measuring"/>
 <uses ref="concept:agent:systemview-test:cliff-table" relationship="why a bare procedure is a defect rather than untidiness — context a procedure only LOADS is deleted at a compaction and a paraphrase remains, while what it HOLDS is recomposed from run state"/>
 <uses ref="corpus:how-we-work:work-in-flight.md#A run is a MODE — its skill declares what it carries" relationship="THE passage this plan is measured against — it enumerates the five declarations a skill owes its run, and the table is that enumeration turned into columns. The first address written here was a POINTER FAULT, which is the fault this plan is about, found in its own foot"/>
+<uses ref="concept:system:context-layer" relationship="the unit the table's context columns are sorted BY — this plan is about which layer each procedure's context arrives through and whether that layer re-reads itself, which is what makes an absent foot a defect rather than untidiness and a system-context sentence unamendable mid-session. Coined during this walk, at system scope, and uncredited here until the foot was read against what the work actually leaned on"/>
 
 </ontology>
