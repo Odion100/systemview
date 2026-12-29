@@ -876,13 +876,13 @@ like when it was marked" and rots silently; the cmd answers *now*. The best fold
 each. And a proof screenshot never points at `~/.autobot/shots/` — that folder prunes itself, so
 the pointer dies in days. Copy it into the repo beside the document that claims it.
 
-## What a GREEN proof does not cover — six axes, and the question to ask on each
+## What a GREEN proof does not cover — seven axes, and the question to ask on each
 
 **A green proof pays a NARROWER sentence than the claim it is attached to, and the gap is invisible
 from inside the fold.** The proof ran, the assertions held, the chip is green — and the claim can
 still be false, because the proof answered a question adjacent to the one the sentence asked. This
 is not sloppiness and it does not look like sloppiness; every case below was a careful proof written
-by somebody who understood the claim. What separates them is that five different things can narrow
+by somebody who understood the claim. What separates them is that seven different things can narrow
 silently, and each has a question that catches it before the mark goes down.
 
 ### WHEN — a green proof answers for the process that HOSTS it
@@ -1054,6 +1054,39 @@ ever *behavioural* evidence, so two claims sharing one are two claims that must 
 or one of them is mis-declared. Both of these carried no `kind=` at all — silence reads contractual,
 contractual is not paid by a `<cmd>`, and the gap read resolved for three days on two claims that
 could not count.
+
+### UNDER WHICH CONFIGURATION — and an assertion that TOLERATES a dimension is worse than none
+
+**A green proof answers for the configuration its process was running under, and a proof that
+tolerates that dimension cannot tell you what it was.** This axis is last because it is the nastiest:
+the others narrow by OMISSION, and a reader scanning for gaps finds them. This one narrows by a green
+assertion on the exact field.
+
+> **An assertion written to tolerate a dimension cannot detect a regression in it.** Silence reads as
+> a gap somebody might fill. A green assertion reads as covered, so a reader sees the field asserted
+> and ticks it.
+
+**The shape is not the defect — the SUBJECT is, and the same validator earns opposite verdicts.** Ask
+whether the tolerated dimension is one the system DECIDES or one it RECEIVES. Measured across one
+platform's 238 spec files and 3,125 assertions: 92% assert exact equality, and the tolerance shape
+appeared three times, of which exactly one was wrong.
+
+- `deliverable | unknown` from a mail provider's webhook — **correct.** Which one a real provider
+  returns is not yours to decide; pinning it makes the suite red on their mood.
+- `local | r2` for which storage provider a service wrote to — **a defect.** That is configured, so
+  the suite passes identically whether the service is right or silently fell back. It did: 15/15
+  green while proving a local disk the design had ruled out, because one process carried an invisible
+  environment variable.
+
+**And the fix is usually blocked on a DOOR, which is stronger than wanting the check.** The assertion
+that should replace a tolerated configuration compares against what the process actually RESOLVED —
+and with nowhere to ask that, there is no correct value to assert, while hardcoding one breaks the
+case the tolerance was written for. So "add a read door" stops being tidiness and becomes the
+prerequisite.
+
+**Do not sweep for this expecting bare existence checks** — `toBeTruthy` on a rendered row, or a floor
+on a count, is existence-IS-the-claim, a different shape: an absence that reads as nothing, cheaper to
+fix and easier to forget. Both are live; only one wears a pass.
 
 ### None of these is an argument for a weaker mark
 
