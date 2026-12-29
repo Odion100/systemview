@@ -114,6 +114,33 @@ processing.
 document is what derives `done` — a declaration with nothing behind it made the hardest state in the
 system the easiest to claim. The row says which half is missing rather than refusing the write.
 
+## Before designing an accepted gap, ask whether a slice already BUILT it — the history, not the registry
+
+`gap-processing` asks whether an RFC **designs** the problem. It does not ask whether one already
+**built** it. A slice lands, the symptom goes away, nobody walks back to the gap it closed, and the
+document sits open with a premise that is no longer true — indistinguishable, to the next reader,
+from a live defect. **What that gap owes is then a MARK, not a design:** a verdict on its claim with
+the evidence in the fold, which is the one case where the receiving walk's answer is neither
+accept-with-a-design nor reject.
+
+Measured 2026-12-29 in buAPI, twice in one sweep. G-64 ("production disables all outbound TLS
+verification") was answered by `0b8f69a` on 2026-12-06, whose own message says it stripped the flag
+out of the `prod` script, out of `dev`, and out of all four pm2 apps. It sat open and unmarked for 23
+days, and G-65's sibling claim was fixed by the same commit. Of three gaps the check was applied to,
+two needed a verdict and only one needed a design.
+
+**A registry search cannot find this**, because the RFC that fixed it argued a different subject —
+RFC-044 was "closing the front door", not "G-64". And a grep of the tree coming back empty proves only
+that the symptom is gone from the tree: never when, never by whom, never whether the running system
+has it. So the instrument is the history, in two calls:
+
+- `git log --oneline -S'<the symptom's literal>' --all` — names the commit that removed the string,
+  and its message usually names the gap or RFC it was serving.
+- `git merge-base --is-ancestor <the fix> <what the box serves>` — the DEPLOYED half. A box 59 commits
+  behind can still carry a fix that landed 53 commits ago, so "the droplet is stale" never licenses
+  assuming a particular fix is missing from it. Read the deployed sha off the box's own status door,
+  never off a note.
+
 ## What a document's BODY owes — the philosophy, never the sequence of how you got there
 
 The leaves above decide what a document IS. This is what its prose owes, and it applies to all four
