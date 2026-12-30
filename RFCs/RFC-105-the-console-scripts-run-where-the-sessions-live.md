@@ -65,9 +65,13 @@ The console page carries a small runtime (one file, served beside it):
 
 **Do these claims add up to the intent?** The runtime's intent is composition without the confident-wrong-answer failure class. c-state-survives-calls is the composition (and the fresh escape); c-use-answers-or-refuses is parity with the window's services plus the G-31 hang inverted into a refusal; c-the-echo-names-what-ran is the discriminator the whole design exists for; c-failures-speak bundles three failure shapes into one claim deliberately — they are one behaviour (failure speaks) checked in one sitting with three small scripts. The envelope being enforced is not claimed separately: it is unreachable as a misuse once use() is the only client the runtime hands out, which the echo claim evidences from the other side.
 
-### The wire — a module on autobot's service, a verb on systemview's MCP
+### The wire — a module on the shell's own service, a verb on systemview's MCP
 
-The console host crosses a wire (MCP process → shell), so it is a service module, not a hand-rolled channel: **`Autobot.Console.run({script, origin, fresh, timeout})`** on autobot's existing SystemLynx service, beside `Autobot.Test`. The systemview MCP gains a **`console`** verb that is a thin client to it and formats the reply (result, echo, console output, errors — in that order). Anything else in the system that wants the console — a window surface later, a job — calls the same module.
+The console host crosses a wire (MCP process → shell), so it is a service module, not a hand-rolled channel: **`AutobotShell.Console.run({script, origin, fresh, timeout})`** on the shell's in-process service (`electron/agents/shellService.cjs`), beside `Window` and `Automation`. The systemview MCP gains a **`console`** verb that is a thin client to it and formats the reply (result, echo, console output, errors — in that order). Anything else in the system that wants the console — a window surface later, a job — calls the same module.
+
+<decision id="d-the-host-is-the-shell-service" state="decided" by="systemview-test" at="1798640731713">
+Corrected in execution, 2026-12-30. The approved text placed this module "on autobot's existing SystemLynx service, beside `Autobot.Test`" — but that service (`systemview/service.js`, :6100) is a plain node process, and a `WebContentsView` exists only in the Electron main process. The shell's own in-process service exists for exactly this reason (its header's words: "a separate node has no BrowserWindow and no webContents"), so the module lands there as `AutobotShell.Console.run`. Everything else about the wire stands unchanged — one service module, the MCP verb a thin client, both halves calling one door. The method is served on the service face and deliberately NOT exposed on the shell-mcp tool face, whose no-evaluation rule protects his window.
+</decision>
 
 <claim id="c-one-call-one-door" owner="systemview-test">Upon an agent calling the console verb with a script, the script runs and the reply carries the result, the echo, the console output and any error — one call, no other setup.</claim>
 
@@ -83,7 +87,7 @@ The console host crosses a wire (MCP process → shell), so it is a service modu
 
 ### Bounds
 
-Script timeout (default 30s, caller-settable, hard max 120s); result cap ~64KB with truncation stated in the reply; one evaluation per context at a time (a second call queues — two scripts interleaving in one scope is a race nobody asked for); the context dies with the shell and is rebuilt on demand, scope empty — REPL state is working state, never a store.
+Script timeout (default 30s, caller-settable, hard max 120s); result cap ~64KB with truncation stated in the reply; one evaluation per context at a time (a second call queues — two scripts interleaving in one scope is a race nobody asked for); a run that outlives its timeout has its **context reset** — the evaluation cannot be aborted, only abandoned, and abandoning it into the shared scope would hand the next queued script a context with a zombie still writing, so the reply names the timeout and states the discarded scope (decided in execution, with the queue claim as the reason); the context dies with the shell and is rebuilt on demand, scope empty — REPL state is working state, never a store.
 
 <claim id="c-calls-queue-never-interleave" owner="systemview-test">When two scripts arrive at one context at once, the second waits — both complete, and neither reads the other's half-run state.</claim>
 
