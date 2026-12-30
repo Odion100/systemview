@@ -43,6 +43,11 @@ The shell owns one hidden `WebContentsView` per console origin (created on first
 
 **Never his window.** Scripts evaluate only in the hidden context. His pages are read-only to this design, exactly as they are to CDP reads today.
 
+<claim id="c-never-his-window" owner="systemview-test">While an agent runs console scripts, no console entry appears in the user's tab strip, no console view becomes visible, and nothing evaluates in any page he has open.</claim>
+<claim id="c-a-session-sticks" owner="systemview-test" reviewers="BUApp">When an agent signs in through the console and calls an authenticated method in a later call, the service answers it signed-in — never anonymous.</claim>
+
+**Do these claims add up to the intent?** The section promises a context with the window's sessions and none of the window's exposure. c-a-session-sticks is the session half — the exact inversion of G-168, which is why its reviewer is the agent that filed it. c-never-his-window covers the exposure half by the three shell-observable facts; what it deliberately does not cover is the perceptual residue — a momentary flash at view creation, a focus steal — which no door can transcribe and his eye settles if it ever occurs. That residue is named here rather than claimed.
+
 ### The runtime — `use()`, REPL scope, and the echo
 
 The console page carries a small runtime (one file, served beside it):
@@ -53,17 +58,36 @@ The console page carries a small runtime (one file, served beside it):
 - **The echo.** The modules `use()` hands back are wrapped so every method call is logged — service, module, method, the arguments **as the wire received them**, and the duration. The echo returns beside the result on every call. This is not telemetry; it is the discriminator that catches a wrong call wearing a right answer — the class measured four times in one day (G-168's curls, and the probe curl whose echoed inputs exposed dropped arguments on 2026-12-29).
 - **Captured whole:** `console.*` output, the script's return value (serialized with a size cap, truncation stated), and thrown errors with stacks. An error is a result, never an empty reply.
 
+<claim id="c-state-survives-calls" owner="systemview-test">When an agent sets a value on the scope in one console call, the next call reads it back — and a fresh start empties it.</claim>
+<claim id="c-use-answers-or-refuses" owner="systemview-test">When an agent asks use() for a registered service, it gets the loaded client — loaded on demand if absent, reused if present — and when the service cannot connect, it gets back a stated refusal within the timeout, never a hang.</claim>
+<claim id="c-the-echo-names-what-ran" owner="systemview-test">When a script calls a service method, the agent gets back, beside the result, what actually went out — service, method, and the arguments as the wire received them.</claim>
+<claim id="c-failures-speak" owner="systemview-test">When a script throws, runs past its timeout, or returns more than the cap, the agent is told so in words — the error with its stack, the timeout named, the truncation stated — never an empty reply.</claim>
+
+**Do these claims add up to the intent?** The runtime's intent is composition without the confident-wrong-answer failure class. c-state-survives-calls is the composition (and the fresh escape); c-use-answers-or-refuses is parity with the window's services plus the G-31 hang inverted into a refusal; c-the-echo-names-what-ran is the discriminator the whole design exists for; c-failures-speak bundles three failure shapes into one claim deliberately — they are one behaviour (failure speaks) checked in one sitting with three small scripts. The envelope being enforced is not claimed separately: it is unreachable as a misuse once use() is the only client the runtime hands out, which the echo claim evidences from the other side.
+
 ### The wire — a module on autobot's service, a verb on systemview's MCP
 
 The console host crosses a wire (MCP process → shell), so it is a service module, not a hand-rolled channel: **`Autobot.Console.run({script, origin, fresh, timeout})`** on autobot's existing SystemLynx service, beside `Autobot.Test`. The systemview MCP gains a **`console`** verb that is a thin client to it and formats the reply (result, echo, console output, errors — in that order). Anything else in the system that wants the console — a window surface later, a job — calls the same module.
+
+<claim id="c-one-call-one-door" owner="systemview-test">Upon an agent calling the console verb with a script, the script runs and the reply carries the result, the echo, the console output and any error — one call, no other setup.</claim>
+
+**Do these claims add up to the intent?** The wire's intent is one module both halves call. The claim checks the agent-facing door cold; that the MCP verb goes through the service client rather than hand-rolled HTTP is checked by reading the caller (the systemlynx chapter's own rule), said here because a claim cannot assert an absence of a second wire. "No other setup" is evidenced by a cold-context run — the claim is checkable as written and its universal reads stronger than any single proof, which the proof's note will say plainly.
 
 ### The origin parameter
 
 `origin` names a **registered app** (the app registry is the trust list — never an arbitrary URL; an origin's session is a credential). Default `systemview`. For another registered app, the shell keys a separate hidden view to that app's URL in the same partition — that app's cookies, that app's session — and evaluates the same runtime into it via the view's own `executeJavaScript` (a shell-owned context navigated to the origin; the app's real windows untouched). Where the app holds the `systemlynx` grant the client bundle is already injected; where it does not, the runtime evaluates the browser bundle itself — a shell decision about a shell-owned view, bounded by registry membership.
 
+<claim id="c-origin-adjacency" owner="systemview-test">When an agent names a registered app as the origin, the script runs with that app's own session and services in that origin's own scope — and when the origin is not in the registry, the call is refused with the registry named as the bound.</claim>
+
+**Do these claims add up to the intent?** One claim, three looks in one sitting: adjacency (the named app's session answers), separation (another origin's scope is not visible), and the bound (unregistered refuses by name). The grantless-runtime evaluation the approval block flagged as most worth rejecting is not separately claimed — it is the mechanism behind adjacency for grantless apps, and the adjacency claim holds or fails identically either way the shell delivers it.
+
 ### Bounds
 
 Script timeout (default 30s, caller-settable, hard max 120s); result cap ~64KB with truncation stated in the reply; one evaluation per context at a time (a second call queues — two scripts interleaving in one scope is a race nobody asked for); the context dies with the shell and is rebuilt on demand, scope empty — REPL state is working state, never a store.
+
+<claim id="c-calls-queue-never-interleave" owner="systemview-test">When two scripts arrive at one context at once, the second waits — both complete, and neither reads the other's half-run state.</claim>
+
+**Do these claims add up to the intent?** The bounds' timeout and cap halves are already claimed under the runtime (c-failures-speak); the queue is the one bound with its own observable, and it was the gap this walk found — nothing else claimed what two agents hitting one context see. The shell-death/empty-scope bound is c-state-survives-calls' fresh case arriving by another road and is not claimed twice.
 
 ## Slices, in landing order
 
@@ -81,7 +105,7 @@ Script timeout (default 30s, caller-settable, hard max 120s); result cap ~64KB w
 - **Does not replace `probe`** — one method, one call, no state stays the cheaper tool for exactly that.
 - **No scheduling, no persistence of scripts** — a script worth keeping becomes a run block or a saved test.
 
-<approval ask="Approve RFC-105 — agent scripts run in a shell-owned context that holds real sessions and loaded services?">
+<approval ask="Approve RFC-105 — agent scripts run in a shell-owned context that holds real sessions and loaded services?" verdict="approved">
 Approving commits to the design above — enough to reduce it to claims and build from it.
 
 The piece most worth rejecting is the **origin parameter's grantless case** (slice 4): evaluating the client bundle into a shell-owned view at another app's origin is a capability decision — a registered app that never asked for `systemlynx` gets a console speaking it anyway, inside the shell's own context. If that is too much, slice 4 narrows to grant-holding apps only, and everything above it stands unchanged.
@@ -90,6 +114,8 @@ The piece most worth rejecting is the **origin parameter's grantless case** (sli
 His go, in conversation 2026-12-30, before this file existed: *"Go ahead and write RFC. You can do RFC execution. You seem to got the plan down… I like it."* — recorded here as the authorization the execution gate reads; the block above stays his to press.
 
 ## Claims
+
+Nine claims, beside the design they check. The walk, section by section: **Terms** — definitions, nothing to check. **The objective** — covered by the set as a whole, no claim of its own. **The problem** — evidence, not contract. **The console context** — two claims (exposure, session). **The runtime** — four (state, use, echo, failures). **The wire** — one (the cold call). **The origin** — one (adjacency, separation, the bound). **Bounds** — one (the queue; timeout and cap ride c-failures-speak). **Slices and NOT-adds** — ordering and absences, not behaviours. A blind pass classified all nine CONTRACTUAL (every subject is addressable through the door the design itself builds), so no `kind=` is written — silence already reads contractual, the strictest. Its one residue finding is recorded in the context group's evaluation: the perceptual flash/focus edge no door can transcribe, left to his eye.
 
 <approval ask="Is this the complete list of claims for RFC-105?">
 Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
