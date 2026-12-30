@@ -1,0 +1,112 @@
+# RFC-105 — the console: agent scripts run where the sessions live
+
+<rfc id="RFC-105"/>
+
+<claims/>
+
+**Terms**
+
+- **`partition`** — the shell's cookie/storage world. Every tab in one partition shares cookies; the hidden console context lives in the same partition as his windows, which is what makes a session portable into it.
+- **`origin`** — the scheme+host+port a page is served from. Cookies attach by origin; "the console adjacent to a window" means a console context at that window's origin.
+- **`the envelope`** — SystemLynx's wire shape for arguments, `{"__arguments":[…]}`. A hand-rolled call that misses it hands the method `undefined`, and the method answers plausibly about nothing (buAPI G-168).
+- **`the grant`** — an app-registry capability. `systemlynx` injects the real client bundle into the page world (`window.systemlynx` IS the library — his ruling, note tc8d); the registry's capability list is the trust table this design reuses.
+- **REPL state** — values that survive from one console call to the next, in the context's own scope.
+
+## The objective
+
+An agent exploring or diagnosing a service works in **one place** that has what the window has:
+
+- **composition** — a script with intermediate values, loops and conditions, not one method per call;
+- **a session that sticks** — sign in once in the console, and the next call is signed in;
+- **parity with the window** — the same registered services answer, loaded on demand if absent;
+- **an honest echo** — what actually ran (service, method, arguments as received) comes back beside the result, so a wrong call cannot read as a true answer.
+
+Each of these could be built several ways; any build that delivers all four satisfies this document.
+
+## The problem, as what it costs now
+
+Every existing door is **one-shot and stateless**, and the costs are measured, not predicted:
+
+- **`probe` cannot hold a session** (G-168, filed 2026-12-29). A `signIn` through it answers a real user document and a real `Set-Cookie`, and the next call goes out anonymous — so the entire authenticated surface of every registered service is unreachable through the door built for reaching services. On buAPI that is most of the API.
+- **The workaround is the damage.** Agents fall back to hand-rolled curl, re-derive the wire format, and miss the envelope. Measured 2026-12-29, one sitting: `Users.exists → false` and `specUserFor → {found:false}` — both correct answers about `undefined` — produced two false conclusions in writing, and a malformed `createMockUsers` minted two random fixtures on a **deployed** droplet.
+- **The store taught the workaround for sixteen days.** Note is7o recorded probe's session behaviour on 2026-12-13 and prescribed curl as the way through; nobody filed the gap. A missing door does not read as missing — it reads as "this is how you do it."
+- **No composition means no verification loop.** `const user = await api.Users.get(…)` followed by a second call that uses `user` is impossible through any current door; every multi-step diagnosis is N disconnected calls with the state carried in the agent's head, which is where the wrong facts above came from.
+- **The `cmd` path is not the escape.** A `:::cmd` body past ~200 characters is silently never run (G-111), and the one-line form truncates at a colon (G-84) — the pressable-shell road has two measured ceilings of its own.
+
+This section arbitrates the design's weakest choice: wherever two builds disagree, the one that keeps **session + envelope + echo** in one context wins, because every measured cost above came from those three being split across tools.
+
+## The design
+
+### The console context — a hidden page in the shell's partition
+
+The shell owns one hidden `WebContentsView` per console origin (created on first use, reused after, never visible, never in his tab strip). For the default origin it loads a minimal console page served by the hub (`localhost:3000/console.html` — static, no React build). Because the view lives in the shell's default partition, it holds the same cookies his windows hold: a sign-in made in the console persists for the context's life, and a session his window already holds is already present.
+
+**Never his window.** Scripts evaluate only in the hidden context. His pages are read-only to this design, exactly as they are to CDP reads today.
+
+### The runtime — `use()`, REPL scope, and the echo
+
+The console page carries a small runtime (one file, served beside it):
+
+- **`use(name)`** — resolves a service by name through the hub's registry of connected services (the same list `probe` resolves against), then `Client.loadService(url)` from the injected `window.systemlynx` — the real client, so **the envelope is enforced by the framework** and a bare-body call cannot exist. Already-loaded services are cached per name; `use(name, {fresh:true})` evicts first. Every `loadService` is raced against a timeout, because `loadService` can hang forever awaiting a socket connect (systemlynx G-31) and a hang in a console reads as a broken service.
+- **`withCredentials` on** for every client the runtime builds, so a `Set-Cookie` from any origin sticks to the context and rides every later call — the G-168 behaviour, inverted into the default.
+- **REPL scope.** Scripts run as `AsyncFunction` bodies over one persistent `scope` object per context. `scope.user = await api.Users.get(…)` in one call is `scope.user` in the next. `{fresh:true}` on the MCP call discards the scope (and recreates the context).
+- **The echo.** The modules `use()` hands back are wrapped so every method call is logged — service, module, method, the arguments **as the wire received them**, and the duration. The echo returns beside the result on every call. This is not telemetry; it is the discriminator that catches a wrong call wearing a right answer — the class measured four times in one day (G-168's curls, and the probe curl whose echoed inputs exposed dropped arguments on 2026-12-29).
+- **Captured whole:** `console.*` output, the script's return value (serialized with a size cap, truncation stated), and thrown errors with stacks. An error is a result, never an empty reply.
+
+### The wire — a module on autobot's service, a verb on systemview's MCP
+
+The console host crosses a wire (MCP process → shell), so it is a service module, not a hand-rolled channel: **`Autobot.Console.run({script, origin, fresh, timeout})`** on autobot's existing SystemLynx service, beside `Autobot.Test`. The systemview MCP gains a **`console`** verb that is a thin client to it and formats the reply (result, echo, console output, errors — in that order). Anything else in the system that wants the console — a window surface later, a job — calls the same module.
+
+### The origin parameter
+
+`origin` names a **registered app** (the app registry is the trust list — never an arbitrary URL; an origin's session is a credential). Default `systemview`. For another registered app, the shell keys a separate hidden view to that app's URL in the same partition — that app's cookies, that app's session — and evaluates the same runtime into it via the view's own `executeJavaScript` (a shell-owned context navigated to the origin; the app's real windows untouched). Where the app holds the `systemlynx` grant the client bundle is already injected; where it does not, the runtime evaluates the browser bundle itself — a shell decision about a shell-owned view, bounded by registry membership.
+
+### Bounds
+
+Script timeout (default 30s, caller-settable, hard max 120s); result cap ~64KB with truncation stated in the reply; one evaluation per context at a time (a second call queues — two scripts interleaving in one scope is a race nobody asked for); the context dies with the shell and is rebuilt on demand, scope empty — REPL state is working state, never a store.
+
+## Slices, in landing order
+
+1. **The host and the default context** — `Autobot.Console.run` with the hidden systemview-origin view, AsyncFunction runtime, persistent scope, timeout, output capture. First because everything else is a consumer of it, and it is provable alone through the service door.
+2. **`use()` + the echo** — registry resolution, injected-client loading with the G-31 timeout, credentialed transports, the call-logging wrap. Second because the runtime's value is the client, and the echo must exist before anyone is taught to trust a result.
+3. **The MCP verb** — `console` on systemview's MCP surface, formatted reply. Third because the verb without 1–2 is a door to nothing.
+4. **The origin parameter** — per-origin contexts, registry-bounded, runtime evaluation for grantless apps, `fresh` semantics. Fourth because it multiplies contexts and should multiply something already proven.
+5. **Teach the reach** — rewrite the notes that prescribe curl (is7o's descendants) to point at the console; a line into G-168 naming the door that dissolves its exploration half; the markdown/docs chapter entry. Last and not optional: the sixteen-day lesson is that an untaught door does not exist.
+
+## What this does NOT add
+
+- **Not a proof door.** `run`/`test` blocks remain the pressable record; the console is where a proof is *found*, and a working console script is distilled into a `<run>` block, not linked.
+- **No arbitrary origins or URLs** — registered apps only.
+- **No visible surface** — no console panel in the window in this RFC; the module is the capability, a surface can consume it later.
+- **Does not replace `probe`** — one method, one call, no state stays the cheaper tool for exactly that.
+- **No scheduling, no persistence of scripts** — a script worth keeping becomes a run block or a saved test.
+
+<approval ask="Approve RFC-105 — agent scripts run in a shell-owned context that holds real sessions and loaded services?">
+Approving commits to the design above — enough to reduce it to claims and build from it.
+
+The piece most worth rejecting is the **origin parameter's grantless case** (slice 4): evaluating the client bundle into a shell-owned view at another app's origin is a capability decision — a registered app that never asked for `systemlynx` gets a console speaking it anyway, inside the shell's own context. If that is too much, slice 4 narrows to grant-holding apps only, and everything above it stands unchanged.
+</approval>
+
+His go, in conversation 2026-12-30, before this file existed: *"Go ahead and write RFC. You can do RFC execution. You seem to got the plan down… I like it."* — recorded here as the authorization the execution gate reads; the block above stays his to press.
+
+## Claims
+
+<approval ask="Is this the complete list of claims for RFC-105?">
+Pressing this approves the set of claims as the contract — as agreed now, editable later in the open
+when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
+is NOT here.
+</approval>
+
+<ontology label="RFC-105 — the console: agent scripts run where the sessions live" scope="project:systemview-test" at="1798600000000">
+
+<concept label="the console" id="console" home="RFC-105" from="systemview-test:RFC-105">
+The exploration door: agent-written scripts run in a shell-owned hidden page context that holds real sessions (the shell's own partition) and the same registered SystemLynx services the window reads, with REPL state surviving between calls and every method call echoed back as the wire received it. The composition-and-session door the one-shot tools (probe, systemlynx-call) deliberately are not.
+
+**Why:** because every measured wrong-fact incident in service diagnosis came from session, envelope and echo being split across tools — and a console is the one shape that holds all three in one context.
+
+<relation verb="relates-to" to="concept:system:second-opinion" relationship="what the echo is for: the result alone is testimony, the echo is the evidence a reader can disagree with"/>
+</concept>
+
+<uses ref="concept:system:rfc" relationship="this document is one — the design argued before the code, reduced to claims after the verdict"/>
+
+</ontology>
