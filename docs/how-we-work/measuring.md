@@ -334,13 +334,32 @@ holding both and invested in neither. Not the claims alone — they were interna
 the design alone — it was a faithful copy of a working precedent. The contradiction existed only in
 the pair, which is the argument for a blind pass having both in front of it rather than one.
 
+**AND THE GENERALITY IS THE EVIDENCE, as everywhere else in this file — FOUR instances across two
+repos in a single day, 2026-12-30**, none of which was looking for the others:
+
+- **A per-period score spliced at zero** (buAPI G-192, above). Caught before it shipped.
+- **`Users.isRecognized` answering 200 with null** (buAPI G-190) when the session is authenticated
+  and the user row cannot be read. *"No user"* and *"could not look"* are one value — and this one
+  has a measured blast radius: **16,384 of 53,908 authenticated sessions** are already in that
+  state. Every client reads it as a clean sign-out.
+- **`Notifications.resolve` answering `{resolved: 0}`** over a population nobody named, so *"that
+  ask was already answered"* and *"I looked in the wrong place"* were the same answer.
+- **A game's host rendering as nothing** (BUWeb), where *"no host"* could not be told from *"host
+  not resolved"* — a shared hydrate resolved sides, rosters, plays and performers and never the
+  host, and a null draws as silence.
+
+**The remedy is visible in the third one, and it is the same remedy as §1's.** It was fixed by
+making the door **return the population it scanned** — which is this file's oldest rule arriving at
+the schema: a result does not get to be a bare value, it comes with what it was computed over. At
+the counting end that is a denominator. Here it is a field that distinguishes *empty* from
+*unwritten* — a zero row, a scanned-set, an explicit `null` against an explicit `[]`. Pick one and
+mean it.
+
 **And it propagates, which is why it is worth a section of its own.** A surface that renders an
-absence badly is fixed once. A stored shape that cannot express the difference is inherited by
-every client that reads it, and each one invents a different guess about which state it is looking
-at. The same shape surfaced in BUWeb the same day from the other end: a game's host rendered as
-nothing, and *"no host"* could not be told from *"host not resolved"* — the cause being a shared
-hydrate that resolved sides, rosters, plays and performers and never the host. Two repos, one
-afternoon, one concept.
+absence badly is fixed once, by its author, where it is wrong. A stored shape that cannot express
+the difference is inherited by every client that reads it, and each one invents its own guess about
+which state it is looking at — and the guesses disagree. That is why the question belongs at design
+time and why the cost of getting it wrong keeps growing after the commit that made it.
 
 This is the design-time member of the family `concept:system:enumeration` and note `3j9j` hold the
 read-time ends of: a COUNT that cannot tell *nothing there* from *I did not look*, a SURFACE that
