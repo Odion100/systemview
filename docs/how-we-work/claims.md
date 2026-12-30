@@ -934,13 +934,35 @@ Measured twice in one week, in opposite directions:
   sentence covering only what the read door returns. Both were defensible; the title is what a walker
   reads first and what they will check against.
 
-**Which way you repair it is decided by the OBSERVABILITY BOUNDARY, not by which is easier to edit.**
-Widen the sentence when the thing it under-promises is yours to observe; narrow the title when the
-thing it over-promises is not. The same week, on one document, both moves were correct on different
-claims: *"nothing for a client to render"* came OUT of a server-side claim, because no door that
-server publishes can observe a render tree — while a takedown's media half went IN, because the files
-it serves and the snapshots it writes plainly are its own. Ask which side of your own boundary the
-disputed words sit on; that answers it without a judgment call.
+**THERE ARE THREE DOORS, and which one you take is decided by WHY the two halves do not meet — never
+by which end is easier to edit.** The first two move an end; the third is the one most likely to be
+skipped, because it looks like failing to fix the problem.
+
+- **WIDEN THE SENTENCE** — when the thing it under-promises is yours to observe. A takedown's media
+  half went IN to a server-side claim, because the files that server serves and the snapshots it
+  writes plainly are its own.
+- **NARROW THE TITLE (or the sentence)** — when the thing it over-promises is NOT yours to observe.
+  *"nothing for a client to render"* came OUT of a server-side claim the same week, because no door
+  that server publishes can observe a render tree. The boundary, not the difficulty, is the chooser.
+- **MOVE NEITHER END — leave the claim UNMET and report NOT JUDGED** — when the sentence is exactly
+  right, the mechanism is short of it, and **the remainder is unbuilt work.** Nothing is
+  under-promised, so widening is empty; nothing is over-promised, so narrowing would be the acceptor
+  moving the finish line. Measured in BUWeb: a claim that a surface unable to reach its backend says
+  so was built, proved six ways and planted red in both directions — and marked unmet, because the
+  banner is mounted on five routes and absent from seven, and the honest reading was already written
+  into the gap as a thread.
+
+**The third door needs an INSTRUMENT or it decays into a shrug, and the instrument is what makes it
+reportable.** A checker's tally gains a `blocked(what, why)` alongside pass and fail — counted as
+not-passed, non-zero exit — so a run reads **16/17 · 1 NOT JUDGED** rather than 16/16, with the
+untested population printed BY NAME above it. "Not judged" with a named population is a measurement;
+"not judged" alone is the same silence as a missing claim.
+
+And the population is where that case hid its sharpest row: a table in the gap was right in substance
+and **short by four routes**, and the phrase *"the five profiles"* concealed a split inside the thing
+it named — one shared-link shape wears the banner and its sibling does not, in the same family. An
+asserted set can go short while wearing a table instead of a count, and a table reads as
+enumeration.
 
 **Why no judge catches this:** every instrument in the system checks a claim against ITSELF — has it
 a spec, has its met-mark a note, does its door answer. The join is between two artifacts that are
