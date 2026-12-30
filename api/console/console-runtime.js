@@ -23,7 +23,10 @@
 (() => {
   if (window.use) return;
 
-  const HUB_URL = location.origin + "/systemview/api";
+  // THE HUB IS NOT ALWAYS THIS PAGE'S ORIGIN. At the default (systemview) origin it is; at another
+  // registered app's origin — the slice-4 case, where the shell evaluates this same file into that
+  // app's console context — the shell says where the hub lives via __SV_HUB before evaluating.
+  const HUB_URL = (window.__SV_HUB || location.origin) + "/systemview/api";
   // Overridable so the test can race a hang in milliseconds rather than ten seconds; nothing in a
   // real context sets it.
   const LOAD_TIMEOUT = window.__SV_CONSOLE_LOAD_TIMEOUT || 10_000;

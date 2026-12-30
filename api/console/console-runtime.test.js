@@ -16,8 +16,9 @@ const RUNTIME = fs.readFileSync(path.join(__dirname, "console-runtime.js"), "utf
 
 // One page world per test: a vm sandbox with the few globals the runtime reads, and recorders on
 // every seam — what fetch was asked, what createClient was handed, what loadService was asked for.
-function page({ entries = {}, loads = {}, fetchImpl } = {}) {
+function page({ entries = {}, loads = {}, fetchImpl, hub } = {}) {
   const seen = { fetches: [], loadServiceCalls: [], transports: [] };
+  const hubUrl = (hub || "http://localhost:3000") + "/systemview/api";
   const hubService = {
     SystemView: {
       // the hub's own registry door — entries keyed by projectCode, like findProject answers
@@ -25,7 +26,7 @@ function page({ entries = {}, loads = {}, fetchImpl } = {}) {
     },
   };
   const sandbox = {
-    window: { __SV_CONSOLE_LOAD_TIMEOUT: 150, __svConsole: { currentEcho: [] } },
+    window: { __SV_CONSOLE_LOAD_TIMEOUT: 150, __svConsole: { currentEcho: [] }, ...(hub ? { __SV_HUB: hub } : {}) },
     location: { origin: "http://localhost:3000" },
     setTimeout,
     clearTimeout,
@@ -39,7 +40,7 @@ function page({ entries = {}, loads = {}, fetchImpl } = {}) {
       return {
         loadService: async (url, options) => {
           seen.loadServiceCalls.push({ url, options });
-          if (url === "http://localhost:3000/systemview/api") return hubService;
+          if (url === hubUrl) return hubService;
           if (loads[url] === "hang") return new Promise(() => {});
           if (loads[url]) return loads[url];
           throw new Error("nothing serves " + url);
@@ -155,6 +156,19 @@ test("the transport carries credentials on every request and throws the error bo
     () => transport.request({ url: "http://x/bad", method: "post", body: {} }),
     (e) => e && e.message === "no such user",
   );
+});
+
+test("at a foreign origin, __SV_HUB aims resolution at the hub rather than the page's own origin", async () => {
+  // The slice-4 case: the shell evaluated this runtime into another app's context and said where
+  // the hub lives first. location.origin stays the app's; the registry lookup must go to the hub.
+  const svc = { M: {} };
+  const { sandbox, seen } = page({
+    hub: "http://the-hub:3999", // distinct from location.origin, so inheritance would visibly miss
+    entries: { p: [entry("S", "http://x/api")] },
+    loads: { "http://x/api": svc },
+  });
+  await sandbox.window.use("p");
+  assert.equal(seen.loadServiceCalls[0].url, "http://the-hub:3999/systemview/api");
 });
 
 test("evaluating the runtime twice is idempotent — the first use survives", async () => {
