@@ -826,6 +826,30 @@ settled.
 > the **diff between the two invocations**. If you cannot state the failing call and the control as
 > one sentence with one term changed, you have two experiments and no control.
 
+### The diff can be ZERO — a control whose setup silently did nothing
+
+The rule above asks for one differing term. The worse case is **none**, because the step that was
+supposed to create the difference was a no-op and said so in words that read like success.
+
+**Measured 2026-12-30.** A fix had just been built and committed. To show the new assertions could
+fail, the fix was stashed — `git stash push <paths>` — and the suite re-run. All four assertions
+passed, which was read as *these assertions do not discriminate; they would pass either way*. They
+discriminate perfectly. **`git stash push` on paths with no uncommitted changes stashes nothing**, so
+the "without the fix" run WAS the with-the-fix run, byte for byte. The control and the failing case
+were the same invocation. The repair was `git checkout <sha> -- <paths>`, which removes a committed
+change and did produce the red.
+
+**The tell is not in either result — it is that nothing was asked about the setup.** A stash that
+stashes nothing prints a refusal most readers skim; a checkout that reverts nothing is silent. So the
+guard is one line and it is not "be careful": **after the step that is supposed to create the
+difference, assert the difference exists** — `git stash list`, a `git diff --stat` that is non-empty,
+a grep for the line you expected to be gone. Then run the control.
+
+Two things make this harder to catch than a wrong-route control. The verdict it produces is
+*"my assertions are weak"*, which is a self-critical conclusion and therefore feels like rigour rather
+than error. And it points at the one artifact that is innocent, so the natural next move is to rewrite
+good assertions.
+
 ### The five-month case — a gap that closed itself with the wrong control
 
 **Measured.** A gap filed 2026-07-18 reported an internal call refused
@@ -880,6 +904,48 @@ could only ever come back one way would have survived the second mutation.
 like when it was marked" and rots silently; the cmd answers *now*. The best folds carry one of
 each. And a proof screenshot never points at `~/.autobot/shots/` — that folder prunes itself, so
 the pointer dies in days. Copy it into the repo beside the document that claims it.
+
+## A claim and its evidence drift at different RATES — and the fault is in the join
+
+**Your claim is marked met, its proof is good, and somebody has just shown you the sentence says
+something the proof never checked — or the title promises something the sentence never said.**
+Nothing is wrong with either half. The fault is in the join, and it is the one fault where **both
+ends are sound** and no amount of checking either end finds it.
+
+The axes below each name something a green proof does not cover. This is the frame they sit in, and
+it is worth stating first for that reason.
+
+A claim is a sentence; its proof is an instrument. Each is written once and then edited on its own
+clock — the sentence widens when somebody sharpens what is promised, the fold deepens when somebody
+strengthens what is measured — and nothing anywhere compares the two afterwards. So the ordinary
+failure is not a wrong claim or a weak proof. It is a **fit that has rotted while both halves stayed
+correct.**
+
+Measured twice in one week, in opposite directions:
+
+- **The sentence promised more than the proof checked.** A claim read *"a user whose post references
+  a file never finds those bytes gone underneath it — the bucket carries no lifecycle or age rule."*
+  The proof was excellent and is still true: no lifecycle API in the storage layer, no lifecycle
+  command imported by the provider, the bucket's own checkbox confirmed absent by eye. The first
+  clause was false regardless — the application's own save path replaced the bytes, having composed a
+  storage key from the client's filename. **Proved against the provider, falsified by the
+  application.**
+- **The TITLE promised more than the sentence delivered.** A claim named *leaves no trace* carried a
+  sentence covering only what the read door returns. Both were defensible; the title is what a walker
+  reads first and what they will check against.
+
+**Which way you repair it is decided by the OBSERVABILITY BOUNDARY, not by which is easier to edit.**
+Widen the sentence when the thing it under-promises is yours to observe; narrow the title when the
+thing it over-promises is not. The same week, on one document, both moves were correct on different
+claims: *"nothing for a client to render"* came OUT of a server-side claim, because no door that
+server publishes can observe a render tree — while a takedown's media half went IN, because the files
+it serves and the snapshots it writes plainly are its own. Ask which side of your own boundary the
+disputed words sit on; that answers it without a judgment call.
+
+**Why no judge catches this:** every instrument in the system checks a claim against ITSELF — has it
+a spec, has its met-mark a note, does its door answer. The join is between two artifacts that are
+each individually fine, so it is visible only to a reader holding **both at once** — which in practice
+means a blind pass over the claims **against the design**, not a pass over either alone.
 
 ## What a GREEN proof does not cover — eight axes, and the question to ask on each
 
@@ -1011,11 +1077,27 @@ than what was asked — and wrote it up. All of it was the SPEAKS half. For the 
 that the read doors **answer**, not that the answers **carry names**. A review that goes beyond the
 author on one half reads as a review that went beyond the author, full stop.
 
+**A SECOND INSTANCE, three days later and in another repo, where the join is not the word "and" but
+a dash and a "so" — which is why counting VERBS beats looking for the conjunction.** Measured
+2026-12-30 on *"A user whose post references a file never finds those bytes gone underneath it — the
+bucket carries no lifecycle or age rule, so every deletion of stored bytes is a decision made against
+our own records."* Met, countersigned, and the proof is **excellent for the clause it checked**: a grep
+finding no lifecycle API in the storage layer, the provider importing no lifecycle command, and the
+bucket's own checkbox confirmed absent by eye. The first clause is false anyway. A user's bytes do go
+underneath them — *replaced*, by the application's own save path, which composed a storage key from
+the client's filename with no uniquifier, so a second upload of the same name overwrote the first. The
+claim was **proved against the provider and falsified by the application**, and nothing in the fold
+was wrong.
+
 > **Ask: how many outcomes does this sentence actually assert, and does the fold pay each one?**
-> Count the verbs before designing the check. If an "and" joins two different things happening, the
+> Count the verbs before designing the check — the join is often a dash or a "so" rather than an
+> "and", so looking for the conjunction misses it. If two different things happen, the
 > fold owes two pieces of evidence — and if you are the second signature, say in the review which
 > halves you reached and which you did not, because the next reader cannot tell from a signature
 > alone.
+>
+> **And ask it of the TITLE too**, not only the sentence: an id that promises more than its statement
+> is the same drift one layer up, and it is the layer a walker reads first.
 
 ### HOW MANY CLAIMS SHARE THE PROOF — one command paying two claims pays the easier one
 
