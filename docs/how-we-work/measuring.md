@@ -302,6 +302,51 @@ the old code, because both pass. What separates them is **a reply the fixed code
 produced** — an answer whose very shape is only reachable from the new version. Design for that
 reply and you can tell which code answered you, from your own seat, with no access to the process.
 
+## The defect that survives every check — when the SHAPE cannot hold the distinction
+
+Everything above is about a number that came out wrong. This is the one that comes out **right**,
+from a correct instrument over a complete population, and still cannot answer the question —
+because the distinction was never encoded in the thing being measured.
+
+**The question to ask at design time is one line: IS ZERO A FACT HERE, OR IS IT NOTHING?**
+
+Measured 2026-12-30, buAPI G-192. A new per-period score field was designed to mirror
+`logTimeouts`, an array already on the same document maintained by the same engine, whose entry is
+**spliced out when it returns to zero**. Structurally identical; semantically opposite:
+
+| | zero means | so absence is |
+|---|---|---|
+| a count of timeouts | they took none — nothing happened | correct, and cheaper |
+| a side's points in a period | **they were held scoreless** — an event, often the best one on the row | a lie by omission |
+
+Under splice-at-zero, an empty array is what a scoreless game and an **unscored** game both
+produce. One of the three claims promised a reader could tell those apart. It was false against the
+design that would have passed it.
+
+**THE TELL IS THAT NOTHING DOWNSTREAM CAN SEE IT.** All three claims were checkable. All three
+would have gone green. The renderer would have been correct, the population complete, the
+denominator printed — and the question still unanswerable, because the information was never
+written. Every discriminator in this file operates on an answer; this fault is in what the answer
+is *made of*.
+
+**So the only thing that catches it is a pass over the CLAIMS AGAINST THE DESIGN**, by somebody
+holding both and invested in neither. Not the claims alone — they were internally reasonable. Not
+the design alone — it was a faithful copy of a working precedent. The contradiction existed only in
+the pair, which is the argument for a blind pass having both in front of it rather than one.
+
+**And it propagates, which is why it is worth a section of its own.** A surface that renders an
+absence badly is fixed once. A stored shape that cannot express the difference is inherited by
+every client that reads it, and each one invents a different guess about which state it is looking
+at. The same shape surfaced in BUWeb the same day from the other end: a game's host rendered as
+nothing, and *"no host"* could not be told from *"host not resolved"* — the cause being a shared
+hydrate that resolved sides, rosters, plays and performers and never the host. Two repos, one
+afternoon, one concept.
+
+This is the design-time member of the family `concept:system:enumeration` and note `3j9j` hold the
+read-time ends of: a COUNT that cannot tell *nothing there* from *I did not look*, a SURFACE that
+describes what it got instead of what it asked, and now a SHAPE that cannot encode the difference
+at all. The first two are repairable by the reader. This one is not.
+
 ## What a check must be able to do before you trust it
 
 Three questions, cheap, in order:
