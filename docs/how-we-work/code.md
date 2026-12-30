@@ -107,6 +107,33 @@ the same reason — nothing breaks, and every reader after it takes the placemen
 inside and stays an organism — the same thing from outside, neater within. Decomposition downward is
 the common direction; graduation upward is what reach costs.
 
+## A shared component's DEFAULT is a decision made at every call site that omits it
+
+**When a component can already decide something correctly from what it is handed, an opt-in prop
+moves that decision to N call sites — where it is made by OMISSION.** Every site that forgot looks
+exactly like a site that chose, and nobody audits a default.
+
+**Measured 2026-12-30 in BUWeb.** `atoms/ProfileTitle` took `navigable = false`, so a profile title
+linked only where somebody had remembered to opt in: **17 of 60 titles on one page, across 133 call
+sites** — including the signed-in user's own face at the top of the side panel. It was reported
+twice as a page bug before anyone read the default. Flipping it to `true` took the page to 41.
+
+**THE TEST FOR WHETHER FLIPPING IS SAFE, and it is usually this clean: does the component already
+REFUSE the capability when it cannot do it properly?** `profileHref` returns null unless it
+resolves both an id and a known type, and the atom renders a plain `<span>` when there is no
+address — so the flip could not manufacture a dead link, only stop suppressing a live one. **A
+default is safe to flip when the guard lives INSIDE the component rather than being the prop
+itself.** Where the prop *is* the guard, flipping it is a different and riskier change.
+
+**The shape to look for** is an opt-in boolean whose correct value the component could compute:
+`navigable`, `clickable`, `showX`. Each is a question somebody already answered in the data. Make
+the prop the ESCAPE HATCH — `navigable={false}`, said at the one site that means it, with a reason —
+rather than the enrolment.
+
+**And a stale comment keeps a wrong default alive.** The call site's own comment read *"it is not a
+link, because the site has no profile page to open"* — true when written, false the day the route
+landed. Nobody re-reads a comment that explains a thing which already looks deliberate.
+
 ## A look change is a composition change. It is never a rewrite.
 
 Something needs to look different, so it gets rewritten; the rewrite is built for the new look and
