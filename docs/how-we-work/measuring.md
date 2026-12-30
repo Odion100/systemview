@@ -127,6 +127,10 @@ clean up after itself, or read it before the teardown rather than after.
 
 ### 7 · The INSTRUMENT that could not match what is sitting there
 
+**Your query returns zero rows, the documents are definitely there, and printing the field shows the
+exact value you searched for.** That is this section, and the answer is almost always that you
+measured with a different client than the application runs.
+
 The five above are about a population that was never visited, mis-asked, cut, bounded, or trimmed
 afterwards. This one is the population being RIGHT THERE and the query being unable to touch it —
 because the tool you measured with and the tool the application runs are not the same tool, and they
@@ -164,6 +168,14 @@ doc.field.constructor.name   // "ObjectID" → every string query against it is 
 
 — and the same question has a form in every stack: what does this client do to my value before it
 goes on the wire, and does the application's client do the same thing?
+
+**The same casting mechanism has already produced a different fault in this handbook, from the other
+end**, and the pair is worth holding together: `claims.md` › *A measurement is not its CAUSE either*
+records `0 of 1468` Reactions documents matching by `ObjectId` — a sound measurement whose INVENTED
+cause ("legacy rows") stopped the search for eight days, when the real cause was Mongoose resolving a
+`type`-less subtree to Mixed and therefore casting neither writes nor queries. That one is about the
+story you write under a number; this one is about the number itself. Mongoose's casting rules
+generate both, which is why meeting one should make you check for the other.
 
 ## The four discriminators, in order of power
 
