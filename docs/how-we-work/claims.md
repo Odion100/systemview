@@ -876,13 +876,13 @@ like when it was marked" and rots silently; the cmd answers *now*. The best fold
 each. And a proof screenshot never points at `~/.autobot/shots/` — that folder prunes itself, so
 the pointer dies in days. Copy it into the repo beside the document that claims it.
 
-## What a GREEN proof does not cover — seven axes, and the question to ask on each
+## What a GREEN proof does not cover — eight axes, and the question to ask on each
 
 **A green proof pays a NARROWER sentence than the claim it is attached to, and the gap is invisible
 from inside the fold.** The proof ran, the assertions held, the chip is green — and the claim can
 still be false, because the proof answered a question adjacent to the one the sentence asked. This
 is not sloppiness and it does not look like sloppiness; every case below was a careful proof written
-by somebody who understood the claim. What separates them is that seven different things can narrow
+by somebody who understood the claim. What separates them is that eight different things can narrow
 silently, and each has a question that catches it before the mark goes down.
 
 ### WHEN — a green proof answers for the process that HOSTS it
@@ -1087,6 +1087,47 @@ prerequisite.
 **Do not sweep for this expecting bare existence checks** — `toBeTruthy` on a rendered row, or a floor
 on a count, is existence-IS-the-claim, a different shape: an absence that reads as nothing, cheaper to
 fix and easier to forget. Both are live; only one wears a pass.
+
+### IN WHICH ORDER — a fixture that hands the value over at mount proves WIRING, never ARRIVAL
+
+**A control that proves the value is READ says nothing about it arriving LATE.** This is the axis a
+careful control is most likely to miss, because the control looks exactly like the one that would
+catch it: render it with the input withheld, show the fallback, render it with the input supplied,
+show the real answer. Both halves are honest. Both answer *is the input read*. Neither asks whether
+the input arrives in the order the product delivers it.
+
+**Measured 2026-12-30, BUWeb G-184.** A calendar's opening month was passed as a prop, a checker
+rendered the real component with the prop and without it, and the arm was green with a control
+beside it. A blind pass reverted the fix in a scratch copy and the same checker read **13 of 16
+still passing** — because the component took the prop in a `useState` initializer, which runs once,
+and every page that feeds it reads from a service: render with nothing, render again with something.
+The fixture handed the list over synchronously at mount, which is the one condition no real caller
+meets. **The control written to escape vacuity had escaped the wrong vacuity**, and the two pages the
+arm "excused" for having thin data were the two where the defect was still live.
+
+**The remedy is that the fixture hands its own trigger OUT to the checker**, so the phases are
+inspectable between:
+
+```js
+await act(async () => { root.render(h(Late, { hand: (fn) => { fire = fn; } })); });
+const before = read();     // ← ASSERTED: the fallback. The mount really was empty.
+await act(async () => { fire(RECORDS); });
+const after  = read();     // ← ASSERTED: the real answer.
+```
+
+An arrival fired from inside the fixture flushes within the same commit as the mount, and the arm is
+again unable to show that the first phase ever happened. **A fixture that cannot show its own
+sequence proves nothing about order** — and the assertion on the FIRST phase is what makes the second
+one mean anything, which is why it is an assertion rather than a comment.
+
+This generalises past rendering. Anywhere a claim's subject ARRIVES — a config read before a watcher
+fires, a token refreshed after a client is constructed, a schema loaded after a validator is built —
+a synchronous fixture pays the wiring and leaves the ordering unbought.
+
+> **Ask: in what ORDER does the real caller supply this, and does my fixture run that order?** If the
+> fixture has every input in hand on the first line, it is testing a sequence the product does not
+> run. Name the phases, assert on each, and make the first assertion the one that proves the phase
+> happened at all.
 
 ### None of these is an argument for a weaker mark
 
