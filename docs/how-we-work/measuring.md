@@ -212,6 +212,20 @@ showed zero records for the excluded method *and* zero for everything else — i
 a dead tracer — until a sibling method that had deliberately not been excluded was called and wrote
 its records in the same minute. Absence plus a live control is proof; absence alone is a reading.
 
+**AND THE CONTROL IS WHAT MAKES A PARTIAL NUMBER LEGIBLE, not only a zero.** This reads as a rule
+about absences and the sharper use is a ratio. Measured 2026-12-30 in BUWeb: one page had 298
+profile titles on screen and **30** of them linked to anything. On its own that is a number with no
+opinion in it — plausibly a design where most names are not meant to be doors. The same count run
+over a page believed healthy came back **104 of 104**, and the first number stopped being a design
+and became a defect, locating four helpers that were each dropping the one field that makes a
+profile addressable.
+
+The asymmetry is the point: a surface at 100% proves the instrument counts, proves the feature
+works, and proves the shortfall is the suspect's. Without it the honest report is *"30 of 298 link,
+and I do not know what that should be"* — which is a true sentence nobody can act on. **So when a
+count comes back partial rather than empty, find the surface that should score perfectly and count
+that too, before concluding anything about the one you suspect.**
+
 ### 4 · Source the population from somewhere OTHER than the counter
 
 The strongest discriminator of all, and the last one learned. **Where the population and the counter
