@@ -350,6 +350,11 @@ the pair, which is the argument for a blind pass having both in front of it rath
 
 ## The instrument that carries the state you are testing the absence of
 
+**"I got a 401 from the write endpoint, so a signed-out visitor is blocked" is not a proof, and
+the reason is usually the instrument rather than the endpoint.** A refusal only means what you
+think if the caller really lacked the thing being refused — and the convenient tools hand it to
+you without saying so.
+
 **A convenience an instrument gives you for free is a confound the moment the question is about
 NOT having it.** The clearest case is auth, and both of this harness's easy doors fail it:
 `probe` attaches the session cookie, and the console runs in a context holding the shell's real
