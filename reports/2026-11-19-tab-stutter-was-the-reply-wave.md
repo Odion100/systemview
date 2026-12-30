@@ -1,4 +1,4 @@
-<report id="The tab-switch stutter was the reply wave animating height" as="account" retain="30d"/>
+<report id="The tab-switch stutter was the reply wave animating height" as="account" retain="30d" retired="2026-12-30" retiredAs="expired"/>
 
 # The tab-switch stutter was the reply wave animating `height`
 

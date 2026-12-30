@@ -1,6 +1,6 @@
 # The abandon-flip watch — run #3's account
 
-<report id="abandon-flip-watch-account" by="systemview-test" as="account" retain="3d"/>
+<report id="abandon-flip-watch-account" by="systemview-test" as="account" retain="3d" retired="2026-12-30" retiredAs="expired"/>
 
 The staged test of G-158's abandonment ending, his script, one state per turn: run
 `assignment:abandon-flip-watch` opened holding 2 concepts off G-158, declared abandoned with NO
