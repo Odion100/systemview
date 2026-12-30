@@ -352,6 +352,7 @@ refinements from the proving ground land here, not in side-channels.
 
 <relation verb="is-a" to="concept:corpus" relationship="a permanent corpus, carried by everyone, retrieved by question" />
 <relation verb="governed-by" to="concept:skill-authoring" relationship="the stanza instruction and the foot's three-part shape are its procedure" />
+<relation verb="rendered-by" to="concept:block-ontology" relationship="the window's drawing of a stanza — `:::ontology` renders the scoped container with its concepts as structured entries. Declared here because the block's side is projected and same-head pairs are the authored side's to connect" />
 </concept>
 
 <concept id="concept" label="Concept" docs="corpus:meta-ontology:the-concept-grammar.md#What a concept is" from="RFC-085">
@@ -362,6 +363,7 @@ scope on the ladder — worth referencing or not written.
 can reach — instead of living as prose duplicated across notes.
 
 <relation verb="has-part" to="concept:relation" relationship="the typed edges a concept carries to its neighbours" />
+<relation verb="rendered-by" to="concept:block-concept" relationship="the window's drawing of one — the `concept` block renders a declaration as a structured entry inside its stanza. Declared here because the block's side is projected and same-head pairs are the authored side's to connect" />
 </concept>
 
 <concept id="relation" label="Relation" docs="corpus:meta-ontology:the-concept-grammar.md#What a relation is — the edge, and its discipline" from="RFC-085">
@@ -372,6 +374,7 @@ attribute — read aloud, a sentence.
 dress as an edge, which the renderer refuses visibly.
 
 <relation verb="applies-to" to="concept:concept" relationship="`to=` takes a concept address and NOTHING else — which is why what documents a concept is the `docs=` field and never an edge" />
+<relation verb="rendered-by" to="concept:block-relation" relationship="the window's drawing of one — the `relation` leaf renders an edge with its verb and sentence inside its concept's entry. Declared here because the block's side is projected and same-head pairs are the authored side's to connect" />
 </concept>
 
 <concept id="alias" label="Alias" docs="corpus:meta-ontology:the-concept-grammar.md#`aliases=` — the phrasings a stranger would search, and the field is load-bearing" from="RFC-085|G-116|autobot:RFC-091">

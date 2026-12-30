@@ -84,6 +84,7 @@ served one with a `Serves:` trailer.
 **Why:** so a goal is an address with a state, not a sentence in a conversation.
 
 <relation verb="answered-by" to="concept:rfc" relationship="a plan attaches by the objective's ADDRESS — the objective is what is wanted, the plan is the argument for how" />
+<relation verb="rendered-by" to="concept:block-objective" relationship="the window's drawing of one — the arc's objective block, state and needs read off the document. Declared here because the block's side is projected (its edges regenerate from the registry) and same-head pairs are the authored side's to connect" />
 </concept>
 
 <concept id="gap" label="gap" docs="corpus:how-we-work:registration.md#A gap is written into the OTHER project's repo">
@@ -109,6 +110,7 @@ outside a run is held by nothing.
 **Why:** so started work is chased by the system instead of surviving on somebody's memory.
 
 <relation verb="uses" to="concept:report" relationship="the abandoned ending is closed by an ACCOUNT, and the account is attached rather than narrated" why="measured: the chase reads ACCOUNT_KINDS and that set is {report} alone — a branch, a gap or a document attached instead says what the work TOUCHED and leaves the run chased, which is why the kind matters and not just the gesture" />
+<relation verb="relates-to" to="concept:block-run" relationship="SAME HEAD, DIFFERENT THING — the `::run` block is a PRESSABLE SPEC (ad-hoc steps run as a proof inside a document, RunBlock.js's own header), not work in flight on a worklist. Declared so the closeness reads as intended: the projector regenerates the block's edges, so the distinction lives on the authored side" />
 </concept>
 
 <concept id="correction" label="correction" docs="corpus:how-we-work:review.md#What a correction is, and what it is not">
@@ -133,6 +135,7 @@ cannot outlive what it certified.
 author's word is worth less than it looks.
 
 <relation verb="applies-to" to="concept:claim" relationship="the countersignature is written ONTO the signed line rather than beside it, so it cannot outlive what it certified" />
+<relation verb="rendered-by" to="concept:block-review" relationship="the window's record of one — `:::review` is a countersigning reviewer's ACCOUNT, written as a child of the claim it signs (autobot G-77), because the badge alone recorded THAT someone signed and never why. Declared here because the block's side is projected and same-head pairs are the authored side's to connect" />
 </concept>
 
 <concept id="second-opinion" label="second opinion" docs="corpus:how-we-work:second-opinion.md#Blind is the whole mechanism">
