@@ -436,7 +436,9 @@ the gauge counts what is standing, `hold.fired` counts a row whose drift crossed
 prints which of five doors reached it. Not one of them can tell whether the agent UNDERSTOOD what it
 was handed. The survey is the first thing that can.
 
-<decision label="A stale hold ASKS rather than TELLS — the survey, and the weight becomes measured instead of authored" id="d-the-survey" state="decided" chose="the fire delivers LABELS and asks; the agent answers, is shown the body, self-scores, submits; the submission moves the weight — +1 on a failure, −0.1 on a success" over="re-delivering the body unasked (today's behaviour) / telling the agent to go look it up / a human-graded check" by="odion">
+<decision label="A stale hold ASKS rather than TELLS — the survey, and the weight becomes measured instead of authored" id="d-the-survey" state="superseded" chose="the fire delivers LABELS and asks; the agent answers, is shown the body, self-scores, submits; the submission moves the weight — +1 on a failure, −0.1 on a success" over="re-delivering the body unasked (today's behaviour) / telling the agent to go look it up / a human-graded check" by="odion">
+
+**SUPERSEDED 2026-12-30 by `d-the-fire-is-a-reminder` below** — two days of watching injections land settled it the other way: even labels are a handing, and a handing reads as a task. The survey's measurement half (the weight becoming measured) goes with it; weight stays authored.
 
 **What fires today.** A held row whose weighted drift crosses Δ re-delivers itself — the carrier
 hands the body back whether or not anything hooks it. The agent is told, in effect, *this has gone
@@ -477,6 +479,33 @@ ANSWER is recorded beside the score, so a third party can audit whether the self
 the weight then rests on something re-readable rather than on an agent's verdict about itself. Not
 settled here.
 
+</decision>
+
+<decision label="A stale hold gets a REMINDER TO LOOK — no bodies, no labels, nothing handed" id="d-the-fire-is-a-reminder" state="decided" chose="staleness and fire deliveries become one short reminder: take a look at your relevant concepts and decide — with the dial syntax, a memory pointer, and the link/coin/drop invitation. The collection at worklist initialization, and the first-acquaintance debt (bodies never yet seen), keep their bodies" over="re-delivering bodies entire (the 12-26 fire design) / delivering labels and asking (d-the-survey, superseded above)" by="odion">
+
+**His words, 2026-12-30:** *"I've seen agents get distracted… objective had nothing to do with what
+they were doing, but they were getting hit with that. When you get handed it, it feels like you
+gotta do something about it. If you just take a look, then you just decide."* And the boundary:
+*"for the first one, of course — when the worklist starts, that first injection. And done. I would
+do that with everything else."*
+
+**The design.** Injected CONTENT reads as a task, whatever its size — a body demands re-absorption,
+a label demands an answer, and both displace the work the agent was holding. So every
+staleness-triggered delivery (the moment re-deliveries for already-met rows, and the whole-Δ fire)
+becomes one short REMINDER carrying four things and no content: check your relevant concepts
+(`concepts({held:true})`, or the run's own set); how to dial (`concepts({ref})` /
+`context("<address>")` — verbatim, edges fan out); watch for memories filed under what you hold;
+and the curation invitation — link a memory you made, coin what the work surfaced, drop what has
+gone dead. The agent looks, and the agent decides.
+
+**What keeps its bodies, and why it is exactly two things:** the collection block when a run opens
+or attaches (you cannot dial what you have never been shown), and the first-acquaintance debt
+(his 2026-12-29 ruling — a held row never once delivered is a promise unkept; it drains whole
+until met once). Both are FIRST meetings. Everything after a first meeting is the reminder.
+
+**The trade, recorded so it can be walked back:** the gauge's replant now marks "reminded" rather
+than "content was in front of the agent" — the bet is that a dial the agent CHOSE absorbs better
+than a body that interrupted. If stale-rule violations rise, this is the decision to revisit.
 </decision>
 
 ## The document is STARTED at the beginning, not written at the end
