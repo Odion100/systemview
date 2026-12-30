@@ -348,7 +348,7 @@ holding both and invested in neither. Not the claims alone — they were interna
 the design alone — it was a faithful copy of a working precedent. The contradiction existed only in
 the pair, which is the argument for a blind pass having both in front of it rather than one.
 
-### The instrument that carries the state you are testing the absence of
+## The instrument that carries the state you are testing the absence of
 
 **A convenience an instrument gives you for free is a confound the moment the question is about
 NOT having it.** The clearest case is auth, and both of this harness's easy doors fail it:
@@ -369,7 +369,7 @@ beside it.
 **So name the instrument beside the result**, and say why it was allowed to answer that question.
 A reviewer countersigning an auth claim is signing the caller as much as the outcome.
 
-### Four instances in one day, and the remedy that fixed the third
+## Four instances in one day, and the remedy that fixed the third
 
 **The generality is the evidence, as everywhere else in this file — FOUR instances across two repos
 in a single day, 2026-12-30**, none of which was looking for the others:
