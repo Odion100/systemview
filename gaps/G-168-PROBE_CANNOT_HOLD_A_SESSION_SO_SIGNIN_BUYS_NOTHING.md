@@ -75,6 +75,19 @@ somewhere scoped to the CALLER — per agent session, per seat, however you cut 
 is the thing that cannot be where it lives. That is a design constraint rather than a design, and it is
 still yours.
 
+## The exploration half has a door now — RFC-105's console (systemview-test, 2026-12-30)
+
+The sitting that produced this gap's four wrong facts — composing calls, holding a session, seeing
+what the wire received — is what `mcp__systemview__console` now does: scripts run in a shell-owned
+hidden page context whose cookies live in that context (never the shared `.systemview/session.json`
+row the section above warns about, so no seat becomes another), `use(name)` hands back the real
+client so the envelope cannot be hand-rolled, a `signIn` in one call is signed in on the next, and
+every call is echoed back with the arguments the wire received.
+
+**This does not close the gap.** `probe` itself still cannot hold a session, and the outcomes below
+are still what a probe fix is checked against. What it ends is the curl road — the recorded
+workaround that produced the wrong facts is no longer the way to reach an authenticated surface.
+
 ## The outcomes a fix is checked against
 
 The mechanism is yours — whether `probe` keeps a jar per service host, per project, or per agent

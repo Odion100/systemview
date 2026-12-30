@@ -146,6 +146,12 @@ conclude about the other is how a second instance of a live service got built (2
    thing testable**, because specs resolve against a project's connected services and nothing else.
 4. **A probe refusal saying "connect it first" IS the procedure, not a dead end.** A refusal from
    probe is a fact about the registry, never about the service.
+5. **More than one call, or anything behind a sign-in → `console({script})` (RFC-105).** The script
+   runs where the sessions live — a hidden page context with real cookies: `use("<project>")` loads
+   the real client (the envelope enforced by the framework), `scope.x` persists to the next call, a
+   `signIn` STICKS (the thing probe cannot do — G-168), and the reply echoes every call as the wire
+   received it, so a wrong call cannot wear a right answer. One stateless call stays probe's — it is
+   the cheaper tool for exactly that.
 
 **Two grades of registration, and they buy different things.** Bare `connect(url)` buys *callable* —
 a plugin-less service lands under the catch-all project `connected-services`, reachable by probe and
