@@ -179,7 +179,13 @@
     const url = pool[0] && pool[0].system && pool[0].system.connectionData && pool[0].system.connectionData.serviceUrl;
     if (!url) throw new Error(`the registry entry for "${name}" carries no serviceUrl — re-connect it on the hub`);
 
-    const svc = await raced((await theClient()).loadService(url, fresh ? { forceReload: true } : undefined), LOAD_TIMEOUT, name);
+    // A dead service's raw rejection is a transport artifact ("TypeError: Failed to fetch", three
+    // retries joined) — not a stated refusal. Measured 2026-12-30 pressing a registered-but-down
+    // project; the claim this door serves says WORDS, so the words are written here.
+    const svc = await raced((await theClient()).loadService(url, fresh ? { forceReload: true } : undefined), LOAD_TIMEOUT, name).catch((e) => {
+      const why = String((e && (e.message || e)) || e).slice(0, 200);
+      throw new Error(`"${name}" is registered at ${url} and nothing answered there — the service is down, or the registration is stale (${why})`);
+    });
     const wrapped = wrapService(name, svc);
     cache.set(name, wrapped);
     return wrapped;

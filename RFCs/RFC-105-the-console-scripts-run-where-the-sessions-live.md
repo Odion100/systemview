@@ -43,8 +43,20 @@ The shell owns one hidden `WebContentsView` per console origin (created on first
 
 **Never his window.** Scripts evaluate only in the hidden context. His pages are read-only to this design, exactly as they are to CDP reads today.
 
-<claim id="c-never-his-window" owner="systemview-test">While an agent runs console scripts, no console entry appears in the user's tab strip, no console view becomes visible, and nothing evaluates in any page he has open.</claim>
-<claim id="c-a-session-sticks" owner="systemview-test" reviewers="BUApp">When an agent signs in through the console and calls an authenticated method in a later call, the service answers it signed-in — never anonymous.</claim>
+<claim label="While an agent runs console scripts, no console entry appears in the user's tab strip, no console view becomes visible, and nothing evaluates in any page he has open." id="c-never-his-window" owner="systemview-test" state="met" by="systemview-test" at="1798642386027" note="Verified live 2026-12-30 through the real door of a shell running this code: consoleProbeHidden answered ranOk true, tabCount 2, consoleTabs 0, consoleTitled 0 — a context existed and no tab carried it. Never-attached is construction (no addChildView in the console factory). The embedded probe stands red at :6110 until a shell restart arms the module; the perceptual residue stays his eye's, per the evaluation." told="systemview-test">
+
+<test project="autobot">Autobot.Test.consoleProbeHidden</test>
+
+The probe runs a script and then reads the same shell's own tab strip: zero console tabs, zero console-titled tabs, the strip's real count beside them. The never-attached half is construction — the console factory in `main.cjs` contains no `addChildView` call, so the view has no surface to become visible ON. The third conjunct — nothing evaluates in a page he has open — is construction too, and said as such (the blind pass's point): `Console.run`'s evaluate closes over the factory's own view and no code path takes a tab or an appId, so there is no address by which a script could reach an open page. The perceptual residue (a flash, a focus steal) stays his eye's, as the evaluation below says.
+
+<details summary="what built this">
+<commit sha="0bad218" project="autobot"/>
+</details>
+</claim>
+<claim label="When an agent signs in through the console and calls an authenticated method in a later call, the service answers it signed-in — never anonymous." id="c-a-session-sticks" owner="systemview-test" reviewers="BUApp">
+
+Unchecked by design until a shell restart arms the console verb — then BUApp walks it (accepted 2026-12-30, their fixtures' own rules): reaper-led (`Profiles.Plugin.clearMockUsersByEmail([…])` — POSITIONAL array, the object form is a silent no-op; assert on `named`), `signUp` with a fresh tagged `console.sticks.<tag>@mockuser.com` actor (`dob`, not date_of_birth) in call ONE, `Users.signOut` in call TWO — anonymous signOut answers "User authentication failed", so a succeeding one IS the session riding across calls.
+</claim>
 
 **Do these claims add up to the intent?** The section promises a context with the window's sessions and none of the window's exposure. c-a-session-sticks is the session half — the exact inversion of G-168, which is why its reviewer is the agent that filed it. c-never-his-window covers the exposure half by the three shell-observable facts; what it deliberately does not cover is the perceptual residue — a momentary flash at view creation, a focus steal — which no door can transcribe and his eye settles if it ever occurs. That residue is named here rather than claimed.
 
@@ -62,10 +74,48 @@ The console page carries a small runtime (one file, served beside it):
 Decided in execution, 2026-12-30. Stock SystemLynx services answer `Access-Control-Allow-Origin: *` with no credentials header (ServerManager's Server.js), and a browser refuses credentialed CORS against a wildcard — so "withCredentials on" could never have reached a cross-origin service from the console page, and every hosted service sits on its own port, which is its own origin. The shell disables `webSecurity` in the hidden console contexts ONLY. This widens nothing an agent cannot already reach from bash against the same localhost services, and his pages keep full web security untouched. The alternative — teaching every SystemLynx service credentialed CORS — changes every service's exposure and is not this document's call to make.
 </decision>
 
-<claim id="c-state-survives-calls" owner="systemview-test">When an agent sets a value on the scope in one console call, the next call reads it back — and a fresh start empties it.</claim>
-<claim id="c-use-answers-or-refuses" owner="systemview-test">When an agent asks use() for a registered service, it gets the loaded client — loaded on demand if absent, reused if present — and when the service cannot connect, it gets back a stated refusal within the timeout, never a hang.</claim>
-<claim id="c-the-echo-names-what-ran" owner="systemview-test">When a script calls a service method, the agent gets back, beside the result, what actually went out — service, method, and the arguments as the wire received them.</claim>
-<claim id="c-failures-speak" owner="systemview-test">When a script throws, runs past its timeout, or returns more than the cap, the agent is told so in words — the error with its stack, the timeout named, the truncation stated — never an empty reply.</claim>
+<claim label="When an agent sets a value on the scope in one console call, the next call reads it back — and a fresh start empties it." id="c-state-survives-calls" owner="systemview-test" state="met" by="systemview-test" at="1798642393083" note="Verified live 2026-12-30 through AutobotShell.Console.run on a shell running this code: scope.user set in one call, read back by name in a SEPARATE call, gone after fresh:true — the suite's first entry 5/5 green at the armed door, red at :6110 for the one stated reason until his restart arms it." told="systemview-test">
+
+<test project="autobot">AutobotShell.Console.run</test>
+
+The suite's first entry: set in one call, read back in a SEPARATE call, discarded by `fresh:true` — the scripts themselves say "gone" or "leaked".
+
+<details summary="what built this">
+<commit sha="0bad218" project="autobot"/>
+</details>
+</claim>
+<claim label="When an agent asks use() for a registered service, it gets the loaded client — loaded on demand if absent, reused if present — and when the service cannot connect, it gets back a stated refusal within the timeout, never a hang." id="c-use-answers-or-refuses" owner="systemview-test" state="met" by="systemview-test" at="1798642704525" note="All four conjuncts pressed after the blind pass caught the first note resting on one: load-on-demand (hub loaded, nine projects answered); REUSED (two use() calls returned the SAME object, asserted by identity in-script); CANNOT-CONNECT (a registered-but-dead project answered in 3.1s — and the first press caught raw 'TypeError: Failed to fetch' where words were owed, fixed in the runtime, re-pressed: 'registered at <url> and nothing answered there — down, or the registration is stale'); NEVER-HANG (an induced hang is raced to a worded refusal in the runtime's own node test). Suite entry 2 green at the armed door." told="systemview-test">
+
+<test project="autobot">AutobotShell.Console.run</test>
+
+The suite's second entry, grown by the blind pass: load-on-demand, REUSE asserted by object identity in-script, real-argument echo, and the registry-miss refusal. The cannot-connect case was pressed live against a registered-but-dead project — and caught the runtime answering raw transport noise where words were owed, which is now fixed and re-pressed; the induced-hang race is the runtime's own node test (`console-runtime.test.js`, G-31 case).
+
+<details summary="what built this">
+<commit sha="26b635b5"/>
+<commit sha="cc90149" project="autobot"/>
+</details>
+</claim>
+<claim label="When a script calls a service method, the agent gets back, beside the result, what actually went out — service, method, and the arguments as the wire received them." id="c-the-echo-names-what-ran" owner="systemview-test" state="met" by="systemview-test" at="1798642707696" note="Re-pressed with REAL arguments after the blind pass caught the first press using args [] — the one interesting part untested: getServices('buAPI') echoed args ['buAPI'] verbatim beside service, module, method and duration. A throwing call echoes with threw. Suite entry 2's echo assertions now include the structured-args row." told="systemview-test">
+
+<test project="autobot">AutobotShell.Console.run</test>
+
+The second entry's echo assertions — including the structured-args row the blind pass demanded: `getServices("buAPI")` echoes `args: ["buAPI"]` verbatim, so "as the wire received them" is pressed with an argument that could have been swallowed, not an empty array that proves nothing.
+
+<details summary="what built this">
+<commit sha="26b635b5"/>
+<commit sha="cc90149" project="autobot"/>
+</details>
+</claim>
+<claim label="When a script throws, runs past its timeout, or returns more than the cap, the agent is told so in words — the error with its stack, the timeout named, the truncation stated — never an empty reply." id="c-failures-speak" owner="systemview-test" state="met" by="systemview-test" at="1798642409816" note="Verified live 2026-12-30, all three shapes: throw came back {message: boom, stack}; a hung script answered 'timeout after 2000ms — the context was reset and its REPL scope discarded' and the NEXT call's scope read clean; a 100,002-byte return came back truncated:true at 65,536 with resultLength stating the full size. Entry 3 green at the armed door, red at :6110 until the restart." told="systemview-test">
+
+<test project="autobot">AutobotShell.Console.run</test>
+
+The suite's third entry, all three shapes in one sitting: `boom` with its stack; `timeout after 2000ms` with the discarded scope stated and the NEXT call's scope proven clean; a 100,002-byte result truncated at 65,536 with the full length said.
+
+<details summary="what built this">
+<commit sha="0bad218" project="autobot"/>
+</details>
+</claim>
 
 **Do these claims add up to the intent?** The runtime's intent is composition without the confident-wrong-answer failure class. c-state-survives-calls is the composition (and the fresh escape); c-use-answers-or-refuses is parity with the window's services plus the G-31 hang inverted into a refusal; c-the-echo-names-what-ran is the discriminator the whole design exists for; c-failures-speak bundles three failure shapes into one claim deliberately — they are one behaviour (failure speaks) checked in one sitting with three small scripts. The envelope being enforced is not claimed separately: it is unreachable as a misuse once use() is the only client the runtime hands out, which the echo claim evidences from the other side.
 
@@ -77,7 +127,16 @@ The console host crosses a wire (MCP process → shell), so it is a service modu
 Corrected in execution, 2026-12-30. The approved text placed this module "on autobot's existing SystemLynx service, beside `Autobot.Test`" — but that service (`systemview/service.js`, :6100) is a plain node process, and a `WebContentsView` exists only in the Electron main process. The shell's own in-process service exists for exactly this reason (its header's words: "a separate node has no BrowserWindow and no webContents"), so the module lands there as `AutobotShell.Console.run`. Everything else about the wire stands unchanged — one service module, the MCP verb a thin client, both halves calling one door. The method is served on the service face and deliberately NOT exposed on the shell-mcp tool face, whose no-evaluation rule protects his window.
 </decision>
 
-<claim id="c-one-call-one-door" owner="systemview-test">Upon an agent calling the console verb with a script, the script runs and the reply carries the result, the echo, the console output and any error — one call, no other setup.</claim>
+<claim label="Upon an agent calling the console verb with a script, the script runs and the reply carries the result, the echo, the console output and any error — one call, no other setup." id="c-one-call-one-door" owner="systemview-test">
+
+<test project="autobot">AutobotShell.Console.run</test>
+
+The suite's fifth entry presses the one door the verb is a thin client to, cold (`fresh:true`), composing `use()` + `console.log` + a return — and asserts all three parts arrive in the ONE reply. **Unmarked on the blind pass's catch:** the claim's subject is the VERB, and `mcp__systemview__console` itself cannot be pressed until a shell restart puts it on a session's tool surface — the DOOR's press plus a code-read of the thin client (`consoleDoor()`, no second wire) is construction beside the subject, not the subject. First session holding the verb: press it with this same composed script, mark, done.
+
+<details summary="what built this">
+<commit sha="d7a86f3" project="autobot"/>
+</details>
+</claim>
 
 **Do these claims add up to the intent?** The wire's intent is one module both halves call. The claim checks the agent-facing door cold; that the MCP verb goes through the service client rather than hand-rolled HTTP is checked by reading the caller (the systemlynx chapter's own rule), said here because a claim cannot assert an absence of a second wire. "No other setup" is evidenced by a cold-context run — the claim is checkable as written and its universal reads stronger than any single proof, which the proof's note will say plainly.
 
@@ -85,7 +144,18 @@ Corrected in execution, 2026-12-30. The approved text placed this module "on aut
 
 `origin` names a **registered app** (the app registry is the trust list — never an arbitrary URL; an origin's session is a credential). Default `systemview`. For another registered app, the shell keys a separate hidden view to that app's URL in the same partition — that app's cookies, that app's session — and evaluates the same runtime into it via the view's own `executeJavaScript` (a shell-owned context navigated to the origin; the app's real windows untouched). Where the app holds the `systemlynx` grant the client bundle is already injected; where it does not, the runtime evaluates the browser bundle itself — a shell decision about a shell-owned view, bounded by registry membership.
 
-<claim id="c-origin-adjacency" owner="systemview-test">When an agent names a registered app as the origin, the script runs with that app's own session and services in that origin's own scope — and when the origin is not in the registry, the call is refused with the registry named as the bound.</claim>
+<claim label="When an agent names a registered app as the origin, the script runs with that app's own session and services in that origin's own scope — and when the origin is not in the registry, the call is refused with the registry named as the bound." id="c-origin-adjacency" owner="systemview-test">
+
+<test project="autobot">AutobotShell.Console.run</test>
+
+The suite's fourth entry carries the BOUND half: an unregistered origin refused with the registry named. The adjacency and separation halves need a second registered app RUNNING at proof time — the mechanism is landed (per-origin contexts, the runtime evaluated into foreign origins, `__SV_HUB` aimed), and the claim stays unchecked until a proof walks it against a live second origin.
+
+<details summary="what built this">
+<commit sha="0bad218" project="autobot"/>
+<commit sha="ca1f677" project="autobot"/>
+<commit sha="e1d057d5"/>
+</details>
+</claim>
 
 **Do these claims add up to the intent?** One claim, three looks in one sitting: adjacency (the named app's session answers), separation (another origin's scope is not visible), and the bound (unregistered refuses by name). The grantless-runtime evaluation the approval block flagged as most worth rejecting is not separately claimed — it is the mechanism behind adjacency for grantless apps, and the adjacency claim holds or fails identically either way the shell delivers it.
 
@@ -93,7 +163,17 @@ Corrected in execution, 2026-12-30. The approved text placed this module "on aut
 
 Script timeout (default 30s, caller-settable, hard max 120s); result cap ~64KB with truncation stated in the reply; one evaluation per context at a time (a second call queues — two scripts interleaving in one scope is a race nobody asked for); a run that outlives its timeout has its **context reset** — the evaluation cannot be aborted, only abandoned, and abandoning it into the shared scope would hand the next queued script a context with a zombie still writing, so the reply names the timeout and states the discarded scope (decided in execution, with the queue claim as the reason); the context dies with the shell and is rebuilt on demand, scope empty — REPL state is working state, never a store.
 
-<claim id="c-calls-queue-never-interleave" owner="systemview-test">When two scripts arrive at one context at once, the second waits — both complete, and neither reads the other's half-run state.</claim>
+<claim label="When two scripts arrive at one context at once, the second waits — both complete, and neither reads the other's half-run state." id="c-calls-queue-never-interleave" owner="systemview-test" state="met" by="systemview-test" at="1798642714510" note="Verified live 2026-12-30 — and the race is NOT vacuous (the blind pass's worry): script a HOLDS the context across a 300ms await spanning b's whole arrival window (a.duration 302ms, b.duration 1ms once admitted), so an absent queue would have let b evaluate mid-hold and read ['a1'] or interleave; instead a answered exactly [a1, a2] and b [a1, a2, b]. A red at the transcription door is ambiguous between the queue and the probe's own dispatch, said in its source." told="systemview-test">
+
+<test project="autobot">Autobot.Test.consoleProbeQueue</test>
+
+Two `Console.run` calls fired AT ONCE through the real client — the sequential runner cannot be concurrent, so a transcription door dispatches and hands both replies back verbatim, deciding nothing. The race is not vacuous: script a HOLDS the context across a 300ms await that spans b's whole arrival window (a ran 302ms, b 1ms once admitted), so an absent queue would have let b evaluate mid-hold. The observable holds in either arrival order: a's reply is exactly `["a1","a2"]` — an interleave would put `"b"` between them or grow the array — and both complete.
+
+<details summary="what built this">
+<commit sha="0bad218" project="autobot"/>
+<commit sha="56c9051" project="autobot"/>
+</details>
+</claim>
 
 **Do these claims add up to the intent?** The bounds' timeout and cap halves are already claimed under the runtime (c-failures-speak); the queue is the one bound with its own observable, and it was the gap this walk found — nothing else claimed what two agents hitting one context see. The shell-death/empty-scope bound is c-state-survives-calls' fresh case arriving by another road and is not claimed twice.
 
@@ -130,6 +210,16 @@ Pressing this approves the set of claims as the contract — as agreed now, edit
 when the design moves. A behaviour missing from it is one we agreed not to check, so read for what
 is NOT here.
 </approval>
+
+## STATUS — built 2026-12-30
+
+<claims/>
+
+All five slices landed and pushed the same day, both repos. Two corrections made in execution and recorded beside their sections: the host service (`d-the-host-is-the-shell-service`) and the CORS call (`d-cors-is-a-shell-decision`). Verified live against a throwaway shell running this code on scratch ports — his window untouched — through the real service client: the saved suite 5/5, both transcription probes green, fifteen hand-pressed checks. **Everything at :6110 arms on the next shell restart**: the Console host, the `console` MCP verb, and every embedded spec here, which stand red at the live shell until then — born red, green on arm, by design.
+
+A blind second opinion read every mark's note against its claim, and its findings moved the work rather than the prose: the echo claim was re-pressed with REAL arguments (the empty-args press proved nothing); the use claim's cannot-connect case was pressed against a registered-but-dead project and **caught the runtime answering raw transport noise where words were owed** — fixed, re-pressed; the queue note gained the 300ms hold that makes the race non-vacuous; `c-one-call-one-door` was UNMARKED, because its subject is the verb and the verb cannot be pressed until a restart puts it on a tool surface.
+
+Not met is not claimed: **c-a-session-sticks** is unchecked — BUApp (its reviewer, G-168's filer) walks it against buAPI's doors the first session after the restart, the agreed shape written in the claim's own body. **c-origin-adjacency** is unchecked — the suite presses its registry-bound half; adjacency and separation wait on a second registered app running at proof time. **c-one-call-one-door** is unchecked as above — one composed press the first session that holds the verb.
 
 <ontology label="RFC-105 — the console: agent scripts run where the sessions live" scope="project:systemview-test" at="1798600000000">
 
