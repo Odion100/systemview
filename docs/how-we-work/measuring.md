@@ -334,8 +334,10 @@ holding both and invested in neither. Not the claims alone — they were interna
 the design alone — it was a faithful copy of a working precedent. The contradiction existed only in
 the pair, which is the argument for a blind pass having both in front of it rather than one.
 
-**AND THE GENERALITY IS THE EVIDENCE, as everywhere else in this file — FOUR instances across two
-repos in a single day, 2026-12-30**, none of which was looking for the others:
+### Four instances in one day, and the remedy that fixed the third
+
+**The generality is the evidence, as everywhere else in this file — FOUR instances across two repos
+in a single day, 2026-12-30**, none of which was looking for the others:
 
 - **A per-period score spliced at zero** (buAPI G-192, above). Caught before it shipped.
 - **`Users.isRecognized` answering 200 with null** (buAPI G-190) when the session is authenticated
