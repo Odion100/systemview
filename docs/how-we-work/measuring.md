@@ -348,6 +348,27 @@ holding both and invested in neither. Not the claims alone — they were interna
 the design alone — it was a faithful copy of a working precedent. The contradiction existed only in
 the pair, which is the argument for a blind pass having both in front of it rather than one.
 
+### The instrument that carries the state you are testing the absence of
+
+**A convenience an instrument gives you for free is a confound the moment the question is about
+NOT having it.** The clearest case is auth, and both of this harness's easy doors fail it:
+`probe` attaches the session cookie, and the console runs in a context holding the shell's real
+cookies — so a `signIn` inside it STICKS and every later call is authenticated. That is exactly
+why the console is the right tool for service work, and exactly why a 401 it collects says nothing
+about a stranger.
+
+The sessionless caller is `curl` at the service port with no cookie jar and no `Origin` header.
+And the control is what makes its answer a measurement: a bare 401 on the write door is
+indistinguishable from a malformed envelope or a wrong route, all three of which answer the same
+way. So call a READ door the same way first and require real rows. Measured 2026-12-30 against
+buAPI Networking from one sessionless caller: `Forums.getPage` → **200 with real results**,
+`Forums.send` → 401, `Forums.reactToMessage` → 401. The 200 is the evidence — it proves the caller
+reached the service and was served while carrying nothing — and the 401s mean something only
+beside it.
+
+**So name the instrument beside the result**, and say why it was allowed to answer that question.
+A reviewer countersigning an auth claim is signing the caller as much as the outcome.
+
 ### Four instances in one day, and the remedy that fixed the third
 
 **The generality is the evidence, as everywhere else in this file — FOUR instances across two repos
