@@ -910,7 +910,8 @@ the pointer dies in days. Copy it into the repo beside the document that claims 
 **Your claim is marked met, its proof is good, and somebody has just shown you the sentence says
 something the proof never checked — or the title promises something the sentence never said.**
 Nothing is wrong with either half. The fault is in the join, and it is the one fault where **both
-ends are sound** and no amount of checking either end finds it.
+ends are sound** and no amount of checking either end finds it. **What to DO about it is the next
+section — three doors, and the third is to move neither end.** This one is how to recognise it.
 
 The axes below each name something a green proof does not cover. This is the frame they sit in, and
 it is worth stating first for that reason.
@@ -933,6 +934,13 @@ Measured twice in one week, in opposite directions:
 - **The TITLE promised more than the sentence delivered.** A claim named *leaves no trace* carried a
   sentence covering only what the read door returns. Both were defensible; the title is what a walker
   reads first and what they will check against.
+
+**Why no judge catches this:** every instrument in the system checks a claim against ITSELF — has it
+a spec, has its met-mark a note, does its door answer. The join is between two artifacts that are
+each individually fine, so it is visible only to a reader holding **both at once** — which in practice
+means a blind pass over the claims **against the design**, not a pass over either alone.
+
+## Repairing a drifted claim — three doors, and the third is NOT JUDGED
 
 **THERE ARE THREE DOORS, and which one you take is decided by WHY the two halves do not meet — never
 by which end is easier to edit.** The first two move an end; the third is the one most likely to be
@@ -964,10 +972,6 @@ it named — one shared-link shape wears the banner and its sibling does not, in
 asserted set can go short while wearing a table instead of a count, and a table reads as
 enumeration.
 
-**Why no judge catches this:** every instrument in the system checks a claim against ITSELF — has it
-a spec, has its met-mark a note, does its door answer. The join is between two artifacts that are
-each individually fine, so it is visible only to a reader holding **both at once** — which in practice
-means a blind pass over the claims **against the design**, not a pass over either alone.
 
 ## What a GREEN proof does not cover — eight axes, and the question to ask on each
 
