@@ -168,7 +168,12 @@ a time.
 ## Checking the claims once the work has landed
 
 Walk the list in order and **mark each block**. A press in the window, or for an agent the four
-attributes written onto the line:
+attributes written onto the line. **And gather the evidence for the whole walk in the console
+first** — `mcp__systemview__console` (RFC-105) presses every door the claims name as ONE composed
+script (sign in, build the state, call, read back — the echo returning what actually ran beside
+each answer), where walking one probe at a time carries the state in the walker's head, which is
+where wrong facts come from. The marks themselves stay one per claim through the mark verb, whose
+refusal layer (no met without a note) deliberately has no service door to route around.
 
 - **met** — `state=met by=<you|projectCode> at=<ms> note="what was done, and what was seen"`.
 - **not met** — `state=unmet … note="what happens instead"`. This is the valuable outcome and it is

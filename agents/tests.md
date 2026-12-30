@@ -81,10 +81,19 @@ systemview probe <ServiceId>.<Module>.<method> --json          # the same door f
 
 Then write the `savedEvaluations` from the shape in front of you — one per field you mean to hold.
 
+**A SEQUENCE is rehearsed in the console, one script instead of N probes.**
+`mcp__systemview__console` (RFC-105) runs a whole multi-step list against the real doors —
+`use('<project>.<Service>')`, state in `scope`, every call echoed with the arguments the wire
+received — and it is the only door where a signed-in sequence can be read before encoding, because
+a session sticks there and probe is stateless by construction. Probe stays the cheaper tool for one
+stateless call; the console is where the spec's SEQUENCE is pressed before its JSON exists.
+
 **Do not hand-roll a client script to call a method.** `createClient().loadService(url)` in a
 throwaway file is the slow way to get a worse answer: probe resolves the namespace the way the
 runner resolves it, carries the project's headers, and tells you which URL answered — so a service
-registered twice or answering on a stale port shows up as a fact instead of a mystery.
+registered twice or answering on a stale port shows up as a fact instead of a mystery. (The console
+is not this trap — it IS the real client, loaded through the hub's registry, with the echo as the
+discriminator a throwaway file never has.)
 
 Three traps, each measured rather than guessed:
 
