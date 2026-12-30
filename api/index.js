@@ -3190,6 +3190,20 @@ module.exports = function launchSystemView(port = 3000) {
     }),
   );
 
+  // THE CONSOLE PAGE (RFC-105) — the document the shell's hidden console context loads, and the
+  // runtime beside it. Committed under api/console rather than generated into the build: a static
+  // page with no React and no build step, served by explicit routes so the CRA catch-all at the
+  // bottom of this file can never swallow it into index.html — which is the fate of every unknown
+  // path here, and it fails as "the page loaded" with the whole React app where a blank console
+  // belonged. no-store because the runtime is edited like code and a cached copy would serve the
+  // old use() for a day.
+  for (const file of ["console.html", "console-runtime.js"]) {
+    server.get(`/${file}`, (_req, res) => {
+      res.setHeader("Cache-Control", "no-store");
+      res.sendFile(path.join(__dirname, "console", file));
+    });
+  }
+
   // THE BROWSER GATE (gaps/THE_HUB_ANSWERS…, G-16 browser half) — mounted on the API route BEFORE
   // the service's own method routes, so a foreign-origin call to a file verb is refused before the
   // method runs. No Origin (server-to-server, agents, CLI) and the hub's own origin (the window)

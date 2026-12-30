@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- THE CONSOLE PAGE (RFC-105) — the document a hidden console context loads. Static and committed
+     beside the hub on purpose: no React, no build step, nothing to go stale against a bundle swap.
+     The shell evaluates agent scripts into this page's world; the runtime below provides use(),
+     the credentialed transport and the call echo. Nothing renders here because nobody looks at it —
+     the view is never in the tab strip and never visible (c-never-his-window). -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>SystemView console context</title>
+</head>
+<body style="background:#111;color:#888;font:12px ui-monospace,monospace;margin:1rem">
+systemview console context — a hidden page agent scripts evaluate into (RFC-105)
+<script src="/console-runtime.js"></script>
+</body>
+</html>
