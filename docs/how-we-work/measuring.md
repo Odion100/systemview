@@ -9,7 +9,7 @@ measurement that is **silently short** and reports a confident total.
 The rule, in one line: **never report a result without saying what you covered.** Everything below
 is where that goes wrong and how to tell.
 
-## The shortfall hides in six places, and they are not the same bug
+## The shortfall hides in seven places, and they are not the same bug
 
 Knowing which one you are in decides the remedy, so they are worth separating. Each has been
 measured repeatedly.
@@ -124,6 +124,46 @@ Both are one query. And the general case is worth more than the instance: any me
 subject is created and destroyed by the same harness is measuring the harness's lifecycle as much as
 the system — so for a count that must outlive its run, write the subject through a door that does not
 clean up after itself, or read it before the teardown rather than after.
+
+### 7 · The INSTRUMENT that could not match what is sitting there
+
+The five above are about a population that was never visited, mis-asked, cut, bounded, or trimmed
+afterwards. This one is the population being RIGHT THERE and the query being unable to touch it —
+because the tool you measured with and the tool the application runs are not the same tool, and they
+disagree in exactly one direction: absence.
+
+The concrete case, measured 2026-12-30 in buAPI. Mongoose CASTS query values against the schema;
+the raw MongoDB driver does not. So on a field stored as an `ObjectId`:
+
+```js
+mongoose.connection.collection("notifications").find({ "target.profile_id": "6b34..." })  // 0 rows
+db.model.find({ "target.profile_id": "6b34..." })                                         // 9 rows
+```
+
+Same filter, same database, same instant. The raw query returns an empty result and reports no error,
+and `String(doc.target.profile_id)` prints the very value you searched for — so the data looks right,
+the query looks right, and the answer is zero.
+
+**It cost two wrong conclusions in one hour, in opposite directions.** First a survey for "rows lying
+about a standing ask" answered `0` and read as *nothing to repair*; casting the ids turned the same
+query into `4` real defects. Then — worse — that zero briefly looked like evidence that the FIX under
+test was broken, because the fix narrows on the same dotted path. The fix was correct; the script was
+the broken instrument, and it was accusing the code.
+
+**The general rule, which is the reason this belongs beside the other six:** a measurement written
+with a different client than the one the application uses is not a measurement OF the application. An
+ORM, a driver, a CLI and a `curl` are four instruments with four casting and defaulting behaviours,
+and the convenient one is usually the one you reach for at 2am. **When a measurement contradicts code
+you have reason to believe works, suspect the measurement first** — specifically its types. The tell:
+a query on an id-like field answering zero while a print of that field shows the value. One line
+settles it —
+
+```js
+doc.field.constructor.name   // "ObjectID" → every string query against it is dead
+```
+
+— and the same question has a form in every stack: what does this client do to my value before it
+goes on the wire, and does the application's client do the same thing?
 
 ## The four discriminators, in order of power
 
