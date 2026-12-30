@@ -107,6 +107,31 @@ the same reason — nothing breaks, and every reader after it takes the placemen
 inside and stays an organism — the same thing from outside, neater within. Decomposition downward is
 the common direction; graduation upward is what reach costs.
 
+## Adding a STATE obliges you to render it everywhere the old states were handled
+
+**"I added a fourth status and all the tests pass" is the shape to distrust** — a state word nobody
+renders is worse than the bug it was added to fix, and the checks that would catch it are not the
+ones you wrote for the state.
+
+**Measured 2026-12-30 in BUWeb** (`src/api/session.jsx`, gap G-188). The session had three words:
+`loading`, `in`, `out`. A fourth was needed for *the server accepted the cookie and could not
+return the user row*. Both obvious ways to express it were tried and both were worse than the
+defect:
+
+| what you reach for | what it actually does |
+|---|---|
+| reuse an existing branch — here the catch's `{ ...prev, error }` | `status` stays `"loading"`, so every consumer waiting on it **waits forever**. A page that never settles is worse than a wrong answer: nothing on it tells the reader to stop waiting |
+| give it a new word and stop there | every consumer falls through to its signed-out presentation, because they branch on **`me` being absent**, not on the status. The reader is offered *Sign in* for a session the server just accepted — the original bug with a new name |
+
+**THE PROCEDURE: grep BOTH discriminators.** Every `status === "<old>"` *and* every consumer
+branching on the DATA the status is about — `me`, `user`, `error`. **The second set is the one that
+bites**, because those sites never mention the status at all, so a grep for the enum does not find
+them. Then decide, per site, what the new state draws.
+
+**And the claims will not save you.** All three contractual claims on that gap are about what the
+session STATE says; none of them reads the chrome. Every one would have gone green with the
+spinner shipped.
+
 ## A shared component's DEFAULT is a decision made at every call site that omits it
 
 **When a component can already decide something correctly from what it is handed, an opt-in prop
