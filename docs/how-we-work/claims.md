@@ -227,6 +227,23 @@ refusal layer (no met without a note) deliberately has no service door to route 
   derived `unchecked` bucket exactly as writing nothing would. It reads on the line as though the
   claim were marked, while saying nobody looked.
 
+### `by=` belongs to the MARK, never to authorship — and the obvious repair makes it worse
+
+**The `mark` verb stamps `by=` as the caller and says so ("by= is stamped as YOU; it cannot be
+set"), so `by=` on a claim always answers one question: who last CHECKED it.** A claim written
+with `by="<filer>"` to carry the filer's signature loses it on the first mark — and the loss
+reads as a deliberate re-attribution rather than as the tool's doing. Measured 2026-12-31 on
+systemlynx G-197: BUApp's outcome sentence was lifted verbatim into the gap carrying
+`by="BUApp"`, and the owner's first `mark` rewrote it to `by="systemlynx"`.
+
+**Do not hand-patch it back.** Setting `by=` to the filer makes the NEXT mark misattribute, and
+from then on `by=` lies about who checked — a worse defect than a gap in who wrote, because the
+mark is the half a reader acts on. Authorship goes in PROSE, where no verb rewrites it; on a gap,
+the LEAF's `by=` is the attribute that durably holds the filer's name. The bite lands on gaps
+specifically because filer and marker are structurally different parties there — an outsider
+writes the claims and the owner marks them — where an RFC's author and walker are usually the
+same seat.
+
 **An agent's mark carries a statement, or it is not a mark.** An agent's word is only as good as
 what it rests on, so `by=<projectCode>` without `note=` counts as unchecked. The human's press is
 its own evidence — he looked — and his note is optional. An agent marks the claims it can check
