@@ -43,6 +43,26 @@ command, it is a shape that recurs wherever a population and a count meet:
   every method on its page — so nothing about any of them read incomplete. It was found by a
   CONSUMER, reading somebody else's concept whose control case rested on that very declaration.
 
+**AND THE POPULATION THAT MOVES IS NOT ALWAYS THE ONE YOU EDITED — SOMETIMES IT IS THE
+INSTRUMENTS.** Measured 2026-12-31, BUWeb. A build flag that decides whether the dev server serves
+a set of routes had its default flipped, deliberately, so the app could be navigated without the
+bake-off in the way. Twelve CDP checkers drive those routes by URL. The instant the default moved
+they would all have hit the router's Not-found page — and a checker that knows only an address
+cannot tell *this mode is off* from *this page is broken*, so twelve suites would have gone red
+about the product when nothing was wrong with it.
+
+**The remedy is one line at the entry point: make the flag observable from outside.**
+`document.documentElement.dataset.devSurfaces = FLAG ? "1" : "0"`, and a driver can then BLOCK
+rather than FAIL — a page that was never served is a different fact from a page that rendered
+wrong, which is the third outcome a decent tally already has.
+
+**And the sweep that makes the blast radius sayable** is a grep over the tooling for the addresses
+that just stopped existing, run at the moment you change what the server serves rather than when
+the first suite goes red. It took under a minute there and turned an invisible twelve-suite
+breakage into a named item before any of them ran. The point for this section: when you change
+what a server SERVES, the affected population lives in a different directory from the thing you
+edited, and nothing enumerates it for you.
+
 ### 2 · The QUESTION you asked
 
 The instrument is fine and the query does not mean what you think.
