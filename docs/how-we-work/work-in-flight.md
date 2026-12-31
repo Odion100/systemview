@@ -48,6 +48,35 @@ so one old excuse cannot cover every future stall. A run that keeps being re-aba
 whose hook keeps re-giving it — the honest fixes are to stand the hook down or do the job, never
 to re-apply the word.
 
+## Opening one run CLOSES another, and `attach` after the close lands somewhere else
+
+The two endings above are the ones you choose. **There are two more ways a run changes state that
+nobody chooses, both silent, and an agent meets them while following this very chapter.**
+
+**ONE SOURCED RUN IS OPEN AT A TIME, so opening a run closes whichever was already open** — at
+whatever point it had reached, with no refusal and no warning. The reply says so in passing (*"a
+different run closed to make way"*), and that line is the only notice there is. This is correct
+behaviour and it is not a problem by itself; it becomes one when an agent switches sources several
+times in a session and reads the churn as instability rather than as the design. The consequence
+worth holding: **the list you leave behind is the list the next reader finds**, so square a run
+before you open the next one rather than after.
+
+**AND `attach` DOES NOT REFUSE ON A CLOSED RUN.** The write that marks the last item done closes
+the run; an `attach` after that silently files against your most-recently-touched OTHER open run.
+Measured 2026-12-31: a worklist written to 11/11 closed its run, the very next `attach` landed on
+an unrelated procedure, and the reply named the run it had chosen — which is the only reason it was
+caught. A refusal would have stopped it. Nothing did.
+
+So the ordering is not style: **attach the account BEFORE the write that finishes the list.** And
+read what `attach` answers rather than assuming it went where you meant, because the verb tells you
+which run it chose every time.
+
+**The shape these two share is worth naming on its own.** Neither is an error path — both are the
+system doing exactly what it was built to do — and both produce a wrong RECORD rather than a failed
+call. That is why they survive: an agent checking for failures finds none, and the damage is only
+visible to somebody later reading a run that has an account it never earned, or a list that stopped
+mid-procedure with nothing saying why.
+
 ## A closed run is a MEASURED SAMPLE of what run-worthy work looks like
 
 **When a run closes, what it cost is recorded with it** — the files it changed, the commits it
