@@ -9,7 +9,7 @@ measurement that is **silently short** and reports a confident total.
 The rule, in one line: **never report a result without saying what you covered.** Everything below
 is where that goes wrong and how to tell.
 
-## The shortfall hides in seven places, and they are not the same bug
+## The shortfall hides in eight places, and they are not the same bug
 
 Knowing which one you are in decides the remedy, so they are worth separating. Each has been
 measured repeatedly.
@@ -196,6 +196,46 @@ cause ("legacy rows") stopped the search for eight days, when the real cause was
 `type`-less subtree to Mixed and therefore casting neither writes nor queries. That one is about the
 story you write under a number; this one is about the number itself. Mongoose's casting rules
 generate both, which is why meeting one should make you check for the other.
+
+### 8 · The POPULATION that was never NARROWED to the property under test
+
+**Your query is well-formed, the data is real, rows come back — and they are rows that do not have
+the property you were asking about.** The seven above are a population never visited, mis-asked,
+cut, bounded, trimmed afterwards, or untouchable by your client. This one is a population correctly
+read and never FILTERED to the question, which is why printing the denominator does not reveal it:
+the denominator is right and it is the denominator of a different question.
+
+Two instances, two agents, one day (2026-12-31), in clothing different enough that neither
+recognised the other's as the same bug until they said it to each other.
+
+- **buAPI.** A peer needed a Tournament that HOSTS a season. The measurement was
+  `getPage({'host.profile_type':'Tournaments'}, {limit: 3})` — the first three rows. None of the
+  three hosted anything, and 40 of the 42 distinct tournament hosts in that collection do not
+  resolve at all. The property under test was *exists and hosts a live season*; the property
+  actually selected for was *first by insertion order*.
+- **BUWeb.** An arm checking that a group page names its series matched `.grp-table-h,
+  .grp-desk-name` — the standings heading and the open-runs desk — while the page draws its runs
+  through `molecules/RunCard`, whose title is a ProfileTitle. Right property, wrong element, on a
+  page carrying eight `/s/series/` anchors. It reported no population against a page full of it.
+
+**The discriminator, and it runs before you look at the result: state the property under test, then
+read your selection mechanism and ask whether it MENTIONS that property.** `limit: 3` does not
+mention "hosts a season". `.grp-desk-name` does not mention "prints a series name". When the
+selector and the property are two different sentences, you are holding a convenience sample and not
+a measurement. It is the cheapest check in this chapter because it needs no data at all.
+
+**The remedy is to select ON the property and then print how many had it** — filter for hosts whose
+`seasons` array is non-empty, match every element that prints a series name — **and to prove the arm
+by PLANTING.** BUWeb's is the model: deleting `PROFILE_SHAPES.Seasons` drops their group arm to 0 of
+10 while the tournament arm stays green, because the two resolve through different helpers. An arm
+nobody has watched go red is an arm nobody has tested.
+
+**Both were caught from OUTSIDE, and neither agent could catch their own.** buAPI's was caught
+because BUWeb's page drew an honest empty state that could not be explained; BUWeb's was caught
+because buAPI's "this group runs two seasons" disagreed with what their instrument measured. Each
+held the fact that falsified the other's sample. That is `review.md`'s argument for a disinterested
+reading, arriving here as a measurement rather than as doctrine — and it is the practical reason to
+say your sample out loud to whoever asked for it.
 
 ## The number nobody ran — a count or a named set with no command behind it
 
