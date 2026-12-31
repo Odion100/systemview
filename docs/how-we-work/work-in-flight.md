@@ -48,20 +48,38 @@ so one old excuse cannot cover every future stall. A run that keeps being re-aba
 whose hook keeps re-giving it — the honest fixes are to stand the hook down or do the job, never
 to re-apply the word.
 
-## Opening one run CLOSES another, and `attach` after the close lands somewhere else
+## One run is CURRENT at a time — "open" is a different word, and a new source closes NOTHING
 
-The two endings above are the ones you choose. **There are two more ways a run changes state that
-nobody chooses, both silent, and an agent meets them while following this very chapter.**
+The two endings above are the ones you choose, **and they are the only two: a sourced `set` under
+a new source does not close anything.** What it moves is the session's single CURRENT slot — the
+one run a write lands on. The run it moved off stays exactly where it was: open on disk at
+whatever step it had reached, chased by the nudge, standing on its holds, and resumable by the
+SAME id the moment a `set` names its source again. Measured 2026-12-31 mid-walk: a `set` under a
+second source displaced a `skill:context-retrieval` run at 1/6, and a `set` under the original
+source brought back the SAME run id, `rmybu7una1v` as `rmybu7una1v` — because it was never closed.
 
-**ONE SOURCED RUN IS OPEN AT A TIME, so opening a run closes whichever was already open** — at
-whatever point it had reached, with no refusal and no warning. The reply says so in passing (*"a
-different run closed to make way"*), and that line is the only notice there is. This is correct
-behaviour and it is not a problem by itself; it becomes one when an agent switches sources several
-times in a session and reads the churn as instability rather than as the design. The consequence
-worth holding: **the list you leave behind is the list the next reader finds**, so square a run
-before you open the next one rather than after.
+**The reply used to say otherwise** — *"a different run closed to make way"* — and that sentence
+was the defect, measured the same day: the agent it told believed the closure, while
+`concepts({hold})` truthfully answered *"You have 3 sourced runs open"*, and concluded one surface
+was lying. One was. The reply now says the slot moved, that the displaced run stands open and
+chased, and how to resume it (autobot `dd36914`).
 
-**AND `attach` DOES NOT REFUSE ON A CLOSED RUN.** The write that marks the last item done closes
+So the two words name different populations, and every surface answers exactly one of them:
+**open** is every run whose items are not all-done — `hold`'s three, what `worklist get` renders,
+what the chaser nudges — while **current** is the single run this session's next sourced write
+and most verbs land on. Three open and one current is the ordinary state of a session
+mid-procedure, not a contradiction and not churn.
+
+Two consequences worth holding:
+
+- **Resuming is a re-`set` under the same source, and `set` REPLACES the items** — so read the
+  run's list back (`get`) before you resend, or the resume overwrites where the run had stopped.
+- **The list you leave behind is the list the next reader finds** — a slot move is invisible to
+  you and visible to everyone reading the row, so square a run before taking up the next one.
+
+### `attach` does not refuse on a closed run — it files by recency, silently
+
+**`attach` DOES NOT REFUSE ON A CLOSED RUN.** The write that marks the last item done closes
 the run; an `attach` after that silently files against your most-recently-touched OTHER open run.
 Measured 2026-12-31: a worklist written to 11/11 closed its run, the very next `attach` landed on
 an unrelated procedure, and the reply named the run it had chosen — which is the only reason it was
@@ -69,30 +87,14 @@ caught. A refusal would have stopped it. Nothing did.
 
 So the ordering is not style: **attach the account BEFORE the write that finishes the list.** And
 read what `attach` answers rather than assuming it went where you meant, because the verb tells you
-which run it chose every time.
+which run it chose every time — and because it targets by RECENCY, work a second run needs is
+finished *while it is current*, its attach above all, before you take your own back up.
 
-**The shape these two share is worth naming on its own.** Neither is an error path — both are the
-system doing exactly what it was built to do — and both produce a wrong RECORD rather than a failed
-call. That is why they survive: an agent checking for failures finds none, and the damage is only
-visible to somebody later reading a run that has an account it never earned, or a list that stopped
-mid-procedure with nothing saying why.
-
-## "Open" means two different things on the two surfaces
-
-**Which is why the section above reads as false when you first meet it.** `concepts({hold})` answers
-*"You have 3 sourced runs open and this rode the one you touched most recently. Pass `run:` to aim it
-at another"* — three, nameable, aimable. The section above says one is open at a time. Both are
-true, of different things: **open on disk** is every run whose items are not all-done — `hold`'s three, and what
-`worklist get` renders — while **current** is the single run a write lands on, and a sourced `set`
-makes its run current and closes whatever was current before. Nothing in either reply distinguishes
-them, so an agent holding both sentences concludes one surface is lying.
-
-Measured 2026-12-31 mid-walk: a `set` under a second source closed a `skill:context-retrieval` run
-at 1/6, and **a `set` under the original source REOPENED THE SAME RUN ID** — `rmybu7una1v` came back
-as `rmybu7una1v` at 5/7. The recovery is clean, and clean only if you resend the items you had; a
-fresh list overwrites where it stopped. So touching a second run mid-procedure is an ORDER rather
-than a prohibition: finish everything the other run needs *while it is current* — its `attach` above
-all, since that targets by recency — then reopen your own.
+**The shape worth naming on its own:** neither the slot move nor the recency-routed attach is an
+error path — both are the system doing what it was built to do — and both produce a wrong READ
+rather than a failed call. That is why they survive: an agent checking for failures finds none,
+and the damage is only visible to somebody later reading a run that carries an account it never
+earned, or believing a mid-procedure list closed when it is standing in the chaser's queue.
 
 ## A closed run is a MEASURED SAMPLE of what run-worthy work looks like
 
