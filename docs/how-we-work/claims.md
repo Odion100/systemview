@@ -230,11 +230,15 @@ refusal layer (no met without a note) deliberately has no service door to route 
 ### `by=` belongs to the MARK, never to authorship — and the obvious repair makes it worse
 
 **The `mark` verb stamps `by=` as the caller and says so ("by= is stamped as YOU; it cannot be
-set"), so `by=` on a claim always answers one question: who last CHECKED it.** A claim written
-with `by="<filer>"` to carry the filer's signature loses it on the first mark — and the loss
-reads as a deliberate re-attribution rather than as the tool's doing. Measured 2026-12-31 on
-systemlynx G-197: BUApp's outcome sentence was lifted verbatim into the gap carrying
-`by="BUApp"`, and the owner's first `mark` rewrote it to `by="systemlynx"`.
+set"), so `by=` on a claim answers one question: who has CHECKED it.** It is a signature list —
+a countersigner agreeing with the standing state APPENDS on `|`, and a flip stashes the outgoing
+signers into `metBy=`/`unmetBy=` — but appending needs a standing `state=` to agree with. **A
+name parked in `by=` BEFORE any mark is not a signature; it is data the first mark consumes.**
+That is the trap: a claim written with `by="<filer>"` to carry the filer's credit loses it on
+the first real mark — measured 2026-12-31 on systemlynx G-197, where BUApp's outcome sentence
+was lifted verbatim into the gap carrying `by="BUApp"` and no `state=`, and the owner's first
+`mark` rewrote it to `by="systemlynx"` — and the loss reads as a deliberate re-attribution
+rather than as the tool's doing.
 
 **Do not hand-patch it back.** Setting `by=` to the filer makes the NEXT mark misattribute, and
 from then on `by=` lies about who checked — a worse defect than a gap in who wrote, because the
