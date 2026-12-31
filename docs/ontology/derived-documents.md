@@ -15,6 +15,9 @@ It may carry `arc=` — the one relation the registry row keeps: naming an objec
 
 <relation verb="is-a" to="concept:block-arc" relationship="the leaf form of this block is the one that registers" />
 <relation verb="registers" to="concept:arc" relationship="the authored concept carries the practice of this kind; this leaf carries the mechanics that make a file one" />
+<relation verb="mirrors" to="concept:leaf-rfc" relationship="sibling registration leaves — deliberately near-identical mechanics, one registration grammar per kind; the differing fact is what registering makes the file (`arc`, not `rfc`)" />
+<relation verb="mirrors" to="concept:leaf-report" relationship="sibling registration leaves — deliberately near-identical mechanics, one registration grammar per kind; the differing fact is what registering makes the file (`arc`, not `report`)" />
+<relation verb="mirrors" to="concept:leaf-gap" relationship="sibling registration leaves — deliberately near-identical mechanics, one registration grammar per kind; the differing fact is what registering makes the file (`arc`, not `gap`)" />
 </concept>
 
 <concept id="leaf-rfc" label="rfc leaf">
@@ -24,6 +27,8 @@ It may carry `arc=` — the one relation the registry row keeps: naming an objec
 
 <relation verb="is-a" to="concept:block-rfc" relationship="the leaf form of this block is the one that registers" />
 <relation verb="registers" to="concept:rfc" relationship="the authored concept carries the practice of this kind; this leaf carries the mechanics that make a file one" />
+<relation verb="mirrors" to="concept:leaf-report" relationship="sibling registration leaves — deliberately near-identical mechanics, one registration grammar per kind; the differing fact is what registering makes the file (`rfc`, not `report`)" />
+<relation verb="mirrors" to="concept:leaf-gap" relationship="sibling registration leaves — deliberately near-identical mechanics, one registration grammar per kind; the differing fact is what registering makes the file (`rfc`, not `gap`)" />
 </concept>
 
 <concept id="leaf-report" label="report leaf">
@@ -31,6 +36,7 @@ The `report` registration leaf — `<report id="…"/>` on its own line, anywher
 
 <relation verb="is-a" to="concept:block-report" relationship="the leaf form of this block is the one that registers" />
 <relation verb="registers" to="concept:report" relationship="the authored concept carries the practice of this kind; this leaf carries the mechanics that make a file one" />
+<relation verb="mirrors" to="concept:leaf-gap" relationship="sibling registration leaves — deliberately near-identical mechanics, one registration grammar per kind; the differing fact is what registering makes the file (`report`, not `gap`)" />
 </concept>
 
 <concept id="leaf-gap" label="gap leaf">

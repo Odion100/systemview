@@ -207,7 +207,7 @@ export function projectBlocks({ registry, grammar, registration }) {
 
 // ─── the document-leaves projection ──────────────────────────────────────────────────────────────
 
-function leafConcept(name, def, firing) {
+function leafConcept(name, def, firing, siblings = []) {
   const parts = [
     `The \`${name}\` registration leaf — \`<${name} ${def.id}="…"/>\` on its own line, anywhere in a ` +
       `document, is what registers that document as kind \`${def.kind}\`. The identity attribute is ` +
@@ -232,6 +232,15 @@ function leafConcept(name, def, firing) {
     "",
     `<relation verb="is-a" to="concept:block-${name}" relationship="the leaf form of this block is the one that registers" />`,
     `<relation verb="registers" to="concept:${def.kind}" relationship="the authored concept carries the practice of this kind; this leaf carries the mechanics that make a file one" />`,
+    // The SIBLING edge — measured 2026-12-31: the four leaves scored 0.88–0.91 against each other
+    // as duplicate suspects, because the bodies really are one sentence with one word changed. The
+    // closeness is the design (one registration mechanism, N kinds), so the projection declares it
+    // from the same table it projects — pairwise once, in source order, and a future kind inherits
+    // its declarations by arriving.
+    ...siblings.map(
+      ([sib, sdef]) =>
+        `<relation verb="mirrors" to="concept:leaf-${sib}" relationship="sibling registration leaves — deliberately near-identical mechanics, one registration grammar per kind; the differing fact is what registering makes the file (\`${def.kind}\`, not \`${sdef.kind}\`)" />`
+    ),
     `</concept>`,
   ].join("\n");
 }
@@ -250,8 +259,9 @@ export function projectDocuments({ REGISTRATION, FIRING }) {
     "",
     "",
   ];
-  const body = Object.entries(REGISTRATION)
-    .map(([name, def]) => leafConcept(name, def, FIRING[name]))
+  const entries = Object.entries(REGISTRATION);
+  const body = entries
+    .map(([name, def], i) => leafConcept(name, def, FIRING[name], entries.slice(i + 1)))
     .join("\n\n");
   return `${head.join("\n")}${body}\n\n</ontology>\n`;
 }
