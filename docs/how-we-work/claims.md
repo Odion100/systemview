@@ -165,6 +165,48 @@ report it is the WORK: read what changed and state what it should now do, one ch
 a time.
 
 
+## Read the main clause for vagueness and every SUBORDINATE clause for commitment
+
+**A vague claim and an over-committing claim fail differently, and a reviewer hunting one will miss
+the other.** The cleanest statement of it is a reviewer's own, after being shown the miss: *"I was
+reading the claim for vagueness when the thing wrong with it was a commitment. Those fail
+differently and I handed you the lesser one."*
+
+| | what it is | how it fails | how it is caught |
+|---|---|---|---|
+| **VAGUE** | a word with no threshold — *visibly*, *properly*, *reasonably* | unmeasurable | try to write the assertion and find there is nothing to assert |
+| **OVER-COMMITTING** | a subordinate clause promising a CONSEQUENCE the mechanism does not deliver — *so a client can…*, *so a reader never…* | **measurable and false**, or not measurable at all | nothing — it survives review because the measurable half passes |
+
+**Its tell is grammatical: a `so …` or `which means …` clause hanging off a true statement.**
+
+**Measured 2026-12-31, two repos, two shapes of the same fault.** A filed claim read *"A bracket
+round that holds no matches answers how many teams will ARRIVE in it, so a client can draw the
+round's shape without walking back through earlier rounds."* The review flagged **arrive** as soft
+and offered the filer two options, both about the word. The word was survivable; **the clause after
+the comma was a promise and it was false** on the population the gap was about — the field reads `0`
+while entries are open, so a client cannot draw that round and reaches for the forecast beside it,
+which is the exact derivation the gap existed to end. Every checkable part would have gone green.
+The same day, a blind pass cut two clauses of the other kind — *"so a partial answer can never be
+read as a complete one"*, *"so the two failures are not read as one"* — not false but
+**unfalsifiable**, statements about how a reader reads, doing rhetorical work inside a contract. A
+prover must either ignore such a clause or invent a reading test for it.
+
+## Delete the promise rather than soften it — the main clause is what the design pays for
+
+**This is the remedy for the section above, and it is a `##` of its own because that section split at
+2,052 characters the first time it was written and its remedy landed in an unaddressed `2/2`** — the
+half a reader in trouble actually wants, reachable only through the diagnosis. The chapter's own rule
+about chunk structure applied to the chapter.
+
+**Delete it, do not soften it.** The main clause is
+usually what the design actually pays for, and the promise is usually the reason the claim exists —
+which belongs in the prose around it, where a reader can be convinced, not inside the sentence a
+prover has to discharge.
+
+**The nearby failure is NOT this one.** *A measurement is not its consequence* is about a sound
+proof whose MARK asserts something nobody observed; this is about the claim's own sentence, before
+any proof exists. Same shape — an overreach attached to something true — one layer apart.
+
 ## Checking the claims once the work has landed
 
 Walk the list in order and **mark each block**. A press in the window, or for an agent the four
