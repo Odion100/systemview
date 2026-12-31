@@ -177,6 +177,110 @@ cause ("legacy rows") stopped the search for eight days, when the real cause was
 story you write under a number; this one is about the number itself. Mongoose's casting rules
 generate both, which is why meeting one should make you check for the other.
 
+## The number nobody ran — a count or a named set with no command behind it
+
+**Everything above is an instrument that RAN and came back short. This is the degenerate case: no
+instrument ran at all, and the sentence reads exactly the same.** A statement naming a SET — *"README,
+PAGES and versions.md all route to X"* — or carrying a COUNT — *"three of the eleven checkers"* —
+produced by the SHAPE of the thing rather than by a grep, a tally, or a dial. It is the cheapest
+failure in this chapter to prevent and the most frequent one measured.
+
+**What makes it its own entry rather than ordinary carelessness is that the instrument is cheap,
+available, and has sometimes ALREADY BEEN RUN with its output still on screen.** So the failure is not
+a decision to skip checking. A plausible shape satisfies the sentence before the question *what
+produced this number* is ever asked — and from the inside, the shape arriving first is
+indistinguishable from knowing.
+
+**It is detectable without re-doing the work: an asserted set has no command attached.** That is the
+whole tell, and it is why the guard is mechanical rather than attitudinal. A bare number or a named
+group arrives WITH the thing that produced it, or it is written as `N of M` with the denominator
+stated — which forces the population to have been looked at.
+
+## Five instances of an asserted set in one session, and why the count is the finding
+
+Measured 2026-12-29 across one afternoon, recorded as a count precisely **because four corrections did
+not prevent the fifth** — so knowing the rule is demonstrably not what stops this:
+
+1. A `has-part` relation drafted onto a concept body without dialing the address. It did not exist — a
+   pointer fault, written in the same message where three other addresses had just been checked and
+   reported.
+2. A fleet-wide hook called *"literally theirs"* on the strength of its `scope:` line. Its `when`
+   carries no agent condition. This was written INSIDE the note whose thesis is that `scope:` is not
+   the gate — the error sitting in its own lesson.
+3. *"Three documents route to a deleted folder."* It was two. The grep that disproved it had already
+   been run, and its output did not list the third. The claim was then repeated twice more.
+4. *"Three of the eleven checkers that count things"* written into a board card. Neither figure counted
+   anything. Measured afterwards: 52 checkers, 26 with a zero-satisfied assertion, 17 with no floor.
+5. A helper shipped assuming every caller's expression returns a JSON string, when the debugger protocol
+   had already deserialized it — a door a third of its callers could not use, found by its second consumer.
+
+**The two that matter most are 2 and 3, for the same reason: nothing new needed to be run.** In 2 the
+rule was in the paragraph above the error; in 3 the disproof was already on screen. So the expensive
+half of this is not failing to check — it is **failing to RE-READ a check already made before building
+a sentence on it.**
+
+**And it is not a personal defect to be ashamed into fixing.** The same evening, a second agent repeated
+instance 2's misreading back to its author as advice, an hour after being told about it. Two agents, one
+afternoon, both holding the rule, both reverting to reading a config's self-description. A shape that
+survives being known needs a guard on the SENTENCE, not on the intention.
+
+## The two shapes an asserted set takes — POPULATION and NEEDLE
+
+Ten instances later the family had distilled to two, which is the form worth carrying:
+
+- **POPULATION** — say what the command was AIMED AT beside what it saw, and print NAMES rather than a
+  count. A `grep -c` in one folder became *"ONE in the whole tree"*; the truth was 26. Seven marks read
+  green while the claim's SENTENCE covered pages the arm never drove — a blind pass reverted the fix and
+  it still read 13 of 16.
+- **NEEDLE** — a pattern shaped like the FIX finds the fix. `/\.ps-noeffects\b/` matches inside
+  `.ps-noeffects-GONE`, the same way a family prefix `alb-` matches `calb-`. The search succeeds, on the
+  thing you were hoping to have removed.
+
+**Both answer to: PLANT THE DEFECT AND WATCH IT GO RED.** A needle nobody proved findable returns zero
+for two different reasons and the zero looks the same in both.
+
+## The same tell in other grammars — a CANNOT, a wrong target, and a green arm
+
+**Each of these is the section above wearing different clothes: a confident sentence with no instrument
+behind it.** They are grouped apart because the tell has to be re-learned per grammar — the "where is
+the command" question is easy to ask of a number and easy to forget to ask of a refusal.
+
+**A CANNOT with no instrument behind it.** A tool's refusal says what the TOOL will do, never what can
+be done. Measured 2026-12-30 by publishing one: two verbs refused to repoint a corpus's root, and *"the
+root cannot be moved, and that refusal is load-bearing"* was written into a handbook chapter and indexed
+to a permanent corpus reaching every agent. `root` and `glob` are plain hand-editable fields in a config
+file — and the refusal's own message points at that file. The refusal was a guard against one destructive
+ORDER, not an immutability. **Before writing a CANNOT, ask what happens when somebody does it anyway;** a
+refusal licenses *"the tool refuses this"* and nothing more until you have found what it is protecting.
+
+**Why care did not catch that one, which is the transferable half:** the chapter had been verified against
+the CODE and the TREE exhaustively. What it was never verified against was the STORE — and the single
+wrong claim was the only one in it about a MECHANISM rather than about the repo. Mechanisms are exactly
+the category that *state is re-read, never recalled* pushes you away from asking the store about. **Doing
+the first verification well is what made the second feel done.**
+
+**An instrument that ran, discriminated correctly, and was aimed at an object nobody established.** A
+server that failed to start can still be answering on its port, so a check that tells two trees apart
+reports a clean, measured, confident fact about somebody else's. The output reads measured because it
+was — the asserted half was the target.
+
+**A green ARM that never executed — the suite passes and the credentials are dead.** Measured
+2026-12-31, hours after three checkers had passed: every sign-in credential in a repo's `tools/` was
+refused by the live service with a structured 401. Nothing reported it, because each checker guards
+authentication with `if (already !== true) signIn(...)` and a session cookie shared box-wide takes the
+other branch every time. The guard is correct — do not re-authenticate a browser that is already signed
+in — and it is also what hides the rot: the sign-in path is exercised only on a cold profile, which
+nobody gets. **The suite's real population is "runs that found a cookie", and that population is stated
+nowhere.** The tell is a suite passing while a direct sign-in from OUTSIDE the browser is refused; the
+two facts never meet, because the checker never makes that call. The remedy is not dropping the guard —
+it is making credential validity its own assertion, run once, independent of whether a cookie exists.
+
+### What was deliberately NOT done about it
+
+This never went into the always-loaded context layer. *"Check before you assert"* is how any agent
+should act, and putting your own lesson in the layer every turn pays for — because it stung — is the
+bloat every agent document is warned about. It belongs here, where somebody meets it by asking.
+
 ## The four discriminators, in order of power
 
 When a reading is ambiguous between *the mechanism is broken* and *my measurement was short*,
