@@ -77,6 +77,23 @@ call. That is why they survive: an agent checking for failures finds none, and t
 visible to somebody later reading a run that has an account it never earned, or a list that stopped
 mid-procedure with nothing saying why.
 
+## "Open" means two different things on the two surfaces
+
+**Which is why the section above reads as false when you first meet it.** `concepts({hold})` answers
+*"You have 3 sourced runs open and this rode the one you touched most recently. Pass `run:` to aim it
+at another"* — three, nameable, aimable. The section above says one is open at a time. Both are
+true, of different things: **open on disk** is every run whose items are not all-done — `hold`'s three, and what
+`worklist get` renders — while **current** is the single run a write lands on, and a sourced `set`
+makes its run current and closes whatever was current before. Nothing in either reply distinguishes
+them, so an agent holding both sentences concludes one surface is lying.
+
+Measured 2026-12-31 mid-walk: a `set` under a second source closed a `skill:context-retrieval` run
+at 1/6, and **a `set` under the original source REOPENED THE SAME RUN ID** — `rmybu7una1v` came back
+as `rmybu7una1v` at 5/7. The recovery is clean, and clean only if you resend the items you had; a
+fresh list overwrites where it stopped. So touching a second run mid-procedure is an ORDER rather
+than a prohibition: finish everything the other run needs *while it is current* — its `attach` above
+all, since that targets by recency — then reopen your own.
+
 ## A closed run is a MEASURED SAMPLE of what run-worthy work looks like
 
 **When a run closes, what it cost is recorded with it** — the files it changed, the commits it
