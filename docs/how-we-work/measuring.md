@@ -401,6 +401,49 @@ the moment the sentence stops being a note and starts being a contract — and a
 claim shape whose cost is invisible, because the thing it is wrong about is a thing that was never
 drawn.
 
+## A premise that was TRUE and stopped being true — the check that measures a hidden thing
+
+The section above is about a premise that was false when it was written. This is its other half,
+and it is the commoner one: **a premise that was true the day the check was written, and that
+something else quietly invalidated.** The machinery still runs. The statement is still the one you
+meant. What moved is the world the sentence assumed.
+
+**Measured 2026-12-31, BUWeb.** A page graduated out of a proposal directory and, in the same
+change, a section of it moved from the page's default tab into a tab of its own. The tab component
+mounts every panel and hides the unselected ones. A layout checker that had driven that section for
+weeks then read `every connector has a NON-ZERO computed height — 0/84px`.
+
+Nothing about the markup had changed. Every element was present. Every box was zero, because a
+hidden element has no layout — and the checker had never had to say "and this is visible", since
+until that morning it always was.
+
+**THE DISCRIMINATOR IS CHEAPER THAN THE DIAGNOSIS, AND IT IS WORTH KNOWING BY ITSELF:**
+
+> **A computed COLOUR survives `display: none`. A computed HEIGHT does not.**
+
+So the two arms split, on the same elements, in the same run: *"every connector has a non-zero
+height"* went red while *"and a non-transparent colour, drawn rather than merely present"* stayed
+green. **Read alone, the red one reads exactly like a stylesheet that stopped applying** — which is
+what its author assumed first, and was wrong about. Read together they say *laid out nowhere*,
+which is a different repair entirely. A pair of arms that fail in different directions is worth
+more than either arm's verdict.
+
+**AND THE ORDER THAT GOT IT RIGHT WAS CONTROL BEFORE BLAME.** A `container-type` had been added to
+an ancestor an hour earlier, and `container-type` genuinely does establish a new containing block —
+a good suspect, and the author's own recent change, which is the one you are most inclined to
+convict. Removing it left the failure unchanged, clearing it in a single run. Only then was the
+premise worth questioning. The fix was then proved by planting the INVERSE — find the tab and do
+not press it — and watching the same arm go back to red.
+
+**The generalisation is one sentence and it reaches every checker that measures layout:** such a
+check is implicitly asserting *"and this is on screen"*, and moving a component between tabs,
+accordions, drawers or routes falsifies that assertion without touching a line the check can see.
+The same shape reaches a bundler, more bluntly: the same move left a second harness importing a
+path that no longer existed, so it failed at BUILD time with a stack through `node_modules` naming
+no file of ours, and `npm run` printed the node version as its last line — which at a glance reads
+like output rather than a crash. **The tell is that the last line is a version string where every
+sibling prints `N/N checks passed`.**
+
 ## The instrument that carries the state you are testing the absence of
 
 **"I got a 401 from the write endpoint, so a signed-out visitor is blocked" is not a proof, and
