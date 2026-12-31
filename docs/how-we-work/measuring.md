@@ -348,6 +348,59 @@ holding both and invested in neither. Not the claims alone — they were interna
 the design alone — it was a faithful copy of a working precedent. The contradiction existed only in
 the pair, which is the argument for a blind pass having both in front of it rather than one.
 
+## The sound measurement of a FALSE SENTENCE — a premise no check can reach
+
+The section above is about a shape that could not hold the distinction, and a blind pass over the
+claims against the design is what catches it. This is its sibling and it is worse, because the blind
+pass **ran** and could not catch this one: the shape was right, the instrument was right, the
+population was right, the positive control was there — and the claim's own *sentence* was false, so
+every one of those did its job and certified a defect.
+
+**A claim's machinery proves the STATEMENT. It never proves the statement's PREMISE.**
+
+Measured 2026-12-31, BUWeb G-194. Two pages each carried a comment saying teams drop into a
+double-elimination losers bracket "at layers the document does not record"
+(`SeriesDetailA.jsx:1103-1105`, `SeriesDetailB.jsx:1293-1296`). Two independent files agreeing read
+as corroboration, so the refusal became a claim — *no connector is drawn inside any lane the
+component marks unwired* — and a checker was written to hold it. The checker was good work: it
+asserted the zero and the non-zero **in the same expression** off the same rendered tree (losers 0,
+grand final 0, winners 32), it asserted there was something to refuse (8 of 8 brackets carried a
+losers lane holding 16 cells), and it caught its own near-miss along the way. It was marked met on
+evidence that was entirely real.
+
+The producer's source says the opposite, in its own comment:
+`Basketball/common/utils/SeasonsManager.js:100-240` determines every join in the format and spells
+the drop out — *"W-R0 losers → L-R1 (halving); W-Rk losers (k≥1) → L-R(2k) (identity)"* — with the
+survive step beside it and the grand final minted when exactly two active teams remain. Nobody had
+opened it. The defect was found by a human looking at the page: *"the losers brackets don't even
+have lines connecting the players to go across. And it does not connect back up to the winners
+bracket at the end."*
+
+**Why this is worse than an unproved claim.** An unproved claim reads unproved and anybody can argue
+with it. A proved false one re-greens on every run, and the checker becomes the thing **defending**
+the defect — here, two arms certifying the absence of required wiring as correct behaviour. Nothing
+downstream has standing to disagree with a green check.
+
+**THE TELL, AND IT IS AVAILABLE BEFORE ANY OF THE WORK IS DONE: the claim asserts that something
+CANNOT BE KNOWN, and nothing behind it is an instrument.** "The document does not record X" is a
+claim about the PRODUCER — the service that mints the data — and the only evidence for it is that
+producer's source. A comment is a lead, never evidence, and two comments agreeing is usually one
+comment copied: the second author read the first file.
+
+So the discriminator is a question about provenance rather than about method, and it is one grep in
+somebody else's repo:
+
+| what you are holding | what it is evidence of |
+|---|---|
+| a comment in the consuming client | what that client's author believed |
+| the same comment in a second client | that they read the first client |
+| the producing service's source | **what is actually determined** |
+
+Ask it whenever a "we cannot know" is about to become a reason **not to build something**. That is
+the moment the sentence stops being a note and starts being a contract — and a refusal is the one
+claim shape whose cost is invisible, because the thing it is wrong about is a thing that was never
+drawn.
+
 ## The instrument that carries the state you are testing the absence of
 
 **"I got a 401 from the write endpoint, so a signed-out visitor is blocked" is not a proof, and

@@ -1411,15 +1411,26 @@ it. The story was the thing that was wrong.
 > record that gets searched into on day eight. *"Legacy rows in Reactions"* is the record that ends
 > the inquiry it should have started.
 
-**SO THERE ARE THREE IN THIS FAMILY AND THEY FAIL AT THREE DIFFERENT WORDS, which is why none of them
+**SO THERE ARE FOUR IN THIS FAMILY AND THEY FAIL AT FOUR DIFFERENT WORDS, which is why none of them
 substitutes for the others:** `measuring.md#Say what you did not check` is the **headline** — a wrong
 label on what was counted. The section above is the **consequence** — an unobserved clause about the
 world, drawn from correct evidence. This one is the **cause** — a scope-narrowing explanation offered
-where none was known. Same instinct each time, and the remedy for one does nothing for the other two.
-The cause is the dangerous one to get wrong precisely because a cause is what makes a note *feel*
-finished, and a finished note is not revisited.
+where none was known. And `measuring.md#The sound measurement of a FALSE SENTENCE — a premise no check
+can reach` is the **premise** — the thing the sentence takes for granted before it says anything, which
+is the only one of the four that a correct measurement actively *defends*. Same instinct each time, and
+the remedy for one does nothing for the other three. The cause is the dangerous one to get wrong
+precisely because a cause is what makes a note *feel* finished, and a finished note is not revisited;
+the premise is the dangerous one to get wrong because the proof underneath it keeps passing.
 
-**And the symptom the three share is deniable from the inside:** a note with an invented cause reads
+**A HARD-WON NOTE ON THIS COUNT ITSELF.** THREE was correct until the premise case was written, and it
+went stale in the same pass that wrote it — a hand-maintained total in a paragraph whose own subject is
+totals that come back short. It was caught by asking the store the question the new section answers and
+reading what came back *beside* it, which surfaced this paragraph; re-reading either file would not have
+done it. **So the standing hazard here is not this number, it is the shape: a prose enumeration that
+names its members cannot be kept true by the author of the member being added, because that author is
+reading the new section and not the old list.** Anybody adding a fifth is in the same position.
+
+**And the symptom all four share is deniable from the inside:** a note with an invented cause reads
 as a thorough note. Nothing about it looks thin. The only tell is the one this instance turned on —
 **go back and check your own record against source before you rely on it**, which is the same rule as
 *a rule you AUTHORED is still one you must RETRIEVE*, applied to a measurement rather than a rule.
