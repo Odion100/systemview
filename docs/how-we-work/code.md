@@ -107,10 +107,11 @@ the same reason — nothing breaks, and every reader after it takes the placemen
 inside and stays an organism — the same thing from outside, neater within. Decomposition downward is
 the common direction; graduation upward is what reach costs.
 
-**AND THE TIER SAYS WHERE A COMPONENT LIVES, NEVER WHAT NAMESPACE IT WRITES INTO — so two correctly
-placed components can collide, and the cascade decides which one wins.** The ladder above is about
-reach; a CSS class name is a global, and nothing in deciding an atom is an atom asks whether its
-selector is already taken.
+## A component's TIER says nothing about its CSS NAMESPACE — two correct atoms can collide
+
+**The ladder above is about REACH. A class name is a GLOBAL**, and nothing in deciding that an atom
+is an atom asks whether its selector is already taken — so two correctly placed components can
+collide, and the cascade decides which one wins.
 
 Measured in BUWeb, 2027-01-01. `atoms/StateTag` had owned `.st` for months — a whole
 `st--live`/`st--final` family with `display: inline-flex` and `white-space: nowrap`. `atoms/SeriesTitle`
@@ -134,6 +135,26 @@ rules; this one is two components DECLARING the same selector. Same root.
   unstyled.
 - Before MINTING a selector, grep for who **declares** it — `grep -rn "^\.<name> {" src --include="*.css"`.
   A short prefix in a repo that already has eight of them is a collision waiting for its second author.
+
+**AND THE REMEDY, WHICH IS THE HALF THE GREP LEAVES YOU HOLDING: an atom whose initials are already
+taken writes its name out.** The convention that produced the collision is initials — `ProfileTitle`
+is `.pt` — and it is a good convention right up to the point where two components in one library
+share two letters, which nothing in the convention notices. So the tiebreak is not a cleverer
+abbreviation: `SeriesTitle` became `.series-title`, and `atoms/LiveDot`'s `.livedot` is the
+precedent rather than the exception. A written-out class also reads in dev tools and makes the
+checker assertion self-documenting — `a.series-title` says what it is looking for where `a.st` did
+not. Resolved in BUWeb 2027-01-01 (`397678d`): `/tournament` at 390px went from `document +72px, 1
+element past the edge` to `+0px, 0` in the same probe, and the title went from `display: flex /
+uppercase / nowrap / 700` back to the page's own `display: block / text-transform: none /
+white-space: normal`, with StateTag's own badges measuring unchanged.
+
+**The proof that a rename is LIVE and not merely spelled differently is a counting arm.** Five
+assertions in `check-series-doors` named `a.st`; rewriting them to `a.series-title` could just as
+easily have produced five selectors that match nothing, and a suite whose arms go BLOCKED for "no
+population" would have read almost the same. What settles it is an arm that counts a ratio against a
+population it found another way — *"all 10 series names on the group page are doors"* counts
+`querySelector("a.series-title")` against 10 names located by the page's own markup, so a dead
+selector reads `0 of 10` and goes red rather than quiet.
 
 **What found the collision was an instrument, not a reader** — a resize sweep that reported the
 document's own overflow separately from its elements' and named the selector in one line. That is the
