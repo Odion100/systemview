@@ -107,6 +107,38 @@ the same reason — nothing breaks, and every reader after it takes the placemen
 inside and stays an organism — the same thing from outside, neater within. Decomposition downward is
 the common direction; graduation upward is what reach costs.
 
+**AND THE TIER SAYS WHERE A COMPONENT LIVES, NEVER WHAT NAMESPACE IT WRITES INTO — so two correctly
+placed components can collide, and the cascade decides which one wins.** The ladder above is about
+reach; a CSS class name is a global, and nothing in deciding an atom is an atom asks whether its
+selector is already taken.
+
+Measured in BUWeb, 2027-01-01. `atoms/StateTag` had owned `.st` for months — a whole
+`st--live`/`st--final` family with `display: inline-flex` and `white-space: nowrap`. `atoms/SeriesTitle`
+shipped the same morning and took the same two letters for a bare link, declaring only `color:
+inherit`. Every series and season title on the site was then wearing StateTag's nowrap pill, could not
+shrink as a flex item, and pushed the document 72px sideways at a 390px viewport. **Nothing errored,
+the build was green, and reading either stylesheet would not have found it** — each is correct alone
+and the collision exists only in the cascade.
+
+**It is the fourth instance of one family and the checker gap was already written down.** BUWeb's
+RFC-103 records three of the neighbouring shape — a shared component with no geometry of its own that
+looks right only because another page's sheet is in the bundle (`Conversation`, `organisms/Record`,
+`SiteFooter`) — and says in its own words that *no arm of `check:composition` looks for it: six arms,
+none about where a class is declared.* The three recorded cases are one component BORROWING another's
+rules; this one is two components DECLARING the same selector. Same root.
+
+**Two greps, and they are inverses of each other:**
+
+- Before HOISTING a rule onto a shared class, grep for who **emits** it. A hoist only reaches markup
+  that renders through the component, and page-local markup wearing the same class is silently
+  unstyled.
+- Before MINTING a selector, grep for who **declares** it — `grep -rn "^\.<name> {" src --include="*.css"`.
+  A short prefix in a repo that already has eight of them is a collision waiting for its second author.
+
+**What found the collision was an instrument, not a reader** — a resize sweep that reported the
+document's own overflow separately from its elements' and named the selector in one line. That is the
+general shape: a cascade defect is invisible to reading both halves, because both halves are right.
+
 ## Adding a STATE obliges you to render it everywhere the old states were handled
 
 **"I added a fourth status and all the tests pass" is the shape to distrust** — a state word nobody
