@@ -81,6 +81,37 @@ field puts exactly the key you are looking for past the cut. A time filter compa
 wrong clock reports zero records from a file that is visibly growing. In both, the absence belonged
 to the reading and not to the world.
 
+**THE COMMONEST FORM IS A SHELL PIPE YOU WROTE YOURSELF — `| head -40`, `| tail -8` — AND IT IS THE
+ONE CASE §1'S REMEDIES CANNOT REACH.** Every discriminator in this chapter aims at a population that
+was short AT THE SOURCE: a glob that missed a directory, a counter sharing a source with its
+population. Here the command found everything and the asker threw the rest away in the same line,
+so no amount of careful globbing prevents it and nothing in the output says it happened.
+
+Four instances in one session, 2026-12-31, BUWeb, one agent, none looking for the others:
+
+- `grep -rn "widescreen" src | head -40` → *"nothing shipped has a widescreen control."* It has one.
+  The five matches were below the cut, and the feature was about to be rebuilt from scratch.
+- `check-proposals:render | tail -8` → *"no rows for my proposals, 20 of 21 failing."* The tool had
+  printed its population line and three explicit `no <Route> renders it` notes, above the cut. Done
+  **twice**, with `tail -6` the second time — the first wrong conclusion did not make the second
+  one suspicious.
+- `grep -c '!important'` on two stylesheets → 2 and 1, reported as violations. Both were COMMENTS
+  reading *"without `!important`"* and *"this repo forbids `!important`"*.
+- `comm` across two class lists → two names colliding between a proposal and the shipped layer.
+  Both were inside a comment WARNING about that exact collision.
+
+**THE LAST TWO ARE THE SAME DEFECT WEARING THE OPPOSITE SIGN, and a codebase that comments its
+reasoning produces them constantly:** every rule is written out in prose a few lines above the code
+that obeys it, so a grep for a rule's NAME hits its own documentation. Truncation makes the count go
+DOWN and read as absence; prose-matching makes it go UP and read as a finding. One cause — the
+instrument answered about itself. (The narrowing half of that is §8.)
+
+**THE REMEDY IS ONE LINE RATHER THAN A HABIT: GET THE COUNT BEFORE THE CUT, IN THE SAME COMMAND.**
+`grep -c … ; grep … | head -40`. A cut you have not measured is a denominator you have not printed,
+which is §1's rule arriving through the one channel §1 does not name. For a rule's name, match its
+POSITION rather than the token — `: *[^;]*!important`, `^\.fb-`, `^import` — or strip comments
+first; and when the pattern is a word the codebase discusses, read the matches rather than the count.
+
 ### 4 · The BOUND that fired
 
 A cap that truncates without saying so produces a complete-looking
