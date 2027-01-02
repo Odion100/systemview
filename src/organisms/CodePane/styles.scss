@@ -61,7 +61,14 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #fff;
+    // THE GENERIC BADGE'S INK FLIPS WITH THE THEME — `--sv-blue-deep` is a heading-weight TEXT
+    // token, so every dark theme sets it LIGHT (#9ab3e2 in sv-dark, #cfe6ff, #dce7ef in the
+    // others), and hardcoded white on it read at ~2:1 (his catch, 2027-01-02: "that badge doesn't
+    // show well"). The theme's own background is the one color guaranteed to oppose its text
+    // tokens in every theme, light and dark — whitesmoke on #46608f in light (what #fff was),
+    // #1e2127 on #9ab3e2 in dark (~7:1). The KIND badges below re-assert white: their dark
+    // backgrounds are hand-picked to carry it, and that tuning is not this fix's to touch.
+    color: var(--sv-bg);
     background: var(--sv-blue-deep);
     border-radius: 3px;
     padding: 1px 5px;
@@ -76,10 +83,10 @@
   // A REGISTERED DOCUMENT WEARS ITS KIND'S COLOUR, and it is the SAME token the dashboard legend
   // and the trail use — `--sv-kind-*` in theme.scss, light and dark. One source: the legend teaches
   // the badge, the document wears it, and they cannot drift to two blues.
-  &__kind--rfc { background: var(--sv-kind-rfc); }
-  &__kind--arc { background: var(--sv-kind-arc); }
-  &__kind--gap { background: var(--sv-kind-gap); }
-  &__kind--report { background: var(--sv-kind-report); }
+  &__kind--rfc { background: var(--sv-kind-rfc); color: #fff; }
+  &__kind--arc { background: var(--sv-kind-arc); color: #fff; }
+  &__kind--gap { background: var(--sv-kind-gap); color: #fff; }
+  &__kind--report { background: var(--sv-kind-report); color: #fff; }
   // AT A COMMIT — a clickable chip, not a label: it says which version you are reading and it is the
   // way back to the live file. Accent so it reads as a state the file is IN, with the ✕ as the exit.
   &__atcommit {
